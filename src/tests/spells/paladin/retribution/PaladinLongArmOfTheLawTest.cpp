@@ -134,10 +134,10 @@ TEST(PaladinLongArmOfTheLaw_ThePaladinWithNeitherRankOrNoTargetCastsNothing)
     // a Judgement 20 yards away by a paladin who holds no rank: no 87173
     AfterCastContext distant(paladin, SpellRow(storage, JUDGEMENT), 1, &camel, false, 0.0f, 0.0f, 0.0f, 0);
     Paladin::LongArmOfTheLawAfter(distant);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
 
     // a cast that carried no explicit target reads no distance
     AfterCastContext targetless(paladin, SpellRow(storage, JUDGEMENT), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     Paladin::LongArmOfTheLawAfter(targetless);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
 }

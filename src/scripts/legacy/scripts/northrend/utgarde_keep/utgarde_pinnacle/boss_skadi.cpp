@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -137,7 +138,7 @@ struct boss_skadi : public CreatureScript
             m_IntroMobs = false;
 
             // Set immune during phase 1
-            m_creature->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, true);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, true);
             m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_OOC_NOT_ATTACKABLE);
         }
 
@@ -203,7 +204,7 @@ struct boss_skadi : public CreatureScript
             {
                 m_uiPhase = PHASE_NORMAL_COMBAT;
                 m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_OOC_NOT_ATTACKABLE);
-                m_creature->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
+                m_creature->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
             }
         }
 
@@ -398,7 +399,7 @@ struct npc_grauf : public CreatureScript
             }
 
             // Handle the auras only when reached home in order to avoid vehicle complications
-            m_creature->RemoveAllAuras();
+            m_creature->Auras().RemoveAllAuras();
 
             // Allow Skadi to evade
             if (Creature* pSkadi = m_pInstance->GetSingleCreatureFromStorage(NPC_SKADI))
@@ -426,7 +427,7 @@ struct npc_grauf : public CreatureScript
                     {
                         DoScriptText(SAY_DRAKE_DEATH, pSkadi);
                         // Exit vehicle before teleporting
-                        m_creature->RemoveAllAuras();
+                        m_creature->Auras().RemoveAllAuras();
                         pSkadi->CastSpell(pSkadi, SPELL_SKADI_TELEPORT, true);
                     }
                 }
@@ -477,7 +478,7 @@ struct npc_grauf : public CreatureScript
                     m_pInstance->SetData(TYPE_ACHIEV_LOVE_SKADI, uint32(false));
                     break;
                 case 13:                                        // left breath end
-                    m_creature->RemoveAurasDueToSpell(SPELL_FREEZING_CLOUD_LEFT);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_FREEZING_CLOUD_LEFT);
                     break;
                 case 23:                                        // right breath
                     if (DoCastSpellIfCan(m_creature, SPELL_FREEZING_CLOUD_RIGHT) == CAST_OK)
@@ -490,7 +491,7 @@ struct npc_grauf : public CreatureScript
                     m_pInstance->SetData(TYPE_ACHIEV_LOVE_SKADI, uint32(false));
                     break;
                 case 26:                                        // right breath end
-                    m_creature->RemoveAurasDueToSpell(SPELL_FREEZING_CLOUD_RIGHT);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_FREEZING_CLOUD_RIGHT);
                     break;
             }
         }

@@ -97,7 +97,7 @@ namespace Harness
             {
                 WarlockDrainTalentsScenario::AfterStage(p);
                 PutAura(&p, kGlyphOfFear);
-                m_rec.Note("Glyph of Fear (" + U(kGlyphOfFear) + ") put on him by call: " + (p.HasAura(kGlyphOfFear) ? "held" : "not held"));
+                m_rec.Note("Glyph of Fear (" + U(kGlyphOfFear) + ") put on him by call: " + (p.Auras().HasAura(kGlyphOfFear) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -124,11 +124,11 @@ namespace Harness
                     {
                         for (uint32 spell : { kCorruption, kUnstableAffliction, kBaneOfAgony, kCurseOfExhaustion, kFear })
                         {
-                            unit->RemoveAurasByCasterSpell(spell, own);
+                            unit->Auras().RemoveAurasByCasterSpell(spell, own);
                         }
                         if (c)
                         {
-                            unit->RemoveAurasByCasterSpell(kCurseOfWeakness, c->GetObjectGuid());
+                            unit->Auras().RemoveAurasByCasterSpell(kCurseOfWeakness, c->GetObjectGuid());
                         }
                         unit->SetHealth(unit->GetMaxHealth());
                     }
@@ -159,7 +159,7 @@ namespace Harness
                     staged += HoldsOwn(camel, kFear, own);
                 }
                 reads["staged"] = staged;
-                reads["talent"] = p->HasAura(kSoulSiphon) ? 1 : 0;
+                reads["talent"] = p->Auras().HasAura(kSoulSiphon) ? 1 : 0;
                 reads["cast"] = Cast(p, kDrainLife, camel, k);
                 m_rec.Note("the Camel's effects put on by call and held: " + std::to_string(staged) + "; he holds Soul Siphon (" + U(kSoulSiphon) + "): " +
                            (reads["talent"] ? "yes" : "no") + "; he casts Drain Life at the Camel: cast " + U(uint32(reads["cast"])));

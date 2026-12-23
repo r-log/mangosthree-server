@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -49,7 +50,7 @@ namespace
     {
         for (uint32 rank : SOOTHING_RAINS)
         {
-            if (SpellAuraHolder* holder = shaman.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = shaman.Auras().GetSpellAuraHolder(rank))
             {
                 return AuraHandle(*holder).Amount(EFFECT_INDEX_0);
             }
@@ -70,7 +71,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 base = ctx.value;
-        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(HEALING_STREAM_AURA))
+        if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(HEALING_STREAM_AURA))
         {
             base = AuraHandle(*holder).Amount(EFFECT_INDEX_0);
         }

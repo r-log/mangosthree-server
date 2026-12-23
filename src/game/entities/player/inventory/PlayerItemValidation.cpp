@@ -42,6 +42,7 @@
 #include "spells/data/tables/ClassSpellTables.h"
 #include "InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -606,7 +607,7 @@ InventoryResult Player::CanUseAmmo(uint32 item) const
         */
 
         // Requires No Ammo
-        if (GetDummyAura(46699))
+        if (Auras().GetDummyAura(46699))
         {
             return EQUIP_ERR_BAG_FULL6;
         }

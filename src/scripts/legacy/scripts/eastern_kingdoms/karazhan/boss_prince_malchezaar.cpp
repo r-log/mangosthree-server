@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -257,7 +258,7 @@ struct boss_malchezaar : public CreatureScript
                         DoHandleEnfeebleHealthReset();
                         m_uiEnfeebleResetTimer = 0;
 
-                        m_creature->RemoveAurasDueToSpell(SPELL_THRASH_AURA);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_THRASH_AURA);
                         m_uiShadowNovaTimer = m_uiEnfeebleTimer + 5000;
                         m_uiInfernalTimer = 15000;
                         m_uiPhase = 3;

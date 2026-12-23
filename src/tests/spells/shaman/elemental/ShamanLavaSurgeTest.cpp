@@ -127,5 +127,5 @@ TEST(ShamanLavaSurge_TheOnProcRowLeavesAnEffectThatIsNotTheFirstToTheEngine)
     OnProcContext ctx(owner, NULL, aura, EFFECT_INDEX_1, AuraHandle(EmptyHolder(holderStorage)), &event,
                       PROC_FLAG_ON_DO_PERIODIC, PROC_EX_NORMAL_HIT, 100, 0, ObjectGuid(), 0, NULL, cooldowns);
     CHECK(registry.Dispatch<OnProcHook>(LAVA_SURGE_TWO, ctx).IsContinue());
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 }

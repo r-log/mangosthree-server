@@ -236,8 +236,8 @@ namespace Harness
                         ShockAct(*p, *camel, k, reads);
                         break;
                     case kPlain:
-                        camel->RemoveAurasDueToSpell(kFrostbrandAttack);
-                        camel->RemoveAurasDueToSpell(kFreeze);
+                        camel->Auras().RemoveAurasDueToSpell(kFrostbrandAttack);
+                        camel->Auras().RemoveAurasDueToSpell(kFreeze);
                         StrikeAct(*p, *camel, k, reads);
                         break;
                     case kRageCast:
@@ -249,19 +249,19 @@ namespace Harness
                         RageRead(*p, *camel, k, reads);
                         break;
                     case kStun:
-                        p->RemoveAurasDueToSpell(kShamanisticRage);
+                        p->Auras().RemoveAurasDueToSpell(kShamanisticRage);
                         p->RemoveSpellCooldown(kShamanisticRage, true);
                         PutAura(p, kHammerOfJustice, camel);
-                        reads["stunned"] = p->HasAuraType(SPELL_AURA_MOD_STUN) ? 1 : 0;
+                        reads["stunned"] = p->Auras().HasAuraType(SPELL_AURA_MOD_STUN) ? 1 : 0;
                         reads["cast"] = int64(CastAsHandler(p, kShamanisticRage, p, uint8(k + 1)));
                         m_rec.Note("Hammer of Justice put on him (stunned " + std::string(reads["stunned"] ? "yes" : "no") + "), Shamanistic Rage cast again: cast " + std::to_string(reads["cast"]));
                         break;
                     case kStunRead:
                         reads["rage"] = Holds(p, kShamanisticRage);
-                        reads["stunned"] = p->HasAuraType(SPELL_AURA_MOD_STUN) ? 1 : 0;
+                        reads["stunned"] = p->Auras().HasAuraType(SPELL_AURA_MOD_STUN) ? 1 : 0;
                         m_rec.Note("Shamanistic Rage " + std::string(reads["rage"] ? "held" : "not held") + ", stunned " + (reads["stunned"] ? "still" : "no longer"));
-                        p->RemoveAurasDueToSpell(kHammerOfJustice);
-                        p->RemoveAurasDueToSpell(kShamanisticRage);
+                        p->Auras().RemoveAurasDueToSpell(kHammerOfJustice);
+                        p->Auras().RemoveAurasDueToSpell(kShamanisticRage);
                         break;
                     case kUnleashPut:
                         reads["before"] = int64(p->GetUInt32Value(PLAYER_EXPERTISE));
@@ -433,15 +433,15 @@ namespace Harness
             /// Swings at the Camel until it holds Frostbrand's attack from him (a proc: up to sixty), its aura read.
             void BrandAct(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                camel.RemoveAurasDueToSpell(kFrostbrandAttack);
+                camel.Auras().RemoveAurasDueToSpell(kFrostbrandAttack);
                 uint32 swings = 0;
-                while (swings < kMaxSwings && !camel.GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid()))
+                while (swings < kMaxSwings && !camel.Auras().GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid()))
                 {
                     camel.SetHealth(camel.GetMaxHealth());
                     p.AttackerStateUpdate(&camel);
                     ++swings;
                 }
-                SpellAuraHolder* holder = camel.GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid());
+                SpellAuraHolder* holder = camel.Auras().GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid());
                 reads["swings"] = int64(swings);
                 reads["held"] = holder ? 1 : 0;
                 reads["amount"] = AmountOf(&camel, kFrostbrandAttack, EFFECT_INDEX_2);
@@ -490,7 +490,7 @@ namespace Harness
                 // Primal Wisdom (51522) is off him for the cast: a strike's hit gives 5 percent of his base mana back (63375, 40 percent a hit)
                 // inside the same act and would shrink the fall of mana the cost is read from; it is put back after, as the stage holds it.
                 reads["wisdom"] = Holds(&p, kPrimalWisdomPassive);
-                p.RemoveAurasDueToSpell(kPrimalWisdomPassive);
+                p.Auras().RemoveAurasDueToSpell(kPrimalWisdomPassive);
                 int64 const before = int64(p.GetPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(&p, kPrimalStrike, &camel, uint8(k + 1)));
                 reads["spent"] = before - int64(p.GetPower(POWER_MANA));
@@ -517,11 +517,11 @@ namespace Harness
             /// Swings at the Camel until Maelstrom Weapon holds five stacks (up to sixty), the holder read.
             void SwingsAct(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kMaelstromBuff);
+                p.Auras().RemoveAurasDueToSpell(kMaelstromBuff);
                 uint32 swings = 0;
                 while (swings < kMaxSwings)
                 {
-                    SpellAuraHolder* holder = p.GetSpellAuraHolder(kMaelstromBuff);
+                    SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kMaelstromBuff);
                     if (holder && holder->GetStackAmount() >= 5)
                     {
                         break;
@@ -530,7 +530,7 @@ namespace Harness
                     p.AttackerStateUpdate(&camel);
                     ++swings;
                 }
-                SpellAuraHolder* holder = p.GetSpellAuraHolder(kMaelstromBuff);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kMaelstromBuff);
                 reads["swings"] = int64(swings);
                 reads["stacks"] = holder ? int64(holder->GetStackAmount()) : 0;
                 reads["duration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -542,7 +542,7 @@ namespace Harness
             {
                 // Maelstrom Weapon (51530) is off him from here to the read after the Healing Surge: his auto-attack swings in the waits and a swing's
                 // proc would put a fresh stack on before the reads of "the buff is gone". It is put back in the read step.
-                p.RemoveAurasDueToSpell(kMaelstromRankThree);
+                p.Auras().RemoveAurasDueToSpell(kMaelstromRankThree);
                 m_rec.Note(std::string("Maelstrom Weapon rank 3 taken off him until the read after the Healing Surge: ") + (Holds(&p, kMaelstromRankThree) ? "still held" : "off"));
                 PutPrecision(p);
                 p.RemoveSpellCooldown(kLightningBolt, true);
@@ -578,7 +578,7 @@ namespace Harness
             /// then Lightning Bolt cast at the Camel.
             void MasteryBoltAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                camel.RemoveAurasDueToSpell(kFrostbrandAttack);
+                camel.Auras().RemoveAurasDueToSpell(kFrostbrandAttack);
                 DamageBand const plain = DamageBandOf(p, camel, kLightningBolt, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 DamageBand const plainSearing = DamageBandOf(p, camel, kSearingBolt, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 reads["plainLo"] = plain.known ? plain.low : 0;

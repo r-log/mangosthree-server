@@ -142,7 +142,7 @@ void Aura::HandleAuraMounted(bool apply, bool Real)
         // feed GetMountCapability with EffectMiscValueB.
         if (MountCapabilityEntry const* mountCapability = target->GetMountCapability(uint32(GetMiscBValue())))
         {
-            target->RemoveAurasByCasterSpell(mountCapability->SpeedModSpell, target->GetObjectGuid());
+            target->Auras().RemoveAurasByCasterSpell(mountCapability->SpeedModSpell, target->GetObjectGuid());
         }
 
         CreatureInfo const* ci = ObjectMgr::GetCreatureTemplate(m_modifier.m_miscvalue);
@@ -251,7 +251,7 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
     Player* const targetPlayer = target->ToPlayer();
 
     // remove SPELL_AURA_EMPATHY
-    target->RemoveSpellsCausingAura(SPELL_AURA_EMPATHY);
+    target->Auras().RemoveSpellsCausingAura(SPELL_AURA_EMPATHY);
 
     if (ssEntry->CreatureDisplayID_0)
     {
@@ -298,9 +298,9 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
         case FORM_MOONKIN:
         {
             // remove movement affects
-            target->RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT, GetHolder());
-            Unit::AuraList const& slowingAuras = target->GetAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
-            for (Unit::AuraList::const_iterator iter = slowingAuras.begin(); iter != slowingAuras.end();)
+            target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT, GetHolder());
+            UnitAuras::AuraList const& slowingAuras = target->Auras().GetAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
+            for (UnitAuras::AuraList::const_iterator iter = slowingAuras.begin(); iter != slowingAuras.end();)
             {
                 SpellEntry const* aurSpellInfo = (*iter)->GetSpellProto();
                 uint32 aurMechMask = GetAllSpellMechanicMask(aurSpellInfo);
@@ -316,14 +316,14 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
                 }
 
                 // All OK, remove aura now
-                target->RemoveAurasDueToSpellByCancel(aurSpellInfo->ID);
+                target->Auras().RemoveAurasDueToSpellByCancel(aurSpellInfo->ID);
                 iter = slowingAuras.begin();
             }
 
             // and polymorphic affects
-            if (target->IsPolymorphed())
+            if (target->Auras().IsPolymorphed())
             {
-                target->RemoveAurasDueToSpell(target->getTransForm());
+                target->Auras().RemoveAurasDueToSpell(target->getTransForm());
             }
 
             break;
@@ -337,7 +337,7 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
         Powers PowerType = POWER_MANA;
 
         // remove other shapeshift before applying a new one
-        target->RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT, GetHolder());
+        target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT, GetHolder());
 
         if (modelid > 0)
         {
@@ -375,8 +375,8 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
                 {
                     // get furor proc chance
                     int32 furorChance = 0;
-                    Unit::AuraList const& mDummy = target->GetAurasByType(SPELL_AURA_DUMMY);
-                    for (Unit::AuraList::const_iterator i = mDummy.begin(); i != mDummy.end(); ++i)
+                    UnitAuras::AuraList const& mDummy = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                    for (UnitAuras::AuraList::const_iterator i = mDummy.begin(); i != mDummy.end(); ++i)
                     {
                         if ((*i)->GetSpellProto()->SpellIconID == 238)
                         {
@@ -449,14 +449,14 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
             // Nordrassil Harness - bonus
             case FORM_BEAR:
             case FORM_CAT:
-                if (Aura* dummy = target->GetDummyAura(37315))
+                if (Aura* dummy = target->Auras().GetDummyAura(37315))
                 {
                     target->CastSpell(target, 37316, true, NULL, dummy);
                 }
                 break;
             // Nordrassil Regalia - bonus
             case FORM_MOONKIN:
-                if (Aura* dummy = target->GetDummyAura(37324))
+                if (Aura* dummy = target->Auras().GetDummyAura(37324))
                 {
                     target->CastSpell(target, 37325, true, NULL, dummy);
                 }
@@ -534,11 +534,11 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
             {
                 if (Unit* caster = GetCaster())
                 {
-                    if (caster->HasAura(52648))             // Glyph of the Penguin
+                    if (caster->Auras().HasAura(52648))             // Glyph of the Penguin
                     {
                         model_id = 26452;
                     }
-                    else if (caster->HasAura(57927))        // Glyph of the Monkey
+                    else if (caster->Auras().HasAura(57927))        // Glyph of the Monkey
                     {
                         model_id = 21362;
                     }
@@ -555,7 +555,7 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
             }
 
             // Dragonmaw Illusion (set mount model also)
-            if (GetId() == 42016 && target->GetMountID() && !target->GetAurasByType(SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED).empty())
+            if (GetId() == 42016 && target->GetMountID() && !target->Auras().GetAurasByType(SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED).empty())
             {
                 target->SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 16314);
             }
@@ -569,7 +569,7 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
 
         // polymorph case
         Player* targetPlayer = target->ToPlayer();
-        if (Real && targetPlayer && target->IsPolymorphed())
+        if (Real && targetPlayer && target->Auras().IsPolymorphed())
         {
             // for players, start regeneration after 1s (in polymorph fast regeneration case)
             // only if caster is Player (after patch 2.4.2)
@@ -581,7 +581,7 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
             // dismount polymorphed target (after patch 2.4.2)
             if (target->IsMounted())
             {
-                target->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED, GetHolder());
+                target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED, GetHolder());
             }
         }
     }
@@ -598,12 +598,12 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
         }
 
         // re-apply some from still active with preference negative cases
-        Unit::AuraList const& otherTransforms = target->GetAurasByType(SPELL_AURA_TRANSFORM);
+        UnitAuras::AuraList const& otherTransforms = target->Auras().GetAurasByType(SPELL_AURA_TRANSFORM);
         if (!otherTransforms.empty())
         {
             // look for other transform auras
             Aura* handledAura = *otherTransforms.begin();
-            for (Unit::AuraList::const_iterator i = otherTransforms.begin(); i != otherTransforms.end(); ++i)
+            for (UnitAuras::AuraList::const_iterator i = otherTransforms.begin(); i != otherTransforms.end(); ++i)
             {
                 // negative auras are preferred
                 if (!IsPositiveSpell((*i)->GetSpellProto()->ID))
@@ -618,9 +618,9 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
         // Dragonmaw Illusion (restore mount model)
         if (GetId() == 42016 && target->GetMountID() == 16314)
         {
-            if (!target->GetAurasByType(SPELL_AURA_MOUNTED).empty())
+            if (!target->Auras().GetAurasByType(SPELL_AURA_MOUNTED).empty())
             {
-                uint32 cr_id = target->GetAurasByType(SPELL_AURA_MOUNTED).front()->GetModifier()->m_miscvalue;
+                uint32 cr_id = target->Auras().GetAurasByType(SPELL_AURA_MOUNTED).front()->GetModifier()->m_miscvalue;
                 if (CreatureInfo const* ci = ObjectMgr::GetCreatureTemplate(cr_id))
                 {
                     uint32 display_id = Creature::ChooseDisplayId(ci);
@@ -765,7 +765,7 @@ void Aura::HandleChannelDeathItem(bool apply, bool Real)
         if (m_spellEffect->EffectItemType == 6265)
         {
             // Glyph of Soul Shard
-            if (caster->HasAura(58070) && roll_chance_i(40))
+            if (caster->Auras().HasAura(58070) && roll_chance_i(40))
             {
                 caster->CastSpell(caster, 58068, true, NULL, this);
             }
@@ -840,7 +840,7 @@ void Aura::HandleAuraTrackCreatures(bool apply, bool /*Real*/)
 
     if (apply)
     {
-        GetTarget()->RemoveNoStackAurasDueToAuraHolder(GetHolder());
+        GetTarget()->Auras().RemoveNoStackAurasDueToAuraHolder(GetHolder());
     }
 
     if (apply)
@@ -868,7 +868,7 @@ void Aura::HandleAuraTrackResources(bool apply, bool /*Real*/)
 
     if (apply)
     {
-        GetTarget()->RemoveNoStackAurasDueToAuraHolder(GetHolder());
+        GetTarget()->Auras().RemoveNoStackAurasDueToAuraHolder(GetHolder());
     }
 
     if (apply)
@@ -896,7 +896,7 @@ void Aura::HandleAuraTrackStealthed(bool apply, bool /*Real*/)
 
     if (apply)
     {
-        GetTarget()->RemoveNoStackAurasDueToAuraHolder(GetHolder());
+        GetTarget()->Auras().RemoveNoStackAurasDueToAuraHolder(GetHolder());
     }
 
     GetTarget()->ApplyModByteFlag(PLAYER_FIELD_BYTES, 0, PLAYER_FIELD_BYTE_TRACK_STEALTHED, apply);

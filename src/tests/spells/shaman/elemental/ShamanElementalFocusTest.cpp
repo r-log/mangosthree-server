@@ -151,7 +151,7 @@ TEST(ShamanElementalFocus_OnlyHisOwnOathCountsNotAnotherShamansRaidAura)
     member.Be(50249, 4);
     HolderStorage foreignStorage;
     member.HoldAura(51470, EmptyHolder(foreignStorage));
-    CHECK(member.HasAura(51470));
+    CHECK(member.Auras().HasAura(51470));
     CHECK(!Shaman::HoldsOwnOath(member, 51470));
     CHECK(!Shaman::HoldsOwnOath(member, 51466));
 }

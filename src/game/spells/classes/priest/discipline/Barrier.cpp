@@ -33,6 +33,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -168,7 +169,7 @@ namespace
         SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
         uint32 const trigger = effect ? effect->EffectTriggerSpell : 0;
         Unit* priest = BarrierPriest(ctx.target, ctx.target.GetOwnerGuid());
-        if (Priest::BarrierTickCasts(trigger, priest && priest->HasAura(GLYPH_OF_POWER_WORD_BARRIER)))
+        if (Priest::BarrierTickCasts(trigger, priest && priest->Auras().HasAura(GLYPH_OF_POWER_WORD_BARRIER)))
         {
             return SpellHandlerOutcome<void>::Continue();
         }

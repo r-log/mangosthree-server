@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -63,7 +64,7 @@ namespace
         }
         if (ctx.target)
         {
-            SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(UNSTABLE_AFFLICTION, ctx.caster.GetObjectGuid());
+            SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(UNSTABLE_AFFLICTION, ctx.caster.GetObjectGuid());
             SpellEntry const* spell = sSpellStore.LookupEntry(UNSTABLE_AFFLICTION);
             if (holder && spell)
             {

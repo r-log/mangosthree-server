@@ -164,7 +164,7 @@ namespace Harness
                                 "): Flash Heal +" + Number(reads["flash"]) + ", Greater Heal +" +
                                 Number(reads["greater"]) + ", Heal +" + Number(reads["heal"]) + ", Penance's heal +" +
                                 Number(reads["penance"]);
-                        target->RemoveAurasDueToSpell(kWeakenedSoul);
+                        target->Auras().RemoveAurasDueToSpell(kWeakenedSoul);
                         break;
                     case 2:
                         PutAura(target, kGrace, p);
@@ -178,8 +178,8 @@ namespace Harness
                         PutAura(target, kWeakenedSoul, p);
                         reads["both"] = Bonus(p, target, kFlashHeal);
                         note += "; and his " + U(kWeakenedSoul) + ": Flash Heal +" + Number(reads["both"]);
-                        target->RemoveAurasDueToSpell(kWeakenedSoul);
-                        target->RemoveAurasDueToSpell(kGrace);
+                        target->Auras().RemoveAurasDueToSpell(kWeakenedSoul);
+                        target->Auras().RemoveAurasDueToSpell(kGrace);
                         break;
                     case 3:
                         if (other)
@@ -193,7 +193,7 @@ namespace Harness
                                 "): Flash Heal +" + Number(reads["flash"]) + "; " + U(kHealBase) +
                                 " of Flash Heal taken as " + Number(reads["takenOwn"]) + " from him, " +
                                 Number(reads["takenOther"]) + " from the other priest";
-                        target->RemoveAurasDueToSpell(kGrace);
+                        target->Auras().RemoveAurasDueToSpell(kGrace);
                         break;
                     case 4:
                         reads["health"] = int64(target->GetHealth());
@@ -205,7 +205,7 @@ namespace Harness
                         note += "; no aura on the Camel: Flash Heal +" + Number(reads["flash"]) + ", Greater Heal +" +
                                 Number(reads["greater"]) + "; his " + U(kWeakenedSoul) + " on it: Flash Heal +" +
                                 Number(reads["flashWs"]);
-                        target->RemoveAurasDueToSpell(kWeakenedSoul);
+                        target->Auras().RemoveAurasDueToSpell(kWeakenedSoul);
                         break;
                     default:
                         reads["health"] = int64(target->GetHealth());

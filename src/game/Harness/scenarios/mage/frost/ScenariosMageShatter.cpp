@@ -159,7 +159,7 @@ namespace Harness
             {
                 return;
             }
-            bool const frozen = target->IsFrozen();
+            bool const frozen = target->Auras().IsFrozen();
             Seen& seen = st.seen[k];
             seen.reads["frozen"] = frozen ? 1 : 0;
             for (uint32 j = 0; j < k; ++j)
@@ -177,11 +177,11 @@ namespace Harness
             {
                 return;
             }
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             int32 points = critAura ? critAura->GetModifier()->m_amount : 0;
             if (critAura)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
             }
             float const sheet = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FROST);
             uint32 crits = 0;

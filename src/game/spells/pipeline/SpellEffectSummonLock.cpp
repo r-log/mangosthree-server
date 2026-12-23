@@ -403,7 +403,7 @@ void Spell::EffectApplyAreaAura(SpellEffectEntry const* effect)
 void Spell::EffectSummonType(SpellEffectEntry const* effect)
 {
     // if this spell already have an aura applied cancel the summon, unless the spell summons past it
-    if (m_caster->HasAura(m_spellInfo->ID) && !SummonsPastOwnAura(m_spellInfo->ID))
+    if (m_caster->Auras().HasAura(m_spellInfo->ID) && !SummonsPastOwnAura(m_spellInfo->ID))
     {
         return;
     }
@@ -1236,7 +1236,7 @@ bool Spell::DoSummonVehicle(CreatureSummonPositions& list, SummonPropertiesEntry
     }
 
     // If the boarding failed...
-    if (!spawnCreature->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
+    if (!spawnCreature->Auras().HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
     {
         spawnCreature->ForcedDespawn();
         return false;

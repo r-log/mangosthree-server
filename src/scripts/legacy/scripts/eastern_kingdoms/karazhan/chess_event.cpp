@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -375,7 +376,7 @@ struct npc_chess_piece_genericAI : public ScriptedAI
     {
         m_uiMoveTimer = 0;
         m_uiMoveCommandTimer = 1000;
-        m_uiSpellCommandTimer = m_creature->HasAura(SPELL_CONTROL_PIECE) ? 0 : 1000;
+        m_uiSpellCommandTimer = m_creature->Auras().HasAura(SPELL_CONTROL_PIECE) ? 0 : 1000;
         m_bIsPrimarySpell = true;
 
         // cancel move timer for player faction npcs or for friendly games
@@ -397,7 +398,7 @@ struct npc_chess_piece_genericAI : public ScriptedAI
     {
         if (Creature* pSquare = m_creature->GetMap()->GetCreature(m_currentSquareGuid))
         {
-            pSquare->RemoveAllAuras();
+            pSquare->Auras().RemoveAllAuras();
         }
 
         // ToDo: remove corpse after 10 sec
@@ -411,7 +412,7 @@ struct npc_chess_piece_genericAI : public ScriptedAI
             // clear the current square
             if (Creature* pSquare = m_creature->GetMap()->GetCreature(m_currentSquareGuid))
             {
-                pSquare->RemoveAllAuras();
+                pSquare->Auras().RemoveAllAuras();
             }
 
             m_currentSquareGuid = pInvoker->GetObjectGuid();
@@ -809,7 +810,7 @@ struct npc_king_llane : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -940,7 +941,7 @@ struct npc_warchief_blackhand : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1033,7 +1034,7 @@ struct npc_human_conjurer : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1126,7 +1127,7 @@ struct npc_orc_warlock : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1229,7 +1230,7 @@ struct npc_human_footman : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1332,7 +1333,7 @@ struct npc_orc_grunt : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1425,7 +1426,7 @@ struct npc_water_elemental : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1518,7 +1519,7 @@ struct npc_summoned_daemon : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1611,7 +1612,7 @@ struct npc_human_charger : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1704,7 +1705,7 @@ struct npc_orc_wolf : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1797,7 +1798,7 @@ struct npc_human_cleric : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }
@@ -1891,7 +1892,7 @@ struct npc_orc_necrolyte : public ChessPieceScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->HasAura(SPELL_CONTROL_PIECE))
+        if (pPlayer->Auras().HasAura(SPELL_RECENTLY_IN_GAME) || pCreature->Auras().HasAura(SPELL_CONTROL_PIECE))
         {
             return true;
         }

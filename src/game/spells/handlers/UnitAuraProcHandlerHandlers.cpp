@@ -39,11 +39,12 @@
 #include "spells/pipeline/Spell.h"
 #include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include <ctime>
 
 /// `Unit`'s own list and map types, so the bodies can name them unqualified.
-typedef Unit::AuraList AuraList;
-typedef Unit::SpellAuraHolderMap SpellAuraHolderMap;
+typedef UnitAuras::AuraList AuraList;
+typedef UnitAuras::SpellAuraHolderMap SpellAuraHolderMap;
 
 /// 18765, 35429: Sweeping Strikes: triggers 26654 on a random enemy in melee range other than the victim; fails when
 /// the proc spell is 26654 or no such enemy is found
@@ -82,7 +83,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric24658(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     // Need remove one 24659 aura
-    ctx.unit->RemoveAuraHolderFromStack(24659);
+    ctx.unit->Auras().RemoveAuraHolderFromStack(24659);
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
 // Restless Strength
 }
@@ -91,7 +92,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric24658(DummyA
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric24661(DummyAuraProcContext& ctx)
 {
     // Need remove one 24662 aura
-    ctx.unit->RemoveAuraHolderFromStack(24662);
+    ctx.unit->Auras().RemoveAuraHolderFromStack(24662);
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
 // Adaptive Warding (Frostfire Regalia set)
 }
@@ -106,7 +107,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric28764(DummyA
 
     // find Mage Armor
     bool found = false;
-    AuraList const& mRegenInterrupt = ctx.unit->GetAurasByType(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
+    AuraList const& mRegenInterrupt = ctx.unit->Auras().GetAurasByType(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
     for (AuraList::const_iterator iter = mRegenInterrupt.begin(); iter != mRegenInterrupt.end(); ++iter)
     {
         if (SpellEntry const* iterSpellProto = (*iter)->GetSpellProto())
@@ -195,12 +196,12 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric31871(DummyA
     }
 
     // Remove any stun effect on target
-    SpellAuraHolderMap& Auras = ctx.pVictim->GetSpellAuraHolderMap();
+    SpellAuraHolderMap& Auras = ctx.pVictim->Auras().GetSpellAuraHolderMap();
     for (SpellAuraHolderMap::const_iterator iter = Auras.begin(); iter != Auras.end();)
     {
         if (iter->second->HasMechanic(MECHANIC_STUN))
         {
-            ctx.pVictim->RemoveAurasDueToSpell(iter->second->GetId());
+            ctx.pVictim->Auras().RemoveAurasDueToSpell(iter->second->GetId());
             iter = Auras.begin();
         }
         else
@@ -508,7 +509,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric58914(DummyA
     // also decrease owner buff stack
     if (Unit* owner = ctx.unit->GetOwner())
     {
-        owner->RemoveAuraHolderFromStack(34027);
+        owner->Auras().RemoveAuraHolderFromStack(34027);
     }
 
     // Remove only single aura from stack
@@ -581,7 +582,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric71903(DummyA
 
     ctx.triggered_spell_id = 71905;             // Soul Fragment
 
-    SpellAuraHolder* aurHolder = ctx.unit->GetSpellAuraHolder(ctx.triggered_spell_id);
+    SpellAuraHolder* aurHolder = ctx.unit->Auras().GetSpellAuraHolder(ctx.triggered_spell_id);
 
     // will added first to stack
     if (!aurHolder)
@@ -596,7 +597,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric71903(DummyA
     // full stack
     else if (aurHolder->GetStackAmount() + 1 >= aurHolder->GetSpellProto()->GetStackAmount())
     {
-        ctx.unit->RemoveAurasDueToSpell(ctx.triggered_spell_id);
+        ctx.unit->Auras().RemoveAurasDueToSpell(ctx.triggered_spell_id);
         ctx.unit->CastSpell(ctx.unit, 71904, true);       // Chaos Bane
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }
@@ -1090,8 +1091,8 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin53651(DummyA
 
     // find caster main aura at beacon
     Aura* dummy = NULL;
-    Unit::AuraList const& baa = beacon->GetAurasByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
-    for (Unit::AuraList::const_iterator i = baa.begin(); i != baa.end(); ++i)
+    UnitAuras::AuraList const& baa = beacon->Auras().GetAurasByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    for (UnitAuras::AuraList::const_iterator i = baa.begin(); i != baa.end(); ++i)
     {
         if ((*i)->GetId() == 53563 && (*i)->GetCasterGuid() == ctx.pVictim->GetObjectGuid())
         {
@@ -1132,7 +1133,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin53736(DummyA
 
     // Add 5-stack effect from Blood Corruption
     uint32 stacks = 0;
-    AuraList const& auras = ctx.target->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
+    AuraList const& auras = ctx.target->Auras().GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
     for (AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
     {
         if (((*itr)->GetId() == 53742) && (*itr)->GetCasterGuid() == ctx.unit->GetObjectGuid())
@@ -1216,10 +1217,10 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin71406(DummyA
     }
     uint32 maxStack = mote->GetStackAmount() - (ctx.dummySpell->ID == 71545 ? 1 : 0);
 
-    SpellAuraHolder* aurHolder = ctx.unit->GetSpellAuraHolder(71432);
+    SpellAuraHolder* aurHolder = ctx.unit->Auras().GetSpellAuraHolder(71432);
     if (aurHolder && uint32(aurHolder->GetStackAmount() + 1) >= maxStack)
     {
-        ctx.unit->RemoveAurasDueToSpell(71432);       // Mote of Anger
+        ctx.unit->Auras().RemoveAurasDueToSpell(71432);       // Mote of Anger
 
         // Manifest Anger (main hand/off hand)
         ctx.unit->CastSpell(ctx.pVictim, !ctx.unit->haveOffhandWeapon() || roll_chance_i(50) ? 71433 : 71434, true);
@@ -1295,7 +1296,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin76669(DummyA
     int32 cap = int32(ctx.unit->GetMaxHealth() * 33 / 100);
 
     // Stack with existing 86273 aura from this caster on target
-    if (SpellAuraHolder* existing = ctx.pVictim->GetSpellAuraHolder(86273, ctx.unit->GetObjectGuid()))
+    if (SpellAuraHolder* existing = ctx.pVictim->Auras().GetSpellAuraHolder(86273, ctx.unit->GetObjectGuid()))
     {
         if (Aura* eff = existing->GetAuraByEffectIndex(EFFECT_INDEX_0))
         {
@@ -1691,7 +1692,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
 
     // This spell doesn't stack, but refreshes duration. So we receive current bonuses to minus them later.
     int32 curBonus = 0;
-    if (Aura* aur = owner->GetAura(48090, EFFECT_INDEX_0))
+    if (Aura* aur = owner->Auras().GetAura(48090, EFFECT_INDEX_0))
     {
         curBonus = aur->GetModifier()->m_amount;
     }
@@ -1702,7 +1703,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
     }
 
     // percent stored in owner talent dummy
-    AuraList const& dummyAuras = owner->GetAurasByType(SPELL_AURA_DUMMY);
+    AuraList const& dummyAuras = owner->Auras().GetAurasByType(SPELL_AURA_DUMMY);
     for (AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
     {
         if ((*i)->GetSpellProto()->SpellIconID == 3220)

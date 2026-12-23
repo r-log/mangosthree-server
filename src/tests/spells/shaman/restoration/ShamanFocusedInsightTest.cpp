@@ -120,7 +120,7 @@ TEST(ShamanFocusedInsight_TheRowLeavesACasterWithNoRankAlone)
         SpellEntry const& spell = SpellRow(storage, shock);
         AfterCastContext ctx(caster, spell, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(shock, ctx).IsContinue());
-        CHECK(caster.GetSpellAuraHolderMap().empty());
+        CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
     }
 }
 
@@ -172,5 +172,5 @@ TEST(ShamanFocusedInsight_ATriggeredShockGrantsNothing)
     SpellEntry const& flame = SpellRow(storage, FLAME_SHOCK);
     AfterCastContext ctx(caster, flame, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0, NULL, true);
     CHECK(registry.Dispatch<AfterCastHook>(FLAME_SHOCK, ctx).IsContinue());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -34,6 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -89,7 +90,7 @@ struct boss_baroness_anastari : public CreatureScript
                 if (m_uiPossessEndTimer <= uiDiff)
                 {
                     // If aura has expired, return to fight
-                    if (!m_creature->HasAura(SPELL_POSSESS_INV))
+                    if (!m_creature->Auras().HasAura(SPELL_POSSESS_INV))
                     {
                         m_uiPossessEndTimer = 0;
                         return;
@@ -99,7 +100,7 @@ struct boss_baroness_anastari : public CreatureScript
                     Player* pPlayer = m_creature->GetMap()->GetPlayer(m_possessedPlayer);
                     if (!pPlayer || !pPlayer->IsAlive())
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_POSSESS_INV);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_POSSESS_INV);
                         m_uiPossessEndTimer = 0;
                         return;
                     }
@@ -107,9 +108,9 @@ struct boss_baroness_anastari : public CreatureScript
                     // If possessed player has less than 50% health
                     if (pPlayer->GetHealth() <= pPlayer->GetMaxHealth() * .5f)
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_POSSESS_INV);
-                        pPlayer->RemoveAurasDueToSpell(SPELL_POSSESSED);
-                        pPlayer->RemoveAurasDueToSpell(SPELL_POSSESS);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_POSSESS_INV);
+                        pPlayer->Auras().RemoveAurasDueToSpell(SPELL_POSSESSED);
+                        pPlayer->Auras().RemoveAurasDueToSpell(SPELL_POSSESS);
                         m_uiPossessEndTimer = 0;
                         return;
                     }

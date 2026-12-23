@@ -222,8 +222,8 @@ void Aura::HandleModCharm(bool apply, bool Real)
         }
 
         // is it really need after spell check checks?
-        target->RemoveSpellsCausingAura(SPELL_AURA_MOD_CHARM, GetHolder());
-        target->RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS, GetHolder());
+        target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_CHARM, GetHolder());
+        target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS, GetHolder());
 
         target->SetCharmerGuid(GetCasterGuid());
         target->setFaction(caster->getFaction());
@@ -402,7 +402,7 @@ void Aura::HandleAuraModDisarm(bool apply, bool Real)
 
     Unit* target = GetTarget();
 
-    if (!apply && target->HasAuraType(GetModifier()->m_auraname))
+    if (!apply && target->Auras().HasAuraType(GetModifier()->m_auraname))
     {
         return;
     }
@@ -484,7 +484,7 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
         // Frost stun aura -> freeze/unfreeze target
         if (GetSpellSchoolMask(GetSpellProto()) & SPELL_SCHOOL_MASK_FROST)
         {
-            target->ModifyAuraState(AURA_STATE_FROZEN, apply);
+            target->Auras().ModifyAuraState(AURA_STATE_FROZEN, apply);
         }
 
         // A client-driven unit's word is what its client last sent, and only a client resends
@@ -534,8 +534,8 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
             bool found_another = false;
             for (AuraType const* itr = &frozenAuraTypes[0]; *itr != SPELL_AURA_NONE; ++itr)
             {
-                Unit::AuraList const& auras = target->GetAurasByType(*itr);
-                for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+                UnitAuras::AuraList const& auras = target->Auras().GetAurasByType(*itr);
+                for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
                 {
                     if (GetSpellSchoolMask((*i)->GetSpellProto()) & SPELL_SCHOOL_MASK_FROST)
                     {
@@ -551,13 +551,13 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
 
             if (!found_another)
             {
-                target->ModifyAuraState(AURA_STATE_FROZEN, apply);
+                target->Auras().ModifyAuraState(AURA_STATE_FROZEN, apply);
             }
         }
 
         // Real remove called after current aura remove from lists; the client flag is still
         // per-aura-type: only drop it when no other SPELL_AURA_MOD_STUN aura remains.
-        if (!target->HasAuraType(SPELL_AURA_MOD_STUN))
+        if (!target->Auras().HasAuraType(SPELL_AURA_MOD_STUN))
         {
             target->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED);
         }
@@ -567,7 +567,7 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
         // I1: master returned here while another MOD_STUN aura remained, skipping the victim
         // restore and the Wyvern Sting follow-up below; the per-source Uninhibit above must run
         // on every removal, but this tail stays gated exactly as master gated it.
-        if (!target->HasAuraType(SPELL_AURA_MOD_STUN))
+        if (!target->Auras().HasAuraType(SPELL_AURA_MOD_STUN))
         {
             if (!target->GetMotionMaster()->Inhibited(Motion::Inhibition::Rooted))        // prevent allow move if have also root effect
             {
@@ -623,7 +623,7 @@ void Aura::HandleModStealth(bool apply, bool Real)
     if (apply)
     {
         // drop flag at stealth in bg
-        target->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
+        target->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
 
         // only at real aura add
         if (Real)
@@ -643,15 +643,15 @@ void Aura::HandleModStealth(bool apply, bool Real)
             }
 
             // apply full stealth period bonuses only at first stealth aura in stack
-            if (target->GetAurasByType(SPELL_AURA_MOD_STEALTH).size() <= 1)
+            if (target->Auras().GetAurasByType(SPELL_AURA_MOD_STEALTH).size() <= 1)
             {
-                Unit::AuraList const& mDummyAuras = target->GetAurasByType(SPELL_AURA_DUMMY);
-                for (Unit::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
+                UnitAuras::AuraList const& mDummyAuras = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                for (UnitAuras::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
                 {
                     // Master of Subtlety
                     if ((*i)->GetSpellProto()->SpellIconID == 2114)
                     {
-                        target->RemoveAurasDueToSpell(31666);
+                        target->Auras().RemoveAurasDueToSpell(31666);
                         int32 bp = (*i)->GetModifier()->m_amount;
                         target->CastCustomSpell(target, 31665, &bp, NULL, NULL, true);
                     }
@@ -667,7 +667,7 @@ void Aura::HandleModStealth(bool apply, bool Real)
     else
     {
         // only at real aura remove of _last_ SPELL_AURA_MOD_STEALTH
-        if (Real && !target->HasAuraType(SPELL_AURA_MOD_STEALTH))
+        if (Real && !target->Auras().HasAuraType(SPELL_AURA_MOD_STEALTH))
         {
             // if no GM invisibility
             if (target->GetVisibility() != VISIBILITY_OFF)
@@ -680,7 +680,7 @@ void Aura::HandleModStealth(bool apply, bool Real)
                 }
 
                 // restore invisibility if any
-                if (target->HasAuraType(SPELL_AURA_MOD_INVISIBILITY))
+                if (target->Auras().HasAuraType(SPELL_AURA_MOD_INVISIBILITY))
                 {
                     target->SetVisibility(VISIBILITY_GROUP_NO_DETECT);
                     target->SetVisibility(VISIBILITY_GROUP_INVISIBILITY);
@@ -692,8 +692,8 @@ void Aura::HandleModStealth(bool apply, bool Real)
             }
 
             // apply delayed talent bonus remover at last stealth aura remove
-            Unit::AuraList const& mDummyAuras = target->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
+            UnitAuras::AuraList const& mDummyAuras = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
             {
                 // Master of Subtlety
                 if ((*i)->GetSpellProto()->SpellIconID == 2114)
@@ -703,7 +703,7 @@ void Aura::HandleModStealth(bool apply, bool Real)
                 // Overkill
                 else if ((*i)->GetId() == 58426 && classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000400000))
                 {
-                    if (SpellAuraHolder* holder = target->GetSpellAuraHolder(58427))
+                    if (SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(58427))
                     {
                         holder->SetAuraMaxDuration(20 * IN_MILLISECONDS);
                         holder->RefreshHolder();
@@ -728,7 +728,7 @@ void Aura::HandleInvisibility(bool apply, bool Real)
     {
         target->m_invisibilityMask |= (1 << m_modifier.m_miscvalue);
 
-        target->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
+        target->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
 
         // apply glow vision
         if (Real && target->GetTypeId() == TYPEID_PLAYER)
@@ -748,8 +748,8 @@ void Aura::HandleInvisibility(bool apply, bool Real)
     {
         // recalculate value at modifier remove (current aura already removed)
         target->m_invisibilityMask = 0;
-        Unit::AuraList const& auras = target->GetAurasByType(SPELL_AURA_MOD_INVISIBILITY);
-        for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+        UnitAuras::AuraList const& auras = target->Auras().GetAurasByType(SPELL_AURA_MOD_INVISIBILITY);
+        for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
             target->m_invisibilityMask |= (1 << (*itr)->GetModifier()->m_miscvalue);
         }
@@ -767,7 +767,7 @@ void Aura::HandleInvisibility(bool apply, bool Real)
             if (target->GetVisibility() != VISIBILITY_OFF)
             {
                 // if have stealth aura then already have stealth visibility
-                if (!target->HasAuraType(SPELL_AURA_MOD_STEALTH))
+                if (!target->Auras().HasAuraType(SPELL_AURA_MOD_STEALTH))
                 {
                     target->SetVisibility(VISIBILITY_ON);
                 }
@@ -799,8 +799,8 @@ void Aura::HandleInvisibilityDetect(bool apply, bool Real)
     {
         // recalculate value at modifier remove (current aura already removed)
         target->m_detectInvisibilityMask = 0;
-        Unit::AuraList const& auras = target->GetAurasByType(SPELL_AURA_MOD_INVISIBILITY_DETECTION);
-        for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+        UnitAuras::AuraList const& auras = target->Auras().GetAurasByType(SPELL_AURA_MOD_INVISIBILITY_DETECTION);
+        for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
             target->m_detectInvisibilityMask |= (1 << (*itr)->GetModifier()->m_miscvalue);
         }
@@ -871,7 +871,7 @@ void Aura::HandleAuraModRoot(bool apply, bool Real)
         // Frost root aura -> freeze/unfreeze target
         if (GetSpellSchoolMask(GetSpellProto()) & SPELL_SCHOOL_MASK_FROST)
         {
-            target->ModifyAuraState(AURA_STATE_FROZEN, apply);
+            target->Auras().ModifyAuraState(AURA_STATE_FROZEN, apply);
         }
 
         target->SetTargetGuid(ObjectGuid());
@@ -906,8 +906,8 @@ void Aura::HandleAuraModRoot(bool apply, bool Real)
             bool found_another = false;
             for (AuraType const* itr = &frozenAuraTypes[0]; *itr != SPELL_AURA_NONE; ++itr)
             {
-                Unit::AuraList const& auras = target->GetAurasByType(*itr);
-                for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+                UnitAuras::AuraList const& auras = target->Auras().GetAurasByType(*itr);
+                for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
                 {
                     if (GetSpellSchoolMask((*i)->GetSpellProto()) & SPELL_SCHOOL_MASK_FROST)
                     {
@@ -923,7 +923,7 @@ void Aura::HandleAuraModRoot(bool apply, bool Real)
 
             if (!found_another)
             {
-                target->ModifyAuraState(AURA_STATE_FROZEN, apply);
+                target->Auras().ModifyAuraState(AURA_STATE_FROZEN, apply);
             }
         }
 
@@ -968,7 +968,7 @@ void Aura::HandleAuraModSilence(bool apply, bool Real)
     else
     {
         // Real remove called after current aura remove from lists, check if other similar auras active
-        if (target->HasAuraType(SPELL_AURA_MOD_SILENCE))
+        if (target->Auras().HasAuraType(SPELL_AURA_MOD_SILENCE))
         {
             return;
         }
@@ -1169,7 +1169,7 @@ void Aura::HandleAuraModIncreaseMountedSpeed(bool apply, bool Real)
     target->UpdateSpeed(MOVE_RUN, true);
 
     // Festive Holiday Mount
-    if (apply && GetSpellProto()->SpellIconID != 1794 && target->HasAura(62061))
+    if (apply && GetSpellProto()->SpellIconID != 1794 && target->Auras().HasAura(62061))
     {
         // Reindeer Transformation
         target->CastSpell(target, 25860, true, NULL, this);
@@ -1194,17 +1194,17 @@ void Aura::HandleAuraModIncreaseFlightSpeed(bool apply, bool Real)
         // Players on flying mounts must be immune to polymorph
         if (target->GetTypeId() == TYPEID_PLAYER)
         {
-            target->ApplySpellImmune(GetId(), IMMUNITY_MECHANIC, MECHANIC_POLYMORPH, apply);
+            target->Auras().ApplySpellImmune(GetId(), IMMUNITY_MECHANIC, MECHANIC_POLYMORPH, apply);
         }
 
         // Dragonmaw Illusion (overwrite mount model, mounted aura already applied)
-        if (apply && target->HasAura(42016, EFFECT_INDEX_0) && target->GetMountID())
+        if (apply && target->Auras().HasAura(42016, EFFECT_INDEX_0) && target->GetMountID())
         {
             target->SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 16314);
         }
 
         // Festive Holiday Mount
-        if (apply && GetSpellProto()->SpellIconID != 1794 && target->HasAura(62061))
+        if (apply && GetSpellProto()->SpellIconID != 1794 && target->Auras().HasAura(62061))
             // Reindeer Transformation
             target->CastSpell(target, 25860, true, NULL, this);
     }
@@ -1282,7 +1282,7 @@ void Aura::HandleAuraModDecreaseSpeed(bool apply, bool Real)
         // Gronn Lord's Grasp, becomes stoned
         if (GetId() == 33572)
         {
-            if (GetStackAmount() >= 5 && !target->HasAura(33652))
+            if (GetStackAmount() >= 5 && !target->Auras().HasAura(33652))
             {
                 target->CastSpell(target, 33652, true);
             }
@@ -1341,10 +1341,10 @@ void Aura::HandleModMechanicImmunity(bool apply, bool /*Real*/)
             mechanic = IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK;
         }
 
-        target->RemoveAurasAtMechanicImmunity(mechanic, GetId());
+        target->Auras().RemoveAurasAtMechanicImmunity(mechanic, GetId());
     }
 
-    target->ApplySpellImmune(GetId(), IMMUNITY_MECHANIC, misc, apply);
+    target->Auras().ApplySpellImmune(GetId(), IMMUNITY_MECHANIC, misc, apply);
 
     // Bestial Wrath
     if (GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_HUNTER && GetSpellProto()->SpellIconID == 1680)
@@ -1353,8 +1353,8 @@ void Aura::HandleModMechanicImmunity(bool apply, bool /*Real*/)
         if (Unit* owner = target->GetOwner())
         {
             // Search talent The Beast Within
-            Unit::AuraList const& dummyAuras = owner->GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-            for (Unit::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
+            UnitAuras::AuraList const& dummyAuras = owner->Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+            for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
             {
                 if ((*i)->GetSpellProto()->SpellIconID == 2229)
                 {
@@ -1364,7 +1364,7 @@ void Aura::HandleModMechanicImmunity(bool apply, bool /*Real*/)
                     }
                     else
                     {
-                        owner->RemoveAurasDueToSpell(34471);
+                        owner->Auras().RemoveAurasDueToSpell(34471);
                     }
                     break;
                 }
@@ -1390,7 +1390,7 @@ void Aura::HandleModMechanicImmunityMask(bool apply, bool /*Real*/)
 
     if (apply && GetSpellProto()->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY))
     {
-        GetTarget()->RemoveAurasAtMechanicImmunity(mechanic, GetId());
+        GetTarget()->Auras().RemoveAurasAtMechanicImmunity(mechanic, GetId());
     }
 
     // check implemented in Unit::IsImmuneToSpell and Unit::IsImmuneToSpellEffect
@@ -1416,7 +1416,7 @@ void Aura::HandleAuraModEffectImmunity(bool apply, bool /*Real*/)
         }
     }
 
-    target->ApplySpellImmune(GetId(), IMMUNITY_EFFECT, m_modifier.m_miscvalue, apply);
+    target->Auras().ApplySpellImmune(GetId(), IMMUNITY_EFFECT, m_modifier.m_miscvalue, apply);
 }
 
 /**
@@ -1429,12 +1429,12 @@ void Aura::HandleAuraModStateImmunity(bool apply, bool Real)
 {
     if (apply && Real && GetSpellProto()->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY))
     {
-        Unit::AuraList const& auraList = GetTarget()->GetAurasByType(AuraType(m_modifier.m_miscvalue));
-        for (Unit::AuraList::const_iterator itr = auraList.begin(); itr != auraList.end();)
+        UnitAuras::AuraList const& auraList = GetTarget()->Auras().GetAurasByType(AuraType(m_modifier.m_miscvalue));
+        for (UnitAuras::AuraList::const_iterator itr = auraList.begin(); itr != auraList.end();)
         {
             if (auraList.front() != this)                   // skip itself aura (it already added)
             {
-                GetTarget()->RemoveAurasDueToSpell(auraList.front()->GetId());
+                GetTarget()->Auras().RemoveAurasDueToSpell(auraList.front()->GetId());
                 itr = auraList.begin();
             }
             else
@@ -1444,7 +1444,7 @@ void Aura::HandleAuraModStateImmunity(bool apply, bool Real)
         }
     }
 
-    GetTarget()->ApplySpellImmune(GetId(), IMMUNITY_STATE, m_modifier.m_miscvalue, apply);
+    GetTarget()->Auras().ApplySpellImmune(GetId(), IMMUNITY_STATE, m_modifier.m_miscvalue, apply);
 }
 
 /**
@@ -1456,12 +1456,12 @@ void Aura::HandleAuraModStateImmunity(bool apply, bool Real)
 void Aura::HandleAuraModSchoolImmunity(bool apply, bool Real)
 {
     Unit* target = GetTarget();
-    target->ApplySpellImmune(GetId(), IMMUNITY_SCHOOL, m_modifier.m_miscvalue, apply);
+    target->Auras().ApplySpellImmune(GetId(), IMMUNITY_SCHOOL, m_modifier.m_miscvalue, apply);
 
     // remove all flag auras (they are positive, but they must be removed when you are immune)
     if (GetSpellProto()->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY) && GetSpellProto()->HasAttribute(SPELL_ATTR_EX2_DAMAGE_REDUCED_SHIELD))
     {
-        target->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
+        target->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
     }
 
     // TODO: optimalize this cycle - use RemoveAurasWithInterruptFlags call or something else
@@ -1470,8 +1470,8 @@ void Aura::HandleAuraModSchoolImmunity(bool apply, bool Real)
             && IsPositiveSpell(GetId()))                    // Only positive immunity removes auras
     {
         uint32 school_mask = m_modifier.m_miscvalue;
-        Unit::SpellAuraHolderMap& Auras = target->GetSpellAuraHolderMap();
-        for (Unit::SpellAuraHolderMap::iterator iter = Auras.begin(), next; iter != Auras.end(); iter = next)
+        UnitAuras::SpellAuraHolderMap& Auras = target->Auras().GetSpellAuraHolderMap();
+        for (UnitAuras::SpellAuraHolderMap::iterator iter = Auras.begin(), next; iter != Auras.end(); iter = next)
         {
             next = iter;
             ++next;
@@ -1481,7 +1481,7 @@ void Aura::HandleAuraModSchoolImmunity(bool apply, bool Real)
                     && !iter->second->IsPositive()          // Don't remove positive spells
                     && spell->ID != GetId())                // Don't remove self
             {
-                target->RemoveAurasDueToSpell(spell->ID);
+                target->Auras().RemoveAurasDueToSpell(spell->ID);
                 if (Auras.empty())
                 {
                     break;
@@ -1514,7 +1514,7 @@ void Aura::HandleAuraModSchoolImmunity(bool apply, bool Real)
  */
 void Aura::HandleAuraModDmgImmunity(bool apply, bool /*Real*/)
 {
-    GetTarget()->ApplySpellImmune(GetId(), IMMUNITY_DAMAGE, m_modifier.m_miscvalue, apply);
+    GetTarget()->Auras().ApplySpellImmune(GetId(), IMMUNITY_DAMAGE, m_modifier.m_miscvalue, apply);
 }
 
 /**
@@ -1531,5 +1531,5 @@ void Aura::HandleAuraModDispelImmunity(bool apply, bool Real)
         return;
     }
 
-    GetTarget()->ApplySpellDispelImmunity(GetSpellProto(), DispelType(m_modifier.m_miscvalue), apply);
+    GetTarget()->Auras().ApplySpellDispelImmunity(GetSpellProto(), DispelType(m_modifier.m_miscvalue), apply);
 }

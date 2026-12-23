@@ -217,8 +217,8 @@ namespace Harness
             /// `withSurge` (the holder taken off first). Kept in `reads`: `putTrance` and `putSurge`, held right after.
             void PutBuffs(Player& p, bool withSurge, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kBattleTranceBuff);
-                p.RemoveAurasDueToSpell(kBloodsurgeBuff);
+                p.Auras().RemoveAurasDueToSpell(kBattleTranceBuff);
+                p.Auras().RemoveAurasDueToSpell(kBloodsurgeBuff);
                 PutAura(&p, kBattleTranceBuff, &p);
                 reads["putTrance"] = Holds(&p, kBattleTranceBuff);
                 if (withSurge)

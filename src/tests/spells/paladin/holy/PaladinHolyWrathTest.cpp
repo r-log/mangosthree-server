@@ -64,7 +64,7 @@ namespace
     /// Puts a holder of `spellId` that holds nothing in `unit`'s holder map, the way an aura he holds stands there.
     void HoldAura(Unit& unit, uint32 spellId, HolderStorage& storage)
     {
-        unit.GetSpellAuraHolderMap().insert(std::make_pair(spellId, &EmptyHolder(storage)));
+        unit.Auras().GetSpellAuraHolderMap().insert(std::make_pair(spellId, &EmptyHolder(storage)));
     }
 
     /// Whether Holy Wrath's pre-hit row keeps the stun (the second effect) on a unit of `type` hit by `paladin`.

@@ -38,6 +38,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "zulaman.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_forest_frog
@@ -207,9 +208,9 @@ struct npc_harrison_jones_za : public CreatureScript
                 SetEscortPaused(bool(data));
 
                 // Stop banging gong if still
-                if (m_pInstance && m_pInstance->GetData(TYPE_EVENT_RUN) == SPECIAL && m_creature->HasAura(SPELL_BANGING_THE_GONG))
+                if (m_pInstance && m_pInstance->GetData(TYPE_EVENT_RUN) == SPECIAL && m_creature->Auras().HasAura(SPELL_BANGING_THE_GONG))
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_BANGING_THE_GONG);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_BANGING_THE_GONG);
                 }
             }
         }

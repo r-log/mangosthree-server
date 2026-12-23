@@ -39,7 +39,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <iterator>
@@ -84,13 +84,13 @@ namespace
             // Files `aura` in the list of his ignore-unit-state auras, as Unit::AddAuraToModList files it.
             void HoldIgnoreAura(Aura* aura)
             {
-                m_auras->ByType(SPELL_AURA_IGNORE_UNIT_STATE).push_back(aura);
+                Auras().ByType(SPELL_AURA_IGNORE_UNIT_STATE).push_back(aura);
             }
 
             // The list of his ignore-unit-state auras empties, so that the test deletes the auras with their holders.
             void ForgetIgnoreAuras()
             {
-                m_auras->ByType(SPELL_AURA_IGNORE_UNIT_STATE).clear();
+                Auras().ByType(SPELL_AURA_IGNORE_UNIT_STATE).clear();
             }
     };
 
@@ -226,13 +226,13 @@ TEST(PaladinAvengingWrath_TheRowsAnswerContinueForEveryPaladinAndNothingLandsWit
         AuraRemoveContext removed(*paladin, paladin, SpellRow(row, kAvengingWrath), AuraHandle(holder),
                                   AURA_REMOVE_BY_EXPIRE);
         CHECK(registry.Dispatch<AuraRemoveHook>(kAvengingWrath, removed).IsContinue());
-        CHECK(paladin->GetSpellAuraHolderMap().empty());
+        CHECK(paladin->Auras().GetSpellAuraHolderMap().empty());
     }
 
     // An aura of a caster that cannot be found: the apply row has no paladin to read and does nothing.
     AuraApplyContext orphan(none, NULL, SpellRow(row, kAvengingWrath), AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(kAvengingWrath, orphan).IsContinue());
-    CHECK(none.GetSpellAuraHolderMap().empty());
+    CHECK(none.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PaladinAvengingWrath_AnIgnoreStateAuraOfMisc127StandsForEveryStateAndTheOthersForTheirOwn)
@@ -270,10 +270,10 @@ TEST(PaladinAvengingWrath_AnIgnoreStateAuraOfMisc127StandsForEveryStateAndTheOth
         {
             bool const own = int32(state) == kAuraMiscs[i];
             bool const every = kAuraMiscs[i] == 127;
-            CHECK_EQ(units[i]->IsIgnoreUnitState(asked, state), own || every);
+            CHECK_EQ(units[i]->Auras().IsIgnoreUnitState(asked, state), own || every);
 
             // A spell of the family their mask does not reach is ignored for no state by any of them.
-            CHECK(!units[i]->IsIgnoreUnitState(other, state));
+            CHECK(!units[i]->Auras().IsIgnoreUnitState(other, state));
         }
     }
 
@@ -281,7 +281,7 @@ TEST(PaladinAvengingWrath_AnIgnoreStateAuraOfMisc127StandsForEveryStateAndTheOth
     KnowingCreature bare(15);
     for (IgnoreUnitState state : kStates)
     {
-        CHECK(!bare.IsIgnoreUnitState(asked, state));
+        CHECK(!bare.Auras().IsIgnoreUnitState(asked, state));
     }
 
     for (size_t i = 0; i < 4; ++i)

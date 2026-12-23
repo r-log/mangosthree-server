@@ -124,8 +124,8 @@ namespace
         {
             return false;
         }
-        Unit::SpellAuraHolderConstBounds bounds = unit->GetSpellAuraHolderBounds(spellId);
-        for (Unit::SpellAuraHolderMap::const_iterator iter = bounds.first; iter != bounds.second; ++iter)
+        UnitAuras::SpellAuraHolderConstBounds bounds = unit->Auras().GetSpellAuraHolderBounds(spellId);
+        for (UnitAuras::SpellAuraHolderMap::const_iterator iter = bounds.first; iter != bounds.second; ++iter)
         {
             if (iter->second == holder)
             {
@@ -213,7 +213,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     // armor-ignoring aura the hit puts on does not reach the hit's own blow (reckoned below)
     Unit* const hitUnit = missInfo == SPELL_MISS_NONE ? unit
                         : (missInfo == SPELL_MISS_REFLECT && target->reflectResult == SPELL_MISS_NONE ? m_caster : NULL);
-    bool const heldBefore = hitUnit && real_caster && hitUnit->GetSpellAuraHolder(m_spellInfo->ID, real_caster->GetObjectGuid());
+    bool const heldBefore = hitUnit && real_caster && hitUnit->Auras().GetSpellAuraHolder(m_spellInfo->ID, real_caster->GetObjectGuid());
 
     if (missInfo == SPELL_MISS_NONE)                        // In case spell hit target, do all effect on that target
     {
@@ -277,7 +277,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
         if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
         {
-            caster->ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, wholeHeal, m_attackType, m_spellInfo);
+            caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, wholeHeal, m_attackType, m_spellInfo);
         }
 
         int32 gain = caster->DealHeal(unitTarget, addhealth, m_spellInfo, crit, absorb);
@@ -331,7 +331,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
         if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
         {
-            caster->ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim,
+            caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim,
                                        procEx, damageInfo.damage, m_attackType, m_spellInfo, damageInfo.absorb);
         }
 
@@ -355,8 +355,8 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         if (classOpt && classOpt->SpellClassSet == SPELLFAMILY_DEATHKNIGHT && classOpt->SpellClassMask & UI64LIT(0x0800000000000000))
         {
             uint32 count = 0;
-            Unit::SpellAuraHolderMap const& auras = unitTarget->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+            UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
             {
                 if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE &&
                     itr->second->GetCasterGuid() == caster->GetObjectGuid())
@@ -382,7 +382,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
         if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
         {
-            caster->ProcDamageAndSpell(unit, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, 0, m_attackType, m_spellInfo);
+            caster->Auras().ProcDamageAndSpell(unit, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, 0, m_attackType, m_spellInfo);
         }
     }
 
@@ -420,8 +420,8 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     if (m_spellAuraHolder)
     {
         Unit* const holderUnit = missInfo == SPELL_MISS_REFLECT ? m_caster : unit;
-        Unit::SpellAuraHolderBounds bounds = holderUnit->GetSpellAuraHolderBounds(m_spellInfo->ID);
-        for (Unit::SpellAuraHolderMap::iterator iter = bounds.first; iter != bounds.second; ++iter)
+        UnitAuras::SpellAuraHolderBounds bounds = holderUnit->Auras().GetSpellAuraHolderBounds(m_spellInfo->ID);
+        for (UnitAuras::SpellAuraHolderMap::iterator iter = bounds.first; iter != bounds.second; ++iter)
         {
             if (iter->second == m_spellAuraHolder)
             {
@@ -450,7 +450,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
     // Recheck immune (only for delayed spells)
     float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
     if (speed && (
-                unit->IsImmunedToDamage(GetSpellSchoolMask(m_spellInfo)) ||
+                unit->Auras().IsImmunedToDamage(GetSpellSchoolMask(m_spellInfo)) ||
                 unit->IsImmuneToSpell(m_spellInfo, unit == realCaster)))
     {
         if (realCaster)
@@ -499,7 +499,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             // not break stealth by cast targeting
             if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH))
             {
-                unit->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             }
 
             // can cause back attack (if detected), stealth removed at Spell::cast if spell break it
@@ -509,11 +509,11 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 // use speedup check to avoid re-remove after above lines
                 if (m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH))
                 {
-                    unit->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                    unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
                 }
 
                 // caster can be detected but have stealth aura
-                m_caster->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
 
                 if (!unit->IsStandState() && !unit->Blocked(Motion::ReasonStunned))
                 {
@@ -566,20 +566,20 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
     // Get Data Needed for Diminishing Returns, some effects may have multiple auras, so this must be done on spell hit,
     // not aura add
     m_diminishGroup = GetDiminishingReturnsGroupForSpell(m_spellInfo, m_triggeredByAuraSpell);
-    m_diminishLevel = unit->GetDiminishing(m_diminishGroup);
+    m_diminishLevel = unit->Auras().GetDiminishing(m_diminishGroup);
     // Increase Diminishing on unit, current informations for actually casts will use values above
     if ((GetDiminishingReturnsGroupType(m_diminishGroup) == DRTYPE_PLAYER && unit->GetTypeId() == TYPEID_PLAYER) ||
         GetDiminishingReturnsGroupType(m_diminishGroup) == DRTYPE_ALL)
         {
-            unit->IncrDiminishing(m_diminishGroup);
+            unit->Auras().IncrDiminishing(m_diminishGroup);
         }
     // A spell that also counts in the shared group takes the deeper of the two levels, and raises both
     DiminishingGroup const sharedGroup =
         GetSharedDiminishingGroup(m_spellInfo, m_diminishGroup, unit->GetTypeId() == TYPEID_PLAYER);
     if (sharedGroup != DIMINISHING_NONE)
     {
-        m_diminishLevel = std::max(m_diminishLevel, unit->GetDiminishing(sharedGroup));
-        unit->IncrDiminishing(sharedGroup);
+        m_diminishLevel = std::max(m_diminishLevel, unit->Auras().GetDiminishing(sharedGroup));
+        unit->Auras().IncrDiminishing(sharedGroup);
     }
 
     // Apply additional spell effects to target
@@ -636,7 +636,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             if (duration > 0)
             {
                 int32 limitduration = GetDiminishingReturnsLimitDuration(m_diminishGroup, m_spellInfo);
-                unit->ApplyDiminishingToDuration(m_diminishGroup, duration, m_caster, m_diminishLevel, limitduration, m_spellFlags & SPELL_FLAG_REFLECTED);
+                unit->Auras().ApplyDiminishingToDuration(m_diminishGroup, duration, m_caster, m_diminishLevel, limitduration, m_spellFlags & SPELL_FLAG_REFLECTED);
 
                 // Fully diminished
                 if (duration == 0)
@@ -647,7 +647,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 }
             }
 
-            duration = unit->CalculateAuraDuration(m_spellInfo, effectMask, duration, m_caster, this);
+            duration = unit->Auras().CalculateAuraDuration(m_spellInfo, effectMask, duration, m_caster, this);
 
             if (duration != originalDuration)
             {
@@ -657,7 +657,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
             // a refused add has deleted the holder, merged it into the one the unit holds or queued it for deletion:
             // nothing is left to mark
-            if (!unit->AddSpellAuraHolder(m_spellAuraHolder))
+            if (!unit->Auras().AddSpellAuraHolder(m_spellAuraHolder))
             {
                 m_spellAuraHolder = NULL;
             }

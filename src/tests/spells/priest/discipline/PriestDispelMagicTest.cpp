@@ -48,7 +48,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -84,7 +84,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -98,7 +98,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -286,10 +286,10 @@ TEST(PriestDispelMagic_TheRowsLeaveTheCastAtHimselfAndTheEffectsTheyDoNotOwn)
         DummyEffectContext untargeted(priest, NULL, NULL, NULL, dispelMagic, EFFECT_INDEX_0, value, ObjectGuid(), NULL,
                                       word);
         CHECK(game.Dispatch<DummyEffectHook>(DISPEL_MAGIC_SPELL, untargeted).IsContinue());
-        CHECK(priest.HasAura(kMagicBuff));
+        CHECK(priest.Auras().HasAura(kMagicBuff));
         CHECK_EQ(word, int32(0));
-        priest.RemoveAurasDueToSpell(kMagicBuff);
-        priest.RemoveAurasDueToSpell(ABSOLUTION);
+        priest.Auras().RemoveAurasDueToSpell(kMagicBuff);
+        priest.Auras().RemoveAurasDueToSpell(ABSOLUTION);
     }
     ForgetRows();
 }
@@ -311,26 +311,26 @@ TEST(PriestDispelMagic_TheWatchCountsTheStacksTheUnitLostOfItsDispelTypes)
         CHECK_EQ(watch.Taken(), uint32(0));
 
         // The engine's dispel removal takes the magic debuff's stack: one.
-        unit.RemoveAuraHolderDueToSpellByDispel(kMagicDebuff, 1, unit.GetObjectGuid(), &unit);
-        CHECK(!unit.HasAura(kMagicDebuff));
+        unit.Auras().RemoveAuraHolderDueToSpellByDispel(kMagicDebuff, 1, unit.GetObjectGuid(), &unit);
+        CHECK(!unit.Auras().HasAura(kMagicDebuff));
         CHECK_EQ(watch.Taken(), uint32(1));
 
         // The poison and the holder of no dispel type leaving count nothing for a watch of magic.
-        unit.RemoveAurasDueToSpell(kPoison);
-        unit.RemoveAurasDueToSpell(kUndispellable);
+        unit.Auras().RemoveAurasDueToSpell(kPoison);
+        unit.Auras().RemoveAurasDueToSpell(kUndispellable);
         CHECK_EQ(watch.Taken(), uint32(1));
 
         // A holder is known by its spell and its caster, as a dispel names it: the debuff held again by the same
         // caster counts as kept, and the magic buff leaving counts its stack.
         Hold(kMagicDebuff, unit);
         CHECK_EQ(watch.Taken(), uint32(0));
-        unit.RemoveAurasDueToSpell(kMagicBuff);
+        unit.Auras().RemoveAurasDueToSpell(kMagicBuff);
         CHECK_EQ(watch.Taken(), uint32(1));
 
         // A holder put on after the watch was made counts nothing when it leaves.
         DispelWatch later(unit, magic);
         Hold(kMagicBuff, unit);
-        unit.RemoveAurasDueToSpell(kMagicBuff);
+        unit.Auras().RemoveAurasDueToSpell(kMagicBuff);
         CHECK_EQ(later.Taken(), uint32(0));
 
         // A watch of poison counts the poison; one of no type counts nothing; one of every type counts both.
@@ -338,8 +338,8 @@ TEST(PriestDispelMagic_TheWatchCountsTheStacksTheUnitLostOfItsDispelTypes)
         DispelWatch poison(unit, GetDispellMask(DISPEL_POISON));
         DispelWatch noType(unit, 0);
         DispelWatch everyType(unit, GetDispellMask(DISPEL_ALL));
-        unit.RemoveAurasDueToSpell(kPoison);
-        unit.RemoveAurasDueToSpell(kMagicDebuff);
+        unit.Auras().RemoveAurasDueToSpell(kPoison);
+        unit.Auras().RemoveAurasDueToSpell(kMagicDebuff);
         CHECK_EQ(poison.Taken(), uint32(1));
         CHECK_EQ(noType.Taken(), uint32(0));
         CHECK_EQ(everyType.Taken(), uint32(2));

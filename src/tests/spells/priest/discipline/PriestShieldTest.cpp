@@ -47,7 +47,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <vector>
@@ -70,10 +70,10 @@ namespace
             // filled are emptied.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 for (AuraType type : m_listedTypes)
                 {
-                    m_auras->ByType(type).clear();
+                    Auras().ByType(type).clear();
                 }
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
@@ -82,13 +82,13 @@ namespace
             // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
 
             // Puts `aura` in the list of `type`, so the unit's reads of that aura type read its amount.
             void ListAura(AuraType type, Aura* aura)
             {
-                m_auras->ByType(type).push_back(aura);
+                Auras().ByType(type).push_back(aura);
                 m_listedTypes.push_back(type);
             }
 
@@ -337,7 +337,7 @@ TEST(PriestShield_TheMasteryIsTheShieldDisciplineHoldersAmountAndNothingWithoutI
     CHECK_EQ(Priest::AbsorbMastery(caster), int32(0));
     HolderStorage storage;
     caster.HoldAura(77484, EmptyHolder(storage));
-    CHECK(caster.HasAura(77484));
+    CHECK(caster.Auras().HasAura(77484));
     CHECK_EQ(Priest::AbsorbMastery(caster), int32(0));
 }
 
@@ -387,9 +387,9 @@ TEST(PriestShield_TheScriptsChangeNothingAndLetTheBoostsRunOutsideTheirCase)
     }
 
     // Nothing was cast on him: his holder map holds the test's holder alone, and no aura reached him.
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(1));
-    CHECK(!priest.HasAura(47755));
-    CHECK(!priest.HasAura(63853));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(!priest.Auras().HasAura(47755));
+    CHECK(!priest.Auras().HasAura(63853));
 
     // The apply: before the stacking checks (`real` false) nothing is done, whoever the caster is; after them a caster
     // who cannot be found, and a caster who holds neither Glyph of Power Word: Shield (55672) nor Holy Walk (33333) or
@@ -416,7 +416,7 @@ TEST(PriestShield_TheScriptsChangeNothingAndLetTheBoostsRunOutsideTheirCase)
     SpellEntry const& creaturesShield = SpellRow(twentySevenRow, 27607);
     AuraApplyContext emptyGlyph(friendUnit, &priest, creaturesShield, AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(27607, emptyGlyph).IsContinue());
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
 
     // The pre-hit row answers Continue for each of the eight, so that the engine goes on to the unit's aura holder;
     // with no 6788 in the spell store its cast ends at the store, and nothing lands on either unit. The landing of
@@ -426,6 +426,6 @@ TEST(PriestShield_TheScriptsChangeNothingAndLetTheBoostsRunOutsideTheirCase)
         PreHitContext hit(priest, friendUnit, SpellRow(otherRow, spellId), NULL);
         CHECK(registry.Dispatch<PreHitHook>(spellId, hit).IsContinue());
     }
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(3));
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(3));
 }

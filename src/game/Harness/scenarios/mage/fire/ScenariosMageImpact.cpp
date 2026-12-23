@@ -180,12 +180,12 @@ namespace Harness
                 Creature* unit = Get(st.targets[camel]);
                 if (unit)
                 {
-                    found.stunned = unit->GetSpellAuraHolder(kImpactStun, st.player) != NULL;
+                    found.stunned = unit->Auras().GetSpellAuraHolder(kImpactStun, st.player) != NULL;
                     found.pyro = DotOf(unit, kPyroblast, st.player);
                     found.ignite = DotOf(unit, kIgniteDot, st.player);
                     for (uint32 spell : kHisSpells)
                     {
-                        if (unit->GetSpellAuraHolder(spell, st.player))
+                        if (unit->Auras().GetSpellAuraHolder(spell, st.player))
                         {
                             found.held.push_back(spell);
                         }
@@ -286,7 +286,7 @@ namespace Harness
         static DotRead DotOf(Unit* unit, uint32 spell, ObjectGuid const& caster)
         {
             DotRead dot;
-            SpellAuraHolder* holder = unit->GetSpellAuraHolder(spell, caster);
+            SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(spell, caster);
             for (uint32 e = 0; holder && e < MAX_EFFECT_INDEX; ++e)
             {
                 Aura* aura = holder->GetAuraByEffectIndex(SpellEffectIndex(e));

@@ -217,7 +217,7 @@ namespace Harness
                     CastChakra(reads, p, k, true);
                     reads["mendingBefore"] = MendingCharges(friendPlayer, p);
                     friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
-                    target->ProcDamageAndSpell(friendPlayer, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                    target->Auras().ProcDamageAndSpell(friendPlayer, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                                PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                PROC_EX_NORMAL_HIT, kHitDamage, BASE_ATTACK, NULL, 0);
                     reads["mendingAfter"] = MendingCharges(friendPlayer, p);
@@ -229,10 +229,10 @@ namespace Harness
                 {
                     CastChakra(reads, p, k, true);
                     PutAura(p, kPrecision);
-                    m_rec.Note(U(kPrecision) + " put on him: " + (p->HasAura(kPrecision) ? "held" : "not held") +
+                    m_rec.Note(U(kPrecision) + " put on him: " + (p->Auras().HasAura(kPrecision) ? "held" : "not held") +
                                "; he casts " + U(kSmite) + " at the Camel, triggered");
                     p->CastSpell(target, kSmite, true);
-                    p->RemoveAurasDueToSpell(kPrecision);
+                    p->Auras().RemoveAurasDueToSpell(kPrecision);
                 }
                 ReadStates(reads, p);
             }
@@ -364,7 +364,7 @@ namespace Harness
                 reads["sanctuaryRenew"] = DataValue(kSanctuaryRenew, EFFECT_INDEX_0);
                 reads["chastiseDamage"] = DataValue(kChastise, EFFECT_INDEX_0);
                 reads["renewData"] = renew ? int64(GetSpellDuration(renew)) : -1;
-                reads["revelations"] = p->HasAura(kRevelations) ? 1 : 0;
+                reads["revelations"] = p->Auras().HasAura(kRevelations) ? 1 : 0;
                 m_rec.Note(U(kChakra) + "'s charges " + Shown(reads["charges"]) + "; " + U(kSerenity) + "'s effect 0 " +
                            std::to_string(reads["serenityCrit"]) + "; " + U(kSanctuary) + "'s effects 0 and 1 " +
                            std::to_string(reads["sanctuaryHeal"]) + " and " + std::to_string(reads["circleCut"]) +
@@ -387,7 +387,7 @@ namespace Harness
                 }
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 CastAsHandler(p, kChakra, p, uint8(k + 1));
-                SpellAuraHolder* chakra = p->GetSpellAuraHolder(kChakra, p->GetObjectGuid());
+                SpellAuraHolder* chakra = p->Auras().GetSpellAuraHolder(kChakra, p->GetObjectGuid());
                 reads["chakraCast"] = chakra ? int64(chakra->GetAuraCharges()) : -1;
                 m_rec.Note("his " + U(kChakra) + " right after its cast: " +
                            (chakra ? U(uint32(chakra->GetAuraCharges())) + " charge(s)" : std::string("none")));
@@ -406,11 +406,11 @@ namespace Harness
             /// bits (`states`); noted.
             void ReadStates(std::map<std::string, int64>& reads, Player* p)
             {
-                reads["chakra"] = p->GetSpellAuraHolder(kChakra, p->GetObjectGuid()) ? 1 : 0;
+                reads["chakra"] = p->Auras().GetSpellAuraHolder(kChakra, p->GetObjectGuid()) ? 1 : 0;
                 int64 mask = 0;
                 for (size_t i = 0; i < sizeof(kStateAuras) / sizeof(kStateAuras[0]); ++i)
                 {
-                    if (p->HasAura(kStateAuras[i]))
+                    if (p->Auras().HasAura(kStateAuras[i]))
                     {
                         mask |= int64(1) << i;
                     }
@@ -452,21 +452,21 @@ namespace Harness
             /// The milliseconds his Renew on `unit` has left; -1 when it holds none of his.
             static int64 RenewLeft(Unit* unit, Player* p)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kRenew, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kRenew, p->GetObjectGuid());
                 return holder ? int64(holder->GetAuraDuration()) : -1;
             }
 
             /// The whole duration of his Renew on `unit`; -1 when it holds none of his.
             static int64 RenewWhole(Unit* unit, Player* p)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kRenew, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kRenew, p->GetObjectGuid());
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
             /// The charges of `unit`'s holder of his Prayer of Mending (41635); -1 when there is none.
             static int64 MendingCharges(Unit* unit, Player* p)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
                 return holder ? int64(holder->GetAuraCharges()) : -1;
             }
 

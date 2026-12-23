@@ -326,7 +326,7 @@ namespace Harness
                         reads["back"] = EnterStance(*p, kBerserkerStance) ? 1 : 0;
                         break;
                     case kCalm:
-                        p->RemoveAurasDueToSpell(kBerserkerRage);
+                        p->Auras().RemoveAurasDueToSpell(kBerserkerRage);
                         reads["state"] = Enraged(*p) ? 1 : 0;
                         ArmCleanBlow(*p);
                         CastBlow(*p, *camel, k, reads);
@@ -650,10 +650,10 @@ namespace Harness
             /// Each of the four Enrages taken off him.
             static void RemoveEnrages(Player& p)
             {
-                p.RemoveAurasDueToSpell(kDeathWish);
-                p.RemoveAurasDueToSpell(kBerserkerRage);
-                p.RemoveAurasDueToSpell(kEnrageBuff);
-                p.RemoveAurasDueToSpell(kUnholyFrenzy);
+                p.Auras().RemoveAurasDueToSpell(kDeathWish);
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kUnholyFrenzy);
             }
 
             /// The Enrage of step k alone on him (Death Wish, Berserker Rage, the talent's buff, Unholy Frenzy in that
@@ -680,7 +680,7 @@ namespace Harness
                 reads["held"] = Holds(&p, which);
                 ArmCleanBlow(p);
                 CastBlow(p, camel, k, reads);
-                p.RemoveAurasDueToSpell(which);
+                p.Auras().RemoveAurasDueToSpell(which);
                 m_rec.Note("alone: " + U(which) + " on him, the state " + (reads["state"] ? "set" : "clear") + ", the blow " +
                            std::to_string(reads["cast"]) + ", rage taken " + std::to_string(reads["rage"]) + " tenths");
             }

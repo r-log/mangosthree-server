@@ -219,7 +219,7 @@ namespace Harness
                     for (uint32 camel = 0; camel < st.targets.size(); ++camel)
                     {
                         Creature* unit = Get(st.targets[camel]);
-                        const bool held = unit && unit->GetSpellAuraHolder(kSlow, p->GetObjectGuid());
+                        const bool held = unit && unit->Auras().GetSpellAuraHolder(kSlow, p->GetObjectGuid());
                         reads["slow" + U(camel)] = held ? 1 : 0;
                         text += (camel ? ", " : "") + std::string("Camel ") + U(camel + 1) + (held ? " holds it" : " none");
                     }
@@ -247,7 +247,7 @@ namespace Harness
                     }
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     CastAsHandler(p, kFocusMagic, second, uint8(k + 1));
-                    reads["focus"] = second->GetSpellAuraHolder(kFocusMagic, p->GetObjectGuid()) ? 1 : 0;
+                    reads["focus"] = second->Auras().GetSpellAuraHolder(kFocusMagic, p->GetObjectGuid()) ? 1 : 0;
                     m_rec.Note("B's " + U(kFocusMagic) + ": " + HolderOf(second, kFocusMagic));
                     break;
                 }
@@ -270,7 +270,7 @@ namespace Harness
                 }
                 case kSecondCastStep:
                 {
-                    reads["plainProc"] = p->HasAura(kFocusProc) ? 1 : 0;
+                    reads["plainProc"] = p->Auras().HasAura(kFocusProc) ? 1 : 0;
                     m_rec.Note("his " + U(kFocusProc) + " after B's hit that does not crit: " + HolderOf(p, kFocusProc));
                     Player* second = m_secondStaged ? sPlayerRegistry.Find(m_second) : NULL;
                     Creature* camelA = Get(st.targets[kCamelA]);
@@ -280,7 +280,7 @@ namespace Harness
                         break;
                     }
                     second->CastSpell(second, kPrecision, true);
-                    second->RemoveAurasDueToSpell(kCritAura);
+                    second->Auras().RemoveAurasDueToSpell(kCritAura);
                     int32 points = kCritAuraPoints;
                     second->CastCustomSpell(second, kCritAura, &points, NULL, NULL, true);
                     second->SetPower(POWER_MANA, second->GetMaxPower(POWER_MANA));
@@ -290,13 +290,13 @@ namespace Harness
                 }
                 case kOrbStep:
                 {
-                    Aura const* proc = p->GetAura(kFocusProc, EFFECT_INDEX_0);
+                    Aura const* proc = p->Auras().GetAura(kFocusProc, EFFECT_INDEX_0);
                     reads["proc"] = proc ? 1 : 0;
                     reads["procAmount"] = proc ? proc->GetModifier()->m_amount : 0;
                     reads["procDuration"] = HolderDuration(p, kFocusProc);
                     m_rec.Note("his " + U(kFocusProc) + ": " + HolderOf(p, kFocusProc) + ", full duration " + Num(reads["procDuration"]));
                     Player* second = m_secondStaged ? sPlayerRegistry.Find(m_second) : NULL;
-                    reads["procOnB"] = !second ? kNone : second->HasAura(kFocusProc) ? 1 : 0;
+                    reads["procOnB"] = !second ? kNone : second->Auras().HasAura(kFocusProc) ? 1 : 0;
                     m_rec.Note("B's " + U(kFocusProc) + ": " + (second ? HolderOf(second, kFocusProc) : std::string("B is not there")));
                     break;
                 }

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -110,8 +111,8 @@ struct boss_hydross_the_unstable : public CreatureScript
             m_bCorruptedForm = false;
 
             m_creature->SetMeleeDamageSchool(SPELL_SCHOOL_FROST);
-            m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
-            m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, false);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, false);
         }
 
         void Aggro(Unit* /*pWho*/) override
@@ -159,10 +160,10 @@ struct boss_hydross_the_unstable : public CreatureScript
             switch (pSummoned->GetEntry())
             {
                 case NPC_PURE_SPAWN:
-                    pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
+                    pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
                     break;
                 case NPC_TAINTED_SPAWN:
-                    pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, true);
+                    pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, true);
                     break;
                 case NPC_TAINTED_ELEMENTAL:
                     pSummoned->GetMotionMaster()->MovePoint(POINT_ID_ELEMENTAL_CLEAN, aElementalCleanPoint[0], aElementalCleanPoint[1], aElementalCleanPoint[2]);
@@ -286,7 +287,7 @@ struct boss_hydross_the_unstable : public CreatureScript
                     if (m_creature->Where().WithinDist(Geometry::Vector2(fPosX, fPosY), SWITCH_RADIUS))
                     {
                         DoScriptText(SAY_SWITCH_TO_CLEAN, m_creature);
-                        m_creature->RemoveAurasDueToSpell(SPELL_CORRUPTION);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_CORRUPTION);
                         m_uiMarkCount = 0;
 
                         DoHandleBeamHelpers(false);
@@ -294,8 +295,8 @@ struct boss_hydross_the_unstable : public CreatureScript
                         DoSpawnAdds();
 
                         m_creature->SetMeleeDamageSchool(SPELL_SCHOOL_FROST);
-                        m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
-                        m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, false);
+                        m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
+                        m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, false);
 
                         m_bCorruptedForm = false;
                         m_uiMarkTimer = 15000;
@@ -345,8 +346,8 @@ struct boss_hydross_the_unstable : public CreatureScript
                             DoSpawnAdds();
 
                             m_creature->SetMeleeDamageSchool(SPELL_SCHOOL_NATURE);
-                            m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, true);
-                            m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, false);
+                            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_NATURE, true);
+                            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, false);
 
                             m_bCorruptedForm = true;
                             m_uiMarkTimer = 15000;

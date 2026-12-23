@@ -29,6 +29,7 @@
 #include "ai/CreatureAI.h"
 #include "entities/motion/MotionMaster.h"
 #include "Log/Log.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdio>
 #include <string>
@@ -831,7 +832,7 @@ namespace Harness
                 At(6000, [this, g]()
                 {
                     Creature* a = Get(g); if (!a) { return; }
-                    a->RemoveAurasDueToSpell(ROOT);
+                    a->Auras().RemoveAurasDueToSpell(ROOT);
                     Log("root removed, mt=%s root state=%d", TypeName(a), a->IsRooted() ? 1 : 0);
                 });
                 for (uint32 i = 1; i <= 10; ++i)   // four seconds: the flee rests up to 1.5 s between bolts, and a bolt can be short
@@ -924,7 +925,7 @@ namespace Harness
                 At(4800, [this, g]()
                 {
                     Creature* a = Get(g); if (!a) { return; }
-                    a->RemoveAurasDueToSpell(ROOT);
+                    a->Auras().RemoveAurasDueToSpell(ROOT);
                     Log("root removed, mt=%s root state=%d", TypeName(a), a->IsRooted() ? 1 : 0);
                 });
                 for (uint32 i = 1; i <= 6; ++i)

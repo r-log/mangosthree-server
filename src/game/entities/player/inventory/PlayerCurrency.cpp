@@ -45,6 +45,8 @@
 #include "persistence/characters/inventory/CurrencyRepository.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -58,7 +60,7 @@ namespace
         CurrencyMgr::CurrencyInputs inputs;
         inputs.gainMultiplier = [player](uint32 currencyId)
         {
-            return player->GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_CURRENCY_GAIN, currencyId);
+            return player->Auras().GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_CURRENCY_GAIN, currencyId);
         };
         inputs.canNotify = [player]()
         {

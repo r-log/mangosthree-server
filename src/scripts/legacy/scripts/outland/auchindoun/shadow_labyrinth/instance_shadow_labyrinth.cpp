@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "shadow_labyrinth.h"
+#include "entities/unit/UnitAuras.h"
 
 /* Shadow Labyrinth encounters:
 1 - Ambassador Hellmaw event
@@ -107,7 +108,7 @@ struct is_shadow_labyrinth : public InstanceScript
                             // yell intro and remove banish aura
                             DoScriptText(SAY_HELLMAW_INTRO, pHellmaw);
                             pHellmaw->GetMotionMaster()->MoveWaypoint();
-                            pHellmaw->RemoveAurasDueToSpell(SPELL_BANISH);
+                            pHellmaw->Auras().RemoveAurasDueToSpell(SPELL_BANISH);
                         }
                     }
                 }

@@ -33,6 +33,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -108,7 +109,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        SpellAuraHolder* glyph = ctx.caster->GetSpellAuraHolder(GLYPH_OF_POWER_WORD_SHIELD);
+        SpellAuraHolder* glyph = ctx.caster->Auras().GetSpellAuraHolder(GLYPH_OF_POWER_WORD_SHIELD);
         if (glyph && AuraHandle(*glyph).HasEffect(EFFECT_INDEX_0))
         {
             int32 const basePoints[MAX_EFFECT_INDEX] =
@@ -117,7 +118,7 @@ namespace
             };
             ctx.CastTriggeredByAura(*ctx.caster, ctx.target, GLYPH_HEAL, EFFECT_INDEX_0, basePoints);
         }
-        if (Priest::HolyWalkCasts(ctx.caster == &ctx.target, ctx.caster->HasAura(HOLY_WALK)))
+        if (Priest::HolyWalkCasts(ctx.caster == &ctx.target, ctx.caster->Auras().HasAura(HOLY_WALK)))
         {
             ctx.CastTriggeredFrom(*ctx.caster, *ctx.caster, HOLY_WALK_EFFECT);
         }
@@ -147,7 +148,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         uint32 const rank = Priest::HeldRank(*ctx.caster, RAPTURE);
-        Aura* talent = rank ? ctx.caster->GetAura(rank, EFFECT_INDEX_0) : NULL;
+        Aura* talent = rank ? ctx.caster->Auras().GetAura(rank, EFFECT_INDEX_0) : NULL;
         int32 const mana = Priest::RaptureMana(ctx.caster->GetMaxPower(POWER_MANA),
                                                Priest::HeldAmount(*ctx.caster, rank, EFFECT_INDEX_0));
         if (!talent || mana <= 0)
@@ -172,7 +173,7 @@ uint32 Priest::RegisterShield(SpellHandlerRegistry& registry)
 
 int32 Priest::AbsorbMastery(Unit const& caster)
 {
-    SpellAuraHolder* holder = caster.GetSpellAuraHolder(SHIELD_DISCIPLINE);
+    SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(SHIELD_DISCIPLINE);
     return holder ? AuraHandle(*holder).Amount(EFFECT_INDEX_0) : 0;
 }
 

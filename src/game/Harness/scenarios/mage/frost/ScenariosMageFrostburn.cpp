@@ -154,11 +154,11 @@ namespace Harness
                 return;
             }
             Seen& seen = st.seen[k];
-            Aura const* frostburn = p->GetAura(kFrostburn, EFFECT_INDEX_0);
+            Aura const* frostburn = p->Auras().GetAura(kFrostburn, EFFECT_INDEX_0);
             seen.reads["points"] = int64(std::lround(p->GetFloatValue(PLAYER_MASTERY) * 100.0f));
             seen.reads["frostburn"] = frostburn ? int64(frostburn->GetModifier()->m_amount) : kNone;
             seen.reads["rating"] = int64(std::lround(p->GetRatingBonusValue(CR_MASTERY) * 100.0f));
-            seen.reads["held"] = p->HasAura(kMasteryPassive) ? 1 : 0;
+            seen.reads["held"] = p->Auras().HasAura(kMasteryPassive) ? 1 : 0;
             m_rec.Note("his mastery " + std::to_string(seen.reads["points"]) + " hundredths, Frostburn " +
                        std::to_string(seen.reads["frostburn"]) + ", his rating's points " +
                        std::to_string(seen.reads["rating"]) + " hundredths, the Mastery passive " +
@@ -333,7 +333,7 @@ namespace Harness
             else if (!atRead && k == kPiercingStep)
             {
                 const float with = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FROST);
-                p->RemoveAurasDueToSpell(kPiercingIce);
+                p->Auras().RemoveAurasDueToSpell(kPiercingIce);
                 const float without = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FROST);
                 reads["piercing"] = int64(std::lround((with - without) * 100.0f));
                 char buf[160];

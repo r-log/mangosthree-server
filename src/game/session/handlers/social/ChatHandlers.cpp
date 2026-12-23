@@ -132,9 +132,9 @@ void ChatHandlers::HandleMessagechat(WorldSession& session, WorldPacket& recv_da
         if (langDesc->skill_id != 0 && !session.GetPlayer()->HasSkill(langDesc->skill_id))
         {
             // also check SPELL_AURA_COMPREHEND_LANGUAGE (client offers option to speak in that language)
-            Unit::AuraList const& langAuras = session.GetPlayer()->GetAurasByType(SPELL_AURA_COMPREHEND_LANGUAGE);
+            UnitAuras::AuraList const& langAuras = session.GetPlayer()->Auras().GetAurasByType(SPELL_AURA_COMPREHEND_LANGUAGE);
             bool foundAura = false;
-            for (Unit::AuraList::const_iterator i = langAuras.begin(); i != langAuras.end(); ++i)
+            for (UnitAuras::AuraList::const_iterator i = langAuras.begin(); i != langAuras.end(); ++i)
             {
                 if ((*i)->GetModifier()->m_miscvalue == int32(lang))
                 {
@@ -199,7 +199,7 @@ void ChatHandlers::HandleMessagechat(WorldSession& session, WorldPacket& recv_da
                 }
 
                 // but overwrite it by SPELL_AURA_MOD_LANGUAGE auras (only single case used)
-                Unit::AuraList const& ModLangAuras = session.GetPlayer()->GetAurasByType(SPELL_AURA_MOD_LANGUAGE);
+                UnitAuras::AuraList const& ModLangAuras = session.GetPlayer()->Auras().GetAurasByType(SPELL_AURA_MOD_LANGUAGE);
                 if (!ModLangAuras.empty())
                 {
                     lang = ModLangAuras.front()->GetModifier()->m_miscvalue;

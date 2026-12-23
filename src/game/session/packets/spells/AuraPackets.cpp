@@ -29,6 +29,7 @@
 #include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -118,8 +119,8 @@ void BuildAuraUpdateAllPacket(WorldPacket& packet, Unit const& target)
     packet.Initialize(SMSG_AURA_UPDATE_ALL);
     packet << target.GetObjectGuid().WriteAsPacked();
 
-    Unit::VisibleAuraMap const& visibleAuras = target.GetVisibleAuras();
-    for (Unit::VisibleAuraMap::const_iterator itr = visibleAuras.begin(); itr != visibleAuras.end(); ++itr)
+    UnitAuras::VisibleAuraMap const& visibleAuras = target.Auras().GetVisibleAuras();
+    for (UnitAuras::VisibleAuraMap::const_iterator itr = visibleAuras.begin(); itr != visibleAuras.end(); ++itr)
     {
         WriteAuraRecord(packet, AuraUpdateRecordOf(*itr->second));
     }

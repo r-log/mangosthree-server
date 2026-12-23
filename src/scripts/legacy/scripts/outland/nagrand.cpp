@@ -41,6 +41,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## mob_lump
@@ -100,7 +101,7 @@ struct mob_lump : public CreatureScript
             {
                 uiDamage = 0;                               // Take 0 damage
 
-                m_creature->RemoveAllAuras();
+                m_creature->Auras().RemoveAllAuras();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
 
@@ -116,9 +117,9 @@ struct mob_lump : public CreatureScript
 
         void Aggro(Unit* pWho) override
         {
-            if (m_creature->HasAura(SPELL_VISUAL_SLEEP, EFFECT_INDEX_0))
+            if (m_creature->Auras().HasAura(SPELL_VISUAL_SLEEP, EFFECT_INDEX_0))
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_VISUAL_SLEEP);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_VISUAL_SLEEP);
             }
 
             if (!m_creature->IsStandState())

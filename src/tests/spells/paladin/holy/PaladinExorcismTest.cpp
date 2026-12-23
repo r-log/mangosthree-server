@@ -68,7 +68,7 @@ namespace
     /// Puts a holder of `spellId` that holds nothing in `unit`'s holder map, the way an aura he holds stands there.
     void HoldAura(Unit& unit, uint32 spellId, HolderStorage& storage)
     {
-        unit.GetSpellAuraHolderMap().insert(std::make_pair(spellId, &EmptyHolder(storage)));
+        unit.Auras().GetSpellAuraHolderMap().insert(std::make_pair(spellId, &EmptyHolder(storage)));
     }
 }
 
@@ -266,7 +266,7 @@ TEST(PaladinExorcism_TheAfterHitRowChangesNothingWithoutTheGlyphOrWithoutItsHold
         AfterHitContext noGlyph(paladin, target, exorcism, 5000, false, 100, 50, false);
         CHECK(registry.Dispatch<AfterHitHook>(EXORCISM, noGlyph).IsContinue());
     }
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // The glyph, and no holder of Exorcism on the target (the damage over time was refused): the row goes on.
     HolderStorage glyphStorage;
@@ -275,5 +275,5 @@ TEST(PaladinExorcism_TheAfterHitRowChangesNothingWithoutTheGlyphOrWithoutItsHold
         AfterHitContext noHolder(paladin, target, exorcism, 5000, true, 0, 0, false);
         CHECK(registry.Dispatch<AfterHitHook>(EXORCISM, noHolder).IsContinue());
     }
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

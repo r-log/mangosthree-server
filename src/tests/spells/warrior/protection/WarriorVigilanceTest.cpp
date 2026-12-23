@@ -45,7 +45,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/DummyEffectHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -63,7 +63,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -169,8 +169,8 @@ TEST(WarriorVigilance_TheDamageTakenRowLeavesAHitThatLeftNoDamageAlone)
     SpellHandlerOutcome<void> outcome = registry.Dispatch<DamageTakenHook>(Warrior::VIGILANCE, ctx);
     CHECK(outcome.IsContinue());
     CHECK(!outcome.IsReturn());
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
-    CHECK(warrior.GetSpellAuraHolderMap().empty());
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(warrior.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarriorVigilance_PinTheDummyRowEndsTheFirstEffectAndLeavesTheOthers)
@@ -215,7 +215,7 @@ TEST(WarriorVigilance_AWarriorWithoutVengeanceOrTheFriendHimselfTakesNoVengeance
     CHECK(!Warrior::VigilanceFeedsVengeance(&warrior, friendUnit));
 
     // the same warrior once he holds the passive does
-    warrior.GetSpellAuraHolderMap().insert(std::make_pair(uint32(93098), &holder));
+    warrior.Auras().GetSpellAuraHolderMap().insert(std::make_pair(uint32(93098), &holder));
     CHECK(Warrior::VigilanceFeedsVengeance(&warrior, friendUnit));
     CHECK(!Warrior::VigilanceFeedsVengeance(&warrior, warrior));
 }

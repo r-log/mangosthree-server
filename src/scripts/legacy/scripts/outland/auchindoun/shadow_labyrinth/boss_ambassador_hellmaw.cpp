@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "shadow_labyrinth.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -131,7 +132,7 @@ struct boss_ambassador_hellmaw : public CreatureScript
                     // Check for banish
                     if (m_pInstance->GetData(TYPE_IS_UNBANISHED))
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_BANISH);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_BANISH);
                         m_creature->GetMotionMaster()->MoveWaypoint();
                         m_uiBanishTimer = 0;
                     }

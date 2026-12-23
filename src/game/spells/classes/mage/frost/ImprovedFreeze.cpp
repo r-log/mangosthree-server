@@ -36,6 +36,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -64,9 +65,9 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const talent = owner->HasAura(IMPROVED_FREEZE_RANK_THREE) ? IMPROVED_FREEZE_RANK_THREE :
-                              owner->HasAura(IMPROVED_FREEZE_RANK_TWO) ? IMPROVED_FREEZE_RANK_TWO :
-                              owner->HasAura(IMPROVED_FREEZE_RANK_ONE) ? IMPROVED_FREEZE_RANK_ONE : 0;
+        uint32 const talent = owner->Auras().HasAura(IMPROVED_FREEZE_RANK_THREE) ? IMPROVED_FREEZE_RANK_THREE :
+                              owner->Auras().HasAura(IMPROVED_FREEZE_RANK_TWO) ? IMPROVED_FREEZE_RANK_TWO :
+                              owner->Auras().HasAura(IMPROVED_FREEZE_RANK_ONE) ? IMPROVED_FREEZE_RANK_ONE : 0;
         uint32 const charges = Mage::ImprovedFreezeCharges(ctx.enemiesHit, Mage::ImprovedFreezeChance(talent),
                                                            [](int32 chance) { return roll_chance_i(chance); });
         if (charges)

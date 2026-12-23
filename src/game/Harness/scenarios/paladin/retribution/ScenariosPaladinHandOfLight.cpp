@@ -235,12 +235,12 @@ namespace Harness
                     case kInquisitionStep:
                         PutAura(p, kInquisition, p);
                         Act(*p, camel, second, kCrusaderStrike, 0, k, reads);
-                        p->RemoveAurasDueToSpell(kInquisition);
+                        p->Auras().RemoveAurasDueToSpell(kInquisition);
                         break;
                     case kWrathStep:
                         PutAura(p, kAvengingWrath, p);
                         Act(*p, camel, second, kCrusaderStrike, 0, k, reads);
-                        p->RemoveAurasDueToSpell(kAvengingWrath);
+                        p->Auras().RemoveAurasDueToSpell(kAvengingWrath);
                         break;
                     case kAbsorbStep:
                         reads["absorbOn"] = AbsorbOnCamel(*camel) ? 1 : 0;

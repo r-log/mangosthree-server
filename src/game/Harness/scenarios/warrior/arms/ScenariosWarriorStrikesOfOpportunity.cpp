@@ -178,7 +178,7 @@ namespace Harness
                     HoldAllInCombat(st, *p);
                     reads["mastery"] = MasteryHundredths(*p);
                     reads["chance"] = int64(std::llround(kCoefficient * double(p->GetFloatValue(PLAYER_MASTERY)) * 100.0));
-                    Aura const* const aura = p->GetAura(kMastery, EFFECT_INDEX_0);
+                    Aura const* const aura = p->Auras().GetAura(kMastery, EFFECT_INDEX_0);
                     reads["amount"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
                     m_rec.Note("his mastery " + MasteryText(*p) + ", Strikes of Opportunity's chance 2.2 a point: " +
                                std::to_string(reads["chance"]) + " hundredths, the aura's whole amount " + std::to_string(reads["amount"]));

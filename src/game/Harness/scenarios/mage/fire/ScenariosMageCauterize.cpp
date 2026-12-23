@@ -325,7 +325,7 @@ namespace Harness
             }
             else if (k == kClearStep)
             {
-                p->RemoveAurasDueToSpell(kMortalStrike);
+                p->Auras().RemoveAurasDueToSpell(kMortalStrike);
                 m_rec.Note("his " + U(kMortalStrike) + " taken off: " + HolderOf(p, kMortalStrike));
             }
         }

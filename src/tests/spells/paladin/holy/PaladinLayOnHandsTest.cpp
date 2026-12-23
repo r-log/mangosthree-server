@@ -89,6 +89,6 @@ TEST(PaladinLayOnHands_ThePaladinWithNoGlyphOfDivinityCastsNothingAndTheCastGoes
     CHECK(registry.Dispatch<AfterCastHook>(kLayOnHands, atFriend).IsContinue());
     AfterCastContext atSelf(paladin, SpellRow(storage, kLayOnHands), 0, &paladin, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(registry.Dispatch<AfterCastHook>(kLayOnHands, atSelf).IsContinue());
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
 }

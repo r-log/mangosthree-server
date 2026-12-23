@@ -38,7 +38,7 @@ namespace
     /// every other event passes with Continue, so the engine's own mask and hit-kind tests still decide.
     SpellHandlerOutcome<bool> EnrageCheckProc(CheckProcContext& ctx)
     {
-        if (!Warrior::EnrageProcAllowed(ctx.owner.HasAura(Warrior::DEATH_WISH), Warrior::NewEnrageBlocked(ctx.owner)))
+        if (!Warrior::EnrageProcAllowed(ctx.owner.Auras().HasAura(Warrior::DEATH_WISH), Warrior::NewEnrageBlocked(ctx.owner)))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }

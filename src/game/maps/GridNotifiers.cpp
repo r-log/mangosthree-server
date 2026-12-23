@@ -53,6 +53,7 @@
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "ai/CreatureAI.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 
 using namespace MaNGOS;
 
@@ -137,7 +138,7 @@ void VisibleNotifier::Notify()
         // target aura duration for caster show only if target exist at caster client
         if ((*vItr) != &player && (*vItr)->isType(TYPEMASK_UNIT))
         {
-            ((Unit*)(*vItr))->SendVisibleAurasTo(player);
+            ((Unit*)(*vItr))->Auras().SendVisibleAurasTo(player);
         }
     }
 }

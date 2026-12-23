@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -143,7 +144,7 @@ struct npc_web_wrap : public CreatureScript
                 {
                     if (pVictim->IsAlive())
                     {
-                        pVictim->RemoveAurasDueToSpell(SPELL_WEBWRAP);
+                        pVictim->Auras().RemoveAurasDueToSpell(SPELL_WEBWRAP);
                     }
                 }
             }

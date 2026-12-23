@@ -56,6 +56,7 @@
 #include "maps/Map.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Sends the tabard vendor activation packet.
@@ -125,7 +126,7 @@ void WorldSession::SendTrainerList(ObjectGuid guid, uint32 trainerList)
     // remove fake death
     if (GetPlayer()->IsFeigningDeath())
     {
-        GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // trainer list loaded at check;

@@ -574,10 +574,10 @@ namespace Harness
                 m_staged = StageBlock(*p, *camel);
                 ReadyAgain(*p, kShieldBlock);
                 p->CastSpell(p, kShieldBlock, true);
-                m_shieldBlock = p->HasAura(kShieldBlock, EFFECT_INDEX_0);
+                m_shieldBlock = p->Auras().HasAura(kShieldBlock, EFFECT_INDEX_0);
                 Raise(*p, *camel);
                 m_with = int64(AskedCriticalBlockChance(*p, *camel));
-                p->RemoveAurasDueToSpell(kShieldBlock);
+                p->Auras().RemoveAurasDueToSpell(kShieldBlock);
                 m_without = int64(AskedCriticalBlockChance(*p, *camel));
                 p->ApplyRatingMod(CR_MASTERY, m_rating, false);
                 m_rec.Note("Shield Block " + std::string(m_shieldBlock ? "held" : "not held") +

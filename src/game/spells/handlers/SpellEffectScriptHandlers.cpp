@@ -92,8 +92,8 @@ static SpellHandlerOutcome<void> EffectScriptGeneric20589(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -107,7 +107,7 @@ static SpellHandlerOutcome<void> EffectScriptGenericShadowFlame(SpellEffectScrip
     }
 
     // Onyxia Scale Cloak
-    if (ctx.unitTarget->GetDummyAura(22683))
+    if (ctx.unitTarget->Auras().GetDummyAura(22683))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -175,14 +175,14 @@ static SpellHandlerOutcome<void> EffectScriptGeneric24324(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->CastSpell(ctx.m_caster, ctx.unitTarget->HasAura(24321) ? 24323 : 24322, true);
+    ctx.unitTarget->CastSpell(ctx.m_caster, ctx.unitTarget->Auras().HasAura(24321) ? 24323 : 24322, true);
     return SpellHandlerOutcome<void>::Return();
 }
 
 /// 24590: Brittle Armor
 static SpellHandlerOutcome<void> EffectScriptGeneric24590(SpellEffectScriptContext& ctx)
 {
-    ctx.unitTarget->RemoveAuraHolderFromStack(24575);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(24575);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -385,7 +385,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric26275(SpellEffectScriptConte
 
     // check presence
     for (int j = 0; j < 4; ++j)
-        if (ctx.unitTarget->HasAura(spells[j], EFFECT_INDEX_0))
+        if (ctx.unitTarget->Auras().HasAura(spells[j], EFFECT_INDEX_0))
         {
             return SpellHandlerOutcome<void>::Return();
         }
@@ -398,7 +398,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric26275(SpellEffectScriptConte
 /// 26465: Mercurial Shield
 static SpellHandlerOutcome<void> EffectScriptGeneric26465(SpellEffectScriptContext& ctx)
 {
-    ctx.unitTarget->RemoveAuraHolderFromStack(26464);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(26464);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -411,7 +411,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric26656(SpellEffectScriptConte
     }
 
     // Prevent stacking of mounts
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
     // Two separate mounts depending on area id (allows use both in and out of specific instance)
     if (ctx.unitTarget->GetTerrain()->GetAreaId(ctx.unitTarget->Where().X(), ctx.unitTarget->Where().Y(), ctx.unitTarget->Where().Z()) == 3428)
@@ -512,10 +512,10 @@ static SpellHandlerOutcome<void> EffectScriptGenericCleansingFlames(SpellEffectS
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasWithDispelType(DISPEL_MAGIC);
-    ctx.unitTarget->RemoveAurasWithDispelType(DISPEL_CURSE);
-    ctx.unitTarget->RemoveAurasWithDispelType(DISPEL_DISEASE);
-    ctx.unitTarget->RemoveAurasWithDispelType(DISPEL_POISON);
+    ctx.unitTarget->Auras().RemoveAurasWithDispelType(DISPEL_MAGIC);
+    ctx.unitTarget->Auras().RemoveAurasWithDispelType(DISPEL_CURSE);
+    ctx.unitTarget->Auras().RemoveAurasWithDispelType(DISPEL_DISEASE);
+    ctx.unitTarget->Auras().RemoveAurasWithDispelType(DISPEL_POISON);
 
     return SpellHandlerOutcome<void>::Return();
 }
@@ -597,7 +597,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30469(SpellEffectScriptConte
         switch (ctx.m_caster->GetEntry())
         {
             case 17367:
-                if (ctx.unitTarget->HasAura(38638))
+                if (ctx.unitTarget->Auras().HasAura(38638))
                 {
                     return SpellHandlerOutcome<void>::Return();
                 }
@@ -606,7 +606,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30469(SpellEffectScriptConte
                 ctx.m_caster->CastSpell(ctx.unitTarget, 30422, true);
                 break;
             case 17368:
-                if (ctx.unitTarget->HasAura(38639))
+                if (ctx.unitTarget->Auras().HasAura(38639))
                 {
                     return SpellHandlerOutcome<void>::Return();
                 }
@@ -615,7 +615,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30469(SpellEffectScriptConte
                 ctx.m_caster->CastSpell(ctx.unitTarget, 30423, true);
                 break;
             case 17369:
-                if (ctx.unitTarget->HasAura(38637))
+                if (ctx.unitTarget->Auras().HasAura(38637))
                 {
                     return SpellHandlerOutcome<void>::Return();
                 }
@@ -681,7 +681,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30918(SpellEffectScriptConte
     }
 
     // Removes snares and roots.
-    ctx.unitTarget->RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 30918, true);
+    ctx.unitTarget->Auras().RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 30918, true);
     return SpellHandlerOutcome<void>::Continue();
 }
 
@@ -896,8 +896,8 @@ static SpellHandlerOutcome<void> EffectScriptGeneric42281(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(42280);
-    ctx.unitTarget->RemoveAurasDueToSpell(42294);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(42280);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(42294);
     ctx.unitTarget->CastSpell(ctx.unitTarget, 42285, true);
     ctx.unitTarget->CastSpell(ctx.unitTarget, 42291, true);
     return SpellHandlerOutcome<void>::Return();
@@ -1110,7 +1110,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric44811(SpellEffectScriptConte
     }
 
     // If the player can't be teleported, send him a notification
-    if (ctx.unitTarget->HasAura(44867))
+    if (ctx.unitTarget->Auras().HasAura(44867))
     {
         if (ClientCallbacks const* client = ctx.unitTarget->GetClientCallbacks())
         {
@@ -1144,7 +1144,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric45141(SpellEffectScriptConte
 /// 45151: Burn
 static SpellHandlerOutcome<void> EffectScriptGeneric45151(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->HasAura(46394))
+    if (!ctx.unitTarget || ctx.unitTarget->Auras().HasAura(46394))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1163,7 +1163,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric45185(SpellEffectScriptConte
     }
 
     // Remove the burn effect
-    ctx.unitTarget->RemoveAurasDueToSpell(46394);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(46394);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1306,7 +1306,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric45691(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (pPlayer->HasAura(45674) || pPlayer->HasAura(45675) || pPlayer->HasAura(45678) || pPlayer->HasAura(45682) || pPlayer->HasAura(45684))
+    if (pPlayer->Auras().HasAura(45674) || pPlayer->Auras().HasAura(45675) || pPlayer->Auras().HasAura(45678) || pPlayer->Auras().HasAura(45682) || pPlayer->Auras().HasAura(45684))
     {
         pPlayer->CastSpell(pPlayer, 45686, true);
     }
@@ -1445,7 +1445,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric45892(SpellEffectScriptConte
 /// 45918: Soul Sever
 static SpellHandlerOutcome<void> EffectScriptGeneric45918(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || !ctx.unitTarget->HasAura(45717))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || !ctx.unitTarget->Auras().HasAura(45717))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1459,7 +1459,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric45918(SpellEffectScriptConte
 static SpellHandlerOutcome<void> EffectScriptGeneric45958(SpellEffectScriptContext& ctx)
 {
     // "escort" aura not present, so let nothing happen
-    if (!ctx.m_caster->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.m_caster->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1579,7 +1579,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric47393(SpellEffectScriptConte
     }
 
     // Ley Line Information
-    ctx.unitTarget->RemoveAurasDueToSpell(47391);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(47391);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1592,7 +1592,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric47615(SpellEffectScriptConte
     }
 
     // Ley Line Information
-    ctx.unitTarget->RemoveAurasDueToSpell(47473);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(47473);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1605,7 +1605,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric47638(SpellEffectScriptConte
     }
 
     // Ley Line Information
-    ctx.unitTarget->RemoveAurasDueToSpell(47636);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(47636);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1668,7 +1668,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric48603(SpellEffectScriptConte
 static SpellHandlerOutcome<void> EffectScriptGenericDenouncementOnDeath(SpellEffectScriptContext& ctx)
 {
     // Compelled
-    if (!ctx.unitTarget || !ctx.m_caster->HasAura(48714))
+    if (!ctx.unitTarget || !ctx.m_caster->Auras().HasAura(48714))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1744,7 +1744,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric48811(SpellEffectScriptConte
 
     TemporarySummon* pSummon = (TemporarySummon*)ctx.unitTarget;
 
-    Unit::AuraList const& images = ctx.unitTarget->GetAurasByType(SPELL_AURA_MIRROR_IMAGE);
+    UnitAuras::AuraList const& images = ctx.unitTarget->Auras().GetAurasByType(SPELL_AURA_MIRROR_IMAGE);
 
     if (images.empty())
     {
@@ -1906,7 +1906,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric50439(SpellEffectScriptConte
 /// 50630: Eject All Passengers
 static SpellHandlerOutcome<void> EffectScriptGeneric50630(SpellEffectScriptContext& ctx)
 {
-    ctx.m_caster->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+    ctx.m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1934,12 +1934,12 @@ static SpellHandlerOutcome<void> EffectScriptGenericShatter(SpellEffectScriptCon
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (!ctx.unitTarget->HasAura(50812))
+    if (!ctx.unitTarget->Auras().HasAura(50812))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(50812);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(50812);
     ctx.unitTarget->CastSpell(ctx.unitTarget, ctx.m_spellInfo->ID == 50810 ? 50811 : 61547 , true, NULL, NULL, ctx.m_caster->GetObjectGuid());
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1953,7 +1953,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric50894(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (SpellAuraHolder* pHolder = ctx.unitTarget->GetSpellAuraHolder(ctx.m_spellInfo->ID))
+    if (SpellAuraHolder* pHolder = ctx.unitTarget->Auras().GetSpellAuraHolder(ctx.m_spellInfo->ID))
     {
         if (pHolder->GetStackAmount() + 1 >= ctx.m_spellInfo->GetStackAmount())
         {
@@ -2088,7 +2088,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric52479(SpellEffectScriptConte
     }
 
     // Each ghoul casts 52500 onto player, so use number of auras as check
-    Unit::SpellAuraHolderConstBounds bounds = ctx.m_caster->GetSpellAuraHolderBounds(52500);
+    UnitAuras::SpellAuraHolderConstBounds bounds = ctx.m_caster->Auras().GetSpellAuraHolderBounds(52500);
     uint32 summonedGhouls = std::distance(bounds.first, bounds.second);
 
     ctx.m_caster->CastSpell(ctx.unitTarget->Where().X(), ctx.unitTarget->Where().Y(), ctx.unitTarget->Where().Z(), urand(0, 2) || summonedGhouls >= 5 ? 52505 : 52490, true);
@@ -2103,7 +2103,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric52555(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasByCasterSpell(ctx.effect->CalculateSimpleValue(), ctx.m_caster->GetObjectGuid());
+    ctx.unitTarget->Auras().RemoveAurasByCasterSpell(ctx.effect->CalculateSimpleValue(), ctx.m_caster->GetObjectGuid());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2121,8 +2121,8 @@ static SpellHandlerOutcome<void> EffectScriptGeneric52694(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    charmer->RemoveAurasDueToSpell(51923);
-    charmer->RemoveAurasDueToSpell(51852);
+    charmer->Auras().RemoveAurasDueToSpell(51923);
+    charmer->Auras().RemoveAurasDueToSpell(51852);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2182,7 +2182,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric54182(SpellEffectScriptConte
     }
 
     // Remove aura (Mojo of Rhunok) given at quest accept / gossip
-    ctx.unitTarget->RemoveAurasDueToSpell(51967);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(51967);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2227,10 +2227,10 @@ static SpellHandlerOutcome<void> EffectScriptGeneric54436(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_STALKED);
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_STUN);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STALKED);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STUN);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2242,7 +2242,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric55693(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Continue();
 }
 
@@ -2435,7 +2435,7 @@ static SpellHandlerOutcome<void> EffectScriptGenericUnstableEnergy(SpellEffectSc
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2447,9 +2447,9 @@ static SpellHandlerOutcome<void> EffectScriptGeneric62262(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (ctx.unitTarget->HasAura(62239))
+    if (ctx.unitTarget->Auras().HasAura(62239))
     {
-        ctx.unitTarget->RemoveAurasDueToSpell(62239);
+        ctx.unitTarget->Auras().RemoveAurasDueToSpell(62239);
     }
     else
     {
@@ -2485,7 +2485,7 @@ static SpellHandlerOutcome<void> EffectScriptGenericIronRoots(SpellEffectScriptC
 
     if (Unit* summoner = ctx.unitTarget->GetMap()->GetUnit(static_cast<TemporarySummon*>(targetCreature)->GetSummonerGuid()))
     {
-        summoner->RemoveAurasDueToSpell(ownerAura);
+        summoner->Auras().RemoveAurasDueToSpell(ownerAura);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -2498,7 +2498,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric62381(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(62373);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(62373);
     ctx.unitTarget->CastSpell(ctx.unitTarget, 62382, true);
     return SpellHandlerOutcome<void>::Return();
 }
@@ -2506,12 +2506,12 @@ static SpellHandlerOutcome<void> EffectScriptGeneric62381(SpellEffectScriptConte
 /// 62488: Activate Construct
 static SpellHandlerOutcome<void> EffectScriptGeneric62488(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || !ctx.unitTarget->HasAura(62468))
+    if (!ctx.unitTarget || !ctx.unitTarget->Auras().HasAura(62468))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(62468);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(62468);
     ctx.unitTarget->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
     ctx.unitTarget->CastSpell(ctx.unitTarget, 64474, true);
 
@@ -2541,7 +2541,7 @@ static SpellHandlerOutcome<void> EffectScriptGenericAttunedToNatureDoseReduction
     };
 
     uint32 spellId = ctx.effect->CalculateSimpleValue();
-    ctx.unitTarget->RemoveAuraHolderFromStack(spellId, numStacks);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(spellId, numStacks);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2565,9 +2565,9 @@ static SpellHandlerOutcome<void> EffectScriptGenericPlayerChargeShieldBreaker(Sp
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAuraHolderFromStack(62719);
-    ctx.unitTarget->RemoveAuraHolderFromStack(64100);
-    ctx.unitTarget->RemoveAuraHolderFromStack(64192);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(62719);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(64100);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(64192);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2610,22 +2610,22 @@ static SpellHandlerOutcome<void> EffectScriptGenericMountedChargeShieldBreaker(S
         return SpellHandlerOutcome<void>::Return();
     }
 
-    owner->RemoveAuraHolderFromStack(62552);
-    owner->RemoveAuraHolderFromStack(63119);
+    owner->Auras().RemoveAuraHolderFromStack(62552);
+    owner->Auras().RemoveAuraHolderFromStack(63119);
 
-    if (owner->HasAura(63132))
+    if (owner->Auras().HasAura(63132))
     {
-        owner->RemoveAurasDueToSpell(63132);
+        owner->Auras().RemoveAurasDueToSpell(63132);
         owner->CastSpell(ctx.unitTarget, 63131, true);
     }
-    else if (owner->HasAura(63131))
+    else if (owner->Auras().HasAura(63131))
     {
-        owner->RemoveAurasDueToSpell(63131);
+        owner->Auras().RemoveAurasDueToSpell(63131);
         owner->CastSpell(ctx.unitTarget, 63130, true);
     }
-    else if (owner->HasAura(63130))
+    else if (owner->Auras().HasAura(63130))
     {
-        owner->RemoveAurasDueToSpell(63130);
+        owner->Auras().RemoveAurasDueToSpell(63130);
     }
 
     return SpellHandlerOutcome<void>::Return();
@@ -2654,18 +2654,18 @@ static SpellHandlerOutcome<void> EffectScriptGenericBlock(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (ctx.unitTarget->HasAura(63132))
+    if (ctx.unitTarget->Auras().HasAura(63132))
     {
         return SpellHandlerOutcome<void>::Return();
     }
-    else if (ctx.unitTarget->HasAura(63131))
+    else if (ctx.unitTarget->Auras().HasAura(63131))
     {
-        ctx.unitTarget->RemoveAurasDueToSpell(63131);
+        ctx.unitTarget->Auras().RemoveAurasDueToSpell(63131);
         ctx.unitTarget->CastSpell(ctx.unitTarget, 63132, true);         // Shield Level 3
     }
-    else if (ctx.unitTarget->HasAura(63130))
+    else if (ctx.unitTarget->Auras().HasAura(63130))
     {
-        ctx.unitTarget->RemoveAurasDueToSpell(63130);
+        ctx.unitTarget->Auras().RemoveAurasDueToSpell(63130);
         ctx.unitTarget->CastSpell(ctx.unitTarget, 63131, true);         // Shield Level 2
     }
     else
@@ -2683,7 +2683,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric63122(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2729,12 +2729,12 @@ static SpellHandlerOutcome<void> EffectScriptGeneric63681(SpellEffectScriptConte
 /// one body for 2 labels: 63795 and 65301: Psychosis
 static SpellHandlerOutcome<void> EffectScriptGenericPsychosis(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAuraHolderFromStack(63050, 12);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(63050, 12);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2754,7 +2754,7 @@ static SpellHandlerOutcome<void> EffectScriptGenericBrainLinkLunaticGaze(SpellEf
         case 64168: removedAmount = 2; break;
     }
 
-    ctx.unitTarget->RemoveAuraHolderFromStack(63050, removedAmount);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(63050, removedAmount);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2767,19 +2767,19 @@ static SpellHandlerOutcome<void> EffectScriptGeneric63993(SpellEffectScriptConte
     }
 
     ctx.unitTarget->CastSpell(ctx.unitTarget, 63992, true);
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
 /// 64059: Induce Madness
 static SpellHandlerOutcome<void> EffectScriptGeneric64059(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || !ctx.unitTarget->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || !ctx.unitTarget->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(63050);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(63050);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2828,7 +2828,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric64456(SpellEffectScriptConte
     }
 
     uint32 spellId = ctx.effect->CalculateSimpleValue();
-    ctx.unitTarget->RemoveAuraHolderFromStack(spellId);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(spellId);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2864,7 +2864,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric64475(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAuraHolderFromStack(64473);
+    ctx.unitTarget->Auras().RemoveAuraHolderFromStack(64473);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2920,7 +2920,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric65238(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3025,9 +3025,9 @@ static SpellHandlerOutcome<void> EffectScriptGeneric67547(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(67590);
-    ctx.unitTarget->RemoveAurasDueToSpell(65684);
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(67590);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(65684);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3039,20 +3039,20 @@ static SpellHandlerOutcome<void> EffectScriptGeneric67590(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (SpellAuraHolder* playerAura = ctx.unitTarget->GetSpellAuraHolder(ctx.m_spellInfo->ID))
+    if (SpellAuraHolder* playerAura = ctx.unitTarget->Auras().GetSpellAuraHolder(ctx.m_spellInfo->ID))
     {
         if (playerAura && playerAura->GetStackAmount() == 100)
         {
-            if (ctx.unitTarget->HasAuraOfDifficulty(65684))
+            if (ctx.unitTarget->Auras().HasAuraOfDifficulty(65684))
             {
                 ctx.unitTarget->CastSpell(ctx.unitTarget, 65724, true);
             }
-            else if (ctx.unitTarget->HasAuraOfDifficulty(65686))
+            else if (ctx.unitTarget->Auras().HasAuraOfDifficulty(65686))
             {
                 ctx.unitTarget->CastSpell(ctx.unitTarget, 65748, true);
             }
 
-            ctx.unitTarget->RemoveAurasDueToSpell(ctx.m_spellInfo->ID);
+            ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.m_spellInfo->ID);
         }
     }
     return SpellHandlerOutcome<void>::Return();
@@ -3079,8 +3079,8 @@ static SpellHandlerOutcome<void> EffectScriptGeneric68084(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(66001);
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(66001);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3135,7 +3135,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric69051(SpellEffectScriptConte
 /// 69057: Bone Spike Graveyard
 static SpellHandlerOutcome<void> EffectScriptGeneric69057(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->HasAura(ctx.m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_1)))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->Auras().HasAura(ctx.m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_1)))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -3176,7 +3176,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric69195(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3188,7 +3188,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric69298(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3269,7 +3269,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric72195(SpellEffectScriptConte
     }
 
     uint32 auraStacks = 0;
-    if (SpellAuraHolder* playerAura = ctx.unitTarget->GetSpellAuraHolder(72371))
+    if (SpellAuraHolder* playerAura = ctx.unitTarget->Auras().GetSpellAuraHolder(72371))
     {
         auraStacks = playerAura->GetStackAmount();
     }
@@ -3293,7 +3293,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric72219(SpellEffectScriptConte
     }
 
     uint32 auraStacks = 0;
-    if (SpellAuraHolder* playerAura = ctx.unitTarget->GetSpellAuraHolder(ctx.m_spellInfo->ID))
+    if (SpellAuraHolder* playerAura = ctx.unitTarget->Auras().GetSpellAuraHolder(ctx.m_spellInfo->ID))
     {
         auraStacks = playerAura->GetStackAmount();
     }
@@ -3314,7 +3314,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric72257(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3366,7 +3366,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric72900(SpellEffectScriptConte
 /// 73142: Bone Spike Graveyard
 static SpellHandlerOutcome<void> EffectScriptGeneric73142(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->HasAura(69065))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->Auras().HasAura(69065))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -3406,8 +3406,8 @@ static SpellHandlerOutcome<void> EffectScriptHunter53209(SpellEffectScriptContex
     uint32 spellId = 0;
     int32 basePoint = 0;
     Unit* target = ctx.unitTarget;
-    Unit::SpellAuraHolderMap& Auras = ctx.unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::iterator i = Auras.begin(); i != Auras.end(); ++i)
+    UnitAuras::SpellAuraHolderMap& Auras = ctx.unitTarget->Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::iterator i = Auras.begin(); i != Auras.end(); ++i)
     {
         SpellAuraHolder* holder = i->second;
         if (holder->GetCasterGuid() != ctx.m_caster->GetObjectGuid())
@@ -3496,8 +3496,8 @@ static SpellHandlerOutcome<void> EffectScriptHunter53412(SpellEffectScriptContex
         return SpellHandlerOutcome<void>::Return();
     }
 
-    Unit::AuraList const& auras = ctx.unitTarget->GetAurasByType(SPELL_AURA_DUMMY);
-    for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+    UnitAuras::AuraList const& auras = ctx.unitTarget->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+    for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
     {
         // Invigoration (master talent)
         if ((*i)->GetModifier()->m_miscvalue == 8 && (*i)->GetSpellProto()->SpellIconID == 3487)
@@ -3564,7 +3564,7 @@ static SpellHandlerOutcome<void> EffectScriptPotion28702(SpellEffectScriptContex
 
     // don't overwrite an existing aura
     for (uint8 i = 0; i < 5; ++i)
-        if (ctx.unitTarget->HasAura(spellid + i, EFFECT_INDEX_0))
+        if (ctx.unitTarget->Auras().HasAura(spellid + i, EFFECT_INDEX_0))
         {
             return SpellHandlerOutcome<void>::Return();
         }
@@ -3606,19 +3606,19 @@ static SpellHandlerOutcome<void> EffectScriptDeathKnight50842(SpellEffectScriptC
     }
 
     // do only refresh diseases on main target if caster has Glyph of Disease
-    if (mainTarget == ctx.unitTarget && !ctx.m_caster->HasAura(63334))
+    if (mainTarget == ctx.unitTarget && !ctx.m_caster->Auras().HasAura(63334))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
     // Blood Plague
-    if (mainTarget->HasAura(55078))
+    if (mainTarget->Auras().HasAura(55078))
     {
         ctx.m_caster->CastSpell(ctx.unitTarget, 55078, true);
     }
 
     // Frost Fever
-    if (mainTarget->HasAura(55095))
+    if (mainTarget->Auras().HasAura(55095))
     {
         ctx.m_caster->CastSpell(ctx.unitTarget, 55095, true);
     }

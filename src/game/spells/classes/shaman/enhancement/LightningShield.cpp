@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/enhancement/LightningShield.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -57,7 +58,7 @@ namespace
             return ProcOutcome::Continue();
         }
         uint32 const charges = ctx.aura.Charges();
-        uint32 const kept = Shaman::LightningShieldChargesAtProc(ctx.caster.HasAura(GLYPH_OF_LIGHTNING_SHIELD), charges);
+        uint32 const kept = Shaman::LightningShieldChargesAtProc(ctx.caster.Auras().HasAura(GLYPH_OF_LIGHTNING_SHIELD), charges);
         if (kept != charges)
         {
             ctx.aura.SetCharges(kept);

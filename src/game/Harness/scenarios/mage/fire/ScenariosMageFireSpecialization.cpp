@@ -169,7 +169,7 @@ namespace Harness
             }
             else if (atRead && step.spell == kFrostfireBolt)
             {
-                SpellAuraHolder* holder = target->GetSpellAuraHolder(kFrostfireBolt);
+                SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kFrostfireBolt);
                 uint32 mask = 0;
                 for (uint32 e = 0; holder && e < MAX_EFFECT_INDEX; ++e)
                 {
@@ -184,8 +184,8 @@ namespace Harness
             }
             else if (!atRead && step.healthPct)
             {
-                seen.reads["critMass"] = target->HasAura(kCriticalMassDebuff) ? 1 : 0;
-                seen.reads["critTaken"] = target->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE);
+                seen.reads["critMass"] = target->Auras().HasAura(kCriticalMassDebuff) ? 1 : 0;
+                seen.reads["critTaken"] = target->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE);
                 m_rec.Note("22959 on the Camel: " + HolderOf(target, kCriticalMassDebuff) + "; the spell crit chance its attackers gain " +
                            std::to_string(seen.reads["critTaken"]));
             }

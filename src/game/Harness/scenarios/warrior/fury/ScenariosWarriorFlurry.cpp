@@ -292,8 +292,8 @@ namespace Harness
                 Strike(p, camel, Combat::ForcedOutcome::Hit, BASE_ATTACK, kBuffThree, reads, "hit");
                 reads["thirst"] = Special(p, camel, k, kBloodthirst, true, kBuffThree);
                 // Bloodthirst's own buff would spend its heals on the swings that follow
-                p.RemoveAurasDueToSpell(kBloodthirstBuff);
-                p.RemoveAurasDueToSpell(kBuffThree);
+                p.Auras().RemoveAurasDueToSpell(kBloodthirstBuff);
+                p.Auras().RemoveAurasDueToSpell(kBuffThree);
             }
 
             /// The talent holder `talent` as the only Flurry holder on him, no buff: put on him by call when he has not
@@ -304,14 +304,14 @@ namespace Harness
                 {
                     if (other != talent)
                     {
-                        p.RemoveAurasDueToSpell(other);
+                        p.Auras().RemoveAurasDueToSpell(other);
                     }
                 }
                 for (uint32 buff : { kBuffOne, kBuffTwo, kBuffThree })
                 {
-                    p.RemoveAurasDueToSpell(buff);
+                    p.Auras().RemoveAurasDueToSpell(buff);
                 }
-                if (!p.HasAura(talent))
+                if (!p.Auras().HasAura(talent))
                 {
                     PutAura(&p, talent, &p);
                 }
@@ -327,7 +327,7 @@ namespace Harness
                 Strike(p, camel, Combat::ForcedOutcome::Crit, BASE_ATTACK, buff, reads, "first");
                 Strike(p, camel, Combat::ForcedOutcome::Hit, BASE_ATTACK, buff, reads, "second");
                 Strike(p, camel, Combat::ForcedOutcome::Crit, BASE_ATTACK, buff, reads, "third");
-                p.RemoveAurasDueToSpell(buff);
+                p.Auras().RemoveAurasDueToSpell(buff);
             }
         };
     }

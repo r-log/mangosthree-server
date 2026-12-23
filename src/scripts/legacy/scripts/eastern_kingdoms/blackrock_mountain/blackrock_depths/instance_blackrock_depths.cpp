@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackrock_depths.h"
+#include "entities/unit/UnitAuras.h"
 
 struct is_blackrock_depths : public InstanceScript
 {
@@ -376,7 +377,7 @@ void instance_blackrock_depths::SetData(uint32 uiType, uint32 uiData)
                         pConstruct = instance->GetCreature(*itr);
                         if (pConstruct)
                         {
-                            pConstruct->RemoveAurasDueToSpell(SPELL_STONED);
+                            pConstruct->Auras().RemoveAurasDueToSpell(SPELL_STONED);
                         }
                     }
 

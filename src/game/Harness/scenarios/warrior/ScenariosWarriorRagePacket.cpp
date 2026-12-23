@@ -110,7 +110,7 @@ namespace Harness
                 m_rage[0] = Swing(p, camel, 0, Combat::ForcedOutcome::Hit);
                 m_rage[1] = Swing(p, camel, 900, Combat::ForcedOutcome::Hit);
                 m_rage[2] = Swing(p, camel, 0, Combat::ForcedOutcome::Miss);
-                p->RemoveAurasDueToSpell(kAngerManagement);
+                p->Auras().RemoveAurasDueToSpell(kAngerManagement);
             }
 
             std::string Own(St const& st) const override

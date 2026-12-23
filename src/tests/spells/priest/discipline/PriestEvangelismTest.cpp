@@ -49,7 +49,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -82,7 +82,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -90,7 +90,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -369,9 +369,9 @@ TEST(PriestEvangelism_TheProcCastsNothingForAnEventThatGivesNoStackAndNoMarkerWi
     }
 
     // Nothing reached either unit: neither holds a holder, the marker least of all.
-    CHECK(priest.GetSpellAuraHolderMap().empty());
-    CHECK(enemy.GetSpellAuraHolderMap().empty());
-    CHECK(!priest.HasAura(EVANGELISM_MARKER));
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(enemy.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
 }
 
 TEST(PriestEvangelism_OnAUnitThatHoldsNoStackArchangelAndABuffsRemovalTakeNothing)
@@ -399,7 +399,7 @@ TEST(PriestEvangelism_OnAUnitThatHoldsNoStackArchangelAndABuffsRemovalTakeNothin
         CHECK_EQ(value, int32(1));
         CHECK_EQ(word, int32(0));
     }
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 
     // A buff leaving a unit that holds no other stack: the marker's removal finds nothing to take, and the holder's
     // own boosts run after it (Continue), whatever the remove mode.
@@ -413,7 +413,7 @@ TEST(PriestEvangelism_OnAUnitThatHoldsNoStackArchangelAndABuffsRemovalTakeNothin
             CHECK(registry.Dispatch<AuraRemoveHook>(stack, ctx).IsContinue());
         }
     }
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 }
 
 namespace
@@ -464,26 +464,26 @@ TEST(PriestEvangelism_TheStacksAreHisBuffsAndTheMarkerLeavesWithTheLastStackOfEi
 
         // The buff leaves through the engine's own removal, which runs the game's aura-remove rows, while the Dark
         // Evangelism stack stands: the marker stays.
-        priest.RemoveSpellAuraHolder(buff, AURA_REMOVE_BY_EXPIRE);
-        CHECK(!priest.HasAura(EVANGELISM_STACKS[1]));
+        priest.Auras().RemoveSpellAuraHolder(buff, AURA_REMOVE_BY_EXPIRE);
+        CHECK(!priest.Auras().HasAura(EVANGELISM_STACKS[1]));
         CHECK_EQ(Priest::EvangelismStacks(priest), uint32(0));
         CHECK(Priest::HoldsEvangelism(priest));
-        CHECK(priest.HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
 
         // Dark Evangelism's own stack leaving runs the aura-remove row as the other buffs' do: it is the last stack of
         // either kind, so the marker goes with it.
-        priest.RemoveSpellAuraHolder(dark);
+        priest.Auras().RemoveSpellAuraHolder(dark);
         CHECK(!Priest::HoldsEvangelism(priest));
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
 
         // His first rank's buff, one stack, and the marker again: its leaving, the last stack of either kind, takes the
         // marker with it.
         OwnHolder(EVANGELISM_MARKER, priest);
         SpellAuraHolder* first = OwnHolder(EVANGELISM_STACKS[0], priest);
         CHECK_EQ(Priest::EvangelismStacks(priest), uint32(1));
-        priest.RemoveSpellAuraHolder(first, AURA_REMOVE_BY_CANCEL);
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        priest.Auras().RemoveSpellAuraHolder(first, AURA_REMOVE_BY_CANCEL);
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     for (uint32 spellId : { EVANGELISM_STACKS[0], EVANGELISM_STACKS[1], DARK_EVANGELISM_STACKS[0], EVANGELISM_MARKER })
     {

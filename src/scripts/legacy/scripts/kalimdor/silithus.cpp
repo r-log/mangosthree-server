@@ -43,6 +43,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 /*###
 ## npc_anachronos_the_ancient
@@ -1042,9 +1043,9 @@ struct npc_solenor_the_slayer : public CreatureScript
                 return;
             }
 
-            if (m_creature->HasAura(SPELL_SOUL_FLAME) && m_creature->HasAura(SPELL_FROST_TRAP))
+            if (m_creature->Auras().HasAura(SPELL_SOUL_FLAME) && m_creature->Auras().HasAura(SPELL_FROST_TRAP))
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_SOUL_FLAME);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SOUL_FLAME);
             }
 
             if (m_creature->GetThreatManager().getThreatList().size() > 1 /*|| pHunter->IsDead()*/)

@@ -260,9 +260,9 @@ void BattleGround::EndBattleGround(Team winner)
         }
 
         // should remove spirit of redemption
-        if (plr->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
+        if (plr->Auras().HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
         {
-            plr->RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
+            plr->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
         }
 
         if (!plr->IsAlive())
@@ -456,7 +456,7 @@ void BattleGround::RewardMark(Player* plr, uint32 count)
 void BattleGround::RewardSpellCast(Player* plr, uint32 spell_id)
 {
     // 'Inactive' this aura prevents the player from gaining honor points and battleground tokens
-    if (plr->GetDummyAura(SPELL_AURA_PLAYER_INACTIVE))
+    if (plr->Auras().GetDummyAura(SPELL_AURA_PLAYER_INACTIVE))
     {
         return;
     }
@@ -480,7 +480,7 @@ void BattleGround::RewardSpellCast(Player* plr, uint32 spell_id)
 void BattleGround::RewardItem(Player* plr, uint32 item_id, uint32 count)
 {
     // 'Inactive' this aura prevents the player from gaining honor points and battleground tokens
-    if (plr->GetDummyAura(SPELL_AURA_PLAYER_INACTIVE))
+    if (plr->Auras().GetDummyAura(SPELL_AURA_PLAYER_INACTIVE))
     {
         return;
     }

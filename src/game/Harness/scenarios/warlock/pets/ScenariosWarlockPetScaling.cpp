@@ -413,7 +413,7 @@ namespace Harness
                 }
                 else if (k == kGlyphed + 1)
                 {
-                    p->RemoveAurasDueToSpell(kGlyphOfVoidwalker);
+                    p->Auras().RemoveAurasDueToSpell(kGlyphOfVoidwalker);
                     m_rec.Note("his Glyph of Voidwalker (" + U(kGlyphOfVoidwalker) + ") taken off by call");
                 }
                 if (!BuildOwnedPet(p, kEntries[k], P0.x, P0.y + kPetOffset, 0.0f, PetRunsAI()))

@@ -48,7 +48,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -87,7 +87,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -101,7 +101,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -375,7 +375,7 @@ TEST(WarlockSoulSwap_AnExhaleIsRefusedAtTheUnitTheBuffNotedAndNowhereElse)
             CHECK(same.GetValue() == SPELL_FAILED_BAD_TARGETS);
             CHECK(ExhaleCheck(warlock, &second).IsContinue());
             CHECK(ExhaleCheck(warlock, NULL).IsContinue());
-            warlock.GetSpellAuraHolderMap().clear();
+            warlock.Auras().GetSpellAuraHolderMap().clear();
             delete buff;
         }
 
@@ -383,7 +383,7 @@ TEST(WarlockSoulSwap_AnExhaleIsRefusedAtTheUnitTheBuffNotedAndNowhereElse)
         SpellAuraHolder* empty = HoldBuff(warlock, 0, ObjectGuid());
         CHECK(ExhaleCheck(warlock, &first).IsContinue());
         CHECK(ExhaleCheck(warlock, &second).IsContinue());
-        warlock.GetSpellAuraHolderMap().clear();
+        warlock.Auras().GetSpellAuraHolderMap().clear();
         delete empty;
 
         // The buff of another warlock is not his: a holder of 86211 cast by another unit is read by nobody else.
@@ -396,7 +396,7 @@ TEST(WarlockSoulSwap_AnExhaleIsRefusedAtTheUnitTheBuffNotedAndNowhereElse)
         AuraHandle(*theirs).ScriptWord(SOURCE_LOW_WORD) = low;
         AuraHandle(*theirs).ScriptWord(SOURCE_HIGH_WORD) = high;
         CHECK(ExhaleCheck(warlock, &first).IsContinue());
-        warlock.GetSpellAuraHolderMap().clear();
+        warlock.Auras().GetSpellAuraHolderMap().clear();
         delete theirs;
     }
     ForgetHeld();
@@ -422,9 +422,9 @@ TEST(WarlockSoulSwap_TheOtherRowsLeaveEverythingAsItIsForACasterWithNoBuffAHealO
         // notes nothing, casts no soul and takes nothing off the target.
         AfterHitContext unbuffed(warlock, target, swap, 1500, false, 0, 0, false);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(SOUL_SWAP, unbuffed).IsContinue());
-        CHECK(target.GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == corruption);
-        CHECK(target.GetSpellAuraHolder(BANE_OF_AGONY, warlock.GetObjectGuid()) == agony);
-        CHECK(target.GetSpellAuraHolder(UNSTABLE_AFFLICTION, warlock.GetObjectGuid()) == unstable);
+        CHECK(target.Auras().GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == corruption);
+        CHECK(target.Auras().GetSpellAuraHolder(BANE_OF_AGONY, warlock.GetObjectGuid()) == agony);
+        CHECK(target.Auras().GetSpellAuraHolder(UNSTABLE_AFFLICTION, warlock.GetObjectGuid()) == unstable);
 
         // With the buff, a heal of that spell leaves the words as they were and the target's holders where they are.
         SpellAuraHolder* buff = HoldBuff(warlock, 0, ObjectGuid());
@@ -433,14 +433,14 @@ TEST(WarlockSoulSwap_TheOtherRowsLeaveEverythingAsItIsForACasterWithNoBuffAHealO
         CHECK_EQ(AuraHandle(*buff).ScriptWord(NOTE_WORD), 0);
         CHECK_EQ(AuraHandle(*buff).ScriptWord(SOURCE_LOW_WORD), 0);
         CHECK_EQ(AuraHandle(*buff).ScriptWord(SOURCE_HIGH_WORD), 0);
-        CHECK(target.GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == corruption);
-        warlock.GetSpellAuraHolderMap().clear();
+        CHECK(target.Auras().GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == corruption);
+        warlock.Auras().GetSpellAuraHolderMap().clear();
         delete buff;
 
         // An Exhale that begins for a caster with no buff casts nothing and notes nothing.
         CastStartContext noBuff(warlock, exhale, &target, 0);
         CHECK(SpellHandlerRegistry::Game().Dispatch<CastStartHook>(EXHALE, noBuff).IsContinue());
-        CHECK(warlock.GetSpellAuraHolderMap().empty());
+        CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
 
         // An Exhale with no target leaves the buff's words as they were: the noted set is not spent on a cast that has none.
         SpellAuraHolder* noted = HoldBuff(warlock, 31, target.GetObjectGuid());
@@ -451,11 +451,11 @@ TEST(WarlockSoulSwap_TheOtherRowsLeaveEverythingAsItIsForACasterWithNoBuffAHealO
         CHECK_EQ(AuraHandle(*noted).ScriptWord(NOTE_WORD), 31);
         CHECK_EQ(AuraHandle(*noted).ScriptWord(SOURCE_LOW_WORD), low);
         CHECK_EQ(AuraHandle(*noted).ScriptWord(SOURCE_HIGH_WORD), high);
-        CHECK(warlock.GetSpellAuraHolderMap().size() == 1);
-        warlock.GetSpellAuraHolderMap().clear();
+        CHECK(warlock.Auras().GetSpellAuraHolderMap().size() == 1);
+        warlock.Auras().GetSpellAuraHolderMap().clear();
         delete noted;
 
-        target.GetSpellAuraHolderMap().clear();
+        target.Auras().GetSpellAuraHolderMap().clear();
         delete corruption;
         delete agony;
         delete unstable;

@@ -110,7 +110,7 @@ namespace Harness
                 {
                     if (k == kArmsFirst || k == kShoutFirst)
                     {
-                        p->RemoveAurasDueToSpell(kAngerManagement);
+                        p->Auras().RemoveAurasDueToSpell(kAngerManagement);
                         PutAura(p, kAngerManagement, p);
                     }
                     // out of combat: neither unit in combat with the other

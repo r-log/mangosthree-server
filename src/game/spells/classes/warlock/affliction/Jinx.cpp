@@ -31,6 +31,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -74,7 +75,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const secondary = Warlock::JinxSecondary(ctx.caster->HasAura(JINX_RANK_2), ctx.caster->HasAura(JINX_RANK_1));
+        uint32 const secondary = Warlock::JinxSecondary(ctx.caster->Auras().HasAura(JINX_RANK_2), ctx.caster->Auras().HasAura(JINX_RANK_1));
         if (secondary)
         {
             ctx.CastTriggeredAt(ctx.target.Where().X(), ctx.target.Where().Y(), ctx.target.Where().Z(), secondary);
@@ -130,7 +131,7 @@ namespace
     {
         for (uint32 powerAura : POWER_AURAS)
         {
-            ctx.target.RemoveAurasByCasterSpell(powerAura, ctx.aura.CasterGuid());
+            ctx.target.Auras().RemoveAurasByCasterSpell(powerAura, ctx.aura.CasterGuid());
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -192,7 +193,7 @@ uint32 Warlock::JinxLeaveOut(std::list<Unit*>& targets, ObjectGuid const& warloc
     uint32 left = 0;
     for (std::list<Unit*>::iterator itr = targets.begin(); itr != targets.end();)
     {
-        if (*itr && (*itr)->GetSpellAuraHolder(ELEMENTS, warlock))
+        if (*itr && (*itr)->Auras().GetSpellAuraHolder(ELEMENTS, warlock))
         {
             itr = targets.erase(itr);
             ++left;

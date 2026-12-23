@@ -42,7 +42,7 @@
 #include "spells/classes/warlock/affliction/Pandemic.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <vector>
 
@@ -77,14 +77,14 @@ namespace
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
                 holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, NULL, holder, this), EFFECT_INDEX_0);
-                AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+                Auras().AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
                 m_held.push_back(holder);
             }
 
             // Takes the spell power off the list and deletes its holder.
             void Drop()
             {
-                m_auras->ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
+                Auras().ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;

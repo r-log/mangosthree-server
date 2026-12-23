@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackrock_spire.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -762,7 +763,7 @@ struct is_blackrock_spire : public InstanceScript
                 if (Creature* pEmberseer = GetSingleCreatureFromStorage(NPC_PYROGUARD_EMBERSEER))
                 {
                     // If already casting, return
-                    if (pEmberseer->HasAura(SPELL_EMBERSEER_GROWING))
+                    if (pEmberseer->Auras().HasAura(SPELL_EMBERSEER_GROWING))
                     {
                         return;
                     }

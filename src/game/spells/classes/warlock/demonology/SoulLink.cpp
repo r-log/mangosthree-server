@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/SoulLink.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
@@ -49,7 +50,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Unit* owner = ctx.caster->GetOwner();
-        SpellAuraHolder* glyph = owner ? owner->GetSpellAuraHolder(GLYPH_OF_SOUL_LINK) : NULL;
+        SpellAuraHolder* glyph = owner ? owner->Auras().GetSpellAuraHolder(GLYPH_OF_SOUL_LINK) : NULL;
         if (glyph)
         {
             ctx.amount += Warlock::SoulLinkGlyphBonus(AuraHandle(*glyph).Amount(GLYPH_EFFECT));

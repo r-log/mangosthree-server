@@ -245,7 +245,7 @@ namespace Harness
                     }
                     case DEMON_SUCCUBUS:
                         reads["buff"] = Holds(demon, kSuccubusBuff);
-                        reads["invisible"] = demon->HasAuraType(SPELL_AURA_MOD_INVISIBILITY) ? 1 : 0;
+                        reads["invisible"] = demon->Auras().HasAuraType(SPELL_AURA_MOD_INVISIBILITY) ? 1 : 0;
                         break;
                     case DEMON_FELHUNTER:
                         reads["slowAfter"] = Holds(demon, kSlow);
@@ -253,7 +253,7 @@ namespace Harness
                     case DEMON_FELGUARD:
                     {
                         SpellEntry const* toss = sSpellStore.LookupEntry(kAxeToss);
-                        SpellAuraHolder* holder = demon->GetSpellAuraHolder(kFelguardBuff);
+                        SpellAuraHolder* holder = demon->Auras().GetSpellAuraHolder(kFelguardBuff);
                         Aura* turn = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                         reads["whole"] = int64(HolderDuration(demon, kFelguardBuff));
                         reads["immune"] = toss && demon->IsImmuneToSpellEffect(toss, EFFECT_INDEX_0, false) ? 1 : 0;
@@ -270,7 +270,7 @@ namespace Harness
             /// The amount of effect `index` of the holder of `spell` on `unit`; -9999 for none.
             static int64 Amount(Unit* unit, uint32 spell, SpellEffectIndex index)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(index) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -9999;
             }

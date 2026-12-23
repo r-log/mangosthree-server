@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/arms/ColossusSmash.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/Register.h"
 
@@ -34,7 +35,7 @@ namespace
     /// Armor at the target, triggered. A Smash that missed deals no hit and puts no stack on.
     SpellHandlerOutcome<void> ColossusSmashAfterHit(AfterHitContext& ctx)
     {
-        if (!ctx.heal && ctx.caster.HasAura(Warrior::GLYPH_OF_COLOSSUS_SMASH))
+        if (!ctx.heal && ctx.caster.Auras().HasAura(Warrior::GLYPH_OF_COLOSSUS_SMASH))
         {
             ctx.CastTriggered(ctx.target, Warrior::SUNDER_ARMOR_EFFECT);
         }

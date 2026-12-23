@@ -45,6 +45,7 @@
 #include "legacy/base/escort_ai.h"
 #include "data/world/ObjectMgr.h"
 #include "data/GameConfig.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 # npc_clintar_dw_spirit
@@ -166,7 +167,7 @@ struct spell_emerald_dream : public SpellScript
         if (spellId == SPELL_EMERALD_DREAM && effIndex == EFFECT_INDEX_0)
         {
             Creature *pCreatureTarget = pTarget->ToCreature();
-            if (pCaster->GetTypeId() != TYPEID_PLAYER || pCaster->HasAura(SPELL_EMERALD_DREAM))
+            if (pCaster->GetTypeId() != TYPEID_PLAYER || pCaster->Auras().HasAura(SPELL_EMERALD_DREAM))
             {
                 return true;
             }
@@ -776,7 +777,7 @@ struct boss_eranikus : public CreatureScript
         {
             if (m_creature->GetHealthPercent() < 20.0f)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->LoadCreatureAddon(true);

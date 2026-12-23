@@ -2097,7 +2097,7 @@ bool AddAuraToPlayer(const SpellEntry* spellInfo, Unit* target, WorldObject* cas
             holder->AddAura(aur, SpellEffectIndex(i));
         }
     }
-    if (target->AddSpellAuraHolder(holder))
+    if (target->Auras().AddSpellAuraHolder(holder))
     {
         // the command is no spell's hit, so the holder procs from the add on
         holder->SetState(SPELLAURAHOLDER_STATE_READY);

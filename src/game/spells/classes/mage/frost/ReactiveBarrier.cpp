@@ -37,6 +37,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -82,7 +83,7 @@ namespace
         }
         Mage::CastProcSpell(ctx, ctx.caster, REACTIVE_BARRIER_BUFF);
         SpellAuraProcResult const result = Mage::CastProcSpell(ctx, ctx.caster, ICE_BARRIER);
-        ctx.caster.RemoveAurasDueToSpell(REACTIVE_BARRIER_BUFF);
+        ctx.caster.Auras().RemoveAurasDueToSpell(REACTIVE_BARRIER_BUFF);
         return ProcOutcome::Return(result);
     }
 

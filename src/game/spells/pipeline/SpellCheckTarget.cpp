@@ -139,11 +139,11 @@ bool Spell::CheckTarget(Unit* target, SpellEffectIndex eff)
     SpellAuraRestrictionsEntry const* auraRestrictions = m_spellInfo->GetSpellAuraRestrictions();
     if (auraRestrictions)
     {
-        if (auraRestrictions->TargetAuraSpell && !target->HasAura(auraRestrictions->TargetAuraSpell))
+        if (auraRestrictions->TargetAuraSpell && !target->Auras().HasAura(auraRestrictions->TargetAuraSpell))
         {
             return false;
         }
-        if (auraRestrictions->ExcludeTargetAuraSpell && target->HasAura(auraRestrictions->ExcludeTargetAuraSpell))
+        if (auraRestrictions->ExcludeTargetAuraSpell && target->Auras().HasAura(auraRestrictions->ExcludeTargetAuraSpell))
         {
             return false;
         }

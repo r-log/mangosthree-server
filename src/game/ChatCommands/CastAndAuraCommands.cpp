@@ -43,6 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "session/WorldSession.h"
 #include "social/Group.h"
+#include "entities/unit/UnitAuras.h"
 
 /**********************************************************************
     CommandTable : castCommandTable
@@ -346,7 +347,7 @@ bool ChatHandler::HandleAuraCommand(char* args)
             holder->AddAura(aur, SpellEffectIndex(i));
         }
     }
-    if (target->AddSpellAuraHolder(holder))
+    if (target->Auras().AddSpellAuraHolder(holder))
     {
         // the command is no spell's hit, so the holder procs from the add on
         holder->SetState(SPELLAURAHOLDER_STATE_READY);
@@ -374,7 +375,7 @@ bool ChatHandler::HandleUnAuraCommand(char* args)
     std::string argstr = args;
     if (argstr == "all")
     {
-        target->RemoveAllAuras();
+        target->Auras().RemoveAllAuras();
         return true;
     }
 
@@ -385,7 +386,7 @@ bool ChatHandler::HandleUnAuraCommand(char* args)
         return false;
     }
 
-    target->RemoveAurasDueToSpell(spellID);
+    target->Auras().RemoveAurasDueToSpell(spellID);
 
     return true;
 }
@@ -553,12 +554,12 @@ bool ChatHandler::HandleUnAuraGroupCommand(char* args)
         {
             if (removeAll)
             {
-                playerTarget->RemoveAllAuras();
+                playerTarget->Auras().RemoveAllAuras();
                 PSendSysMessage(LANG_COMMAND_AURAGROUP_ALL_AURA_REMOVED, nameLink.c_str());
             }
             else
             {
-                playerTarget->RemoveAurasDueToSpell(spellIdToRemove);
+                playerTarget->Auras().RemoveAurasDueToSpell(spellIdToRemove);
                 PSendSysMessage(LANG_COMMAND_AURAGROUP_AURA_REMOVED_FOR_SPELL, spellIdToRemove, nameLink.c_str());
             }
 
@@ -587,12 +588,12 @@ bool ChatHandler::HandleUnAuraGroupCommand(char* args)
             {
                 if (removeAll)
                 {
-                    pl->RemoveAllAuras();
+                    pl->Auras().RemoveAllAuras();
                     PSendSysMessage(LANG_COMMAND_AURAGROUP_ALL_AURA_REMOVED, nameLink.c_str());
                 }
                 else
                 {
-                    pl->RemoveAurasDueToSpell(spellIdToRemove);
+                    pl->Auras().RemoveAurasDueToSpell(spellIdToRemove);
                     PSendSysMessage(LANG_COMMAND_AURAGROUP_AURA_REMOVED_FOR_SPELL, spellIdToRemove, nameLink.c_str());
                 }
 

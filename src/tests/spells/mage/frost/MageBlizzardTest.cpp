@@ -66,7 +66,7 @@ TEST(MageScripts_BlizzardChillsNothingForAHealOrWithoutTheTalent)
     CHECK(registry.Dispatch<AfterHitHook>(42208, heal).IsContinue());
     AfterHitContext untalented(mage, target, SpellRow(row, 42208), 900, false, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(42208, untalented).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // Rank 2 held without its aura of effect 0 and its chill not in the spell store: nothing is cast.
     CHECK(sSpellStore.LookupEntry(12485) == NULL);
@@ -74,5 +74,5 @@ TEST(MageScripts_BlizzardChillsNothingForAHealOrWithoutTheTalent)
     mage.HoldAura(12487, EmptyHolder(talentStorage));
     AfterHitContext talented(mage, target, SpellRow(row, 42208), 900, false, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(42208, talented).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -48,6 +48,7 @@
 #include "social/Group.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "the saved row's declined forms");
 
@@ -256,7 +257,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
             const SpellRangeEntry* sRange = sSpellRangeStore.LookupEntry(spellInfo->RangeIndex);
 
             if (unit_target && !(InReach(*pet, *unit_target, sRange->RangeMax_0) && HasLineOfSight(*pet, *unit_target))
-                && !(session.GetPlayer()->IsFriendlyTo(unit_target) || pet->HasAuraType(SPELL_AURA_MOD_POSSESS)))
+                && !(session.GetPlayer()->IsFriendlyTo(unit_target) || pet->Auras().HasAuraType(SPELL_AURA_MOD_POSSESS)))
             {
                 if (asPet)
                 {
@@ -281,7 +282,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
             }
 
             // auto turn to target unless possessed
-            if (result == SPELL_FAILED_UNIT_NOT_INFRONT && !pet->HasAuraType(SPELL_AURA_MOD_POSSESS))
+            if (result == SPELL_FAILED_UNIT_NOT_INFRONT && !pet->Auras().HasAuraType(SPELL_AURA_MOD_POSSESS))
             {
                 if (unit_target)
                 {
@@ -324,7 +325,7 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
             }
             else
             {
-                if (pet->HasAuraType(SPELL_AURA_MOD_POSSESS))
+                if (pet->Auras().HasAuraType(SPELL_AURA_MOD_POSSESS))
                 {
                     Spell::SendCastResult(session.GetPlayer(), spellInfo, 0, result);
                 }
@@ -697,7 +698,7 @@ void PetHandlers::HandlePetCastSpell(WorldSession& session, WorldPacket& recvPac
         return;
     }
 
-    Aura* triggeredByAura = pet->GetTriggeredByClientAura(spellid);
+    Aura* triggeredByAura = pet->Auras().GetTriggeredByClientAura(spellid);
 
     // do not cast not learned spells
     if ((!triggeredByAura && !pet->HasSpell(spellid)) || IsPassiveSpell(spellInfo))

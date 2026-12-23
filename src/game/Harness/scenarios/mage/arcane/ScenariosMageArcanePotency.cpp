@@ -139,7 +139,7 @@ namespace Harness
         void AfterStage(Player& p) override
         {
             TakeOff(p, { kOffensiveState, kManaAdept, kConcentration });
-            m_rec.Note("his " + U(kArcanePotency) + (p.HasAura(kArcanePotency) ? " on him" : " not on him") + "; " +
+            m_rec.Note("his " + U(kArcanePotency) + (p.Auras().HasAura(kArcanePotency) ? " on him" : " not on him") + "; " +
                        U(kArcaneMissiles) + (p.HasSpell(kArcaneMissiles) ? " known" : " unknown") + "; " + U(kBlizzard) +
                        (p.HasSpell(kBlizzard) ? " known" : " unknown"));
         }
@@ -181,8 +181,8 @@ namespace Harness
             std::map<std::string, int64>& reads = st.seen[k].reads;
             if (atRead)
             {
-                SpellAuraHolder const* hidden = p->GetSpellAuraHolder(kHiddenAura);
-                SpellAuraHolder const* buff = p->GetSpellAuraHolder(kPotencyBuff);
+                SpellAuraHolder const* hidden = p->Auras().GetSpellAuraHolder(kHiddenAura);
+                SpellAuraHolder const* buff = p->Auras().GetSpellAuraHolder(kPotencyBuff);
                 reads["hidden"] = hidden ? 1 : 0;
                 reads["left"] = hidden ? int64(hidden->GetAuraDuration()) : kNone;
                 reads["charges"] = buff ? int64(buff->GetAuraCharges()) : 0;
@@ -285,15 +285,15 @@ namespace Harness
         /// hold it, by a triggered self-cast, the crit aura at NonCritAuraPoints, and his mana at its maximum.
         void ReadyToCast(Player* p)
         {
-            if (!p->HasAura(kPrecision))
+            if (!p->Auras().HasAura(kPrecision))
             {
                 p->CastSpell(p, kPrecision, true);
             }
             int32 points = NonCritAuraPoints();
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             if (!critAura || critAura->GetModifier()->m_amount != points)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
             p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
@@ -334,11 +334,11 @@ namespace Harness
                 m_rec.Note("no spell " + U(spellId));
                 return;
             }
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             int32 points = critAura ? critAura->GetModifier()->m_amount : 0;
             if (critAura)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
             }
             const float sheet = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + school);
             uint32 crits = 0;
@@ -437,8 +437,8 @@ namespace Harness
             std::map<std::string, int64>& reads = st.seen[k].reads;
             if (atRead)
             {
-                SpellAuraHolder const* hidden = p->GetSpellAuraHolder(kRankOneHidden);
-                SpellAuraHolder const* buff = p->GetSpellAuraHolder(kRankOneBuff);
+                SpellAuraHolder const* hidden = p->Auras().GetSpellAuraHolder(kRankOneHidden);
+                SpellAuraHolder const* buff = p->Auras().GetSpellAuraHolder(kRankOneBuff);
                 float added = 0.0f;
                 if (SpellModMgr* mods = p->GetSpellMods())
                 {

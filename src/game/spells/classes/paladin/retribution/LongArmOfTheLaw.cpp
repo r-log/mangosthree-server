@@ -26,6 +26,7 @@
 #include "spells/classes/paladin/retribution/LongArmOfTheLaw.h"
 #include "combat/ForcedProcRoll.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
 
@@ -59,7 +60,7 @@ void Paladin::LongArmOfTheLawAfter(AfterCastContext& ctx)
     }
     for (uint32 rank : LONG_ARM_RANKS)
     {
-        SpellAuraHolder* const holder = ctx.caster.GetSpellAuraHolder(rank);
+        SpellAuraHolder* const holder = ctx.caster.Auras().GetSpellAuraHolder(rank);
         if (!holder)
         {
             continue;

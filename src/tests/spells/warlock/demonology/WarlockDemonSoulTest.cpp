@@ -89,7 +89,7 @@ TEST(WarlockControl_DemonSoulCastsNothingForAWarlockWithNoDemon)
     SpellEntry const& cast = SpellRow(castRow, DEMON_SOUL);
     AfterCastContext ctx(warlock, cast, 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(DEMON_SOUL, ctx).IsContinue());
-    CHECK(warlock.GetSpellAuraHolderMap().empty());
+    CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarlockDemonKeepers_TheVoidwalkersPowerLeavingTheWarlockEndsTheThreatRedirection)

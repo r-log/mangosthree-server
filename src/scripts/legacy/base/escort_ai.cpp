@@ -33,9 +33,11 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "escort_ai.h"
 #include "legacy/system/system.h"
 #include "social/Group.h"
+#include "spells/data/SpellAuraDefines.h"
 
 const float MAX_PLAYER_DISTANCE = 66.0f;
 
@@ -211,7 +213,7 @@ void npc_escortAI::MoveInLineOfSight(Unit* pWho)
             {
                 if (!m_creature->getVictim())
                 {
-                    pWho->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                    pWho->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
                     AttackStart(pWho);
                 }
                 else if (m_creature->GetMap()->IsDungeon())
@@ -273,7 +275,7 @@ void npc_escortAI::JustRespawned()
 
 void npc_escortAI::EnterEvadeMode()
 {
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     m_creature->CombatStop(true);
     m_creature->SetLootRecipient(nullptr);

@@ -170,9 +170,9 @@ namespace Harness
             Seen& seen = st.seen[k];
             if (atRead)
             {
-                seen.reads["nova"] = target->HasAura(kFrostNova) ? 1 : 0;
-                seen.reads["fear"] = target->HasAura(kFear) ? 1 : 0;
-                seen.reads["hex"] = target->HasAura(kHex) ? 1 : 0;
+                seen.reads["nova"] = target->Auras().HasAura(kFrostNova) ? 1 : 0;
+                seen.reads["fear"] = target->Auras().HasAura(kFear) ? 1 : 0;
+                seen.reads["hex"] = target->Auras().HasAura(kHex) ? 1 : 0;
                 seen.reads["shield"] = ShieldLeft(target);
                 seen.reads["health"] = target->GetHealth();
                 return;
@@ -183,7 +183,7 @@ namespace Harness
             {
                 // the age of the aura the Fireball is about to hit, as of the cast's start: the hit is later still
                 const uint32 held = k == kFearHit ? kFear : k == kHexHit ? kHex : kFrostNova;
-                SpellAuraHolder* holder = target->GetSpellAuraHolder(held);
+                SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(held);
                 const int64 age = holder ? int64(holder->GetAuraMaxDuration() - holder->GetAuraDuration()) : -1;
                 seen.reads["age"] = age;
                 m_rec.Note("the Fireball's cast starts " + std::to_string(age) + " ms after " + U(held) + " was put on");
@@ -198,33 +198,33 @@ namespace Harness
                 const bool attacking = target->Attack(p, false);
                 PutReadyAura(target, kFrostNova, kAuraMs, p);
                 PutReadyAura(target, kShield, kAuraMs);
-                if (Aura* shield = target->GetAura(kShield, EFFECT_INDEX_0))
+                if (Aura* shield = target->Auras().GetAura(kShield, EFFECT_INDEX_0))
                 {
                     shield->GetModifier()->m_amount = kShieldAmount;
                 }
-                seen.reads["put"] = target->HasAura(kFrostNova) ? 1 : 0;
+                seen.reads["put"] = target->Auras().HasAura(kFrostNova) ? 1 : 0;
                 m_rec.Note(std::string("the Camel takes him as its victim: ") + (attacking ? "it does" : "refused") +
                            "; " + U(kFrostNova) + " put on it: " + HolderOf(target, kFrostNova) + "; " + U(kShield) +
                            " put on it, absorbing " + std::to_string(ShieldLeft(target)));
             }
             else if (k == kFearStep)
             {
-                if (!target->HasAura(kFrostNova))
+                if (!target->Auras().HasAura(kFrostNova))
                 {
                     PutReadyAura(target, kFrostNova, kAuraMs, p);
                 }
                 PutReadyAura(target, kFear, kAuraMs, p);
-                seen.reads["put"] = target->HasAura(kFear) && target->HasAura(kFrostNova) ? 1 : 0;
+                seen.reads["put"] = target->Auras().HasAura(kFear) && target->Auras().HasAura(kFrostNova) ? 1 : 0;
                 m_rec.Note(U(kFear) + " put on the Camel: " + HolderOf(target, kFear) + "; " + U(kFrostNova) +
                            " on it: " + HolderOf(target, kFrostNova) + "; the shield absorbing " +
                            std::to_string(ShieldLeft(target)));
             }
             else if (k == kHexStep)
             {
-                target->RemoveAurasDueToSpell(kFear);
-                target->RemoveAurasDueToSpell(kFrostNova);
+                target->Auras().RemoveAurasDueToSpell(kFear);
+                target->Auras().RemoveAurasDueToSpell(kFrostNova);
                 PutReadyAura(target, kHex, kAuraMs, p);
-                seen.reads["put"] = target->HasAura(kHex) ? 1 : 0;
+                seen.reads["put"] = target->Auras().HasAura(kHex) ? 1 : 0;
                 m_rec.Note(U(kFear) + " and " + U(kFrostNova) + " taken off the Camel; " + U(kHex) + " put on it: " +
                            HolderOf(target, kHex) + "; the shield absorbing " + std::to_string(ShieldLeft(target)));
             }
@@ -237,13 +237,13 @@ namespace Harness
                 target->SetHealth(reducedMax);
                 m_rec.Note("the first Fireball's damage " + std::to_string(first) + "; the Camel's maximum health set to " +
                            U(target->GetMaxHealth()));
-                target->RemoveAurasDueToSpell(kHex);
-                target->RemoveAurasDueToSpell(kShield);
+                target->Auras().RemoveAurasDueToSpell(kHex);
+                target->Auras().RemoveAurasDueToSpell(kShield);
                 PutReadyAura(target, kFrostNova, kAuraMs, p);
                 PutReadyAura(target, kShieldWall, kAuraMs);
                 PutReadyAura(target, kPainSuppression, kAuraMs);
-                seen.reads["put"] = target->HasAura(kFrostNova) && target->HasAura(kShieldWall) &&
-                                    target->HasAura(kPainSuppression) ? 1 : 0;
+                seen.reads["put"] = target->Auras().HasAura(kFrostNova) && target->Auras().HasAura(kShieldWall) &&
+                                    target->Auras().HasAura(kPainSuppression) ? 1 : 0;
                 m_rec.Note(U(kHex) + " and " + U(kShield) + " taken off the Camel; " + U(kFrostNova) + ", " +
                            U(kShieldWall) + " and " + U(kPainSuppression) + " put on it: " +
                            HolderOf(target, kFrostNova) + "; " + HolderOf(target, kShieldWall) + "; " +
@@ -253,8 +253,8 @@ namespace Harness
             {
                 if (k == kPlainProcStep)
                 {
-                    target->RemoveAurasDueToSpell(kShieldWall);
-                    target->RemoveAurasDueToSpell(kPainSuppression);
+                    target->Auras().RemoveAurasDueToSpell(kShieldWall);
+                    target->Auras().RemoveAurasDueToSpell(kPainSuppression);
                 }
                 SpellEntry const* fireball = sSpellStore.LookupEntry(kFireball);
                 target->SetMaxHealth(m_fullHealth);
@@ -263,18 +263,18 @@ namespace Harness
                 uint32 broke = 0;
                 for (uint32 i = 0; i < kProcHits; ++i)
                 {
-                    if (!target->HasAura(kFrostNova))
+                    if (!target->Auras().HasAura(kFrostNova))
                     {
                         PutReadyAura(target, kFrostNova, kAuraMs, p);
                     }
-                    if (SpellAuraHolder* nova = target->GetSpellAuraHolder(kFrostNova))
+                    if (SpellAuraHolder* nova = target->Auras().GetSpellAuraHolder(kFrostNova))
                     {
                         nova->SetAuraDuration(nova->GetAuraMaxDuration() - kAgeMs);
                     }
-                    p->ProcDamageAndSpell(target, PROC_FLAG_NONE,
+                    p->Auras().ProcDamageAndSpell(target, PROC_FLAG_NONE,
                                           PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                           PROC_EX_NORMAL_HIT, hitDamage, BASE_ATTACK, fireball);
-                    broke += target->HasAura(kFrostNova) ? 0 : 1;
+                    broke += target->Auras().HasAura(kFrostNova) ? 0 : 1;
                 }
                 seen.reads["broke"] = broke;
                 m_rec.Note(U(kProcHits) + " Fireball hit procs of " + U(hitDamage) + " (the Camel's maximum health " +
@@ -357,7 +357,7 @@ namespace Harness
         /// What the Camel's Power Word: Shield has left to absorb; -1 when it holds none.
         static int64 ShieldLeft(Unit* unit)
         {
-            Aura* shield = unit->GetAura(kShield, EFFECT_INDEX_0);
+            Aura* shield = unit->Auras().GetAura(kShield, EFFECT_INDEX_0);
             return shield ? int64(shield->GetModifier()->m_amount) : -1;
         }
     };

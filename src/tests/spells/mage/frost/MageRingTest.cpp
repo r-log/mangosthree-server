@@ -54,6 +54,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <list>
@@ -431,7 +432,7 @@ TEST(MageRing_TheScriptsEndTheTickAndLeaveWhatNoRingCast)
     {
         AuraRemoveContext removed(mage, &mage, SpellRow(row, 82691), AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(82691, removed).IsContinue());
-        CHECK(!mage.HasAura(91264));
+        CHECK(!mage.Auras().HasAura(91264));
     }
 }
 

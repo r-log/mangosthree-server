@@ -33,6 +33,7 @@
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -56,7 +57,7 @@ namespace
         int32 percent = 0;
         for (uint32 rank : IMPROVED_MANA_GEM)
         {
-            if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(rank))
             {
                 percent = AuraHandle(*holder).Amount(EFFECT_INDEX_0);
             }

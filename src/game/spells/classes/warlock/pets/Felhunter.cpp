@@ -30,6 +30,7 @@
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -93,7 +94,7 @@ namespace
     {
         Unit* owner = ctx.caster.GetOwner();
         if (owner && ctx.heal &&
-            Warlock::DevourMagicHealsOwner(&ctx.target == &ctx.caster, owner->HasAura(GLYPH_OF_FELHUNTER)))
+            Warlock::DevourMagicHealsOwner(&ctx.target == &ctx.caster, owner->Auras().HasAura(GLYPH_OF_FELHUNTER)))
         {
             ctx.CastTriggered(*owner, ctx.spell.ID);
         }
@@ -123,7 +124,7 @@ uint32 Warlock::OwnDamageOverTimeCount(Unit const& victim, ObjectGuid const& own
     uint32 count = 0;
     for (uint32 const spellId : DAMAGE_OVER_TIME)
     {
-        if (victim.GetSpellAuraHolder(spellId, owner))
+        if (victim.Auras().GetSpellAuraHolder(spellId, owner))
         {
             ++count;
         }

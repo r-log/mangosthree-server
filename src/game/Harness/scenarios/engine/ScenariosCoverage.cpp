@@ -31,6 +31,7 @@
 #include "entities/Vehicle.h"
 #include "movement/MoveSpline.h"
 #include "Log/Log.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstdio>
@@ -711,7 +712,7 @@ namespace Harness
                     if (r.deadSources < 2)
                     {
                         char text[120];
-                        snprintf(text, sizeof(text), "INVALID(only %u feign source(s) applied; hasA=%d hasB=%d)", uint32(r.deadSources), w->HasAura(FEIGN_A) ? 1 : 0, w->HasAura(FEIGN_B) ? 1 : 0);
+                        snprintf(text, sizeof(text), "INVALID(only %u feign source(s) applied; hasA=%d hasB=%d)", uint32(r.deadSources), w->Auras().HasAura(FEIGN_A) ? 1 : 0, w->Auras().HasAura(FEIGN_B) ? 1 : 0);
                         *twoSources = text;
                         Log("%s", text);
                         return;
@@ -732,7 +733,7 @@ namespace Harness
                         Log("two feigns +%4ums mt=%s at %.1f %.1f", t, TypeName(w), p.x, p.y);
                     });
                 }
-                At(4000, [this, gw]() { if (Creature* w = Get(gw)) { w->RemoveAurasDueToSpell(FEIGN_A); Log("feign A removed: dead sources=%u mt=%s", uint32(ReadBlock(w).deadSources), TypeName(w)); } });
+                At(4000, [this, gw]() { if (Creature* w = Get(gw)) { w->Auras().RemoveAurasDueToSpell(FEIGN_A); Log("feign A removed: dead sources=%u mt=%s", uint32(ReadBlock(w).deadSources), TypeName(w)); } });
                 At(4500, [this, gw, firstKeeps]()
                 {
                     Creature* w = Get(gw); if (!w) { return; }
@@ -754,7 +755,7 @@ namespace Harness
                         Log("one feign +%4ums mt=%s at %.1f %.1f", t, TypeName(w), p.x, p.y);
                     });
                 }
-                At(6000, [this, gw]() { if (Creature* w = Get(gw)) { w->RemoveAurasDueToSpell(FEIGN_B); Log("feign B removed: dead sources=%u mt=%s", uint32(ReadBlock(w).deadSources), TypeName(w)); } });
+                At(6000, [this, gw]() { if (Creature* w = Get(gw)) { w->Auras().RemoveAurasDueToSpell(FEIGN_B); Log("feign B removed: dead sources=%u mt=%s", uint32(ReadBlock(w).deadSources), TypeName(w)); } });
                 At(6500, [this, gw, lastLifts]()
                 {
                     Creature* w = Get(gw); if (!w) { return; }

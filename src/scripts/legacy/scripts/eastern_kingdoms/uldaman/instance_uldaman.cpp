@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "uldaman.h"
+#include "entities/unit/UnitAuras.h"
 
 struct is_uldaman : public InstanceScript
 {
@@ -164,7 +165,7 @@ struct is_uldaman : public InstanceScript
                         }
 
                         // Attack the player
-                        pKeeper->RemoveAurasDueToSpell(SPELL_STONED);
+                        pKeeper->Auras().RemoveAurasDueToSpell(SPELL_STONED);
                         pKeeper->AI()->AttackStart(pPlayer);
                         break;
                     }

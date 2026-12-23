@@ -246,7 +246,7 @@ namespace Harness
                 {
                     return;
                 }
-                SpellAuraHolder* const charge = p->GetSpellAuraHolder(kCharge65156);
+                SpellAuraHolder* const charge = p->Auras().GetSpellAuraHolder(kCharge65156);
                 reads["charge"] = charge ? 1 : 0;
                 reads["charges"] = charge ? int64(charge->GetAuraCharges()) : -1;
                 if (k == 1)
@@ -272,7 +272,7 @@ namespace Harness
                     reads["trauma"] = Holds(camel, kTrauma);
                     m_rec.Note("after Rend: 65156 " + HolderOf(p, kCharge65156) + ", the Camel's 30070 " + std::to_string(reads["frenzy"]) +
                                ", 46857 " + std::to_string(reads["trauma"]) + "; Rend's bleed taken off");
-                    camel->RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
+                    camel->Auras().RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
                     Arm(*p);
                 }
                 else if (k == 3)

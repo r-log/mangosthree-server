@@ -94,7 +94,7 @@ TEST(PriestPenance_NoTargetEndsTheEffectAndAnIdTheTableLacksEndsItWithNothingCas
     // here: the effect ends, nothing lands.
     CHECK(FindPenanceSpells(PENANCE) != NULL);
     CHECK(Effect(registry, PENANCE, priest, &priest).IsReturn());
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 
     // An id of the row's body that the table lacks: the table says so, and the effect ends. The game's table holds the
     // body at 47540 alone, so the body is run through another key of a private table.
@@ -102,5 +102,5 @@ TEST(PriestPenance_NoTargetEndsTheEffectAndAnIdTheTableLacksEndsItWithNothingCas
     SpellHandlerRegistry other;
     other.Register<DummyEffectHook>(47666, registry.Find<DummyEffectHook>(PENANCE));
     CHECK(Effect(other, 47666, priest, &friendUnit).IsReturn());
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
 }

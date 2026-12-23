@@ -41,6 +41,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include <cmath>
 
 /*######
@@ -136,7 +137,7 @@ struct npc_draenei_survivor : public CreatureScript
             {
                 if (m_uiSayThanksTimer <= uiDiff)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_IRRIDATION);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_IRRIDATION);
 
                     if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_casterGuid))
                     {

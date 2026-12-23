@@ -35,6 +35,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -124,14 +125,14 @@ TEST(WarriorCharge_TheRowEndsTheSecondEffectAndLeavesTheOthersAlone)
     CHECK(!outcome.IsContinue());
     CHECK_EQ(value, int32(150));
     CHECK_EQ(word, int32(3));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // With no unit target it still ends the effect.
     DummyEffectContext untargeted(caster, &caster, NULL, NULL, SpellRow(row, CHARGE), EFFECT_INDEX_1, value,
                                   ObjectGuid(), NULL, word);
     CHECK(registry.Dispatch<DummyEffectHook>(CHARGE, untargeted).IsReturn());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarriorCharge_TheTwoSpellsItCastsAreTheClientsStunAndRageBonus)

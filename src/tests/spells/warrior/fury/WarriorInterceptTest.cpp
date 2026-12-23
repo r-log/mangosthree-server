@@ -37,7 +37,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
 #include "spells/hooks/AfterCastHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -56,7 +56,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -64,7 +64,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -134,16 +134,16 @@ TEST(WarriorIntercept_TheRowGoesOnWithOrWithoutJuggernautAndTheEmptyStoreCastsNo
     {
         AfterCastContext ctx(warrior, SpellRow(row, 20252), 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(20252, ctx).IsContinue());
-        CHECK(warrior.GetSpellAuraHolderMap().empty());
+        CHECK(warrior.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // Juggernaut held: Continue; the test store holds no 96215, so the cast at himself lands nothing
     warrior.HoldAura(Warrior::JUGGERNAUT, EmptyHolder(storage));
-    CHECK(warrior.HasAura(Warrior::JUGGERNAUT));
+    CHECK(warrior.Auras().HasAura(Warrior::JUGGERNAUT));
     {
         AfterCastContext ctx(warrior, SpellRow(row, 20252), 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(20252, ctx).IsContinue());
-        CHECK_EQ(warrior.GetSpellAuraHolderMap().size(), std::size_t(1));
-        CHECK(!warrior.HasAura(Warrior::INTERCEPT_CHARGE_COOLDOWN));
+        CHECK_EQ(warrior.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+        CHECK(!warrior.Auras().HasAura(Warrior::INTERCEPT_CHARGE_COOLDOWN));
     }
 }

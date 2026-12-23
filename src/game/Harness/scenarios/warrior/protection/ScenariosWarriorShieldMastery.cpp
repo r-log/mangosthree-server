@@ -259,8 +259,8 @@ namespace Harness
                         m_wallCooldown = CastReady(*p, *camel, kShieldWall, p, k, kShieldWallSeconds, false);
                         m_wallHeld = Holds(p, kShieldWall) == 1;
                         m_rec.Note(std::string("Shield Wall ") + (m_wallHeld ? "held" : "not held"));
-                        p->RemoveAurasDueToSpell(kShieldWall);
-                        p->RemoveAurasDueToSpell(kExcluded);
+                        p->Auras().RemoveAurasDueToSpell(kShieldWall);
+                        p->Auras().RemoveAurasDueToSpell(kExcluded);
                         break;
                     case kShieldSlamStep:
                         CastOther(*p, *camel, kShieldSlam, k, m_slam);
@@ -278,7 +278,7 @@ namespace Harness
                                    (m_dodge.logged ? SwingName(m_dodge.outcome) : "not logged"));
                         break;
                     case kRevengeStep:
-                        m_state = p->HasAuraState(AURA_STATE_DEFENSE);
+                        m_state = p->Auras().HasAuraState(AURA_STATE_DEFENSE);
                         CastOther(*p, *camel, kRevenge, k, m_revenge);
                         break;
                     default:
@@ -347,12 +347,12 @@ namespace Harness
             static BuffRead ReadBuff(Player& p)
             {
                 BuffRead read;
-                if (SpellAuraHolder* holder = p.GetSpellAuraHolder(kBuff))
+                if (SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kBuff))
                 {
                     read.held = true;
                     read.duration = int64(holder->GetAuraMaxDuration());
                 }
-                if (Aura const* aura = p.GetAura(kBuff, EFFECT_INDEX_0))
+                if (Aura const* aura = p.Auras().GetAura(kBuff, EFFECT_INDEX_0))
                 {
                     read.amount = int64(aura->GetModifier()->m_amount);
                 }
@@ -387,7 +387,7 @@ namespace Harness
             /// him right after the cast is kept.
             void CastOther(Player& p, Creature& camel, uint32 spell, uint32 k, Other& read)
             {
-                p.RemoveAurasDueToSpell(kBuff);
+                p.Auras().RemoveAurasDueToSpell(kBuff);
                 read.spell = spell;
                 CastReady(p, camel, spell, &camel, k, 0, true);
                 read.made = true;

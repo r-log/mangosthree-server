@@ -256,11 +256,11 @@ TEST(WarlockSoulstoneRebirth_ASummonsCastStartLeavesTheBuffForItsCastEnd)
         for (uint32 spellId : SUMMONS)
         {
             CastBegins(warlock, spellId);
-            CHECK(warlock.HasAura(REBIRTH_BUFF));
-            CHECK(warlock.HasAura(REBIRTH_MARKER));
+            CHECK(warlock.Auras().HasAura(REBIRTH_BUFF));
+            CHECK(warlock.Auras().HasAura(REBIRTH_MARKER));
         }
-        warlock.RemoveAurasDueToSpell(REBIRTH_BUFF);
-        warlock.RemoveAurasDueToSpell(REBIRTH_MARKER);
+        warlock.Auras().RemoveAurasDueToSpell(REBIRTH_BUFF);
+        warlock.Auras().RemoveAurasDueToSpell(REBIRTH_MARKER);
     }
     ForgetRowsForSoulstoneRebirth();
 }
@@ -277,7 +277,7 @@ TEST(WarlockSoulstoneRebirth_ADeathCastsNothingForAPetWithNoOwnerOrAnOwnerWhoIsN
         {
             PetDies(pet, NULL, spellId);
         }
-        CHECK(owner.GetSpellAuraHolderMap().empty());
+        CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 
         // An owner who holds both ranks and no marker but is a creature, not a player: nothing is cast at him.
         Hold(REBIRTH_RANK_1, owner);
@@ -286,12 +286,12 @@ TEST(WarlockSoulstoneRebirth_ADeathCastsNothingForAPetWithNoOwnerOrAnOwnerWhoIsN
         {
             PetDies(pet, &owner, spellId);
         }
-        CHECK(!owner.HasAura(REBIRTH_BUFF));
-        CHECK(!owner.HasAura(REBIRTH_MARKER));
-        CHECK(owner.HasAura(REBIRTH_RANK_1));
-        CHECK(owner.HasAura(REBIRTH_RANK_2));
-        owner.RemoveAurasDueToSpell(REBIRTH_RANK_1);
-        owner.RemoveAurasDueToSpell(REBIRTH_RANK_2);
+        CHECK(!owner.Auras().HasAura(REBIRTH_BUFF));
+        CHECK(!owner.Auras().HasAura(REBIRTH_MARKER));
+        CHECK(owner.Auras().HasAura(REBIRTH_RANK_1));
+        CHECK(owner.Auras().HasAura(REBIRTH_RANK_2));
+        owner.Auras().RemoveAurasDueToSpell(REBIRTH_RANK_1);
+        owner.Auras().RemoveAurasDueToSpell(REBIRTH_RANK_2);
     }
     ForgetRowsForSoulstoneRebirth();
 }

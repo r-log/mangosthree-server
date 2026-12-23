@@ -141,7 +141,7 @@ namespace Harness
             /// The stacks of `unit`'s holder of `spell` cast by `caster`; 0 when there is none.
             static int64 StacksOf(Unit* unit, uint32 spell, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 
@@ -333,8 +333,8 @@ namespace Harness
                 }
                 else if (k == kClean1 || k == kClean2)
                 {
-                    p->RemoveAurasDueToSpell(kShadowOrb);
-                    p->RemoveAurasDueToSpell(kEmpoweredShadow);
+                    p->Auras().RemoveAurasDueToSpell(kShadowOrb);
+                    p->Auras().RemoveAurasDueToSpell(kEmpoweredShadow);
                     m_rec.Note("his orbs and his " + U(kEmpoweredShadow) + " taken off him by call");
                 }
                 else if (k >= kFirstBlast && k < kFirstBlast + kBlasts)
@@ -495,7 +495,7 @@ namespace Harness
             /// His holder of Empowered Shadow: the amounts of its two effects and its maximum duration, kept; -1 for none.
             void ReadEmpowered(Seen& seen, Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kEmpoweredShadow, p->GetObjectGuid());
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kEmpoweredShadow, p->GetObjectGuid());
                 seen.reads["emp0"] = AmountOf(holder, EFFECT_INDEX_0);
                 seen.reads["emp1"] = AmountOf(holder, EFFECT_INDEX_1);
                 seen.reads["empMax"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -512,18 +512,18 @@ namespace Harness
                     seen.reads["blasts"] = StacksOf(p, kShadowOrb, p->GetObjectGuid());
                     m_rec.Note("the orbs he holds after the " + U(kBlasts) + " Mind Blasts: " + Shown(seen.reads["blasts"]));
                 }
-                p->RemoveAurasDueToSpell(kShadowOrb);
+                p->Auras().RemoveAurasDueToSpell(kShadowOrb);
                 const uint32 damage = p->GetMaxHealth() / 20;
                 if (k == kCritSpell)
                 {
-                    target->ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT,
+                    target->Auras().ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT,
                                                PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                PROC_EX_CRITICAL_HIT, damage, BASE_ATTACK,
                                                sSpellStore.LookupEntry(kFrostbolt), 0);
                 }
                 else
                 {
-                    target->ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                    target->Auras().ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                                PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                k == kCritSwing ? PROC_EX_CRITICAL_HIT : PROC_EX_NORMAL_HIT, damage,
                                                BASE_ATTACK, NULL, 0);
@@ -708,7 +708,7 @@ namespace Harness
                 {
                     seen.reads["debuff"] = StacksOf(target, kMindSpikeDebuff, p->GetObjectGuid());
                     seen.reads["melt"] = StacksOf(p, kMindMeltRank2Buff, p->GetObjectGuid());
-                    SpellAuraHolder* root = target->GetSpellAuraHolder(kParalysisRank2Root, p->GetObjectGuid());
+                    SpellAuraHolder* root = target->Auras().GetSpellAuraHolder(kParalysisRank2Root, p->GetObjectGuid());
                     seen.reads["root"] = root ? int64(root->GetAuraMaxDuration()) : -1;
                     seen.reads["rootLeft"] = root ? int64(root->GetAuraDuration()) : -1;
                     m_rec.Note(std::string(k == kEarly ? "right after" : "later after") + " his Mind Blast: his " +
@@ -801,7 +801,7 @@ namespace Harness
                 int64 held = 0;
                 for (uint32 spell : { kShadowWordPain, kDevouringPlague, kVampiricTouch })
                 {
-                    held += target->GetSpellAuraHolder(spell, p->GetObjectGuid()) ? 1 : 0;
+                    held += target->Auras().GetSpellAuraHolder(spell, p->GetObjectGuid()) ? 1 : 0;
                 }
                 return held;
             }
@@ -930,8 +930,8 @@ namespace Harness
                 }
                 else if (k == 3)
                 {
-                    p->RemoveAurasDueToSpell(kShadowOrb);
-                    p->RemoveAurasDueToSpell(kEmpoweredShadow);
+                    p->Auras().RemoveAurasDueToSpell(kShadowOrb);
+                    p->Auras().RemoveAurasDueToSpell(kEmpoweredShadow);
                     float chance = float(sSpellStore.LookupEntry(kShadowOrbPower)->GetProcChance());
                     if (SpellProcEventEntry const* row = sSpellMgr.GetSpellProcEvent(kShadowOrbPower))
                     {
@@ -946,14 +946,14 @@ namespace Harness
                     const uint32 damage = p->GetMaxHealth() / 20;
                     for (uint32 tick = 0; tick < kTicks; ++tick)
                     {
-                        p->ProcDamageAndSpell(target, PROC_FLAG_ON_DO_PERIODIC,
+                        p->Auras().ProcDamageAndSpell(target, PROC_FLAG_ON_DO_PERIODIC,
                                               PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT,
                                               damage, BASE_ATTACK,
                                               sSpellStore.LookupEntry(tick < kTicks / 2 ? kShadowWordPain : kMindFlay), 0);
                         if (StacksOf(p, kShadowOrb, p->GetObjectGuid()) > 0)
                         {
                             ++orbs;
-                            p->RemoveAurasDueToSpell(kShadowOrb);
+                            p->Auras().RemoveAurasDueToSpell(kShadowOrb);
                         }
                     }
                     seen.reads["orbs"] = orbs;
@@ -1094,14 +1094,14 @@ namespace Harness
                 seen.reads["mb0"] = CritBonusOf(p, target, kMindBlast);
                 seen.reads["bolt0"] = CritBonusOf(p, target, kLightningBolt);
                 PutAura(target, kStormstrike, p);
-                SpellAuraHolder* holder = target->GetSpellAuraHolder(kStormstrike, p->GetObjectGuid());
+                SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kStormstrike, p->GetObjectGuid());
                 seen.reads["amount"] = AmountOf(holder, EFFECT_INDEX_0);
                 seen.reads["mb1"] = CritBonusOf(p, target, kMindBlast);
                 seen.reads["bolt1"] = CritBonusOf(p, target, kLightningBolt);
-                target->RemoveAurasDueToSpell(kStormstrike);
+                target->Auras().RemoveAurasDueToSpell(kStormstrike);
                 PutAura(target, kStormstrike, target);
                 seen.reads["bolt2"] = CritBonusOf(p, target, kLightningBolt);
-                target->RemoveAurasDueToSpell(kStormstrike);
+                target->Auras().RemoveAurasDueToSpell(kStormstrike);
                 m_rec.Note("Mind Blast's crit bonus " + Shown(seen.reads["mb0"]) + " then " + Shown(seen.reads["mb1"]) +
                            "; Lightning Bolt's " + Shown(seen.reads["bolt0"]) + ", then " + Shown(seen.reads["bolt1"]) +
                            " with his Stormstrike, " + Shown(seen.reads["bolt2"]) + " with the Camel's; the held amount " +

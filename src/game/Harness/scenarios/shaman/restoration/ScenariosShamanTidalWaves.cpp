@@ -156,7 +156,7 @@ namespace Harness
                     {
                         reads["amount0"] = AmountOf(p, kTidalWavesBuff, EFFECT_INDEX_0);
                         reads["amount1"] = AmountOf(p, kTidalWavesBuff, EFFECT_INDEX_1);
-                        SpellAuraHolder* holder = p->GetSpellAuraHolder(kTidalWavesBuff);
+                        SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kTidalWavesBuff);
                         reads["duration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     }
                     if (k == kSteps - 1)
@@ -186,7 +186,7 @@ namespace Harness
                     reads["castSpeed"] = int64(std::lround(p->GetFloatValue(UNIT_MOD_CAST_SPEED) * 1000.0f));
                     reads["engineWave"] = EngineCastTime(*p, kHealingWave);
                     reads["engineGhw"] = EngineCastTime(*p, kGreaterHealingWave);
-                    m_rec.Note("Tidal Waves rank 3 put on him by call: " + std::string(p->HasAura(kTidalWaves) ? "held" : "not held") + ", its percent " +
+                    m_rec.Note("Tidal Waves rank 3 put on him by call: " + std::string(p->Auras().HasAura(kTidalWaves) ? "held" : "not held") + ", its percent " +
                                std::to_string(Kept(st, 0, "percent")) + "; his cast speed " + std::to_string(Kept(st, 0, "castSpeed")) +
                                " thousandths; with no buff the engine's casting time is " + std::to_string(Kept(st, 0, "engineWave")) +
                                " ms for a Healing Wave and " + std::to_string(Kept(st, 0, "engineGhw")) + " ms for a Greater Healing Wave");

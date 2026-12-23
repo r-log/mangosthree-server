@@ -195,8 +195,8 @@ TEST(PriestImprovedMindBlast_AnythingButTheFirstEffectOnALivingTargetInShadowfor
         // Out of Shadowform.
         priest.SetShapeshiftForm(FORM_NONE);
         CHECK(Effect(registry, priest, &target, EFFECT_INDEX_0).IsContinue());
-        CHECK(target.GetSpellAuraHolderMap().empty());
-        CHECK(dead.GetSpellAuraHolderMap().empty());
+        CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+        CHECK(dead.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // No rank: in Shadowform, at a living target, the row rolls nothing and casts nothing.
@@ -205,7 +205,7 @@ TEST(PriestImprovedMindBlast_AnythingButTheFirstEffectOnALivingTargetInShadowfor
         MortalCreature target;
         priest.SetShapeshiftForm(FORM_SHADOW);
         CHECK(Effect(registry, priest, &target, EFFECT_INDEX_0).IsContinue());
-        CHECK(target.GetSpellAuraHolderMap().empty());
+        CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // With the rank and the form, and 48301 not in the spell store, the cast ends at the store; the effect goes on
@@ -217,7 +217,7 @@ TEST(PriestImprovedMindBlast_AnythingButTheFirstEffectOnALivingTargetInShadowfor
         Hold(priest, IMPROVED_MIND_BLAST_RANKS[2], rank);
         priest.SetShapeshiftForm(FORM_SHADOW);
         CHECK(Effect(registry, priest, &target, EFFECT_INDEX_0).IsContinue());
-        CHECK(target.GetSpellAuraHolderMap().empty());
+        CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     }
     ForgetRanks();
 }

@@ -30,6 +30,7 @@
 #include "ai/CreatureAI.h"
 #include "Authority.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Creates a temporary summon instance.
@@ -225,7 +226,7 @@ void TemporarySummon::Update(uint32 update_diff,  uint32 diff)
                 // we have to check if owner still have the required aura
                 Unit* owner = GetCharmerOrOwner();
                 uint32 const& spellId = GetUInt32Value(UNIT_CREATED_BY_SPELL);
-                if (!owner || !spellId || !owner->HasAura(spellId))
+                if (!owner || !spellId || !owner->Auras().HasAura(spellId))
                 {
                     UnSummon();
                 }
@@ -315,12 +316,12 @@ void TemporarySummon::RemoveAuraFromOwner()
 
         if (Unit* charmer = GetCharmer())
         {
-            charmer->RemoveAurasDueToSpell(spellId);
+            charmer->Auras().RemoveAurasDueToSpell(spellId);
             charmer->ResetControlState(false);
         }
         else if (Unit* owner = GetOwner())
         {
-            owner->RemoveAurasDueToSpell(spellId);
+            owner->Auras().RemoveAurasDueToSpell(spellId);
         }
     }
 }

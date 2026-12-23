@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "trial_of_the_crusader.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -195,7 +196,7 @@ struct boss_anubarak_trial : public CreatureScript
                 DoScriptText(SAY_INTRO, m_creature);
 
                 m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
-                m_creature->RemoveAurasDueToSpell(SPELL_SUBMERGE);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUBMERGE);
                 DoCastSpellIfCan(m_creature, SPELL_EMERGE);
 
                 m_bDidIntroYell = true;
@@ -287,7 +288,7 @@ struct boss_anubarak_trial : public CreatureScript
             {
                 // If the sphere is alive and hasn't transfomed to permafrost yet summon a new one
                 Creature* pTemp = m_creature->GetMap()->GetCreature(m_vSpheresGuidVector[i]);
-                if (pTemp && !pTemp->HasAura(SPELL_PERMAFROST_TRANSFORM))
+                if (pTemp && !pTemp->Auras().HasAura(SPELL_PERMAFROST_TRANSFORM))
                 {
                     continue;
                 }
@@ -409,7 +410,7 @@ struct boss_anubarak_trial : public CreatureScript
                         DoScriptText(EMOTE_EMERGE, m_creature);
                         DoDespawnPursuingSpikes();
 
-                        m_creature->RemoveAurasDueToSpell(SPELL_SUBMERGE);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUBMERGE);
                         m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
 
                         // Refresh spheres only on normal difficulty
@@ -509,13 +510,13 @@ struct npc_anubarak_trial_spike : public CreatureScript
             switch (m_Phase)
             {
                 case PHASE_IMPALE_NORMAL:
-                    m_creature->RemoveAurasDueToSpell(SPELL_PURSUING_SPIKES_SPEED1);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_PURSUING_SPIKES_SPEED1);
                     break;
                 case PHASE_IMPALE_MIDDLE:
-                    m_creature->RemoveAurasDueToSpell(SPELL_PURSUING_SPIKES_SPEED2);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_PURSUING_SPIKES_SPEED2);
                     break;
                 case PHASE_IMPALE_FAST:
-                    m_creature->RemoveAurasDueToSpell(SPELL_PURSUING_SPIKES_SPEED3);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_PURSUING_SPIKES_SPEED3);
                     break;
                 default:
                     break;
@@ -659,9 +660,9 @@ struct npc_anubarak_trial_frostsphere : public CreatureScript
             m_creature->SetHealth(0);
             m_creature->StopMoving();
             m_creature->ClearComboPointHolders();
-            m_creature->RemoveAllAurasOnDeath();
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+            m_creature->Auras().RemoveAllAurasOnDeath();
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
             m_creature->ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());

@@ -386,9 +386,9 @@ namespace Harness
             }
             if (k == kCombustionStep && !atRead)
             {
-                Aura const* ignite = target->GetAura(kIgniteDot, EFFECT_INDEX_0);
-                Aura const* bomb = target->GetAura(kLivingBomb, EFFECT_INDEX_0);
-                Aura const* pyroblast = target->GetAura(kPyroblast, EFFECT_INDEX_1);
+                Aura const* ignite = target->Auras().GetAura(kIgniteDot, EFFECT_INDEX_0);
+                Aura const* bomb = target->Auras().GetAura(kLivingBomb, EFFECT_INDEX_0);
+                Aura const* pyroblast = target->Auras().GetAura(kPyroblast, EFFECT_INDEX_1);
                 SpellEntry const* bombSpell = sSpellStore.LookupEntry(kLivingBomb);
                 SpellEntry const* pyroblastSpell = sSpellStore.LookupEntry(kPyroblast);
                 SpellEntry const* combustionSpell = sSpellStore.LookupEntry(kCombustionDot);
@@ -424,7 +424,7 @@ namespace Harness
             }
             if (atRead && (k == kPyroblastAgainStep || k == kBombAgainStep))
             {
-                Aura const* fresh = k == kBombAgainStep ? target->GetAura(kLivingBomb, EFFECT_INDEX_0) : target->GetAura(kPyroblast, EFFECT_INDEX_1);
+                Aura const* fresh = k == kBombAgainStep ? target->Auras().GetAura(kLivingBomb, EFFECT_INDEX_0) : target->Auras().GetAura(kPyroblast, EFFECT_INDEX_1);
                 st.seen[k].reads["fresh"] = fresh ? fresh->GetModifier()->m_amount : kNone;
                 m_rec.Note(std::string("the fresh ") + (k == kBombAgainStep ? "Living Bomb" : "Pyroblast") + " DoT holds " +
                            (fresh ? std::to_string(fresh->GetModifier()->m_amount) : std::string("nothing")));
@@ -673,9 +673,9 @@ namespace Harness
             }
             if (k == kCombustionStep && !atRead)
             {
-                Aura const* ignite = target->GetAura(kIgniteDot, EFFECT_INDEX_0);
-                Aura const* pyroblast = target->GetAura(kPyroblast, EFFECT_INDEX_1);
-                Aura const* glyph = target->GetAura(kFrostfireBolt, EFFECT_INDEX_2);
+                Aura const* ignite = target->Auras().GetAura(kIgniteDot, EFFECT_INDEX_0);
+                Aura const* pyroblast = target->Auras().GetAura(kPyroblast, EFFECT_INDEX_1);
+                Aura const* glyph = target->Auras().GetAura(kFrostfireBolt, EFFECT_INDEX_2);
                 SpellEntry const* pyroblastSpell = sSpellStore.LookupEntry(kPyroblast);
                 if (!ignite || !pyroblast || !glyph || !pyroblastSpell || glyph->GetModifier()->periodictime == 0)
                 {

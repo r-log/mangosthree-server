@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -475,7 +476,7 @@ struct spell_mana_barrier : public SpellScript
             if (pCreatureTarget->GetPower(POWER_MANA) < uiDamage)
             {
                 uiDamage = pCreatureTarget->GetPower(POWER_MANA);
-                pCreatureTarget->RemoveAurasDueToSpell(SPELL_MANA_BARRIER);
+                pCreatureTarget->Auras().RemoveAurasDueToSpell(SPELL_MANA_BARRIER);
 
                 if (CreatureAI* pBossAI = pCreatureTarget->AI())
                 {

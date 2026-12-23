@@ -28,6 +28,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -51,7 +52,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Priest::ConsumeShadowOrbs(ctx);
-        ctx.target.RemoveAurasByCasterSpell(MIND_SPIKE_DEBUFF, ctx.caster.GetObjectGuid());
+        ctx.target.Auras().RemoveAurasByCasterSpell(MIND_SPIKE_DEBUFF, ctx.caster.GetObjectGuid());
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -66,7 +67,7 @@ namespace
         Priest::ConsumeShadowOrbs(ctx);
         for (uint32 spellId : EXTINGUISHED)
         {
-            ctx.target.RemoveAurasByCasterSpell(spellId, ctx.caster.GetObjectGuid());
+            ctx.target.Auras().RemoveAurasByCasterSpell(spellId, ctx.caster.GetObjectGuid());
         }
         return SpellHandlerOutcome<void>::Continue();
     }

@@ -279,8 +279,8 @@ namespace Harness
                 {
                     return;
                 }
-                p->RemoveAurasDueToSpell(kSoulFireBuff);
-                p->RemoveAurasDueToSpell(kDecimation);
+                p->Auras().RemoveAurasDueToSpell(kSoulFireBuff);
+                p->Auras().RemoveAurasDueToSpell(kDecimation);
                 PutAura(p, kDecimation, p);
                 camel->SetHealth(camel->GetMaxHealth());
                 reads["cast"] = Cast(p, kSoulFire, camel, k);

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "shattered_halls.h"
+#include "entities/unit/UnitAuras.h"
 
 struct SpawnLocation
 {
@@ -359,7 +360,7 @@ struct is_shattered_halls : public InstanceScript
                 for (Map::PlayerList::const_iterator itr = lPlayers.begin(); itr != lPlayers.end(); ++itr)
                 {
                     Player* pPlayer = itr->getSource();
-                    if (pPlayer && !pPlayer->HasAura(uiSpellId))
+                    if (pPlayer && !pPlayer->Auras().HasAura(uiSpellId))
                     {
                         pPlayer->CastSpell(pPlayer, uiSpellId, true);
                     }

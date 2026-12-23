@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/protection/HandOfSalvation.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
@@ -39,7 +40,7 @@ namespace
     /// Whether the caster of the holder holds Glyph of Salvation.
     bool GlyphHeld(Unit const* caster)
     {
-        return caster && caster->HasAura(Paladin::GLYPH_OF_SALVATION);
+        return caster && caster->Auras().HasAura(Paladin::GLYPH_OF_SALVATION);
     }
 
     /// 1038: Hand of Salvation: at the call before the holder is added to its target, when its paladin holds Glyph of

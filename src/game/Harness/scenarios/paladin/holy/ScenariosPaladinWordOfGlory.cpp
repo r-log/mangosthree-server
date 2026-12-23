@@ -170,7 +170,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note(std::string("his spell crit taken to none by the crit aura: ") +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 m_friend = ObjectGuid();
                 if (Player* mate = FriendCaster(CLASS_MAGE, kFriendLevel))
                 {
@@ -218,9 +218,9 @@ namespace Harness
                                       : (k == kSpellPowerOneStep ? 1 : (divine ? 3 : int32(k % 4) + 1));
                 int32 const attackPower = k >= kPlainSteps || k < 4 ? kLowAttackPower : kHighAttackPower;
 
-                p->RemoveAurasDueToSpell(kDivinePurpose);
-                p->RemoveAurasDueToSpell(kLongWord);
-                mate->RemoveAurasDueToSpell(kWordOfGlory);
+                p->Auras().RemoveAurasDueToSpell(kDivinePurpose);
+                p->Auras().RemoveAurasDueToSpell(kLongWord);
+                mate->Auras().RemoveAurasDueToSpell(kWordOfGlory);
                 if (divine)
                 {
                     PutAura(p, kDivinePurpose, p);
@@ -247,7 +247,7 @@ namespace Harness
                     p->ApplySpellPowerBonus(kSpellPower, false);
                 }
                 reads["after"] = int64(HolyPower(*p));
-                reads["hot"] = mate->HasAura(kWordOfGlory) ? 1 : 0;
+                reads["hot"] = mate->Auras().HasAura(kWordOfGlory) ? 1 : 0;
                 reads["amount"] = glyph ? FirstAmount(*mate, kWordOfGlory) : 0;
                 m_rec.Note("step " + U(k) + ": Word of Glory at his friend with his Holy Power at " +
                            std::to_string(reads["before"]) + (divine ? " under Divine Purpose" : "") +
@@ -411,8 +411,8 @@ namespace Harness
                 reads["term"] = direct.ok && tick.ok ? 1 : 0;
                 int32 const power = std::max(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
                 float done = 1.0f;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0f + float((*i)->GetModifier()->m_amount)) / 100.0f;
                 }

@@ -68,7 +68,7 @@
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "data/ServerSpellStore.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/SpellCooldownMgr.h"
 
 #include <algorithm>
@@ -123,7 +123,7 @@ namespace
             // HoldAura put in the map are the test's own and leave the map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -131,16 +131,16 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
 
             // Deletes the holders and auras the unit's removals left waiting (a holder removed while in use), as the unit's
             // own update does; its destructor asks that none wait.
             void DropDeferred()
             {
-                AuraContainer::AuraList auras;
-                AuraContainer::HolderList holders;
-                m_auras->TakeDeferred(auras, holders);
+                UnitAuras::AuraList auras;
+                UnitAuras::SpellAuraHolderList holders;
+                Auras().TakeDeferred(auras, holders);
                 for (SpellAuraHolder* holder : holders)
                 {
                     holder->SetInUse(false);
@@ -422,14 +422,14 @@ namespace
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
                 holder->AddAura(CreateAura(spell, effIndex, NULL, holder, this), effIndex);
-                AddAuraToModList(holder->GetAuraByEffectIndex(effIndex));
+                Auras().AddAuraToModList(holder->GetAuraByEffectIndex(effIndex));
                 m_held.push_back(holder);
             }
 
             // Takes every class script off the list and deletes its holder.
             void Drop()
             {
-                m_auras->ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
+                Auras().ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;
@@ -456,14 +456,14 @@ namespace
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
                 holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, NULL, holder, this), EFFECT_INDEX_0);
-                AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+                Auras().AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
                 m_held.push_back(holder);
             }
 
             void Drop()
             {
-                m_auras->ByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN).clear();
-                m_auras->ByType(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE).clear();
+                Auras().ByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN).clear();
+                Auras().ByType(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;
@@ -502,7 +502,7 @@ namespace
     {
         victim.SetMaxHealth(1000);
         victim.SetHealth(pct * 10);
-        victim.ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, victim.GetHealth() < victim.GetMaxHealth() * 0.35f);
+        victim.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, victim.GetHealth() < victim.GetMaxHealth() * 0.35f);
     }
 
     bool Near(float value, float expected)
@@ -669,7 +669,7 @@ TEST(SpellScriptHooks_ThePetDeathHookCarriesThePetItsOwnerAndTheSpellThatSummone
     CHECK(registry.Dispatch<PetDeathHook>(kHookSpell, ownerless).IsContinue());
     CHECK(s_seen.castTarget == NULL);
     ownerless.CastTriggered(other, kHookSpell);
-    CHECK(other.GetSpellAuraHolderMap().empty());
+    CHECK(other.Auras().GetSpellAuraHolderMap().empty());
 
     // Another spell's pet reaches no body.
     Forget();
@@ -1328,28 +1328,28 @@ TEST(SpellScriptHooks_AnAuraRemoveContextRemovesTheRemovedAurasCastersHolderAndN
     SpellAuraHolder* secondHolder = new SpellAuraHolder(spell, &target, NULL, NULL, NULL);
     secondHolder->SetCasterGuid(second);
     target.HoldAura(kStoredHolderSpell, *secondHolder);
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(2));
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(2));
 
     HolderStorage removedStorage;
     SpellAuraHolder& removed = HolderFilledWith(removedStorage, 0);
     removed.SetCasterGuid(first);
     AuraRemoveContext ctx(target, NULL, HookSpell(), AuraHandle(removed), AURA_REMOVE_BY_EXPIRE);
     ctx.RemoveAuraOfCaster(target, kStoredHolderSpell);
-    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, first) == NULL);
-    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, second) == secondHolder);
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(target.Auras().GetSpellAuraHolder(kStoredHolderSpell, first) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(kStoredHolderSpell, second) == secondHolder);
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 
     // Again, and for a spell the unit does not hold: nothing more comes off.
     ctx.RemoveAuraOfCaster(target, kStoredHolderSpell);
     ctx.RemoveAuraOfCaster(target, kNotHeldSpell);
-    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, second) == secondHolder);
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(target.Auras().GetSpellAuraHolder(kStoredHolderSpell, second) == secondHolder);
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 
     // The second caster's aura removed in its turn takes his holder: the unit holds none.
     removed.SetCasterGuid(second);
     ctx.RemoveAuraOfCaster(target, kStoredHolderSpell);
-    CHECK(target.GetSpellAuraHolder(kStoredHolderSpell, second) == NULL);
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolder(kStoredHolderSpell, second) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 namespace
@@ -1484,9 +1484,9 @@ TEST(SpellScriptHooks_AProcContextCastsFromAnotherUnitAndLeavesItsOwnersCooldown
     CHECK_EQ(owner.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
     CHECK_EQ(from.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(800));
     CHECK_EQ(to.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(owner.GetSpellAuraHolderMap().empty());
-    CHECK(from.GetSpellAuraHolderMap().empty());
-    CHECK(to.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(from.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(to.Auras().GetSpellAuraHolderMap().empty());
     CHECK(cooldowns.GetSpellCooldownMap().empty());
     CHECK(!ctx.OnCooldown(94299));
 }
@@ -1514,9 +1514,9 @@ TEST(SpellScriptHooks_AnAuraRemoveContextCastsFromAUnitWithAndWithoutBasePointsA
     CHECK_EQ(owner.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
     CHECK_EQ(from.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(800));
     CHECK_EQ(to.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(owner.GetSpellAuraHolderMap().empty());
-    CHECK(from.GetSpellAuraHolderMap().empty());
-    CHECK(to.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(from.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(to.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAuraApplyContextCastsFromAUnitByTheHoldersAuraAndCastsNothingForAMissingSpell)
@@ -1538,8 +1538,8 @@ TEST(SpellScriptHooks_AnAuraApplyContextCastsFromAUnitByTheHoldersAuraAndCastsNo
     ctx.CastTriggeredByAura(from, from, 94299, EFFECT_INDEX_2, points);
     CHECK_EQ(from.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(800));
     CHECK_EQ(to.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(from.GetSpellAuraHolderMap().empty());
-    CHECK(to.GetSpellAuraHolderMap().empty());
+    CHECK(from.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(to.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_APeriodicTickContextWithNoAuraOrNoCasterCastsNothingByTheAura)
@@ -1562,15 +1562,15 @@ TEST(SpellScriptHooks_APeriodicTickContextWithNoAuraOrNoCasterCastsNothingByTheA
     CHECK_EQ(tick, uint32(100));
     CHECK_EQ(caster.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
     CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // An aura whose caster cannot be found casts nothing either.
     PeriodicTickContext orphan(target, NULL, spell, EFFECT_INDEX_2, AuraHandle(holder), tick, true);
     orphan.CastTriggeredByAura(target, 94299);
     CHECK_EQ(tick, uint32(100));
     CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_TheAuraHandleReadsTheHoldersFields)
@@ -1745,14 +1745,14 @@ namespace
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
                 holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, NULL, holder, this), EFFECT_INDEX_0);
-                AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+                Auras().AddAuraToModList(holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
                 m_held.push_back(holder);
             }
 
             // Takes the spell power off the list and deletes its holder.
             void Drop()
             {
-                m_auras->ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
+                Auras().ByType(SPELL_AURA_MOD_DAMAGE_DONE).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;
@@ -2014,7 +2014,7 @@ TEST(SpellScriptHooks_AnAuraRemoveContextFindsNoEnemyAroundAUnitInNoWorldOrForAn
     CHECK(around.empty());
 
     // The context reads the lists and casts nothing: the owner holds no aura.
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_TheAuraHandleReadsTheTicksOfAnEffectAndZeroForOneWithNoAura)
@@ -2079,7 +2079,7 @@ TEST(SpellScriptHooks_TheAuraHandleTakesOneEffectOffItsHolderButNeverTheLast)
     CHECK(holder->GetAuraByEffectIndex(EFFECT_INDEX_2) != NULL);
     CHECK_EQ(handle.Amount(EFFECT_INDEX_2), int32(7));
     CHECK_EQ(uint32(holder->GetAuraFlags()) & effectBits, uint32(AFLAG_EFF_INDEX_2));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     delete holder;
 }
 
@@ -2100,7 +2100,7 @@ TEST(SpellScriptHooks_TheAuraHandleTakesAnEffectOffAHolderItsTargetHolds)
     CHECK(holder->GetAuraByEffectIndex(EFFECT_INDEX_1) != NULL);
     CHECK(holder->GetAuraByEffectIndex(EFFECT_INDEX_2) != NULL);
     CHECK_EQ(uint32(holder->GetAuraFlags()) & effectBits, uint32(AFLAG_EFF_INDEX_1 | AFLAG_EFF_INDEX_2));
-    CHECK(target.GetSpellAuraHolder(kThreeAuraSpell) == holder);
+    CHECK(target.Auras().GetSpellAuraHolder(kThreeAuraSpell) == holder);
     delete holder;
 }
 
@@ -2204,7 +2204,7 @@ TEST(SpellScriptHooks_AStackCapHoldsAReapplicationAtTheCapAndRefreshesTheHolder)
     CHECK(!holder->ModStackAmount(1));
     CHECK_EQ(handle.Stacks(), uint32(3));
     CHECK_EQ(handle.Amount(EFFECT_INDEX_0), int32(-120));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     delete holder;
 }
 
@@ -2318,14 +2318,14 @@ TEST(SpellScriptHooks_LowHealthDamageMultiplierReadsTheCastersClassScriptsAgains
 
     // No class script: 1.0 at any health.
     SetHealthPct(victim, 30);
-    CHECK(victim.HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT));
+    CHECK(victim.Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT));
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.0f));
 
     // Rank 3 on Pyroblast: 1.12 under 35%, 1.0 at 40%, and 1.12 again when the victim falls back under it.
     caster.Hold(moltenFury3, EFFECT_INDEX_0);
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.12f));
     SetHealthPct(victim, 40);
-    CHECK(!victim.HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT));
+    CHECK(!victim.Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT));
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.0f));
     SetHealthPct(victim, 34);
     CHECK(Near(Spells::LowHealthDamageMultiplier(caster, victim, pyroblast), 1.12f));
@@ -2419,8 +2419,8 @@ TEST(SpellScriptHooks_CopyAuraHolderCopiesNothingFromAUnitThatHoldsNone)
     BareCreature to;
     ObjectGuid const mage(HIGHGUID_UNIT, uint32(2961), uint32(400378));
     CHECK(!CopyAuraHolder(from, to, kStoredHolderSpell, mage));
-    CHECK(to.GetSpellAuraHolder(kStoredHolderSpell, mage) == NULL);
-    CHECK(to.GetSpellAuraHolderMap().empty());
+    CHECK(to.Auras().GetSpellAuraHolder(kStoredHolderSpell, mage) == NULL);
+    CHECK(to.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
@@ -2444,7 +2444,7 @@ TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
     // The copy ticks at the source's period, not the data's, from the source's time to its next tick, lasts the time
     // the source has left as its full duration, so it deals the source's three ticks left, and holds its amount.
     CHECK(CopyAuraHolder(from, to, kCopiedDotSpell, caster));
-    SpellAuraHolder* copy = to.GetSpellAuraHolder(kCopiedDotSpell, caster);
+    SpellAuraHolder* copy = to.Auras().GetSpellAuraHolder(kCopiedDotSpell, caster);
     CHECK(copy != NULL);
     if (copy)
     {
@@ -2462,11 +2462,11 @@ TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
 
         // A second copy finds the caster's holder already there and changes nothing.
         CHECK(!CopyAuraHolder(from, to, kCopiedDotSpell, caster));
-        CHECK_EQ(to.GetSpellAuraHolderMap().size(), std::size_t(1));
-        to.RemoveSpellAuraHolder(copy);
+        CHECK_EQ(to.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+        to.Auras().RemoveSpellAuraHolder(copy);
     }
-    CHECK(to.GetSpellAuraHolderMap().empty());
-    CHECK(from.GetSpellAuraHolder(kCopiedDotSpell, caster) == source);
+    CHECK(to.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(from.Auras().GetSpellAuraHolder(kCopiedDotSpell, caster) == source);
     delete source;
 }
 
@@ -2593,26 +2593,26 @@ TEST(SpellEffects_ADispelMechanicEffectRemovesAsManyHoldersAsItsValue)
     {
         DispelCast cast(caster, target, value);
         cast.EffectDispelMechanic(&effect);
-        CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(3));
+        CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(3));
     }
 
     // A value of 1, Tremor Totem's, removes the first snare and leaves the second.
     DispelCast one(caster, target, 1);
     one.EffectDispelMechanic(&effect);
-    CHECK(target.GetSpellAuraHolder(kSnareSpell) == NULL);
-    CHECK(target.GetSpellAuraHolder(kOtherSnareSpell) == secondSnare);
-    CHECK(target.GetSpellAuraHolder(kRootSpell) == rooted);
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(2));
+    CHECK(target.Auras().GetSpellAuraHolder(kSnareSpell) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(kOtherSnareSpell) == secondSnare);
+    CHECK(target.Auras().GetSpellAuraHolder(kRootSpell) == rooted);
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(2));
 
     // A value of 100, Blazing Speed's with Molten Shields, removes every snare, and the root stays.
     firstSnare = HeldHolder(snare, target);
     CHECK(firstSnare->HasMechanic(MECHANIC_SNARE));
     DispelCast all(caster, target, 100);
     all.EffectDispelMechanic(&effect);
-    CHECK(target.GetSpellAuraHolder(kSnareSpell) == NULL);
-    CHECK(target.GetSpellAuraHolder(kOtherSnareSpell) == NULL);
-    CHECK(target.GetSpellAuraHolder(kRootSpell) == rooted);
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(target.Auras().GetSpellAuraHolder(kSnareSpell) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(kOtherSnareSpell) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(kRootSpell) == rooted);
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 
     // The value counts holders, not spells: of two holders of one snare spell, 1 removes one.
     firstSnare = HeldHolder(snare, target);
@@ -2620,17 +2620,17 @@ TEST(SpellEffects_ADispelMechanicEffectRemovesAsManyHoldersAsItsValue)
     CHECK(firstSnare != secondSnare);
     DispelCast oneOfTwo(caster, target, 1);
     oneOfTwo.EffectDispelMechanic(&effect);
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(2));
-    CHECK(target.GetSpellAuraHolder(kSnareSpell) != NULL);
-    CHECK(target.GetSpellAuraHolder(kRootSpell) == rooted);
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(2));
+    CHECK(target.Auras().GetSpellAuraHolder(kSnareSpell) != NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(kRootSpell) == rooted);
 
     // What is left leaves through the engine's own removal.
-    while (SpellAuraHolder* left = target.GetSpellAuraHolder(kSnareSpell))
+    while (SpellAuraHolder* left = target.Auras().GetSpellAuraHolder(kSnareSpell))
     {
-        target.RemoveSpellAuraHolder(left);
+        target.Auras().RemoveSpellAuraHolder(left);
     }
-    target.RemoveSpellAuraHolder(rooted);
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    target.Auras().RemoveSpellAuraHolder(rooted);
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellEffects_AMountDispelRemovesEveryMountWhateverItsValue)
@@ -2650,17 +2650,17 @@ TEST(SpellEffects_AMountDispelRemovesEveryMountWhateverItsValue)
         CHECK(firstMount->HasMechanic(MECHANIC_MOUNT));
         CHECK(secondMount->HasMechanic(MECHANIC_MOUNT));
         CHECK(!slowed->HasMechanic(MECHANIC_MOUNT));
-        CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(3));
+        CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(3));
         DispelCast cast(caster, target, value);
         cast.EffectDispelMechanic(&effect);
-        CHECK(target.GetSpellAuraHolder(kMountSpell) == NULL);
-        CHECK(target.GetSpellAuraHolder(kSnareSpell) == slowed);
-        CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(1));
+        CHECK(target.Auras().GetSpellAuraHolder(kMountSpell) == NULL);
+        CHECK(target.Auras().GetSpellAuraHolder(kSnareSpell) == slowed);
+        CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
     }
 
     // What is left leaves through the engine's own removal.
-    target.RemoveSpellAuraHolder(slowed);
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    target.Auras().RemoveSpellAuraHolder(slowed);
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_DamageTakenMultiplierIsTheProductOfTheVictimsPercentAurasForTheSpellsSchool)
@@ -2747,7 +2747,7 @@ TEST(SpellScriptHooks_AnAfterHitContextFindsNoEnemyAroundAUnitInNoWorldAndNeedsT
 
     // A cast through an aura the caster does not hold casts nothing and says so.
     CHECK(!afterHit.CastTriggeredByAura(target, kOtherSpell, kHookSpell, EFFECT_INDEX_0));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 namespace
@@ -2790,7 +2790,7 @@ TEST(SpellScriptHooks_AnAfterHitContextShowsImmuneAsTheEngineDoesAndCastsNothing
     CHECK(notices.lastTarget == &target);
     CHECK_EQ(notices.lastSpell, kOtherSpell);
     CHECK_EQ(uint32(notices.lastMiss), uint32(SPELL_MISS_IMMUNE));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_APeriodicTickContextWithNoCasterCastsNothingAtAPoint)
@@ -2806,7 +2806,7 @@ TEST(SpellScriptHooks_APeriodicTickContextWithNoCasterCastsNothingAtAPoint)
     PeriodicTickContext orphan(target, NULL, spell, EFFECT_INDEX_1, AuraHandle(holder), tick, true);
     orphan.CastTriggeredAt(1.0f, 2.0f, 3.0f, kOtherSpell);
     CHECK_EQ(tick, uint32(100));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 namespace
@@ -2844,7 +2844,7 @@ TEST(SpellScriptHooks_AnAfterCastContextStartsNoCooldownForACasterThatIsNotAPlay
     ctx.StartCooldown(0);
     WorldObjectNotices::Install(previous);
     CHECK_EQ(notices.told, uint32(0));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAfterCastContextCutsNoCooldownForACasterThatIsNotAPlayer)
@@ -2863,7 +2863,7 @@ TEST(SpellScriptHooks_AnAfterCastContextCutsNoCooldownForACasterThatIsNotAPlayer
     WorldObjectNotices::Install(previous);
     CHECK_EQ(notices.told, uint32(0));
     CHECK_EQ(notices.cut, uint32(0));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAfterHitContextCastsNothingWithBasePointsThroughAnAuraTheCasterDoesNotHold)
@@ -2877,8 +2877,8 @@ TEST(SpellScriptHooks_AnAfterHitContextCastsNothingWithBasePointsThroughAnAuraTh
     int32 const points[MAX_EFFECT_INDEX] = { 5000, 0, 0 };
     CHECK(!afterHit.CastTriggeredByAura(target, kOtherSpell, kHookSpell, EFFECT_INDEX_0, points));
     CHECK(!afterHit.CastTriggeredByAura(target, kOtherSpell, kHookSpell, EFFECT_INDEX_0, NULL));
-    CHECK(target.GetSpellAuraHolderMap().empty());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAfterHitContextCastsAsOwnFromACreatureAndLeavesEveryUnitAsItWas)
@@ -2897,9 +2897,9 @@ TEST(SpellScriptHooks_AnAfterHitContextCastsAsOwnFromACreatureAndLeavesEveryUnit
     afterHit.CastTriggeredAsOwn(owner, target, 94299);
     CHECK_EQ(owner.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
     CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(owner.GetSpellAuraHolderMap().empty());
-    CHECK(totem.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(totem.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAfterHitContextCastsKeepingCooldownsFromACreatureAsItsCastDoes)
@@ -2917,8 +2917,8 @@ TEST(SpellScriptHooks_AnAfterHitContextCastsKeepingCooldownsFromACreatureAsItsCa
     afterHit.CastTriggeredKeepingCooldowns(target, 94299);
     CHECK_EQ(caster.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(700));
     CHECK_EQ(target.GetUInt32Value(UNIT_FIELD_HEALTH), uint32(900));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     CHECK(!afterHit.OnCooldown(0));
     CHECK(!afterHit.OnCooldown(94299));
 }
@@ -2952,8 +2952,8 @@ TEST(SpellScriptHooks_AnAfterHitContextReadsNoCooldownAndStartsNoneForACasterTha
     CHECK(!ctx.OnCooldown(kOtherSpell));
     WorldObjectNotices::Install(previous);
     CHECK_EQ(notices.told, uint32(0));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AProcContextNamesNoSingleTargetUnitForAnEmptyListAnotherSpellOrAUnitItCannotFindOnItsMap)
@@ -2972,8 +2972,8 @@ TEST(SpellScriptHooks_AProcContextNamesNoSingleTargetUnitForAnEmptyListAnotherSp
     CHECK(ctx.TrackedSingleTarget(0) == NULL);
 
     // A list that holds the single-target aura of another spell names nothing for this one.
-    typedef Unit::TrackedAuraTargetMap::value_type Entry;
-    Unit::TrackedAuraTargetMap& single = owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    typedef UnitAuras::TrackedAuraTargetMap::value_type Entry;
+    UnitAuras::TrackedAuraTargetMap& single = owner.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
     single.insert(Entry(StoredHolderSpell(), other.GetObjectGuid()));
     CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
 
@@ -2986,9 +2986,9 @@ TEST(SpellScriptHooks_AProcContextNamesNoSingleTargetUnitForAnEmptyListAnotherSp
 
     // The list of the other tracked types is no single-target list: the entry of a spell the holder's unit limits to so
     // many targets names nothing.
-    owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).insert(Entry(&HookSpell(), other.GetObjectGuid()));
+    owner.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).insert(Entry(&HookSpell(), other.GetObjectGuid()));
     CHECK(ctx.TrackedSingleTarget(kHookSpell) == NULL);
-    owner.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).clear();
+    owner.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).clear();
 }
 
 namespace
@@ -3006,13 +3006,13 @@ TEST(SpellScriptHooks_TheAuraHandleTakesAHolderOffItsUnitWithTheModeItIsGiven)
     BareCreature target;
     SpellAuraHolder* holder = AuraHolder(spell, target);
     target.HoldAura(kRemovedSpell, *holder);
-    CHECK(target.GetSpellAuraHolder(kRemovedSpell) == holder);
+    CHECK(target.Auras().GetSpellAuraHolder(kRemovedSpell) == holder);
     holder->SetInUse(true);
 
     AuraHandle(*holder).Remove(AURA_REMOVE_BY_DAMAGE);
 
-    CHECK(target.GetSpellAuraHolder(kRemovedSpell) == NULL);
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolder(kRemovedSpell) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     CHECK(holder->IsDeleted());
     CHECK_EQ(int(holder->GetRemoveMode()), int(AURA_REMOVE_BY_DAMAGE));
     CHECK(holder->GetAuraByEffectIndex(EFFECT_INDEX_0) == NULL);
@@ -3050,7 +3050,7 @@ TEST(SpellScriptHooks_AnAfterCastContextCastsNothingAtItsOwnTargetsWithoutACast)
     CHECK(ctx.target == NULL);
     CHECK(!ctx.hasDestination);
     CHECK_EQ(ctx.castItemEntry, uint32(0));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_TheDummyEffectContextFinishesNoCastWithoutOne)
@@ -3065,8 +3065,8 @@ TEST(SpellScriptHooks_TheDummyEffectContextFinishesNoCastWithoutOne)
     ctx.FinishCast();
     CHECK_EQ(value, int32(45));
     CHECK_EQ(word, int32(0));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_TheAuraHandleResetsAHoldersTimeToItsCurrentWholeDuration)
@@ -3140,7 +3140,7 @@ TEST(SpellScriptHooks_AnAfterCastContextBuiltOutsideACastReportsNoPowerCost)
     SpellEntry const& spell = HookSpell();
     AfterCastContext ctx(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK_EQ(ctx.PowerCost(), uint32(0));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellScriptHooks_AnAfterCastContextBuiltOutsideACastReportsNoDispelledStacks)
@@ -3191,8 +3191,8 @@ TEST(SpellScriptHooks_ALaunchContextCastsNothingForASpellTheStoreLacks)
     ctx.CastTriggered(other, 0xFFFFFFF0u);
     int32 const points[MAX_EFFECT_INDEX] = { 30, 0, 0 };
     ctx.CastTriggered(caster, 0xFFFFFFF0u, points);
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(other.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(other.Auras().GetSpellAuraHolderMap().empty());
     CHECK_EQ(ctx.castTime, uint32(2000));
     CHECK(&ctx.caster == &caster);
 }

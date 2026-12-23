@@ -109,7 +109,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) + " at -100: " +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
             }
 
             std::vector<Step> Steps() const override
@@ -173,8 +173,8 @@ namespace Harness
                     m_rec.Note(OwnerText(ReadOwner(*p)));
                     m_rec.Note(DemonText(demon));
                     m_rec.Note(std::string("the Felhunter knows Shadow Bite and Devour Magic: ") + (reads["known"] ? "yes" : "no") +
-                               "; its Denounce (aura 290 at -100) " + (pet->HasAura(kDenounce) ? "held" : "not held") + "; its all-crit auras sum to " +
-                               std::to_string(pet->GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE)));
+                               "; its Denounce (aura 290 at -100) " + (pet->Auras().HasAura(kDenounce) ? "held" : "not held") + "; its all-crit auras sum to " +
+                               std::to_string(pet->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE)));
                     return;
                 }
                 if (!pet)
@@ -326,7 +326,7 @@ namespace Harness
                 int64 held = 0;
                 for (uint32 spell : { kCorruption, kBaneOfAgony, kImmolate })
                 {
-                    held += second->GetSpellAuraHolder(spell, p->GetObjectGuid()) ? 1 : 0;
+                    held += second->Auras().GetSpellAuraHolder(spell, p->GetObjectGuid()) ? 1 : 0;
                 }
                 return held;
             }

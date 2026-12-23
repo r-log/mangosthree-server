@@ -31,6 +31,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -67,7 +68,7 @@ namespace
         }
         Unit& warlock = *ctx.caster;
         ctx.CastTriggeredFrom(warlock, warlock, DRAIN_SOUL_SHARDS);
-        if (warlock.HasAura(GLYPH_OF_DRAIN_SOUL))
+        if (warlock.Auras().HasAura(GLYPH_OF_DRAIN_SOUL))
         {
             ctx.CastTriggeredFrom(warlock, warlock, GLYPH_OF_DRAIN_SOUL_MANA);
         }

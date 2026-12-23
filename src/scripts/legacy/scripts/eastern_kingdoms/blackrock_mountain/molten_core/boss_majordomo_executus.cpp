@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "molten_core.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -152,7 +153,7 @@ struct boss_majordomo : public CreatureScript
             else                                                // Finished the encounter, DONE
             {
                 // Exit combat
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->SetLootRecipient(nullptr);

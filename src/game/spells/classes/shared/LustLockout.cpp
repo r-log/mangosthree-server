@@ -29,6 +29,7 @@
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/data/tables/ClassSpellTables.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -58,7 +59,7 @@ bool Shared::HoldsLustLockout(Unit const& unit)
 {
     for (uint32 index = 0; LustSpellAt(index); ++index)
     {
-        if (unit.HasAura(LustLockoutOf(LustSpellAt(index))))
+        if (unit.Auras().HasAura(LustLockoutOf(LustSpellAt(index))))
         {
             return true;
         }

@@ -47,6 +47,8 @@
 #include "persistence/characters/quests/QuestTrackerRepository.h"
 #include "session/packets/quests/QuestCompletionNpcsPacket.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <vector>
@@ -127,7 +129,7 @@ void QuestHandlers::HandleQuestgiverHello(WorldSession& session, WorldPacket& re
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // Stop the npc if moving; a patrol holds its leg for a while so the player can talk

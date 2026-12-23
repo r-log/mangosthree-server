@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/totems/ElementalResistanceTotem.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/Register.h"
 
@@ -43,7 +44,7 @@ namespace
     SpellHandlerOutcome<SpellCastResult> ElementalResistanceCheck(CheckCastContext& ctx)
     {
         Unit* owner = ctx.caster.GetOwner();
-        if (Shaman::ElementalResistanceRefused(ctx.caster.GetEntry(), owner && owner->HasAura(GLYPH_OF_HEALING_STREAM_TOTEM)))
+        if (Shaman::ElementalResistanceRefused(ctx.caster.GetEntry(), owner && owner->Auras().HasAura(GLYPH_OF_HEALING_STREAM_TOTEM)))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_DONT_REPORT);
         }

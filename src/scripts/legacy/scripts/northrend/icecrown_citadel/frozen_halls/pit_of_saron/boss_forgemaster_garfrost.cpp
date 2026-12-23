@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 #include "pit_of_saron.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -204,7 +205,7 @@ struct boss_forgemaster_garfrost : public CreatureScript
                     {
                         if (Player* pTarget = m_creature->GetMap()->GetPlayer((*itr)->getUnitGuid()))
                         {
-                            Aura* pAuraIntenseCold = pTarget->GetAura(SPELL_PERMAFROST_AURA_H, EFFECT_INDEX_2);
+                            Aura* pAuraIntenseCold = pTarget->Auras().GetAura(SPELL_PERMAFROST_AURA_H, EFFECT_INDEX_2);
 
                             if (pAuraIntenseCold)
                             {

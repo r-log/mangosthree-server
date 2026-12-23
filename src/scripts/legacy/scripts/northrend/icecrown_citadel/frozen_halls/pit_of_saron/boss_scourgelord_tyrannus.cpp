@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "pit_of_saron.h"
 #include "data/GameConfig.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -268,7 +269,7 @@ struct boss_rimefang_pos : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);

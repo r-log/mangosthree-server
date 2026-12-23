@@ -29,6 +29,7 @@
 #include "ai/CreatureAI.h"
 #include "entities/motion/MotionMaster.h"
 #include "Log/Log.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -246,7 +247,7 @@ namespace Harness
                         Log("stunned +%4ums mt=%s stun=%d at %.1f %.1f", i * 500, TypeName(a), a->Blocked(Motion::ReasonStunned) ? 1 : 0, p.x, p.y);
                     });
                 }
-                At(5500, [this, g]() { if (Creature* a = Get(g)) { a->RemoveAurasDueToSpell(STUN); Log("stun removed, mt=%s", TypeName(a)); } });
+                At(5500, [this, g]() { if (Creature* a = Get(g)) { a->Auras().RemoveAurasDueToSpell(STUN); Log("stun removed, mt=%s", TypeName(a)); } });
                 for (uint32 i = 1; i <= 6; ++i)   // 6.0 s .. 8.5 s: the wander
                 {
                     At(5500 + i * 500, [this, g, wanderKind, wanderMoved, i]()

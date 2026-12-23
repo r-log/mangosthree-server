@@ -162,7 +162,7 @@ namespace Harness
                         }
                         break;
                     case kWithoutStep:
-                        p->RemoveAurasDueToSpell(kAvengingWrath);
+                        p->Auras().RemoveAurasDueToSpell(kAvengingWrath);
                         p->removeSpell(kRankThree, false, false);
                         reads["ranked"] = p->HasSpell(kRankThree) ? 1 : 0;
                         reads["cast"] = Cast(k, *p, kAvengingWrath, *p);

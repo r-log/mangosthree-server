@@ -159,7 +159,7 @@ namespace Harness
                                    std::to_string(reads["97621"]) + ", Shadow " + std::to_string(reads["97622"]));
                         for (uint32 spell : kResistances)
                         {
-                            p->RemoveAurasDueToSpell(spell);
+                            p->Auras().RemoveAurasDueToSpell(spell);
                         }
                     }
                     return;
@@ -167,7 +167,7 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k == kRankStep)
                 {
-                    p->RemoveAurasDueToSpell(kSeasonedWindsRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kSeasonedWindsRankTwo);
                     PutAura(p, kSeasonedWindsRankOne, p);
                     reads["rank1"] = Holds(p, kSeasonedWindsRankOne);
                     m_rec.Note(std::string("rank 2 taken off him, rank 1 put on him by call: ") + (reads["rank1"] ? "held" : "not held"));

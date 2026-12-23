@@ -35,6 +35,8 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/player/world/PlayerTaxi.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Handles a client request for the known status of a taxi node.
@@ -74,7 +76,7 @@ void TaxiHandlers::HandleTaxiQueryAvailableNodes(WorldSession& session, WorldPac
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // unknown taxi node case

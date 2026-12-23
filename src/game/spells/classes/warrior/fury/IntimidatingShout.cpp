@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/fury/IntimidatingShout.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -60,7 +61,7 @@ namespace
     SpellHandlerOutcome<void> IntimidatingShoutHit(PreHitContext& ctx)
     {
         bool const isCastTarget = ctx.target.GetObjectGuid() == CastTargetGuid(ctx.caster);
-        if (Warrior::IntimidatingShoutCowersInstead(ctx.caster.HasAura(Warrior::GLYPH_OF_INTIMIDATING_SHOUT), isCastTarget))
+        if (Warrior::IntimidatingShoutCowersInstead(ctx.caster.Auras().HasAura(Warrior::GLYPH_OF_INTIMIDATING_SHOUT), isCastTarget))
         {
             ctx.SkipEffect(EFFECT_INDEX_1);
             ctx.SkipEffect(EFFECT_INDEX_2);

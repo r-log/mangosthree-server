@@ -46,6 +46,7 @@
 #include "legacy/include/precompiled.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/follower_ai.h"
 
@@ -244,7 +245,7 @@ struct npc_custodian_of_time : public CreatureScript
 
             if (pWho->GetTypeId() == TYPEID_PLAYER)
             {
-                if (pWho->HasAura(SPELL_CUSTODIAN_OF_TIME) && ((Player*)pWho)->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_CAVERNS_OF_TIME) == QUEST_STATUS_INCOMPLETE)
+                if (pWho->Auras().HasAura(SPELL_CUSTODIAN_OF_TIME) && ((Player*)pWho)->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_CAVERNS_OF_TIME) == QUEST_STATUS_INCOMPLETE)
                 {
                     float fRadius = 10.0f;
 

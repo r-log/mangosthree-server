@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "ruins_of_ahnqiraj.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -193,7 +194,7 @@ struct npc_general_andorov : public CreatureScript
                 return;
             }
 
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -375,7 +376,7 @@ struct npc_kaldorei_elite : public CreatureScript
                 return;
             }
 
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 

@@ -164,7 +164,7 @@ namespace Harness
                 {
                     case kSetupStep:
                         SealsOff(*p);
-                        p->RemoveAurasDueToSpell(kHasteAura);
+                        p->Auras().RemoveAurasDueToSpell(kHasteAura);
                         PutAura(p, kSanctityOfBattle, p);
                         reads["talent"] = Holds(p, kSanctityOfBattle);
                         m_rec.Note(std::string("Sanctity of Battle put on him: ") +
@@ -187,7 +187,7 @@ namespace Harness
                         SealsOff(*p);
                         reads["seal"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
                         CastAndStore(*p, *camel, k, kJudgement, kJudgement, kJudgement, reads);
-                        p->RemoveAurasDueToSpell(kHasteAura);
+                        p->Auras().RemoveAurasDueToSpell(kHasteAura);
                         break;
                     default:
                         break;

@@ -125,19 +125,19 @@ namespace Harness
                     {
                         // what stands before Victorious of Impending Victory is put on him
                         reads["heldBefore"] = Holds(p, kVictorious);
-                        reads["stateBefore"] = p->HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
+                        reads["stateBefore"] = p->Auras().HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
                         PutAura(p, kImpendingVictorious, p);
                     }
                     else if (k == kRemoved)
                     {
                         // Victorious of Impending Victory is taken off, and the state with it
-                        p->RemoveAurasDueToSpell(kImpendingVictorious);
+                        p->Auras().RemoveAurasDueToSpell(kImpendingVictorious);
                     }
                     return;
                 }
                 reads["held"] = Holds(p, kVictorious);
                 reads["impending"] = Holds(p, kImpendingVictorious);
-                reads["state"] = p->HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
+                reads["state"] = p->Auras().HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
                 m_rec.Note("step " + U(k) + ": Victorious " + U(uint32(reads["held"])) + ", Victorious of Impending Victory " +
                            U(uint32(reads["impending"])) + ", Victory Rush's state " + U(uint32(reads["state"])));
                 if (k == kKill || k == kCast)

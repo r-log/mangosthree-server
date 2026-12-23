@@ -35,6 +35,7 @@
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -53,7 +54,7 @@ namespace
     /// Frost Nova's category ended, and his client told. Nothing for a caster without the glyph.
     SpellHandlerOutcome<void> IceBlockLaunch(LaunchContext& ctx)
     {
-        if (ctx.caster.HasAura(GLYPH_OF_ICE_BLOCK))
+        if (ctx.caster.Auras().HasAura(GLYPH_OF_ICE_BLOCK))
         {
             ctx.caster.RemoveSpellCategoryCooldown(FROST_NOVA_CATEGORY, true);
         }

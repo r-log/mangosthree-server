@@ -32,6 +32,7 @@
 #include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -77,7 +78,7 @@ namespace
     {
         Unit& warlock = ctx.caster;
         ObjectGuid const own = warlock.GetObjectGuid();
-        SpellAuraHolder* const buff = ctx.heal ? NULL : warlock.GetSpellAuraHolder(SWAP_BUFF, own);
+        SpellAuraHolder* const buff = ctx.heal ? NULL : warlock.Auras().GetSpellAuraHolder(SWAP_BUFF, own);
         if (!buff)
         {
             return SpellHandlerOutcome<void>::Continue();
@@ -86,7 +87,7 @@ namespace
         int32 note = 0;
         for (uint32 spellId : Warlock::SoulSwapSpells())
         {
-            if (ctx.target.GetSpellAuraHolder(spellId, own))
+            if (ctx.target.Auras().GetSpellAuraHolder(spellId, own))
             {
                 note = Warlock::SoulSwapNote(note, spellId);
             }
@@ -104,15 +105,15 @@ namespace
             ctx.CastTriggeredFrom(ctx.target, warlock, SOUL);
         }
 
-        if (!warlock.HasAura(GLYPH_OF_SOUL_SWAP))
+        if (!warlock.Auras().HasAura(GLYPH_OF_SOUL_SWAP))
         {
             for (uint32 spellId : Warlock::SoulSwapSpells())
             {
                 if (Warlock::SoulSwapNoted(note, spellId))
                 {
-                    if (SpellAuraHolder* const holder = ctx.target.GetSpellAuraHolder(spellId, own))
+                    if (SpellAuraHolder* const holder = ctx.target.Auras().GetSpellAuraHolder(spellId, own))
                     {
-                        ctx.target.RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_CANCEL);
+                        ctx.target.Auras().RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_CANCEL);
                     }
                 }
             }
@@ -125,7 +126,7 @@ namespace
     /// cooldown of Soul Swap's category) is not cast: the spell's own cooldown is what his store and client keep.
     SpellHandlerOutcome<void> InhaleCast(AfterCastContext& ctx)
     {
-        if (ctx.caster.HasAura(GLYPH_OF_SOUL_SWAP))
+        if (ctx.caster.Auras().HasAura(GLYPH_OF_SOUL_SWAP))
         {
             SpellEntry const* glyph = sSpellStore.LookupEntry(GLYPH_OF_SOUL_SWAP);
             ctx.StartCooldown(Warlock::SoulSwapGlyphCooldownMs(glyph ? glyph->CalculateSimpleValue(GLYPH_COOLDOWN_EFFECT) : 0));
@@ -139,7 +140,7 @@ namespace
     /// (86213's aura restriction asks for it), and a cast with no unit target is left to the engine.
     SpellHandlerOutcome<SpellCastResult> ExhaleChecks(CheckCastContext& ctx)
     {
-        SpellAuraHolder* const buff = ctx.caster.GetSpellAuraHolder(SWAP_BUFF, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* const buff = ctx.caster.Auras().GetSpellAuraHolder(SWAP_BUFF, ctx.caster.GetObjectGuid());
         if (buff && ctx.target)
         {
             AuraHandle handle(*buff);
@@ -161,7 +162,7 @@ namespace
     /// Nothing for a caster whose buff noted nothing or who holds none.
     SpellHandlerOutcome<void> ExhaleBegins(CastStartContext& ctx)
     {
-        SpellAuraHolder* const buff = ctx.caster.GetSpellAuraHolder(SWAP_BUFF, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* const buff = ctx.caster.Auras().GetSpellAuraHolder(SWAP_BUFF, ctx.caster.GetObjectGuid());
         if (!buff || !ctx.target)
         {
             return SpellHandlerOutcome<void>::Continue();

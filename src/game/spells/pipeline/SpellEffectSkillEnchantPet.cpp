@@ -112,8 +112,8 @@ void Spell::EffectDispel(SpellEffectEntry const* effect)
     // Create dispel mask by dispel type
     uint32 dispel_type = effect->EffectMiscValue_0;
     uint32 dispelMask  = GetDispellMask( DispelType(dispel_type) );
-    Unit::SpellAuraHolderMap const& auras = unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+    UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
     {
         SpellAuraHolder *holder = itr->second;
         if ((1<<holder->GetSpellProto()->GetDispel()) & dispelMask)
@@ -139,7 +139,7 @@ void Spell::EffectDispel(SpellEffectEntry const* effect)
             }
             // Unholy Blight prevents dispel of diseases from target
             else if (holder->GetSpellProto()->GetDispel() == DISPEL_DISEASE)
-                if (unitTarget->HasAura(50536))
+                if (unitTarget->Auras().HasAura(50536))
                 {
                     continue;
                 }
@@ -225,7 +225,7 @@ void Spell::EffectDispel(SpellEffectEntry const* effect)
                 SpellAuraHolder* dispelledHolder = j->first;
                 dispelled.push_back(dispelledHolder->GetId());
                 m_dispelledStacks += j->second;
-                unitTarget->RemoveAuraHolderDueToSpellByDispel(dispelledHolder->GetId(), j->second, dispelledHolder->GetCasterGuid(), m_caster);
+                unitTarget->Auras().RemoveAuraHolderDueToSpellByDispel(dispelledHolder->GetId(), j->second, dispelledHolder->GetCasterGuid(), m_caster);
             }
             sSpellEffectNotices.DispelLog(*this, *unitTarget, dispelled);
 
@@ -339,7 +339,7 @@ void Spell::EffectPickPocket(SpellEffectEntry const* /*effect*/)
         else
         {
             // Reveal action + get attack
-            m_caster->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+            m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             unitTarget->AttackedBy(m_caster);
         }
     }
@@ -1075,15 +1075,15 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             {
                 bool found = false;
                 // fast check
-                if (unitTarget->HasAuraState(AURA_STATE_DEADLY_POISON))
+                if (unitTarget->Auras().HasAuraState(AURA_STATE_DEADLY_POISON))
                 {
                     found = true;
                 }
                 // full aura scan
                 else
                 {
-                    Unit::SpellAuraHolderMap const& auras = unitTarget->GetSpellAuraHolderMap();
-                    for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+                    UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
+                    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
                     {
                         if (itr->second->GetSpellProto()->GetDispel() == DISPEL_POISON)
                         {
@@ -1145,8 +1145,8 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             if (m_spellInfo->SpellIconID == 1736)
             {
                 uint32 count = 0;
-                Unit::SpellAuraHolderMap const& auras = unitTarget->GetSpellAuraHolderMap();
-                for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+                UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
+                for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
                 {
                     if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE &&
                         itr->second->GetCasterGuid() == m_caster->GetObjectGuid())
@@ -1174,14 +1174,14 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             }
             // Glyph of Blood Strike
             if ( classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000400000) &&
-                m_caster->HasAura(59332) &&
-                unitTarget->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED))
+                m_caster->Auras().HasAura(59332) &&
+                unitTarget->Auras().HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED))
             {
                 totalDamagePercentMod *= 1.2f;              // 120% if snared
             }
             // Glyph of Death Strike
             if ( classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000010) &&
-                m_caster->HasAura(59336))
+                m_caster->Auras().HasAura(59336))
             {
                 int32 rp = m_caster->GetPower(POWER_RUNIC_POWER) / 10;
                 if (rp > 25)
@@ -1192,7 +1192,7 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             }
             // Glyph of Plague Strike
             if ( classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000001) &&
-                m_caster->HasAura(58657) )
+                m_caster->Auras().HasAura(58657) )
             {
                 totalDamagePercentMod *= 1.2f;
             }

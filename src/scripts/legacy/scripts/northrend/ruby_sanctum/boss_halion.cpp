@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ruby_sanctum.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -390,7 +391,7 @@ struct boss_halion_real : public CreatureScript
                     // Switch to phase 3
                     if (m_creature->GetHealthPercent() < 50.0f)
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_TWILIGHT_PHASING);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_TWILIGHT_PHASING);
                         DoScriptText(SAY_PHASE_3, m_creature);
                         m_uiPhase = PHASE_BOTH_REALMS;
                     }

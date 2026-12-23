@@ -167,7 +167,7 @@ TEST(ShamanHealingRain_TheCountRowAndTheDoneRowLeaveACasterWithNoHolderAlone)
     SelectTargetsContext select(shaman, heal, EFFECT_INDEX_0, 87, targets, maxTargets);
     CHECK(registry.Dispatch<SelectTargetsHook>(HEALING_RAIN_HEAL, select).IsContinue());
     CHECK_EQ(targets.size(), std::size_t(1));
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
     // No holder: the count is 1 and the done multiplier is the whole tick
     float done = 1.25f;
     DamageDoneContext ctx(shaman, ally, heal, HEAL, done);
@@ -257,5 +257,5 @@ TEST(ShamanHealingRain_TheLaunchRowCastsNothingForACasterWithNoFocusedInsight)
     SpellEntry const& rain = SpellRow(storage, HEALING_RAIN);
     LaunchContext ctx(shaman, rain, 2000);
     CHECK(registry.Dispatch<LaunchHook>(HEALING_RAIN, ctx).IsContinue());
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

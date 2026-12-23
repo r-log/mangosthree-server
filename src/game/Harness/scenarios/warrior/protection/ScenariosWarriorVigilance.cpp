@@ -227,7 +227,7 @@ namespace Harness
                 m_healthOk = StageMaxHealth(*friendUnit, kHealth) == kHealth;
                 m_pinned = NoArmor(*friendUnit) && CamelDamage(*camel, kBlow);
                 HoldInCombat(*p, *camel);
-                p->RemoveAurasDueToSpell(kBuff);
+                p->Auras().RemoveAurasDueToSpell(kBuff);
 
                 // Taunt, its category cooldown stored
                 ReadyAgain(*p, kTaunt);
@@ -251,7 +251,7 @@ namespace Harness
                 m_redirect = RedirectsTo(*friendUnit, *p) || m_redirect;
 
                 // the party mate's blow at the friend
-                p->RemoveAurasDueToSpell(kBuff);
+                p->Auras().RemoveAurasDueToSpell(kBuff);
                 m_blow = BlowAt(*mate, *friendUnit, kBlow, SPELL_SCHOOL_MASK_NORMAL);
                 m_afterBlow = VengeanceRead(*p);
                 m_rec.Note("his Taunt cast " + std::to_string(m_tauntCast) + ", its cooldown stored " +

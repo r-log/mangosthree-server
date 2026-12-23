@@ -36,7 +36,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "entities/Totem.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -56,7 +56,7 @@ namespace
 
             ~BareTotem()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }

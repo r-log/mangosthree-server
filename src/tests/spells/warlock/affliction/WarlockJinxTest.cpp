@@ -52,7 +52,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -94,7 +94,7 @@ namespace
             // The holders HoldAura put in the map and the engine did not remove are the test's own, and leave the map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -114,7 +114,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -547,7 +547,7 @@ TEST(WarlockJinx_TheTickRowCastsNothingForAnotherEffectATickThatDealsNothingNoCa
     // and it casts nothing.
     PeriodicTickContext tick(cursed, &warlock, elements, EFFECT_INDEX_2, AuraHandle(holder), amount, true);
     CHECK(SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(CURSE_OF_THE_ELEMENTS, tick).IsReturn());
-    CHECK(cursed.GetSpellAuraHolderMap().empty());
+    CHECK(cursed.Auras().GetSpellAuraHolderMap().empty());
     ForgetStored();
 }
 
@@ -584,12 +584,12 @@ TEST(WarlockJinx_WeaknessGoingTakesTheWarlocksOwnFourPowerAurasOffForEveryModeOf
         CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(CURSE_OF_WEAKNESS, ctx).IsContinue());
         for (uint32 spellId : { RAGE_AURA, RUNIC_POWER_AURA, FOCUS_AURA })
         {
-            CHECK(victim.GetSpellAuraHolder(spellId, warlock.GetObjectGuid()) == NULL);
+            CHECK(victim.Auras().GetSpellAuraHolder(spellId, warlock.GetObjectGuid()) == NULL);
         }
-        CHECK(victim.GetSpellAuraHolder(ENERGY_AURA, warlock.GetObjectGuid()) == NULL);
-        CHECK(victim.GetSpellAuraHolder(ENERGY_AURA, other.GetObjectGuid()) == theirs);
-        CHECK(victim.GetSpellAuraHolder(CURSE_OF_TONGUES, warlock.GetObjectGuid()) == tongues);
-        CHECK_EQ(victim.GetSpellAuraHolderMap().size(), std::size_t(2));
+        CHECK(victim.Auras().GetSpellAuraHolder(ENERGY_AURA, warlock.GetObjectGuid()) == NULL);
+        CHECK(victim.Auras().GetSpellAuraHolder(ENERGY_AURA, other.GetObjectGuid()) == theirs);
+        CHECK(victim.Auras().GetSpellAuraHolder(CURSE_OF_TONGUES, warlock.GetObjectGuid()) == tongues);
+        CHECK_EQ(victim.Auras().GetSpellAuraHolderMap().size(), std::size_t(2));
     }
     ForgetStored();
 }
@@ -611,12 +611,12 @@ TEST(WarlockJinx_WeaknessGoingWithItsWarlockNotFoundStillTakesHisPowerAurasOffBy
     AuraRemoveContext ctx(victim, NULL, SpellRow(weaknessRow, CURSE_OF_WEAKNESS), AuraHandle(weakness),
                           AURA_REMOVE_BY_EXPIRE);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(CURSE_OF_WEAKNESS, ctx).IsContinue());
-    CHECK(victim.GetSpellAuraHolderMap().empty());
+    CHECK(victim.Auras().GetSpellAuraHolderMap().empty());
 
     // A unit that holds none of them loses nothing and the row still answers Continue.
     AuraRemoveContext again(victim, &warlock, SpellRow(weaknessRow, CURSE_OF_WEAKNESS), AuraHandle(weakness),
                             AURA_REMOVE_BY_DEFAULT);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(CURSE_OF_WEAKNESS, again).IsContinue());
-    CHECK(victim.GetSpellAuraHolderMap().empty());
+    CHECK(victim.Auras().GetSpellAuraHolderMap().empty());
     ForgetStored();
 }

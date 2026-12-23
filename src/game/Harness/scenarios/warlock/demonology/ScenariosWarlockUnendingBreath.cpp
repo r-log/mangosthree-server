@@ -100,9 +100,9 @@ namespace Harness
                     reads["glyph"] = Holds(p, kGlyph);
                 }
                 reads["cast"] = Cast(p, kBreath, p, k);
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kBreath);
-                Aura const* first = p->GetAura(kBreath, EFFECT_INDEX_0);
-                Aura const* second = p->GetAura(kBreath, EFFECT_INDEX_1);
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kBreath);
+                Aura const* first = p->Auras().GetAura(kBreath, EFFECT_INDEX_0);
+                Aura const* second = p->Auras().GetAura(kBreath, EFFECT_INDEX_1);
                 reads["held"] = holder ? 1 : 0;
                 reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 reads["water"] = first && first->GetModifier()->m_auraname == SPELL_AURA_WATER_BREATHING ? 1 : 0;

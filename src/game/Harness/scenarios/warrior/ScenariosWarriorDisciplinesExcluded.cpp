@@ -133,13 +133,13 @@ namespace Harness
                 {
                     for (uint32 aura : { kRecklessness, kRetaliation, kShieldWall, kExcluded })
                     {
-                        p->RemoveAurasDueToSpell(aura);
+                        p->Auras().RemoveAurasDueToSpell(aura);
                     }
                     m_rec.Note("his three disciplines and the exclusion taken off by call");
                 }
                 else if (k == kExpire)
                 {
-                    SpellAuraHolder* holder = p->GetSpellAuraHolder(kExcluded);
+                    SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kExcluded);
                     reads["max"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     m_rec.Note("Disciplines Excluded's maximum duration " + std::to_string(reads["max"]) + " ms; cut to one second by call");
                     if (holder)

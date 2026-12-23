@@ -155,7 +155,7 @@ namespace Harness
                 }
                 if (k == kBareFirst)
                 {
-                    p->RemoveAurasDueToSpell(kLightningShield);
+                    p->Auras().RemoveAurasDueToSpell(kLightningShield);
                     m_rec.Note("Lightning Shield taken off him");
                 }
                 PutPrecision(*p);

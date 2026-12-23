@@ -40,6 +40,7 @@
 #include "data/dbc/DBCStores.h"
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 // Return stored item (if stored to stack, it can diff. from pItem). And pItem ca be deleted in this case.
 Item* Player::StoreNewItem(ItemPosCountVec const& dest, uint32 item, bool update, int32 randomPropertyId)
@@ -343,7 +344,7 @@ Item* Player::EquipItem(uint16 pos, Item* pItem, bool update)
         return pItem2;
     }
     // Apply Titan's Grip damage penalty if necessary
-    if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && HasTwoHandWeaponInOneHand() && !HasAura(49152))
+    if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && HasTwoHandWeaponInOneHand() && !Auras().HasAura(49152))
     {
         CastSpell(this, 49152, true);
     }
@@ -486,7 +487,7 @@ void Player::RemoveItem(uint8 bag, uint8 slot, bool update)
                 // Remove Titan's Grip damage penalty if necessary
                 if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && !HasTwoHandWeaponInOneHand())
                 {
-                    RemoveAurasDueToSpell(49152);
+                    Auras().RemoveAurasDueToSpell(49152);
                 }
             }
 

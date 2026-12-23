@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/elemental/Thunderstorm.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
@@ -41,7 +42,7 @@ namespace
     /// 51490, after a hit: the shaman casts the slow at an enemy the damage hit, unless he holds the glyph.
     SpellHandlerOutcome<void> ThunderstormSlow(AfterHitContext& ctx)
     {
-        if (ctx.heal || !Shaman::ThunderstormSlows(ctx.caster.HasAura(THUNDERSTORM_GLYPH)))
+        if (ctx.heal || !Shaman::ThunderstormSlows(ctx.caster.Auras().HasAura(THUNDERSTORM_GLYPH)))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
@@ -54,7 +55,7 @@ namespace
     /// fills once, so the knock-back is skipped per unit here and not by a target row.
     SpellHandlerOutcome<void> ThunderstormKnockBack(PreHitContext& ctx)
     {
-        if (!Shaman::ThunderstormKnocks(ctx.caster.HasAura(THUNDERSTORM_GLYPH)))
+        if (!Shaman::ThunderstormKnocks(ctx.caster.Auras().HasAura(THUNDERSTORM_GLYPH)))
         {
             ctx.SkipEffect(EFFECT_INDEX_2);
         }

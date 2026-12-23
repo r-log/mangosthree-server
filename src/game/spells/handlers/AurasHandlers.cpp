@@ -349,7 +349,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGenericTeslaPassive(AuraTrigger
         else
         {
             // "Evade"
-            ctx.target->RemoveAurasDueToSpell(ctx.auraId);
+            ctx.target->Auras().RemoveAurasDueToSpell(ctx.auraId);
             ctx.target->DeleteThreatList();
             ctx.target->CombatStop(true);
             // Recast chain (Stalagg Chain or Feugen Chain
@@ -553,7 +553,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric36573(AuraTriggerSpellCo
     if (ctx.aura->GetAuraTicks() == 10 && targetPlayer)
     {
         targetPlayer->AreaExploredOrEventHappens(10525);
-        ctx.target->RemoveAurasDueToSpell(36573);
+        ctx.target->Auras().RemoveAurasDueToSpell(36573);
     }
 
     return SpellHandlerOutcome<void>::Return();
@@ -691,9 +691,9 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric40398(AuraTriggerSpellCo
     switch (ctx.aura->GetAuraTicks())
     {
         case 1:
-            if (ctx.target->HasAura(40506))
+            if (ctx.target->Auras().HasAura(40506))
             {
-                ctx.target->RemoveAurasDueToSpell(40506);
+                ctx.target->Auras().RemoveAurasDueToSpell(40506);
             }
             else
             {
@@ -847,7 +847,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGeneric62679(AuraTriggerSpellCo
 /// 64345: absent from the client's spell data
 static SpellHandlerOutcome<void> AuraTriggerSpellGeneric64345(AuraTriggerSpellContext& ctx)
 {
-    ctx.target->RemoveSpellsCausingAura(SPELL_AURA_PHASE);
+    ctx.target->Auras().RemoveSpellsCausingAura(SPELL_AURA_PHASE);
     return SpellHandlerOutcome<void>::Return();
 //                    case 64445: break;
 //                    // Food
@@ -936,7 +936,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellHunterSniperTraining(AuraTrigge
     }
 
     // If aura is active - no need to continue
-    if (ctx.triggerTarget->HasAura(ctx.trigger_spell_id))
+    if (ctx.triggerTarget->Auras().HasAura(ctx.trigger_spell_id))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1016,8 +1016,8 @@ static SpellHandlerOutcome<void> AuraTriggerSpellCustom1010(AuraTriggerSpellCont
     int32 intelectLoss = 0;
     int32 spiritLoss = 0;
 
-    Unit::AuraList const& mModStat = ctx.triggerTarget->GetAurasByType(SPELL_AURA_MOD_STAT);
-    for (Unit::AuraList::const_iterator i = mModStat.begin(); i != mModStat.end(); ++i)
+    UnitAuras::AuraList const& mModStat = ctx.triggerTarget->Auras().GetAurasByType(SPELL_AURA_MOD_STAT);
+    for (UnitAuras::AuraList::const_iterator i = mModStat.begin(); i != mModStat.end(); ++i)
     {
         if ((*i)->GetId() == 1010)
         {
@@ -1093,7 +1093,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDamageTickRemoveAtFullHealth(AuraPe
 {
     if (ctx.target->GetHealth() == ctx.target->GetMaxHealth())
     {
-        ctx.target->RemoveAurasDueToSpell(ctx.aura->GetId());
+        ctx.target->Auras().RemoveAurasDueToSpell(ctx.aura->GetId());
         return SpellHandlerOutcome<void>::Return();
     }
     return SpellHandlerOutcome<void>::Continue();
@@ -1108,7 +1108,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDamageTick38772(AuraPeriodicDamageT
         100;
     if (ctx.target->GetHealth() * 100 >= ctx.target->GetMaxHealth() * percent)
     {
-        ctx.target->RemoveAurasDueToSpell(ctx.aura->GetId());
+        ctx.target->Auras().RemoveAurasDueToSpell(ctx.aura->GetId());
         return SpellHandlerOutcome<void>::Return();
     }
     return SpellHandlerOutcome<void>::Continue();
@@ -1133,7 +1133,7 @@ static SpellHandlerOutcome<void> AuraPeriodicManaLeechTickMarkOfKazzak(AuraPerio
     if (ctx.target->GetTypeId() == TYPEID_PLAYER && ctx.target->GetPower(ctx.power) == 0)
     {
         ctx.target->CastSpell(ctx.target, triggerSpell, true, NULL, ctx.aura);
-        ctx.target->RemoveAurasDueToSpell(ctx.aura->GetId());
+        ctx.target->Auras().RemoveAurasDueToSpell(ctx.aura->GetId());
     }
     return SpellHandlerOutcome<void>::Continue();
 }
@@ -1202,8 +1202,8 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric30019(AuraPeriodicD
     if (!chessPiece)
     {
         ctx.target->CastSpell(ctx.target, 30529, true);
-        ctx.target->RemoveAurasDueToSpell(30019);
-        ctx.target->RemoveAurasDueToSpell(30532);
+        ctx.target->Auras().RemoveAurasDueToSpell(30019);
+        ctx.target->Auras().RemoveAurasDueToSpell(30532);
     }
     return SpellHandlerOutcome<void>::Return();
 //              // Gossip NPC Periodic - Talk
@@ -1516,7 +1516,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric55592(AuraPeriodicD
 /// 61968: Flash Freeze
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric61968(AuraPeriodicDummyTickContext& ctx)
 {
-    if (ctx.aura->GetAuraTicks() == 1 && !ctx.target->HasAura(62464))
+    if (ctx.aura->GetAuraTicks() == 1 && !ctx.target->Auras().HasAura(62464))
     {
         ctx.target->CastSpell(ctx.target, 61970, true, NULL, ctx.aura);
     }
@@ -1550,10 +1550,10 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric62038(AuraPeriodicD
     // if player is moving remove one aura stack
     if (targetPlayer->isMoving())
     {
-        ctx.target->RemoveAuraHolderFromStack(62039);
+        ctx.target->Auras().RemoveAuraHolderFromStack(62039);
     }
     // otherwise add one aura stack each 3 seconds
-    else if (ctx.aura->GetAuraTicks() % 3 && !ctx.target->HasAura(62821))
+    else if (ctx.aura->GetAuraTicks() % 3 && !ctx.target->Auras().HasAura(62821))
     {
         ctx.target->CastSpell(ctx.target, 62039, true, NULL, ctx.aura);
     }
@@ -1593,13 +1593,13 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric62717(AuraPeriodicD
 /// 63050: Sanity
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric63050(AuraPeriodicDummyTickContext& ctx)
 {
-    if (ctx.aura->GetHolder()->GetStackAmount() <= 25 && !ctx.target->HasAura(63752))
+    if (ctx.aura->GetHolder()->GetStackAmount() <= 25 && !ctx.target->Auras().HasAura(63752))
     {
         ctx.target->CastSpell(ctx.target, 63752, true);
     }
-    else if (ctx.aura->GetHolder()->GetStackAmount() > 25 && ctx.target->HasAura(63752))
+    else if (ctx.aura->GetHolder()->GetStackAmount() > 25 && ctx.target->Auras().HasAura(63752))
     {
-        ctx.target->RemoveAurasDueToSpell(63752);
+        ctx.target->Auras().RemoveAurasDueToSpell(63752);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1640,7 +1640,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric64217(AuraPeriodicD
 /// 64412: Phase Punch
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric64412(AuraPeriodicDummyTickContext& ctx)
 {
-    if (SpellAuraHolder* phaseAura = ctx.target->GetSpellAuraHolder(64412))
+    if (SpellAuraHolder* phaseAura = ctx.target->Auras().GetSpellAuraHolder(64412))
     {
         uint32 uiAuraId = 0;
         switch (phaseAura->GetStackAmount())
@@ -1652,14 +1652,14 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric64412(AuraPeriodicD
             case 5: uiAuraId = 64417; break;
         }
 
-        if (uiAuraId && !ctx.target->HasAura(uiAuraId))
+        if (uiAuraId && !ctx.target->Auras().HasAura(uiAuraId))
         {
             ctx.target->CastSpell(ctx.target, uiAuraId, true, NULL, ctx.aura);
 
             // remove original aura if phased
             if (uiAuraId == 64417)
             {
-                ctx.target->RemoveAurasDueToSpell(64412);
+                ctx.target->Auras().RemoveAurasDueToSpell(64412);
                 ctx.target->CastSpell(ctx.target, 62169, true, NULL, ctx.aura);
             }
         }
@@ -1709,7 +1709,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGeneric66798(AuraPeriodicD
     }
 
     caster->CastSpell(ctx.target, 66797, true, NULL, ctx.aura);
-    ctx.target->RemoveAurasDueToSpell(ctx.aura->GetId());
+    ctx.target->Auras().RemoveAurasDueToSpell(ctx.aura->GetId());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1783,7 +1783,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickDruidDefault(AuraPeriodicD
 /// 51690: Killing Spree
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickRogue51690(AuraPeriodicDummyTickContext& ctx)
 {
-    if (ctx.target->Blocked(Motion::ReasonStunned) || ctx.target->isFeared())
+    if (ctx.target->Blocked(Motion::ReasonStunned) || ctx.target->Auras().isFeared())
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1891,7 +1891,7 @@ static SpellHandlerOutcome<void> AuraBoostGeneric58914(AuraBoostContext& ctx)
     if (!ctx.apply)
         if (Unit* caster = ctx.holder->GetCaster())
         {
-            caster->RemoveAurasDueToSpell(34027);
+            caster->Auras().RemoveAurasDueToSpell(34027);
         }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1927,7 +1927,7 @@ static SpellHandlerOutcome<void> AuraBoostGenericDefault(AuraBoostContext& /*ctx
 /// 34074: absent from the client's spell data
 static SpellHandlerOutcome<void> AuraBoostHunter34074(AuraBoostContext& ctx)
 {
-    if (!ctx.apply || ctx.holder->GetTarget()->HasAura(60144)) // Viper Attack Speed
+    if (!ctx.apply || ctx.holder->GetTarget()->Auras().HasAura(60144)) // Viper Attack Speed
     {
         ctx.spellId1 = 61609;                   // Vicious Viper
     }
@@ -1953,11 +1953,11 @@ static SpellHandlerOutcome<void> AuraBoostHunter34027(AuraBoostContext& ctx)
 {
     if (ctx.apply)
     {
-        if (ctx.holder->GetTarget()->HasAura(35029))       // Focused Fire, rank 1
+        if (ctx.holder->GetTarget()->Auras().HasAura(35029))       // Focused Fire, rank 1
         {
             ctx.spellId1 = 60110;               // Kill Command, Focused Fire rank 1 bonus
         }
-        else if (ctx.holder->GetTarget()->HasAura(35030))  // Focused Fire, rank 2
+        else if (ctx.holder->GetTarget()->Auras().HasAura(35030))  // Focused Fire, rank 2
         {
             ctx.spellId1 = 60113;               // Kill Command, Focused Fire rank 2 bonus
         }
@@ -1973,7 +1973,7 @@ static SpellHandlerOutcome<void> AuraBoostHunter34027(AuraBoostContext& ctx)
         ctx.spellId3 = 60113;                   // Kill Command, Focused Fire rank 2 bonus
         if (Unit* pet = ctx.holder->GetTarget()->GetPet())
         {
-            pet->RemoveAurasDueToSpell(58914); // Kill Command, pet aura
+            pet->Auras().RemoveAurasDueToSpell(58914); // Kill Command, pet aura
         }
     }
     return SpellHandlerOutcome<void>::Continue();
@@ -1982,7 +1982,7 @@ static SpellHandlerOutcome<void> AuraBoostHunter34027(AuraBoostContext& ctx)
 /// 35029: Improved Kill Command
 static SpellHandlerOutcome<void> AuraBoostHunter35029(AuraBoostContext& ctx)
 {
-    if (ctx.apply && !ctx.holder->GetTarget()->HasAura(34027)) // Kill Command, owner casting aura
+    if (ctx.apply && !ctx.holder->GetTarget()->Auras().HasAura(34027)) // Kill Command, owner casting aura
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1994,7 +1994,7 @@ static SpellHandlerOutcome<void> AuraBoostHunter35029(AuraBoostContext& ctx)
 /// 35030: Improved Kill Command
 static SpellHandlerOutcome<void> AuraBoostHunter35030(AuraBoostContext& ctx)
 {
-    if (ctx.apply && !ctx.holder->GetTarget()->HasAura(34027)) // Kill Command, owner casting aura
+    if (ctx.apply && !ctx.holder->GetTarget()->Auras().HasAura(34027)) // Kill Command, owner casting aura
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -2013,7 +2013,7 @@ static SpellHandlerOutcome<void> AuraBoostHunterDefault(AuraBoostContext& ctx)
         {
             Unit* caster = ctx.holder->GetCaster();
             // Glyph of Freezing Trap
-            if (caster && caster->HasAura(56845))
+            if (caster && caster->Auras().HasAura(56845))
             {
                 ctx.cast_at_remove = true;
                 ctx.spellId1 = 61394;
@@ -2063,8 +2063,8 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         int32 heal_pct = 0;
         if (ctx.apply)
         {
-            Unit::AuraList const& bloodAuras = ctx.holder->GetTarget()->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator itr = bloodAuras.begin(); itr != bloodAuras.end(); ++itr)
+            UnitAuras::AuraList const& bloodAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator itr = bloodAuras.begin(); itr != bloodAuras.end(); ++itr)
             {
                 // skip same icon
                 if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
@@ -2082,7 +2082,7 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         }
         else
         {
-            ctx.holder->GetTarget()->RemoveAurasDueToSpell(63611);
+            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(63611);
         }
     }
     else
@@ -2094,8 +2094,8 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         int32 power_pct = 0;
         if (ctx.apply)
         {
-            Unit::AuraList const& unholyAuras = ctx.holder->GetTarget()->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator itr = unholyAuras.begin(); itr != unholyAuras.end(); ++itr)
+            UnitAuras::AuraList const& unholyAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator itr = unholyAuras.begin(); itr != unholyAuras.end(); ++itr)
             {
                 // skip same icon
                 if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
@@ -2120,8 +2120,8 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         int32 stamina_pct = 0;
         if (ctx.apply)
         {
-            Unit::AuraList const& frostAuras = ctx.holder->GetTarget()->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator itr = frostAuras.begin(); itr != frostAuras.end(); ++itr)
+            UnitAuras::AuraList const& frostAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator itr = frostAuras.begin(); itr != frostAuras.end(); ++itr)
             {
                 // skip same icon
                 if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
@@ -2139,7 +2139,7 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         }
         else
         {
-            ctx.holder->GetTarget()->RemoveAurasDueToSpell(61261);
+            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(61261);
         }
     }
     else
@@ -2153,8 +2153,8 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         int32 power_pct = 0;
         if (ctx.apply)
         {
-            Unit::AuraList const& unholyAuras = ctx.holder->GetTarget()->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator itr = unholyAuras.begin(); itr != unholyAuras.end(); ++itr)
+            UnitAuras::AuraList const& unholyAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator itr = unholyAuras.begin(); itr != unholyAuras.end(); ++itr)
             {
                 // skip same icon
                 if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
@@ -2174,8 +2174,8 @@ static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& 
         }
         else
         {
-            ctx.holder->GetTarget()->RemoveAurasDueToSpell(63622);
-            ctx.holder->GetTarget()->RemoveAurasDueToSpell(65095);
+            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(63622);
+            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(65095);
         }
     }
     return SpellHandlerOutcome<void>::Continue();

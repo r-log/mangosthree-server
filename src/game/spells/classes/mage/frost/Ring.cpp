@@ -36,6 +36,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <set>
 
@@ -86,7 +87,7 @@ namespace
     /// Spell::AddUnitTarget): immune to the spell, to damage of its school, or to its effect.
     bool RingImmune(Unit& unit, SpellEntry const& freeze)
     {
-        return unit.IsImmuneToSpell(&freeze, false) || unit.IsImmunedToDamage(GetSpellSchoolMask(&freeze)) ||
+        return unit.IsImmuneToSpell(&freeze, false) || unit.Auras().IsImmunedToDamage(GetSpellSchoolMask(&freeze)) ||
                unit.IsImmuneToSpellEffect(&freeze, RING_FREEZE_EFFECT, false);
     }
 
@@ -172,7 +173,7 @@ namespace
                     bool const inBand = m_creature->Where().ShareFrame(unit->Where()) &&
                                         Mage::RingInBand(m_creature->Where().DistanceTo(unit->Where()),
                                                          m_spells->innerRadius, outer);
-                    bool const held = unit->HasAura(m_spells->freezeSpell) || unit->HasAura(m_spells->markerSpell);
+                    bool const held = unit->Auras().HasAura(m_spells->freezeSpell) || unit->Auras().HasAura(m_spells->markerSpell);
                     bool const immune = inBand && !held && RingImmune(*unit, *spell);
                     switch (Mage::RingTakeFor(inBand, held, immune, m_shownImmune.count(unit->GetObjectGuid()) != 0))
                     {

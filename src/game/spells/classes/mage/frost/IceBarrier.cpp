@@ -37,6 +37,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -58,7 +59,7 @@ namespace
     /// boosts still run.
     SpellHandlerOutcome<void> IceBarrierAuraApply(AuraApplyContext& ctx)
     {
-        if (ctx.real && !ctx.target.IsLoading() && ctx.caster && ctx.caster->HasAura(GLYPH_OF_ICE_BARRIER))
+        if (ctx.real && !ctx.target.IsLoading() && ctx.caster && ctx.caster->Auras().HasAura(GLYPH_OF_ICE_BARRIER))
         {
             int32 const percent = Mage::EffectValue(GLYPH_OF_ICE_BARRIER, EFFECT_INDEX_0);
             ctx.aura.SetAmount(EFFECT_INDEX_0, Mage::GlyphedBarrierAmount(ctx.aura.Amount(EFFECT_INDEX_0), percent));
@@ -76,8 +77,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const freeze = Mage::ShatteredBarrierFreeze(ctx.mode, ctx.caster->HasAura(SHATTERED_BARRIER_RANK_ONE),
-                                                           ctx.caster->HasAura(SHATTERED_BARRIER_RANK_TWO));
+        uint32 const freeze = Mage::ShatteredBarrierFreeze(ctx.mode, ctx.caster->Auras().HasAura(SHATTERED_BARRIER_RANK_ONE),
+                                                           ctx.caster->Auras().HasAura(SHATTERED_BARRIER_RANK_TWO));
         if (freeze)
         {
             ctx.CastTriggered(*ctx.caster, freeze);

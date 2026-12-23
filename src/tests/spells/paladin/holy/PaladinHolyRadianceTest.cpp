@@ -222,6 +222,6 @@ TEST(PaladinHolyRadiance_TheTickRowCastsNothingForAnEffectItIsNotAndForAnAuraWit
     // either unit (the pulse in play is scenario 2041's)
     PeriodicTickContext tick(friendUnit, &paladin, cast, EFFECT_INDEX_0, AuraHandle(holder), amount, true);
     CHECK(registry.Dispatch<PeriodicTickHook>(kHolyRadiance, tick).IsReturn());
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
 }

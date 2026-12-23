@@ -128,11 +128,11 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kImprovedBlink) + (p.HasAura(kImprovedBlink) ? " on him" : " not on him") + "; " +
+            m_rec.Note("his " + U(kImprovedBlink) + (p.Auras().HasAura(kImprovedBlink) ? " on him" : " not on him") + "; " +
                        U(kBlink) + (p.HasSpell(kBlink) ? " known" : " unknown"));
             PutAura(&p, kWorgenFormAllowance);
             m_rec.Note("his " + U(kWorgenFormAllowance) + " put on him: " + HolderOf(&p, kWorgenFormAllowance) +
@@ -202,14 +202,14 @@ namespace Harness
             }
             const uint32 buff = BuffOf(k);
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            reads["buff"] = p->GetSpellAuraHolder(buff) ? 1 : 0;
-            reads["marker"] = p->GetSpellAuraHolder(kMarker) ? 1 : 0;
+            reads["buff"] = p->Auras().GetSpellAuraHolder(buff) ? 1 : 0;
+            reads["marker"] = p->Auras().GetSpellAuraHolder(kMarker) ? 1 : 0;
             reads["markerLength"] = HolderDuration(p, kMarker);
             m_rec.Note("at the read: " + U(buff) + " " + HolderOf(p, buff) + "; " + U(kMarker) + " " +
                        HolderOf(p, kMarker) + ", its full duration " + std::to_string(reads["markerLength"]));
             if (k == kDarkflightStep)
             {
-                reads["alteredForm"] = p->GetSpellAuraHolder(kAlteredForm) ? 1 : 0;
+                reads["alteredForm"] = p->Auras().GetSpellAuraHolder(kAlteredForm) ? 1 : 0;
                 m_rec.Note("at the read: " + U(kAlteredForm) + " " + HolderOf(p, kAlteredForm));
             }
         }

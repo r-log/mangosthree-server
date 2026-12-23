@@ -100,7 +100,7 @@ void Player::CheckAreaExploreAndOutdoor()
                 continue;
             }
             SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
-            if (!spellInfo || !IsNeedCastSpellAtOutdoor(spellInfo) || HasAura(itr->first))
+            if (!spellInfo || !IsNeedCastSpellAtOutdoor(spellInfo) || Auras().HasAura(itr->first))
             {
                 continue;
             }
@@ -116,7 +116,7 @@ void Player::CheckAreaExploreAndOutdoor()
     }
     else if (sGameConfig.getConfig(CONFIG_BOOL_VMAP_INDOOR_CHECK) && !isGameMaster())
     {
-        RemoveAurasWithAttribute(SPELL_ATTR_OUTDOORS_ONLY);
+        Auras().RemoveAurasWithAttribute(SPELL_ATTR_OUTDOORS_ONLY);
     }
 
     if (areaFlag == 0xffff)
@@ -403,13 +403,13 @@ void Player::UpdateZoneDependentAuras()
 void Player::UpdateAreaDependentAuras()
 {
     // remove auras from spells with area limitations
-    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
+    for (UnitAuras::SpellAuraHolderMap::iterator iter = Auras().GetSpellAuraHolderMap().begin(); iter != Auras().GetSpellAuraHolderMap().end();)
     {
         // use m_zoneUpdateId for speed: UpdateArea called from UpdateZone or instead UpdateZone in both cases m_zoneUpdateId up-to-date
         if (GetSpellAllowedInLocationError(iter->second->GetSpellProto(), GetMapId(), m_zoneUpdateId, m_areaUpdateId, this, SpellAreaConditionCheckFor(this)) != SPELL_CAST_OK)
         {
-            RemoveSpellAuraHolder(iter->second);
-            iter = GetSpellAuraHolderMap().begin();
+            Auras().RemoveSpellAuraHolder(iter->second);
+            iter = Auras().GetSpellAuraHolderMap().begin();
         }
         else
         {

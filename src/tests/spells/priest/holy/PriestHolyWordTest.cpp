@@ -45,7 +45,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -82,7 +82,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -90,7 +90,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -328,8 +328,8 @@ TEST(PriestHolyWord_TheCheckRowReadsRevelationsAndTheStateHeHolds)
 
         // The check is a pure read: a second answer is the first's, and it changed nothing the priest holds.
         CHECK(Check(registry, sanctified, SANCTUARY_WORD).IsContinue());
-        CHECK(sanctified.HasAura(SANCTUARY_STATE));
-        CHECK(sanctified.HasAura(REVELATIONS));
+        CHECK(sanctified.Auras().HasAura(SANCTUARY_STATE));
+        CHECK(sanctified.Auras().HasAura(REVELATIONS));
     }
     ForgetRows();
 }
@@ -364,7 +364,7 @@ TEST(PriestHolyWord_TheTickEndsOnEffectOneAndCastsNothingWhereNoAreaStandsAndThe
                                AuraHandle(EmptyHolder(storage)), amount, true);
     CHECK(registry.Dispatch<PeriodicTickHook>(SANCTUARY_WORD, orphan).IsContinue());
     orphan.CastTriggeredAt(1.0f, 2.0f, 3.0f, SANCTUARY_HEAL);
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 
     // Another spell's tick reaches no row.
     PeriodicTickContext otherTick(priest, &other, SpellRow(row, SANCTUARY_HEAL), EFFECT_INDEX_1,

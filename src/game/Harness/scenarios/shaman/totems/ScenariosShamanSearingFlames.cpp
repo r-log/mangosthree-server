@@ -132,7 +132,7 @@ namespace Harness
                     return;
                 }
                 reads["ran"] = 1;
-                SpellAuraHolder* dot = camel->GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid());
+                SpellAuraHolder* dot = camel->Auras().GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid());
                 reads["has"] = dot ? 1 : 0;
                 reads["stacks"] = dot ? int64(dot->GetStackAmount()) : 0;
                 reads["left"] = dot ? int64(dot->GetAuraDuration()) : 0;
@@ -155,8 +155,8 @@ namespace Harness
                            " stacks, " + std::to_string(reads["left"]) + " ms left of " + std::to_string(reads["whole"]));
                 if (k == kSwapStep)
                 {
-                    camel->RemoveAurasDueToSpell(kSearingFlamesDot);
-                    p->RemoveAurasDueToSpell(kRankThree);
+                    camel->Auras().RemoveAurasDueToSpell(kSearingFlamesDot);
+                    p->Auras().RemoveAurasDueToSpell(kRankThree);
                     PutAura(p, kRankOne, p);
                     reads["rankOne"] = Holds(p, kRankOne);
                     reads["rankThreeGone"] = Holds(p, kRankThree) ? 0 : 1;
@@ -169,12 +169,12 @@ namespace Harness
                 }
                 if (k > kSwapStep && k < kSteps - 1)
                 {
-                    camel->RemoveAurasDueToSpell(kSearingFlamesDot);
+                    camel->Auras().RemoveAurasDueToSpell(kSearingFlamesDot);
                 }
                 if (k == kSteps - 1)
                 {
                     EndTotems(p);
-                    camel->RemoveAurasDueToSpell(kSearingFlamesDot);
+                    camel->Auras().RemoveAurasDueToSpell(kSearingFlamesDot);
                 }
             }
 

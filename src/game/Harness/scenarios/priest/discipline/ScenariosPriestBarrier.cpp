@@ -170,9 +170,9 @@ namespace Harness
                         ReadBarriers(reads, p);
                         reads["ward"] = Amount(p, kWard);
                         reads["friendWard"] = Amount(friendly, kWard);
-                        reads["pushback"] = p->GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK);
+                        reads["pushback"] = p->Auras().GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK);
                         reads["glyph"] = Amount(p, kGlyphSpell);
-                        reads["healing"] = p->GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                        reads["healing"] = p->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                         m_rec.Note("his " + U(kWard) + ": " + HolderOf(p, kWard) + ", effect 0 " +
                                    Shown(reads["ward"]) + "; the second Camel's " + U(kWard) + ": " +
                                    HolderOf(friendly, kWard) + ", effect 0 " + Shown(reads["friendWard"]) +
@@ -192,7 +192,7 @@ namespace Harness
                     case kOutsideStep:
                     {
                         reads["ward"] = Amount(p, kWard);
-                        reads["pushback"] = p->GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK);
+                        reads["pushback"] = p->Auras().GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK);
                         const std::vector<Creature*> barriers = Barriers(p);
                         reads["yards"] = barriers.empty()
                                          ? kUnread
@@ -206,7 +206,7 @@ namespace Harness
                     case kGlyphStep:
                     {
                         PutAura(p, kGlyph);
-                        reads["glyphed"] = p->HasAura(kGlyph) ? 1 : 0;
+                        reads["glyphed"] = p->Auras().HasAura(kGlyph) ? 1 : 0;
                         m_rec.Note("his " + U(kGlyph) + " put on him as the GM aura command puts it: " +
                                    HolderOf(p, kGlyph));
                         Move(p, P0.x, P0.y);
@@ -216,7 +216,7 @@ namespace Harness
                     {
                         reads["ward"] = Amount(p, kWard);
                         reads["glyph"] = Amount(p, kGlyphSpell);
-                        reads["healing"] = p->GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                        reads["healing"] = p->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                         m_rec.Note("his " + U(kWard) + ": " + HolderOf(p, kWard) + ", effect 0 " +
                                    Shown(reads["ward"]) + "; his " + U(kGlyphSpell) + ": " +
                                    HolderOf(p, kGlyphSpell) + ", effect 0 " + Shown(reads["glyph"]) +
@@ -427,7 +427,7 @@ namespace Harness
                 }
                 p->SetHealth(p->GetMaxHealth());
                 const uint32 before = p->GetHealth();
-                const float taken = p->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
+                const float taken = p->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                                                                         SPELL_SCHOOL_MASK_NORMAL);
                 const uint32 damage = p->MeleeDamageBonusTaken(camel, kHit, BASE_ATTACK);
                 uint32 absorb = 0;
@@ -481,7 +481,7 @@ namespace Harness
                 const std::vector<Creature*> barriers = Barriers(p);
                 Creature* first = barriers.empty() ? NULL : barriers.front();
                 reads["barriers"] = int64(barriers.size());
-                reads["channel"] = first && first->HasAura(kChannel) ? 1 : 0;
+                reads["channel"] = first && first->Auras().HasAura(kChannel) ? 1 : 0;
                 reads["faction"] = first ? int64(first->getFaction()) : kUnread;
                 reads["his"] = int64(p->getFaction());
                 reads["owned"] = first && first->GetOwnerGuid() == p->GetObjectGuid() ? 1 : 0;
@@ -507,7 +507,7 @@ namespace Harness
             /// The amount of effect 0 of `unit`'s holder of `spell`; kNone when it holds none.
             static int64 Amount(Unit* unit, uint32 spell)
             {
-                Aura* aura = unit ? unit->GetAura(spell, EFFECT_INDEX_0) : NULL;
+                Aura* aura = unit ? unit->Auras().GetAura(spell, EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : kNone;
             }
 
@@ -675,10 +675,10 @@ namespace Harness
                     Creature* dome = barriers.empty() ? NULL : barriers.front();
                     reads["flags2"] = dome ? int64(dome->GetUInt32Value(UNIT_FIELD_FLAGS_2)) : -1;
                     reads["template"] = dome ? int64(dome->GetCreatureInfo()->UnitFlags2) : -1;
-                    reads["wardBefore"] = friendly->HasAura(kWard) ? 1 : 0;
+                    reads["wardBefore"] = friendly->Auras().HasAura(kWard) ? 1 : 0;
                     PutAura(friendly, kDivineGuardian, friendly);
-                    reads["wardPut"] = friendly->HasAura(kWard) ? 1 : 0;
-                    reads["guardianPut"] = friendly->HasAura(kDivineGuardian) ? 1 : 0;
+                    reads["wardPut"] = friendly->Auras().HasAura(kWard) ? 1 : 0;
+                    reads["guardianPut"] = friendly->Auras().HasAura(kDivineGuardian) ? 1 : 0;
                     m_rec.Note("the dome's UNIT_FIELD_FLAGS_2 " + std::to_string(reads["flags2"]) + ", its template's " +
                                std::to_string(reads["template"]) + "; the Camel's ward before " +
                                std::to_string(reads["wardBefore"]) + ", after the put " + std::to_string(reads["wardPut"]) +
@@ -686,8 +686,8 @@ namespace Harness
                 }
                 else
                 {
-                    reads["ward"] = friendly->HasAura(kWard) ? 1 : 0;
-                    reads["guardian"] = friendly->HasAura(kDivineGuardian) ? 1 : 0;
+                    reads["ward"] = friendly->Auras().HasAura(kWard) ? 1 : 0;
+                    reads["guardian"] = friendly->Auras().HasAura(kDivineGuardian) ? 1 : 0;
                     m_rec.Note("the Camel's ward " + std::to_string(reads["ward"]) + ", Divine Guardian " +
                                std::to_string(reads["guardian"]));
                 }

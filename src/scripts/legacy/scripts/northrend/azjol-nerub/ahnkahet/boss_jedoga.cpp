@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ahnkahet.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 
 enum
@@ -310,8 +311,8 @@ struct boss_jedoga : public CreatureScript
                 case POINT_ID_PREPARE:
 
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                    m_creature->RemoveAurasDueToSpell(SPELL_LIGHTNING_VISUAL);
-                    m_creature->RemoveAurasDueToSpell(SPELL_SPHERE_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_LIGHTNING_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPHERE_VISUAL);
                     m_creature->SetLevitate(false);
                     break;
 
@@ -329,7 +330,7 @@ struct boss_jedoga : public CreatureScript
                         DoScriptText(urand(0, 1) ? SAY_CALL_SACRIFICE1 : SAY_CALL_SACRIFICE2, m_creature);
                         DoScriptText(SAY_VOLUNTEER_CHOOSEN, pVolunteer);
 
-                        pVolunteer->RemoveAurasDueToSpell(SPELL_VOLUNTEER_SPHERE);
+                        pVolunteer->Auras().RemoveAurasDueToSpell(SPELL_VOLUNTEER_SPHERE);
                         pVolunteer->SetStandState(UNIT_STAND_STATE_STAND);
                         pVolunteer->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                         pVolunteer->CastSpell(pVolunteer, SPELL_PILLAR_LIGHTNING, false);
@@ -346,7 +347,7 @@ struct boss_jedoga : public CreatureScript
 
                 // Resume combat
                 case POINT_ID_COMBAT:
-                    m_creature->RemoveAurasDueToSpell(SPELL_HOVER_FALL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_HOVER_FALL);
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
 
                     m_bIsSacrificing = false;

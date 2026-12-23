@@ -182,7 +182,7 @@ namespace Harness
                 }
                 if (!atRead)
                 {
-                    camel->RemoveAurasDueToSpell(kRoot);
+                    camel->Auras().RemoveAurasDueToSpell(kRoot);
                     p->RemoveSpellCooldown(kHamstring, true);
                     SetRage(*p, 1000);
                     ForceCleanHit(*p);
@@ -190,7 +190,7 @@ namespace Harness
                     p->CastSpell(camel, kHamstring, false);
                     // the cast landed: the Camel holds his Hamstring at its full duration (nothing runs between the
                     // cast and this read, so a fresh or just refreshed holder reads equal)
-                    SpellAuraHolder* const held = camel->GetSpellAuraHolder(kHamstring, p->GetObjectGuid());
+                    SpellAuraHolder* const held = camel->Auras().GetSpellAuraHolder(kHamstring, p->GetObjectGuid());
                     reads["landed"] = held && held->GetAuraDuration() == held->GetAuraMaxDuration() ? 1 : 0;
                     return;
                 }
@@ -198,7 +198,7 @@ namespace Harness
                 reads["rootMs"] = HolderDuration(camel, kRoot);
                 if (k == kAfter30)
                 {
-                    p->RemoveAurasDueToSpell(kRank2);
+                    p->Auras().RemoveAurasDueToSpell(kRank2);
                     PutAura(p, kRank1, p);
                     m_rec.Note("rank 2 taken off him and rank 1 put on him by call, he its caster: " + HolderOf(p, kRank2) + ", " +
                                HolderOf(p, kRank1));
@@ -310,12 +310,12 @@ namespace Harness
                 reads["rend1"] = Together(camel, p, 94009, 12721, true);
                 // the scroll on him, then the stance; then the stance, then the scroll
                 EnterStance(*p, kBattleStance);
-                p->RemoveAurasDueToSpell(kScroll);
+                p->Auras().RemoveAurasDueToSpell(kScroll);
                 PutAura(p, kScroll, p);
                 EnterStance(*p, kDefensiveStance);
                 reads["stance0"] = Holds(p, kDefensiveStance) && Holds(p, kScroll) ? 1 : 0;
                 EnterStance(*p, kBattleStance);
-                p->RemoveAurasDueToSpell(kScroll);
+                p->Auras().RemoveAurasDueToSpell(kScroll);
                 EnterStance(*p, kDefensiveStance);
                 PutAura(p, kScroll, p);
                 reads["stance1"] = Holds(p, kDefensiveStance) && Holds(p, kScroll) ? 1 : 0;
@@ -351,8 +351,8 @@ namespace Harness
             /// both are held afterwards. Both are taken off first.
             static int64 Together(Unit* camel, Unit* caster, uint32 first, uint32 second, bool reversed)
             {
-                camel->RemoveAurasDueToSpell(first);
-                camel->RemoveAurasDueToSpell(second);
+                camel->Auras().RemoveAurasDueToSpell(first);
+                camel->Auras().RemoveAurasDueToSpell(second);
                 PutAura(camel, reversed ? second : first, caster);
                 PutAura(camel, reversed ? first : second, caster);
                 return Holds(camel, first) && Holds(camel, second) ? 1 : 0;

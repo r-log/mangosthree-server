@@ -100,7 +100,7 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kRank1);
+                    p->Auras().RemoveAurasDueToSpell(kRank1);
                     PutAura(p, kRank2, p);
                 }
                 reads["infernal"] = ModifiedBy(p, kInfernal, SPELLMOD_DURATION, 45000.0f);

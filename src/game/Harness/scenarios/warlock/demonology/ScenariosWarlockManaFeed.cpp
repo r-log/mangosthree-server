@@ -82,7 +82,7 @@ namespace Harness
             {
                 WarlockProcScenario::AfterStage(p);
                 PutAura(&p, kManaFeedRank2);
-                m_rec.Note("his Mana Feed rank 2 (" + U(kManaFeedRank2) + ") put on him by call: " + (p.HasAura(kManaFeedRank2) ? "held" : "not held"));
+                m_rec.Note("his Mana Feed rank 2 (" + U(kManaFeedRank2) + ") put on him by call: " + (p.Auras().HasAura(kManaFeedRank2) ? "held" : "not held"));
             }
 
             std::vector<Step> Steps() const override
@@ -189,7 +189,7 @@ namespace Harness
                 float const y = camel->Where().Y();
                 pet->NearTeleportTo(x, y, Ground(x, y, camel->Where().Z()), 0.0f);
                 reads["precision"] = Holds(pet, kPrecision);
-                reads["crit"] = int64(pet->GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE));
+                reads["crit"] = int64(pet->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE));
                 reads["stunned"] = Holds(camel, kSelfStun);
                 reads["camel"] = int64(camel->GetObjectGuid().GetRawValue());
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);

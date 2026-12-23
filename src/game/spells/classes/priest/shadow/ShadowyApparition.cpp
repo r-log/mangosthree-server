@@ -40,6 +40,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -217,7 +218,7 @@ namespace
             /// triggering aura would start his procs.
             void Strike(Unit& owner, Unit& quarry)
             {
-                Aura* const visual = m_creature->GetAura(SHADOWY_APPARITION_VISUAL, EFFECT_INDEX_0);
+                Aura* const visual = m_creature->Auras().GetAura(SHADOWY_APPARITION_VISUAL, EFFECT_INDEX_0);
                 if (!visual)
                 {
                     return;

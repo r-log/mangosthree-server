@@ -106,9 +106,9 @@ namespace Harness
                     if (k == kCast)
                     {
                         Read(reads, p, "read");
-                        reads["dispersion"] = p->GetSpellAuraHolder(kDispersion) ? 1 : 0;
-                        reads["immunity"] = p->GetSpellAuraHolder(kImmunity) ? 1 : 0;
-                        reads["mana"] = p->GetSpellAuraHolder(kMana) ? 1 : 0;
+                        reads["dispersion"] = p->Auras().GetSpellAuraHolder(kDispersion) ? 1 : 0;
+                        reads["immunity"] = p->Auras().GetSpellAuraHolder(kImmunity) ? 1 : 0;
+                        reads["mana"] = p->Auras().GetSpellAuraHolder(kMana) ? 1 : 0;
                         m_rec.Note("his " + U(kDispersion) + " " + Shown(reads["dispersion"]) + ", " + U(kImmunity) + " " +
                                    Shown(reads["immunity"]) + ", " + U(kMana) + " " + Shown(reads["mana"]));
                     }
@@ -129,7 +129,7 @@ namespace Harness
                     Read(reads, p, "late");
                 }
                 m_rec.Note("his Hamstring " + HolderOf(p, kHamstring) + ", Net " + HolderOf(p, kNet) + ", rooted " +
-                           Shown(p->HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0));
+                           Shown(p->Auras().HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0));
             }
 
             std::string Own(St const& st) const override
@@ -173,10 +173,10 @@ namespace Harness
             static void Read(std::map<std::string, int64>& reads, Player* p, char const* tag)
             {
                 const std::string prefix = tag;
-                reads[prefix + "Hamstring"] = p->GetSpellAuraHolder(kHamstring) ? 1 : 0;
-                reads[prefix + "Net"] = p->GetSpellAuraHolder(kNet) ? 1 : 0;
-                reads[prefix + "Rooted"] = p->HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
-                reads[prefix + "Slowed"] = p->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0;
+                reads[prefix + "Hamstring"] = p->Auras().GetSpellAuraHolder(kHamstring) ? 1 : 0;
+                reads[prefix + "Net"] = p->Auras().GetSpellAuraHolder(kNet) ? 1 : 0;
+                reads[prefix + "Rooted"] = p->Auras().HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
+                reads[prefix + "Slowed"] = p->Auras().HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) ? 1 : 0;
             }
 
             /// The reads `Read` kept for `tag` at step k as `<Hamstring>/<Net>/<rooted>/<slowed>`.

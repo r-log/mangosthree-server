@@ -30,6 +30,7 @@
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -138,10 +139,10 @@ namespace
         // the target's health before the hit: what it has now and the damage the hit dealt it (in a duel, or at a
         // creature that cannot die, DealDamage stops the health above 0 and the sum reads more than the target had)
         uint64 const healthBeforeHit = uint64(ctx.target.GetHealth()) + ctx.amount;
-        if (priest.HasAura(GLYPH_OF_SHADOW_WORD_DEATH) &&
+        if (priest.Auras().HasAura(GLYPH_OF_SHADOW_WORD_DEATH) &&
             Priest::GlyphResetsShadowWordDeath(targetLives, healthBeforeHit, ctx.target.GetMaxHealth(),
                                                DataValue(GLYPH_OF_SHADOW_WORD_DEATH, EFFECT_INDEX_0),
-                                               priest.HasAura(GLYPH_LOCKOUT)))
+                                               priest.Auras().HasAura(GLYPH_LOCKOUT)))
         {
             priest.RemoveSpellCooldown(ctx.spell.ID, true);
             priest.RemoveSpellCategoryCooldown(ctx.spell.GetCategory(), true);
@@ -152,7 +153,7 @@ namespace
         bool const yieldsReward = priest.GetTypeId() == TYPEID_PLAYER &&
                                   MaNGOS::XP::YieldsExperienceOrHonor(priest.getLevel(), ctx.target.getLevel(),
                                                                       ctx.target.GrantsXPAtKill());
-        if (Priest::SpiritTapGives(!targetLives, priest.HasAura(GLYPH_OF_SPIRIT_TAP), yieldsReward))
+        if (Priest::SpiritTapGives(!targetLives, priest.Auras().HasAura(GLYPH_OF_SPIRIT_TAP), yieldsReward))
         {
             ctx.CastTriggered(priest, SPIRIT_TAP);
         }
@@ -200,7 +201,7 @@ int32 Priest::PainAndSufferingPercent(Unit const& priest)
 {
     for (std::size_t i = sizeof(PAIN_AND_SUFFERING_RANKS) / sizeof(PAIN_AND_SUFFERING_RANKS[0]); i-- > 0;)
     {
-        if (priest.HasAura(PAIN_AND_SUFFERING_RANKS[i]))
+        if (priest.Auras().HasAura(PAIN_AND_SUFFERING_RANKS[i]))
         {
             return DataValue(PAIN_AND_SUFFERING_RANKS[i], EFFECT_INDEX_1);
         }

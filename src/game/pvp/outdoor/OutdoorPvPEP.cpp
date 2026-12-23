@@ -31,6 +31,7 @@
 #include "entities/Creature.h"
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
 
 OutdoorPvPEP::OutdoorPvPEP() : OutdoorPvP(),
     m_towersAlliance(0),
@@ -92,7 +93,7 @@ void OutdoorPvPEP::HandlePlayerEnterZone(Player* player, bool isMainZone)
     // remove the buff from the player first; Sometimes on relog players still have the aura
     for (uint8 i = 0; i < MAX_EP_TOWERS; ++i)
     {
-        player->RemoveAurasDueToSpell(player->GetTeam() == ALLIANCE ? plaguelandsTowerBuffs[i].spellIdAlliance : plaguelandsTowerBuffs[i].spellIdHorde);
+        player->Auras().RemoveAurasDueToSpell(player->GetTeam() == ALLIANCE ? plaguelandsTowerBuffs[i].spellIdAlliance : plaguelandsTowerBuffs[i].spellIdHorde);
     }
 
     // each count is read once: the continent's map thread can change it while this runs
@@ -130,7 +131,7 @@ void OutdoorPvPEP::HandlePlayerLeaveZone(Player* player, bool isMainZone)
     // remove the buff from the player
     for (uint8 i = 0; i < MAX_EP_TOWERS; ++i)
     {
-        player->RemoveAurasDueToSpell(player->GetTeam() == ALLIANCE ? plaguelandsTowerBuffs[i].spellIdAlliance : plaguelandsTowerBuffs[i].spellIdHorde);
+        player->Auras().RemoveAurasDueToSpell(player->GetTeam() == ALLIANCE ? plaguelandsTowerBuffs[i].spellIdAlliance : plaguelandsTowerBuffs[i].spellIdHorde);
     }
 
     OutdoorPvP::HandlePlayerLeaveZone(player, isMainZone);

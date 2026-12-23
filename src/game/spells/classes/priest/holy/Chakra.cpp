@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/holy/Chakra.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CheckProcHook.h"
@@ -108,12 +109,12 @@ namespace
         {
             if (std::find(enters.begin(), enters.end(), aura) == enters.end())
             {
-                ctx.caster.RemoveAurasDueToSpell(aura);
+                ctx.caster.Auras().RemoveAurasDueToSpell(aura);
             }
         }
         for (uint32 aura : enters)
         {
-            if (!ctx.caster.HasAura(aura))
+            if (!ctx.caster.Auras().HasAura(aura))
             {
                 ctx.CastTriggered(ctx.caster, aura);
             }
@@ -197,7 +198,7 @@ uint32 Priest::ChakraState(Unit const& priest)
 {
     for (uint32 state : STATES)
     {
-        if (priest.HasAura(state))
+        if (priest.Auras().HasAura(state))
         {
             return state;
         }
@@ -207,7 +208,7 @@ uint32 Priest::ChakraState(Unit const& priest)
 
 bool Priest::SerenityRefreshesRenew(Unit const& priest, Unit& unit)
 {
-    SpellAuraHolder* renew = unit.GetSpellAuraHolder(RENEW, priest.GetObjectGuid());
+    SpellAuraHolder* renew = unit.Auras().GetSpellAuraHolder(RENEW, priest.GetObjectGuid());
     if (!renew)
     {
         return false;

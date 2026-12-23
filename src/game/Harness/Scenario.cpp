@@ -47,6 +47,7 @@
 #include "session/packets/PlayerPacketSinks.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdarg>
 #include <cstdio>
@@ -568,7 +569,7 @@ namespace Harness
                 Log("ERR stage glyph: %u is not in GlyphProperties.dbc", glyph);
                 return false;
             }
-            if (player.HasAura(gp->SpellID))
+            if (player.Auras().HasAura(gp->SpellID))
             {
                 Log("ERR stage glyph: %u is already applied (its aura %u is on the player)", glyph, gp->SpellID);
                 return false;

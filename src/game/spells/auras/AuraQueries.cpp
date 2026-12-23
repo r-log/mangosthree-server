@@ -26,12 +26,13 @@
 #include "spells/AuraQueries.h"
 
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 
 bool HasArgentDawnCommissionAura(Unit const& unit)
 {
-    Unit::SpellAuraHolderMap const& auras = unit.GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+    UnitAuras::SpellAuraHolderMap const& auras = unit.Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
     {
         if ((itr->second->GetSpellProto()->HasAttribute(SPELL_ATTR_CASTABLE_WHILE_MOUNTED) || itr->second->GetSpellProto()->HasAttribute(SPELL_ATTR_ABILITY)) && itr->second->GetSpellProto()->SpellVisualID[0] == 3580)
         {

@@ -225,7 +225,7 @@ namespace Harness
                     reads["slow"] = HolderDuration(p, kSlow);
                     m_rec.Note("the Camel casts " + U(kSlow) + " at him, triggered: " + HolderOf(p, kSlow) + ", full duration " +
                                Num(reads["slow"]) + "; " + U(kMageArmor) + " " + HolderOf(p, kMageArmor));
-                    p->RemoveAurasDueToSpell(kSlow);
+                    p->Auras().RemoveAurasDueToSpell(kSlow);
                     break;
                 case kGlyphStep:
                     PutReadyAura(p, kPowerInfusion, kAuraMs);
@@ -233,7 +233,7 @@ namespace Harness
                     m_rec.Note("Power Infusion put on him; his health set to " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()));
                     break;
                 case kRestoreStep:
-                    p->RemoveAurasDueToSpell(kPowerInfusion);
+                    p->Auras().RemoveAurasDueToSpell(kPowerInfusion);
                     p->SetHealth(p->GetMaxHealth());
                     m_rec.Note("Power Infusion taken off him; his health set to its maximum");
                     break;
@@ -241,7 +241,7 @@ namespace Harness
                 case kSmallBlowStep:
                 case kBigBlowStep:
                 {
-                    Aura const* shield = p->GetAura(kManaShield, EFFECT_INDEX_0);
+                    Aura const* shield = p->Auras().GetAura(kManaShield, EFFECT_INDEX_0);
                     reads["shield"] = shield ? shield->GetModifier()->m_amount : 0;
                     reads["mana"] = p->GetPower(POWER_MANA);
                     if (k == kShieldStep)

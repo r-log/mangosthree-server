@@ -35,6 +35,7 @@ EndScriptData */
 #include "ulduar.h"
 #include "entities/TemporarySummon.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -174,7 +175,7 @@ struct boss_hodir : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -415,7 +416,7 @@ struct npc_flash_freeze : public CreatureScript
                     if (Unit* pSummoner = m_creature->GetMap()->GetUnit(((TemporarySummon*)m_creature)->GetSummonerGuid()))
                     {
                         // kill frozen players
-                        if (pSummoner->HasAura(SPELL_FREEZE))
+                        if (pSummoner->Auras().HasAura(SPELL_FREEZE))
                         {
                             DoCastSpellIfCan(pSummoner, SPELL_FLASH_FREEZE_KILL);
                         }

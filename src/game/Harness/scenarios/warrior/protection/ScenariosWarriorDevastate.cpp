@@ -173,7 +173,7 @@ namespace Harness
             /// The stacks of Sunder Armor's debuff (58567) he holds on `unit`; 0 for none.
             static int64 StacksOf(Unit* unit, Unit const& caster)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(kSunderDebuff, caster.GetObjectGuid()) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(kSunderDebuff, caster.GetObjectGuid()) : NULL;
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 
@@ -296,7 +296,7 @@ namespace Harness
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 uint32 const staged = k - 1;
-                camel->RemoveAurasDueToSpell(kSunderDebuff);
+                camel->Auras().RemoveAurasDueToSpell(kSunderDebuff);
                 Ready(*p, *camel);
                 for (uint32 cast = 0; cast < staged; ++cast)
                 {
@@ -459,17 +459,17 @@ namespace Harness
                 }
                 if (k == kCritStep)
                 {
-                    p->RemoveAurasDueToSpell(kGlyphOfSunderArmor);
+                    p->Auras().RemoveAurasDueToSpell(kGlyphOfSunderArmor);
                     reads["snb"] = CriticalPoints(*p, kDevastate);
                     PutAura(p, kGlyphOfDevastate, p);
                     reads["with"] = CriticalPoints(*p, kDevastate);
-                    p->RemoveAurasDueToSpell(kGlyphOfDevastate);
+                    p->Auras().RemoveAurasDueToSpell(kGlyphOfDevastate);
                     m_rec.Note("the critical chance his modifiers add to Devastate: " + std::to_string(reads["snb"]) +
                                " without Glyph of Devastate, " + std::to_string(reads["with"]) + " with it");
                     return;
                 }
-                camel->RemoveAurasDueToSpell(kSunderDebuff);
-                side->RemoveAurasDueToSpell(kSunderDebuff);
+                camel->Auras().RemoveAurasDueToSpell(kSunderDebuff);
+                side->Auras().RemoveAurasDueToSpell(kSunderDebuff);
                 Ready(*p, *camel);
                 HoldInCombat(*p, *side);
                 side->SetMaxHealth(kCamelHealth);

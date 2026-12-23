@@ -125,7 +125,7 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    SpellAuraHolder* stun = camel->GetSpellAuraHolder(kStun);
+                    SpellAuraHolder* stun = camel->Auras().GetSpellAuraHolder(kStun);
                     reads["stunMs"] = stun ? stun->GetAuraMaxDuration() : -1;
                     reads["healthAfter"] = camel->GetHealth();
                     m_rec.Note("the Camel's " + U(kStun) + ": " + HolderOf(camel, kStun) + "; its health " + U(camel->GetHealth()) +

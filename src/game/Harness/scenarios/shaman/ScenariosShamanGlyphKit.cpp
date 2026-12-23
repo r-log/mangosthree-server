@@ -266,7 +266,7 @@ namespace Harness
                 {
                     reads["after2_" + n] = Modified(p, row.spell, uint32(row.op2), row.base2);
                 }
-                p.RemoveAurasDueToSpell(row.glyph);
+                p.Auras().RemoveAurasDueToSpell(row.glyph);
                 m_rec.Note(std::string(row.key) + " " + U(row.glyph) + ": " + std::to_string(reads["before" + n]) + " without it, " + std::to_string(reads["after" + n]) + " with it");
             }
         };

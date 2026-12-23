@@ -43,7 +43,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DamageDoneHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <utility>
@@ -124,7 +124,7 @@ namespace
             // Puts `holder` in his holder map under `spellId`; the test keeps the holder.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -305,6 +305,6 @@ TEST(PaladinSelflessHealer_TheAfterCastRowCastsNothingWithoutTheTalentOrAnyHolyP
             AfterCastContext ctx(paladin, SpellRow(storage, kWordOfGlory), 0, target, false, 0.0f, 0.0f, 0.0f, 0);
             CHECK(registry.Dispatch<AfterCastHook>(kWordOfGlory, ctx).IsContinue());
         }
-        CHECK(!paladin.HasAura(kBuff));
+        CHECK(!paladin.Auras().HasAura(kBuff));
     }
 }

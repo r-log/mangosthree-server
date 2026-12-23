@@ -143,7 +143,7 @@ namespace Harness
                     p->ApplySpellPowerBonus(kMoreSpellPower, true);
                 }
                 Player* victim = (k == kHimStep || k == kMoreStep) ? p : mate;
-                reads["held"] = victim->HasAura(kRetributionAura) ? 1 : 0;
+                reads["held"] = victim->Auras().HasAura(kRetributionAura) ? 1 : 0;
                 reads["amount"] = FirstAmount(*victim, kRetributionAura);
                 reads["sp"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY));
                 reads["done"] = int64(DonePercents(*p) * kDoneScale + 0.5f);
@@ -216,8 +216,8 @@ namespace Harness
             static float DonePercents(Player const& p)
             {
                 float done = 1.0f;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     SpellEquippedItemsEntry const* equip = (*i)->GetSpellProto()->GetSpellEquippedItems();
                     if (((*i)->GetModifier()->m_miscvalue & SPELL_SCHOOL_MASK_HOLY) &&

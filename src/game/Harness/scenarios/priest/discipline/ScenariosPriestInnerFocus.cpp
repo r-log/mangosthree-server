@@ -150,7 +150,7 @@ namespace Harness
                 {
                     if (k == 0)
                     {
-                        reads["focus"] = p->HasAura(kInnerFocus) ? 1 : 0;
+                        reads["focus"] = p->Auras().HasAura(kInnerFocus) ? 1 : 0;
                         reads["immune"] = HolderDuration(p, kImmunity);
                         reads["cooldown"] = CooldownState(p).first;
                         m_rec.Note("his " + U(kInnerFocus) + ": " + HolderOf(p, kInnerFocus) + "; his " + U(kImmunity) +
@@ -177,7 +177,7 @@ namespace Harness
                     }
                     case 2:
                     {
-                        reads["focus"] = p->HasAura(kInnerFocus) ? 1 : 0;
+                        reads["focus"] = p->Auras().HasAura(kInnerFocus) ? 1 : 0;
                         const int32 his = SoulLeft(p);
                         const int32 camel = SoulLeft(target);
                         reads["soul"] = his >= 0 && camel >= 0 ? int64(camel) - his : -1;
@@ -214,7 +214,7 @@ namespace Harness
                     }
                     case 5:
                     {
-                        reads["focus"] = p->HasAura(kInnerFocus) ? 1 : 0;
+                        reads["focus"] = p->Auras().HasAura(kInnerFocus) ? 1 : 0;
                         reads["cooldown"] = CutState(p);
                         m_rec.Note("after the Greater Heal Inner Focus empowered: his " + U(kInnerFocus) + ": " +
                                    HolderOf(p, kInnerFocus) + "; its cooldown " + StateName(reads["cooldown"]));
@@ -405,7 +405,7 @@ namespace Harness
             /// The time `unit`'s Weakened Soul has left; -1 when it holds none.
             static int32 SoulLeft(Unit* unit)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kWeakenedSoul);
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kWeakenedSoul);
                 return holder ? holder->GetAuraDuration() : -1;
             }
 

@@ -37,6 +37,7 @@
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -106,14 +107,14 @@ uint32 Mage::UseArcanePotencyCharge(Unit& mage)
 {
     for (uint32 buff : ARCANE_POTENCY_BUFFS_BY_RANK)
     {
-        SpellAuraHolder* holder = mage.GetSpellAuraHolder(buff);
+        SpellAuraHolder* holder = mage.Auras().GetSpellAuraHolder(buff);
         if (!holder || !AuraHandle(*holder).Charges())
         {
             continue;
         }
         if (AuraHandle(*holder).DropCharge())
         {
-            mage.RemoveAurasDueToSpell(buff);
+            mage.Auras().RemoveAurasDueToSpell(buff);
         }
         return buff;
     }

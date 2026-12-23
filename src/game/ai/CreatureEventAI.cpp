@@ -530,7 +530,7 @@ bool CreatureEventAI::ProcessEvent(CreatureEventAIHolder& pHolder, Unit* pAction
                 return false;
             }
 
-            SpellAuraHolder* holder = m_creature->GetSpellAuraHolder(event.buffed.spellId);
+            SpellAuraHolder* holder = m_creature->Auras().GetSpellAuraHolder(event.buffed.spellId);
             if (!holder || holder->GetStackAmount() < event.buffed.amount)
             {
                 return false;
@@ -548,7 +548,7 @@ bool CreatureEventAI::ProcessEvent(CreatureEventAIHolder& pHolder, Unit* pAction
                 return false;
             }
 
-            SpellAuraHolder* holder = m_creature->getVictim()->GetSpellAuraHolder(event.buffed.spellId);
+            SpellAuraHolder* holder = m_creature->getVictim()->Auras().GetSpellAuraHolder(event.buffed.spellId);
             if (!holder || holder->GetStackAmount() < event.buffed.amount)
             {
                 return false;
@@ -566,7 +566,7 @@ bool CreatureEventAI::ProcessEvent(CreatureEventAIHolder& pHolder, Unit* pAction
                 return false;
             }
 
-            SpellAuraHolder* holder = m_creature->GetSpellAuraHolder(event.buffed.spellId);
+            SpellAuraHolder* holder = m_creature->Auras().GetSpellAuraHolder(event.buffed.spellId);
             if (holder && holder->GetStackAmount() >= event.buffed.amount)
             {
                 return false;
@@ -584,7 +584,7 @@ bool CreatureEventAI::ProcessEvent(CreatureEventAIHolder& pHolder, Unit* pAction
                 return false;
             }
 
-            SpellAuraHolder* holder = m_creature->getVictim()->GetSpellAuraHolder(event.buffed.spellId);
+            SpellAuraHolder* holder = m_creature->getVictim()->Auras().GetSpellAuraHolder(event.buffed.spellId);
             if (holder && holder->GetStackAmount() >= event.buffed.amount)
             {
                 return false;
@@ -1121,7 +1121,7 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
         case ACTION_T_REMOVEAURASFROMSPELL:     //28
             if (Unit* target = GetTargetByType(action.remove_aura.target, pActionInvoker, pAIEventSender, reportTargetError))
             {
-                target->RemoveAurasDueToSpell(action.remove_aura.spellId);
+                target->Auras().RemoveAurasDueToSpell(action.remove_aura.spellId);
             }
             else if (reportTargetError)
             {
@@ -1450,7 +1450,7 @@ void CreatureEventAI::JustReachedHome()
  */
 void CreatureEventAI::EnterEvadeMode()
 {
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     m_creature->CombatStop(true);
 
@@ -1712,7 +1712,7 @@ void CreatureEventAI::MoveInLineOfSight(Unit* who)
             if (!m_creature->getVictim())
             {
                 AttackStart(who);
-                who->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                who->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             }
             else if (m_creature->GetMap()->IsDungeon())
             {

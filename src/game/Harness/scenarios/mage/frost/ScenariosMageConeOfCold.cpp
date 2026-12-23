@@ -187,15 +187,15 @@ namespace Harness
                 for (uint32 camel = 0; camel < st.targets.size(); ++camel)
                 {
                     Creature* unit = Get(st.targets[camel]);
-                    SpellAuraHolder* freeze = unit ? unit->GetSpellAuraHolder(kFreeze, st.player) : NULL;
+                    SpellAuraHolder* freeze = unit ? unit->Auras().GetSpellAuraHolder(kFreeze, st.player) : NULL;
                     rooted |= freeze ? int64(1) << camel : 0;
-                    frozen |= unit && unit->IsFrozen() ? int64(1) << camel : 0;
+                    frozen |= unit && unit->Auras().IsFrozen() ? int64(1) << camel : 0;
                     if (camel == 0)
                     {
                         seen.reads["duration"] = freeze ? int64(freeze->GetAuraMaxDuration()) : 0;
                     }
                     text += (camel ? "; " : "") + std::string("Camel ") + U(camel + 1) +
-                            (freeze ? " holds it" : " not") + (unit && unit->IsFrozen() ? ", frozen" : "");
+                            (freeze ? " holds it" : " not") + (unit && unit->Auras().IsFrozen() ? ", frozen" : "");
                 }
                 seen.reads["rooted"] = rooted;
                 seen.reads["frozen"] = frozen;

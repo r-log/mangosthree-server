@@ -204,8 +204,8 @@ namespace Harness
                 switch (k)
                 {
                     case kPlainStep:
-                        p->RemoveAurasDueToSpell(kBuff);
-                        p->RemoveAurasDueToSpell(kCompanion);
+                        p->Auras().RemoveAurasDueToSpell(kBuff);
+                        p->Auras().RemoveAurasDueToSpell(kCompanion);
                         CastExorcism(k, *p, *camel, reads);
                         break;
                     case kSwingStep:
@@ -319,7 +319,7 @@ namespace Harness
             /// he holds of the buff and its companion.
             void CastExorcism(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                camel.RemoveAurasDueToSpell(kExorcism);
+                camel.Auras().RemoveAurasDueToSpell(kExorcism);
                 ReadyCast(p, kExorcism);
                 ArmSealRolls(p);
                 reads["manaBefore"] = int64(p.GetPower(POWER_MANA));

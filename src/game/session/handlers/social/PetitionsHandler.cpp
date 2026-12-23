@@ -47,6 +47,7 @@
 #include "Log/Log.h"
 #include "Opcodes.h"
 #include "persistence/characters/social/PetitionRepository.h"
+#include "entities/unit/UnitAuras.h"
 
 /*enum PetitionType // dbc data
 {
@@ -157,7 +158,7 @@ void WorldSession::SendPetitionShowList(ObjectGuid guid)
     // remove fake death
     if (GetPlayer()->IsFeigningDeath())
     {
-        GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     WorldPacket data(SMSG_PETITION_SHOWLIST, 8 + 1 + 4 * 6);

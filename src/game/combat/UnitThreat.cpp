@@ -100,7 +100,7 @@ bool Unit::CanHaveThreatList(bool ignoreAliveState/*=false*/) const
 
 float Unit::ApplyTotalThreatModifier(float threat, SpellSchoolMask schoolMask)
 {
-    if (!HasAuraType(SPELL_AURA_MOD_THREAT))
+    if (!Auras().HasAuraType(SPELL_AURA_MOD_THREAT))
     {
         return threat;
     }

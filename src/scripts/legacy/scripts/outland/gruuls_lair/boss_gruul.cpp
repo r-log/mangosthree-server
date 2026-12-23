@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "gruuls_lair.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -155,9 +156,9 @@ struct boss_gruul : public CreatureScript
                 // this spell must have custom handling in mangos, dealing damage based on distance
                 pTarget->CastSpell(pTarget, SPELL_SHATTER_EFFECT, true);
 
-                if (pTarget->HasAura(SPELL_STONED))
+                if (pTarget->Auras().HasAura(SPELL_STONED))
                 {
-                    pTarget->RemoveAurasDueToSpell(SPELL_STONED);
+                    pTarget->Auras().RemoveAurasDueToSpell(SPELL_STONED);
                 }
 
                 // clear this, if we are still performing

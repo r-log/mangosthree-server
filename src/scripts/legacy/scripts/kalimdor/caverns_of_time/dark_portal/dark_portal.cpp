@@ -38,6 +38,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "dark_portal.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_medivh_black_morass
@@ -320,7 +321,7 @@ struct npc_time_rift : public CreatureScript
                 case NPC_AEONUS:
                     DoScriptText(SAY_AEONUS_ENTER, pSummoned);
                     // Remove Time Rift aura so it won't spawn other mobs
-                    m_creature->RemoveAurasDueToSpell(SPELL_RIFT_PERIODIC);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_RIFT_PERIODIC);
                     // Move to Medivh and cast Corrupt on him
                     pSummoned->SetWalk(false);
                     if (m_pInstance)

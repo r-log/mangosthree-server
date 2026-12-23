@@ -39,6 +39,7 @@
 #include "social/GroupRegistry.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/GameConfig.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file LFGMgrQueue.cpp
@@ -571,7 +572,7 @@ void LFGMgr::ApplyRemovalPenalty(ObjectGuid playerGuid, uint8 removeMethod,
     if (penalty == LFGRewardLogic::RemovalPenalty::CLEAR_COOLDOWN ||
         penalty == LFGRewardLogic::RemovalPenalty::DESERTER_AND_CLEAR_COOLDOWN)
     {
-        pPlayer->RemoveAurasDueToSpell(LFG_COOLDOWN_SPELL);
+        pPlayer->Auras().RemoveAurasDueToSpell(LFG_COOLDOWN_SPELL);
     }
 
     if (penalty == LFGRewardLogic::RemovalPenalty::DESERTER ||
@@ -773,7 +774,7 @@ LfgJoinResult LFGMgr::GetJoinResult(Player* plr, std::set<uint32> const& dungeon
         }
     }
 
-    if (plr->HasAura(LFG_DESERTER_SPELL))
+    if (plr->Auras().HasAura(LFG_DESERTER_SPELL))
     {
         result = ERR_LFG_DESERTER_PLAYER;
     }
@@ -781,7 +782,7 @@ LfgJoinResult LFGMgr::GetJoinResult(Player* plr, std::set<uint32> const& dungeon
     {
         result = ERR_LFG_CANT_USE_DUNGEONS;
     }
-    else if (selectionIsRandom && plr->HasAura(LFG_COOLDOWN_SPELL))
+    else if (selectionIsRandom && plr->Auras().HasAura(LFG_COOLDOWN_SPELL))
     {
         result = ERR_LFG_RANDOM_COOLDOWN_PLAYER;
     }
@@ -804,7 +805,7 @@ LfgJoinResult LFGMgr::GetJoinResult(Player* plr, std::set<uint32> const& dungeon
                     {
                         result = ERR_LFG_NO_SLOTS_PLAYER;
                     }
-                    else if (pGroupPlr->HasAura(LFG_DESERTER_SPELL))
+                    else if (pGroupPlr->Auras().HasAura(LFG_DESERTER_SPELL))
                     {
                         result = ERR_LFG_DESERTER_PARTY;
                     }
@@ -812,7 +813,7 @@ LfgJoinResult LFGMgr::GetJoinResult(Player* plr, std::set<uint32> const& dungeon
                     {
                         result = ERR_LFG_CANT_USE_DUNGEONS;
                     }
-                    else if (selectionIsRandom && pGroupPlr->HasAura(LFG_COOLDOWN_SPELL))
+                    else if (selectionIsRandom && pGroupPlr->Auras().HasAura(LFG_COOLDOWN_SPELL))
                     {
                         result = ERR_LFG_RANDOM_COOLDOWN_PARTY;
                     }

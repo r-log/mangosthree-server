@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -118,7 +119,7 @@ uint32 Priest::InnerSanctumRank(Unit const& priest)
 {
     for (std::size_t i = sizeof(INNER_SANCTUM_RANKS) / sizeof(INNER_SANCTUM_RANKS[0]); i > 0; --i)
     {
-        if (priest.HasAura(INNER_SANCTUM_RANKS[i - 1]))
+        if (priest.Auras().HasAura(INNER_SANCTUM_RANKS[i - 1]))
         {
             return INNER_SANCTUM_RANKS[i - 1];
         }

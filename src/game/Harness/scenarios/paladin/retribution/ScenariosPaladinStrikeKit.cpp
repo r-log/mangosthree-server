@@ -157,7 +157,7 @@ namespace Harness
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 camel->SetHealth(camel->GetMaxHealth());
-                camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+                camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 reads["ap"] = int64(std::max(p->GetTotalAttackPowerValue(BASE_ATTACK),
                                              p->GetTotalAttackPowerValue(RANGED_ATTACK)));
                 reads["sp"] = int64(std::max(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
@@ -198,7 +198,7 @@ namespace Harness
                         if (k == kHammerStep)
                         {
                             camel->SetHealth(camel->GetMaxHealth() * kLowHealthPercent / 100);
-                            camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                            camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         }
                         ArmSealRolls(*p);
                         reads["cast"] = int64(CastAsHandler(p, kHammerOfWrath, camel, uint8(k + 1)));
@@ -212,8 +212,8 @@ namespace Harness
                     case kPlainInquisitionStep:
                     case kFaithInquisitionStep:
                     {
-                        p->RemoveAurasDueToSpell(kInquisition);
-                        p->RemoveAurasDueToSpell(kInquiryOfFaith);
+                        p->Auras().RemoveAurasDueToSpell(kInquisition);
+                        p->Auras().RemoveAurasDueToSpell(kInquiryOfFaith);
                         if (k == kFaithInquisitionStep)
                         {
                             PutAura(p, kInquiryOfFaith, p);
@@ -221,10 +221,10 @@ namespace Harness
                         ReadyCast(*p, kInquisition);
                         reads["before"] = int64(SetHolyPower(*p, kMaxHolyPower));
                         reads["cast"] = int64(CastAsHandler(p, kInquisition, p, uint8(k + 1)));
-                        SpellAuraHolder const* holder = p->GetSpellAuraHolder(kInquisition);
+                        SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kInquisition);
                         reads["dur"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
-                        p->RemoveAurasDueToSpell(kInquisition);
-                        p->RemoveAurasDueToSpell(kInquiryOfFaith);
+                        p->Auras().RemoveAurasDueToSpell(kInquisition);
+                        p->Auras().RemoveAurasDueToSpell(kInquiryOfFaith);
                         break;
                     }
                     default:
@@ -346,7 +346,7 @@ namespace Harness
                 float const base = float(p.GetCreateMana());
                 for (uint32 glyph : { kHammerGlyph, kStrikeCostGlyph, kStrikeCritGlyph })
                 {
-                    p.RemoveAurasDueToSpell(glyph);
+                    p.Auras().RemoveAurasDueToSpell(glyph);
                 }
                 reads["howPlain"] = CostOf(*mods, kHammerOfWrath, base, kHammerCostPercent);
                 reads["csPlain"] = CostOf(*mods, kCrusaderStrike, base, kStrikeCostPercent);
@@ -359,7 +359,7 @@ namespace Harness
                 reads["critGlyph"] = CritAdded(*mods, kCrusaderStrike);
                 for (uint32 glyph : { kHammerGlyph, kStrikeCostGlyph, kStrikeCritGlyph })
                 {
-                    p.RemoveAurasDueToSpell(glyph);
+                    p.Auras().RemoveAurasDueToSpell(glyph);
                 }
             }
 

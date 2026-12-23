@@ -30,6 +30,7 @@
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 OutdoorPvPSI::OutdoorPvPSI() : OutdoorPvP(),
     m_resourcesAlliance(0),
@@ -52,7 +53,7 @@ void OutdoorPvPSI::HandlePlayerEnterZone(Player* player, bool isMainZone)
     OutdoorPvP::HandlePlayerEnterZone(player, isMainZone);
 
     // remove the buff from the player first; Sometimes on relog players still have the aura
-    player->RemoveAurasDueToSpell(SPELL_CENARION_FAVOR);
+    player->Auras().RemoveAurasDueToSpell(SPELL_CENARION_FAVOR);
 
     // buff the player if same team is controlling the zone
     if (player->GetTeam() == m_zoneOwner)
@@ -65,7 +66,7 @@ void OutdoorPvPSI::HandlePlayerEnterZone(Player* player, bool isMainZone)
 void OutdoorPvPSI::HandlePlayerLeaveZone(Player* player, bool isMainZone)
 {
     // remove the buff from the player
-    player->RemoveAurasDueToSpell(SPELL_CENARION_FAVOR);
+    player->Auras().RemoveAurasDueToSpell(SPELL_CENARION_FAVOR);
 
     OutdoorPvP::HandlePlayerLeaveZone(player, isMainZone);
 }
@@ -81,7 +82,7 @@ bool OutdoorPvPSI::HandleAreaTrigger(Player* player, uint32 triggerId)
     switch (triggerId)
     {
         case AREATRIGGER_SILITHUS_ALLIANCE:
-            if (player->GetTeam() != ALLIANCE || !player->HasAura(SPELL_SILITHYST))
+            if (player->GetTeam() != ALLIANCE || !player->Auras().HasAura(SPELL_SILITHYST))
             {
                 return false;
             }
@@ -115,7 +116,7 @@ bool OutdoorPvPSI::HandleAreaTrigger(Player* player, uint32 triggerId)
             }
             break;
         case AREATRIGGER_SILITHUS_HORDE:
-            if (player->GetTeam() != HORDE || !player->HasAura(SPELL_SILITHYST))
+            if (player->GetTeam() != HORDE || !player->Auras().HasAura(SPELL_SILITHYST))
             {
                 return false;
             }
@@ -153,7 +154,7 @@ bool OutdoorPvPSI::HandleAreaTrigger(Player* player, uint32 triggerId)
     }
 
     // remove silithyst aura
-    player->RemoveAurasDueToSpell(SPELL_SILITHYST);
+    player->Auras().RemoveAurasDueToSpell(SPELL_SILITHYST);
 
     // reward the player
     player->CastSpell(player, SPELL_TRACES_OF_SILITHYST, true);

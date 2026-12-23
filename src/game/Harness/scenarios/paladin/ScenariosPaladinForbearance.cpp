@@ -180,13 +180,13 @@ namespace Harness
                     case kAgainStep:
                         reads["cast"] = Cast(k, *p, kDivineShield, *p);
                         ReadHolders(reads, "him", p);
-                        reads["own"] = p->HasAura(kDivineShield) ? 1 : 0;
+                        reads["own"] = p->Auras().HasAura(kDivineShield) ? 1 : 0;
                         break;
                     case kHandStep:
-                        p->RemoveAurasDueToSpell(kDivineShield);
+                        p->Auras().RemoveAurasDueToSpell(kDivineShield);
                         reads["cast"] = Cast(k, *p, kHandOfProtection, *mate);
                         ReadHolders(reads, "friend", mate);
-                        reads["own"] = mate->HasAura(kHandOfProtection) ? 1 : 0;
+                        reads["own"] = mate->Auras().HasAura(kHandOfProtection) ? 1 : 0;
                         break;
                     case kLohAtFriendStep:
                         reads["cast"] = Cast(k, *p, kLayOnHands, *mate);
@@ -209,9 +209,9 @@ namespace Harness
                         break;
                     case kWrathStep:
                         Expire(*p, *mate);
-                        p->RemoveAurasDueToSpell(kDivineProtection);
+                        p->Auras().RemoveAurasDueToSpell(kDivineProtection);
                         reads["cast"] = Cast(k, *p, kAvengingWrath, *p);
-                        reads["wrath"] = p->HasAura(kAvengingWrath) ? 1 : 0;
+                        reads["wrath"] = p->Auras().HasAura(kAvengingWrath) ? 1 : 0;
                         break;
                     default:
                         // Hand of Reckoning's hit roll is a melee-class one: a plain hit armed for it
@@ -221,9 +221,9 @@ namespace Harness
                 }
                 m_rec.Note("step " + U(k + 1) + ": the cast " +
                            (reads["cast"] ? "was taken" : "was refused by the spellbook") +
-                           "; his Forbearance and companion aura " + Word(p->HasAura(kForbearance)) + "/" +
-                           Word(p->HasAura(kMarker)) + ", the friend's " + Word(mate->HasAura(kForbearance)) + "/" +
-                           Word(mate->HasAura(kMarker)));
+                           "; his Forbearance and companion aura " + Word(p->Auras().HasAura(kForbearance)) + "/" +
+                           Word(p->Auras().HasAura(kMarker)) + ", the friend's " + Word(mate->Auras().HasAura(kForbearance)) + "/" +
+                           Word(mate->Auras().HasAura(kMarker)));
             }
 
             std::string Own(St const& st) const override
@@ -297,8 +297,8 @@ namespace Harness
             /// a holder it does not hold), kept under `who` in the step's reads.
             static void ReadHolders(std::map<std::string, int64>& reads, std::string const& who, Unit* unit)
             {
-                reads[who + ".f"] = unit && unit->HasAura(kForbearance) ? 1 : 0;
-                reads[who + ".m"] = unit && unit->HasAura(kMarker) ? 1 : 0;
+                reads[who + ".f"] = unit && unit->Auras().HasAura(kForbearance) ? 1 : 0;
+                reads[who + ".m"] = unit && unit->Auras().HasAura(kMarker) ? 1 : 0;
                 reads[who + ".fMs"] = HolderDuration(unit, kForbearance);
                 reads[who + ".mMs"] = HolderDuration(unit, kMarker);
             }
@@ -325,7 +325,7 @@ namespace Harness
                 {
                     for (uint32 spell : { kForbearance, kMarker, kDivineShield, kHandOfProtection })
                     {
-                        unit->RemoveAurasDueToSpell(spell);
+                        unit->Auras().RemoveAurasDueToSpell(spell);
                     }
                 }
             }

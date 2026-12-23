@@ -31,6 +31,8 @@
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -64,7 +66,7 @@ namespace
 
         for (uint32 seal : SEALS)
         {
-            if (!ctx.caster.HasAura(seal))
+            if (!ctx.caster.Auras().HasAura(seal))
             {
                 continue;
             }
@@ -82,7 +84,7 @@ namespace
     /// proc of this hit casts the next application.
     SpellHandlerOutcome<void> JudgementOfTruthDamage(DamageDoneContext& ctx)
     {
-        SpellAuraHolder* censure = ctx.victim.GetSpellAuraHolder(CENSURE, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* censure = ctx.victim.Auras().GetSpellAuraHolder(CENSURE, ctx.caster.GetObjectGuid());
         ctx.doneTotalMod *= Paladin::JudgementOfTruthBonus(censure ? AuraHandle(*censure).Stacks() : 0);
         return SpellHandlerOutcome<void>::Continue();
     }

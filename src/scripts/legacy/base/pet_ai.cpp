@@ -35,6 +35,8 @@ EndScriptData */
 #include "pet_ai.h"
 #include "entities/Pet.h"
 #include "entities/CharmInfo.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Constructor for ScriptedPetAI.
@@ -80,7 +82,7 @@ void ScriptedPetAI::MoveInLineOfSight(Unit* pWho)
 
         if (InReach(*m_creature, *pWho, m_creature->GetAttackDistance(pWho)) && HasLineOfSight(*m_creature, *pWho))
         {
-            pWho->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+            pWho->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             AttackStart(pWho);
         }
     }

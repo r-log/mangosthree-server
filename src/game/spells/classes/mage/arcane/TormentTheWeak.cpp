@@ -33,6 +33,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -49,7 +50,7 @@ namespace
         int32 percent = 0;
         for (uint32 rank : TORMENT_THE_WEAK)
         {
-            if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(rank))
             {
                 percent = AuraHandle(*holder).Amount(EFFECT_INDEX_0);
             }
@@ -93,7 +94,7 @@ bool Mage::IsSnaredOrSlowed(Unit const& unit)
 {
     for (AuraType type : SLOW_AURA_TYPES)
     {
-        if (CountsAsSlow(type, unit.GetMaxNegativeAuraModifier(type)))
+        if (CountsAsSlow(type, unit.Auras().GetMaxNegativeAuraModifier(type)))
         {
             return true;
         }

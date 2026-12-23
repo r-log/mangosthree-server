@@ -175,7 +175,7 @@ namespace Harness
                 {
                     return;
                 }
-                SpellAuraHolder* const window = p->GetSpellAuraHolder(kWindow);
+                SpellAuraHolder* const window = p->Auras().GetSpellAuraHolder(kWindow);
                 reads["window"] = window ? 1 : 0;
                 reads["charges"] = window ? int64(window->GetAuraCharges()) : -1;
                 reads["left"] = window ? int64(window->GetAuraDuration()) : -1;
@@ -196,7 +196,7 @@ namespace Harness
                 {
                     // the first Rend off the Camel, so that the second is a fresh holder whose apply tick asks at its cast
                     // (a replaced Rend would keep the first one's tick schedule); its apply tick answered as landed
-                    camel->RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
+                    camel->Auras().RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
                     PrepareRend(*p, true);
                 }
                 else if (k == 3)
@@ -210,7 +210,7 @@ namespace Harness
                     // the Camel's shield, its absorb a million: no tick of the next Rend deals anything; the next Rend's
                     // first answer lands, the tick that asks it deals nothing
                     PutAura(camel, kShield, camel);
-                    SpellAuraHolder* const shield = camel->GetSpellAuraHolder(kShield);
+                    SpellAuraHolder* const shield = camel->Auras().GetSpellAuraHolder(kShield);
                     Aura* const absorb = shield ? shield->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                     if (absorb)
                     {
@@ -223,7 +223,7 @@ namespace Harness
                 }
                 else if (k == 5)
                 {
-                    SpellAuraHolder* const shield = camel->GetSpellAuraHolder(kShield);
+                    SpellAuraHolder* const shield = camel->Auras().GetSpellAuraHolder(kShield);
                     Aura* const absorb = shield ? shield->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                     reads["absorbed"] = absorb ? int64(kAbsorb - absorb->GetModifier()->m_amount) : -1;
                     m_rec.Note("the absorb the Camel's shield spent: " + std::to_string(reads["absorbed"]));

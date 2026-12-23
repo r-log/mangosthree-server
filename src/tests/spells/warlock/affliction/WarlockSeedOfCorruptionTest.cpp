@@ -194,10 +194,10 @@ TEST(WarlockSoulburnSeed_ASeedThatBeginsForAWarlockWhoDoesNotKnowTheSpellUsesNoS
         CastStartContext ctx(warlock, SpellRow(row, SEED_OF_CORRUPTION), NULL, 2000);
         CHECK(!warlock.HasSpell(SOULBURN_SEED));
         CHECK(SpellHandlerRegistry::Game().Dispatch<CastStartHook>(SEED_OF_CORRUPTION, ctx).IsContinue());
-        CHECK(warlock.HasAura(SOULBURN));
-        CHECK(!warlock.HasAura(SOULBURN_MARK));
+        CHECK(warlock.Auras().HasAura(SOULBURN));
+        CHECK(!warlock.Auras().HasAura(SOULBURN_MARK));
 
-        warlock.RemoveAurasDueToSpell(SOULBURN);
+        warlock.Auras().RemoveAurasDueToSpell(SOULBURN);
     }
     ForgetRows();
 }
@@ -217,19 +217,19 @@ TEST(WarlockSoulburnSeed_ASeedThatLeavesAnyOtherWayThanTheDetonationLeavesTheMar
                                      AURA_REMOVE_BY_TRACKING, AURA_REMOVE_BY_TARGET_LIMIT, AURA_REMOVE_BY_DEFAULT })
         {
             SeedLeaves(owner, &warlock, mode);
-            CHECK(warlock.HasAura(SOULBURN_MARK));
+            CHECK(warlock.Auras().HasAura(SOULBURN_MARK));
         }
 
         // A detonation's removal whose caster cannot be found pays nobody, and the mark stays on the warlock.
         SeedLeaves(owner, NULL, AURA_REMOVE_BY_DAMAGE);
-        CHECK(warlock.HasAura(SOULBURN_MARK));
+        CHECK(warlock.Auras().HasAura(SOULBURN_MARK));
 
         // A detonation's removal of a Seed whose caster holds no mark: nothing is cast and nothing is taken.
-        warlock.RemoveAurasDueToSpell(SOULBURN_MARK);
+        warlock.Auras().RemoveAurasDueToSpell(SOULBURN_MARK);
         SeedLeaves(owner, &warlock, AURA_REMOVE_BY_DAMAGE);
-        CHECK(!warlock.HasAura(SOULBURN_MARK));
-        CHECK(owner.GetSpellAuraHolderMap().empty());
-        CHECK(warlock.GetSpellAuraHolderMap().empty());
+        CHECK(!warlock.Auras().HasAura(SOULBURN_MARK));
+        CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
+        CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
     }
     ForgetRows();
 }

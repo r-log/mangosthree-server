@@ -40,7 +40,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -58,7 +58,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -74,7 +74,7 @@ namespace
             // with the creature.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -170,11 +170,11 @@ TEST(WarriorBerserkerRage_AWarriorWithoutTheGlyphGetsNoEnergize)
     warrior.Be(50249, 43);
     SpellRowStorage row;
     AfterCastContext ctx(warrior, SpellRow(row, Warrior::BERSERKER_RAGE), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
-    CHECK(!warrior.HasAura(Warrior::GLYPH_OF_BERSERKER_RAGE));
+    CHECK(!warrior.Auras().HasAura(Warrior::GLYPH_OF_BERSERKER_RAGE));
     SpellHandlerOutcome<void> outcome = registry.Dispatch<AfterCastHook>(Warrior::BERSERKER_RAGE, ctx);
     CHECK(outcome.IsContinue());
     CHECK(!outcome.IsReturn());
-    CHECK(warrior.GetSpellAuraHolderMap().empty());
+    CHECK(warrior.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarriorBerserkerRage_TheIdsAreTheClientsSpells)

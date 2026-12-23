@@ -83,7 +83,7 @@ TEST(MageScripts_RitualOfRefreshmentRunsOnTheDummyEffectHook)
     CHECK_EQ(value, int32(0));
     CHECK_EQ(word, int32(0));
     CHECK(caster.GetCurrentSpell(CURRENT_CHANNELED_SPELL) == NULL);
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(MageScripts_RitualOfRefreshmentTakesTheCooldownOffTheRankForTheLevelAlone)

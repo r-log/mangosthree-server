@@ -43,8 +43,16 @@
 #include "data/world/DisableMgr.h"
 #include "PetMgr.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellAuraDefines.h"
 
 #include <cmath>
+
+/// Whether he may tame exotic beasts: a game master, or a hunter with the aura of Beast Mastery.
+bool Player::CanTameExoticPets() const
+{
+    return isGameMaster() || Auras().HasAuraType(SPELL_AURA_ALLOW_TAME_PET_TYPE);
+}
 
 /**
  * @brief Sends the controlled pet's spell bar and cooldown state to the client.

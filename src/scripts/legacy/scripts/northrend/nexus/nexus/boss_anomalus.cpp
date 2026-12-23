@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "nexus.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -153,9 +154,9 @@ struct boss_anomalus : public CreatureScript
 
                 if (!m_uiChaoticRiftCount)
                 {
-                    if (m_creature->HasAura(SPELL_RIFT_SHIELD))
+                    if (m_creature->Auras().HasAura(SPELL_RIFT_SHIELD))
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_RIFT_SHIELD);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_RIFT_SHIELD);
                     }
                 }
             }
@@ -163,7 +164,7 @@ struct boss_anomalus : public CreatureScript
 
         void UpdateAI(const uint32 uiDiff) override
         {
-            if (!m_creature->SelectHostileTarget() || !m_creature->getVictim() || m_creature->HasAura(SPELL_RIFT_SHIELD))
+            if (!m_creature->SelectHostileTarget() || !m_creature->getVictim() || m_creature->Auras().HasAura(SPELL_RIFT_SHIELD))
             {
                 return;
             }

@@ -319,7 +319,7 @@ namespace Harness
                 SetRage(p, 0);
                 reads["whiteWith"] = DoneStepOf(p, &camel, 0);
                 reads["strikeWith"] = DoneStepOf(p, &camel, kHeroicStrike);
-                p.RemoveAurasDueToSpell(kPrecisionSpell);
+                p.Auras().RemoveAurasDueToSpell(kPrecisionSpell);
                 reads["whiteWithout"] = DoneStepOf(p, &camel, 0);
                 reads["strikeWithout"] = DoneStepOf(p, &camel, kHeroicStrike);
                 m_rec.Note("the done step on " + U(kDoneDamage) + " with Precision: a white swing " + std::to_string(reads["whiteWith"]) +
@@ -331,7 +331,7 @@ namespace Harness
             /// fields and the main hand's multiplier.
             void ReadSpecRemoved(Player& p, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kDualWieldSpec);
+                p.Auras().RemoveAurasDueToSpell(kDualWieldSpec);
                 p.SetCanDualWield(true);
                 ReadOffHand(p, reads, "Without");
                 reads["mainNoSpec"] = MultiplierOf(p, UNIT_MOD_DAMAGE_MAINHAND);

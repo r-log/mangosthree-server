@@ -198,6 +198,6 @@ TEST(PriestShadowSpells_TheProcCastsNothingForAnotherEffectOrWithoutAUnitOrThePl
     }
 
     // Nothing reached either unit.
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }

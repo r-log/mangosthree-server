@@ -132,7 +132,7 @@ namespace Harness
                         PutAura(p, kRankThree, p);
                         reads["rank"] = Holds(p, kRankThree);
                         reads["amount"] = int64(FirstAmount(*p, kRankThree));
-                        camel->RemoveAurasDueToSpell(kCensure);
+                        camel->Auras().RemoveAurasDueToSpell(kCensure);
                         reads["held"] = int64(HoldWeaponDamage(*p));
                         m_rec.Note("his seal and his rank of Inquiry of Faith: " +
                                    std::string(Word(reads["seal"] != 0)) + ", " + Word(reads["rank"] != 0));
@@ -144,14 +144,14 @@ namespace Harness
                         break;
                     case kRankSwingStep:
                     case kPlainSwingStep:
-                        p->RemoveAurasDueToSpell(kInquisition);
+                        p->Auras().RemoveAurasDueToSpell(kInquisition);
                         if (k == kPlainSwingStep)
                         {
-                            p->RemoveAurasDueToSpell(kRankThree);
+                            p->Auras().RemoveAurasDueToSpell(kRankThree);
                         }
                         reads["rank"] = Holds(p, kRankThree);
                         camel->SetHealth(camel->GetMaxHealth());
-                        camel->RemoveAurasDueToSpell(kCensure);
+                        camel->Auras().RemoveAurasDueToSpell(kCensure);
                         HoldWeaponDamage(*p);
                         WhiteHit(*p, *camel);
                         m_rec.Note("swing at step " + U(k + 1) + ": the rank " +
@@ -227,13 +227,13 @@ namespace Harness
                              std::map<std::string, int64>& reads)
             {
                 HoldInCombat(p, camel);
-                SpellAuraHolder const* before = p.GetSpellAuraHolder(kInquisition);
+                SpellAuraHolder const* before = p.Auras().GetSpellAuraHolder(kInquisition);
                 reads["was"] = before ? int64(before->GetAuraMaxDuration()) : -1;
                 ReadyCast(p, kInquisition);
                 reads["before"] = int64(SetHolyPower(p, holyPower));
                 reads["cast"] = CastAsHandler(&p, kInquisition, &p, uint8(k + 1)) ? 1 : 0;
                 p.AttackStop();
-                SpellAuraHolder const* holder = p.GetSpellAuraHolder(kInquisition);
+                SpellAuraHolder const* holder = p.Auras().GetSpellAuraHolder(kInquisition);
                 reads["dur"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 m_rec.Note("step " + U(k + 1) + ": Inquisition at Holy Power " + U(uint32(reads["before"])) + ", the "
                            "holder lasts " + std::to_string(reads["dur"]) + " ms");

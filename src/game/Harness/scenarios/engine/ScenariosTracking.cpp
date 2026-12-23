@@ -36,6 +36,7 @@
 #include "Log/Log.h"
 #include "data/GameConfig.h"
 #include "data/CreatureRecords.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1328,7 +1329,7 @@ namespace Harness
                                     t, c->Blocked(Motion::ReasonRooted) ? 1 : 0, TypeName(c));
                             }
                             const bool rooted = c->Blocked(Motion::ReasonRooted);
-                            const bool aura = c->HasAura(ROOT);
+                            const bool aura = c->Auras().HasAura(ROOT);
                             if (aura)
                             {
                                 ++s.auraSamples;

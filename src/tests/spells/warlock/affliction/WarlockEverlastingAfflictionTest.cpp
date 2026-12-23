@@ -218,6 +218,6 @@ TEST(WarlockRefreshes_TheTwoScriptEffectsEndTheirEffectAndTouchNothingWithoutThe
 
     // Neither effect changed the value the engine holds, and the target holds nothing of the warlock's.
     CHECK_EQ(value, int32(1));
-    CHECK(target.GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == NULL);
-    CHECK(target.GetSpellAuraHolder(30108, warlock.GetObjectGuid()) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(CORRUPTION, warlock.GetObjectGuid()) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(30108, warlock.GetObjectGuid()) == NULL);
 }

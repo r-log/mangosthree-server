@@ -46,6 +46,7 @@
 #include "entities/Pet.h"
 #include "social/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_aged_dying_ancient_kodo
@@ -90,7 +91,7 @@ struct npc_aged_dying_ancient_kodo : public CreatureScript
 
         void MoveInLineOfSight(Unit* pWho) override
         {
-            if (pWho->GetEntry() == NPC_SMEED && InReach(*m_creature, *pWho, 10.0f) && !m_creature->HasAura(SPELL_KODO_KOMBO_GOSSIP))
+            if (pWho->GetEntry() == NPC_SMEED && InReach(*m_creature, *pWho, 10.0f) && !m_creature->Auras().HasAura(SPELL_KODO_KOMBO_GOSSIP))
             {
                 switch (urand(0, 2))
                 {
@@ -148,12 +149,12 @@ struct npc_aged_dying_ancient_kodo : public CreatureScript
 
     bool OnGossipHello(Player* pPlayer, Creature* pCreature) override
     {
-        if (pPlayer->HasAura(SPELL_KODO_KOMBO_PLAYER_BUFF) && pCreature->HasAura(SPELL_KODO_KOMBO_DESPAWN_BUFF) && pCreature->HasAura(SPELL_KODO_KOMBO_GOSSIP))
+        if (pPlayer->Auras().HasAura(SPELL_KODO_KOMBO_PLAYER_BUFF) && pCreature->Auras().HasAura(SPELL_KODO_KOMBO_DESPAWN_BUFF) && pCreature->Auras().HasAura(SPELL_KODO_KOMBO_GOSSIP))
         {
             // the expected quest objective
             pPlayer->TalkedToCreature(pCreature->GetEntry(), pCreature->GetObjectGuid());
 
-            pPlayer->RemoveAurasDueToSpell(SPELL_KODO_KOMBO_PLAYER_BUFF);
+            pPlayer->Auras().RemoveAurasDueToSpell(SPELL_KODO_KOMBO_PLAYER_BUFF);
             pCreature->GetMotionMaster()->MoveIdle();
         }
 
@@ -173,7 +174,7 @@ struct spell_npc_aged_dying_ancient_kodo : public SpellScript
         {
             Creature *pCreatureTarget = pTarget->ToCreature();
             // no effect if player/creature already have aura from spells
-            if (pCaster->HasAura(SPELL_KODO_KOMBO_PLAYER_BUFF) || pCreatureTarget->HasAura(SPELL_KODO_KOMBO_DESPAWN_BUFF))
+            if (pCaster->Auras().HasAura(SPELL_KODO_KOMBO_PLAYER_BUFF) || pCreatureTarget->Auras().HasAura(SPELL_KODO_KOMBO_DESPAWN_BUFF))
             {
                 return true;
             }

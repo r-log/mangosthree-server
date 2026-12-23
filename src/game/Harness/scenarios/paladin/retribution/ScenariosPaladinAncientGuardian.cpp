@@ -165,7 +165,7 @@ namespace Harness
                 uint32 const ended = EndGuardiansOf(*p, kCreature);
                 for (uint32 aura : { kForm, kPaladinAura, kAncientPower })
                 {
-                    p->RemoveAurasDueToSpell(aura);
+                    p->Auras().RemoveAurasDueToSpell(aura);
                 }
                 p->AttackStop();
                 p->SetSelectionGuid(ObjectGuid());

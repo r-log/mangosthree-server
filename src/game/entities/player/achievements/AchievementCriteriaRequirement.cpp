@@ -43,6 +43,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "maps/GridMap.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 bool AchievementCriteriaRequirement::IsValid(AchievementCriteriaEntry const* criteria)
 {
@@ -280,7 +281,7 @@ bool AchievementCriteriaRequirement::Meets(uint32 criteria_id, Player const* sou
             return (targetPlayer->GetTeam() == source->GetTeam()) == (player_dead.own_team_flag != 0);
         }
         case ACHIEVEMENT_CRITERIA_REQUIRE_S_AURA:
-            return source->HasAura(aura.spell_id, SpellEffectIndex(aura.effect_idx));
+            return source->Auras().HasAura(aura.spell_id, SpellEffectIndex(aura.effect_idx));
         case ACHIEVEMENT_CRITERIA_REQUIRE_S_AREA:
         {
             uint32 zone_id, area_id;
@@ -288,7 +289,7 @@ bool AchievementCriteriaRequirement::Meets(uint32 criteria_id, Player const* sou
             return area.id == zone_id || area.id == area_id;
         }
         case ACHIEVEMENT_CRITERIA_REQUIRE_T_AURA:
-            return target && target->HasAura(aura.spell_id, SpellEffectIndex(aura.effect_idx));
+            return target && target->Auras().HasAura(aura.spell_id, SpellEffectIndex(aura.effect_idx));
         case ACHIEVEMENT_CRITERIA_REQUIRE_VALUE:
             return miscvalue1 >= value.minvalue;
         case ACHIEVEMENT_CRITERIA_REQUIRE_T_LEVEL:

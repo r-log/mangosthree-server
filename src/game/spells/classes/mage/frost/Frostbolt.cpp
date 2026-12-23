@@ -37,6 +37,7 @@
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -57,10 +58,10 @@ namespace
     /// cooldown. This cast's own are already set, and a cast that is interrupted keeps the lockout it started.
     SpellHandlerOutcome<void> FrostboltCastStart(CastStartContext& ctx)
     {
-        uint32 const lockout = Mage::EarlyFrostLockout(ctx.caster.HasAura(EARLY_FROST_RANK_ONE),
-                                                       ctx.caster.HasAura(EARLY_FROST_RANK_TWO),
-                                                       ctx.caster.HasAura(EARLY_FROST_LOCKOUT_RANK_ONE) ||
-                                                       ctx.caster.HasAura(EARLY_FROST_LOCKOUT_RANK_TWO));
+        uint32 const lockout = Mage::EarlyFrostLockout(ctx.caster.Auras().HasAura(EARLY_FROST_RANK_ONE),
+                                                       ctx.caster.Auras().HasAura(EARLY_FROST_RANK_TWO),
+                                                       ctx.caster.Auras().HasAura(EARLY_FROST_LOCKOUT_RANK_ONE) ||
+                                                       ctx.caster.Auras().HasAura(EARLY_FROST_LOCKOUT_RANK_TWO));
         if (lockout)
         {
             ctx.CastTriggered(ctx.caster, lockout);

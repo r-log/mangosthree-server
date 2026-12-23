@@ -85,12 +85,12 @@ TEST(WarlockSoulstoneRebirth_ASoulstoneCastOnALiveUnitOrOnNoneCastsNothing)
     // A live target: the stone the cast put on him is the engine's, and the row casts nothing at him.
     AfterCastContext aimedAtLive(warlock, SpellRow(row, SOULSTONE_RESURRECTION), 0, &live, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(SOULSTONE_RESURRECTION, aimedAtLive).IsContinue());
-    CHECK(live.GetSpellAuraHolderMap().empty());
+    CHECK(live.Auras().GetSpellAuraHolderMap().empty());
 
     // A cast whose target the engine can no longer find: nothing is cast.
     AfterCastContext aimedAtNone(warlock, SpellRow(row, SOULSTONE_RESURRECTION), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(SOULSTONE_RESURRECTION, aimedAtNone).IsContinue());
-    CHECK(warlock.GetSpellAuraHolderMap().empty());
+    CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarlockSoulstoneRebirth_TheResurrectionsTargetListIsTheCastsOwnTarget)

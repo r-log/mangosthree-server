@@ -34,6 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -63,7 +64,7 @@ struct boss_jandicebarov : public CreatureScript
 
         void JustSummoned(Creature* pSummoned) override
         {
-            pSummoned->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_MAGIC, true);
+            pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_MAGIC, true);
 
             if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
             {

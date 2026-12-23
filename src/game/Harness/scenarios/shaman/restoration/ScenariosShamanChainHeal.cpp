@@ -488,7 +488,7 @@ namespace Harness
                 }
                 else if (k == kCritStep)
                 {
-                    p->RemoveAurasDueToSpell(kGlyphOfChainHeal);
+                    p->Auras().RemoveAurasDueToSpell(kGlyphOfChainHeal);
                     SetCrit(*p, true);
                     m_rec.Note("the glyph taken off him, his spell crit made certain");
                 }
@@ -499,7 +499,7 @@ namespace Harness
                 }
                 else if (k == kRiptideBStep)
                 {
-                    a->RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
+                    a->Auras().RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
                     m_rec.Note("A's Riptide taken off");
                 }
                 if (k == kRiptideAStep || k == kRiptideBStep)

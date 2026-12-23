@@ -173,7 +173,7 @@ namespace Harness
                     {
                         p->RemoveSpellCooldown(kFlameShock, true);
                         p->CastSpell(shocked, kFlameShock, true);
-                        SpellAuraHolder* holder = shocked->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid());
+                        SpellAuraHolder* holder = shocked->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid());
                         reads["shocked"] = holder ? 1 : 0;
                         reads["seconds"] = holder ? int64(holder->GetAuraMaxDuration() / 1000) : -1;
                         m_rec.Note(std::string("his Flame Shock on Camel ") + char('A' + k) + ": " + (holder ? "held" : "not held") + ", " +

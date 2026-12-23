@@ -30,6 +30,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -48,9 +49,9 @@ namespace
     /// when he holds no rank or the data names none.
     SpellEntry const* HeldEnergize(Unit const& owner)
     {
-        uint32 const rank = Warrior::ShieldSpecializationRank(owner.HasAura(Warrior::SHIELD_SPECIALIZATION_RANK_1),
-                                                              owner.HasAura(Warrior::SHIELD_SPECIALIZATION_RANK_2),
-                                                              owner.HasAura(Warrior::SHIELD_SPECIALIZATION_RANK_3));
+        uint32 const rank = Warrior::ShieldSpecializationRank(owner.Auras().HasAura(Warrior::SHIELD_SPECIALIZATION_RANK_1),
+                                                              owner.Auras().HasAura(Warrior::SHIELD_SPECIALIZATION_RANK_2),
+                                                              owner.Auras().HasAura(Warrior::SHIELD_SPECIALIZATION_RANK_3));
         SpellEntry const* talent = rank ? sSpellStore.LookupEntry(rank) : NULL;
         SpellEffectEntry const* effect = talent ? talent->GetSpellEffect(BLOCK_EFFECT) : NULL;
         return effect && effect->EffectTriggerSpell ? sSpellStore.LookupEntry(effect->EffectTriggerSpell) : NULL;

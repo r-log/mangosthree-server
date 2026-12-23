@@ -249,7 +249,7 @@ namespace Harness
                 uint32 const rank = rankTwo ? kRankTwo : kRankOne;
                 if (rankTwo)
                 {
-                    p->RemoveAurasDueToSpell(kRankOne);
+                    p->Auras().RemoveAurasDueToSpell(kRankOne);
                     PutAura(p, kRankTwo, p);
                     reads["rankTwo"] = Holds(p, kRankTwo);
                     reads["rankOneGone"] = Holds(p, kRankOne) ? 0 : 1;
@@ -274,7 +274,7 @@ namespace Harness
                 reads["unused"] = int64(ForcedProcs::Pending());
                 DropForced();
                 DropForcedProcs();
-                SpellAuraHolder* const buff = p->GetSpellAuraHolder(kThunderstruckBuff);
+                SpellAuraHolder* const buff = p->Auras().GetSpellAuraHolder(kThunderstruckBuff);
                 bool const failing = k == kClapFails || rankTwo;
                 m_rec.Note("his Thunder Clap, the roll armed to " + std::string(failing ? "fail" : "land") + ": cast " +
                            std::to_string(reads["cast"]) + ", the roll asked " + std::to_string(rolls) + " time(s), " +
@@ -394,7 +394,7 @@ namespace Harness
                 {
                     if (Creature* const camel = Get(st.targets[i]))
                     {
-                        camel->RemoveAurasByCasterSpell(kRendBleed, p.GetObjectGuid());
+                        camel->Auras().RemoveAurasByCasterSpell(kRendBleed, p.GetObjectGuid());
                     }
                 }
                 RemoveClapDebuffs(st);
@@ -408,7 +408,7 @@ namespace Harness
                 {
                     if (Creature* const camel = Get(st.targets[i]))
                     {
-                        camel->RemoveAurasDueToSpell(kThunderClap);
+                        camel->Auras().RemoveAurasDueToSpell(kThunderClap);
                     }
                 }
             }

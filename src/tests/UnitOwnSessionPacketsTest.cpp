@@ -47,6 +47,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/packets/PlayerPacketSinks.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <type_traits>
 #include <utility>
@@ -209,29 +210,29 @@ TEST(UnitOwnSessionPackets_ACreatureSendsNothing)
     CHECK(!fields.empty());
 
     unit.SendAttackSwingCancelAttack();
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
     CHECK(creature.Fields() == fields);
 
     unit.SendAutoRepeatCancel(NULL);
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
     CHECK(creature.Fields() == fields);
 
     unit.SendAutoRepeatCancel(&creature);
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
     CHECK(creature.Fields() == fields);
 
     unit.SendPetGUIDs();
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
     CHECK(creature.Fields() == fields);
 
     for (uint32 value = 0; value <= 0xFF; ++value)
     {
         unit.SendStandStateUpdate(uint8(value));
-        CHECK(unit.GetSpellAuraHolderMap().empty());
+        CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(creature.Fields() == fields);
 
         unit.ReportSwingError(uint8(value));
-        CHECK(unit.GetSpellAuraHolderMap().empty());
+        CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(creature.Fields() == fields);
     }
 }

@@ -144,6 +144,6 @@ TEST(MageScripts_FreezeRunsOnTheAfterCastHookAndGivesNothingWithoutAnOwner)
     SpellRowStorage row;
     AfterCastContext twoHit(pet, SpellRow(row, 33395), 2, NULL, true, 10.0f, 20.0f, 5.0f, 0);
     CHECK(registry.Dispatch<AfterCastHook>(33395, twoHit).IsContinue());
-    CHECK(pet.GetSpellAuraHolderMap().empty());
+    CHECK(pet.Auras().GetSpellAuraHolderMap().empty());
     CHECK(pet.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
 }

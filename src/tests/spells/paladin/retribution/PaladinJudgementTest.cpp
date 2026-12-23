@@ -117,8 +117,8 @@ TEST(PaladinJudgement_TheCastEndRowOfAPaladinWithNoTalentCastsNothingAndTheCastG
     CHECK(registry.Dispatch<AfterCastHook>(JUDGEMENT, landed).IsContinue());
     AfterCastContext avoided(caster, SpellRow(storage, JUDGEMENT), 0, &victim, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(registry.Dispatch<AfterCastHook>(JUDGEMENT, avoided).IsContinue());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(victim.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(victim.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PaladinJudgement_EachSealJudgesWithTheSpellItsThirdEffectNamesAndASealWithNoneWith54158)

@@ -166,12 +166,12 @@ namespace Harness
                     Player* target = k == 1 ? secondPlayer : friendPlayer;
                     if (glyphed)
                     {
-                        secondPlayer->RemoveAurasDueToSpell(kAttunedToNature);
-                        if (!p->HasAura(kGlyphOfEarthShield))
+                        secondPlayer->Auras().RemoveAurasDueToSpell(kAttunedToNature);
+                        if (!p->Auras().HasAura(kGlyphOfEarthShield))
                         {
                             PutAura(p, kGlyphOfEarthShield, p);
                         }
-                        m_rec.Note(std::string("Glyph of Earth Shield put on him by call: ") + (p->HasAura(kGlyphOfEarthShield) ? "held" : "not held"));
+                        m_rec.Note(std::string("Glyph of Earth Shield put on him by call: ") + (p->Auras().HasAura(kGlyphOfEarthShield) ? "held" : "not held"));
                         target->SetHealth(target->GetMaxHealth());
                     }
                     else if (k == 1)
@@ -182,7 +182,7 @@ namespace Harness
                     {
                         HalveHealth(target);
                     }
-                    target->RemoveAurasDueToSpell(kEarthShield);
+                    target->Auras().RemoveAurasDueToSpell(kEarthShield);
                     if (k == 1)
                     {
                         // before the cast that fixes the amount: an amount that took the holder's healing taken would show here
@@ -311,7 +311,7 @@ namespace Harness
                 reads["want"] = want;
                 char buf[200];
                 snprintf(buf, sizeof(buf), "his Nature healing power %d, mastery %.3f (Deep Healing %s), the friend's health %u of %u, the shield's base %d, share %d: the amount wanted %d",
-                         power, mastery, p.HasAura(kDeepHealing) ? "held" : "not held", friendPlayer.GetHealth(), maxHealth, base, share, int32(want));
+                         power, mastery, p.Auras().HasAura(kDeepHealing) ? "held" : "not held", friendPlayer.GetHealth(), maxHealth, base, share, int32(want));
                 m_rec.Note(buf);
             }
         };

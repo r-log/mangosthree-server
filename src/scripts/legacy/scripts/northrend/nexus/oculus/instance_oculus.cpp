@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "oculus.h"
+#include "entities/unit/UnitAuras.h"
 
 struct is_oculus : public InstanceScript
 {
@@ -126,7 +127,7 @@ struct is_oculus : public InstanceScript
                         {
                             if (Creature* pVaros = GetSingleCreatureFromStorage(NPC_VAROS))
                             {
-                                pVaros->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
+                                pVaros->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
                                 pVaros->InterruptNonMeleeSpells(false);
                             }
                         }

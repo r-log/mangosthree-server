@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/demonology/HandOfGuldan.h"
 #include "ai/CreatureAI.h"
 #include "entities/Creature.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -118,7 +119,7 @@ namespace
 
                 uint32 root = 0;
                 uint32 stun = 0;
-                Warlock::ForebodingSpells(Warlock::ForebodingRank(owner->HasAura(FOREBODING_RANK_1), owner->HasAura(FOREBODING_RANK_2)),
+                Warlock::ForebodingSpells(Warlock::ForebodingRank(owner->Auras().HasAura(FOREBODING_RANK_1), owner->Auras().HasAura(FOREBODING_RANK_2)),
                                           root, stun);
                 if (root)
                 {

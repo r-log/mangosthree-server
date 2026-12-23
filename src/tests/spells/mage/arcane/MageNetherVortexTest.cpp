@@ -71,13 +71,13 @@ TEST(MageScripts_HasSlowOutReadsHisSingleTargetAura)
     SpellRowStorage polymorphRow;
     SpellEntry const& slow = SpellRow(slowRow, 31589);
     SpellEntry const& polymorph = SpellRow(polymorphRow, 118);
-    Unit::TrackedAuraTargetMap& single = mage.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    UnitAuras::TrackedAuraTargetMap& single = mage.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
     single.insert(std::make_pair(&polymorph, ObjectGuid()));
     CHECK(!Mage::HasSlowOut(mage));
     single.insert(std::make_pair(&slow, ObjectGuid()));
     CHECK(Mage::HasSlowOut(mage));
     single.clear();
-    Unit::TrackedAuraTargetMap& limited = mage.GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT);
+    UnitAuras::TrackedAuraTargetMap& limited = mage.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT);
     limited.insert(std::make_pair(&slow, ObjectGuid()));
     CHECK(!Mage::HasSlowOut(mage));
     limited.clear();
@@ -128,7 +128,7 @@ TEST(MageScripts_NetherVortexRefusesEveryEventButAnArcaneBlastHitWithNoSlowOut)
 
     // While his Slow is out, Arcane Blast's hit is refused too.
     SpellRowStorage slowRow;
-    Unit::TrackedAuraTargetMap& single = mage.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    UnitAuras::TrackedAuraTargetMap& single = mage.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
     single.insert(std::make_pair(&SpellRow(slowRow, 31589), ObjectGuid()));
     SpellHandlerOutcome<SpellAuraProcResult> slowOut = Proc(registry, mage, 86209, EFFECT_INDEX_0, holder, &blast,
                                                             PROC_EX_NORMAL_HIT, 1, &camel, 900);

@@ -157,7 +157,7 @@ namespace Harness
                     reads["heldA"] = HoldsOwn(a, kCorruption, own);
                     if (a)
                     {
-                        a->RemoveAurasByCasterSpell(kCorruption, own);
+                        a->Auras().RemoveAurasByCasterSpell(kCorruption, own);
                     }
                     SetHealthPercentOf(camel, 20);
                     reads["cast"] = Cast(p, kCorruption, camel, k);
@@ -348,7 +348,7 @@ namespace Harness
                     p->SetHealth(k == kLow ? p->GetMaxHealth() / 10 : p->GetMaxHealth() / 2);
                     reads["maxHealth"] = p->GetMaxHealth();
                     reads["health"] = p->GetHealth();
-                    reads["talent"] = p->HasAura(kDeathsEmbrace) ? 1 : 0;
+                    reads["talent"] = p->Auras().HasAura(kDeathsEmbrace) ? 1 : 0;
                     reads["cast"] = Cast(p, kDrainLife, camel, k);
                     m_rec.Note("his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) + " set to " + (k == kLow ? "a tenth" : "half") +
                                " by call; he holds Death's Embrace (" + U(kDeathsEmbrace) + "): " + (reads["talent"] ? "yes" : "no") + "; he casts Drain Life at A: cast " +

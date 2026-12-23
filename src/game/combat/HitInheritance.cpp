@@ -32,6 +32,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace Combat
 {
@@ -65,7 +66,7 @@ namespace Combat
             }
             for (size_t i = 0; i < mastery->size(); ++i)
             {
-                if (owner.HasAura(mastery->at(i)))
+                if (owner.Auras().HasAura(mastery->at(i)))
                 {
                     return true;
                 }

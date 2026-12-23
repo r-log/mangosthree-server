@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/pets/PetScaling.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
@@ -94,7 +95,7 @@ namespace
     /// The percent of the effect `eff` of the warlock's holder of `spellId`; 0 when he holds none.
     int32 HeldAmount(Unit const& warlock, uint32 spellId, SpellEffectIndex eff)
     {
-        SpellAuraHolder* holder = warlock.GetSpellAuraHolder(spellId);
+        SpellAuraHolder* holder = warlock.Auras().GetSpellAuraHolder(spellId);
         return holder ? AuraHandle(*holder).Amount(eff) : 0;
     }
 

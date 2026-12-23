@@ -119,28 +119,28 @@ namespace Harness
             /// The stacks of `unit`'s holder of `spell` cast by `caster`; 0 when there is none.
             static int64 StacksOf(Unit* unit, uint32 spell, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 
             /// The maximum duration of his own holder of `spell` on `unit`, in ms; -1 when there is none.
             static int64 MaxOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, unit->GetObjectGuid()) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, unit->GetObjectGuid()) : NULL;
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
             /// The time his own holder of `spell` on `unit` has left, in ms; -1 when there is none.
             static int64 LeftOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, unit->GetObjectGuid()) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, unit->GetObjectGuid()) : NULL;
                 return holder ? int64(holder->GetAuraDuration()) : -1;
             }
 
             /// The amount of effect 0 of his own holder of `spell` on `unit`; -1 when there is none.
             static int64 AmountOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, unit->GetObjectGuid()) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, unit->GetObjectGuid()) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
@@ -502,7 +502,7 @@ namespace Harness
                 }
                 else if (k == kUnfocus)
                 {
-                    p->RemoveAurasDueToSpell(kFocusedWill);
+                    p->Auras().RemoveAurasDueToSpell(kFocusedWill);
                     m_rec.Note("his " + U(kFocusedWill) + " taken off him by call: " + HolderOf(p, kFocusedWill));
                 }
                 else
@@ -663,12 +663,12 @@ namespace Harness
                 const uint32 damage = uint32(uint64(p->GetMaxHealth()) * PercentOf(k) / 100);
                 if (k == kTick12)
                 {
-                    target->ProcDamageAndSpell(p, PROC_FLAG_ON_DO_PERIODIC, PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE,
+                    target->Auras().ProcDamageAndSpell(p, PROC_FLAG_ON_DO_PERIODIC, PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                PROC_EX_NORMAL_HIT, damage, BASE_ATTACK, sSpellStore.LookupEntry(kShadowWordPain), 0);
                 }
                 else
                 {
-                    target->ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT, PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
+                    target->Auras().ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT, PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                PROC_EX_NORMAL_HIT, damage, BASE_ATTACK, NULL, 0);
                 }
                 seen.reads["maxMana"] = maxMana;

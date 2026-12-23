@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/holy/LayOnHands.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/PreHitHook.h"
@@ -52,7 +53,7 @@ namespace
     /// value).
     SpellHandlerOutcome<void> LayOnHandsAfterCast(AfterCastContext& ctx)
     {
-        if (SpellAuraHolder* glyph = ctx.caster.GetSpellAuraHolder(GLYPH_OF_DIVINITY))
+        if (SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_DIVINITY))
         {
             int32 const percent = AuraHandle(*glyph).Amount(EFFECT_INDEX_0);
             if (percent > 0)

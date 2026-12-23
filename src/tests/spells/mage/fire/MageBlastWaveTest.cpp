@@ -153,5 +153,5 @@ TEST(MageScripts_BlastWaveRunsOnTheAfterCastHookAndCallsNothingBelowTwoEnemies)
     AfterCastContext two(caster, blastWave, 2, &aimedAt, true, 10.0f, 20.0f, 5.0f, 0);
     CHECK(body(two).IsContinue());
     CHECK(caster.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
-    CHECK_EQ(caster.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK_EQ(caster.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 }

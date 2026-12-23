@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "temple_of_ahnqiraj.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -266,7 +267,7 @@ struct boss_viscidus : public CreatureScript
                         DoCastSpellIfCan(m_creature, auiGlobSummonSpells[i], CAST_TRIGGERED);
                     }
 
-                    m_creature->RemoveAurasDueToSpell(SPELL_VISCIDUS_FREEZE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_VISCIDUS_FREEZE);
                     m_uiExplodeDelayTimer = 2000;
 
                     SetCombatMovement(false);
@@ -302,13 +303,13 @@ struct boss_viscidus : public CreatureScript
                     m_uiHitCount = 0;
 
                     DoScriptText(EMOTE_FROZEN, m_creature);
-                    m_creature->RemoveAurasDueToSpell(SPELL_VISCIDUS_SLOWED_MORE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_VISCIDUS_SLOWED_MORE);
                     DoCastSpellIfCan(m_creature, SPELL_VISCIDUS_FREEZE, CAST_TRIGGERED);
                 }
                 else if (m_uiHitCount >= HITCOUNT_SLOW_MORE)
                 {
                     DoScriptText(EMOTE_FREEZE, m_creature);
-                    m_creature->RemoveAurasDueToSpell(SPELL_VISCIDUS_SLOWED);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_VISCIDUS_SLOWED);
                     DoCastSpellIfCan(m_creature, SPELL_VISCIDUS_SLOWED_MORE, CAST_TRIGGERED);
                 }
                 else if (m_uiHitCount >= HITCOUNT_SLOW)

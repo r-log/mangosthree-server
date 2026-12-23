@@ -129,7 +129,7 @@ namespace Harness
                     PutAura(pet, kPrecision);
                     PutReadyAura(pet, kDenounce, kTenMinutesMs, pet);
                     reads["known"] = pet->HasSpell(kFirebolt) ? 1 : 0;
-                    m_rec.Note(std::string("the Imp knows Firebolt: ") + (reads["known"] ? "yes" : "no") + "; its Precision " + (pet->HasAura(kPrecision) ? "held" : "not held"));
+                    m_rec.Note(std::string("the Imp knows Firebolt: ") + (reads["known"] ? "yes" : "no") + "; its Precision " + (pet->Auras().HasAura(kPrecision) ? "held" : "not held"));
                     return;
                 }
                 if (!pet || !camel)
@@ -139,7 +139,7 @@ namespace Harness
                 }
                 if (k == kWithoutStep)
                 {
-                    p->RemoveAurasDueToSpell(kGlyphOfImp);
+                    p->Auras().RemoveAurasDueToSpell(kGlyphOfImp);
                     reads["glyphAfter"] = Holds(p, kGlyphOfImp);
                     reads["percent"] = ModifiedPercent(p);
                     reads["done"] = ImpDone(pet, camel);

@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/BurningEmbers.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
@@ -126,12 +127,12 @@ uint32 Warlock::BurningEmbersRank(uint32 talentSpellId)
 SpellAuraHolder* Warlock::BurningEmbersTalentOf(Unit& warlock, uint32& rank)
 {
     // the ranks replace each other, so at most one stands; the second is asked first all the same
-    if (SpellAuraHolder* second = warlock.GetSpellAuraHolder(SECOND_RANK))
+    if (SpellAuraHolder* second = warlock.Auras().GetSpellAuraHolder(SECOND_RANK))
     {
         rank = 2;
         return second;
     }
-    if (SpellAuraHolder* first = warlock.GetSpellAuraHolder(FIRST_RANK))
+    if (SpellAuraHolder* first = warlock.Auras().GetSpellAuraHolder(FIRST_RANK))
     {
         rank = 1;
         return first;
@@ -161,7 +162,7 @@ int32 Warlock::BurningEmberTick(int32 damage, int32 percent, uint32 rank, int32 
 int32 Warlock::EmberTickAfterHit(Unit& warlock, Unit& victim, uint32 damage, uint32 rank, int32 percent, int32 flatCap)
 {
     int32 current = 0;
-    if (SpellAuraHolder* ember = victim.GetSpellAuraHolder(BURNING_EMBER, warlock.GetObjectGuid()))
+    if (SpellAuraHolder* ember = victim.Auras().GetSpellAuraHolder(BURNING_EMBER, warlock.GetObjectGuid()))
     {
         current = AuraHandle(*ember).Amount(EFFECT_INDEX_0);
     }

@@ -258,7 +258,7 @@ void DynamicObject::Delay(int32 delaytime)
         Unit* target = GetMap()->GetUnit((*iter));
         if (target)
         {
-            SpellAuraHolder* holder = target->GetSpellAuraHolder(m_spellId, GetCasterGuid());
+            SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(m_spellId, GetCasterGuid());
             if (!holder)
             {
                 ++iter;
@@ -286,7 +286,7 @@ void DynamicObject::Delay(int32 delaytime)
                 continue;
             }
 
-            target->DelaySpellAuraHolder(m_spellId, delaytime, GetCasterGuid());
+            target->Auras().DelaySpellAuraHolder(m_spellId, delaytime, GetCasterGuid());
             ++iter;
         }
         else

@@ -50,6 +50,7 @@ EndContentData */
 #include "legacy/base/pet_ai.h"
 #include "entities/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 // four guards spawned for the outro
 static sSpawnLocation aGuardsSpawnLoc[MAX_LIGHT_GUARDS] =
@@ -693,12 +694,12 @@ struct npc_death_knight_initiate : public CreatureScript
                     {
                         m_creature->CastSpell(pPlayer, SPELL_DUEL_VICTORY, true);
                         m_creature->SetFacingToObject(pPlayer);
-                        pPlayer->RemoveAllAurasOnEvade();
+                        pPlayer->Auras().RemoveAllAurasOnEvade();
                     }
 
                     // complete duel and evade (without home movemnet)
                     m_bIsDuelComplete = true;
-                    m_creature->RemoveAllAurasOnEvade();
+                    m_creature->Auras().RemoveAllAurasOnEvade();
                     m_creature->DeleteThreatList();
                     m_creature->CombatStop(true);
                     m_creature->SetLootRecipient(nullptr);
@@ -1008,7 +1009,7 @@ struct npc_koltira_deathweaver : public CreatureScript
                         }
                         case 5:
                             DoScriptText(SAY_BREAKOUT9, m_creature);
-                            m_creature->RemoveAurasDueToSpell(SPELL_ANTI_MAGIC_ZONE);
+                            m_creature->Auras().RemoveAurasDueToSpell(SPELL_ANTI_MAGIC_ZONE);
                             m_uiWave_Timer = 2500;
                             break;
                         case 6:
@@ -2190,9 +2191,9 @@ struct npc_highlord_darion_mograine : public CreatureScript
                     DoScriptText(EMOTE_LIGHT_OF_DAWN_KNEEL, m_creature);
                     DoScriptText(SAY_LIGHT_OF_DAWN_OUTRO_3, m_creature);
 
-                    if (m_creature->HasAura(SPELL_THE_LIGHT_OF_DAWN_DUMMY))
+                    if (m_creature->Auras().HasAura(SPELL_THE_LIGHT_OF_DAWN_DUMMY))
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_THE_LIGHT_OF_DAWN_DUMMY);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_THE_LIGHT_OF_DAWN_DUMMY);
                     }
 
                     m_creature->SetStandState(UNIT_STAND_STATE_KNEEL);
@@ -2746,9 +2747,9 @@ struct npc_highlord_darion_mograine : public CreatureScript
                                 // rebirth of the ashbringer
                                 if (Creature* pTirion = m_pInstance->GetSingleCreatureFromStorage(NPC_HIGHLORD_TIRION_FORDRING))
                                 {
-                                    if (pTirion->HasAura(SPELL_REBIRTH_OF_THE_ASHBRINGER))
+                                    if (pTirion->Auras().HasAura(SPELL_REBIRTH_OF_THE_ASHBRINGER))
                                     {
-                                        pTirion->RemoveAurasDueToSpell(SPELL_REBIRTH_OF_THE_ASHBRINGER);
+                                        pTirion->Auras().RemoveAurasDueToSpell(SPELL_REBIRTH_OF_THE_ASHBRINGER);
                                     }
                                     pTirion->HandleEmoteCommand(EMOTE_ONESHOT_ROAR);
                                 }
@@ -3208,9 +3209,9 @@ struct npc_fellow_death_knight : public CreatureScript
             }
 
             // make the death knights kneel
-            if (m_creature->HasAura(SPELL_THE_LIGHT_OF_DAWN_DUMMY))
+            if (m_creature->Auras().HasAura(SPELL_THE_LIGHT_OF_DAWN_DUMMY))
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_THE_LIGHT_OF_DAWN_DUMMY);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_THE_LIGHT_OF_DAWN_DUMMY);
             }
 
             m_creature->SetStandState(UNIT_STAND_STATE_KNEEL);
@@ -3246,7 +3247,7 @@ struct npc_fellow_death_knight : public CreatureScript
             }
             else if (m_pInstance->GetData(TYPE_BATTLE) == DONE)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
@@ -3405,7 +3406,7 @@ struct npc_acherus_deathcharger : public CreatureScript
         {
             if (m_bIsRiderDead)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->LoadCreatureAddon(true);

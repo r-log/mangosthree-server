@@ -99,10 +99,10 @@ namespace Harness
                     return;
                 }
                 Creature* second = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
-                SpellAuraHolder* holderA = camel ? camel->GetSpellAuraHolder(kHowl, p->GetObjectGuid()) : NULL;
+                SpellAuraHolder* holderA = camel ? camel->Auras().GetSpellAuraHolder(kHowl, p->GetObjectGuid()) : NULL;
                 reads["a"] = holderA ? 1 : 0;
                 reads["aWhole"] = holderA ? int64(holderA->GetAuraMaxDuration()) : -1;
-                reads["b"] = second && second->GetSpellAuraHolder(kHowl, p->GetObjectGuid()) ? 1 : 0;
+                reads["b"] = second && second->Auras().GetSpellAuraHolder(kHowl, p->GetObjectGuid()) ? 1 : 0;
                 reads["both"] = camel && second ? 1 : 0;
                 m_rec.Note(std::string("Camel A holds the fear: ") + (reads["a"] ? "yes" : "no") + ", whole " + std::to_string(reads["aWhole"]) +
                            " ms; Camel B (fourteen yards out): " + (reads["b"] ? "yes" : "no"));

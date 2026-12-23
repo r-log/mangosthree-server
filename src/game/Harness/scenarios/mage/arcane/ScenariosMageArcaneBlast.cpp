@@ -143,8 +143,8 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
         }
@@ -200,7 +200,7 @@ namespace Harness
         void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
         {
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            SpellAuraHolder const* buff = p->GetSpellAuraHolder(kBuff);
+            SpellAuraHolder const* buff = p->Auras().GetSpellAuraHolder(kBuff);
             const int64 stacks = buff ? int64(buff->GetStackAmount()) : 0;
             if (!atRead)
             {
@@ -215,10 +215,10 @@ namespace Harness
                            U(p->GetMaxPower(POWER_MANA)));
                 return;
             }
-            Aura const* bonus = p->GetAura(kBuff, EFFECT_INDEX_0);
+            Aura const* bonus = p->Auras().GetAura(kBuff, EFFECT_INDEX_0);
             reads["stacks"] = stacks;
             reads["bonus"] = bonus ? int64(bonus->GetModifier()->m_amount) : 0;
-            reads["glyph"] = p->HasAura(kGlyph) ? 1 : 0;
+            reads["glyph"] = p->Auras().HasAura(kGlyph) ? 1 : 0;
             m_rec.Note("at the read: " + U(kBuff) + " " + HolderOf(p, kBuff) + ", its effect 0 at " + std::to_string(reads["bonus"]) +
                        "; " + U(kGlyph) + (reads["glyph"] ? " on him" : " not on him"));
         }

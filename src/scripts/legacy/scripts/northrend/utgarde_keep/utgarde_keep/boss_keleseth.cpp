@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "utgarde_keep.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -139,7 +140,7 @@ struct mob_vrykul_skeleton : public CreatureScript
                 uiDamage = 0;
                 m_uiReviveTimer = 6000;
                 m_creature->SetHealth(0);
-                m_creature->RemoveAllAurasOnDeath();
+                m_creature->Auras().RemoveAllAurasOnDeath();
                 m_creature->GetMotionMaster()->Clear();
                 m_creature->SetFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_DEAD);
                 m_creature->SetStandState(UNIT_STAND_STATE_DEAD);
@@ -302,7 +303,7 @@ struct boss_keleseth : public CreatureScript
 
             if (pSummoned->GetEntry() == NPC_FROST_TOMB)
             {
-                pSummoned->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_FROST, true);
+                pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_FROST, true);
             }
         }
 

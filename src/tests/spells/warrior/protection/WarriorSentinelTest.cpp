@@ -45,7 +45,7 @@
 #include "data/GameConfig.h"
 #include "app/World.h"
 #include "entities/Creature.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -63,7 +63,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }

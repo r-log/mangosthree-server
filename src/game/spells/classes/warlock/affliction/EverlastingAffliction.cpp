@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -53,7 +54,7 @@ namespace
         }
         if (ctx.target)
         {
-            if (SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(CORRUPTION, ctx.caster.GetObjectGuid()))
+            if (SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(CORRUPTION, ctx.caster.GetObjectGuid()))
             {
                 AuraHandle(*holder).Refresh();
             }
@@ -71,7 +72,7 @@ uint32 Warlock::EverlastingRank(Unit const& warlock)
 {
     for (uint32 rank = 3; rank >= 1; --rank)
     {
-        if (warlock.HasAura(EVERLASTING_RANKS[rank - 1]))
+        if (warlock.Auras().HasAura(EVERLASTING_RANKS[rank - 1]))
         {
             return rank;
         }

@@ -35,6 +35,7 @@ EndScriptData */
 #include "ulduar.h"
 #include "data/GameConfig.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -226,7 +227,7 @@ struct boss_thorim : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -348,7 +349,7 @@ struct boss_thorim : public CreatureScript
             m_uiAttackTimer = 1000;
             m_uiChargeOrbTimer = 20000;
             m_uiBerserkTimer = 5 * MINUTE * IN_MILLISECONDS;
-            m_creature->RemoveAurasDueToSpell(SPELL_SHEAT_OF_LIGHTNING);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_SHEAT_OF_LIGHTNING);
 
             // make Sif attack too if hard mode is active
             if (m_pInstance && m_pInstance->GetData(TYPE_THORIM_HARD) == DONE)
@@ -801,7 +802,7 @@ struct boss_sif : public CreatureScript
                 return;
             }
 
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->SetLootRecipient(nullptr);

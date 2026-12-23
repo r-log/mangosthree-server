@@ -3108,7 +3108,7 @@ void Map::ApplyTeamBuffs()
         {
             if (buff.remove)
             {
-                player->RemoveAurasDueToSpell(buff.spellId);
+                player->Auras().RemoveAurasDueToSpell(buff.spellId);
             }
             else
             {

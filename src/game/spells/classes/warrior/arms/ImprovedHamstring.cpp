@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/arms/ImprovedHamstring.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PreHitHook.h"
@@ -45,7 +46,7 @@ namespace
     {
         for (uint32 rank : IMPROVED_HAMSTRING_RANKS)
         {
-            if (SpellAuraHolder* held = caster.GetSpellAuraHolder(rank, caster.GetObjectGuid()))
+            if (SpellAuraHolder* held = caster.Auras().GetSpellAuraHolder(rank, caster.GetObjectGuid()))
             {
                 return held;
             }
@@ -61,7 +62,7 @@ namespace
         {
             AuraHandle handle(*talent);
             handle.ScriptWord(REAPPLIED_WORD) = Warrior::HamstringReappliedWord(
-                ctx.target.GetSpellAuraHolder(Warrior::HAMSTRING, ctx.caster.GetObjectGuid()) != NULL);
+                ctx.target.Auras().GetSpellAuraHolder(Warrior::HAMSTRING, ctx.caster.GetObjectGuid()) != NULL);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

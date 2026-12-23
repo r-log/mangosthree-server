@@ -127,7 +127,7 @@ namespace Harness
                 SetRage(*p, kRage);
                 ForceCleanHit(*p);
                 reads["rage"] = int64(p->GetPower(POWER_RAGE));
-                Aura const* passive = p->GetAura(kBattleStancePassive, EFFECT_INDEX_0);
+                Aura const* passive = p->Auras().GetAura(kBattleStancePassive, EFFECT_INDEX_0);
                 reads["percent"] = passive ? int64(passive->GetModifier()->m_amount) : 0;
                 time_t const before = time(NULL);
                 reads["cast"] = int64(CastAsHandler(p, kStrike, camel, uint8(k + 1)));

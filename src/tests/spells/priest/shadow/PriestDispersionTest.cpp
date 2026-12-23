@@ -97,5 +97,5 @@ TEST(PriestDispersion_TheApplyCastsNothingBeforeTheStackingChecksAndTheRemovalTa
         AuraRemoveContext removal(priest, &priest, dispersion, AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(DISPERSION, removal).IsContinue());
     }
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 }

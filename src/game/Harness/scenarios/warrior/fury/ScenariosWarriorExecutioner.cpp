@@ -125,7 +125,7 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    SpellAuraHolder* const buff = p->GetSpellAuraHolder(kBuff);
+                    SpellAuraHolder* const buff = p->Auras().GetSpellAuraHolder(kBuff);
                     reads["stacks"] = buff ? int64(buff->GetStackAmount()) : 0;
                     reads["ms"] = HolderDuration(p, kBuff);
                     m_rec.Note("after the Execute: " + HolderOf(p, kBuff) + ", " + std::to_string(reads["stacks"]) + " stacks");
@@ -140,7 +140,7 @@ namespace Harness
                 camel->SetMaxHealth(kCamelHealth);
                 camel->SetHealth(kCamelHealth * 15 / 100);
                 // the state its next update would set
-                camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                 p->RemoveSpellCooldown(kExecute, true);
                 SetRage(*p, 500);
                 ForceCleanHits(*p, 1);

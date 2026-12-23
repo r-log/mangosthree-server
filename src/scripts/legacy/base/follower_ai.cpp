@@ -37,6 +37,8 @@ EndScriptData */
 #include "social/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "data/CreatureRecords.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 const float MAX_PLAYER_DISTANCE = 100.0f;
 
@@ -151,7 +153,7 @@ void FollowerAI::MoveInLineOfSight(Unit* pWho)
             {
                 if (!m_creature->getVictim())
                 {
-                    pWho->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                    pWho->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
                     AttackStart(pWho);
                 }
                 else if (m_creature->GetMap()->IsDungeon())
@@ -211,7 +213,7 @@ void FollowerAI::JustRespawned()
 
 void FollowerAI::EnterEvadeMode()
 {
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     m_creature->CombatStop(true);
     m_creature->SetLootRecipient(nullptr);

@@ -396,7 +396,7 @@ namespace Harness
                 reads["maxHealth"] = int64(friendPlayer->GetMaxHealth());
                 if (k == kRiptideStep)
                 {
-                    friendPlayer->RemoveAurasDueToSpell(kRiptide);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kRiptide);
                     p->RemoveSpellCooldown(kRiptide, true);
                     reads["spell"] = int64(CastAsHandler(p, kRiptide, friendPlayer, uint8(k + 1)));
                 }
@@ -408,7 +408,7 @@ namespace Harness
                 {
                     p->RemoveSpellCooldown(kUnleashElementsSpell, true);
                     p->CastSpell(friendPlayer, kUnleashElementsSpell, true);
-                    p->RemoveAurasDueToSpell(kUnleashLifeSpell);
+                    p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                     p->RemoveSpellCooldown(kUnleashLifeSpell, true);
                     reads["spell"] = int64(kUnleashElementsSpell);
                 }

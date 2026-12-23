@@ -129,6 +129,6 @@ TEST(MageScripts_BrainFreezesBuffGivesPushingTheLimitOnlyWhenUsedUpWithTheTier10
         AuraRemoveContext ranOut(target, &caster, SpellRow(row, 57761), AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(57761, ranOut).IsReturn());
     }
-    CHECK(!target.HasAura(70753));
-    CHECK(!caster.HasAura(70753));
+    CHECK(!target.Auras().HasAura(70753));
+    CHECK(!caster.Auras().HasAura(70753));
 }

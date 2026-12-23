@@ -98,8 +98,8 @@ namespace Harness
             /// His holders of the Elements (bit 1), Exhaustion (bit 2) and Agony (bit 4) on the Camel.
             static int64 HeldMask(Player* p, Creature* camel)
             {
-                return (camel->GetSpellAuraHolder(kElements, p->GetObjectGuid()) ? 1 : 0) | (camel->GetSpellAuraHolder(kExhaustion, p->GetObjectGuid()) ? 2 : 0) |
-                       (camel->GetSpellAuraHolder(kAgony, p->GetObjectGuid()) ? 4 : 0);
+                return (camel->Auras().GetSpellAuraHolder(kElements, p->GetObjectGuid()) ? 1 : 0) | (camel->Auras().GetSpellAuraHolder(kExhaustion, p->GetObjectGuid()) ? 2 : 0) |
+                       (camel->Auras().GetSpellAuraHolder(kAgony, p->GetObjectGuid()) ? 4 : 0);
             }
 
             /// The mask as a list of spell ids joined by +, in the order Elements, Exhaustion, Agony.

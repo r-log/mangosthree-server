@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "ruins_of_ahnqiraj.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -206,7 +207,7 @@ struct boss_ossirian : public CreatureScript
                     return;
                 }
 
-                m_creature->RemoveAurasDueToSpell(SPELL_SUPREME);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUPREME);
                 m_uiSupremeTimer = 45000;
 
                 ((Creature*)pCaster)->ForcedDespawn();

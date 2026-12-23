@@ -148,7 +148,7 @@ namespace Harness
                 const float crit = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FIRE);
                 const float rise = crit - st.stagedFireCrit - float(NonCritAuraPoints());
                 seen.reads["critRise"] = int64(std::lround(rise * 100.0f));
-                seen.reads["critTaken"] = p->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
+                seen.reads["critTaken"] = p->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
                 char buf[256];
                 snprintf(buf, sizeof(buf),
                          "30482 on him: maximum duration %d; spell crit %.2f%% (fire), %.2f at the stage read and %d from the crit aura since: "
@@ -297,7 +297,7 @@ namespace Harness
             Seen& seen = st.seen[k];
             if (!atRead)
             {
-                seen.reads["igniteHeld"] = target->GetSpellAuraHolder(kIgniteDot) ? 1 : 0;
+                seen.reads["igniteHeld"] = target->Auras().GetSpellAuraHolder(kIgniteDot) ? 1 : 0;
                 if (k == 0)
                 {
                     PutReadyAura(target, kMoltenArmor, kPhaseAuraMs);
@@ -305,24 +305,24 @@ namespace Harness
                 }
                 if (k == kBlindStart || k == kNovaStart)
                 {
-                    target->RemoveAurasDueToSpell(PhaseAura(k - 1));
+                    target->Auras().RemoveAurasDueToSpell(PhaseAura(k - 1));
                     PutReadyAura(target, PhaseAura(k), kPhaseAuraMs);
                     m_rec.Note(U(PhaseAura(k)) + " put on the Camel: " + HolderOf(target, PhaseAura(k)));
                 }
                 if (k >= kFirstStrike)
                 {
                     const uint32 phaseAura = PhaseAura(k);
-                    p->CastSpell(target, kMoltenArmorHit, true, NULL, p->GetAura(kMoltenArmor, EFFECT_INDEX_0));
-                    seen.reads["heldAfterStrike"] = target->GetSpellAuraHolder(phaseAura) ? 1 : 0;
+                    p->CastSpell(target, kMoltenArmorHit, true, NULL, p->Auras().GetAura(kMoltenArmor, EFFECT_INDEX_0));
+                    seen.reads["heldAfterStrike"] = target->Auras().GetSpellAuraHolder(phaseAura) ? 1 : 0;
                     m_rec.Note("34913 cast at the Camel by call; " + U(phaseAura) + " on it: " + HolderOf(target, phaseAura));
                 }
             }
             else
             {
-                seen.reads["igniteHeld"] = std::max<int64>(seen.reads["igniteHeld"], target->GetSpellAuraHolder(kIgniteDot) ? 1 : 0);
-                seen.reads["held"] = target->GetSpellAuraHolder(PhaseAura(k)) ? 1 : 0;
-                seen.reads["impact"] = p->HasAura(kImpactBuff) ? 1 : 0;
-                p->RemoveAurasDueToSpell(kImpactBuff);
+                seen.reads["igniteHeld"] = std::max<int64>(seen.reads["igniteHeld"], target->Auras().GetSpellAuraHolder(kIgniteDot) ? 1 : 0);
+                seen.reads["held"] = target->Auras().GetSpellAuraHolder(PhaseAura(k)) ? 1 : 0;
+                seen.reads["impact"] = p->Auras().HasAura(kImpactBuff) ? 1 : 0;
+                p->Auras().RemoveAurasDueToSpell(kImpactBuff);
             }
         }
 

@@ -112,7 +112,7 @@ namespace Harness
                 }
                 if (k == kWith)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     p->learnSpell(kShadowMasteryPassive, false);
                     m_rec.Note("Corruption taken off the Camel; Shadow Mastery (" + U(kShadowMasteryPassive) + ") learned by call: " +
                                (p->HasSpell(kShadowMasteryPassive) ? "known" : "unknown") + ", its aura on him: " + HolderOf(p, kShadowMasteryPassive));

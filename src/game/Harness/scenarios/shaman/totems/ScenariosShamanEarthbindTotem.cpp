@@ -324,7 +324,7 @@ namespace Harness
                 }
                 if (k == kSecondReadStep)
                 {
-                    p->RemoveAurasDueToSpell(kEarthenPowerRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kEarthenPowerRankTwo);
                     PutAura(p, kEarthenPowerRankOne, p);
                     reads["swapped"] = Holds(p, kEarthenPowerRankOne);
                     m_rec.Note(std::string("rank 2 taken off him, rank 1 put on him by call: ") + (reads["swapped"] ? "held" : "not held"));
@@ -376,7 +376,7 @@ namespace Harness
             {
                 if (friendPlayer)
                 {
-                    friendPlayer->RemoveAurasDueToSpell(kHamstring);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kHamstring);
                     PutAura(friendPlayer, kHamstring, camel);
                 }
             }

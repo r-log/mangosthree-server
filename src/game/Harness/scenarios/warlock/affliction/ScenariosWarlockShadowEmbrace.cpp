@@ -107,7 +107,7 @@ namespace Harness
                 }
                 else
                 {
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kDebuff, p->GetObjectGuid());
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kDebuff, p->GetObjectGuid());
                     reads["stacks"] = holder ? int64(holder->GetStackAmount()) : 0;
                     reads["amount"] = AmountOf(camel, kDebuff, p->GetObjectGuid(), EFFECT_INDEX_0);
                     m_rec.Note("his Shadow Embrace (" + U(kDebuff) + ") on the Camel after bolt " + U(k) + ": " + std::to_string(reads["stacks"]) + " stacks, amount " + std::to_string(reads["amount"]));
@@ -215,14 +215,14 @@ namespace Harness
                 }
                 if (k == 1)
                 {
-                    camel->RemoveAurasDueToSpell(kDoom);
+                    camel->Auras().RemoveAurasDueToSpell(kDoom);
                     PutAura(camel, kDebuff, p);
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kDebuff, p->GetObjectGuid());
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kDebuff, p->GetObjectGuid());
                     if (holder)
                     {
                         holder->ModStackAmount(2);
                     }
-                    holder = camel->GetSpellAuraHolder(kDebuff, p->GetObjectGuid());
+                    holder = camel->Auras().GetSpellAuraHolder(kDebuff, p->GetObjectGuid());
                     if (holder)
                     {
                         // The debuff lasts 12 s and Bane of Doom's first tick comes at 15 s: the box run read the debuff gone

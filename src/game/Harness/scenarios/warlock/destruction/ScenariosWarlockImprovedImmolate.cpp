@@ -97,7 +97,7 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k > 0)
                 {
-                    camel->RemoveAurasDueToSpell(kImmolate);
+                    camel->Auras().RemoveAurasDueToSpell(kImmolate);
                     m_rec.Note("the Camel's Immolate taken off: " + HolderOf(camel, kImmolate));
                 }
                 if (k == 1)

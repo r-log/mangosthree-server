@@ -45,7 +45,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/warlock/WarlockTestHelpers.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -76,12 +76,12 @@ namespace
             {
                 m_holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
                 m_holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, NULL, m_holder, this), EFFECT_INDEX_0);
-                AddAuraToModList(m_holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+                Auras().AddAuraToModList(m_holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
             }
 
             void Drop()
             {
-                m_auras->ByType(SPELL_AURA_MOD_ALL_CRIT_CHANCE).clear();
+                Auras().ByType(SPELL_AURA_MOD_ALL_CRIT_CHANCE).clear();
                 delete m_holder;
                 m_holder = NULL;
             }

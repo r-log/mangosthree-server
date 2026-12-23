@@ -77,8 +77,8 @@ TEST(PaladinForbearance_PlaceForbearanceCastsForbearanceThenItsCompanionAura)
     SpellRowStorage row;
     PreHitContext hit(paladin, target, SpellRow(row, kDivineShield), NULL);
     Paladin::PlaceForbearance(hit);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PaladinForbearance_TheThreeSpellsEachHoldOnePreHitRowInTheGameAndTheGolden)
@@ -138,6 +138,6 @@ TEST(PaladinForbearance_EachRowAnswersContinueAtItsHitAndAnySpellElseIsAMiss)
         PreHitContext other(paladin, friendUnit, SpellRow(row, spellId), NULL);
         CHECK(registry.Dispatch<PreHitHook>(spellId, other).IsMiss());
     }
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(friendUnit.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
 }

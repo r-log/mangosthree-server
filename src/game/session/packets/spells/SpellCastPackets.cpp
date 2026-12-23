@@ -39,6 +39,7 @@
 #include "spells/pipeline/Spell.h"
 #include "entities/Creature.h"
 #include "entities/player/spells/RuneMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstring>
 
@@ -63,7 +64,7 @@ namespace
                 }
                 else
                 {
-                    if (caster->GetDummyAura(46699))      // Requires No Ammo
+                    if (caster->Auras().GetDummyAura(46699))      // Requires No Ammo
                     {
                         ammoDisplayID = 5996;                   // normal arrow
                         ammoInventoryType = INVTYPE_AMMO;

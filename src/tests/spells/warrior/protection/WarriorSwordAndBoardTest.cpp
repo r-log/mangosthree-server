@@ -40,7 +40,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -58,7 +58,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -144,6 +144,6 @@ TEST(WarriorSwordAndBoard_PinTheRowContinuesAndAddsNothingOnABareUnit)
         SpellHandlerOutcome<void> outcome = registry.Dispatch<AuraApplyHook>(Warrior::SWORD_AND_BOARD_BUFF, ctx);
         CHECK(outcome.IsContinue());
         CHECK(!outcome.IsReturn());
-        CHECK(target.GetSpellAuraHolderMap().empty());
+        CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     }
 }

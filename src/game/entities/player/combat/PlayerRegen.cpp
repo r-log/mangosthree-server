@@ -79,11 +79,11 @@ void Player::RewardRage(uint32 damage, uint32 /*weaponSpeedHitFactor*/, bool att
 void Player::RegenerateAll(uint32 diff)
 {
     // Not in combat or they have regeneration
-    if (!IsInCombat() || HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT) ||
-            HasAuraType(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) || IsPolymorphed() || m_baseHealthRegen)
+    if (!IsInCombat() || Auras().HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT) ||
+            Auras().HasAuraType(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT) || Auras().IsPolymorphed() || m_baseHealthRegen)
     {
         RegenerateHealth(diff);
-        if (!IsInCombat() && !HasAuraType(SPELL_AURA_INTERRUPT_REGEN))
+        if (!IsInCombat() && !Auras().HasAuraType(SPELL_AURA_INTERRUPT_REGEN))
         {
             Regenerate(POWER_RAGE, diff);
             if (getClass() == CLASS_DEATH_KNIGHT)
@@ -160,7 +160,7 @@ void Player::Regenerate(Powers power, uint32 diff)
     {
         case POWER_MANA:
         {
-            if (HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
+            if (Auras().HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
             {
                 break;
             }
@@ -246,8 +246,8 @@ void Player::Regenerate(Powers power, uint32 diff)
     // Exist only for POWER_MANA, POWER_ENERGY, POWER_FOCUS auras
     if (power != POWER_MANA)
     {
-        AuraList const& ModPowerRegenPCTAuras = GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
-        for (AuraList::const_iterator i = ModPowerRegenPCTAuras.begin(); i != ModPowerRegenPCTAuras.end(); ++i)
+        UnitAuras::AuraList const& ModPowerRegenPCTAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
+        for (UnitAuras::AuraList::const_iterator i = ModPowerRegenPCTAuras.begin(); i != ModPowerRegenPCTAuras.end(); ++i)
             if ((*i)->GetModifier()->m_miscvalue == int32(power))
             {
                 addvalue *= ((*i)->GetModifier()->m_amount + 100) / 100.0f;
@@ -300,12 +300,12 @@ void Player::RegenerateHealth(uint32 diff)
     float addvalue = 0.0f;
 
     // polymorphed case
-    if (IsPolymorphed())
+    if (Auras().IsPolymorphed())
     {
         addvalue = (float)GetMaxHealth() / 3;
     }
     // normal regen case (maybe partly in combat case)
-    else if (!IsInCombat() || HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT))
+    else if (!IsInCombat() || Auras().HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT))
     {
         addvalue = HealthIncreaseRate;
         if (!IsInCombat())
@@ -319,17 +319,17 @@ void Player::RegenerateHealth(uint32 diff)
                 addvalue = 0.015f * GetMaxHealth() * addvalue;
             }
 
-            AuraList const& mModHealthRegenPct = GetAurasByType(SPELL_AURA_MOD_HEALTH_REGEN_PERCENT);
-            for (AuraList::const_iterator i = mModHealthRegenPct.begin(); i != mModHealthRegenPct.end(); ++i)
+            UnitAuras::AuraList const& mModHealthRegenPct = Auras().GetAurasByType(SPELL_AURA_MOD_HEALTH_REGEN_PERCENT);
+            for (UnitAuras::AuraList::const_iterator i = mModHealthRegenPct.begin(); i != mModHealthRegenPct.end(); ++i)
             {
                 addvalue *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
             }
 
-            addvalue += GetTotalAuraModifier(SPELL_AURA_MOD_REGEN) * 2.0f / 5.0f;
+            addvalue += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_REGEN) * 2.0f / 5.0f;
         }
-        else if (HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT))
+        else if (Auras().HasAuraType(SPELL_AURA_MOD_REGEN_DURING_COMBAT))
         {
-            addvalue *= GetTotalAuraModifier(SPELL_AURA_MOD_REGEN_DURING_COMBAT) / 100.0f;
+            addvalue *= Auras().GetTotalAuraModifier(SPELL_AURA_MOD_REGEN_DURING_COMBAT) / 100.0f;
         }
 
         if (!IsStandState())
@@ -339,7 +339,7 @@ void Player::RegenerateHealth(uint32 diff)
     }
 
     // always regeneration bonus (including combat)
-    addvalue += GetTotalAuraModifier(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT);
+    addvalue += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT);
 
     addvalue += m_baseHealthRegen / 2.5f;
 

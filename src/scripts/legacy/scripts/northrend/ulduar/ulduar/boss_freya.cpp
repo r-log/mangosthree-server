@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 #include <random>
 
 enum
@@ -336,7 +337,7 @@ struct boss_freya : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -372,7 +373,7 @@ struct boss_freya : public CreatureScript
                         }
 
                         // check aura stacks for achiev
-                        if (SpellAuraHolder* pNatureAura = m_creature->GetSpellAuraHolder(SPELL_ATTUNED_TO_NATURE))
+                        if (SpellAuraHolder* pNatureAura = m_creature->Auras().GetSpellAuraHolder(SPELL_ATTUNED_TO_NATURE))
                         {
                             if (pNatureAura && pNatureAura->GetStackAmount() >= MIN_ATTUNED_NATURE_STACKS)
                             {
@@ -607,7 +608,7 @@ struct boss_freya : public CreatureScript
                         return;
                     }
 
-                    if (pSpirit->HasAura(SPELL_FEIGN_DEATH) && pStormLasher->HasAura(SPELL_FEIGN_DEATH) && pSnapLasher->HasAura(SPELL_FEIGN_DEATH))
+                    if (pSpirit->Auras().HasAura(SPELL_FEIGN_DEATH) && pStormLasher->Auras().HasAura(SPELL_FEIGN_DEATH) && pSnapLasher->Auras().HasAura(SPELL_FEIGN_DEATH))
                     {
                         m_creature->DealDamage(pSpirit, pSpirit->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                         m_creature->DealDamage(pStormLasher, pStormLasher->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
@@ -816,8 +817,8 @@ struct three_nature_alliesAI : public ScriptedAI
 
             m_creature->SetHealth(1);
             m_creature->ClearComboPointHolders();
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
             m_creature->ClearAllReactives();
             m_creature->GetMotionMaster()->Clear();
@@ -835,7 +836,7 @@ struct three_nature_alliesAI : public ScriptedAI
         {
             m_bIsFakeDeath = false;
             DoResetThreat();
-            m_creature->RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
             m_creature->SetStandState(UNIT_STAND_STATE_STAND);
             m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
         }

@@ -53,7 +53,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -101,7 +101,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -109,7 +109,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -367,26 +367,26 @@ TEST(PriestInnerFocus_AFinishedCastOfASpellItTakesTakesInnerFocusOffItsCaster)
         // A caster without Inner Focus: his Flash Heal takes nothing and the steps after the hook run.
         AfterCastContext bare(priest, PriestRow(FLASH_HEAL), 0, &priest, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(FLASH_HEAL, bare).IsContinue());
-        CHECK(!priest.HasAura(INNER_FOCUS));
+        CHECK(!priest.Auras().HasAura(INNER_FOCUS));
 
         // With Inner Focus: a finished Heal, which its mods do not take, leaves it on him.
         OwnHolder(INNER_FOCUS, priest);
-        CHECK(priest.HasAura(INNER_FOCUS));
+        CHECK(priest.Auras().HasAura(INNER_FOCUS));
         AfterCastContext heal(priest, PriestRow(HEAL_SPELL), 0, &priest, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(FLASH_HEAL, heal).IsContinue());
-        CHECK(priest.HasAura(INNER_FOCUS));
+        CHECK(priest.Auras().HasAura(INNER_FOCUS));
 
         // A finished Flash Heal takes it off him.
         AfterCastContext flash(priest, PriestRow(FLASH_HEAL), 0, &priest, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(FLASH_HEAL, flash).IsContinue());
-        CHECK(!priest.HasAura(INNER_FOCUS));
+        CHECK(!priest.Auras().HasAura(INNER_FOCUS));
 
         // So does a finished Binding Heal, through the mask's second word.
         OwnHolder(INNER_FOCUS, priest);
         AfterCastContext binding(priest, PriestRow(BINDING_HEAL), 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(BINDING_HEAL, binding).IsContinue());
-        CHECK(!priest.HasAura(INNER_FOCUS));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(!priest.Auras().HasAura(INNER_FOCUS));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     ForgetInnerFocus();
 }
@@ -414,7 +414,7 @@ TEST(PriestInnerFocus_EachRankOfStrengthOfSoulGivesItsOwnImmunity)
         AuraApplyContext ctx(priest, &priest, SpellRow(focusRow, INNER_FOCUS), AuraHandle(holder), real);
         CHECK(registry.Dispatch<AuraApplyHook>(INNER_FOCUS, ctx).IsContinue());
     }
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PriestInnerFocus_OnlyHealGreaterHealAndFlashHealTriggerStrengthOfSoul)
@@ -567,7 +567,7 @@ TEST(PriestInnerFocus_StrengthOfSoulShortensWeakenedSoulByTheRanksSeconds)
         // A unit with no Weakened Soul: nothing to shorten.
         BareCreature unmarked;
         CHECK(SoulEffect(registry, priest, &unmarked, EFFECT_INDEX_0).IsContinue());
-        CHECK(unmarked.GetSpellAuraHolderMap().empty());
+        CHECK(unmarked.Auras().GetSpellAuraHolderMap().empty());
     }
     ForgetSoulRows();
 }
@@ -752,7 +752,7 @@ TEST(PriestInnerFocus_AGreaterHealInnerFocusEmpowersTakesItOffBeforeTheCut)
         CHECK_EQ(int(ThoughtProcOn(registry, priest, cooldowns, secondRank, EFFECT_INDEX_0, PriestRow(GREATER_HEAL),
                                    HELPFUL_HIT)),
                  int(SPELL_AURA_PROC_OK));
-        CHECK(!priest.HasAura(INNER_FOCUS));
+        CHECK(!priest.Auras().HasAura(INNER_FOCUS));
         CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5));
         REQUIRE(s_cuts.size() == 1u);
         CHECK_EQ(s_cuts[0].deltaMs, int32(-5000));
@@ -762,7 +762,7 @@ TEST(PriestInnerFocus_AGreaterHealInnerFocusEmpowersTakesItOffBeforeTheCut)
         CHECK_EQ(int(ThoughtProcOn(registry, priest, cooldowns, secondRank, EFFECT_INDEX_0, PriestRow(SMITE),
                                    HARMFUL_HIT)),
                  int(SPELL_AURA_PROC_OK));
-        CHECK(priest.HasAura(INNER_FOCUS));
+        CHECK(priest.Auras().HasAura(INNER_FOCUS));
 
         // So does a Greater Heal's hit while the store lacks Inner Focus, whose class masks then take nothing; the cut
         // still comes.
@@ -770,7 +770,7 @@ TEST(PriestInnerFocus_AGreaterHealInnerFocusEmpowersTakesItOffBeforeTheCut)
         CHECK_EQ(int(ThoughtProcOn(registry, priest, cooldowns, secondRank, EFFECT_INDEX_0, PriestRow(GREATER_HEAL),
                                    HELPFUL_HIT)),
                  int(SPELL_AURA_PROC_OK));
-        CHECK(priest.HasAura(INNER_FOCUS));
+        CHECK(priest.Auras().HasAura(INNER_FOCUS));
         CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 10));
         CHECK_EQ(s_cuts.size(), std::size_t(2));
     }

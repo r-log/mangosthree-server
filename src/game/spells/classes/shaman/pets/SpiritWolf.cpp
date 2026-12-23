@@ -28,6 +28,7 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PreHitHook.h"
@@ -64,7 +65,7 @@ namespace
             void TakeSnapshot(Unit& owner, Pet& wolf) override
             {
                 int32 glyphShare = 0;
-                if (SpellAuraHolder* glyph = owner.GetSpellAuraHolder(Shaman::GLYPH_OF_FERAL_SPIRIT))
+                if (SpellAuraHolder* glyph = owner.Auras().GetSpellAuraHolder(Shaman::GLYPH_OF_FERAL_SPIRIT))
                 {
                     glyphShare = AuraHandle(*glyph).Amount(EFFECT_INDEX_0);
                 }

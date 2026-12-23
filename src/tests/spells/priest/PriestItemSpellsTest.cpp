@@ -176,5 +176,5 @@ TEST(PriestItemSpells_TheRowsRefuseWhatTheirAurasDoNotTake)
     CHECK(DispatchProc(registry, owner, GREATER_HEAL_REFUND, EFFECT_INDEX_1, &hurt, NULL, 3999, 0).IsContinue());
     CHECK(DispatchProc(registry, owner, GREATER_HEAL_TIER_3, EFFECT_INDEX_1, NULL, NULL, 900, 15).IsContinue());
     CHECK(DispatchProc(registry, owner, PRIEST_T10_HEALER_2P, EFFECT_INDEX_1, NULL, NULL, 900, 15).IsContinue());
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 }

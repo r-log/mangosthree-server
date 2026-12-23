@@ -122,8 +122,8 @@ uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
     // The armor the attacker's own armor-ignoring auras on the victim leave (Colossus Smash, aura 345)
     bool const victimIsPlayer = pVictim->GetTypeId() == TYPEID_PLAYER;
     int32 summedBypass = 0;
-    Unit::AuraList const& bypassAuras = pVictim->GetAurasByType(SPELL_AURA_MOD_IGNORE_ARMOR_PCT);
-    for (Unit::AuraList::const_iterator itr = bypassAuras.begin(); itr != bypassAuras.end(); ++itr)
+    UnitAuras::AuraList const& bypassAuras = pVictim->Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ARMOR_PCT);
+    for (UnitAuras::AuraList::const_iterator itr = bypassAuras.begin(); itr != bypassAuras.end(); ++itr)
     {
         if ((*itr)->GetCasterGuid() == GetObjectGuid())
         {
@@ -132,7 +132,7 @@ uint32 Unit::CalcArmorReducedDamage(Unit* pVictim, const uint32 damage)
     }
     uint32 const victimArmor = Combat::ArmorAfterBypass(
         pVictim->GetArmor(), Combat::ArmorBypassPercent(summedBypass));
-    int32 const targetResistanceMod = GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL);
+    int32 const targetResistanceMod = Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL);
     bool const isPlayer = GetTypeId() == TYPEID_PLAYER;
     uint32 const victimLevel = pVictim->getLevel(); // read twice by the body
     uint32 const attackerLevel = getLevel(); // read twice by the body
@@ -155,7 +155,7 @@ int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 s
         penetration = casterPlayer->GetSpellPenetrationItemMod();
     }
     return EffectiveResistance(int32(victim.GetResistance(GetFirstSchoolInMask(SpellSchoolMask(schoolMask)))),
-                               caster.GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SpellSchoolMask(schoolMask)),
+                               caster.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SpellSchoolMask(schoolMask)),
                                penetration);
 }
 
@@ -232,7 +232,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
 
     // absorb without mana cost, the shields in the order a hit spends them: those Spells::AbsorbSpendOrder places
     // first, then every other in the order it was applied
-    AuraList const& vSchoolAbsorb = GetAurasByType(SPELL_AURA_SCHOOL_ABSORB);
+    UnitAuras::AuraList const& vSchoolAbsorb = Auras().GetAurasByType(SPELL_AURA_SCHOOL_ABSORB);
     std::vector<Aura*> spendOrder(vSchoolAbsorb.begin(), vSchoolAbsorb.end());
     if (spendOrder.size() > 1)
     {
@@ -467,7 +467,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // Each shield the hit used up leaves, its own holder alone (RemoveDepletedShield)
     if (existExpired)
     {
-        for (AuraList::const_iterator i = vSchoolAbsorb.begin(); i != vSchoolAbsorb.end();)
+        for (UnitAuras::AuraList::const_iterator i = vSchoolAbsorb.begin(); i != vSchoolAbsorb.end();)
         {
             if ((*i)->GetModifier()->m_amount <= 0)
             {
@@ -499,8 +499,8 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     }
 
     // absorb by mana cost
-    AuraList const& vManaShield = GetAurasByType(SPELL_AURA_MANA_SHIELD);
-    for (AuraList::const_iterator i = vManaShield.begin(), next; i != vManaShield.end() && RemainingDamage > 0; i = next)
+    UnitAuras::AuraList const& vManaShield = Auras().GetAurasByType(SPELL_AURA_MANA_SHIELD);
+    for (UnitAuras::AuraList::const_iterator i = vManaShield.begin(), next; i != vManaShield.end() && RemainingDamage > 0; i = next)
     {
         next = i; ++next;
 
@@ -560,8 +560,8 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
     // Incanter's Absorption, if have affective absorbing
     if (incanterAbsorption)
     {
-        Unit::AuraList const& auras = GetAurasByType(SPELL_AURA_DUMMY);
-        for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+        UnitAuras::AuraList const& auras = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+        for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
             SpellEntry const* itr_spellProto = (*itr)->GetSpellProto();
 
@@ -572,7 +572,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
                 int32 amount = int32(incanterAbsorption * (*itr)->GetModifier()->m_amount / 100);
 
                 // apply normalized part of already accumulated amount in aura
-                if (Aura* spdAura = GetAura(44413, EFFECT_INDEX_0))
+                if (Aura* spdAura = Auras().GetAura(44413, EFFECT_INDEX_0))
                 {
                     amount += spdAura->GetModifier()->m_amount * spdAura->GetAuraDuration() / spdAura->GetAuraMaxDuration();
                 }
@@ -590,8 +590,8 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
         // the holders that moved their cap's worth of damage to their caster in this blow, by spell and caster
         std::vector<std::pair<uint32, ObjectGuid> > capReached;
 
-        AuraList const& vSplitDamagePct = GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT);
-        for (AuraList::const_iterator i = vSplitDamagePct.begin(), next; i != vSplitDamagePct.end() && RemainingDamage >= 0; i = next)
+        UnitAuras::AuraList const& vSplitDamagePct = Auras().GetAurasByType(SPELL_AURA_SPLIT_DAMAGE_PCT);
+        for (UnitAuras::AuraList::const_iterator i = vSplitDamagePct.begin(), next; i != vSplitDamagePct.end() && RemainingDamage >= 0; i = next)
         {
             next = i; ++next;
 
@@ -641,9 +641,9 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
         for (std::vector<std::pair<uint32, ObjectGuid> >::const_iterator reached = capReached.begin();
              reached != capReached.end(); ++reached)
         {
-            if (SpellAuraHolder* holder = GetSpellAuraHolder(reached->first, reached->second))
+            if (SpellAuraHolder* holder = Auras().GetSpellAuraHolder(reached->first, reached->second))
             {
-                RemoveSpellAuraHolder(holder);
+                Auras().RemoveSpellAuraHolder(holder);
             }
         }
     }
@@ -678,7 +678,7 @@ void Unit::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolM
             {
                 preventing->SetInUse(true);
                 holder->SetInUse(true);
-                RemoveAurasDueToSpell(row->spellId);
+                Auras().RemoveAurasDueToSpell(row->spellId);
             }
             if (row->followUpSpell)
             {
@@ -796,8 +796,8 @@ void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
     bool existExpired = false;
 
     // absorb
-    AuraList const& vHealAbsorb = GetAurasByType(SPELL_AURA_HEAL_ABSORB);
-    for (AuraList::const_iterator i = vHealAbsorb.begin(); i != vHealAbsorb.end() && RemainingHeal > 0; ++i)
+    UnitAuras::AuraList const& vHealAbsorb = Auras().GetAurasByType(SPELL_AURA_HEAL_ABSORB);
+    for (UnitAuras::AuraList::const_iterator i = vHealAbsorb.begin(); i != vHealAbsorb.end() && RemainingHeal > 0; ++i)
     {
         Modifier* mod = (*i)->GetModifier();
 
@@ -836,11 +836,11 @@ void Unit::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
     // Remove all expired absorb auras
     if (existExpired)
     {
-        for (AuraList::const_iterator i = vHealAbsorb.begin(); i != vHealAbsorb.end();)
+        for (UnitAuras::AuraList::const_iterator i = vHealAbsorb.begin(); i != vHealAbsorb.end();)
         {
             if ((*i)->GetModifier()->m_amount <= 0)
             {
-                RemoveAurasDueToSpell((*i)->GetId(), NULL, AURA_REMOVE_BY_SHIELD_BREAK);
+                Auras().RemoveAurasDueToSpell((*i)->GetId(), NULL, AURA_REMOVE_BY_SHIELD_BREAK);
                 i = vHealAbsorb.begin();
             }
             else
@@ -1083,8 +1083,8 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss)
 uint32 Unit::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageSchoolMask, SpellEntry const* spellInfo /*= NULL*/)
 {
     float absorb_affected_rate = 1.0f;
-    Unit::AuraList const& ignoreAbsorbSchool = GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_SCHOOL);
-    for (Unit::AuraList::const_iterator i = ignoreAbsorbSchool.begin(); i != ignoreAbsorbSchool.end(); ++i)
+    UnitAuras::AuraList const& ignoreAbsorbSchool = Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_SCHOOL);
+    for (UnitAuras::AuraList::const_iterator i = ignoreAbsorbSchool.begin(); i != ignoreAbsorbSchool.end(); ++i)
         if ((*i)->GetMiscValue() & damageSchoolMask)
         {
             absorb_affected_rate *= (100.0f - (*i)->GetModifier()->m_amount) / 100.0f;
@@ -1092,8 +1092,8 @@ uint32 Unit::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageScho
 
     if (spellInfo)
     {
-        Unit::AuraList const& ignoreAbsorbForSpell = GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_FOR_SPELL);
-        for (Unit::AuraList::const_iterator citr = ignoreAbsorbForSpell.begin(); citr != ignoreAbsorbForSpell.end(); ++citr)
+        UnitAuras::AuraList const& ignoreAbsorbForSpell = Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_ABSORB_FOR_SPELL);
+        for (UnitAuras::AuraList::const_iterator citr = ignoreAbsorbForSpell.begin(); citr != ignoreAbsorbForSpell.end(); ++citr)
             if ((*citr)->isAffectedOnSpell(spellInfo))
             {
                 absorb_affected_rate *= (100.0f - (*citr)->GetModifier()->m_amount) / 100.0f;
@@ -1106,8 +1106,8 @@ uint32 Unit::CalcNotIgnoreAbsorbDamage(uint32 damage, SpellSchoolMask damageScho
 uint32 Unit::CalcNotIgnoreDamageReduction(uint32 damage, SpellSchoolMask damageSchoolMask)
 {
     float absorb_affected_rate = 1.0f;
-    Unit::AuraList const& ignoreAbsorb = GetAurasByType(SPELL_AURA_MOD_IGNORE_DAMAGE_REDUCTION_SCHOOL);
-    for (Unit::AuraList::const_iterator i = ignoreAbsorb.begin(); i != ignoreAbsorb.end(); ++i)
+    UnitAuras::AuraList const& ignoreAbsorb = Auras().GetAurasByType(SPELL_AURA_MOD_IGNORE_DAMAGE_REDUCTION_SCHOOL);
+    for (UnitAuras::AuraList::const_iterator i = ignoreAbsorb.begin(); i != ignoreAbsorb.end(); ++i)
         if ((*i)->GetMiscValue() & damageSchoolMask)
         {
             absorb_affected_rate *= (100.0f - (*i)->GetModifier()->m_amount) / 100.0f;
@@ -1167,9 +1167,9 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     {
         if (damagetype != SELF_DAMAGE_ROGUE_FALL)
         {
-            RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+            Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
         }
-        RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
 
         if (victimPlayer && !pVictim->IsStandState() && !pVictim->Blocked(Motion::ReasonStunned))
         {
@@ -1186,7 +1186,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     // here with no immunity check (a lava tick, the fall into the void), and a lethal one would find the talent again
     // and cast the form anew, ending it at once. The form's own end still kills him: 27827 has left him by then, and
     // the spirit aura's own damage passes in any case.
-    if (victimPlayer && pVictim->HasAura(SPIRIT_OF_REDEMPTION_FORM) &&
+    if (victimPlayer && pVictim->Auras().HasAura(SPIRIT_OF_REDEMPTION_FORM) &&
         !(spellProto && spellProto->ID == SPIRIT_OF_REDEMPTION_SPIRIT))
     {
         return 0;
@@ -1230,8 +1230,8 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
     }
 
     // share damage by auras
-    AuraList const& vShareDamageAuras = pVictim->GetAurasByType(SPELL_AURA_SHARE_DAMAGE_PCT);
-    for (AuraList::const_iterator itr = vShareDamageAuras.begin(); itr != vShareDamageAuras.end(); ++itr)
+    UnitAuras::AuraList const& vShareDamageAuras = pVictim->Auras().GetAurasByType(SPELL_AURA_SHARE_DAMAGE_PCT);
+    for (UnitAuras::AuraList::const_iterator itr = vShareDamageAuras.begin(); itr != vShareDamageAuras.end(); ++itr)
     {
         if (!spellProto)
         {
@@ -1334,7 +1334,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
         if (!damageFromSpiritOfRedemtionTalent &&           // not called from SPELL_AURA_SPIRIT_OF_REDEMPTION
             victimPlayer && pVictim->getClass() == CLASS_PRIEST)
         {
-            spiritOfRedemtionTalentReady = pVictim->GetAura(SPIRIT_OF_REDEMPTION_TALENT, EFFECT_INDEX_0);
+            spiritOfRedemtionTalentReady = pVictim->Auras().GetAura(SPIRIT_OF_REDEMPTION_TALENT, EFFECT_INDEX_0);
         }
 
         /*
@@ -1343,7 +1343,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
         // call kill spell proc event (before real die and combat stop to triggering auras removed at death/combat stop)
         if (player_tap && player_tap != pVictim)
         {
-            player_tap->ProcDamageAndSpell(pVictim, PROC_FLAG_KILL, PROC_FLAG_KILLED, PROC_EX_NONE, 0);
+            player_tap->Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_KILL, PROC_FLAG_KILLED, PROC_EX_NONE, 0);
 
             PartyKillLogFact partyKill;
             partyKill.killer = player_tap->GetObjectGuid();
@@ -1353,7 +1353,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
         }
         else if (GetTypeId() == TYPEID_UNIT && this != pVictim)
         {
-            ProcDamageAndSpell(pVictim, PROC_FLAG_KILL, PROC_FLAG_KILLED, PROC_EX_NONE, 0);
+            Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_KILL, PROC_FLAG_KILLED, PROC_EX_NONE, 0);
         }
 
         // Reward player, his pets, and group/raid members
@@ -1389,7 +1389,7 @@ uint32 Unit::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* cleanDa
             }
 
             // Remove all expected to remove at death auras (most important negative case like DoT or periodic triggers)
-            pVictim->RemoveAllAurasOnDeath();
+            pVictim->Auras().RemoveAllAurasOnDeath();
 
             // restore for use at real death
             pVictim->SetUInt32Value(PLAYER_SELF_RES_SPELL, ressSpellId);

@@ -144,7 +144,7 @@ namespace Harness
                 {
                     SealsOff(*p);
                     reads["seal"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
-                    camel->RemoveAurasDueToSpell(kCensure);
+                    camel->Auras().RemoveAurasDueToSpell(kCensure);
                     m_rec.Note("he enters Seal of Truth: " + std::string(Word(reads["seal"] != 0)) +
                                "; the main hand held to " + U(HoldWeaponDamage(*p)));
                     return;
@@ -248,8 +248,8 @@ namespace Harness
             void Attack(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 camel.SetHealth(camel.GetMaxHealth());
-                camel.ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-                camel.RemoveAurasDueToSpell(kHolyWrath);
+                camel.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+                camel.Auras().RemoveAurasDueToSpell(kHolyWrath);
                 HoldWeaponDamage(p);
                 reads["cast"] = 1;
                 switch (k)
@@ -267,7 +267,7 @@ namespace Harness
                         break;
                     case kHammerStep:
                         camel.SetHealth(camel.GetMaxHealth() / 10);
-                        camel.ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                        camel.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         CastKit(p, camel, k, kHammerOfWrath, reads);
                         break;
                     case kExorcismStep:

@@ -39,6 +39,8 @@
 #include "session/packets/entities/TaxiPackets.h"
 #include "maps/Map.h"
 #include "entities/player/world/PlayerTaxi.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Sends whether the nearest taxi node for a flight master is known to the player.
@@ -112,7 +114,7 @@ void WorldSession::SendDoFlight(uint32 mountDisplayId, std::vector<uint32> const
     // remove fake death
     if (GetPlayer()->IsFeigningDeath())
     {
-        GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     while (GetPlayer()->GetMotionMaster()->IsOnTaxi())

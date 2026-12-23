@@ -307,9 +307,9 @@ namespace Harness
             void ReadBerserker(Player& p, Creature& camel)
             {
                 EnrageBy(p, kBerserkerRage);
-                m_berserkerHeld = p.HasAura(kBerserkerRage, EFFECT_INDEX_0);
+                m_berserkerHeld = p.Auras().HasAura(kBerserkerRage, EFFECT_INDEX_0);
                 m_berserker = RageAfterBlow(p, camel, kBlows[1]);
-                p.RemoveAurasDueToSpell(kBerserkerRage);
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
                 m_rec.Note(std::string("Berserker Rage ") + (m_berserkerHeld ? "held" : "not held") +
                            ": his rage after the blow of " + U(kBlows[1]) + " " + std::to_string(m_berserker) +
                            " tenths");
@@ -334,7 +334,7 @@ namespace Harness
                 m_absorbed = swing.rageAfter;
                 m_size = swing.absorbed;
                 int64 const lost = shield - ShieldAmount(p);
-                p.RemoveAurasDueToSpell(kShield);
+                p.Auras().RemoveAurasDueToSpell(kShield);
                 m_rec.Note("Power Word: Shield " + std::to_string(shield) + " on him, the Camel's swing pinned to " +
                            std::to_string(pinned) + ": the log shows " + std::to_string(swing.absorbed) +
                            " absorbed and " + std::to_string(swing.damage) + " taken, the shield lost " +
@@ -373,7 +373,7 @@ namespace Harness
             /// none.
             static int64 ShieldAmount(Player& p)
             {
-                Aura const* shield = p.GetAura(kShield, EFFECT_INDEX_0);
+                Aura const* shield = p.Auras().GetAura(kShield, EFFECT_INDEX_0);
                 return shield ? int64(shield->GetModifier()->m_amount) : 0;
             }
 

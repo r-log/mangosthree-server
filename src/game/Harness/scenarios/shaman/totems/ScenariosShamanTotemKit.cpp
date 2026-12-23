@@ -482,7 +482,7 @@ namespace Harness
                 }
                 if (drop.spell == 2484 && camel)
                 {
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kEarthbindSlow);
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kEarthbindSlow);
                     reads["ebHolds"] = holder ? 1 : 0;
                     reads["ebMax"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     reads["ebRate"] = int64(std::lround(camel->GetSpeedRate(MOVE_RUN) * 1000000.0f));

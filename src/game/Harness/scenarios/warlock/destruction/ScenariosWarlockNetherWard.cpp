@@ -183,7 +183,7 @@ namespace Harness
                 }
                 else if (k == kLoseStep)
                 {
-                    p->RemoveAurasDueToSpell(kNetherWardTalent);
+                    p->Auras().RemoveAurasDueToSpell(kNetherWardTalent);
                     m_rec.Note("his " + U(kNetherWardTalent) + " taken off by call: " + HolderOf(p, kNetherWardTalent));
                 }
                 else if (k == kRelearnStep)

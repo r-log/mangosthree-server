@@ -140,9 +140,9 @@ namespace Harness
                 uint32 const phase = cdPhase ? 0 : k / (1 + kSwings);
                 if (k % (1 + kSwings) == 0 || k == kCdFirst)
                 {
-                    p->RemoveAurasDueToSpell(kRanks[0]);
-                    p->RemoveAurasDueToSpell(kRanks[1]);
-                    p->RemoveAurasDueToSpell(kWaterShield);
+                    p->Auras().RemoveAurasDueToSpell(kRanks[0]);
+                    p->Auras().RemoveAurasDueToSpell(kRanks[1]);
+                    p->Auras().RemoveAurasDueToSpell(kWaterShield);
                     uint32 const rank = kRanks[phase];
                     if (rank)
                     {
@@ -303,7 +303,7 @@ namespace Harness
             /// The charges of the holder of `spell` on `unit`; 0 for none.
             static int64 ChargesOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 

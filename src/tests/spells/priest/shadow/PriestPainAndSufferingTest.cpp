@@ -131,7 +131,7 @@ TEST(PriestPainAndSuffering_NoTargetOrNoPainOfTheCastersEndsTheEffectAndChangesN
     SpellAuraHolder* foreign = PainHolder(SHADOW_WORD_PAIN, other, target, 4000);
     CHECK(Effect(registry, priest, &target).IsReturn());
     CHECK_EQ(foreign->GetAuraDuration(), int32(4000));
-    target.GetSpellAuraHolderMap().clear();
+    target.Auras().GetSpellAuraHolderMap().clear();
     delete foreign;
     s_pain.Forget(SHADOW_WORD_PAIN);
 }
@@ -155,7 +155,7 @@ TEST(PriestPainAndSuffering_TheCastersShadowWordPainTakesItsWholeCurrentDuration
         // The spell's own duration is 18000: only ResetDuration answers the holder's 15000.
         CHECK_EQ(CalculateSpellDuration(sSpellStore.LookupEntry(SHADOW_WORD_PAIN), &priest), int32(18000));
 
-        target.GetSpellAuraHolderMap().clear();
+        target.Auras().GetSpellAuraHolderMap().clear();
         delete own;
     }
     {
@@ -165,7 +165,7 @@ TEST(PriestPainAndSuffering_TheCastersShadowWordPainTakesItsWholeCurrentDuration
         SpellAuraHolder* creatures = PainHolder(SHADOW_WORD_PAIN_CREATURES, priest, target, 2500);
         CHECK(Effect(registry, priest, &target).IsReturn());
         CHECK_EQ(creatures->GetAuraDuration(), int32(15000));
-        target.GetSpellAuraHolderMap().clear();
+        target.Auras().GetSpellAuraHolderMap().clear();
         delete creatures;
     }
     ForgetDuration(s_pain, SHADOW_WORD_PAIN);

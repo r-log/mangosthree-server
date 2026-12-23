@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "magtheridons_lair.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -142,7 +143,7 @@ struct boss_magtheridon : public CreatureScript
             DoScriptText(EMOTE_FREED, m_creature);
             DoScriptText(urand(0, 1) ? SAY_AGGRO_1 : SAY_AGGRO_2, m_creature);
 
-            m_creature->RemoveAurasDueToSpell(SPELL_SHADOW_CAGE_DUMMY);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_SHADOW_CAGE_DUMMY);
         }
 
         void KilledUnit(Unit* /*pVictim*/) override
@@ -531,7 +532,7 @@ struct go_manticron_cube : public GameObjectScript
     bool OnUse(Player* pPlayer, GameObject* pGo) override
     {
         // if exhausted or already channeling return
-        if (pPlayer->HasAura(SPELL_MIND_EXHAUSTION) || pPlayer->HasAura(SPELL_SHADOW_GRASP))
+        if (pPlayer->Auras().HasAura(SPELL_MIND_EXHAUSTION) || pPlayer->Auras().HasAura(SPELL_SHADOW_GRASP))
         {
             return true;
         }

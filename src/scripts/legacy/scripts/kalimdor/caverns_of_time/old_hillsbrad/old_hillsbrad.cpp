@@ -41,6 +41,7 @@ EndContentData */
 #include "old_hillsbrad.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_erozion
@@ -1331,9 +1332,9 @@ struct npc_taretha : public CreatureScript
                     }
                     if (Creature* pThrall = m_pInstance->GetSingleCreatureFromStorage(NPC_THRALL))
                     {
-                        pThrall->RemoveAurasDueToSpell(SPELL_MEMORY_WIPE);
+                        pThrall->Auras().RemoveAurasDueToSpell(SPELL_MEMORY_WIPE);
                     }
-                    m_creature->RemoveAurasDueToSpell(SPELL_MEMORY_WIPE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_MEMORY_WIPE);
                     break;
                 case NPC_THRALL:
                     if (Creature* pThrall = m_pInstance->GetSingleCreatureFromStorage(NPC_THRALL))
@@ -1371,7 +1372,7 @@ struct npc_taretha : public CreatureScript
                 // Start epilogue
                 if (m_pInstance->GetData(TYPE_EPOCH) == DONE && m_pInstance->GetData(TYPE_THRALL_EVENT) != DONE)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_SHADOW_PRISON);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SHADOW_PRISON);
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     m_creature->SetStandState(UNIT_STAND_STATE_STAND);
 

@@ -35,6 +35,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -99,9 +100,9 @@ namespace
     /// Focus off at its hit (TrainOfThoughtProc), and finds none here.
     SpellHandlerOutcome<void> InnerFocusTaken(AfterCastContext& ctx)
     {
-        if (ctx.caster.HasAura(INNER_FOCUS) && Priest::InnerFocusTakes(ctx.spell))
+        if (ctx.caster.Auras().HasAura(INNER_FOCUS) && Priest::InnerFocusTakes(ctx.spell))
         {
-            ctx.caster.RemoveAurasDueToSpell(INNER_FOCUS);
+            ctx.caster.Auras().RemoveAurasDueToSpell(INNER_FOCUS);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -149,7 +150,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 const cut = Priest::WeakenedSoulCut(EffectValue(Priest::StrengthOfSoulRank(ctx.caster), EFFECT_INDEX_0));
-        SpellAuraHolder* soul = ctx.target->GetSpellAuraHolder(WEAKENED_SOUL);
+        SpellAuraHolder* soul = ctx.target->Auras().GetSpellAuraHolder(WEAKENED_SOUL);
         if (cut > 0 && soul)
         {
             AuraHandle(*soul).Shorten(cut);
@@ -188,9 +189,9 @@ namespace
                                                     EffectValue(TRAIN_OF_THOUGHT_RANKS[0], EFFECT_INDEX_1));
         if (cut > 0)
         {
-            if (cooldown == INNER_FOCUS && ctx.caster.HasAura(INNER_FOCUS) && Priest::InnerFocusTakes(*ctx.procSpell))
+            if (cooldown == INNER_FOCUS && ctx.caster.Auras().HasAura(INNER_FOCUS) && Priest::InnerFocusTakes(*ctx.procSpell))
             {
-                ctx.caster.RemoveAurasDueToSpell(INNER_FOCUS);
+                ctx.caster.Auras().RemoveAurasDueToSpell(INNER_FOCUS);
             }
             ctx.ShortenCooldown(cooldown, uint32(cut));
         }
@@ -240,11 +241,11 @@ uint32 Priest::StrengthOfSoulImmunity(uint32 rankSpellId)
 
 uint32 Priest::StrengthOfSoulRank(Unit const& priest)
 {
-    if (priest.HasAura(STRENGTH_OF_SOUL_RANKS[1]))
+    if (priest.Auras().HasAura(STRENGTH_OF_SOUL_RANKS[1]))
     {
         return STRENGTH_OF_SOUL_RANKS[1];
     }
-    return priest.HasAura(STRENGTH_OF_SOUL_RANKS[0]) ? STRENGTH_OF_SOUL_RANKS[0] : 0;
+    return priest.Auras().HasAura(STRENGTH_OF_SOUL_RANKS[0]) ? STRENGTH_OF_SOUL_RANKS[0] : 0;
 }
 
 bool Priest::StrengthOfSoulFrom(uint32 spellId)

@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -65,7 +66,7 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
         }
-        SpellAuraHolder* renew = ctx.victim ? ctx.victim->GetSpellAuraHolder(RENEW, ctx.caster.GetObjectGuid()) : NULL;
+        SpellAuraHolder* renew = ctx.victim ? ctx.victim->Auras().GetSpellAuraHolder(RENEW, ctx.caster.GetObjectGuid()) : NULL;
         if (!renew)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);

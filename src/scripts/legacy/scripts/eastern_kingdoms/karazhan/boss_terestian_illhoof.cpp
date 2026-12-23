@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -144,7 +145,7 @@ struct boss_terestian_illhoof : public CreatureScript
                     }
                     break;
                 case NPC_KILREK:
-                    m_creature->RemoveAurasDueToSpell(SPELL_BROKEN_PACT);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_BROKEN_PACT);
                     pSummoned->SetInCombatWithZone();
                     break;
                 case NPC_DEMONCHAINS:
@@ -164,7 +165,7 @@ struct boss_terestian_illhoof : public CreatureScript
                 case NPC_DEMONCHAINS:
                     if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_sacrificeGuid))
                     {
-                        pPlayer->RemoveAurasDueToSpell(SPELL_SACRIFICE);
+                        pPlayer->Auras().RemoveAurasDueToSpell(SPELL_SACRIFICE);
                     }
                     break;
             }
@@ -291,7 +292,7 @@ struct npc_fiendish_portal : public CreatureScript
 
         void JustSummoned(Creature* pSummoned) override
         {
-            pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FIRE, true);
+            pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FIRE, true);
             pSummoned->SetInCombatWithZone();
         }
 

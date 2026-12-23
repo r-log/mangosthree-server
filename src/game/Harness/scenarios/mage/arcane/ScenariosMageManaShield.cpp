@@ -154,8 +154,8 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
             if (Item* gem = GiveItem(&p, kManaGem))
@@ -171,8 +171,8 @@ namespace Harness
                 }
             }
             GiveItem(&p, kEnergyCloak);
-            m_rec.Note("his " + U(kIncanters) + (p.HasAura(kIncanters) ? " on him" : " not on him") + ", " + U(kImprovedManaGem) +
-                       (p.HasAura(kImprovedManaGem) ? " on him" : " not on him") + "; maximum mana " + U(p.GetMaxPower(POWER_MANA)));
+            m_rec.Note("his " + U(kIncanters) + (p.Auras().HasAura(kIncanters) ? " on him" : " not on him") + ", " + U(kImprovedManaGem) +
+                       (p.Auras().HasAura(kImprovedManaGem) ? " on him" : " not on him") + "; maximum mana " + U(p.GetMaxPower(POWER_MANA)));
         }
 
         std::vector<Step> Steps() const override
@@ -253,10 +253,10 @@ namespace Harness
                 m_rec.Note("right after the step acts: the Camels' distances from him in hundredths of a yard: " + text);
                 return;
             }
-            SpellAuraHolder* buff = p->GetSpellAuraHolder(kBuff);
-            Aura const* buffAura = p->GetAura(kBuff, EFFECT_INDEX_0);
-            Aura const* gemDamage = p->GetAura(kGemBuff, EFFECT_INDEX_0);
-            Aura const* gemHealing = p->GetAura(kGemBuff, EFFECT_INDEX_1);
+            SpellAuraHolder* buff = p->Auras().GetSpellAuraHolder(kBuff);
+            Aura const* buffAura = p->Auras().GetAura(kBuff, EFFECT_INDEX_0);
+            Aura const* gemDamage = p->Auras().GetAura(kGemBuff, EFFECT_INDEX_0);
+            Aura const* gemHealing = p->Auras().GetAura(kGemBuff, EFFECT_INDEX_1);
             reads["buff"] = buffAura ? int64(buffAura->GetModifier()->m_amount) : 0;
             reads["left"] = buff ? int64(buff->GetAuraDuration()) : -1;
             reads["full"] = buff ? int64(buff->GetAuraMaxDuration()) : -1;
@@ -422,8 +422,8 @@ namespace Harness
             }
             for (uint32 spell : off)
             {
-                const bool held = p->HasAura(spell);
-                p->RemoveAurasDueToSpell(spell);
+                const bool held = p->Auras().HasAura(spell);
+                p->Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off by call" : " was not on him"));
             }
             if (k == kSettleStep || k == kCloakWait)

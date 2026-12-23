@@ -138,7 +138,7 @@ namespace Harness
                         Unit* const unit = Get(st.targets[camelIndex]);
                         if (unit)
                         {
-                            unit->RemoveAurasByCasterSpell(kCorruption, own);
+                            unit->Auras().RemoveAurasByCasterSpell(kCorruption, own);
                         }
                     }
                     StageShards(*p, 2);
@@ -298,7 +298,7 @@ namespace Harness
                 }
                 if (k == kSecond)
                 {
-                    camel->RemoveAurasDueToSpell(kSeed);
+                    camel->Auras().RemoveAurasDueToSpell(kSeed);
                     p->ApplySpellPowerBonus(kMoreSpellPower, true);
                     m_rec.Note("the Seed taken off; " + std::to_string(kMoreSpellPower) + " spell power put on him by call");
                 }

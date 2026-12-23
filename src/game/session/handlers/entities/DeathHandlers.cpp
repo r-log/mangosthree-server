@@ -37,6 +37,8 @@
 #include "maps/GridMap.h"
 #include "session/WorldSession.h"
 #include "pvp/battleground/BattleGround.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 void DeathHandlers::HandleRepopRequest(WorldSession& session, WorldPacket& recv_data)
 {
@@ -49,7 +51,7 @@ void DeathHandlers::HandleRepopRequest(WorldSession& session, WorldPacket& recv_
         return;
     }
 
-    if (session.GetPlayer()->HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
+    if (session.GetPlayer()->Auras().HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
     {
         return;
     }

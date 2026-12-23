@@ -46,6 +46,8 @@
 #include "pvp/battleground/BattleGround.h"                                   // SPELL_AURA_PLAYER_INACTIVE (a spell id)
 #include "HonorMgr.h"
 #include "entities/player/ClientCallbacks.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -106,18 +108,18 @@ namespace
 
         in.owner.inArena = player->InArena();
         in.owner.bgTeam = player->GetBGTeam();
-        in.owner.inactive = player->GetDummyAura(SPELL_AURA_PLAYER_INACTIVE) != NULL;
+        in.owner.inactive = player->Auras().GetDummyAura(SPELL_AURA_PLAYER_INACTIVE) != NULL;
         in.owner.team = player->GetTeam();
         in.owner.level = player->getLevel();
         in.owner.grayLevel = MaNGOS::XP::GetGrayLevel(player->getLevel());
-        in.owner.honorGainModifier = player->GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HONOR_GAIN);
+        in.owner.honorGainModifier = player->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HONOR_GAIN);
 
         in.victim.present = uVictim != NULL;
         if (uVictim)
         {
             in.victim.isOwner = uVictim == player;
             in.victim.isPlayer = uVictim->GetTypeId() == TYPEID_PLAYER;
-            in.victim.noPvpCredit = uVictim->HasAuraType(SPELL_AURA_NO_PVP_CREDIT);
+            in.victim.noPvpCredit = uVictim->Auras().HasAuraType(SPELL_AURA_NO_PVP_CREDIT);
             in.victim.guid = uVictim->GetObjectGuid();
 
             if (Player* pVictim = uVictim->ToPlayer())

@@ -217,7 +217,7 @@ namespace Harness
                     case kStageStep:
                         reads["held"] = Holds(p, kBastion);
                         reads["buffBefore"] = Holds(p, kEnrage);
-                        reads["crit"] = int64(p->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE));
+                        reads["crit"] = int64(p->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE));
                         m_rec.Note("his Bastion of Defense " + U(kBastion) + ": " + HolderOf(p, kBastion) + "; the sum of the critical chances "
                                    "against him (aura 187) " + std::to_string(reads["crit"]) + "; his " + U(kEnrage) + " held: " +
                                    std::to_string(reads["buffBefore"]));
@@ -313,7 +313,7 @@ namespace Harness
             void SwingAtHim(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 HoldInCombat(p, camel);
-                p.RemoveAurasDueToSpell(kEnrage);
+                p.Auras().RemoveAurasDueToSpell(kEnrage);
                 p.SetHealth(p.GetMaxHealth());
                 DropForced();
                 DropForcedProcs();
@@ -347,7 +347,7 @@ namespace Harness
             void UnderRegeneration(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 HoldInCombat(p, camel);
-                p.RemoveAurasDueToSpell(kEnrage);
+                p.Auras().RemoveAurasDueToSpell(kEnrage);
                 reads["state"] = EnrageBy(p, kBerserkerRage) ? 1 : 0;
                 ReadyAgain(p, kEnragedRegeneration);
                 SetRage(p, 1000);

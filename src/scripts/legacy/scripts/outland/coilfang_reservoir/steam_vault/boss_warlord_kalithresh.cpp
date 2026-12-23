@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "steam_vault.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -181,7 +182,7 @@ struct boss_warlord_kalithresh : public CreatureScript
                 if (m_uiRageTimer <= uiDiff)
                 {
                     // If the boss already has the rage aura we don't have to do this again
-                    if (m_creature->HasAura(SPELL_WARLORDS_RAGE_AURA))
+                    if (m_creature->Auras().HasAura(SPELL_WARLORDS_RAGE_AURA))
                     {
                         m_uiRageTimer = 0;
                         return;

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "draktharon_keep.h"
+#include "entities/unit/UnitAuras.h"
 
 struct NovosCrystalInfo
 {
@@ -305,7 +306,7 @@ struct is_draktharon_keep : public InstanceScript
                             Creature* pDummy = instance->GetCreature(m_aNovosCrystalInfo[i].m_channelGuid);
                             // Return the nearest 'unused' crystal dummy
                             // unused means, that the crystal was not already used, and the dummy-npc doesn't have the aura that will trigger the use on remove
-                            if (pDummy && !m_aNovosCrystalInfo[i].m_bWasUsed && (!pTarget || pCrystalHandler->Where().IsNearer(pDummy->Where(), pTarget->Where())) && !pDummy->HasAura(aCrystalHandlerDeathSpells[i]))
+                            if (pDummy && !m_aNovosCrystalInfo[i].m_bWasUsed && (!pTarget || pCrystalHandler->Where().IsNearer(pDummy->Where(), pTarget->Where())) && !pDummy->Auras().HasAura(aCrystalHandlerDeathSpells[i]))
                             {
                                 pTarget = pDummy;
                                 m_uiNovosCrystalIndex = i;

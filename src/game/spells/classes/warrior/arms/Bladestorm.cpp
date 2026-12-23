@@ -25,6 +25,8 @@
 
 #include "spells/classes/warrior/arms/Bladestorm.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellAuraDefines.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 
@@ -34,7 +36,7 @@ namespace
     /// his next update, and the tick casts no whirlwind; any other tick casts it as the data says.
     SpellHandlerOutcome<void> BladestormTick(PeriodicTickContext& ctx)
     {
-        if (!Warrior::BladestormTickEnds(ctx.effIndex, ctx.target.HasAuraType(SPELL_AURA_MOD_DISARM)))
+        if (!Warrior::BladestormTickEnds(ctx.effIndex, ctx.target.Auras().HasAuraType(SPELL_AURA_MOD_DISARM)))
         {
             return SpellHandlerOutcome<void>::Continue();
         }

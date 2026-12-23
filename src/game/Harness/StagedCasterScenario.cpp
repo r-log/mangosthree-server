@@ -254,7 +254,7 @@ namespace Harness
                                 SpellEffectIndex(i));
             }
         }
-        if (unit->AddSpellAuraHolder(holder))
+        if (unit->Auras().AddSpellAuraHolder(holder))
         {
             holder->SetState(SPELLAURAHOLDER_STATE_READY);
         }
@@ -263,7 +263,7 @@ namespace Harness
     void StagedCasterScenario::PutReadyAura(Unit* unit, uint32 spell, int32 durationMs, Unit* caster)
     {
         PutAura(unit, spell, caster);
-        if (SpellAuraHolder* holder = unit->GetSpellAuraHolder(spell))
+        if (SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(spell))
         {
             holder->SetAuraMaxDuration(durationMs);
             holder->SetAuraDuration(durationMs);
@@ -634,7 +634,7 @@ namespace Harness
 
     int32 StagedCasterScenario::HolderDuration(Unit* unit, uint32 spell)
     {
-        SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+        SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
         return holder ? holder->GetAuraMaxDuration() : -1;
     }
 
@@ -713,7 +713,7 @@ namespace Harness
         for (uint32 camel = 0; camel < st.targets.size(); ++camel)
         {
             Creature* other = camel == st.steps[k].target ? NULL : Get(st.targets[camel]);
-            if (SpellAuraHolder* holder = other ? other->GetSpellAuraHolder(st.steps[k].spell, p->GetObjectGuid()) : NULL)
+            if (SpellAuraHolder* holder = other ? other->Auras().GetSpellAuraHolder(st.steps[k].spell, p->GetObjectGuid()) : NULL)
             {
                 holder->SetInUse(true);
                 held.push_back(std::make_pair(camel, holder));
@@ -771,7 +771,7 @@ namespace Harness
             m_rec.Open(name + "+tick");
             return;
         }
-        seen.targetFrozen = target->IsFrozen();
+        seen.targetFrozen = target->Auras().IsFrozen();
         if (const uint32 watched = Watched())
         {
             seen.watchedBefore = HolderOf(WatchedOnTarget() ? static_cast<Unit*>(target) : static_cast<Unit*>(p), watched);
@@ -789,11 +789,11 @@ namespace Harness
                        U(seen.healthBefore) + (step.mode == AURA_REMOVE_BY_DISPEL ? "; dispelled" : "; removed"));
             if (step.mode == AURA_REMOVE_BY_DISPEL)
             {
-                target->RemoveAuraHolderDueToSpellByDispel(step.spell, 1, p->GetObjectGuid(), target);
+                target->Auras().RemoveAuraHolderDueToSpellByDispel(step.spell, 1, p->GetObjectGuid(), target);
             }
             else
             {
-                target->RemoveAurasDueToSpell(step.spell);
+                target->Auras().RemoveAurasDueToSpell(step.spell);
             }
         }
         else if (step.swing)
@@ -845,14 +845,14 @@ namespace Harness
         else if (step.selfRemoval)
         {
             m_rec.Note("his " + U(step.spell) + ": " + HolderOf(p, step.spell) + "; cancelled as the client's right-click does");
-            p->RemoveAurasDueToSpellByCancel(step.spell);
+            p->Auras().RemoveAurasDueToSpellByCancel(step.spell);
         }
         else if (step.healthPct)
         {
             seen.healthBefore = target->GetHealth();
             target->SetHealth(target->GetMaxHealth() * step.healthPct / 100);
             m_rec.Note("the Camel's health " + U(seen.healthBefore) + " set to " + U(step.healthPct) + "% of " + U(target->GetMaxHealth()) +
-                       ": " + U(target->GetHealth()) + (target->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT) ? ", under 35%" : ""));
+                       ": " + U(target->GetHealth()) + (target->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT) ? ", under 35%" : ""));
         }
         else if (step.petCast)
         {
@@ -866,7 +866,7 @@ namespace Harness
             }
             if (const uint32 casterAura = CasterAura())
             {
-                if (!p->HasAura(casterAura))
+                if (!p->Auras().HasAura(casterAura))
                 {
                     PutAura(p, casterAura);
                 }
@@ -921,11 +921,11 @@ namespace Harness
             {
                 if (step.noCasterAura)
                 {
-                    const bool held = p->HasAura(casterAura);
-                    p->RemoveAurasDueToSpell(casterAura);
+                    const bool held = p->Auras().HasAura(casterAura);
+                    p->Auras().RemoveAurasDueToSpell(casterAura);
                     m_rec.Note("his " + U(casterAura) + " taken off by call (" + (held ? "he held it" : "he did not hold it") + ")");
                 }
-                else if (!p->HasAura(casterAura))
+                else if (!p->Auras().HasAura(casterAura))
                 {
                     if (CasterAuraPut())
                     {
@@ -938,11 +938,11 @@ namespace Harness
                 }
             }
             int32 points = step.crit ? kCritAuraPoints : NonCritAuraPoints();
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             const bool critAuraHolds = critAura && points && critAura->GetModifier()->m_amount == points;
             if (critAura && !critAuraHolds)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
             }
             if (points && !critAuraHolds)
             {
@@ -1033,7 +1033,7 @@ namespace Harness
         {
             Unit* holderUnit = WatchedOnTarget() ? static_cast<Unit*>(target) : static_cast<Unit*>(p);
             seen.holder = HolderOf(holderUnit, watched);
-            Aura const* watchedAura = holderUnit->GetAura(watched, EFFECT_INDEX_0);
+            Aura const* watchedAura = holderUnit->Auras().GetAura(watched, EFFECT_INDEX_0);
             seen.watchedAmount = watchedAura ? watchedAura->GetModifier()->m_amount : 0;
             if (ReadsPeriodic())
             {
@@ -1182,7 +1182,7 @@ namespace Harness
             for (size_t i = 0; i < glyphs.size(); ++i)
             {
                 GlyphPropertiesEntry const* gp = sGlyphPropertiesStore.LookupEntry(glyphs[i]);
-                const bool applied = gp && p->HasAura(gp->SpellID);
+                const bool applied = gp && p->Auras().HasAura(gp->SpellID);
                 st.stagedOk = st.stagedOk && applied;
                 glyphText += (glyphText.empty() ? "" : ", ") + U(glyphs[i]) + " (aura " + U(gp ? gp->SpellID : 0) +
                              (applied ? " on him)" : " not on him)");

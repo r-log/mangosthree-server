@@ -40,6 +40,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_eris_havenfire
@@ -181,7 +182,7 @@ struct npc_eris_havenfire : public CreatureScript
             ++m_uiSaveCounter;
             pSummoned->GetMotionMaster()->Clear();
 
-            pSummoned->RemoveAllAuras();
+            pSummoned->Auras().RemoveAllAuras();
             pSummoned->CastSpell(pSummoned, SPELL_ENTER_THE_LIGHT_DND, false);
             pSummoned->ForcedDespawn(10000);
             m_lSummonedGuidList.remove(pSummoned->GetObjectGuid());

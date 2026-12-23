@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/totems/TotemicWrath.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/Register.h"
 
@@ -42,7 +43,7 @@ namespace
     SpellHandlerOutcome<SpellCastResult> TotemicWrathCheck(CheckCastContext& ctx)
     {
         Unit* owner = ctx.caster.GetOwner();
-        if (!Shaman::TotemicWrathCarried(owner && owner->HasAura(TOTEMIC_WRATH)))
+        if (!Shaman::TotemicWrathCarried(owner && owner->Auras().HasAura(TOTEMIC_WRATH)))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_DONT_REPORT);
         }
@@ -53,7 +54,7 @@ namespace
     SpellHandlerOutcome<SpellCastResult> FlametongueAuraCheck(CheckCastContext& ctx)
     {
         Unit* owner = ctx.caster.GetOwner();
-        if (!Shaman::FlametongueAuraCast(owner && owner->HasAura(TOTEMIC_WRATH)))
+        if (!Shaman::FlametongueAuraCast(owner && owner->Auras().HasAura(TOTEMIC_WRATH)))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_DONT_REPORT);
         }

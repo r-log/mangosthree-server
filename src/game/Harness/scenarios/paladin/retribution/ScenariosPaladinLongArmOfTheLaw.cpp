@@ -172,10 +172,10 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (k == kFirstStep)
                 {
-                    reads["taught"] = p->HasAura(kLongArmRankTwo) ? 1 : 0;
+                    reads["taught"] = p->Auras().HasAura(kLongArmRankTwo) ? 1 : 0;
                     reads["sealed"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
                 }
-                p->RemoveAurasDueToSpell(kLongArmSpeed);
+                p->Auras().RemoveAurasDueToSpell(kLongArmSpeed);
                 float const centre = Away(*p, *camel, kYards[k]);
                 reads["centre"] = int64(std::lround(centre * 100.0f));
                 camel->SetHealth(camel->GetMaxHealth());
@@ -187,7 +187,7 @@ namespace Harness
                 p->AttackStop();
                 reads["buff"] = Holds(p, kLongArmSpeed);
                 reads["rate1"] = int64(std::lround(p->GetSpeedRate(MOVE_RUN) * 100.0f));
-                SpellAuraHolder const* holder = p->GetSpellAuraHolder(kLongArmSpeed);
+                SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kLongArmSpeed);
                 reads["ms"] = holder ? int64(holder->GetAuraDuration()) : -1;
                 m_rec.Note("step " + U(k + 1) + ": the Camel " + U(kYards[k]) + " yards ahead, the speed " +
                            (reads["buff"] ? "stands on him" : "is not on him"));

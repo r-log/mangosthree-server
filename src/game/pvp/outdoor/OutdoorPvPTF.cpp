@@ -31,6 +31,7 @@
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/unit/UnitAuras.h"
 
 OutdoorPvPTF::OutdoorPvPTF() : OutdoorPvP(),
     m_zoneWorldState(WORLD_STATE_TF_TOWERS_CONTROLLED),
@@ -87,7 +88,7 @@ void OutdoorPvPTF::HandlePlayerEnterZone(Player* player, bool isMainZone)
     OutdoorPvP::HandlePlayerEnterZone(player, isMainZone);
 
     // remove the buff from the player first because there are some issues at relog
-    player->RemoveAurasDueToSpell(SPELL_AUCHINDOUN_BLESSING);
+    player->Auras().RemoveAurasDueToSpell(SPELL_AUCHINDOUN_BLESSING);
 
     // Handle the buffs
     if (player->GetTeam() == m_zoneOwner)
@@ -99,7 +100,7 @@ void OutdoorPvPTF::HandlePlayerEnterZone(Player* player, bool isMainZone)
 void OutdoorPvPTF::HandlePlayerLeaveZone(Player* player, bool isMainZone)
 {
     // remove the buff from the player
-    player->RemoveAurasDueToSpell(SPELL_AUCHINDOUN_BLESSING);
+    player->Auras().RemoveAurasDueToSpell(SPELL_AUCHINDOUN_BLESSING);
 
     OutdoorPvP::HandlePlayerLeaveZone(player, isMainZone);
 }

@@ -247,11 +247,11 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
     {
         if (apply)
         {
-            target->AddPetAura(petSpell);
+            target->Auras().AddPetAura(petSpell);
         }
         else
         {
-            target->RemovePetAura(petSpell);
+            target->Auras().RemovePetAura(petSpell);
         }
         return;
     }

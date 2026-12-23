@@ -37,6 +37,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -99,13 +100,13 @@ bool Mage::SuppressesArcaneMissiles(Unit const& mage)
 {
     constexpr uint32 HOT_STREAK_TALENT = 44445;
     constexpr uint32 BRAIN_FREEZE_RANKS[] = { 44546, 44548, 44549 };
-    if (mage.HasAura(HOT_STREAK_TALENT))
+    if (mage.Auras().HasAura(HOT_STREAK_TALENT))
     {
         return true;
     }
     for (uint32 rank : BRAIN_FREEZE_RANKS)
     {
-        if (mage.HasAura(rank))
+        if (mage.Auras().HasAura(rank))
         {
             return true;
         }

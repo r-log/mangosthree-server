@@ -142,7 +142,7 @@ namespace Harness
                         reads["mateHolds"] = Holds(mate, kRampage);
                         reads["his"] = CritOf(p);
                         reads["friend"] = CritOf(mate);
-                        p->RemoveAurasDueToSpell(kRampage);
+                        p->Auras().RemoveAurasDueToSpell(kRampage);
                         reads["heldOff"] = Holds(p, kRampage);
                         reads["hisOff"] = CritOf(p);
                         m_rec.Note("his critical strike chance " + std::to_string(reads["his"]) + " with Rampage and " +
@@ -162,8 +162,8 @@ namespace Harness
                         reads["both"] = Holds(p, kRampage) && Holds(p, kBattleShout) ? 1 : 0;
                         break;
                     case kShoutFirst:
-                        p->RemoveAurasDueToSpell(kRampage);
-                        p->RemoveAurasDueToSpell(kBattleShout);
+                        p->Auras().RemoveAurasDueToSpell(kRampage);
+                        p->Auras().RemoveAurasDueToSpell(kBattleShout);
                         Shout(*p, k, reads);
                         reads["shout"] = Holds(p, kBattleShout);
                         PutAura(p, kRampage, p);

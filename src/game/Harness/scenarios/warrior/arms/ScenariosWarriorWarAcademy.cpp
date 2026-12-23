@@ -154,7 +154,7 @@ namespace Harness
                     if (k == kWith)
                     {
                         // the second pair is read without the rank
-                        p->RemoveAurasDueToSpell(kWarAcademyRank3);
+                        p->Auras().RemoveAurasDueToSpell(kWarAcademyRank3);
                         m_rec.Note("War Academy rank 3 taken off him by call: " + HolderOf(p, kWarAcademyRank3));
                     }
                 }

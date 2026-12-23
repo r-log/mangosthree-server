@@ -191,7 +191,7 @@ namespace Harness
             /// The amount of effect 0 of the Fel Intelligence `demon` holds; 0 when it holds none.
             static int64 FelIntelligenceAmount(Pet* demon)
             {
-                SpellAuraHolder const* holder = demon ? demon->GetSpellAuraHolder(kFelIntelligence) : NULL;
+                SpellAuraHolder const* holder = demon ? demon->Auras().GetSpellAuraHolder(kFelIntelligence) : NULL;
                 Aura const* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }

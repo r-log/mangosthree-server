@@ -185,12 +185,12 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kConcentration) + (p.HasAura(kConcentration) ? " on him" : " not on him") + "; " +
-                       U(kArcanePotency) + (p.HasAura(kArcanePotency) ? " on him" : " not on him") + "; " + U(kPresenceOfMind) +
+            m_rec.Note("his " + U(kConcentration) + (p.Auras().HasAura(kConcentration) ? " on him" : " not on him") + "; " +
+                       U(kArcanePotency) + (p.Auras().HasAura(kArcanePotency) ? " on him" : " not on him") + "; " + U(kPresenceOfMind) +
                        (p.HasSpell(kPresenceOfMind) ? " known" : " unknown") + "; " + U(kArcanePower) +
                        (p.HasSpell(kArcanePower) ? " known" : " unknown"));
         }
@@ -278,19 +278,19 @@ namespace Harness
                 Act(st, k, p, target);
                 return;
             }
-            SpellAuraHolder const* buff = p->GetSpellAuraHolder(kPotencyBuff);
-            reads["clearcasting"] = p->HasAura(kClearcasting) ? 1 : 0;
+            SpellAuraHolder const* buff = p->Auras().GetSpellAuraHolder(kPotencyBuff);
+            reads["clearcasting"] = p->Auras().HasAura(kClearcasting) ? 1 : 0;
             reads["charges"] = buff ? int64(buff->GetAuraCharges()) : 0;
-            reads["presence"] = p->HasAura(kPresenceOfMind) ? 1 : 0;
-            reads["power"] = p->HasAura(kArcanePower) ? 1 : 0;
-            reads["missilesBuff"] = p->HasAura(kMissilesBuff) ? 1 : 0;
+            reads["presence"] = p->Auras().HasAura(kPresenceOfMind) ? 1 : 0;
+            reads["power"] = p->Auras().HasAura(kArcanePower) ? 1 : 0;
+            reads["missilesBuff"] = p->Auras().HasAura(kMissilesBuff) ? 1 : 0;
             m_rec.Note("at the read: " + U(kClearcasting) + " " + HolderOf(p, kClearcasting) + "; " + U(kPotencyBuff) + " " +
                        HolderOf(p, kPotencyBuff) + "; " + U(kPresenceOfMind) + " " + HolderOf(p, kPresenceOfMind) + "; " +
                        U(kArcanePower) + " " + HolderOf(p, kArcanePower) + "; " + U(kMissilesBuff) + " " + HolderOf(p, kMissilesBuff));
             if (st.steps[k].spell == kArcaneBlast)
             {
-                const bool held = p->HasAura(kBlastBuff);
-                p->RemoveAurasDueToSpell(kBlastBuff);
+                const bool held = p->Auras().HasAura(kBlastBuff);
+                p->Auras().RemoveAurasDueToSpell(kBlastBuff);
                 m_rec.Note("his " + U(kBlastBuff) + (held ? " taken off" : " was not on him"));
             }
             if (IsBlastStep(k))
@@ -313,7 +313,7 @@ namespace Harness
             }
             if (k == kMissilesKeptStep)
             {
-                p->RemoveAurasDueToSpell(kMissilesBuff);
+                p->Auras().RemoveAurasDueToSpell(kMissilesBuff);
                 m_rec.Note("his " + U(kMissilesBuff) + " taken off by call: " + HolderOf(p, kMissilesBuff));
             }
         }
@@ -435,7 +435,7 @@ namespace Harness
         /// The effect-0 aura of his 57531, the one holding its crit chance modifier; NULL when he holds none.
         static Aura* PotencyModifier(Player* p)
         {
-            SpellAuraHolder* buff = p->GetSpellAuraHolder(kPotencyBuff);
+            SpellAuraHolder* buff = p->Auras().GetSpellAuraHolder(kPotencyBuff);
             return buff ? buff->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
         }
 
@@ -488,8 +488,8 @@ namespace Harness
             int64 first = 0;
             for (uint32 call = 1; call <= kCalls; ++call)
             {
-                p->ProcDamageAndSpell(at, procAttacker, PROC_FLAG_NONE, PROC_EX_NORMAL_HIT, damage, BASE_ATTACK, info);
-                if (!first && p->HasAura(kClearcasting))
+                p->Auras().ProcDamageAndSpell(at, procAttacker, PROC_FLAG_NONE, PROC_EX_NORMAL_HIT, damage, BASE_ATTACK, info);
+                if (!first && p->Auras().HasAura(kClearcasting))
                 {
                     first = int64(call);
                 }
@@ -534,7 +534,7 @@ namespace Harness
                 m_rec.Note(U(kCalls) + " harmful-spell hit procs of " + U(kLightningBolt) + " at the Camel by call, " + U(kDamage) +
                            " damage each: first " + U(kClearcasting) + " after call " + Num(first) + "; his cooldown keys [" +
                            CooldownKeys(p) + "]");
-                p->RemoveAurasDueToSpell(kClearcasting);
+                p->Auras().RemoveAurasDueToSpell(kClearcasting);
                 p->RemoveSpellCooldown(kClearcasting, false);
                 m_rec.Note(U(kClearcasting) + " and its cooldown taken off him: " + HolderOf(p, kClearcasting) + "; keys [" + CooldownKeys(p) + "]");
             }
@@ -550,14 +550,14 @@ namespace Harness
                            U(kPotencyBuff) + " " + HolderOf(p, kPotencyBuff));
                 // the proc's cooldown is judged by what it does: with 12536 taken off him, kCalls more procs at the same
                 // instant must not bring it back
-                p->RemoveAurasDueToSpell(kClearcasting);
+                p->Auras().RemoveAurasDueToSpell(kClearcasting);
                 bool againKey = false;
                 const int64 again = HitProcsByCall(p, target, kArcaneBlast, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, kDamage, againKey);
                 reads["held"] = again == 0 ? 1 : 0;
                 m_rec.Note("12536 taken off him by call, " + U(kCalls) + " more procs at the same instant: it came back after call " + Num(again) +
                            " (0 for never); " + U(kClearcasting) + " " + HolderOf(p, kClearcasting));
-                const bool held = p->HasAura(kConcentration);
-                p->RemoveAurasDueToSpell(kConcentration);
+                const bool held = p->Auras().HasAura(kConcentration);
+                p->Auras().RemoveAurasDueToSpell(kConcentration);
                 p->RemoveSpellCooldown(kClearcasting, false);
                 m_rec.Note("his " + U(kConcentration) + (held ? " taken off" : " was not on him") + "; the cooldown of " +
                            U(kClearcasting) + " taken off: keys [" + CooldownKeys(p) + "]");
@@ -826,7 +826,7 @@ namespace Harness
         /// 1 when he holds Clearcasting, 0 when not.
         static int64 Holds(Player* p)
         {
-            return p->GetSpellAuraHolder(kClearcasting) ? 1 : 0;
+            return p->Auras().GetSpellAuraHolder(kClearcasting) ? 1 : 0;
         }
 
         /// "kept" for 1, "gone" for 0, "unread" otherwise.

@@ -52,6 +52,7 @@
 #include "persistence/login/AccountRepository.h"
 #include "maps/Map.h"
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Handler for HandlePInfoCommand command.
@@ -348,7 +349,7 @@ bool ChatHandler::HandleGMVisibleCommand(char* args)
         m_session->SendNotification(LANG_INVISIBLE_VISIBLE);
         if (invisibleAuraInfo)
         {
-            player->RemoveAurasDueToSpell(invisibleAuraInfo->ID);
+            player->Auras().RemoveAurasDueToSpell(invisibleAuraInfo->ID);
         }
     }
     else
@@ -550,7 +551,7 @@ bool freezePlayer(Player* player, WorldObject* caster)
 // Internal shortcut function to freeze a player
 void unFreezePlayer(Player* player)
 {
-    player->RemoveAurasDueToSpell(SPELL_GM_FREEZE);
+    player->Auras().RemoveAurasDueToSpell(SPELL_GM_FREEZE);
 }
 
 /**

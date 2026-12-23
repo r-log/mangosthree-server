@@ -40,6 +40,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -133,5 +134,5 @@ TEST(DeathKnightScentOfBlood_TheRowAnswersTheProcItself)
     SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(50421, ctx);
     CHECK(outcome.IsReturn());
     CHECK(outcome.GetValue() == SPELL_AURA_PROC_OK);
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 }

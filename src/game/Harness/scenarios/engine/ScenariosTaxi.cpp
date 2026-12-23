@@ -44,6 +44,7 @@
 #include "entities/player/pets/PetMgr.h"
 #include "entities/player/world/PlayerTaxi.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstdio>
@@ -1230,7 +1231,7 @@ namespace Harness
                 Phase& ph = st.get()->*which;
                 Pet* pet = FindPet(gp);
                 ph.readRan = true;
-                ph.aura = p->HasAura(ph.spell);
+                ph.aura = p->Auras().HasAura(ph.spell);
                 ph.mounted = p->IsMounted();
                 ph.tempNumber = p->GetPetMgr().GetTemporaryUnsummonedPetNumber();
                 ph.petAfter = pet && pet->IsAlive() && p->GetPetGuid() == gp;
@@ -1271,7 +1272,7 @@ namespace Harness
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 Phase& ph = st.get()->*which;
-                p->RemoveAurasDueToSpell(ph.spell);
+                p->Auras().RemoveAurasDueToSpell(ph.spell);
                 Pet* pet = FindPet(gp);
                 ph.petAtDismount = pet && pet->IsAlive() && p->GetPetGuid() == gp;
                 Log("%4ums the mount aura %u pulled: mounted=%d pet still his=%d temporary number %u",

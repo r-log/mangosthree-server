@@ -348,7 +348,7 @@ namespace Harness
                 seen.reads["taken"] = DataValueOf(kHymnHeal, EFFECT_INDEX_1);
                 seen.reads["coefficientMilli"] =
                     healEffect ? int64(healEffect->EffectBonusCoefficient * 1000.0f + 0.5f) : 0;
-                seen.reads["donePercentAuras"] = int64(p->GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT).size());
+                seen.reads["donePercentAuras"] = int64(p->Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT).size());
                 if (!heal)
                 {
                     m_rec.Note("the store lacks " + U(kHymnHeal));
@@ -401,19 +401,19 @@ namespace Harness
                 PutAura(healed, kSerenity, p);
                 seen.reads["critOwn"] = CritBonusOf(p, healed, kHymnHeal, HEAL);
                 const std::string serenityHolder = HolderOf(healed, kSerenity);
-                healed->RemoveAurasDueToSpell(kSerenity);
+                healed->Auras().RemoveAurasDueToSpell(kSerenity);
                 seen.reads["critNone"] = CritBonusOf(p, healed, kHymnHeal, HEAL);
                 seen.reads["rolls"] = CritsAtFullSheet(p, healed, kHymnHeal);
                 PutAura(healed, kGrace, p);
                 seen.reads["graceOwn"] = int64(healed->SpellHealingBonusTaken(p, heal, int32(kTakenBase), HEAL, 1));
                 const std::string graceHolder = HolderOf(healed, kGrace);
-                healed->RemoveAurasDueToSpell(kGrace);
+                healed->Auras().RemoveAurasDueToSpell(kGrace);
                 PutAura(healed, kGrace, otherFriend);
                 seen.reads["graceOtherHeld"] =
-                    healed->GetSpellAuraHolder(kGrace, otherFriend->GetObjectGuid()) ? 1 : 0;
+                    healed->Auras().GetSpellAuraHolder(kGrace, otherFriend->GetObjectGuid()) ? 1 : 0;
                 seen.reads["graceOther"] = int64(healed->SpellHealingBonusTaken(p, heal, int32(kTakenBase), HEAL, 1));
                 const std::string graceOtherHolder = HolderOf(healed, kGrace);
-                healed->RemoveAurasDueToSpell(kGrace);
+                healed->Auras().RemoveAurasDueToSpell(kGrace);
                 m_rec.Note("at the first friend: his " + U(kHymnHeal) + "'s crit chance +" +
                            std::to_string(seen.reads["critOwn"]) + " with his " + U(kSerenity) + " (" +
                            serenityHolder + "), +" + std::to_string(seen.reads["critNone"]) +

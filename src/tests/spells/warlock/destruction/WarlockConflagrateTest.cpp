@@ -50,7 +50,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <climits>
 #include <cstddef>
@@ -92,7 +92,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -106,7 +106,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -330,7 +330,7 @@ TEST(WarlockConflagrate_TheHitReadsTheCastersOwnImmolateAsItTicksAndNoOthers)
     EffectValueContext plain(warlock, &target, *conflagrate, EFFECT_INDEX_0, value);
     CHECK(registry.Dispatch<EffectValueHook>(CONFLAGRATE, plain).IsContinue());
     CHECK_EQ(value, 3000);
-    CHECK(target.GetSpellAuraHolder(IMMOLATE, warlock.GetObjectGuid()) == mine);
+    CHECK(target.Auras().GetSpellAuraHolder(IMMOLATE, warlock.GetObjectGuid()) == mine);
 
     // A hasted Immolate keeps its whole duration and ticks every 2500 ms: six ticks.
     mine->GetAuraByEffectIndex(EFFECT_INDEX_2)->GetModifier()->periodictime = 2500;
@@ -388,7 +388,7 @@ TEST(WarlockConflagrate_ShadowflamesRowsCastNothingWhereTheirGuardsRefuse)
     // A heal the cone's hit dealt casts no damage over time.
     AfterHitContext healed(warlock, target, hit, 100, false, 0, 0, true);
     CHECK(registry.Dispatch<AfterHitHook>(SHADOWFLAME, healed).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // The damage over time lands with no snare for a caster who lacks the glyph, for a caster not found and for the call
     // before the add (`real` false); none of them casts, so the target holds nothing after each.
@@ -398,12 +398,12 @@ TEST(WarlockConflagrate_ShadowflamesRowsCastNothingWhereTheirGuardsRefuse)
     CHECK(registry.Dispatch<AuraApplyHook>(SHADOWFLAME_DOT, lost).IsContinue());
     AuraApplyContext before(target, &warlock, dot, AuraHandle(holder), false);
     CHECK(registry.Dispatch<AuraApplyHook>(SHADOWFLAME_DOT, before).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // Its removal with no snare of the caster's on the unit takes none off and changes nothing.
     AuraRemoveContext removed(target, &warlock, dot, AuraHandle(holder), AURA_REMOVE_BY_EXPIRE);
     CHECK(registry.Dispatch<AuraRemoveHook>(SHADOWFLAME_DOT, removed).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarlockConflagrate_FearsRemovalRowCastsNothingForACasterWithoutImprovedFear)
@@ -427,7 +427,7 @@ TEST(WarlockConflagrate_FearsRemovalRowCastsNothingForACasterWithoutImprovedFear
         CHECK(registry.Dispatch<AuraRemoveHook>(FEAR, lost).IsContinue());
         AuraRemoveContext plain(target, &warlock, fear, AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(FEAR, plain).IsContinue());
-        CHECK(target.GetSpellAuraHolderMap().empty());
-        CHECK(warlock.GetSpellAuraHolderMap().empty());
+        CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+        CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
     }
 }

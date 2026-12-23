@@ -41,6 +41,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * ContentData
@@ -219,7 +220,7 @@ struct npc_air_force_bots : public CreatureScript
                             return;
                         }
 
-                        Aura* pMarkAura = pWho->GetAura(SPELL_GUARDS_MARK, EFFECT_INDEX_0);
+                        Aura* pMarkAura = pWho->Auras().GetAura(SPELL_GUARDS_MARK, EFFECT_INDEX_0);
                         if (pMarkAura)
                         {
                             // the target wasn't able to move out of our range within 25 seconds
@@ -440,15 +441,15 @@ struct npc_dancing_flames : public CreatureScript
         {
             m_creature->SetFacingToObject(pPlayer);
 
-            if (pPlayer->HasAura(SPELL_FIERY_SEDUCTION))
+            if (pPlayer->Auras().HasAura(SPELL_FIERY_SEDUCTION))
             {
-                pPlayer->RemoveAurasDueToSpell(SPELL_FIERY_SEDUCTION);
+                pPlayer->Auras().RemoveAurasDueToSpell(SPELL_FIERY_SEDUCTION);
             }
 
             if (pPlayer->IsMounted())
             {
                 pPlayer->Unmount();                             // doesnt remove mount aura
-                pPlayer->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+                pPlayer->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
             }
 
             switch (uiEmote)
@@ -1233,7 +1234,7 @@ struct npc_innkeeper : public CreatureScript
     {
         pPlayer->PrepareGossipMenu(pCreature, pPlayer->GetDefaultGossipMenuForSource(pCreature));
 
-        if (IsHolidayActive(HOLIDAY_HALLOWS_END) && !pPlayer->HasAura(SPELL_TRICK_OR_TREATED, EFFECT_INDEX_0))
+        if (IsHolidayActive(HOLIDAY_HALLOWS_END) && !pPlayer->Auras().HasAura(SPELL_TRICK_OR_TREATED, EFFECT_INDEX_0))
         {
             pPlayer->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, GOSSIP_ITEM_TRICK_OR_TREAT, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2);
         }
@@ -1469,7 +1470,7 @@ struct npc_spring_rabbit : public CreatureScript
                         m_uiStepTimer = 30000;
                         break;
                     case 6:
-                        m_creature->RemoveAurasDueToSpell(SPELL_SPRING_RABBIT_IN_LOVE);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPRING_RABBIT_IN_LOVE);
                         Reset();
                         break;
                 }
@@ -1673,8 +1674,8 @@ struct npc_burster_worm : public CreatureScript
             {
                 // remove auras straight on spell hit
                 m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                m_creature->RemoveAurasDueToSpell(SD3_SpellId(pSpell) == SPELL_TUNNEL_BORE ? SPELL_TUNNEL_BORE_PASSIVE : SPELL_TUNNEL_BORE_BONE_PASSIVE);
-                m_creature->RemoveAurasDueToSpell(SPELL_SANDWORM_SUBMERGE_VISUAL);
+                m_creature->Auras().RemoveAurasDueToSpell(SD3_SpellId(pSpell) == SPELL_TUNNEL_BORE ? SPELL_TUNNEL_BORE_PASSIVE : SPELL_TUNNEL_BORE_BONE_PASSIVE);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SANDWORM_SUBMERGE_VISUAL);
 
                 AttackStart(pTarget);
             }
@@ -1683,7 +1684,7 @@ struct npc_burster_worm : public CreatureScript
         void Aggro(Unit* /*pWho*/) override
         {
             // remove the bore bone aura again, for summoned creatures
-            m_creature->RemoveAurasDueToSpell(SPELL_TUNNEL_BORE_BONE_PASSIVE);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_TUNNEL_BORE_BONE_PASSIVE);
 
             if (DoCastSpellIfCan(m_creature, SPELL_BIRTH) == CAST_OK)
             {
@@ -1693,7 +1694,7 @@ struct npc_burster_worm : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);
@@ -1835,9 +1836,9 @@ struct npc_burster_worm : public CreatureScript
                 if (m_creature->Where().WithinRange(m_creature->getVictim()->Where(), 0, 5.0f))
                 {
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                    m_creature->RemoveAurasDueToSpell(SPELL_TUNNEL_BORE_PASSIVE);
-                    m_creature->RemoveAurasDueToSpell(SPELL_TUNNEL_BORE_BONE_PASSIVE);
-                    m_creature->RemoveAurasDueToSpell(SPELL_SANDWORM_SUBMERGE_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_TUNNEL_BORE_PASSIVE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_TUNNEL_BORE_BONE_PASSIVE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SANDWORM_SUBMERGE_VISUAL);
 
                     if (DoCastSpellIfCan(m_creature, SPELL_BIRTH) == CAST_OK)
                     {

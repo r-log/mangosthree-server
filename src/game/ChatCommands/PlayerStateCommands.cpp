@@ -39,6 +39,8 @@
 #include "maps/GridMap.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file PlayerStateCommands.cpp
@@ -102,7 +104,7 @@ bool ChatHandler::HandleDismountCommand(char* /*args*/)
     }
 
     player->Unmount();
-    player->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+    player->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
     return true;
 }
 

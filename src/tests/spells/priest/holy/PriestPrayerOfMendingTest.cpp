@@ -43,6 +43,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/Creature.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -137,7 +138,7 @@ TEST(PriestPrayerOfMending_TheFileHoldsTheOnProcRowOnTheAuraAndTheAfterCastRowOn
         SpellRowStorage row;
         AfterCastContext ctx(priest, SpellRow(row, PRAYER_OF_MENDING), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(PRAYER_OF_MENDING, ctx).IsContinue());
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // The cast, the heal, the jump's visual, the glyph and Chakra hold no on-proc, check-proc or dummy-effect row of

@@ -158,12 +158,12 @@ namespace Harness
                     }
                     return;
                 }
-                SpellAuraHolder* stack = p->GetSpellAuraHolder(kStack, p->GetObjectGuid());
-                SpellAuraHolder* bonus = p->GetSpellAuraHolder(kHealingBonus, p->GetObjectGuid());
+                SpellAuraHolder* stack = p->Auras().GetSpellAuraHolder(kStack, p->GetObjectGuid());
+                SpellAuraHolder* bonus = p->Auras().GetSpellAuraHolder(kHealingBonus, p->GetObjectGuid());
                 Aura* bonusAura = bonus ? bonus->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 seen.reads["stacks"] = stack ? int64(stack->GetStackAmount()) : 0;
-                seen.reads["firstRank"] = p->HasAura(kFirstRankStack) ? 1 : 0;
-                seen.reads["marker"] = p->HasAura(kMarker) ? 1 : 0;
+                seen.reads["firstRank"] = p->Auras().HasAura(kFirstRankStack) ? 1 : 0;
+                seen.reads["marker"] = p->Auras().HasAura(kMarker) ? 1 : 0;
                 seen.reads["damage"] = ModifiedPercent(p, kSmite, SPELLMOD_DAMAGE);
                 seen.reads["cost"] = ModifiedPercent(p, kSmite, SPELLMOD_COST);
                 seen.reads["bonus"] = bonusAura ? int64(bonusAura->GetModifier()->m_amount) : -1;
@@ -716,7 +716,7 @@ namespace Harness
             /// The stacks of his own holder of `spell`; 0 when he holds none.
             static int64 StacksOf(Player* p, uint32 spell)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(spell, p->GetObjectGuid());
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(spell, p->GetObjectGuid());
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 
@@ -727,9 +727,9 @@ namespace Harness
             {
                 seen.reads[when + "dark"] = StacksOf(p, kDarkStack);
                 seen.reads[when + "holy"] = StacksOf(p, kHolyStack);
-                seen.reads[when + "darkFirst"] = p->HasAura(kFirstRankDarkStack) ? 1 : 0;
-                seen.reads[when + "holyFirst"] = p->HasAura(kFirstRankStack) ? 1 : 0;
-                seen.reads[when + "marker"] = p->HasAura(kMarker) ? 1 : 0;
+                seen.reads[when + "darkFirst"] = p->Auras().HasAura(kFirstRankDarkStack) ? 1 : 0;
+                seen.reads[when + "holyFirst"] = p->Auras().HasAura(kFirstRankStack) ? 1 : 0;
+                seen.reads[when + "marker"] = p->Auras().HasAura(kMarker) ? 1 : 0;
                 const bool first = seen.reads[when + "darkFirst"] || seen.reads[when + "holyFirst"];
                 m_rec.Note(std::string(when == "a." ? "right after the step" : "at the read") + ": his " +
                            U(kDarkStack) + " " + Shown(seen.reads[when + "dark"]) + " stack(s), his " + U(kHolyStack) +
@@ -775,13 +775,13 @@ namespace Harness
             /// seconds, kept in `seen`, and noted. No clock value is noted.
             void ReadArchangel(Seen& seen, Player* p)
             {
-                SpellAuraHolder* bonus = p->GetSpellAuraHolder(kDarkArchangel, p->GetObjectGuid());
+                SpellAuraHolder* bonus = p->Auras().GetSpellAuraHolder(kDarkArchangel, p->GetObjectGuid());
                 Aura* first = bonus ? bonus->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 Aura* second = bonus ? bonus->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                 seen.reads["bonus0"] = first ? int64(first->GetModifier()->m_amount) : -1;
                 seen.reads["bonus1"] = second ? int64(second->GetModifier()->m_amount) : -1;
                 seen.reads["bonusMs"] = bonus ? int64(bonus->GetAuraMaxDuration()) : -1;
-                seen.reads["healing"] = p->HasAura(kHealingBonus) ? 1 : 0;
+                seen.reads["healing"] = p->Auras().HasAura(kHealingBonus) ? 1 : 0;
                 SpellCooldowns const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kArchangel);
                 const int64 left = itr == cooldowns.end() ? 0 : int64(itr->second.end) - int64(time(NULL));
@@ -880,9 +880,9 @@ namespace Harness
                     return;
                 }
                 Seen& seen = st.seen[k];
-                SpellAuraHolder* stack = p->GetSpellAuraHolder(kStack, p->GetObjectGuid());
+                SpellAuraHolder* stack = p->Auras().GetSpellAuraHolder(kStack, p->GetObjectGuid());
                 seen.reads["stacks"] = stack ? int64(stack->GetStackAmount()) : 0;
-                seen.reads["marker"] = p->HasAura(kMarker) ? 1 : 0;
+                seen.reads["marker"] = p->Auras().HasAura(kMarker) ? 1 : 0;
                 if (k == 0)
                 {
                     SpellEntry const* marker = sSpellStore.LookupEntry(kMarker);
@@ -891,10 +891,10 @@ namespace Harness
                     seen.reads["stackDispelType"] = stackInfo ? int64(stackInfo->GetDispel()) : -1;
                     seen.reads["dispellable"] = marker && marker->GetDispel() == DISPEL_MAGIC &&
                                                 !marker->HasAttribute(SPELL_ATTR_NEGATIVE) ? 1 : 0;
-                    p->RemoveAuraHolderDueToSpellByDispel(kMarker, 1, p->GetObjectGuid(), target);
-                    stack = p->GetSpellAuraHolder(kStack, p->GetObjectGuid());
+                    p->Auras().RemoveAuraHolderDueToSpellByDispel(kMarker, 1, p->GetObjectGuid(), target);
+                    stack = p->Auras().GetSpellAuraHolder(kStack, p->GetObjectGuid());
                     seen.reads["stacksAfter"] = stack ? int64(stack->GetStackAmount()) : 0;
-                    seen.reads["markerAfter"] = p->HasAura(kMarker) ? 1 : 0;
+                    seen.reads["markerAfter"] = p->Auras().HasAura(kMarker) ? 1 : 0;
                 }
                 m_rec.Note("his " + U(kStack) + " " + std::to_string(seen.reads["stacks"]) + " stack(s), the marker " +
                            (seen.reads["marker"] ? "held" : "not held") +

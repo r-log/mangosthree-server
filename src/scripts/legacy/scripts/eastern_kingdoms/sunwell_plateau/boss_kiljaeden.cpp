@@ -35,6 +35,7 @@ EndScriptData */
 #include "sunwell_plateau.h"
 #include "entities/TemporarySummon.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -298,7 +299,7 @@ struct npc_kiljaeden_controller : public CreatureScript
                     if (Creature* pEntropius = m_creature->GetMap()->GetCreature(m_EntropiusGuid))
                     {
                         pEntropius->CastSpell(pEntropius, SPELL_BLAZE_TO_LIGHT, true);
-                        pEntropius->RemoveAurasDueToSpell(SPELL_ENTROPIUS_BODY);
+                        pEntropius->Auras().RemoveAurasDueToSpell(SPELL_ENTROPIUS_BODY);
                         pEntropius->SetWalk(true);
                         pEntropius->GetMotionMaster()->MovePoint(2, m_creature->Where().X(), m_creature->Where().Y(), m_creature->Where().Z());
                     }
@@ -623,7 +624,7 @@ struct boss_kiljaeden : public CreatureScript
                     // Set next phase and sacrifice Anveena
                     if (Creature* pAnveena = m_pInstance->GetSingleCreatureFromStorage(NPC_ANVEENA))
                     {
-                        pAnveena->RemoveAurasDueToSpell(SPELL_ANVEENA_PRISON);
+                        pAnveena->Auras().RemoveAurasDueToSpell(SPELL_ANVEENA_PRISON);
                         pAnveena->CastSpell(pAnveena, SPELL_SACRIFICE_ANVEENA, true);
                         pAnveena->ForcedDespawn(3000);
                     }
@@ -930,7 +931,7 @@ struct npc_power_blue_flight : public CreatureScript
 
                 if (Player* pPlayer = m_creature->GetMap()->GetPlayer(pTemporary->GetSummonerGuid()))
                 {
-                    pPlayer->RemoveAurasDueToSpell(SPELL_POSSESS_DRAKE_IMMUNE);
+                    pPlayer->Auras().RemoveAurasDueToSpell(SPELL_POSSESS_DRAKE_IMMUNE);
                 }
             }
         }

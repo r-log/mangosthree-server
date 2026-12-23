@@ -154,14 +154,14 @@ TEST(WarlockFireTalents_SearingPainsHitRowIgnoresAHealAndAWarlockWithoutSoulburn
         // No Soulburn held: nothing is used up and nothing cast (a cast needs a world, which these creatures lack).
         AfterHitContext none(warlock, target, spell, 1200, false, 0, 0, false);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(SEARING_PAIN, none).IsContinue());
-        CHECK(warlock.GetSpellAuraHolderMap().empty());
+        CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
 
         // A heal is no Searing Pain: Soulburn stays whatever the row is run for.
         HoldTargetFirst(warlock, SOULBURN);
         AfterHitContext heal(warlock, target, spell, 1200, false, 0, 0, true);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(SEARING_PAIN, heal).IsContinue());
-        CHECK(warlock.HasAura(SOULBURN));
-        warlock.RemoveAurasDueToSpell(SOULBURN);
+        CHECK(warlock.Auras().HasAura(SOULBURN));
+        warlock.Auras().RemoveAurasDueToSpell(SOULBURN);
     }
     ForgetStoredForFireTalents();
 }

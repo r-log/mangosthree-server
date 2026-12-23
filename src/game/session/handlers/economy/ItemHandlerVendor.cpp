@@ -36,6 +36,8 @@
 #include "entities/player/Player.h"
 #include "data/CommandHooks.h"
 #include "entities/player/PlayerConditions.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file ItemHandlerVendor.cpp
@@ -63,7 +65,7 @@ void WorldSession::SendListInventory(ObjectGuid vendorguid)
     // remove fake death
     if (GetPlayer()->IsFeigningDeath())
     {
-        GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // Stop the npc if moving; a patrol holds its leg for a while so the player can talk

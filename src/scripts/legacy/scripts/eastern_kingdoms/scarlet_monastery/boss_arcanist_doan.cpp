@@ -34,6 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -99,7 +100,7 @@ struct boss_arcanist_doan : public CreatureScript
             }
 
             // Do not attack while having the bubble active
-            if (m_creature->HasAura(SPELL_ARCANE_BUBBLE))
+            if (m_creature->Auras().HasAura(SPELL_ARCANE_BUBBLE))
             {
                 return;
             }

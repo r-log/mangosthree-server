@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -612,7 +613,7 @@ struct npc_rimefang_icc : public CreatureScript
         // evade to point on platform
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -815,7 +816,7 @@ struct npc_spinestalker_icc : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -944,7 +945,7 @@ struct mob_frost_bomb : public CreatureScript
                         {
                             if (pSindragosa->AI()->DoCastSpellIfCan(m_creature, SPELL_FROST_BOMB_DMG) == CAST_OK)
                             {
-                                m_creature->RemoveAurasDueToSpell(SPELL_FROST_BOMB_VISUAL);
+                                m_creature->Auras().RemoveAurasDueToSpell(SPELL_FROST_BOMB_VISUAL);
                                 m_creature->ForcedDespawn(2000);
                                 m_uiFrostBombTimer = 0;
                             }

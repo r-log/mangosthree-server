@@ -31,6 +31,8 @@
 #include "entities/player/Player.h"
 #include "data/GameConfig.h"
 #include "entities/motion/MotionMaster.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Determines whether GuardAI can control the given creature.
@@ -83,7 +85,7 @@ void GuardAI::MoveInLineOfSight(Unit* u)
         {
             // Need add code to let guard support player
             AttackStart(u);
-            u->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+            u->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
         }
     }
 }
@@ -119,7 +121,7 @@ void GuardAI::EnterEvadeMode()
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim is dead [guid=%u]", m_creature->GetGUIDLow());
     }
-    else if (victim->HasStealthAura())
+    else if (victim->Auras().HasStealthAura())
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim is in stealth [guid=%u]", m_creature->GetGUIDLow());
     }
@@ -132,7 +134,7 @@ void GuardAI::EnterEvadeMode()
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim out run him [guid=%u]", m_creature->GetGUIDLow());
     }
 
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     i_victimGuid.Clear();
     m_creature->CombatStop(true);

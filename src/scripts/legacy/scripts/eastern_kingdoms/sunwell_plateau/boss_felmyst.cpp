@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -167,7 +168,7 @@ struct boss_felmyst : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -298,7 +299,7 @@ struct boss_felmyst : public CreatureScript
                     }
 
                     // remove speed aura
-                    m_creature->RemoveAurasDueToSpell(SPELL_SPEED_BURST);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPEED_BURST);
 
                     // Get to the flight trigger on the same side of the arena
                     if (Creature* pTrigger = m_pInstance->GetSingleCreatureFromStorage(!m_bIsLeftSide ? NPC_FLIGHT_TRIGGER_LEFT : NPC_FLIGHT_TRIGGER_RIGHT))

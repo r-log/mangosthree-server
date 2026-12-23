@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -411,7 +412,7 @@ struct boss_algalon : public CreatureScript
             // start intro and reset home position
             StartNextDialogueText(SAY_INTRO_1);
             m_creature->SetLevitate(false);
-            m_creature->RemoveAurasDueToSpell(SPELL_RIDE_LIGHTNING);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_RIDE_LIGHTNING);
             m_creature->SetSpawn(Geometry::Vector3(afAlgalonMovePos[0], afAlgalonMovePos[1], afAlgalonMovePos[2]), afAlgalonMovePos[3]);
         }
 

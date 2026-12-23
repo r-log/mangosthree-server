@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PreHitHook.h"
@@ -90,7 +91,7 @@ namespace
     /// damage alone. The two effects share one target list, so the stun is taken off the unit here, not off the list.
     SpellHandlerOutcome<void> HolyWrathPreHit(PreHitContext& ctx)
     {
-        if (!Paladin::HolyWrathStuns(ctx.target.GetCreatureType(), ctx.caster.HasAura(GLYPH_OF_HOLY_WRATH)))
+        if (!Paladin::HolyWrathStuns(ctx.target.GetCreatureType(), ctx.caster.Auras().HasAura(GLYPH_OF_HOLY_WRATH)))
         {
             ctx.SkipEffect(EFFECT_INDEX_1);
         }

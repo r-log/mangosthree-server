@@ -110,8 +110,8 @@ namespace Harness
             {
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
-                m_rec.Note("his crit aura (" + U(kCritAura) + ") at " + std::to_string(points) + " by call: " + (p.HasAura(kCritAura) ? "held" : "not held") +
-                           "; Shadow Mastery (" + U(kShadowMastery) + "): " + (p.HasAura(kShadowMastery) ? "held" : "not held") +
+                m_rec.Note("his crit aura (" + U(kCritAura) + ") at " + std::to_string(points) + " by call: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") +
+                           "; Shadow Mastery (" + U(kShadowMastery) + "): " + (p.Auras().HasAura(kShadowMastery) ? "held" : "not held") +
                            "; he knows Soul Swap (" + U(kSoulSwap) + "): " + (p.HasSpell(kSoulSwap) ? "yes" : "no") + "; Soul Swap: Exhale (" + U(kExhale) +
                            ") in his book: " + (p.HasSpell(kExhale) ? "yes" : "no"));
             }
@@ -130,7 +130,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// A holder of his on a Camel, as a read keeps it: whether it is held, its whole duration and its time left;
@@ -146,7 +146,7 @@ namespace Harness
             static Dot ReadDot(Unit* unit, uint32 spell, ObjectGuid caster)
             {
                 Dot dot;
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 if (holder)
                 {
                     dot.held = true;
@@ -564,7 +564,7 @@ namespace Harness
             {
                 WarlockSoulSwapScenario::AfterStage(p);
                 PutAura(&p, kGlyph);
-                m_rec.Note("Glyph of Soul Swap (" + U(kGlyph) + ") put on him by call: " + (p.HasAura(kGlyph) ? "held" : "not held"));
+                m_rec.Note("Glyph of Soul Swap (" + U(kGlyph) + ") put on him by call: " + (p.Auras().HasAura(kGlyph) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -769,8 +769,8 @@ namespace Harness
                 else
                 {
                     reads["later"] = Holds(p, kBuff);
-                    p->RemoveAurasDueToSpell(kShield);
-                    p->RemoveAurasDueToSpell(kSlow);
+                    p->Auras().RemoveAurasDueToSpell(kShield);
+                    p->Auras().RemoveAurasDueToSpell(kSlow);
                     m_rec.Note("the window a second later: " + std::to_string(reads["later"]) + "; the controls taken off by call");
                 }
             }

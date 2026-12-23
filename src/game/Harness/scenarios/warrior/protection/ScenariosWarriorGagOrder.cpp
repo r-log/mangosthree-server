@@ -402,12 +402,12 @@ namespace Harness
             /// (the throw's hit lands after this act).
             void ReadThrow(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads, uint32 rank, bool rankOne)
             {
-                camel.RemoveAurasDueToSpell(kSilence);
+                camel.Auras().RemoveAurasDueToSpell(kSilence);
                 DropForced();
                 DropForcedProcs();
                 if (rankOne)
                 {
-                    p.RemoveAurasDueToSpell(kRankTwo);
+                    p.Auras().RemoveAurasDueToSpell(kRankTwo);
                     PutAura(&p, kRankOne, &p);
                     reads["held"] = Holds(&p, kRankOne);
                     reads["rankTwoGone"] = Holds(&p, kRankTwo) ? 0 : 1;

@@ -149,7 +149,7 @@ namespace Harness
                     case kBattleWithout:
                         if (k == kBattleWithout)
                         {
-                            p->RemoveAurasDueToSpell(kBoomingVoice);
+                            p->Auras().RemoveAurasDueToSpell(kBoomingVoice);
                             reads["held"] = Holds(p, kBoomingVoice);
                             m_rec.Note("his Booming Voice taken off by call: " + HolderOf(p, kBoomingVoice));
                         }

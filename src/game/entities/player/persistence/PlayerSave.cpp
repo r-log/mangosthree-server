@@ -375,8 +375,8 @@ void Player::_SaveAuras()
 
     std::vector<CharacterAuraSaveRow> rows;
 
-    SpellAuraHolderMap const& auraHolders = GetSpellAuraHolderMap();
-    for (SpellAuraHolderMap::const_iterator itr = auraHolders.begin(); itr != auraHolders.end(); ++itr)
+    UnitAuras::SpellAuraHolderMap const& auraHolders = Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auraHolders.begin(); itr != auraHolders.end(); ++itr)
     {
         SpellAuraHolder* holder = itr->second;
         // skip all holders from spells that are passive or channeled

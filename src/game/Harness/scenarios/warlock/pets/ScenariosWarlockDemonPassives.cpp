@@ -163,11 +163,11 @@ namespace Harness
                     std::string missing;
                     for (uint32 spell : list)
                     {
-                        bool const has = demon && demon->HasSpell(spell) && demon->GetSpellAuraHolder(spell);
+                        bool const has = demon && demon->HasSpell(spell) && demon->Auras().GetSpellAuraHolder(spell);
                         held += has ? 1 : 0;
                         missing += has ? std::string() : (missing.empty() ? "" : ",") + U(spell);
                     }
-                    SpellAuraHolder* holder = demon ? demon->GetSpellAuraHolder(MasteryOf(which)) : NULL;
+                    SpellAuraHolder* holder = demon ? demon->Auras().GetSpellAuraHolder(MasteryOf(which)) : NULL;
                     Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                     reads["held"] = held;
                     reads["listed"] = int64(list.size());

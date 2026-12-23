@@ -174,9 +174,9 @@ namespace Harness
                 p->CastSpell(x, y, Ground(x, y, P0.z), kHealingRain, true);
                 if (k == 0)
                 {
-                    bool const rainBefore = p->HasAura(kHealingRain);
+                    bool const rainBefore = p->Auras().HasAura(kHealingRain);
                     PutAura(p, kDarkglow, p);
-                    reads["darkglow"] = rainBefore && p->HasAura(kHealingRain) && p->HasAura(kDarkglow) ? 1 : 0;
+                    reads["darkglow"] = rainBefore && p->Auras().HasAura(kHealingRain) && p->Auras().HasAura(kDarkglow) ? 1 : 0;
                     m_rec.Note("Darkglow (75173) put on him after the cast: Healing Rain's aura " + HolderOf(p, kHealingRain) +
                                " (held before the put: " + (rainBefore ? "yes" : "no") + "), Darkglow " + HolderOf(p, kDarkglow));
                 }
@@ -323,8 +323,8 @@ namespace Harness
                 int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = int32(float(power) * effect->EffectBonusCoefficient);
                 float done = 1.0f;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0f + float((*i)->GetModifier()->m_amount)) / 100.0f;
                 }

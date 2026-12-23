@@ -44,6 +44,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -239,6 +240,6 @@ TEST(PriestBlessedResilience_TheCheckProcReadsThePercentFromTheFirstRankAndLetsA
     }
 
     // Nothing reached either unit.
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(attacker.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(attacker.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }

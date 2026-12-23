@@ -30,6 +30,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -62,8 +63,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        bool const rankTwo = ctx.caster.HasAura(FROZEN_POWER_RANK_TWO);
-        bool const rankOne = ctx.caster.HasAura(FROZEN_POWER_RANK_ONE);
+        bool const rankTwo = ctx.caster.Auras().HasAura(FROZEN_POWER_RANK_TWO);
+        bool const rankOne = ctx.caster.Auras().HasAura(FROZEN_POWER_RANK_ONE);
         if (!rankOne && !rankTwo)
         {
             return SpellHandlerOutcome<void>::Continue();

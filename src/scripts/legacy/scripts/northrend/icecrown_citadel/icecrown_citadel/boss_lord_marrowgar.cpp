@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -278,7 +279,7 @@ struct boss_lord_marrowgar : public CreatureScript
                             // When the max cold flame charges are reached, remove Bone storm aura
                             if (m_uiChargesCount == m_uiMaxCharges)
                             {
-                                m_creature->RemoveAurasDueToSpell(SPELL_BONE_STORM);
+                                m_creature->Auras().RemoveAurasDueToSpell(SPELL_BONE_STORM);
                                 m_uiBoneStormTimer = 60000;
                                 m_uiBoneSliceTimer = 10000;
                                 SetCombatMovement(true);

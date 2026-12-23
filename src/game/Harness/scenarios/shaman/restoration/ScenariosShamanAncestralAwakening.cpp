@@ -218,7 +218,7 @@ namespace Harness
                 p->CastSpell(c, spell, true);
                 if (spell == kUnleashLifeSpell)
                 {
-                    p->RemoveAurasDueToSpell(kUnleashLifeSpell);
+                    p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                     p->RemoveSpellCooldown(kUnleashLifeSpell, true);
                 }
             }
@@ -352,8 +352,8 @@ namespace Harness
             static double DonePercent(Player& p)
             {
                 double done = 1.0;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0 + (*i)->GetModifier()->m_amount) / 100.0;
                 }

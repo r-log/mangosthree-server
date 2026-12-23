@@ -174,7 +174,7 @@ namespace Harness
             {
                 m_friend = ObjectGuid();
                 m_talentBefore = -1;
-                if (Aura const* talent = p.GetAura(kTalent, EFFECT_INDEX_0))
+                if (Aura const* talent = p.Auras().GetAura(kTalent, EFFECT_INDEX_0))
                 {
                     m_talentBefore = talent->GetModifier()->m_amount;
                 }
@@ -469,7 +469,7 @@ namespace Harness
                 int64 schools = 0;
                 for (uint32 school = 0; school < 7; ++school)
                 {
-                    schools += p->IsImmunedToDamage(SpellSchoolMask(1u << school)) ? 1 : 0;
+                    schools += p->Auras().IsImmunedToDamage(SpellSchoolMask(1u << school)) ? 1 : 0;
                 }
                 return schools;
             }
@@ -477,10 +477,10 @@ namespace Harness
             /// The bits of the holders he holds: those of kHolders, and the talent's.
             static int64 HeldMask(Player* p)
             {
-                int64 mask = p->HasAura(kTalent) ? kTalentBit : 0;
+                int64 mask = p->Auras().HasAura(kTalent) ? kTalentBit : 0;
                 for (uint32 i = 0; i < 5; ++i)
                 {
-                    mask |= p->HasAura(kHolders[i]) ? (int64(1) << i) : 0;
+                    mask |= p->Auras().HasAura(kHolders[i]) ? (int64(1) << i) : 0;
                 }
                 return mask;
             }
@@ -547,10 +547,10 @@ namespace Harness
                 reads[name + "unattackable"] = p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE) ? 1 : 0;
                 reads[name + "pacified"] = p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED) ? 1 : 0;
                 reads[name + "stunned"] = p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED) ? 1 : 0;
-                SpellAuraHolder* form = p->GetSpellAuraHolder(kForm);
+                SpellAuraHolder* form = p->Auras().GetSpellAuraHolder(kForm);
                 reads[name + "left"] = form ? int64(form->GetAuraDuration()) : -1;
                 reads[name + "length"] = form ? int64(form->GetAuraMaxDuration()) : -1;
-                Aura const* talent = p->GetAura(kTalent, EFFECT_INDEX_0);
+                Aura const* talent = p->Auras().GetAura(kTalent, EFFECT_INDEX_0);
                 reads[name + "talent"] = talent ? int64(talent->GetModifier()->m_amount) : -1;
                 m_rec.Note(std::string(when) + ": he is " + (p->IsAlive() ? "alive" : "dead") + ", health " + U(p->GetHealth()) +
                            ", form " + U(uint32(p->GetShapeshiftForm())) + ", holds [" + HeldText(reads[name + "held"]) + "] and the talent " +

@@ -439,7 +439,7 @@ namespace Harness
                            (reads["rooted"] ? "rooted" : "not rooted") + ", " + (reads["mounted"] ? "mounted" : "not mounted") +
                            ", " + std::to_string(reads["start"]) + " yards from him; his " + U(kLeapOfFaith) + " at it");
                 CastAsHandler(p, kLeapOfFaith, target, uint8(k + 1));
-                reads["aura"] = target->HasAura(kJumpAura) ? 1 : 0;
+                reads["aura"] = target->Auras().HasAura(kJumpAura) ? 1 : 0;
                 m_rec.Note(std::string("after the cast: ") + U(kJumpAura) + (reads["aura"] ? " held" : " not held"));
             }
 

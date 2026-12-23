@@ -175,7 +175,7 @@ namespace Harness
             if (atRead && k + 1 == kShieldedStep && target)
             {
                 PutReadyAura(target, kShield, kShieldMs, p);
-                if (Aura* shield = target->GetAura(kShield, EFFECT_INDEX_0))
+                if (Aura* shield = target->Auras().GetAura(kShield, EFFECT_INDEX_0))
                 {
                     shield->GetModifier()->m_amount = kShieldAmount;
                 }

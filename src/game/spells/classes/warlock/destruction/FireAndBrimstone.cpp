@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -55,7 +56,7 @@ namespace
     {
         if (Warlock::FireAndBrimstoneTakes(ctx.spell.ID, ctx.damageType, true))
         {
-            bool const immolated = ctx.victim.GetSpellAuraHolder(IMMOLATE, ctx.caster.GetObjectGuid()) != NULL;
+            bool const immolated = ctx.victim.Auras().GetSpellAuraHolder(IMMOLATE, ctx.caster.GetObjectGuid()) != NULL;
             if (Warlock::FireAndBrimstoneTakes(ctx.spell.ID, ctx.damageType, immolated))
             {
                 ctx.doneTotalMod *= (100.0f + float(Warlock::FireAndBrimstonePercent(Talent))) / 100.0f;

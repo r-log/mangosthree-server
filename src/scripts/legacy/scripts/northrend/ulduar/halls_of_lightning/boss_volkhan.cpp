@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -409,7 +410,7 @@ struct mob_molten_golem : public CreatureScript
         void EnterEvadeMode() override
         {
             // Evade but keep the current location
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);

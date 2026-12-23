@@ -105,6 +105,6 @@ TEST(ShamanStaticShock_AHealAndAShamanWithNoTalentGetNoOrb)
     CHECK(registry.Dispatch<AfterHitHook>(STORMSTRIKE_MAIN_HAND, heal).IsContinue());
     AfterHitContext hit(shaman, target, spell, 100, false, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(STORMSTRIKE_MAIN_HAND, hit).IsContinue());
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -189,14 +189,14 @@ void Aura::HandleShapeshiftBoosts(bool apply)
                 target->CastSpell(target, itr->first, true, NULL, this);
             }
             // remove auras that do not require shapeshift, but are not active in this specific form (like Improved Barkskin)
-            Unit::SpellAuraHolderMap& tAuras = target->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
+            UnitAuras::SpellAuraHolderMap& tAuras = target->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
             {
                 SpellEntry const *spellInfo = itr->second->GetSpellProto();
                 if (itr->second->IsPassive() && (spellInfo->AttributesExB & SPELL_ATTR_EX2_NOT_NEED_SHAPESHIFT)
                     && (spellInfo->GetStancesNot() & (1<<(form-1))))
                 {
-                    target->RemoveAurasDueToSpell(itr->second->GetId());
+                    target->Auras().RemoveAurasDueToSpell(itr->second->GetId());
                     itr = tAuras.begin();
                 }
                 else
@@ -208,8 +208,8 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             // Master Shapeshifter
             if (MasterShaperSpellId)
             {
-                Unit::AuraList const& ShapeShifterAuras = target->GetAurasByType(SPELL_AURA_DUMMY);
-                for (Unit::AuraList::const_iterator i = ShapeShifterAuras.begin(); i != ShapeShifterAuras.end(); ++i)
+                UnitAuras::AuraList const& ShapeShifterAuras = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                for (UnitAuras::AuraList::const_iterator i = ShapeShifterAuras.begin(); i != ShapeShifterAuras.end(); ++i)
                 {
                     if ((*i)->GetSpellProto()->SpellIconID == 2851)
                     {
@@ -231,7 +231,7 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             }
 
             // Savage Roar
-            if (form == FORM_CAT && target->HasAura(52610))
+            if (form == FORM_CAT && target->Auras().HasAura(52610))
             {
                 target->CastSpell(target, 62071, true);
             }
@@ -239,8 +239,8 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             // Survival of the Fittest (Armor part)
             if (form == FORM_BEAR)
             {
-                Unit::AuraList const& modAuras = target->GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
-                for (Unit::AuraList::const_iterator i = modAuras.begin(); i != modAuras.end(); ++i)
+                UnitAuras::AuraList const& modAuras = target->Auras().GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
+                for (UnitAuras::AuraList::const_iterator i = modAuras.begin(); i != modAuras.end(); ++i)
                 {
                     if ((*i)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DRUID &&
                         (*i)->GetSpellProto()->SpellIconID == 961)
@@ -258,8 +258,8 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             // Heart of the Wild
             if (HotWSpellId)
             {
-                Unit::AuraList const& mModTotalStatPct = target->GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
-                for (Unit::AuraList::const_iterator i = mModTotalStatPct.begin(); i != mModTotalStatPct.end(); ++i)
+                UnitAuras::AuraList const& mModTotalStatPct = target->Auras().GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
+                for (UnitAuras::AuraList::const_iterator i = mModTotalStatPct.begin(); i != mModTotalStatPct.end(); ++i)
                 {
                     if ((*i)->GetSpellProto()->SpellIconID == 240 && (*i)->GetModifier()->m_miscvalue == 3)
                     {
@@ -280,15 +280,15 @@ void Aura::HandleShapeshiftBoosts(bool apply)
     {
         if (spellId1)
         {
-            target->RemoveAurasDueToSpell(spellId1);
+            target->Auras().RemoveAurasDueToSpell(spellId1);
         }
         if (spellId2)
         {
-            target->RemoveAurasDueToSpell(spellId2);
+            target->Auras().RemoveAurasDueToSpell(spellId2);
         }
         if (MasterShaperSpellId)
         {
-            target->RemoveAurasDueToSpell(MasterShaperSpellId);
+            target->Auras().RemoveAurasDueToSpell(MasterShaperSpellId);
         }
 
         if (Player* targetPlayer = target->ToPlayer())
@@ -313,12 +313,12 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             }
         }
 
-        Unit::SpellAuraHolderMap& tAuras = target->GetSpellAuraHolderMap();
-        for (Unit::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
+        UnitAuras::SpellAuraHolderMap& tAuras = target->Auras().GetSpellAuraHolderMap();
+        for (UnitAuras::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
         {
             if (itr->second->IsRemovedOnShapeLost())
             {
-                target->RemoveAurasDueToSpell(itr->second->GetId());
+                target->Auras().RemoveAurasDueToSpell(itr->second->GetId());
                 itr = tAuras.begin();
             }
             else
@@ -578,7 +578,7 @@ void Aura::HandleModUnattackable(bool Apply, bool Real)
     if (Real && Apply)
     {
         GetTarget()->CombatStop();
-        GetTarget()->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
+        GetTarget()->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_IMMUNE_OR_LOST_SELECTION);
     }
     GetTarget()->ApplyModFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE, Apply);
 }

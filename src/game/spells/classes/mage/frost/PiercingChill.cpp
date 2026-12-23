@@ -36,6 +36,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -80,8 +81,8 @@ namespace
 
 uint32 Mage::PiercingChillTalent(Unit const& mage)
 {
-    return mage.HasAura(PIERCING_CHILL_RANK_TWO) ? PIERCING_CHILL_RANK_TWO :
-           mage.HasAura(PIERCING_CHILL_RANK_ONE) ? PIERCING_CHILL_RANK_ONE : 0;
+    return mage.Auras().HasAura(PIERCING_CHILL_RANK_TWO) ? PIERCING_CHILL_RANK_TWO :
+           mage.Auras().HasAura(PIERCING_CHILL_RANK_ONE) ? PIERCING_CHILL_RANK_ONE : 0;
 }
 
 int32 Mage::PiercingChillCount(uint32 talentSpell)

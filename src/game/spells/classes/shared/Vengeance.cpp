@@ -33,6 +33,7 @@
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <limits>
@@ -84,7 +85,7 @@ namespace
         uint32 spellId = Shared::VENGEANCE_WARRIOR;
         for (uint32 passive : VENGEANCE_PASSIVES)
         {
-            if (tank.HasAura(passive))
+            if (tank.Auras().HasAura(passive))
             {
                 spellId = passive;
                 break;
@@ -234,12 +235,12 @@ Shared::VengeanceWords Shared::VengeanceTicked(VengeanceWords words, int64 cap)
 
 void Shared::VengeanceGain(DamageTakenContext& ctx, Unit& tank, uint32 hit)
 {
-    if (!hit || !tank.IsAlive() || tank.HasAura(TRANQUILIZED))
+    if (!hit || !tank.IsAlive() || tank.Auras().HasAura(TRANQUILIZED))
     {
         return;
     }
 
-    SpellAuraHolder* holder = tank.GetSpellAuraHolder(VENGEANCE_BUFF, tank.GetObjectGuid());
+    SpellAuraHolder* holder = tank.Auras().GetSpellAuraHolder(VENGEANCE_BUFF, tank.GetObjectGuid());
     if (holder)
     {
         // the value gains the later hit at once and shows it at the next update, with the hit in the window
@@ -261,7 +262,7 @@ void Shared::VengeanceGain(DamageTakenContext& ctx, Unit& tank, uint32 hit)
     ctx.CastTriggeredFrom(tank, tank, VENGEANCE_BUFF, basePoints);
 
     // the holder the cast made starts with empty words: it takes the value, its step and an empty window
-    holder = tank.GetSpellAuraHolder(VENGEANCE_BUFF, tank.GetObjectGuid());
+    holder = tank.Auras().GetSpellAuraHolder(VENGEANCE_BUFF, tank.GetObjectGuid());
     if (holder)
     {
         AuraHandle aura(*holder);

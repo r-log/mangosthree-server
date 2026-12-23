@@ -189,8 +189,8 @@ namespace Harness
                 PutAura(&p, kImprovedCleanseSpirit, &p);
                 PutAura(&p, kCleansingWatersRankTwo, &p);
                 m_rec.Note(std::string("A (39 yards) and B (20 yards), in his group, ") + (m_staged ? "spawned" : "NOT both spawned") +
-                           "; put on him by call: Soothing Rains rank 2 " + (p.HasAura(kSoothingRainsRankTwo) ? "held" : "not held") + ", Improved Cleanse Spirit " +
-                           (p.HasAura(kImprovedCleanseSpirit) ? "held" : "not held") + ", Cleansing Waters rank 2 " + (p.HasAura(kCleansingWatersRankTwo) ? "held" : "not held"));
+                           "; put on him by call: Soothing Rains rank 2 " + (p.Auras().HasAura(kSoothingRainsRankTwo) ? "held" : "not held") + ", Improved Cleanse Spirit " +
+                           (p.Auras().HasAura(kImprovedCleanseSpirit) ? "held" : "not held") + ", Cleansing Waters rank 2 " + (p.Auras().HasAura(kCleansingWatersRankTwo) ? "held" : "not held"));
             }
 
             std::vector<Step> Steps() const override
@@ -400,7 +400,7 @@ namespace Harness
             /// Keeps in `reads` whether `unit` holds Earth Shield of his, with its charges and its full duration, under `name`.
             static void KeepShield(std::map<std::string, int64>& reads, Player& p, Player* unit, std::string const& name)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(kEarthShield, p.GetObjectGuid()) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(kEarthShield, p.GetObjectGuid()) : NULL;
                 reads[name + "Shield"] = holder ? 1 : 0;
                 reads[name + "Charges"] = holder ? int64(holder->GetAuraCharges()) : 0;
                 reads[name + "Duration"] = holder ? int64(holder->GetAuraMaxDuration()) : 0;
@@ -428,7 +428,7 @@ namespace Harness
                 float const flat = p.GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER);
                 float const with = p.GetFloatValue(UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER);
                 reads["medPoints"] = AmountOf(&p, kMeditation, EFFECT_INDEX_0);
-                p.RemoveAurasDueToSpell(kMeditation);
+                p.Auras().RemoveAurasDueToSpell(kMeditation);
                 p.UpdateManaRegen();
                 float const without = p.GetFloatValue(UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER);
                 float const flatOff = p.GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER);
@@ -472,7 +472,7 @@ namespace Harness
                 KeepBand(p, target, kHealingWave, "", reads);
                 if (self)
                 {
-                    p.RemoveAurasDueToSpell(kSparkOfLifeRankThree);
+                    p.Auras().RemoveAurasDueToSpell(kSparkOfLifeRankThree);
                     KeepBand(p, target, kHealingWave, "plain", reads);
                     PutAura(&p, kSparkOfLifeRankThree, &p);
                     reads["sparkBack"] = Holds(&p, kSparkOfLifeRankThree);
@@ -511,7 +511,7 @@ namespace Harness
             {
                 KeepBand(p, target, kHealingRainHeal, "", reads);
                 reads["pct"] = ModifiedPercent(p, kHealingRainHeal, SPELLMOD_DAMAGE);
-                p.RemoveAurasDueToSpell(kSoothingRainsRankTwo);
+                p.Auras().RemoveAurasDueToSpell(kSoothingRainsRankTwo);
                 KeepBand(p, target, kHealingRainHeal, "plain", reads);
                 reads["plainPct"] = ModifiedPercent(p, kHealingRainHeal, SPELLMOD_DAMAGE);
                 PutAura(&p, kSoothingRainsRankTwo, &p);

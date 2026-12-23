@@ -43,6 +43,7 @@
 #include "persistence/characters/talents/GlyphRepository.h"
 #include "GlyphMgr.h"
 #include "TalentMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -76,7 +77,7 @@ void Player::ApplyGlyph(uint8 slot, bool apply)
     };
     sinks.removeAuras = [this](uint32 spellId)
     {
-        RemoveAurasDueToSpell(spellId);
+        Auras().RemoveAurasDueToSpell(spellId);
     };
     sinks.setField = UInt32Fields(this);
 

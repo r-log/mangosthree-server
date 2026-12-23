@@ -189,7 +189,7 @@ namespace Harness
             if (Player* p = sPlayerRegistry.Find(st.player))
             {
                 mastery = p->GetFloatValue(PLAYER_MASTERY);
-                if (Aura const* flashburn = p->GetAura(76595, EFFECT_INDEX_0))
+                if (Aura const* flashburn = p->Auras().GetAura(76595, EFFECT_INDEX_0))
                 {
                     flashburnAmount = flashburn->GetModifier()->m_amount;
                 }
@@ -390,7 +390,7 @@ namespace Harness
             int32 spellPower = 0;
             if (Player* p = sPlayerRegistry.Find(st.player))
             {
-                if (Aura const* ignite = p->GetAura(12846, EFFECT_INDEX_0))
+                if (Aura const* ignite = p->Auras().GetAura(12846, EFFECT_INDEX_0))
                 {
                     percent = ignite->GetModifier()->m_amount;
                 }
@@ -527,7 +527,7 @@ namespace Harness
             {
                 return;
             }
-            Aura const* curse = target->GetAura(kCurse, EFFECT_INDEX_1);
+            Aura const* curse = target->Auras().GetAura(kCurse, EFFECT_INDEX_1);
             st.seen[k].reads["curse"] = curse ? curse->GetModifier()->m_amount : kNone;
             m_rec.Note("1490 on the Camel: " + HolderOf(target, kCurse) + "; its damage-taken effect " +
                        (curse ? std::to_string(curse->GetModifier()->m_amount) : std::string("absent")));
@@ -798,7 +798,7 @@ namespace Harness
             else if (k == kHotStreakStep)
             {
                 p->CastSpell(p, kPrecision, true);
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
                 int32 points = NonCritAuraPoints();
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision cast at him again and the crit aura at " + std::to_string(points) +
@@ -806,7 +806,7 @@ namespace Harness
             }
             else if (k == kPyroblastStep)
             {
-                st.seen[k].reads["clearcasting"] = p->GetSpellAuraHolder(kClearcasting) ? 1 : 0;
+                st.seen[k].reads["clearcasting"] = p->Auras().GetSpellAuraHolder(kClearcasting) ? 1 : 0;
                 m_rec.Note("12536 on him right after the cast: " + HolderOf(p, kClearcasting));
             }
         }

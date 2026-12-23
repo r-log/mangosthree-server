@@ -50,6 +50,7 @@
 #include "legacy/base/escort_ai.h"
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_beaten_corpse
@@ -240,7 +241,7 @@ struct npc_taskmaster_fizzule : public CreatureScript
         {
             if (m_uiResetTimer)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
@@ -1246,7 +1247,7 @@ struct horde_defender : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             //            m_creature->DeleteThreatList();
             m_creature->SetLootRecipient(nullptr);
         }
@@ -1354,7 +1355,7 @@ struct kolkar_invader : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             //m_creature->DeleteThreatList();
             m_creature->SetLootRecipient(nullptr);
         }

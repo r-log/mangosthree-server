@@ -118,7 +118,7 @@ namespace Harness
         void AfterStage(Player& p) override
         {
             PutAura(&p, kHitMe, &p);
-            m_rec.Note("his " + U(kHitMe) + (p.HasAura(kHitMe) ? " put on him" : " NOT put on him"));
+            m_rec.Note("his " + U(kHitMe) + (p.Auras().HasAura(kHitMe) ? " put on him" : " NOT put on him"));
         }
 
         std::vector<Step> Steps() const override
@@ -159,8 +159,8 @@ namespace Harness
                 PutReadyAura(p, kHamstring, kAuraMs, target);
             }
             reads["run"] = int64(std::lround(p->GetSpeedRate(MOVE_RUN) * 100.0f));
-            reads["hamstring"] = p->HasAura(kHamstring) ? 1 : 0;
-            reads["veins"] = p->HasAura(kIcyVeins) ? 1 : 0;
+            reads["hamstring"] = p->Auras().HasAura(kHamstring) ? 1 : 0;
+            reads["veins"] = p->Auras().HasAura(kIcyVeins) ? 1 : 0;
             char buf[192];
             snprintf(buf, sizeof(buf), "his run speed rate %.2f; %u %s, %u %s; cast-speed field %.6f",
                      p->GetSpeedRate(MOVE_RUN), kHamstring, reads["hamstring"] ? "held" : "gone", kIcyVeins,

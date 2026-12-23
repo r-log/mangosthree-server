@@ -47,6 +47,7 @@ EndContentData */
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -171,7 +172,7 @@ struct at_ancient_male_vrykul : public AreaTriggerScript
     bool OnTrigger(Player* pPlayer, AreaTriggerEntry const* /*pAt*/) override
     {
         if (pPlayer->IsAlive() && pPlayer->GetQuestStatusMgr().GetQuestStatus(QUEST_ECHO_OF_YMIRON) == QUEST_STATUS_INCOMPLETE &&
-            pPlayer->HasAura(SPELL_ECHO_OF_YMIRON))
+            pPlayer->Auras().HasAura(SPELL_ECHO_OF_YMIRON))
         {
             if (Creature* pCreature = GetClosestCreatureWithEntry(pPlayer, NPC_MALE_VRYKUL, 20.0f))
             {
@@ -378,7 +379,7 @@ struct npc_silvermoon_harry : public CreatureScript
                     {
                         uiDamage = 0;                           // Take 0 damage
 
-                        m_creature->RemoveAllAurasOnDeath();
+                        m_creature->Auras().RemoveAllAurasOnDeath();
                         m_creature->DeleteThreatList();
                         m_creature->CombatStop(true);
 
@@ -609,7 +610,7 @@ struct npc_lich_king_village : public CreatureScript
         {
             if (!m_bEventInProgress && pWho->GetTypeId() == TYPEID_PLAYER)
             {
-                if (pWho->IsAlive() && InReach(*m_creature, *pWho, 15.0) && pWho->HasAura(SPELL_ECHO_OF_YMIRON))
+                if (pWho->IsAlive() && InReach(*m_creature, *pWho, 15.0) && pWho->Auras().HasAura(SPELL_ECHO_OF_YMIRON))
                 {
                     m_pHeldPlayer = pWho->GetObjectGuid();
                     m_bEventInProgress = true;
@@ -734,7 +735,7 @@ struct  npc_king_ymiron : public CreatureScript
             {
                 // Get all the citizen around the king for future use
                 if (pWho->IsAlive() && InReach(*m_creature, *pWho, 60.0) && ((Player*)pWho)->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_ANGUISH_OF_NIFFLEVAR) == QUEST_STATUS_INCOMPLETE &&
-                    pWho->HasAura(SPELL_ECHO_OF_YMIRON_NIFFLEVAR))
+                    pWho->Auras().HasAura(SPELL_ECHO_OF_YMIRON_NIFFLEVAR))
                 {
                     std::list<Creature*> lCrowdList;
                     GetCreatureListWithEntryInGrid(lCrowdList, m_creature, NPC_CITIZEN_OF_NIFFLEVAR_MALE, 60.0f);
@@ -841,7 +842,7 @@ struct at_nifflevar : public AreaTriggerScript
 
     bool OnTrigger(Player* pPlayer, AreaTriggerEntry const* /*pAt*/) override
     {
-        if (pPlayer->IsAlive() && pPlayer->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_ANGUISH_OF_NIFFLEVAR) == QUEST_STATUS_INCOMPLETE && pPlayer->HasAura(SPELL_ECHO_OF_YMIRON_NIFFLEVAR))
+        if (pPlayer->IsAlive() && pPlayer->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_ANGUISH_OF_NIFFLEVAR) == QUEST_STATUS_INCOMPLETE && pPlayer->Auras().HasAura(SPELL_ECHO_OF_YMIRON_NIFFLEVAR))
         {
             if (Creature* pCreature = GetClosestCreatureWithEntry(pPlayer, NPC_KING_YMIRON, 30.0f))
             {

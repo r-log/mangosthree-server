@@ -172,7 +172,7 @@ namespace Harness
                 return;
             }
             Seen& seen = st.seen[k];
-            SpellAuraHolder* holder = target->GetSpellAuraHolder(kFrostfireBolt);
+            SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kFrostfireBolt);
             uint32 mask = 0;
             for (uint32 e = 0; holder && e < MAX_EFFECT_INDEX; ++e)
             {
@@ -415,8 +415,8 @@ namespace Harness
                 return;
             }
             Seen& seen = st.seen[k];
-            seen.reads["immune"] = target->HasAura(kHandOfFreedom) ? 1 : 0;
-            seen.reads["held"] = target->GetSpellAuraHolder(kFrostfireBolt) ? 1 : 0;
+            seen.reads["immune"] = target->Auras().HasAura(kHandOfFreedom) ? 1 : 0;
+            seen.reads["held"] = target->Auras().GetSpellAuraHolder(kFrostfireBolt) ? 1 : 0;
             m_rec.Note("44614 on the Camel: " + HolderOf(target, kFrostfireBolt) + "; Hand of Freedom (1044) " +
                        HolderOf(target, kHandOfFreedom));
         }
@@ -583,7 +583,7 @@ namespace Harness
             SpellAuraHolder* holder = NULL;
             if (unit && !caster.IsEmpty())
             {
-                holder = unit->GetSpellAuraHolder(kFrostfireBolt, caster);
+                holder = unit->Auras().GetSpellAuraHolder(kFrostfireBolt, caster);
             }
             if (!holder)
             {
@@ -672,9 +672,9 @@ namespace Harness
             plan.level = kLevel;
             plan.glyphs = { kGlyphOfFrostfireSlot };
             plan.spells = { kFrostfireBolt };
-            m_secondStaged = StagePlayer(*second, plan) && second->HasAura(kGlyphOfFrostfire);
+            m_secondStaged = StagePlayer(*second, plan) && second->Auras().HasAura(kGlyphOfFrostfire);
             m_rec.Note(std::string("the second mage: level ") + U(second->getLevel()) + ", " + U(kGlyphOfFrostfire) +
-                       (second->HasAura(kGlyphOfFrostfire) ? " on him" : " not on him") + ", 44614 " +
+                       (second->Auras().HasAura(kGlyphOfFrostfire) ? " on him" : " not on him") + ", 44614 " +
                        (second->HasSpell(kFrostfireBolt) ? "known" : "not known") +
                        (m_secondStaged ? "; staged" : "; not staged"));
         }
@@ -684,7 +684,7 @@ namespace Harness
             Seen& seen = st.seen[k];
             if (k == kFirstStep && atRead)
             {
-                SpellAuraHolder* own = target->GetSpellAuraHolder(kFrostfireBolt, p->GetObjectGuid());
+                SpellAuraHolder* own = target->Auras().GetSpellAuraHolder(kFrostfireBolt, p->GetObjectGuid());
                 Aura* slow = own ? own->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 if (slow)
                 {
@@ -710,11 +710,11 @@ namespace Harness
             }
             else if (k == kReadStep && atRead)
             {
-                SpellAuraHolder* own = target->GetSpellAuraHolder(kFrostfireBolt, p->GetObjectGuid());
+                SpellAuraHolder* own = target->Auras().GetSpellAuraHolder(kFrostfireBolt, p->GetObjectGuid());
                 SpellAuraHolder* other = NULL;
                 if (!m_second.IsEmpty())
                 {
-                    other = target->GetSpellAuraHolder(kFrostfireBolt, m_second);
+                    other = target->Auras().GetSpellAuraHolder(kFrostfireBolt, m_second);
                 }
                 Aura* slow = own ? own->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 seen.reads["heldA"] = own ? 1 : 0;
@@ -726,11 +726,11 @@ namespace Harness
                 {
                     seen.reads["maskB"] = EffectMask(*other);
                 }
-                seen.reads["slowed"] = target->GetMaxNegativeAuraModifier(SPELL_AURA_MOD_DECREASE_SPEED);
+                seen.reads["slowed"] = target->Auras().GetMaxNegativeAuraModifier(SPELL_AURA_MOD_DECREASE_SPEED);
                 seen.reads["noStackSelf"] = sSpellMgr.IsNoStackSpellDueToSpell(kFrostfireBolt, kFrostfireBolt) ? 1 : 0;
                 m_rec.Note("44614 on the Camel: A's " + BoltOf(target, p->GetObjectGuid()) + "; B's " +
                            BoltOf(target, m_second) + "; the Camel's strongest slow " +
-                           std::to_string(target->GetMaxNegativeAuraModifier(SPELL_AURA_MOD_DECREASE_SPEED)));
+                           std::to_string(target->Auras().GetMaxNegativeAuraModifier(SPELL_AURA_MOD_DECREASE_SPEED)));
             }
         }
 
@@ -809,7 +809,7 @@ namespace Harness
                 return;
             }
             Seen& seen = st.seen[k];
-            SpellAuraHolder* own = target->GetSpellAuraHolder(kFrostfireBolt, p->GetObjectGuid());
+            SpellAuraHolder* own = target->Auras().GetSpellAuraHolder(kFrostfireBolt, p->GetObjectGuid());
             Aura* slow = own ? own->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
             seen.reads["stack"] = own ? own->GetStackAmount() : 0;
             if (slow)

@@ -38,7 +38,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/ServerSpellStore.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <vector>
@@ -84,7 +84,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -178,14 +178,14 @@ namespace
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(spell, this, NULL, NULL, NULL);
                 holder->AddAura(CreateAura(spell, effIndex, NULL, holder, this), effIndex);
-                AddAuraToModList(holder->GetAuraByEffectIndex(effIndex));
+                Auras().AddAuraToModList(holder->GetAuraByEffectIndex(effIndex));
                 m_held.push_back(holder);
             }
 
             // Takes every class script off the list and deletes its holder.
             void Drop()
             {
-                m_auras->ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
+                Auras().ByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS).clear();
                 for (SpellAuraHolder* holder : m_held)
                 {
                     delete holder;

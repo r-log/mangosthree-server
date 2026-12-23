@@ -178,8 +178,8 @@ namespace Harness
                     ArmCrit(*p);
                     return;
                 }
-                SpellAuraHolder* const rank2Enrage = p->GetSpellAuraHolder(kRank2Enrage);
-                SpellAuraHolder* const rank1Enrage = p->GetSpellAuraHolder(kRank1Enrage);
+                SpellAuraHolder* const rank2Enrage = p->Auras().GetSpellAuraHolder(kRank2Enrage);
+                SpellAuraHolder* const rank1Enrage = p->Auras().GetSpellAuraHolder(kRank1Enrage);
                 reads["rank2"] = rank2Enrage ? 1 : 0;
                 reads["left"] = rank2Enrage ? int64(rank2Enrage->GetAuraDuration()) : -1;
                 reads["rank1"] = rank1Enrage ? 1 : 0;
@@ -188,12 +188,12 @@ namespace Harness
                 if (k == 2)
                 {
                     // the Enrage off him, so that a Heroic Strike crit's Enrage would be seen
-                    p->RemoveAurasDueToSpell(kRank2Enrage);
+                    p->Auras().RemoveAurasDueToSpell(kRank2Enrage);
                 }
                 else if (k == 3)
                 {
                     // rank 2 off, rank 1 on: the next chance answered as failed
-                    p->RemoveAurasDueToSpell(kRank2);
+                    p->Auras().RemoveAurasDueToSpell(kRank2);
                     PutAura(p, kRank1, p);
                     DropForcedProcs();
                     ForceProc(*p, kRank1, false);
@@ -357,7 +357,7 @@ namespace Harness
                     else if (k == 2)
                     {
                         // the Enrage off him, so that the second strike's would be seen
-                        p->RemoveAurasDueToSpell(kRank2Enrage);
+                        p->Auras().RemoveAurasDueToSpell(kRank2Enrage);
                         reads["regen"] = Holds(p, kEnragedRegeneration);
                         m_rec.Note("after the first strike's Enrage taken off by call; Enraged Regeneration " + HolderOf(p, kEnragedRegeneration));
                     }

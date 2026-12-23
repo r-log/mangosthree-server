@@ -140,7 +140,7 @@ namespace Harness
                     case kCastStep:
                         Act(*p, *camel, k, kZealotry, kMaxHolyPower, reads);
                         {
-                            SpellAuraHolder const* holder = p->GetSpellAuraHolder(kZealotry);
+                            SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kZealotry);
                             reads["held"] = holder ? 1 : 0;
                             reads["dur"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                         }

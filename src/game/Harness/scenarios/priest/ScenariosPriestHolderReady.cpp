@@ -260,7 +260,7 @@ namespace Harness
             /// is counted (`standing`), its state kept after the last (`novaState`); noted.
             void CastNovas(std::map<std::string, int64>& reads, Player* p, Creature* target)
             {
-                if (!p->HasAura(kPrecision))
+                if (!p->Auras().HasAura(kPrecision))
                 {
                     PutAura(p, kPrecision);
                 }
@@ -269,10 +269,10 @@ namespace Harness
                 std::string text;
                 for (uint32 cast = 0; cast < kNovas; ++cast)
                 {
-                    target->RemoveAurasDueToSpell(kFrostNova);
+                    target->Auras().RemoveAurasDueToSpell(kFrostNova);
                     p->RemoveSpellCooldown(kFrostNova, true);
                     p->CastSpell(target, kFrostNova, true);
-                    SpellAuraHolder* root = target->GetSpellAuraHolder(kFrostNova, p->GetObjectGuid());
+                    SpellAuraHolder* root = target->Auras().GetSpellAuraHolder(kFrostNova, p->GetObjectGuid());
                     const bool stands = root && !root->IsDeleted();
                     standing += stands ? 1 : 0;
                     state = stands ? StateOf(root) : -1;
@@ -292,16 +292,16 @@ namespace Harness
             {
                 PutAura(p, kFocusedWillRank2);
                 p->SetHealth(p->GetMaxHealth());
-                p->RemoveAurasDueToSpell(kFocusedWillBuff);
-                reads["rankState"] = StateOf(p->GetSpellAuraHolder(kFocusedWillRank2, p->GetObjectGuid()));
+                p->Auras().RemoveAurasDueToSpell(kFocusedWillBuff);
+                reads["rankState"] = StateOf(p->Auras().GetSpellAuraHolder(kFocusedWillRank2, p->GetObjectGuid()));
                 const int64 data = DataValue(kFocusedWillRank1, EFFECT_INDEX_1);
                 const int64 percent = data > 0 ? data : 0;
                 const uint32 damage = uint32(uint64(p->GetMaxHealth()) * uint64(percent) / 100 + 1);
                 reads["damage"] = damage;
-                target->ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                target->Auras().ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                            PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                            PROC_EX_NORMAL_HIT, damage, BASE_ATTACK, NULL, 0);
-                reads["command"] = p->HasAura(kFocusedWillBuff) ? 1 : 0;
+                reads["command"] = p->Auras().HasAura(kFocusedWillBuff) ? 1 : 0;
                 m_rec.Note("his " + U(kFocusedWillRank2) + " put on him as the aura command puts it; the Camel's " +
                            "normal melee hit of " + U(damage) + " at his " + U(p->GetMaxHealth()) +
                            " health reaches his procs; his " + U(kFocusedWillBuff) + " right after: " +
@@ -313,8 +313,8 @@ namespace Harness
             void BecomeShadow(std::map<std::string, int64>& reads, Player* p)
             {
                 p->CastSpell(p, kShadowform, true);
-                reads["form"] = p->HasAura(kShadowform) ? 1 : 0;
-                reads["mind"] = p->HasAura(kMindQuickening) ? 1 : 0;
+                reads["form"] = p->Auras().HasAura(kShadowform) ? 1 : 0;
+                reads["mind"] = p->Auras().HasAura(kMindQuickening) ? 1 : 0;
                 m_rec.Note("he casts " + U(kShadowform) + " at himself, triggered: his " + U(kShadowform) +
                            (reads["form"] ? " held" : " not held") + ", his " + U(kMindQuickening) +
                            (reads["mind"] ? " held" : " not held"));
@@ -325,7 +325,7 @@ namespace Harness
             void ReadArea(std::map<std::string, int64>& reads, Player* p)
             {
                 Player* friendPlayer = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
-                SpellAuraHolder* area = friendPlayer ? friendPlayer->GetSpellAuraHolder(kMindQuickening, p->GetObjectGuid())
+                SpellAuraHolder* area = friendPlayer ? friendPlayer->Auras().GetSpellAuraHolder(kMindQuickening, p->GetObjectGuid())
                                                      : NULL;
                 reads["areaState"] = StateOf(area);
                 m_rec.Note(std::string("the friend ") + (friendPlayer ? "was spawned" : "was not spawned") + "; his " +
@@ -338,10 +338,10 @@ namespace Harness
             void CopyPain(std::map<std::string, int64>& reads, Player* p, Creature* target, Creature* second)
             {
                 PutAura(target, kShadowWordPain, p);
-                reads["painHeld"] = target->GetSpellAuraHolder(kShadowWordPain, p->GetObjectGuid()) ? 1 : 0;
+                reads["painHeld"] = target->Auras().GetSpellAuraHolder(kShadowWordPain, p->GetObjectGuid()) ? 1 : 0;
                 const bool copied = second && CopyAuraHolder(*target, *second, kShadowWordPain, p->GetObjectGuid());
                 reads["copied"] = copied ? 1 : 0;
-                reads["copyState"] = StateOf(second ? second->GetSpellAuraHolder(kShadowWordPain, p->GetObjectGuid())
+                reads["copyState"] = StateOf(second ? second->Auras().GetSpellAuraHolder(kShadowWordPain, p->GetObjectGuid())
                                                     : NULL);
                 m_rec.Note("his " + U(kShadowWordPain) + " on the Camel: " + (reads["painHeld"] ? "held" : "not held") +
                            "; copied to the second Camel: " + (copied ? "yes" : "no"));

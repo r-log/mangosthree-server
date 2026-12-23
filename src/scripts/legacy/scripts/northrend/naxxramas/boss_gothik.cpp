@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -112,7 +113,7 @@ struct boss_gothik : public CreatureScript
         void Reset() override
         {
             // Remove immunity
-            m_creature->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
 
             m_uiPhase = PHASE_SPEECH;
             m_uiSpeech = 1;
@@ -149,7 +150,7 @@ struct boss_gothik : public CreatureScript
             m_pInstance->SetData(TYPE_GOTHIK, IN_PROGRESS); //here the triggers also are setted up
 
             // Make immune
-            m_creature->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, true);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, true);
         }
 
         bool IsCentralDoorClosed()
@@ -337,7 +338,7 @@ struct boss_gothik : public CreatureScript
                             DoScriptText(EMOTE_TO_FRAY, m_creature);
 
                             // Remove Immunity
-                            m_creature->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
+                            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
 
                             DoResetThreat();
                             m_creature->SetInCombatWithZone();

@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "dire_maul.h"
 #include "ai/GameObjectAI.h"
+#include "entities/unit/UnitAuras.h"
 
 struct is_dire_maul : public InstanceScript
 {
@@ -352,7 +353,7 @@ struct is_dire_maul : public InstanceScript
                                                 case NPC_GUARD_SLIPKIK:
                                                 {
                                                     // Risk of interrupting "Ice Block" spell if is affected by trap
-                                                    if (pOgre->HasAura(SPELL_ICE_BLOCK))
+                                                    if (pOgre->Auras().HasAura(SPELL_ICE_BLOCK))
                                                     {
                                                         enterEvadeMode = false;
                                                     }

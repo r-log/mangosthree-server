@@ -84,8 +84,8 @@ void Aura::HandlePreventFleeing(bool apply, bool Real)
     // snapshot: SetFeared re-enters AI code that may remove auras from the live list.
     struct FearId { ObjectGuid caster; uint32 spell; uint8 eff; };
     std::vector<FearId> fears;
-    Unit::AuraList const& fearAuras = GetTarget()->GetAurasByType(SPELL_AURA_MOD_FEAR);
-    for (Unit::AuraList::const_iterator it = fearAuras.begin(); it != fearAuras.end(); ++it)
+    UnitAuras::AuraList const& fearAuras = GetTarget()->Auras().GetAurasByType(SPELL_AURA_MOD_FEAR);
+    for (UnitAuras::AuraList::const_iterator it = fearAuras.begin(); it != fearAuras.end(); ++it)
     {
         FearId id = { (*it)->GetCasterGuid(), (*it)->GetId(), uint8((*it)->GetEffIndex()) };
         fears.push_back(id);
@@ -382,15 +382,15 @@ void Aura::HandlePhase(bool apply, bool Real)
     // always non stackable
     if (apply)
     {
-        Unit::AuraList const& phases = target->GetAurasByType(SPELL_AURA_PHASE);
+        UnitAuras::AuraList const& phases = target->Auras().GetAurasByType(SPELL_AURA_PHASE);
         if (!phases.empty())
         {
-            target->RemoveAurasDueToSpell(phases.front()->GetId(), GetHolder());
+            target->Auras().RemoveAurasDueToSpell(phases.front()->GetId(), GetHolder());
         }
-        Unit::AuraList const& phases2 = target->GetAurasByType(SPELL_AURA_PHASE_2);
+        UnitAuras::AuraList const& phases2 = target->Auras().GetAurasByType(SPELL_AURA_PHASE_2);
         if (!phases2.empty())
         {
-            target->RemoveAurasDueToSpell(phases2.front()->GetId(), GetHolder());
+            target->Auras().RemoveAurasDueToSpell(phases2.front()->GetId(), GetHolder());
         }
     }
 

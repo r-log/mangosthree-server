@@ -111,21 +111,21 @@ namespace Harness
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 reads["prev"] = int64(StacksOf(*p, *camel, kCensure));
-                SpellAuraHolder const* holder = camel->GetSpellAuraHolder(kCensure, p->GetObjectGuid());
+                SpellAuraHolder const* holder = camel->Auras().GetSpellAuraHolder(kCensure, p->GetObjectGuid());
                 reads["held"] = holder ? 1 : 0;
                 reads["left"] = holder ? int64(holder->GetAuraDuration()) : -1;
                 if (k == kSetupStep)
                 {
                     SealsOff(*p);
                     reads["seal"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
-                    camel->RemoveAurasDueToSpell(kCensure);
+                    camel->Auras().RemoveAurasDueToSpell(kCensure);
                     HoldWeaponDamage(*p);
                     return;
                 }
                 if (k >= kFirstSwing && k <= kLastSwing)
                 {
                     WhiteHit(*p, *camel);
-                    SpellAuraHolder const* fresh = camel->GetSpellAuraHolder(kCensure, p->GetObjectGuid());
+                    SpellAuraHolder const* fresh = camel->Auras().GetSpellAuraHolder(kCensure, p->GetObjectGuid());
                     reads["max"] = fresh ? int64(fresh->GetAuraMaxDuration()) : -1;
                     m_rec.Note("swing " + U(k) + ": Censure held " + U(uint32(reads["prev"])) +
                                " stacks before it and " + U(StacksOf(*p, *camel, kCensure)) + " after it");

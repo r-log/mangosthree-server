@@ -326,7 +326,7 @@ namespace Harness
         {
             if (atRead && k == kInstantStep)
             {
-                st.seen[k].reads["dot"] = target->GetSpellAuraHolder(kPyroblastInstant) ? 1 : 0;
+                st.seen[k].reads["dot"] = target->Auras().GetSpellAuraHolder(kPyroblastInstant) ? 1 : 0;
                 m_rec.Note("92315 on the Camel: " + HolderOf(target, kPyroblastInstant));
             }
         }

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "pit_of_saron.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -735,7 +736,7 @@ struct is_pit_of_saron : public InstanceScript
                         {
                             if (Creature* pBunny = instance->GetCreature(*itr))
                             {
-                                pBunny->RemoveAurasDueToSpell(SPELL_ARCANE_FORM);
+                                pBunny->Auras().RemoveAurasDueToSpell(SPELL_ARCANE_FORM);
                             }
                         }
                         // Sindragosa exit

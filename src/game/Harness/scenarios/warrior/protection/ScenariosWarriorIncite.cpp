@@ -149,7 +149,7 @@ namespace Harness
                 uint32 const spell = k == 2 ? kMortalStrike : kHeroicStrike;
                 if (k == 2 || k == 3)
                 {
-                    p->RemoveAurasDueToSpell(kBuff);
+                    p->Auras().RemoveAurasDueToSpell(kBuff);
                 }
                 p->RemoveSpellCooldown(spell, true);
                 SetRage(*p, 1000);

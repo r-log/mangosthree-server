@@ -124,10 +124,10 @@ namespace Harness
 
         void AfterStage(Player& p) override
         {
-            p.RemoveAurasDueToSpell(kOffensiveState);
+            p.Auras().RemoveAurasDueToSpell(kOffensiveState);
             int32 points = kOffensiveStatePoints;
             p.CastCustomSpell(&p, kOffensiveState, &points, NULL, NULL, true);
-            Aura const* offensiveState = p.GetAura(kOffensiveState, EFFECT_INDEX_0);
+            Aura const* offensiveState = p.Auras().GetAura(kOffensiveState, EFFECT_INDEX_0);
             m_rec.Note("his " + U(kOffensiveState) + " taken off and cast again at " + U(uint32(kOffensiveStatePoints)) + ": " +
                        (offensiveState ? "its effect 0 holds " + std::to_string(offensiveState->GetModifier()->m_amount)
                                        : std::string("not on him")));
@@ -188,13 +188,13 @@ namespace Harness
         {
             if (atRead)
             {
-                st.seen[k].reads["am"] = p->HasAura(kArcaneMissilesBuff) ? 1 : 0;
-                st.seen[k].reads["impact"] = p->HasAura(kImpactBuff) ? 1 : 0;
-                p->RemoveAurasDueToSpell(kArcaneMissilesBuff);
-                p->RemoveAurasDueToSpell(kImpactBuff);
+                st.seen[k].reads["am"] = p->Auras().HasAura(kArcaneMissilesBuff) ? 1 : 0;
+                st.seen[k].reads["impact"] = p->Auras().HasAura(kImpactBuff) ? 1 : 0;
+                p->Auras().RemoveAurasDueToSpell(kArcaneMissilesBuff);
+                p->Auras().RemoveAurasDueToSpell(kImpactBuff);
                 if (k == kMissStep && target)
                 {
-                    target->RemoveAurasDueToSpell(kWilyWits);
+                    target->Auras().RemoveAurasDueToSpell(kWilyWits);
                 }
                 return;
             }
@@ -333,10 +333,10 @@ namespace Harness
 
         void AfterStage(Player& p) override
         {
-            p.RemoveAurasDueToSpell(kOffensiveState);
+            p.Auras().RemoveAurasDueToSpell(kOffensiveState);
             int32 points = kOffensiveStatePoints;
             p.CastCustomSpell(&p, kOffensiveState, &points, NULL, NULL, true);
-            Aura const* offensiveState = p.GetAura(kOffensiveState, EFFECT_INDEX_0);
+            Aura const* offensiveState = p.Auras().GetAura(kOffensiveState, EFFECT_INDEX_0);
             m_rec.Note("his " + U(kOffensiveState) + " taken off and cast again at " +
                        U(uint32(kOffensiveStatePoints)) + ": " +
                        (offensiveState ? "its effect 0 holds " + std::to_string(offensiveState->GetModifier()->m_amount)
@@ -434,7 +434,7 @@ namespace Harness
                 for (uint32 camel = 0; camel < st.targets.size(); ++camel)
                 {
                     Creature* unit = Get(st.targets[camel]);
-                    const bool held = unit && unit->GetSpellAuraHolder(kBarrierFreeze, st.player);
+                    const bool held = unit && unit->Auras().GetSpellAuraHolder(kBarrierFreeze, st.player);
                     rooted += held ? 1 : 0;
                     const std::string yards =
                         unit ? std::to_string(int(unit->Where().DistanceTo(p->Where()))) : std::string("?");
@@ -476,15 +476,15 @@ namespace Harness
                 for (uint32 camel = 0; camel < st.targets.size(); ++camel)
                 {
                     Creature* unit = Get(st.targets[camel]);
-                    const bool held = unit && unit->GetSpellAuraHolder(kConeOfCold, st.player);
+                    const bool held = unit && unit->Auras().GetSpellAuraHolder(kConeOfCold, st.player);
                     slowed += held ? 1 : 0;
                     text += (camel ? "; " : "") + std::string("Camel ") + U(camel + 1) + (held ? " holds it" : " not");
                 }
                 reads["slowed"] = slowed;
                 m_rec.Note("his " + U(kConeOfCold) + " on each Camel: " + text);
             }
-            const bool held = p->HasAura(kArcaneMissilesBuff);
-            p->RemoveAurasDueToSpell(kArcaneMissilesBuff);
+            const bool held = p->Auras().HasAura(kArcaneMissilesBuff);
+            p->Auras().RemoveAurasDueToSpell(kArcaneMissilesBuff);
             m_rec.Note("at the read: his " + U(kArcaneMissilesBuff) + (held ? " taken off" : " was not on him"));
         }
 
@@ -594,12 +594,12 @@ namespace Harness
             int64 held = 0;
             for (uint32 call = 0; call < calls; ++call)
             {
-                p->RemoveAurasDueToSpell(kArcaneMissilesBuff);
-                p->ProcDamageAndSpell(victim, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE, procEx, 0,
+                p->Auras().RemoveAurasDueToSpell(kArcaneMissilesBuff);
+                p->Auras().ProcDamageAndSpell(victim, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE, procEx, 0,
                                       BASE_ATTACK, spell);
-                held += p->HasAura(kArcaneMissilesBuff) ? 1 : 0;
+                held += p->Auras().HasAura(kArcaneMissilesBuff) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kArcaneMissilesBuff);
+            p->Auras().RemoveAurasDueToSpell(kArcaneMissilesBuff);
             return held;
         }
 

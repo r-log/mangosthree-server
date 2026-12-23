@@ -167,13 +167,13 @@ TEST(PaladinTheArtOfWar_TheApplyRowAnswersContinueAtBothCallsAndLandsNothingWith
     {
         AuraApplyContext ctx(paladin, &paladin, SpellRow(row, kBuff), AuraHandle(holder), real);
         CHECK(registry.Dispatch<AuraApplyHook>(kBuff, ctx).IsContinue());
-        CHECK(paladin.GetSpellAuraHolderMap().empty());
+        CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // An aura of a caster that cannot be found is the row's no matter: it reads no caster.
     AuraApplyContext orphan(paladin, NULL, SpellRow(row, kBuff), AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(kBuff, orphan).IsContinue());
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PaladinTheArtOfWar_TheCheckProcRowKeepsASpellWithNoClassOptionsFromSpendingTheCharge)

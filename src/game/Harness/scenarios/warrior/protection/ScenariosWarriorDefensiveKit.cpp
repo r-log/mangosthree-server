@@ -147,8 +147,8 @@ namespace Harness
                             PutAura(p, kGlyphOfShieldWall, p);
                             m_rec.Note("Glyph of Shield Wall put on him by call: " + U(uint32(Holds(p, kGlyphOfShieldWall))));
                         }
-                        p->RemoveAurasDueToSpell(kShieldWall);
-                        p->RemoveAurasDueToSpell(kExcluded);
+                        p->Auras().RemoveAurasDueToSpell(kShieldWall);
+                        p->Auras().RemoveAurasDueToSpell(kExcluded);
                         CastKept(*p, kShieldWall, k, reads);
                         reads["amount"] = AmountOf(*p, kShieldWall, EFFECT_INDEX_0);
                         reads["dur"] = DurationOf(*p, kShieldWall);
@@ -156,8 +156,8 @@ namespace Harness
                                    " ms, cooldown left in seconds " + std::to_string(reads["cd"]));
                         break;
                     case kReflect:
-                        p->RemoveAurasDueToSpell(kShieldWall);
-                        p->RemoveAurasDueToSpell(kExcluded);
+                        p->Auras().RemoveAurasDueToSpell(kShieldWall);
+                        p->Auras().RemoveAurasDueToSpell(kExcluded);
                         CastKept(*p, kSpellReflection, k, reads);
                         reads["held"] = Holds(p, kSpellReflection);
                         camel->CastSpell(p, kBolt, true);
@@ -167,7 +167,7 @@ namespace Harness
                     case kReflectGlyph:
                         reads["spent"] = Holds(p, kSpellReflection) ? 0 : 1;
                         m_rec.Note("Spell Reflection spent by the Camel's bolt: " + U(uint32(reads["spent"])));
-                        p->RemoveAurasDueToSpell(kSpellReflection);
+                        p->Auras().RemoveAurasDueToSpell(kSpellReflection);
                         PutAura(p, kGlyphOfSpellReflection, p);
                         m_rec.Note("Glyph of Spell Reflection put on him by call: " + U(uint32(Holds(p, kGlyphOfSpellReflection))));
                         CastKept(*p, kSpellReflection, k, reads);
@@ -286,14 +286,14 @@ namespace Harness
             /// The amount of effect `index` of the aura `spell` he holds; 0 when he holds none.
             static int64 AmountOf(Player& p, uint32 spell, SpellEffectIndex index)
             {
-                Aura const* aura = p.GetAura(spell, index);
+                Aura const* aura = p.Auras().GetAura(spell, index);
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
 
             /// The maximum duration of the holder of `spell` he holds, in ms; -1 when he holds none.
             static int64 DurationOf(Player& p, uint32 spell)
             {
-                SpellAuraHolder* holder = p.GetSpellAuraHolder(spell);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(spell);
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 

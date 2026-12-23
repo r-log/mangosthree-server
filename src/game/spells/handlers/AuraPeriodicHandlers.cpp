@@ -27,6 +27,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 /// 28200: Ascendance (Talisman of Ascendance trinket): six charges at apply
 static SpellHandlerOutcome<void> AuraProcTriggerAscendance(AuraProcTriggerContext& ctx)
@@ -121,7 +122,7 @@ static SpellHandlerOutcome<void> AuraEnergizeInnervate(AuraPeriodicEnergizeConte
     if (Unit* caster = ctx.aura->GetCaster())
     {
         // Glyph of Innervate
-        if (caster->HasAura(54832))
+        if (caster->Auras().HasAura(54832))
         {
             caster->CastSpell(caster, 54833, true, NULL, ctx.aura);
         }
@@ -173,7 +174,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyMasterOfSubtlety(AuraPeriodicD
     if (ctx.apply)
     {
         // for make duration visible
-        if (SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(31665))
+        if (SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(31665))
         {
             holder->SetAuraMaxDuration(ctx.aura->GetHolder()->GetAuraDuration());
             holder->RefreshHolder();
@@ -181,7 +182,7 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyMasterOfSubtlety(AuraPeriodicD
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(31665);
+        ctx.target->Auras().RemoveAurasDueToSpell(31665);
     }
     return SpellHandlerOutcome<void>::Continue();
 }

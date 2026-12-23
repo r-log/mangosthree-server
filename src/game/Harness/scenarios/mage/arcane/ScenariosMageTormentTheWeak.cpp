@@ -145,11 +145,11 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kTorment) + (p.HasAura(kTorment) ? " on him" : " not on him") + "; " + U(kSlow) +
+            m_rec.Note("his " + U(kTorment) + (p.Auras().HasAura(kTorment) ? " on him" : " not on him") + "; " + U(kSlow) +
                        (p.HasSpell(kSlow) ? " known" : " unknown"));
         }
 
@@ -219,8 +219,8 @@ namespace Harness
             }
             else if (st.steps[k].spell == kArcaneBlast)
             {
-                const bool held = p->HasAura(kBuff);
-                p->RemoveAurasDueToSpell(kBuff);
+                const bool held = p->Auras().HasAura(kBuff);
+                p->Auras().RemoveAurasDueToSpell(kBuff);
                 m_rec.Note("his " + U(kBuff) + (held ? " taken off" : " was not on him"));
             }
             Creature* camelA = Get(st.targets[kCamelA]);
@@ -375,15 +375,15 @@ namespace Harness
         /// The milliseconds his Slow on `camel` has left; -1 when `camel` holds none of his.
         static int64 HisSlowLeft(Creature* camel, Player* p)
         {
-            SpellAuraHolder* holder = camel ? camel->GetSpellAuraHolder(kSlow, p->GetObjectGuid()) : NULL;
+            SpellAuraHolder* holder = camel ? camel->Auras().GetSpellAuraHolder(kSlow, p->GetObjectGuid()) : NULL;
             return holder ? int64(holder->GetAuraDuration()) : -1;
         }
 
         /// Whether he tracks a Slow as his single-target aura.
         static bool TracksSlow(Player* p)
         {
-            Unit::TrackedAuraTargetMap const& tracked = p->GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
-            for (Unit::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
+            UnitAuras::TrackedAuraTargetMap const& tracked = p->Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+            for (UnitAuras::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
             {
                 if (i->first && i->first->ID == kSlow)
                 {
@@ -420,8 +420,8 @@ namespace Harness
             }
             if (off)
             {
-                target->RemoveAurasDueToSpell(off);
-                m_rec.Note(U(off) + " taken off the Camel: " + (target->HasAura(off) ? "still on it" : "gone"));
+                target->Auras().RemoveAurasDueToSpell(off);
+                m_rec.Note(U(off) + " taken off the Camel: " + (target->Auras().HasAura(off) ? "still on it" : "gone"));
             }
             if (on)
             {
@@ -432,7 +432,7 @@ namespace Harness
             {
                 p->learnSpell(kNetherVortex, false);
                 m_rec.Note("he learns " + U(kNetherVortex) + (p->HasSpell(kNetherVortex) ? " (known, " : " (unknown, ") +
-                           (p->HasAura(kNetherVortex) ? "its aura on him)" : "no aura)"));
+                           (p->Auras().HasAura(kNetherVortex) ? "its aura on him)" : "no aura)"));
             }
         }
     };

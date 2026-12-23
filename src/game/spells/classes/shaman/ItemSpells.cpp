@@ -30,6 +30,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -161,9 +162,9 @@ namespace
     /// 28820: the tick takes the aura off its holder when he holds no Lightning Shield.
     SpellHandlerOutcome<void> LightningShieldSetTick(PeriodicTickContext& ctx)
     {
-        if (!Shaman::LightningShieldSetKeeps(ctx.target.HasAura(LIGHTNING_SHIELD)))
+        if (!Shaman::LightningShieldSetKeeps(ctx.target.Auras().HasAura(LIGHTNING_SHIELD)))
         {
-            ctx.target.RemoveAurasDueToSpell(LIGHTNING_SHIELD_SET);
+            ctx.target.Auras().RemoveAurasDueToSpell(LIGHTNING_SHIELD_SET);
         }
         return SpellHandlerOutcome<void>::Return();
     }
@@ -178,7 +179,7 @@ namespace
         }
         else
         {
-            ctx.target.RemoveAurasDueToSpell(TOTEMIC_MASTERY);
+            ctx.target.Auras().RemoveAurasDueToSpell(TOTEMIC_MASTERY);
         }
         return SpellHandlerOutcome<void>::Return();
     }
@@ -186,7 +187,7 @@ namespace
     /// 17364: a Stormstrike cast gives its caster the set's Agility buff while he holds the set bonus.
     SpellHandlerOutcome<void> StormstrikeSetBuff(AfterCastContext& ctx)
     {
-        if (Shaman::StormstrikeSetBuffs(ctx.caster.HasAura(STORMSTRIKE_SET)))
+        if (Shaman::StormstrikeSetBuffs(ctx.caster.Auras().HasAura(STORMSTRIKE_SET)))
         {
             ctx.CastTriggered(ctx.caster, STORMSTRIKE_SET_BUFF);
         }

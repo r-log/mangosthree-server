@@ -395,7 +395,7 @@ namespace Harness
             {
                 reads["known"] = p.HasSpell(kShieldSlam) ? 1 : 0;
                 reads["factor"] = int64(std::llround(
-                    1000.0 * p.GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
+                    1000.0 * p.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
                                                                   SPELL_SCHOOL_MASK_NORMAL)));
                 PutAura(&camel, kMagicBuff, &camel);
                 reads["buffBefore"] = Holds(&camel, kMagicBuff);
@@ -415,7 +415,7 @@ namespace Harness
                 PutAura(&p, kGlyph, &p);
                 reads["modWith"] = Mod(p, kShieldSlam, SPELLMOD_DAMAGE, 1000);
                 Slam(p, camel, kGlyphStep, reads);
-                p.RemoveAurasDueToSpell(kGlyph);
+                p.Auras().RemoveAurasDueToSpell(kGlyph);
                 reads["modAfter"] = Mod(p, kShieldSlam, SPELLMOD_DAMAGE, 1000);
                 m_rec.Note("the damage modifier of Shield Slam for 1000: " + std::to_string(reads["modBefore"]) +
                            " before the glyph, " + std::to_string(reads["modWith"]) + " with it, " +
@@ -429,7 +429,7 @@ namespace Harness
                 reads["toughness"] = Holds(&p, kToughness);
                 reads["armorWith"] = ArmorPercent(p);
                 int64 const armorStatWith = int64(p.GetArmor());
-                p.RemoveAurasDueToSpell(kToughness);
+                p.Auras().RemoveAurasDueToSpell(kToughness);
                 reads["armorWithout"] = ArmorPercent(p);
                 int64 const armorStatWithout = int64(p.GetArmor());
                 reads["crueltyBefore"] = ModFloat(p, kShieldSlam, SPELLMOD_CRITICAL_CHANCE, 0.0f);

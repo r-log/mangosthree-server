@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -46,7 +47,7 @@ namespace
         {
             return ProcOutcome::Continue();
         }
-        if (SpellAuraHolder* const rend = ctx.victim->GetSpellAuraHolder(Warrior::REND_BLEED, ctx.caster.GetObjectGuid()))
+        if (SpellAuraHolder* const rend = ctx.victim->Auras().GetSpellAuraHolder(Warrior::REND_BLEED, ctx.caster.GetObjectGuid()))
         {
             AuraHandle(*rend).Refresh();
         }

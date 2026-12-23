@@ -45,6 +45,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <list>
@@ -314,8 +315,8 @@ TEST(PriestAtonement_TheProcCastsNothingForAnotherSpellOrWithoutAnEnemyDamageOrA
 
     // Nothing reached either unit: his health is as it was, and neither holds a holder.
     CHECK_EQ(priest.GetHealth(), uint32(22009));
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(enemy.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(enemy.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 
     // The friend search of an enemy in no world finds no unit, and clears what the list held.
     std::list<Unit*> friends{ &priest };

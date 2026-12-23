@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
+#include "entities/unit/UnitAuras.h"
 
 static const float aOrbPositions[2][3] =
 {
@@ -187,7 +188,7 @@ struct is_pinnacle : public InstanceScript
                                 }
                                 else
                                 {
-                                    pOrb->RemoveAllAuras();
+                                    pOrb->Auras().RemoveAllAuras();
                                 }
 
                                 // For some reasone the Orb doesn't evade automatically
@@ -260,7 +261,7 @@ struct is_pinnacle : public InstanceScript
                                 // Remove the summon aura on phase 2 or fail
                                 if (Creature* pTrigger = instance->GetCreature(m_skadiMobsTriggerGuid))
                                 {
-                                    pTrigger->RemoveAllAuras();
+                                    pTrigger->Auras().RemoveAllAuras();
                                 }
                                 break;
                         }

@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "stratholme.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 struct EventLocation
 {
@@ -388,9 +389,9 @@ struct is_stratholme : public InstanceScript
                                 {
                                     if (Player* pPlayer = itr->getSource())
                                     {
-                                        if (pPlayer->HasAura(SPELL_BARON_ULTIMATUM))
+                                        if (pPlayer->Auras().HasAura(SPELL_BARON_ULTIMATUM))
                                         {
-                                            pPlayer->RemoveAurasDueToSpell(SPELL_BARON_ULTIMATUM);
+                                            pPlayer->Auras().RemoveAurasDueToSpell(SPELL_BARON_ULTIMATUM);
                                         }
 
                                         if (pPlayer->GetQuestStatusMgr().GetQuestStatus(QUEST_DEAD_MAN_PLEA) == QUEST_STATUS_INCOMPLETE)

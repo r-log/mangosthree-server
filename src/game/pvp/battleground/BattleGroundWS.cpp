@@ -49,6 +49,7 @@
 #include "data/dbc/DBCStores.h"
 #include "BattleGroundMgr.h"
 #include "data/Language.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Constructor for BattleGroundWS.
@@ -288,7 +289,7 @@ void BattleGroundWS::EventPlayerCapturedFlag(Player* source)
 
     m_LastCapturedFlagTeam = source->GetTeam();
 
-    source->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
+    source->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
     if (source->GetTeam() == ALLIANCE)
     {
         if (!IsHordeFlagPickedUp())
@@ -299,7 +300,7 @@ void BattleGroundWS::EventPlayerCapturedFlag(Player* source)
         // horde flag in base (but not respawned yet)
         m_FlagState[TEAM_INDEX_HORDE] = BG_WS_FLAG_STATE_WAIT_RESPAWN;
         // Drop Horde Flag from Player
-        source->RemoveAurasDueToSpell(BG_WS_SPELL_WARSONG_FLAG);
+        source->Auras().RemoveAurasDueToSpell(BG_WS_SPELL_WARSONG_FLAG);
         if (m_TeamScores[TEAM_INDEX_ALLIANCE] < BG_WS_MAX_TEAM_SCORE)
         {
             m_TeamScores[TEAM_INDEX_ALLIANCE] += 1;
@@ -317,7 +318,7 @@ void BattleGroundWS::EventPlayerCapturedFlag(Player* source)
         // alliance flag in base (but not respawned yet)
         m_FlagState[TEAM_INDEX_ALLIANCE] = BG_WS_FLAG_STATE_WAIT_RESPAWN;
         // Drop Alliance Flag from Player
-        source->RemoveAurasDueToSpell(BG_WS_SPELL_SILVERWING_FLAG);
+        source->Auras().RemoveAurasDueToSpell(BG_WS_SPELL_SILVERWING_FLAG);
         if (m_TeamScores[TEAM_INDEX_HORDE] < BG_WS_MAX_TEAM_SCORE)
         {
             m_TeamScores[TEAM_INDEX_HORDE] += 1;
@@ -395,7 +396,7 @@ void BattleGroundWS::EventPlayerDroppedFlag(Player* source)
             if (GetHordeFlagCarrierGuid() == source->GetObjectGuid())
             {
                 ClearHordeFlagCarrier();
-                source->RemoveAurasDueToSpell(BG_WS_SPELL_WARSONG_FLAG);
+                source->Auras().RemoveAurasDueToSpell(BG_WS_SPELL_WARSONG_FLAG);
             }
         }
         else
@@ -407,7 +408,7 @@ void BattleGroundWS::EventPlayerDroppedFlag(Player* source)
             if (GetAllianceFlagCarrierGuid() == source->GetObjectGuid())
             {
                 ClearAllianceFlagCarrier();
-                source->RemoveAurasDueToSpell(BG_WS_SPELL_SILVERWING_FLAG);
+                source->Auras().RemoveAurasDueToSpell(BG_WS_SPELL_SILVERWING_FLAG);
             }
         }
         return;
@@ -424,7 +425,7 @@ void BattleGroundWS::EventPlayerDroppedFlag(Player* source)
         if (GetHordeFlagCarrierGuid() == source->GetObjectGuid())
         {
             ClearHordeFlagCarrier();
-            source->RemoveAurasDueToSpell(BG_WS_SPELL_WARSONG_FLAG);
+            source->Auras().RemoveAurasDueToSpell(BG_WS_SPELL_WARSONG_FLAG);
             m_FlagState[TEAM_INDEX_HORDE] = BG_WS_FLAG_STATE_ON_GROUND;
             source->CastSpell(source, BG_WS_SPELL_WARSONG_FLAG_DROPPED, true);
             set = true;
@@ -439,7 +440,7 @@ void BattleGroundWS::EventPlayerDroppedFlag(Player* source)
         if (GetAllianceFlagCarrierGuid() == source->GetObjectGuid())
         {
             ClearAllianceFlagCarrier();
-            source->RemoveAurasDueToSpell(BG_WS_SPELL_SILVERWING_FLAG);
+            source->Auras().RemoveAurasDueToSpell(BG_WS_SPELL_SILVERWING_FLAG);
             m_FlagState[TEAM_INDEX_ALLIANCE] = BG_WS_FLAG_STATE_ON_GROUND;
             source->CastSpell(source, BG_WS_SPELL_SILVERWING_FLAG_DROPPED, true);
             set = true;
@@ -581,7 +582,7 @@ void BattleGroundWS::EventPlayerClickedOnFlag(Player* source, GameObject* target
     }
 
     SendMessageToAll(message_id, type, source);
-    source->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
+    source->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
 }
 
 /**

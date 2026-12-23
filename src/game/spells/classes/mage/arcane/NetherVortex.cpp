@@ -33,6 +33,7 @@
 #include "Log/Log.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -66,8 +67,8 @@ namespace
 
 bool Mage::HasSlowOut(Unit const& mage)
 {
-    Unit::TrackedAuraTargetMap const& tracked = mage.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
-    for (Unit::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
+    UnitAuras::TrackedAuraTargetMap const& tracked = mage.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    for (UnitAuras::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
     {
         if (i->first && i->first->ID == SLOW)
         {

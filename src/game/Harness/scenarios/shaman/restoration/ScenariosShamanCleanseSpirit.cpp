@@ -133,10 +133,10 @@ namespace Harness
                 if (k == 1)
                 {
                     PutAura(p, kImprovement, p);
-                    m_rec.Note(std::string("his ") + U(kImprovement) + (p->HasAura(kImprovement) ? " put on him" : " not held"));
+                    m_rec.Note(std::string("his ") + U(kImprovement) + (p->Auras().HasAura(kImprovement) ? " put on him" : " not held"));
                 }
-                friendPlayer->RemoveAurasDueToSpell(kCurse);
-                friendPlayer->RemoveAurasDueToSpell(kMagic);
+                friendPlayer->Auras().RemoveAurasDueToSpell(kCurse);
+                friendPlayer->Auras().RemoveAurasDueToSpell(kMagic);
                 PutAura(friendPlayer, kCurse, p);
                 PutAura(friendPlayer, kMagic, p);
                 reads["curseBefore"] = Holds(friendPlayer, kCurse);

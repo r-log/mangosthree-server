@@ -184,14 +184,14 @@ namespace Harness
             }
             else if (!atRead && k == kLastStep)
             {
-                seen.reads["petInvisibleAtCast"] = pet && pet->HasAura(kPetInvisibility) ? 1 : 0;
+                seen.reads["petInvisibleAtCast"] = pet && pet->Auras().HasAura(kPetInvisibility) ? 1 : 0;
                 m_rec.Note("right after his cast, the pet's 96243 " + HolderOf(pet, kPetInvisibility));
             }
             else if (atRead)
             {
                 seen.reads["victim"] = pet && pet->getVictim() ? 1 : 0;
-                seen.reads["petInvisible"] = pet && pet->HasAura(kPetInvisibility) ? 1 : 0;
-                seen.reads["invisible"] = p->HasAura(kInvisibility) ? 1 : 0;
+                seen.reads["petInvisible"] = pet && pet->Auras().HasAura(kPetInvisibility) ? 1 : 0;
+                seen.reads["invisible"] = p->Auras().HasAura(kInvisibility) ? 1 : 0;
                 m_stances.resize(st.steps.size());
                 m_stances[k] = StanceOf(pet);
                 m_rec.Note("the pet's stance " + m_stances[k] + ", its victim " + VictimOf(st, pet) + "; his 32612 " +

@@ -232,7 +232,7 @@ namespace Harness
             /// The first blow: a main-hand swing that hits, the chance landed.
             void ReadMain(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 SetRage(p, 0);
                 StrikeWith(p, camel, BASE_ATTACK, Combat::ForcedOutcome::Hit, reads, "asked");
                 reads["held"] = Holds(&p, kEnrageBuff);
@@ -276,7 +276,7 @@ namespace Harness
                 DropForcedProcs();
                 reads["after"] = LeftMsOf(&p, kEnrageBuff);
                 // Bloodthirst's own buff would spend its heals on the blows that follow
-                p.RemoveAurasDueToSpell(kBloodthirstBuff);
+                p.Auras().RemoveAurasDueToSpell(kBloodthirstBuff);
                 m_rec.Note("Bloodthirst, a hit armed and the chance landed twice armed: the buff had " + std::to_string(reads["before"]) + " ms left, has " +
                            std::to_string(reads["after"]) + ", the seam asked " + U(uint32(asks)) + " time(s)");
             }
@@ -284,7 +284,7 @@ namespace Harness
             /// A main-hand swing that misses with the chance armed as landed, the buff taken off first.
             void ReadMiss(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 StrikeWith(p, camel, BASE_ATTACK, Combat::ForcedOutcome::Miss, reads, "asked");
                 reads["held"] = Holds(&p, kEnrageBuff);
                 m_rec.Note("a main-hand swing that misses, the chance landed armed: " + HolderOf(&p, kEnrageBuff) + ", the seam " +
@@ -295,7 +295,7 @@ namespace Harness
             /// hit again.
             void ReadWish(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 StrikeWith(p, camel, BASE_ATTACK, Combat::ForcedOutcome::Hit, reads, "askedFirst");
                 reads["up"] = Holds(&p, kEnrageBuff);
                 ReadyAgain(p, kDeathWish);
@@ -304,7 +304,7 @@ namespace Harness
                 reads["dw"] = Holds(&p, kDeathWish);
                 reads["beside"] = Holds(&p, kEnrageBuff);
                 reads["state1"] = Enraged(p) ? 1 : 0;
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 reads["state2"] = Enraged(p) ? 1 : 0;
                 StrikeWith(p, camel, BASE_ATTACK, Combat::ForcedOutcome::Hit, reads, "askedAfter");
                 reads["land"] = Holds(&p, kEnrageBuff);

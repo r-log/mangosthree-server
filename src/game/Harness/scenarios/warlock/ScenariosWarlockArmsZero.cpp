@@ -116,10 +116,10 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) + " at -100: " +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 passive : PassiveSpells())
                 {
-                    bool const taught = p.HasAura(passive);
+                    bool const taught = p.Auras().HasAura(passive);
                     if (!taught)
                     {
                         PutAura(&p, passive);
@@ -142,7 +142,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell` cast by `caster`, else 0.
             static int64 HoldsOwn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                return unit && unit->GetSpellAuraHolder(spell, caster) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(spell, caster) ? 1 : 0;
             }
 
             /// How many of `spells` `unit` holds of `caster`'s.
@@ -194,7 +194,7 @@ namespace Harness
             /// The Seed's threshold on `camel`: the amount of the dummy aura of its second effect; -1 when it holds no Seed of his.
             static int64 ThresholdOn(Unit* camel, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = camel ? camel->GetSpellAuraHolder(kSeed, caster) : NULL;
+                SpellAuraHolder* holder = camel ? camel->Auras().GetSpellAuraHolder(kSeed, caster) : NULL;
                 Aura* dummy = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                 return dummy ? int64(dummy->GetModifier()->m_amount) : -1;
             }
@@ -542,7 +542,7 @@ namespace Harness
                     // The Camel's auras of his taken off by call: the second group begins on a clean Camel.
                     for (uint32 spell : { kAgony, kHavoc, kDoom, kCurseOfTheElements, kCurseOfTongues, kImmolate, kUnstableAffliction })
                     {
-                        camel->RemoveAurasByCasterSpell(spell, own);
+                        camel->Auras().RemoveAurasByCasterSpell(spell, own);
                     }
                     m_rec.Note("his auras taken off the Camel by call");
                 }

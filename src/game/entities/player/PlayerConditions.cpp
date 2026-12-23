@@ -222,7 +222,7 @@ bool Meets(PlayerCondition const& condition, Player const* player, Map const* ma
         case CONDITION_NONE:
             return true;                                    // empty condition, always met
         case CONDITION_AURA:
-            return player->HasAura(condition.m_value1, SpellEffectIndex(condition.m_value2));
+            return player->Auras().HasAura(condition.m_value1, SpellEffectIndex(condition.m_value2));
         case CONDITION_ITEM:
             return player->GetInventoryMgr().HasItemCount(condition.m_value1, condition.m_value2);
         case CONDITION_ITEM_EQUIPPED:
@@ -261,7 +261,7 @@ bool Meets(PlayerCondition const& condition, Player const* player, Map const* ma
             return HasArgentDawnCommissionAura(*player);
         }
         case CONDITION_NO_AURA:
-            return !player->HasAura(condition.m_value1, SpellEffectIndex(condition.m_value2));
+            return !player->Auras().HasAura(condition.m_value1, SpellEffectIndex(condition.m_value2));
         case CONDITION_ACTIVE_GAME_EVENT:
             return sGameEventMgr.IsActiveEvent(condition.m_value1);
         case CONDITION_AREA_FLAG:
@@ -481,7 +481,7 @@ bool Meets(PlayerCondition const& condition, Player const* player, Map const* ma
                 sLog.outErrorDb("CONDITION_SOURCE_AURA (entry %u) is used for non unit source (source %s) by %s", condition.GetEntry(), source->GetGuidStr().c_str(), player->GetGuidStr().c_str());
                 return false;
             }
-            return ((Unit*)source)->HasAura(condition.m_value1, SpellEffectIndex(condition.m_value2));
+            return ((Unit*)source)->Auras().HasAura(condition.m_value1, SpellEffectIndex(condition.m_value2));
         }
         case CONDITION_LAST_WAYPOINT:
         {

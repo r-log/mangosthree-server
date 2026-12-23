@@ -191,7 +191,7 @@ namespace Harness
                 if (k == kShieldStep)
                 {
                     PutAura(p, kNaturesBlessingRankThree, p);
-                    m_rec.Note(std::string("Nature's Blessing rank 3 put on him by call: ") + (p->HasAura(kNaturesBlessingRankThree) ? "held" : "not held"));
+                    m_rec.Note(std::string("Nature's Blessing rank 3 put on him by call: ") + (p->Auras().HasAura(kNaturesBlessingRankThree) ? "held" : "not held"));
                     HalveHealth(a);
                     HalveHealth(b);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
@@ -343,7 +343,7 @@ namespace Harness
                     p.CastSpell(cast == 0 ? first : second, castSpell, true);
                     if (castSpell == kUnleashElementsSpell)
                     {
-                        p.RemoveAurasDueToSpell(kUnleashLifeSpell);
+                        p.Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                         p.RemoveSpellCooldown(kUnleashLifeSpell, true);
                     }
                 }

@@ -30,6 +30,7 @@
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdio>
 
@@ -100,9 +101,9 @@ namespace Harness
 
         // Every aura holder, by spell and its place among that spell's holders: the container
         // is a multimap by spell id, so the order within one id is the order of insertion.
-        Unit::SpellAuraHolderMap const& holders = unit->GetSpellAuraHolderMap();
+        UnitAuras::SpellAuraHolderMap const& holders = unit->Auras().GetSpellAuraHolderMap();
         uint32 lastId = 0, nth = 0;
-        for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+        for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
         {
             SpellAuraHolder const* holder = i->second;
             nth = (i->first == lastId) ? nth + 1 : 0;
@@ -122,9 +123,9 @@ namespace Harness
         }
 
         // The visible slots, as the client's aura bar holds them.
-        Unit::VisibleAuraMap const& visible = unit->GetVisibleAuras();
+        UnitAuras::VisibleAuraMap const& visible = unit->Auras().GetVisibleAuras();
         char key[48];
-        for (Unit::VisibleAuraMap::const_iterator i = visible.begin(); i != visible.end(); ++i)
+        for (UnitAuras::VisibleAuraMap::const_iterator i = visible.begin(); i != visible.end(); ++i)
         {
             snprintf(key, sizeof(key), "%sslot.%02u", k.c_str(), uint32(i->first));
             s.values[key] = i->second ? U(i->second->GetId()) : std::string("empty");
@@ -203,7 +204,7 @@ namespace Harness
         return std::string(role) + "=h" + U(unit->GetHealth()) + " p" + U(unit->GetPower(unit->GetPowerType())) +
                " c" + (unit->IsInCombat() ? "1" : "0") +
                " s" + U(generic ? generic->m_spellInfo->ID : 0) + "/" + U(channeled ? channeled->m_spellInfo->ID : 0) +
-               " a" + U(unit->GetSpellAuraHolderMap().size());
+               " a" + U(unit->Auras().GetSpellAuraHolderMap().size());
     }
 
     std::string SpellRecorder::Mini() const

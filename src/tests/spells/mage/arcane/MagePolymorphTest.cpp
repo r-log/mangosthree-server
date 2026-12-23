@@ -112,7 +112,7 @@ TEST(MageScripts_PolymorphsRemovalRunsImprovedPolymorph)
     CHECK(registry.Dispatch<AuraRemoveHook>(118, noTalent).IsContinue());
     HolderStorage talentStorage;
     mage.HoldAura(12592, EmptyHolder(talentStorage));
-    CHECK(mage.HasAura(12592));
+    CHECK(mage.Auras().HasAura(12592));
     BareCreature marked;
     HolderStorage markerStorage;
     marked.HoldAura(87515, EmptyHolder(markerStorage));
@@ -122,8 +122,8 @@ TEST(MageScripts_PolymorphsRemovalRunsImprovedPolymorph)
     CHECK(sSpellStore.LookupEntry(87515) == NULL);
     AuraRemoveContext broken(camel, &mage, SpellRow(row, 118), AuraHandle(holder), AURA_REMOVE_BY_DAMAGE);
     CHECK(registry.Dispatch<AuraRemoveHook>(118, broken).IsContinue());
-    CHECK(!camel.HasAura(83047));
-    CHECK(!camel.HasAura(87515));
+    CHECK(!camel.Auras().HasAura(83047));
+    CHECK(!camel.Auras().HasAura(87515));
 }
 
 TEST(MageScripts_GlyphOfPolymorphTakesOffTheDamageOverTimeAurasAloneForAGlyphedCaster)
@@ -202,18 +202,18 @@ TEST(MageScripts_PolymorphsApplyRunsGlyphOfPolymorph)
     CHECK(registry.Dispatch<AuraApplyHook>(118, noCaster).IsContinue());
     HolderStorage glyphStorage;
     mage.HoldAura(56375, EmptyHolder(glyphStorage));
-    CHECK(mage.HasAura(56375));
+    CHECK(mage.Auras().HasAura(56375));
     AuraApplyContext beforeAdd(camel, &mage, SpellRow(row, 61305), AuraHandle(holder), false);
     CHECK(registry.Dispatch<AuraApplyHook>(61305, beforeAdd).IsContinue());
     for (AuraType type : damageOverTime)
     {
-        CHECK(camel.HasAuraType(type));
+        CHECK(camel.Auras().HasAuraType(type));
     }
     BareCreature clean;
     AuraApplyContext landed(clean, &mage, SpellRow(row, 118), AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(118, landed).IsContinue());
     for (AuraType type : damageOverTime)
     {
-        CHECK(!clean.HasAuraType(type));
+        CHECK(!clean.Auras().HasAuraType(type));
     }
 }

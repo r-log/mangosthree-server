@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -126,7 +127,7 @@ struct boss_leotheras_the_blind : public CreatureScript
         void AttackStart(Unit* pWho) override
         {
             // Don't attack while banished
-            if (m_creature->HasAura(SPELL_LEOTHERAS_BANISH))
+            if (m_creature->Auras().HasAura(SPELL_LEOTHERAS_BANISH))
             {
                 return;
             }
@@ -137,7 +138,7 @@ struct boss_leotheras_the_blind : public CreatureScript
         void MoveInLineOfSight(Unit* pWho) override
         {
             // Don't attack while banished
-            if (m_creature->HasAura(SPELL_LEOTHERAS_BANISH))
+            if (m_creature->Auras().HasAura(SPELL_LEOTHERAS_BANISH))
             {
                 return;
             }
@@ -312,7 +313,7 @@ struct boss_leotheras_the_blind : public CreatureScript
                     }
 
                     // switch to nightelf form
-                    m_creature->RemoveAurasDueToSpell(SPELL_METAMORPHOSIS);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_METAMORPHOSIS);
 
                     SetCombatMovement(true);
                     DoStartMovement(m_creature->getVictim());
@@ -344,7 +345,7 @@ struct boss_leotheras_the_blind : public CreatureScript
                     }
 
                     // switch to nightelf form
-                    m_creature->RemoveAurasDueToSpell(SPELL_METAMORPHOSIS);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_METAMORPHOSIS);
 
                     DoResetThreat();
                     m_bDemonForm = false;

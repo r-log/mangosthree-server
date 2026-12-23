@@ -160,8 +160,8 @@ namespace Harness
                     case kStartOne:
                         if (k == kStartOne)
                         {
-                            p->RemoveAurasDueToSpell(kTalentTwo);
-                            p->RemoveAurasDueToSpell(kBuffTwo);
+                            p->Auras().RemoveAurasDueToSpell(kTalentTwo);
+                            p->Auras().RemoveAurasDueToSpell(kBuffTwo);
                             PutAura(p, kTalentOne, p);
                             reads["held"] = Holds(p, kTalentOne);
                             m_rec.Note("his Rude Interruption " + U(kTalentOne) + " put on him by call, rank 2's holder off: " + HolderOf(p, kTalentOne));
@@ -291,7 +291,7 @@ namespace Harness
                 reads["minWith"] = FieldHundredths(p, UNIT_FIELD_MINDAMAGE);
                 reads["maxWith"] = FieldHundredths(p, UNIT_FIELD_MAXDAMAGE);
                 reads["doneWith"] = DoneStepOf(p, camel, kBloodthirst);
-                p.RemoveAurasDueToSpell(kBuffTwo);
+                p.Auras().RemoveAurasDueToSpell(kBuffTwo);
                 reads["minAfter"] = FieldHundredths(p, UNIT_FIELD_MINDAMAGE);
                 reads["maxAfter"] = FieldHundredths(p, UNIT_FIELD_MAXDAMAGE);
                 reads["doneAfter"] = DoneStepOf(p, camel, kBloodthirst);

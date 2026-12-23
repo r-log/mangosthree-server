@@ -244,7 +244,7 @@ TEST(MageScripts_ImpactsSpreadEndsItsEffectAndCountsTheLivingBombsOverTheCast)
     {
         DummyEffectContext ctx(caster, enemy, NULL, NULL, spell, EFFECT_INDEX_1, value, ObjectGuid(), &stunned, word);
         CHECK(registry.Dispatch<DummyEffectHook>(12355, ctx).IsReturn());
-        CHECK(enemy->GetSpellAuraHolderMap().empty());
+        CHECK(enemy->Auras().GetSpellAuraHolderMap().empty());
     }
     CHECK_EQ(word, int32(2));
 
@@ -259,8 +259,8 @@ TEST(MageScripts_ImpactsSpreadEndsItsEffectAndCountsTheLivingBombsOverTheCast)
     DummyEffectContext atBeside(caster, &beside, NULL, NULL, spell, EFFECT_INDEX_1, value, ObjectGuid(), &stunned,
                                 nextWord);
     CHECK(registry.Dispatch<DummyEffectHook>(12355, atBeside).IsReturn());
-    CHECK(beside.GetSpellAuraHolder(11366) == &theirs);
-    CHECK_EQ(beside.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(beside.Auras().GetSpellAuraHolder(11366) == &theirs);
+    CHECK_EQ(beside.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
     CHECK_EQ(nextWord, int32(1));
     CHECK_EQ(word, int32(2));
     CHECK_EQ(value, int32(0));

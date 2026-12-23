@@ -102,9 +102,9 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 PutAura(&p, kImprovedHealthFunnel2);
-                m_rec.Note("his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held") +
+                m_rec.Note("his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") +
                            "; Improved Health Funnel (" + U(kImprovedHealthFunnel2) + ") put on him by call: " +
-                           (p.HasAura(kImprovedHealthFunnel2) ? "held" : "not held"));
+                           (p.Auras().HasAura(kImprovedHealthFunnel2) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override

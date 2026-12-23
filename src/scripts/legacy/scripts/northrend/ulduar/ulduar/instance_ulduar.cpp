@@ -33,6 +33,8 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 #include <random>
 
 enum
@@ -939,17 +941,17 @@ struct is_ulduar : public InstanceScript
                             // reset vehicles
                             if (Creature* pLeviathan = GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK))
                             {
-                                pLeviathan->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                                pLeviathan->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
                                 pLeviathan->AI()->EnterEvadeMode();
                             }
                             if (Creature* pVx001 = GetSingleCreatureFromStorage(NPC_VX001, true))
                             {
-                                pVx001->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                                pVx001->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
                                 pVx001->ForcedDespawn(1000);
                             }
                             if (Creature* pAerial = GetSingleCreatureFromStorage(NPC_AERIAL_UNIT, true))
                             {
-                                pAerial->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                                pAerial->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
                                 pAerial->ForcedDespawn(1000);
                             }
                             if (Creature* pMimiron = GetSingleCreatureFromStorage(NPC_MIMIRON))

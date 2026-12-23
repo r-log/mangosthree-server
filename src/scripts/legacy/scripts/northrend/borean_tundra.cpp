@@ -53,6 +53,7 @@
 #include "legacy/base/follower_ai.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_nesingwary_trapper
@@ -292,7 +293,7 @@ struct spell_throw_wolf_batt : public SpellScript
         if (uiSpellId == SPELL_THROW_WOLF_BAIT)
         {
             Creature* pCreatureTarget = pTarget->ToCreature();
-            if (uiEffIndex == EFFECT_INDEX_0 && pCreatureTarget->getFaction() != FACTION_MONSTER && !pCreatureTarget->HasAura(SPELL_HAS_EATEN))
+            if (uiEffIndex == EFFECT_INDEX_0 && pCreatureTarget->getFaction() != FACTION_MONSTER && !pCreatureTarget->Auras().HasAura(SPELL_HAS_EATEN))
             {
                 pCreatureTarget->SetFactionTemporary(FACTION_MONSTER);
                 pCreatureTarget->SetWalk(false);
@@ -751,7 +752,7 @@ struct npc_nexus_drake_hatchling : public CreatureScript
         {
             FollowerAI::MoveInLineOfSight(pWho);
 
-            if (!m_creature->HasAura(SPELL_SUBDUED) || m_creature->getVictim())
+            if (!m_creature->Auras().HasAura(SPELL_SUBDUED) || m_creature->getVictim())
             {
                 return;
             }
@@ -759,7 +760,7 @@ struct npc_nexus_drake_hatchling : public CreatureScript
             if (pWho->GetEntry() == NPC_COLDARRA_DRAKE_HUNT_INVISMAN && InReach(*m_creature, *pWho, 20.0f))
             {
                 Player* pPlayer = GetLeaderForFollower();
-                if (!pPlayer || !pPlayer->HasAura(SPELL_DRAKE_HATCHLING_SUBDUED))
+                if (!pPlayer || !pPlayer->Auras().HasAura(SPELL_DRAKE_HATCHLING_SUBDUED))
                 {
                     return;
                 }
@@ -872,7 +873,7 @@ struct aura_drake_harpoon : public AuraScript
         }
 
         // check if drake is already doing the quest
-        if (pCreature->HasAura(SPELL_RED_DRAGONBLOOD) || pCreature->HasAura(SPELL_SUBDUED))
+        if (pCreature->Auras().HasAura(SPELL_RED_DRAGONBLOOD) || pCreature->Auras().HasAura(SPELL_SUBDUED))
         {
             return false;
         }
@@ -939,7 +940,7 @@ struct spell_capture_trigger : public SpellScript
         }
 
         Creature* pCreatureTarget = pTarget->ToCreature();
-        if (pCaster->HasAura(SPELL_DRAKE_HATCHLING_SUBDUED) || pCreatureTarget->HasAura(SPELL_SUBDUED))
+        if (pCaster->Auras().HasAura(SPELL_DRAKE_HATCHLING_SUBDUED) || pCreatureTarget->Auras().HasAura(SPELL_SUBDUED))
         {
             return true;
         }
@@ -1284,11 +1285,11 @@ struct npc_jenny : public CreatureScript
             {
                 if (DoCastSpellIfCan(m_creature, SPELL_DROP_CRATE) == CAST_OK)
                 {
-                    m_creature->RemoveAuraHolderFromStack(SPELL_CREATES_CARRIED);
+                    m_creature->Auras().RemoveAuraHolderFromStack(SPELL_CREATES_CARRIED);
                     m_uiDropDelayTimer = 10000;
 
                     // check if all crates are dropped
-                    if (!m_creature->HasAura(SPELL_CREATES_CARRIED))
+                    if (!m_creature->Auras().HasAura(SPELL_CREATES_CARRIED))
                     {
                         FollowerAI::JustDied(pAttacker);
                         m_creature->ForcedDespawn();

@@ -348,7 +348,7 @@ namespace Harness
         /// Notes his mastery and Mana Adept's amount.
         void NoteAdept(Player& p, char const* when)
         {
-            Aura const* adept = p.GetAura(kManaAdept, EFFECT_INDEX_0);
+            Aura const* adept = p.Auras().GetAura(kManaAdept, EFFECT_INDEX_0);
             char buf[192];
             snprintf(buf, sizeof(buf), "%s: mastery %.4f, %u's effect 0 %d, mana %u of %u, cast-speed field %.6f", when,
                      p.GetFloatValue(PLAYER_MASTERY), kManaAdept, adept ? adept->GetModifier()->m_amount : 0, p.GetPower(POWER_MANA),

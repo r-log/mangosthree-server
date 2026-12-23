@@ -159,9 +159,9 @@ namespace Harness
                     reads["maxSecond"] = second ? int64(second->GetMaxHealth()) : -1;
                     // the buff's own amount as the cast applied it: the health points it gives (97462's dummy effect passes the
                     // percent to the buff as base points, so the buff's amount is that share of the unit's maximum health)
-                    Aura const* buffHim = p->GetAura(kBuff, EFFECT_INDEX_0);
-                    Aura const* buffFirst = first ? first->GetAura(kBuff, EFFECT_INDEX_0) : NULL;
-                    Aura const* buffSecond = second ? second->GetAura(kBuff, EFFECT_INDEX_0) : NULL;
+                    Aura const* buffHim = p->Auras().GetAura(kBuff, EFFECT_INDEX_0);
+                    Aura const* buffFirst = first ? first->Auras().GetAura(kBuff, EFFECT_INDEX_0) : NULL;
+                    Aura const* buffSecond = second ? second->Auras().GetAura(kBuff, EFFECT_INDEX_0) : NULL;
                     reads["buffHim"] = buffHim ? int64(buffHim->GetModifier()->m_amount) : -1;
                     reads["buffFirst"] = buffFirst ? int64(buffFirst->GetModifier()->m_amount) : -1;
                     reads["buffSecond"] = buffSecond ? int64(buffSecond->GetModifier()->m_amount) : -1;

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -147,10 +148,10 @@ struct boss_faerlina : public CreatureScript
                 bool bIsFrenzyRemove = false;
 
                 // If we remove the Frenzy, the Enrage Timer is reseted to 60s
-                if (m_creature->HasAura(m_bIsRegularMode ? SPELL_ENRAGE : SPELL_ENRAGE_H))
+                if (m_creature->Auras().HasAura(m_bIsRegularMode ? SPELL_ENRAGE : SPELL_ENRAGE_H))
                 {
                     m_uiEnrageTimer = 60000;
-                    m_creature->RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_ENRAGE : SPELL_ENRAGE_H);
+                    m_creature->Auras().RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_ENRAGE : SPELL_ENRAGE_H);
 
                     bIsFrenzyRemove = true;
                 }

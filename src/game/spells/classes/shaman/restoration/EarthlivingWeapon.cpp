@@ -30,6 +30,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -69,7 +70,7 @@ namespace
         }
         for (uint32 rankId : ETERNALS_RANKS_BEST_FIRST)
         {
-            if (!ctx.owner.HasAura(rankId))
+            if (!ctx.owner.Auras().HasAura(rankId))
             {
                 continue;
             }

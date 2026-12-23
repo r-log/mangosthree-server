@@ -29,6 +29,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -55,9 +56,9 @@ namespace
     SpellHandlerOutcome<void> BoltCast(AfterCastContext& ctx)
     {
         Unit& shaman = ctx.caster;
-        uint32 const cut = Shaman::FeedbackCut(shaman.GetSpellAuraHolder(FEEDBACK_RANK_ONE) != NULL,
-                                               shaman.GetSpellAuraHolder(FEEDBACK_RANK_TWO) != NULL,
-                                               shaman.GetSpellAuraHolder(FEEDBACK_RANK_THREE) != NULL,
+        uint32 const cut = Shaman::FeedbackCut(shaman.Auras().GetSpellAuraHolder(FEEDBACK_RANK_ONE) != NULL,
+                                               shaman.Auras().GetSpellAuraHolder(FEEDBACK_RANK_TWO) != NULL,
+                                               shaman.Auras().GetSpellAuraHolder(FEEDBACK_RANK_THREE) != NULL,
                                                RankPoints(FEEDBACK_RANK_ONE), RankPoints(FEEDBACK_RANK_TWO),
                                                RankPoints(FEEDBACK_RANK_THREE));
         if (cut)

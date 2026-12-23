@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/Incinerate.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
 
@@ -44,7 +45,7 @@ namespace
     {
         if (ctx.effIndex == EFFECT_INDEX_0 && ctx.target)
         {
-            ctx.value = Warlock::IncinerateValue(ctx.value, ctx.target->HasAura(IMMOLATE));
+            ctx.value = Warlock::IncinerateValue(ctx.value, ctx.target->Auras().HasAura(IMMOLATE));
         }
         return SpellHandlerOutcome<void>::Continue();
     }

@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 
@@ -54,7 +55,7 @@ namespace
         }
 
         uint32 stacks = 0;
-        if (SpellAuraHolder* censure = ctx.victim->GetSpellAuraHolder(CENSURE, ctx.caster.GetObjectGuid()))
+        if (SpellAuraHolder* censure = ctx.victim->Auras().GetSpellAuraHolder(CENSURE, ctx.caster.GetObjectGuid()))
         {
             stacks = AuraHandle(*censure).Stacks();
         }

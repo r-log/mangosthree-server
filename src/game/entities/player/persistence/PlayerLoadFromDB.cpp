@@ -68,6 +68,7 @@
 #include "entities/player/PlayerSession.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/social/ReputationMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include <cmath>
 
 /**
@@ -483,7 +484,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     SetUInt32Value(PLAYER_TRACK_RESOURCES, 0);
 
     // cleanup aura list explicitly before skill load where some spells can be applied
-    RemoveAllAuras();
+    Auras().RemoveAllAuras();
 
     // make sure the unit is considered out of combat for proper loading
     ClearInCombat();
@@ -648,7 +649,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     // Do now before stats re-calculation cleanup for ghost state unexpected auras
     if (!IsAlive())
     {
-        RemoveAllAurasOnDeath();
+        Auras().RemoveAllAurasOnDeath();
     }
 
     // apply all stat bonuses from items and auras

@@ -48,6 +48,8 @@
 #include "session/WorldSession.h"
 #include "maps/Map.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Sets the player's selected object guid.
@@ -207,8 +209,8 @@ void PlayerHandlers::HandleCancelMountAura(WorldSession& session, WorldPacket& /
         return;
     }
 
-    session.GetPlayer()->Unmount(session.GetPlayer()->HasAuraType(SPELL_AURA_MOUNTED));
-    session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+    session.GetPlayer()->Unmount(session.GetPlayer()->Auras().HasAuraType(SPELL_AURA_MOUNTED));
+    session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 }
 
 /**

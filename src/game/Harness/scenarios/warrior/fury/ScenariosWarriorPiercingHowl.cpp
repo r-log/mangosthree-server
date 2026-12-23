@@ -176,14 +176,14 @@ namespace Harness
                            "; A " + HolderOf(camel, kPiercingHowl) + "; B " + HolderOf(second, kPiercingHowl) + "; the hostile player " +
                            HolderOf(hostile, kPiercingHowl));
                 // the next cast starts from clean units
-                camel->RemoveAurasDueToSpell(kPiercingHowl);
+                camel->Auras().RemoveAurasDueToSpell(kPiercingHowl);
                 if (second)
                 {
-                    second->RemoveAurasDueToSpell(kPiercingHowl);
+                    second->Auras().RemoveAurasDueToSpell(kPiercingHowl);
                 }
                 if (hostile)
                 {
-                    hostile->RemoveAurasDueToSpell(kPiercingHowl);
+                    hostile->Auras().RemoveAurasDueToSpell(kPiercingHowl);
                 }
             }
 

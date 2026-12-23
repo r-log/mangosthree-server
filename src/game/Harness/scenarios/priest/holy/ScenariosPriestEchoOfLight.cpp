@@ -200,11 +200,11 @@ namespace Harness
                         PutAura(friendPlayer, kEchoHeal, friendPlayer);
                         PutAura(friendPlayer, kEchoHeal, p);
                         seen.reads["two"] =
-                            (friendPlayer->GetSpellAuraHolder(kEchoHeal, friendPlayer->GetObjectGuid()) ? 1 : 0) +
-                            (friendPlayer->GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0);
+                            (friendPlayer->Auras().GetSpellAuraHolder(kEchoHeal, friendPlayer->GetObjectGuid()) ? 1 : 0) +
+                            (friendPlayer->Auras().GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0);
                         m_rec.Note("the friend's own " + U(kEchoHeal) + " put on him, then his: " +
                                    std::to_string(seen.reads["two"]) + " held; both taken off");
-                        friendPlayer->RemoveAurasDueToSpell(kEchoHeal);
+                        friendPlayer->Auras().RemoveAurasDueToSpell(kEchoHeal);
                     }
                     return;
                 }
@@ -228,13 +228,13 @@ namespace Harness
                 else if (k == kGuardianStep)
                 {
                     PutAura(friendPlayer, kGuardianSpirit, p);
-                    seen.reads["guardian"] = friendPlayer->GetTotalAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                    seen.reads["guardian"] = friendPlayer->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                     m_rec.Note(U(kGuardianSpirit) + " put on the friend: " + HolderOf(friendPlayer, kGuardianSpirit) +
                                ", its healing taken +" + std::to_string(seen.reads["guardian"]) + "%");
                 }
                 else if (k == kRenewStep)
                 {
-                    friendPlayer->RemoveAurasDueToSpell(kGuardianSpirit);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kGuardianSpirit);
                     LowerHealth(friendPlayer);
                     HoldCrit(p, kCritAuraPoints);
                     PutReadyAura(friendPlayer, kRenew, kRenewMs, p);
@@ -491,7 +491,7 @@ namespace Harness
             /// His holder of 77489 on `unit`; NULL when it holds none.
             static SpellAuraHolder* EchoOf(Player* p, Unit* unit)
             {
-                return unit->GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid());
+                return unit->Auras().GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid());
             }
 
             /// His Echo on `unit`, kept in `seen` under `prefix`: its tick (Amount), its time to its next tick
@@ -564,14 +564,14 @@ namespace Harness
             /// first.
             static void HoldCrit(Player* p, int32 points)
             {
-                Aura const* aura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+                Aura const* aura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
                 if (aura && aura->GetModifier()->m_amount == points)
                 {
                     return;
                 }
                 if (aura)
                 {
-                    p->RemoveAurasDueToSpell(kCritAura);
+                    p->Auras().RemoveAurasDueToSpell(kCritAura);
                 }
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
@@ -791,7 +791,7 @@ namespace Harness
             /// 1 when `unit` holds `spell` cast by `caster`, else 0.
             static int64 Held(Unit* unit, uint32 spell, Unit* caster)
             {
-                return unit->GetSpellAuraHolder(spell, caster->GetObjectGuid()) ? 1 : 0;
+                return unit->Auras().GetSpellAuraHolder(spell, caster->GetObjectGuid()) ? 1 : 0;
             }
 
             /// `value` as text: unread for -2.
@@ -867,14 +867,14 @@ namespace Harness
                     Clear(target);
                     PutAura(target, kEcho, p);
                     PutAura(target, other, p);
-                    const bool echoOlder = target->HasAura(kEcho);
-                    const bool otherNewer = target->HasAura(other);
+                    const bool echoOlder = target->Auras().HasAura(kEcho);
+                    const bool otherNewer = target->Auras().HasAura(other);
                     // the partner first, then Echo
                     Clear(target);
                     PutAura(target, other, p);
                     PutAura(target, kEcho, p);
-                    const bool otherOlder = target->HasAura(other);
-                    const bool echoNewer = target->HasAura(kEcho);
+                    const bool otherOlder = target->Auras().HasAura(other);
+                    const bool echoNewer = target->Auras().HasAura(kEcho);
                     reads["pair" + U(uint32(i))] =
                         (echoOlder ? 8 : 0) + (otherNewer ? 4 : 0) + (otherOlder ? 2 : 0) + (echoNewer ? 1 : 0);
                     evicted += !echoOlder && otherNewer && !otherOlder && echoNewer ? 1 : 0;
@@ -919,10 +919,10 @@ namespace Harness
             /// Takes Echo of Light and the five off `target`.
             static void Clear(Creature* target)
             {
-                target->RemoveAurasDueToSpell(kEcho);
+                target->Auras().RemoveAurasDueToSpell(kEcho);
                 for (uint32 spell : Partners())
                 {
-                    target->RemoveAurasDueToSpell(spell);
+                    target->Auras().RemoveAurasDueToSpell(spell);
                 }
             }
 

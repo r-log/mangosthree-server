@@ -33,6 +33,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -83,9 +84,9 @@ namespace
     {
         for (uint32 stack : kind)
         {
-            if (priest.HasAura(stack))
+            if (priest.Auras().HasAura(stack))
             {
-                priest.RemoveAurasDueToSpell(stack);
+                priest.Auras().RemoveAurasDueToSpell(stack);
             }
         }
     }
@@ -127,7 +128,7 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         ctx.CastTriggered(ctx.caster, stack);
-        if (!ctx.caster.HasAura(stack))
+        if (!ctx.caster.Auras().HasAura(stack))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
@@ -290,7 +291,7 @@ uint32 Priest::EvangelismStacks(Unit const& priest)
 {
     for (uint32 stack : EVANGELISM_STACKS)
     {
-        if (SpellAuraHolder* holder = priest.GetSpellAuraHolder(stack, priest.GetObjectGuid()))
+        if (SpellAuraHolder* holder = priest.Auras().GetSpellAuraHolder(stack, priest.GetObjectGuid()))
         {
             return AuraHandle(*holder).Stacks();
         }
@@ -302,7 +303,7 @@ uint32 Priest::DarkEvangelismStacks(Unit const& priest)
 {
     for (uint32 stack : DARK_EVANGELISM_STACKS)
     {
-        if (SpellAuraHolder* holder = priest.GetSpellAuraHolder(stack, priest.GetObjectGuid()))
+        if (SpellAuraHolder* holder = priest.Auras().GetSpellAuraHolder(stack, priest.GetObjectGuid()))
         {
             return AuraHandle(*holder).Stacks();
         }
@@ -314,14 +315,14 @@ bool Priest::HoldsEvangelism(Unit const& priest)
 {
     for (uint32 stack : EVANGELISM_STACKS)
     {
-        if (priest.HasAura(stack))
+        if (priest.Auras().HasAura(stack))
         {
             return true;
         }
     }
     for (uint32 stack : DARK_EVANGELISM_STACKS)
     {
-        if (priest.HasAura(stack))
+        if (priest.Auras().HasAura(stack))
         {
             return true;
         }

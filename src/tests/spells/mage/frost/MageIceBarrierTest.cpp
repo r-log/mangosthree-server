@@ -85,7 +85,7 @@ TEST(MageScripts_ShatteredBarrierFreezesOnlyWhenDamageUsesUpTheBarrier)
     CHECK(registry.Dispatch<AuraRemoveHook>(11426, noTalent).IsContinue());
     HolderStorage talentStorage;
     mage.HoldAura(54787, EmptyHolder(talentStorage));
-    CHECK(mage.HasAura(54787));
+    CHECK(mage.Auras().HasAura(54787));
     for (AuraRemoveMode mode : { AURA_REMOVE_BY_EXPIRE, AURA_REMOVE_BY_DISPEL, AURA_REMOVE_BY_CANCEL })
     {
         AuraRemoveContext silentRemoval(mage, &mage, SpellRow(row, 11426), AuraHandle(holder), mode);
@@ -94,7 +94,7 @@ TEST(MageScripts_ShatteredBarrierFreezesOnlyWhenDamageUsesUpTheBarrier)
     CHECK(sSpellStore.LookupEntry(83073) == NULL);
     AuraRemoveContext broken(mage, &mage, SpellRow(row, 11426), AuraHandle(holder), AURA_REMOVE_BY_SHIELD_BREAK);
     CHECK(registry.Dispatch<AuraRemoveHook>(11426, broken).IsContinue());
-    CHECK(!mage.HasAura(83073));
+    CHECK(!mage.Auras().HasAura(83073));
 }
 
 TEST(MageScripts_GlyphOfIceBarrierRaisesTheWholeAbsorbByItsPercent)
@@ -147,5 +147,5 @@ TEST(MageScripts_GlyphOfIceBarrierRaisesTheWholeAbsorbByItsPercent)
     CHECK(registry.Dispatch<AuraApplyHook>(11426, noCaster).IsContinue());
     CHECK_EQ(AuraHandle(*plainShield).Amount(EFFECT_INDEX_0), int32(8069));
     delete plainShield;
-    CHECK(mage.GetSpellAuraHolderMap().empty());
+    CHECK(mage.Auras().GetSpellAuraHolderMap().empty());
 }

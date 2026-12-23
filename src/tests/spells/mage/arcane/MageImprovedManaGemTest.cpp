@@ -76,8 +76,8 @@ TEST(MageScripts_ImprovedManaGemGivesTheRanksPercentOfMaximumMana)
         AfterCastContext notAGem(caster, replenishMana, 0, NULL, false, 0.0f, 0.0f, 0.0f, itemEntry);
         CHECK(registry.Dispatch<AfterCastHook>(5405, notAGem).IsContinue());
     }
-    CHECK(!caster.HasAura(83098));
-    CHECK_EQ(caster.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(!caster.Auras().HasAura(83098));
+    CHECK_EQ(caster.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 }
 
 TEST(MageScripts_ImprovedManaGemComesFromTheManaGemsAlone)

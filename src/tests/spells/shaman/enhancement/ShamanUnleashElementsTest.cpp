@@ -222,8 +222,8 @@ TEST(ShamanUnleashElements_TheRowLeavesOtherEffectsAloneAndUnleashesNothingForAC
     // A caster that is no player holds no imbue: effect 0 ends with nothing cast.
     DummyEffectContext first(caster, &target, NULL, NULL, unleash, EFFECT_INDEX_0, value, ObjectGuid(), &target, word);
     CHECK(registry.Dispatch<DummyEffectHook>(73680, first).IsContinue());
-    CHECK_EQ(caster.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(target.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(caster.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(target.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
     CHECK_EQ(value, int32(0));
     CHECK_EQ(word, int32(0));
 }

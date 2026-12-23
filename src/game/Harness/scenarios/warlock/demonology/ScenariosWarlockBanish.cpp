@@ -120,8 +120,8 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_player = p.GetObjectGuid();
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held") +
-                           "; his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held") +
+                           "; his spell crit taken to none by " + U(kCritAura) + " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* infernal) override
@@ -235,7 +235,7 @@ namespace Harness
             /// Whether `infernal` holds the Banish `p` cast, kept in `reads`, with the whole duration of the holder.
             void ReadBanish(std::map<std::string, int64>& reads, Player* p, Creature* infernal, char const* when)
             {
-                reads["held"] = infernal->GetSpellAuraHolder(kBanish, p->GetObjectGuid()) ? 1 : 0;
+                reads["held"] = infernal->Auras().GetSpellAuraHolder(kBanish, p->GetObjectGuid()) ? 1 : 0;
                 reads["whole"] = HolderDuration(infernal, kBanish);
                 m_rec.Note(std::string("the Infernal ") + (reads["held"] ? "holds" : "does not hold") + " his Banish " + when + ", whole duration " +
                            std::to_string(reads["whole"]) + " ms");

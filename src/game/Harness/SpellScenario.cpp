@@ -229,8 +229,8 @@ namespace Harness
         std::string ProcHolders(Unit* unit, std::set<uint32> const& except)
         {
             std::string out;
-            Unit::SpellAuraHolderMap const& holders = unit->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+            UnitAuras::SpellAuraHolderMap const& holders = unit->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
             {
                 SpellEntry const* proto = i->second->GetSpellProto();
                 SpellProcEventEntry const* event = sSpellMgr.GetSpellProcEvent(proto->ID);
@@ -369,7 +369,7 @@ namespace Harness
 
         std::string HolderOf(Unit* unit, uint32 spell)
         {
-            SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+            SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
             if (!holder)
             {
                 return "none";
@@ -390,7 +390,7 @@ namespace Harness
         bool PeriodicOf(Unit* unit, uint32 spell, int32& period, int32& timer, int32& duration,
                         int32& maxDuration)
         {
-            SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+            SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
             if (!holder)
             {
                 return false;
@@ -413,8 +413,8 @@ namespace Harness
         std::string ProcHoldersByChance(Unit* unit, bool live)
         {
             std::string out;
-            Unit::SpellAuraHolderMap const& holders = unit->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+            UnitAuras::SpellAuraHolderMap const& holders = unit->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
             {
                 SpellEntry const* proto = i->second->GetSpellProto();
                 SpellProcEventEntry const* event = sSpellMgr.GetSpellProcEvent(proto->ID);

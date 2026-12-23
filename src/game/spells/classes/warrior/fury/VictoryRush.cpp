@@ -31,6 +31,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -43,7 +44,7 @@ namespace
     {
         for (uint32 rank : WAR_ACADEMY_RANKS)
         {
-            if (caster.HasAura(rank))
+            if (caster.Auras().HasAura(rank))
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(rank);
                 int32 const percent = spell ? spell->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
@@ -62,7 +63,7 @@ namespace
     {
         for (uint32 rank : IMPENDING_VICTORY_RANKS)
         {
-            if (caster.HasAura(rank))
+            if (caster.Auras().HasAura(rank))
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(rank);
                 int32 const percent = spell ? spell->CalculateSimpleValue(EFFECT_INDEX_0) : 0;
@@ -88,13 +89,13 @@ namespace
             ctx.value = Warrior::WarAcademyValue(
                 Warrior::VictoryRushValue(ctx.value, ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK)),
                 WarAcademyPercent(ctx.caster));
-            ctx.caster.ModifyAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH, false);
+            ctx.caster.Auras().ModifyAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH, false);
         }
         else if (ctx.effIndex == HEAL_EFFECT)
         {
             ctx.value = Warrior::VictoryRushHealPercent(ctx.value, ctx.spell.CalculateSimpleValue(HEAL_EFFECT),
-                                                        ctx.caster.HasAura(Warrior::IMPENDING_VICTORIOUS),
-                                                        ctx.caster.HasAura(Warrior::VICTORIOUS),
+                                                        ctx.caster.Auras().HasAura(Warrior::IMPENDING_VICTORIOUS),
+                                                        ctx.caster.Auras().HasAura(Warrior::VICTORIOUS),
                                                         ImpendingVictoryPercent(ctx.caster));
         }
         return SpellHandlerOutcome<void>::Continue();
@@ -107,7 +108,7 @@ namespace
     /// server tick, just before the cast, leaves a holder that has not ticked either, and the row then keeps it.
     bool FreshVictorious(Unit const& caster)
     {
-        SpellAuraHolder* const holder = caster.GetSpellAuraHolder(Warrior::VICTORIOUS);
+        SpellAuraHolder* const holder = caster.Auras().GetSpellAuraHolder(Warrior::VICTORIOUS);
         if (!holder)
         {
             return false;
@@ -128,9 +129,9 @@ namespace
     {
         if (!FreshVictorious(ctx.caster))
         {
-            ctx.caster.RemoveAurasDueToSpell(Warrior::VICTORIOUS);
+            ctx.caster.Auras().RemoveAurasDueToSpell(Warrior::VICTORIOUS);
         }
-        ctx.caster.RemoveAurasDueToSpell(Warrior::IMPENDING_VICTORIOUS);
+        ctx.caster.Auras().RemoveAurasDueToSpell(Warrior::IMPENDING_VICTORIOUS);
         return SpellHandlerOutcome<void>::Continue();
     }
 }

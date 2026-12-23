@@ -27,6 +27,7 @@
 #include "combat/ForcedProcRoll.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/world/DisableMgr.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -104,7 +105,7 @@ uint32 Paladin::DivinePurposeRank(Unit const& caster)
 {
     for (uint32 rank : DIVINE_PURPOSE_RANKS)
     {
-        if (caster.HasAura(rank))
+        if (caster.Auras().HasAura(rank))
         {
             return rank;
         }
@@ -124,7 +125,7 @@ void Paladin::RollDivinePurpose(AfterCastContext& ctx, bool needsEnemy)
         return;
     }
     uint32 const rank = DivinePurposeRank(ctx.caster);
-    SpellAuraHolder* const holder = rank ? ctx.caster.GetSpellAuraHolder(rank) : NULL;
+    SpellAuraHolder* const holder = rank ? ctx.caster.Auras().GetSpellAuraHolder(rank) : NULL;
     if (!holder)
     {
         return;
@@ -138,12 +139,12 @@ void Paladin::RollDivinePurpose(AfterCastContext& ctx, bool needsEnemy)
 
 void Paladin::SpendDivinePurpose(LaunchContext& ctx)
 {
-    ctx.caster.RemoveAurasDueToSpell(DIVINE_PURPOSE_AURA);
+    ctx.caster.Auras().RemoveAurasDueToSpell(DIVINE_PURPOSE_AURA);
 }
 
 bool Paladin::StrikeSealsOfCommand(OnProcContext& ctx)
 {
-    if (!ctx.victim || !ctx.victim->IsAlive() || !ctx.caster.HasAura(SEALS_OF_COMMAND))
+    if (!ctx.victim || !ctx.victim->IsAlive() || !ctx.caster.Auras().HasAura(SEALS_OF_COMMAND))
     {
         return false;
     }

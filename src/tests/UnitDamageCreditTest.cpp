@@ -41,6 +41,7 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <type_traits>
 #include <utility>
@@ -87,7 +88,7 @@ namespace
     struct Snapshot
     {
         explicit Snapshot(DamageCreditUnit const& unit)
-            : fields(unit.Fields()), auras(unit.GetSpellAuraHolderMap().size())
+            : fields(unit.Fields()), auras(unit.Auras().GetSpellAuraHolderMap().size())
         {
         }
 

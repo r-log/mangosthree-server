@@ -37,6 +37,7 @@ npc_crystalline_ice_giant
 EndContentData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 # npc_destructive_ward
@@ -212,7 +213,7 @@ struct npc_crystalline_ice_giant : public CreatureScript
 
     bool OnSpellClick(Player* pPlayer, Creature* pClickedCreature, uint32 /*uiSpellId*/) override
     {
-        if (pClickedCreature->GetEntry() == NPC_CRYSTALLINE_GIANT && pClickedCreature->HasAura(SPELL_FEIGN_DEATH_PERMANENT))
+        if (pClickedCreature->GetEntry() == NPC_CRYSTALLINE_GIANT && pClickedCreature->Auras().HasAura(SPELL_FEIGN_DEATH_PERMANENT))
         {
             if (Item* pItem = pPlayer->StoreNewItemInInventorySlot(ITEM_ID_SAMPLE_ROCKFLESH, 1))
             {

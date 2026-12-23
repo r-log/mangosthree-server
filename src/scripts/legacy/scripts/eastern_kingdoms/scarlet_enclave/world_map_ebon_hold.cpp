@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "world_map_ebon_hold.h"
+#include "entities/unit/UnitAuras.h"
 
 struct map_ebon_hold : public ZoneScript
 {
@@ -264,7 +265,7 @@ struct map_ebon_hold : public ZoneScript
                     if (Player* pPlayer = itr->getSource())
                     {
                         // we need to manually check the phase mask because the value from DBC is not used yet
-                        if (pPlayer->HasAura(SPELL_CHAPTER_IV) || pPlayer->isGameMaster())
+                        if (pPlayer->Auras().HasAura(SPELL_CHAPTER_IV) || pPlayer->isGameMaster())
                         {
                             pPlayer->SendUpdateWorldState(uiStateId, uiStateData);
                         }

@@ -42,6 +42,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -69,15 +70,15 @@ namespace
         {
             return;
         }
-        uint32 const talent = caster->HasAura(PYROMANIAC_RANK_2) ? PYROMANIAC_RANK_2
-                            : caster->HasAura(PYROMANIAC_RANK_1) ? PYROMANIAC_RANK_1 : 0;
+        uint32 const talent = caster->Auras().HasAura(PYROMANIAC_RANK_2) ? PYROMANIAC_RANK_2
+                            : caster->Auras().HasAura(PYROMANIAC_RANK_1) ? PYROMANIAC_RANK_1 : 0;
         if (!talent)
         {
             return;
         }
 
         bool const active = Mage::PyromaniacActive(Mage::PyromaniacTargets(*caster));
-        bool const hasHaste = caster->HasAura(PYROMANIAC_HASTE);
+        bool const hasHaste = caster->Auras().HasAura(PYROMANIAC_HASTE);
         if (active && !hasHaste)
         {
             int32 const basePoints[MAX_EFFECT_INDEX] = { Mage::PyromaniacHaste(talent), 0, 0 };
@@ -85,7 +86,7 @@ namespace
         }
         else if (!active && hasHaste)
         {
-            caster->RemoveAurasDueToSpell(PYROMANIAC_HASTE);
+            caster->Auras().RemoveAurasDueToSpell(PYROMANIAC_HASTE);
         }
     }
 
@@ -167,7 +168,7 @@ uint32 Mage::PyromaniacTargets(Unit& mage)
         }
         for (uint32 spellId : PYROMANIAC_DOTS)
         {
-            if (!enemy->GetSpellAuraHolder(spellId, caster))
+            if (!enemy->Auras().GetSpellAuraHolder(spellId, caster))
             {
                 continue;
             }

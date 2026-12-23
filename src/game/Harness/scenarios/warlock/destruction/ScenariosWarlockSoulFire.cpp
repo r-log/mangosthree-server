@@ -94,8 +94,8 @@ namespace Harness
                     return;
                 }
                 reads["ran"] = 1;
-                p->RemoveAurasDueToSpell(kEmberstorm);
-                p->RemoveAurasDueToSpell(kDecimation);
+                p->Auras().RemoveAurasDueToSpell(kEmberstorm);
+                p->Auras().RemoveAurasDueToSpell(kDecimation);
                 if (k == 1 || k == 3)
                 {
                     PutAura(p, kEmberstorm, p);

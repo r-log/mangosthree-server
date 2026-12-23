@@ -32,6 +32,7 @@ SDCategory: Icecrown Citadel
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 #include "icecrown_citadel.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -179,11 +180,11 @@ struct boss_festergut : public CreatureScript
             // Inhale Blight and Pungent Blight
             if (m_uiInhaleBlightTimer <= uiDiff)
             {
-                SpellAuraHolder* holder = m_creature->GetSpellAuraHolder(SPELL_INHALED_BLIGHT_10);
+                SpellAuraHolder* holder = m_creature->Auras().GetSpellAuraHolder(SPELL_INHALED_BLIGHT_10);
 
                 if (!holder)
                 {
-                    holder = m_creature->GetSpellAuraHolder(SPELL_INHALED_BLIGHT_25);
+                    holder = m_creature->Auras().GetSpellAuraHolder(SPELL_INHALED_BLIGHT_25);
                 }
 
                 // inhale the gas or if already have 3 stacks - release it

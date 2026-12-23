@@ -288,7 +288,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 uint32 const cast = CastAsHandler(&p, kSweepingStrikes, &p, 1);
                 time_t const after = time(NULL);
-                SpellAuraHolder* const holder = p.GetSpellAuraHolder(kSweepingStrikes);
+                SpellAuraHolder* const holder = p.Auras().GetSpellAuraHolder(kSweepingStrikes);
                 reads["cast"] = int64(cast);
                 reads["spent"] = int64(1000) - int64(p.GetPower(POWER_RAGE));
                 reads["duration"] = holder ? int64(holder->GetAuraDuration()) : -1;
@@ -306,7 +306,7 @@ namespace Harness
                 m_rec.Note("his cast of " + U(kSweepingStrikes) + " (spell " + U(cast) + "): rage spent " + std::to_string(reads["spent"]) +
                            ", " + HolderOf(&p, kSweepingStrikes) + ", charges " + std::to_string(reads["charges"]) + ", stored cooldown " +
                            std::to_string(cooldown) + " ms; its holder taken off him");
-                p.RemoveAurasDueToSpell(kSweepingStrikes);
+                p.Auras().RemoveAurasDueToSpell(kSweepingStrikes);
             }
 
             /// The word of step k: A's damage `dealt` (0 for none) against the copies in its windows.

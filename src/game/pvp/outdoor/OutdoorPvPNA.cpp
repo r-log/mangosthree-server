@@ -32,6 +32,7 @@
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/unit/UnitAuras.h"
 
 OutdoorPvPNA::OutdoorPvPNA() : OutdoorPvP(),
     m_zoneOwner(TEAM_NONE),
@@ -79,7 +80,7 @@ void OutdoorPvPNA::HandlePlayerEnterZone(Player* player, bool isMainZone)
     OutdoorPvP::HandlePlayerEnterZone(player, isMainZone);
 
     // remove the buff from the player first because there are some issues at relog
-    player->RemoveAurasDueToSpell(SPELL_STRENGTH_HALAANI);
+    player->Auras().RemoveAurasDueToSpell(SPELL_STRENGTH_HALAANI);
 
     // buff the player if same team is controlling the zone
     if (player->GetTeam() == m_zoneOwner)
@@ -91,7 +92,7 @@ void OutdoorPvPNA::HandlePlayerEnterZone(Player* player, bool isMainZone)
 void OutdoorPvPNA::HandlePlayerLeaveZone(Player* player, bool isMainZone)
 {
     // remove the buff from the player
-    player->RemoveAurasDueToSpell(SPELL_STRENGTH_HALAANI);
+    player->Auras().RemoveAurasDueToSpell(SPELL_STRENGTH_HALAANI);
 
     OutdoorPvP::HandlePlayerLeaveZone(player, isMainZone);
 }

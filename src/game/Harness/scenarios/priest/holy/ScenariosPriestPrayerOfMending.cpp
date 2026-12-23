@@ -201,7 +201,7 @@ namespace Harness
                     m_rec.Note("his Holy spell crit " + Shown(int64(p->GetFloatValue(kHolyCrit))) + "; the Camel's normal " +
                                "melee hit of " + U(kHitDamage) + " at the " + (k % 2 ? "friend" : "pet") + ", whose " +
                                "health is " + U(victim->GetHealth()) + " of " + U(victim->GetMaxHealth()));
-                    target->ProcDamageAndSpell(victim, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                    target->Auras().ProcDamageAndSpell(victim, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                                PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                PROC_EX_NORMAL_HIT, kHitDamage, BASE_ATTACK, NULL, 0);
                 }
@@ -351,7 +351,7 @@ namespace Harness
             /// radius), the group and the pet, and the yards between the three units, kept in `reads` and noted.
             void ReadTheData(std::map<std::string, int64>& reads, Player* p, Player* friendPlayer, Pet* pet)
             {
-                Aura const* glyph = p->GetDummyAura(kGlyph);
+                Aura const* glyph = p->Auras().GetDummyAura(kGlyph);
                 SpellEntry const* aura = sSpellStore.LookupEntry(kMendingAura);
                 SpellEffectEntry const* effect = aura ? aura->GetSpellEffect(EFFECT_INDEX_0) : NULL;
                 SpellRadiusEntry const* radius = effect ? sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex()) : NULL;
@@ -423,14 +423,14 @@ namespace Harness
             /// The charges of `unit`'s holder of his Prayer of Mending (41635); -1 when there is none.
             static int64 MendingCharges(Unit* unit, Player* p)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
                 return holder ? int64(holder->GetAuraCharges()) : -1;
             }
 
             /// The effect 0 amount of `unit`'s holder of his 41635; -1 when there is none.
             static int64 AmountOn(Unit* unit, Player* p)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
                 Aura const* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
@@ -635,7 +635,7 @@ namespace Harness
                     {
                         target->setFaction(p->getFaction());
                         reads["coefficient"] = int64(CoefficientOf(kMending) * 1000.0f + 0.5f);
-                        reads["glyph"] = p->GetDummyAura(kGlyph) ? 1 : 0;
+                        reads["glyph"] = p->Auras().GetDummyAura(kGlyph) ? 1 : 0;
                         m_rec.Note("33076's coefficient in the data " + Shown(reads["coefficient"]) + "/1000; Glyph of Prayer of " +
                                    "Mending held " + Shown(reads["glyph"]));
                         break;
@@ -655,7 +655,7 @@ namespace Harness
                         break;
                     case 4:
                         PutAura(p, kSet);
-                        reads["set"] = p->HasAura(kSet) ? 1 : 0;
+                        reads["set"] = p->Auras().HasAura(kSet) ? 1 : 0;
                         Cast(reads, p, target);
                         break;
                     case 5:
@@ -665,8 +665,8 @@ namespace Harness
                         Cast(reads, p, target);
                         break;
                     default:
-                        p->RemoveAurasDueToSpell(kSet);
-                        reads["setGone"] = p->HasAura(kSet) ? 0 : 1;
+                        p->Auras().RemoveAurasDueToSpell(kSet);
+                        reads["setGone"] = p->Auras().HasAura(kSet) ? 0 : 1;
                         Hit(p, target);
                         break;
                 }
@@ -745,7 +745,7 @@ namespace Harness
                 target->SetHealth(target->GetMaxHealth() / 2);
                 p->RemoveSpellCooldown(kMending, true);
                 p->CastSpell(target, kMending, true);
-                SpellAuraHolder* holder = target->GetSpellAuraHolder(kAura, p->GetObjectGuid());
+                SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kAura, p->GetObjectGuid());
                 reads["amount"] = AmountOf(target, kAura);
                 reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
                 m_rec.Note("his " + U(kMending) + " cast at the Camel: the aura's amount " + Shown(reads["amount"]) +
@@ -758,12 +758,12 @@ namespace Harness
             void Hit(Player* p, Creature* target)
             {
                 target->SetHealth(target->GetMaxHealth() / 2);
-                p->ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                p->Auras().ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                       PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT, kHitDamage,
                                       BASE_ATTACK, NULL, 0);
                 m_rec.Note("a normal hit of " + U(kHitDamage) + " reaches the Camel's procs; his " + U(kAura) + " " +
                            HolderOf(target, kAura));
-                target->RemoveAurasDueToSpell(kAura);
+                target->Auras().RemoveAurasDueToSpell(kAura);
             }
 
             /// The first heal log of 33110 in step k's windows: its whole heal (the absorbed part included); -1 for none.

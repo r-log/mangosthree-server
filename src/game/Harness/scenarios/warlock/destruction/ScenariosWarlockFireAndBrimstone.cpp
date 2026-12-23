@@ -215,7 +215,7 @@ namespace Harness
                 reads["bandLow"] = low;
                 reads["bandHigh"] = high;
                 reads["banded"] = refusal.empty() ? 1 : 0;
-                reads["immolated"] = camel->GetSpellAuraHolder(kImmolate, p->GetObjectGuid()) ? 1 : 0;
+                reads["immolated"] = camel->Auras().GetSpellAuraHolder(kImmolate, p->GetObjectGuid()) ? 1 : 0;
                 m_rec.Note("his " + U(spell) + " against the Camel, which " + (reads["immolated"] ? "holds" : "holds no") + " Immolate of his: the spell-power part " +
                            std::to_string(part) + ", the done multiplier " + std::to_string(reads["factor"]) + " millionths (1.10 x 1.25 is 1375000), the base rolls in " +
                            (refusal.empty() ? std::to_string(low) + ".." + std::to_string(high) : "no band (" + refusal + ")"));

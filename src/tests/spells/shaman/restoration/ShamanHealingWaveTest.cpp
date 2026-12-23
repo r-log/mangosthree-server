@@ -112,7 +112,7 @@ TEST(ShamanHealingWave_AHealOfHimselfIsAFailedProcWithNothingCast)
     BareCreature shaman;
     shaman.Be(50249, 10);
     CHECK_EQ(ProcAnswer(registry, shaman, &shaman, EFFECT_INDEX_0), 0);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(ShamanHealingWave_TheGlyphsOtherEffectsAreLeftToTheEngine)
@@ -126,5 +126,5 @@ TEST(ShamanHealingWave_TheGlyphsOtherEffectsAreLeftToTheEngine)
     // Only effect 0 holds the percent: the row continues for the other two, before it reads who was healed
     CHECK_EQ(ProcAnswer(registry, shaman, &friendUnit, EFFECT_INDEX_1), -1);
     CHECK_EQ(ProcAnswer(registry, shaman, &shaman, EFFECT_INDEX_2), -1);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

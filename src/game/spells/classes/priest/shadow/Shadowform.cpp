@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/shadow/Shadowform.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -49,7 +50,7 @@ namespace
     {
         if (ctx.real && !ctx.target.IsLoading())
         {
-            ctx.CastTriggered(ctx.target, Priest::ShadowformLook(ctx.target.HasAura(GLYPH_OF_SHADOW)));
+            ctx.CastTriggered(ctx.target, Priest::ShadowformLook(ctx.target.Auras().HasAura(GLYPH_OF_SHADOW)));
         }
         return SpellHandlerOutcome<void>::Continue();
     }

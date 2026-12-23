@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -204,7 +205,7 @@ struct boss_kologarn : public CreatureScript
             }
 
             // kill both hands - will be respawned
-            m_creature->RemoveAllAuras();
+            m_creature->Auras().RemoveAllAuras();
             DoCastSpellIfCan(m_creature, SPELL_INSTAKILL_KOLOGARN_ARM, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_INSTAKILL_KOLOGARN_ARM, CAST_TRIGGERED);
         }
@@ -281,7 +282,7 @@ struct boss_kologarn : public CreatureScript
                     m_pInstance->SetData(TYPE_ACHIEV_OPEN_ARMS, uint32(false));
                 }
 
-                m_creature->RemoveAurasByCasterSpell(SPELL_RIDE_KOLOGARN_ARMS, pSummoned->GetObjectGuid());
+                m_creature->Auras().RemoveAurasByCasterSpell(SPELL_RIDE_KOLOGARN_ARMS, pSummoned->GetObjectGuid());
                 pSummoned->CastSpell(m_creature, m_bIsRegularMode ? SPELL_ARM_DEAD_DAMAGE_KOLOGARN : SPELL_ARM_DEAD_DAMAGE_KOLOGARN_H, true);
                 DoScriptText(SAY_ARM_LOST_LEFT, m_creature);
                 m_uiRespawnLeftTimer = 48000;
@@ -314,7 +315,7 @@ struct boss_kologarn : public CreatureScript
                     m_pInstance->SetData(TYPE_ACHIEV_OPEN_ARMS, uint32(false));
                 }
 
-                m_creature->RemoveAurasByCasterSpell(SPELL_RIDE_KOLOGARN_ARMS, pSummoned->GetObjectGuid());
+                m_creature->Auras().RemoveAurasByCasterSpell(SPELL_RIDE_KOLOGARN_ARMS, pSummoned->GetObjectGuid());
                 pSummoned->CastSpell(m_creature, m_bIsRegularMode ? SPELL_ARM_DEAD_DAMAGE_KOLOGARN : SPELL_ARM_DEAD_DAMAGE_KOLOGARN_H, true);
                 DoScriptText(SAY_ARM_LOST_RIGHT, m_creature);
                 m_uiRespawnRightTimer = 48000;

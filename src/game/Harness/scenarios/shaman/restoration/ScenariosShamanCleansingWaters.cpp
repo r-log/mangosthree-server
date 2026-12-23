@@ -180,8 +180,8 @@ namespace Harness
                     return;
                 }
                 // the debuffs this step's cast finds on the friend: a curse at A and B, the Magic debuff at C, nothing at D
-                friendPlayer->RemoveAurasDueToSpell(kCurse);
-                friendPlayer->RemoveAurasDueToSpell(kMagic);
+                friendPlayer->Auras().RemoveAurasDueToSpell(kCurse);
+                friendPlayer->Auras().RemoveAurasDueToSpell(kMagic);
                 if (k == kStepA || k == kStepB)
                 {
                     PutAura(friendPlayer, kCurse, p);
@@ -279,8 +279,8 @@ namespace Harness
             static double DonePercent(Player& p)
             {
                 double done = 1.0;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0 + (*i)->GetModifier()->m_amount) / 100.0;
                 }

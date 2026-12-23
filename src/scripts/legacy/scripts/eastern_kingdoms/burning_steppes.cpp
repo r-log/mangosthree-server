@@ -43,6 +43,8 @@
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_ragged_john
@@ -58,7 +60,7 @@ struct npc_ragged_john : public CreatureScript
 
         void MoveInLineOfSight(Unit* who) override
         {
-            if (who->HasAura(16468, EFFECT_INDEX_0))
+            if (who->Auras().HasAura(16468, EFFECT_INDEX_0))
             {
                 if (who->GetTypeId() == TYPEID_PLAYER && InReach(*m_creature, *who, 15) && who->isInAccessablePlaceFor(m_creature))
                 {
@@ -77,7 +79,7 @@ struct npc_ragged_john : public CreatureScript
                 float attackRadius = m_creature->GetAttackDistance(who);
                 if (InReach(*m_creature, *who, attackRadius) && HasLineOfSight(*m_creature, *who))
                 {
-                    who->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                    who->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
                     AttackStart(who);
                 }
             }
@@ -355,10 +357,10 @@ struct npc_grark_lorkrub : public CreatureScript
                     m_creature->SetHealth(1);
                     m_creature->StopMoving();
                     m_creature->ClearComboPointHolders();
-                    m_creature->RemoveAllAurasOnDeath();
-                    m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+                    m_creature->Auras().RemoveAllAurasOnDeath();
+                    m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
 
-                    m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+                    m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
 
                     m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     m_creature->ClearAllReactives();
@@ -684,7 +686,7 @@ struct npc_klinfran_the_crazed : public CreatureScript
         {
             if (pSpell && SD3_SpellId(pSpell) == 14277)   // Scorpid Sting (Rank 4)
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_DEMONIC_FRENZY);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_DEMONIC_FRENZY);
                 DoCastSpellIfCan(m_creature, SPELL_ENTROPIC_STING, CAST_TRIGGERED);
             }
         }

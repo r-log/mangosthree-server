@@ -233,7 +233,7 @@ void Player::QuickEquipItem(uint16 pos, Item* pItem)
             pItem->SendCreateUpdateToPlayer(this);
         }
         // Apply Titan's Grip damage penalty if necessary
-        if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && HasTwoHandWeaponInOneHand() && !HasAura(49152))
+        if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && HasTwoHandWeaponInOneHand() && !Auras().HasAura(49152))
         {
             CastSpell(this, 49152, true);
         }

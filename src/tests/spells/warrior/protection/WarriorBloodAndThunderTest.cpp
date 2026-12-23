@@ -43,7 +43,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -62,7 +62,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -70,7 +70,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -172,7 +172,7 @@ TEST(WarriorBloodAndThunder_TheRowCastsAndRollsNothingWithNoRankNoRendInReachOrA
     SpellHandlerOutcome<void> outcome = registry.Dispatch<AfterHitHook>(Warrior::THUNDER_CLAP, none);
     CHECK(outcome.IsContinue());
     CHECK(!outcome.IsReturn());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // rank 2 held, a heal: Continue, the words untouched
     HolderStorage talent;
@@ -189,8 +189,8 @@ TEST(WarriorBloodAndThunder_TheRowCastsAndRollsNothingWithNoRankNoRendInReachOrA
     CHECK(registry.Dispatch<AfterHitHook>(Warrior::THUNDER_CLAP, hit).IsContinue());
     CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_0), int32(Warrior::THUNDER_CLAP));
     CHECK_EQ(AuraHandle(holder).ScriptWord(EFFECT_INDEX_2), int32(0));
-    CHECK(target.GetSpellAuraHolderMap().empty());
-    CHECK(warrior.GetSpellAuraHolderMap().size() == std::size_t(1));
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(warrior.Auras().GetSpellAuraHolderMap().size() == std::size_t(1));
 }
 
 TEST(WarriorBloodAndThunder_TheIdsAreTheClientsSpells)

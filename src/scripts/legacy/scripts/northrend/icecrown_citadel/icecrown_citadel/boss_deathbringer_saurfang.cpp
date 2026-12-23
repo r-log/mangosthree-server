@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -230,7 +231,7 @@ struct boss_deathbringer_saurfang : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 
@@ -300,7 +301,7 @@ struct boss_deathbringer_saurfang : public CreatureScript
             {
                 if (Unit* pTarget = m_creature->GetMap()->GetUnit((*itr)->getUnitGuid()))
                 {
-                    if (pTarget->GetTypeId() == TYPEID_PLAYER && pTarget != m_creature->getVictim() && !pTarget->HasAura(SPELL_MARK_FALLEN_CHAMPION))
+                    if (pTarget->GetTypeId() == TYPEID_PLAYER && pTarget != m_creature->getVictim() && !pTarget->Auras().HasAura(SPELL_MARK_FALLEN_CHAMPION))
                     {
                         suitableTargets.push_back(pTarget);
                     }

@@ -239,14 +239,14 @@ namespace Harness
                     }
                     CamelSwing const swing = CamelSwingsAt(*camel, *p, outcome, m_rec);
                     reads["answered"] = swing.answered ? 1 : 0;
-                    reads["state"] = p->HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
+                    reads["state"] = p->Auras().HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                     m_rec.Note(std::string("the Camel's swing forced to ") + ForcedName(outcome) + ": " +
                                (swing.answered ? "answered" : "not answered") + ", his defence state " +
                                std::to_string(reads["state"]));
                     DropForced();
                     return;
                 }
-                p->RemoveAurasDueToSpell(kVengeanceBuff);
+                p->Auras().RemoveAurasDueToSpell(kVengeanceBuff);
                 if (k == kSecondCast)
                 {
                     AddAttackPower(*p, kAddedAttackPower);
@@ -257,8 +257,8 @@ namespace Harness
                 }
                 else if (k == kRankOneCast)
                 {
-                    p->RemoveAurasDueToSpell(kGlyph);
-                    p->RemoveAurasDueToSpell(kImprovedRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kGlyph);
+                    p->Auras().RemoveAurasDueToSpell(kImprovedRankTwo);
                     PutAura(p, kImprovedRankOne, p);
                     m_rec.Note("the glyph taken off, Improved Revenge rank 2 taken off and rank 1 put on him by call: " +
                                HolderOf(p, kImprovedRankOne));

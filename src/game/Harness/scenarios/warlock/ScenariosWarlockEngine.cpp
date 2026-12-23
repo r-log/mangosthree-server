@@ -252,7 +252,7 @@ namespace Harness
                 pet->SetPower(POWER_MANA, pet->GetMaxPower(POWER_MANA));
                 PutAura(pet, kPrecision);
                 int const result = PetCastAsHandler(p, pet, kSpellLock, camel, 1);
-                SpellAuraHolder const* silence = camel->GetSpellAuraHolder(kLockSilence);
+                SpellAuraHolder const* silence = camel->Auras().GetSpellAuraHolder(kLockSilence);
                 reads["after"] = Casting(camel, kSpark) ? 1 : 0;
                 reads["silence"] = silence ? int64(silence->GetAuraMaxDuration()) : -1;
                 m_rec.Note("the Felhunter " + std::string(reads["known"] ? "has" : "does not have") + " Spell Lock; the pet cast handler answers " +
@@ -312,7 +312,7 @@ namespace Harness
                 if (Player* b = sPlayerRegistry.Find(m_b))
                 {
                     PutAura(b, kAbsolution);
-                    m_rec.Note("B holds Absolution (" + U(kAbsolution) + "), put on him by call: " + (b->HasAura(kAbsolution) ? "yes" : "no"));
+                    m_rec.Note("B holds Absolution (" + U(kAbsolution) + "), put on him by call: " + (b->Auras().HasAura(kAbsolution) ? "yes" : "no"));
                 }
             }
 
@@ -356,7 +356,7 @@ namespace Harness
                         return;
                     }
                     PutAura(a, kUnstableAffliction, p);
-                    reads["held"] = a->GetSpellAuraHolder(kUnstableAffliction) ? 1 : 0;
+                    reads["held"] = a->Auras().GetSpellAuraHolder(kUnstableAffliction) ? 1 : 0;
                     m_rec.Note("his " + U(kUnstableAffliction) + " put on A by call (a cast at a friend is refused): A " + (reads["held"] ? "holds it" : "does not hold it"));
                 }
                 else if (k == kDispel)
@@ -368,8 +368,8 @@ namespace Harness
                     }
                     uint32 const healthBefore = b->GetHealth();
                     b->CastSpell(a, kDispelMagic, true);
-                    SpellAuraHolder const* silence = b->GetSpellAuraHolder(kBacklash);
-                    reads["gone"] = a->GetSpellAuraHolder(kUnstableAffliction) ? 0 : 1;
+                    SpellAuraHolder const* silence = b->Auras().GetSpellAuraHolder(kBacklash);
+                    reads["gone"] = a->Auras().GetSpellAuraHolder(kUnstableAffliction) ? 0 : 1;
                     reads["silenceHeld"] = silence ? 1 : 0;
                     reads["positive"] = silence && silence->IsPositive() ? 1 : 0;
                     reads["ms"] = silence ? int64(silence->GetAuraMaxDuration()) : -1;
@@ -389,7 +389,7 @@ namespace Harness
                     WorldPacket packet(CMSG_CANCEL_AURA, 4);
                     packet << uint32(kBacklash);
                     SpellHandlers::HandleCancelAura(*SessionOf(*b), packet);
-                    reads["kept"] = b->GetSpellAuraHolder(kBacklash) ? 1 : 0;
+                    reads["kept"] = b->Auras().GetSpellAuraHolder(kBacklash) ? 1 : 0;
                     m_rec.Note("B cancels " + U(kBacklash) + " through the cancel handler: the holder is " + (reads["kept"] ? "kept" : "taken"));
                 }
                 else if (k == kBolt)

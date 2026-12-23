@@ -42,6 +42,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -73,7 +74,7 @@ namespace
     {
         if (ctx.caster)
         {
-            bool const glyphed = ctx.caster->HasAura(GLYPH_OF_FROSTFIRE);
+            bool const glyphed = ctx.caster->Auras().HasAura(GLYPH_OF_FROSTFIRE);
             if (!ctx.real)
             {
                 if (glyphed)
@@ -109,13 +110,13 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         ObjectGuid const caster = ctx.caster.GetObjectGuid();
-        SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(FROSTFIRE_BOLT_SPELL, caster);
+        SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(FROSTFIRE_BOLT_SPELL, caster);
         if (!holder)
         {
             return SpellHandlerOutcome<void>::Continue();
         }
         AuraHandle aura(*holder);
-        if (!ctx.caster.HasAura(GLYPH_OF_FROSTFIRE))
+        if (!ctx.caster.Auras().HasAura(GLYPH_OF_FROSTFIRE))
         {
             if (aura.Stacks() > 1)
             {

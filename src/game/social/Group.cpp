@@ -68,6 +68,7 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/social/GroupRepository.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 #include <atomic>
 
 static_assert(int(GROUP_DATA_ROW_ICONS) == int(TARGET_ICON_COUNT), "a group row holds every target icon");
@@ -1793,7 +1794,7 @@ Player* RandomRaidMemberNear(Player& player, float radius)
 
         // IsHostileTo check duel and controlled by enemy
         if (Target && Target != &player && InReach(player, *Target, radius) &&
-                !Target->HasInvisibilityAura() && !player.IsHostileTo(Target))
+                !Target->Auras().HasInvisibilityAura() && !player.IsHostileTo(Target))
                 {
                     nearMembers.push_back(Target);
                 }

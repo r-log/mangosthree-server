@@ -104,7 +104,7 @@ uint32 Shaman::RegisterSearingTotem(SpellHandlerRegistry& /*registry*/)
 
 bool Shaman::SearingPrefers(Unit const& unit, ObjectGuid owner)
 {
-    return unit.GetSpellAuraHolder(FLAME_SHOCK, owner) != NULL || unit.GetSpellAuraHolder(STORMSTRIKE, owner) != NULL;
+    return unit.Auras().GetSpellAuraHolder(FLAME_SHOCK, owner) != NULL || unit.Auras().GetSpellAuraHolder(STORMSTRIKE, owner) != NULL;
 }
 
 Unit* Shaman::ChooseSearingVictim(bool ownerInCombat, std::vector<Unit*> const& candidates, ObjectGuid owner, Unit* current)

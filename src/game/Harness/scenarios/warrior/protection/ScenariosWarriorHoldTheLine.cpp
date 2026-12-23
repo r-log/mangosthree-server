@@ -234,15 +234,15 @@ namespace Harness
                 p->SetHealth(p->GetMaxHealth());
                 m_parry = CamelSwingsAt(*camel, *p, Combat::ForcedOutcome::Parry, m_rec);
                 m_buffHeld = Holds(p, kBuff) == 1;
-                if (SpellAuraHolder* holder = p->GetSpellAuraHolder(kBuff))
+                if (SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kBuff))
                 {
                     m_duration = int64(holder->GetAuraMaxDuration());
                 }
                 int64 const critWith = CritHundredths(*p);
-                int64 const blockWith = int64(p->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE)) * 100;
-                p->RemoveAurasDueToSpell(kBuff);
+                int64 const blockWith = int64(p->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE)) * 100;
+                p->Auras().RemoveAurasDueToSpell(kBuff);
                 m_crit = critWith - CritHundredths(*p);
-                m_criticalBlock = blockWith - int64(p->GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE)) * 100;
+                m_criticalBlock = blockWith - int64(p->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE)) * 100;
                 m_rec.Note(std::string("the parried swing: 84620 ") + (m_buffHeld ? "on him" : "not on him") +
                            ", its maximum duration " + std::to_string(m_duration) + " ms; his critical strike chance " +
                            SignedText(m_crit) + " and critical block chance " + SignedText(m_criticalBlock) +

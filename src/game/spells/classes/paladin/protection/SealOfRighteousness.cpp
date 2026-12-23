@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/protection/SealOfRighteousness.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -61,7 +62,7 @@ namespace
                                                ctx.caster.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
             0, 0
         };
-        uint32 const strike = Paladin::SealOfRighteousnessStrike(ctx.caster.HasAura(Paladin::SEALS_OF_COMMAND));
+        uint32 const strike = Paladin::SealOfRighteousnessStrike(ctx.caster.Auras().HasAura(Paladin::SEALS_OF_COMMAND));
         if (!ctx.CastTriggered(*ctx.victim, strike, basePoints))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);

@@ -231,8 +231,8 @@ namespace Harness
                 SpellProcEventEntry const* row = sSpellMgr.GetSpellProcEvent(kFuriousAttacks);
                 double const ppm = row ? double(row->ppmRate) : 0.0;
                 reads["ppm"] = int64(std::lround(ppm * 10.0));
-                reads["main"] = row ? Hundredths(double(p.GetPPMProcChance(p.GetAttackTime(BASE_ATTACK), row->ppmRate))) : 0;
-                reads["off"] = row ? Hundredths(double(p.GetPPMProcChance(p.GetAttackTime(OFF_ATTACK), row->ppmRate))) : 0;
+                reads["main"] = row ? Hundredths(double(p.Auras().GetPPMProcChance(p.GetAttackTime(BASE_ATTACK), row->ppmRate))) : 0;
+                reads["off"] = row ? Hundredths(double(p.Auras().GetPPMProcChance(p.GetAttackTime(OFF_ATTACK), row->ppmRate))) : 0;
                 m_rec.Note("the procs a minute of the world's row " + std::to_string(reads["ppm"]) + " tenths; his swing times " +
                            U(p.GetAttackTime(BASE_ATTACK)) + " and " + U(p.GetAttackTime(OFF_ATTACK)) + " ms: the chances " +
                            std::to_string(reads["main"]) + " and " + std::to_string(reads["off"]) + " hundredths of a percent");
@@ -248,11 +248,11 @@ namespace Harness
             {
                 DropForced();
                 DropForcedProcs();
-                camel.RemoveAurasDueToSpell(kDebuff);
+                camel.Auras().RemoveAurasDueToSpell(kDebuff);
                 if (held)
                 {
                     PutAura(&camel, kDebuff, &p);
-                    if (SpellAuraHolder* holder = camel.GetSpellAuraHolder(kDebuff))
+                    if (SpellAuraHolder* holder = camel.Auras().GetSpellAuraHolder(kDebuff))
                     {
                         holder->SetAuraDuration(kLeftMs);
                     }
@@ -287,19 +287,19 @@ namespace Harness
             /// as the heal of kHeal. Kept in `reads`: `mine`, `strike` and `both`.
             void ReadCuts(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                camel.RemoveAurasDueToSpell(kDebuff);
-                camel.RemoveAurasDueToSpell(kMortalStrike);
+                camel.Auras().RemoveAurasDueToSpell(kDebuff);
+                camel.Auras().RemoveAurasDueToSpell(kMortalStrike);
                 PutAura(&camel, kDebuff, &p);
                 reads["mine"] = HealTaken(camel, p);
-                camel.RemoveAurasDueToSpell(kDebuff);
+                camel.Auras().RemoveAurasDueToSpell(kDebuff);
                 PutAura(&camel, kMortalStrike, &p);
                 reads["strike"] = HealTaken(camel, p);
                 PutAura(&camel, kDebuff, &p);
                 reads["both"] = HealTaken(camel, p);
                 m_rec.Note("the Camel's heal of " + std::to_string(kHeal) + ": " + std::to_string(reads["mine"]) + " with 56112, " +
                            std::to_string(reads["strike"]) + " with Mortal Strike's debuff, " + std::to_string(reads["both"]) + " with both");
-                camel.RemoveAurasDueToSpell(kDebuff);
-                camel.RemoveAurasDueToSpell(kMortalStrike);
+                camel.Auras().RemoveAurasDueToSpell(kDebuff);
+                camel.Auras().RemoveAurasDueToSpell(kMortalStrike);
             }
         };
     }

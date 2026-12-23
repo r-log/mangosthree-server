@@ -161,7 +161,7 @@ namespace Harness
                     p->CastSpell(p, kElementalMastery, true);
                     reads["mastery"] = Holds(p, kElementalMastery);
                     reads["onHold"] = StoredEnd(*p) - int64(time(NULL)) > int64(SpellCooldownMgr::infinityCooldownDelayCheck) ? 1 : 0;
-                    p->RemoveAurasDueToSpell(kElementalMastery);
+                    p->Auras().RemoveAurasDueToSpell(kElementalMastery);
                     reads["end0"] = StoredEnd(*p);
                     int64 const left = reads["end0"] - int64(time(NULL));
                     reads["started"] = reads["end0"] >= 0 && left >= kCooldownSeconds - 1 && left <= kCooldownSeconds ? 1 : 0;
@@ -174,7 +174,7 @@ namespace Harness
                 }
                 if (k == kRankStep)
                 {
-                    p->RemoveAurasDueToSpell(kFeedbackRankThree);
+                    p->Auras().RemoveAurasDueToSpell(kFeedbackRankThree);
                     PutAura(p, kFeedbackRankOne, p);
                     reads["rank1"] = Holds(p, kFeedbackRankOne);
                     reads["rank3Gone"] = Holds(p, kFeedbackRankThree) ? 0 : 1;

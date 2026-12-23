@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 #include "nexus.h"
 #include "social/Group.h"
 #include "spells/auras/SpellAuras.h"
@@ -160,7 +161,7 @@ struct boss_keristrasza : public CreatureScript
                     {
                         if (Player* pTarget = m_creature->GetMap()->GetPlayer((*itr)->getUnitGuid()))
                         {
-                            Aura* pAuraIntenseCold = pTarget->GetAura(SPELL_INTENSE_COLD_AURA, EFFECT_INDEX_0);
+                            Aura* pAuraIntenseCold = pTarget->Auras().GetAura(SPELL_INTENSE_COLD_AURA, EFFECT_INDEX_0);
 
                             if (pAuraIntenseCold)
                             {

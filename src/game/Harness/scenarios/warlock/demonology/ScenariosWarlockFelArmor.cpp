@@ -94,8 +94,8 @@ namespace Harness
                 p.CastSpell(&p, kFelArmor, true);
                 p.SetHealth(p.GetMaxHealth() / 2);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held") + "; Fel Armor (" + U(kFelArmor) + "): " +
-                           (p.HasAura(kFelArmor) ? "held" : "not held") + "; his health " + U(p.GetHealth()) + " of " +
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held") + "; Fel Armor (" + U(kFelArmor) + "): " +
+                           (p.Auras().HasAura(kFelArmor) ? "held" : "not held") + "; his health " + U(p.GetHealth()) + " of " +
                            U(p.GetMaxHealth()) + " set by call");
             }
 
@@ -152,7 +152,7 @@ namespace Harness
                 }
                 else if (k == kRainStep)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     reads["held"] = Holds(camel, kCorruption);
                     CastAtPoint(p, kRainOfFire, camel->Where().X(), camel->Where().Y(), camel->Where().Z(), uint8(k + 1));
                     m_rec.Note("Corruption on the Camel after its removal by call: " + std::string(reads["held"] ? "held" : "gone"));
@@ -371,15 +371,15 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kAegis1);
+                    p->Auras().RemoveAurasDueToSpell(kAegis1);
                     PutAura(p, kAegis2, p);
                     m_rec.Note("rank 1 taken off; Demonic Aegis rank 2 (" + U(kAegis2) + ") put on him by call: " + HolderOf(p, kAegis2));
                 }
-                p->RemoveAurasDueToSpell(kDemonArmor);
-                p->RemoveAurasDueToSpell(kFelArmor);
+                p->Auras().RemoveAurasDueToSpell(kDemonArmor);
+                p->Auras().RemoveAurasDueToSpell(kFelArmor);
                 p->CastSpell(p, kDemonArmor, true);
                 reads["demon"] = AmountOf(p, kDemonArmor, p->GetObjectGuid(), EFFECT_INDEX_1);
-                p->RemoveAurasDueToSpell(kDemonArmor);
+                p->Auras().RemoveAurasDueToSpell(kDemonArmor);
                 p->CastSpell(p, kFelArmor, true);
                 reads["fel"] = AmountOf(p, kFelArmor, p->GetObjectGuid(), EFFECT_INDEX_1);
                 m_rec.Note("Demon Armor's healing share " + std::to_string(reads["demon"]) + " percent; Fel Armor's heal share " + std::to_string(reads["fel"]) + " percent");

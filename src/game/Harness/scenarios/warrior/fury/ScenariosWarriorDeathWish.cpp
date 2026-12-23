@@ -195,7 +195,7 @@ namespace Harness
             void ReadCast(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(kDeathWish);
-                p.RemoveAurasDueToSpell(kDeathWish);
+                p.Auras().RemoveAurasDueToSpell(kDeathWish);
                 HoldInCombat(p, camel);
                 ReadyAgain(p, kDeathWish);
                 SetRage(p, kRageBefore);
@@ -208,7 +208,7 @@ namespace Harness
                 reads["ms"] = HolderMsOf(&p, kDeathWish);
                 reads["gcd"] = info ? int64(p.GetGlobalCooldownMgr().GetGlobalCooldown(info)) : -1;
                 reads["effect0"] = FirstAmountOf(&p, kDeathWish);
-                Aura const* taken = p.GetAura(kDeathWish, EFFECT_INDEX_2);
+                Aura const* taken = p.Auras().GetAura(kDeathWish, EFFECT_INDEX_2);
                 reads["effect2"] = taken ? int64(taken->GetModifier()->m_amount) : -1;
                 int64 const stepAfter = TakenStepOf(p, camel);
                 reads["taken"] = stepBefore > 0 ? std::lround(double(stepAfter) * 1000.0 / double(stepBefore)) : -1;

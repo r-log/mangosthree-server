@@ -379,7 +379,7 @@ namespace Harness
             void Setup(std::map<std::string, int64>& reads, Player* p, Creature* camel)
             {
                 m_four.clear();
-                if (!p->HasAura(kPrecision))
+                if (!p->Auras().HasAura(kPrecision))
                 {
                     p->CastSpell(p, kPrecision, true);
                 }
@@ -389,7 +389,7 @@ namespace Harness
                 p->SetHealth(p->GetMaxHealth() / 2);
                 reads["health"] = int64(p->GetHealth());
                 reads["camel"] = int64(camel->GetHealth());
-                reads["holders"] = int64(p->GetSpellAuraHolderMap().size());
+                reads["holders"] = int64(p->Auras().GetSpellAuraHolderMap().size());
                 reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                 m_rec.Note(std::string("he is ") + (p->IsInCombat() ? "in" : "not in") + " combat; his health " +
                            Shown(reads["health"]) + " of " + U(p->GetMaxHealth()) + ", the Camel's " +
@@ -427,8 +427,8 @@ namespace Harness
                 for (size_t i = 0; i < four.size(); ++i)
                 {
                     Unit* one = four[i];
-                    reads["look"] += one->HasAura(kLook) ? 1 : 0;
-                    reads["visual"] += one->HasAura(kVisual) ? 1 : 0;
+                    reads["look"] += one->Auras().HasAura(kLook) ? 1 : 0;
+                    reads["visual"] += one->Auras().HasAura(kVisual) ? 1 : 0;
                     reads["display"] += one->GetDisplayId() == p->GetNativeDisplayId() ? 1 : 0;
                     reads["faction"] += one->getFaction() == p->getFaction() ? 1 : 0;
                     reads["aimed"] += one->GetTargetGuid() == camel->GetObjectGuid() ? 1 : 0;
@@ -498,7 +498,7 @@ namespace Harness
                 const int64 start = Kept(st, kSetup, "health");
                 const int64 now = int64(p->GetHealth());
                 reads["healed"] = start >= 0 && now > start ? now - start : 0;
-                reads["holders"] = int64(p->GetSpellAuraHolderMap().size());
+                reads["holders"] = int64(p->Auras().GetSpellAuraHolderMap().size());
                 m_rec.Note(Shown(reads["standing"]) + " standing at the end; the Camel's health " +
                            Shown(reads["camel"]) + ", his health " + Shown(now) + " (half was " + Shown(start) +
                            "), his holders " + Shown(reads["holders"]));
@@ -653,7 +653,7 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (k == 0)
                 {
-                    if (!p->HasAura(kPrecision))
+                    if (!p->Auras().HasAura(kPrecision))
                     {
                         p->CastSpell(p, kPrecision, true);
                     }
@@ -672,7 +672,7 @@ namespace Harness
                 {
                     p->CastSpell(target, kSmite, true);
                 }
-                reads["sheep"] = target->HasAura(kPolymorph) ? 1 : 0;
+                reads["sheep"] = target->Auras().HasAura(kPolymorph) ? 1 : 0;
                 reads["camel"] = int64(target->GetHealth());
                 reads["standing"] = int64(ApparitionsOf(p).size());
                 m_rec.Note("the Camel's " + U(kPolymorph) + (reads["sheep"] ? " held" : " not held") + ", its health " +

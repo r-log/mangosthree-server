@@ -202,9 +202,9 @@ namespace Harness
                 else if (k == 2)
                 {
                     reads["deepWounds"] = BleedView(*camel, warrior, kDeepWoundsBleed).found ? 1 : 0;
-                    camel->RemoveAurasByCasterSpell(kRendBleed, warrior);
+                    camel->Auras().RemoveAurasByCasterSpell(kRendBleed, warrior);
                     reads["rendGone"] = Holds(camel, kDebuff);
-                    camel->RemoveAurasByCasterSpell(kDeepWoundsBleed, warrior);
+                    camel->Auras().RemoveAurasByCasterSpell(kDeepWoundsBleed, warrior);
                     reads["frenzyGone"] = Holds(camel, kDebuff);
                     reads["traumaGone"] = Holds(camel, kTrauma);
                     m_rec.Note("Deep Wounds' bleed 12721 " + std::to_string(reads["deepWounds"]) + "; Rend's bleed taken off: 30070 " +

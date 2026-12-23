@@ -47,7 +47,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -102,7 +102,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -116,7 +116,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -188,7 +188,7 @@ namespace
     {
         for (uint32 aura : { SANCTUARY, SANCTUARY_RENEW, SERENITY, CHASTISE })
         {
-            if (!priest.HasAura(aura))
+            if (!priest.Auras().HasAura(aura))
             {
                 Hold(aura, priest);
             }
@@ -198,8 +198,8 @@ namespace
     // Which of the four state auras `priest` holds, as a mask: 1 Sanctuary, 2 its Renew half, 4 Serenity, 8 Chastise.
     uint32 StatesHeld(BareCreature const& priest)
     {
-        return (priest.HasAura(SANCTUARY) ? 1u : 0u) | (priest.HasAura(SANCTUARY_RENEW) ? 2u : 0u) |
-               (priest.HasAura(SERENITY) ? 4u : 0u) | (priest.HasAura(CHASTISE) ? 8u : 0u);
+        return (priest.Auras().HasAura(SANCTUARY) ? 1u : 0u) | (priest.Auras().HasAura(SANCTUARY_RENEW) ? 2u : 0u) |
+               (priest.Auras().HasAura(SERENITY) ? 4u : 0u) | (priest.Auras().HasAura(CHASTISE) ? 8u : 0u);
     }
 
     // The check-proc row of `auraId` (Chakra or Serenity) on `owner`, for an event of `procSpell` (NULL: a melee
@@ -537,7 +537,7 @@ TEST(PriestChakra_SanctuaryTakesItsRenewHalfWithItButForANewSanctuary)
             Hold(SANCTUARY_RENEW, priest);
             AuraRemoveContext ctx(priest, &priest, SpellRow(row, SANCTUARY), AuraHandle(EmptyHolder(storage)), mode);
             CHECK(registry.Dispatch<AuraRemoveHook>(SANCTUARY, ctx).IsContinue());
-            CHECK(!priest.HasAura(SANCTUARY_RENEW));
+            CHECK(!priest.Auras().HasAura(SANCTUARY_RENEW));
         }
 
         // A new Sanctuary of his replacing it (AURA_REMOVE_BY_STACK) leaves the half.
@@ -545,15 +545,15 @@ TEST(PriestChakra_SanctuaryTakesItsRenewHalfWithItButForANewSanctuary)
         AuraRemoveContext replaced(priest, &priest, SpellRow(row, SANCTUARY), AuraHandle(EmptyHolder(storage)),
                                    AURA_REMOVE_BY_STACK);
         CHECK(registry.Dispatch<AuraRemoveHook>(SANCTUARY, replaced).IsContinue());
-        CHECK(priest.HasAura(SANCTUARY_RENEW));
+        CHECK(priest.Auras().HasAura(SANCTUARY_RENEW));
 
         // Through the engine: Sanctuary's removal takes the half with it, and leaves Chastise.
         Hold(SANCTUARY, priest);
         Hold(CHASTISE, priest);
-        priest.RemoveAurasDueToSpell(SANCTUARY);
-        CHECK(!priest.HasAura(SANCTUARY));
-        CHECK(!priest.HasAura(SANCTUARY_RENEW));
-        CHECK(priest.HasAura(CHASTISE));
+        priest.Auras().RemoveAurasDueToSpell(SANCTUARY);
+        CHECK(!priest.Auras().HasAura(SANCTUARY));
+        CHECK(!priest.Auras().HasAura(SANCTUARY_RENEW));
+        CHECK(priest.Auras().HasAura(CHASTISE));
     }
     ForgetRows();
 }

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -274,7 +275,7 @@ struct boss_supremus : public CreatureScript
                 if (!m_bTankPhase)
                 {
                     m_bTankPhase = true;
-                    m_creature->RemoveAurasDueToSpell(SPELL_SLOW_SELF);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SLOW_SELF);
                     m_creature->FixateTarget(nullptr);
                 }
                 else

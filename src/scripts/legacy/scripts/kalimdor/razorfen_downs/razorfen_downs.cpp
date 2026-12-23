@@ -41,6 +41,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "razorfen_downs.h"
 
@@ -248,7 +249,7 @@ struct npc_belnistrasz : public CreatureScript
                                 }
                             }
 
-                            m_creature->RemoveAurasDueToSpell(SPELL_IDOL_SHUTDOWN);
+                            m_creature->Auras().RemoveAurasDueToSpell(SPELL_IDOL_SHUTDOWN);
                             SetEscortPaused(false);
                             break;
                     }

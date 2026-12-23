@@ -56,6 +56,7 @@
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -90,7 +91,7 @@ void NpcHandlers::HandleTabardVendorActivate(WorldSession& session, WorldPacket&
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     session.SendTabardVendorActivate(guid);
@@ -117,7 +118,7 @@ void NpcHandlers::HandleBankerActivate(WorldSession& session, WorldPacket& recv_
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     session.SendShowBank(guid);
@@ -160,7 +161,7 @@ void NpcHandlers::HandleTrainerBuySpell(WorldSession& session, WorldPacket& recv
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     uint32 trainState = 2;
@@ -263,7 +264,7 @@ void NpcHandlers::HandleGossipHello(WorldSession& session, WorldPacket& recv_dat
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     pCreature->HoldForPlayer();
@@ -305,7 +306,7 @@ void NpcHandlers::HandleGossipSelectOption(WorldSession& session, WorldPacket& r
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     uint32 sender = session.GetPlayer()->PlayerTalkClass->GossipOptionSender(gossipListId);
@@ -366,7 +367,7 @@ void NpcHandlers::HandleSpiritHealerActivate(WorldSession& session, WorldPacket&
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     session.SendSpiritResurrect();
@@ -397,7 +398,7 @@ void NpcHandlers::HandleBinderActivate(WorldSession& session, WorldPacket& recv_
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     session.SendBindPoint(unit);
@@ -436,7 +437,7 @@ void NpcHandlers::HandleListStabledPets(WorldSession& session, WorldPacket& recv
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     session.SendStablePet(npcGUID);
@@ -454,7 +455,7 @@ bool NpcHandlers::CheckStableMaster(WorldSession& session, ObjectGuid guid)
     if (guid == session.GetPlayer()->GetObjectGuid())
     {
         // command case will return only if player have real access to command
-        if (!session.GetPlayer()->HasAuraType(SPELL_AURA_OPEN_STABLE) && !sCommandHooks.MayUseCommand(*session.GetPlayer(), "stable"))
+        if (!session.GetPlayer()->Auras().HasAuraType(SPELL_AURA_OPEN_STABLE) && !sCommandHooks.MayUseCommand(*session.GetPlayer(), "stable"))
         {
             DEBUG_LOG("%s attempt open stable in cheating way.", guid.GetString().c_str());
             return false;
@@ -521,7 +522,7 @@ void NpcHandlers::HandleStablePet(WorldSession& session, WorldPacket& recv_data)
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // Slot range goes up to PET_SLOT_LAST_STABLE_SLOT (=20), not just
@@ -666,7 +667,7 @@ void NpcHandlers::HandleUnstablePet(WorldSession& session, WorldPacket& recv_dat
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     uint32 creature_id = 0;
@@ -752,7 +753,7 @@ void NpcHandlers::HandleRepairItem(WorldSession& session, WorldPacket& recv_data
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // reputation discount

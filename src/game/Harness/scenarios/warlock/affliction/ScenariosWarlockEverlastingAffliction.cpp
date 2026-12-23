@@ -112,7 +112,7 @@ namespace Harness
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 if (k == kCorruption0)
                 {
-                    reads["passive"] = p->HasAura(kEverlasting) ? 1 : 0;
+                    reads["passive"] = p->Auras().HasAura(kEverlasting) ? 1 : 0;
                     reads["cast"] = int64(CastAsHandler(p, kCorruption, camel, uint8(k + 1)));
                     m_rec.Note("he casts Corruption: cast " + U(uint32(reads["cast"])) + "; his " + U(kEverlasting) + " " + HolderOf(p, kEverlasting));
                 }
@@ -143,7 +143,7 @@ namespace Harness
                 else if (k == kEnd)
                 {
                     p->InterruptNonMeleeSpells(false);
-                    reads["ended"] = camel->HasAura(kDrainSoul) ? 0 : 1;
+                    reads["ended"] = camel->Auras().HasAura(kDrainSoul) ? 0 : 1;
                     m_rec.Note(std::string("his channel ended by call: ") + (reads["ended"] ? "the Camel no longer holds Drain Soul" : "the Camel still holds Drain Soul"));
                 }
             }
@@ -403,7 +403,7 @@ namespace Harness
                     {
                         if (rank > 1)
                         {
-                            p->RemoveAurasDueToSpell(kRanks[rank - 2]);
+                            p->Auras().RemoveAurasDueToSpell(kRanks[rank - 2]);
                         }
                         PutAura(p, kRanks[rank - 1], p);
                     }
@@ -415,7 +415,7 @@ namespace Harness
                                "; the modifier of the crit chance for Corruption " + std::to_string(reads["corruption" + tag]) + ", Unstable Affliction " +
                                std::to_string(reads["ua" + tag]) + ", Shadow Bolt " + std::to_string(reads["bolt" + tag]));
                 }
-                p->RemoveAurasDueToSpell(kRanks[2]);
+                p->Auras().RemoveAurasDueToSpell(kRanks[2]);
             }
 
             std::string Own(St const& st) const override
@@ -524,7 +524,7 @@ namespace Harness
                 if (k == kEnd)
                 {
                     reads["left"] = LeftOf(camel, kCorruption);
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kCorruption, p->GetObjectGuid());
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kCorruption, p->GetObjectGuid());
                     reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     SpellProcEventEntry const* event = sSpellMgr.GetSpellProcEvent(kTalent);
                     SpellEntry const* haunt = sSpellStore.LookupEntry(kHaunt);

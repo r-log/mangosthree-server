@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -111,7 +112,7 @@ uint32 Warlock::SoulSiphonCount(Unit const& victim, ObjectGuid const& caster)
     {
         for (uint32 const spellId : effect.spells)
         {
-            if (spellId && victim.GetSpellAuraHolder(spellId, caster))
+            if (spellId && victim.Auras().GetSpellAuraHolder(spellId, caster))
             {
                 ++count;
                 break;
@@ -125,7 +126,7 @@ uint32 Warlock::SoulSiphonRank(Unit const& warlock)
 {
     for (uint32 rank = 2; rank >= 1; --rank)
     {
-        if (warlock.HasAura(SOUL_SIPHON_RANKS[rank - 1]))
+        if (warlock.Auras().HasAura(SOUL_SIPHON_RANKS[rank - 1]))
         {
             return rank;
         }

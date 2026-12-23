@@ -362,7 +362,7 @@ namespace Harness
                         UnleashRead(*p, reads);
                         break;
                     case kFsOff:
-                        p->RemoveAurasDueToSpell(kFocusedStrikesRankThree);
+                        p->Auras().RemoveAurasDueToSpell(kFocusedStrikesRankThree);
                         reads["held"] = Holds(p, kFocusedStrikesRankThree);
                         reads["mod"] = ModOf(*p, kStormstrikeMainHit, SPELLMOD_DAMAGE, 1000.0f);
                         m_rec.Note("Focused Strikes taken off him: " + std::string(reads["held"] ? "still held" : "not held") + ", the damage modifier of Stormstrike's hit reads " + std::to_string(reads["mod"]));
@@ -676,8 +676,8 @@ namespace Harness
                 reads["cast"] = CastFailedResult(kUnleash, kUnleashElements);
                 m_rec.Note("Unleash Wind " + std::string(reads["wind"] ? "held" : "not held") + " with " + std::to_string(reads["haste"]) + " on its haste; his off hand swings in " +
                            std::to_string(reads["offTime"]) + " ms, his main hand in " + std::to_string(reads["mainTime"]) + " ms");
-                p.RemoveAurasDueToSpell(kUnleashWind);
-                p.RemoveAurasDueToSpell(kUnleashFlame);
+                p.Auras().RemoveAurasDueToSpell(kUnleashWind);
+                p.Auras().RemoveAurasDueToSpell(kUnleashFlame);
             }
 
             /// Primal Wisdom (51522) taken off him around a cast whose cost is read as the fall of his mana in the act: a strike's hit gives
@@ -686,7 +686,7 @@ namespace Harness
             int64 WisdomOff(Player& p)
             {
                 int64 const held = Holds(&p, kPrimalWisdomPassive);
-                p.RemoveAurasDueToSpell(kPrimalWisdomPassive);
+                p.Auras().RemoveAurasDueToSpell(kPrimalWisdomPassive);
                 m_rec.Note(std::string("Primal Wisdom taken off him for the cost read (it was ") + (held ? "held" : "not held") + ")");
                 return held;
             }
@@ -709,7 +709,7 @@ namespace Harness
                 reads["cooling"] = p.HasSpellCooldown(spell) ? 1 : 0;
                 if (spell == kStormstrike)
                 {
-                    SpellAuraHolder* holder = camel.GetSpellAuraHolder(kStormstrike, p.GetObjectGuid());
+                    SpellAuraHolder* holder = camel.Auras().GetSpellAuraHolder(kStormstrike, p.GetObjectGuid());
                     reads["stormAura"] = holder ? 1 : 0;
                     reads["stormAmount"] = AmountOf(&camel, kStormstrike, EFFECT_INDEX_0);
                     reads["stormDuration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -744,7 +744,7 @@ namespace Harness
             /// The orb's band, by the client's rule and by the engine's, kept, then Lightning Shield on him (a triggered self-cast).
             void ShieldAct(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kLightningShield);
+                p.Auras().RemoveAurasDueToSpell(kLightningShield);
                 SpellEntry const* orb = sSpellStore.LookupEntry(kLightningShieldOrb);
                 SpellEffectEntry const* effect = orb ? orb->GetSpellEffect(EFFECT_INDEX_0) : NULL;
                 ScaledBand const ends = ScaledOf(p, kLightningShieldOrb, EFFECT_INDEX_0);
@@ -779,8 +779,8 @@ namespace Harness
             /// the cast. The talent modifies the points of the dummy that holds the heal (operation 3), not the share.
             void EarthAct(Player& p, Creature& /*camel*/, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kLightningShield);
-                p.RemoveAurasDueToSpell(kEarthShield);
+                p.Auras().RemoveAurasDueToSpell(kLightningShield);
+                p.Auras().RemoveAurasDueToSpell(kEarthShield);
                 p.RemoveSpellCooldown(kEarthShield, true);
                 SpellEntry const* shield = sSpellStore.LookupEntry(kEarthShield);
                 ScaledBand const ends = ScaledOf(p, kEarthShield, EFFECT_INDEX_0);
@@ -825,8 +825,8 @@ namespace Harness
             /// His melee crit field, Elemental Devastation's aura, then a certain Lightning Bolt crit at the Camel.
             void BoltAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kDevastationAura);
-                p.RemoveAurasDueToSpell(kEarthShield);
+                p.Auras().RemoveAurasDueToSpell(kDevastationAura);
+                p.Auras().RemoveAurasDueToSpell(kEarthShield);
                 reads["critBefore"] = int64(std::lround(p.GetFloatValue(PLAYER_CRIT_PERCENTAGE) * 1000.0f));
                 reads["heldBefore"] = Holds(&p, kDevastationAura);
                 SetCrit(p, true);
@@ -840,20 +840,20 @@ namespace Harness
             void BoltRead(Player& p, std::map<std::string, int64>& reads)
             {
                 SetCrit(p, false);
-                SpellAuraHolder* holder = p.GetSpellAuraHolder(kDevastationAura);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kDevastationAura);
                 reads["held"] = holder ? 1 : 0;
                 reads["amount"] = AmountOf(&p, kDevastationAura, EFFECT_INDEX_0);
                 reads["duration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 reads["critAfter"] = int64(std::lround(p.GetFloatValue(PLAYER_CRIT_PERCENTAGE) * 1000.0f));
                 m_rec.Note("Elemental Devastation's aura " + std::string(reads["held"] ? "held" : "not held") + " with " + std::to_string(reads["amount"]) + " for " + std::to_string(reads["duration"]) +
                            " ms; his melee crit " + std::to_string(reads["critAfter"]) + " thousandths of a percent");
-                p.RemoveAurasDueToSpell(kDevastationAura);
+                p.Auras().RemoveAurasDueToSpell(kDevastationAura);
             }
 
             /// A Stormstrike with his melee crit certain (it is taken off him in the same act: the hits are made in the cast).
             void FlurryCast(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kFlurryAura);
+                p.Auras().RemoveAurasDueToSpell(kFlurryAura);
                 PutPrecision(p);
                 ClearStrikeCooldowns(p);
                 MeleeCrit(p, true);
@@ -887,7 +887,7 @@ namespace Harness
             /// Ghost Wolf's casting time and his run speed out of the form, then the cast at himself.
             void WolfAct(Player& p, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kFlurryAura);
+                p.Auras().RemoveAurasDueToSpell(kFlurryAura);
                 reads["time"] = CastTimeOf(p, kGhostWolf);
                 reads["speedOut"] = int64(std::lround(p.GetSpeed(MOVE_RUN) * 1000.0f));
                 reads["formOut"] = int64(p.GetShapeshiftForm());
@@ -906,8 +906,8 @@ namespace Harness
                 reads["speedIn"] = int64(std::lround(p.GetSpeed(MOVE_RUN) * 1000.0f));
                 m_rec.Note("Ghost Wolf: form " + std::to_string(reads["form"]) + ", " + (reads["holds"] ? "held" : "not held") + ", its floor " + (reads["floor"] ? "held" : "not held") +
                            ", his run speed " + std::to_string(reads["speedIn"]) + " thousandths in it");
-                p.RemoveAurasDueToSpell(kGhostWolf);
-                p.RemoveAurasDueToSpell(kGhostWolfFloor);
+                p.Auras().RemoveAurasDueToSpell(kGhostWolf);
+                p.Auras().RemoveAurasDueToSpell(kGhostWolfFloor);
             }
 
             /// Strength of Earth Totem dropped; the friends' groups kept.
@@ -955,7 +955,7 @@ namespace Harness
                 uint32 const native = camel.getFaction();
                 camel.setFaction(kHostileFaction);
                 uint32 casts = 0;
-                while (casts < 6 && !p.HasAura(kEarthbind))
+                while (casts < 6 && !p.Auras().HasAura(kEarthbind))
                 {
                     camel.CastSpell(&p, kEarthbind, true);
                     ++casts;
@@ -964,7 +964,7 @@ namespace Harness
                 reads["casts"] = int64(casts);
                 reads["faction"] = int64(native);
                 reads["factionBack"] = int64(camel.getFaction());
-                SpellAuraHolder* holder = p.GetSpellAuraHolder(kEarthbind);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kEarthbind);
                 reads["snare"] = holder ? 1 : 0;
                 reads["maxDuration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 m_rec.Note("Toughness " + std::string(reads["learned"] ? "learned" : "NOT learned") + ": Stamina " + std::to_string(reads["before"]) + " then " + std::to_string(reads["after"]) + ", amounts " +
@@ -976,15 +976,15 @@ namespace Harness
             void ToughRead(Player& p, std::map<std::string, int64>& reads)
             {
                 reads["still"] = Holds(&p, kEarthbind);
-                p.RemoveAurasDueToSpell(kEarthbind);
+                p.Auras().RemoveAurasDueToSpell(kEarthbind);
             }
 
             /// Windfury Weapon on his main hand, his added attack power taken back, the Camel's armor taken to 0 and the haste auras off, then
             /// sixty swings at the Camel, the proc's cooldown taken off him before each (as 1641 does).
             void WindAct(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kUnleashWind);
-                p.RemoveAurasDueToSpell(kFlurryAura);
+                p.Auras().RemoveAurasDueToSpell(kUnleashWind);
+                p.Auras().RemoveAurasDueToSpell(kFlurryAura);
                 p.HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, float(kAttackPower), false);
                 p.HandleStatModifier(UNIT_MOD_ATTACK_POWER_RANGED, TOTAL_VALUE, float(kAttackPower), false);
                 camel.SetArmor(0);

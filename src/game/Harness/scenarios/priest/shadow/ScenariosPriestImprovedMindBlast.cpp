@@ -116,7 +116,7 @@ namespace Harness
                 if (!atRead && k == kFirst)
                 {
                     reads["form"] = p->GetShapeshiftForm() == FORM_SHADOW ? 1 : 0;
-                    reads["rank"] = p->GetSpellAuraHolder(kRankThree) ? 1 : 0;
+                    reads["rank"] = p->Auras().GetSpellAuraHolder(kRankThree) ? 1 : 0;
                     reads["chance"] = DataValue(kRankThree, EFFECT_INDEX_1);
                     m_rec.Note("his form " + U(uint32(p->GetShapeshiftForm())) + " (Shadowform is " + U(uint32(FORM_SHADOW)) +
                                "), his " + U(kShadowform) + ": " + HolderOf(p, kShadowform) + ", his " + U(kRankThree) +
@@ -125,19 +125,19 @@ namespace Harness
                 }
                 else if (!atRead && k == kBetween)
                 {
-                    reads["traumaWas"] = target->GetSpellAuraHolder(kMindTrauma, p->GetObjectGuid()) ? 1 : 0;
-                    p->RemoveAurasDueToSpell(kRankThree);
-                    target->RemoveAurasDueToSpell(kMindTrauma);
-                    reads["rankNow"] = p->GetSpellAuraHolder(kRankThree) ? 1 : 0;
-                    reads["traumaNow"] = target->GetSpellAuraHolder(kMindTrauma) ? 1 : 0;
+                    reads["traumaWas"] = target->Auras().GetSpellAuraHolder(kMindTrauma, p->GetObjectGuid()) ? 1 : 0;
+                    p->Auras().RemoveAurasDueToSpell(kRankThree);
+                    target->Auras().RemoveAurasDueToSpell(kMindTrauma);
+                    reads["rankNow"] = p->Auras().GetSpellAuraHolder(kRankThree) ? 1 : 0;
+                    reads["traumaNow"] = target->Auras().GetSpellAuraHolder(kMindTrauma) ? 1 : 0;
                     m_rec.Note("his " + U(kRankThree) + " taken off him: " + HolderOf(p, kRankThree) + "; the Camel's " +
                                U(kMindTrauma) + " (his, before it was taken off: " + Shown(reads["traumaWas"]) + "): " +
                                HolderOf(target, kMindTrauma));
                 }
                 else if (atRead && (k == kFirst || k == kSecond))
                 {
-                    reads["trauma"] = target->GetSpellAuraHolder(kMindTrauma, p->GetObjectGuid()) ? 1 : 0;
-                    reads["rankHeld"] = p->GetSpellAuraHolder(kRankThree) ? 1 : 0;
+                    reads["trauma"] = target->Auras().GetSpellAuraHolder(kMindTrauma, p->GetObjectGuid()) ? 1 : 0;
+                    reads["rankHeld"] = p->Auras().GetSpellAuraHolder(kRankThree) ? 1 : 0;
                     reads["blasts"] = int64(HitLogsOf(k, kMindBlast, self).size());
                     m_rec.Note("the Camel's " + U(kMindTrauma) + ": " + HolderOf(target, kMindTrauma) + " (his: " +
                                Shown(reads["trauma"]) + "), his " + U(kRankThree) + ": " + HolderOf(p, kRankThree) + "; " +

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "the_eye.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -196,7 +197,7 @@ struct boss_alar : public CreatureScript
         void EnterEvadeMode() override
         {
             // Don't evade if the boss has the ember blast invisibility aura
-            if (m_creature->HasAura(SPELL_EMBER_BLAST))
+            if (m_creature->Auras().HasAura(SPELL_EMBER_BLAST))
             {
                 return;
             }
@@ -238,9 +239,9 @@ struct boss_alar : public CreatureScript
                     break;
                 case POINT_ID_RESSURRECT:
                     // remove the invisibility aura
-                    if (m_creature->HasAura(SPELL_EMBER_BLAST))
+                    if (m_creature->Auras().HasAura(SPELL_EMBER_BLAST))
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_EMBER_BLAST);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_EMBER_BLAST);
                     }
 
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
@@ -282,9 +283,9 @@ struct boss_alar : public CreatureScript
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->ClearComboPointHolders();
-            m_creature->RemoveAllAurasOnDeath();
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+            m_creature->Auras().RemoveAllAurasOnDeath();
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
             m_creature->ClearAllReactives();
             m_creature->GetMotionMaster()->Clear();
@@ -456,7 +457,7 @@ struct boss_alar : public CreatureScript
                     {
                         if (DoCastSpellIfCan(m_creature, SPELL_BOMB_REBIRTH) == CAST_OK)
                         {
-                            m_creature->RemoveAurasDueToSpell(SPELL_DIVE_BOMB_VISUAL);
+                            m_creature->Auras().RemoveAurasDueToSpell(SPELL_DIVE_BOMB_VISUAL);
                             SetCombatMovement(true, true);
 
                             // Spawn 2 Embers of Alar

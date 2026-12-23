@@ -386,8 +386,8 @@ void Player::UpdateRating(CombatRating cr)
     int32 amount = m_baseRatingValue[cr];
     // Apply bonus from SPELL_AURA_MOD_RATING_FROM_STAT
     // stat used stored in miscValueB for this aura
-    AuraList const& modRatingFromStat = GetAurasByType(SPELL_AURA_MOD_RATING_FROM_STAT);
-    for (AuraList::const_iterator i = modRatingFromStat.begin(); i != modRatingFromStat.end(); ++i)
+    UnitAuras::AuraList const& modRatingFromStat = Auras().GetAurasByType(SPELL_AURA_MOD_RATING_FROM_STAT);
+    for (UnitAuras::AuraList::const_iterator i = modRatingFromStat.begin(); i != modRatingFromStat.end(); ++i)
         if ((*i)->GetMiscValue() & (1 << cr))
         {
             Stats const stat = Stats((*i)->GetMiscBValue());
@@ -994,16 +994,16 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
                 SetUInt16Value(PLAYER_SKILL_TALENT_0 + field, offset, 0);
 
                 // temporary bonuses
-                AuraList const& mModSkill = GetAurasByType(SPELL_AURA_MOD_SKILL);
-                for (AuraList::const_iterator j = mModSkill.begin(); j != mModSkill.end(); ++j)
+                UnitAuras::AuraList const& mModSkill = Auras().GetAurasByType(SPELL_AURA_MOD_SKILL);
+                for (UnitAuras::AuraList::const_iterator j = mModSkill.begin(); j != mModSkill.end(); ++j)
                     if ((*j)->GetModifier()->m_miscvalue == int32(id))
                     {
                         (*j)->ApplyModifier(true);
                     }
 
                 // permanent bonuses
-                AuraList const& mModSkillTalent = GetAurasByType(SPELL_AURA_MOD_SKILL_TALENT);
-                for (AuraList::const_iterator j = mModSkillTalent.begin(); j != mModSkillTalent.end(); ++j)
+                UnitAuras::AuraList const& mModSkillTalent = Auras().GetAurasByType(SPELL_AURA_MOD_SKILL_TALENT);
+                for (UnitAuras::AuraList::const_iterator j = mModSkillTalent.begin(); j != mModSkillTalent.end(); ++j)
                     if ((*j)->GetModifier()->m_miscvalue == int32(id))
                     {
                         (*j)->ApplyModifier(true);

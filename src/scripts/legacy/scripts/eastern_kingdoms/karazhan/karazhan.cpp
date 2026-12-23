@@ -40,6 +40,7 @@ event_spell_medivh_journal
 EndContentData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 #include "karazhan.h"
 #include "legacy/base/escort_ai.h"
 
@@ -476,7 +477,7 @@ struct npc_image_of_medivh : public CreatureScript
                     DoCastSpellIfCan(m_creature, SPELL_EVOCATION);
                     break;
                 case SPELL_CONFLAG_BLAST:
-                    m_creature->RemoveAurasDueToSpell(SPELL_EVOCATION);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_EVOCATION);
                     if (Creature* pDragon = m_pInstance->GetSingleCreatureFromStorage(NPC_IMAGE_OF_ARCANAGOS))
                     {
                         DoCastSpellIfCan(pDragon, SPELL_CONFLAG_BLAST, CAST_TRIGGERED);

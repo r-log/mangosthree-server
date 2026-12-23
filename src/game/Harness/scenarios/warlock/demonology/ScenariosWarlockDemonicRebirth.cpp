@@ -85,7 +85,7 @@ namespace Harness
             {
                 WarlockSoulstoneRebirthScenario::AfterStage(p);
                 PutAura(&p, kRebirthRank2);
-                m_rec.Note("Demonic Rebirth rank 2 (" + U(kRebirthRank2) + ") put on him by call: " + (p.HasAura(kRebirthRank2) ? "held" : "not held"));
+                m_rec.Note("Demonic Rebirth rank 2 (" + U(kRebirthRank2) + ") put on him by call: " + (p.Auras().HasAura(kRebirthRank2) ? "held" : "not held"));
             }
 
             std::vector<Step> Steps() const override

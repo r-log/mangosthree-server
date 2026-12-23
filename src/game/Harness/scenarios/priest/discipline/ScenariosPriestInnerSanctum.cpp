@@ -116,8 +116,8 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                reads["fire"] = p->HasAura(kInnerFire) ? 1 : 0;
-                reads["will"] = p->HasAura(kInnerWill) ? 1 : 0;
+                reads["fire"] = p->Auras().HasAura(kInnerFire) ? 1 : 0;
+                reads["will"] = p->Auras().HasAura(kInnerWill) ? 1 : 0;
                 reads["wards"] = Wards(p);
                 reads["ward"] = EffectZero(p, kSpellWarding);
                 std::string taken;
@@ -197,9 +197,9 @@ namespace Harness
             /// The number of his Spell Warding holders.
             static int64 Wards(Player* p)
             {
-                Unit::SpellAuraHolderConstBounds bounds = p->GetSpellAuraHolderBounds(kSpellWarding);
+                UnitAuras::SpellAuraHolderConstBounds bounds = p->Auras().GetSpellAuraHolderBounds(kSpellWarding);
                 int64 count = 0;
-                for (Unit::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
+                for (UnitAuras::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
                 {
                     ++count;
                 }
@@ -209,14 +209,14 @@ namespace Harness
             /// The effect 0 amount of his aura of `spell`; 0 when he holds none.
             static int64 EffectZero(Player* p, uint32 spell)
             {
-                Aura const* aura = p->GetAura(spell, EFFECT_INDEX_0);
+                Aura const* aura = p->Auras().GetAura(spell, EFFECT_INDEX_0);
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
 
             /// His damage taken multiplier for `school`, in hundredths, rounded.
             static int64 Hundredths(Player* p, SpellSchoolMask school)
             {
-                const float taken = p->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
+                const float taken = p->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                                                                         uint32(school));
                 return int64(std::lround(taken * 100.0f));
             }

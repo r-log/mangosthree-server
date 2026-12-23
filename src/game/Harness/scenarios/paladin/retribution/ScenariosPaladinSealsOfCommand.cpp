@@ -192,7 +192,7 @@ namespace Harness
                     {
                         // a maximum no hit of the scenario empties; no Censure of an earlier step on any Camel
                         foe->SetMaxHealth(kCamelHealth);
-                        foe->RemoveAurasDueToSpell(kCensure);
+                        foe->Auras().RemoveAurasDueToSpell(kCensure);
                     }
                 }
                 reads["pack"] = int64(CamelPack(*p, camels, area ? kAreaPack : 1, kReachYards));

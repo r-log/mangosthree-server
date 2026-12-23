@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 #include <random>
 
 enum
@@ -226,9 +227,9 @@ struct boss_moroes : public CreatureScript
 
                 for (Map::PlayerList::const_iterator i = PlayerList.begin(); i != PlayerList.end(); ++i)
                 {
-                    if (i->getSource()->IsAlive() && i->getSource()->HasAura(SPELL_GARROTE))
+                    if (i->getSource()->IsAlive() && i->getSource()->Auras().HasAura(SPELL_GARROTE))
                     {
-                        i->getSource()->RemoveAurasDueToSpell(SPELL_GARROTE);
+                        i->getSource()->Auras().RemoveAurasDueToSpell(SPELL_GARROTE);
                     }
                 }
             }

@@ -32,6 +32,7 @@ SDCategory: Tempest Keep, The Botanica
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -115,7 +116,7 @@ struct boss_high_botanist_freywinn : public CreatureScript
 
                     // Interrupt all spells and remove auras
                     m_creature->InterruptNonMeleeSpells(true);
-                    m_creature->RemoveAllAuras();
+                    m_creature->Auras().RemoveAllAuras();
                     m_bCanMoveFree = true;
                 }
             }
@@ -155,7 +156,7 @@ struct boss_high_botanist_freywinn : public CreatureScript
                 if (DoCastSpellIfCan(m_creature, SPELL_TRANQUILITY) == CAST_OK)
                 {
                     // Note: This should remove only negative auras
-                    m_creature->RemoveAllAuras();
+                    m_creature->Auras().RemoveAllAuras();
 
                     DoCastSpellIfCan(m_creature, SPELL_TREE_FORM, CAST_TRIGGERED);
                     DoScriptText(urand(0, 1) ? SAY_TREE_1 : SAY_TREE_2, m_creature);

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -83,7 +84,7 @@ struct boss_curator : public CreatureScript
             m_uiBerserkTimer = 10 * MINUTE * IN_MILLISECONDS;
             m_bIsEnraged = false;
 
-            m_creature->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ARCANE, true);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ARCANE, true);
         }
 
         void KilledUnit(Unit* /*pVictim*/) override
@@ -126,7 +127,7 @@ struct boss_curator : public CreatureScript
                 // Flare start with aggro on it's target, should be immune to arcane
                 pSummoned->CastSpell(pSummoned, SPELL_ASTRAL_FLARE_PASSIVE, true);
                 pSummoned->CastSpell(pSummoned, SPELL_ASTRAL_FLARE_VISUAL, true);
-                pSummoned->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ARCANE, true);
+                pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ARCANE, true);
 
                 if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
                 {
@@ -148,7 +149,7 @@ struct boss_curator : public CreatureScript
                 if (m_uiBerserkTimer <= uiDiff)
                 {
                     // Also interrupt evocation
-                    m_creature->RemoveAurasDueToSpell(SPELL_EVOCATION);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_EVOCATION);
 
                     if (DoCastSpellIfCan(m_creature, SPELL_BERSERK, CAST_INTERRUPT_PREVIOUS) == CAST_OK)
                     {
@@ -166,7 +167,7 @@ struct boss_curator : public CreatureScript
             }
 
             // not supposed to do anything while evocate
-            if (m_creature->HasAura(SPELL_EVOCATION))
+            if (m_creature->Auras().HasAura(SPELL_EVOCATION))
             {
                 return;
             }
@@ -219,7 +220,7 @@ struct boss_curator : public CreatureScript
                 if (m_creature->GetHealthPercent() < 15.0f)
                 {
                     // Also stop evocation
-                    m_creature->RemoveAurasDueToSpell(SPELL_EVOCATION);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_EVOCATION);
 
                     if (DoCastSpellIfCan(m_creature, SPELL_ARCANE_INFUSION, CAST_INTERRUPT_PREVIOUS) == CAST_OK)
                     {

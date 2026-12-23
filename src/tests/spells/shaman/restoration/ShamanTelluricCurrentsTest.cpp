@@ -121,5 +121,5 @@ TEST(ShamanTelluricCurrents_TheTalentsOtherEffectsAndAHitWithNoDamageCastNothing
     // A hit that carries no damage, or an aura amount of 0, returns no mana: Return(FAILED), nothing cast
     CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_0, 40, 0), 0);
     CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_0, 0, 5000), 0);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

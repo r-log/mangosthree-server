@@ -32,6 +32,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -173,6 +174,6 @@ uint32 Priest::MendingJumpCharges(uint32 charges)
 
 int32 Priest::MendingGlyph(Unit const& priest)
 {
-    SpellAuraHolder* glyph = priest.GetSpellAuraHolder(GLYPH_OF_PRAYER_OF_MENDING);
+    SpellAuraHolder* glyph = priest.Auras().GetSpellAuraHolder(GLYPH_OF_PRAYER_OF_MENDING);
     return glyph ? AuraHandle(*glyph).Amount(EFFECT_INDEX_0) : 0;
 }

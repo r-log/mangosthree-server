@@ -51,6 +51,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "session/packets/social/GroupPackets.h"
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Handles a request to invite a player into a party.
@@ -1160,7 +1161,7 @@ void GroupHandlers::HandleRequestPartyMemberStats(WorldSession& session, WorldPa
                                                           // if aura is in auramask, so it seems no difference if there will be MAX_AURAS
     for (uint8 i = 0; i < MAX_AURAS; ++i)
     {
-        if (SpellAuraHolder* holder = player->GetVisibleAura(i))
+        if (SpellAuraHolder* holder = player->Auras().GetVisibleAura(i))
         {
             auramask |= (uint64(1) << i);
             data << uint32(holder->GetId());
@@ -1203,7 +1204,7 @@ void GroupHandlers::HandleRequestPartyMemberStats(WorldSession& session, WorldPa
                                                             // if aura is in auramask, so it seems no difference if there will be MAX_AURAS
         for (uint8 i = 0; i < MAX_AURAS; ++i)
         {
-            if (SpellAuraHolder* holder = pet->GetVisibleAura(i))
+            if (SpellAuraHolder* holder = pet->Auras().GetVisibleAura(i))
             {
                 petauramask |= (uint64(1) << i);
                 data << uint32(holder->GetId());

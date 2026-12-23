@@ -158,8 +158,8 @@ namespace Harness
                 uint32 const rank = k == kRankOneStep ? kRankOne : kRankTwo;
                 uint32 const enemySpell = k == kTickStep ? kSerpentStrike : kFireBlast;
 
-                p->RemoveAurasDueToSpell(kRankOne);
-                p->RemoveAurasDueToSpell(kRankTwo);
+                p->Auras().RemoveAurasDueToSpell(kRankOne);
+                p->Auras().RemoveAurasDueToSpell(kRankTwo);
                 PutAura(p, rank, p);
                 reads["held"] = Holds(p, rank);
                 p->SetHealth(p->GetMaxHealth());

@@ -166,7 +166,7 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kRank2);
+                    p->Auras().RemoveAurasDueToSpell(kRank2);
                     PutAura(p, kRank1, p);
                     m_rec.Note("rank 2 off him and Improved Slam rank 1's " + U(kRank1) + " put on him by call: " + HolderOf(p, kRank1));
                 }

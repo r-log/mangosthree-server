@@ -186,7 +186,7 @@ namespace Harness
                     case 2:
                     {
                         reads["camel"] = LeftOf(*p, camel);
-                        SpellAuraHolder* sunder = camel->GetSpellAuraHolder(kSunderArmor);
+                        SpellAuraHolder* sunder = camel->Auras().GetSpellAuraHolder(kSunderArmor);
                         reads["stacks"] = sunder ? int64(sunder->GetStackAmount()) : 0;
                         reads["smash"] = Holds(camel, kColossusSmash);
                         m_rec.Note("after the Smash on the Camel: its factor " + std::to_string(reads["camel"]) + ", Smash held " +
@@ -267,7 +267,7 @@ namespace Harness
             {
                 uint32 const armor = victim.GetArmor();
                 return int64(Combat::ArmorReducedDamage(kProbe, armor - armor / 2,
-                                                        p.GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL),
+                                                        p.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_NORMAL),
                                                         true, p.getLevel(), victim.getLevel(), p.GetArmorPenetrationPct()));
             }
 

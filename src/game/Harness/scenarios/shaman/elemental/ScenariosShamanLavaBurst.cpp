@@ -154,11 +154,11 @@ namespace Harness
                     return;
                 }
                 reads["camel"] = 1;
-                if (k < kFirstAtB && !camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()))
+                if (k < kFirstAtB && !camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()))
                 {
                     PutAura(camel, kFlameShock, p);
                 }
-                reads["shocked"] = camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
+                reads["shocked"] = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
                 camel->SetHealth(camel->GetMaxHealth());
                 HalfMana(*p);
                 p->RemoveSpellCooldown(kLavaBurstSpell, true);

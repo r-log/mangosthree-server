@@ -173,7 +173,7 @@ namespace Harness
                 {
                     p->RemoveSpellCooldown(kCircleOfHealing);
                     PutAura(p, kGlyph, p);
-                    Aura const* glyph = p->GetDummyAura(kGlyph);
+                    Aura const* glyph = p->Auras().GetDummyAura(kGlyph);
                     reads["glyph"] = glyph ? int64(glyph->GetModifier()->m_amount) : 0;
                     m_rec.Note("his cooldown of " + U(kCircleOfHealing) + " taken off by call, for the 10 s of " +
                                "time(NULL) the stepped world does not move; " + U(kGlyph) + " put on him: " +
@@ -182,7 +182,7 @@ namespace Harness
                 }
                 else
                 {
-                    p->RemoveAurasDueToSpell(kGlyph);
+                    p->Auras().RemoveAurasDueToSpell(kGlyph);
                     EndThePet();
                     LeaveTheGroup(p);
                 }
@@ -415,7 +415,7 @@ namespace Harness
                 for (uint32 index = 0; index < kCandidates; ++index)
                 {
                     Unit* unit = UnitOf(index, p, target);
-                    if (unit && unit->GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()))
+                    if (unit && unit->Auras().GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()))
                     {
                         echoes |= int64(1) << index;
                     }

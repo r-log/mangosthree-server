@@ -32,6 +32,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -62,9 +63,9 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        int32 const chance = Shaman::SearingFlamesChance(owner->HasAura(SEARING_FLAMES_RANK_ONE),
-                                                          owner->HasAura(SEARING_FLAMES_RANK_TWO),
-                                                          owner->HasAura(SEARING_FLAMES_RANK_THREE),
+        int32 const chance = Shaman::SearingFlamesChance(owner->Auras().HasAura(SEARING_FLAMES_RANK_ONE),
+                                                          owner->Auras().HasAura(SEARING_FLAMES_RANK_TWO),
+                                                          owner->Auras().HasAura(SEARING_FLAMES_RANK_THREE),
                                                           RankPoints(SEARING_FLAMES_RANK_ONE),
                                                           RankPoints(SEARING_FLAMES_RANK_TWO),
                                                           RankPoints(SEARING_FLAMES_RANK_THREE));
@@ -73,7 +74,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         ctx.CastTriggeredAsOwn(*owner, ctx.target, SEARING_FLAMES_DOT);
-        if (SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(SEARING_FLAMES_DOT, owner->GetObjectGuid()))
+        if (SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(SEARING_FLAMES_DOT, owner->GetObjectGuid()))
         {
             AuraHandle(*holder).ScriptWord(EFFECT_INDEX_0) = Shaman::SearingFlamesWord(ctx.amount + ctx.absorbed + ctx.resisted);
         }

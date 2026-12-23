@@ -31,6 +31,7 @@
 #include "Utilities/MathDefines.h"
 #include "Utilities/Util.h"
 #include "data/dbc/SharedDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /// 24734 to 24790, the fifteen Wind Stone summons: the stone summons the templar, duke or royal the spell
 /// names (one of the four at random for the three Random spells), facing the caster, and is spent
@@ -146,7 +147,7 @@ static SpellHandlerOutcome<void> EffectResurrectDefault(SpellEffectResurrectCont
 /// 43458: Secrets of Nifflevar
 static SpellHandlerOutcome<void> EffectQuestComplete43458(SpellEffectQuestCompleteContext& ctx)
 {
-    if (!ctx.unitTarget->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.unitTarget->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }

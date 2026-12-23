@@ -652,7 +652,7 @@ namespace Harness
             /// none.
             static int64 ShieldAmount(Player& p)
             {
-                Aura const* shield = p.GetAura(kShieldSpell, EFFECT_INDEX_0);
+                Aura const* shield = p.Auras().GetAura(kShieldSpell, EFFECT_INDEX_0);
                 return shield ? int64(shield->GetModifier()->m_amount) : 0;
             }
 
@@ -660,8 +660,8 @@ namespace Harness
             /// off first), cast at himself by call; its amount.
             static int64 ShieldHimself(Player& p)
             {
-                p.RemoveAurasDueToSpell(kShieldSpell);
-                p.RemoveAurasDueToSpell(kWeakenedSoul);
+                p.Auras().RemoveAurasDueToSpell(kShieldSpell);
+                p.Auras().RemoveAurasDueToSpell(kWeakenedSoul);
                 p.RemoveSpellCooldown(kShieldSpell, true);
                 p.CastSpell(&p, kShieldSpell, true);
                 return ShieldAmount(p);
@@ -689,8 +689,8 @@ namespace Harness
                            std::to_string(m_partlySwing.absorbed) + " absorbed and " +
                            std::to_string(m_partlySwing.damage) + " taken; the buff " + ShownText(m_partly) +
                            ", the cap " + std::to_string(m_cap));
-                p.RemoveAurasDueToSpell(kBuff);
-                p.RemoveAurasDueToSpell(kShieldSpell);
+                p.Auras().RemoveAurasDueToSpell(kBuff);
+                p.Auras().RemoveAurasDueToSpell(kShieldSpell);
             }
 
             /// A second shield and a swing pinned to 80% of it: all of it absorbed, none taken.
@@ -703,8 +703,8 @@ namespace Harness
                            std::to_string(m_shieldTwo * 4 / 5) + ": " + std::to_string(m_fullySwing.absorbed) +
                            " absorbed and " + std::to_string(m_fullySwing.damage) + " taken; the buff " +
                            ShownText(m_fully));
-                p.RemoveAurasDueToSpell(kBuff);
-                p.RemoveAurasDueToSpell(kShieldSpell);
+                p.Auras().RemoveAurasDueToSpell(kBuff);
+                p.Auras().RemoveAurasDueToSpell(kShieldSpell);
             }
 
             /// A blow of 6000 from a friend, a level 85 priest beside him: a player's damage gives none.
@@ -731,19 +731,19 @@ namespace Harness
             {
                 BlowAt(camel, p, kBlow, SPELL_SCHOOL_MASK_NORMAL);
                 m_afterBlow = VengeanceRead(p);
-                m_enrage = p.HasAuraState(AURA_STATE_ENRAGE);
+                m_enrage = p.Auras().HasAuraState(AURA_STATE_ENRAGE);
                 ReadyAgain(p, kEnragedRegeneration);
                 CastAsHandler(&p, kEnragedRegeneration, &p, uint8(kActStep + 1));
                 m_rec.Note("a blow of " + U(kBlow) + " from the Camel: the buff " + ShownText(m_afterBlow) +
                            ", his Enrage state " + (m_enrage ? "set" : "clear") + ", Enraged Regeneration " +
-                           (p.HasAura(kEnragedRegeneration) ? "cast" : "not cast"));
+                           (p.Auras().HasAura(kEnragedRegeneration) ? "cast" : "not cast"));
             }
 
             /// The buff dispelled by call: Tranquilized with its time left; a blow of 6000 under it.
             void ReadDispel(Player& p, Creature& camel)
             {
-                p.RemoveAuraHolderDueToSpellByDispel(kBuff, 1, p.GetObjectGuid(), &camel);
-                SpellAuraHolder const* tranquilized = p.GetSpellAuraHolder(kTranquilized);
+                p.Auras().RemoveAuraHolderDueToSpellByDispel(kBuff, 1, p.GetObjectGuid(), &camel);
+                SpellAuraHolder const* tranquilized = p.Auras().GetSpellAuraHolder(kTranquilized);
                 m_tranqMs = tranquilized ? int64(tranquilized->GetAuraDuration()) : -1;
                 m_underHit = BlowAt(camel, p, kBlow, SPELL_SCHOOL_MASK_NORMAL);
                 m_under = VengeanceRead(p);
@@ -908,7 +908,7 @@ namespace Harness
                     case kGoneStep:
                         m_catForm = p->GetShapeshiftForm();
                         m_cat = StagedWarriorScenario::VengeanceRead(*p);
-                        p->RemoveAurasDueToSpell(kCatForm);
+                        p->Auras().RemoveAurasDueToSpell(kCatForm);
                         m_casterForm = p->GetShapeshiftForm();
                         m_rec.Note("in form " + U(uint32(m_catForm)) + ": the buff " + ShownText(m_cat) +
                                    "; Cat Form taken off by call, his form " + U(uint32(m_casterForm)));

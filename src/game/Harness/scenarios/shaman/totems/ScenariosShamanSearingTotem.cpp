@@ -302,7 +302,7 @@ namespace Harness
                 if (k == 1)
                 {
                     PutAura(camelA, kStormstrike, p);
-                    camelB->RemoveAurasDueToSpell(kFlameShock);
+                    camelB->Auras().RemoveAurasDueToSpell(kFlameShock);
                     reads["strike"] = Holds(camelA, kStormstrike);
                     reads["shockGone"] = Holds(camelB, kFlameShock) ? 0 : 1;
                     reads["combat"] = p->IsInCombat() ? 1 : 0;
@@ -311,7 +311,7 @@ namespace Harness
                     return;
                 }
                 EndTotems(p);
-                camelA->RemoveAurasDueToSpell(kStormstrike);
+                camelA->Auras().RemoveAurasDueToSpell(kStormstrike);
             }
 
             std::string Own(St const& st) const override
@@ -443,8 +443,8 @@ namespace Harness
                         break;
                     default:
                         EndTotems(p);
-                        p->RemoveAurasDueToSpell(kElementalReachRankTwo);
-                        p->RemoveAurasDueToSpell(kTotemicReachRankTwo);
+                        p->Auras().RemoveAurasDueToSpell(kElementalReachRankTwo);
+                        p->Auras().RemoveAurasDueToSpell(kTotemicReachRankTwo);
                         break;
                 }
             }

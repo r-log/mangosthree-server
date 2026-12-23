@@ -47,6 +47,7 @@
 #include "legacy/base/escort_ai.h"
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_the_scourge_cauldron
@@ -444,7 +445,7 @@ struct npc_taelan_fordring : public CreatureScript
         {
             if (m_bTaelanDead)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->SetLootRecipient(nullptr);
@@ -453,8 +454,8 @@ struct npc_taelan_fordring : public CreatureScript
                 m_creature->SetHealth(0);
                 m_creature->StopMoving();
                 m_creature->ClearComboPointHolders();
-                m_creature->RemoveAllAurasOnDeath();
-                m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+                m_creature->Auras().RemoveAllAurasOnDeath();
+                m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
                 m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                 m_creature->ClearAllReactives();
                 m_creature->GetMotionMaster()->Clear();
@@ -924,7 +925,7 @@ struct npc_isillien : public CreatureScript
             // evade and keep the same posiiton
             if (m_bTaelanDead)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->SetLootRecipient(nullptr);
@@ -1116,7 +1117,7 @@ struct npc_tirion_fordring : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->SetLootRecipient(nullptr);

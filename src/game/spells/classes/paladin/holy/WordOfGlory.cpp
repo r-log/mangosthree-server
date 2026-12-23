@@ -35,6 +35,7 @@
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -54,8 +55,8 @@ namespace
     /// The rank of Selfless Healer `paladin` holds, the second before the first; NULL when he holds neither.
     SpellAuraHolder* SelflessHealerRank(Unit const& paladin)
     {
-        SpellAuraHolder* rank = paladin.GetSpellAuraHolder(SELFLESS_HEALER_RANK_TWO);
-        return rank ? rank : paladin.GetSpellAuraHolder(SELFLESS_HEALER_RANK_ONE);
+        SpellAuraHolder* rank = paladin.Auras().GetSpellAuraHolder(SELFLESS_HEALER_RANK_TWO);
+        return rank ? rank : paladin.Auras().GetSpellAuraHolder(SELFLESS_HEALER_RANK_ONE);
     }
 
     /// 85673 effect 0's value: the direct heal is the value and the attack power share of one charge, and the charges
@@ -144,7 +145,7 @@ namespace
     /// holder an earlier cast left, when this hit put none on, is left as it is; a holder this hit made holds 0 there.
     SpellHandlerOutcome<void> WordOfGloryAfterHit(AfterHitContext& ctx)
     {
-        SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(WORD_OF_GLORY, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(WORD_OF_GLORY, ctx.caster.GetObjectGuid());
         if (!holder)
         {
             return SpellHandlerOutcome<void>::Continue();
@@ -163,7 +164,7 @@ namespace
     /// off the hit, so that the cast heals up front alone.
     SpellHandlerOutcome<void> WordOfGloryHit(PreHitContext& ctx)
     {
-        if (!ctx.caster.HasAura(GLYPH_OF_THE_LONG_WORD))
+        if (!ctx.caster.Auras().HasAura(GLYPH_OF_THE_LONG_WORD))
         {
             ctx.SkipEffect(EFFECT_INDEX_1);
         }

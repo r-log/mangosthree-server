@@ -25,6 +25,7 @@
 
 #include "spells/classes/deathknight/blood/ScentOfBlood.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -42,7 +43,7 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        ctx.caster.RemoveAuraHolderFromStack(DeathKnight::SCENT_OF_BLOOD_BUFF);
+        ctx.caster.Auras().RemoveAuraHolderFromStack(DeathKnight::SCENT_OF_BLOOD_BUFF);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }

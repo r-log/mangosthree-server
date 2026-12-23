@@ -33,6 +33,7 @@
 #include "WorldPacket.h"
 #include "spells/auras/SpellAuras.h"
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstring>
 
@@ -294,7 +295,7 @@ void BuildPartyMemberStatsChangedPacket(WorldPacket& packet, Player& player)
         {
             if (auramask & (uint64(1) << i))
             {
-                if (SpellAuraHolder* holder = player.GetVisibleAura(i))
+                if (SpellAuraHolder* holder = player.Auras().GetVisibleAura(i))
                 {
                     packet << uint32(holder->GetId());
                     packet << uint16(holder->GetAuraFlags());
@@ -425,7 +426,7 @@ void BuildPartyMemberStatsChangedPacket(WorldPacket& packet, Player& player)
             {
                 if (auramask & (uint64(1) << i))
                 {
-                    if (SpellAuraHolder* holder = pet->GetVisibleAura(i))
+                    if (SpellAuraHolder* holder = pet->Auras().GetVisibleAura(i))
                     {
                         packet << uint32(holder->GetId());
                         packet << uint16(holder->GetAuraFlags());

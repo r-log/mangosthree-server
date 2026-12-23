@@ -33,6 +33,7 @@
 #include "spells/pipeline/SpellTargetDistanceOrder.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
+#include "entities/unit/UnitAuras.h"
 
 /// 30769, 30843, 31347, 37676, 38028, 40618, 41376, 62166, 63981: the caster's victim is not a target
 static SpellHandlerOutcome<void> TargetAllEnemyInAreaSkipVictim(SpellTargetAllEnemyInAreaContext& ctx)
@@ -175,9 +176,9 @@ static SpellHandlerOutcome<void> RadiusGeneric24811(SpellRangeAndRadiusContext& 
 static SpellHandlerOutcome<void> RadiusGenericGrobbulusPoison(SpellRangeAndRadiusContext& ctx)
 {
     uint32 auraId = (ctx.m_spellInfo->ID == 28241 ? 28158 : 54362);
-    if (ctx.m_caster->HasAura(auraId))
+    if (ctx.m_caster->Auras().HasAura(auraId))
     {
-        ctx.radius = 0.5f * (60000 - ctx.m_caster->GetAuraDuration(auraId)) * 0.001f;
+        ctx.radius = 0.5f * (60000 - ctx.m_caster->Auras().GetAuraDuration(auraId)) * 0.001f;
     }
     return SpellHandlerOutcome<void>::Continue();
 }
@@ -186,9 +187,9 @@ static SpellHandlerOutcome<void> RadiusGenericGrobbulusPoison(SpellRangeAndRadiu
 /// (Modes 1, 2 and 3)
 static SpellHandlerOutcome<void> RadiusGenericSlimePool(SpellRangeAndRadiusContext& ctx)
 {
-    if (ctx.m_caster->HasAura(66882))
+    if (ctx.m_caster->Auras().HasAura(66882))
     {
-        ctx.radius = 0.5f * (60000 - ctx.m_caster->GetAuraDuration(66882)) * 0.001f;
+        ctx.radius = 0.5f * (60000 - ctx.m_caster->Auras().GetAuraDuration(66882)) * 0.001f;
     }
     return SpellHandlerOutcome<void>::Continue();
 }

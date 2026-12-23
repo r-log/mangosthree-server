@@ -223,14 +223,14 @@ namespace Harness
                     Totem* totem = TotemIn(p, s.slot);
                     reads[s.name] = AmountOf(totem, kAbsorb, EFFECT_INDEX_0);
                     held += reads[s.name] != kNone ? 1 : 0;
-                    by += totem && totem->GetSpellAuraHolder(kAbsorb, caster) ? 1 : 0;
+                    by += totem && totem->Auras().GetSpellAuraHolder(kAbsorb, caster) ? 1 : 0;
                 }
                 reads["own"] = Holds(stoneclaw, kAbsorb);
                 reads["him"] = AmountOf(&p, kAbsorb, EFFECT_INDEX_0);
                 if (reads["him"] != kNone)
                 {
                     ++held;
-                    by += p.GetSpellAuraHolder(kAbsorb, caster) ? 1 : 0;
+                    by += p.Auras().GetSpellAuraHolder(kAbsorb, caster) ? 1 : 0;
                 }
                 reads["by"] = by;
                 reads["held"] = held;

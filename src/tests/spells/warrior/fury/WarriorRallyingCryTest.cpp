@@ -37,6 +37,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -157,14 +158,14 @@ TEST(WarriorRallyingCry_TheRowEndsTheFirstEffectForAUnitWithHealthAndLeavesTheRe
     CHECK(outcome.IsReturn());
     CHECK(!outcome.IsContinue());
     CHECK_EQ(value, int32(20));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(member.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(member.Auras().GetSpellAuraHolderMap().empty());
 
     // A unit with no maximum health gets nothing and the effect still ends.
     DummyEffectContext none(caster, &empty, NULL, NULL, SpellRow(row, Warrior::RALLYING_CRY), EFFECT_INDEX_0, value,
                             ObjectGuid(), NULL, word);
     CHECK(registry.Dispatch<DummyEffectHook>(Warrior::RALLYING_CRY, none).IsReturn());
-    CHECK(empty.GetSpellAuraHolderMap().empty());
+    CHECK(empty.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarriorRallyingCry_TheIdsAreTheClientsSpells)

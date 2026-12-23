@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ahnkahet.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -255,7 +256,7 @@ struct boss_volazj : public CreatureScript
             // Check for Insanity
             if (m_bIsInsanityInProgress)
             {
-                if (!m_creature->HasAura(SPELL_INSANITY_VISUAL))
+                if (!m_creature->Auras().HasAura(SPELL_INSANITY_VISUAL))
                 {
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     SetCombatMovement(true);

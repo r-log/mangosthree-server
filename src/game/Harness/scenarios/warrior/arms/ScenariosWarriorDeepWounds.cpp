@@ -391,7 +391,7 @@ namespace Harness
                     {
                         // the bleed of the second part taken off, both held in combat, then two white swings, each a forced
                         // crit, in this one act; the holder is read right after them
-                        camel->RemoveAurasByCasterSpell(kBleed, p->GetObjectGuid());
+                        camel->Auras().RemoveAurasByCasterSpell(kBleed, p->GetObjectGuid());
                         HoldInCombat(*p, *camel);
                         DropForced();
                         Force(*p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Crit);
@@ -545,7 +545,7 @@ namespace Harness
                     reads["bleed"] = bleed.found ? 1 : 0;
                     m_rec.Note(std::string("after step ") + U(k) + ": the bleed on the Camel " + (bleed.found ? "held" : "not held") + ", " +
                                U(bleed.remainingTicks) + " ticks left");
-                    camel->RemoveAurasDueToSpell(kBleed);
+                    camel->Auras().RemoveAurasDueToSpell(kBleed);
                 }
                 if (k == kSteps - 2)
                 {

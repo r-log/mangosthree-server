@@ -40,6 +40,7 @@ Enrages 26527*/
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -127,7 +128,7 @@ struct boss_grobbulus : public CreatureScript
             {
                 if (Unit* pTarget = m_creature->GetMap()->GetUnit((*itr)->getUnitGuid()))
                 {
-                    if (pTarget->GetTypeId() == TYPEID_PLAYER && !pTarget->HasAura(SPELL_MUTATING_INJECTION))
+                    if (pTarget->GetTypeId() == TYPEID_PLAYER && !pTarget->Auras().HasAura(SPELL_MUTATING_INJECTION))
                     {
                         suitableTargets.push_back(pTarget);
                     }

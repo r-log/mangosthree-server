@@ -24,6 +24,7 @@
  */
 
 #include "spells/hooks/AuraHandle.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/SpellRules.h"
 
@@ -32,8 +33,8 @@ namespace
     /// Whether `target`'s holder map holds `holder`.
     bool HeldBy(Unit const& target, SpellAuraHolder const& holder)
     {
-        Unit::SpellAuraHolderConstBounds bounds = target.GetSpellAuraHolderBounds(holder.GetId());
-        for (Unit::SpellAuraHolderMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
+        UnitAuras::SpellAuraHolderConstBounds bounds = target.Auras().GetSpellAuraHolderBounds(holder.GetId());
+        for (UnitAuras::SpellAuraHolderMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
         {
             if (itr->second == &holder)
             {
@@ -151,7 +152,7 @@ void AuraHandle::Remove(AuraRemoveMode mode)
 {
     if (Unit* target = m_holder.GetTarget())
     {
-        target->RemoveSpellAuraHolder(&m_holder, mode);
+        target->Auras().RemoveSpellAuraHolder(&m_holder, mode);
     }
 }
 
@@ -182,7 +183,7 @@ void AuraHandle::RemoveEffect(SpellEffectIndex eff)
         delete aura;
         return;
     }
-    target->RemoveSingleAuraFromSpellAuraHolder(&m_holder, eff);
+    target->Auras().RemoveSingleAuraFromSpellAuraHolder(&m_holder, eff);
     m_holder.SendAuraUpdate(false);
 }
 

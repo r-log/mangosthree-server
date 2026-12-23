@@ -161,6 +161,6 @@ TEST(ShamanLavaLash_TheDamageAndHitRowsLeaveAnUnarmedCasterAlone)
 
     AfterHitContext hit(shaman, target, lash, 100, false, 0, 0, false);
     CHECK(game.Dispatch<AfterHitHook>(LAVA_LASH, hit).IsContinue());
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -152,9 +152,9 @@ namespace Harness
             reads["pet"] = pet ? 1 : 0;
             reads["ownerHealth"] = int64(p->GetMaxHealth());
             reads["ownerMana"] = int64(p->GetMaxPower(POWER_MANA));
-            reads["ownerFort"] = p->HasAura(kFortitude) ? 1 : 0;
-            reads["ownerBanner"] = p->HasAura(kBanner) ? 1 : 0;
-            reads["ownerBrilliance"] = p->HasAura(kBrilliance) ? 1 : 0;
+            reads["ownerFort"] = p->Auras().HasAura(kFortitude) ? 1 : 0;
+            reads["ownerBanner"] = p->Auras().HasAura(kBanner) ? 1 : 0;
+            reads["ownerBrilliance"] = p->Auras().HasAura(kBrilliance) ? 1 : 0;
             if (pet)
             {
                 reads["petHealth"] = int64(pet->GetMaxHealth());
@@ -162,8 +162,8 @@ namespace Harness
                 reads["petCurrent"] = pet->IsAlive() ? int64(pet->GetHealth()) : 0;
                 reads["staminaBonus"] = int64(pet->GetStat(STAT_STAMINA) - pet->GetCreateStat(STAT_STAMINA));
                 reads["intellectBonus"] = int64(pet->GetStat(STAT_INTELLECT) - pet->GetCreateStat(STAT_INTELLECT));
-                reads["petFortitude"] = pet->HasAura(kFortitude) ? 1 : 0;
-                reads["petBanner"] = pet->HasAura(kBanner) ? 1 : 0;
+                reads["petFortitude"] = pet->Auras().HasAura(kFortitude) ? 1 : 0;
+                reads["petBanner"] = pet->Auras().HasAura(kBanner) ? 1 : 0;
             }
             m_rec.Note("his maximum health " + std::to_string(reads["ownerHealth"]) + ", mana " +
                        std::to_string(reads["ownerMana"]) + "; " +
@@ -185,7 +185,7 @@ namespace Harness
             else if (k == kFortStep)
             {
                 PutReadyAura(p, kFortitude, kAuraMs, p);
-                m_rec.Note("his " + U(kFortitude) + (p->HasAura(kFortitude) ? " put on him" : " NOT put on him"));
+                m_rec.Note("his " + U(kFortitude) + (p->Auras().HasAura(kFortitude) ? " put on him" : " NOT put on him"));
                 // the follow, read in this act: his maximum is up now, the pet's is reckoned by its next update;
                 // that reckoning is made here by call, so no 4 s health regen tick falls between the two reads
                 if (pet && pet->IsAlive())
@@ -200,12 +200,12 @@ namespace Harness
             else if (k == kBannerStep)
             {
                 PutReadyAura(p, kBanner, kAuraMs, p);
-                m_rec.Note("his " + U(kBanner) + (p->HasAura(kBanner) ? " put on him" : " NOT put on him"));
+                m_rec.Note("his " + U(kBanner) + (p->Auras().HasAura(kBanner) ? " put on him" : " NOT put on him"));
             }
             else if (k == kBrillianceStep)
             {
                 PutReadyAura(p, kBrilliance, kAuraMs, p);
-                m_rec.Note("his " + U(kBrilliance) + (p->HasAura(kBrilliance) ? " put on him" : " NOT put on him"));
+                m_rec.Note("his " + U(kBrilliance) + (p->Auras().HasAura(kBrilliance) ? " put on him" : " NOT put on him"));
             }
         }
 

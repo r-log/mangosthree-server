@@ -32,6 +32,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -99,7 +100,7 @@ namespace
         }
         double total = Priest::EchoAmount(heal, Priest::HealMastery(ctx.caster));
         uint32 ticks = Priest::EchoTicksLeft(GetSpellDuration(echo), period);
-        if (SpellAuraHolder* own = ctx.victim->GetSpellAuraHolder(ECHO_OF_LIGHT_HEAL, ctx.caster.GetObjectGuid()))
+        if (SpellAuraHolder* own = ctx.victim->Auras().GetSpellAuraHolder(ECHO_OF_LIGHT_HEAL, ctx.caster.GetObjectGuid()))
         {
             AuraHandle const left(*own);
             uint32 const due = Priest::EchoTicksLeft(left.Duration(), period);

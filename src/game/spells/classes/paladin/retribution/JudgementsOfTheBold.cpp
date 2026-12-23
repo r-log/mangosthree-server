@@ -30,6 +30,7 @@
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -66,7 +67,7 @@ uint32 Paladin::RegisterJudgementsOfTheBold(SpellHandlerRegistry& registry)
 
 void Paladin::JudgementsOfTheBoldAfter(AfterCastContext& ctx)
 {
-    if (ctx.caster.HasAura(JUDGEMENTS_OF_THE_BOLD))
+    if (ctx.caster.Auras().HasAura(JUDGEMENTS_OF_THE_BOLD))
     {
         ctx.CastTriggered(ctx.caster, BOLD_MANA);
     }

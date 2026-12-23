@@ -27,6 +27,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -36,11 +37,11 @@ namespace
     /// spell haste auras and the slows of his casting speed. Nothing for a caster without the glyph.
     SpellHandlerOutcome<void> IcyVeinsLaunch(LaunchContext& ctx)
     {
-        if (ctx.caster.HasAura(GLYPH_OF_ICY_VEINS))
+        if (ctx.caster.Auras().HasAura(GLYPH_OF_ICY_VEINS))
         {
             // not exist spell do it so apply directly
-            ctx.caster.RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
-            ctx.caster.RemoveSpellsCausingAura(SPELL_AURA_HASTE_SPELLS);
+            ctx.caster.Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
+            ctx.caster.Auras().RemoveSpellsCausingAura(SPELL_AURA_HASTE_SPELLS);
             ctx.RemoveSlowsOf(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK);
         }
         return SpellHandlerOutcome<void>::Continue();

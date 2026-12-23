@@ -154,19 +154,19 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kOathRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kOathRankTwo);
                     PutAura(p, kOathRankOne, p);
                 }
                 else if (k == 4)
                 {
-                    p->RemoveAurasDueToSpell(kOathRankOne);
+                    p->Auras().RemoveAurasDueToSpell(kOathRankOne);
                 }
                 bool const giving = k % 2 == 0;
                 if (giving)
                 {
-                    p->RemoveAurasDueToSpell(kClearcastingAura);
-                    m_rec.Note(std::string("his Oath: rank 2 ") + (p->HasAura(kOathRankTwo) ? "held" : "not held") + ", rank 1 " +
-                               (p->HasAura(kOathRankOne) ? "held" : "not held") + "; Clearcasting taken off");
+                    p->Auras().RemoveAurasDueToSpell(kClearcastingAura);
+                    m_rec.Note(std::string("his Oath: rank 2 ") + (p->Auras().HasAura(kOathRankTwo) ? "held" : "not held") + ", rank 1 " +
+                               (p->Auras().HasAura(kOathRankOne) ? "held" : "not held") + "; Clearcasting taken off");
                 }
                 SetCrit(*p, giving);
                 p->RemoveSpellCooldown(kLightningBolt, true);

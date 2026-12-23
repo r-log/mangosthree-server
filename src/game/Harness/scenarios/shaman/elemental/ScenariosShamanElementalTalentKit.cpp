@@ -347,12 +347,12 @@ namespace Harness
                     case kBurstStep:
                         reads["clearcastingAfterTicks"] = ElementalChargesOf(p, kClearcastingAura);
                         SetCrit(*p, false);
-                        reads["flameHeld"] = camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
+                        reads["flameHeld"] = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
                         CastAct(*p, *camel, k, kLavaBurstSpell, kBurstRule, true, reads);
                         break;
                     case kEarthStep:
                         // his Flame Shock off the Camel: no tick lands under the certain crit of the bolt at step 11
-                        camel->RemoveAurasDueToSpell(kFlameShock);
+                        camel->Auras().RemoveAurasDueToSpell(kFlameShock);
                         ClearShocks(*p);
                         CastAct(*p, *camel, k, kEarthShock, kEarthRule, false, reads);
                         break;
@@ -507,11 +507,11 @@ namespace Harness
                 reads["callOfFlame0"] = AmountOf(&p, kCallOfFlameRankTwo, EFFECT_INDEX_0);
                 reads["callOfFlame1"] = AmountOf(&p, kCallOfFlameRankTwo, EFFECT_INDEX_1);
                 reads["warding"] = AmountOf(&p, kWardingRankThree, EFFECT_INDEX_0);
-                Aura const* warding = p.GetAura(kWardingRankThree, EFFECT_INDEX_0);
+                Aura const* warding = p.Auras().GetAura(kWardingRankThree, EFFECT_INDEX_0);
                 reads["wardingSchools"] = warding ? int64(warding->GetModifier()->m_miscvalue) : -1;
                 reads["precision0"] = AmountOf(&p, kPrecisionRankThree, EFFECT_INDEX_0);
                 reads["precision1"] = AmountOf(&p, kPrecisionRankThree, EFFECT_INDEX_1);
-                Aura const* precision = p.GetAura(kPrecisionRankThree, EFFECT_INDEX_0);
+                Aura const* precision = p.Auras().GetAura(kPrecisionRankThree, EFFECT_INDEX_0);
                 reads["precisionSchools"] = precision ? int64(precision->GetModifier()->m_miscvalue) : -1;
                 reads["shamanism0"] = AmountOf(&p, kShamanism, EFFECT_INDEX_0);
                 reads["shamanism1"] = AmountOf(&p, kShamanism, EFFECT_INDEX_1);
@@ -565,7 +565,7 @@ namespace Harness
             /// Acuity: his Nature spell crit with the crit aura off, rank 3 learned, the crit again; the crit aura put back at none.
             void AcuityAct(Player& p, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kCritAura);
+                p.Auras().RemoveAurasDueToSpell(kCritAura);
                 float const before = p.GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_NATURE);
                 bool const learned = p.LearnTalent(kAcuityTalent, 2);
                 float const after = p.GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_NATURE);
@@ -584,7 +584,7 @@ namespace Harness
             /// cooldown off him first.
             void CastAct(Player& p, Creature& camel, uint32 k, uint32 spell, Rule const& rule, bool clear, std::map<std::string, int64>& reads)
             {
-                p.RemoveAurasDueToSpell(kClearcastingAura);
+                p.Auras().RemoveAurasDueToSpell(kClearcastingAura);
                 PutPrecision(p);
                 if (clear)
                 {

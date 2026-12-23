@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "gundrak.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -245,7 +246,7 @@ struct boss_drakkari_colossus : public CreatureScript
             {
                 // re-activate colossus here
                 m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                m_creature->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
 
                 SetCombatMovement(true);
                 m_creature->GetMotionMaster()->Clear();
@@ -305,7 +306,7 @@ struct boss_drakkari_colossus : public CreatureScript
         void DoEmergeElemental()
         {
             // Avoid casting the merge spell twice
-            if (m_creature->HasAura(SPELL_FREEZE_ANIM))
+            if (m_creature->Auras().HasAura(SPELL_FREEZE_ANIM))
             {
                 return;
             }
@@ -325,7 +326,7 @@ struct boss_drakkari_colossus : public CreatureScript
             {
                 if (m_uiColossusStartTimer <= uiDiff)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE);
                     m_uiColossusStartTimer = 0;
                 }

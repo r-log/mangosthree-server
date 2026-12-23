@@ -178,8 +178,8 @@ namespace Harness
                 SetCrit(*p, true);
                 if (k == kNoShieldStep)
                 {
-                    p->RemoveAurasDueToSpell(kWaterShield);
-                    m_rec.Note(std::string("Water Shield taken off him: ") + (p->HasAura(kWaterShield) ? "still held" : "gone"));
+                    p->Auras().RemoveAurasDueToSpell(kWaterShield);
+                    m_rec.Note(std::string("Water Shield taken off him: ") + (p->Auras().HasAura(kWaterShield) ? "still held" : "gone"));
                 }
                 uint32 const spell = SpellOf(k);
                 p->RemoveSpellCooldown(spell, true);
@@ -187,7 +187,7 @@ namespace Harness
                 p->CastSpell(friendPlayer, spell, true);
                 if (spell == kUnleashLifeSpell)
                 {
-                    p->RemoveAurasDueToSpell(kUnleashLifeSpell);
+                    p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                     p->RemoveSpellCooldown(kUnleashLifeSpell, true);
                 }
             }

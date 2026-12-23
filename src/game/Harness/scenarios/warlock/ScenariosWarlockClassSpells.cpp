@@ -93,7 +93,7 @@ namespace Harness
                 {
                     return;
                 }
-                bool const taught = p->HasAura(kNethermancy);
+                bool const taught = p->Auras().HasAura(kNethermancy);
                 reads["taught"] = taught ? 1 : 0;
                 if (!taught)
                 {
@@ -102,7 +102,7 @@ namespace Harness
                 reads["held"] = Holds(p, kNethermancy);
                 reads["intWith"] = int64(p->GetStat(STAT_INTELLECT) + 0.5f);
                 reads["strWith"] = int64(p->GetStat(STAT_STRENGTH) + 0.5f);
-                p->RemoveAurasDueToSpell(kNethermancy);
+                p->Auras().RemoveAurasDueToSpell(kNethermancy);
                 reads["intWithout"] = int64(p->GetStat(STAT_INTELLECT) + 0.5f);
                 reads["strWithout"] = int64(p->GetStat(STAT_STRENGTH) + 0.5f);
                 m_rec.Note(std::string("his Nethermancy ") + (taught ? "came with the stage" : "put on him by call") + "; Intellect " + std::to_string(reads["intWith"]) + " with it, " +
@@ -208,7 +208,7 @@ namespace Harness
                     m_rec.Note("Shadow Bolt is not in the spell store");
                     return;
                 }
-                bool const taught = p->HasAura(kPassive);
+                bool const taught = p->Auras().HasAura(kPassive);
                 reads["taught"] = taught ? 1 : 0;
                 if (!taught)
                 {
@@ -216,7 +216,7 @@ namespace Harness
                 }
                 reads["held"] = Holds(p, kPassive);
                 reads["with"] = int64(p->SpellCriticalDamageBonus(bolt, kBase, camel));
-                p->RemoveAurasDueToSpell(kPassive);
+                p->Auras().RemoveAurasDueToSpell(kPassive);
                 reads["without"] = int64(p->SpellCriticalDamageBonus(bolt, kBase, camel));
                 reads["dmgClass"] = int64(bolt->GetDmgClass());
                 m_rec.Note(std::string("his critical damage bonus passive ") + (taught ? "came with the stage" : "put on him by call") + "; the damage of a crit of " + U(kBase) +

@@ -187,7 +187,7 @@ namespace Harness
                 }
                 else if (k == kBoltStep)
                 {
-                    p->RemoveAurasDueToSpell(kCritAura);
+                    p->Auras().RemoveAurasDueToSpell(kCritAura);
                     int32 points = kCritAuraPoints;
                     p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
                     reads["cast"] = int64(CastAsHandler(p, kShadowBolt, camel, uint8(k + 1)));
@@ -305,7 +305,7 @@ namespace Harness
             void CriticalTick(Unit* unit, Creature* camel, uint32 spell)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
-                unit->ProcDamageAndSpell(camel, PROC_FLAG_ON_DO_PERIODIC, PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE,
+                unit->Auras().ProcDamageAndSpell(camel, PROC_FLAG_ON_DO_PERIODIC, PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                          PROC_EX_CRITICAL_HIT, kTickDamage, BASE_ATTACK, info);
                 m_rec.Note("a critical tick of " + U(spell) + " of " + std::string(unit->GetTypeId() == TYPEID_PLAYER && unit->getClass() == CLASS_MAGE ? "the friend's" : "his") +
                            " at the Camel, as the proc call makes it");
@@ -318,14 +318,14 @@ namespace Harness
                 {
                     return 0;
                 }
-                return unit->GetSpellAuraHolder(spell, caster->GetObjectGuid()) ? 1 : 0;
+                return unit->Auras().GetSpellAuraHolder(spell, caster->GetObjectGuid()) ? 1 : 0;
             }
 
             /// What `unit` holds of `spell`, kept under `name`: its stacks (0 when none), the amounts of its first and
             /// second effects and its full duration in milliseconds.
             static void ReadHolder(std::map<std::string, int64>& reads, std::string const& name, Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 Aura const* first = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 Aura const* second = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                 reads[name] = holder ? int64(holder->GetStackAmount()) : 0;

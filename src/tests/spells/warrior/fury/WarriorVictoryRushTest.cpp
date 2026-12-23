@@ -41,7 +41,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/EffectValueHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -60,7 +60,7 @@ namespace
             // The holders HoldAura put in the map are the test's own storage, and leave the map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -68,7 +68,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -136,7 +136,7 @@ TEST(WarriorVictoryRush_TheFileHoldsAnEffectValueRowAndAnAfterCastRowForVictoryR
         SpellRowStorage castRow;
         AfterCastContext ctx(caster, SpellRow(castRow, Warrior::VICTORY_RUSH), 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(Warrior::VICTORY_RUSH, ctx).IsContinue());
-        CHECK(caster.GetSpellAuraHolderMap().empty());
+        CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // Victorious (32216) holds no row of this file.

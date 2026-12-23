@@ -92,8 +92,8 @@ TEST(ShamanLavaFlows_ARemovalThatIsNoDispelAndACasterThatIsLostOrWithNoRankCastN
     // A dispel of a Flame Shock whose caster holds no Lava Flows rank: no haste on him.
     AuraRemoveContext dispelled(target, &shaman, spell, AuraHandle(holder), AURA_REMOVE_BY_DISPEL);
     CHECK(registry.Dispatch<AuraRemoveHook>(FLAME_SHOCK, dispelled).IsContinue());
-    CHECK(shaman.GetSpellAuraHolder(LAVA_FLOWS_HASTE) == NULL);
-    CHECK(target.GetSpellAuraHolder(LAVA_FLOWS_HASTE) == NULL);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolder(LAVA_FLOWS_HASTE) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolder(LAVA_FLOWS_HASTE) == NULL);
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

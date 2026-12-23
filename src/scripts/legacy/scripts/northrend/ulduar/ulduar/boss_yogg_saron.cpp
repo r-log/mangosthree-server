@@ -35,6 +35,7 @@ EndScriptData */
 #include "ulduar.h"
 #include "entities/TemporarySummon.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 #include <random>
 
 enum
@@ -688,7 +689,7 @@ struct boss_yogg_saron : public CreatureScript
         void JustReachedHome() override
         {
             // unboard passengers first to avoid issues
-            m_creature->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+            m_creature->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
 
             if (m_pInstance)
             {
@@ -708,8 +709,8 @@ struct boss_yogg_saron : public CreatureScript
             {
                 DoScriptText(SAY_PHASE_3, m_creature);
                 m_uiPhase = PHASE_OLD_GOD;
-                m_creature->RemoveAurasDueToSpell(SPELL_KNOCK_AWAY);
-                m_creature->RemoveAurasDueToSpell(SPELL_SHADOWY_BARRIER_YOGG);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_KNOCK_AWAY);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SHADOWY_BARRIER_YOGG);
 
                 // despawn Sara and inform the voice controller of phase switch
                 if (m_pInstance)
@@ -1333,7 +1334,7 @@ struct npc_brain_yogg_saron : public CreatureScript
                 m_bBrainDefeated = true;
                 DoCastSpellIfCan(m_creature, SPELL_BRAIN_HURT_VISUAL, CAST_TRIGGERED);
                 DoCastSpellIfCan(m_creature, SPELL_SHATTERED_ILLUSION_REMOVE, CAST_TRIGGERED);
-                m_creature->RemoveAurasDueToSpell(SPELL_MATCH_HEALTH);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_MATCH_HEALTH);
                 m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE | UNIT_FLAG_OOC_NOT_ATTACKABLE);
 
                 if (m_pInstance)
@@ -1562,7 +1563,7 @@ struct spell_yogg_empowered : public SpellScript
             uint8 uiProjectedStacks = pCreatureTarget->GetHealthPercent() * 0.1 - 1;
             uint8 uiCurrentStacks = 0;
 
-            if (SpellAuraHolder* pEmpowerAura = pCreatureTarget->GetSpellAuraHolder(SPELL_EMPOWERED_MOD))
+            if (SpellAuraHolder* pEmpowerAura = pCreatureTarget->Auras().GetSpellAuraHolder(SPELL_EMPOWERED_MOD))
             {
                 uiCurrentStacks = pEmpowerAura->GetStackAmount();
             }
@@ -1575,7 +1576,7 @@ struct spell_yogg_empowered : public SpellScript
 
             if (uiCurrentStacks > uiProjectedStacks)
             {
-                pCreatureTarget->RemoveAuraHolderFromStack(SPELL_EMPOWERED_MOD, uiCurrentStacks - uiProjectedStacks);
+                pCreatureTarget->Auras().RemoveAuraHolderFromStack(SPELL_EMPOWERED_MOD, uiCurrentStacks - uiProjectedStacks);
             }
             else
             {
@@ -1587,7 +1588,7 @@ struct spell_yogg_empowered : public SpellScript
 
             if (uiCurrentStacks == 0 && uiCurrentStacks < uiProjectedStacks)
             {
-                pCreatureTarget->RemoveAurasDueToSpell(SPELL_WEAKENED);
+                pCreatureTarget->Auras().RemoveAurasDueToSpell(SPELL_WEAKENED);
             }
 
             return true;
@@ -1620,7 +1621,7 @@ struct npc_constrictor_tentacle : public CreatureScript
         {
             if (Player* pSummoner = m_creature->GetMap()->GetPlayer(((TemporarySummon*)m_creature)->GetSummonerGuid()))
             {
-                pSummoner->RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_SQUEEZE : SPELL_SQUEEZE_H);
+                pSummoner->Auras().RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_SQUEEZE : SPELL_SQUEEZE_H);
             }
         }
     };

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -118,9 +119,9 @@ struct boss_najentus : public CreatureScript
         {
             if (m_bIsShielded && SD3_SpellId(pSpell) == SPELL_HURL_SPINE)
             {
-                if (m_creature->HasAura(SPELL_TIDAL_SHIELD))
+                if (m_creature->Auras().HasAura(SPELL_TIDAL_SHIELD))
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_TIDAL_SHIELD);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_TIDAL_SHIELD);
                 }
 
                 DoCastSpellIfCan(m_creature, SPELL_TIDAL_BURST);
@@ -152,7 +153,7 @@ struct boss_najentus : public CreatureScript
             }
 
             // If shield expired after 45s, attack again
-            if (m_bIsShielded && m_uiTidalShieldTimer < 16000 && !m_creature->HasAura(SPELL_TIDAL_SHIELD))
+            if (m_bIsShielded && m_uiTidalShieldTimer < 16000 && !m_creature->Auras().HasAura(SPELL_TIDAL_SHIELD))
             {
                 m_bIsShielded = false;
 

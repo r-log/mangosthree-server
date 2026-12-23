@@ -32,6 +32,8 @@
 
 #include "Log/Log.h"
 #include "entities/motion/MotionMaster.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Determines whether AggressorAI can control the given creature.
@@ -86,7 +88,7 @@ void AggressorAI::MoveInLineOfSight(Unit* u)
             if (!m_creature->getVictim())
             {
                 AttackStart(u);
-                u->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                u->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             }
             else if (sMapStore.LookupEntry(m_creature->GetMapId())->IsDungeon())
             {
@@ -124,7 +126,7 @@ void AggressorAI::EnterEvadeMode()
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim is dead [guid=%u]", m_creature->GetGUIDLow());
     }
-    else if (victim->HasStealthAura())
+    else if (victim->Auras().HasStealthAura())
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim is in stealth [guid=%u]", m_creature->GetGUIDLow());
     }
@@ -141,7 +143,7 @@ void AggressorAI::EnterEvadeMode()
 
     if (!m_creature->IsCharmed())
     {
-        m_creature->RemoveAllAurasOnEvade();
+        m_creature->Auras().RemoveAllAurasOnEvade();
 
         // A held chase, masked or not, is dropped for the run home
         if (m_creature->GetMotionMaster()->IsChasing())

@@ -143,7 +143,7 @@ namespace Harness
                 std::string text;
                 for (uint32 spell : spells)
                 {
-                    if (unit && unit->HasAura(spell))
+                    if (unit && unit->Auras().HasAura(spell))
                     {
                         text += (text.empty() ? "" : "+") + U(spell);
                     }
@@ -154,7 +154,7 @@ namespace Harness
             /// `spell` when `unit` holds it, else `-`.
             static std::string HeldAs(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? U(spell) : "-";
+                return unit && unit->Auras().HasAura(spell) ? U(spell) : "-";
             }
 
             /// Blessing of Kings cast by `p` at `target`, triggered (the paladin's dummy casts the single-target aura
@@ -325,7 +325,7 @@ namespace Harness
                 for (ObjectGuid guid : m_friends)
                 {
                     Player* mate = PlayerOf(guid);
-                    m_friendsHeld += mate && mate->HasAura(kResistanceAura) ? 1 : 0;
+                    m_friendsHeld += mate && mate->Auras().HasAura(kResistanceAura) ? 1 : 0;
                     m_ra.push_back(mate ? ResistanceOf(*mate, SPELL_SCHOOL_FIRE) : -1);
                 }
                 m_rec.Note("Resistance Aura on " + U(m_friendsHeld) + " friends, their fire resistance " +
@@ -334,13 +334,13 @@ namespace Harness
                 {
                     if (Player* mate = PlayerOf(guid))
                     {
-                        mate->RemoveAurasDueToSpell(kResistanceAura);
+                        mate->Auras().RemoveAurasDueToSpell(kResistanceAura);
                     }
                 }
-                p.RemoveAurasDueToSpell(kResistanceAura);
+                p.Auras().RemoveAurasDueToSpell(kResistanceAura);
                 for (uint32 overflow : kAuraOverflows)
                 {
-                    p.RemoveAurasDueToSpell(overflow);
+                    p.Auras().RemoveAurasDueToSpell(overflow);
                 }
                 GroupBreak(p);
             }
@@ -357,9 +357,9 @@ namespace Harness
                         continue;
                     }
                     CastBlessing(p, kBlessingOfKings, *mate);
-                    m_kingsLanded += mate->HasAura(kKingsSingle) ? 1 : 0;
+                    m_kingsLanded += mate->Auras().HasAura(kKingsSingle) ? 1 : 0;
                     m_kings.push_back(ResistanceOf(*mate, SPELL_SCHOOL_FIRE));
-                    mate->RemoveAurasDueToSpell(kKingsSingle);
+                    mate->Auras().RemoveAurasDueToSpell(kKingsSingle);
                 }
                 m_rec.Note("Blessing of Kings landed on " + U(m_kingsLanded) + " friends, their fire resistance " +
                            Slashed(m_kings));
@@ -370,9 +370,9 @@ namespace Harness
                 }
                 p.SetLevel(kLowerLevel);
                 CastBlessing(p, kBlessingOfKings, *first);
-                m_kingsLanded += first->HasAura(kKingsSingle) ? 1 : 0;
+                m_kingsLanded += first->Auras().HasAura(kKingsSingle) ? 1 : 0;
                 m_kings75 = ResistanceOf(*first, SPELL_SCHOOL_FIRE);
-                first->RemoveAurasDueToSpell(kKingsSingle);
+                first->Auras().RemoveAurasDueToSpell(kKingsSingle);
                 p.SetLevel(kLevel);
                 m_rec.Note("his level 75, Blessing of Kings on the level 85 friend: fire resistance " +
                            std::to_string(m_kings75) + "; his level back at " + U(p.getLevel()));
@@ -401,9 +401,9 @@ namespace Harness
             int64 PutRead(Player& p, Player& unit, uint32 aura, SpellSchools school)
             {
                 PutAura(&unit, aura, &p);
-                m_putLanded += unit.HasAura(aura) ? 1 : 0;
+                m_putLanded += unit.Auras().HasAura(aura) ? 1 : 0;
                 int64 const read = ResistanceOf(unit, school);
-                unit.RemoveAurasDueToSpell(aura);
+                unit.Auras().RemoveAurasDueToSpell(aura);
                 return read;
             }
 
@@ -477,15 +477,15 @@ namespace Harness
                 }
                 m_ran = true;
                 PutAura(mate, kFrostResistanceRacial, mate);
-                m_held += mate->HasAura(kFrostResistanceRacial) ? 1 : 0;
+                m_held += mate->Auras().HasAura(kFrostResistanceRacial) ? 1 : 0;
                 Read(*mate);
                 PutAura(mate, kMarkRaid, p);
-                m_held += mate->HasAura(kMarkRaid) ? 1 : 0;
+                m_held += mate->Auras().HasAura(kMarkRaid) ? 1 : 0;
                 Read(*mate);
                 PutAura(mate, kShadowProtectionRaid, p);
-                m_held += mate->HasAura(kShadowProtectionRaid) ? 1 : 0;
+                m_held += mate->Auras().HasAura(kShadowProtectionRaid) ? 1 : 0;
                 Read(*mate);
-                mate->RemoveAurasDueToSpell(kMarkRaid);
+                mate->Auras().RemoveAurasDueToSpell(kMarkRaid);
                 Read(*mate);
                 m_rec.Note("frost " + Slashed(m_frost) + ", shadow " + Slashed(m_shadow) +
                            "; positive buff fields frost " + Slashed(m_frostBuff) + ", shadow " +

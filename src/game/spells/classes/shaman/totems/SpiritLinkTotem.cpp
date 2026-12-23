@@ -30,6 +30,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -66,7 +67,7 @@ namespace
             maxHealth += unit->GetMaxHealth();
             ++i;
         }
-        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(SPIRIT_LINK_AURA))
+        if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(SPIRIT_LINK_AURA))
         {
             AuraHandle(*holder).ScriptWord(EFFECT_INDEX_0) = Shaman::SpiritLinkAverage(health, maxHealth);
         }
@@ -84,7 +85,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(SPIRIT_LINK_AURA);
+        SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(SPIRIT_LINK_AURA);
         SpellEntry const* link = sSpellStore.LookupEntry(SPIRIT_LINK_HEALTH);
         Unit* target = ctx.target;
         if (!holder || !link || !target || !target->IsAlive())

@@ -59,6 +59,7 @@
 #include "legacy/include/precompiled.h"
 #include "blackrock_depths.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 
 /*######
@@ -2193,7 +2194,7 @@ struct npc_ironhand_guardian : public CreatureScript
             switch (m_uiPhase)
             {
                 case 0:
-                    m_creature->RemoveAurasDueToSpell(SPELL_STONED);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_STONED);
                     if (DoCastSpellIfCan(m_creature, SPELL_STONED_VISUAL) == CAST_OK)
                     {
                         m_uiPhase = 1;

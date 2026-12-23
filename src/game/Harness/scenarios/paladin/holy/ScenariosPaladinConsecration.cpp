@@ -155,8 +155,8 @@ namespace Harness
                         each->SetHealth(each->GetMaxHealth());
                     }
                 }
-                p->RemoveAurasDueToSpell(kConsecration);
-                p->RemoveAurasDueToSpell(kGlyph);
+                p->Auras().RemoveAurasDueToSpell(kConsecration);
+                p->Auras().RemoveAurasDueToSpell(kGlyph);
                 if (k == kGlyphStep)
                 {
                     PutAura(p, kGlyph, p);

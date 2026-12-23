@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "icecrown_citadel.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -187,19 +188,19 @@ struct npc_queen_lanathel_intro : public CreatureScript
                         if (Creature* pTaldaram = m_pInstance->GetSingleCreatureFromStorage(NPC_TALDARAM))
                         {
                             pTaldaram->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_OOC_NOT_ATTACKABLE);
-                            pTaldaram->RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
+                            pTaldaram->Auras().RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
                             pTaldaram->SetHealth(1);
                         }
                         if (Creature* pKeleseth = m_pInstance->GetSingleCreatureFromStorage(NPC_KELESETH))
                         {
                             pKeleseth->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_OOC_NOT_ATTACKABLE);
-                            pKeleseth->RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
+                            pKeleseth->Auras().RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
                             pKeleseth->SetHealth(1);
                         }
                         if (Creature* pValanar = m_pInstance->GetSingleCreatureFromStorage(NPC_VALANAR))
                         {
                             pValanar->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_OOC_NOT_ATTACKABLE);
-                            pValanar->RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
+                            pValanar->Auras().RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
                             pValanar->SetHealth(1);
                         }
                     }
@@ -657,7 +658,7 @@ struct blood_prince_council_baseAI : public ScriptedAI
         {
             if (m_uiEmpowermentTimer <= uiDiff)
             {
-                m_creature->RemoveAurasDueToSpell(m_uiInvocationSpellEntry);
+                m_creature->Auras().RemoveAurasDueToSpell(m_uiInvocationSpellEntry);
                 m_creature->SetHealth(1);
                 m_bIsSaidSpecial = false;
                 m_uiEmpowermentTimer = 00;

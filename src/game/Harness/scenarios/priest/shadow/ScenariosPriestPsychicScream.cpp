@@ -150,7 +150,7 @@ namespace Harness
                         {
                             continue;
                         }
-                        camel->RemoveAurasDueToSpell(kScream);
+                        camel->Auras().RemoveAurasDueToSpell(kScream);
                         if (i < m_places.size())
                         {
                             camel->NearTeleportTo(m_places[i].first, m_places[i].second, Ground(m_places[i].first, m_places[i].second, P0.z),
@@ -158,7 +158,7 @@ namespace Harness
                         }
                     }
                     PutAura(p, kGlyph, p);
-                    reads["glyphHeld"] = p->HasAura(kGlyph) ? 1 : 0;
+                    reads["glyphHeld"] = p->Auras().HasAura(kGlyph) ? 1 : 0;
                     reads["glyphThird"] = AuraThird(p, kGlyph);
                     m_rec.Note("the scream taken off the Camels by call and each put back at its place: whole yards from him " +
                                Distances(st, p) + "; his " + U(kGlyph) + " put on him as the GM aura command puts it: " +
@@ -237,7 +237,7 @@ namespace Harness
             /// The amount of the third effect of the dummy aura holder of `spell` on `unit`; 0 when it holds none.
             static int64 AuraThird(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_2) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
@@ -246,7 +246,7 @@ namespace Harness
             /// and 4 for a root at effect 2; 0 for no holder and for another caster's.
             static int64 ScreamMask(Unit* camel, ObjectGuid priest)
             {
-                SpellAuraHolder* holder = camel ? camel->GetSpellAuraHolder(kScream) : NULL;
+                SpellAuraHolder* holder = camel ? camel->Auras().GetSpellAuraHolder(kScream) : NULL;
                 if (!holder || holder->GetCasterGuid() != priest)
                 {
                     return 0;
@@ -272,7 +272,7 @@ namespace Harness
                     const int64 mask = ScreamMask(camel, p->GetObjectGuid());
                     reads["camel" + U(uint32(i))] = mask;
                     within += camel && p->Where().DistanceTo(camel->Where()) <= kScreamRange ? 1 : 0;
-                    rooted += camel && camel->HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
+                    rooted += camel && camel->Auras().HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
                     text += (i ? ", " : "") + U(uint32(i + 1)) + ": " + Shown(mask) + " (" + HolderOf(camel, kScream) + ")";
                 }
                 reads["within"] = within;

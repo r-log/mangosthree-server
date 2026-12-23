@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/retribution/Communion.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 
 namespace
@@ -41,7 +42,7 @@ uint32 Paladin::RegisterCommunion(SpellHandlerRegistry& /*registry*/)
 
 void Paladin::CommunionAfter(AfterCastContext& ctx)
 {
-    if (ctx.caster.HasAura(COMMUNION))
+    if (ctx.caster.Auras().HasAura(COMMUNION))
     {
         ctx.CastTriggered(ctx.caster, REPLENISHMENT);
     }

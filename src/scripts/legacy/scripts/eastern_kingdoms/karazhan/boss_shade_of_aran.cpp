@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -194,14 +195,14 @@ struct boss_shade_of_aran : public CreatureScript
         {
             if (!m_bDrinkInturrupted && m_bIsDrinking && uiDamage > 0)
             {
-                if (!m_creature->HasAura(SPELL_DRINK))
+                if (!m_creature->Auras().HasAura(SPELL_DRINK))
                 {
                     return;
                 }
 
                 if (DoCastSpellIfCan(m_creature, SPELL_MANA_POTION) == CAST_OK)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_DRINK);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_DRINK);
                     m_creature->SetStandState(UNIT_STAND_STATE_STAND);
                     m_uiManaRecoveryTimer = 1000;
                     m_uiManaRecoveryStage = 2;

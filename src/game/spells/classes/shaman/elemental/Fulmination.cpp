@@ -30,6 +30,7 @@
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -85,11 +86,11 @@ namespace
     {
         typedef SpellHandlerOutcome<void> Outcome;
         Unit& shaman = ctx.caster;
-        if (ctx.heal || &ctx.target == &shaman || !ctx.target.IsAlive() || !shaman.GetSpellAuraHolder(FULMINATION))
+        if (ctx.heal || &ctx.target == &shaman || !ctx.target.IsAlive() || !shaman.Auras().GetSpellAuraHolder(FULMINATION))
         {
             return Outcome::Continue();
         }
-        SpellAuraHolder* shield = shaman.GetSpellAuraHolder(LIGHTNING_SHIELD);
+        SpellAuraHolder* shield = shaman.Auras().GetSpellAuraHolder(LIGHTNING_SHIELD);
         if (!shield)
         {
             return Outcome::Continue();
@@ -105,7 +106,7 @@ namespace
         if (ctx.CastTriggeredByAura(ctx.target, FULMINATION_HIT, LIGHTNING_SHIELD, EFFECT_INDEX_0, points))
         {
             // the cast is over: the shield is looked up again and left what it keeps
-            if (SpellAuraHolder* kept = shaman.GetSpellAuraHolder(LIGHTNING_SHIELD))
+            if (SpellAuraHolder* kept = shaman.Auras().GetSpellAuraHolder(LIGHTNING_SHIELD))
             {
                 AuraHandle(*kept).SetCharges(charges - surplus);
             }

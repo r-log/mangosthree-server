@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -202,8 +203,8 @@ struct boss_the_lurker_below : public CreatureScript
                     if (m_uiSpoutEndTimer < uiDiff)
                     {
                         // Remove rotation auras
-                        m_creature->RemoveAurasDueToSpell(SPELL_SPOUT_LEFT);
-                        m_creature->RemoveAurasDueToSpell(SPELL_SPOUT_RIGHT);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPOUT_LEFT);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPOUT_RIGHT);
 
                         m_uiPhase = PHASE_NORMAL;
                         m_uiSpoutEndTimer = 23000;
@@ -307,7 +308,7 @@ struct boss_the_lurker_below : public CreatureScript
                         DoResetCombatTimers();
                         m_uiPhase = PHASE_NORMAL;
                         m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                        m_creature->RemoveAurasDueToSpell(SPELL_SUBMERGE);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUBMERGE);
                         m_uiPhaseChangeTimer = 2 * MINUTE * IN_MILLISECONDS;
                     }
                     else

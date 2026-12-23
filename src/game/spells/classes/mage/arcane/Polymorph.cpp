@@ -33,6 +33,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -58,10 +59,10 @@ namespace
     /// boosts run.
     SpellHandlerOutcome<void> PolymorphRemove(AuraRemoveContext& ctx)
     {
-        bool const knowsRankOne = ctx.caster && ctx.caster->HasAura(IMPROVED_POLYMORPH_RANK_ONE);
-        bool const knowsRankTwo = ctx.caster && ctx.caster->HasAura(IMPROVED_POLYMORPH_RANK_TWO);
+        bool const knowsRankOne = ctx.caster && ctx.caster->Auras().HasAura(IMPROVED_POLYMORPH_RANK_ONE);
+        bool const knowsRankTwo = ctx.caster && ctx.caster->Auras().HasAura(IMPROVED_POLYMORPH_RANK_TWO);
         uint32 const stun = Mage::ImprovedPolymorphStun(ctx.mode, knowsRankOne, knowsRankTwo,
-                                                        ctx.target.HasAura(IMPROVED_POLYMORPH_MARKER));
+                                                        ctx.target.Auras().HasAura(IMPROVED_POLYMORPH_MARKER));
         if (stun)
         {
             ctx.CastTriggered(ctx.target, stun);
@@ -82,12 +83,12 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        bool const holdsGlyph = ctx.caster && ctx.caster->HasAura(GLYPH_OF_POLYMORPH);
+        bool const holdsGlyph = ctx.caster && ctx.caster->Auras().HasAura(GLYPH_OF_POLYMORPH);
         for (AuraType type : DAMAGE_OVER_TIME_AURA_TYPES)
         {
             if (Mage::GlyphOfPolymorphRemoves(type, holdsGlyph))
             {
-                ctx.target.RemoveSpellsCausingAura(type);
+                ctx.target.Auras().RemoveSpellsCausingAura(type);
             }
         }
         return SpellHandlerOutcome<void>::Continue();

@@ -237,8 +237,8 @@ namespace Harness
             /// The raid aura `aura` taken off both of the group.
             static void TakeOff(Player& p, Player& mate, uint32 aura)
             {
-                p.RemoveAurasDueToSpell(aura);
-                mate.RemoveAurasDueToSpell(aura);
+                p.Auras().RemoveAurasDueToSpell(aura);
+                mate.Auras().RemoveAurasDueToSpell(aura);
             }
 
             /// The aura ids of `spells` that `unit` holds, joined by `+`; `-` for none.
@@ -247,7 +247,7 @@ namespace Harness
                 std::string text;
                 for (uint32 spell : spells)
                 {
-                    if (unit && unit->HasAura(spell))
+                    if (unit && unit->Auras().HasAura(spell))
                     {
                         text += (text.empty() ? "" : "+") + U(spell);
                     }

@@ -32,6 +32,7 @@
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -106,11 +107,11 @@ SpellHandlerOutcome<void> Priest::BodyAndSoulShieldApplied(AuraApplyContext& ctx
 
 uint32 Priest::BodyAndSoulRank(Unit const& priest)
 {
-    if (priest.HasAura(BODY_AND_SOUL_RANK_2))
+    if (priest.Auras().HasAura(BODY_AND_SOUL_RANK_2))
     {
         return BODY_AND_SOUL_RANK_2;
     }
-    return priest.HasAura(BODY_AND_SOUL_RANK_1) ? BODY_AND_SOUL_RANK_1 : 0;
+    return priest.Auras().HasAura(BODY_AND_SOUL_RANK_1) ? BODY_AND_SOUL_RANK_1 : 0;
 }
 
 uint32 Priest::BodyAndSoulSpeed(uint32 rank)

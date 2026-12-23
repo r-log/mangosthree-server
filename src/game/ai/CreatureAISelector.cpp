@@ -35,6 +35,7 @@
 #include "spells/data/tables/SummonPetTables.h"
 #include "entities/Pet.h"
 #include "Log/Log.h"
+#include "entities/unit/UnitAuras.h"
 
 
 namespace
@@ -61,7 +62,7 @@ namespace
         uint32 charm = Spells::PetBarCharmAt(0);
         for (uint32 index = 1; charm; charm = Spells::PetBarCharmAt(index++))
         {
-            if (creature.GetSpellAuraHolder(charm, charmer->GetObjectGuid()))
+            if (creature.Auras().GetSpellAuraHolder(charm, charmer->GetObjectGuid()))
             {
                 return true;
             }

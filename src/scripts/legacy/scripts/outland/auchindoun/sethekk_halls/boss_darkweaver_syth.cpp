@@ -32,6 +32,7 @@ SDCategory: Auchindoun, Sethekk Halls
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -128,16 +129,16 @@ struct boss_darkweaver_syth : public CreatureScript
             switch (pSummoned->GetEntry())
             {
                 case NPC_FIRE_ELEMENTAL:
-                    pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FIRE, true);
+                    pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FIRE, true);
                     break;
                 case NPC_FROST_ELEMENTAL:
-                    pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
+                    pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
                     break;
                 case NPC_ARCANE_ELEMENTAL:
-                    pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_ARCANE, true);
+                    pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_ARCANE, true);
                     break;
                 case NPC_SHADOW_ELEMENTAL:
-                    pSummoned->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_SHADOW, true);
+                    pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_SHADOW, true);
                     break;
             }
 

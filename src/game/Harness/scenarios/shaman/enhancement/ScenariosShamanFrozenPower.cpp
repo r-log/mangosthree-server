@@ -145,14 +145,14 @@ namespace Harness
                         reads["yards"] = int64(p->Where().DistanceTo(camel->Where()));
                         m_rec.Note("the Camel " + std::to_string(reads["yards"]) + " yards away: " + U(kFreeze) + (reads["root"] ? " held" : " not held") +
                                    "; rank 2 " + (reads["rank2"] ? "held" : "not held") + ", rank 1 " + (reads["rank1"] ? "held" : "not held"));
-                        camel->RemoveAurasDueToSpell(kFreeze);
+                        camel->Auras().RemoveAurasDueToSpell(kFreeze);
                     }
                     return;
                 }
                 reads["ran"] = 1;
                 if (k == kSwitchStep)
                 {
-                    p->RemoveAurasDueToSpell(kFrozenPowerRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kFrozenPowerRankTwo);
                     PutAura(p, kFrozenPowerRankOne, p);
                     reads["rank1"] = Holds(p, kFrozenPowerRankOne);
                     m_rec.Note(std::string("rank 2 taken off him, rank 1 put on him by call: ") + (reads["rank1"] ? "held" : "not held"));

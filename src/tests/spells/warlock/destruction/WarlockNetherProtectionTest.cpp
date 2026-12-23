@@ -94,5 +94,5 @@ TEST(WarlockHavocWards_TheTalentsRowsLeaveAWarlockInNoArmorAsTheyFindHim)
     AuraRemoveContext removed(warlock, &warlock, SpellRowOfSchool(row, NETHER_WARD_TALENT), AuraHandle(holder),
                               AURA_REMOVE_BY_DEFAULT);
     CHECK(game.Dispatch<AuraRemoveHook>(NETHER_WARD_TALENT, removed).IsContinue());
-    CHECK(warlock.GetSpellAuraHolderMap().empty());
+    CHECK(warlock.Auras().GetSpellAuraHolderMap().empty());
 }

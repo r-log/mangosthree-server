@@ -143,7 +143,7 @@ namespace Harness
                 }
                 else if (k == kSnareSeventyStep)
                 {
-                    p->RemoveAurasDueToSpell(kHamstring);
+                    p->Auras().RemoveAurasDueToSpell(kHamstring);
                     PutReadyAura(p, kDazed, kSnareMs, camel);
                 }
                 reads["form"] = int64(p->GetShapeshiftForm());

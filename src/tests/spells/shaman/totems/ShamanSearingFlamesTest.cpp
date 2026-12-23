@@ -99,8 +99,8 @@ TEST(ShamanSearingFlames_TheBoltRowLeavesAHealAndATotemWithNoOwnerAlone)
     CHECK(game.Dispatch<AfterHitHook>(SEARING_BOLT, damage).IsContinue());
     AfterHitContext heal(totem, target, bolt, 1940, false, 0, 0, true);
     CHECK(game.Dispatch<AfterHitHook>(SEARING_BOLT, heal).IsContinue());
-    CHECK(totem.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(totem.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(ShamanSearingFlames_TheTickRowLeavesADummyTickAndAnotherEffectAlone)

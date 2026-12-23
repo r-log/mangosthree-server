@@ -43,6 +43,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 
@@ -108,7 +109,7 @@ struct npc_aeranas : public CreatureScript
             if (m_creature->GetHealthPercent() < 30.0f)
             {
                 m_creature->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
-                m_creature->RemoveAllAuras();
+                m_creature->Auras().RemoveAllAuras();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 DoScriptText(SAY_FREE, m_creature);
@@ -859,9 +860,9 @@ struct npc_anchorite_barada : public CreatureScript
                 case NPC_DARKNESS_RELEASED:
                     if (Creature* pColonel = m_creature->GetMap()->GetCreature(m_colonelGuid))
                     {
-                        pColonel->RemoveAurasDueToSpell(SPELL_JULES_THREATENS);
-                        pColonel->RemoveAurasDueToSpell(SPELL_JULES_RELEASE_DARKNESS);
-                        pColonel->RemoveAurasDueToSpell(SPELL_JULES_VOMITS);
+                        pColonel->Auras().RemoveAurasDueToSpell(SPELL_JULES_THREATENS);
+                        pColonel->Auras().RemoveAurasDueToSpell(SPELL_JULES_RELEASE_DARKNESS);
+                        pColonel->Auras().RemoveAurasDueToSpell(SPELL_JULES_VOMITS);
                         pColonel->GetMotionMaster()->MoveTargetedHome();
                         pColonel->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
                     }
@@ -869,11 +870,11 @@ struct npc_anchorite_barada : public CreatureScript
                 case TEXT_ID_CLEANSED:
                     if (Creature* pColonel = m_creature->GetMap()->GetCreature(m_colonelGuid))
                     {
-                        pColonel->RemoveAurasDueToSpell(SPELL_JULES_GOES_UPRIGHT);
+                        pColonel->Auras().RemoveAurasDueToSpell(SPELL_JULES_GOES_UPRIGHT);
                         pColonel->SetLevitate(false);
                     }
                     // resume wp movemnet
-                    m_creature->RemoveAllAuras();
+                    m_creature->Auras().RemoveAllAuras();
                     m_creature->clearUnitState(UNIT_STAT_WAYPOINT_PAUSED);
                     m_creature->SetStandState(UNIT_STAND_STATE_STAND);
                     break;
@@ -1175,7 +1176,7 @@ struct npc_magister_aledis : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
 

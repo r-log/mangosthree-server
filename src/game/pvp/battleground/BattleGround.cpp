@@ -54,6 +54,8 @@
 #include <cstdarg>
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/PlayerSession.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief The online player of the battleground's list.
@@ -361,7 +363,7 @@ void BattleGround::Update(uint32 diff)
                 {
                     if (Player* player = sPlayerRegistry.Find(itr->first))
                     {
-                        player->RemoveAurasDueToSpell(SPELL_ARENA_PREPARATION);
+                        player->Auras().RemoveAurasDueToSpell(SPELL_ARENA_PREPARATION);
                     }
                 }
 
@@ -375,7 +377,7 @@ void BattleGround::Update(uint32 diff)
                 {
                     if (Player* plr = sPlayerRegistry.Find(itr->first))
                     {
-                        plr->RemoveAurasDueToSpell(SPELL_PREPARATION);
+                        plr->Auras().RemoveAurasDueToSpell(SPELL_PREPARATION);
                     }
                 }
 
@@ -625,13 +627,13 @@ void BattleGround::RemovePlayerAtLeave(ObjectGuid guid, bool Transport, bool Sen
     if (plr)
     {
         // should remove spirit of redemption
-        if (plr->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
+        if (plr->Auras().HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
         {
-            plr->RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
+            plr->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
         }
 
-        plr->RemoveAurasDueToSpell(isArena() ? SPELL_ARENA_DAMPENING : SPELL_BATTLEGROUND_DAMPENING);
-        plr->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+        plr->Auras().RemoveAurasDueToSpell(isArena() ? SPELL_ARENA_DAMPENING : SPELL_BATTLEGROUND_DAMPENING);
+        plr->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
         if (!plr->IsAlive())                                // resurrect on exit
         {
@@ -658,7 +660,7 @@ void BattleGround::RemovePlayerAtLeave(ObjectGuid guid, bool Transport, bool Sen
             // if arena, remove the specific arena auras
             if (isArena())
             {
-                plr->RemoveArenaAuras(true);                // removes debuffs / dots etc., we don't want the player to die after porting out
+                plr->Auras().RemoveArenaAuras(true);                // removes debuffs / dots etc., we don't want the player to die after porting out
                 bgTypeId = BATTLEGROUND_AA;                 // set the bg type to all arenas (it will be used for queue refreshing)
 
                 // unsummon current and summon old pet if there was one and there isn't a current pet
@@ -840,7 +842,7 @@ void BattleGround::AddPlayer(Player* plr)
     if (isArena())
     {
         plr->RemoveArenaSpellCooldowns();
-        plr->RemoveArenaAuras();
+        plr->Auras().RemoveArenaAuras();
         plr->RemoveAllEnchantments(TEMP_ENCHANTMENT_SLOT);
         if (team == ALLIANCE)                               // gold
         {

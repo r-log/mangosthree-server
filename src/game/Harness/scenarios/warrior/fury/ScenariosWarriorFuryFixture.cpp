@@ -343,11 +343,11 @@ namespace Harness
             {
                 m_tgSet = GiveTitanGrip(p);
                 m_tgHeld = U(HeldIn(p, EQUIPMENT_SLOT_MAINHAND)) + "/" + U(HeldIn(p, EQUIPMENT_SLOT_OFFHAND)) + "/" +
-                           (p.HasAura(kTitansGripPenalty) ? U(kTitansGripPenalty) : std::string("0"));
+                           (p.Auras().HasAura(kTitansGripPenalty) ? U(kTitansGripPenalty) : std::string("0"));
                 m_rec.Note("the Titan's Grip set: " + m_tgHeld + (m_tgSet ? " (both held)" : " (not both held)"));
                 m_dwSet = GiveDualWield(p);
                 m_dwHeld = U(HeldIn(p, EQUIPMENT_SLOT_MAINHAND)) + "/" + U(HeldIn(p, EQUIPMENT_SLOT_OFFHAND));
-                m_titanPenaltyAfterDw = p.HasAura(kTitansGripPenalty);
+                m_titanPenaltyAfterDw = p.Auras().HasAura(kTitansGripPenalty);
                 m_rec.Note("the dual wield set: " + m_dwHeld + (m_dwSet ? " (both held)" : " (not both held)") + "; 49152 " +
                            (m_titanPenaltyAfterDw ? "still on him" : "off him"));
             }
@@ -375,9 +375,9 @@ namespace Harness
             void ReadEnrage(Player& p)
             {
                 m_enraged = EnrageBy(p, kBerserkerRage);
-                bool const held = p.HasAura(kBerserkerRage);
-                p.RemoveAurasDueToSpell(kBerserkerRage);
-                m_enrageCleared = !p.HasAuraState(AURA_STATE_ENRAGE);
+                bool const held = p.Auras().HasAura(kBerserkerRage);
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
+                m_enrageCleared = !p.Auras().HasAuraState(AURA_STATE_ENRAGE);
                 m_rec.Note(std::string("Berserker Rage cast at him: holder ") + (held ? "held" : "not held") + ", Enrage state " +
                            (m_enraged ? "set" : "not set") + "; taken off, the state " + (m_enrageCleared ? "gone" : "still set"));
             }

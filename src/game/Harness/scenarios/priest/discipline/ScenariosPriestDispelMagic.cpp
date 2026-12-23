@@ -162,9 +162,9 @@ namespace Harness
                         Dispel(reads, k, p, other, kHuntersMark, target, "the other priest");
                         break;
                     default:
-                        p->RemoveAurasDueToSpell(kAbsolution);
+                        p->Auras().RemoveAurasDueToSpell(kAbsolution);
                         m_rec.Note("his " + U(kAbsolution) + " taken off by call: " +
-                                   (p->HasAura(kAbsolution) ? "still held" : "gone"));
+                                   (p->Auras().HasAura(kAbsolution) ? "still held" : "gone"));
                         Dispel(reads, k, p, other, kHuntersMark, target, "the other priest");
                         break;
                 }
@@ -311,7 +311,7 @@ namespace Harness
                 const uint16 field = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + GetFirstSchoolInMask(school));
                 const float sheet = p->GetFloatValue(field);
                 p->SetFloatValue(field, kNoCrit);
-                reads["absolution"] = p->HasAura(kAbsolution) ? 1 : 0;
+                reads["absolution"] = p->Auras().HasAura(kAbsolution) ? 1 : 0;
                 m_rec.Note("his " + U(kDispelMagic) + " at " + who + ": " +
                            (put ? U(put) + " put on (" + HolderOf(at, put) + ")" : std::string("nothing put on")) +
                            "; its magic holders [" + MagicHolders(at) + "]" +
@@ -320,7 +320,7 @@ namespace Harness
                            std::to_string(sheet) + " set to " + std::to_string(kNoCrit));
                 CastAsHandler(p, kDispelMagic, at, uint8(k + 1));
                 p->SetFloatValue(field, sheet);
-                reads["held"] = put ? (at->HasAura(put) ? 1 : 0) : -1;
+                reads["held"] = put ? (at->Auras().HasAura(put) ? 1 : 0) : -1;
                 reads["heal"] = int64(at->GetHealth()) - int64(healthBefore);
                 reads["maxHealth"] = int64(at->GetMaxHealth());
                 const std::string aura =
@@ -329,7 +329,7 @@ namespace Harness
                            std::to_string(reads["heal"]) + " gained; his crit sheet put back");
                 if (put)
                 {
-                    at->RemoveAurasDueToSpell(put);
+                    at->Auras().RemoveAurasDueToSpell(put);
                 }
                 at->SetHealth(at->GetMaxHealth());
             }
@@ -363,8 +363,8 @@ namespace Harness
             static std::string MagicHolders(Unit* unit)
             {
                 std::string out;
-                Unit::SpellAuraHolderMap const& holders = unit->GetSpellAuraHolderMap();
-                for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+                UnitAuras::SpellAuraHolderMap const& holders = unit->Auras().GetSpellAuraHolderMap();
+                for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
                 {
                     if (i->second->GetSpellProto()->GetDispel() == DISPEL_MAGIC)
                     {

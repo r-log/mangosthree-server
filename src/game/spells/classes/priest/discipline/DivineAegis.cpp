@@ -31,6 +31,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -78,7 +79,7 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        SpellAuraHolder* own = ctx.victim->GetSpellAuraHolder(DIVINE_AEGIS_SHIELD, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* own = ctx.victim->Auras().GetSpellAuraHolder(DIVINE_AEGIS_SHIELD, ctx.caster.GetObjectGuid());
         int32 const left = own ? AuraHandle(*own).Amount(EFFECT_INDEX_0) : 0;
         int32 const amount = Priest::AegisAmount(fresh, left, Priest::AegisCap(ctx.caster.GetMaxHealth()));
         int32 const basePoints[MAX_EFFECT_INDEX] = { amount, 0, 0 };

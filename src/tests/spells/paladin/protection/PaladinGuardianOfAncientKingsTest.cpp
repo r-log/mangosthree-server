@@ -179,7 +179,7 @@ TEST(PaladinGuardianOfAncientKings_TheDummyEffectEndsAtEffectZeroForEveryPaladin
         DummyEffectContext ctx(paladin, &paladin, NULL, NULL, SpellRow(row, kGuardian), EFFECT_INDEX_0, value,
                                ObjectGuid(), NULL, word);
         CHECK(registry.Dispatch<DummyEffectHook>(kGuardian, ctx).IsReturn());
-        CHECK(paladin.GetSpellAuraHolderMap().empty());
+        CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
         CHECK_EQ(value, int32(0));
         CHECK_EQ(word, int32(0));
     }

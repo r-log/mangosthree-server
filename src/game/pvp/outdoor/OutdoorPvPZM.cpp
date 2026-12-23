@@ -30,6 +30,7 @@
 #include "entities/Creature.h"
 #include "entities/GameObject.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
 
 OutdoorPvPZM::OutdoorPvPZM() : OutdoorPvP(),
     m_graveyardOwner(TEAM_NONE),
@@ -85,7 +86,7 @@ void OutdoorPvPZM::HandlePlayerEnterZone(Player* player, bool isMainZone)
     OutdoorPvP::HandlePlayerEnterZone(player, isMainZone);
 
     // remove the buff from the player first; Sometimes on relog players still have the aura
-    player->RemoveAurasDueToSpell(SPELL_TWIN_SPIRE_BLESSING);
+    player->Auras().RemoveAurasDueToSpell(SPELL_TWIN_SPIRE_BLESSING);
 
     // cast buff the the player which enters the zone
     if (player->GetTeam() == m_graveyardOwner)
@@ -97,7 +98,7 @@ void OutdoorPvPZM::HandlePlayerEnterZone(Player* player, bool isMainZone)
 void OutdoorPvPZM::HandlePlayerLeaveZone(Player* player, bool isMainZone)
 {
     // remove the buff from the player
-    player->RemoveAurasDueToSpell(SPELL_TWIN_SPIRE_BLESSING);
+    player->Auras().RemoveAurasDueToSpell(SPELL_TWIN_SPIRE_BLESSING);
 
     OutdoorPvP::HandlePlayerLeaveZone(player, isMainZone);
 }
@@ -338,13 +339,13 @@ bool OutdoorPvPZM::HandleGameObjectUse(Player* player, GameObject* go)
         case GO_ZANGA_BANNER_CENTER_NEUTRAL:
             break;
         case GO_ZANGA_BANNER_CENTER_ALLIANCE:
-            if (team == ALLIANCE || !player->HasAura(SPELL_BATTLE_STANDARD_HORDE))
+            if (team == ALLIANCE || !player->Auras().HasAura(SPELL_BATTLE_STANDARD_HORDE))
             {
                 return false;
             }
             break;
         case GO_ZANGA_BANNER_CENTER_HORDE:
-            if (team == HORDE || !player->HasAura(SPELL_BATTLE_STANDARD_ALLIANCE))
+            if (team == HORDE || !player->Auras().HasAura(SPELL_BATTLE_STANDARD_ALLIANCE))
             {
                 return false;
             }
@@ -381,7 +382,7 @@ bool OutdoorPvPZM::HandleGameObjectUse(Player* player, GameObject* go)
         SendUpdateWorldState(m_graveyardWorldState, WORLD_STATE_ADD);
 
         // remove player flag aura
-        player->RemoveAurasDueToSpell(SPELL_BATTLE_STANDARD_ALLIANCE);
+        player->Auras().RemoveAurasDueToSpell(SPELL_BATTLE_STANDARD_ALLIANCE);
 
         // send defense message
         sOutdoorPvPMgr.SendDefenseMessage(ZONE_ID_ZANGARMARSH, LANG_OPVP_ZM_CAPTURE_GRAVEYARD_A);
@@ -398,7 +399,7 @@ bool OutdoorPvPZM::HandleGameObjectUse(Player* player, GameObject* go)
         SendUpdateWorldState(m_graveyardWorldState, WORLD_STATE_ADD);
 
         // remove player flag aura
-        player->RemoveAurasDueToSpell(SPELL_BATTLE_STANDARD_HORDE);
+        player->Auras().RemoveAurasDueToSpell(SPELL_BATTLE_STANDARD_HORDE);
 
         // send defense message
         sOutdoorPvPMgr.SendDefenseMessage(ZONE_ID_ZANGARMARSH, LANG_OPVP_ZM_CAPTURE_GRAVEYARD_H);
@@ -449,7 +450,7 @@ void OutdoorPvPZM::SetBeaconArtKit(const WorldObject* objRef, ObjectGuid creatur
         }
         else
         {
-            beam->RemoveAllAuras();
+            beam->Auras().RemoveAllAuras();
         }
     }
 }

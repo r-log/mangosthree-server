@@ -195,7 +195,7 @@ namespace Harness
                     float const x = friendPlayer->Where().X();
                     float const y = friendPlayer->Where().Y();
                     float const z = friendPlayer->Where().Z();
-                    m_rec.Note(std::string("Healing Rain cast at the friend's place, triggered, with ") + (p->HasAura(kBuff) ? "the buff standing" : "no buff standing"));
+                    m_rec.Note(std::string("Healing Rain cast at the friend's place, triggered, with ") + (p->Auras().HasAura(kBuff) ? "the buff standing" : "no buff standing"));
                     p->CastSpell(x, y, z, kHealingRainSpell, true);
                     return;
                 }
@@ -219,7 +219,7 @@ namespace Harness
                 }
                 if (k == kRipplePlainStep || k == kRippleBuffStep)
                 {
-                    friendPlayer->RemoveAurasDueToSpell(kRiptide);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kRiptide);
                     p->RemoveSpellCooldown(kRiptide, true);
                     reads["modRipBefore"] = ModifiedPercent(*p, kRiptide, SPELLMOD_DOT);
                     reads["cast"] = CastAsHandler(p, kRiptide, friendPlayer, uint8(k + 1)) ? 1 : 0;
@@ -434,11 +434,11 @@ namespace Harness
                 }
                 if (k == kRainStep || k == kPlainRainStep)
                 {
-                    p->RemoveAurasDueToSpell(kHealingRainSpell);
+                    p->Auras().RemoveAurasDueToSpell(kHealingRainSpell);
                 }
                 if ((k == kRipplePlainStep || k == kRippleBuffStep) && friendPlayer)
                 {
-                    friendPlayer->RemoveAurasDueToSpell(kRiptide);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kRiptide);
                 }
                 if (k == kSteps - 1)
                 {

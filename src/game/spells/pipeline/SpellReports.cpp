@@ -277,13 +277,13 @@ void Spell::SendChannelUpdate(uint32 time)
             }
         }
 
-        m_caster->RemoveAurasByCasterSpell(m_spellInfo->ID, m_caster->GetObjectGuid());
+        m_caster->Auras().RemoveAurasByCasterSpell(m_spellInfo->ID, m_caster->GetObjectGuid());
 
         ObjectGuid target_guid = m_caster->GetChannelObjectGuid();
         if (target_guid != m_caster->GetObjectGuid() && target_guid.IsUnit())
             if (Unit* target = ObjectLookup::GetUnit(*m_caster, target_guid))
             {
-                target->RemoveAurasByCasterSpell(m_spellInfo->ID, m_caster->GetObjectGuid());
+                target->Auras().RemoveAurasByCasterSpell(m_spellInfo->ID, m_caster->GetObjectGuid());
             }
 
         // Only finish channeling when latest channeled spell finishes

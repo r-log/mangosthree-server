@@ -41,6 +41,7 @@
 #include "Utilities/MathDefines.h"
 #include "State.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstdio>
@@ -1645,7 +1646,7 @@ namespace Harness
             At(kFearCastAt + 100, [this, g, st]()
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
-                st->auraLanded = p->HasAura(FEAR);
+                st->auraLanded = p->Auras().HasAura(FEAR);
                 Log("+ 100ms after the cast: aura=%d feared=%d rooted=%d his own mover=%d", st->auraLanded ? 1 : 0,
                     p->Blocked(Motion::ReasonFeared) ? 1 : 0, p->IsRooted() ? 1 : 0, OwnMover(p) ? 1 : 0);
             });
@@ -1655,13 +1656,13 @@ namespace Harness
             At(kFearPullAt, [this, g, st]()
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
-                p->RemoveAurasDueToSpell(FEAR);
+                p->Auras().RemoveAurasDueToSpell(FEAR);
                 // The moment that divides the scenario in two for the sampler below: before it,
                 // a gap in the claim is a flicker inside a fear that is still meant to be
                 // running; after it, the claim coming back at all is a failure.
                 st->pulled = true;
                 Log("+%4ums after the cast the aura pulled: aura=%d feared=%d his own mover=%d taxi=%d",
-                    kFearPullAt - kFearCastAt, p->HasAura(FEAR) ? 1 : 0,
+                    kFearPullAt - kFearCastAt, p->Auras().HasAura(FEAR) ? 1 : 0,
                     p->Blocked(Motion::ReasonFeared) ? 1 : 0, OwnMover(p) ? 1 : 0, p->IsTaxiFlying() ? 1 : 0);
             });
             for (uint32 i = 1; i <= 60; ++i)
@@ -1936,7 +1937,7 @@ namespace Harness
             At(kConfuseCastAt + 100, [this, g, st]()
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
-                st->auraLanded = p->HasAura(POLYMORPH);
+                st->auraLanded = p->Auras().HasAura(POLYMORPH);
                 Log("+ 100ms after the cast: aura=%d confused=%d rooted=%d his own mover=%d", st->auraLanded ? 1 : 0,
                     p->Blocked(Motion::ReasonConfused) ? 1 : 0, p->IsRooted() ? 1 : 0, OwnMover(p) ? 1 : 0);
             });
@@ -1946,13 +1947,13 @@ namespace Harness
             At(kConfusePullAt, [this, g, st]()
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
-                p->RemoveAurasDueToSpell(POLYMORPH);
+                p->Auras().RemoveAurasDueToSpell(POLYMORPH);
                 // The moment that divides the scenario in two for the sampler below: before it,
                 // a gap in the claim is a flicker inside a confuse that is still meant to be
                 // running; after it, the claim coming back at all is a failure.
                 st->pulled = true;
                 Log("+%4ums after the cast the aura pulled: aura=%d confused=%d his own mover=%d taxi=%d",
-                    kConfusePullAt - kConfuseCastAt, p->HasAura(POLYMORPH) ? 1 : 0,
+                    kConfusePullAt - kConfuseCastAt, p->Auras().HasAura(POLYMORPH) ? 1 : 0,
                     p->Blocked(Motion::ReasonConfused) ? 1 : 0, OwnMover(p) ? 1 : 0, p->IsTaxiFlying() ? 1 : 0);
             });
             for (uint32 i = 1; i <= 60; ++i)
@@ -2302,7 +2303,7 @@ namespace Harness
                 // CombatStop(); UNIT_FLAG_IN_COMBAT is what carries that.
                 st->castRan = true;
                 st->flagsAtApply = uint32(p->WireFlags());
-                st->auraAtApply = p->HasAura(FEIGN);
+                st->auraAtApply = p->Auras().HasAura(FEIGN);
                 st->victimAtApply = p->getVictim() != NULL;
                 st->combatAtApply = p->IsInCombat();
                 st->refsAtApply = !p->GetHostileRefManager().isEmpty();
@@ -2315,7 +2316,7 @@ namespace Harness
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 Log("+ 100ms after the cast: aura=%d feigning=%d dead-inhibited=%d flags 0x%08x in combat=%d",
-                    p->HasAura(FEIGN) ? 1 : 0, p->IsFeigningDeath() ? 1 : 0,
+                    p->Auras().HasAura(FEIGN) ? 1 : 0, p->IsFeigningDeath() ? 1 : 0,
                     p->GetMotionMaster()->Inhibited(Motion::Inhibition::Dead) ? 1 : 0,
                     uint32(p->WireFlags()), p->IsInCombat() ? 1 : 0);
             });
@@ -2325,13 +2326,13 @@ namespace Harness
             At(kFeignPullAt, [this, g, st]()
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
-                p->RemoveAurasDueToSpell(FEIGN);
+                p->Auras().RemoveAurasDueToSpell(FEIGN);
                 // The moment that divides the scenario in two for the sampler below: before it,
                 // a gap in the block is a flicker inside a feign that is still meant to be
                 // running; after it, the block coming back at all is a failure.
                 st->pulled = true;
                 Log("+%4ums after the cast the aura pulled: aura=%d feigning=%d dead-inhibited=%d",
-                    kFeignPullAt - kFeignCastAt, p->HasAura(FEIGN) ? 1 : 0, p->IsFeigningDeath() ? 1 : 0,
+                    kFeignPullAt - kFeignCastAt, p->Auras().HasAura(FEIGN) ? 1 : 0, p->IsFeigningDeath() ? 1 : 0,
                     p->GetMotionMaster()->Inhibited(Motion::Inhibition::Dead) ? 1 : 0);
             });
             for (uint32 i = 1; i <= 60; ++i)
@@ -2347,7 +2348,7 @@ namespace Harness
                     // Dead inhibition is the kernel's live answer. A category that read only one
                     // of the last two could not see the two disagree, which is the failure a
                     // published state exists to be able to have.
-                    const bool auraNow = p->HasAura(FEIGN);
+                    const bool auraNow = p->Auras().HasAura(FEIGN);
                     const bool heldNow = p->IsFeigningDeath();
                     const bool kernelNow = p->GetMotionMaster()->Inhibited(Motion::Inhibition::Dead);
                     if (auraNow && !st->pulled)
@@ -2825,12 +2826,12 @@ namespace Harness
                 // for the body's flag word that is the point, since the very next thing the
                 // scenario could do would be indistinguishable from the handler's own ordering.
                 st->castRan = true;
-                st->pAuraAtApply = p->HasAura(STUN_SELF);
+                st->pAuraAtApply = p->Auras().HasAura(STUN_SELF);
                 st->pFlagsAtApply = uint32(p->WireFlags());
                 st->pStandAtApply = p->getStandState();
-                st->bAuraAtApply = b->HasAura(STUN_SELF);
+                st->bAuraAtApply = b->Auras().HasAura(STUN_SELF);
                 st->bFlagsAtApply = uint32(b->WireFlags());
-                st->cAuraAtApply = c->HasAura(STUN_SELF);
+                st->cAuraAtApply = c->Auras().HasAura(STUN_SELF);
                 st->cFlagsAtApply = uint32(c->WireFlags());
                 st->cStunnedAtApply = c->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned);
                 Log("the cast returns: player aura=%d flags 0x%08x -> 0x%08x stand %u -> %u target=%d stunned=%d root decided=%d",
@@ -2849,7 +2850,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 Creature* b = Get(gbody); Creature* c = Get(gplain);
                 Log("+ 100ms after the cast: player aura=%d stunned=%d kernel=%d flags 0x%08x root decided=%d in flight=%d | body flags 0x%08x | plain flags 0x%08x",
-                    p->HasAura(STUN_SELF) ? 1 : 0, p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED) ? 1 : 0,
+                    p->Auras().HasAura(STUN_SELF) ? 1 : 0, p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED) ? 1 : 0,
                     p->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                     uint32(p->WireFlags()), RootDecided(p) ? 1 : 0, RootInFlight(p) ? 1 : 0,
                     b ? uint32(b->WireFlags()) : 0,
@@ -2862,15 +2863,15 @@ namespace Harness
             {
                 Player* p = sPlayerRegistry.Find(g); if (!p) { return; }
                 Creature* b = Get(gbody); Creature* c = Get(gplain);
-                p->RemoveAurasDueToSpell(STUN_SELF);
-                if (b) { b->RemoveAurasDueToSpell(STUN_SELF); }
-                if (c) { c->RemoveAurasDueToSpell(STUN_SELF); }
+                p->Auras().RemoveAurasDueToSpell(STUN_SELF);
+                if (b) { b->Auras().RemoveAurasDueToSpell(STUN_SELF); }
+                if (c) { c->Auras().RemoveAurasDueToSpell(STUN_SELF); }
                 // The moment that divides the scenario in two for the sampler below: before it,
                 // a gap in the stun is a flicker inside a stun that is still meant to be
                 // running; after it, the stun coming back at all is a failure.
                 st->pulled = true;
                 Log("+%4ums after the cast the auras pulled: player aura=%d stunned=%d kernel=%d target=%s | body flags 0x%08x | plain flags 0x%08x",
-                    kStunPullAt - kStunCastAt, p->HasAura(STUN_SELF) ? 1 : 0,
+                    kStunPullAt - kStunCastAt, p->Auras().HasAura(STUN_SELF) ? 1 : 0,
                     p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED) ? 1 : 0,
                     p->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                     p->GetTargetGuid().GetString().c_str(),
@@ -2885,7 +2886,7 @@ namespace Harness
                     Creature* b = Get(gbody);
                     Creature* c = Get(gplain);
                     const uint32 t = i * 100;
-                    const bool auraNow = p->HasAura(STUN_SELF);
+                    const bool auraNow = p->Auras().HasAura(STUN_SELF);
                     const bool flagNow = p->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED);
                     const bool kernelNow = p->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned);
                     const uint32 wordNow = uint32(p->WireFlags());
@@ -2950,14 +2951,14 @@ namespace Harness
                     // release at the end of the run drops the charmer, and with it the
                     // projection's clientMover, so a sample taken after that would read a body
                     // the kernel had correctly unrooted as a missing root.
-                    if (b && !st->pulled && b->HasAura(STUN_SELF) && b->GetCharmerGuid() == g)
+                    if (b && !st->pulled && b->Auras().HasAura(STUN_SELF) && b->GetCharmerGuid() == g)
                     {
                         ++st->bSamples;
                         if (uint32(b->WireFlags()) & MOVEFLAG_ROOT) { ++st->bRootInWord; }
                         if (!RootDecided(b)) { ++st->bRootUndecided; }
                         if (RootInFlight(b)) { ++st->bRootPending; }
                     }
-                    if (c && !st->pulled && c->HasAura(STUN_SELF))
+                    if (c && !st->pulled && c->Auras().HasAura(STUN_SELF))
                     {
                         ++st->cSamples;
                         if (uint32(c->WireFlags()) & MOVEFLAG_ROOT) { ++st->cRootInWord; }
@@ -3404,7 +3405,7 @@ namespace Harness
                 st->moverAfterCharm = v->MoverSession() != NULL;
                 st->clientAfterCharm = v->IsClientMover();
                 Log("the charm %u returns: aura=%d charmer=%s mover session=%d client mover=%d flags 0x%08x mt=%s",
-                    CHARM, v->HasAura(CHARM) ? 1 : 0, v->GetCharmerGuid().GetString().c_str(),
+                    CHARM, v->Auras().HasAura(CHARM) ? 1 : 0, v->GetCharmerGuid().GetString().c_str(),
                     st->moverAfterCharm ? 1 : 0, st->clientAfterCharm ? 1 : 0,
                     uint32(v->WireFlags()), TypeName(v));
             });
@@ -3427,7 +3428,7 @@ namespace Harness
                 // spell applies its aura inside the call (Spell::Prepare -> cast(true)), so this
                 // is the state Aura::HandleAuraModStun left behind and nothing else has run yet.
                 st->castRan = true;
-                st->auraAtApply = v->HasAura(STUN_SELF);
+                st->auraAtApply = v->Auras().HasAura(STUN_SELF);
                 st->wordAtApply = uint32(v->ClientStatus().GetMovementFlags());
                 st->stunnedAtApply = v->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned);
                 st->rootedAtApply = (v->WireFlags() & MOVEFLAG_ROOT) != 0;
@@ -3444,7 +3445,7 @@ namespace Harness
             At(kCharmStunPullAt, [this, gv]()
             {
                 Creature* v = Get(gv); if (!v) { return; }
-                v->RemoveAurasDueToSpell(STUN_SELF);
+                v->Auras().RemoveAurasDueToSpell(STUN_SELF);
                 Log("+%4ums the stun pulled: stunned=%d flags 0x%08x mt=%s", kCharmStunPullAt - kCharmStunCastAt,
                     v->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                     uint32(v->WireFlags()), TypeName(v));
@@ -3460,7 +3461,7 @@ namespace Harness
                     // The window is keyed on the CHARM as well as on the aura: the uncharm at the
                     // end of the run drops the charmer, and a sample taken after it would be
                     // about an ordinary creature and would say nothing about this fix.
-                    if (v->HasAura(STUN_SELF) && v->GetCharmerGuid() == g)
+                    if (v->Auras().HasAura(STUN_SELF) && v->GetCharmerGuid() == g)
                     {
                         ++st->samples;
                         if (!(record & uint32(kMoverMarker))) { ++st->markerGone; }
@@ -3472,7 +3473,7 @@ namespace Harness
                     if (i % 10 == 0)
                     {
                         Log("+%4ums aura=%d charmer=%d stunned=%d flags 0x%08x root decided=%d mt=%s", t,
-                            v->HasAura(STUN_SELF) ? 1 : 0, v->GetCharmerGuid() == g ? 1 : 0,
+                            v->Auras().HasAura(STUN_SELF) ? 1 : 0, v->GetCharmerGuid() == g ? 1 : 0,
                             v->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                             word, RootDecided(v) ? 1 : 0, TypeName(v));
                     }
@@ -3487,7 +3488,7 @@ namespace Harness
                 // live charmer. Removing the aura is the charm's own door out -- it runs
                 // Aura::HandleModCharm's `apply == false` half, which is what the charm's expiry
                 // or a dispel would run.
-                v->RemoveAurasDueToSpell(CHARM);
+                v->Auras().RemoveAurasDueToSpell(CHARM);
                 Log("the charm removed: charmer=%s flags 0x%08x mt=%s",
                     v->GetCharmerGuid().GetString().c_str(),
                     uint32(v->WireFlags()), TypeName(v));
@@ -3703,7 +3704,7 @@ namespace Harness
                 Creature* b = Get(gb); if (!b) { return; }
                 SelfCast(b, STUN_SELF);
                 st->stunRan = true;
-                st->auraBefore = b->HasAura(STUN_SELF);
+                st->auraBefore = b->Auras().HasAura(STUN_SELF);
                 Log("the stun returns on the plain wolf: aura=%d stunned=%d flags 0x%08x root decided=%d",
                     st->auraBefore ? 1 : 0, b->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                     uint32(b->WireFlags()), RootDecided(b) ? 1 : 0);
@@ -3740,7 +3741,7 @@ namespace Harness
             At(kLateTakePullAt, [this, gb]()
             {
                 Creature* b = Get(gb); if (!b) { return; }
-                b->RemoveAurasDueToSpell(STUN_SELF);
+                b->Auras().RemoveAurasDueToSpell(STUN_SELF);
                 Log("+%4ums the stun pulled: stunned=%d flags 0x%08x", kLateTakePullAt - kLateTakeAt,
                     b->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                     uint32(b->WireFlags()));
@@ -3753,7 +3754,7 @@ namespace Harness
                     Creature* b = Get(gb); if (!b) { return; }
                     const uint32 t = i * 100;
                     const uint32 word = uint32(b->WireFlags());
-                    if (b->HasAura(STUN_SELF) && b->GetCharmerGuid() == g)
+                    if (b->Auras().HasAura(STUN_SELF) && b->GetCharmerGuid() == g)
                     {
                         ++st->samples;
                         if (!RootDecided(b)) { ++st->rootMissing; }
@@ -3762,7 +3763,7 @@ namespace Harness
                     if (i % 10 == 0)
                     {
                         Log("+%4ums aura=%d charmer=%d stunned=%d possessed=%d flags 0x%08x", t,
-                            b->HasAura(STUN_SELF) ? 1 : 0, b->GetCharmerGuid() == g ? 1 : 0,
+                            b->Auras().HasAura(STUN_SELF) ? 1 : 0, b->GetCharmerGuid() == g ? 1 : 0,
                             b->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned) ? 1 : 0,
                             b->GetMotionMaster()->Inhibited(Motion::Inhibition::Possessed) ? 1 : 0, word);
                     }
@@ -3995,7 +3996,7 @@ namespace Harness
                 st->moverAtCast = b->MoverSession() == p->GetSession();
                 SelfCast(b, STUN_SELF);
                 st->castRan = true;
-                st->auraAtApply = b->HasAura(STUN_SELF);
+                st->auraAtApply = b->Auras().HasAura(STUN_SELF);
                 st->wordAtApply = uint32(b->WireFlags());
                 st->rootDecidedAtApply = RootDecided(b);
                 Log("the cast returns on the possessed body: aura=%d charmer=%d mover session=%d flags 0x%08x (MOVEFLAG_ROOT %s) stunned=%d",
@@ -4038,7 +4039,7 @@ namespace Harness
                     const uint32 t = i * 100;
                     const uint32 word = uint32(b->WireFlags());
                     const bool stunned = b->GetMotionMaster()->Inhibited(Motion::Inhibition::Stunned);
-                    if (!b->HasAura(STUN_SELF))
+                    if (!b->Auras().HasAura(STUN_SELF))
                     {
                         // Past the aura's own 6 s, or pulled: neither window says anything then.
                     }
@@ -4061,7 +4062,7 @@ namespace Harness
                     if (i % 10 == 0)
                     {
                         Log("+%4ums aura=%d charmer=%d mover session=%d stunned=%d possessed=%d flags 0x%08x", t,
-                            b->HasAura(STUN_SELF) ? 1 : 0, b->GetCharmerGuid() == g ? 1 : 0,
+                            b->Auras().HasAura(STUN_SELF) ? 1 : 0, b->GetCharmerGuid() == g ? 1 : 0,
                             b->MoverSession() != NULL ? 1 : 0, stunned ? 1 : 0,
                             b->GetMotionMaster()->Inhibited(Motion::Inhibition::Possessed) ? 1 : 0, word);
                     }

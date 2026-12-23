@@ -65,7 +65,7 @@ namespace
     /// Whether `unit` holds a Bane of `owner`'s that guardians are drawn to.
     bool HoldsBaneOf(Unit const& unit, Unit const& owner)
     {
-        return unit.GetSpellAuraHolder(BANE_OF_AGONY, owner.GetObjectGuid()) || unit.GetSpellAuraHolder(BANE_OF_DOOM, owner.GetObjectGuid());
+        return unit.Auras().GetSpellAuraHolder(BANE_OF_AGONY, owner.GetObjectGuid()) || unit.Auras().GetSpellAuraHolder(BANE_OF_DOOM, owner.GetObjectGuid());
     }
 
     /// The Infernal's AI: BaneGuardianAI. PERMIT_BASE_SPECIAL for a Pet of creature 89 (Warlock::GuardianAIPermit),

@@ -222,7 +222,7 @@ namespace Harness
                     if (k == kDevastateStep || k == kRevengeStep)
                     {
                         reads["buff"] = Holds(p, kBuff);
-                        SpellAuraHolder const* holder = p->GetSpellAuraHolder(kBuff);
+                        SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kBuff);
                         reads["ms"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                         reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
                         reads["slamCooldown"] = OnCooldown(*p, kShieldSlam) ? 1 : 0;
@@ -255,7 +255,7 @@ namespace Harness
                         break;
                     case kFreeStep:
                     {
-                        p->RemoveAurasDueToSpell(kBuffVengeance);
+                        p->Auras().RemoveAurasDueToSpell(kBuffVengeance);
                         Prime(*p, *camel, *second, kShieldSlam);
                         reads["buffBefore"] = Holds(p, kBuff);
                         reads["rageBefore"] = int64(p->GetPower(POWER_RAGE));
@@ -266,12 +266,12 @@ namespace Harness
                     }
                     case kAvoidStep:
                     {
-                        p->RemoveAurasDueToSpell(kBuff);
+                        p->Auras().RemoveAurasDueToSpell(kBuff);
                         p->ClearAllReactives();
                         DropForced();
                         CamelSwing const swing = CamelSwingsAt(*camel, *p, Combat::ForcedOutcome::Dodge, m_rec);
                         reads["answered"] = swing.answered ? 1 : 0;
-                        reads["state"] = p->HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
+                        reads["state"] = p->Auras().HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                         m_rec.Note(std::string("the Camel's swing forced to a dodge: ") + (swing.answered ? "answered" : "not answered") +
                                    ", his defence state " + std::to_string(reads["state"]));
                         break;

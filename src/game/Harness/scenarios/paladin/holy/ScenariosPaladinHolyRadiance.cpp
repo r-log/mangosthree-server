@@ -157,7 +157,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note(std::string("his spell crit taken to none by the crit aura: ") +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 m_friends.clear();
                 for (uint32 i = 0; i < kFriends; ++i)
                 {
@@ -387,8 +387,8 @@ namespace Harness
                 reads["term"] = first.ok && pulse.ok ? 1 : 0;
                 int32 const power = std::max(p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY), 0);
                 float done = 1.0f;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0f + float((*i)->GetModifier()->m_amount)) / 100.0f;
                 }

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "utgarde_keep.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -413,9 +414,9 @@ struct npc_annhylde : public CreatureScript
                             DoCastSpellIfCan(m_creature, SPELL_SCOURGE_RES_CHANNEL);
                             if (Creature* pIngvar = m_pInstance->GetSingleCreatureFromStorage(NPC_INGVAR))
                             {
-                                if (pIngvar->HasAura(SPELL_SUMMON_BANSHEE))
+                                if (pIngvar->Auras().HasAura(SPELL_SUMMON_BANSHEE))
                                 {
-                                    pIngvar->RemoveAurasDueToSpell(SPELL_SUMMON_BANSHEE);
+                                    pIngvar->Auras().RemoveAurasDueToSpell(SPELL_SUMMON_BANSHEE);
                                 }
                             }
                             m_uiResurrectTimer = 3000;

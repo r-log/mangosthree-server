@@ -294,15 +294,15 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
         {
             // Amount of heal - depends from stacked Holy Energy
             int damageAmount = 0;
-            Unit::AuraList const& mDummyAuras = m_caster->GetAurasByType(SPELL_AURA_DUMMY);
-            for (Unit::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
+            UnitAuras::AuraList const& mDummyAuras = m_caster->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+            for (UnitAuras::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
                 if ((*i)->GetId() == 45062)
                 {
                     damageAmount += (*i)->GetModifier()->m_amount;
                 }
             if (damageAmount)
             {
-                m_caster->RemoveAurasDueToSpell(45062);
+                m_caster->Auras().RemoveAurasDueToSpell(45062);
             }
 
             addhealth += damageAmount;
@@ -313,12 +313,12 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
             addhealth = addhealth * unitTarget->GetMaxHealth() / 100;
         }
         // Swiftmend - consumes Regrowth or Rejuvenation
-        else if (m_spellInfo->GetTargetAuraState() == AURA_STATE_SWIFTMEND && unitTarget->HasAuraState(AURA_STATE_SWIFTMEND))
+        else if (m_spellInfo->GetTargetAuraState() == AURA_STATE_SWIFTMEND && unitTarget->Auras().HasAuraState(AURA_STATE_SWIFTMEND))
         {
-            Unit::AuraList const& RejorRegr = unitTarget->GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
+            UnitAuras::AuraList const& RejorRegr = unitTarget->Auras().GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
             // find most short by duration
             Aura* targetAura = NULL;
-            for (Unit::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
+            for (UnitAuras::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
             {
                 SpellClassOptionsEntry const* smClassOptions = (*i)->GetSpellProto()->GetSpellClassOptions();
                 if (smClassOptions && smClassOptions->SpellClassSet == SPELLFAMILY_DRUID &&
@@ -353,9 +353,9 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
             int32 tickcount = GetSpellDuration(targetAura->GetSpellProto()) / (targetSpellEffect ? targetSpellEffect->EffectAuraPeriod : 1) - 1;
 
             // Glyph of Swiftmend
-            if (!caster->HasAura(54824))
+            if (!caster->Auras().HasAura(54824))
             {
-                unitTarget->RemoveAurasDueToSpell(targetAura->GetId());
+                unitTarget->Auras().RemoveAurasDueToSpell(targetAura->GetId());
             }
 
             addhealth += tickheal * tickcount;
@@ -762,8 +762,8 @@ void Spell::EffectEnergize(SpellEffectEntry const* effect)
     {
         // find elixirs on target
         uint32 elixir_mask = 0;
-        Unit::SpellAuraHolderMap& Auras = unitTarget->GetSpellAuraHolderMap();
-        for (Unit::SpellAuraHolderMap::iterator itr = Auras.begin(); itr != Auras.end(); ++itr)
+        UnitAuras::SpellAuraHolderMap& Auras = unitTarget->Auras().GetSpellAuraHolderMap();
+        for (UnitAuras::SpellAuraHolderMap::iterator itr = Auras.begin(); itr != Auras.end(); ++itr)
         {
             uint32 spell_id = itr->second->GetId();
             if (uint32 mask = sSpellMgr.GetSpellElixirMask(spell_id))

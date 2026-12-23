@@ -147,16 +147,16 @@ namespace Harness
                 {
                     if (k == 1)
                     {
-                        reads["debuff"] = camel->GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                        reads["debuff"] = camel->Auras().GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                         reads["debuffMs"] = HolderDuration(camel, kMortalStrike);
                         reads["heal"] = HealTaken(camel, p);
                         PutAura(camel, kWeakerDebuff, p);
-                        reads["both"] = camel->GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                        reads["both"] = camel->Auras().GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                         reads["healBoth"] = HealTaken(camel, p);
-                        camel->RemoveAurasDueToSpell(kMortalStrike);
-                        reads["alone"] = camel->GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                        camel->Auras().RemoveAurasDueToSpell(kMortalStrike);
+                        reads["alone"] = camel->Auras().GetMaxNegativeAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                         reads["healAlone"] = HealTaken(camel, p);
-                        camel->RemoveAurasDueToSpell(kWeakerDebuff);
+                        camel->Auras().RemoveAurasDueToSpell(kWeakerDebuff);
                         reads["healNone"] = HealTaken(camel, p);
                         AddAttackPower(*p, kAddedAttackPower);
                         SpellEntry const* ms = sSpellStore.LookupEntry(kMortalStrike);

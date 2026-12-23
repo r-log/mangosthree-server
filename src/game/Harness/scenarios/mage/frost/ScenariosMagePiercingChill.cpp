@@ -189,17 +189,17 @@ namespace Harness
                 int64 fingers = 0, brainFreeze = 0;
                 for (uint32 call = 0; chill && call < kCalls; ++call)
                 {
-                    p->RemoveAurasDueToSpell(kFingersOfFrost);
-                    p->RemoveAurasDueToSpell(kBrainFreeze);
-                    p->ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE,
+                    p->Auras().RemoveAurasDueToSpell(kFingersOfFrost);
+                    p->Auras().RemoveAurasDueToSpell(kBrainFreeze);
+                    p->Auras().ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE,
                                           PROC_EX_NORMAL_HIT, 0, BASE_ATTACK, chill);
-                    fingers += p->HasAura(kFingersOfFrost) ? 1 : 0;
-                    p->ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE,
+                    fingers += p->Auras().HasAura(kFingersOfFrost) ? 1 : 0;
+                    p->Auras().ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE,
                                           PROC_EX_CAST_END, 0, BASE_ATTACK, chill);
-                    brainFreeze += p->HasAura(kBrainFreeze) ? 1 : 0;
+                    brainFreeze += p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
                 }
-                p->RemoveAurasDueToSpell(kFingersOfFrost);
-                p->RemoveAurasDueToSpell(kBrainFreeze);
+                p->Auras().RemoveAurasDueToSpell(kFingersOfFrost);
+                p->Auras().RemoveAurasDueToSpell(kBrainFreeze);
                 seen.reads["fingers"] = chill ? fingers : kNone;
                 seen.reads["brainFreeze"] = chill ? brainFreeze : kNone;
                 m_rec.Note("procs of 83154 by call, " + U(kCalls) + " of each kind: Fingers of Frost from the hits " +
@@ -269,7 +269,7 @@ namespace Harness
             for (uint32 camel = 0; camel < st.targets.size(); ++camel)
             {
                 Creature* unit = Get(st.targets[camel]);
-                const bool held = unit && unit->GetSpellAuraHolder(kChill, st.player);
+                const bool held = unit && unit->Auras().GetSpellAuraHolder(kChill, st.player);
                 mask |= held ? int64(1) << camel : 0;
                 text += (camel ? "; " : "") + std::string("Camel ") + U(camel + 1) + (held ? " holds it" : " not");
             }

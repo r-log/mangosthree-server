@@ -234,8 +234,8 @@ namespace Harness
                     }
                     if (k == kRiptideStep || k == kGlyphStep || k == kHasteStep || k == kUlRiptideB)
                     {
-                        SpellAuraHolder* holder = a ? a->GetSpellAuraHolder(kRiptide, p->GetObjectGuid()) : NULL;
-                        Aura const* aura = a ? a->GetAura(kRiptide, EFFECT_INDEX_1) : NULL;
+                        SpellAuraHolder* holder = a ? a->Auras().GetSpellAuraHolder(kRiptide, p->GetObjectGuid()) : NULL;
+                        Aura const* aura = a ? a->Auras().GetAura(kRiptide, EFFECT_INDEX_1) : NULL;
                         reads["holder"] = holder ? 1 : 0;
                         reads["duration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                         reads["period"] = aura ? int64(aura->GetModifier()->periodictime) : -1;
@@ -268,7 +268,7 @@ namespace Harness
                 reads["tickRead"] = RegenTick(*p);
                 reads["combatRead"] = p->IsInCombat() ? 1 : 0;
                 reads["held"] = Holds(p, kUnleashLifeSpell);
-                a->RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
+                a->Auras().RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
                 HalveHealth(a);
                 HalveHealth(b);
                 HalveHealth(c);
@@ -291,7 +291,7 @@ namespace Harness
                         RiptideAct(*p, *a, k, reads);
                         break;
                     case kCritStep:
-                        p->RemoveAurasDueToSpell(kGlyphOfRiptide);
+                        p->Auras().RemoveAurasDueToSpell(kGlyphOfRiptide);
                         SetCrit(*p, true);
                         m_rec.Note("the glyph taken off him, his crit made certain");
                         RealCast(*p, *a, kHealingSurge, k, reads);
@@ -304,7 +304,7 @@ namespace Harness
                             SetCrit(*p, false);
                             m_rec.Note("his crit taken off again");
                         }
-                        p->RemoveAurasDueToSpell(kUnleashLifeSpell);
+                        p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                         p->RemoveSpellCooldown(kUnleashLifeSpell, true);
                         p->CastSpell(a, kUnleashLifeSpell, true);
                         m_rec.Note("Unleash Life cast at A, triggered; the buff before it: " + std::string(Kept(st, k, "held") ? "held" : "gone"));
@@ -324,7 +324,7 @@ namespace Harness
                     }
                     case kStreamStep:
                     {
-                        p->RemoveAurasDueToSpell(kUnleashLifeSpell);
+                        p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                         DropTotem(*p, kHealingStreamTotemSpell);
                         Totem* totem = FirstTotem(*p);
                         reads["totem"] = totem ? 1 : 0;
@@ -334,7 +334,7 @@ namespace Harness
                     }
                     case kNoPurStep:
                         EndTotems(p);
-                        p->RemoveAurasDueToSpell(kPurification);
+                        p->Auras().RemoveAurasDueToSpell(kPurification);
                         reads["purificationGone"] = Holds(p, kPurification) ? 0 : 1;
                         m_rec.Note(std::string("the totem ended, Purification taken off him: ") + (Kept(st, k, "purificationGone") ? "gone" : "still held"));
                         RealCast(*p, *a, kHealingWave, k, reads);
@@ -475,7 +475,7 @@ namespace Harness
             /// call reads) times the mana rate times 2, truncated; 0 under a natural-regeneration stop.
             static int64 RegenTick(Player& p)
             {
-                if (p.HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
+                if (p.Auras().HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
                 {
                     return 0;
                 }
@@ -572,8 +572,8 @@ namespace Harness
                 int32 const power = p.SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
                 int32 const share = int32(float(power) * effect->EffectBonusCoefficient);
                 float done = 1.0f;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0f + float((*i)->GetModifier()->m_amount)) / 100.0f;
                 }
@@ -626,7 +626,7 @@ namespace Harness
                 reads["costNoTidal"] = int64(info->GetManaCostPercentage() * p.GetCreateMana() / 100);
                 reads["costPct"] = int64(info->GetManaCostPercentage());
                 int64 time = scaling && p.getLevel() >= uint32(scaling->CastTimeMaxLevel) ? int64(scaling->CastTimeMax) : int64(GetSpellCastTime(info));
-                if (p.HasAura(kPurification) && (spell == kHealingWave || spell == kGreaterHealingWave))
+                if (p.Auras().HasAura(kPurification) && (spell == kHealingWave || spell == kGreaterHealingWave))
                 {
                     SpellEntry const* purification = sSpellStore.LookupEntry(kPurification);
                     SpellEffectEntry const* flat = purification ? purification->GetSpellEffect(EFFECT_INDEX_2) : NULL;

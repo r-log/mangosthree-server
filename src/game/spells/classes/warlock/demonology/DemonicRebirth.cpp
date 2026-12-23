@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/DemonicRebirth.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/PetDeathHook.h"
 #include "spells/hooks/Register.h"
@@ -49,7 +50,7 @@ namespace
     /// The talent's rank the unit holds: 2 for 88447, 1 for 88446, 0 for none.
     uint32 RankOf(Unit const& unit)
     {
-        return unit.HasAura(REBIRTH_RANK_2) ? 2 : (unit.HasAura(REBIRTH_RANK_1) ? 1 : 0);
+        return unit.Auras().HasAura(REBIRTH_RANK_2) ? 2 : (unit.Auras().HasAura(REBIRTH_RANK_1) ? 1 : 0);
     }
 
     /// A summoned demon of a warlock died. Nothing without an owner, for an owner who is no player or is dead (a dead
@@ -63,7 +64,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         uint32 const rank = RankOf(*owner);
-        if (Warlock::DemonicRebirthFires(rank, owner->HasAura(REBIRTH_MARKER)))
+        if (Warlock::DemonicRebirthFires(rank, owner->Auras().HasAura(REBIRTH_MARKER)))
         {
             int32 const points[MAX_EFFECT_INDEX] = { Warlock::DemonicRebirthCut(rank), 0, 0 };
             ctx.CastTriggered(*owner, REBIRTH_BUFF, points);

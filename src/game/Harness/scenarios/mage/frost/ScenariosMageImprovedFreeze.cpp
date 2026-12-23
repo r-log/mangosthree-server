@@ -168,7 +168,7 @@ namespace Harness
             Seen& seen = st.seen[k];
             seen.reads["frozenA"] = FrozenByFreeze(a) ? 1 : 0;
             seen.reads["frozenB"] = FrozenByFreeze(b) ? 1 : 0;
-            SpellAuraHolder* fingers = p->GetSpellAuraHolder(kFingers);
+            SpellAuraHolder* fingers = p->Auras().GetSpellAuraHolder(kFingers);
             seen.reads["fingers"] = fingers ? fingers->GetStackAmount() : 0;
             m_rec.Note("Camel A " + std::string(FrozenByFreeze(a) ? "frozen" : "not frozen") + ", its " +
                        U(kFreeze) + " " + HolderOf(a, kFreeze) + "; Camel B " +
@@ -251,7 +251,7 @@ namespace Harness
         /// Whether `camel` holds the pet's Freeze and the frozen aura state.
         static bool FrozenByFreeze(Creature* camel)
         {
-            return camel->HasAura(kFreeze) && camel->HasAuraState(AURA_STATE_FROZEN);
+            return camel->Auras().HasAura(kFreeze) && camel->Auras().HasAuraState(AURA_STATE_FROZEN);
         }
 
         static constexpr uint32 kFingers = 44544;

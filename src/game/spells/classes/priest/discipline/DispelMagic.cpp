@@ -29,6 +29,7 @@
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -54,7 +55,7 @@ namespace
     SpellHandlerOutcome<SpellCastResult> DispelMagicCheck(CheckCastContext& ctx)
     {
         if (ctx.target && Priest::DispelMagicRefused(ctx.target == &ctx.caster, ctx.caster.IsFriendlyTo(ctx.target),
-                                                     ctx.caster.HasAura(ABSOLUTION)))
+                                                     ctx.caster.Auras().HasAura(ABSOLUTION)))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_BAD_TARGETS);
         }
@@ -77,7 +78,7 @@ namespace
         Unit& target = *ctx.target;
         uint32 const dispel = Priest::DispelMagicSpell(SelfOrFriendly(ctx.caster, target));
         uint32 const taken = ctx.CastTriggeredDispel(target, dispel);
-        if (Priest::GlyphOfDispelMagicHeals(dispel, taken, ctx.caster.HasAura(GLYPH_OF_DISPEL_MAGIC)) &&
+        if (Priest::GlyphOfDispelMagicHeals(dispel, taken, ctx.caster.Auras().HasAura(GLYPH_OF_DISPEL_MAGIC)) &&
             target.IsAlive())
         {
             SpellEntry const* glyph = sSpellStore.LookupEntry(GLYPH_OF_DISPEL_MAGIC);

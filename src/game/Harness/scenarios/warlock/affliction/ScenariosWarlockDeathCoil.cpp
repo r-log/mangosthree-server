@@ -109,7 +109,7 @@ namespace Harness
                                U(uint32(reads["cast"])));
                     return;
                 }
-                SpellAuraHolder* fear = camel ? camel->GetSpellAuraHolder(kDeathCoil, p->GetObjectGuid()) : NULL;
+                SpellAuraHolder* fear = camel ? camel->Auras().GetSpellAuraHolder(kDeathCoil, p->GetObjectGuid()) : NULL;
                 reads["fear"] = fear ? int64(fear->GetAuraMaxDuration()) : -1;
                 m_rec.Note("the Camel's fear: whole " + std::to_string(reads["fear"]) + " ms");
             }

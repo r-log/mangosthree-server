@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -49,7 +50,7 @@ namespace
     /// The amount of the Vigor `victim` holds of `caster`'s; 0 for none.
     int32 HeldVigor(Unit const& caster, Unit const& victim)
     {
-        SpellAuraHolder* holder = victim.GetSpellAuraHolder(ANCESTRAL_VIGOR, caster.GetObjectGuid());
+        SpellAuraHolder* holder = victim.Auras().GetSpellAuraHolder(ANCESTRAL_VIGOR, caster.GetObjectGuid());
         return holder ? AuraHandle(*holder).Amount(EFFECT_INDEX_0) : 0;
     }
 

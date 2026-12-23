@@ -242,8 +242,8 @@ TEST(WarlockHavocWards_TheTrackerAnswersCantTriggerForABaneWhoseUnitIsNotFoundOn
     BareCreature warlock;
     BareCreature victim;
     SpellRowStorage baneRow;
-    Unit::TrackedAuraTargetMap& tracked = warlock.GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
-    tracked.insert(Unit::TrackedAuraTargetMap::value_type(&SpellRowOfSchool(baneRow, BANE_OF_HAVOC),
+    UnitAuras::TrackedAuraTargetMap& tracked = warlock.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+    tracked.insert(UnitAuras::TrackedAuraTargetMap::value_type(&SpellRowOfSchool(baneRow, BANE_OF_HAVOC),
                                                           ObjectGuid(HIGHGUID_UNIT, uint32(600061), uint32(600061))));
     CHECK(OnProcWithSchoolMask(HAVOC_TRACKER, warlock, &victim, EFFECT_INDEX_0, INCINERATE, 4, 0, 1400) == SPELL_AURA_PROC_CANT_TRIGGER);
     tracked.clear();

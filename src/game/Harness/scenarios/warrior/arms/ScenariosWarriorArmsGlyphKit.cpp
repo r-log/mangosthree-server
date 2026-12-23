@@ -154,7 +154,7 @@ namespace Harness
                 else if (k == 3)
                 {
                     PutAura(p, kGlyphOfSweepingStrikes, p);
-                    p->RemoveAurasDueToSpell(kSweepingStrikes);
+                    p->Auras().RemoveAurasDueToSpell(kSweepingStrikes);
                     m_rec.Note("Glyph of Sweeping Strikes put on him by call, he its caster: " + HolderOf(p, kGlyphOfSweepingStrikes));
                 }
                 uint32 const spell = k < 2 ? kMortalStrike : kSweepingStrikes;

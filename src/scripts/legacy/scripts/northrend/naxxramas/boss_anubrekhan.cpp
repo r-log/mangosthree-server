@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -207,7 +208,7 @@ struct boss_anubrekhan : public CreatureScript
             {
                 // Cast Impale on a random target
                 // Do NOT cast it when we are afflicted by locust swarm
-                if (!m_creature->HasAura(SPELL_LOCUSTSWARM) && !m_creature->HasAura(SPELL_LOCUSTSWARM_H))
+                if (!m_creature->Auras().HasAura(SPELL_LOCUSTSWARM) && !m_creature->Auras().HasAura(SPELL_LOCUSTSWARM_H))
                 {
                     if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
                     {

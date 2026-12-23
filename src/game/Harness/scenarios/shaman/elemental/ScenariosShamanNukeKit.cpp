@@ -217,7 +217,7 @@ namespace Harness
                         }
                         break;
                     case kBurstStep:
-                        reads["flameHeld"] = camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
+                        reads["flameHeld"] = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
                         CastAct(*p, *camel, k, kLavaBurst, true, reads);
                         break;
                     case kEarthStep:
@@ -331,7 +331,7 @@ namespace Harness
             /// 1 when the shield's holder stands and its charges; 0 for none.
             static int64 ShieldCharges(Unit* unit)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(kLightningShield) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(kLightningShield) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 
@@ -442,15 +442,15 @@ namespace Harness
                 reads["read"] = 1;
                 if (k == kFlameStep)
                 {
-                    SpellAuraHolder* holder = camel.GetSpellAuraHolder(kFlameShock, p.GetObjectGuid());
-                    Aura const* aura = camel.GetAura(kFlameShock, EFFECT_INDEX_1);
+                    SpellAuraHolder* holder = camel.Auras().GetSpellAuraHolder(kFlameShock, p.GetObjectGuid());
+                    Aura const* aura = camel.Auras().GetAura(kFlameShock, EFFECT_INDEX_1);
                     reads["fsHolder"] = holder ? 1 : 0;
                     reads["fsDuration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     reads["fsPeriod"] = aura ? int64(aura->GetModifier()->periodictime) : -1;
                 }
                 if (k == kFrostStep || k == kBrandStep)
                 {
-                    SpellAuraHolder* holder = camel.GetSpellAuraHolder(k == kFrostStep ? kFrostShock : kFrostbrandAttack, p.GetObjectGuid());
+                    SpellAuraHolder* holder = camel.Auras().GetSpellAuraHolder(k == kFrostStep ? kFrostShock : kFrostbrandAttack, p.GetObjectGuid());
                     reads["slowHolds"] = holder ? 1 : 0;
                     reads["slowMax"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     reads["slowRate"] = int64(std::lround(camel.GetSpeedRate(MOVE_RUN) * 1000000.0f));

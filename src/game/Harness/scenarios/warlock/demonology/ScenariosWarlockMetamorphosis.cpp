@@ -105,7 +105,7 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k > 0)
                 {
-                    SpellAuraHolder* holder = p->GetSpellAuraHolder(kMetamorphosis);
+                    SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kMetamorphosis);
                     reads["form"] = int64(p->GetShapeshiftForm());
                     reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                     reads["armor"] = AmountOf(p, kMetamorphosis, p->GetObjectGuid(), EFFECT_INDEX_1);
@@ -264,7 +264,7 @@ namespace Harness
                     reads["cooldown"] = int64(p->GetSpellCooldownDelay(kMetamorphosis));
                     reads["boost1"] = Holds(p, kBoostA);
                     reads["boost2"] = Holds(p, kBoostB);
-                    reads["ignore"] = bolt && p->HasAffectedAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, bolt) ? 1 : 0;
+                    reads["ignore"] = bolt && p->Auras().HasAffectedAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, bolt) ? 1 : 0;
                     reads["cleaveData"] = sSpellStore.LookupEntry(kShadowCleave) ? 1 : 0;
                     reads["cleaveKnown"] = p->HasSpell(kShadowCleave) ? 1 : 0;
                     m_rec.Note("his form " + std::to_string(reads["form"]) + "; Metamorphosis' effect 2 amount " + std::to_string(reads["damage"]) + ", its cooldown " +
@@ -272,7 +272,7 @@ namespace Harness
                                std::to_string(reads["boost2"]) + "; the aura that lets a spell pass the form's flags is " + (reads["ignore"] ? "held" : "not held") +
                                "; Shadow Cleave in the store " + std::to_string(reads["cleaveData"]) + ", known " + std::to_string(reads["cleaveKnown"]));
                     p->ApplyRatingMod(CR_MASTERY, kRating, true);
-                    p->RemoveAurasDueToSpell(kMasterDemonologist);
+                    p->Auras().RemoveAurasDueToSpell(kMasterDemonologist);
                     PutAura(p, kMasterDemonologist, p);
                     reads["points"] = PointsOf(p);
                     reads["mod"] = ModifiedBy(p, kMetamorphosis, SPELLMOD_EFFECT3, 20.0f);
@@ -285,7 +285,7 @@ namespace Harness
                 }
                 else if (k == kSecond)
                 {
-                    p->RemoveAurasDueToSpell(kMetamorphosis);
+                    p->Auras().RemoveAurasDueToSpell(kMetamorphosis);
                     p->RemoveSpellCooldown(kMetamorphosis, true);
                     reads["cast"] = Cast(p, kMetamorphosis, p, k);
                     m_rec.Note("the form taken off, its cooldown off him; he casts Metamorphosis again: cast " + U(uint32(reads["cast"])));

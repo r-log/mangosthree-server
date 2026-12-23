@@ -353,10 +353,10 @@ namespace Harness
 
         void AfterStage(Player& p) override
         {
-            p.RemoveAurasDueToSpell(kOffensiveState);
+            p.Auras().RemoveAurasDueToSpell(kOffensiveState);
             int32 points = kOffensiveStatePoints;
             p.CastCustomSpell(&p, kOffensiveState, &points, NULL, NULL, true);
-            Aura const* offensiveState = p.GetAura(kOffensiveState, EFFECT_INDEX_0);
+            Aura const* offensiveState = p.Auras().GetAura(kOffensiveState, EFFECT_INDEX_0);
             m_rec.Note("his " + U(kOffensiveState) + " taken off and cast again at " + U(uint32(kOffensiveStatePoints)) + ": " +
                        (offensiveState ? "its effect 0 holds " + std::to_string(offensiveState->GetModifier()->m_amount)
                                        : std::string("not on him")));
@@ -395,7 +395,7 @@ namespace Harness
             {
                 return;
             }
-            SpellAuraHolder const* holder = p->GetSpellAuraHolder(kArcaneMissilesBuff);
+            SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kArcaneMissilesBuff);
             st.seen[k].reads["left"] = holder ? holder->GetAuraDuration() : -1;
             m_rec.Note(U(kArcaneMissilesBuff) + " on him: " + (holder ? std::to_string(holder->GetAuraDuration()) + " ms left of " +
                                                                   std::to_string(holder->GetAuraMaxDuration())

@@ -29,6 +29,7 @@
 #include "maps/Map.h"
 #include "Log/Log.h"
 #include "entities/motion/MotionMaster.h"
+#include "entities/unit/UnitAuras.h"
 
 #define REACTOR_VISIBLE_RANGE (26.46f)
 
@@ -133,7 +134,7 @@ void ReactorAI::EnterEvadeMode()
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, no victim [guid=%u]", m_creature->GetGUIDLow());
     }
-    else if (victim->HasStealthAura())
+    else if (victim->Auras().HasStealthAura())
     {
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim is in stealth [guid=%u]", m_creature->GetGUIDLow());
     }
@@ -146,7 +147,7 @@ void ReactorAI::EnterEvadeMode()
         DEBUG_FILTER_LOG(LOG_FILTER_AI_AND_MOVEGENSS, "Creature stopped attacking, victim %s [guid=%u]", victim->IsAlive() ? "out run him" : "is dead", m_creature->GetGUIDLow());
     }
 
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     i_victimGuid.Clear();
     m_creature->CombatStop(true);

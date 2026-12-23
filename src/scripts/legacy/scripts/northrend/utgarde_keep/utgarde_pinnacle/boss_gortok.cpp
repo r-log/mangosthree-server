@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -182,7 +183,7 @@ struct spell_awaken_gorthok : public SpellScript
             Creature* pCreatureTarget = pTarget->ToCreature();
 
             pCreatureTarget->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-            pCreatureTarget->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+            pCreatureTarget->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
 
             // Start attacking the players
             if (InstanceData* pInstance = pCreatureTarget->GetInstanceData())
@@ -212,7 +213,7 @@ struct aura_awaken_subboss : public AuraScript
             if (Creature* pTarget = (Creature*)pAura->GetTarget())
             {
                 pTarget->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                pTarget->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+                pTarget->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
 
                 // Start attacking the players
                 if (InstanceData* pInstance = pTarget->GetInstanceData())

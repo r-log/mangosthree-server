@@ -35,7 +35,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -75,7 +75,7 @@ namespace
             // Puts `holder` in his holder map under `spellId`; the test keeps the holder.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -162,8 +162,8 @@ TEST(PaladinActsOfSacrifice_ACleanseAtAFriendOrWithoutTheTalentTakesNothing)
         Sacrificing paladin;
         AfterCast(registry, paladin, NULL);
         AfterCast(registry, paladin, &paladin);
-        CHECK(!paladin.HasAura(kRankOne));
-        CHECK(!paladin.HasAura(kRankTwo));
+        CHECK(!paladin.Auras().HasAura(kRankOne));
+        CHECK(!paladin.Auras().HasAura(kRankTwo));
     }
 
     // With the talent: a Cleanse at a friend takes nothing from him (the row stops before it reads his holders), and
@@ -174,6 +174,6 @@ TEST(PaladinActsOfSacrifice_ACleanseAtAFriendOrWithoutTheTalentTakesNothing)
         AfterCast(registry, paladin, &friendUnit);
         AfterCast(registry, paladin, NULL);
         AfterCast(registry, paladin, &paladin);
-        CHECK(paladin.HasAura(kRankTwo));
+        CHECK(paladin.Auras().HasAura(kRankTwo));
     }
 }

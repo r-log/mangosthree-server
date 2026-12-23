@@ -33,6 +33,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -117,7 +118,7 @@ float Priest::ShadowOrbPercent(Unit const& caster)
 
 uint32 Priest::ShadowOrbs(Unit const& caster)
 {
-    if (SpellAuraHolder* holder = caster.GetSpellAuraHolder(SHADOW_ORB, caster.GetObjectGuid()))
+    if (SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(SHADOW_ORB, caster.GetObjectGuid()))
     {
         return AuraHandle(*holder).Stacks();
     }

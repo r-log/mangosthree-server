@@ -166,7 +166,7 @@ namespace Harness
                 reads["after"] = int64(HolyPower(*p));
                 if (purpose)
                 {
-                    p->RemoveAurasDueToSpell(kDivinePurpose);
+                    p->Auras().RemoveAurasDueToSpell(kDivinePurpose);
                 }
                 m_rec.Note("step " + U(k + 1) + ": held weapon hit " + U(uint32(reads["held"])) + ", Holy Power " +
                            U(uint32(reads["before"])) + " before and " + U(uint32(reads["after"])) +

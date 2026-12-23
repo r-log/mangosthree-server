@@ -40,7 +40,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <list>
@@ -61,7 +61,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -164,8 +164,8 @@ TEST(WarriorIntervene_TheRowNeverSkipsTheBoostsAndCastsNothingWhenTheStoreLacksT
         SpellHandlerOutcome<void> outcome = registry.Dispatch<AuraApplyHook>(INTERVENE, ctx);
         CHECK(outcome.IsContinue());
         CHECK(!outcome.IsReturn());
-        CHECK(friendUnit.GetSpellAuraHolderMap().empty());
-        CHECK(warrior.GetSpellAuraHolderMap().empty());
+        CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
+        CHECK(warrior.Auras().GetSpellAuraHolderMap().empty());
     }
 }
 

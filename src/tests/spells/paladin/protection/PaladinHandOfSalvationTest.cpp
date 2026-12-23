@@ -38,7 +38,7 @@
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -65,7 +65,7 @@ namespace
             // Files `holder` under `spellId`, as Unit::AddSpellAuraHolder files it; HasAura reads the key alone.
             void Hold(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 

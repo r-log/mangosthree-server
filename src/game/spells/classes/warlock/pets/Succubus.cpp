@@ -25,6 +25,8 @@
 
 #include "spells/classes/warlock/pets/Succubus.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellAuraDefines.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
 
@@ -46,9 +48,9 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Unit* owner = ctx.caster->GetOwner();
-        if (Warlock::SeductionStripsDamageOverTime(ctx.real, owner && owner->HasAura(GLYPH_OF_SEDUCTION)))
+        if (Warlock::SeductionStripsDamageOverTime(ctx.real, owner && owner->Auras().HasAura(GLYPH_OF_SEDUCTION)))
         {
-            ctx.target.RemoveSpellsCausingAura(SPELL_AURA_PERIODIC_DAMAGE);
+            ctx.target.Auras().RemoveSpellsCausingAura(SPELL_AURA_PERIODIC_DAMAGE);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

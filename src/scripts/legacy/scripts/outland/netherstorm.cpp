@@ -46,6 +46,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 #include "maps/GridMap.h"
@@ -731,7 +732,7 @@ struct at_commander_dawnforge : public AreaTriggerScript
     bool OnTrigger(Player* pPlayer, AreaTriggerEntry const* /*pAt*/) override
     {
         // if player lost aura or not have at all, we should not try start event.
-        if (!pPlayer->HasAura(SPELL_SUNFURY_DISGUISE, EFFECT_INDEX_0))
+        if (!pPlayer->Auras().HasAura(SPELL_SUNFURY_DISGUISE, EFFECT_INDEX_0))
         {
             return false;
         }
@@ -1101,7 +1102,7 @@ struct npc_protectorate_demolitionist : public CreatureScript
             // Star the escort
             if (pWho->GetTypeId() == TYPEID_PLAYER)
             {
-                if (pWho->HasAura(SPELL_PROTECTORATE) && ((Player*)pWho)->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_DELIVERING_MESSAGE) == QUEST_STATUS_INCOMPLETE)
+                if (pWho->Auras().HasAura(SPELL_PROTECTORATE) && ((Player*)pWho)->GetQuestStatusMgr().GetQuestStatus(QUEST_ID_DELIVERING_MESSAGE) == QUEST_STATUS_INCOMPLETE)
                 {
                     if (InReach(*m_creature, *pWho, 10.0f))
                     {

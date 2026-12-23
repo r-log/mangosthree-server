@@ -37,6 +37,7 @@
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <list>
@@ -136,7 +137,7 @@ namespace
     /// The paladin's own holder of Ancient Power: he is the caster of every stack. NULL when he holds none.
     SpellAuraHolder* PowerOf(Unit& paladin)
     {
-        return paladin.GetSpellAuraHolder(ANCIENT_POWER, paladin.GetObjectGuid());
+        return paladin.Auras().GetSpellAuraHolder(ANCIENT_POWER, paladin.GetObjectGuid());
     }
 
     /// 86698, as the holder leaves the paladin (an expiry, the guardian's death, a map change, his death): when the
@@ -171,7 +172,7 @@ namespace
         if (ctx.owner)
         {
             if (SpellAuraHolder* form =
-                    ctx.owner->GetSpellAuraHolder(Paladin::GUARDIAN_RETRIBUTION, ctx.owner->GetObjectGuid()))
+                    ctx.owner->Auras().GetSpellAuraHolder(Paladin::GUARDIAN_RETRIBUTION, ctx.owner->GetObjectGuid()))
             {
                 AuraHandle(*form).Remove(AURA_REMOVE_BY_CANCEL);
             }

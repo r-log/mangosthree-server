@@ -169,7 +169,7 @@ namespace Harness
                 }
                 else if (k == kSecondStep)
                 {
-                    reads["gone"] = p->HasAura(kBoldMana) ? 0 : 1;
+                    reads["gone"] = p->Auras().HasAura(kBoldMana) ? 0 : 1;
                 }
                 else
                 {
@@ -248,7 +248,7 @@ namespace Harness
             /// -1 for no holder.
             static void ReadHolder(Player& p, std::map<std::string, int64>& reads, std::string const& name)
             {
-                SpellAuraHolder const* holder = p.GetSpellAuraHolder(kBoldMana);
+                SpellAuraHolder const* holder = p.Auras().GetSpellAuraHolder(kBoldMana);
                 Aura const* tick = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 reads[name + ".held"] = holder ? 1 : 0;
                 reads[name + ".due"] = tick ? int64(tick->GetPeriodicTimer()) : -1;

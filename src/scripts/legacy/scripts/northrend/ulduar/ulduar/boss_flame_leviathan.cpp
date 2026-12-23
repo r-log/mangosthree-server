@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -234,7 +235,7 @@ struct boss_flame_leviathan : public CreatureScript
                 // clear hard mode auras
                 if (Creature* pOrbital = m_pInstance->GetSingleCreatureFromStorage(NPC_ORBITAL_SUPPORT))
                 {
-                    pOrbital->RemoveAllAuras();
+                    pOrbital->Auras().RemoveAllAuras();
                 }
             }
 
@@ -317,7 +318,7 @@ struct boss_flame_leviathan : public CreatureScript
                     pArchmage->GetMotionMaster()->MovePoint(1, 239.3158f, -123.6443f, 409.8174f);
                 }
 
-                pSummoned->RemoveAllAuras();
+                pSummoned->Auras().RemoveAllAuras();
             }
             else if (pSummoned->GetEntry() == NPC_ARCHMANGE_RHYDIAN)
             {
@@ -380,7 +381,7 @@ struct boss_flame_leviathan : public CreatureScript
             }
             else
             {
-                pOrbital->RemoveAurasDueToSpell(SPELL_TOWER_OF_FROST);
+                pOrbital->Auras().RemoveAurasDueToSpell(SPELL_TOWER_OF_FROST);
             }
             if (m_pInstance->GetData(TYPE_TOWER_FREYA) == DONE)
             {
@@ -390,7 +391,7 @@ struct boss_flame_leviathan : public CreatureScript
             }
             else
             {
-                pOrbital->RemoveAurasDueToSpell(SPELL_TOWER_OF_LIFE);
+                pOrbital->Auras().RemoveAurasDueToSpell(SPELL_TOWER_OF_LIFE);
             }
             if (m_pInstance->GetData(TYPE_TOWER_MIMIRON) == DONE)
             {
@@ -400,7 +401,7 @@ struct boss_flame_leviathan : public CreatureScript
             }
             else
             {
-                pOrbital->RemoveAurasDueToSpell(SPELL_TOWER_OF_FLAMES);
+                pOrbital->Auras().RemoveAurasDueToSpell(SPELL_TOWER_OF_FLAMES);
             }
             if (m_pInstance->GetData(TYPE_TOWER_THORIM) == DONE)
             {
@@ -410,7 +411,7 @@ struct boss_flame_leviathan : public CreatureScript
             }
             else
             {
-                pOrbital->RemoveAurasDueToSpell(SPELL_TOWER_OF_STORMS);
+                pOrbital->Auras().RemoveAurasDueToSpell(SPELL_TOWER_OF_STORMS);
             }
 
             // inform instance about all active towers for future use in achievements and hard mode loot

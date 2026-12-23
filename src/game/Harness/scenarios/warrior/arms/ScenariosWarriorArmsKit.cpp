@@ -201,7 +201,7 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                reads["fd0"] = p->GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                reads["fd0"] = p->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                 reads["drums1160"] = Mod(*p, 1160, SPELLMOD_COST, 100);
                 reads["drums1161"] = Mod(*p, 1161, SPELLMOD_COST, 100);
                 reads["impale0"] = Mod(*p, kMortalStrike, SPELLMOD_CRIT_DAMAGE_BONUS, 1000);
@@ -218,11 +218,11 @@ namespace Harness
                 reads["vr0"] = Mod(*p, kVictoryRush, SPELLMOD_DAMAGE, 1000);
 
                 // the same reads with the four talents taken off him by call
-                p->RemoveAurasDueToSpell(kFieldDressingRank2);
-                p->RemoveAurasDueToSpell(kDrumsOfWarRank2);
-                p->RemoveAurasDueToSpell(kImpaleRank2);
-                p->RemoveAurasDueToSpell(kImprovedHamstringRank2);
-                reads["fd1"] = p->GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
+                p->Auras().RemoveAurasDueToSpell(kFieldDressingRank2);
+                p->Auras().RemoveAurasDueToSpell(kDrumsOfWarRank2);
+                p->Auras().RemoveAurasDueToSpell(kImpaleRank2);
+                p->Auras().RemoveAurasDueToSpell(kImprovedHamstringRank2);
+                reads["fd1"] = p->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_MOD_HEALING_PCT);
                 reads["drums1160w"] = Mod(*p, 1160, SPELLMOD_COST, 100);
                 reads["drums1161w"] = Mod(*p, 1161, SPELLMOD_COST, 100);
                 reads["impale1"] = Mod(*p, kMortalStrike, SPELLMOD_CRIT_DAMAGE_BONUS, 1000);

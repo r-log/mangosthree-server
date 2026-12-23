@@ -31,6 +31,7 @@
 #include "Log/Log.h"
 #include "movement/MoveSpline.h"
 #include "Utilities/MathDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstdio>
@@ -113,7 +114,7 @@ namespace Harness
                 });
                 At(2000, [this, g]()
                 {
-                    if (Creature* rider = Get(g)) { rider->RemoveAurasDueToSpell(RIDE); Log("aura %u removed", RIDE); }
+                    if (Creature* rider = Get(g)) { rider->Auras().RemoveAurasDueToSpell(RIDE); Log("aura %u removed", RIDE); }
                 });
                 At(3000, [this, g, st]()
                 {

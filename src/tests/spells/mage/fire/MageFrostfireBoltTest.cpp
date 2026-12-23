@@ -188,7 +188,7 @@ TEST(MageScripts_FrostfireBoltsApplyTakesTheSlowOffWithTheGlyphAndTheDamageOffWi
     CHECK_EQ(EffectsHeld(*untouched), uint32(0x7));
     CHECK_EQ(untouched->GetStackCap(), uint32(0));
     delete untouched;
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(MageScripts_FrostfireBoltsCallBeforeTheAddTakesTheGlyphedSlowOffAndCapsTheUnglyphedStack)
@@ -226,7 +226,7 @@ TEST(MageScripts_FrostfireBoltsCallBeforeTheAddTakesTheGlyphedSlowOffAndCapsTheU
     CHECK_EQ(EffectsHeld(*withoutGlyph), uint32(0x7));
     CHECK_EQ(withoutGlyph->GetStackCap(), uint32(1));
     delete withoutGlyph;
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(MageScripts_FrostfireBoltsHolderWithoutASlowRunsOut)
@@ -324,7 +324,7 @@ TEST(MageScripts_FrostfireBoltsAfterHitHoldsAnUnglyphedBoltAtOneStack)
     CHECK(registry.Dispatch<AfterHitHook>(kFrostfireBolt, heal).IsContinue());
     AfterHitContext nothingHeld(caster, target, SpellRow(row, kFrostfireBolt), 3000, false, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(kFrostfireBolt, nothingHeld).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // The caster's holder of the bolt on the target, its one aura a slow of -40, stacked to three by the engine: -120.
     // The bare creatures' guids are all empty, so the holder is the caster's.

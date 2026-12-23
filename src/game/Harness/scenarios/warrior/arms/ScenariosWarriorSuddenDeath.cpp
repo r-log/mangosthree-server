@@ -223,7 +223,7 @@ namespace Harness
                     case 10:
                         if (k == 10)
                         {
-                            p->RemoveAurasDueToSpell(kSuddenDeathRank2);
+                            p->Auras().RemoveAurasDueToSpell(kSuddenDeathRank2);
                             PutAura(p, kSuddenDeathRank1, p);
                             m_rec.Note("Sudden Death rank 1 put on him by call in its place, he its caster: " +
                                        HolderOf(p, kSuddenDeathRank1));
@@ -232,7 +232,7 @@ namespace Harness
                         p->RemoveSpellCooldown(kExecute, true);
                         camel->SetHealth(camel->GetMaxHealth() * 15 / 100);
                         // the state its next update would set
-                        camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                        camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         SetRage(*p, k == 9 ? 500 : 300);
                         ForceCleanHit(*p);
                         reads["cast"] = int64(CastAsHandler(p, kExecute, camel, uint8(k + 1)));
@@ -353,7 +353,7 @@ namespace Harness
                 reads["cooldown"] = StoredCooldownMs(p, before, after);
                 DropForcedProcs();
                 m_rec.Note("his Colossus Smash at the Camel: cast " + std::to_string(cast) + ", stored cooldown " +
-                           std::to_string(reads["cooldown"]) + " ms, Sudden Death's buff " + (p.HasAura(kSuddenDeathBuff) ? "on him" : "not on him"));
+                           std::to_string(reads["cooldown"]) + " ms, Sudden Death's buff " + (p.Auras().HasAura(kSuddenDeathBuff) ? "on him" : "not on him"));
             }
 
             /// The Item - Warrior T10 Melee 4P Bonus (70847) put on him by call, he its caster, its first effect's
@@ -362,13 +362,13 @@ namespace Harness
             void PutT10Piece(Player& p)
             {
                 PutAura(&p, kT10Piece, &p);
-                Aura* const piece = p.GetAura(kT10Piece, EFFECT_INDEX_0);
+                Aura* const piece = p.Auras().GetAura(kT10Piece, EFFECT_INDEX_0);
                 int32 const held = piece ? piece->GetModifier()->m_amount : -1;
                 if (piece)
                 {
                     piece->GetModifier()->m_amount = 100;
                 }
-                p.RemoveAurasDueToSpell(kExtraCharge);
+                p.Auras().RemoveAurasDueToSpell(kExtraCharge);
                 m_rec.Note("the T10 piece put on him by call, its chance " + std::to_string(held) + " made 100: " + HolderOf(&p, kT10Piece));
             }
 
@@ -385,11 +385,11 @@ namespace Harness
                     reads["charge"] = Holds(&p, kExtraCharge);
                     m_rec.Note("Sudden Death's buff " + std::string(reads["buff"] ? "on him" : "not on him") + ", Smash's cooldown " +
                                (reads["ended"] ? "ended" : "kept") + ", Extra Charge! " + (reads["charge"] ? "on him" : "not on him"));
-                    p.RemoveAurasDueToSpell(kSuddenDeathBuff);
-                    p.RemoveAurasDueToSpell(kExtraCharge);
+                    p.Auras().RemoveAurasDueToSpell(kSuddenDeathBuff);
+                    p.Auras().RemoveAurasDueToSpell(kExtraCharge);
                     if (k == 6)
                     {
-                        p.RemoveAurasDueToSpell(kBladestorm);
+                        p.Auras().RemoveAurasDueToSpell(kBladestorm);
                     }
                     ClearForced();
                 }

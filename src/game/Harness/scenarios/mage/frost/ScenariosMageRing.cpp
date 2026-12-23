@@ -256,13 +256,13 @@ namespace Harness
             {
                 m_read.frozenInMarker = Frozen(a);
                 m_rec.Note(std::string("A ") + (m_read.frozenInMarker ? "frozen" : "not frozen") +
-                           " inside the marker; " + U(kMarker) + (a && a->HasAura(kMarker) ? " held" : " not held"));
+                           " inside the marker; " + U(kMarker) + (a && a->Auras().HasAura(kMarker) ? " held" : " not held"));
             }
             else if (k == kAfterMarkerStep)
             {
                 m_read.refrozen = Frozen(a);
                 m_rec.Note(std::string("A ") + (m_read.refrozen ? "frozen" : "not frozen") + " after the marker; " +
-                           U(kMarker) + (a && a->HasAura(kMarker) ? " held" : " not held"));
+                           U(kMarker) + (a && a->Auras().HasAura(kMarker) ? " held" : " not held"));
             }
             else if (k == kSecondRingStep)
             {
@@ -425,7 +425,7 @@ namespace Harness
 
         static bool Frozen(Unit const* unit)
         {
-            return unit && unit->HasAura(kFreeze);
+            return unit && unit->Auras().HasAura(kFreeze);
         }
 
         /// The value the values part `values` of an update block sends for field `index`; -1 when its mask does not
@@ -539,18 +539,18 @@ namespace Harness
         /// W's 82691 put back on first when it does not hold it; true when W does not hold 82691 after the call.
         bool BreaksAfterHit(Player* p, Creature* w, SpellEntry const* hit, uint32 damage, uint32 absorb)
         {
-            if (!w->HasAura(kFreeze))
+            if (!w->Auras().HasAura(kFreeze))
             {
                 PutReadyAura(w, kFreeze, kAuraMs, p);
             }
-            if (SpellAuraHolder* freeze = w->GetSpellAuraHolder(kFreeze))
+            if (SpellAuraHolder* freeze = w->Auras().GetSpellAuraHolder(kFreeze))
             {
                 freeze->SetAuraDuration(freeze->GetAuraMaxDuration() - kAgeMs);
             }
-            p->ProcDamageAndSpell(w, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
+            p->Auras().ProcDamageAndSpell(w, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                   PROC_EX_NORMAL_HIT | (absorb ? uint32(PROC_EX_ABSORB) : 0u), damage, BASE_ATTACK,
                                   hit, absorb);
-            return !w->HasAura(kFreeze);
+            return !w->Auras().HasAura(kFreeze);
         }
 
         /// The damage calls at W (step 4): kProcHits small, kProcHits big, one absorbed whole, one reactive.
@@ -590,7 +590,7 @@ namespace Harness
                        std::to_string(m_read.bigBreaks) + " times; the absorbed one " +
                        (m_read.absorbedBreak ? "broke it" : "did not") + ", the reactive one " +
                        (m_read.reactiveBreak ? "broke it" : "did not") + "; W " +
-                       (w->HasAura(kRoot) ? "still rooted" : "no longer rooted"));
+                       (w->Auras().HasAura(kRoot) ? "still rooted" : "no longer rooted"));
         }
 
         /// What step k does besides the base's step, right after it acts: the Camels' auras and the first cast, W's
@@ -648,7 +648,7 @@ namespace Harness
                     m_rec.Note("the ring's create block shows him " + m_read.ownerView + ", F " + m_read.friendView +
                                ", P " + m_read.enemyView);
                 }
-                SpellAuraHolder const* freeze = pvp ? pvp->GetSpellAuraHolder(kFreeze) : NULL;
+                SpellAuraHolder const* freeze = pvp ? pvp->Auras().GetSpellAuraHolder(kFreeze) : NULL;
                 m_read.pvp = freeze ? freeze->GetAuraMaxDuration() : -1;
                 m_rec.Note("W moved into the band; " + U(rings.size()) + " ring(s) near him, flags " +
                            std::to_string(ring ? ring->GetUInt32Value(UNIT_FIELD_FLAGS) : 0) + ", display " +
@@ -658,7 +658,7 @@ namespace Harness
             else if (k == kDispelStep)
             {
                 Creature* a = Camel(kCamelA);
-                SpellAuraHolder const* marker = a ? a->GetSpellAuraHolder(kMarker) : NULL;
+                SpellAuraHolder const* marker = a ? a->Auras().GetSpellAuraHolder(kMarker) : NULL;
                 m_read.marker = marker ? marker->GetAuraMaxDuration() : -1;
                 m_rec.Note("A's " + U(kMarker) + " right after the dispel: " + std::to_string(m_read.marker) +
                            " ms; A " + (Frozen(a) ? "frozen" : "not frozen"));
@@ -675,9 +675,9 @@ namespace Harness
                     m_rec.Note("no second player for Deep Freeze");
                     return;
                 }
-                const bool frozen = pvp->HasAuraState(AURA_STATE_FROZEN);
+                const bool frozen = pvp->Auras().HasAuraState(AURA_STATE_FROZEN);
                 p->CastSpell(pvp, kDeepFreeze, true);
-                SpellAuraHolder const* deepFreeze = pvp->GetSpellAuraHolder(kDeepFreeze);
+                SpellAuraHolder const* deepFreeze = pvp->Auras().GetSpellAuraHolder(kDeepFreeze);
                 m_read.deepFreeze = deepFreeze ? deepFreeze->GetAuraMaxDuration() : -1;
                 m_rec.Note(std::string("P ") + (frozen ? "frozen" : "not frozen") + "; he casts " + U(kDeepFreeze) +
                            " at P, triggered: " + std::to_string(m_read.deepFreeze) + " ms");

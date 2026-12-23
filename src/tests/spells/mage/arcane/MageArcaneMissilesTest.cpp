@@ -135,14 +135,14 @@ TEST(MageScripts_ArcaneMissilesAurastateFollowsArcaneMissilesBuff)
         AuraRemoveContext neither(mage, &mage, SpellRow(buffRow, 79683), AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(79683, neither).IsContinue());
     }
-    CHECK(!mage.HasAura(79808));
+    CHECK(!mage.Auras().HasAura(79808));
     HolderStorage buffStorage;
     HolderStorage aurastateStorage;
     mage.HoldAura(79683, EmptyHolder(buffStorage));
     CHECK(sSpellStore.LookupEntry(79808) == NULL);
     AuraApplyContext withoutAurastate(mage, &mage, SpellRow(buffRow, 79683), AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(79683, withoutAurastate).IsContinue());
-    CHECK(!mage.HasAura(79808));
+    CHECK(!mage.Auras().HasAura(79808));
     mage.HoldAura(79808, EmptyHolder(aurastateStorage));
     AuraApplyContext both(mage, &mage, SpellRow(buffRow, 79683), AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(79683, both).IsContinue());
@@ -151,8 +151,8 @@ TEST(MageScripts_ArcaneMissilesAurastateFollowsArcaneMissilesBuff)
         AuraRemoveContext stillHeld(mage, &mage, SpellRow(buffRow, 79683), AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(79683, stillHeld).IsContinue());
     }
-    CHECK(mage.HasAura(79683));
-    CHECK(mage.HasAura(79808));
+    CHECK(mage.Auras().HasAura(79683));
+    CHECK(mage.Auras().HasAura(79808));
 
     // The channel's script acts only for its holder on the mage himself: its holder on the target, or one whose caster
     // cannot be found, takes nothing off the unit it is on.
@@ -164,7 +164,7 @@ TEST(MageScripts_ArcaneMissilesAurastateFollowsArcaneMissilesBuff)
     CHECK(registry.Dispatch<AuraApplyHook>(5143, onTarget).IsContinue());
     AuraApplyContext noCaster(target, NULL, SpellRow(channelRow, 5143), AuraHandle(holder), true);
     CHECK(registry.Dispatch<AuraApplyHook>(5143, noCaster).IsContinue());
-    CHECK(target.HasAura(79683));
+    CHECK(target.Auras().HasAura(79683));
 }
 
 TEST(MageScripts_ArcaneMissilesAimAtTheUnitTheChannelStartedOn)

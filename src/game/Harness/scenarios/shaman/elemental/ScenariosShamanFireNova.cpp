@@ -144,7 +144,7 @@ namespace Harness
                 std::string held;
                 for (size_t c = 0; c < kCamels; ++c)
                 {
-                    int64 const holds = camels[c]->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
+                    int64 const holds = camels[c]->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
                     held += (c ? "/" : "") + U(uint32(holds));
                 }
                 SpellEntry const* nova = sSpellStore.LookupEntry(kFireNovaWave);

@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/elemental/FireNova.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -83,7 +84,7 @@ uint32 Shaman::RegisterFireNova(SpellHandlerRegistry& registry)
 
 void Shaman::KeepFlameShocked(std::list<Unit*>& targets, ObjectGuid const& shaman)
 {
-    targets.remove_if([&shaman](Unit const* unit) { return !unit || !unit->GetSpellAuraHolder(FLAME_SHOCK, shaman); });
+    targets.remove_if([&shaman](Unit const* unit) { return !unit || !unit->Auras().GetSpellAuraHolder(FLAME_SHOCK, shaman); });
 }
 
 void Shaman::DropEmitter(std::list<Unit*>& targets, Unit const* emitter)

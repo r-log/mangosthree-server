@@ -127,7 +127,7 @@ TEST(ShamanItemSpells_TheTicksAreTheScriptsEvenForAUnitWithNothingToChange)
     // He has no totem down: 38443's tick takes 38437 off (there is none to take) and ends the tick.
     PeriodicTickContext mastery(wearer, &wearer, masterySet, EFFECT_INDEX_0, AuraHandle(holder), amount, true);
     CHECK(game.Dispatch<PeriodicTickHook>(TOTEMIC_MASTERY_SET, mastery).IsReturn());
-    CHECK_EQ(wearer.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(wearer.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }
 
 TEST(ShamanItemSpells_AStormstrikeGivesTheBuffOnlyToAHolderOfTheSetBonus)
@@ -142,7 +142,7 @@ TEST(ShamanItemSpells_AStormstrikeGivesTheBuffOnlyToAHolderOfTheSetBonus)
     shaman.Be(50249, 3);
     AfterCastContext cast(shaman, stormstrike, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AfterCastHook>(STORMSTRIKE, cast).IsContinue());
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(ShamanItemSpells_TotemicPowerGivesEachClassItsBuff)
@@ -228,5 +228,5 @@ TEST(ShamanItemSpells_TheProcRowsRefuseWhatTheirAurasDoNotTake)
     // outside its three.
     CHECK(Failed(DispatchProc(registry, owner, 23572, &other, 172, 0)));
     CHECK(Failed(DispatchProc(registry, owner, 40463, &other, 172, 0)));
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 }

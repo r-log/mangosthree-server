@@ -157,9 +157,9 @@ namespace Harness
                     reads["read"] = 1;
                     if (InProcPhase(k) || InAbsorbPhase(k))
                     {
-                        SpellAuraHolder* holder = p->GetSpellAuraHolder(kBuff);
+                        SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kBuff);
                         reads["stk"] = holder ? int64(holder->GetStackAmount()) : 0;
-                        p->RemoveAurasDueToSpell(kBuff);
+                        p->Auras().RemoveAurasDueToSpell(kBuff);
                     }
                     if (InAbsorbPhase(k))
                     {
@@ -214,16 +214,16 @@ namespace Harness
                     if (k == kBoltFiveFirst)
                     {
                         PutAura(p, kBuff, p);
-                        if (SpellAuraHolder* holder = p->GetSpellAuraHolder(kBuff))
+                        if (SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kBuff))
                         {
                             holder->ModStackAmount(4);
                         }
                     }
                     else
                     {
-                        p->RemoveAurasDueToSpell(kBuff);
+                        p->Auras().RemoveAurasDueToSpell(kBuff);
                     }
-                    SpellAuraHolder* put = p->GetSpellAuraHolder(kBuff);
+                    SpellAuraHolder* put = p->Auras().GetSpellAuraHolder(kBuff);
                     reads["stacks"] = put ? int64(put->GetStackAmount()) : 0;
                     // his auto-attack stopped: a swing of his own at a timer of 0 would set it before the bolt lands
                     p->AttackStop();
@@ -240,7 +240,7 @@ namespace Harness
                 if (k == kAbsorbStage)
                 {
                     PutAura(camel, kAbsorb, camel);
-                    if (Aura* absorb = camel->GetAura(kAbsorb, EFFECT_INDEX_0))
+                    if (Aura* absorb = camel->Auras().GetAura(kAbsorb, EFFECT_INDEX_0))
                     {
                         absorb->GetModifier()->m_amount = kAbsorbAmount;
                     }

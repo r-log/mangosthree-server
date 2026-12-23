@@ -41,6 +41,8 @@
 #include "data/world/DisableMgr.h"
 #include "Time/GameTime.h"
 #include "State.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellAuraDefines.h"
 
 #include <cmath>
 
@@ -85,6 +87,12 @@ void Player::SetLevitate(bool enable)
 void Player::SetCanFly(bool enable)
 {
     SendEmissions(m_motion->Apply(Motion::FlagChange(Motion::ChangeType::CanFly, enable), GameTime::GetGameTimeMS()));
+}
+
+/// Whether an aura lets him fly: a flying mount's or a fly aura.
+bool Player::IsFreeFlying() const
+{
+    return Auras().HasAuraType(SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED) || Auras().HasAuraType(SPELL_AURA_FLY);
 }
 
 /**

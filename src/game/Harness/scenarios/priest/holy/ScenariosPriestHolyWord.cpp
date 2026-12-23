@@ -140,7 +140,7 @@ namespace Harness
                         reads["value"] = DataValueOf(kSerenity, EFFECT_INDEX_1);
                         note += "; his " + U(kSerenity) + " on the Camel (" + HolderOf(target, kSerenity) +
                                 "): Flash Heal +" + Shown(reads["flash"]) + ", Smite +" + Shown(reads["smite"]);
-                        target->RemoveAurasDueToSpell(kSerenity);
+                        target->Auras().RemoveAurasDueToSpell(kSerenity);
                         break;
                     default:
                         if (other)
@@ -148,11 +148,11 @@ namespace Harness
                             PutAura(target, kSerenity, other);
                         }
                         reads["otherHeld"] =
-                            other && target->GetSpellAuraHolder(kSerenity, other->GetObjectGuid()) ? 1 : 0;
+                            other && target->Auras().GetSpellAuraHolder(kSerenity, other->GetObjectGuid()) ? 1 : 0;
                         reads["flash"] = CritBonusOf(p, target, kFlashHeal, HEAL);
                         note += "; the other priest's " + U(kSerenity) + " on the Camel (" +
                                 HolderOf(target, kSerenity) + "): Flash Heal +" + Shown(reads["flash"]);
-                        target->RemoveAurasDueToSpell(kSerenity);
+                        target->Auras().RemoveAurasDueToSpell(kSerenity);
                         break;
                 }
                 m_rec.Note(note);
@@ -272,7 +272,7 @@ namespace Harness
 
             void AfterStage(Player& p) override
             {
-                if (!p.HasAura(kRevelations))
+                if (!p.Auras().HasAura(kRevelations))
                 {
                     PutAura(&p, kRevelations);
                 }
@@ -390,14 +390,14 @@ namespace Harness
                     case kSerenityStep:
                         reads["echoLater"] = EchoOn(p, friends[kOutside]);
                         m_rec.Note("his " + U(kEchoHeal) + " on friend 4: " + Shown(reads["echoLater"]));
-                        p->RemoveAurasDueToSpell(kSanctuaryState);
+                        p->Auras().RemoveAurasDueToSpell(kSanctuaryState);
                         PutAura(p, kSerenityState);
-                        reads["state"] = p->HasAura(kSerenityState) && !p->HasAura(kSanctuaryState) ? 1 : 0;
+                        reads["state"] = p->Auras().HasAura(kSerenityState) && !p->Auras().HasAura(kSanctuaryState) ? 1 : 0;
                         reads["critBefore"] = CritBonusOf(p, friends[kFirstInside], kFlashHeal, HEAL);
                         reads["critData"] = DataValue(kSerenityWord, EFFECT_INDEX_1);
                         reads["cast"] = CastWordAt(p, kSerenityWord, friends[kFirstInside], k, false) ? 1 : 0;
                         reads["critAfter"] = CritBonusOf(p, friends[kFirstInside], kFlashHeal, HEAL);
-                        reads["held"] = friends[kFirstInside]->GetSpellAuraHolder(kSerenityWord, p->GetObjectGuid())
+                        reads["held"] = friends[kFirstInside]->Auras().GetSpellAuraHolder(kSerenityWord, p->GetObjectGuid())
                                             ? 1 : 0;
                         m_rec.Note("Chakra: Sanctuary taken off him and Chakra: Serenity put on him; the crit chance of "
                                    "his Flash Heal at friend 1 above his sheet: " + Shown(reads["critBefore"]) +
@@ -413,8 +413,8 @@ namespace Harness
                                                     p->Where().Z(), uint8(k + 1)) ? 1 : 0;
                         break;
                     case kNoRevelationsStep:
-                        p->RemoveAurasDueToSpell(kRevelations);
-                        reads["revelations"] = p->HasAura(kRevelations) ? 1 : 0;
+                        p->Auras().RemoveAurasDueToSpell(kRevelations);
+                        reads["revelations"] = p->Auras().HasAura(kRevelations) ? 1 : 0;
                         m_rec.Note("Revelations taken off him by call: " +
                                    std::string(reads["revelations"] ? "still held" : "not held"));
                         reads["cast"] = CastWordAt(p, kSerenityWord, friends[kFirstInside], k, true) ? 1 : 0;
@@ -668,8 +668,8 @@ namespace Harness
                 reads["period"] = tick ? int64(tick->EffectAuraPeriod) : kNone;
                 reads["radius"] = area ? int64(Yards(area) * 100.0f + 0.5f) : kNone;
                 reads["healRadius"] = healed ? int64(Yards(healed) * 100.0f + 0.5f) : kNone;
-                reads["revelations"] = p->HasAura(kRevelations) ? 1 : 0;
-                reads["state"] = p->HasAura(kSanctuaryState) ? 1 : 0;
+                reads["revelations"] = p->Auras().HasAura(kRevelations) ? 1 : 0;
+                reads["state"] = p->Auras().HasAura(kSanctuaryState) ? 1 : 0;
                 m_rec.Note(U(kSanctuaryWord) + ": " + Shown(reads["duration"]) + " ms, a tick every " +
                            Shown(reads["period"]) + " ms, area radius " + Hundredths(reads["radius"]) + " yards; " +
                            U(kSanctuaryHeal) + "'s radius " + Hundredths(reads["healRadius"]) + " yards; Revelations on " +
@@ -728,7 +728,7 @@ namespace Harness
             /// 1 when `friendPlayer` holds `p`'s Echo of Light heal over time (77489), else 0.
             static int64 EchoOn(Player* p, Player* friendPlayer)
             {
-                return friendPlayer->GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0;
+                return friendPlayer->Auras().GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0;
             }
 
             /// Whether each friend holds his Echo, kept as `<name>0` to `<name>3`; noted.

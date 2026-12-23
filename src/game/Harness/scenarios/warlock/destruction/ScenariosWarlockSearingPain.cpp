@@ -111,7 +111,7 @@ namespace Harness
                 // what the casts before this step left on him
                 reads["soulburn"] = Holds(p, kSoulburn);
                 reads["dummy"] = Holds(p, kSoulburnDummy);
-                SpellAuraHolder* buff = p->GetSpellAuraHolder(kSoulburnSearingPain);
+                SpellAuraHolder* buff = p->Auras().GetSpellAuraHolder(kSoulburnSearingPain);
                 reads["buff"] = buff ? 1 : 0;
                 reads["buffWhole"] = buff ? int64(buff->GetAuraMaxDuration()) : -1;
                 m_rec.Note("his Soulburn (" + U(kSoulburn) + ") " + HolderOf(p, kSoulburn) + ", its dummy (" + U(kSoulburnDummy) + ") " + HolderOf(p, kSoulburnDummy) +

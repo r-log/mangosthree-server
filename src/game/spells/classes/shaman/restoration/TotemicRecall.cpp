@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/restoration/TotemicRecall.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
@@ -48,7 +49,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 glyphAmount = 0;
-        if (SpellAuraHolder* glyph = ctx.caster.GetSpellAuraHolder(GLYPH_OF_TOTEMIC_RECALL))
+        if (SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_TOTEMIC_RECALL))
         {
             glyphAmount = AuraHandle(*glyph).Amount(EFFECT_INDEX_0);
         }

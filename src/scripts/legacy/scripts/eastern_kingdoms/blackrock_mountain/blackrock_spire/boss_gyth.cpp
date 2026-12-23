@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackrock_spire.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -152,7 +153,7 @@ struct boss_gyth : public CreatureScript
             {
                 if (DoCastSpellIfCan(m_creature, SPELL_SUMMON_REND) == CAST_OK)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_REND_MOUNTS);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_REND_MOUNTS);
                     m_bSummonedRend = true;
                 }
             }

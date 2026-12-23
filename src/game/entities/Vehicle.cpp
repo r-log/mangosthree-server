@@ -54,6 +54,8 @@
 #include "social/Group.h"
 #include "entities/WorldObjectNotices.h"
 #include "CharmInfo.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 uint32 VehicleMoveFlags2(VehicleEntry const& entry)
 {
@@ -114,7 +116,7 @@ VehicleInfo::VehicleInfo(Unit* owner, VehicleEntry const* vehicleEntry, uint32 o
 
 VehicleInfo::~VehicleInfo()
 {
-    ((Unit*)m_owner)->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+    ((Unit*)m_owner)->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
 
     RemoveAccessoriesFromMap();                             // Remove accessories (for example required with player vehicles)
 }

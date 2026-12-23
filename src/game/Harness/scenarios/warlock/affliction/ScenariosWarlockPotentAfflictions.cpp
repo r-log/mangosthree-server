@@ -120,17 +120,17 @@ namespace Harness
                 }
                 else if (k == 1)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     PutAura(p, kMastery, p);
                     m_rec.Note("Corruption taken off the Camel; Potent Afflictions (" + U(kMastery) + ") put on him by call: " + HolderOf(p, kMastery));
                 }
                 else if (k == 2)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     p->ApplyRatingMod(CR_MASTERY, kRating, true);
                     m_rec.Note(U(uint32(kRating)) + " mastery rating added by call");
-                    camel->RemoveAurasDueToSpell(kCorruption);
-                    p->RemoveAurasDueToSpell(kMastery);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
+                    p->Auras().RemoveAurasDueToSpell(kMastery);
                     PutAura(p, kMastery, p);
                     m_rec.Note("Potent Afflictions put on him again, so that its holder is made at the new mastery: " + HolderOf(p, kMastery));
                 }

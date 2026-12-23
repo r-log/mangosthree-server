@@ -33,6 +33,7 @@
 #include "entities/GameObject.h"
 #include "BattleGroundMgr.h"
 #include "data/Language.h"
+#include "entities/unit/UnitAuras.h"
 
 BattleGroundEY::BattleGroundEY(): m_flagState(), m_towersAlliance(0), m_towersHorde(0), m_honorTicks(0), m_flagRespawnTimer(0), m_resourceUpdateTimer(0), m_felReaverFlagTimer(0)
 {
@@ -466,7 +467,7 @@ void BattleGroundEY::EventPlayerDroppedFlag(Player* source)
     }
 
     ClearFlagCarrier();
-    source->RemoveAurasDueToSpell(EY_NETHERSTORM_FLAG_SPELL);
+    source->Auras().RemoveAurasDueToSpell(EY_NETHERSTORM_FLAG_SPELL);
     m_flagState = EY_FLAG_STATE_ON_GROUND;
     m_flagRespawnTimer = EY_FLAG_RESPAWN_TIME;
     source->CastSpell(source, SPELL_RECENTLY_DROPPED_FLAG, true);
@@ -517,7 +518,7 @@ void BattleGroundEY::EventPlayerClickedOnFlag(Player* source, GameObject* target
     SetFlagCarrier(source->GetObjectGuid());
     // get flag aura on player
     source->CastSpell(source, EY_NETHERSTORM_FLAG_SPELL, true);
-    source->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
+    source->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
 
     if (source->GetTeam() == ALLIANCE)
     {
@@ -541,8 +542,8 @@ void BattleGroundEY::EventPlayerCapturedFlag(Player* source, EYNodes node)
     m_flagState = EY_FLAG_STATE_WAIT_RESPAWN;
     m_flagRespawnTimer = EY_FLAG_RESPAWN_TIME;
 
-    source->RemoveAurasDueToSpell(EY_NETHERSTORM_FLAG_SPELL);
-    source->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
+    source->Auras().RemoveAurasDueToSpell(EY_NETHERSTORM_FLAG_SPELL);
+    source->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
 
     if (source->GetTeam() == ALLIANCE)
     {

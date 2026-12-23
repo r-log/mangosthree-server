@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -224,7 +225,7 @@ struct boss_fathomlord_karathress : public CreatureScript
                 }
 
                 // yell if we now have the aura
-                if (m_creature->HasAura(SPELL_BLESSING_OF_THE_TIDES))
+                if (m_creature->Auras().HasAura(SPELL_BLESSING_OF_THE_TIDES))
                 {
                     DoScriptText(SAY_GAIN_BLESSING, m_creature);
                 }

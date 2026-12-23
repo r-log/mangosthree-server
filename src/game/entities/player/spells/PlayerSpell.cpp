@@ -487,7 +487,7 @@ bool Player::IsNeedCastPassiveLikeSpellAtLearn(SpellEntry const* spellInfo) cons
 
     // Check CasterAuraStates
     SpellAuraRestrictionsEntry const* auraRestrictions = spellInfo->GetSpellAuraRestrictions();
-    return need_cast && (!auraRestrictions || !auraRestrictions->CasterAuraState || HasAuraState(AuraState(auraRestrictions->CasterAuraState)));
+    return need_cast && (!auraRestrictions || !auraRestrictions->CasterAuraState || Auras().HasAuraState(AuraState(auraRestrictions->CasterAuraState)));
 }
 
 /**
@@ -616,13 +616,13 @@ void Player::removeSpell(uint32 spell_id, bool disabled, bool learn_low_rank, bo
         }
     }
 
-    RemoveAurasDueToSpell(spell_id);
+    Auras().RemoveAurasDueToSpell(spell_id);
 
     // remove pet auras
     for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
         if (PetAura const* petSpell = sSpellMgr.GetPetAura(spell_id, SpellEffectIndex(i)))
         {
-            RemovePetAura(petSpell);
+            Auras().RemovePetAura(petSpell);
         }
 
     TalentSpellPos const* talentPos = GetTalentSpellPos(spell_id);
@@ -793,7 +793,7 @@ void Player::removeSpell(uint32 spell_id, bool disabled, bool learn_low_rank, bo
         {
             SetCanTitanGrip(false);
             // Remove Titan's Grip damage penalty now
-            RemoveAurasDueToSpell(49152);
+            Auras().RemoveAurasDueToSpell(49152);
         }
     }
 

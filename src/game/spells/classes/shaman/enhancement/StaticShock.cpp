@@ -30,6 +30,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -46,7 +47,7 @@ namespace
     {
         for (uint32 rank : STATIC_SHOCK_RANKS)
         {
-            if (caster.HasAura(rank))
+            if (caster.Auras().HasAura(rank))
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(rank);
                 return spell ? int32(spell->GetProcChance()) : 0;
@@ -92,7 +93,7 @@ void Shaman::StaticShockOnHit(AfterHitContext& ctx, uint32 rolls)
         return;
     }
     int32 const chance = HeldChance(ctx.caster);
-    if (chance <= 0 || !ctx.caster.HasAura(LIGHTNING_SHIELD))
+    if (chance <= 0 || !ctx.caster.Auras().HasAura(LIGHTNING_SHIELD))
     {
         return;
     }

@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/Shadowburn.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -68,7 +69,7 @@ namespace
     /// (the cast started it before its hit, and the client is told) and starts its own.
     SpellHandlerOutcome<void> ShadowburnHit(AfterHitContext& ctx)
     {
-        if (!ctx.heal && Warlock::ShadowburnResets(ctx.target.IsAlive(), ctx.caster.HasAura(GLYPH_OF_SHADOWBURN),
+        if (!ctx.heal && Warlock::ShadowburnResets(ctx.target.IsAlive(), ctx.caster.Auras().HasAura(GLYPH_OF_SHADOWBURN),
                                                    ctx.OnCooldown(GLYPH_OF_SHADOWBURN)))
         {
             ctx.caster.RemoveSpellCooldown(SHADOWBURN, true);

@@ -134,7 +134,7 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
         return;
     }
 
-    RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MELEE_ATTACK);
+    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MELEE_ATTACK);
 
     // attack can be redirected to another target
     pVictim = SelectMagnetTarget(pVictim);
@@ -154,7 +154,7 @@ void Unit::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bool ext
     }
     // Send log damage message to client
     SendAttackStateUpdate(&damageInfo);
-    ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
+    Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
                        damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
     if (damageInfo.hitOutCome != MELEE_HIT_EVADE && damageInfo.hitOutCome != MELEE_HIT_MISS &&
         damageInfo.hitOutCome != MELEE_HIT_DODGE && damageInfo.hitOutCome != MELEE_HIT_PARRY)
@@ -327,7 +327,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
         dodge_chance = Combat::AvoidanceRollChance(dodge_chance, dodgeSkillBonus, GetMeleeRollExpertiseReduction(attType));
 
         // Modify dodge chance by attacker SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
-        dodge_chance += GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
+        dodge_chance += Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
 
         tmp = dodge_chance;
         if (canDodge                                        // check if unit _can_ dodge
@@ -341,7 +341,7 @@ MeleeHitOutcome Unit::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponAttackT
 
     // parry chances
     // check if attack comes from behind, nobody can parry or block if attacker is behind if not have
-    if (!from_behind || pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
+    if (!from_behind || pVictim->Auras().HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
     {
         if (parry_chance > 0 && pVictim->MayParry())
         {
@@ -632,7 +632,7 @@ bool Unit::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, WeaponAtt
  */
 int32 Unit::GetMeleeRollExpertiseReduction(WeaponAttackType /*attType*/) const
 {
-    return GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
+    return Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
 }
 
 /**
@@ -643,7 +643,7 @@ int32 Unit::GetMeleeRollExpertiseReduction(WeaponAttackType /*attType*/) const
  */
 int32 Unit::GetMeleeSpellExpertiseReduction(WeaponAttackType /*attType*/) const
 {
-    return GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
+    return Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25 + Combat::OwnerShareOf(*this).expertise;
 }
 
 // Melee based spells can be miss, parry or dodge on this step
@@ -672,11 +672,11 @@ float Unit::MeleeSpellMissChance(Unit* pVictim, WeaponAttackType attType, int32 
     // Hit chance depends from victim auras
     if (attType == RANGED_ATTACK)
     {
-        hitChance += pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE);
+        hitChance += pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE);
     }
     else
     {
-        hitChance += pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE);
+        hitChance += pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE);
     }
 
     // Spellmod from SPELLMOD_RESIST_MISS_CHANCE
@@ -777,7 +777,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         int32 effect_mech = GetEffectMechanic(spell, SpellEffectIndex(eff));
         if (effect_mech)
         {
-            int32 temp = pVictim->GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, effect_mech);
+            int32 temp = pVictim->Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, effect_mech);
             if (resist_mech < temp * 100)
             {
                 resist_mech = temp * 100;
@@ -806,9 +806,9 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     if (attType == RANGED_ATTACK)
     {
         // only if in front or special ability
-        if (!from_behind || pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
+        if (!from_behind || pVictim->Auras().HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
         {
-            int32 deflect_chance = pVictim->GetTotalAuraModifier(SPELL_AURA_DEFLECT_SPELLS) * 100;
+            int32 deflect_chance = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_DEFLECT_SPELLS) * 100;
 
             // if (from_behind) -- only 100% currently and not 100% sure way value apply
             //    deflect_chance = int32(deflect_chance * (pVictim->GetTotalAuraMultiplier(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT) - 1);
@@ -831,7 +831,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
             canDodge = false;
         }
         // Can`t parry without special ability
-        if (!pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
+        if (!pVictim->Auras().HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT))
         {
             canParry = false;
         }
@@ -841,8 +841,8 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         canParry = false;
     }
     // Ignore combat result aura
-    AuraList const& ignore = GetAurasByType(SPELL_AURA_IGNORE_COMBAT_RESULT);
-    for (AuraList::const_iterator i = ignore.begin(); i != ignore.end(); ++i)
+    UnitAuras::AuraList const& ignore = Auras().GetAurasByType(SPELL_AURA_IGNORE_COMBAT_RESULT);
+    for (UnitAuras::AuraList::const_iterator i = ignore.begin(); i != ignore.end(); ++i)
     {
         if (!(*i)->isAffectedOnSpell(spell))
         {
@@ -865,7 +865,7 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         int32 dodgeChance = Combat::AvoidanceRollChance(int32(pVictim->GetUnitDodgeChance() * 100.0f), dodgeSkillBonus,
                                                         GetMeleeSpellExpertiseReduction(attType));
         // Reduce enemy dodge chance by SPELL_AURA_MOD_COMBAT_RESULT_CHANCE
-        dodgeChance += GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
+        dodgeChance += Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, VICTIMSTATE_DODGE) * 100;
         if (dodgeChance < 0)
         {
             dodgeChance = 0;
@@ -948,7 +948,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         modOwner->ApplySpellMod(spell->ID, SPELLMOD_RESIST_MISS_CHANCE, modHitChance);
     }
     // Chance hit from victim SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE auras
-    modHitChance += pVictim->GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, schoolMask);
+    modHitChance += pVictim->Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, schoolMask);
 
     // The resist roll's chance (hundredths of a percent): the victim's mechanic resistance (the largest of the
     // spell's effect mechanics) and, for a dispel spell, its dispel resistance
@@ -958,7 +958,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
         int32 effect_mech = GetEffectMechanic(spell, SpellEffectIndex(eff));
         if (effect_mech)
         {
-            int32 temp = pVictim->GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, effect_mech);
+            int32 temp = pVictim->Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, effect_mech);
             if (resistChance < temp * 100)
             {
                 resistChance = temp * 100;
@@ -967,7 +967,7 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     }
     if (IsDispelSpell(spell))
     {
-        resistChance += pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_DISPEL_RESIST) * 100;
+        resistChance += pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DISPEL_RESIST) * 100;
     }
 
     int32 HitChance = modHitChance * 100;
@@ -1013,9 +1013,9 @@ SpellMissInfo Unit::MagicSpellHitResult(Unit* pVictim, SpellEntry const* spell)
     bool from_behind = !pVictim->Where().HasInArc(this->Where(), M_PI_F);
 
     // cast by caster in front of victim or behind with special ability
-    if (!forcedHit && (!from_behind || pVictim->HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT)))
+    if (!forcedHit && (!from_behind || pVictim->Auras().HasAuraType(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT)))
     {
-        int32 deflect_chance = pVictim->GetTotalAuraModifier(SPELL_AURA_DEFLECT_SPELLS) * 100;
+        int32 deflect_chance = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_DEFLECT_SPELLS) * 100;
 
         // if (from_behind) -- only 100% currently and not 100% sure way value apply
         //    deflect_chance = int32(deflect_chance * (pVictim->GetTotalAuraMultiplier(SPELL_AURA_MOD_PARRY_FROM_BEHIND_PERCENT)) - 1);
@@ -1097,7 +1097,7 @@ SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool 
     }
 
     // Check for immune (use charges)
-    if (pVictim->IsImmunedToDamage(GetSpellSchoolMask(spell)) && !spell->HasAttribute(SPELL_ATTR_UNAFFECTED_BY_INVULNERABILITY))
+    if (pVictim->Auras().IsImmunedToDamage(GetSpellSchoolMask(spell)) && !spell->HasAttribute(SPELL_ATTR_UNAFFECTED_BY_INVULNERABILITY))
     {
         return SPELL_MISS_IMMUNE;
     }
@@ -1105,9 +1105,9 @@ SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool 
     // Try victim reflect spell
     if (CanReflect)
     {
-        int32 reflectchance = pVictim->GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS);
-        Unit::AuraList const& mReflectSpellsSchool = pVictim->GetAurasByType(SPELL_AURA_REFLECT_SPELLS_SCHOOL);
-        for (Unit::AuraList::const_iterator i = mReflectSpellsSchool.begin(); i != mReflectSpellsSchool.end(); ++i)
+        int32 reflectchance = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS);
+        UnitAuras::AuraList const& mReflectSpellsSchool = pVictim->Auras().GetAurasByType(SPELL_AURA_REFLECT_SPELLS_SCHOOL);
+        for (UnitAuras::AuraList::const_iterator i = mReflectSpellsSchool.begin(); i != mReflectSpellsSchool.end(); ++i)
             if ((*i)->GetModifier()->m_miscvalue & GetSpellSchoolMask(spell))
             {
                 reflectchance += (*i)->GetModifier()->m_amount;
@@ -1115,7 +1115,7 @@ SpellMissInfo Unit::SpellHitResult(Unit* pVictim, SpellEntry const* spell, bool 
         if (reflectchance > 0 && roll_chance_i(reflectchance))
         {
             // Start triggers for remove charges if need (trigger only for victim, and mark as active spell)
-            ProcDamageAndSpell(pVictim, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_REFLECT, 1, BASE_ATTACK, spell);
+            Auras().ProcDamageAndSpell(pVictim, PROC_FLAG_NONE, PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_REFLECT, 1, BASE_ATTACK, spell);
             return SPELL_MISS_REFLECT;
         }
     }
@@ -1182,11 +1182,11 @@ float Unit::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attType) c
         // would double the work on every swing.
         if (attType == RANGED_ATTACK)
         {
-            victimRangedHitChanceMod = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE);
+            victimRangedHitChanceMod = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE);
         }
         else
         {
-            victimMeleeHitChanceMod = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE);
+            victimMeleeHitChanceMod = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE);
         }
     }
 
@@ -1222,7 +1222,7 @@ float Unit::GetUnitDodgeChance() const
             isTotem = IsTotem();
             if (!isTotem)
             {
-                dodgeAuraMod = GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
+                dodgeAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
             }
         }
     }
@@ -1273,7 +1273,7 @@ float Unit::GetUnitParryChance() const
             creatureType = GetCreatureType();
             if (creatureType == CREATURE_TYPE_HUMANOID)
             {
-                parryAuraMod = GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
+                parryAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
             }
         }
     }
@@ -1324,7 +1324,7 @@ float Unit::GetUnitBlockChance() const
             isTotem = IsTotem();
             if (!isTotem)
             {
-                blockAuraMod = GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
+                blockAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
             }
         }
     }
@@ -1358,7 +1358,7 @@ float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVict
     else
     {
         // a player's all-crit aura is in the crit fields above; a creature's sits in its auras
-        critAuraMod = GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PERCENT) + GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
+        critAuraMod = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PERCENT) + Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
     }
 
     // Each arm below walks one aura list, as the original does.
@@ -1366,15 +1366,15 @@ float Unit::GetUnitCriticalChance(WeaponAttackType attackType, const Unit* pVict
     int32 victimMeleeCritMod = 0;
     if (attackType == RANGED_ATTACK)
     {
-        victimRangedCritMod = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE);
+        victimRangedCritMod = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE);
     }
     else
     {
-        victimMeleeCritMod = pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE);
+        victimMeleeCritMod = pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE);
     }
 
     int32 const victimSpellAndWeaponCritMod =
-        pVictim->GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
+        pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
 
     return Combat::UnitCriticalChance(attackType, isPlayer, playerOffhandCrit, playerMainhandCrit,
                                       playerRangedCrit, critAuraMod, victimRangedCritMod,
@@ -1683,9 +1683,9 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
     }
 
     // remove SPELL_AURA_MOD_UNATTACKABLE at attack (in case non-interruptible spells stun aura applied also that not let attack)
-    if (HasAuraType(SPELL_AURA_MOD_UNATTACKABLE))
+    if (Auras().HasAuraType(SPELL_AURA_MOD_UNATTACKABLE))
     {
-        RemoveSpellsCausingAura(SPELL_AURA_MOD_UNATTACKABLE);
+        Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_UNATTACKABLE);
     }
 
     // in fighting already
@@ -1981,13 +1981,13 @@ void Unit::ClearAllReactives()
         m_reactiveTimer[i] = 0;
     }
 
-    if (HasAuraState(AURA_STATE_DEFENSE))
+    if (Auras().HasAuraState(AURA_STATE_DEFENSE))
     {
-        ModifyAuraState(AURA_STATE_DEFENSE, false);
+        Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
     }
-    if (getClass() == CLASS_HUNTER && HasAuraState(AURA_STATE_HUNTER_PARRY))
+    if (getClass() == CLASS_HUNTER && Auras().HasAuraState(AURA_STATE_HUNTER_PARRY))
     {
-        ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
+        Auras().ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
     }
 
     if (getClass() == CLASS_WARRIOR && GetTypeId() == TYPEID_PLAYER)
@@ -2019,15 +2019,15 @@ void Unit::UpdateReactives(uint32 p_time)
             switch (reactive)
             {
                 case REACTIVE_DEFENSE:
-                    if (HasAuraState(AURA_STATE_DEFENSE))
+                    if (Auras().HasAuraState(AURA_STATE_DEFENSE))
                     {
-                        ModifyAuraState(AURA_STATE_DEFENSE, false);
+                        Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
                     }
                     break;
                 case REACTIVE_HUNTER_PARRY:
-                    if (getClass() == CLASS_HUNTER && HasAuraState(AURA_STATE_HUNTER_PARRY))
+                    if (getClass() == CLASS_HUNTER && Auras().HasAuraState(AURA_STATE_HUNTER_PARRY))
                     {
-                        ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
+                        Auras().ModifyAuraState(AURA_STATE_HUNTER_PARRY, false);
                     }
                     break;
                 case REACTIVE_OVERPOWER:

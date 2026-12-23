@@ -128,7 +128,7 @@ namespace Harness
                         m_rec.Note("the Camel's stun from Throwdown: " + HolderOf(camel, kThrowdown) + ", maximum duration " +
                                    std::to_string(reads["stun"]) + " ms");
                         // the second cast: Defensive Stance, the stun off the Camel, rage and a plain hit again
-                        camel->RemoveAurasDueToSpell(kThrowdown);
+                        camel->Auras().RemoveAurasDueToSpell(kThrowdown);
                         bool const stance = EnterStance(*p, kDefensiveStance);
                         m_rec.Note(std::string("Defensive Stance ") + (stance ? "entered" : "not entered"));
                     }

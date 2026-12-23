@@ -49,7 +49,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -162,8 +162,8 @@ namespace
             /// update fields exist; this one was never in a world, so they go first.
             ~BareUnit()
             {
-                m_auras->ByType(SPELL_AURA_REFLECT_SPELLS).clear();
-                m_auras->ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).clear();
+                Auras().ByType(SPELL_AURA_REFLECT_SPELLS).clear();
+                Auras().ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -171,7 +171,7 @@ namespace
             /// Puts the aura on the unit's REFLECT_SPELLS list, where the reflect check reads it.
             void Carry(Aura* reflect)
             {
-                m_auras->ByType(SPELL_AURA_REFLECT_SPELLS).push_back(reflect);
+                Auras().ByType(SPELL_AURA_REFLECT_SPELLS).push_back(reflect);
             }
 
             /// Puts a mechanic resistance of 100 to `mechanic` on the unit.
@@ -180,7 +180,7 @@ namespace
                 Aura* aura = reinterpret_cast<Aura*>(s_mechanic.bytes);
                 aura->GetModifier()->m_amount = 100;
                 aura->GetModifier()->m_miscvalue = int32(mechanic);
-                m_auras->ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).push_back(aura);
+                Auras().ByType(SPELL_AURA_MOD_MECHANIC_RESISTANCE).push_back(aura);
             }
 
             /// Sets the unit's spell hit chance modifier (a bare unit starts at -100).
@@ -225,7 +225,7 @@ TEST(SpellHitResult_ASelfCastMeetsItsCastersReflectionFirst)
 {
     BareUnit unit;
     unit.Carry(ReflectEverything());
-    CHECK_EQ(unit.GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS), 100);
+    CHECK_EQ(unit.Auras().GetTotalAuraModifier(SPELL_AURA_REFLECT_SPELLS), 100);
     CHECK_EQ(Count(unit, SpellHitFor::Cast, SPELL_MISS_REFLECT, true), kCalls);
     CHECK_EQ(Count(unit, SpellHitFor::Cast, SPELL_MISS_NONE, false), kCalls);
 }
@@ -242,14 +242,14 @@ TEST(SpellHitResult_AReflectionStillRollsAgainstItsCaster)
 TEST(SpellHitResult_ASelfCastKeepsItsSchoolImmunity)
 {
     BareUnit unit;
-    unit.ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FIRE, true);
+    unit.Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FIRE, true);
     CHECK_EQ(Count(unit, SpellHitFor::Cast, SPELL_MISS_IMMUNE), kCalls);
 }
 
 TEST(SpellHitResult_ASelfCastKeepsItsDamageImmunity)
 {
     BareUnit unit;
-    unit.ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_FIRE, true);
+    unit.Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_FIRE, true);
     CHECK(!unit.IsImmuneToSpell(FireSpell(), true));
     CHECK_EQ(Count(unit, SpellHitFor::Cast, SPELL_MISS_IMMUNE), kCalls);
 }

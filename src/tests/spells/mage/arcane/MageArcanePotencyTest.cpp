@@ -153,7 +153,7 @@ TEST(MageScripts_ArcaneMissilesAndBlizzardTakeOneArcanePotencyChargeEachAsTheySt
         LaunchContext launch(none, SpellRow(row, spellId), 0);
         CHECK(registry.Dispatch<LaunchHook>(spellId, launch).IsContinue());
     }
-    CHECK(none.GetSpellAuraHolderMap().empty());
+    CHECK(none.Auras().GetSpellAuraHolderMap().empty());
 
     // The second rank's buff at its two charges, a holder made through its constructor on its row put into the spell
     // store. Arcane Missiles' launch takes one charge and casts 33713, which the test's spell store lacks, so nothing is
@@ -168,16 +168,16 @@ TEST(MageScripts_ArcaneMissilesAndBlizzardTakeOneArcanePotencyChargeEachAsTheySt
     mage.HoldAura(57531, *buff);
     LaunchContext missiles(mage, SpellRow(row, 5143), 0);
     CHECK(registry.Dispatch<LaunchHook>(5143, missiles).IsContinue());
-    CHECK(mage.GetSpellAuraHolder(57531) == buff);
+    CHECK(mage.Auras().GetSpellAuraHolder(57531) == buff);
     CHECK_EQ(buff->GetAuraCharges(), uint32(1));
-    CHECK(!mage.HasAura(33713));
+    CHECK(!mage.Auras().HasAura(33713));
     LaunchContext frostbolt(mage, SpellRow(row, 116), 0);
     CHECK(registry.Dispatch<LaunchHook>(116, frostbolt).IsMiss());
     CHECK_EQ(buff->GetAuraCharges(), uint32(1));
     LaunchContext blizzard(mage, SpellRow(row, 10), 0);
     CHECK(registry.Dispatch<LaunchHook>(10, blizzard).IsContinue());
-    CHECK(mage.GetSpellAuraHolder(57531) == NULL);
-    CHECK(mage.GetSpellAuraHolderMap().empty());
+    CHECK(mage.Auras().GetSpellAuraHolder(57531) == NULL);
+    CHECK(mage.Auras().GetSpellAuraHolderMap().empty());
     sSpellStore.SetEntry(57531, NULL);
     CHECK(sSpellStore.LookupEntry(57531) == NULL);
 

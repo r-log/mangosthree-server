@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/HealthFunnel.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -61,7 +62,7 @@ namespace
         uint32 const ranks[] = { IMPROVED_HEALTH_FUNNEL_RANK_2, IMPROVED_HEALTH_FUNNEL_RANK_1 };
         for (uint32 rank : ranks)
         {
-            if (SpellAuraHolder* holder = warlock.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = warlock.Auras().GetSpellAuraHolder(rank))
             {
                 return AuraHandle(*holder).Amount(COST_MODIFIER_EFFECT);
             }
@@ -102,8 +103,8 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         uint32 const cut = Warlock::ImprovedHealthFunnelAura(
-            ctx.caster->GetSpellAuraHolder(IMPROVED_HEALTH_FUNNEL_RANK_1) != NULL,
-            ctx.caster->GetSpellAuraHolder(IMPROVED_HEALTH_FUNNEL_RANK_2) != NULL);
+            ctx.caster->Auras().GetSpellAuraHolder(IMPROVED_HEALTH_FUNNEL_RANK_1) != NULL,
+            ctx.caster->Auras().GetSpellAuraHolder(IMPROVED_HEALTH_FUNNEL_RANK_2) != NULL);
         if (cut)
         {
             ctx.target.CastSpell(&ctx.target, cut, true, NULL, NULL, ctx.aura.CasterGuid(), &ctx.spell);

@@ -146,7 +146,7 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                p->RemoveAurasDueToSpell(kBuff);
+                p->Auras().RemoveAurasDueToSpell(kBuff);
                 p->SetHealth(p->GetMaxHealth() / 2);
                 if (k == 1)
                 {

@@ -429,7 +429,7 @@ namespace Harness
                 {
                     SealsOff(*p);
                     reads["seal"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
-                    camel->RemoveAurasDueToSpell(kCensure);
+                    camel->Auras().RemoveAurasDueToSpell(kCensure);
                     m_rec.Note("he enters Seal of Truth: " + std::string(Word(reads["seal"] != 0)) +
                                "; the main hand held to " + U(HoldWeaponDamage(*p)));
                     return;
@@ -438,7 +438,7 @@ namespace Harness
                 HoldWeaponDamage(*p);
                 if (IsStackStep(k))
                 {
-                    camel->RemoveAurasDueToSpell(kCensure);
+                    camel->Auras().RemoveAurasDueToSpell(kCensure);
                     for (uint32 swing = 0; swing < CountOf(k); ++swing)
                     {
                         WhiteHit(*p, *camel);

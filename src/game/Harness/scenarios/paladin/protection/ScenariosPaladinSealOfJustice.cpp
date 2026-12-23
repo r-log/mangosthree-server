@@ -147,7 +147,7 @@ namespace Harness
                 // Camel's own), then its health full and the under-20-percent state off
                 camel->SetMaxHealth(kCamelHealth);
                 camel->SetHealth(camel->GetMaxHealth());
-                camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+                camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 HoldWeaponDamage(*p);
                 reads["cast"] = 1;
                 switch (k)
@@ -168,7 +168,7 @@ namespace Harness
                         SetAttackPower(*p, kAttackPowerA, reads);
                         // under 20 percent of the raised maximum, the state set by call in the act of the cast
                         camel->SetHealth(camel->GetMaxHealth() / 10);
-                        camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                        camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         CastKit(*p, *camel, k, kHammerOfWrath, reads);
                         break;
                     case kJudgementStep:
@@ -274,7 +274,7 @@ namespace Harness
             /// The Camel's holder of the strike's snare: its whole duration; -1 when it holds none.
             static int64 SnareOf(Player const& p, Creature const& camel)
             {
-                SpellAuraHolder const* holder = camel.GetSpellAuraHolder(kStrikeSpell, p.GetObjectGuid());
+                SpellAuraHolder const* holder = camel.Auras().GetSpellAuraHolder(kStrikeSpell, p.GetObjectGuid());
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 

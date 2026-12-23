@@ -32,6 +32,7 @@
 #include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <list>
 
@@ -76,7 +77,7 @@ namespace
     /// his Seeds detonates. A triggered Seed (a cast no client began) does not reach this row.
     SpellHandlerOutcome<void> SeedBegins(CastStartContext& ctx)
     {
-        if (Warlock::SoulburnSeedArmed(ctx.caster.HasSpell(SOULBURN_SEED), ctx.caster.HasAura(SOULBURN)))
+        if (Warlock::SoulburnSeedArmed(ctx.caster.HasSpell(SOULBURN_SEED), ctx.caster.Auras().HasAura(SOULBURN)))
         {
             Warlock::ConsumeSoulburn(ctx.caster);
             ctx.CastTriggered(ctx.caster, SOULBURN_MARK);
@@ -133,7 +134,7 @@ namespace
 
         ObjectGuid const seedCaster = ctx.aura.CasterGuid();
         Item* const item = ctx.CastItem();
-        ctx.caster.RemoveAurasDueToSpell(ctx.spell.ID);
+        ctx.caster.Auras().RemoveAurasDueToSpell(ctx.spell.ID);
         ctx.caster.CastSpell(&ctx.caster, CREATURE_SEED_DETONATION, true, item, NULL, seedCaster);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
@@ -147,11 +148,11 @@ namespace
     SpellHandlerOutcome<void> SeedEnds(AuraRemoveContext& ctx)
     {
         Unit* const warlock = ctx.caster;
-        if (!Warlock::SeedDetonationPays(ctx.mode, warlock && warlock->HasAura(SOULBURN_MARK), warlock != NULL))
+        if (!Warlock::SeedDetonationPays(ctx.mode, warlock && warlock->Auras().HasAura(SOULBURN_MARK), warlock != NULL))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        warlock->RemoveAurasDueToSpell(SOULBURN_MARK);
+        warlock->Auras().RemoveAurasDueToSpell(SOULBURN_MARK);
         ctx.CastTriggeredFrom(*warlock, *warlock, SOUL_SHARD);
         std::list<Unit*> enemies;
         ctx.EnemiesAround(ctx.target, DetonationRadius(), enemies);

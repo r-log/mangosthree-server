@@ -154,8 +154,8 @@ TEST(MageScripts_InvisibilityRunsOnTheAuraApplyAndRemoveHooksAndActsOnlyForAPetO
         AuraRemoveContext remove(mage, &mage, SpellRow(row, 32612), AuraHandle(holder), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(32612, remove).IsContinue());
     }
-    CHECK(mage.HasAura(32612));
-    CHECK(!mage.HasAura(96243));
+    CHECK(mage.Auras().HasAura(32612));
+    CHECK(!mage.Auras().HasAura(96243));
 }
 
 TEST(MageScripts_InvisibilitysSpeedIsSwitchedByTheAmountOfItsHoldersThirdEffect)
@@ -212,7 +212,7 @@ TEST(MageScripts_InvisibilityCastsItsSpeedForASwitchedHolderAndTakesItAwayHoweve
     CHECK(registry.Dispatch<AuraApplyHook>(kInvisibility, beforeTheAdd).IsContinue());
     AuraApplyContext afterTheAdd(mage, &mage, SpellRow(row, kInvisibility), AuraHandle(*switched), true);
     CHECK(registry.Dispatch<AuraApplyHook>(kInvisibility, afterTheAdd).IsContinue());
-    CHECK(mage.GetSpellAuraHolderMap().empty());
+    CHECK(mage.Auras().GetSpellAuraHolderMap().empty());
 
     // The removal takes his Invisibility Speed off him for every reason Invisibility ends, whatever its holder's third
     // effect held, and lets the holder's other steps run; the speed's holder leaves through the engine's removal.
@@ -229,11 +229,11 @@ TEST(MageScripts_InvisibilityCastsItsSpeedForASwitchedHolderAndTakesItAwayHoweve
             SpellAuraHolder* speed = new SpellAuraHolder(sSpellStore.LookupEntry(kInvisibilitySpeed), &mage, NULL, NULL,
                                                          NULL);
             mage.HoldAura(kInvisibilitySpeed, *speed);
-            CHECK(mage.GetSpellAuraHolder(kInvisibilitySpeed) == speed);
+            CHECK(mage.Auras().GetSpellAuraHolder(kInvisibilitySpeed) == speed);
             AuraRemoveContext remove(mage, &mage, SpellRow(row, kInvisibility), AuraHandle(*invisibility), mode);
             CHECK(registry.Dispatch<AuraRemoveHook>(kInvisibility, remove).IsContinue());
-            CHECK(mage.GetSpellAuraHolder(kInvisibilitySpeed) == NULL);
-            CHECK(mage.GetSpellAuraHolderMap().empty());
+            CHECK(mage.Auras().GetSpellAuraHolder(kInvisibilitySpeed) == NULL);
+            CHECK(mage.Auras().GetSpellAuraHolderMap().empty());
         }
     }
     delete unswitched;

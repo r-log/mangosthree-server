@@ -29,6 +29,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <vector>
 
@@ -53,15 +54,15 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (!ctx.caster.HasAura(ACTS_OF_SACRIFICE_RANK_ONE) && !ctx.caster.HasAura(ACTS_OF_SACRIFICE_RANK_TWO))
+        if (!ctx.caster.Auras().HasAura(ACTS_OF_SACRIFICE_RANK_ONE) && !ctx.caster.Auras().HasAura(ACTS_OF_SACRIFICE_RANK_TWO))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
 
         // the holder map is keyed by spell id (a multimap, ascending): each key is read once with its spell's data
         std::vector<Paladin::HeldSpell> held;
-        for (Unit::SpellAuraHolderMap::const_iterator i = ctx.caster.GetSpellAuraHolderMap().begin();
-             i != ctx.caster.GetSpellAuraHolderMap().end(); ++i)
+        for (UnitAuras::SpellAuraHolderMap::const_iterator i = ctx.caster.Auras().GetSpellAuraHolderMap().begin();
+             i != ctx.caster.Auras().GetSpellAuraHolderMap().end(); ++i)
         {
             SpellEntry const* spell = sSpellStore.LookupEntry(i->first);
             if (spell && (held.empty() || held.back().spellId != i->first))
@@ -72,7 +73,7 @@ namespace
         }
         if (uint32 const pick = Paladin::ActsOfSacrificePick(held.data(), held.size()))
         {
-            ctx.caster.RemoveAurasDueToSpell(pick);
+            ctx.caster.Auras().RemoveAurasDueToSpell(pick);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

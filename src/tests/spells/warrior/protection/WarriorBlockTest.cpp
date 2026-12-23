@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "entities/Creature.h"
 #include "combat/Block.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -46,7 +46,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }

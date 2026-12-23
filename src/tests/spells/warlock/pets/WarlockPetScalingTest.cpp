@@ -38,7 +38,7 @@
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/SharedDefines.h"
 #include "spells/warlock/WarlockTestHelpers.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -69,7 +69,7 @@ namespace
 
             ~BarePet()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }

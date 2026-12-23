@@ -192,12 +192,12 @@ namespace Harness
                         Cast(k, *p, kDivineProtection, *p);
                         reads["e1"] = Amount(p, kDivineProtection, EFFECT_INDEX_1);
                         reads["e2"] = Amount(p, kDivineProtection, EFFECT_INDEX_2);
-                        p->RemoveAurasDueToSpell(kDivineProtection);
+                        p->Auras().RemoveAurasDueToSpell(kDivineProtection);
                         PutAura(p, kGlyphOfDivineProtection, p);
                         Cast(k, *p, kDivineProtection, *p);
                         reads["glyph1"] = Amount(p, kDivineProtection, EFFECT_INDEX_1);
                         reads["glyph2"] = Amount(p, kDivineProtection, EFFECT_INDEX_2);
-                        p->RemoveAurasDueToSpell(kDivineProtection);
+                        p->Auras().RemoveAurasDueToSpell(kDivineProtection);
                         m_rec.Note("Divine Protection: " + std::to_string(reads["e1"]) + "/" +
                             std::to_string(reads["e2"]) +
                                    ", with the glyph " + std::to_string(reads["glyph1"]) + "/" +
@@ -207,8 +207,8 @@ namespace Harness
                         Cast(k, *p, kDivineShield, *p);
                         reads["held"] = Holds(p, kDivineShield);
                         reads["done"] = Amount(p, kDivineShield, EFFECT_INDEX_0);
-                        reads["physical"] = p->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) ? 1 : 0;
-                        reads["magic"] = p->IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC) ? 1 : 0;
+                        reads["physical"] = p->Auras().IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) ? 1 : 0;
+                        reads["magic"] = p->Auras().IsImmunedToDamage(SPELL_SCHOOL_MASK_MAGIC) ? 1 : 0;
                         TakeOff(*p, kDivineShield);
                         m_rec.Note("Divine Shield: damage done " + std::to_string(reads["done"]) +
                             ", immune to physical " +
@@ -226,7 +226,7 @@ namespace Harness
                         Cast(k, *p, kHandOfProtection, *mate);
                         reads["held"] = Holds(mate, kHandOfProtection);
                         reads["ms"] = int64(HolderDuration(mate, kHandOfProtection));
-                        reads["physical"] = mate->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) ? 1 : 0;
+                        reads["physical"] = mate->Auras().IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL) ? 1 : 0;
                         reads["pacified"] = mate->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED) ? 1 : 0;
                         TakeOff(*mate, kHandOfProtection);
                         m_rec.Note("Hand of Protection: " + std::to_string(reads["ms"]) + " ms, immune to physical " +
@@ -242,8 +242,8 @@ namespace Harness
                         reads["disease"] = Holds(mate, kDisease);
                         PutAura(p, kGlyphOfCleansing, p);
                         reads["costGlyph"] = Modified(*p, kCleanse, SPELLMOD_COST, 100);
-                        mate->RemoveAurasDueToSpell(kPoison);
-                        mate->RemoveAurasDueToSpell(kDisease);
+                        mate->Auras().RemoveAurasDueToSpell(kPoison);
+                        mate->Auras().RemoveAurasDueToSpell(kDisease);
                         m_rec.Note("Cleanse at the friend with a poison and a disease: the poison " +
                                    std::string(reads["poison"] ? "stands" : "is gone") + ", the disease " +
                                    (reads["disease"] ? "stands" : "is gone") + "; its cost " +
@@ -254,7 +254,7 @@ namespace Harness
                         Cast(k, *p, kRighteousFury, *p);
                         reads["held"] = Holds(p, kRighteousFury);
                         reads["amount"] = Amount(p, kRighteousFury, EFFECT_INDEX_0);
-                        p->RemoveAurasDueToSpell(kRighteousFury);
+                        p->Auras().RemoveAurasDueToSpell(kRighteousFury);
                         m_rec.Note("Righteous Fury: " + std::to_string(reads["amount"]) + " percent threat");
                         break;
                     case kRedemptionStep:
@@ -350,7 +350,7 @@ namespace Harness
             /// The amount of effect `eff` of `unit`'s holder of `spell`; 0 when it has none.
             static int64 Amount(Unit const* unit, uint32 spell, SpellEffectIndex eff)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 Aura const* aura = holder ? holder->GetAuraByEffectIndex(eff) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
@@ -358,7 +358,7 @@ namespace Harness
             /// How many aura effects `unit`'s holder of `spell` holds.
             static int64 Effects(Unit const* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 int64 effects = 0;
                 for (uint32 i = 0; holder && i < MAX_EFFECT_INDEX; ++i)
                 {
@@ -382,7 +382,7 @@ namespace Harness
             {
                 for (uint32 aura : { spell, kForbearance, kMarker })
                 {
-                    unit.RemoveAurasDueToSpell(aura);
+                    unit.Auras().RemoveAurasDueToSpell(aura);
                 }
             }
 

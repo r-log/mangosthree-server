@@ -69,7 +69,7 @@ void Player::AddComboPoints(Unit* target, int8 count)
     }
 
     // without combo points lost (duration checked in aura)
-    RemoveSpellsCausingAura(SPELL_AURA_RETAIN_COMBO_POINTS);
+    Auras().RemoveSpellsCausingAura(SPELL_AURA_RETAIN_COMBO_POINTS);
 
     if (target->GetObjectGuid() == m_comboTargetGuid)
     {
@@ -112,7 +112,7 @@ void Player::ClearComboPoints()
     }
 
     // without combopoints lost (duration checked in aura)
-    RemoveSpellsCausingAura(SPELL_AURA_RETAIN_COMBO_POINTS);
+    Auras().RemoveSpellsCausingAura(SPELL_AURA_RETAIN_COMBO_POINTS);
 
     m_comboPoints = 0;
 

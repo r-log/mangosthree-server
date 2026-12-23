@@ -37,6 +37,7 @@ npc_harrison_jones
 EndContentData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 #include "spells/auras/SpellAuras.h"
@@ -251,7 +252,7 @@ struct npc_harrison_jones : public CreatureScript
 
             for (std::list<Creature*>::const_iterator itr = lBunniesInRange.begin(); itr != lBunniesInRange.end(); ++itr)
             {
-                (*itr)->RemoveAurasDueToSpell(SPELL_BUNNY_IMMOLATION);
+                (*itr)->Auras().RemoveAurasDueToSpell(SPELL_BUNNY_IMMOLATION);
             }
 
             m_uiActivateMummiesTimer = 0;
@@ -377,7 +378,7 @@ struct npc_harrison_jones : public CreatureScript
                             {
                                 pTecahuna->CastSpell(pBunny, SPELL_TECAHUNA_SPIRIT_BEAM, true);
                                 pBunny->CastSpell(pBunny, SPELL_SUMMON_DRAKKARI_KING, true, nullptr, nullptr, m_creature->GetObjectGuid());
-                                pBunny->RemoveAurasDueToSpell(SPELL_BUNNY_IMMOLATION);
+                                pBunny->Auras().RemoveAurasDueToSpell(SPELL_BUNNY_IMMOLATION);
                                 m_lImmolationBunnyGuids.remove(m_lImmolationBunnyGuids.front());
                             }
                         }

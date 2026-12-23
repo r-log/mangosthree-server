@@ -158,7 +158,7 @@ namespace Harness
                         rule += clientRule;
                         mods += ModifiedPercent(*p, kTotemSpells[i], SPELLMOD_COST) == 100 ? 0 : 1;
                     }
-                    mods += int64(p->GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL).size() + p->GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT).size());
+                    mods += int64(p->Auras().GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL).size() + p->Auras().GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT).size());
                     reads["sum"] = sum;
                     reads["rule"] = rule;
                     reads["mods"] = mods;

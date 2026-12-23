@@ -50,6 +50,7 @@
 #include "session/WorldSession.h"
 #include "session/packets/entities/PetActionBarPacket.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <string>
 #include <type_traits>
@@ -118,7 +119,7 @@ namespace
     struct Snapshot
     {
         explicit Snapshot(PossessCallsUnit const& unit)
-            : fields(unit.Fields()), auras(unit.GetSpellAuraHolderMap().size())
+            : fields(unit.Fields()), auras(unit.Auras().GetSpellAuraHolderMap().size())
         {
         }
 

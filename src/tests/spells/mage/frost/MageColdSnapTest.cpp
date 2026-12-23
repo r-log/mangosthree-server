@@ -84,5 +84,5 @@ TEST(MageScripts_ColdSnapRunsOnTheDummyEffectHookAndEndsTheEffectForANonPlayer)
     CHECK(!outcome.IsContinue());
     CHECK_EQ(value, int32(90));
     CHECK_EQ(word, int32(3));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }

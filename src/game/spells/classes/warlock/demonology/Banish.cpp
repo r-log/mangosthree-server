@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/Banish.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 
@@ -60,7 +61,7 @@ uint32 Warlock::RegisterBanish(SpellHandlerRegistry& registry)
 
 bool Warlock::HoldsBanishOf(Unit const* target, Unit const& warlock)
 {
-    return target && target->GetSpellAuraHolder(BANISH_SPELL, warlock.GetObjectGuid()) != NULL;
+    return target && target->Auras().GetSpellAuraHolder(BANISH_SPELL, warlock.GetObjectGuid()) != NULL;
 }
 
 bool Warlock::EndBanish(Unit* target, Unit const& warlock)
@@ -69,6 +70,6 @@ bool Warlock::EndBanish(Unit* target, Unit const& warlock)
     {
         return false;
     }
-    target->RemoveAurasByCasterSpell(BANISH_SPELL, warlock.GetObjectGuid());
+    target->Auras().RemoveAurasByCasterSpell(BANISH_SPELL, warlock.GetObjectGuid());
     return true;
 }

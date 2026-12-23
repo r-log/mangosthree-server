@@ -29,6 +29,7 @@
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -47,7 +48,7 @@ namespace
     SpellHandlerOutcome<SpellCastResult> GroundingCheck(CheckCastContext& ctx)
     {
         Unit* owner = ctx.caster.GetOwner();
-        if (Shaman::GroundingRefused(ctx.spell.ID, ctx.caster.GetEntry(), owner && owner->HasAura(GLYPH_OF_GROUNDING_TOTEM)))
+        if (Shaman::GroundingRefused(ctx.spell.ID, ctx.caster.GetEntry(), owner && owner->Auras().HasAura(GLYPH_OF_GROUNDING_TOTEM)))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_DONT_REPORT);
         }

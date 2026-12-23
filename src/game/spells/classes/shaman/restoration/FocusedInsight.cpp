@@ -31,6 +31,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -55,7 +56,7 @@ namespace
         }
         for (uint32 rankId : RANKS_BEST_FIRST)
         {
-            if (!ctx.caster.GetSpellAuraHolder(rankId))
+            if (!ctx.caster.Auras().GetSpellAuraHolder(rankId))
             {
                 continue;
             }
@@ -117,6 +118,6 @@ int32 Shaman::FocusedInsightCut(uint32 cost, int32 rankPercent)
 
 int32 Shaman::FocusedInsightRainPercent(Unit const& caster)
 {
-    SpellAuraHolder* holder = caster.GetSpellAuraHolder(FOCUSED_INSIGHT_BUFF);
+    SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(FOCUSED_INSIGHT_BUFF);
     return holder ? AuraHandle(*holder).Amount(EFFECT_INDEX_1) : 0;
 }

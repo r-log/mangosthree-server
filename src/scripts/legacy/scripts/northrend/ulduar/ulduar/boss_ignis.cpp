@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -314,7 +315,7 @@ struct npc_iron_construct : public CreatureScript
         void DamageTaken(Unit* /*pDoneBy*/, uint32 &uiDamage) override
         {
             // ToDo: This may need more research related to spell proc
-            if (m_creature->HasAura(m_bIsRegularMode ? SPELL_BRITTLE : SPELL_BRITTLE_H) && !m_bHasShattered)
+            if (m_creature->Auras().HasAura(m_bIsRegularMode ? SPELL_BRITTLE : SPELL_BRITTLE_H) && !m_bHasShattered)
             {
                 if (uiDamage > 5000)
                 {
@@ -332,7 +333,7 @@ struct npc_iron_construct : public CreatureScript
         {
             if (SD3_SpellId(pSpell) == SPELL_HEAT)
             {
-                if (SpellAuraHolder* pHeatAura = m_creature->GetSpellAuraHolder(SPELL_HEAT))
+                if (SpellAuraHolder* pHeatAura = m_creature->Auras().GetSpellAuraHolder(SPELL_HEAT))
                 {
                     if (pHeatAura && pHeatAura->GetStackAmount() == MAX_HEAT_STACKS)
                     {
@@ -378,7 +379,7 @@ struct spell_ulduar_water_effect : public SpellScript
             if (pCreatureTarget->GetEntry() == NPC_IRON_CONSTRUCT)
             {
                 // chill the iron construct if molten (effect handled in core)
-                if (pCreatureTarget->HasAura(SPELL_MOLTEN))
+                if (pCreatureTarget->Auras().HasAura(SPELL_MOLTEN))
                 {
                     pCreatureTarget->CastSpell(pCreatureTarget, SPELL_CHILL, true);
                 }

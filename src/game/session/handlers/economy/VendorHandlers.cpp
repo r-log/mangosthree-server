@@ -37,6 +37,8 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "data/CreatureRecords.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Sells an item stack to a vendor.
@@ -71,7 +73,7 @@ void VendorHandlers::HandleSellItemOpcode(WorldSession& session, WorldPacket& re
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     Item* pItem = session.GetPlayer()->GetInventoryMgr().GetItemByGuid(itemGuid);
@@ -196,7 +198,7 @@ void VendorHandlers::HandleBuybackItem(WorldSession& session, WorldPacket& recv_
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     Item* pItem = session.GetPlayer()->GetInventoryMgr().GetItemFromBuyBackSlot(slot);

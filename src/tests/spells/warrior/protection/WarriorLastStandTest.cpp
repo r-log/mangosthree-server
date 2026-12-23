@@ -38,6 +38,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
 #include "spells/hooks/DummyEffectHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -142,5 +143,5 @@ TEST(WarriorLastStand_TheRowEndsTheFirstEffectAndLeavesTheOthersAlone)
     CHECK(outcome.IsReturn());
     CHECK_EQ(value, int32(30));
     CHECK_EQ(word, int32(5));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }

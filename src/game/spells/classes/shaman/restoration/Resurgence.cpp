@@ -31,6 +31,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -52,7 +53,7 @@ namespace
     {
         for (uint32 rank : RESURGENCE_BEST_FIRST)
         {
-            if (SpellAuraHolder* holder = caster.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(rank))
             {
                 return &AuraHandle(*holder).ScriptWord(EFFECT_INDEX_0);
             }
@@ -70,7 +71,7 @@ namespace
             return ProcOutcome::Continue();
         }
         int32 const factor = ctx.procSpell ? Shaman::ResurgenceFactor(ctx.procSpell->ID) : 0;
-        if (!factor || !ctx.caster.HasAura(WATER_SHIELD))
+        if (!factor || !ctx.caster.Auras().HasAura(WATER_SHIELD))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }

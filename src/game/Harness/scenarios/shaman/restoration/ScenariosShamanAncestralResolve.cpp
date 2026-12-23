@@ -158,7 +158,7 @@ namespace Harness
                 {
                     PutAura(p, kAncestralResolve, p);
                     reads["percent"] = AmountOf(p, kAncestralResolve, EFFECT_INDEX_0);
-                    m_rec.Note("Ancestral Resolve rank 2 put on him by call: " + std::string(p->HasAura(kAncestralResolve) ? "held" : "not held") +
+                    m_rec.Note("Ancestral Resolve rank 2 put on him by call: " + std::string(p->Auras().HasAura(kAncestralResolve) ? "held" : "not held") +
                                ", its percent " + std::to_string(Kept(st, 0, "percent")));
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     HalveHealth(friendPlayer);

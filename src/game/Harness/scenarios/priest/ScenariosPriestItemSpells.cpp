@@ -130,13 +130,13 @@ namespace Harness
                 if (k == kWithStep)
                 {
                     PutReadyAura(p, kAncientKings, kAuraMs, p);
-                    reads["put"] = p->GetSpellAuraHolder(kAncientKings) ? 1 : 0;
+                    reads["put"] = p->Auras().GetSpellAuraHolder(kAncientKings) ? 1 : 0;
                     m_rec.Note(U(kAncientKings) + " put on him: " + HolderOf(p, kAncientKings));
                 }
                 else
                 {
-                    p->RemoveAurasDueToSpell(kAncientKings);
-                    friendPlayer->RemoveAurasDueToSpell(kShield);
+                    p->Auras().RemoveAurasDueToSpell(kAncientKings);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kShield);
                     m_rec.Note(U(kAncientKings) + " taken off him and " + U(kShield) + " off the friend");
                 }
                 friendPlayer->SetHealth(friendPlayer->GetMaxHealth() * kLowPercent / 100);
@@ -216,7 +216,7 @@ namespace Harness
             /// The effect 0 amount of `unit`'s holder of 64413 whose caster is `p`; -1 when it holds none.
             static int64 ShieldOn(Player* p, Unit* unit)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kShield, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kShield, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }

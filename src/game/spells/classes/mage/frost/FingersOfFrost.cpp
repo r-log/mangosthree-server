@@ -38,6 +38,7 @@
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -66,7 +67,7 @@ namespace
         }
         if (Mage::UsesBrainFreeze(ctx.caster, ctx.spell, ctx.castTime))
         {
-            ctx.caster.RemoveAurasDueToSpell(BRAIN_FREEZE_BUFF);
+            ctx.caster.Auras().RemoveAurasDueToSpell(BRAIN_FREEZE_BUFF);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -107,7 +108,7 @@ namespace
 
 bool Mage::UsesFingers(Unit const& caster, SpellEntry const& spell, uint32 castTime)
 {
-    if (!caster.HasAura(FINGERS_OF_FROST_BUFF))
+    if (!caster.Auras().HasAura(FINGERS_OF_FROST_BUFF))
     {
         return false;
     }
@@ -122,11 +123,11 @@ bool Mage::RefusesChillSource(uint32 procSpellId)
 
 bool Mage::UseFingersCharge(Unit& mage)
 {
-    if (!mage.HasAura(FINGERS_OF_FROST_BUFF))
+    if (!mage.Auras().HasAura(FINGERS_OF_FROST_BUFF))
     {
         return false;
     }
-    mage.RemoveAuraHolderFromStack(FINGERS_OF_FROST_BUFF);
+    mage.Auras().RemoveAuraHolderFromStack(FINGERS_OF_FROST_BUFF);
     return true;
 }
 

@@ -94,6 +94,6 @@ TEST(ShamanCleansingWaters_ACastThatDispelledNothingCastsNothing)
     AfterCastContext withTarget(caster, cleanse, 0, &target, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK_EQ(withTarget.Dispelled(), uint32(0));
     CHECK(registry.Dispatch<AfterCastHook>(CLEANSE_SPIRIT, withTarget).IsContinue());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -150,8 +151,8 @@ struct boss_muru : public CreatureScript
                     if (DoCastSpellIfCan(m_creature, SPELL_OPEN_ALL_PORTALS) == CAST_OK)
                     {
                         // remove the auras
-                        m_creature->RemoveAurasDueToSpell(SPELL_NEGATIVE_ENERGY);
-                        m_creature->RemoveAurasDueToSpell(SPELL_OPEN_PORTAL_PERIODIC);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_NEGATIVE_ENERGY);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_OPEN_PORTAL_PERIODIC);
                         m_bIsTransition = true;
                     }
                 }

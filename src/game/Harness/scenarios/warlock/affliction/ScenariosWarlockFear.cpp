@@ -102,7 +102,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
                 m_hostileA = StageHostile(p, kSideYards, kSideYards, "first");
                 m_hostileB = StageHostile(p, kSideYards, -kSideYards, "second");
             }
@@ -141,7 +141,7 @@ namespace Harness
                 if (k == kGlyphed)
                 {
                     ReadFear(reads, p, a, "A");
-                    a->RemoveAurasDueToSpell(kFear);
+                    a->Auras().RemoveAurasDueToSpell(kFear);
                     reads["ended"] = Holds(a, kFear) ? 0 : 1;
                     PutAura(p, kGlyph);
                     reads["glyph"] = Holds(p, kGlyph);
@@ -219,7 +219,7 @@ namespace Harness
             {
                 reads["mask"] = EffectsOf(target, kFear);
                 reads["whole"] = HolderDuration(target, kFear);
-                reads["root"] = target->HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
+                reads["root"] = target->Auras().HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
                 reads["cooldown"] = p->HasSpellCooldown(kFear) ? 1 : 0;
                 m_rec.Note(std::string("what his Fear left on ") + which + ": effects [" + Effects(reads["mask"]) + "], whole duration " +
                            std::to_string(reads["whole"]) + " ms, " + (reads["root"] ? "a root held" : "no root held") + "; Fear " +

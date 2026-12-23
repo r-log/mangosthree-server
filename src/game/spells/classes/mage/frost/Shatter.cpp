@@ -36,6 +36,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -67,7 +68,7 @@ namespace
             {
                 mods->ApplySpellMod(ctx.spell.ID, SPELLMOD_CRITICAL_CHANCE, flatMods);
             }
-            float const factor = Mage::ShatterFactor(ctx.caster.HasAura(SHATTER_RANK_ONE), ctx.caster.HasAura(SHATTER_RANK_TWO));
+            float const factor = Mage::ShatterFactor(ctx.caster.Auras().HasAura(SHATTER_RANK_ONE), ctx.caster.Auras().HasAura(SHATTER_RANK_TWO));
             ctx.critChance = Mage::ShatterCritChance(ctx.critChance, factor, flatMods);
         }
         return SpellHandlerOutcome<void>::Continue();
@@ -87,7 +88,7 @@ uint32 Mage::CastTimeGoingOff(Unit const& caster, SpellEntry const& spell)
 Mage::FrozenKind Mage::CountsAsFrozen(Unit const& caster, Unit const& target, SpellEntry const& spell,
                                       DamageEffectType damageType, uint32 castTime)
 {
-    if (target.IsFrozen())
+    if (target.Auras().IsFrozen())
     {
         return REALLY_FROZEN;
     }

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "oculus.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -108,7 +109,7 @@ struct npc_oculus_drake : public CreatureScript
                 TemporarySummon* pTemporary = (TemporarySummon*)m_creature;
                 if (Player* pSummoner = m_creature->GetMap()->GetPlayer(pTemporary->GetSummonerGuid()))
                 {
-                    pSummoner->RemoveAurasDueToSpell(SPELL_DRAKE_FLAG_VISUAL);
+                    pSummoner->Auras().RemoveAurasDueToSpell(SPELL_DRAKE_FLAG_VISUAL);
                     pSummoner->CastSpell(pSummoner, SPELL_PARACHUTE, true);
                 }
             }

@@ -407,7 +407,7 @@ void Player::_LoadAuras(std::vector<LoginAuraRow> const& rows, uint32 timediff)
                 }
 
                 // a loaded holder is no spell's hit, so it procs from the add on
-                if (AddSpellAuraHolder(holder))
+                if (Auras().AddSpellAuraHolder(holder))
                 {
                     holder->SetState(SPELLAURAHOLDER_STATE_READY);
                 }
@@ -420,7 +420,7 @@ void Player::_LoadAuras(std::vector<LoginAuraRow> const& rows, uint32 timediff)
         }
     }
 
-    if (getClass() == CLASS_WARRIOR && !HasAuraType(SPELL_AURA_MOD_SHAPESHIFT))
+    if (getClass() == CLASS_WARRIOR && !Auras().HasAuraType(SPELL_AURA_MOD_SHAPESHIFT))
     {
         CastSpell(this, SPELL_ID_PASSIVE_BATTLE_STANCE, true);
     }

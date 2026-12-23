@@ -52,6 +52,8 @@
 #include "data/GameConfig.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## mobs_risen_husk_spirit
@@ -946,7 +948,7 @@ struct at_nats_landing : public AreaTriggerScript
 
     bool OnTrigger(Player* pPlayer, const AreaTriggerEntry* /*pAt*/) override
     {
-        if (pPlayer->GetQuestStatusMgr().GetQuestStatus(QUEST_NATS_BARGAIN) == QUEST_STATUS_INCOMPLETE && pPlayer->HasAura(SPELL_FISH_PASTE))
+        if (pPlayer->GetQuestStatusMgr().GetQuestStatus(QUEST_NATS_BARGAIN) == QUEST_STATUS_INCOMPLETE && pPlayer->Auras().HasAura(SPELL_FISH_PASTE))
         {
             Creature* pShark = GetClosestCreatureWithEntry(pPlayer, NPC_LURKING_SHARK, 20.0f);
 
@@ -1165,7 +1167,7 @@ struct boss_tethyr : public CreatureScript
         bool SelectCustomHostileTarget()
         {
             // Not started combat or evading prevented
-            if (!m_creature->IsInCombat() || m_creature->HasAuraType(SPELL_AURA_MOD_TAUNT))
+            if (!m_creature->IsInCombat() || m_creature->Auras().HasAuraType(SPELL_AURA_MOD_TAUNT))
             {
                 return false;
             }
@@ -1196,8 +1198,8 @@ struct boss_tethyr : public CreatureScript
                 if (m_uiSpoutEndTimer < uiDiff)
                 {
                     // Remove rotation auras
-                    m_creature->RemoveAurasDueToSpell(SPELL_SPOUT_LEFT);
-                    m_creature->RemoveAurasDueToSpell(SPELL_SPOUT_RIGHT);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPOUT_LEFT);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SPOUT_RIGHT);
 
                     m_uiPhase = PHASE_NORMAL;
                     m_uiSpoutEndTimer = 7000;

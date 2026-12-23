@@ -119,8 +119,8 @@ namespace Harness
                     reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;
                     return;
                 }
-                SpellAuraHolder* stun = camel->GetSpellAuraHolder(kChargeStun);
-                SpellAuraHolder* bonus = p->GetSpellAuraHolder(kChargeRageBonus);
+                SpellAuraHolder* stun = camel->Auras().GetSpellAuraHolder(kChargeStun);
+                SpellAuraHolder* bonus = p->Auras().GetSpellAuraHolder(kChargeRageBonus);
                 reads["stun"] = stun ? 1 : 0;
                 reads["stunMs"] = stun ? stun->GetAuraMaxDuration() : -1;
                 reads["bonus"] = bonus ? 1 : 0;

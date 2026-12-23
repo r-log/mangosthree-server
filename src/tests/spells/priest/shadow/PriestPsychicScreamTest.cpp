@@ -191,6 +191,6 @@ TEST(PriestShadowControl_PsychicScreamsRowTakesTheRootOffAHolderWhoseThirdEffect
     CHECK_EQ(EffectsHeld(*alone), uint32(0x4));
     delete alone;
 
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     s_scream.Forget(TEST_SCREAM);
 }

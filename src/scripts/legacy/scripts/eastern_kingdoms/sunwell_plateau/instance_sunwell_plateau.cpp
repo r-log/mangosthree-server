@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
+#include "entities/unit/UnitAuras.h"
 
 /* Sunwell Plateau:
 0 - Kalecgos and Sathrovarr
@@ -233,7 +234,7 @@ struct is_sunwell_plateau : public InstanceScript
                                 pKiljaeden->SetInCombatWithZone();
                             }
 
-                            pController->RemoveAurasDueToSpell(SPELL_ANVEENA_DRAIN);
+                            pController->Auras().RemoveAurasDueToSpell(SPELL_ANVEENA_DRAIN);
                         }
                     }
                 }
@@ -596,14 +597,14 @@ struct is_sunwell_plateau : public InstanceScript
                 {
                     if (Player* pPlayer = instance->GetPlayer(*itr))
                     {
-                        if (!pPlayer->HasAura(SPELL_SPECTRAL_REALM_AURA))
+                        if (!pPlayer->Auras().HasAura(SPELL_SPECTRAL_REALM_AURA))
                         {
                             continue;
                         }
 
                         pPlayer->CastSpell(pPlayer, SPELL_TELEPORT_NORMAL_REALM, true);
                         pPlayer->CastSpell(pPlayer, SPELL_SPECTRAL_EXHAUSTION, true);
-                        pPlayer->RemoveAurasDueToSpell(SPELL_SPECTRAL_REALM_AURA);
+                        pPlayer->Auras().RemoveAurasDueToSpell(SPELL_SPECTRAL_REALM_AURA);
                     }
                 }
             }

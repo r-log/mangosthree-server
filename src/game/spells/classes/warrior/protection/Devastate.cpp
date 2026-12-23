@@ -33,6 +33,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 
@@ -51,7 +52,7 @@ namespace
     /// The stacks of `caster`'s Sunder Armor effect on `target`; 0 for none.
     uint32 SunderStacksOn(Unit const& target, Unit const& caster)
     {
-        SpellAuraHolder* const holder = target.GetSpellAuraHolder(Warrior::SUNDER_ARMOR_EFFECT, caster.GetObjectGuid());
+        SpellAuraHolder* const holder = target.Auras().GetSpellAuraHolder(Warrior::SUNDER_ARMOR_EFFECT, caster.GetObjectGuid());
         return holder ? AuraHandle(*holder).Stacks() : 0;
     }
 
@@ -85,7 +86,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (ctx.caster.HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR))
+        if (ctx.caster.Auras().HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR))
         {
             std::list<Unit*> around;
             std::list<Unit*> taken;

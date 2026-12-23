@@ -70,6 +70,7 @@
 #include "session/packets/spells/SpellModPackets.h"
 #include "maps/GridMap.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Handler for HandleDebugSendSpellFailCommand command.
@@ -1153,12 +1154,12 @@ bool ChatHandler::HandleDebugSetAuraStateCommand(char* args)
         // reset all states
         for (int i = 1; i <= 32; ++i)
         {
-            unit->ModifyAuraState(AuraState(i), false);
+            unit->Auras().ModifyAuraState(AuraState(i), false);
         }
         return true;
     }
 
-    unit->ModifyAuraState(AuraState(abs(state)), state > 0);
+    unit->Auras().ModifyAuraState(AuraState(abs(state)), state > 0);
     return true;
 }
 

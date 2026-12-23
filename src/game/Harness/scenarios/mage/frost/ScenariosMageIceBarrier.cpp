@@ -184,22 +184,22 @@ namespace Harness
             else if (k == kDispelStep)
             {
                 m_rec.Note("his " + U(kIceBarrier) + " dispelled by the Camel: " + HolderOf(p, kIceBarrier));
-                p->RemoveAuraHolderDueToSpellByDispel(kIceBarrier, 1, p->GetObjectGuid(), target);
+                p->Auras().RemoveAuraHolderDueToSpellByDispel(kIceBarrier, 1, p->GetObjectGuid(), target);
             }
-            Aura const* barrier = p->GetAura(kIceBarrier, EFFECT_INDEX_0);
+            Aura const* barrier = p->Auras().GetAura(kIceBarrier, EFFECT_INDEX_0);
             reads["amount"] = barrier ? barrier->GetModifier()->m_amount : -1;
             std::string text;
             for (uint32 camel = 0; camel < st.targets.size(); ++camel)
             {
                 Creature* c = Get(st.targets[camel]);
-                SpellAuraHolder* root = c ? c->GetSpellAuraHolder(kFreeze, p->GetObjectGuid()) : NULL;
+                SpellAuraHolder* root = c ? c->Auras().GetSpellAuraHolder(kFreeze, p->GetObjectGuid()) : NULL;
                 reads["root" + U(camel)] = root ? 1 : 0;
                 reads["rootMs" + U(camel)] = root ? root->GetAuraMaxDuration() : -1;
                 const std::string yards = c ? std::to_string(int(c->Where().DistanceTo(p->Where()))) : std::string("?");
                 text += (camel ? "; " : "") + std::string("Camel ") + U(camel + 1) + " at " + yards + " yd: " +
                         HolderOf(c, kFreeze) +
                         (root ? " of " + std::to_string(root->GetAuraMaxDuration()) + " ms" : std::string()) +
-                        (c && c->IsFrozen() ? ", frozen" : "");
+                        (c && c->Auras().IsFrozen() ? ", frozen" : "");
             }
             char buf[96];
             snprintf(buf, sizeof(buf), "his barrier's amount %lld; frost spell power %d; ", (long long)reads["amount"],
@@ -379,7 +379,7 @@ namespace Harness
             if (!atRead && k == kArmorStep)
             {
                 reads["duration"] = HolderDuration(p, kFrostArmor);
-                const float taken = p->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
+                const float taken = p->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                                                                         SPELL_SCHOOL_MASK_NORMAL);
                 reads["taken"] = int64(std::lround(taken * 100.0f));
                 reads["mana"] = EffectAmount(p, kFrostArmor, 1);

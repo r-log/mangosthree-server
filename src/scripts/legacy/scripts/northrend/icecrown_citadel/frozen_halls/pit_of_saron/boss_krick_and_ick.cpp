@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "pit_of_saron.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -356,7 +357,7 @@ struct boss_krick : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);
@@ -448,7 +449,7 @@ struct npc_exploding_orb : public CreatureScript
                 {
                     if (DoCastSpellIfCan(m_creature, SPELL_EXPLOSIVE_BARRAGE_DMG) == CAST_OK)
                     {
-                        m_creature->RemoveAllAuras();
+                        m_creature->Auras().RemoveAllAuras();
                         m_creature->ForcedDespawn(1000);
                     }
                 }

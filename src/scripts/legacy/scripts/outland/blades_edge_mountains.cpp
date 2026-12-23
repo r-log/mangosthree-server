@@ -41,6 +41,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/TemporarySummon.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "social/Group.h"
 
 /*######
@@ -277,13 +278,13 @@ struct npc_daranelle : public CreatureScript
         {
             if (pWho->GetTypeId() == TYPEID_PLAYER)
             {
-                if (pWho->HasAura(SPELL_LASHHAN_CHANNEL, EFFECT_INDEX_0) && InReach(*m_creature, *pWho, 10.0f))
+                if (pWho->Auras().HasAura(SPELL_LASHHAN_CHANNEL, EFFECT_INDEX_0) && InReach(*m_creature, *pWho, 10.0f))
                 {
                     DoScriptText(SAY_SPELL_INFLUENCE, m_creature, pWho);
 
                     // TODO: Move the below to updateAI and run if this statement == true
                     ((Player*)pWho)->KilledMonsterCredit(NPC_KALIRI_AURA_DISPEL, m_creature->GetObjectGuid());
-                    pWho->RemoveAurasDueToSpell(SPELL_LASHHAN_CHANNEL);
+                    pWho->Auras().RemoveAurasDueToSpell(SPELL_LASHHAN_CHANNEL);
                 }
             }
 
@@ -386,7 +387,7 @@ struct npc_bloodmaul_stout_trigger : public CreatureScript
 
                     do
                     {
-                        if ((*ogreItr)->IsAlive() && !(*ogreItr)->HasAura(SPELL_INTOXICATION))
+                        if ((*ogreItr)->IsAlive() && !(*ogreItr)->Auras().HasAura(SPELL_INTOXICATION))
                         {
                             pOgre = *ogreItr;
                         }

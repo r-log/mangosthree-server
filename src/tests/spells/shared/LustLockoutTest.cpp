@@ -44,7 +44,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <list>
@@ -69,7 +69,7 @@ namespace
             // HoldAura put in the map are the test's own storage and leave the map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -77,7 +77,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -241,7 +241,7 @@ TEST(LustLockout_TheAuraApplyScriptCastsNothingBeforeTheAddAndLetsTheBoostsRun)
             AuraApplyContext ctx(unit, &unit, SpellRow(row, LUST_IDS[i]), AuraHandle(holder), real);
             CHECK(registry.Dispatch<AuraApplyHook>(LUST_IDS[i], ctx).IsContinue());
         }
-        CHECK(unit.GetSpellAuraHolderMap().empty());
+        CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(!Shared::HoldsLustLockout(unit));
     }
 
@@ -255,8 +255,8 @@ TEST(LustLockout_TheAuraApplyScriptCastsNothingBeforeTheAddAndLetsTheBoostsRun)
         AuraApplyContext ctx(locked, &locked, SpellRow(row, 80353), AuraHandle(holder), real);
         CHECK(registry.Dispatch<AuraApplyHook>(80353, ctx).IsContinue());
     }
-    CHECK_EQ(locked.GetSpellAuraHolderMap().size(), std::size_t(1));
-    CHECK(locked.HasAura(80354));
+    CHECK_EQ(locked.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(locked.Auras().HasAura(80354));
 }
 
 namespace

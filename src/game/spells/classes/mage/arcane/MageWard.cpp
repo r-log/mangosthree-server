@@ -39,6 +39,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -55,7 +56,7 @@ namespace
     /// The removal's boosts still run.
     SpellHandlerOutcome<void> MageWardAuraRemove(AuraRemoveContext& ctx)
     {
-        if (Mage::MageWardTriggersBlazingSpeed(ctx.mode, ctx.caster && ctx.caster->HasAura(MOLTEN_SHIELDS)))
+        if (Mage::MageWardTriggersBlazingSpeed(ctx.mode, ctx.caster && ctx.caster->Auras().HasAura(MOLTEN_SHIELDS)))
         {
             ctx.CastTriggered(*ctx.caster, BLAZING_SPEED_BUFF);
         }

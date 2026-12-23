@@ -34,6 +34,8 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "combat/ThreatManager.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -343,7 +345,7 @@ struct boss_razorscale : public CreatureScript
             // Special handling for PHASE_AIR
 
             // Not started combat or evading prevented
-            if (!m_creature->IsInCombat() || m_creature->HasAuraType(SPELL_AURA_MOD_TAUNT))
+            if (!m_creature->IsInCombat() || m_creature->Auras().HasAuraType(SPELL_AURA_MOD_TAUNT))
             {
                 return false;
             }
@@ -521,7 +523,7 @@ struct boss_razorscale : public CreatureScript
                         switch (m_uiGroundedStep)
                         {
                             case 0:
-                                m_creature->RemoveAurasDueToSpell(SPELL_STUN);
+                                m_creature->Auras().RemoveAurasDueToSpell(SPELL_STUN);
                                 if (DoCastSpellIfCan(m_creature, m_bIsRegularMode ? SPELL_FLAME_BREATH : SPELL_FLAME_BREATH_H) == CAST_OK)
                                 {
                                     DoScriptText(EMOTE_BREATH, m_creature);
@@ -597,7 +599,7 @@ struct boss_razorscale : public CreatureScript
                     if (!m_bIsGrounded && m_creature->GetHealthPercent() < 50.0f)
                     {
                         DoScriptText(EMOTE_GROUNDED, m_creature);
-                        m_creature->RemoveAurasDueToSpell(SPELL_STUN);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_STUN);
                         m_uiGroundedStep = 1;
                         m_uiGroundedTimer = 0;
                         m_bIsGrounded = true;

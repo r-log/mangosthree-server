@@ -155,9 +155,9 @@ namespace Harness
                     PutReadyAura(p, kPowerInfusion, kAuraMs);
                     seen.reads["hasteMicro"] = int64(p->GetFloatValue(UNIT_MOD_CAST_HASTE) * 1000000.0f + 0.5f);
                     const uint32 healthBefore = friendPlayer->GetHealth();
-                    seen.reads["echoBefore"] = friendPlayer->GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0;
+                    seen.reads["echoBefore"] = friendPlayer->Auras().GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0;
                     p->CastSpell(friendPlayer, kRenew, true);
-                    seen.reads["echoAfter"] = friendPlayer->GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0;
+                    seen.reads["echoAfter"] = friendPlayer->Auras().GetSpellAuraHolder(kEchoHeal, p->GetObjectGuid()) ? 1 : 0;
                     KeepRenew(seen, p, friendPlayer);
                     m_rec.Note("his " + U(kEchoHeal) + " on the friend before his " + U(kRenew) + ": " +
                                (seen.reads["echoBefore"] ? "held" : "none") + "; right after it: " +
@@ -174,7 +174,7 @@ namespace Harness
                 {
                     m_rec.Note("the friend's health " + U(friendPlayer->GetHealth()) + " of " +
                                U(friendPlayer->GetMaxHealth()) + "; his " + U(kRenew) + " on the friend: " +
-                               (friendPlayer->GetSpellAuraHolder(kRenew, p->GetObjectGuid()) ? "held" : "none"));
+                               (friendPlayer->Auras().GetSpellAuraHolder(kRenew, p->GetObjectGuid()) ? "held" : "none"));
                 }
             }
 
@@ -326,7 +326,7 @@ namespace Harness
             /// nothing kept when the unit holds none.
             static void KeepRenew(Seen& seen, Player* p, Unit* unit)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kRenew, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kRenew, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 if (!aura)
                 {

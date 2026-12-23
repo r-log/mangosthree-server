@@ -34,6 +34,8 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "combat/ThreatManager.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -361,20 +363,20 @@ struct boss_mimiron : public CreatureScript
                 case NPC_MIMIRON:
                 case NPC_LEVIATHAN_MK_TURRET:
                     // jump on the top of the robot for intro / phase end text
-                    m_creature->RemoveAurasDueToSpell(SPELL_WELD);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_WELD);
                     if (Creature* pLeviathan = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK))
                     {
-                        pLeviathan->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pLeviathan->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                         DoCastSpellIfCan(pLeviathan, SPELL_RIDE_VEHICLE_MIMIRON_5, CAST_TRIGGERED);
                     }
                     break;
                 case PHASE_LEVIATHAN:
                 case SAY_HARD_MODE:
                     // mount inside the robot
-                    m_creature->RemoveAurasDueToSpell(SPELL_WELD);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_WELD);
                     if (Creature* pLeviathan = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK))
                     {
-                        pLeviathan->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pLeviathan->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                         DoCastSpellIfCan(pLeviathan, SPELL_RIDE_VEHICLE_MIMIRON_6, CAST_TRIGGERED);
 
                         // hard mode aura
@@ -390,7 +392,7 @@ struct boss_mimiron : public CreatureScript
                 case NPC_LEVIATHAN_MK:
                     if (Creature* pLeviathan = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK))
                     {
-                        pLeviathan->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+                        pLeviathan->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
                         pLeviathan->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                         pLeviathan->SetInCombatWithZone();
                     }
@@ -416,7 +418,7 @@ struct boss_mimiron : public CreatureScript
                     // fly from the Leviathan to VX001
                     if (Creature* pLeviathan = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK))
                     {
-                        pLeviathan->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pLeviathan->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                     }
                     if (Creature* pVx001 = m_pInstance->GetSingleCreatureFromStorage(NPC_VX001))
                     {
@@ -424,13 +426,13 @@ struct boss_mimiron : public CreatureScript
                     }
                     break;
                 case SAY_TORSO_ACTIVE:
-                    m_creature->RemoveAurasDueToSpell(SPELL_JET_PACK_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_JET_PACK_VISUAL);
                     break;
                 case PHASE_VX001:
                     // mount inside the robot
                     if (Creature* pVx001 = m_pInstance->GetSingleCreatureFromStorage(NPC_VX001))
                     {
-                        pVx001->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pVx001->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                         DoCastSpellIfCan(pVx001, SPELL_RIDE_VEHICLE_MIMIRON_1, CAST_TRIGGERED);
 
                         // hard mode aura
@@ -444,7 +446,7 @@ struct boss_mimiron : public CreatureScript
                     if (Creature* pVx001 = m_pInstance->GetSingleCreatureFromStorage(NPC_VX001))
                     {
                         pVx001->SetHealth(pVx001->GetMaxHealth());
-                        pVx001->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+                        pVx001->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
                         pVx001->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                         pVx001->SetInCombatWithZone();
                     }
@@ -455,7 +457,7 @@ struct boss_mimiron : public CreatureScript
                     // mount on the top of the robot for phase end text
                     if (Creature* pVx001 = m_pInstance->GetSingleCreatureFromStorage(NPC_VX001))
                     {
-                        pVx001->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pVx001->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                         DoCastSpellIfCan(pVx001, SPELL_RIDE_VEHICLE_MIMIRON_4, CAST_TRIGGERED);
                     }
                     break;
@@ -469,7 +471,7 @@ struct boss_mimiron : public CreatureScript
                     // mount inside the flying robot
                     if (Creature* pVx001 = m_pInstance->GetSingleCreatureFromStorage(NPC_VX001))
                     {
-                        pVx001->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pVx001->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                     }
                     if (Creature* pAerial = m_pInstance->GetSingleCreatureFromStorage(NPC_AERIAL_UNIT))
                     {
@@ -483,7 +485,7 @@ struct boss_mimiron : public CreatureScript
                     }
                     break;
                 case SAY_HEAD_ACTIVE:
-                    m_creature->RemoveAurasDueToSpell(SPELL_JET_PACK_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_JET_PACK_VISUAL);
                     break;
                 case NPC_MAGNETIC_CORE:
                     if (Creature* pAerial = m_pInstance->GetSingleCreatureFromStorage(NPC_AERIAL_UNIT))
@@ -498,7 +500,7 @@ struct boss_mimiron : public CreatureScript
                     // get the tank into combat position
                     if (Creature* pLeviathan = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK))
                     {
-                        pLeviathan->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM_DEFEATED);
+                        pLeviathan->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM_DEFEATED);
                         pLeviathan->GetMotionMaster()->MovePoint(POINT_ID_CENTER, afTankMovePos[0], afTankMovePos[1], afTankMovePos[2]);
                     }
                     break;
@@ -512,7 +514,7 @@ struct boss_mimiron : public CreatureScript
                         return;
                     }
 
-                    pVx001->RemoveAurasDueToSpell(SPELL_TORSO_DISABLED);
+                    pVx001->Auras().RemoveAurasDueToSpell(SPELL_TORSO_DISABLED);
                     pVx001->CastSpell(pLeviathan, SPELL_RIDE_VEHICLE_ROBOT_1, true);
                     break;
                 }
@@ -539,7 +541,7 @@ struct boss_mimiron : public CreatureScript
                     // switch from the head to inside the torso
                     if (Creature* pAerial = m_pInstance->GetSingleCreatureFromStorage(NPC_AERIAL_UNIT))
                     {
-                        pAerial->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pAerial->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                     }
                     if (Creature* pVx001 = m_pInstance->GetSingleCreatureFromStorage(NPC_VX001))
                     {
@@ -582,7 +584,7 @@ struct boss_mimiron : public CreatureScript
                 case SPELL_SLEEP_WAKE:
                     if (DoCastSpellIfCan(m_creature, SPELL_SLEEP_WAKE) == CAST_OK)
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_SLEEP_VISUAL);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SLEEP_VISUAL);
                     }
                     break;
                 case SPELL_TELEPORT_VISUAL:
@@ -656,8 +658,8 @@ struct boss_mimiron : public CreatureScript
                 return;
             }
 
-            m_creature->RemoveAurasDueToSpell(SPELL_WELD);
-            pLeviathan->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_WELD);
+            pLeviathan->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
 
             uint32 uiNextAuraId = aRandomAnimationSpells[urand(0, countof(aRandomAnimationSpells) - 1)];
 
@@ -762,10 +764,10 @@ struct boss_mimiron : public CreatureScript
                     }
 
                     // if all robot pieces are damaged finish the encounter
-                    if (pLeviathan->HasAura(SPELL_FREEZE_ANIM) && pVx001->getStandState() == UNIT_STAND_STATE_DEAD && pAerial->getStandState() == UNIT_STAND_STATE_DEAD)
+                    if (pLeviathan->Auras().HasAura(SPELL_FREEZE_ANIM) && pVx001->getStandState() == UNIT_STAND_STATE_DEAD && pAerial->getStandState() == UNIT_STAND_STATE_DEAD)
                     {
                         // eject from the robot and start dialogue
-                        pVx001->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
+                        pVx001->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, m_creature->GetObjectGuid());
                         StartNextDialogueText(SPELL_SLEEP_VISUAL);
 
                         // kill the robot parts
@@ -946,7 +948,7 @@ struct boss_leviathan_mk2 : public CreatureScript
                     {
                         if (Creature* pTurret = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK_TURRET))
                         {
-                            m_creature->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, pTurret->GetObjectGuid());
+                            m_creature->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, pTurret->GetObjectGuid());
                             m_creature->DealDamage(pTurret, pTurret->GetHealth(), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NONE, nullptr, false);
                         }
                     }
@@ -983,7 +985,7 @@ struct boss_leviathan_mk2 : public CreatureScript
             // self repair succesfull; resume fight
             if (SD3_SpellId(pSpell) == SPELL_SELF_REPAIR)
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_FREEZE_ANIM);
                 SetCombatMovement(true);
                 m_creature->GetMotionMaster()->Clear();
                 DoStartMovement(m_creature->getVictim());
@@ -1090,7 +1092,7 @@ struct boss_leviathan_mk2 : public CreatureScript
             {
                 if (m_uiMountTimer <= uiDiff)
                 {
-                    m_creature->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                    m_creature->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
 
                     if (Creature* pTurret = m_pInstance->GetSingleCreatureFromStorage(NPC_LEVIATHAN_MK_TURRET))
                     {
@@ -1299,7 +1301,7 @@ struct boss_vx001 : public CreatureScript
                         // custom evade in order to properly handle the animations
                         // Note: we won't remove all auras because of the hard mode; Debuffs should be removed by the spell above
                         // m_creature->RemoveAllAurasOnEvade();
-                        m_creature->RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_HEAT_WAVE : SPELL_HEAT_WAVE_H);
+                        m_creature->Auras().RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_HEAT_WAVE : SPELL_HEAT_WAVE_H);
                         m_creature->DeleteThreatList();
                         m_creature->CombatStop();
                         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
@@ -1745,7 +1747,7 @@ struct boss_aerial_unit : public CreatureScript
                     m_creature->GetMotionMaster()->Clear();
                     m_creature->GetMotionMaster()->MovePoint(0, m_creature->Where().X(), m_creature->Where().Y(), afAerialMovePos[2]);
 
-                    m_creature->RemoveAurasDueToSpell(SPELL_MAGNETIC_CORE_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_MAGNETIC_CORE_VISUAL);
                     m_uiMagneticTimer = 0;
                 }
                 else
@@ -1900,7 +1902,7 @@ struct npc_proximity_mine : public CreatureScript
                 if (m_uiExplodeTimer <= uiDiff)
                 {
                     // just despawn if already exploded
-                    if (!m_creature->HasAura(SPELL_PROXIMITY_MINE))
+                    if (!m_creature->Auras().HasAura(SPELL_PROXIMITY_MINE))
                     {
                         m_creature->ForcedDespawn();
                     }
@@ -1909,7 +1911,7 @@ struct npc_proximity_mine : public CreatureScript
                         if (DoCastSpellIfCan(m_creature, SPELL_EXPLOSION_H) == CAST_OK)
                         {
                             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                            m_creature->RemoveAurasDueToSpell(SPELL_PROXIMITY_MINE);
+                            m_creature->Auras().RemoveAurasDueToSpell(SPELL_PROXIMITY_MINE);
                             m_creature->ForcedDespawn(2000);
                             m_uiExplodeTimer = 0;
                         }
@@ -2181,7 +2183,7 @@ struct npc_frost_bomb : public CreatureScript
                 {
                     if (DoCastSpellIfCan(m_creature, SPELL_EXPLOSION_FROST) == CAST_OK)
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_FROST_BOMB_VISUAL);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_FROST_BOMB_VISUAL);
                         m_uiExplosionTimer = 0;
                     }
                 }

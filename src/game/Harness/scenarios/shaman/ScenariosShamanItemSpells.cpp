@@ -160,8 +160,8 @@ namespace Harness
                         reads["with"] = Holds(p, kLightningShieldSet);
                         reads["shield"] = Holds(p, kLightningShield);
                         m_rec.Note("after its tick, 28820 on him: " + HolderOf(p, kLightningShieldSet) + ", 324: " + HolderOf(p, kLightningShield));
-                        p->RemoveAurasDueToSpell(kLightningShieldSet);
-                        p->RemoveAurasDueToSpell(kLightningShield);
+                        p->Auras().RemoveAurasDueToSpell(kLightningShieldSet);
+                        p->Auras().RemoveAurasDueToSpell(kLightningShield);
                         for (uint32 const summon : { kFlametongueTotemSpell, kManaSpringTotemSpell, kWrathOfAirTotemSpell,
                                                      kStoneclawTotemSpell })
                         {
@@ -177,8 +177,8 @@ namespace Harness
                         m_rec.Note("after its tick: all four slots " + std::string(reads["slots"] ? "used" : "not all used") + ", 38437 on him: " +
                                    HolderOf(p, kTotemicMastery));
                         EndTotems(p);
-                        p->RemoveAurasDueToSpell(kTotemicMasterySet);
-                        p->RemoveAurasDueToSpell(kTotemicMastery);
+                        p->Auras().RemoveAurasDueToSpell(kTotemicMasterySet);
+                        p->Auras().RemoveAurasDueToSpell(kTotemicMastery);
                         break;
                     default:
                         break;
@@ -302,8 +302,8 @@ namespace Harness
                 }
                 else
                 {
-                    p->RemoveAurasDueToSpell(kSetBonus);
-                    p->RemoveAurasDueToSpell(kStormpower);
+                    p->Auras().RemoveAurasDueToSpell(kSetBonus);
+                    p->Auras().RemoveAurasDueToSpell(kStormpower);
                     reads["set"] = Holds(p, kSetBonus);
                     reads["cleared"] = Holds(p, kStormpower) ? 0 : 1;
                     m_rec.Note("38432 and 38430 taken off him: " + HolderOf(p, kSetBonus) + ", " + HolderOf(p, kStormpower));
@@ -489,18 +489,18 @@ namespace Harness
                         reads["expect"] = int64(uint64(p->GetCreateMana()) * uint64(reads["percent"]) * 35 / 10000);
                         m_rec.Note("23551, 23572 and 28823 put on him with him as their caster: " + std::string(reads["put"] ? "held" : "not held"));
                     }
-                    friendPlayer->RemoveAurasDueToSpell(kFreeShield);
-                    friendPlayer->RemoveAurasDueToSpell(kPowerBuff);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kFreeShield);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kPowerBuff);
                     HalveFriend();
                     p->CastSpell(friendPlayer, kHealingSurge, true);
                     return;
                 }
                 if (k == kPutStep)
                 {
-                    p->RemoveAurasDueToSpell(kTenStormsSet);
-                    p->RemoveAurasDueToSpell(kEarthfurySet);
-                    p->RemoveAurasDueToSpell(kEarthshattererSet);
-                    if (!p->HasAura(kPrecision))
+                    p->Auras().RemoveAurasDueToSpell(kTenStormsSet);
+                    p->Auras().RemoveAurasDueToSpell(kEarthfurySet);
+                    p->Auras().RemoveAurasDueToSpell(kEarthshattererSet);
+                    if (!p->Auras().HasAura(kPrecision))
                     {
                         PutAura(p, kPrecision, p);
                     }
@@ -519,7 +519,7 @@ namespace Harness
                 bool const earlier = DroppedStep(st, k) != kSteps;
                 if (reads["dropped"] || earlier || k == kSteps - 1)
                 {
-                    p->RemoveAurasDueToSpell(kFreeShield);
+                    p->Auras().RemoveAurasDueToSpell(kFreeShield);
                 }
             }
 
@@ -605,7 +605,7 @@ namespace Harness
             /// The charges of the holder of the free shield he holds; 0 for no holder.
             static int64 ChargesOf(Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kFreeShield);
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kFreeShield);
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
         };
@@ -725,7 +725,7 @@ namespace Harness
                     reads["read"] = 1;
                     if (k == kSteps - 1)
                     {
-                        p->RemoveAurasDueToSpell(kChainedBonus);
+                        p->Auras().RemoveAurasDueToSpell(kChainedBonus);
                         LeaveTheGroup(p);
                     }
                     return;
@@ -758,7 +758,7 @@ namespace Harness
                 }
                 if (k == kElectrifiedStep)
                 {
-                    p->RemoveAurasDueToSpell(kTrinket);
+                    p->Auras().RemoveAurasDueToSpell(kTrinket);
                     PutAura(p, kElectrifiedBonus, p);
                     SetCrit(*p, true);
                     reads["percent"] = AmountOf(p, kElectrifiedBonus, EFFECT_INDEX_0);
@@ -767,7 +767,7 @@ namespace Harness
                 }
                 else if (k == kBurnStep)
                 {
-                    p->RemoveAurasDueToSpell(kElectrifiedBonus);
+                    p->Auras().RemoveAurasDueToSpell(kElectrifiedBonus);
                     PutAura(p, kBurnBonus, p);
                     reads["percent"] = AmountOf(p, kBurnBonus, EFFECT_INDEX_0);
                     PutAura(camel, kFlameShock, p);
@@ -777,7 +777,7 @@ namespace Harness
                 }
                 else if (k == kChainedStep)
                 {
-                    p->RemoveAurasDueToSpell(kBurnBonus);
+                    p->Auras().RemoveAurasDueToSpell(kBurnBonus);
                     LeaveTheGroup(p);
                     Player* friendPlayer = Friend();
                     reads["friend"] = friendPlayer ? 1 : 0;

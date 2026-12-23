@@ -111,7 +111,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The cast time in ms of the spell in his generic slot: 0 right after an instant cast (its finished Spell stays
@@ -463,7 +463,7 @@ namespace Harness
                     }
                     if (k == kBurnStep)
                     {
-                        p->RemoveAurasDueToSpell(kGlyph);
+                        p->Auras().RemoveAurasDueToSpell(kGlyph);
                         p->RemoveSpellCooldown(kSoulburn, true);
                         reads["soulburn"] = int64(CastAsHandler(p, kSoulburn, p, uint8(k + 1)));
                         reads["held"] = Holds(p, kSoulburn);
@@ -564,8 +564,8 @@ namespace Harness
             /// 79437 on him, kept for the step: whether he holds it, its amount, and its full duration.
             static void ReadBoost(std::map<std::string, int64>& reads, Player* p)
             {
-                SpellAuraHolder const* holder = p->GetSpellAuraHolder(kSoulburnHealth);
-                Aura const* aura = p->GetAura(kSoulburnHealth, EFFECT_INDEX_0);
+                SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kSoulburnHealth);
+                Aura const* aura = p->Auras().GetAura(kSoulburnHealth, EFFECT_INDEX_0);
                 reads["boostHeld"] = holder ? 1 : 0;
                 reads["boostAmount"] = aura ? int64(aura->GetModifier()->m_amount) : 0;
                 reads["boostMs"] = holder ? int64(holder->GetAuraMaxDuration()) : 0;
@@ -735,7 +735,7 @@ namespace Harness
                 else if (k == kEndStep)
                 {
                     ReadSpeed(reads, p);
-                    p->RemoveAurasDueToSpell(kCircle);
+                    p->Auras().RemoveAurasDueToSpell(kCircle);
                     reads["reachAfter"] = Holds(p, kReach);
                     p->RemoveGameObject(kCircle, true);
                     m_rec.Note(std::string("the summon aura taken off him by call: his ") + U(kReach) + " " + HolderOf(p, kReach) + "; the circle deleted");
@@ -875,7 +875,7 @@ namespace Harness
             /// 79438 on him, kept for the step: whether he holds it, and its full duration.
             static void ReadSpeed(std::map<std::string, int64>& reads, Player* p)
             {
-                SpellAuraHolder const* holder = p->GetSpellAuraHolder(kSpeed);
+                SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kSpeed);
                 reads["speedHeld"] = holder ? 1 : 0;
                 reads["speedMs"] = holder ? int64(holder->GetAuraMaxDuration()) : 0;
             }

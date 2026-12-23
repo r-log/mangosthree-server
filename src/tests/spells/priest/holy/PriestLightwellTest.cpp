@@ -47,6 +47,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -307,8 +308,8 @@ TEST(PriestLightwell_TheCheckProcReadsThePercentFromTheLightwellsSecondEffect)
     CHECK_EQ(Answer(registry, healed, attacker, renew, holder, TAKEN_MELEE, PROC_EX_NORMAL_HIT, 44019), 0);
 
     // Nothing reached either unit.
-    CHECK_EQ(healed.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(attacker.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(healed.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(attacker.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }
 
 TEST(PriestLightwell_AClickWithNoPriestOnTheLightwellsMapEndsAndAnotherCastersIsLeftToTheEngine)
@@ -330,8 +331,8 @@ TEST(PriestLightwell_AClickWithNoPriestOnTheLightwellsMapEndsAndAnotherCastersIs
     well.SetOwnerGuid(ObjectGuid(HIGHGUID_PLAYER, uint32(42)));
     DummyEffectContext owned(well, &clicker, NULL, NULL, click, EFFECT_INDEX_0, value, ObjectGuid(), &clicker, word);
     CHECK(registry.Dispatch<DummyEffectHook>(LIGHTWELL_CLICK, owned).IsReturn());
-    CHECK_EQ(clicker.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(well.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(clicker.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(well.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 
     // A cast of 60123 by any other unit is left to the engine.
     DummyEffectContext other(clicker, &well, NULL, NULL, click, EFFECT_INDEX_0, value, ObjectGuid(), &well, word);
@@ -371,7 +372,7 @@ TEST(PriestLightwell_ALightwellNoCastMadeDoesNothingAndOneWhoseSummonerIsGoneTak
     CHECK(summoned.IsAlive());
     CHECK(summoned.GetOwnerGuid().IsEmpty());
     CHECK(summoned.GetCreatorGuid().IsEmpty());
-    CHECK_EQ(summoned.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(summoned.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
     CHECK(!summoned.IsInCombat());
     delete summonedAI;
 }

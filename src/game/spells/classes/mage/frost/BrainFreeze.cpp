@@ -36,6 +36,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -54,7 +55,7 @@ namespace
     /// out, a dispel or a cancel gives nothing. The script ends the removal's boosts.
     SpellHandlerOutcome<void> BrainFreezeBuffRemove(AuraRemoveContext& ctx)
     {
-        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->HasAura(Mage::ITEM_MAGE_T10_2P_BONUS)))
+        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->Auras().HasAura(Mage::ITEM_MAGE_T10_2P_BONUS)))
         {
             ctx.CastTriggered(ctx.target, Mage::PUSHING_THE_LIMIT);
         }
@@ -64,7 +65,7 @@ namespace
 
 bool Mage::UsesBrainFreeze(Unit const& caster, SpellEntry const& spell, uint32 castTime)
 {
-    return castTime == 0 && (spell.ID == FIREBALL || spell.ID == FROSTFIRE_BOLT) && caster.HasAura(BRAIN_FREEZE_BUFF);
+    return castTime == 0 && (spell.ID == FIREBALL || spell.ID == FROSTFIRE_BOLT) && caster.Auras().HasAura(BRAIN_FREEZE_BUFF);
 }
 
 namespace Mage

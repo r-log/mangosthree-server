@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -49,8 +50,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        bool const rankTwo = ctx.caster && ctx.caster->HasAura(SEASONED_WINDS_RANK_TWO);
-        bool const rankOne = ctx.caster && ctx.caster->HasAura(SEASONED_WINDS_RANK_ONE);
+        bool const rankTwo = ctx.caster && ctx.caster->Auras().HasAura(SEASONED_WINDS_RANK_TWO);
+        bool const rankOne = ctx.caster && ctx.caster->Auras().HasAura(SEASONED_WINDS_RANK_ONE);
         ctx.amount = rankTwo || rankOne ? Shaman::SeasonedWindsAmount(ctx.caster->getLevel(), rankTwo) : 0;
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -59,7 +60,7 @@ namespace
     /// cast is about to interrupt at himself, one for each school bit.
     SpellHandlerOutcome<void> WindShearHit(PreHitContext& ctx)
     {
-        if (!ctx.caster.HasAura(SEASONED_WINDS_RANK_ONE) && !ctx.caster.HasAura(SEASONED_WINDS_RANK_TWO))
+        if (!ctx.caster.Auras().HasAura(SEASONED_WINDS_RANK_ONE) && !ctx.caster.Auras().HasAura(SEASONED_WINDS_RANK_TWO))
         {
             return SpellHandlerOutcome<void>::Continue();
         }

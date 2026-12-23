@@ -142,7 +142,7 @@ namespace Harness
                     PutAura(p, kGlyph, p);
                     reads["percent"] = AmountOf(p, kGlyph, EFFECT_INDEX_0);
                     reads["done"] = int64(std::lround(DonePercent(*p) * 1000.0));
-                    m_rec.Note("the Glyph of Healing Wave put on him by call: " + std::string(p->HasAura(kGlyph) ? "held" : "not held") + ", its percent " +
+                    m_rec.Note("the Glyph of Healing Wave put on him by call: " + std::string(p->Auras().HasAura(kGlyph) ? "held" : "not held") + ", its percent " +
                                std::to_string(Kept(st, 0, "percent")));
                     return;
                 }
@@ -200,8 +200,8 @@ namespace Harness
             static double DonePercent(Player& p)
             {
                 double done = 1.0;
-                Unit::AuraList const& percents = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
+                UnitAuras::AuraList const& percents = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = percents.begin(); i != percents.end(); ++i)
                 {
                     done *= (100.0 + (*i)->GetModifier()->m_amount) / 100.0;
                 }

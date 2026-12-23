@@ -195,6 +195,6 @@ void Aura::HandleTriggerLinkedAura(bool apply, bool Real)
     }
     else
     {
-        target->RemoveAurasByCasterSpell(linkedSpell, GetCasterGuid());
+        target->Auras().RemoveAurasByCasterSpell(linkedSpell, GetCasterGuid());
     }
 }

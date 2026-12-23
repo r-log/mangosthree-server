@@ -141,11 +141,11 @@ namespace Harness
                 reads["ran"] = 1;
                 PutPrecision(*p);
                 reads["talent"] = Holds(p, kFulmination);
-                SpellAuraHolder* shield = p->GetSpellAuraHolder(kLightningShieldAura);
+                SpellAuraHolder* shield = p->Auras().GetSpellAuraHolder(kLightningShieldAura);
                 if (!shield)
                 {
                     p->CastSpell(p, kLightningShieldAura, true);
-                    shield = p->GetSpellAuraHolder(kLightningShieldAura);
+                    shield = p->Auras().GetSpellAuraHolder(kLightningShieldAura);
                 }
                 if (shield)
                 {

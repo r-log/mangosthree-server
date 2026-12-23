@@ -30,6 +30,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -58,12 +59,12 @@ namespace
         if (ctx.CastWord() == 0)
         {
             ObjectGuid const caster = ctx.caster.GetObjectGuid();
-            bool const held = ctx.victim.GetSpellAuraHolder(RIPTIDE, caster) != NULL;
+            bool const held = ctx.victim.Auras().GetSpellAuraHolder(RIPTIDE, caster) != NULL;
             ctx.SetCastWord(held ? WORD_RIPTIDE_CONSUMED : WORD_NO_RIPTIDE);
             // a call that has no cast keeps the word at 0 and consumes nothing
             if (held && ctx.CastWord() == WORD_RIPTIDE_CONSUMED)
             {
-                ctx.victim.RemoveAurasByCasterSpell(RIPTIDE, caster);
+                ctx.victim.Auras().RemoveAurasByCasterSpell(RIPTIDE, caster);
             }
         }
         ctx.doneTotalMod *= Shaman::RiptideChainHealMultiplier(ctx.CastWord() == WORD_RIPTIDE_CONSUMED, RiptidePercent());

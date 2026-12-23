@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "zulaman.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -149,7 +150,7 @@ struct boss_nalorakk : public CreatureScript
         // Nalorakk evades only after the trash waves are finished
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);

@@ -165,13 +165,13 @@ namespace Harness
                     Creature* before = k - 1 == kUndeadStep ? undead : camel;
                     reads["dot"] = Holds(before, kExorcism);
                 }
-                camel->RemoveAurasDueToSpell(kExorcism);
-                undead->RemoveAurasDueToSpell(kExorcism);
+                camel->Auras().RemoveAurasDueToSpell(kExorcism);
+                undead->Auras().RemoveAurasDueToSpell(kExorcism);
                 MakeHostile(*undead);
 
                 Creature* target = k == kUndeadStep ? undead : camel;
                 target->SetHealth(target->GetMaxHealth());
-                p->RemoveAurasDueToSpell(kGlyph);
+                p->Auras().RemoveAurasDueToSpell(kGlyph);
                 if (k == kGlyphStep)
                 {
                     PutAura(p, kGlyph, p);

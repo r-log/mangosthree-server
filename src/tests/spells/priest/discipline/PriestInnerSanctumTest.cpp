@@ -44,7 +44,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -70,7 +70,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -78,7 +78,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -264,22 +264,22 @@ TEST(PriestInnerSanctum_InnerFireAndInnerWillTakeEachOthersPlace)
         BareCreature priest;
         OwnHolder(INNER_WILL, priest);
         CHECK(Applied(registry, priest, INNER_FIRE, false).IsContinue());
-        CHECK(priest.HasAura(INNER_WILL));
+        CHECK(priest.Auras().HasAura(INNER_WILL));
         CHECK(Applied(registry, priest, INNER_FIRE, true).IsContinue());
-        CHECK(!priest.HasAura(INNER_WILL));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(!priest.Auras().HasAura(INNER_WILL));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 
         // Inner Will on a priest with Inner Fire and Spell Warding: nothing before the stacking checks; after them,
         // Inner Fire leaves him, and Spell Warding with it through the game's row on Inner Fire's removal.
         OwnHolder(INNER_FIRE, priest);
         OwnHolder(SPELL_WARDING, priest);
         CHECK(Applied(registry, priest, INNER_WILL, false).IsContinue());
-        CHECK(priest.HasAura(INNER_FIRE));
-        CHECK(priest.HasAura(SPELL_WARDING));
+        CHECK(priest.Auras().HasAura(INNER_FIRE));
+        CHECK(priest.Auras().HasAura(SPELL_WARDING));
         CHECK(Applied(registry, priest, INNER_WILL, true).IsContinue());
-        CHECK(!priest.HasAura(INNER_FIRE));
-        CHECK(!priest.HasAura(SPELL_WARDING));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(!priest.Auras().HasAura(INNER_FIRE));
+        CHECK(!priest.Auras().HasAura(SPELL_WARDING));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     ForgetRows();
 }
@@ -298,10 +298,10 @@ TEST(PriestInnerSanctum_SpellWardingLeavesWithInnerFire)
                                      AURA_REMOVE_BY_CANCEL, AURA_REMOVE_BY_DEATH })
         {
             OwnHolder(SPELL_WARDING, priest);
-            CHECK(priest.HasAura(SPELL_WARDING));
+            CHECK(priest.Auras().HasAura(SPELL_WARDING));
             AuraRemoveContext ctx(priest, &priest, SpellRow(row, INNER_FIRE), AuraHandle(EmptyHolder(storage)), mode);
             CHECK(registry.Dispatch<AuraRemoveHook>(INNER_FIRE, ctx).IsContinue());
-            CHECK(!priest.HasAura(SPELL_WARDING));
+            CHECK(!priest.Auras().HasAura(SPELL_WARDING));
         }
 
         // With no Spell Warding on him it takes nothing else off.
@@ -309,15 +309,15 @@ TEST(PriestInnerSanctum_SpellWardingLeavesWithInnerFire)
         AuraRemoveContext none(priest, &priest, SpellRow(row, INNER_FIRE), AuraHandle(EmptyHolder(storage)),
                                AURA_REMOVE_BY_DEFAULT);
         CHECK(registry.Dispatch<AuraRemoveHook>(INNER_FIRE, none).IsContinue());
-        CHECK(priest.HasAura(INNER_SANCTUM_RANKS[2]));
+        CHECK(priest.Auras().HasAura(INNER_SANCTUM_RANKS[2]));
 
         // Through the engine: Inner Fire's removal takes Spell Warding with it, and leaves the rank.
         OwnHolder(INNER_FIRE, priest);
         OwnHolder(SPELL_WARDING, priest);
-        priest.RemoveAurasDueToSpell(INNER_FIRE);
-        CHECK(!priest.HasAura(INNER_FIRE));
-        CHECK(!priest.HasAura(SPELL_WARDING));
-        CHECK(priest.HasAura(INNER_SANCTUM_RANKS[2]));
+        priest.Auras().RemoveAurasDueToSpell(INNER_FIRE);
+        CHECK(!priest.Auras().HasAura(INNER_FIRE));
+        CHECK(!priest.Auras().HasAura(SPELL_WARDING));
+        CHECK(priest.Auras().HasAura(INNER_SANCTUM_RANKS[2]));
     }
     ForgetRows();
 }

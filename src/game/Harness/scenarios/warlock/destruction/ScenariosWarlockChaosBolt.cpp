@@ -85,7 +85,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 WarlockProofScenario::AfterStage(p);
-                bool const taught = p.HasAura(kChaosBoltPassive);
+                bool const taught = p.Auras().HasAura(kChaosBoltPassive);
                 if (!taught)
                 {
                     PutAura(&p, kChaosBoltPassive, &p);
@@ -124,7 +124,7 @@ namespace Harness
                     int32 const shield = 1000000;
                     camel->CastCustomSpell(camel, kShield, &shield, NULL, NULL, true);
                     PutAura(p, kGlyphOfChaosBolt, p);
-                    reads["shield"] = camel->HasAura(kShield) ? 1 : 0;
+                    reads["shield"] = camel->Auras().HasAura(kShield) ? 1 : 0;
                     m_rec.Note("the Camel's absorb (" + U(kShield) + ") " + std::string(reads["shield"] ? "held" : "not held") + "; his Glyph of Chaos Bolt " + HolderOf(p, kGlyphOfChaosBolt));
                     m_rec.Note("the Camel's fire resistance raised by call: " + std::to_string(reads["resistance"]));
                 }

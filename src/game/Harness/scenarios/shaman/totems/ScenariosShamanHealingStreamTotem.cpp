@@ -134,7 +134,7 @@ namespace Harness
                 else
                 {
                     EndTotems(p);
-                    p->RemoveAurasDueToSpell(kSoothingRainsRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kSoothingRainsRankTwo);
                     LeaveTheGroup(p);
                 }
             }
@@ -296,7 +296,7 @@ namespace Harness
                 EndTotems(p);
                 if (k == kSecondRead)
                 {
-                    p->RemoveAurasDueToSpell(kGlyph);
+                    p->Auras().RemoveAurasDueToSpell(kGlyph);
                     LeaveTheGroup(p);
                 }
                 else

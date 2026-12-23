@@ -118,7 +118,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) + " at -100: " +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
             }
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -135,7 +135,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The raw guid of `unit`, 0 for none; read for a comparison, never printed.
@@ -867,7 +867,7 @@ namespace Harness
                 Pet* pet = p->GetPet();
                 if (k == kRead)
                 {
-                    SpellAuraHolder* holder = pet ? pet->GetSpellAuraHolder(kPursuit) : NULL;
+                    SpellAuraHolder* holder = pet ? pet->Auras().GetSpellAuraHolder(kPursuit) : NULL;
                     Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_2) : NULL;
                     reads["speed"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
                     reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -881,7 +881,7 @@ namespace Harness
                 }
                 if (k == kPursuitStep)
                 {
-                    SpellAuraHolder* stun = camel->GetSpellAuraHolder(kAxeToss);
+                    SpellAuraHolder* stun = camel->Auras().GetSpellAuraHolder(kAxeToss);
                     reads["stun"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
                     reads["held"] = stun ? 1 : 0;
                     m_rec.Note("the Camel's Axe Toss stun: whole duration " + std::to_string(reads["stun"]) + " ms");
@@ -1142,7 +1142,7 @@ namespace Harness
                 if (k == kLocked)
                 {
                     PutAura(pet, kFelstorm, pet);
-                    SpellAuraHolder* holder = pet->GetSpellAuraHolder(kFelstorm);
+                    SpellAuraHolder* holder = pet->Auras().GetSpellAuraHolder(kFelstorm);
                     Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                     reads["held"] = holder ? 1 : 0;
                     reads["type"] = aura ? int64(aura->GetModifier()->m_auraname) : -1;

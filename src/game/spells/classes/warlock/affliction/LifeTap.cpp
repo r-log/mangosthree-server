@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/affliction/LifeTap.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -60,7 +61,7 @@ namespace
     {
         for (uint32 rank : ranks)
         {
-            if (SpellAuraHolder* holder = warlock.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = warlock.Auras().GetSpellAuraHolder(rank))
             {
                 return AuraHandle(*holder).Amount(EFFECT_INDEX_0);
             }

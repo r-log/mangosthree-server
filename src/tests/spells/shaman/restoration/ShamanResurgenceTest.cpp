@@ -165,7 +165,7 @@ TEST(ShamanResurgence_TheProcRowRefusesACasterWithNoWaterShieldAndASpellThatIsNo
     }
     // A spell that is none of the six is a failed proc too, and no energize is cast: the caster holds no aura
     CHECK_EQ(ProcAnswer(registry, RESURGENCE_RANK_TWO, shaman, EFFECT_INDEX_0, 73921), 0);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
     // Another effect of the talent is left to the engine
     CHECK_EQ(ProcAnswer(registry, RESURGENCE_RANK_TWO, shaman, EFFECT_INDEX_1, 331), -1);
 }

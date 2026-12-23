@@ -147,7 +147,7 @@ namespace Harness
                 }
                 else
                 {
-                    friendUnit->RemoveAurasDueToSpell(kIntervene);
+                    friendUnit->Auras().RemoveAurasDueToSpell(kIntervene);
                     float const x = p->Where().X() + kFriendYards * std::cos(p->Where().Facing());
                     float const y = p->Where().Y() + kFriendYards * std::sin(p->Where().Facing());
                     friendUnit->NearTeleportTo(x, y, Ground(x, y, p->Where().Z()), friendUnit->Where().Facing());
@@ -241,7 +241,7 @@ namespace Harness
             /// The charges of the friend's holder of Intervene; -1 when there is none.
             static int64 Charges(Unit* friendUnit)
             {
-                SpellAuraHolder* holder = friendUnit->GetSpellAuraHolder(kIntervene);
+                SpellAuraHolder* holder = friendUnit->Auras().GetSpellAuraHolder(kIntervene);
                 return holder ? int64(holder->GetAuraCharges()) : -1;
             }
         };

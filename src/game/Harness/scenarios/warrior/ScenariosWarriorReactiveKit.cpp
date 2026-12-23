@@ -162,7 +162,7 @@ namespace Harness
                         reads["mark"] = p->GetComboPoints() > 0 ? 1 : 0;
                         break;
                     case kTasteEnd:
-                        p->RemoveAurasDueToSpell(kTasteForBlood);
+                        p->Auras().RemoveAurasDueToSpell(kTasteForBlood);
                         reads["aura"] = Holds(p, kTasteForBlood);
                         break;
                     case kAvoidDodge:
@@ -252,7 +252,7 @@ namespace Harness
                 DropForced();   // what the cast before it left armed is dropped: only the white swing is measured
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, avoided);
                 camel->AttackerStateUpdate(&p);
-                reads["state"] = p.HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
+                reads["state"] = p.Auras().HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                 reads["spent"] = ForcedOutcomes::Pending() == 0 ? 1 : 0;
             }
 

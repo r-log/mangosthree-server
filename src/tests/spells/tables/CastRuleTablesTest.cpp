@@ -34,7 +34,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/CastRuleTables.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -162,7 +162,7 @@ namespace
             // in the map is the test's own and leaves the map first.
             ~MarkerBearer()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -173,7 +173,7 @@ namespace
             SpellAuraHolder* Hold(uint32 spellId)
             {
                 SpellAuraHolder* holder = new SpellAuraHolder(sSpellStore.LookupEntry(spellId), this, NULL, NULL, NULL);
-                m_auras->AddHolder(spellId, holder);
+                Auras().AddHolder(spellId, holder);
                 return holder;
             }
     };
@@ -234,11 +234,11 @@ TEST(SpellTables_ABuffThatCarriesTheMarkerTakesItAwayHoweverItEnds)
         MarkerBearer unit;
         SpellAuraHolder* marker = unit.Hold(kRunSpeedMarker);
         SpellAuraHolder* buff = unit.Hold(kCarrierSpell);
-        CHECK(unit.GetSpellAuraHolder(kRunSpeedMarker) == marker);
-        unit.RemoveSpellAuraHolder(buff, mode);
-        CHECK(unit.GetSpellAuraHolder(kCarrierSpell) == NULL);
-        CHECK(unit.GetSpellAuraHolder(kRunSpeedMarker) == NULL);
-        CHECK(unit.GetSpellAuraHolderMap().empty());
+        CHECK(unit.Auras().GetSpellAuraHolder(kRunSpeedMarker) == marker);
+        unit.Auras().RemoveSpellAuraHolder(buff, mode);
+        CHECK(unit.Auras().GetSpellAuraHolder(kCarrierSpell) == NULL);
+        CHECK(unit.Auras().GetSpellAuraHolder(kRunSpeedMarker) == NULL);
+        CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
     }
 }
 
@@ -250,13 +250,13 @@ TEST(SpellTables_TheMarkerStaysWhileAnotherBuffThatCarriesItStands)
     SpellAuraHolder* first = unit.Hold(kCarrierSpell);
     SpellAuraHolder* second = unit.Hold(kOtherCarrierSpell);
 
-    unit.RemoveSpellAuraHolder(first, AURA_REMOVE_BY_EXPIRE);
-    CHECK(unit.GetSpellAuraHolder(kRunSpeedMarker) == marker);
-    CHECK(unit.GetSpellAuraHolder(kOtherCarrierSpell) == second);
+    unit.Auras().RemoveSpellAuraHolder(first, AURA_REMOVE_BY_EXPIRE);
+    CHECK(unit.Auras().GetSpellAuraHolder(kRunSpeedMarker) == marker);
+    CHECK(unit.Auras().GetSpellAuraHolder(kOtherCarrierSpell) == second);
 
-    unit.RemoveSpellAuraHolder(second, AURA_REMOVE_BY_EXPIRE);
-    CHECK(unit.GetSpellAuraHolder(kRunSpeedMarker) == NULL);
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    unit.Auras().RemoveSpellAuraHolder(second, AURA_REMOVE_BY_EXPIRE);
+    CHECK(unit.Auras().GetSpellAuraHolder(kRunSpeedMarker) == NULL);
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellTables_ABuffThatCarriesNoMarkerLeavesIt)
@@ -266,12 +266,12 @@ TEST(SpellTables_ABuffThatCarriesNoMarkerLeavesIt)
     SpellAuraHolder* marker = unit.Hold(kRunSpeedMarker);
     SpellAuraHolder* other = unit.Hold(kNonCarrierSpell);
 
-    unit.RemoveSpellAuraHolder(other, AURA_REMOVE_BY_EXPIRE);
-    CHECK(unit.GetSpellAuraHolder(kRunSpeedMarker) == marker);
+    unit.Auras().RemoveSpellAuraHolder(other, AURA_REMOVE_BY_EXPIRE);
+    CHECK(unit.Auras().GetSpellAuraHolder(kRunSpeedMarker) == marker);
 
     // The marker's own end takes nothing else with it.
-    unit.RemoveSpellAuraHolder(marker, AURA_REMOVE_BY_EXPIRE);
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    unit.Auras().RemoveSpellAuraHolder(marker, AURA_REMOVE_BY_EXPIRE);
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
 }
 
 // A shield whose points ran out leaves through RemoveDepletedShield, which takes that holder alone: another caster's
@@ -305,15 +305,15 @@ TEST(SpellTables_ADepletedShieldLeavesAndTheOtherCastersHolderStays)
     SpellAuraHolder* own = unit.Hold(kShieldSpell);
     SpellAuraHolder* other = unit.Hold(kShieldSpell);
     other->SetCasterGuid(otherCaster);
-    CHECK_EQ(unit.GetSpellAuraHolderMap().size(), size_t(2));
+    CHECK_EQ(unit.Auras().GetSpellAuraHolderMap().size(), size_t(2));
 
     RemoveDepletedShield(own);
-    CHECK_EQ(unit.GetSpellAuraHolderMap().size(), size_t(1));
-    CHECK(unit.GetSpellAuraHolder(kShieldSpell) == other);
-    CHECK(unit.GetSpellAuraHolder(kShieldSpell, otherCaster) == other);
+    CHECK_EQ(unit.Auras().GetSpellAuraHolderMap().size(), size_t(1));
+    CHECK(unit.Auras().GetSpellAuraHolder(kShieldSpell) == other);
+    CHECK(unit.Auras().GetSpellAuraHolder(kShieldSpell, otherCaster) == other);
 
-    unit.RemoveSpellAuraHolder(other, AURA_REMOVE_BY_EXPIRE);
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    unit.Auras().RemoveSpellAuraHolder(other, AURA_REMOVE_BY_EXPIRE);
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(SpellTables_TheRemovalBySpellIdTakesEveryCastersShield)
@@ -324,6 +324,6 @@ TEST(SpellTables_TheRemovalBySpellIdTakesEveryCastersShield)
     SpellAuraHolder* other = unit.Hold(kShieldSpell);
     other->SetCasterGuid(ObjectGuid(HIGHGUID_UNIT, uint32(50249), uint32(7)));
 
-    unit.RemoveAurasDueToSpell(kShieldSpell, NULL, AURA_REMOVE_BY_SHIELD_BREAK);
-    CHECK(unit.GetSpellAuraHolderMap().empty());
+    unit.Auras().RemoveAurasDueToSpell(kShieldSpell, NULL, AURA_REMOVE_BY_SHIELD_BREAK);
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
 }

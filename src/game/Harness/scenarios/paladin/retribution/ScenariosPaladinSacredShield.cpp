@@ -98,7 +98,7 @@ namespace Harness
             {
                 PutAura(&p, kSacredShieldTalent, &p);
                 m_rec.Note(std::string("Sacred Shield on him by call: ") +
-                           (p.HasAura(kSacredShieldTalent) ? "held" : "NOT held"));
+                           (p.Auras().HasAura(kSacredShieldTalent) ? "held" : "NOT held"));
             }
 
             std::vector<Step> Steps() const override
@@ -136,7 +136,7 @@ namespace Harness
                     return;
                 }
                 reads["talent"] = Holds(p, kSacredShieldTalent);
-                p->RemoveAurasDueToSpell(kAbsorb);
+                p->Auras().RemoveAurasDueToSpell(kAbsorb);
                 if (k == kClearedStep)
                 {
                     // the proc cooldown (a minute, the world row's) and the stored cooldown of the absorb run on clocks

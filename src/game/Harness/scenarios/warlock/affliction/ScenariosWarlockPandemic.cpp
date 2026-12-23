@@ -84,7 +84,7 @@ namespace Harness
             /// aura's amount (a tick), kept in step k's reads as `word` and `amount`; -1 for no holder.
             void KeepWord(St& st, uint32 k, Creature* camel, Player* p)
             {
-                SpellAuraHolder* holder = camel->GetSpellAuraHolder(kUnstableAffliction, p->GetObjectGuid());
+                SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kUnstableAffliction, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(kPeriodic) : NULL;
                 st.seen[k].reads["word"] = holder ? int64(holder->ScriptWord(kPeriodic)) : -1;
                 st.seen[k].reads["amount"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
@@ -152,7 +152,7 @@ namespace Harness
                 else if (k == kEnd)
                 {
                     p->InterruptNonMeleeSpells(false);
-                    reads["ended"] = camel->HasAura(kDrainSoul) ? 0 : 1;
+                    reads["ended"] = camel->Auras().HasAura(kDrainSoul) ? 0 : 1;
                     m_rec.Note(std::string("his channel ended by call: ") + (reads["ended"] ? "the Camel no longer holds Drain Soul" : "the Camel still holds Drain Soul"));
                 }
             }

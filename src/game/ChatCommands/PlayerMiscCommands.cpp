@@ -48,6 +48,8 @@
 #include "data/GameConfig.h"
 #include "session/WorldSession.h"
 #include "persistence/characters/CharacterRepository.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Handler for HandleBankCommand command.
@@ -166,7 +168,7 @@ static bool HandleResetStatsOrLevelHelper(Player* player)
     uint8 powertype = cEntry->DisplayPower;
 
     // reset m_form if no aura
-    if (!player->HasAuraType(SPELL_AURA_MOD_SHAPESHIFT))
+    if (!player->Auras().HasAuraType(SPELL_AURA_MOD_SHAPESHIFT))
     {
         player->SetShapeshiftForm(FORM_NONE);
     }

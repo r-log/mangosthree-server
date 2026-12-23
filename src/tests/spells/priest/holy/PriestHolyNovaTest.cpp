@@ -68,5 +68,5 @@ TEST(PriestHolyNova_AContextWithNoCastBehindItCastsNothing)
     SpellRowStorage row;
     AfterCastContext ctx(priest, SpellRow(row, HOLY_NOVA), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(registry.Dispatch<AfterCastHook>(HOLY_NOVA, ctx).IsContinue());
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -113,15 +113,15 @@ namespace Harness
                 }
                 if (k == kFirstStep)
                 {
-                    reads["glyph"] = p->HasAura(kGlyphOfShadowburn) ? 1 : 0;
+                    reads["glyph"] = p->Auras().HasAura(kGlyphOfShadowburn) ? 1 : 0;
                     m_rec.Note("his Glyph of Shadowburn (" + U(kGlyphOfShadowburn) + "): " + HolderOf(p, kGlyphOfShadowburn));
                 }
                 camel->SetHealth(camel->GetMaxHealth() * kLowPercent / 100);
-                camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                 reads["cooldownBefore"] = p->HasSpellCooldown(kShadowburn) ? 1 : 0;
                 reads["glyphBefore"] = p->HasSpellCooldown(kGlyphOfShadowburn) ? 1 : 0;
                 m_rec.Note("the Camel's health " + U(camel->GetHealth()) + " of " + U(camel->GetMaxHealth()) + " by call, its 20 percent state set by call: " +
-                           (camel->HasAuraState(AURA_STATE_HEALTHLESS_20_PERCENT) ? "set" : "not set") + "; his Shadowburn " +
+                           (camel->Auras().HasAuraState(AURA_STATE_HEALTHLESS_20_PERCENT) ? "set" : "not set") + "; his Shadowburn " +
                            (reads["cooldownBefore"] ? "on cooldown" : "not on cooldown") + ", the glyph's own " + (reads["glyphBefore"] ? "on cooldown" : "not on cooldown"));
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(p, kShadowburn, camel, uint8(k + 1)));

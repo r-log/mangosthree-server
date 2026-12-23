@@ -40,6 +40,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -296,12 +297,12 @@ struct spell_shock_overload : public SpellScript
         if (uiEffIndex == EFFECT_INDEX_0)
         {
             // Only do something to Thaddius, and on the first hit.
-            if (pCreatureTarget->GetEntry() != NPC_THADDIUS || !pCreatureTarget->HasAura(SPELL_THADIUS_SPAWN))
+            if (pCreatureTarget->GetEntry() != NPC_THADDIUS || !pCreatureTarget->Auras().HasAura(SPELL_THADIUS_SPAWN))
             {
                 return true;
             }
             // remove Stun and then Cast
-            pCreatureTarget->RemoveAurasDueToSpell(SPELL_THADIUS_SPAWN);
+            pCreatureTarget->Auras().RemoveAurasDueToSpell(SPELL_THADIUS_SPAWN);
             pCreatureTarget->CastSpell(pCreatureTarget, SPELL_THADIUS_LIGHTNING_VISUAL, false);
             return true;
         }
@@ -481,7 +482,7 @@ struct npc_tesla_coil : public CreatureScript
                 if (m_uiOverloadTimer <= uiDiff)
                 {
                     m_uiOverloadTimer = 0;
-                    m_creature->RemoveAurasDueToSpell(m_bToFeugen ? SPELL_FEUGEN_TESLA_PASSIVE : SPELL_STALAGG_TESLA_PASSIVE);
+                    m_creature->Auras().RemoveAurasDueToSpell(m_bToFeugen ? SPELL_FEUGEN_TESLA_PASSIVE : SPELL_STALAGG_TESLA_PASSIVE);
                     DoCastSpellIfCan(m_creature, SPELL_SHOCK_OVERLOAD, CAST_INTERRUPT_PREVIOUS);
                     DoScriptText(EMOTE_TESLA_OVERLOAD, m_creature);
                     m_pInstance->DoUseDoorOrButton(m_bToFeugen ? GO_CONS_NOX_TESLA_FEUGEN : GO_CONS_NOX_TESLA_STALAGG);
@@ -603,7 +604,7 @@ struct boss_thaddiusAddsAI : public ScriptedAI
         }
 
         // Reapply Chains if needed
-        if (!m_creature->HasAura(SPELL_FEUGEN_CHAIN) && !m_creature->HasAura(SPELL_STALAGG_CHAIN))
+        if (!m_creature->Auras().HasAura(SPELL_FEUGEN_CHAIN) && !m_creature->Auras().HasAura(SPELL_STALAGG_CHAIN))
         {
             JustRespawned();
         }
@@ -726,9 +727,9 @@ struct boss_thaddiusAddsAI : public ScriptedAI
         m_creature->SetHealth(0);
         m_creature->StopMoving();
         m_creature->ClearComboPointHolders();
-        m_creature->RemoveAllAurasOnDeath();
-        m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-        m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+        m_creature->Auras().RemoveAllAurasOnDeath();
+        m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+        m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
         m_creature->ClearAllReactives();
         m_creature->GetMotionMaster()->Clear();

@@ -44,7 +44,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckCastHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -63,7 +63,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -71,7 +71,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -190,7 +190,7 @@ TEST(WarriorDeathWish_TheApplyRowDoesNothingBeforeTheRealApply)
     SpellHandlerOutcome<void> const outcome = registry.Dispatch<AuraApplyHook>(Warrior::DEATH_WISH, early);
     CHECK(outcome.IsContinue());
     CHECK(!outcome.IsReturn());
-    CHECK(warrior.HasAura(Warrior::ENRAGE_BUFF_RANK_3));
+    CHECK(warrior.Auras().HasAura(Warrior::ENRAGE_BUFF_RANK_3));
 }
 
 TEST(WarriorDeathWish_TheIdIsTheClientsSpell)

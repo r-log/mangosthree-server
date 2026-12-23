@@ -43,6 +43,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "data/CreatureRecords.h"
+#include "entities/unit/UnitAuras.h"
 
 /*#######################################
 ########                         ########
@@ -108,8 +109,8 @@ bool Player::UpdateStats(Stats stat)
 
     // Update ratings in exist SPELL_AURA_MOD_RATING_FROM_STAT and only depends from stat
     uint32 mask = 0;
-    AuraList const& modRatingFromStat = GetAurasByType(SPELL_AURA_MOD_RATING_FROM_STAT);
-    for (AuraList::const_iterator i = modRatingFromStat.begin(); i != modRatingFromStat.end(); ++i)
+    UnitAuras::AuraList const& modRatingFromStat = Auras().GetAurasByType(SPELL_AURA_MOD_RATING_FROM_STAT);
+    for (UnitAuras::AuraList::const_iterator i = modRatingFromStat.begin(); i != modRatingFromStat.end(); ++i)
         if (Stats((*i)->GetMiscBValue()) == stat)
         {
             mask |= (*i)->GetMiscValue();
@@ -152,7 +153,7 @@ void Player::UpdateSpellDamageAndHealingBonus()
         SetStatInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + i, SpellBaseDamageBonusDone(SpellSchoolMask(1 << i)));
     }
 
-    SetStatFloatValue(PLAYER_FIELD_OVERRIDE_SPELL_POWER_BY_AP_PCT, GetTotalAuraModifier(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT));
+    SetStatFloatValue(PLAYER_FIELD_OVERRIDE_SPELL_POWER_BY_AP_PCT, Auras().GetTotalAuraModifier(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT));
 }
 
 /**
@@ -235,8 +236,8 @@ void Player::UpdateArmor()
     value += GetModifierValue(unitMod, TOTAL_VALUE);
 
     // add dynamic flat mods
-    AuraList const& mResbyIntellect = GetAurasByType(SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT);
-    for (AuraList::const_iterator i = mResbyIntellect.begin(); i != mResbyIntellect.end(); ++i)
+    UnitAuras::AuraList const& mResbyIntellect = Auras().GetAurasByType(SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT);
+    for (UnitAuras::AuraList::const_iterator i = mResbyIntellect.begin(); i != mResbyIntellect.end(); ++i)
     {
         Modifier* mod = (*i)->GetModifier();
         if (mod->m_miscvalue & SPELL_SCHOOL_MASK_NORMAL)
@@ -407,8 +408,8 @@ void Player::UpdateAttackPowerAndDamage(bool ranged)
     // add dynamic flat mods
     if (!ranged)
     {
-        AuraList const& mAPbyArmor = GetAurasByType(SPELL_AURA_MOD_ATTACK_POWER_OF_ARMOR);
-        for (AuraList::const_iterator iter = mAPbyArmor.begin(); iter != mAPbyArmor.end(); ++iter)
+        UnitAuras::AuraList const& mAPbyArmor = Auras().GetAurasByType(SPELL_AURA_MOD_ATTACK_POWER_OF_ARMOR);
+        for (UnitAuras::AuraList::const_iterator iter = mAPbyArmor.begin(); iter != mAPbyArmor.end(); ++iter)
             // always: ((*i)->GetModifier()->m_miscvalue == 1 == SPELL_SCHOOL_MASK_NORMAL)
             attPowerMod += int32(GetArmor() / (*iter)->GetModifier()->m_amount);
     }
@@ -548,7 +549,7 @@ void Player::UpdateBlockPercentage()
         // Base value
         value = 5.0f;
         // Increase from SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT aura
-        value += GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
+        value += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
         // Increase from rating (exists only on auras)
         value += GetRatingBonusValue(CR_BLOCK);
         value = value < 0.0f ? 0.0f : value;
@@ -657,7 +658,7 @@ void Player::UpdateParryPercentage()
         // Parry from rating
         diminishing += GetRatingBonusValue(CR_PARRY);
         // Parry from SPELL_AURA_MOD_PARRY_PERCENT aura
-        nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
+        nondiminishing += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
         // apply diminishing formula to diminishing parry chance
         value = nondiminishing + diminishing * parry_cap[pclass] /
                 (diminishing + parry_cap[pclass] * m_diminishing_k[pclass]);
@@ -691,7 +692,7 @@ void Player::UpdateDodgePercentage()
     // Dodge from agility
     GetDodgeFromAgility(diminishing, nondiminishing);
     // Dodge from SPELL_AURA_MOD_DODGE_PERCENT aura
-    nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
+    nondiminishing += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
     // Dodge from rating
     diminishing += GetRatingBonusValue(CR_DODGE);
     // apply diminishing formula to diminishing dodge chance
@@ -720,11 +721,11 @@ void Player::UpdateSpellCritChance(uint32 school)
     // Crit from Intellect
     crit += GetSpellCritFromIntellect();
     // Increase crit from SPELL_AURA_MOD_SPELL_CRIT_CHANCE
-    crit += GetTotalAuraModifier(SPELL_AURA_MOD_SPELL_CRIT_CHANCE);
+    crit += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_SPELL_CRIT_CHANCE);
     // Increase crit from SPELL_AURA_MOD_ALL_CRIT_CHANCE
-    crit += GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
+    crit += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
     // Increase crit by school from SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL
-    crit += GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1 << school);
+    crit += Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 1 << school);
     // Increase crit from spell crit ratings
     crit += GetRatingBonusValue(CR_CRIT_SPELL);
 
@@ -734,19 +735,19 @@ void Player::UpdateSpellCritChance(uint32 school)
 
 void Player::UpdateMeleeHitChances()
 {
-    m_modMeleeHitChance = GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
+    m_modMeleeHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
     m_modMeleeHitChance +=  GetRatingBonusValue(CR_HIT_MELEE);
 }
 
 void Player::UpdateRangedHitChances()
 {
-    m_modRangedHitChance = GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
+    m_modRangedHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
     m_modRangedHitChance += GetRatingBonusValue(CR_HIT_RANGED);
 }
 
 void Player::UpdateSpellHitChances()
 {
-    m_modSpellHitChance = GetTotalAuraModifier(SPELL_AURA_MOD_SPELL_HIT_CHANCE);
+    m_modSpellHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_SPELL_HIT_CHANCE);
     m_modSpellHitChance += GetRatingBonusValue(CR_HIT_SPELL);
 }
 
@@ -772,8 +773,8 @@ void Player::UpdateExpertise(WeaponAttackType attack)
 
     Item* weapon = GetWeaponForAttack(attack);
 
-    AuraList const& expAuras = GetAurasByType(SPELL_AURA_MOD_EXPERTISE);
-    for (AuraList::const_iterator itr = expAuras.begin(); itr != expAuras.end(); ++itr)
+    UnitAuras::AuraList const& expAuras = Auras().GetAurasByType(SPELL_AURA_MOD_EXPERTISE);
+    for (UnitAuras::AuraList::const_iterator itr = expAuras.begin(); itr != expAuras.end(); ++itr)
     {
         // item neutral spell
         if ((*itr)->GetSpellProto()->GetEquippedItemClass() == -1)
@@ -826,21 +827,21 @@ void Player::UpdateManaRegen()
     // Mana regen from spirit and intellect
     float spirit_regen = sqrt(GetStat(STAT_INTELLECT)) * OCTRegenMPPerSpirit();
     // Apply PCT bonus from SPELL_AURA_MOD_POWER_REGEN_PERCENT aura on spirit base regen
-    spirit_regen *= GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_POWER_REGEN_PERCENT, POWER_MANA);
+    spirit_regen *= Auras().GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_POWER_REGEN_PERCENT, POWER_MANA);
 
     // Mana regen from SPELL_AURA_MOD_POWER_REGEN aura
-    float power_regen_mp5 = GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_POWER_REGEN, POWER_MANA) / 5.0f;
+    float power_regen_mp5 = Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_POWER_REGEN, POWER_MANA) / 5.0f;
 
     // Get bonus from SPELL_AURA_MOD_MANA_REGEN_FROM_STAT aura
-    AuraList const& regenAura = GetAurasByType(SPELL_AURA_MOD_MANA_REGEN_FROM_STAT);
-    for (AuraList::const_iterator i = regenAura.begin(); i != regenAura.end(); ++i)
+    UnitAuras::AuraList const& regenAura = Auras().GetAurasByType(SPELL_AURA_MOD_MANA_REGEN_FROM_STAT);
+    for (UnitAuras::AuraList::const_iterator i = regenAura.begin(); i != regenAura.end(); ++i)
     {
         Modifier* mod = (*i)->GetModifier();
         power_regen_mp5 += GetStat(Stats(mod->m_miscvalue)) * mod->m_amount / 500.0f;
     }
 
     // Set regen rate in cast state apply only on spirit based regen
-    int32 modManaRegenInterrupt = GetTotalAuraModifier(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
+    int32 modManaRegenInterrupt = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT);
     if (modManaRegenInterrupt > 100)
     {
         modManaRegenInterrupt = 100;
@@ -856,8 +857,8 @@ namespace
     /// talent trees into `treeSpells`.
     void MasterySpellsOf(Player const& player, std::vector<uint32>& auraSpells, std::vector<uint32>& treeSpells)
     {
-        Unit::AuraList const& auras = player.GetAurasByType(SPELL_AURA_MASTERY);
-        for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        UnitAuras::AuraList const& auras = player.Auras().GetAurasByType(SPELL_AURA_MASTERY);
+        for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
         {
             auraSpells.push_back((*i)->GetId());
         }
@@ -878,7 +879,7 @@ namespace
 
 void Player::UpdateMasteryAuras()
 {
-    if (!HasAuraType(SPELL_AURA_MASTERY))
+    if (!Auras().HasAuraType(SPELL_AURA_MASTERY))
     {
         SetFloatValue(PLAYER_MASTERY, 0.0f);
         return;
@@ -890,7 +891,7 @@ void Player::UpdateMasteryAuras()
     std::vector<uint32> treeSpells;
     MasterySpellsOf(*this, auraSpells, treeSpells);
     float masteryValue = Combat::MasteryCounts(auraSpells, treeSpells) ?
-                         GetTotalAuraModifier(SPELL_AURA_MASTERY) + GetRatingBonusValue(CR_MASTERY) : 0.0f;
+                         Auras().GetTotalAuraModifier(SPELL_AURA_MASTERY) + GetRatingBonusValue(CR_MASTERY) : 0.0f;
     SetFloatValue(PLAYER_MASTERY, masteryValue);
 
     std::vector<uint32> const* masterySpells = GetTalentTreeMasterySpells(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()));
@@ -901,7 +902,7 @@ void Player::UpdateMasteryAuras()
 
     for (uint32 i = 0; i < masterySpells->size(); ++i)
     {
-        SpellAuraHolder* holder = GetSpellAuraHolder(masterySpells->at(i));
+        SpellAuraHolder* holder = Auras().GetSpellAuraHolder(masterySpells->at(i));
         if (!holder)
         {
             continue;
@@ -949,7 +950,7 @@ void Player::_ApplyAllStatBonuses()
 {
     SetCanModifyStats(false);
 
-    _ApplyAllAuraMods();
+    Auras()._ApplyAllAuraMods();
     _ApplyAllItemMods();
 
     SetCanModifyStats(true);
@@ -965,7 +966,7 @@ void Player::_RemoveAllStatBonuses()
     SetCanModifyStats(false);
 
     _RemoveAllItemMods();
-    _RemoveAllAuraMods();
+    Auras()._RemoveAllAuraMods();
 
     SetCanModifyStats(true);
 
@@ -1507,7 +1508,7 @@ void Pet::UpdateOwnerScaling()
         {
             continue;
         }
-        SpellAuraHolder* holder = GetSpellAuraHolder(itr->first);
+        SpellAuraHolder* holder = Auras().GetSpellAuraHolder(itr->first);
         Unit* caster = holder ? holder->GetCaster() : NULL;
         if (!caster)
         {
@@ -1555,8 +1556,8 @@ void Pet::UpdateOwnerScaling()
                                         SPELL_AURA_HASTE_SPELLS, SPELL_AURA_SLOW_ALL };
     for (AuraType type : castSpeedAuras)
     {
-        AuraList const& auras = GetAurasByType(type);
-        for (AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        UnitAuras::AuraList const& auras = Auras().GetAurasByType(type);
+        for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
         {
             int32 const amount = (*i)->GetModifier()->m_amount;
             if (amount < 0)

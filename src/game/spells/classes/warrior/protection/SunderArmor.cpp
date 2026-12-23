@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/protection/SunderArmor.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 
@@ -39,7 +40,7 @@ namespace
     /// reach of the cast's unit target joins it, and the effect casts the debuff at both.
     SpellHandlerOutcome<void> SunderArmorTargets(SelectTargetsContext& ctx)
     {
-        if (ctx.effIndex != TRIGGER_EFFECT || ctx.targets.empty() || !ctx.caster.HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR))
+        if (ctx.effIndex != TRIGGER_EFFECT || ctx.targets.empty() || !ctx.caster.Auras().HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR))
         {
             return SpellHandlerOutcome<void>::Continue();
         }

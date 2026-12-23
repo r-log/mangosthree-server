@@ -155,5 +155,5 @@ TEST(ShamanFlametongueWeapon_TheRowProcsOnlyForAPlayersHitAtEffectZero)
     SpellHandlerOutcome<SpellAuraProcResult> none = registry.Dispatch<OnProcHook>(FLAMETONGUE_WEAPON_PASSIVE, noVictim);
     CHECK(none.IsReturn());
     CHECK(none.GetValue() == SPELL_AURA_PROC_FAILED);
-    CHECK_EQ(victim.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(victim.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }

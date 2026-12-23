@@ -32,6 +32,7 @@
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -92,7 +93,7 @@ uint32 Warrior::RegisterVigilance(SpellHandlerRegistry& registry)
 
 bool Warrior::VigilanceFeedsVengeance(Unit const* warrior, Unit const& victim)
 {
-    return warrior && warrior != &victim && warrior->HasAura(Shared::VENGEANCE_WARRIOR);
+    return warrior && warrior != &victim && warrior->Auras().HasAura(Shared::VENGEANCE_WARRIOR);
 }
 
 uint32 Warrior::VigilanceShare(uint32 hit, int32 percent)

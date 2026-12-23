@@ -83,7 +83,7 @@ TEST(MageScripts_IcyVeinsKeepsTheCastersSlowWithoutTheGlyphAndHisHastesWithIt)
     unglyphed.ListAura(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, slow->GetAuraByEffectIndex(EFFECT_INDEX_0));
     LaunchContext bare(unglyphed, SpellRow(row, kIcyVeins), 0);
     CHECK(registry.Dispatch<LaunchHook>(kIcyVeins, bare).IsContinue());
-    CHECK_EQ(unglyphed.GetAurasByType(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK).size(), std::size_t(1));
+    CHECK_EQ(unglyphed.Auras().GetAurasByType(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK).size(), std::size_t(1));
     delete slow;
 
     // With the glyph a casting speed of a positive amount (a haste, +30) is kept: only the slows go. The slows' removal
@@ -95,7 +95,7 @@ TEST(MageScripts_IcyVeinsKeepsTheCastersSlowWithoutTheGlyphAndHisHastesWithIt)
     glyphed.ListAura(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, haste->GetAuraByEffectIndex(EFFECT_INDEX_0));
     LaunchContext launch(glyphed, SpellRow(row, kIcyVeins), 0);
     CHECK(registry.Dispatch<LaunchHook>(kIcyVeins, launch).IsContinue());
-    CHECK_EQ(glyphed.GetAurasByType(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK).size(), std::size_t(1));
-    CHECK(glyphed.HasAura(kGlyphOfIcyVeins));
+    CHECK_EQ(glyphed.Auras().GetAurasByType(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK).size(), std::size_t(1));
+    CHECK(glyphed.Auras().HasAura(kGlyphOfIcyVeins));
     delete haste;
 }

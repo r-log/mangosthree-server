@@ -53,6 +53,8 @@
 #include "UnitEvents.h"
 #include "spells/SpellModMgr.h"
 #include "HostileRefManager.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 //==============================================================
 //================= ThreatCalcHelper ===========================
@@ -93,7 +95,7 @@ float ThreatCalcHelper::CalcThreat(Unit* pHatedUnit, Unit* /*pHatingUnit*/, floa
 
         if (crit)
         {
-            threat *= pHatedUnit->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CRITICAL_THREAT, schoolMask);
+            threat *= pHatedUnit->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CRITICAL_THREAT, schoolMask);
         }
     }
 

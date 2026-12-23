@@ -54,6 +54,7 @@
 #include "entities/player/inventory/CurrencyMgr.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/social/ReputationMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 static uint32 ReputationRankStrIndex[MAX_REPUTATION_RANK] =
 {
@@ -80,9 +81,9 @@ bool ChatHandler::HandleListAurasCommand(char* /*args*/)
     char const* talentStr = GetMangosString(LANG_TALENT);
     char const* passiveStr = GetMangosString(LANG_PASSIVE);
 
-    Unit::SpellAuraHolderMap const& uAuras = unit->GetSpellAuraHolderMap();
+    UnitAuras::SpellAuraHolderMap const& uAuras = unit->Auras().GetSpellAuraHolderMap();
     PSendSysMessage(LANG_COMMAND_TARGET_LISTAURAS, uAuras.size());
-    for (Unit::SpellAuraHolderMap::const_iterator itr = uAuras.begin(); itr != uAuras.end(); ++itr)
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = uAuras.begin(); itr != uAuras.end(); ++itr)
     {
         bool talent = GetTalentSpellCost(itr->second->GetId()) > 0;
 
@@ -120,13 +121,13 @@ bool ChatHandler::HandleListAurasCommand(char* /*args*/)
     }
     for (int i = 0; i < TOTAL_AURAS; ++i)
     {
-        Unit::AuraList const& uAuraList = unit->GetAurasByType(AuraType(i));
+        UnitAuras::AuraList const& uAuraList = unit->Auras().GetAurasByType(AuraType(i));
         if (uAuraList.empty())
         {
             continue;
         }
         PSendSysMessage(LANG_COMMAND_TARGET_LISTAURATYPE, uAuraList.size(), i);
-        for (Unit::AuraList::const_iterator itr = uAuraList.begin(); itr != uAuraList.end(); ++itr)
+        for (UnitAuras::AuraList::const_iterator itr = uAuraList.begin(); itr != uAuraList.end(); ++itr)
         {
             bool talent = GetTalentSpellCost((*itr)->GetId()) > 0;
 
@@ -616,7 +617,7 @@ void ChatHandler::ShowSpellListHelper(Player* target, SpellEntry const* spellInf
 
     bool talent = (talentCost > 0);
     bool passive = IsPassiveSpell(spellInfo);
-    bool active = target && target->HasAura(id);
+    bool active = target && target->Auras().HasAura(id);
 
     // unit32 used to prevent interpreting uint8 as char at output
     // find rank of learned spell for learning spell, or talent rank

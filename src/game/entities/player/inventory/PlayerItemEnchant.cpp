@@ -37,6 +37,7 @@
 #include "social/Group.h"
 #include "InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Updates durations for items tracked by the player.
@@ -356,7 +357,7 @@ void Player::ApplyEnchantment(Item* item, EnchantmentSlot slot, bool apply, bool
                         }
                         else
                         {
-                            RemoveAurasDueToItemSpell(item, enchant_spell_id);
+                            Auras().RemoveAurasDueToItemSpell(item, enchant_spell_id);
                         }
                     }
                     break;

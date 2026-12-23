@@ -47,6 +47,8 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 
@@ -198,12 +200,12 @@ int32 Player::CalculateReputationGain(ReputationSource source, int32 rep, int32 
 {
     float percent = 100.0f;
 
-    float repMod = noAuraBonus ? 0.0f : (float)GetTotalAuraModifier(SPELL_AURA_MOD_REPUTATION_GAIN);
+    float repMod = noAuraBonus ? 0.0f : (float)Auras().GetTotalAuraModifier(SPELL_AURA_MOD_REPUTATION_GAIN);
 
     // faction specific auras only seem to apply to kills
     if (source == REPUTATION_SOURCE_KILL)
     {
-        repMod += GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_FACTION_REPUTATION_GAIN, faction);
+        repMod += Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_FACTION_REPUTATION_GAIN, faction);
     }
 
     percent += rep > 0 ? repMod : -repMod;
@@ -284,7 +286,7 @@ void Player::RewardReputation(Unit* pVictim, float rate)
 
     // Championning tabard reputation system
     // Aura 57818 is a hidden aura common to tabards allowing championning.
-    if (pVictim->GetMap()->IsNonRaidDungeon() && HasAura(57818))
+    if (pVictim->GetMap()->IsNonRaidDungeon() && Auras().HasAura(57818))
     {
         MapEntry const* storedMap = sMapStore.LookupEntry(GetMapId());
         InstanceTemplate const* instance = ObjectMgr::GetInstanceTemplate(GetMapId());

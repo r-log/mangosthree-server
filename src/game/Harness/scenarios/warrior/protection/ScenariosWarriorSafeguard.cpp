@@ -221,7 +221,7 @@ namespace Harness
                 }
                 if (atRead)
                 {
-                    SpellAuraHolder* buff = friendUnit->GetSpellAuraHolder(kSafeguardBuff);
+                    SpellAuraHolder* buff = friendUnit->Auras().GetSpellAuraHolder(kSafeguardBuff);
                     Aura const* effect = buff ? buff->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                     reads["buff"] = buff ? int64(kSafeguardBuff) : 0;
                     reads["ms"] = buff ? int64(buff->GetAuraMaxDuration()) : -1;
@@ -237,8 +237,8 @@ namespace Harness
                 }
                 if (k == kSecondStep)
                 {
-                    friendUnit->RemoveAurasDueToSpell(kIntervene);
-                    friendUnit->RemoveAurasDueToSpell(kSafeguardBuff);
+                    friendUnit->Auras().RemoveAurasDueToSpell(kIntervene);
+                    friendUnit->Auras().RemoveAurasDueToSpell(kSafeguardBuff);
                     float const x = p->Where().X() + kFriendYards * std::cos(p->Where().Facing());
                     float const y = p->Where().Y() + kFriendYards * std::sin(p->Where().Facing());
                     friendUnit->NearTeleportTo(x, y, Ground(x, y, p->Where().Z()), friendUnit->Where().Facing());
@@ -311,7 +311,7 @@ namespace Harness
             /// The charges of the friend's holder of Intervene; -1 when there is none.
             static int64 Charges(Unit* friendUnit)
             {
-                SpellAuraHolder* holder = friendUnit->GetSpellAuraHolder(kIntervene);
+                SpellAuraHolder* holder = friendUnit->Auras().GetSpellAuraHolder(kIntervene);
                 return holder ? int64(holder->GetAuraCharges()) : -1;
             }
 

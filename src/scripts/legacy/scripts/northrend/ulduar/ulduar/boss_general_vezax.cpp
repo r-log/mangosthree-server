@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -217,7 +218,7 @@ struct boss_general_vezax : public CreatureScript
             // remove saronite barrier when animus dies
             else if (pSender->GetEntry() == NPC_SARONITE_ANIMUS && eventType == AI_EVENT_CUSTOM_C)
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_SARONITE_BARRIER);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SARONITE_BARRIER);
             }
         }
 
@@ -288,7 +289,7 @@ struct boss_general_vezax : public CreatureScript
                             {
                                 if (Creature* pBunny = m_creature->GetMap()->GetCreature(ObjectGuid(m_pInstance->GetData64(DATA64_VEZAX_ANIMUS))))
                                 {
-                                    pBunny->RemoveAurasDueToSpell(SPELL_ANIMUS_FORMATION);
+                                    pBunny->Auras().RemoveAurasDueToSpell(SPELL_ANIMUS_FORMATION);
                                     pBunny->CastSpell(pBunny, SPELL_SUMMON_ANIMUS, true, nullptr, nullptr, m_creature->GetObjectGuid());
                                 }
                             }

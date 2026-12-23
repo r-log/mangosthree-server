@@ -87,5 +87,5 @@ TEST(PriestBlessedRecovery_AProcWithNoStoredHealEndsAtTheStoreAndAnotherEffectGo
         CHECK_EQ(int(proc.GetValue()), int(SPELL_AURA_PROC_FAILED));
         CHECK(DispatchProc(registry, owner, spellId, EFFECT_INDEX_1, NULL, NULL, 900, 50).IsContinue());
     }
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 }

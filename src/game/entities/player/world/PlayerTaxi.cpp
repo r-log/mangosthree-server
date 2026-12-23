@@ -48,6 +48,8 @@
 #include "entities/player/PlayerSession.h"
 #include "combat/HostileRefManager.h"
 #include "entities/player/world/PlayerTransfer.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <limits>
@@ -338,11 +340,11 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     // cast case or scripted call case
     else
     {
-        RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+        Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
         if (IsInDisallowedMountForm())
         {
-            RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
+            Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
         }
 
         if (Spell* spell = GetCurrentSpell(CURRENT_GENERIC_SPELL))
@@ -486,7 +488,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
     GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_FLIGHT_PATHS_TAKEN, 1);
 
     // prevent stealth flight
-    RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+    Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
 
     GetSession()->SendActivateTaxiReply(ERR_TAXIOK);
     GetSession()->SendDoFlight(mount_display_id, m_taxi->GetTaxiDestinations(), 0);
@@ -693,7 +695,7 @@ void Player::TaxiTakeoff(uint32 mountDisplayId)
     SetClientControl(this, 0);
     GetHostileRefManager().setOnlineOfflineState(false);
     UnsummonPetTemporaryIfAny();
-    RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOUNTING);
+    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOUNTING);
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, mountDisplayId);
     SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE | UNIT_FLAG_TAXI_FLIGHT);
 }
@@ -776,7 +778,7 @@ void Player::PerformTaxiLanding()
         TeleportTo(where, TELE_TO_NOT_LEAVE_COMBAT | TELE_TO_NOT_UNSUMMON_PET);
     }
     RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE | UNIT_FLAG_TAXI_FLIGHT);
-    RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
+    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
     ResummonPetTemporaryUnSummonedIfAny();
     // The generator's Finalize, which ran these only when the client's spline-done packet had
@@ -800,7 +802,7 @@ void Player::TaxiAbort()
     GetMotionMaster()->PublishTaxiEnded();
     m_taxiLandingPending = false;
     RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE | UNIT_FLAG_TAXI_FLIGHT);
-    RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
+    Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_NOT_MOUNTED);
     SetUInt32Value(UNIT_FIELD_MOUNTDISPLAYID, 0);
     ResummonPetTemporaryUnSummonedIfAny();
     GetHostileRefManager().setOnlineOfflineState(true);

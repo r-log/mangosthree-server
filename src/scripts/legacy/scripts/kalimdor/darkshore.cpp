@@ -49,6 +49,7 @@
 #include "legacy/base/follower_ai.h"
 #include "entities/Pet.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*####
 # npc_kerlonian
@@ -166,7 +167,7 @@ struct npc_kerlonian : public CreatureScript
 
         void ClearSleeping()
         {
-            m_creature->RemoveAurasDueToSpell(SPELL_SLEEP_VISUAL);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_SLEEP_VISUAL);
             m_creature->SetStandState(UNIT_STAND_STATE_STAND);
 
             DoScriptText(EMOTE_KER_AWAKEN, m_creature);
@@ -772,7 +773,7 @@ struct npc_rabid_bear : public CreatureScript
                         // Despawn trap
                         pTrap->Use(m_creature);
                         // "Evade"
-                        m_creature->RemoveAllAurasOnEvade();
+                        m_creature->Auras().RemoveAllAurasOnEvade();
                         m_creature->DeleteThreatList();
                         m_creature->CombatStop(true);
                         m_creature->SetLootRecipient(nullptr);

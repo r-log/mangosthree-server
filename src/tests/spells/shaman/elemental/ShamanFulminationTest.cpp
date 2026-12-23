@@ -105,6 +105,6 @@ TEST(ShamanFulmination_AHealAndAShamanWithNoTalentCastNothing)
     CHECK(registry.Dispatch<AfterHitHook>(EARTH_SHOCK, heal).IsContinue());
     AfterHitContext hit(shaman, target, spell, 100, false, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(EARTH_SHOCK, hit).IsContinue());
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

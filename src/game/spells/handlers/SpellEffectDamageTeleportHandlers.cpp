@@ -31,6 +31,7 @@
 #include "Utilities/Util.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
 #include <algorithm>
 
 /// 24340 to 109184, sixty spells: Meteor, Shard of the Fallen Star, Malevolent Cleave, Dive Bomb, Saber Lash,
@@ -86,7 +87,7 @@ static SpellHandlerOutcome<void> EffectSchoolDmgPercentOfMaxHealth(SpellEffectSc
 static SpellHandlerOutcome<void> EffectSchoolDmgLightningStrike(SpellEffectSchoolDmgContext& ctx)
 {
     Player* targetPlayer = ctx.unitTarget->ToPlayer();
-    if (targetPlayer && ctx.unitTarget->HasAura(37830)) // Repolarized Magneto Sphere
+    if (targetPlayer && ctx.unitTarget->Auras().HasAura(37830)) // Repolarized Magneto Sphere
     {
         targetPlayer->KilledMonsterCredit(21910);
     }
@@ -152,9 +153,9 @@ static SpellHandlerOutcome<void> EffectSchoolDmgMagicBaneHeroic(SpellEffectSchoo
 /// has Stealth's (1784) cooldown reset and is given Stealth by the caster; the effect ends
 static SpellHandlerOutcome<void> EffectTriggerSpellVanish(SpellEffectTriggerSpellContext& ctx)
 {
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
-    ctx.unitTarget->RemoveSpellsCausingAura(SPELL_AURA_MOD_STALKED);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
+    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STALKED);
 
     // if this spell is given to NPC it must handle rest by it's own AI
     Player* unitTargetPlayer = ctx.unitTarget->ToPlayer();
@@ -202,8 +203,8 @@ static SpellHandlerOutcome<void> EffectTriggerSpellRighteousDefense(SpellEffectT
 /// passive, not death-persistent and not physical is removed from the caster; the effect ends
 static SpellHandlerOutcome<void> EffectTriggerSpellCloakOfShadows(SpellEffectTriggerSpellContext& ctx)
 {
-    Unit::SpellAuraHolderMap& Auras = ctx.unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::iterator iter = Auras.begin(); iter != Auras.end(); ++iter)
+    UnitAuras::SpellAuraHolderMap& Auras = ctx.unitTarget->Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::iterator iter = Auras.begin(); iter != Auras.end(); ++iter)
     {
         // Remove all harmful spells on you except positive/passive/physical auras
         if (!iter->second->IsPositive() &&
@@ -211,7 +212,7 @@ static SpellHandlerOutcome<void> EffectTriggerSpellCloakOfShadows(SpellEffectTri
                 !iter->second->IsDeathPersistent() &&
                 (GetSpellSchoolMask(iter->second->GetSpellProto()) & SPELL_SCHOOL_MASK_NORMAL) == 0)
         {
-            ctx.m_caster->RemoveAurasDueToSpell(iter->second->GetSpellProto()->ID);
+            ctx.m_caster->Auras().RemoveAurasDueToSpell(iter->second->GetSpellProto()->ID);
             iter = Auras.begin();
         }
     }

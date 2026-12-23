@@ -39,6 +39,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "arcatraz.h"
+#include "entities/unit/UnitAuras.h"
 
 /*#####
 # npc_millhouse_manastorm
@@ -159,7 +160,7 @@ struct npc_millhouse_manastorm : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);

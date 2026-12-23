@@ -32,6 +32,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -61,7 +62,7 @@ namespace
     {
         for (int32 rank = int32(sizeof(IMPROVED_SEARING_PAIN_RANKS) / sizeof(IMPROVED_SEARING_PAIN_RANKS[0])) - 1; rank >= 0; --rank)
         {
-            if (SpellAuraHolder* holder = caster.GetSpellAuraHolder(IMPROVED_SEARING_PAIN_RANKS[rank]))
+            if (SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(IMPROVED_SEARING_PAIN_RANKS[rank]))
             {
                 return AuraHandle(*holder).Amount(CHANCE_EFFECT);
             }
@@ -77,7 +78,7 @@ namespace
         bool const low = Warlock::AtOrBelowPercent(ctx.victim.GetHealth(), ctx.victim.GetMaxHealth(),
                                                    Warlock::ImprovedSearingPainThreshold());
         ctx.critChance += float(Warlock::SearingPainCritBonus(ImprovedSearingPainAmount(ctx.caster), low,
-                                                              ctx.caster.HasAura(SOULBURN)));
+                                                              ctx.caster.Auras().HasAura(SOULBURN)));
         return SpellHandlerOutcome<void>::Continue();
     }
 

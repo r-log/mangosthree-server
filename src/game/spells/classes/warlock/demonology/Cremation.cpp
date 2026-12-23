@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/Cremation.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -48,7 +49,7 @@ namespace
         }
         if (ctx.target)
         {
-            SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(IMMOLATE, ctx.caster.GetObjectGuid());
+            SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(IMMOLATE, ctx.caster.GetObjectGuid());
             if (Warlock::CremationRefreshes(holder != NULL))
             {
                 AuraHandle(*holder).Refresh();

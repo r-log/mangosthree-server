@@ -158,7 +158,7 @@ CanCastResult CreatureAI::DoCastSpellIfCan(Unit* pTarget, uint32 uiSpell, uint32
             // If cast flag CAST_AURA_NOT_PRESENT is active, check if target already has aura on them
             if (uiCastFlags & CAST_AURA_NOT_PRESENT)
             {
-                if (pTarget->HasAura(uiSpell))
+                if (pTarget->Auras().HasAura(uiSpell))
                 {
                     return CAST_FAIL_TARGET_AURA;
                 }

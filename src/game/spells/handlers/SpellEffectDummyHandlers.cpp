@@ -454,7 +454,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericLavaBomb(SpellEffectDummyGene
 /// 19869: Dragon Orb: a player target without Mind Exhaustion (23958) casts Possess (19832) on itself; the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericDragonOrb(SpellEffectDummyGenericContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->HasAura(23958))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->Auras().HasAura(23958))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -660,7 +660,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericGnomishTransporter(SpellEffec
 /// 23645: Hourglass Sand: the caster loses Brood Affliction: Bronze (23170); the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericHourglassSand(SpellEffectDummyGenericContext& ctx)
 {
-    ctx.m_caster->RemoveAurasDueToSpell(23170); // Brood Affliction: Bronze
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(23170); // Brood Affliction: Bronze
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -694,7 +694,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericHallowsEndCandy(SpellEffectDu
 /// speed calls for, Flying Reindeer (44827, 44825 or 44824) or Reindeer (25859 or 25858); the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericReindeerTransformation(SpellEffectDummyGenericContext& ctx)
 {
-    if (!ctx.m_caster->HasAuraType(SPELL_AURA_MOUNTED))
+    if (!ctx.m_caster->Auras().HasAuraType(SPELL_AURA_MOUNTED))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -702,7 +702,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericReindeerTransformation(SpellE
     float flyspeed = ctx.m_caster->GetSpeedRate(MOVE_FLIGHT);
     float speed = ctx.m_caster->GetSpeedRate(MOVE_RUN);
 
-    ctx.m_caster->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+    ctx.m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
     // 5 different spells used depending on mounted speed and if mount can fly or not
     if (flyspeed >= 4.1f)
@@ -970,7 +970,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericChangeFacing(SpellEffectDummy
 /// caster, then Change Facing's body runs
 static SpellHandlerOutcome<void> EffectDummyGenericMoveToSquare(SpellEffectDummyGenericContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->HasAura(39400))
+    if (!ctx.unitTarget || ctx.unitTarget->Auras().HasAura(39400))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1099,7 +1099,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericShatariTorch(SpellEffectDummy
     }
 
     // Flames
-    if (ctx.unitTarget->HasAura(39199))
+    if (ctx.unitTarget->Auras().HasAura(39199))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1281,7 +1281,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericCastOozeZapWhenEnergized(Spel
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_UNIT || !ctx.m_caster->HasAura(ctx.m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_1)))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_UNIT || !ctx.m_caster->Auras().HasAura(ctx.m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_1)))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1313,7 +1313,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericFireBombExplode(SpellEffectDu
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(42629);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(42629);
     ctx.unitTarget->CastSpell(ctx.unitTarget, 42630, true);
 
     // despawn the bomb after exploding
@@ -1379,7 +1379,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericDismemberingCorpse(SpellEffec
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (ctx.unitTarget->HasAura(43059, EFFECT_INDEX_0))
+    if (ctx.unitTarget->Auras().HasAura(43059, EFFECT_INDEX_0))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1433,7 +1433,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericPlaceRamMeat(SpellEffectDummy
     }
 
     // Self Visual - Sleep Until Cancelled (DND)
-    ctx.unitTarget->RemoveAurasDueToSpell(6606);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(6606);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1513,7 +1513,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericScourgingCrystalControllerDum
     }
 
     // see spell dummy 50133
-    ctx.unitTarget->RemoveAurasDueToSpell(43874);
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(43874);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1540,7 +1540,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericSpectralBlast(SpellEffectDumm
     }
 
     // If target has spectral exhaustion or spectral realm aura return
-    if (ctx.unitTarget->HasAura(44867) || ctx.unitTarget->HasAura(46021))
+    if (ctx.unitTarget->Auras().HasAura(44867) || ctx.unitTarget->Auras().HasAura(46021))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -1675,11 +1675,11 @@ static SpellHandlerOutcome<void> EffectDummyGenericThrowGnomishGrenade(SpellEffe
 /// (45681) and Polymorph: Crafty Wobblesprocket (45683); the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericHahMagnataurOnDeath2(SpellEffectDummyGenericContext& ctx)
 {
-    ctx.m_caster->RemoveAurasDueToSpell(45673);
-    ctx.m_caster->RemoveAurasDueToSpell(45672);
-    ctx.m_caster->RemoveAurasDueToSpell(45677);
-    ctx.m_caster->RemoveAurasDueToSpell(45681);
-    ctx.m_caster->RemoveAurasDueToSpell(45683);
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(45673);
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(45672);
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(45677);
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(45681);
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(45683);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -2128,12 +2128,12 @@ static SpellHandlerOutcome<void> EffectDummyGenericBrewfestMountTransformation(S
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (!ctx.m_caster->HasAuraType(SPELL_AURA_MOUNTED))
+    if (!ctx.m_caster->Auras().HasAuraType(SPELL_AURA_MOUNTED))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.m_caster->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+    ctx.m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
     // Ram for Alliance, Kodo for Horde
     if (casterPlayer->GetTeam() == ALLIANCE)
@@ -2222,10 +2222,10 @@ static SpellHandlerOutcome<void> EffectDummyGenericScourgingCrystalController(Sp
     }
 
     // Scourge Mur'gul Camp: Force Shield Arcane Purple x3
-    if (ctx.unitTarget->HasAura(43874))
+    if (ctx.unitTarget->Auras().HasAura(43874))
     {
         // someone else is already channeling target
-        if (ctx.unitTarget->HasAura(43878))
+        if (ctx.unitTarget->Auras().HasAura(43878))
         {
             return SpellHandlerOutcome<void>::Return();
         }
@@ -2579,7 +2579,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericTakeSputumSample(SpellEffectD
             uint32 spellID = ctx.m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_0);
             uint32 reqAuraID = ctx.m_spellInfo->CalculateSimpleValue(EFFECT_INDEX_1);
 
-            if (ctx.m_caster->HasAura(reqAuraID, EFFECT_INDEX_0))
+            if (ctx.m_caster->Auras().HasAura(reqAuraID, EFFECT_INDEX_0))
             {
                 ctx.m_caster->CastSpell(ctx.m_caster, spellID, true, NULL);
             }
@@ -2638,12 +2638,12 @@ static SpellHandlerOutcome<void> EffectDummyGenericBrewfestMountFactionSwap(Spel
         return SpellHandlerOutcome<void>::Return();
     }
 
-    if (!ctx.m_caster->HasAuraType(SPELL_AURA_MOUNTED))
+    if (!ctx.m_caster->Auras().HasAuraType(SPELL_AURA_MOUNTED))
     {
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.m_caster->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+    ctx.m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
     // Ram for Horde, Kodo for Alliance
     if (casterPlayer->GetTeam() == HORDE)
@@ -2722,18 +2722,18 @@ static SpellHandlerOutcome<void> EffectDummyGenericPygmyOil(SpellEffectDummyGene
     const uint32 spellShrink = 53805;
     const uint32 spellTransf = 53806;
 
-    if (SpellAuraHolder* holder = ctx.m_caster->GetSpellAuraHolder(spellShrink))
+    if (SpellAuraHolder* holder = ctx.m_caster->Auras().GetSpellAuraHolder(spellShrink))
     {
         // chance to become pygmified (5, 10, 15 etc)
         if (roll_chance_i(holder->GetStackAmount() * 5))
         {
-            ctx.m_caster->RemoveAurasDueToSpell(spellShrink);
+            ctx.m_caster->Auras().RemoveAurasDueToSpell(spellShrink);
             ctx.m_caster->CastSpell(ctx.m_caster, spellTransf, true);
             return SpellHandlerOutcome<void>::Return();
         }
     }
 
-    if (ctx.m_caster->HasAura(spellTransf))
+    if (ctx.m_caster->Auras().HasAura(spellTransf))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -2875,8 +2875,8 @@ static SpellHandlerOutcome<void> EffectDummyGenericPortalToOrgrimmarStormwind(Sp
 /// effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericRemoveFlightAuras(SpellEffectDummyGenericContext& ctx)
 {
-    ctx.m_caster->RemoveSpellsCausingAura(SPELL_AURA_FLY);
-    ctx.m_caster->RemoveSpellsCausingAura(SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED);
+    ctx.m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_FLY);
+    ctx.m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3013,7 +3013,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericDispelMagic(SpellEffectDummyG
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
+    ctx.unitTarget->Auras().RemoveAurasDueToSpell(ctx.effect->CalculateSimpleValue());
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3062,7 +3062,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericHateToZero(SpellEffectDummyGe
 /// to its health; the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericTitanicStorm(SpellEffectDummyGenericContext& ctx)
 {
-    if (!ctx.unitTarget || !ctx.unitTarget->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.unitTarget || !ctx.unitTarget->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -3121,7 +3121,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericMeltIce(SpellEffectDummyGener
 /// the caster casts Insane (64464) and that spell; the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericInsanePeriodic(SpellEffectDummyGenericContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->HasAura(63050) || ctx.unitTarget->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->Auras().HasAura(63050) || ctx.unitTarget->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -3185,7 +3185,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericProximityMine(SpellEffectDumm
     }
 
     ctx.m_caster->CastSpell(ctx.m_caster, ctx.m_caster->GetMap()->IsRegularDifficulty() ? 66351 : 63009, true);
-    ctx.m_caster->RemoveAurasDueToSpell(65345);
+    ctx.m_caster->Auras().RemoveAurasDueToSpell(65345);
     ctx.m_caster->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
     return SpellHandlerOutcome<void>::Return();
 }
@@ -3220,7 +3220,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericLightBallPassive(SpellEffectD
 
     if (ctx.unitTarget->GetTypeId() == TYPEID_PLAYER)
     {
-        if (ctx.unitTarget->HasAuraOfDifficulty(65686))
+        if (ctx.unitTarget->Auras().HasAuraOfDifficulty(65686))
         {
             ctx.unitTarget->CastSpell(ctx.unitTarget, 67590, true);
         }
@@ -3252,7 +3252,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericDarkBallPassive(SpellEffectDu
 
     if (ctx.unitTarget->GetTypeId() == TYPEID_PLAYER)
     {
-        if (ctx.unitTarget->HasAuraOfDifficulty(65684))
+        if (ctx.unitTarget->Auras().HasAuraOfDifficulty(65684))
         {
             ctx.unitTarget->CastSpell(ctx.unitTarget, 67590, true);
         }
@@ -3431,7 +3431,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericBloodLink(SpellEffectDummyGen
 /// value names that spell; the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericMarkOfTheFallenChampion(SpellEffectDummyGenericContext& ctx)
 {
-    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->HasAura(ctx.effect->CalculateSimpleValue()))
+    if (!ctx.unitTarget || ctx.unitTarget->GetTypeId() != TYPEID_PLAYER || ctx.unitTarget->Auras().HasAura(ctx.effect->CalculateSimpleValue()))
     {
         return SpellHandlerOutcome<void>::Return();
     }

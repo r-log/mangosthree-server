@@ -170,8 +170,8 @@ namespace Harness
                     }
                     case kDisarmCast:
                         reads["lock"] = camel->IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
-                        reads["main"] = camel->HasAuraType(SPELL_AURA_MOD_DISARM) ? 1 : 0;
-                        reads["ranged"] = camel->HasAuraType(SPELL_AURA_MOD_DISARM_RANGED) ? 1 : 0;
+                        reads["main"] = camel->Auras().HasAuraType(SPELL_AURA_MOD_DISARM) ? 1 : 0;
+                        reads["ranged"] = camel->Auras().HasAuraType(SPELL_AURA_MOD_DISARM_RANGED) ? 1 : 0;
                         reads["ms"] = MaxMs(camel, kDisarm);
                         m_rec.Note("the Camel disarmed: main hand " + std::to_string(reads["main"]) + ", ranged " + std::to_string(reads["ranged"]) +
                                    ", " + std::to_string(reads["ms"]) + " ms");
@@ -286,7 +286,7 @@ namespace Harness
             /// The longest duration, in ms, of `unit`'s holder of `spell`; -1 for none.
             static int64 MaxMs(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
@@ -310,7 +310,7 @@ namespace Harness
                 DropForced();   // what the step before it left armed is dropped: only the white swing is measured
                 Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Dodge);
                 camel->AttackerStateUpdate(&p);
-                reads["state"] = p.HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
+                reads["state"] = p.Auras().HasAuraState(AURA_STATE_DEFENSE) ? 1 : 0;
                 reads["spent"] = ForcedOutcomes::Pending() == 0 ? 1 : 0;
             }
         };

@@ -233,7 +233,7 @@ namespace Harness
             /// `unforced`.
             static void LandedHit(Player& p, Creature& camel, std::map<std::string, int64>& reads, char const* key)
             {
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 uint32 asked = 0;
                 SwingRead const swing = EnrageSwing(p, camel, BASE_ATTACK, Combat::ForcedOutcome::Hit, true, asked);
                 if (!swing.answered || swing.forced != Combat::ForcedOutcome::Hit)
@@ -274,8 +274,8 @@ namespace Harness
             void ReadDuring(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 reads["maxHealth"] = int64(p.GetMaxHealth());
-                p.RemoveAurasDueToSpell(kBerserkerRage);
-                p.RemoveAurasDueToSpell(kDeathWish);
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
+                p.Auras().RemoveAurasDueToSpell(kDeathWish);
                 CastReading(p, kDeathWish, k, reads, "dw");
                 CastReading(p, kBerserkerRage, k, reads, "br");
                 LandedHit(p, camel, reads, "talent");
@@ -288,10 +288,10 @@ namespace Harness
             void ReadAfter(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 reads["regenGone"] = Holds(&p, kEnragedRegeneration) ? 0 : 1;
-                p.RemoveAurasDueToSpell(kDeathWish);
-                p.RemoveAurasDueToSpell(kBerserkerRage);
+                p.Auras().RemoveAurasDueToSpell(kDeathWish);
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
                 LandedHit(p, camel, reads, "talent");
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 CastReading(p, kDeathWish, k, reads, "dw");
                 CastReading(p, kBerserkerRage, k, reads, "br");
                 m_rec.Note("after the heal: the talent's buff landed " + std::string(reads["talent"] ? "yes" : "no") + "; Death Wish " + HolderOf(&p, kDeathWish) +

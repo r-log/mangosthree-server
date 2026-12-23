@@ -28,6 +28,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "spells/data/SpellAuraDefines.h"
 
 namespace
 {

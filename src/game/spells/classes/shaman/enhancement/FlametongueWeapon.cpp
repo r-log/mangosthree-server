@@ -31,6 +31,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 #include <vector>
@@ -104,7 +105,7 @@ namespace
     /// not added twice. A holder already stripped does not strip the next: a re-imbued weapon beside it takes them all.
     SpellHandlerOutcome<void> FlametongueSecondHolder(AuraApplyContext& ctx)
     {
-        if (ctx.real || !ctx.target.HasAura(FLAMETONGUE_PASSIVE, EFFECT_INDEX_1))
+        if (ctx.real || !ctx.target.Auras().HasAura(FLAMETONGUE_PASSIVE, EFFECT_INDEX_1))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
@@ -166,7 +167,7 @@ bool Shaman::FlametongueUsesAttackPower(Unit const& owner)
     }
     for (uint32 spell : *mastery)
     {
-        if (owner.HasAura(spell))
+        if (owner.Auras().HasAura(spell))
         {
             return true;
         }

@@ -48,7 +48,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "entities/Totem.h"
 #include "session/WorldSession.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstddef>
@@ -75,7 +75,7 @@ namespace
         public:
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 

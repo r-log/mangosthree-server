@@ -215,7 +215,7 @@ namespace Harness
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 bool const zealous = k == kZealotryStep;
-                p.RemoveAurasDueToSpell(kZealotry);
+                p.Auras().RemoveAurasDueToSpell(kZealotry);
                 if (zealous)
                 {
                     PutAura(&p, kZealotry, &p);
@@ -229,7 +229,7 @@ namespace Harness
                 DropForced();
                 p.AttackStop();
                 reads["after"] = int64(HolyPower(p));
-                p.RemoveAurasDueToSpell(kZealotry);
+                p.Auras().RemoveAurasDueToSpell(kZealotry);
                 m_rec.Note(std::string("Crusader Strike") + (zealous ? " under Zealotry" : "") + " at the Camel with his Holy Power at " +
                            std::to_string(reads["before"]) + ": cast " + std::to_string(reads["cast"]) + ", the bar " +
                            std::to_string(reads["after"]) + " after it");
@@ -242,8 +242,8 @@ namespace Harness
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 bool const divine = k == kDivinePurposeStep;
-                p.RemoveAurasDueToSpell(kInquisition);
-                p.RemoveAurasDueToSpell(kDivinePurpose);
+                p.Auras().RemoveAurasDueToSpell(kInquisition);
+                p.Auras().RemoveAurasDueToSpell(kDivinePurpose);
                 if (divine)
                 {
                     PutAura(&p, kDivinePurpose, &p);
@@ -252,10 +252,10 @@ namespace Harness
                 SetMana(p, p.GetMaxPower(POWER_MANA));
                 reads["before"] = int64(SetHolyPower(p, divine ? 1 : k - kFirstInquisitionStep + 1));
                 reads["cast"] = int64(CastAsHandler(&p, kInquisition, &p, uint8(k + 1)));
-                SpellAuraHolder const* holder = p.GetSpellAuraHolder(kInquisition);
+                SpellAuraHolder const* holder = p.Auras().GetSpellAuraHolder(kInquisition);
                 reads["dur"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 reads["after"] = int64(HolyPower(p));
-                p.RemoveAurasDueToSpell(kInquisition);
+                p.Auras().RemoveAurasDueToSpell(kInquisition);
                 if (SpellEntry const* glory = sSpellStore.LookupEntry(kWordOfGlory))
                 {
                     m_wordOfGloryCost = glory->PowerType == POWER_HOLY_POWER ? glory->GetManaCost() : 0;

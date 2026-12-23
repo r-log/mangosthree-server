@@ -361,19 +361,19 @@ namespace Harness
             }
             if (step == kHeldStep && !atRead && run == kMidCastRun)
             {
-                reads["held"] = target->HasAura(kPolymorph) ? 1 : 0;
+                reads["held"] = target->Auras().HasAura(kPolymorph) ? 1 : 0;
                 m_rec.Note("the Camel's " + U(kPolymorph) + ": " + HolderOf(target, kPolymorph));
                 return;
             }
             if (step == kSlowStep && !atRead && run == kSheepRun)
             {
-                reads["sheep"] = target->HasAura(kPolymorph) ? 1 : 0;
+                reads["sheep"] = target->Auras().HasAura(kPolymorph) ? 1 : 0;
                 m_rec.Note("the Camel's " + U(kPolymorph) + ": " + HolderOf(target, kPolymorph));
                 return;
             }
             if (step == kSlowStep && !atRead && run != kFireRun)
             {
-                reads["slow"] = target->HasAura(kFrostbolt) ? 1 : 0;
+                reads["slow"] = target->Auras().HasAura(kFrostbolt) ? 1 : 0;
                 m_rec.Note("the Camel's " + U(kFrostbolt) + ": " + HolderOf(target, kFrostbolt));
                 return;
             }
@@ -389,9 +389,9 @@ namespace Harness
                 m_rec.Note("of the run's " + U(uint32(images.size())) + " images " + Num(alive) + " in the world");
                 if (run == kSheepRun || run == kMidCastRun)
                 {
-                    reads["sheepEnd"] = target->HasAura(kPolymorph) ? 1 : 0;
+                    reads["sheepEnd"] = target->Auras().HasAura(kPolymorph) ? 1 : 0;
                     m_rec.Note("the Camel's " + U(kPolymorph) + ": " + HolderOf(target, kPolymorph));
-                    target->RemoveAurasDueToSpell(kPolymorph);
+                    target->Auras().RemoveAurasDueToSpell(kPolymorph);
                     m_rec.Note("the Camel's " + U(kPolymorph) + " taken off: " + HolderOf(target, kPolymorph));
                 }
             }
@@ -478,7 +478,7 @@ namespace Harness
         /// The crit aura at kNoCrit on `unit`, by a triggered self-cast, any other holder of it taken off first.
         static void NoCrit(Unit* unit)
         {
-            unit->RemoveAurasDueToSpell(kCritAura);
+            unit->Auras().RemoveAurasDueToSpell(kCritAura);
             int32 points = kNoCrit;
             unit->CastCustomSpell(unit, kCritAura, &points, NULL, NULL, true);
         }

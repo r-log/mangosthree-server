@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "temple_of_ahnqiraj.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -319,8 +320,8 @@ struct boss_eye_of_cthun : public CreatureScript
                     if (m_uiDarkGlareEndTimer < uiDiff)
                     {
                         // Remove rotation auras
-                        m_creature->RemoveAurasDueToSpell(SPELL_ROTATE_360_LEFT);
-                        m_creature->RemoveAurasDueToSpell(SPELL_ROTATE_360_RIGHT);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_ROTATE_360_LEFT);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_ROTATE_360_RIGHT);
 
                         // Switch to Eye Beam
                         m_uiDarkGlareEndTimer = 40000;
@@ -939,7 +940,7 @@ struct at_stomach_cthun : public AreaTriggerScript
                     }
 
                     // Teleport back to C'thun and remove the Digestive Acid
-                    pPlayer->RemoveAurasDueToSpell(SPELL_DIGESTIVE_ACID);
+                    pPlayer->Auras().RemoveAurasDueToSpell(SPELL_DIGESTIVE_ACID);
                     pPlayer->NearTeleportTo(pCthun->Where().X(), pCthun->Where().Y(), pCthun->Where().Z() + 15.0f, frand(0, 2 * M_PI_F));
 
                     // Note: the real knockback spell id should be 26230

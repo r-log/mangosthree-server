@@ -330,7 +330,7 @@ namespace Harness
                 else if (k == 2)
                 {
                     Pet* pet = p->GetPet();
-                    SpellAuraHolder* holder = pet ? pet->GetSpellAuraHolder(kDisorientation) : NULL;
+                    SpellAuraHolder* holder = pet ? pet->Auras().GetSpellAuraHolder(kDisorientation) : NULL;
                     reads["entry"] = pet ? int64(pet->GetEntry()) : 0;
                     reads["held"] = holder ? 1 : 0;
                     reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -343,7 +343,7 @@ namespace Harness
                 {
                     Pet* pet = p->GetPet();
                     reads["entry"] = pet ? int64(pet->GetEntry()) : 0;
-                    reads["held"] = pet && pet->HasAura(kDisorientation) ? 1 : 0;
+                    reads["held"] = pet && pet->Auras().HasAura(kDisorientation) ? 1 : 0;
                     m_rec.Note("the demon he has after the cast: entry " + std::to_string(reads["entry"]) + ", Summoning Disorientation " +
                                (reads["held"] ? "held" : "not held"));
                     EndSummonedDemon(p);

@@ -40,7 +40,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/priest/PriestTestHelpers.h"
 #include "SpellHandlerGolden.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -87,7 +87,7 @@ namespace
             // The holders of the unit's map leave it, so that the test deletes them itself.
             void ForgetHolders()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
             }
     };
 

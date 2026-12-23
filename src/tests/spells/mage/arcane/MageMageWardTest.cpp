@@ -75,9 +75,9 @@ TEST(MageScripts_AMageWardThatDamageUsesUpBringsBlazingSpeedOnlyWithMoltenShield
     CHECK(registry.Dispatch<AuraRemoveHook>(543, noTalent).IsContinue());
     HolderStorage talentStorage;
     mage.HoldAura(11094, EmptyHolder(talentStorage));
-    CHECK(mage.HasAura(11094));
+    CHECK(mage.Auras().HasAura(11094));
     AuraRemoveContext broken(mage, &mage, SpellRow(row, 543), AuraHandle(holder), AURA_REMOVE_BY_SHIELD_BREAK);
     CHECK(registry.Dispatch<AuraRemoveHook>(543, broken).IsContinue());
     CHECK(sSpellStore.LookupEntry(31643) == NULL);
-    CHECK(!mage.HasAura(31643));
+    CHECK(!mage.Auras().HasAura(31643));
 }

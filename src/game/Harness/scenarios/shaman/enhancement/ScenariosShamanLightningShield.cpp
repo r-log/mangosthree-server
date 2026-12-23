@@ -124,7 +124,7 @@ namespace Harness
                 {
                     if (k == kSecondCastStep)
                     {
-                        p->RemoveAurasDueToSpell(kLightningShield);
+                        p->Auras().RemoveAurasDueToSpell(kLightningShield);
                         PutAura(p, kGlyph);
                     }
                     reads["glyph"] = Holds(p, kGlyph);
@@ -186,7 +186,7 @@ namespace Harness
             /// The charges of the Lightning Shield holder he holds; 0 for no holder.
             static int64 ChargesOf(Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kLightningShield);
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kLightningShield);
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 

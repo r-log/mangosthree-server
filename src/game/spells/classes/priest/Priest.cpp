@@ -26,6 +26,7 @@
 #include "spells/classes/priest/Priest.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "spells/hooks/AuraHandle.h"
@@ -88,11 +89,11 @@ SpellAuraProcResult Priest::CastProcTriggerSpell(OnProcContext& ctx, uint32 spel
 
 bool Priest::HoldsAura(Unit const& unit, uint32 spellId)
 {
-    return unit.GetSpellAuraHolder(spellId) != NULL;
+    return unit.Auras().GetSpellAuraHolder(spellId) != NULL;
 }
 
 int32 Priest::HeldAmount(Unit const& unit, uint32 spellId, SpellEffectIndex eff)
 {
-    SpellAuraHolder* holder = spellId ? unit.GetSpellAuraHolder(spellId) : NULL;
+    SpellAuraHolder* holder = spellId ? unit.Auras().GetSpellAuraHolder(spellId) : NULL;
     return holder ? AuraHandle(*holder).Amount(eff) : 0;
 }

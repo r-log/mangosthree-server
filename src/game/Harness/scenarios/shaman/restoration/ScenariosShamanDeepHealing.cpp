@@ -172,7 +172,7 @@ namespace Harness
                 }
                 else if (k == kTotemStep)
                 {
-                    friendPlayer->RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
+                    friendPlayer->Auras().RemoveAurasByCasterSpell(kRiptide, p->GetObjectGuid());
                     // the friend at a fifth of his maximum and in combat with the Camel (a flag only, five seconds), so that his
                     // out-of-combat regeneration gives him nothing before the first tick and the term reads the health set here
                     friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 5);
@@ -341,8 +341,8 @@ namespace Harness
                 double const withInteger = double(stored);
                 float const lacks = target.GetMaxHealth() ? std::max(0.0f, 1.0f - float(target.GetHealth()) / float(target.GetMaxHealth())) : 0.0f;
                 double percents = 1.0;
-                Unit::AuraList const& done = p.GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-                for (Unit::AuraList::const_iterator i = done.begin(); i != done.end(); ++i)
+                UnitAuras::AuraList const& done = p.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
+                for (UnitAuras::AuraList::const_iterator i = done.begin(); i != done.end(); ++i)
                 {
                     percents *= (100.0 + double((*i)->GetModifier()->m_amount)) / 100.0;
                 }

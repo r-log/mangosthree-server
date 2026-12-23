@@ -190,15 +190,15 @@ namespace Harness
             {
                 for (uint32 seal : { kSealOfTruth, kSealOfRighteousness, kSealOfJustice, kSealOfInsight })
                 {
-                    p.RemoveAurasDueToSpell(seal);
+                    p.Auras().RemoveAurasDueToSpell(seal);
                 }
                 for (uint32 aura : { kDevotionAura, kRetributionAura, kConcentrationAura, kResistanceAura, kCrusaderAura })
                 {
-                    p.RemoveAurasDueToSpell(aura);
+                    p.Auras().RemoveAurasDueToSpell(aura);
                 }
                 for (uint32 overflow : kAuraOverflows)
                 {
-                    p.RemoveAurasDueToSpell(overflow);
+                    p.Auras().RemoveAurasDueToSpell(overflow);
                 }
             }
 

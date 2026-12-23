@@ -26,15 +26,16 @@
 #include "spells/handlers/SpellEffectTailHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 /// 29886: Create Soulwell: the soulwell entry chosen by the caster's auras 18692 and 18693
 static SpellHandlerOutcome<void> EffectTransmittedCreateSoulwell(SpellEffectTransmittedContext& ctx)
 {
-    if (ctx.m_caster->HasAura(18692))
+    if (ctx.m_caster->Auras().HasAura(18692))
     {
         ctx.name_id = 183510;
     }
-    else if (ctx.m_caster->HasAura(18693))
+    else if (ctx.m_caster->Auras().HasAura(18693))
     {
         ctx.name_id = 183511;
     }

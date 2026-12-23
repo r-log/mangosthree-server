@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/CurseOfGuldan.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/Register.h"
@@ -47,7 +48,7 @@ namespace
         Unit* owner = ctx.caster.GetOwner();
         bool const demonOfAWarlock = ctx.caster.GetTypeId() == TYPEID_UNIT && owner && owner->GetTypeId() == TYPEID_PLAYER &&
                                      owner->getClass() == CLASS_WARLOCK;
-        SpellAuraHolder* curse = ctx.victim.GetSpellAuraHolder(CURSE_OF_GULDAN);
+        SpellAuraHolder* curse = ctx.victim.Auras().GetSpellAuraHolder(CURSE_OF_GULDAN);
         int32 const amount = curse ? AuraHandle(*curse).Amount(EFFECT_INDEX_0) : 0;
         ctx.critChance += float(Warlock::CurseOfGuldanBonus(demonOfAWarlock, curse != NULL, amount));
         return SpellHandlerOutcome<void>::Continue();

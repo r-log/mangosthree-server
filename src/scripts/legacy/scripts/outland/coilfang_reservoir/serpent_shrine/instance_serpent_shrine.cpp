@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
+#include "entities/unit/UnitAuras.h"
 
 /* Serpentshrine cavern encounters:
 0 - Hydross The Unstable event
@@ -128,7 +129,7 @@ struct is_serpentshrine_cavern : public InstanceScript
                         {
                             if (Creature* pLeotheras = GetSingleCreatureFromStorage(NPC_LEOTHERAS))
                             {
-                                pLeotheras->RemoveAurasDueToSpell(SPELL_LEOTHERAS_BANISH);
+                                pLeotheras->Auras().RemoveAurasDueToSpell(SPELL_LEOTHERAS_BANISH);
                                 pLeotheras->SetInCombatWithZone();
                             }
                         }

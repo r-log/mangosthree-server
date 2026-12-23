@@ -151,7 +151,7 @@ namespace Harness
                 }
                 else if (atRead && k == kFormStep)
                 {
-                    reads["form"] = p->HasAura(kShadowform) ? 1 : 0;
+                    reads["form"] = p->Auras().HasAura(kShadowform) ? 1 : 0;
                     m_rec.Note("he holds Shadowform: " + Shown(reads["form"]));
                 }
                 else if (atRead && (k == kFirst || k == kSecond))
@@ -231,7 +231,7 @@ namespace Harness
             {
                 int32 period = 0, timer = 0, duration = 0, maxDuration = 0;
                 const bool ticking = PeriodicOf(target, kPlague, period, timer, duration, maxDuration);
-                SpellAuraHolder* holder = target->GetSpellAuraHolder(kPlague, p->GetObjectGuid());
+                SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kPlague, p->GetObjectGuid());
                 Aura const* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 const int64 tick = aura ? int64(aura->GetModifier()->m_amount) : -1;
                 const int64 ticks = ticking && period > 0 && maxDuration > 0 ? int64((maxDuration + period - 1) / period) : 0;
@@ -244,7 +244,7 @@ namespace Harness
                 reads["logs"] = int64(hits.size());
                 reads["hit"] = whole;
                 reads["crit"] = hits.empty() ? -1 : hits[0].crit ? 1 : 0;
-                reads["form"] = p->HasAura(kShadowform) ? 1 : 0;
+                reads["form"] = p->Auras().HasAura(kShadowform) ? 1 : 0;
                 m_rec.Note("the plague on the Camel: tick " + Shown(tick) + ", period " + Shown(period) + " ms, whole duration " +
                            Shown(maxDuration) + " ms, " + Shown(ticks) + " ticks; the logs of " + U(kPlagueHit) + " in the step's windows " +
                            Shown(reads["logs"]) + ", the first for " + Shown(whole) + "; wanted " + Shown(reads["want"]));
@@ -320,7 +320,7 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (k == kFormStep)
                 {
-                    reads["form"] = p->HasAura(kShadowform) ? 1 : 0;
+                    reads["form"] = p->Auras().HasAura(kShadowform) ? 1 : 0;
                     return;
                 }
                 if (k != kCast)
@@ -329,7 +329,7 @@ namespace Harness
                 }
                 int32 period = 0, timer = 0, duration = 0, maxDuration = 0;
                 const bool ticking = PeriodicOf(target, kPlague, period, timer, duration, maxDuration);
-                SpellAuraHolder* holder = target->GetSpellAuraHolder(kPlague, p->GetObjectGuid());
+                SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kPlague, p->GetObjectGuid());
                 Aura const* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 const int64 tick = aura ? int64(aura->GetModifier()->m_amount) : -1;
                 const int64 ticks = ticking && period > 0 && maxDuration > 0 ? int64((maxDuration + period - 1) / period) : 0;
@@ -339,7 +339,7 @@ namespace Harness
                 reads["logs"] = int64(hits.size());
                 reads["hit"] = hits.empty() ? -1 : hits[0].whole;
                 reads["crit"] = hits.empty() ? -1 : hits[0].crit ? 1 : 0;
-                reads["form"] = p->HasAura(kShadowform) ? 1 : 0;
+                reads["form"] = p->Auras().HasAura(kShadowform) ? 1 : 0;
                 m_rec.Note("the plague on the Camel: tick " + Shown(tick) + " x " + Shown(ticks) + " ticks, the rank's " +
                            Shown(percent) + "%: wanted " + Shown(reads["want"]) + "; the logs of " + U(kPlagueHit) + " " +
                            Shown(reads["logs"]) + ", the first for " + Shown(reads["hit"]) + ", crit " + Shown(reads["crit"]));

@@ -265,10 +265,10 @@ namespace Harness
                 // the two Shockwaves at the first Camel: the second with the buff taken off by call
                 if (k == kPlainStep)
                 {
-                    p->RemoveAurasDueToSpell(kBuff);
+                    p->Auras().RemoveAurasDueToSpell(kBuff);
                     reads["buffOff"] = Holds(p, kBuff) ? 0 : 1;
                 }
-                camel->RemoveAurasDueToSpell(kShockwave);
+                camel->Auras().RemoveAurasDueToSpell(kShockwave);
                 camel->SetHealth(camel->GetMaxHealth());
                 reads["hpBefore"] = int64(camel->GetHealth());
                 NoArmor(*camel);
@@ -350,7 +350,7 @@ namespace Harness
             /// The stacks of his buff 87096; 0 for none.
             static int64 StacksOf(Player& p)
             {
-                SpellAuraHolder const* buff = p.GetSpellAuraHolder(kBuff);
+                SpellAuraHolder const* buff = p.Auras().GetSpellAuraHolder(kBuff);
                 return buff ? int64(buff->GetStackAmount()) : 0;
             }
 

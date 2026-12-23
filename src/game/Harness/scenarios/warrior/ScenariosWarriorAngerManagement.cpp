@@ -135,7 +135,7 @@ namespace Harness
                 camel->AddThreat(p, 100.0f);
                 m_rage[k] = p->GetPower(POWER_RAGE);
                 m_combat[k] = p->IsInCombat() ? 1 : 0;
-                m_held[k] = p->HasAura(kAngerManagement) ? 1 : 0;
+                m_held[k] = p->Auras().HasAura(kAngerManagement) ? 1 : 0;
             }
 
             std::string Own(St const& st) const override

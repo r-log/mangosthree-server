@@ -117,13 +117,13 @@ namespace Harness
                 {
                     return;
                 }
-                SpellAuraHolder* stun = target->GetSpellAuraHolder(kPsychicHorror, p->GetObjectGuid());
-                SpellAuraHolder* disarm = target->GetSpellAuraHolder(kDisarm, p->GetObjectGuid());
+                SpellAuraHolder* stun = target->Auras().GetSpellAuraHolder(kPsychicHorror, p->GetObjectGuid());
+                SpellAuraHolder* disarm = target->Auras().GetSpellAuraHolder(kDisarm, p->GetObjectGuid());
                 reads["stunMs"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
                 reads["disarmMs"] = disarm ? int64(disarm->GetAuraMaxDuration()) : -1;
                 reads["stunned"] = target->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED) ? 1 : 0;
                 reads["disarmed"] = target->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISARMED) ? 1 : 0;
-                reads["ranged"] = target->HasAuraType(SPELL_AURA_MOD_DISARM_RANGED) ? 1 : 0;
+                reads["ranged"] = target->Auras().HasAuraType(SPELL_AURA_MOD_DISARM_RANGED) ? 1 : 0;
                 reads["cooldown"] = p->HasSpellCooldown(kPsychicHorror) ? 1 : 0;
                 m_rec.Note("the Camel's " + U(kPsychicHorror) + " " + Shown(reads["stunMs"]) + " ms, " + U(kDisarm) + " " +
                            Shown(reads["disarmMs"]) + " ms; stunned " + Shown(reads["stunned"]) + ", disarmed " +

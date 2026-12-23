@@ -48,7 +48,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -83,7 +83,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -91,7 +91,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -279,7 +279,7 @@ TEST(PriestDarkEvangelism_OneCastOfMindFlayGivesOneStackAmongItsEventsWhichTheTa
         }
         CHECK_EQ(taken, uint32(1));
     }
-    CHECK(priest.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PriestDarkEvangelism_EachRankGivesItsOwnDarkBuffAndTheBuffsOfBothKindsAreApart)
@@ -320,20 +320,20 @@ TEST(PriestDarkEvangelism_AHitTakesTheStacksOfTheOtherKindOffHimInBothDirections
         OwnHolder(DARK_EVANGELISM_STACKS[1], priest);
         OwnHolder(EVANGELISM_MARKER, priest);
         Priest::TakeOffOtherEvangelism(priest, MIND_FLAY);
-        CHECK(!priest.HasAura(EVANGELISM_STACKS[0]));
-        CHECK(!priest.HasAura(EVANGELISM_STACKS[1]));
+        CHECK(!priest.Auras().HasAura(EVANGELISM_STACKS[0]));
+        CHECK(!priest.Auras().HasAura(EVANGELISM_STACKS[1]));
         CHECK_EQ(Priest::EvangelismStacks(priest), uint32(0));
         CHECK_EQ(Priest::DarkEvangelismStacks(priest), uint32(1));
-        CHECK(priest.HasAura(DARK_EVANGELISM_STACKS[1]));
-        CHECK(priest.HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().HasAura(DARK_EVANGELISM_STACKS[1]));
+        CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
 
         // The same call again, with nothing of the other kind left: nothing changes.
         Priest::TakeOffOtherEvangelism(priest, MIND_FLAY);
-        CHECK(priest.HasAura(DARK_EVANGELISM_STACKS[1]));
-        CHECK(priest.HasAura(EVANGELISM_MARKER));
-        priest.RemoveAurasDueToSpell(DARK_EVANGELISM_STACKS[1]);
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(priest.Auras().HasAura(DARK_EVANGELISM_STACKS[1]));
+        CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
+        priest.Auras().RemoveAurasDueToSpell(DARK_EVANGELISM_STACKS[1]);
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     for (uint32 hitSpell : { SMITE, HOLY_FIRE, PENANCE_BOLT })
     {
@@ -346,14 +346,14 @@ TEST(PriestDarkEvangelism_AHitTakesTheStacksOfTheOtherKindOffHimInBothDirections
         OwnHolder(EVANGELISM_STACKS[1], priest);
         OwnHolder(EVANGELISM_MARKER, priest);
         Priest::TakeOffOtherEvangelism(priest, hitSpell);
-        CHECK(!priest.HasAura(DARK_EVANGELISM_STACKS[0]));
-        CHECK(!priest.HasAura(DARK_EVANGELISM_STACKS[1]));
+        CHECK(!priest.Auras().HasAura(DARK_EVANGELISM_STACKS[0]));
+        CHECK(!priest.Auras().HasAura(DARK_EVANGELISM_STACKS[1]));
         CHECK_EQ(Priest::DarkEvangelismStacks(priest), uint32(0));
         CHECK_EQ(Priest::EvangelismStacks(priest), uint32(1));
-        CHECK(priest.HasAura(EVANGELISM_MARKER));
-        priest.RemoveAurasDueToSpell(EVANGELISM_STACKS[1]);
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
+        priest.Auras().RemoveAurasDueToSpell(EVANGELISM_STACKS[1]);
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     {
         // A hit of any other spell takes nothing off him, of either kind.
@@ -366,11 +366,11 @@ TEST(PriestDarkEvangelism_AHitTakesTheStacksOfTheOtherKindOffHimInBothDirections
             Priest::TakeOffOtherEvangelism(priest, hitSpell);
             CHECK_EQ(Priest::EvangelismStacks(priest), uint32(2));
             CHECK_EQ(Priest::DarkEvangelismStacks(priest), uint32(2));
-            CHECK(priest.HasAura(EVANGELISM_MARKER));
+            CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
         }
-        priest.RemoveAurasDueToSpell(EVANGELISM_STACKS[1]);
-        priest.RemoveAurasDueToSpell(DARK_EVANGELISM_STACKS[1]);
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        priest.Auras().RemoveAurasDueToSpell(EVANGELISM_STACKS[1]);
+        priest.Auras().RemoveAurasDueToSpell(DARK_EVANGELISM_STACKS[1]);
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     TakeTheBuffsOut();
 }
@@ -392,25 +392,25 @@ TEST(PriestDarkEvangelism_TheStacksAreHisOwnBuffsAndTheMarkerLeavesWithTheLastSt
         CHECK(Priest::HoldsEvangelism(priest));
 
         // The Dark buff's leaving runs the aura-remove row: the last stack of either kind, so the marker goes.
-        priest.RemoveSpellAuraHolder(dark, AURA_REMOVE_BY_EXPIRE);
-        CHECK(!priest.HasAura(DARK_EVANGELISM_STACKS[1]));
+        priest.Auras().RemoveSpellAuraHolder(dark, AURA_REMOVE_BY_EXPIRE);
+        CHECK(!priest.Auras().HasAura(DARK_EVANGELISM_STACKS[1]));
         CHECK_EQ(Priest::DarkEvangelismStacks(priest), uint32(0));
         CHECK(!Priest::HoldsEvangelism(priest));
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
 
         // With his Evangelism standing, the first rank's Dark buff leaving leaves the marker: it is not the last.
         SpellAuraHolder* first = OwnHolder(DARK_EVANGELISM_STACKS[0], priest);
         SpellAuraHolder* holy = OwnHolder(EVANGELISM_STACKS[1], priest, 2);
         OwnHolder(EVANGELISM_MARKER, priest);
         CHECK_EQ(Priest::DarkEvangelismStacks(priest), uint32(1));
-        priest.RemoveSpellAuraHolder(first, AURA_REMOVE_BY_CANCEL);
-        CHECK(priest.HasAura(EVANGELISM_MARKER));
+        priest.Auras().RemoveSpellAuraHolder(first, AURA_REMOVE_BY_CANCEL);
+        CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
         CHECK(Priest::HoldsEvangelism(priest));
 
         // His Evangelism's buff then leaves as the last stack of either kind: the marker goes with it.
-        priest.RemoveSpellAuraHolder(holy, AURA_REMOVE_BY_DEFAULT);
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        priest.Auras().RemoveSpellAuraHolder(holy, AURA_REMOVE_BY_DEFAULT);
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     TakeTheBuffsOut();
 }
@@ -440,17 +440,17 @@ TEST(PriestDarkEvangelism_ArchangelOnAUnitWithDarkStacksConsumesThemAndTheMarker
         CHECK_EQ(word, int32(0));
         if (effIndex == EFFECT_INDEX_0)
         {
-            CHECK(!priest.HasAura(DARK_EVANGELISM_STACKS[1]));
-            CHECK(!priest.HasAura(EVANGELISM_MARKER));
-            CHECK(priest.GetSpellAuraHolderMap().empty());
+            CHECK(!priest.Auras().HasAura(DARK_EVANGELISM_STACKS[1]));
+            CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
+            CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
         }
         else
         {
             // Another effect of the spell is left alone.
             CHECK_EQ(Priest::DarkEvangelismStacks(priest), uint32(5));
-            CHECK(priest.HasAura(EVANGELISM_MARKER));
-            priest.RemoveAurasDueToSpell(DARK_EVANGELISM_STACKS[1]);
-            CHECK(priest.GetSpellAuraHolderMap().empty());
+            CHECK(priest.Auras().HasAura(EVANGELISM_MARKER));
+            priest.Auras().RemoveAurasDueToSpell(DARK_EVANGELISM_STACKS[1]);
+            CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
         }
     }
 
@@ -465,9 +465,9 @@ TEST(PriestDarkEvangelism_ArchangelOnAUnitWithDarkStacksConsumesThemAndTheMarker
         DummyEffectContext ctx(priest, &priest, NULL, NULL, archangel, EFFECT_INDEX_0, value, ObjectGuid(), &priest,
                                word);
         CHECK(registry.Dispatch<DummyEffectHook>(ARCHANGEL, ctx).IsContinue());
-        CHECK(!priest.HasAura(EVANGELISM_STACKS[1]));
-        CHECK(!priest.HasAura(EVANGELISM_MARKER));
-        CHECK(priest.GetSpellAuraHolderMap().empty());
+        CHECK(!priest.Auras().HasAura(EVANGELISM_STACKS[1]));
+        CHECK(!priest.Auras().HasAura(EVANGELISM_MARKER));
+        CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
     }
     TakeTheBuffsOut();
 }

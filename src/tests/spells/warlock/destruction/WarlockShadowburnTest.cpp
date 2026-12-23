@@ -75,17 +75,17 @@ TEST(WarlockFireTalents_ShadowburnsHitRowChangesNothingForACasterThatIsNotAPlaye
         HoldTargetFirst(warlock, GLYPH_OF_SHADOWBURN);
         AfterHitContext hit(warlock, target, spell, 900, false, 0, 0, false);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(SHADOWBURN, hit).IsContinue());
-        CHECK(warlock.HasAura(GLYPH_OF_SHADOWBURN));
-        CHECK_EQ(warlock.GetSpellAuraHolderMap().size(), std::size_t(1));
+        CHECK(warlock.Auras().HasAura(GLYPH_OF_SHADOWBURN));
+        CHECK_EQ(warlock.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 
         // Without the glyph, and for a heal: the same.
         BareCreature plain;
         AfterHitContext unglyphed(plain, target, spell, 900, false, 0, 0, false);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(SHADOWBURN, unglyphed).IsContinue());
-        CHECK(plain.GetSpellAuraHolderMap().empty());
+        CHECK(plain.Auras().GetSpellAuraHolderMap().empty());
         AfterHitContext heal(warlock, target, spell, 900, false, 0, 0, true);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(SHADOWBURN, heal).IsContinue());
-        CHECK(warlock.HasAura(GLYPH_OF_SHADOWBURN));
+        CHECK(warlock.Auras().HasAura(GLYPH_OF_SHADOWBURN));
     }
     ForgetStoredForFireTalents();
 }

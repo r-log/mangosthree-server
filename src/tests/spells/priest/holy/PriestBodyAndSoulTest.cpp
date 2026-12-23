@@ -47,7 +47,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -76,7 +76,7 @@ namespace
             // The holders HoldAura put in the map are the test's own, and leave the map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -84,7 +84,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -340,14 +340,14 @@ TEST(PriestBodyAndSoul_TheRowsCastNothingWithoutARankOrForAnotherUnit)
 
         // At himself with the second rank held but the store lacking it, the chance is 0: nothing is cast.
         ForgetRanks();
-        CHECK(priest.HasAura(BODY_AND_SOUL_RANK_2));
+        CHECK(priest.Auras().HasAura(BODY_AND_SOUL_RANK_2));
         CHECK_EQ(Priest::BodyAndSoulPoisonChance(BODY_AND_SOUL_RANK_2), int32(0));
         CHECK(CastOver(registry, CURE_DISEASE, priest, &priest).IsContinue());
 
         // Nothing reached any unit: the priest holds his rank alone.
-        CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(1));
-        CHECK(plain.GetSpellAuraHolderMap().empty());
-        CHECK(other.GetSpellAuraHolderMap().empty());
+        CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+        CHECK(plain.Auras().GetSpellAuraHolderMap().empty());
+        CHECK(other.Auras().GetSpellAuraHolderMap().empty());
     }
     ForgetRanks();
 }

@@ -269,7 +269,7 @@ TEST(MageScripts_TheCastsDummyEffectRowsHoldTheirIdsAndNoMissingOne)
     }
     CHECK_EQ(value, int32(90));
     CHECK_EQ(word, int32(7));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 
     // The game's table holds the same bodies.
     CheckRowsInTheGame<DummyEffectHook>(registry, CASTS_DUMMY_IDS);
@@ -425,7 +425,7 @@ TEST(MageScripts_TheProcScriptsKeepTheirEarlyRefusals)
     CHECK_EQ(int(noChance.GetValue()), int(SPELL_AURA_PROC_FAILED));
     HolderStorage hotStreakStorage;
     owner.HoldAura(44445, EmptyHolder(hotStreakStorage));
-    CHECK(owner.HasAura(44445));
+    CHECK(owner.Auras().HasAura(44445));
     for (int32 amount : { 0, 40, 100 })
     {
         SpellHandlerOutcome<SpellAuraProcResult> silent = Proc(registry, owner, 79684, EFFECT_INDEX_0, holder, NULL, PROC_EX_NORMAL_HIT, amount);

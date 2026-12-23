@@ -47,7 +47,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <filesystem>
@@ -71,7 +71,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -79,7 +79,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -262,7 +262,7 @@ TEST(WarriorSunderArmor_TheRowAddsNoTargetWithoutTheGlyphOrWithNoEnemyNear)
     // the glyph held: with no enemy to find (a unit in no world has none around it) the list stays as it was, and an
     // empty list and an effect the spell does not have are left alone
     caster.HoldAura(Warrior::GLYPH_OF_SUNDER_ARMOR, EmptyHolder(glyph));
-    CHECK(caster.HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR));
+    CHECK(caster.Auras().HasAura(Warrior::GLYPH_OF_SUNDER_ARMOR));
     {
         std::list<Unit*> targets;
         targets.push_back(&primary);

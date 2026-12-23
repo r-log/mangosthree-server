@@ -50,6 +50,7 @@
 #include "data/AreaTriggerStore.h"
 #include "data/LfgDungeonEntranceStore.h"
 #include "entities/player/inventory/CurrencyMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file LFGMgrProposal.cpp
@@ -1551,7 +1552,7 @@ void LFGMgr::OnPlayerEnterMap(Player* pPlayer, Map* pMap)
         // The cast can be refused -- an immunity, a script -- and there is
         // then nothing to stack.
         if (SpellAuraHolder* holder =
-                pPlayer->GetSpellAuraHolder(LFG_LUCK_OF_THE_DRAW_SPELL))
+                pPlayer->Auras().GetSpellAuraHolder(LFG_LUCK_OF_THE_DRAW_SPELL))
         {
             holder->SetStackAmount(stacks);
         }
@@ -1627,7 +1628,7 @@ void LFGMgr::OnDungeonEncounterComplete(Map* pMap)
             RewardDungeonCompletion(pGroupPlr, *status, type);
 
             // Finishing lifts the random cooldown early.
-            pGroupPlr->RemoveAurasDueToSpell(LFG_COOLDOWN_SPELL);
+            pGroupPlr->Auras().RemoveAurasDueToSpell(LFG_COOLDOWN_SPELL);
 
             ObjectGuid const plrGuid = pGroupPlr->GetObjectGuid();
             SetPlayerState(plrGuid, LFG_STATE_FINISHED_DUNGEON);
@@ -1853,7 +1854,7 @@ void LFGMgr::FinishBootVote(ObjectGuid groupGuid, bool succeeded)
             // instead, and this is the only clearing on that path.
             // Whether the victim also earns Deserter is the hook's call,
             // under LFG.Deserter.OnVoteKick (exempt by default).
-            pVictim->RemoveAurasDueToSpell(LFG_COOLDOWN_SPELL);
+            pVictim->Auras().RemoveAurasDueToSpell(LFG_COOLDOWN_SPELL);
         }
 
         // Read the dungeon before the removal takes the group away, so the

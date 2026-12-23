@@ -36,6 +36,7 @@
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -68,7 +69,7 @@ namespace
     {
         for (uint32 rank : IMPROVED_LAVA_LASH_RANKS)
         {
-            if (caster.HasAura(rank))
+            if (caster.Auras().HasAura(rank))
             {
                 SpellEntry const* spell = sSpellStore.LookupEntry(rank);
                 return spell ? spell->CalculateSimpleValue(EFFECT_INDEX_1) : 0;
@@ -82,7 +83,7 @@ namespace
     {
         for (uint32 rank : IMPROVED_LAVA_LASH_RANKS)
         {
-            if (caster.HasAura(rank))
+            if (caster.Auras().HasAura(rank))
             {
                 return true;
             }
@@ -93,7 +94,7 @@ namespace
     /// The stacks of Searing Flames the shaman `caster` holds on `victim`; 0 with none.
     uint32 SearingFlamesStacks(Unit const& victim, Unit const& caster)
     {
-        SpellAuraHolder* holder = victim.GetSpellAuraHolder(SEARING_FLAMES_DOT, caster.GetObjectGuid());
+        SpellAuraHolder* holder = victim.Auras().GetSpellAuraHolder(SEARING_FLAMES_DOT, caster.GetObjectGuid());
         return holder ? AuraHandle(*holder).Stacks() : 0;
     }
 
@@ -129,20 +130,20 @@ namespace
     {
         if (!ctx.heal)
         {
-            if (SpellAuraHolder* flames = ctx.target.GetSpellAuraHolder(SEARING_FLAMES_DOT, ctx.caster.GetObjectGuid()))
+            if (SpellAuraHolder* flames = ctx.target.Auras().GetSpellAuraHolder(SEARING_FLAMES_DOT, ctx.caster.GetObjectGuid()))
             {
                 AuraHandle(*flames).Remove(AURA_REMOVE_BY_DEFAULT);
             }
 
             if (ctx.target.IsAlive() && HoldsImprovedLavaLash(ctx.caster) &&
-                ctx.target.GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid()))
+                ctx.target.Auras().GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid()))
             {
                 std::list<Unit*> around;
                 ctx.EnemiesAround(ctx.target, SPREAD_RADIUS, around);
                 std::vector<std::pair<float, Unit*> > ranked;
                 for (Unit* unit : around)
                 {
-                    bool const holdsHisShock = unit && unit->GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid());
+                    bool const holdsHisShock = unit && unit->Auras().GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid());
                     bool const controlled = unit && Spells::HeldByControlDamageMayBreak(*unit);
                     if (unit && Shaman::SpreadTakes(holdsHisShock, controlled, unit == &ctx.target))
                     {

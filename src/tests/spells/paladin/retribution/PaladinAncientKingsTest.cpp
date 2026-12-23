@@ -93,7 +93,7 @@ namespace
     {
         SpellAuraHolder& holder = EmptyHolder(storage);
         holder.SetLoadedState(caster.GetObjectGuid(), ObjectGuid(), stacks, 0, 0, 0);
-        unit.GetSpellAuraHolderMap().insert(std::make_pair(spellId, &holder));
+        unit.Auras().GetSpellAuraHolderMap().insert(std::make_pair(spellId, &holder));
         return holder;
     }
 
@@ -277,7 +277,7 @@ TEST(PaladinAncientKings_TheOnProcRowOfThePaladinCastsAStackForAnEventThatDealtD
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 3000, 0), 1);
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 1, 3000), 1);
     CHECK_EQ(ProcAnswer(registry, kPaladinAura, paladin, camel, EFFECT_INDEX_0, 1, 0), 1);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
 
     // An event of no damage gives none, a hit an absorb took whole among them (the retail 4.3.4 sniff), and neither
     // does any effect but the aura's first.
@@ -323,7 +323,7 @@ TEST(PaladinAncientKings_TheApplyRowAnswersContinueAtBothCallsAndTheFormsPreHitR
     {
         AuraApplyContext ctx(paladin, &paladin, SpellRow(row, kForm), AuraHandle(holder), real);
         CHECK(registry.Dispatch<AuraApplyHook>(kForm, ctx).IsContinue());
-        CHECK(paladin.GetSpellAuraHolderMap().empty());
+        CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // An aura whose caster cannot be found is the row's no matter: it reads no caster.
@@ -385,7 +385,7 @@ TEST(PaladinAncientKings_TheEndRowOfTheFormAnswersContinueForEveryRemovalAndLeav
     {
         AuraRemoveContext ctx(paladin, &paladin, SpellRow(row, kForm), AuraHandle(form), mode);
         CHECK(registry.Dispatch<AuraRemoveHook>(kForm, ctx).IsContinue());
-        CHECK(paladin.GetSpellAuraHolderMap().empty());
+        CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
     }
 }
 
@@ -404,7 +404,7 @@ TEST(PaladinAncientKings_ThePetDeathRowTakesNothingOffAGuardianWithNoOwnerOrNoFo
     CHECK(registry.Dispatch<PetDeathHook>(kForm, ownerless).IsContinue());
     PetDeathContext formless(guardian, &owner, SpellRow(row, kForm));
     CHECK(registry.Dispatch<PetDeathHook>(kForm, formless).IsContinue());
-    CHECK(owner.GetSpellAuraHolderMap().empty());
+    CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
 
     // An owner who holds his own form: the row finds it and takes it off as a cancel through its unit. A stand-in
     // holder has none (it is the holder's target the removal goes through), so it stays here; the removal itself, the
@@ -413,7 +413,7 @@ TEST(PaladinAncientKings_ThePetDeathRowTakesNothingOffAGuardianWithNoOwnerOrNoFo
     HoldStacks(owner, kForm, owner, 1, held);
     PetDeathContext owned(guardian, &owner, SpellRow(row, kForm));
     CHECK(registry.Dispatch<PetDeathHook>(kForm, owned).IsContinue());
-    CHECK_EQ(owner.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK_EQ(owner.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 
     // A form another caster cast is not the owner's: the row looks for his own.
     FoeCreature other;
@@ -424,7 +424,7 @@ TEST(PaladinAncientKings_ThePetDeathRowTakesNothingOffAGuardianWithNoOwnerOrNoFo
     HoldStacks(bystander, kForm, other, 1, foreign);
     PetDeathContext notHis(guardian, &bystander, SpellRow(row, kForm));
     CHECK(registry.Dispatch<PetDeathHook>(kForm, notHis).IsContinue());
-    CHECK_EQ(bystander.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK_EQ(bystander.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 }
 
 TEST(PaladinAncientKings_CountsInSplitTakesTheLivingNonCrittersTheCasterSeesAndNoOtherUnit)

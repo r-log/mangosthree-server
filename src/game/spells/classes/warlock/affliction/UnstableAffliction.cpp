@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -104,7 +105,7 @@ namespace
                 backlash = Warlock::ReckonUnstableAfflictionBacklash(*ctx.caster, ctx.target, ctx.spell);
             }
             backlash = Warlock::UnstableAfflictionBacklashDone(backlash,
-                ctx.caster->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, GetSpellSchoolMask(&ctx.spell)));
+                ctx.caster->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, GetSpellSchoolMask(&ctx.spell)));
         }
         CastBacklash(*ctx.dispeller, backlash, ctx.aura.CasterGuid());
         return SpellHandlerOutcome<void>::Continue();

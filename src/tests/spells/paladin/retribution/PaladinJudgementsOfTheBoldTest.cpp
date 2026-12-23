@@ -140,6 +140,6 @@ TEST(PaladinJudgementsOfTheBold_ThePaladinWithNoTalentCastsNothing)
     // a cast-end context of Judgement at an enemy: the body casts no 89906 and leaves no aura on either unit
     AfterCastContext ctx(paladin, SpellRow(storage, JUDGEMENT), 1, &camel, false, 0.0f, 0.0f, 0.0f, 0);
     Paladin::JudgementsOfTheBoldAfter(ctx);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(camel.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(camel.Auras().GetSpellAuraHolderMap().empty());
 }

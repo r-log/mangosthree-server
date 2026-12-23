@@ -201,12 +201,12 @@ namespace Harness
                     {
                         // the second stun while the first buff runs: the running holder's time to its next tick (effect 1's
                         // periodic timer, read in this act before the cast), then its time left after the cast and how many holders
-                        SpellAuraHolder* const running = p->GetSpellAuraHolder(kBuff);
+                        SpellAuraHolder* const running = p->Auras().GetSpellAuraHolder(kBuff);
                         Aura* const heal = running ? running->GetAuraByEffectIndex(kHealEffect) : NULL;
                         reads["nextTick"] = heal ? int64(heal->GetPeriodicTimer()) : -1;
                         EnemyCastsAt(*camel, *p, kStun);
-                        p->RemoveAurasDueToSpell(kStun);
-                        SpellAuraHolder* const buff = p->GetSpellAuraHolder(kBuff);
+                        p->Auras().RemoveAurasDueToSpell(kStun);
+                        SpellAuraHolder* const buff = p->Auras().GetSpellAuraHolder(kBuff);
                         reads["held"] = buff ? 1 : 0;
                         reads["left"] = buff ? int64(buff->GetAuraDuration()) : -1;
                         m_rec.Note("after the second stun: " + HolderOf(p, kBuff) + ", " + std::to_string(reads["left"]) +
@@ -334,7 +334,7 @@ namespace Harness
             {
                 for (uint32 spell : { kBuff, kStun, kFrostNova, kHamstring })
                 {
-                    p.RemoveAurasDueToSpell(spell);
+                    p.Auras().RemoveAurasDueToSpell(spell);
                 }
             }
 
@@ -342,8 +342,8 @@ namespace Harness
             void Stun(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 EnemyCastsAt(camel, p, kStun);
-                p.RemoveAurasDueToSpell(kStun);
-                SpellAuraHolder* const buff = p.GetSpellAuraHolder(kBuff);
+                p.Auras().RemoveAurasDueToSpell(kStun);
+                SpellAuraHolder* const buff = p.Auras().GetSpellAuraHolder(kBuff);
                 reads["held"] = buff ? 1 : 0;
                 reads["left"] = buff ? int64(buff->GetAuraDuration()) : -1;
                 reads["maxHealth"] = int64(p.GetMaxHealth());       // what the hook read when it made the buff
@@ -355,8 +355,8 @@ namespace Harness
             void Enemy(Player& p, Creature& camel, uint32 spell, std::map<std::string, int64>& reads)
             {
                 EnemyCastsAt(camel, p, spell);
-                bool const landed = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                bool const landed = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 reads["landed"] = landed ? 1 : 0;
                 reads["held"] = Holds(&p, kBuff);
                 m_rec.Note("after the Camel's " + U(spell) + " (" + (landed ? "landed" : "did not land") + "): " + HolderOf(&p, kBuff));

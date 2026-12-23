@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 
 enum
@@ -465,7 +466,7 @@ struct boss_illidan_stormrage : public CreatureScript
             m_creature->InterruptNonMeleeSpells(true);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
-            m_creature->RemoveAllAurasOnDeath();
+            m_creature->Auras().RemoveAllAurasOnDeath();
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
             m_creature->ClearAllReactives();
 
@@ -496,7 +497,7 @@ struct boss_illidan_stormrage : public CreatureScript
                             m_creature->SetFacingToObject(pAkama);
                         }
                     }
-                    m_creature->RemoveAurasDueToSpell(SPELL_KNEEL_INTRO);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_KNEEL_INTRO);
                     break;
                 case EMOTE_ONESHOT_QUESTION:
                 case DUMMY_EMOTE_ID_1:
@@ -705,7 +706,7 @@ struct boss_illidan_stormrage : public CreatureScript
                 m_uiCenterMoveTimer = 2000;
                 m_uiPhase = PHASE_BLADES;
 
-                m_creature->RemoveAllAuras();
+                m_creature->Auras().RemoveAllAuras();
                 m_creature->SetLevitate(true);
                 SetCombatMovement(false);
                 m_creature->GetMotionMaster()->Clear();
@@ -1092,7 +1093,7 @@ struct boss_illidan_stormrage : public CreatureScript
                         if (m_uiTransformTimer <= uiDiff)
                         {
                             // Drop the transform time from the spell timers
-                            if (m_creature->HasAura(SPELL_DEMON_FORM))
+                            if (m_creature->Auras().HasAura(SPELL_DEMON_FORM))
                             {
                                 DoResetThreat();
                                 m_uiPhase = PHASE_DUAL_DEMON;
@@ -1488,7 +1489,7 @@ struct boss_maiev : public CreatureScript
             m_bHasYelledTrap = false;
 
             // Not sure if this is correct, but she seems to ignore all the shadow damage inflicted
-            m_creature->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_SHADOW, true);
+            m_creature->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_SHADOW, true);
         }
 
         void KilledUnit(Unit* pVictim) override
@@ -1503,7 +1504,7 @@ struct boss_maiev : public CreatureScript
         // Custom evade - don't allow her to return to home position
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);
@@ -1834,7 +1835,7 @@ struct npc_shadow_demon : public CreatureScript
         {
             if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_targetGuid))
             {
-                pPlayer->RemoveAurasDueToSpell(SPELL_PARALYZE);
+                pPlayer->Auras().RemoveAurasDueToSpell(SPELL_PARALYZE);
             }
         }
 

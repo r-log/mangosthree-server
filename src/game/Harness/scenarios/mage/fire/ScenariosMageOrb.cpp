@@ -217,8 +217,8 @@ namespace Harness
             Creature* orb = LiveOrb(m_read.alive);
             if (orb && m_read.alive == 1)
             {
-                m_read.scan = orb->HasAura(kOrbAura);
-                m_read.snared = orb->HasAura(kSnare);
+                m_read.scan = orb->Auras().HasAura(kOrbAura);
+                m_read.snared = orb->Auras().HasAura(kSnare);
                 m_read.runRate = orb->GetSpeedRate(MOVE_RUN);
                 m_read.hover = (orb->WireFlags() & MOVEFLAG_HOVER) != 0;
                 m_read.height = orb->GetFloatValue(UNIT_FIELD_HOVERHEIGHT);
@@ -415,7 +415,7 @@ namespace Harness
             snprintf(buf, sizeof(buf),
                      "%u ms after the cast: the orb's placement (%.2f, %.2f, %.2f), %.2f yd from the Camel; its spline at (%.2f, %.2f, %.2f); %u %s",
                      ms, orb->Where().X(), orb->Where().Y(), orb->Where().Z(), CamelDistance(*orb), sx, sy, sz, kSnare,
-                     orb->HasAura(kSnare) ? "held" : "not held");
+                     orb->Auras().HasAura(kSnare) ? "held" : "not held");
             m_rec.Note(buf);
         }
 
@@ -429,7 +429,7 @@ namespace Harness
             {
                 snprintf(buf, sizeof(buf), "%u ms after the cast: %u orb(s); the orb at (%.2f, %.2f, %.2f), %.2f yd from the Camel, %u %s",
                          kLateReadMs, alive, orb->Where().X(), orb->Where().Y(), orb->Where().Z(), CamelDistance(*orb), kSnare,
-                         orb->HasAura(kSnare) ? "held" : "not held");
+                         orb->Auras().HasAura(kSnare) ? "held" : "not held");
             }
             else
             {
@@ -590,7 +590,7 @@ namespace Harness
             }
 
             Creature* sheep = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
-            const bool sheepUp = sheep && sheep->HasAura(kPolymorph);
+            const bool sheepUp = sheep && sheep->Auras().HasAura(kPolymorph);
             Creature* chicken = Get(m_chicken);
             const bool unhurt = chicken && chicken->IsAlive() && chicken->GetHealth() == chicken->GetMaxHealth();
             uint32 left = 0;
@@ -1315,7 +1315,7 @@ namespace Harness
 
         void AfterStage(Player& p) override
         {
-            m_igniteHeld = p.HasAura(kIgnite);
+            m_igniteHeld = p.Auras().HasAura(kIgnite);
         }
 
         std::vector<Step> Steps() const override
@@ -1402,10 +1402,10 @@ namespace Harness
             {
                 p->removeSpell(kRankOne, false, false);
                 p->learnSpell(kRankTwo, false);
-                m_rankTwoAlone = p->HasAura(kRankTwo) && !p->HasAura(kRankOne);
+                m_rankTwoAlone = p->Auras().HasAura(kRankTwo) && !p->Auras().HasAura(kRankOne);
                 m_rec.Note("he unlearns " + U(kRankOne) + " and learns " + U(kRankTwo) + ": " + U(kRankOne) +
-                           (p->HasAura(kRankOne) ? " held, " : " gone, ") + U(kRankTwo) +
-                           (p->HasAura(kRankTwo) ? " held" : " gone"));
+                           (p->Auras().HasAura(kRankOne) ? " held, " : " gone, ") + U(kRankTwo) +
+                           (p->Auras().HasAura(kRankTwo) ? " held" : " gone"));
             }
         }
 
@@ -1454,7 +1454,7 @@ namespace Harness
             const CastPath first = CastPathOf(kOrbOneStep);
             const CastPath second = CastPathOf(kOrbTwoStep);
             Creature* sheep = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
-            const bool sheepUp = sheep && sheep->HasAura(kPolymorph);
+            const bool sheepUp = sheep && sheep->Auras().HasAura(kPolymorph);
             const uint32 holders = m_igniteHolder[0] + m_igniteHolder[1];
 
             const bool buttonOk = first.go == kFrostfireOrb && second.go == kFrostfireOrb;
@@ -1547,11 +1547,11 @@ namespace Harness
             Creature* camel = Get(m_camel);
             m_orbRead[orb] = true;
             m_orbs[orb] = p && p->IsInWorld() ? CountOrbs(*p) : 0;
-            SpellAuraHolder* chill = camel ? camel->GetSpellAuraHolder(kRankTwoHit) : NULL;
-            Aura const* slow = camel ? camel->GetAura(kRankTwoHit, EFFECT_INDEX_0) : NULL;
+            SpellAuraHolder* chill = camel ? camel->Auras().GetSpellAuraHolder(kRankTwoHit) : NULL;
+            Aura const* slow = camel ? camel->Auras().GetAura(kRankTwoHit, EFFECT_INDEX_0) : NULL;
             m_chillAmount[orb] = slow ? slow->GetModifier()->m_amount : 0;
             m_chillMax[orb] = chill ? chill->GetAuraMaxDuration() : -1;
-            m_igniteHolder[orb] = camel && camel->GetSpellAuraHolder(kIgniteDot) ? 1 : 0;
+            m_igniteHolder[orb] = camel && camel->Auras().GetSpellAuraHolder(kIgniteDot) ? 1 : 0;
             const std::string noCamel = "no Camel";
             m_rec.Note(U(kOrbReadMs) + " ms after Flame Orb " + U(orb + 1) + ": " + U(m_orbs[orb]) + " orb(s) " +
                        U(kOrb) + "; the Camel's " + U(kRankTwoHit) + ": " +
@@ -1711,10 +1711,10 @@ namespace Harness
             {
                 p->removeSpell(kRankOne, false, false);
                 p->learnSpell(kRankTwo, false);
-                m_rankTwoAlone = p->HasAura(kRankTwo) && !p->HasAura(kRankOne);
+                m_rankTwoAlone = p->Auras().HasAura(kRankTwo) && !p->Auras().HasAura(kRankOne);
                 m_rec.Note("he unlearns " + U(kRankOne) + " and learns " + U(kRankTwo) + ": " + U(kRankOne) +
-                           (p->HasAura(kRankOne) ? " held, " : " gone, ") + U(kRankTwo) +
-                           (p->HasAura(kRankTwo) ? " held" : " gone"));
+                           (p->Auras().HasAura(kRankOne) ? " held, " : " gone, ") + U(kRankTwo) +
+                           (p->Auras().HasAura(kRankTwo) ? " held" : " gone"));
             }
         }
 
@@ -2002,7 +2002,7 @@ namespace Harness
             m_pinsRead = true;
             m_orbFound = orb != NULL;
             m_select = orb && orb->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE) ? 1 : 0;
-            m_slow = orb && orb->HasAura(kSnareSpell) ? 1 : 0;
+            m_slow = orb && orb->Auras().HasAura(kSnareSpell) ? 1 : 0;
             m_rate = orb && info && info->SpeedRun > 0.0f
                          ? int64(std::lround(orb->GetSpeedRate(MOVE_RUN) / info->SpeedRun * 100.0f)) : -1;
             m_rec.Note(U(kOrbReadMs) + " ms after Flame Orb: " + (orb ? "the orb found" : "no orb found") +

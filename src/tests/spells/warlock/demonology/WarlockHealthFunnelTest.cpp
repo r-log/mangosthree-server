@@ -454,25 +454,25 @@ TEST(WarlockDemonKeepers_HealthFunnelsAuraLeavingTheDemonTakesBothCutsOffIt)
     {
         cuts.HeldOn(demon, 1);
         cuts.HeldOn(demon, 2);
-        CHECK(demon.GetSpellAuraHolder(FUNNEL_CUT_1) != NULL);
-        CHECK(demon.GetSpellAuraHolder(FUNNEL_CUT_2) != NULL);
+        CHECK(demon.Auras().GetSpellAuraHolder(FUNNEL_CUT_1) != NULL);
+        CHECK(demon.Auras().GetSpellAuraHolder(FUNNEL_CUT_2) != NULL);
         AuraRemoveContext ends(demon, &warlock, funnel, AuraHandle(holder), mode);
         CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(HEALTH_FUNNEL, ends).IsContinue());
-        CHECK(demon.GetSpellAuraHolder(FUNNEL_CUT_1) == NULL);
-        CHECK(demon.GetSpellAuraHolder(FUNNEL_CUT_2) == NULL);
+        CHECK(demon.Auras().GetSpellAuraHolder(FUNNEL_CUT_1) == NULL);
+        CHECK(demon.Auras().GetSpellAuraHolder(FUNNEL_CUT_2) == NULL);
     }
 
     // The same when the caster is not found.
     cuts.HeldOn(demon, 2);
     AuraRemoveContext lost(demon, NULL, funnel, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(HEALTH_FUNNEL, lost).IsContinue());
-    CHECK(demon.GetSpellAuraHolder(FUNNEL_CUT_2) == NULL);
+    CHECK(demon.Auras().GetSpellAuraHolder(FUNNEL_CUT_2) == NULL);
 
     // The warlock's own holder (his target is his caster) takes nothing off anyone: a cut held by the unit stays.
     SpellAuraHolder* kept = cuts.HeldOn(warlock, 2);
     AuraRemoveContext own(warlock, &warlock, funnel, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
     CHECK(SpellHandlerRegistry::Game().Dispatch<AuraRemoveHook>(HEALTH_FUNNEL, own).IsContinue());
-    CHECK(warlock.GetSpellAuraHolder(FUNNEL_CUT_2) == kept);
+    CHECK(warlock.Auras().GetSpellAuraHolder(FUNNEL_CUT_2) == kept);
 
     warlock.ForgetAuras();
     delete kept;

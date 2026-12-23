@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 
 /*
     0  - Attumen + Midnight (optional)
@@ -370,7 +371,7 @@ struct is_karazhan : public InstanceScript
                             {
                                 if (Player* pPlayer = itr->getSource())
                                 {
-                                    pPlayer->RemoveAurasDueToSpell(SPELL_GAME_IN_SESSION);
+                                    pPlayer->Auras().RemoveAurasDueToSpell(SPELL_GAME_IN_SESSION);
                                 }
                             }
 
@@ -392,7 +393,7 @@ struct is_karazhan : public InstanceScript
                             {
                                 if (Player* pPlayer = itr->getSource())
                                 {
-                                    pPlayer->RemoveAurasDueToSpell(SPELL_GAME_IN_SESSION);
+                                    pPlayer->Auras().RemoveAurasDueToSpell(SPELL_GAME_IN_SESSION);
                                 }
                             }
 

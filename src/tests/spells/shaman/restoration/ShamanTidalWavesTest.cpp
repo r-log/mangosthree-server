@@ -191,5 +191,5 @@ TEST(ShamanTidalWaves_TheTalentsOtherEffectsAreLeftToTheEngine)
     // casts nothing
     CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_1), -1);
     CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_2), -1);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

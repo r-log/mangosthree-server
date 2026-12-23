@@ -137,7 +137,7 @@ namespace Harness
                         break;
                     default:
                         // rank 1 in place of rank 2, by call, he its caster
-                        p->RemoveAurasDueToSpell(kRankTwo);
+                        p->Auras().RemoveAurasDueToSpell(kRankTwo);
                         PutAura(p, kRankOne, p);
                         m_rec.Note("rank 2 taken off him and rank 1 put on him by call, he its caster: " + HolderOf(p, kRankTwo) + ", " +
                                    HolderOf(p, kRankOne));
@@ -240,7 +240,7 @@ namespace Harness
                 DropForcedProcs();
                 for (uint32 buff : { kBuffOne, kBuffTwo })
                 {
-                    p.RemoveAurasDueToSpell(buff);
+                    p.Auras().RemoveAurasDueToSpell(buff);
                 }
                 reads["maxHealth"] = int64(StageMaxHealth(p, kHealth));
                 p.SetHealth(health);

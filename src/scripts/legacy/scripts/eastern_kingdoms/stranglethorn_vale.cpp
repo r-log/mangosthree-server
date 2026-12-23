@@ -41,6 +41,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## mob_yenniku
@@ -83,7 +84,7 @@ struct mob_yenniku : public CreatureScript
         {
             if (m_uiResetTimer)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->LoadCreatureAddon(true);

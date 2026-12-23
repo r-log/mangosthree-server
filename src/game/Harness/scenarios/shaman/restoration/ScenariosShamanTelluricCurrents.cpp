@@ -135,7 +135,7 @@ namespace Harness
                 p->AttackStop();
                 p->RemoveSpellCooldown(kLightningBolt, true);
                 reads["manaBefore"] = int64(p->GetPower(POWER_MANA));
-                reads["absorbOnCamel"] = camel->HasAuraType(SPELL_AURA_SCHOOL_ABSORB) ? 1 : 0;
+                reads["absorbOnCamel"] = camel->Auras().HasAuraType(SPELL_AURA_SCHOOL_ABSORB) ? 1 : 0;
                 reads["cast"] = int64(CastAsHandler(p, kLightningBolt, camel, uint8(k + 1)));
                 m_rec.Note("he casts " + U(kLightningBolt) + " at the Camel in full, his mana " + std::to_string(Kept(st, k, "manaBefore")) + " of " +
                            std::to_string(int64(p->GetMaxPower(POWER_MANA))));

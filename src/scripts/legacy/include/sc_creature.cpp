@@ -86,7 +86,7 @@ void ScriptedAI::MoveInLineOfSight(Unit* pWho)
         {
             if (!m_creature->getVictim())
             {
-                pWho->RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                pWho->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
                 AttackStart(pWho);
             }
             else if (m_creature->GetMap()->IsDungeon())
@@ -158,7 +158,7 @@ void ScriptedAI::UpdateAI(const uint32 /*uiDiff*/)
  */
 void ScriptedAI::EnterEvadeMode()
 {
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     m_creature->CombatStop(true);
 

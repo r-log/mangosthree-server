@@ -47,7 +47,7 @@ namespace
     /// himself, triggered.
     SpellHandlerOutcome<void> BerserkerRageAfterCast(AfterCastContext& ctx)
     {
-        if (ctx.caster.HasAura(Warrior::GLYPH_OF_BERSERKER_RAGE))
+        if (ctx.caster.Auras().HasAura(Warrior::GLYPH_OF_BERSERKER_RAGE))
         {
             ctx.CastTriggered(ctx.caster, Warrior::BERSERKER_RAGE_ENERGIZE);
         }

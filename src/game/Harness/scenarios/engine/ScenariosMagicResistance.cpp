@@ -275,7 +275,7 @@ namespace Harness
                         CamelCasts(*camel, *p, kFrostNova);
                         reads["ask"] = AskedChance(*camel, Combat::ForcedRoll::MagicResist, before);
                         reads["hitAsk"] = AskedChance(*camel, Combat::ForcedRoll::MagicHit, before);
-                        p->RemoveAurasDueToSpell(kFrostNova);
+                        p->Auras().RemoveAurasDueToSpell(kFrostNova);
                         DropForced();
                         m_rec.Note("Frost Nova at him with " + std::to_string(reads["res"]) + " frost resistance: the resist roll asked " + ChanceText(reads["ask"]));
                         break;
@@ -287,7 +287,7 @@ namespace Harness
                         ArmReads(*camel);
                         CamelCasts(*camel, *p, kFrostNova);
                         reads["ask"] = AskedChance(*camel, Combat::ForcedRoll::MagicResist, before);
-                        p->RemoveAurasDueToSpell(kFrostNova);
+                        p->Auras().RemoveAurasDueToSpell(kFrostNova);
                         DropForced();
                         m_rec.Note("Mark of the Wild " + HolderOf(p, kMark) + ", his frost resistance " + std::to_string(reads["res"]) + ": Frost Nova's resist roll asked " + ChanceText(reads["ask"]));
                         break;
@@ -449,14 +449,14 @@ namespace Harness
                         break;
                     default:
                         p->HandleStatModifier(UNIT_MOD_RESISTANCE_FROST, TOTAL_VALUE, kHugeResistance, false);
-                        p->RemoveAurasDueToSpell(kMark);
+                        p->Auras().RemoveAurasDueToSpell(kMark);
                         p->HandleStatModifier(UNIT_MOD_RESISTANCE_FROST, TOTAL_VALUE, kOnlyResistance, true);
                         reads["res"] = ResistanceOf(*p, SPELL_SCHOOL_FROST);
                         ReadyForCast(*p, *camel);
                         ArmReads(*camel);
                         CamelCasts(*camel, *p, kFrostNova);
                         reads["ask"] = AskedChance(*camel, Combat::ForcedRoll::MagicResist, before);
-                        p->RemoveAurasDueToSpell(kFrostNova);
+                        p->Auras().RemoveAurasDueToSpell(kFrostNova);
                         DropForced();
                         p->HandleStatModifier(UNIT_MOD_RESISTANCE_FROST, TOTAL_VALUE, kOnlyResistance, false);
                         m_rec.Note("his frost resistance set by call to " + std::to_string(reads["res"]) + ": Frost Nova's resist roll asked " + ChanceText(reads["ask"]));

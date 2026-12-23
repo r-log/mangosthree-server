@@ -47,6 +47,7 @@
 #include "legacy/scripts/world/world_map_scripts.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_tyrion
@@ -996,8 +997,8 @@ struct npc_reginald_windsor : public CreatureScript
                     m_creature->SetHealth(0);
                     m_creature->StopMoving();
                     m_creature->ClearComboPointHolders();
-                    m_creature->RemoveAllAurasOnDeath();
-                    m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+                    m_creature->Auras().RemoveAllAurasOnDeath();
+                    m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
 
                     m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                     m_creature->ClearAllReactives();

@@ -192,12 +192,12 @@ namespace Harness
                 }
                 else if (k == kDispel)
                 {
-                    seen.reads["vtBefore"] = target->GetSpellAuraHolder(kVampiricTouch, p->GetObjectGuid()) ? 1 : 0;
+                    seen.reads["vtBefore"] = target->Auras().GetSpellAuraHolder(kVampiricTouch, p->GetObjectGuid()) ? 1 : 0;
                     if (hostile)
                     {
                         hostile->CastSpell(target, kDispelMagic, true);
                     }
-                    seen.reads["vtAfter"] = target->GetSpellAuraHolder(kVampiricTouch, p->GetObjectGuid()) ? 1 : 0;
+                    seen.reads["vtAfter"] = target->Auras().GetSpellAuraHolder(kVampiricTouch, p->GetObjectGuid()) ? 1 : 0;
                     Unit* units[] = { hostile, st.targets.size() > kSecond ? Get(st.targets[kSecond]) : NULL,
                                       st.targets.size() > kThird ? Get(st.targets[kThird]) : NULL, target };
                     char const* names[] = { "fearH", "fearS", "fearU", "fearT" };
@@ -312,7 +312,7 @@ namespace Harness
             /// 0 when `unit` holds no fear (87204), 1 when the holder is `priest`'s, 2 when it is another's.
             static int64 FearOf(Unit* unit, ObjectGuid priest)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(kFear) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(kFear) : NULL;
                 return !holder ? 0 : holder->GetCasterGuid() == priest ? 1 : 2;
             }
 

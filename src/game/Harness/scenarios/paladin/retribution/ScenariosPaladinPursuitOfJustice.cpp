@@ -172,7 +172,7 @@ namespace Harness
                 if (k == kRootStep || k == kFreezeStep)
                 {
                     // the 8 seconds end by call: the gain's limiter is the aura, nothing else
-                    p->RemoveAurasDueToSpell(kLimiter);
+                    p->Auras().RemoveAurasDueToSpell(kLimiter);
                 }
                 reads["rank"] = Holds(p, kRankTwo);
                 if (k == kStunStep)
@@ -243,9 +243,9 @@ namespace Harness
                 reads["struck"] = Holds(&p, spell);
                 reads["gain"] = int64(HolyPower(p));
                 reads["limiter"] = Holds(&p, kLimiter);
-                SpellAuraHolder const* limiter = p.GetSpellAuraHolder(kLimiter);
+                SpellAuraHolder const* limiter = p.Auras().GetSpellAuraHolder(kLimiter);
                 reads["limitMs"] = limiter ? int64(limiter->GetAuraMaxDuration()) : -1;
-                p.RemoveAurasDueToSpell(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("step " + U(k + 1) + ": the Camel's " + U(spell) + " " +
                            (reads["struck"] ? "landed" : "did NOT land") + ", his Holy Power after it " +
                            std::to_string(reads["gain"]) + ", the limiter before it " +

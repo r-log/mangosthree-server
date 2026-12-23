@@ -37,6 +37,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -74,14 +75,14 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(FROSTBURN))
+        if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(FROSTBURN))
         {
             ctx.doneTotalMod *= (100.0f + AuraHandle(*holder).Amount(EFFECT_INDEX_0)) / 100.0f;
         }
         if (ctx.spell.ID == FROSTBOLT)
         {
-            uint32 const shatter = ctx.caster.HasAura(SHATTER_RANK_TWO) ? SHATTER_RANK_TWO :
-                                   ctx.caster.HasAura(SHATTER_RANK_ONE) ? SHATTER_RANK_ONE : 0;
+            uint32 const shatter = ctx.caster.Auras().HasAura(SHATTER_RANK_TWO) ? SHATTER_RANK_TWO :
+                                   ctx.caster.Auras().HasAura(SHATTER_RANK_ONE) ? SHATTER_RANK_ONE : 0;
             if (shatter)
             {
                 ctx.doneTotalMod *= (100.0f + Mage::EffectValue(shatter, EFFECT_INDEX_1)) / 100.0f;

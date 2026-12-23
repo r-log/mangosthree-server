@@ -81,7 +81,7 @@ namespace Harness
                 WarlockProcScenario::AfterStage(p);
                 PutAura(&p, kMoltenCoreRank3);
                 PutAura(&p, kBuffRank3);
-                m_rec.Note("his Molten Core rank 3 (" + U(kMoltenCoreRank3) + ") put on him by call: " + (p.HasAura(kMoltenCoreRank3) ? "held" : "not held") +
+                m_rec.Note("his Molten Core rank 3 (" + U(kMoltenCoreRank3) + ") put on him by call: " + (p.Auras().HasAura(kMoltenCoreRank3) ? "held" : "not held") +
                            "; its buff (" + U(kBuffRank3) + ") with " + std::to_string(ChargesOf(&p, kBuffRank3)) + " charges");
             }
 

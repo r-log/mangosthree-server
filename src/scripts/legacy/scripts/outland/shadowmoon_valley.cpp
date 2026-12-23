@@ -48,6 +48,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 #include "social/Group.h"
@@ -101,7 +102,7 @@ struct mob_mature_netherwing_drake : public CreatureScript
                 return;
             }
 
-            if (pCaster->GetTypeId() == TYPEID_PLAYER && SD3_SpellId(pSpell) == SPELL_PLACE_CARCASS && !m_creature->HasAura(SPELL_JUST_EATEN))
+            if (pCaster->GetTypeId() == TYPEID_PLAYER && SD3_SpellId(pSpell) == SPELL_PLACE_CARCASS && !m_creature->Auras().HasAura(SPELL_JUST_EATEN))
             {
                 m_playerGuid = pCaster->GetObjectGuid();
                 m_uiEatTimer = 5000;
@@ -757,7 +758,7 @@ struct npc_wilda : public CreatureScript
             // all spirits follow
             for (std::list<Creature*>::const_iterator itr = lSpiritsInRange.begin(); itr != lSpiritsInRange.end(); ++itr)
             {
-                (*itr)->RemoveAurasDueToSpell(SPELL_WATER_BUBBLE);
+                (*itr)->Auras().RemoveAurasDueToSpell(SPELL_WATER_BUBBLE);
                 (*itr)->GetMotionMaster()->MoveFollow(m_creature, m_creature->Where().DistanceTo((*itr)->Where()) * 0.25f, M_PI_F/2 + m_creature->Where().BearingTo((*itr)->Where()));
                 (*itr)->SetLevitate(false);
             }
@@ -1893,7 +1894,7 @@ struct npc_spawned_oronok_tornheart : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);

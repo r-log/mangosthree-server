@@ -33,6 +33,8 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -254,7 +256,7 @@ struct boss_xt_002 : public CreatureScript
                         }
 
                         pHeart->AI()->EnterEvadeMode();
-                        m_creature->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                        m_creature->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
                         pHeart->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                         pHeart->CastSpell(m_creature, SPELL_HEART_RIDE_VEHICLE, true);
                     }
@@ -384,7 +386,7 @@ struct boss_xt_002 : public CreatureScript
                             if (Creature* pHeart = m_pInstance->GetSingleCreatureFromStorage(NPC_HEART_DECONSTRUCTOR))
                             {
                                 pHeart->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                                m_creature->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                                m_creature->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
                                 pHeart->CastSpell(m_creature, SPELL_HEART_RIDE_VEHICLE, true);
 
                                 // no spell found for this
@@ -465,7 +467,7 @@ struct boss_heart_deconstructor : public CreatureScript
             {
                 // remove flags and previous vehicle aura before applying the new one
                 m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                pInvoker->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+                pInvoker->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
 
                 DoCastSpellIfCan(pInvoker, SPELL_RIDE_VEHICLE, CAST_TRIGGERED);
                 DoCastSpellIfCan(pInvoker, SPELL_LIGHTNING_TETHER, CAST_TRIGGERED);
@@ -513,7 +515,7 @@ struct boss_heart_deconstructor : public CreatureScript
                     }
 
                     // reset timer after the overload aura expires
-                    if (m_creature->HasAura(SPELL_EXPOSED_HEART))
+                    if (m_creature->Auras().HasAura(SPELL_EXPOSED_HEART))
                     {
                         m_uiRobotTimer = urand(1000, 3000);
                     }

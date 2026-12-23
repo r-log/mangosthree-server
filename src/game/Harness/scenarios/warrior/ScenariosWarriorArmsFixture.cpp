@@ -309,9 +309,9 @@ namespace Harness
                 for (Enemy const& cast : casts)
                 {
                     EnemyCastsAt(camel, p, cast.spell);
-                    bool const held = p.HasAura(cast.spell);
+                    bool const held = p.Auras().HasAura(cast.spell);
                     m_enemy += (m_enemy.empty() ? "" : "/") + std::string(held ? cast.word : "no");
-                    p.RemoveAurasDueToSpell(cast.spell);
+                    p.Auras().RemoveAurasDueToSpell(cast.spell);
                 }
                 m_rec.Note("the Camel's casts on him: " + m_enemy + "; each taken off again");
             }

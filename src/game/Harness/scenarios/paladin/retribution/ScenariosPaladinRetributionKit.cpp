@@ -276,7 +276,7 @@ namespace Harness
                     case kStrikeOffStep:
                         if (k == kStrikeOffStep)
                         {
-                            p->RemoveAurasDueToSpell(kCrusade);
+                            p->Auras().RemoveAurasDueToSpell(kCrusade);
                         }
                         reads["crusade"] = Holds(p, kCrusade);
                         Strike(*p, *camel, kCrusaderStrike, 0, k, reads);
@@ -510,7 +510,7 @@ namespace Harness
                 reads["entered"] = EnterSeal(p, kSealOfJustice) ? 1 : 0;
                 if (k == kJudgementOffStep)
                 {
-                    p.RemoveAurasDueToSpell(kTwoHand);
+                    p.Auras().RemoveAurasDueToSpell(kTwoHand);
                 }
                 camel.SetHealth(camel.GetMaxHealth());
                 HoldInCombat(p, camel);
@@ -551,7 +551,7 @@ namespace Harness
                 }
                 reads["mods"] = 1;
                 reads["lawOn"] = CritAdded(*mods, kCrusaderStrike);
-                p.RemoveAurasDueToSpell(kRuleOfLaw);
+                p.Auras().RemoveAurasDueToSpell(kRuleOfLaw);
                 reads["lawOff"] = CritAdded(*mods, kCrusaderStrike);
                 PutAura(&p, kRuleOfLaw, &p);
                 reads["lawBack"] = CritAdded(*mods, kCrusaderStrike);
@@ -559,7 +559,7 @@ namespace Harness
                 reads["ap"] = StageAttackPower(p);
                 reads["spOn"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 reads["hitOn"] = int64(std::lround(p.m_modSpellHitChance * 100.0f));
-                p.RemoveAurasDueToSpell(kSheathOfLight);
+                p.Auras().RemoveAurasDueToSpell(kSheathOfLight);
                 reads["spOff"] = int64(std::max(p.SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY), 0));
                 reads["hitOff"] = int64(std::lround(p.m_modSpellHitChance * 100.0f));
                 PutAura(&p, kSheathOfLight, &p);
@@ -568,7 +568,7 @@ namespace Harness
 
                 reads["held"] = int64(HoldWeaponDamage(p));
                 reads["swingOn"] = Swing(p, camel);
-                p.RemoveAurasDueToSpell(kTwoHand);
+                p.Auras().RemoveAurasDueToSpell(kTwoHand);
                 reads["swingOff"] = Swing(p, camel);
                 PutAura(&p, kTwoHand, &p);
                 reads["swingBack"] = Swing(p, camel);
@@ -632,7 +632,7 @@ namespace Harness
             {
                 for (uint32 aura : { spell, kForbearance, kMarker })
                 {
-                    unit.RemoveAurasDueToSpell(aura);
+                    unit.Auras().RemoveAurasDueToSpell(aura);
                 }
             }
 

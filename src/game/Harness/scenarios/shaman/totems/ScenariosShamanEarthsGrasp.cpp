@@ -166,7 +166,7 @@ namespace Harness
                 EndTotems(p);
                 for (Creature* camel : { camelA, camelB, camelFar })
                 {
-                    camel->RemoveAurasDueToSpell(kRoot);
+                    camel->Auras().RemoveAurasDueToSpell(kRoot);
                 }
                 if (k == kNoneReadStep)
                 {
@@ -176,7 +176,7 @@ namespace Harness
                 }
                 if (rankTwoRead)
                 {
-                    p->RemoveAurasDueToSpell(kRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kRankTwo);
                     PutAura(p, kRankOne, p);
                     reads["rankOne"] = Holds(p, kRankOne);
                     m_rec.Note(U(kRankTwo) + " taken off him and " + U(kRankOne) + " put on him: " + HolderOf(p, kRankOne));
@@ -258,7 +258,7 @@ namespace Harness
                 reads["distant"] = Holds(camelFar, kRoot);
                 if (timed)
                 {
-                    SpellAuraHolder* holder = camelA->GetSpellAuraHolder(kRoot);
+                    SpellAuraHolder* holder = camelA->Auras().GetSpellAuraHolder(kRoot);
                     int32 const left = holder ? holder->GetAuraDuration() : 0;
                     reads["timed"] = holder && left > 0 && left <= kRootMs ? 1 : 0;
                     m_rec.Note(std::string("A's root has time left within its 5 s: ") + (reads["timed"] ? "yes" : "no"));

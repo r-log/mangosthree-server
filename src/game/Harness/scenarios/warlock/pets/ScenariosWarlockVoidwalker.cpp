@@ -174,7 +174,7 @@ namespace Harness
                     reads["lost"] = int64(before) - int64(after);
                     reads["wanted"] = int64(create) * int64(percent) / 100;
                     reads["shield"] = Holds(p, kSacrifice);
-                    Aura const* shield = p->GetAura(kSacrifice, EFFECT_INDEX_0);
+                    Aura const* shield = p->Auras().GetAura(kSacrifice, EFFECT_INDEX_0);
                     reads["shieldAmount"] = shield ? int64(shield->GetModifier()->m_amount) : 0;
                     m_rec.Note("the Voidwalker's base health " + U(create) + ", its health " + U(before) + " before Sacrifice and " + U(after) +
                                " after; the cost the spell names, " + U(percent) + " percent of the base health, is " + std::to_string(reads["wanted"]) +
@@ -200,7 +200,7 @@ namespace Harness
                     reads["glyph"] = Holds(p, kGlyphOfSeduction);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     reads["corruptionCast"] = int64(CastAsHandler(p, kCorruption, hostile, uint8(k + 1)));
-                    reads["corruptionBefore"] = hostile->GetSpellAuraHolder(kCorruption, p->GetObjectGuid()) ? 1 : 0;
+                    reads["corruptionBefore"] = hostile->Auras().GetSpellAuraHolder(kCorruption, p->GetObjectGuid()) ? 1 : 0;
                     float const dx = hostile->Where().X() - pet->Where().X();
                     float const dy = hostile->Where().Y() - pet->Where().Y();
                     pet->NearTeleportTo(pet->Where().X(), pet->Where().Y(), pet->Where().Z(), std::atan2(dy, dx));
@@ -219,10 +219,10 @@ namespace Harness
                         return;
                     }
                     reads["seduced"] = Holds(hostile, kSeduction);
-                    SpellAuraHolder* seduction = hostile->GetSpellAuraHolder(kSeduction);
+                    SpellAuraHolder* seduction = hostile->Auras().GetSpellAuraHolder(kSeduction);
                     reads["seductionWhole"] = seduction ? int64(seduction->GetAuraMaxDuration()) : -1;
-                    reads["corruptionAfter"] = hostile->GetSpellAuraHolder(kCorruption, p->GetObjectGuid()) ? 1 : 0;
-                    reads["periodic"] = int64(hostile->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE).size());
+                    reads["corruptionAfter"] = hostile->Auras().GetSpellAuraHolder(kCorruption, p->GetObjectGuid()) ? 1 : 0;
+                    reads["periodic"] = int64(hostile->Auras().GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE).size());
                     m_rec.Note(std::string("the player holds Seduction: ") + (reads["seduced"] ? "yes" : "no") + ", whole " + std::to_string(reads["seductionWhole"]) + " ms; his Corruption: " +
                                (reads["corruptionAfter"] ? "held" : "gone") + "; periodic damage auras " + std::to_string(reads["periodic"]));
                     EndSummonedDemon(p);

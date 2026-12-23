@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "gundrak.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -169,7 +170,7 @@ struct boss_galdarah : public CreatureScript
         {
             if (!m_bIsTrollPhase)
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_RHINO_TRANSFORM);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_RHINO_TRANSFORM);
             }
 
             m_bIsTrollPhase = !m_bIsTrollPhase;

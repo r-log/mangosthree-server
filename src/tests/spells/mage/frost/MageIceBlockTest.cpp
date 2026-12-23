@@ -139,8 +139,8 @@ TEST(MageScripts_IceBlocksHypothermiaRunsOnThePreHitHookOfEachOfItsThreeIds)
         PreHitContext hit(mage, target, SpellRow(row, spellId), NULL);
         CHECK(registry.Dispatch<PreHitHook>(spellId, hit).IsContinue());
     }
-    CHECK(target.GetSpellAuraHolderMap().empty());
-    CHECK(mage.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(mage.Auras().GetSpellAuraHolderMap().empty());
     PreHitContext other(mage, target, SpellRow(row, 122), NULL);
     CHECK(registry.Dispatch<PreHitHook>(122, other).IsMiss());
 }

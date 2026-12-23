@@ -57,7 +57,7 @@ TEST(MageScripts_ConeOfColdFreezesNothingForAHealOrWithoutTheTalent)
     CHECK(registry.Dispatch<AfterHitHook>(120, heal).IsContinue());
     AfterHitContext untalented(mage, target, SpellRow(row, 120), 900, false, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(120, untalented).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // Rank 2 with its freeze not in the spell store: nothing is cast.
     CHECK(sSpellStore.LookupEntry(83302) == NULL);
@@ -65,5 +65,5 @@ TEST(MageScripts_ConeOfColdFreezesNothingForAHealOrWithoutTheTalent)
     mage.HoldAura(12489, EmptyHolder(talentStorage));
     AfterHitContext talented(mage, target, SpellRow(row, 120), 900, true, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(120, talented).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

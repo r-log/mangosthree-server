@@ -52,7 +52,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -82,7 +82,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -97,7 +97,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -322,21 +322,21 @@ TEST(WarlockSoulburn_AnUsedUpSoulburnTakesItsCompanionAndAnswersTrue)
         CHECK(!Warlock::ConsumeSoulburn(warlock));
         Hold(SOULBURN_DUMMY, warlock);
         CHECK(!Warlock::ConsumeSoulburn(warlock));
-        CHECK(warlock.HasAura(SOULBURN_DUMMY));
-        warlock.RemoveAurasDueToSpell(SOULBURN_DUMMY);
+        CHECK(warlock.Auras().HasAura(SOULBURN_DUMMY));
+        warlock.Auras().RemoveAurasDueToSpell(SOULBURN_DUMMY);
 
         // Held with its companion: true, and both go; the next call finds none.
         Hold(SOULBURN, warlock);
         Hold(SOULBURN_DUMMY, warlock);
         CHECK(Warlock::ConsumeSoulburn(warlock));
-        CHECK(!warlock.HasAura(SOULBURN));
-        CHECK(!warlock.HasAura(SOULBURN_DUMMY));
+        CHECK(!warlock.Auras().HasAura(SOULBURN));
+        CHECK(!warlock.Auras().HasAura(SOULBURN_DUMMY));
         CHECK(!Warlock::ConsumeSoulburn(warlock));
 
         // Held with no companion: true, and it goes.
         Hold(SOULBURN, warlock);
         CHECK(Warlock::ConsumeSoulburn(warlock));
-        CHECK(!warlock.HasAura(SOULBURN));
+        CHECK(!warlock.Auras().HasAura(SOULBURN));
     }
     ForgetRows();
 }
@@ -358,20 +358,20 @@ TEST(WarlockSoulburn_TheCompanionGoesWheneverSoulburnLeavesHim)
             Hold(SOULBURN_DUMMY, warlock);
             AuraRemoveContext ctx(warlock, &warlock, SpellRow(row, SOULBURN), AuraHandle(EmptyHolder(storage)), mode);
             CHECK(registry.Dispatch<AuraRemoveHook>(SOULBURN, ctx).IsContinue());
-            CHECK(!warlock.HasAura(SOULBURN_DUMMY));
+            CHECK(!warlock.Auras().HasAura(SOULBURN_DUMMY));
         }
 
         // A removal when he holds no companion changes nothing.
         AuraRemoveContext none(warlock, &warlock, SpellRow(row, SOULBURN), AuraHandle(EmptyHolder(storage)), AURA_REMOVE_BY_EXPIRE);
         CHECK(registry.Dispatch<AuraRemoveHook>(SOULBURN, none).IsContinue());
-        CHECK(!warlock.HasAura(SOULBURN_DUMMY));
+        CHECK(!warlock.Auras().HasAura(SOULBURN_DUMMY));
 
         // Through the engine: the removal of Soulburn takes the companion with it.
         Hold(SOULBURN, warlock);
         Hold(SOULBURN_DUMMY, warlock);
-        warlock.RemoveAurasDueToSpell(SOULBURN);
-        CHECK(!warlock.HasAura(SOULBURN));
-        CHECK(!warlock.HasAura(SOULBURN_DUMMY));
+        warlock.Auras().RemoveAurasDueToSpell(SOULBURN);
+        CHECK(!warlock.Auras().HasAura(SOULBURN));
+        CHECK(!warlock.Auras().HasAura(SOULBURN_DUMMY));
     }
     ForgetRows();
 }
@@ -387,22 +387,22 @@ TEST(WarlockSoulburn_EachSummonAndSoulFireUseSoulburnUpWhenTheyBegin)
             Hold(SOULBURN, warlock);
             Hold(SOULBURN_DUMMY, warlock);
             CastBegins(warlock, spellId);
-            CHECK(!warlock.HasAura(SOULBURN));
-            CHECK(!warlock.HasAura(SOULBURN_DUMMY));
+            CHECK(!warlock.Auras().HasAura(SOULBURN));
+            CHECK(!warlock.Auras().HasAura(SOULBURN_DUMMY));
 
             // Not held: the companion alone stays, as it was.
             Hold(SOULBURN_DUMMY, warlock);
             CastBegins(warlock, spellId);
-            CHECK(warlock.HasAura(SOULBURN_DUMMY));
-            warlock.RemoveAurasDueToSpell(SOULBURN_DUMMY);
+            CHECK(warlock.Auras().HasAura(SOULBURN_DUMMY));
+            warlock.Auras().RemoveAurasDueToSpell(SOULBURN_DUMMY);
         }
 
         // Healthstone's cast start with no Soulburn held uses none and casts nothing (the held case casts 79437, which
         // scenario 1307 records).
         Hold(SOULBURN_DUMMY, warlock);
         CastBegins(warlock, HEALTHSTONE);
-        CHECK(warlock.HasAura(SOULBURN_DUMMY));
-        warlock.RemoveAurasDueToSpell(SOULBURN_DUMMY);
+        CHECK(warlock.Auras().HasAura(SOULBURN_DUMMY));
+        warlock.Auras().RemoveAurasDueToSpell(SOULBURN_DUMMY);
     }
     ForgetRows();
 }
@@ -534,12 +534,12 @@ TEST(WarlockSoulburn_TheCircleTickDropsTheReachWhenNoCircleStandsAndTheSummonAur
         CHECK(registry.Dispatch<PeriodicTickHook>(CIRCLE_SUMMON, other).IsContinue());
         PeriodicTickContext orphan(warlock, NULL, SpellRow(row, CIRCLE_SUMMON), EFFECT_INDEX_0, AuraHandle(EmptyHolder(storage)), amount, true);
         CHECK(registry.Dispatch<PeriodicTickHook>(CIRCLE_SUMMON, orphan).IsContinue());
-        CHECK(warlock.HasAura(CIRCLE_REACH));
+        CHECK(warlock.Auras().HasAura(CIRCLE_REACH));
 
         // Effect 0 with no circle standing: the tick is the script's, and the reach goes.
         PeriodicTickContext tick(warlock, &warlock, SpellRow(row, CIRCLE_SUMMON), EFFECT_INDEX_0, AuraHandle(EmptyHolder(storage)), amount, true);
         CHECK(registry.Dispatch<PeriodicTickHook>(CIRCLE_SUMMON, tick).IsReturn());
-        CHECK(!warlock.HasAura(CIRCLE_REACH));
+        CHECK(!warlock.Auras().HasAura(CIRCLE_REACH));
 
         // The summon aura's removal, in every mode, takes the reach off; and through the engine.
         for (AuraRemoveMode mode : { AURA_REMOVE_BY_DEFAULT, AURA_REMOVE_BY_CANCEL, AURA_REMOVE_BY_DEATH, AURA_REMOVE_BY_EXPIRE })
@@ -547,13 +547,13 @@ TEST(WarlockSoulburn_TheCircleTickDropsTheReachWhenNoCircleStandsAndTheSummonAur
             Hold(CIRCLE_REACH, warlock);
             AuraRemoveContext ctx(warlock, &warlock, SpellRow(row, CIRCLE_SUMMON), AuraHandle(EmptyHolder(storage)), mode);
             CHECK(registry.Dispatch<AuraRemoveHook>(CIRCLE_SUMMON, ctx).IsContinue());
-            CHECK(!warlock.HasAura(CIRCLE_REACH));
+            CHECK(!warlock.Auras().HasAura(CIRCLE_REACH));
         }
         Hold(CIRCLE_SUMMON, warlock);
         Hold(CIRCLE_REACH, warlock);
-        warlock.RemoveAurasDueToSpell(CIRCLE_SUMMON);
-        CHECK(!warlock.HasAura(CIRCLE_SUMMON));
-        CHECK(!warlock.HasAura(CIRCLE_REACH));
+        warlock.Auras().RemoveAurasDueToSpell(CIRCLE_SUMMON);
+        CHECK(!warlock.Auras().HasAura(CIRCLE_SUMMON));
+        CHECK(!warlock.Auras().HasAura(CIRCLE_REACH));
     }
     ForgetRows();
 }
@@ -571,8 +571,8 @@ TEST(WarlockSoulburn_ATeleportWithNoCircleMovesNoOneAndUsesNoSoulburn)
 
         AfterCastContext ctx(warlock, SpellRow(row, CIRCLE_TELEPORT), 0, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(CIRCLE_TELEPORT, ctx).IsContinue());
-        CHECK(warlock.HasAura(SOULBURN));
-        CHECK(warlock.HasAura(SOULBURN_DUMMY));
+        CHECK(warlock.Auras().HasAura(SOULBURN));
+        CHECK(warlock.Auras().HasAura(SOULBURN_DUMMY));
     }
     ForgetRows();
 }

@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
+#include "entities/unit/UnitAuras.h"
 #include <random>
 
 static const uint32 aRazorgoreSpawns[MAX_EGGS_DEFENDERS] = { NPC_BLACKWING_LEGIONNAIRE, NPC_BLACKWING_MAGE, NPC_DRAGONSPAWN, NPC_DRAGONSPAWN };
@@ -329,7 +330,7 @@ struct is_blackwing_lair : public InstanceScript
                         // Break mind control and set max health
                         if (Creature* pRazorgore = GetSingleCreatureFromStorage(NPC_RAZORGORE))
                         {
-                            pRazorgore->RemoveAllAuras();
+                            pRazorgore->Auras().RemoveAllAuras();
                             pRazorgore->SetHealth(pRazorgore->GetMaxHealth());
                         }
 

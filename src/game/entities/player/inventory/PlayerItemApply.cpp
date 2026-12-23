@@ -373,20 +373,20 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
  */
 void Player::_ApplyWeaponDependentAuraMods(Item* item, WeaponAttackType attackType, bool apply)
 {
-    AuraList const& auraCritList = GetAurasByType(SPELL_AURA_MOD_CRIT_PERCENT);
-    for (AuraList::const_iterator itr = auraCritList.begin(); itr != auraCritList.end(); ++itr)
+    UnitAuras::AuraList const& auraCritList = Auras().GetAurasByType(SPELL_AURA_MOD_CRIT_PERCENT);
+    for (UnitAuras::AuraList::const_iterator itr = auraCritList.begin(); itr != auraCritList.end(); ++itr)
     {
         _ApplyWeaponDependentAuraCritMod(item, attackType, *itr, apply);
     }
 
-    AuraList const& auraDamageFlatList = GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
-    for (AuraList::const_iterator itr = auraDamageFlatList.begin(); itr != auraDamageFlatList.end(); ++itr)
+    UnitAuras::AuraList const& auraDamageFlatList = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE);
+    for (UnitAuras::AuraList::const_iterator itr = auraDamageFlatList.begin(); itr != auraDamageFlatList.end(); ++itr)
     {
         _ApplyWeaponDependentAuraDamageMod(item, attackType, *itr, apply);
     }
 
-    AuraList const& auraDamagePCTList = GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-    for (AuraList::const_iterator itr = auraDamagePCTList.begin(); itr != auraDamagePCTList.end(); ++itr)
+    UnitAuras::AuraList const& auraDamagePCTList = Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+    for (UnitAuras::AuraList::const_iterator itr = auraDamagePCTList.begin(); itr != auraDamagePCTList.end(); ++itr)
     {
         _ApplyWeaponDependentAuraDamageMod(item, attackType, *itr, apply);
     }
@@ -549,8 +549,8 @@ void Player::ApplyEquipSpell(SpellEntry const* spellInfo, Item* item, bool apply
 
         if (form_change)                                    // check aura active state from other form
         {
-            SpellAuraHolderBounds spair = GetSpellAuraHolderBounds(spellInfo->ID);
-            for (SpellAuraHolderMap::const_iterator iter = spair.first; iter != spair.second; ++iter)
+            UnitAuras::SpellAuraHolderBounds spair = Auras().GetSpellAuraHolderBounds(spellInfo->ID);
+            for (UnitAuras::SpellAuraHolderMap::const_iterator iter = spair.first; iter != spair.second; ++iter)
             {
                 if (!item || iter->second->GetCastItemGuid() == item->GetObjectGuid())
                 {
@@ -576,11 +576,11 @@ void Player::ApplyEquipSpell(SpellEntry const* spellInfo, Item* item, bool apply
 
         if (item)
         {
-            RemoveAurasDueToItemSpell(item, spellInfo->ID); // un-apply all spells , not only at-equipped
+            Auras().RemoveAurasDueToItemSpell(item, spellInfo->ID); // un-apply all spells , not only at-equipped
         }
         else
         {
-            RemoveAurasDueToSpell(spellInfo->ID); // un-apply spell (item set case)
+            Auras().RemoveAurasDueToSpell(spellInfo->ID); // un-apply spell (item set case)
         }
     }
 }
@@ -667,14 +667,14 @@ void Player::ApplyItemOnStoreSpell(Item* item, bool apply)
         if (apply)
         {
             // can be attempt re-applied at move in inventory slots
-            if (!HasAura(spellData.SpellId))
+            if (!Auras().HasAura(spellData.SpellId))
             {
                 CastSpell(this, spellData.SpellId, true, item);
             }
         }
         else
         {
-            RemoveAurasDueToItemSpell(item, spellData.SpellId);
+            Auras().RemoveAurasDueToItemSpell(item, spellData.SpellId);
         }
     }
 }
@@ -716,8 +716,8 @@ void Player::DestroyItemWithOnStoreSpell(Item* item, uint32 spellId)
 void Player::_HandleDeadlyPoison(Unit* Target, WeaponAttackType attType, SpellEntry const* spellInfo)
 {
     SpellAuraHolder const* dPoison = NULL;
-    SpellAuraHolderConstBounds holders = Target->GetSpellAuraHolderBounds(spellInfo->ID);
-    for (SpellAuraHolderMap::const_iterator iter = holders.first; iter != holders.second; ++iter)
+    UnitAuras::SpellAuraHolderConstBounds holders = Target->Auras().GetSpellAuraHolderBounds(spellInfo->ID);
+    for (UnitAuras::SpellAuraHolderMap::const_iterator iter = holders.first; iter != holders.second; ++iter)
     {
         if (iter->second->GetCaster() == this)
         {
@@ -821,11 +821,11 @@ void Player::CastItemCombatSpell(Unit* Target, WeaponAttackType attType)
         if (spellData.SpellPPMRate)
         {
             uint32 WeaponSpeed = proto->Delay;
-            chance = GetPPMProcChance(WeaponSpeed, spellData.SpellPPMRate);
+            chance = Auras().GetPPMProcChance(WeaponSpeed, spellData.SpellPPMRate);
         }
         else if (chance > 100.0f)
         {
-            chance = GetWeaponProcChance();
+            chance = Auras().GetWeaponProcChance();
         }
 
         if (roll_chance_f(chance))
@@ -867,8 +867,8 @@ void Player::CastItemCombatSpell(Unit* Target, WeaponAttackType attType)
             float ppmRate = sSpellMgr.GetItemEnchantProcChance(spellInfo->ID);
 
             float chance = ppmRate
-                           ? GetPPMProcChance(proto->Delay, ppmRate)
-                           : pEnchant->EffectPointsMin[s] != 0 ? float(pEnchant->EffectPointsMin[s]) : GetWeaponProcChance();
+                           ? Auras().GetPPMProcChance(proto->Delay, ppmRate)
+                           : pEnchant->EffectPointsMin[s] != 0 ? float(pEnchant->EffectPointsMin[s]) : Auras().GetWeaponProcChance();
 
             m_spellModMgr->ApplySpellMod(spellInfo->ID, SPELLMOD_CHANCE_OF_SUCCESS, chance);
             m_spellModMgr->ApplySpellMod(spellInfo->ID, SPELLMOD_FREQUENCY_OF_SUCCESS, chance);

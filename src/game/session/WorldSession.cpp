@@ -95,6 +95,7 @@
 #include "entities/CUFProfile.h"
 #include "combat/HostileRefManager.h"
 #include "entities/player/world/PlayerTransfer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <chrono>
 #include <mutex>
@@ -721,7 +722,7 @@ void WorldSession::LogoutPlayer(bool Save)
 
             if (!aset.empty())
             {
-                _player->RemoveAllAurasOnDeath();
+                _player->Auras().RemoveAllAurasOnDeath();
                 _player->SetPvPDeath(true);
                 _player->KillPlayer();
                 _player->BuildPlayerRepop();
@@ -741,10 +742,10 @@ void WorldSession::LogoutPlayer(bool Save)
                 }
             }
         }
-        else if (_player->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
+        else if (_player->Auras().HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
         {
             // this will kill character by SPELL_AURA_SPIRIT_OF_REDEMPTION
-            _player->RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
+            _player->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
             //_player->SetDeathPvP(*); set at SPELL_AURA_SPIRIT_OF_REDEMPTION apply time
             _player->KillPlayer();
             _player->BuildPlayerRepop();
@@ -913,7 +914,7 @@ void WorldSession::HandleLogoutRequestOpcode(WorldPacket & /*recv_data*/)
     {
         reason = 3;                                         // is jumping or falling
     }
-    else if (GetPlayer()->duel || GetPlayer()->HasAura(9454)) // is dueling or frozen by GM via freeze command
+    else if (GetPlayer()->duel || GetPlayer()->Auras().HasAura(9454)) // is dueling or frozen by GM via freeze command
     {
         reason = 2;                                         // FIXME - Need the correct value
     }
@@ -1709,14 +1710,14 @@ void WorldSession::HandleMoveWorldportAckOpcode()
     // mount allow check
     if (!mEntry->IsMountAllowed())
     {
-        _player->RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
-        _player->RemoveSpellsCausingAura(SPELL_AURA_FLY);
+        _player->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+        _player->Auras().RemoveSpellsCausingAura(SPELL_AURA_FLY);
     }
     else
     {
         // recheck mount capabilities at far teleport
-        Unit::AuraList const& mMountAuras = _player->GetAurasByType(SPELL_AURA_MOUNTED);
-        for (Unit::AuraList::const_iterator itr = mMountAuras.begin(); itr != mMountAuras.end(); )
+        UnitAuras::AuraList const& mMountAuras = _player->Auras().GetAurasByType(SPELL_AURA_MOUNTED);
+        for (UnitAuras::AuraList::const_iterator itr = mMountAuras.begin(); itr != mMountAuras.end(); )
         {
             Aura const* aura = *itr;
 
@@ -1724,7 +1725,7 @@ void WorldSession::HandleMoveWorldportAckOpcode()
             MountCapabilityEntry const* entry = _player->GetMountCapability(aura->GetSpellEffect()->EffectMiscValue_1);
             if (!entry)
             {
-                _player->RemoveAurasDueToSpell(aura->GetId());
+                _player->Auras().RemoveAurasDueToSpell(aura->GetId());
                 itr = mMountAuras.begin();
                 continue;
             }
@@ -1734,7 +1735,7 @@ void WorldSession::HandleMoveWorldportAckOpcode()
             {
                 if (MountCapabilityEntry const* oldEntry = sMountCapabilityStore.LookupEntry(aura->GetModifier()->m_amount))
                 {
-                    _player->RemoveAurasDueToSpell(oldEntry->SpeedModSpell);
+                    _player->Auras().RemoveAurasDueToSpell(oldEntry->SpeedModSpell);
                 }
 
                 _player->CastSpell(_player, entry->SpeedModSpell, true);
@@ -1748,13 +1749,13 @@ void WorldSession::HandleMoveWorldportAckOpcode()
         uint32 zone, area;
         _player->GetTerrain()->GetZoneAndAreaId(zone, area, _player->Where().X(), _player->Where().Y(), _player->Where().Z());
         // recheck fly auras
-        Unit::AuraList const& mFlyAuras = _player->GetAurasByType(SPELL_AURA_FLY);
-        for (Unit::AuraList::const_iterator itr = mFlyAuras.begin(); itr != mFlyAuras.end(); )
+        UnitAuras::AuraList const& mFlyAuras = _player->Auras().GetAurasByType(SPELL_AURA_FLY);
+        for (UnitAuras::AuraList::const_iterator itr = mFlyAuras.begin(); itr != mFlyAuras.end(); )
         {
             Aura const* aura = *itr;
             if (!_player->CanStartFlyInArea(_player->GetMapId(), zone, area))
             {
-                _player->RemoveAurasDueToSpell(aura->GetId());
+                _player->Auras().RemoveAurasDueToSpell(aura->GetId());
                 itr = mFlyAuras.begin();
                 continue;
             }

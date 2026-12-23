@@ -131,7 +131,7 @@ namespace Harness
                     return;
                 }
                 PutAura(p, kPrecision, p);
-                reads["precision"] = p->HasAura(kPrecision) ? 1 : 0;
+                reads["precision"] = p->Auras().HasAura(kPrecision) ? 1 : 0;
                 m_rec.Note("Precision (13843, +6% spell hit) put on him, so that no shake misses a level 85 Camel: " + HolderOf(p, kPrecision));
                 SpellEntry const* shake = sSpellStore.LookupEntry(kShake);
                 if (shake)

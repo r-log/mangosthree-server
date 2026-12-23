@@ -270,7 +270,7 @@ namespace Harness
             }
             else if (!atRead && step.spell == kFireBlast)
             {
-                seen.reads["confuseAfter"] = target->HasAura(kDragonsBreath) ? 1 : 0;
+                seen.reads["confuseAfter"] = target->Auras().HasAura(kDragonsBreath) ? 1 : 0;
                 m_rec.Note("31661 on the Camel right after the hit: " + HolderOf(target, kDragonsBreath));
             }
         }

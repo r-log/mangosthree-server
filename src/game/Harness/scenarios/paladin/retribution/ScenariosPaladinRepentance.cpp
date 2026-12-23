@@ -194,7 +194,7 @@ namespace Harness
                     case kCastStep:
                         reads["foe"] = HumanoidFoe(*p, *foe) ? 1 : 0;
                         NoArmor(*foe);
-                        foe->RemoveAurasDueToSpell(kRepentance);
+                        foe->Auras().RemoveAurasDueToSpell(kRepentance);
                         foe->Attack(p, false);
                         CastRepentance(k, *p, *foe);
                         reads["held"] = Holds(foe, kRepentance);
@@ -211,7 +211,7 @@ namespace Harness
                     case kDiseaseStep:
                         reads["after"] = Holds(foe, kRepentance);
                         StandAgain(k, *p, *foe, reads);
-                        foe->RemoveAurasDueToSpell(kCensure);
+                        foe->Auras().RemoveAurasDueToSpell(kCensure);
                         PutAura(foe, kDisease, p);
                         reads["onFoe"] = Holds(foe, kDisease);
                         ArmSealRolls(*p);
@@ -223,7 +223,7 @@ namespace Harness
                     {
                         reads["after"] = Holds(foe, kRepentance);
                         StandAgain(k, *p, *foe, reads);
-                        foe->RemoveAurasDueToSpell(kDisease);
+                        foe->Auras().RemoveAurasDueToSpell(kDisease);
                         NoArmor(*foe);
                         p->SetInFront(foe);
                         reads["heldBefore"] = Holds(foe, kRepentance);
@@ -246,12 +246,12 @@ namespace Harness
                             p->SetFFAPvP(true);
                             helper->SetFFAPvP(true);
                             reads["hostile"] = p->IsHostileTo(helper) ? 1 : 0;
-                            helper->RemoveAurasDueToSpell(kRepentance);
+                            helper->Auras().RemoveAurasDueToSpell(kRepentance);
                             CastRepentance(k, *p, *helper);
                             reads["held"] = Holds(helper, kRepentance);
                             reads["ms"] = int64(HolderDuration(helper, kRepentance));
                             m_rec.Note("Repentance at the hostile player: " + HolderOf(helper, kRepentance));
-                            helper->RemoveAurasDueToSpell(kRepentance);
+                            helper->Auras().RemoveAurasDueToSpell(kRepentance);
                             p->SetFFAPvP(false);
                             helper->SetFFAPvP(false);
                         }
@@ -279,7 +279,7 @@ namespace Harness
                             m_rec.Note(std::string("Repentance on the friend (") +
                                        (reads["heldFriend"] ? "held" : "NOT held") + "): " + PickName(reads["then"]) +
                                        "; " + AtThePick(*camel, *p, *mate));
-                            mate->RemoveAurasDueToSpell(kRepentance);
+                            mate->Auras().RemoveAurasDueToSpell(kRepentance);
                         }
                         break;
                     default:

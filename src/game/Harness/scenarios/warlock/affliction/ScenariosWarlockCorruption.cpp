@@ -94,7 +94,7 @@ namespace Harness
                     reads["read"] = 1;
                     if (k != kEnd)
                     {
-                        SpellAuraHolder* holder = camel->GetSpellAuraHolder(kCorruption, p->GetObjectGuid());
+                        SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kCorruption, p->GetObjectGuid());
                         Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                         reads["period"] = aura ? int64(aura->GetModifier()->periodictime) : -1;
                         m_rec.Note("Corruption's period on the Camel: " + std::to_string(reads["period"]) + " ms (-1 for no holder)");
@@ -205,7 +205,7 @@ namespace Harness
                 }
                 if (k == kWith)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     PutAura(p, kTalent, p);
                     reads["talent"] = Holds(p, kTalent);
                     m_rec.Note("Corruption taken off the Camel; Improved Corruption rank 3 (" + U(kTalent) + ") put on him by call: " + HolderOf(p, kTalent));

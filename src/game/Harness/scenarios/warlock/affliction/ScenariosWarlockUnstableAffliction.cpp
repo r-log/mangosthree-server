@@ -96,7 +96,7 @@ namespace Harness
                 if (Player* b = sPlayerRegistry.Find(m_b))
                 {
                     PutAura(b, kAbsolution);
-                    m_rec.Note("B holds Absolution (" + U(kAbsolution) + "), put on him by call: " + (b->HasAura(kAbsolution) ? "yes" : "no"));
+                    m_rec.Note("B holds Absolution (" + U(kAbsolution) + "), put on him by call: " + (b->Auras().HasAura(kAbsolution) ? "yes" : "no"));
                 }
             }
 
@@ -149,10 +149,10 @@ namespace Harness
                     SpellEntry const* info = sSpellStore.LookupEntry(kUnstableAffliction);
                     reads["base"] = info ? int64(p->CalculateSpellDamage(a, info, EFFECT_INDEX_1)) : -1;
                     reads["sp"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
-                    Aura* mastery = p->GetAura(kShadowMastery, EFFECT_INDEX_0);
+                    Aura* mastery = p->Auras().GetAura(kShadowMastery, EFFECT_INDEX_0);
                     reads["mastery"] = mastery ? int64(mastery->GetModifier()->m_amount) : 0;
                     PutAura(a, kUnstableAffliction, p);
-                    SpellAuraHolder* holder = a->GetSpellAuraHolder(kUnstableAffliction);
+                    SpellAuraHolder* holder = a->Auras().GetSpellAuraHolder(kUnstableAffliction);
                     reads["held"] = holder ? 1 : 0;
                     reads["word"] = holder ? int64(AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1)) : -1;
                     m_rec.Note("his " + U(kUnstableAffliction) + " put on A by call (a cast at a friend is refused): A " + (reads["held"] ? "holds it" : "does not hold it") +
@@ -170,8 +170,8 @@ namespace Harness
                     b->CastSpell(a, kDispelMagic, true);
                     SpellEntry const* backlash = sSpellStore.LookupEntry(kBacklash);
                     reads["cantCrit"] = backlash && backlash->HasAttribute(SPELL_ATTR_EX2_CANT_CRIT) ? 1 : 0;
-                    SpellAuraHolder const* silence = b->GetSpellAuraHolder(kBacklash);
-                    reads["gone"] = a->GetSpellAuraHolder(kUnstableAffliction) ? 0 : 1;
+                    SpellAuraHolder const* silence = b->Auras().GetSpellAuraHolder(kBacklash);
+                    reads["gone"] = a->Auras().GetSpellAuraHolder(kUnstableAffliction) ? 0 : 1;
                     reads["silenceHeld"] = silence ? 1 : 0;
                     reads["positive"] = silence && silence->IsPositive() ? 1 : 0;
                     reads["ms"] = silence ? int64(silence->GetAuraMaxDuration()) : -1;
@@ -323,7 +323,7 @@ namespace Harness
                 }
                 if (k == kWith)
                 {
-                    camel->RemoveAurasDueToSpell(kUa);
+                    camel->Auras().RemoveAurasDueToSpell(kUa);
                     PutAura(p, kGlyph, p);
                     m_rec.Note("Unstable Affliction taken off the Camel; Glyph of Unstable Affliction (" + U(kGlyph) + ") put on him by call: " + HolderOf(p, kGlyph));
                 }
@@ -417,8 +417,8 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k > 0)
                 {
-                    reads["ua"] = camel->GetSpellAuraHolder(kUa, p->GetObjectGuid()) ? 1 : 0;
-                    reads["immolate"] = camel->GetSpellAuraHolder(kImmolate, p->GetObjectGuid()) ? 1 : 0;
+                    reads["ua"] = camel->Auras().GetSpellAuraHolder(kUa, p->GetObjectGuid()) ? 1 : 0;
+                    reads["immolate"] = camel->Auras().GetSpellAuraHolder(kImmolate, p->GetObjectGuid()) ? 1 : 0;
                     m_rec.Note("after cast " + U(k) + ": the Camel holds his Unstable Affliction " + std::to_string(reads["ua"]) + ", his Immolate " + std::to_string(reads["immolate"]));
                 }
                 if (k == kEnd)
@@ -526,7 +526,7 @@ namespace Harness
                 }
                 if (k % 2 == 1)
                 {
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kUa, p->GetObjectGuid());
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kUa, p->GetObjectGuid());
                     Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
                     reads["period"] = aura ? int64(aura->GetModifier()->periodictime) : -1;
                     reads["whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -534,7 +534,7 @@ namespace Harness
                                std::to_string(reads["whole"]) + " ms (-1 for no holder)");
                     return;
                 }
-                camel->RemoveAurasDueToSpell(kUa);
+                camel->Auras().RemoveAurasDueToSpell(kUa);
                 if (k == 2)
                 {
                     ApplyHasteRating(p, kFirstRating);

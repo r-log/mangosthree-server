@@ -49,7 +49,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/player/Player.h"
 #include "combat/GrayLevel.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstddef>
@@ -95,7 +95,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -103,7 +103,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
 
             // His health and maximum health.
@@ -657,6 +657,6 @@ TEST(PriestShadowWordDeath_TheAfterHitRowCastsNothingForAHealNoRecoilNoGlyphAndN
     target.Die();
     AfterHitContext kill(priest, target, death, 1000, false, 0, 0, false);
     CHECK(!registry.Dispatch<AfterHitHook>(SHADOW_WORD_DEATH, kill).IsReturn());
-    CHECK(priest.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }

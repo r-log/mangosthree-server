@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/Shadowflame.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
@@ -56,7 +57,7 @@ namespace
     /// caster, the unit casts Shadowsnare at itself for him.
     SpellHandlerOutcome<void> ShadowflameDotApplied(AuraApplyContext& ctx)
     {
-        if (ctx.real && ctx.caster && ctx.caster->HasAura(GLYPH_OF_SHADOWFLAME))
+        if (ctx.real && ctx.caster && ctx.caster->Auras().HasAura(GLYPH_OF_SHADOWFLAME))
         {
             ctx.CastTriggered(ctx.target, SHADOWSNARE);
         }

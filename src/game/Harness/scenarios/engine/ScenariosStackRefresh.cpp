@@ -221,7 +221,7 @@ namespace Harness
             /// The Camel's holder of Censure cast by the paladin, and its aura at effect 0; NULL when none.
             static Aura* CensureAura(Player& p, Creature& camel, SpellAuraHolder*& holder)
             {
-                holder = camel.GetSpellAuraHolder(kCensure, p.GetObjectGuid());
+                holder = camel.Auras().GetSpellAuraHolder(kCensure, p.GetObjectGuid());
                 return holder && !holder->IsDeleted() ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
             }
 

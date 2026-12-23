@@ -139,10 +139,10 @@ namespace Harness
                         break;
                     case kDisarmedStep:
                         PutAura(p, kDisarm, p);
-                        m_disarmOk = p->HasAura(kDisarm) && m_dualOk && HandsHold(*p, kOneHander, kOffHander);
+                        m_disarmOk = p->Auras().HasAura(kDisarm) && m_dualOk && HandsHold(*p, kOneHander, kOffHander);
                         m_disarmed = Pair(p, camel, BASE_ATTACK, kHit);
                         m_disarmedTime = p->GetAttackTime(BASE_ATTACK);
-                        p->RemoveAurasDueToSpell(kDisarm);
+                        p->Auras().RemoveAurasDueToSpell(kDisarm);
                         break;
                     default:
                         break;
@@ -204,7 +204,7 @@ namespace Harness
                 if (kind == kAbsorb)
                 {
                     PutAura(camel, kAbsorbShield, camel);
-                    if (Aura* shield = camel->GetAura(kAbsorbShield, EFFECT_INDEX_0))
+                    if (Aura* shield = camel->Auras().GetAura(kAbsorbShield, EFFECT_INDEX_0))
                     {
                         shield->GetModifier()->m_amount = kAbsorbShieldAmount;
                     }
@@ -228,14 +228,14 @@ namespace Harness
                     Force(*p, Combat::ForcedRoll::WhiteSwing, forced);
                 }
                 // the Camel must be in the state the column names, or the swing proves nothing of it
-                if (kind == kImmune && !camel->IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL))
+                if (kind == kImmune && !camel->Auras().IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL))
                 {
                     m_swingsHeld = false;
                 }
                 StrikeAt(*p, camel, hand);
                 if (kind == kAbsorb)
                 {
-                    Aura* shield = camel->GetAura(kAbsorbShield, EFFECT_INDEX_0);
+                    Aura* shield = camel->Auras().GetAura(kAbsorbShield, EFFECT_INDEX_0);
                     if (!shield || shield->GetModifier()->m_amount >= kAbsorbShieldAmount)
                     {
                         m_swingsHeld = false;
@@ -243,8 +243,8 @@ namespace Harness
                 }
                 uint32 const rage = p->GetPower(POWER_RAGE);
                 DropForced();
-                camel->RemoveAurasDueToSpell(kAbsorbShield);
-                camel->RemoveAurasDueToSpell(kDivineShield);
+                camel->Auras().RemoveAurasDueToSpell(kAbsorbShield);
+                camel->Auras().RemoveAurasDueToSpell(kDivineShield);
                 return rage;
             }
 
@@ -255,7 +255,7 @@ namespace Harness
                 reading.without = Swing(p, camel, hand, kind);
                 PutAura(p, kAngerManagement, p);
                 reading.with = Swing(p, camel, hand, kind);
-                p->RemoveAurasDueToSpell(kAngerManagement);
+                p->Auras().RemoveAurasDueToSpell(kAngerManagement);
                 return reading;
             }
 

@@ -63,6 +63,7 @@
 #include "legacy/include/precompiled.h"
 #include "data/MangosStringStore.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 
 /**
@@ -403,11 +404,11 @@ struct aura_spirit_particles : public AuraScript
 
                 if (bApply)
                 {
-                    pCreature->m_AuraFlags |= UNIT_AURAFLAG_ALIVE_INVISIBLE;
+                    pCreature->Auras().m_AuraFlags |= UNIT_AURAFLAG_ALIVE_INVISIBLE;
                 }
                 else
                 {
-                    pCreature->m_AuraFlags &= ~UNIT_AURAFLAG_ALIVE_INVISIBLE;
+                    pCreature->Auras().m_AuraFlags &= ~UNIT_AURAFLAG_ALIVE_INVISIBLE;
                 }
 
                 return false;   //TODO why? true
@@ -480,7 +481,7 @@ struct aura_recharging_battery : public AuraScript
 
         if (!bApply)
         {
-            if (pAura->GetTarget()->HasAuraState(AURA_STATE_HEALTHLESS_20_PERCENT))
+            if (pAura->GetTarget()->Auras().HasAuraState(AURA_STATE_HEALTHLESS_20_PERCENT))
             {
                 ((Creature*)pAura->GetTarget())->UpdateEntry(NPC_DRAINED_PHASE_HUNTER);
             }
@@ -635,7 +636,7 @@ struct spell_apply_salve : public SpellScript
 
             // Update entry, remove aura, set the kill credit and despawn
             uint32 uiUpdateEntry = pCreatureTarget->GetEntry() == NPC_SICKLY_DEER ? NPC_CURED_DEER : NPC_CURED_GAZELLE;
-            pCreatureTarget->RemoveAurasDueToSpell(SPELL_SICKLY_AURA);
+            pCreatureTarget->Auras().RemoveAurasDueToSpell(SPELL_SICKLY_AURA);
             pCreatureTarget->UpdateEntry(uiUpdateEntry);
             ((Player*)pCaster)->KilledMonsterCredit(uiUpdateEntry);
             pCreatureTarget->ForcedDespawn(20000);

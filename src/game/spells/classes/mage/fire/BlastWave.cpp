@@ -39,6 +39,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -60,8 +61,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const talent = ctx.caster.HasAura(IMPROVED_FLAMESTRIKE_RANK_2) ? IMPROVED_FLAMESTRIKE_RANK_2
-                            : ctx.caster.HasAura(IMPROVED_FLAMESTRIKE_RANK_1) ? IMPROVED_FLAMESTRIKE_RANK_1 : 0;
+        uint32 const talent = ctx.caster.Auras().HasAura(IMPROVED_FLAMESTRIKE_RANK_2) ? IMPROVED_FLAMESTRIKE_RANK_2
+                            : ctx.caster.Auras().HasAura(IMPROVED_FLAMESTRIKE_RANK_1) ? IMPROVED_FLAMESTRIKE_RANK_1 : 0;
         int32 const chance = Mage::ImprovedFlamestrikeChance(talent);
         if (chance <= 0 || !roll_chance_i(chance))
         {

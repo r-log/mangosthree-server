@@ -33,6 +33,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/Player.h"
 #include "combat/HostileRefManager.h"
+#include "entities/unit/UnitAuras.h"
 
 /// SPELLFAMILY_GENERIC, AT APPLY 1515: Tame Beast
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric1515(AuraDummyApplyGenericContext& ctx)
@@ -136,7 +137,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyGenericSoulCharge(AuraDummyApplyG
 /// SPELLFAMILY_GENERIC, AT APPLY 33326: Stolen Soul Dispel
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric33326(AuraDummyApplyGenericContext& ctx)
 {
-    ctx.target->RemoveAurasDueToSpell(32346);
+    ctx.target->Auras().RemoveAurasDueToSpell(32346);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -252,7 +253,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyGeneric51405(AuraDummyApplyGeneri
 /// SPELLFAMILY_GENERIC, AT APPLY, one body for 2 labels: 61187: Twilight Shift, 61190: Twilight Shift
 static SpellHandlerOutcome<void> AuraDummyApplyGenericTwilightShift(AuraDummyApplyGenericContext& ctx)
 {
-    ctx.target->RemoveAurasDueToSpell(57620);
+    ctx.target->Auras().RemoveAurasDueToSpell(57620);
     ctx.target->CastSpell(ctx.target, 61885, true, NULL, ctx.aura);
     return SpellHandlerOutcome<void>::Return();
 }
@@ -260,7 +261,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyGenericTwilightShift(AuraDummyApp
 /// SPELLFAMILY_GENERIC, AT APPLY 62061: Festive Holiday Mount
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric62061(AuraDummyApplyGenericContext& ctx)
 {
-    if (ctx.target->HasAuraType(SPELL_AURA_MOUNTED))
+    if (ctx.target->Auras().HasAuraType(SPELL_AURA_MOUNTED))
         // Reindeer Transformation
         ctx.target->CastSpell(ctx.target, 25860, true, NULL, ctx.aura);
     return SpellHandlerOutcome<void>::Return();
@@ -277,7 +278,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyGeneric62109(AuraDummyApplyGeneri
 /// SPELLFAMILY_GENERIC, AT APPLY 63122: Clear Insane
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric63122(AuraDummyApplyGenericContext& ctx)
 {
-    ctx.target->RemoveAurasDueToSpell(ctx.aura->GetSpellProto()->CalculateSimpleValue(ctx.aura->GetEffIndex()));
+    ctx.target->Auras().RemoveAurasDueToSpell(ctx.aura->GetSpellProto()->CalculateSimpleValue(ctx.aura->GetEffIndex()));
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -316,14 +317,14 @@ static SpellHandlerOutcome<void> AuraDummyApplyGeneric64132(AuraDummyApplyGeneri
 /// SPELLFAMILY_GENERIC, AT APPLY 65684: Dark Essence
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric65684(AuraDummyApplyGenericContext& ctx)
 {
-    ctx.target->RemoveAurasDueToSpell(65686);
+    ctx.target->Auras().RemoveAurasDueToSpell(65686);
     return SpellHandlerOutcome<void>::Return();
 }
 
 /// SPELLFAMILY_GENERIC, AT APPLY 65686: Light Essence
 static SpellHandlerOutcome<void> AuraDummyApplyGeneric65686(AuraDummyApplyGenericContext& ctx)
 {
-    ctx.target->RemoveAurasDueToSpell(65684);
+    ctx.target->Auras().RemoveAurasDueToSpell(65684);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -748,7 +749,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove36730(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove41099(AuraDummyRemoveContext& ctx)
 {
     // Battle Aura
-    ctx.target->RemoveAurasDueToSpell(41106);
+    ctx.target->Auras().RemoveAurasDueToSpell(41106);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -756,7 +757,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove41099(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove41100(AuraDummyRemoveContext& ctx)
 {
     // Berserker Aura
-    ctx.target->RemoveAurasDueToSpell(41107);
+    ctx.target->Auras().RemoveAurasDueToSpell(41107);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -764,7 +765,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove41100(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove41101(AuraDummyRemoveContext& ctx)
 {
     // Defensive Aura
-    ctx.target->RemoveAurasDueToSpell(41105);
+    ctx.target->Auras().RemoveAurasDueToSpell(41105);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -850,7 +851,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove45934(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove45963(AuraDummyRemoveContext& ctx)
 {
     // Escorting Alliance Deserter
-    ctx.target->RemoveAurasDueToSpell(45957);
+    ctx.target->Auras().RemoveAurasDueToSpell(45957);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -938,7 +939,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove52098(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove53039(AuraDummyRemoveContext& ctx)
 {
     // Crusader Parachute
-    ctx.target->RemoveAurasDueToSpell(53031);
+    ctx.target->Auras().RemoveAurasDueToSpell(53031);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -946,7 +947,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove53039(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove53790(AuraDummyRemoveContext& ctx)
 {
     // Defensive Aura
-    ctx.target->RemoveAurasDueToSpell(41105);
+    ctx.target->Auras().RemoveAurasDueToSpell(41105);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -954,7 +955,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove53790(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove53791(AuraDummyRemoveContext& ctx)
 {
     // Berserker Aura
-    ctx.target->RemoveAurasDueToSpell(41107);
+    ctx.target->Auras().RemoveAurasDueToSpell(41107);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -962,7 +963,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove53791(AuraDummyRemoveContext& ct
 static SpellHandlerOutcome<void> AuraDummyRemove53792(AuraDummyRemoveContext& ctx)
 {
     // Battle Aura
-    ctx.target->RemoveAurasDueToSpell(41106);
+    ctx.target->Auras().RemoveAurasDueToSpell(41106);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1002,7 +1003,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove68839(AuraDummyRemoveContext& ct
 /// SPELLFAMILY_GENERIC, AT APPLY & REMOVE 11196: Recently Bandaged
 static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric11196(AuraDummyApplyRemoveContext& ctx)
 {
-    ctx.target->ApplySpellImmune(ctx.aura->GetId(), IMMUNITY_MECHANIC, ctx.aura->GetMiscValue(), ctx.apply);
+    ctx.target->Auras().ApplySpellImmune(ctx.aura->GetId(), IMMUNITY_MECHANIC, ctx.aura->GetMiscValue(), ctx.apply);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -1021,7 +1022,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric24658(AuraDummyApply
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(24659);
+        ctx.target->Auras().RemoveAurasDueToSpell(24659);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1041,7 +1042,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric24661(AuraDummyApply
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(24662);
+        ctx.target->Auras().RemoveAurasDueToSpell(24662);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1126,8 +1127,8 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric40214(AuraDummyApply
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(40216);
-        ctx.target->RemoveAurasDueToSpell(42016);
+        ctx.target->Auras().RemoveAurasDueToSpell(40216);
+        ctx.target->Auras().RemoveAurasDueToSpell(42016);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1229,11 +1230,11 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGenericShroudOfDeath(AuraDu
 {
     if (ctx.apply)
     {
-        ctx.target->m_AuraFlags |= UNIT_AURAFLAG_ALIVE_INVISIBLE;
+        ctx.target->Auras().m_AuraFlags |= UNIT_AURAFLAG_ALIVE_INVISIBLE;
     }
     else
     {
-        ctx.target->m_AuraFlags &= ~UNIT_AURAFLAG_ALIVE_INVISIBLE;
+        ctx.target->Auras().m_AuraFlags &= ~UNIT_AURAFLAG_ALIVE_INVISIBLE;
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1247,7 +1248,7 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGenericSubmerge(AuraDummyAp
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(66969);
+        ctx.target->Auras().RemoveAurasDueToSpell(66969);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1325,7 +1326,7 @@ static SpellHandlerOutcome<void> AuraDummyDruid52610(AuraDummyApplyRemoveContext
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(62071);
+        ctx.target->Auras().RemoveAurasDueToSpell(62071);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1345,7 +1346,7 @@ static SpellHandlerOutcome<void> AuraDummyDruid61336(AuraDummyApplyRemoveContext
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(50322);
+        ctx.target->Auras().RemoveAurasDueToSpell(50322);
     }
     return SpellHandlerOutcome<void>::Return();
 }
@@ -1395,7 +1396,7 @@ static SpellHandlerOutcome<void> AuraDummyPaladin20911(AuraDummyApplyRemoveConte
     }
     else
     {
-        ctx.target->RemoveAurasDueToSpell(67480);
+        ctx.target->Auras().RemoveAurasDueToSpell(67480);
     }
     return SpellHandlerOutcome<void>::Return();
 }

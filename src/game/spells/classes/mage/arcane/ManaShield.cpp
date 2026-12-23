@@ -33,6 +33,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -67,7 +68,7 @@ namespace
         bool knowsTalent = false;
         for (uint32 rank : INCANTERS_ABSORPTION)
         {
-            knowsTalent = knowsTalent || ctx.target.HasAura(rank);
+            knowsTalent = knowsTalent || ctx.target.Auras().HasAura(rank);
         }
         if (Mage::IncantersAbsorptionKnocksBack(ctx.mode, knowsTalent))
         {

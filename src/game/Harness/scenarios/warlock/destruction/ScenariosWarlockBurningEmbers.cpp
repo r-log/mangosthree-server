@@ -135,7 +135,7 @@ namespace Harness
                     m_rec.Note(OwnerText(ReadOwner(*p)));
                     m_rec.Note(DemonText(ReadDemon(pet)));
                     m_rec.Note(std::string("the Imp knows Firebolt: ") + (reads["known"] ? "yes" : "no") + "; its all-crit auras sum to " +
-                               std::to_string(pet->GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE)) + "; its Precision " + (pet->HasAura(kPrecision) ? "held" : "not held"));
+                               std::to_string(pet->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE)) + "; its Precision " + (pet->Auras().HasAura(kPrecision) ? "held" : "not held"));
                     return;
                 }
                 if (!pet || !camel)
@@ -146,7 +146,7 @@ namespace Harness
                 if (k >= kFirstFireboltStep)
                 {
                     ReadHolder(reads, camel, kBurningEmber, own, "e");
-                    SpellAuraHolder const* impsEmber = camel->GetSpellAuraHolder(kBurningEmber, pet->GetObjectGuid());
+                    SpellAuraHolder const* impsEmber = camel->Auras().GetSpellAuraHolder(kBurningEmber, pet->GetObjectGuid());
                     reads["imps"] = impsEmber ? 1 : 0;
                     m_rec.Note("the Camel's ember (" + U(kBurningEmber) + ") of his: " + std::string(reads["e.held"] ? "held" : "not held") + ", amount " + std::to_string(reads["e.amount"]) +
                                ", whole " + std::to_string(reads["e.whole"]) + " ms, " + std::to_string(reads["e.left"]) + " ms left; one of the Imp's: " + (reads["imps"] ? "held" : "not held"));

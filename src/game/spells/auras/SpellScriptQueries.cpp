@@ -31,6 +31,7 @@
 #include "spells/data/tables/SummonPetTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/UnitSpellBonusHandlers.h"
+#include "entities/unit/UnitAuras.h"
 
 size_t FindPeriodicDamage(Unit const& target, ObjectGuid const& caster, uint32 const* spellIds, size_t count,
                           std::vector<PeriodicDamageView>& out)
@@ -38,8 +39,8 @@ size_t FindPeriodicDamage(Unit const& target, ObjectGuid const& caster, uint32 c
     out.clear();
     for (size_t i = 0; i < count; ++i)
     {
-        Unit::SpellAuraHolderConstBounds const bounds = target.GetSpellAuraHolderBounds(spellIds[i]);
-        for (Unit::SpellAuraHolderMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
+        UnitAuras::SpellAuraHolderConstBounds const bounds = target.Auras().GetSpellAuraHolderBounds(spellIds[i]);
+        for (UnitAuras::SpellAuraHolderMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
         {
             SpellAuraHolder const* holder = itr->second;
             if (holder->IsDeleted() || holder->GetCasterGuid() != caster)
@@ -76,8 +77,8 @@ size_t FindPeriodicDamage(Unit const& target, ObjectGuid const& caster, uint32 c
 
 bool CopyAuraHolder(Unit& from, Unit& to, uint32 spellId, ObjectGuid const& caster)
 {
-    SpellAuraHolder const* source = from.GetSpellAuraHolder(spellId, caster);
-    if (!source || source->IsDeleted() || to.GetSpellAuraHolder(spellId, caster))
+    SpellAuraHolder const* source = from.Auras().GetSpellAuraHolder(spellId, caster);
+    if (!source || source->IsDeleted() || to.Auras().GetSpellAuraHolder(spellId, caster))
     {
         return false;
     }
@@ -118,13 +119,13 @@ bool CopyAuraHolder(Unit& from, Unit& to, uint32 spellId, ObjectGuid const& cast
         copy->AddAura(made, SpellEffectIndex(eff));
     }
 
-    if (!to.AddSpellAuraHolder(copy))
+    if (!to.Auras().AddSpellAuraHolder(copy))
     {
         return false;
     }
 
     // a periodic aura's apply adds its caster's bonus to the amount; the source's amount holds that bonus already
-    if (SpellAuraHolder* added = to.GetSpellAuraHolder(spellId, caster))
+    if (SpellAuraHolder* added = to.Auras().GetSpellAuraHolder(spellId, caster))
     {
         // a copy is no spell's hit, so it procs from the add on
         added->SetState(SPELLAURAHOLDER_STATE_READY);
@@ -170,7 +171,7 @@ namespace
 
 float Spells::LowHealthDamageMultiplier(Unit const& caster, Unit const& victim, SpellEntry const& spell)
 {
-    if (!victim.HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
+    if (!victim.Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
     {
         return 1.0f;
     }
@@ -183,8 +184,8 @@ float Spells::LowHealthDamageMultiplier(Unit const& caster, Unit const& victim, 
     }
 
     float multiplier = 1.0f;
-    Unit::AuraList const& scripts = owner->GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-    for (Unit::AuraList::const_iterator i = scripts.begin(); i != scripts.end(); ++i)
+    UnitAuras::AuraList const& scripts = owner->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (UnitAuras::AuraList::const_iterator i = scripts.begin(); i != scripts.end(); ++i)
     {
         Modifier const* mod = (*i)->GetModifier();
         if (IsLowHealthScript(mod->m_miscvalue) && (*i)->isAffectedOnSpell(&spell))
@@ -197,8 +198,8 @@ float Spells::LowHealthDamageMultiplier(Unit const& caster, Unit const& victim, 
 
 bool Spells::ClassScriptTakesSpell(Unit const& unit, int32 scriptId, SpellEntry const& spell)
 {
-    Unit::AuraList const& scripts = unit.GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-    for (Unit::AuraList::const_iterator i = scripts.begin(); i != scripts.end(); ++i)
+    UnitAuras::AuraList const& scripts = unit.Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
+    for (UnitAuras::AuraList::const_iterator i = scripts.begin(); i != scripts.end(); ++i)
     {
         if ((*i)->GetModifier()->m_miscvalue == scriptId && (*i)->isAffectedOnSpell(&spell))
         {
@@ -213,10 +214,10 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
     SpellEntry const* spellProto = &spell;
     uint32 const schoolMask = spell.SchoolMask;
 
-    float takenTotalMod = victim.GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask);
+    float takenTotalMod = victim.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask);
 
-    Unit::AuraList const& dummyAuras = victim.GetAurasByType(SPELL_AURA_DUMMY);
-    for (Unit::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
+    UnitAuras::AuraList const& dummyAuras = victim.Auras().GetAurasByType(SPELL_AURA_DUMMY);
+    for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
     {
         SpellDamageTakenContext ctx(&victim, spellProto, takenTotalMod, i);
         if (SpellHandlerRegistry::Game().Dispatch<SpellDamageTakenSite>((*i)->GetId(), ctx).IsLoopContinue())
@@ -225,8 +226,8 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
         }
     }
 
-    Unit::AuraList const& ownerTaken = victim.GetAurasByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER);
-    for (Unit::AuraList::const_iterator i = ownerTaken.begin(); i != ownerTaken.end(); ++i)
+    UnitAuras::AuraList const& ownerTaken = victim.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER);
+    for (UnitAuras::AuraList::const_iterator i = ownerTaken.begin(); i != ownerTaken.end(); ++i)
     {
         if ((*i)->GetCasterGuid() == caster.GetObjectGuid() && (*i)->isAffectedOnSpell(spellProto))
         {
@@ -234,7 +235,7 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
         }
     }
 
-    float const mechanicDamageTakenMultiplier = victim.GetTotalAuraMultiplierByMiscValueForMask(
+    float const mechanicDamageTakenMultiplier = victim.Auras().GetTotalAuraMultiplierByMiscValueForMask(
         SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, GetAllSpellMechanicMask(spellProto));
 
     bool const isAreaOfEffectSpell = IsAreaOfEffectSpell(spellProto);
@@ -243,11 +244,11 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
     float petAoeDamageAvoidanceMultiplier = 1.0f;
     if (isAreaOfEffectSpell)
     {
-        aoeDamageAvoidanceMultiplier = victim.GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask);
+        aoeDamageAvoidanceMultiplier = victim.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask);
         isPet = victim.IsPet();
         if (isPet)
         {
-            petAoeDamageAvoidanceMultiplier = victim.GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE, schoolMask);
+            petAoeDamageAvoidanceMultiplier = victim.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE, schoolMask);
         }
     }
 
@@ -258,8 +259,8 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
 int32 Spells::StatAuraAmounts(Unit const& unit, Stats stat, uint32 spellId)
 {
     int32 total = 0;
-    Unit::AuraList const& statAuras = unit.GetAurasByType(SPELL_AURA_MOD_STAT);
-    for (Unit::AuraList::const_iterator i = statAuras.begin(); i != statAuras.end(); ++i)
+    UnitAuras::AuraList const& statAuras = unit.Auras().GetAurasByType(SPELL_AURA_MOD_STAT);
+    for (UnitAuras::AuraList::const_iterator i = statAuras.begin(); i != statAuras.end(); ++i)
     {
         int32 const misc = (*i)->GetModifier()->m_miscvalue;
         if ((*i)->GetId() == spellId && (misc == -1 || misc == -2 || misc == int32(stat)))
@@ -273,8 +274,8 @@ int32 Spells::StatAuraAmounts(Unit const& unit, Stats stat, uint32 spellId)
 int32 Spells::TimedStatBonus(Unit const& unit, Stats stat)
 {
     int32 total = 0;
-    Unit::AuraList const& statAuras = unit.GetAurasByType(SPELL_AURA_MOD_STAT);
-    for (Unit::AuraList::const_iterator i = statAuras.begin(); i != statAuras.end(); ++i)
+    UnitAuras::AuraList const& statAuras = unit.Auras().GetAurasByType(SPELL_AURA_MOD_STAT);
+    for (UnitAuras::AuraList::const_iterator i = statAuras.begin(); i != statAuras.end(); ++i)
     {
         int32 const misc = (*i)->GetModifier()->m_miscvalue;
         if ((misc == -1 || misc == -2 || misc == int32(stat)) && (*i)->GetAuraMaxDuration() > 0)
@@ -388,8 +389,8 @@ bool Spells::HeldByControlDamageBreaks(Unit const& unit)
 {
     for (AuraType const type : { SPELL_AURA_MOD_CONFUSE, SPELL_AURA_MOD_STUN })
     {
-        Unit::AuraList const& auras = unit.GetAurasByType(type);
-        for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        UnitAuras::AuraList const& auras = unit.Auras().GetAurasByType(type);
+        for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
         {
             SpellAuraHolder const* holder = (*i)->GetHolder();
             SpellEntry const* spell = (*i)->GetSpellProto();
@@ -411,8 +412,8 @@ bool Spells::HeldByControlDamageMayBreak(Unit const& unit)
     for (AuraType const type : { SPELL_AURA_MOD_STUN, SPELL_AURA_MOD_FEAR, SPELL_AURA_MOD_CHARM, SPELL_AURA_MOD_CONFUSE,
                                  SPELL_AURA_MOD_POSSESS, SPELL_AURA_MOD_ROOT })
     {
-        Unit::AuraList const& auras = unit.GetAurasByType(type);
-        for (Unit::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+        UnitAuras::AuraList const& auras = unit.Auras().GetAurasByType(type);
+        for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
         {
             SpellAuraHolder const* holder = (*i)->GetHolder();
             if (holder && !holder->IsPositive() && BreaksOnDamage(*(*i)->GetSpellProto()))
@@ -436,8 +437,8 @@ Unit& Spells::CastEndProcOwner(Unit& caster, Unit* originalCaster)
 
 int32* ScriptWordOf(Unit& unit, uint32 spellId, SpellEffectIndex eff)
 {
-    Unit::SpellAuraHolderBounds const bounds = unit.GetSpellAuraHolderBounds(spellId);
-    for (Unit::SpellAuraHolderMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+    UnitAuras::SpellAuraHolderBounds const bounds = unit.Auras().GetSpellAuraHolderBounds(spellId);
+    for (UnitAuras::SpellAuraHolderMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
     {
         if (!itr->second->IsDeleted())
         {

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -153,7 +154,7 @@ struct boss_bjarngrim : public CreatureScript
             if (m_pInstance)
             {
                 // Set the achiev in progress
-                if (m_creature->HasAura(SPELL_TEMPORARY_ELECTRICAL_CHARGE))
+                if (m_creature->Auras().HasAura(SPELL_TEMPORARY_ELECTRICAL_CHARGE))
                 {
                     m_pInstance->SetData(TYPE_BJARNGRIM, SPECIAL);
                 }

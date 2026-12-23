@@ -43,6 +43,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -252,8 +253,8 @@ TEST(PriestDivineTouch_ItsOwnHealNeverStartsItAgain)
             CHECK(outcome.GetValue() == SPELL_AURA_PROC_CANT_TRIGGER);
         }
     }
-    CHECK_EQ(healed.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(healed.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }
 
 TEST(PriestDivineTouch_TheProcCastsNothingForAnotherEffectOrWithoutAUnitOrItsRenew)
@@ -292,6 +293,6 @@ TEST(PriestDivineTouch_TheProcCastsNothingForAnotherEffectOrWithoutAUnitOrItsRen
     }
 
     // Nothing reached either unit.
-    CHECK_EQ(healed.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(healed.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }

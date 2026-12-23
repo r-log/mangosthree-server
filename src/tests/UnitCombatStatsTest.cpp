@@ -35,6 +35,8 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <type_traits>
 
@@ -57,7 +59,7 @@ TEST(UnitCombatStats_ACreaturesExpertiseReductionIsItsExpertiseAuraTimes25)
     Creature creature(CREATURE_SUBTYPE_GENERIC);
     Unit const& unit = creature;
 
-    int32 const auraTimes25 = unit.GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25;
+    int32 const auraTimes25 = unit.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_EXPERTISE) * 25;
     CHECK_EQ(auraTimes25, int32(0));
     CHECK_EQ(unit.GetMeleeRollExpertiseReduction(BASE_ATTACK), auraTimes25);
     CHECK_EQ(unit.GetMeleeRollExpertiseReduction(OFF_ATTACK), auraTimes25);

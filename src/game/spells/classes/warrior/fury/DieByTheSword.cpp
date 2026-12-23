@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/fury/DieByTheSword.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -38,8 +39,8 @@ namespace
     /// is refused. The proc is made before the hit's damage is dealt, so his health is still the one the hit finds.
     SpellHandlerOutcome<bool> DieByTheSwordCheckProc(CheckProcContext& ctx)
     {
-        bool const buffed = ctx.owner.HasAura(Warrior::DIE_BY_THE_SWORD_BUFF_RANK_1) ||
-                            ctx.owner.HasAura(Warrior::DIE_BY_THE_SWORD_BUFF_RANK_2);
+        bool const buffed = ctx.owner.Auras().HasAura(Warrior::DIE_BY_THE_SWORD_BUFF_RANK_1) ||
+                            ctx.owner.Auras().HasAura(Warrior::DIE_BY_THE_SWORD_BUFF_RANK_2);
         bool const taken = (ctx.procFlag & Warrior::DIE_BY_THE_SWORD_TAKEN_HITS) != 0;
         if (!buffed && taken && ctx.damage &&
             Warrior::BroughtToTwentyPercent(ctx.owner.GetHealth(), ctx.owner.GetMaxHealth(), ctx.damage))

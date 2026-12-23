@@ -46,6 +46,7 @@
 #include "entities/player/Player.h"
 #include "social/Group.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -500,7 +501,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
         return;
     }
 
-    Aura* triggeredByAura = mover->GetTriggeredByClientAura(spellId);
+    Aura* triggeredByAura = mover->Auras().GetTriggeredByClientAura(spellId);
 
     if (Player* moverPlayer = mover->ToPlayer())
     {
@@ -540,14 +541,14 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
         }
     }
 
-    Unit::AuraList swaps = mover->GetAurasByType(SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS);
-    Unit::AuraList const& swaps2 = mover->GetAurasByType(SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS_2);
+    UnitAuras::AuraList swaps = mover->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS);
+    UnitAuras::AuraList const& swaps2 = mover->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS_2);
     if (!swaps2.empty())
     {
         swaps.insert(swaps.end(), swaps2.begin(), swaps2.end());
     }
 
-    for (Unit::AuraList::const_iterator itr = swaps.begin(); itr != swaps.end(); ++itr)
+    for (UnitAuras::AuraList::const_iterator itr = swaps.begin(); itr != swaps.end(); ++itr)
     {
         if ((*itr)->isAffectedOnSpell(spellInfo))
         {
@@ -681,7 +682,7 @@ void SpellHandlers::HandleCancelAura(WorldSession& session, WorldPacket& recvPac
         return;
     }
 
-    SpellAuraHolder* holder = session.GetPlayer()->GetSpellAuraHolder(spellId);
+    SpellAuraHolder* holder = session.GetPlayer()->Auras().GetSpellAuraHolder(spellId);
 
     // not own area auras can't be cancelled (note: maybe need to check for aura on holder and not general on spell)
     if (holder && holder->GetCasterGuid() != session.GetPlayer()->GetObjectGuid() && HasAreaAuraEffect(holder->GetSpellProto()))
@@ -690,7 +691,7 @@ void SpellHandlers::HandleCancelAura(WorldSession& session, WorldPacket& recvPac
     }
 
     // non channeled case
-    session.GetPlayer()->RemoveAurasDueToSpellByCancel(spellId);
+    session.GetPlayer()->Auras().RemoveAurasDueToSpellByCancel(spellId);
 }
 
 /**
@@ -739,7 +740,7 @@ void SpellHandlers::HandlePetCancelAura(WorldSession& session, WorldPacket& recv
         return;
     }
 
-    pet->RemoveAurasDueToSpell(spellId);
+    pet->Auras().RemoveAurasDueToSpell(spellId);
 
     pet->AddCreatureSpellCooldown(spellId);
 }
@@ -822,7 +823,7 @@ void SpellHandlers::HandleSelfRes(WorldSession& session, WorldPacket& /*recv_dat
 {
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "WORLD: CMSG_SELF_RES");                  // empty opcode
 
-    if (session.GetPlayer()->HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
+    if (session.GetPlayer()->Auras().HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
     {
         return;
     }
@@ -896,7 +897,7 @@ void SpellHandlers::HandleGetMirrorImageData(WorldSession& session, WorldPacket&
         return;
     }
 
-    Unit::AuraList const& images = pCreature->GetAurasByType(SPELL_AURA_MIRROR_IMAGE);
+    UnitAuras::AuraList const& images = pCreature->Auras().GetAurasByType(SPELL_AURA_MIRROR_IMAGE);
 
     if (images.empty())
     {

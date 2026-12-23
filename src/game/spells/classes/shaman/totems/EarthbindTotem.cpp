@@ -32,6 +32,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -84,8 +85,8 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Unit* owner = ctx.target.GetOwner();
-        bool const rankTwo = owner && owner->HasAura(EARTHEN_POWER_RANK_TWO);
-        bool const rankOne = owner && owner->HasAura(EARTHEN_POWER_RANK_ONE);
+        bool const rankTwo = owner && owner->Auras().HasAura(EARTHEN_POWER_RANK_TWO);
+        bool const rankOne = owner && owner->Auras().HasAura(EARTHEN_POWER_RANK_ONE);
         // only rank 1 without rank 2 rolls: a totem of an owner without the talent draws nothing
         int32 const roll = rankOne && !rankTwo ? irand(0, 99) : 0;
         if (Shaman::EarthenPowerPulses(rankOne, rankTwo, roll, EarthenPowerRankOnePercent()))
@@ -100,8 +101,8 @@ namespace
     SpellHandlerOutcome<SpellCastResult> EarthsGraspCheck(CheckCastContext& ctx)
     {
         Unit* owner = ctx.caster.GetOwner();
-        bool const rankTwo = owner && owner->HasAura(EARTHS_GRASP_RANK_TWO);
-        bool const rankOne = owner && owner->HasAura(EARTHS_GRASP_RANK_ONE);
+        bool const rankTwo = owner && owner->Auras().HasAura(EARTHS_GRASP_RANK_TWO);
+        bool const rankOne = owner && owner->Auras().HasAura(EARTHS_GRASP_RANK_ONE);
         // only rank 1 without rank 2 rolls: no other drop draws from the random stream
         int32 const roll = rankOne && !rankTwo ? irand(0, 99) : 0;
         if (!Shaman::EarthsGraspRoots(rankOne, rankTwo, roll, RankOnePercent()))

@@ -39,6 +39,7 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <type_traits>
 #include <utility>
@@ -118,7 +119,7 @@ TEST(UnitAuraStatePassiveCasts_ACreatureCastsNothing)
     for (uint32 state = 0; state <= AURA_STATE_HEALTH_ABOVE_75_PERCENT; ++state)
     {
         unit.CastPassiveSpellsForAuraState(AuraState(state));
-        CHECK(unit.GetSpellAuraHolderMap().empty());
+        CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(creature.Fields() == fields);
     }
 }

@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "scarlet_monastery.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -155,7 +156,7 @@ struct boss_scarlet_commander_mograine : public CreatureScript
                 }
 
                 m_creature->ClearComboPointHolders();
-                m_creature->RemoveAllAurasOnDeath();
+                m_creature->Auras().RemoveAllAurasOnDeath();
                 m_creature->ClearAllReactives();
 
                 m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);

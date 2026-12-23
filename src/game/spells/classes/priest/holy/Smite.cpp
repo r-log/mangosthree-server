@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/holy/Smite.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
@@ -45,7 +46,7 @@ namespace
         bool holyFire = false;
         for (uint32 rank : HOLY_FIRE)
         {
-            if (ctx.victim.GetSpellAuraHolder(rank))
+            if (ctx.victim.Auras().GetSpellAuraHolder(rank))
             {
                 holyFire = true;
                 break;
@@ -53,7 +54,7 @@ namespace
         }
         if (holyFire)
         {
-            if (SpellAuraHolder* glyph = ctx.caster.GetSpellAuraHolder(GLYPH_OF_SMITE))
+            if (SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_SMITE))
             {
                 ctx.doneTotalMod *= (AuraHandle(*glyph).Amount(EFFECT_INDEX_0) + 100.0f) / 100.0f;
             }

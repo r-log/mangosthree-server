@@ -40,7 +40,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -59,7 +59,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -67,7 +67,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -159,7 +159,7 @@ TEST(WarriorLambsToTheSlaughter_AProcWithNoRendToRefreshGoesOnToTheHandler)
                           ObjectGuid(), 0, NULL, cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(rank, ctx);
         CHECK(outcome.IsContinue());
-        CHECK(victim.GetSpellAuraHolderMap().empty());
+        CHECK(victim.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // no victim, and an effect other than the first: Continue as well
@@ -193,7 +193,7 @@ TEST(WarriorLambsToTheSlaughter_ARendOfAnotherCasterIsLeftAlone)
     SpellAuraHolder& otherRend = EmptyHolder(rendStorage);
     CHECK(otherRend.GetCasterGuid() != warrior.GetObjectGuid());
     victim.HoldAura(Warrior::REND_BLEED, otherRend);
-    CHECK(victim.GetSpellAuraHolder(Warrior::REND_BLEED, warrior.GetObjectGuid()) == NULL);
+    CHECK(victim.Auras().GetSpellAuraHolder(Warrior::REND_BLEED, warrior.GetObjectGuid()) == NULL);
     for (uint32 rank : { 84583u, 84587u, 84588u })
     {
         OnProcContext ctx(warrior, &victim, SpellRow(auraRow, rank), EFFECT_INDEX_0, AuraHandle(EmptyHolder(storage)),
@@ -202,5 +202,5 @@ TEST(WarriorLambsToTheSlaughter_ARendOfAnotherCasterIsLeftAlone)
         SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(rank, ctx);
         CHECK(outcome.IsContinue());
     }
-    CHECK_EQ(victim.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK_EQ(victim.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 }

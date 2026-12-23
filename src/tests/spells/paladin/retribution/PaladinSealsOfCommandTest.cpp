@@ -39,7 +39,7 @@
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -59,7 +59,7 @@ namespace
         public:
             void HoldTalent(SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(kSealsOfCommand, &holder);
+                Auras().AddHolder(kSealsOfCommand, &holder);
             }
     };
 
@@ -150,7 +150,7 @@ TEST(PaladinSealsOfCommand_TheStrikeCastsNothingWithNoTalentNoVictimOrADeadOne)
     // No talent: a paladin with no holder of 85126 casts nothing, with a victim and with none.
     BareCreature plain;
     plain.Be(50249, 2);
-    CHECK(!plain.HasAura(kSealsOfCommand));
+    CHECK(!plain.Auras().HasAura(kSealsOfCommand));
     CHECK(!Strikes(plain, &victim));
     CHECK(!Strikes(plain, NULL));
 
@@ -159,7 +159,7 @@ TEST(PaladinSealsOfCommand_TheStrikeCastsNothingWithNoTalentNoVictimOrADeadOne)
     CommandPaladin talented;
     talented.Be(50249, 4);
     talented.HoldTalent(EmptyHolder(holderStorage));
-    CHECK(talented.HasAura(kSealsOfCommand));
+    CHECK(talented.Auras().HasAura(kSealsOfCommand));
     CHECK(!Strikes(talented, NULL));
 
     DeadCreature dead;

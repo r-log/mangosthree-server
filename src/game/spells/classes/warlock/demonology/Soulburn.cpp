@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/demonology/Soulburn.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -62,11 +63,11 @@ uint32 Warlock::RegisterSoulburn(SpellHandlerRegistry& registry)
 
 bool Warlock::ConsumeSoulburn(Unit& caster)
 {
-    if (!caster.HasAura(SOULBURN))
+    if (!caster.Auras().HasAura(SOULBURN))
     {
         return false;
     }
-    caster.RemoveAurasDueToSpell(SOULBURN);
-    caster.RemoveAurasDueToSpell(SOULBURN_DUMMY);
+    caster.Auras().RemoveAurasDueToSpell(SOULBURN);
+    caster.Auras().RemoveAurasDueToSpell(SOULBURN_DUMMY);
     return true;
 }

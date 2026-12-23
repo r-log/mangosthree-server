@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/shadow/ImprovedDevouringPlague.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
@@ -59,7 +60,7 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
         }
         SpellAuraHolder* plague = ctx.victim && ctx.procSpell
-            ? ctx.victim->GetSpellAuraHolder(DEVOURING_PLAGUE, ctx.caster.GetObjectGuid()) : NULL;
+            ? ctx.victim->Auras().GetSpellAuraHolder(DEVOURING_PLAGUE, ctx.caster.GetObjectGuid()) : NULL;
         if (!plague)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);

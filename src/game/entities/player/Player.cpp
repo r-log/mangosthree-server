@@ -951,7 +951,7 @@ void Player::Update(uint32 update_diff, uint32 p_time)
             if (vOwner && vOwner->IsPvP() && !IsInDuelWith(vOwner))
             {
                 UpdatePvP(true);
-                RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
+                Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
             }
         }
     }
@@ -1055,7 +1055,7 @@ void Player::Update(uint32 update_diff, uint32 p_time)
     // Regenerate all if the player is alive
     if (IsAlive())
     {
-        if (!HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
+        if (!Auras().HasAuraType(SPELL_AURA_STOP_NATURAL_MANA_REGEN))
         {
             SetFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_REGENERATE_POWER);
         }
@@ -1125,7 +1125,7 @@ void Player::Update(uint32 update_diff, uint32 p_time)
     }
 
     // Not auto-free ghost from body in instances; also check for resurrection prevention
-    if (m_deathTimer > 0  && !GetMap()->Instanceable() && !HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
+    if (m_deathTimer > 0  && !GetMap()->Instanceable() && !Auras().HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
     {
         if (p_time >= m_deathTimer)
         {
@@ -1217,7 +1217,7 @@ void Player::SetDeathState(DeathState s)
         clearResurrectRequestData();
 
         // remove form before other mods to prevent incorrect stats calculation
-        RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
+        Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
 
         // FIXME: is pet dismissed at dying or releasing spirit? if second, add SetDeathState(DEAD) to DeathHandlers::HandleRepopRequest and define pet unsummon here with (s == DEAD)
         RemovePet(PET_SAVE_REAGENTS);
@@ -1565,7 +1565,7 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
                 }
 
             // remove auras before removing from map...
-            RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_CHANGE_MAP | AURA_INTERRUPT_FLAG_MOVE | AURA_INTERRUPT_FLAG_TURNING);
+            Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_CHANGE_MAP | AURA_INTERRUPT_FLAG_MOVE | AURA_INTERRUPT_FLAG_TURNING);
 
             if (!GetSession()->PlayerLogout())
             {
@@ -1909,7 +1909,7 @@ void Player::SetInWater(bool apply)
     m_isInWater = apply;
 
     // remove auras that need water/land
-    RemoveAurasWithInterruptFlags(apply ? AURA_INTERRUPT_FLAG_NOT_ABOVEWATER : AURA_INTERRUPT_FLAG_NOT_UNDERWATER);
+    Auras().RemoveAurasWithInterruptFlags(apply ? AURA_INTERRUPT_FLAG_NOT_ABOVEWATER : AURA_INTERRUPT_FLAG_NOT_UNDERWATER);
 
     GetHostileRefManager().updateThreatTables();
 }
@@ -1973,8 +1973,8 @@ void Player::SetGameMaster(bool on)
         RemoveFlag(PLAYER_FLAGS, PLAYER_FLAGS_GM);
 
         // restore phase
-        AuraList const& phases = GetAurasByType(SPELL_AURA_PHASE);
-        AuraList const& phases2 = GetAurasByType(SPELL_AURA_PHASE_2);
+        UnitAuras::AuraList const& phases = Auras().GetAurasByType(SPELL_AURA_PHASE);
+        UnitAuras::AuraList const& phases2 = Auras().GetAurasByType(SPELL_AURA_PHASE_2);
 
         if (!phases.empty())
         {
@@ -2032,11 +2032,11 @@ void Player::SetGMVisible(bool on)
         m_ExtraFlags &= ~PLAYER_EXTRA_GM_INVISIBLE;         // remove flag
 
         // Reapply stealth/invisibility if active or show if not any
-        if (HasAuraType(SPELL_AURA_MOD_STEALTH))
+        if (Auras().HasAuraType(SPELL_AURA_MOD_STEALTH))
         {
             SetVisibility(VISIBILITY_GROUP_STEALTH);
         }
-        else if (HasAuraType(SPELL_AURA_MOD_INVISIBILITY))
+        else if (Auras().HasAuraType(SPELL_AURA_MOD_INVISIBILITY))
         {
             SetVisibility(VISIBILITY_GROUP_INVISIBILITY);
         }
@@ -2104,8 +2104,8 @@ uint32 Player::GiveXP(uint32 xp, Unit* victim)
     if (victim)
     {
         // handle SPELL_AURA_MOD_KILL_XP_PCT auras
-        Unit::AuraList const& ModXPPctAuras = GetAurasByType(SPELL_AURA_MOD_KILL_XP_PCT);
-        for (Unit::AuraList::const_iterator i = ModXPPctAuras.begin(); i != ModXPPctAuras.end(); ++i)
+        UnitAuras::AuraList const& ModXPPctAuras = Auras().GetAurasByType(SPELL_AURA_MOD_KILL_XP_PCT);
+        for (UnitAuras::AuraList::const_iterator i = ModXPPctAuras.begin(); i != ModXPPctAuras.end(); ++i)
         {
             xp = uint32(xp * (1.0f + (*i)->GetModifier()->m_amount / 100.0f));
         }
@@ -2113,8 +2113,8 @@ uint32 Player::GiveXP(uint32 xp, Unit* victim)
     else
     {
         // handle SPELL_AURA_MOD_QUEST_XP_PCT auras
-        Unit::AuraList const& ModXPPctAuras = GetAurasByType(SPELL_AURA_MOD_QUEST_XP_PCT);
-        for (Unit::AuraList::const_iterator i = ModXPPctAuras.begin(); i != ModXPPctAuras.end(); ++i)
+        UnitAuras::AuraList const& ModXPPctAuras = Auras().GetAurasByType(SPELL_AURA_MOD_QUEST_XP_PCT);
+        for (UnitAuras::AuraList::const_iterator i = ModXPPctAuras.begin(); i != ModXPPctAuras.end(); ++i)
         {
             xp = uint32(xp * (1.0f + (*i)->GetModifier()->m_amount / 100.0f));
         }
@@ -3226,14 +3226,14 @@ bool Player::SetPosition(float x, float y, float z, float orientation, bool tele
     {
         if (teleport || old_x != x || old_y != y || old_z != z)
         {
-            RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOVE | AURA_INTERRUPT_FLAG_TURNING);
+            Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MOVE | AURA_INTERRUPT_FLAG_TURNING);
         }
         else
         {
-            RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TURNING);
+            Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TURNING);
         }
 
-        RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
 
         // move and update visible state if need
         m->PlayerRelocation(this, x, y, z, orientation);
@@ -3489,8 +3489,8 @@ void Player::SendGuildDeclined(std::string name, bool autodecline)
 bool Player::CanUseCapturePoint()
 {
     return IsAlive() &&                                     // living
-           !HasStealthAura() &&                             // not stealthed
-           !HasInvisibilityAura() &&                        // visible
+           !Auras().HasStealthAura() &&                             // not stealthed
+           !Auras().HasInvisibilityAura() &&                        // visible
            (IsPvP() || sGameConfig.IsPvPRealm()) &&
            !HasMovementFlag(MOVEFLAG_FLYING) &&
            !IsTaxiFlying() &&
@@ -3966,7 +3966,7 @@ void Player::HandleStealthedUnitsDetection()
                 // send data at target visibility change (adding to client)
                 if ((*i) != this && (*i)->isType(TYPEMASK_UNIT))
                 {
-                    (*i)->SendVisibleAurasTo(*this);
+                    (*i)->Auras().SendVisibleAurasTo(*this);
                 }
             }
         }
@@ -4283,7 +4283,7 @@ void Player::SendInitialPacketsAfterAddToMap()
     };
     for (AuraType const* itr = &auratypes[0]; itr && itr[0] != SPELL_AURA_NONE; ++itr)
     {
-        Unit::AuraList const& auraList = GetAurasByType(*itr);
+        UnitAuras::AuraList const& auraList = Auras().GetAurasByType(*itr);
         if (!auraList.empty())
         {
             auraList.front()->ApplyModifier(true, true);
@@ -4297,7 +4297,7 @@ void Player::SendInitialPacketsAfterAddToMap()
     // changed instead of a second, superseding entry for the same flag.
     StartMovementEpoch();
 
-    SendVisibleAurasTo(*this);
+    Auras().SendVisibleAurasTo(*this);
     SendEnchantmentDurations();                             // must be after add to map
     SendItemDurations();                                    // must be after add to map
 }
@@ -4646,8 +4646,8 @@ bool Player::CanNoReagentCast(SpellEntry const* spellInfo) const
  */
 void Player::RemoveItemDependentAurasAndCasts(Item* pItem)
 {
-    SpellAuraHolderMap& auras = GetSpellAuraHolderMap();
-    for (SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end();)
+    UnitAuras::SpellAuraHolderMap& auras = Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end();)
     {
         SpellAuraHolder* holder = itr->second;
 
@@ -4667,7 +4667,7 @@ void Player::RemoveItemDependentAurasAndCasts(Item* pItem)
         }
 
         // no alt item, remove aura, restart check
-        RemoveAurasDueToSpell(holder->GetId());
+        Auras().RemoveAurasDueToSpell(holder->GetId());
         itr = auras.begin();
     }
 
@@ -4690,8 +4690,8 @@ uint32 Player::GetResurrectionSpellId()
     // search priceless resurrection possibilities
     uint32 prio = 0;
     uint32 spell_id = 0;
-    AuraList const& dummyAuras = GetAurasByType(SPELL_AURA_DUMMY);
-    for (AuraList::const_iterator itr = dummyAuras.begin(); itr != dummyAuras.end(); ++itr)
+    UnitAuras::AuraList const& dummyAuras = Auras().GetAurasByType(SPELL_AURA_DUMMY);
+    for (UnitAuras::AuraList::const_iterator itr = dummyAuras.begin(); itr != dummyAuras.end(); ++itr)
     {
         // Soulstone Resurrection                           // prio: 3 (max, non death persistent)
         if (prio < 2 && (*itr)->GetSpellProto()->SpellVisualID[0] == 99 && (*itr)->GetSpellProto()->SpellIconID == 92)
@@ -4716,7 +4716,7 @@ uint32 Player::GetResurrectionSpellId()
 
     // Reincarnation (passive spell)                        // prio: 1
     // Glyph of Renewed Life remove reagent requiremnnt
-    if (prio < 1 && HasSpell(20608) && !HasSpellCooldown(21169) && (m_inventoryMgr->HasItemCount(17030, 1) || HasAura(58059, EFFECT_INDEX_0)))
+    if (prio < 1 && HasSpell(20608) && !HasSpellCooldown(21169) && (m_inventoryMgr->HasItemCount(17030, 1) || Auras().HasAura(58059, EFFECT_INDEX_0)))
     {
         spell_id = 21169;
     }
@@ -4867,16 +4867,16 @@ void Player::Uncharm()
 {
     if (Unit* charm = GetCharm())
     {
-        charm->RemoveSpellsCausingAura(SPELL_AURA_MOD_CHARM);
-        charm->RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS);
-        charm->RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS_PET);
+        charm->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_CHARM);
+        charm->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS);
+        charm->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_POSSESS_PET);
         // Still a member: no control aura ran ResetControlState (a summoned possession
         // despawning). Take the control back in the design's order, then this player's.
         if (GetSession()->Movers().IsMember(charm->GetObjectGuid().GetRawValue()))
         {
             SetClientControl(charm, 0);
             GetCamera().ResetView();
-            RemoveSpellsCausingAura(SPELL_AURA_MOD_INVISIBILITY);
+            Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_INVISIBILITY);
             SetCharm(NULL);
             // Not while flying (a far crossing's RemoveFromWorld reaches here while the charm
             // is held): the landing or the abort grants (P5-B family 5).
@@ -4906,7 +4906,7 @@ void Player::UpdateUnderwaterState(Map* m, float x, float y, float z)
         m_MirrorTimerFlags &= ~(UNDERWATER_INWATER | UNDERWATER_INLAVA | UNDERWATER_INSLIME | UNDERWATER_INDARKWATER);
         if (m_lastLiquid && m_lastLiquid->SpellID)
         {
-            RemoveAurasDueToSpell(m_lastLiquid->SpellID == 37025 ? 37284 : m_lastLiquid->SpellID);
+            Auras().RemoveAurasDueToSpell(m_lastLiquid->SpellID == 37025 ? 37284 : m_lastLiquid->SpellID);
         }
         m_lastLiquid = NULL;
         return;
@@ -4917,7 +4917,7 @@ void Player::UpdateUnderwaterState(Map* m, float x, float y, float z)
         LiquidTypeEntry const* liquid = sLiquidTypeStore.LookupEntry(liqEntry);
         if (m_lastLiquid && m_lastLiquid->SpellID && m_lastLiquid->ID != liqEntry)
         {
-            RemoveAurasDueToSpell(m_lastLiquid->SpellID);
+            Auras().RemoveAurasDueToSpell(m_lastLiquid->SpellID);
         }
 
         if (liquid && liquid->SpellID)
@@ -4927,7 +4927,7 @@ void Player::UpdateUnderwaterState(Map* m, float x, float y, float z)
 
             if (res & (LIQUID_MAP_UNDER_WATER | LIQUID_MAP_IN_WATER))
             {
-                if (!HasAura(liquidSpellId))
+                if (!Auras().HasAura(liquidSpellId))
                 {
                     // Handle exception for SSC water
                     if (liquid->SpellID == 37025)
@@ -4957,7 +4957,7 @@ void Player::UpdateUnderwaterState(Map* m, float x, float y, float z)
             }
             else
             {
-                RemoveAurasDueToSpell(liquidSpellId);
+                Auras().RemoveAurasDueToSpell(liquidSpellId);
             }
         }
 
@@ -4965,7 +4965,7 @@ void Player::UpdateUnderwaterState(Map* m, float x, float y, float z)
     }
     else if (m_lastLiquid && m_lastLiquid->SpellID)
     {
-        RemoveAurasDueToSpell(m_lastLiquid->SpellID == 37025 ? 37284 : m_lastLiquid->SpellID);
+        Auras().RemoveAurasDueToSpell(m_lastLiquid->SpellID == 37025 ? 37284 : m_lastLiquid->SpellID);
         m_lastLiquid = NULL;
     }
 
@@ -5111,10 +5111,10 @@ uint32 Player::GetBarberShopCost(uint8 newhairstyle, uint8 newhaircolor, uint8 n
  */
 bool Player::isTotalImmune()
 {
-    AuraList const& immune = GetAurasByType(SPELL_AURA_SCHOOL_IMMUNITY);
+    UnitAuras::AuraList const& immune = Auras().GetAurasByType(SPELL_AURA_SCHOOL_IMMUNITY);
 
     uint32 immuneMask = 0;
-    for (AuraList::const_iterator itr = immune.begin(); itr != immune.end(); ++itr)
+    for (UnitAuras::AuraList::const_iterator itr = immune.begin(); itr != immune.end(); ++itr)
     {
         immuneMask |= (*itr)->GetModifier()->m_miscvalue;
         if (immuneMask & SPELL_SCHOOL_MASK_ALL)             // total immunity
@@ -5498,7 +5498,7 @@ uint32 Player::GetPhaseMaskForSpawn() const
     }
     else
     {
-        AuraList const& phases = GetAurasByType(SPELL_AURA_PHASE);
+        UnitAuras::AuraList const& phases = Auras().GetAurasByType(SPELL_AURA_PHASE);
         if (!phases.empty())
         {
             phase = phases.front()->GetMiscValue();
@@ -5631,11 +5631,11 @@ void Player::HandleFall(MovementInfo const& movementInfo)
     // Players with low fall distance, Feather Fall or physical immunity (charges used) are ignored
     // 14.57 can be calculated by resolving damageperc formula below to 0
     if (z_diff >= 14.57f && !IsDead() && !isGameMaster() && /*!HasMovementFlag(MOVEFLAG_ONTRANSPORT) &&*/
-            !HasAuraType(SPELL_AURA_HOVER) && !HasAuraType(SPELL_AURA_FEATHER_FALL) &&
-            !HasAuraType(SPELL_AURA_FLY) && !IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL))
+            !Auras().HasAuraType(SPELL_AURA_HOVER) && !Auras().HasAuraType(SPELL_AURA_FEATHER_FALL) &&
+            !Auras().HasAuraType(SPELL_AURA_FLY) && !Auras().IsImmunedToDamage(SPELL_SCHOOL_MASK_NORMAL))
     {
         // Safe fall, fall height reduction
-        int32 safe_fall = GetTotalAuraModifier(SPELL_AURA_SAFE_FALL);
+        int32 safe_fall = Auras().GetTotalAuraModifier(SPELL_AURA_SAFE_FALL);
 
         float damageperc = 0.018f * (z_diff - safe_fall) - 0.2426f;
 
@@ -5655,7 +5655,7 @@ void Player::HandleFall(MovementInfo const& movementInfo)
                 }
 
                 // Gust of Wind
-                if (GetDummyAura(43621))
+                if (Auras().GetDummyAura(43621))
                 {
                     damage = GetMaxHealth() / 2;
                 }
@@ -5945,11 +5945,11 @@ void Player::UpdateArmorSpecializations()
         // remove if base passive is unlearned
         if (!HasSpell(specPassive))
         {
-            RemoveAurasDueToSpell(spellProto->ID);
+            Auras().RemoveAurasDueToSpell(spellProto->ID);
             continue;
         }
 
-        SpellAuraHolder* holder = GetSpellAuraHolder(spellProto->ID);
+        SpellAuraHolder* holder = Auras().GetSpellAuraHolder(spellProto->ID);
         if (!holder)
         {
             // cast absent spells that may be missing due to shapeshift form dependency
@@ -6132,12 +6132,12 @@ void Player::DoInteraction(ObjectGuid const& interactObjGuid)
     if (interactObjGuid.IsUnit())
     {
         // remove some aura like stealth aura
-        RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TALK);
+        Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_TALK);
     }
     else if (interactObjGuid.IsGameObject())
     {
         // remove some aura like stealth aura
-        RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_USE);
+        Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_USE);
     }
     SendForcedObjectUpdate();
 }

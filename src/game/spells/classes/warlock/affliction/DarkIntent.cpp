@@ -31,6 +31,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -87,7 +88,7 @@ namespace
     {
         if (ctx.caster)
         {
-            ctx.caster->RemoveAurasByCasterSpell(WARLOCK_LINK, ctx.target.GetObjectGuid());
+            ctx.caster->Auras().RemoveAurasByCasterSpell(WARLOCK_LINK, ctx.target.GetObjectGuid());
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -98,7 +99,7 @@ namespace
     {
         if (ctx.caster)
         {
-            ctx.caster->RemoveAurasByCasterSpell(TARGET_LINK, ctx.target.GetObjectGuid());
+            ctx.caster->Auras().RemoveAurasByCasterSpell(TARGET_LINK, ctx.target.GetObjectGuid());
         }
         return SpellHandlerOutcome<void>::Continue();
     }

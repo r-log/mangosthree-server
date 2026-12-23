@@ -133,12 +133,12 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kInvocation) + (p.HasAura(kInvocation) ? " on him" : " not on him") + "; his " +
-                       U(kImprovedCounterspell) + (p.HasAura(kImprovedCounterspell) ? " on him" : " not on him"));
+            m_rec.Note("his " + U(kInvocation) + (p.Auras().HasAura(kInvocation) ? " on him" : " not on him") + "; his " +
+                       U(kImprovedCounterspell) + (p.Auras().HasAura(kImprovedCounterspell) ? " on him" : " not on him"));
         }
 
         std::vector<Step> Steps() const override
@@ -191,8 +191,8 @@ namespace Harness
             {
                 if (IsCast(st.steps[k]))
                 {
-                    const bool held = p->HasAura(kInvocationBuff);
-                    p->RemoveAurasDueToSpell(kInvocationBuff);
+                    const bool held = p->Auras().HasAura(kInvocationBuff);
+                    p->Auras().RemoveAurasDueToSpell(kInvocationBuff);
                     m_rec.Note("at the read: his " + U(kInvocationBuff) + (held ? " taken off" : " was not on him"));
                 }
                 return;
@@ -204,8 +204,8 @@ namespace Harness
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
             Spell const* cast = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-            Aura const* buff = p->GetAura(kInvocationBuff, EFFECT_INDEX_0);
-            SpellAuraHolder const* silence = target->GetSpellAuraHolder(kSilence, p->GetObjectGuid());
+            Aura const* buff = p->Auras().GetAura(kInvocationBuff, EFFECT_INDEX_0);
+            SpellAuraHolder const* silence = target->Auras().GetSpellAuraHolder(kSilence, p->GetObjectGuid());
             reads["casting"] = cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;
             reads["buff"] = buff ? int64(buff->GetModifier()->m_amount) : 0;
             reads["silence"] = silence ? int64(silence->GetAuraMaxDuration()) : -1;

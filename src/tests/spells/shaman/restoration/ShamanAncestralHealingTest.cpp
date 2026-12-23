@@ -153,8 +153,8 @@ TEST(ShamanAncestralHealing_TheRowFailsAnEventWithNoVictimOrNoSpell)
     // A heal that is a proc's gives no Vigor and a heal that did not crit gives no Fortitude, whoever the victim is
     CHECK_EQ(ProcAnswer(registry, ANCESTRAL_HEALING_RANK_TWO, shaman, &ally, EFFECT_INDEX_1, 379, PROC_EX_NORMAL_HIT), 0);
     CHECK_EQ(ProcAnswer(registry, ANCESTRAL_HEALING_RANK_TWO, shaman, &ally, EFFECT_INDEX_0, 331, PROC_EX_NORMAL_HIT), 0);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(ally.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(ally.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(ShamanAncestralHealing_AHitThatHealedNothingGivesNoVigor)
@@ -177,6 +177,6 @@ TEST(ShamanAncestralHealing_AHitThatHealedNothingGivesNoVigor)
     SpellHandlerOutcome<SpellAuraProcResult> const outcome = registry.Dispatch<OnProcHook>(ANCESTRAL_HEALING_RANK_TWO, ctx);
     CHECK(outcome.IsReturn());
     CHECK(outcome.GetValue() == SPELL_AURA_PROC_FAILED);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(ally.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(ally.Auras().GetSpellAuraHolderMap().empty());
 }

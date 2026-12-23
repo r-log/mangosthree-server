@@ -46,6 +46,8 @@
 #include "session/packets/social/GuildBankPackets.h"
 #include "session/packets/social/GuildPackets.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 void GuildHandlers::HandleGuildQuery(WorldSession& session, WorldPacket& recvPacket)
 {
@@ -1040,7 +1042,7 @@ void GuildHandlers::HandleSaveGuildEmblem(WorldSession& session, WorldPacket& re
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     Guild* guild = sGuildMgr.GetGuildById(session.GetPlayer()->GetGuildId());

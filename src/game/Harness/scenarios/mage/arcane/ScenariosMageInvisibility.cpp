@@ -125,11 +125,11 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kPrismaticCloak) + (p.HasAura(kPrismaticCloak) ? " on him" : " not on him"));
+            m_rec.Note("his " + U(kPrismaticCloak) + (p.Auras().HasAura(kPrismaticCloak) ? " on him" : " not on him"));
         }
 
         std::vector<Step> Steps() const override
@@ -180,12 +180,12 @@ namespace Harness
             {
                 p->learnSpell(kPrismaticCloak, false);
                 m_rec.Note("he learns " + U(kPrismaticCloak) + (p->HasSpell(kPrismaticCloak) ? " (known, " : " (unknown, ") +
-                           (p->HasAura(kPrismaticCloak) ? "its aura on him)" : "no aura)"));
+                           (p->Auras().HasAura(kPrismaticCloak) ? "its aura on him)" : "no aura)"));
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
             const std::string at = atRead ? "" : "act.";
-            reads[at + "fade"] = p->HasAura(kFade) ? 1 : 0;
-            reads[at + "invisible"] = p->HasAura(kInvisible) ? 1 : 0;
+            reads[at + "fade"] = p->Auras().HasAura(kFade) ? 1 : 0;
+            reads[at + "invisible"] = p->Auras().HasAura(kInvisible) ? 1 : 0;
             if (!atRead)
             {
                 reads["length"] = HolderDuration(p, kFade);
@@ -289,11 +289,11 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kGlyphOfInvisibility) + (p.HasAura(kGlyphOfInvisibility) ? " on him" : " not on him") +
+            m_rec.Note("his " + U(kGlyphOfInvisibility) + (p.Auras().HasAura(kGlyphOfInvisibility) ? " on him" : " not on him") +
                        "; " + U(kFade) + (p.HasSpell(kFade) ? " known" : " unknown"));
         }
 
@@ -342,12 +342,12 @@ namespace Harness
         {
             const std::string prefix = atRead ? "" : "a_";
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            reads[prefix + "fade"] = p->HasAura(kFade) ? 1 : 0;
-            reads[prefix + "invisible"] = p->HasAura(kInvisibility) ? 1 : 0;
-            reads[prefix + "speed"] = p->HasAura(kInvisibilitySpeed) ? 1 : 0;
+            reads[prefix + "fade"] = p->Auras().HasAura(kFade) ? 1 : 0;
+            reads[prefix + "invisible"] = p->Auras().HasAura(kInvisibility) ? 1 : 0;
+            reads[prefix + "speed"] = p->Auras().HasAura(kInvisibilitySpeed) ? 1 : 0;
             reads[prefix + "run"] = int64(std::lround(p->GetSpeedRate(MOVE_RUN) * 100.0f));
-            Aura const* switchAura = p->GetAura(kInvisibility, EFFECT_INDEX_2);
-            Aura const* speedAura = p->GetAura(kInvisibilitySpeed, EFFECT_INDEX_0);
+            Aura const* switchAura = p->Auras().GetAura(kInvisibility, EFFECT_INDEX_2);
+            Aura const* speedAura = p->Auras().GetAura(kInvisibilitySpeed, EFFECT_INDEX_0);
             char run[64];
             snprintf(run, sizeof(run), "his run speed %.4f of the base", p->GetSpeedRate(MOVE_RUN));
             const std::string switchAmount = switchAura ? std::to_string(switchAura->GetModifier()->m_amount) : "none";

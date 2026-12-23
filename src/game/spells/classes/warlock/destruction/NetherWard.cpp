@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/NetherWard.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -53,7 +54,7 @@ namespace
     {
         if (ctx.effIndex == OVERRIDE_EFFECT)
         {
-            ctx.amount = Warlock::WardOverride(ctx.target.HasAura(NETHER_WARD_TALENT));
+            ctx.amount = Warlock::WardOverride(ctx.target.Auras().HasAura(NETHER_WARD_TALENT));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -64,7 +65,7 @@ namespace
     {
         for (uint32 i = sizeof(ARMORS) / sizeof(ARMORS[0]); i-- > 0;)
         {
-            if (SpellAuraHolder* armor = warlock.GetSpellAuraHolder(ARMORS[i], warlock.GetObjectGuid()))
+            if (SpellAuraHolder* armor = warlock.Auras().GetSpellAuraHolder(ARMORS[i], warlock.GetObjectGuid()))
             {
                 AuraHandle(*armor).SetAmount(OVERRIDE_EFFECT, spell);
                 return;

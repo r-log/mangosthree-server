@@ -34,6 +34,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <list>
 
@@ -67,7 +68,7 @@ namespace
     /// Insight's buff, the carrier is put on with the buff's healing percent, and every tick's heal takes it.
     SpellHandlerOutcome<void> HealingRainLaunch(LaunchContext& ctx)
     {
-        ctx.caster.RemoveAurasByCasterSpell(FOCUSED_INSIGHT_RAIN, ctx.caster.GetObjectGuid());
+        ctx.caster.Auras().RemoveAurasByCasterSpell(FOCUSED_INSIGHT_RAIN, ctx.caster.GetObjectGuid());
         int32 const percent = Shaman::FocusedInsightRainPercent(ctx.caster);
         if (percent > 0)
         {
@@ -114,7 +115,7 @@ namespace
             }
             ++allies;
         }
-        if (SpellAuraHolder* holder = ctx.caster.GetSpellAuraHolder(HEALING_RAIN, ctx.caster.GetObjectGuid()))
+        if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(HEALING_RAIN, ctx.caster.GetObjectGuid()))
         {
             AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1) = allies;
         }
@@ -143,7 +144,7 @@ uint32 Shaman::RegisterHealingRain(SpellHandlerRegistry& registry)
 float Shaman::HealingRainHolderShare(Unit& caster, int32 cap)
 {
     int32 allies = 1;
-    if (SpellAuraHolder* holder = caster.GetSpellAuraHolder(HEALING_RAIN, caster.GetObjectGuid()))
+    if (SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(HEALING_RAIN, caster.GetObjectGuid()))
     {
         int32 const written = AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1);
         if (written > 0)

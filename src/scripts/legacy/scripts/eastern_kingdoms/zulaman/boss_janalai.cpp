@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "zulaman.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -322,7 +323,7 @@ struct boss_janalai : public CreatureScript
             {
                 if (m_uiBombAuraTimer <= uiDiff)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_FIRE_BOMB_CHANNEL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_FIRE_BOMB_CHANNEL);
                     m_uiBombAuraTimer = 0;
                     m_uiExplodeTimer = 5000;
                 }

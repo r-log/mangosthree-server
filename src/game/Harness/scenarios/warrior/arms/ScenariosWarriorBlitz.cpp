@@ -154,14 +154,14 @@ namespace Harness
                     for (uint32 i = (k - 1) * 3; i < (k - 1) * 3 + 3; ++i)
                     {
                         Creature* const member = Get(st.targets[i]);
-                        stunned += member && member->HasAura(kChargeStun) ? 1 : 0;
+                        stunned += member && member->Auras().HasAura(kChargeStun) ? 1 : 0;
                     }
                     reads["stunned"] = stunned;
                     return;
                 }
                 if (k == 1)
                 {
-                    p->RemoveAurasDueToSpell(kBlitzRank2);
+                    p->Auras().RemoveAurasDueToSpell(kBlitzRank2);
                 }
                 else if (k == 2)
                 {
@@ -169,7 +169,7 @@ namespace Harness
                 }
                 else
                 {
-                    p->RemoveAurasDueToSpell(kBlitzRank1);
+                    p->Auras().RemoveAurasDueToSpell(kBlitzRank1);
                     PutAura(p, kBlitzRank2, p);
                 }
                 m_rec.Note("Blitz: rank 1 " + HolderOf(p, kBlitzRank1) + ", rank 2 " + HolderOf(p, kBlitzRank2));

@@ -227,7 +227,7 @@ namespace Harness
                     case kHexReadStep:
                         ReadHex(*camel, reads);
                         reads["cast"] = int64(CastAsHandler(p, kHex, camel, uint8(k + 1)));
-                        camel->RemoveAurasDueToSpell(kHex);
+                        camel->Auras().RemoveAurasDueToSpell(kHex);
                         m_rec.Note("Hex read, cast again with its cooldown running, taken off the Camel");
                         break;
                     case kBindCamelStep:
@@ -253,10 +253,10 @@ namespace Harness
                         break;
                     case kHeroismReadStep:
                         ReadHeroism(*p, a, reads);
-                        p->RemoveAurasDueToSpell(kHeroism);
+                        p->Auras().RemoveAurasDueToSpell(kHeroism);
                         if (a)
                         {
-                            a->RemoveAurasDueToSpell(kHeroism);
+                            a->Auras().RemoveAurasDueToSpell(kHeroism);
                         }
                         p->RemoveSpellCooldown(kHeroism, true);
                         reads["cast"] = int64(CastAsHandler(p, kHeroism, p, uint8(k + 1)));
@@ -272,7 +272,7 @@ namespace Harness
                         PutBack(*p);
                         if (k == kGlyphCastStep)
                         {
-                            p->RemoveAurasDueToSpell(kGrace);
+                            p->Auras().RemoveAurasDueToSpell(kGrace);
                             PutAura(p, kUnleashedGlyph, p);
                         }
                         reads["graceHeld"] = Holds(p, kGrace);
@@ -292,7 +292,7 @@ namespace Harness
                         break;
                     case kGlyphOffStep:
                         PutBack(*p);
-                        p->RemoveAurasDueToSpell(kUnleashedGlyph);
+                        p->Auras().RemoveAurasDueToSpell(kUnleashedGlyph);
                         break;
                     case kWalkingStep:
                         reads["reagent"] = p->GetInventoryMgr().HasItemCount(kFishOil, 1) ? 1 : 0;
@@ -303,7 +303,7 @@ namespace Harness
                         reads["max"] = AuraMax(*p, kWaterWalking);
                         reads["effect"] = AuraName(*p, kWaterWalking);
                         reads["reagent"] = p->GetInventoryMgr().HasItemCount(kFishOil, 1) ? 1 : 0;
-                        p->RemoveAurasDueToSpell(kWaterWalking);
+                        p->Auras().RemoveAurasDueToSpell(kWaterWalking);
                         reads["cast"] = int64(CastAsClient(p, kWaterWalking, p, uint8(k + 1)));
                         break;
                     case kWalkingGlyphStep:
@@ -315,8 +315,8 @@ namespace Harness
                     case kWalkingEndStep:
                         reads["holds"] = Holds(p, kWaterWalking);
                         reads["reagent"] = p->GetInventoryMgr().HasItemCount(kFishOil, 1) ? 1 : 0;
-                        p->RemoveAurasDueToSpell(kWaterWalking);
-                        p->RemoveAurasDueToSpell(kWalkingGlyph);
+                        p->Auras().RemoveAurasDueToSpell(kWaterWalking);
+                        p->Auras().RemoveAurasDueToSpell(kWalkingGlyph);
                         break;
                     case kBreathingStep:
                         reads["reagent"] = p->GetInventoryMgr().HasItemCount(kFishScales, 1) ? 1 : 0;
@@ -327,7 +327,7 @@ namespace Harness
                         reads["max"] = AuraMax(*p, kWaterBreathing);
                         reads["effect"] = AuraName(*p, kWaterBreathing);
                         reads["reagent"] = p->GetInventoryMgr().HasItemCount(kFishScales, 1) ? 1 : 0;
-                        p->RemoveAurasDueToSpell(kWaterBreathing);
+                        p->Auras().RemoveAurasDueToSpell(kWaterBreathing);
                         reads["cast"] = int64(CastAsClient(p, kWaterBreathing, p, uint8(k + 1)));
                         break;
                     case kBreathingGlyphStep:
@@ -339,8 +339,8 @@ namespace Harness
                     case kBreathingEndStep:
                         reads["holds"] = Holds(p, kWaterBreathing);
                         reads["reagent"] = p->GetInventoryMgr().HasItemCount(kFishScales, 1) ? 1 : 0;
-                        p->RemoveAurasDueToSpell(kWaterBreathing);
-                        p->RemoveAurasDueToSpell(kBreathingGlyph);
+                        p->Auras().RemoveAurasDueToSpell(kWaterBreathing);
+                        p->Auras().RemoveAurasDueToSpell(kBreathingGlyph);
                         break;
                     case kFocusCastStep:
                     case kNoFocusCastStep:
@@ -362,7 +362,7 @@ namespace Harness
                         break;
                     case kRebornNoneStep:
                         p->DestroyItemCount(kAnkh, 100, true);
-                        p->RemoveAurasDueToSpell(kRenewedLifeGlyph);
+                        p->Auras().RemoveAurasDueToSpell(kRenewedLifeGlyph);
                         reads["ankh"] = p->GetInventoryMgr().HasItemCount(kAnkh, 1) ? 1 : 0;
                         reads["spell"] = int64(p->GetResurrectionSpellId());
                         m_rec.Note("the Ankh taken from his bags, the glyph off: his resurrection spell " + std::to_string(reads["spell"]));
@@ -512,14 +512,14 @@ namespace Harness
             /// The maximum duration of `unit`'s holder of `spell`; -1 for none.
             static int64 AuraMax(Unit& unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit.GetSpellAuraHolder(spell);
+                SpellAuraHolder* holder = unit.Auras().GetSpellAuraHolder(spell);
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
             /// The aura type of effect 0 of `unit`'s holder of `spell`; -1 for none.
             static int64 AuraName(Unit& unit, uint32 spell)
             {
-                Aura const* aura = unit.GetAura(spell, EFFECT_INDEX_0);
+                Aura const* aura = unit.Auras().GetAura(spell, EFFECT_INDEX_0);
                 return aura ? int64(aura->GetModifier()->m_auraname) : -1;
             }
 
@@ -611,7 +611,7 @@ namespace Harness
             {
                 if (k == kNoFocusCastStep)
                 {
-                    p.RemoveAurasDueToSpell(kAncestralFocus);
+                    p.Auras().RemoveAurasDueToSpell(kAncestralFocus);
                 }
                 reads["focusHeld"] = Holds(&p, kAncestralFocus);
                 reads["cast"] = int64(CastAsHandler(&p, kLightningBolt, &camel, uint8(k + 1)));
@@ -624,10 +624,10 @@ namespace Harness
                 reads["holds"] = Holds(&camel, kHex);
                 reads["max"] = AuraMax(camel, kHex);
                 reads["transform"] = AuraName(camel, kHex);
-                Aura const* second = camel.GetAura(kHex, EFFECT_INDEX_1);
+                Aura const* second = camel.Auras().GetAura(kHex, EFFECT_INDEX_1);
                 reads["silence"] = second ? int64(second->GetModifier()->m_auraname) : -1;
                 reads["display"] = int64(camel.GetDisplayId());
-                Aura const* first = camel.GetAura(kHex, EFFECT_INDEX_0);
+                Aura const* first = camel.Auras().GetAura(kHex, EFFECT_INDEX_0);
                 reads["misc"] = first ? int64(first->GetModifier()->m_miscvalue) : -1;
                 // the transform names a creature entry; the engine gives the Camel one of that creature's models
                 CreatureInfo const* frog = ObjectMgr::GetCreatureTemplate(kHexCreature);

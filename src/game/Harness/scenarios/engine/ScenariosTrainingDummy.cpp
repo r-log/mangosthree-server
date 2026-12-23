@@ -137,7 +137,7 @@ namespace Harness
                     {
                         Creature* unit = Get(st.targets[i]);
                         std::string const n = U(uint32(i));
-                        reads["held" + n] = unit && unit->HasAura(kDragonsBreath) ? 1 : 0;
+                        reads["held" + n] = unit && unit->Auras().HasAura(kDragonsBreath) ? 1 : 0;
                         if (atRead)
                         {
                             reads["rooted" + n] = unit && unit->IsRooted() ? 1 : 0;
@@ -162,7 +162,7 @@ namespace Harness
                 {
                     Creature* dummy = st.targets.empty() ? NULL : Get(st.targets[0]);
                     reads["evading"] = dummy && dummy->IsInEvadeMode() ? 1 : 0;
-                    reads["addon"] = dummy && dummy->HasAura(kAddonAura) ? 1 : 0;
+                    reads["addon"] = dummy && dummy->Auras().HasAura(kAddonAura) ? 1 : 0;
                     m_rec.Note(U(kEvadeMs) + " ms after the evade: evading " + Shown(reads["evading"]) + ", its " + U(kAddonAura) + " " +
                                HolderOf(dummy, kAddonAura) + "; " + Places(st));
                 }

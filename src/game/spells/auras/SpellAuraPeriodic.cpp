@@ -257,7 +257,7 @@ void Aura::HandlePeriodicHeal(bool apply, bool /*Real*/)
 
         // Rejuvenation
         if (GetSpellProto()->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000010)))
-            if (caster->HasAura(64760))                     // Item - Druid T8 Restoration 4P Bonus
+            if (caster->Auras().HasAura(64760))                     // Item - Druid T8 Restoration 4P Bonus
             {
                 caster->CastCustomSpell(target, 64801, &m_modifier.m_amount, NULL, NULL, true, NULL);
             }
@@ -328,8 +328,8 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
                     uint8 cp = casterPlayer->GetComboPoints();
 
                     // Idol of Feral Shadows. Cant be handled as SpellMod in SpellAura:Dummy due its dependency from CPs
-                    Unit::AuraList const& dummyAuras = caster->GetAurasByType(SPELL_AURA_DUMMY);
-                    for (Unit::AuraList::const_iterator itr = dummyAuras.begin(); itr != dummyAuras.end(); ++itr)
+                    UnitAuras::AuraList const& dummyAuras = caster->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                    for (UnitAuras::AuraList::const_iterator itr = dummyAuras.begin(); itr != dummyAuras.end(); ++itr)
                     {
                         if ((*itr)->GetId() == 34241)
                         {
@@ -507,7 +507,7 @@ void Aura::HandlePeriodicHealthFunnel(bool apply, bool /*Real*/)
 void Aura::HandleAuraModResistanceExclusive(bool apply, bool /*Real*/)
 {
     Unit* const target = GetTarget();
-    Unit::AuraList const& exclusive = target->GetAurasByType(SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE);
+    UnitAuras::AuraList const& exclusive = target->Auras().GetAurasByType(SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE);
     for (int8 x = SPELL_SCHOOL_NORMAL; x < MAX_SPELL_SCHOOL; ++x)
     {
         if (!(m_modifier.m_miscvalue & int32(1 << x)))
@@ -517,7 +517,7 @@ void Aura::HandleAuraModResistanceExclusive(bool apply, bool /*Real*/)
 
         // the amounts the unit's other effects of this school hold
         std::vector<int32> others;
-        for (Unit::AuraList::const_iterator itr = exclusive.begin(); itr != exclusive.end(); ++itr)
+        for (UnitAuras::AuraList::const_iterator itr = exclusive.begin(); itr != exclusive.end(); ++itr)
         {
             if (*itr != this && ((*itr)->GetModifier()->m_miscvalue & int32(1 << x)))
             {
@@ -1702,8 +1702,8 @@ void Aura::HandleNoReagentUseAura(bool /*Apply*/, bool Real)
     }
 
     ClassFamilyMask mask;
-    Unit::AuraList const& noReagent = target->GetAurasByType(SPELL_AURA_NO_REAGENT_USE);
-    for (Unit::AuraList::const_iterator i = noReagent.begin(); i !=  noReagent.end(); ++i)
+    UnitAuras::AuraList const& noReagent = target->Auras().GetAurasByType(SPELL_AURA_NO_REAGENT_USE);
+    for (UnitAuras::AuraList::const_iterator i = noReagent.begin(); i !=  noReagent.end(); ++i)
     {
         mask |= (*i)->GetAuraSpellClassMask();
     }

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ulduar.h"
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -302,8 +303,8 @@ struct boss_brundir : public CreatureScript
                         m_creature->GetMotionMaster()->MoveChase(m_creature->getVictim());
                     }
 
-                    m_creature->RemoveAurasDueToSpell(SPELL_TENDRILS_VISUAL);
-                    m_creature->RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_LIGHTNING_TENDRILS : SPELL_LIGHTNING_TENDRILS_H);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_TENDRILS_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(m_bIsRegularMode ? SPELL_LIGHTNING_TENDRILS : SPELL_LIGHTNING_TENDRILS_H);
                     break;
             }
         }

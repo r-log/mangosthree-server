@@ -28,6 +28,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -35,7 +36,7 @@ namespace
     /// waits for the cooldown Intercept started; a caster without the talent casts nothing.
     SpellHandlerOutcome<void> InterceptAfterCast(AfterCastContext& ctx)
     {
-        if (ctx.caster.HasAura(Warrior::JUGGERNAUT))
+        if (ctx.caster.Auras().HasAura(Warrior::JUGGERNAUT))
         {
             ctx.CastTriggered(ctx.caster, Warrior::INTERCEPT_CHARGE_COOLDOWN);
         }

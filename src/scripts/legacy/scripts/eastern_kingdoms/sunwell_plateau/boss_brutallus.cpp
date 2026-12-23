@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -287,9 +288,9 @@ struct boss_brutallus : public CreatureScript
                 pTarget->SetHealth(0);
                 pTarget->StopMoving();
                 pTarget->ClearComboPointHolders();
-                pTarget->RemoveAllAurasOnDeath();
-                pTarget->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-                pTarget->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+                pTarget->Auras().RemoveAllAurasOnDeath();
+                pTarget->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+                pTarget->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
                 pTarget->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
                 pTarget->ClearAllReactives();
                 pTarget->GetMotionMaster()->Clear();
@@ -365,7 +366,7 @@ struct boss_brutallus : public CreatureScript
                     DoCastSpellIfCan(m_creature, SPELL_FLAME_RING, CAST_TRIGGERED);
                     break;
                 case YELL_INTRO_BREAK_ICE:
-                    m_creature->RemoveAurasDueToSpell(SPELL_FLAME_RING);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_FLAME_RING);
                     break;
                 case SPELL_FEL_FIREBALL:
                     // Spell has script target Madrigosa
@@ -383,7 +384,7 @@ struct boss_brutallus : public CreatureScript
                     {
                         pMadrigosa->CastSpell(m_creature, SPELL_ENCAPSULATE, true);
                         // Need to remove the fire aura after 4 sec so Madrigosa won't die so soon
-                        pMadrigosa->RemoveAurasDueToSpell(SPELL_FEL_FIREBALL);
+                        pMadrigosa->Auras().RemoveAurasDueToSpell(SPELL_FEL_FIREBALL);
                     }
                     break;
                 case YELL_INTRO_CHARGE:

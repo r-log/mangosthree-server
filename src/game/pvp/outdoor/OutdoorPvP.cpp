@@ -33,6 +33,7 @@
 #include "maps/Map.h"
 #include "social/Group.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 
 void ZonePlayerSet::Insert(ObjectGuid guid, bool isMainZone)
 {
@@ -204,7 +205,7 @@ void OutdoorPvP::BuffTeam(Team team, uint32 spellId, bool remove /*= false*/)
         {
             if (remove)
             {
-                player->RemoveAurasDueToSpell(spellId);
+                player->Auras().RemoveAurasDueToSpell(spellId);
             }
             else
             {

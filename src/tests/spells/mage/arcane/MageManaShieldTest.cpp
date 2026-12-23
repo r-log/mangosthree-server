@@ -74,9 +74,9 @@ TEST(MageScripts_IncantersAbsorptionKnocksBackOnlyWhenDamageBreaksAManaShield)
     CHECK(registry.Dispatch<AuraRemoveHook>(1463, noTalent).IsContinue());
     HolderStorage talentStorage;
     mage.HoldAura(44395, EmptyHolder(talentStorage));
-    CHECK(mage.HasAura(44395));
+    CHECK(mage.Auras().HasAura(44395));
     AuraRemoveContext broken(mage, &mage, SpellRow(row, 1463), AuraHandle(holder), AURA_REMOVE_BY_SHIELD_BREAK);
     CHECK(registry.Dispatch<AuraRemoveHook>(1463, broken).IsContinue());
     CHECK(sSpellStore.LookupEntry(86261) == NULL);
-    CHECK(!mage.HasAura(86261));
+    CHECK(!mage.Auras().HasAura(86261));
 }

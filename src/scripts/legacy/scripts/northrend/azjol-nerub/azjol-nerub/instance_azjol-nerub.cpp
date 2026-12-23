@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "azjol-nerub.h"
+#include "entities/unit/UnitAuras.h"
 
 static const uint32 aWatchers[] = { NPC_GASHRA, NPC_NARJIL, NPC_SILTHIK };
 
@@ -366,7 +367,7 @@ struct is_azjol_nerub : public InstanceScript
                 {
                     if (Creature* pTrigger = instance->GetCreature(*itr))
                     {
-                        pTrigger->RemoveAllAurasOnEvade();
+                        pTrigger->Auras().RemoveAllAurasOnEvade();
                     }
                 }
             }

@@ -142,7 +142,7 @@ namespace Harness
             {
                 return;
             }
-            const bool under = target->HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT);
+            const bool under = target->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT);
             st.seen[k].reads["under35"] = under ? 1 : 0;
             m_rec.Note("the Camel's health " + U(target->GetHealth()) + " of " + U(target->GetMaxHealth()) +
                        (under ? ", under 35%" : ", not under 35%"));
@@ -206,7 +206,7 @@ namespace Harness
             int32 spellPower = 0;
             if (Player* p = sPlayerRegistry.Find(st.player))
             {
-                if (Aura const* moltenFury = p->GetAura(kMoltenFury3, EFFECT_INDEX_0))
+                if (Aura const* moltenFury = p->Auras().GetAura(kMoltenFury3, EFFECT_INDEX_0))
                 {
                     amount = moltenFury->GetModifier()->m_amount;
                 }
@@ -347,7 +347,7 @@ namespace Harness
             int32 amount = 0;
             if (Player* p = sPlayerRegistry.Find(st.player))
             {
-                if (Aura const* moltenFury = p->GetAura(kMoltenFury3, EFFECT_INDEX_0))
+                if (Aura const* moltenFury = p->Auras().GetAura(kMoltenFury3, EFFECT_INDEX_0))
                 {
                     amount = moltenFury->GetModifier()->m_amount;
                 }

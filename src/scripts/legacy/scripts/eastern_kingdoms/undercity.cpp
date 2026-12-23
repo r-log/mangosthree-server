@@ -42,6 +42,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_lady_sylvanas_windrunner
@@ -127,7 +128,7 @@ struct npc_lady_sylvanas_windrunner : public CreatureScript
 
                     m_uiLamentEventTimer = 2000;
 
-                    if (!m_creature->HasAura(SPELL_SYLVANAS_CAST))
+                    if (!m_creature->Auras().HasAura(SPELL_SYLVANAS_CAST))
                     {
                         DoScriptText(SAY_LAMENT_END, m_creature);
                         DoScriptText(EMOTE_LAMENT_END, m_creature);

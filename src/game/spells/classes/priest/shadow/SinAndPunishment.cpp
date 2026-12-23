@@ -32,6 +32,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -138,11 +139,11 @@ uint32 Priest::RegisterSinAndPunishment(SpellHandlerRegistry& registry)
 
 uint32 Priest::SinAndPunishmentRank(Unit const& priest)
 {
-    if (priest.HasAura(SIN_AND_PUNISHMENT_RANK_2))
+    if (priest.Auras().HasAura(SIN_AND_PUNISHMENT_RANK_2))
     {
         return SIN_AND_PUNISHMENT_RANK_2;
     }
-    return priest.HasAura(SIN_AND_PUNISHMENT_RANK_1) ? SIN_AND_PUNISHMENT_RANK_1 : 0;
+    return priest.Auras().HasAura(SIN_AND_PUNISHMENT_RANK_1) ? SIN_AND_PUNISHMENT_RANK_1 : 0;
 }
 
 int32 Priest::SinAndPunishmentChance(uint32 rank)

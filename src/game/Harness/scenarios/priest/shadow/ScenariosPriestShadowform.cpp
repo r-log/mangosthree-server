@@ -115,14 +115,14 @@ namespace Harness
                 if (!atRead && k == kGlyphStep)
                 {
                     PutAura(p, kGlyphOfShadow, p);
-                    reads["glyph"] = p->HasAura(kGlyphOfShadow) ? 1 : 0;
+                    reads["glyph"] = p->Auras().HasAura(kGlyphOfShadow) ? 1 : 0;
                     m_rec.Note("his " + U(kGlyphOfShadow) + " put on him as the GM aura command puts it: " + Shown(reads["glyph"]));
                 }
                 else if (atRead && (k == kFirst || k == kCancel || k == kSecond))
                 {
-                    reads["form"] = p->HasAura(kShadowform) ? 1 : 0;
-                    reads["look"] = p->HasAura(kLook) ? 1 : 0;
-                    reads["glyphLook"] = p->HasAura(kGlyphedLook) ? 1 : 0;
+                    reads["form"] = p->Auras().HasAura(kShadowform) ? 1 : 0;
+                    reads["look"] = p->Auras().HasAura(kLook) ? 1 : 0;
+                    reads["glyphLook"] = p->Auras().HasAura(kGlyphedLook) ? 1 : 0;
                     m_rec.Note("his Shadowform " + Shown(reads["form"]) + ", " + U(kLook) + " " + Shown(reads["look"]) + ", " +
                                U(kGlyphedLook) + " " + Shown(reads["glyphLook"]));
                 }

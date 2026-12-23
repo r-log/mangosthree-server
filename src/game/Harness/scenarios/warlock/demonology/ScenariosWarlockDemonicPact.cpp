@@ -102,7 +102,7 @@ namespace Harness
                     friendPlayer->InitStatsForLevel(true);
                     friendPlayer->SetGroup(m_group.get(), 0);
                 }
-                m_rec.Note("Demonic Pact (" + U(kDemonicPact) + ") put on him by call: " + (p.HasAura(kDemonicPact) ? "held" : "not held") +
+                m_rec.Note("Demonic Pact (" + U(kDemonicPact) + ") put on him by call: " + (p.Auras().HasAura(kDemonicPact) ? "held" : "not held") +
                            "; the friend, a level " + U(kFriendLevel) + " mage, " + (m_friend ? "spawned" : "was not spawned") + " in his group");
             }
 
@@ -133,7 +133,7 @@ namespace Harness
                 reads["onDemon"] = Holds(demon, kDemonicPactAura);
                 reads["onHim"] = Holds(p, kDemonicPactAura);
                 reads["onFriend"] = Holds(friendPlayer, kDemonicPactAura);
-                Aura const* aura = friendPlayer ? friendPlayer->GetAura(kDemonicPactAura, EFFECT_INDEX_0) : NULL;
+                Aura const* aura = friendPlayer ? friendPlayer->Auras().GetAura(kDemonicPactAura, EFFECT_INDEX_0) : NULL;
                 reads["friendType"] = aura ? int64(aura->GetModifier()->m_auraname) : 0;
                 reads["friendAmount"] = aura ? int64(aura->GetModifier()->m_amount) : 0;
                 m_rec.Note("53646 held by the Voidwalker " + std::to_string(reads["onDemon"]) + ", by him " + std::to_string(reads["onHim"]) +
@@ -141,7 +141,7 @@ namespace Harness
                            ", amount " + std::to_string(reads["friendAmount"]));
                 // The talent's own third effect alone: the sum over every MOD_DAMAGE_PERCENT_DONE of misc 36 also holds Demonic
                 // Knowledge's (84740, +15 on Fire and Shadow, the Demonology passive), which read 17 in the box run.
-                Aura const* ownAura = p->GetAura(kDemonicPact, EFFECT_INDEX_2);
+                Aura const* ownAura = p->Auras().GetAura(kDemonicPact, EFFECT_INDEX_2);
                 reads["own"] = ownAura && ownAura->GetModifier()->m_auraname == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE && ownAura->GetModifier()->m_miscvalue == int32(kOwnMask)
                                    ? int64(ownAura->GetModifier()->m_amount) : -1;
                 m_rec.Note("his own damage done percent from the talent (47236's third effect, aura 79, misc 36): " + std::to_string(reads["own"]));
@@ -281,7 +281,7 @@ namespace Harness
                     return;
                 }
                 reads["ran"] = 1;
-                reads["total"] = int64(p->GetTotalAuraModifier(AuraType(kSpellPowerPct)));
+                reads["total"] = int64(p->Auras().GetTotalAuraModifier(AuraType(kSpellPowerPct)));
                 reads["power"] = int64(p->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW));
                 reads["pact"] = Holds(p, kPact);
                 reads["wrath"] = Holds(p, kWrath);
@@ -298,14 +298,14 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kPact);
-                    p->RemoveAurasDueToSpell(kWrath);
+                    p->Auras().RemoveAurasDueToSpell(kPact);
+                    p->Auras().RemoveAurasDueToSpell(kWrath);
                     PutAura(p, kFlame, p);
                 }
                 else
                 {
-                    p->RemoveAurasDueToSpell(kPact);
-                    p->RemoveAurasDueToSpell(kFlame);
+                    p->Auras().RemoveAurasDueToSpell(kPact);
+                    p->Auras().RemoveAurasDueToSpell(kFlame);
                 }
             }
 

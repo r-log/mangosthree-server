@@ -90,5 +90,5 @@ TEST(ShamanFeedback_ACasterWithNoRankCutsNothingAndTheRowGoesOn)
         AfterCastContext ctx(shaman, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(spellId, ctx).IsContinue());
     }
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

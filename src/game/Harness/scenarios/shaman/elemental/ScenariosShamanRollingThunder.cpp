@@ -175,7 +175,7 @@ namespace Harness
                 PutPrecision(*p);
                 if (k == kShieldStep || k == kShieldDStep)
                 {
-                    p->RemoveAurasDueToSpell(kLightningShieldAura);
+                    p->Auras().RemoveAurasDueToSpell(kLightningShieldAura);
                     p->CastSpell(p, kLightningShieldAura, true);
                     reads["charges"] = ElementalChargesOf(p, kLightningShieldAura);
                     m_rec.Note("Lightning Shield cast at himself, triggered: " + std::to_string(reads["charges"]) + " charges");
@@ -184,14 +184,14 @@ namespace Harness
                 if (k == kOffStep)
                 {
                     reads["held"] = Holds(p, kLightningShieldAura);
-                    p->RemoveAurasDueToSpell(kLightningShieldAura);
+                    p->Auras().RemoveAurasDueToSpell(kLightningShieldAura);
                     reads["off"] = Holds(p, kLightningShieldAura) ? 0 : 1;
                     m_rec.Note(std::string("Lightning Shield ") + (reads["held"] ? "was on him and is taken off" : "was not on him"));
                     return;
                 }
                 if (k == kStageStep)
                 {
-                    p->RemoveAurasDueToSpell(kLightningShieldAura);
+                    p->Auras().RemoveAurasDueToSpell(kLightningShieldAura);
                     p->CastSpell(p, kLightningShieldAura, true);
                     StageElementalMastery(*p, kMasteryRatingStaged);
                     reads["charges"] = ElementalChargesOf(p, kLightningShieldAura);

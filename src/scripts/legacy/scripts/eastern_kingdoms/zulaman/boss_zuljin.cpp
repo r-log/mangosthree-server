@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "zulaman.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -363,7 +364,7 @@ struct boss_zuljin : public CreatureScript
                 // Despawn vortexes and remvoe the energy storm after eagle phase is complete
                 if (m_uiPhase == PHASE_EAGLE)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_ENERGY_STORM);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_ENERGY_STORM);
                     DoDespawnVortexes();
                 }
 
@@ -373,9 +374,9 @@ struct boss_zuljin : public CreatureScript
                 // don't do this after troll phase
                 if (m_uiPhase != PHASE_TROLL)
                 {
-                    if (m_creature->HasAura(aZuljinPhases[m_uiPhase].uiSpiritSpellId))
+                    if (m_creature->Auras().HasAura(aZuljinPhases[m_uiPhase].uiSpiritSpellId))
                     {
-                        m_creature->RemoveAurasDueToSpell(aZuljinPhases[m_uiPhase].uiSpiritSpellId);
+                        m_creature->Auras().RemoveAurasDueToSpell(aZuljinPhases[m_uiPhase].uiSpiritSpellId);
                     }
 
                     // drain spirit

@@ -129,10 +129,10 @@ namespace Harness
                 int64 held = 0;
                 for (uint32 i = 0; i < kSealCount; ++i)
                 {
-                    held |= p->HasAura(kSeals[i]) ? (int64(1) << i) : 0;
+                    held |= p->Auras().HasAura(kSeals[i]) ? (int64(1) << i) : 0;
                 }
                 reads["held"] = held;
-                reads["state"] = p->HasAuraState(AURA_STATE_JUDGEMENT) ? 1 : 0;
+                reads["state"] = p->Auras().HasAuraState(AURA_STATE_JUDGEMENT) ? 1 : 0;
                 ReadyCast(*p, kJudgement);
                 ArmSealRolls(*p);
                 reads["cast"] = int64(CastAsHandler(p, kJudgement, camel, uint8(k + 1)));

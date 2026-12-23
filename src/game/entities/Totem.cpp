@@ -35,6 +35,7 @@
 #include "ai/CreatureAI.h"
 #include "maps/InstanceData.h"
 #include "ObjectLookup.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Initializes a totem creature instance.
@@ -187,18 +188,18 @@ void Totem::Summon(Unit* owner)
 void Totem::UnSummon()
 {
     CombatStop();
-    RemoveAurasDueToSpell(GetSpell());
+    Auras().RemoveAurasDueToSpell(GetSpell());
 
     if (Unit* owner = GetOwner())
     {
         owner->_RemoveTotem(this);
-        owner->RemoveAurasByCasterSpell(GetSpell(), GetObjectGuid());
+        owner->Auras().RemoveAurasByCasterSpell(GetSpell(), GetObjectGuid());
         uint32 const secondSpell = CastsSecondSpell(GetSecondSpell(), owner->GetTypeId() == TYPEID_PLAYER) ? GetSecondSpell() : 0;
         if (secondSpell)
         {
-            RemoveAurasDueToSpell(secondSpell);
+            Auras().RemoveAurasDueToSpell(secondSpell);
             // only this totem's copies: another shaman's totem may hold the same spell on them
-            owner->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
+            owner->Auras().RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
         }
 
         // remove aura all party members too
@@ -214,10 +215,10 @@ void Totem::UnSummon()
                     Player* Target = itr->getSource();
                     if (Target && pGroup->SameSubGroup(ownerPlayer, Target))
                     {
-                        Target->RemoveAurasByCasterSpell(GetSpell(), GetObjectGuid());
+                        Target->Auras().RemoveAurasByCasterSpell(GetSpell(), GetObjectGuid());
                         if (secondSpell)
                         {
-                            Target->RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
+                            Target->Auras().RemoveAurasByCasterSpell(secondSpell, GetObjectGuid());
                         }
                     }
                 }

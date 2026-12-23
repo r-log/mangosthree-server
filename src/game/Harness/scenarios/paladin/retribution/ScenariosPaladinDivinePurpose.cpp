@@ -410,7 +410,7 @@ namespace Harness
                 // nothing of the steps before stands on him, and no proc answer is left armed
                 for (uint32 spell : { kPurpose, kInquisition, kZealotry, kGreatFortitude })
                 {
-                    p.RemoveAurasDueToSpell(spell);
+                    p.Auras().RemoveAurasDueToSpell(spell);
                 }
                 DropForcedProcs();
                 std::vector<Creature*> camels;
@@ -421,7 +421,7 @@ namespace Harness
                 uint32 const pack = (k == kWrathStep || k == kStormStep) ? kCamels : 1;
                 reads["pack"] = int64(CamelPack(p, camels, pack, kReachYards));
                 camel.SetHealth(camel.GetMaxHealth());
-                camel.ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+                camel.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
                 NoArmor(camel);
                 reads["held"] = int64(HoldWeaponDamage(p));
                 reads["want"] = int64(int32(float(p.CalculateDamage(BASE_ATTACK, false)) *
@@ -440,7 +440,7 @@ namespace Harness
                         break;
                     case kHammerStep:
                         camel.SetHealth(camel.GetMaxHealth() / 10);
-                        camel.ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                        camel.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                         Cast(p, k, kHammerOfWrath, &camel, kProcLands, reads);
                         break;
                     case kVerdictStep:
@@ -470,7 +470,7 @@ namespace Harness
                         reads["before"] = int64(SetHolyPower(p, 1));
                         Cast(p, k, kInquisition, &p, kProcFails, reads);
                         {
-                            SpellAuraHolder const* holder = p.GetSpellAuraHolder(kInquisition);
+                            SpellAuraHolder const* holder = p.Auras().GetSpellAuraHolder(kInquisition);
                             reads["inq"] = holder ? 1 : 0;
                             reads["dur"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                         }
@@ -500,8 +500,8 @@ namespace Harness
                         reads["second"] = 0;
                         if (Spells::PaladinSpellsStack(kPurpose, kGreatFortitude))
                         {
-                            p.RemoveAurasDueToSpell(kPurpose);
-                            p.RemoveAurasDueToSpell(kGreatFortitude);
+                            p.Auras().RemoveAurasDueToSpell(kPurpose);
+                            p.Auras().RemoveAurasDueToSpell(kGreatFortitude);
                             PutAura(&p, kGreatFortitude, &p);
                             PutAura(&p, kPurpose, &p);
                             reads["second"] = Holds(&p, kPurpose) && Holds(&p, kGreatFortitude) ? 1 : 0;

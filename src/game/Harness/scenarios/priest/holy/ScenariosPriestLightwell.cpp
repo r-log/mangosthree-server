@@ -439,7 +439,7 @@ namespace Harness
                 reads["percent"] = lightwell ? int64(lightwell->CalculateSimpleValue(EFFECT_INDEX_1)) : kNone;
                 reads["chargesData"] = charges ? int64(charges->GetProcCharges()) : kNone;
                 reads["glyphData"] = glyph ? int64(glyph->CalculateSimpleValue(EFFECT_INDEX_0)) : kNone;
-                reads["glyph"] = p->HasAura(kGlyphOfLightwell) ? 1 : 0;
+                reads["glyph"] = p->Auras().HasAura(kGlyphOfLightwell) ? 1 : 0;
                 m_rec.Note(U(kLightwell) + ": " + Shown(reads["duration"]) + " ms, effect 1 " + Shown(reads["percent"]) +
                            "% of the maximum health of a hit that cancels the Renew; " + U(kCharges) + ": " +
                            Shown(reads["chargesData"]) + " proc charges; Glyph of Lightwell (" + U(kGlyphOfLightwell) +
@@ -525,7 +525,7 @@ namespace Harness
             /// The Lightwell's holder of 59907; NULL for none.
             static SpellAuraHolder* WellHolder(Creature* well)
             {
-                return well ? well->GetSpellAuraHolder(kCharges) : NULL;
+                return well ? well->Auras().GetSpellAuraHolder(kCharges) : NULL;
             }
 
             /// The charges of the Lightwell's 59907; kNone when it holds none.
@@ -605,7 +605,7 @@ namespace Harness
                 reads["charges"] = WellCharges(well);
                 reads["renew"] = RenewCaster(p, ally);
                 reads["renewCharges"] = RenewCharges(ally);
-                SpellAuraHolder* holder = ally->GetSpellAuraHolder(kRenew);
+                SpellAuraHolder* holder = ally->Auras().GetSpellAuraHolder(kRenew);
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 reads["base"] = aura ? int64(aura->GetTickAmountBeforeDone()) : kNone;
                 reads["amount"] = aura ? int64(aura->GetModifier()->m_amount) : kNone;
@@ -621,7 +621,7 @@ namespace Harness
             int64 Hit(Player* ally, Creature* camel, uint32 percent)
             {
                 const uint32 damage = uint32(uint64(ally->GetMaxHealth()) * percent / 100);
-                camel->ProcDamageAndSpell(ally, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                camel->Auras().ProcDamageAndSpell(ally, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                           PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT,
                                           damage, BASE_ATTACK, NULL, 0);
                 m_rec.Note("the Camel's normal melee hit of " + U(damage) + " (" + U(percent) + "% of the friend's " +
@@ -633,14 +633,14 @@ namespace Harness
             /// Whose the friend's 7001 is: 1 when his caster is the priest, 0 for another caster, kNone for none.
             static int64 RenewCaster(Player* p, Player* ally)
             {
-                SpellAuraHolder* holder = ally ? ally->GetSpellAuraHolder(kRenew) : NULL;
+                SpellAuraHolder* holder = ally ? ally->Auras().GetSpellAuraHolder(kRenew) : NULL;
                 return !holder ? kNone : holder->GetCasterGuid() == p->GetObjectGuid() ? 1 : 0;
             }
 
             /// The proc charges of the friend's 7001; kNone for none.
             static int64 RenewCharges(Player* ally)
             {
-                SpellAuraHolder* holder = ally ? ally->GetSpellAuraHolder(kRenew) : NULL;
+                SpellAuraHolder* holder = ally ? ally->Auras().GetSpellAuraHolder(kRenew) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : kNone;
             }
 
@@ -840,7 +840,7 @@ namespace Harness
             void ClickOnce(std::map<std::string, int64>& reads, Player* p, Player* ally)
             {
                 Creature* well = Well(p);
-                ally->RemoveAurasDueToSpell(kRenew);
+                ally->Auras().RemoveAurasDueToSpell(kRenew);
                 ally->SetHealth(ally->GetMaxHealth() / 2);
                 if (!well)
                 {

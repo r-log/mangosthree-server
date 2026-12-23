@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/shadow/PainAndSuffering.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -45,7 +46,7 @@ namespace
         }
         for (uint32 spellId : SHADOW_WORD_PAIN)
         {
-            if (SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(spellId, ctx.caster.GetObjectGuid()))
+            if (SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(spellId, ctx.caster.GetObjectGuid()))
             {
                 AuraHandle(*holder).ResetDuration();
                 return SpellHandlerOutcome<void>::Return();

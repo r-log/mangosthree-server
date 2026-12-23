@@ -30,6 +30,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstdint>
@@ -80,7 +81,7 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
 
-        float const holy = ctx.caster.GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
+        float const holy = ctx.caster.Auras().GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
                                                                         SPELL_SCHOOL_MASK_HOLY);
         int32 const basePoints[MAX_EFFECT_INDEX] =
         {

@@ -141,14 +141,14 @@ namespace Harness
                 {
                     reads["a"] = Holds(camel, kThunderClap);
                     reads["b"] = Holds(second, kThunderClap);
-                    Aura const* slow = camel->GetAura(kThunderClap, EFFECT_INDEX_1);
+                    Aura const* slow = camel->Auras().GetAura(kThunderClap, EFFECT_INDEX_1);
                     reads["slow"] = slow ? int64(slow->GetModifier()->m_amount) : 0;
                     reads["after"] = int64(camel->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK));
                     // the next cast starts from a clean pair of Camels
-                    camel->RemoveAurasDueToSpell(kThunderClap);
+                    camel->Auras().RemoveAurasDueToSpell(kThunderClap);
                     if (second)
                     {
-                        second->RemoveAurasDueToSpell(kThunderClap);
+                        second->Auras().RemoveAurasDueToSpell(kThunderClap);
                     }
                 }
                 if (k == 1)

@@ -399,7 +399,7 @@ void Object::CollectValuesUpdate(uint8 updatetype, UpdateMask* updateMask, Playe
         }
         else if (isType(TYPEMASK_UNIT))
         {
-            if (((Unit*)this)->HasAuraState(AURA_STATE_CONFLAGRATE))
+            if (((Unit*)this)->Auras().HasAuraState(AURA_STATE_CONFLAGRATE))
             {
                 IsPerCasterAuraState = true;
                 updateMask->SetBit(UNIT_FIELD_AURASTATE);
@@ -420,7 +420,7 @@ void Object::CollectValuesUpdate(uint8 updatetype, UpdateMask* updateMask, Playe
         }
         else if (isType(TYPEMASK_UNIT))
         {
-            if (((Unit*)this)->HasAuraState(AURA_STATE_CONFLAGRATE))
+            if (((Unit*)this)->Auras().HasAuraState(AURA_STATE_CONFLAGRATE))
             {
                 IsPerCasterAuraState = true;
                 updateMask->SetBit(UNIT_FIELD_AURASTATE);
@@ -477,7 +477,7 @@ void Object::CollectValuesUpdate(uint8 updatetype, UpdateMask* updateMask, Playe
                     if (IsPerCasterAuraState)
                     {
                         // IsPerCasterAuraState set if related pet caster aura state set already
-                        if (unit->HasAuraStateForCaster(AURA_STATE_CONFLAGRATE, target->GetObjectGuid()))
+                        if (unit->Auras().HasAuraStateForCaster(AURA_STATE_CONFLAGRATE, target->GetObjectGuid()))
                         {
                             out.values.push_back(m_uint32Values[index]);
                         }

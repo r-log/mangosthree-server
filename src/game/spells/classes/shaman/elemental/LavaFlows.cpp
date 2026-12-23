@@ -29,6 +29,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -60,9 +61,9 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Unit& shaman = *ctx.caster;
-        int32 const haste = Shaman::LavaFlowsHaste(shaman.GetSpellAuraHolder(LAVA_FLOWS_RANK_ONE) != NULL,
-                                                   shaman.GetSpellAuraHolder(LAVA_FLOWS_RANK_TWO) != NULL,
-                                                   shaman.GetSpellAuraHolder(LAVA_FLOWS_RANK_THREE) != NULL,
+        int32 const haste = Shaman::LavaFlowsHaste(shaman.Auras().GetSpellAuraHolder(LAVA_FLOWS_RANK_ONE) != NULL,
+                                                   shaman.Auras().GetSpellAuraHolder(LAVA_FLOWS_RANK_TWO) != NULL,
+                                                   shaman.Auras().GetSpellAuraHolder(LAVA_FLOWS_RANK_THREE) != NULL,
                                                    RankPoints(LAVA_FLOWS_RANK_ONE), RankPoints(LAVA_FLOWS_RANK_TWO),
                                                    RankPoints(LAVA_FLOWS_RANK_THREE));
         if (haste > 0)

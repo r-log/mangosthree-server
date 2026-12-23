@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "deadmines.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -245,7 +246,7 @@ struct boss_mr_smite : public CreatureScript
 
                             // will clear getVictim (m_attacking)
                             m_creature->AttackStop(true);
-                            m_creature->RemoveAurasDueToSpell(SPELL_NIBLE_REFLEXES);
+                            m_creature->Auras().RemoveAurasDueToSpell(SPELL_NIBLE_REFLEXES);
                         }
                         return;
                     }
@@ -261,7 +262,7 @@ struct boss_mr_smite : public CreatureScript
 
                             // will clear getVictim (m_attacking)
                             m_creature->AttackStop(true);
-                            m_creature->RemoveAurasDueToSpell(SPELL_THRASH);
+                            m_creature->Auras().RemoveAurasDueToSpell(SPELL_THRASH);
                         }
                         return;
                     }

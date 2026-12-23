@@ -47,6 +47,7 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/Creature.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 // Charters ID in item_template
 constexpr uint32 GUILD_CHARTER = 5863;
@@ -102,7 +103,7 @@ void PetitionHandlers::HandlePetitionBuy(WorldSession& session, WorldPacket& rec
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     if (!pCreature->IsTabardDesigner())

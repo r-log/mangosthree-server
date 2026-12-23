@@ -137,7 +137,7 @@ TEST(MageScripts_CombustionRunsOnTheDummyEffectHook)
     DummyEffectContext otherEffect(caster, &target, NULL, NULL, SpellRow(row, 11129), EFFECT_INDEX_1, value, ObjectGuid(),
                                    &target, word);
     CHECK(registry.Dispatch<DummyEffectHook>(11129, otherEffect).IsReturn());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     CHECK_EQ(value, int32(100));
 }
 

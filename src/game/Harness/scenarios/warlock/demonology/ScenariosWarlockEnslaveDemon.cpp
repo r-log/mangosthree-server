@@ -101,7 +101,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* demon) override

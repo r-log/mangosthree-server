@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -69,7 +70,7 @@ namespace
         {
             for (uint32 talent : IMPROVED_FEAR_RANKS)
             {
-                if (ctx.caster->HasAura(talent))
+                if (ctx.caster->Auras().HasAura(talent))
                 {
                     ctx.CastTriggered(ctx.target, Warlock::ImprovedFearNightmare(talent));
                     break;
@@ -101,7 +102,7 @@ uint32 Warlock::RegisterFear(SpellHandlerRegistry& registry)
 
 bool Warlock::HoldsGlyphOfFear(Unit const* unit)
 {
-    return unit && unit->HasAura(GLYPH_OF_FEAR);
+    return unit && unit->Auras().HasAura(GLYPH_OF_FEAR);
 }
 
 uint32 Warlock::FearGlyphCooldownMs(int32 seconds)

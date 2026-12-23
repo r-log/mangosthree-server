@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/totems/StoneclawTotem.h"
 #include "entities/Totem.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -73,7 +74,7 @@ namespace
                 ctx.CastTriggered(*totem, STONECLAW_ABSORB, shield);
             }
         }
-        if (SpellAuraHolder* glyph = owner->GetSpellAuraHolder(GLYPH_OF_STONECLAW_TOTEM))
+        if (SpellAuraHolder* glyph = owner->Auras().GetSpellAuraHolder(GLYPH_OF_STONECLAW_TOTEM))
         {
             int32 const glyphShield[MAX_EFFECT_INDEX] = { Shaman::StoneclawGlyphShield(ctx.value, AuraHandle(*glyph).Amount(EFFECT_INDEX_0)), 0, 0 };
             ctx.CastTriggered(*owner, STONECLAW_ABSORB, glyphShield);

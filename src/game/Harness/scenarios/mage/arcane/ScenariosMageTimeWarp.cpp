@@ -174,7 +174,7 @@ namespace Harness
                     }
                     for (uint32 spell : { kTimeWarp, kTemporalDisplacement, kSated, kExhaustion, kInsanity })
                     {
-                        unit->RemoveAurasDueToSpell(spell);
+                        unit->Auras().RemoveAurasDueToSpell(spell);
                     }
                 }
                 m_rec.Note("Time Warp and the four lockouts taken off him and his pet by call");
@@ -189,12 +189,12 @@ namespace Harness
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
             reads["self"] = Landed(p, haste);
-            reads["selfLockout"] = p->GetSpellAuraHolder(lockout) ? 1 : 0;
+            reads["selfLockout"] = p->Auras().GetSpellAuraHolder(lockout) ? 1 : 0;
             reads["selfLockoutLength"] = HolderDuration(p, lockout);
             if (pet)
             {
                 reads["pet"] = Landed(pet, haste);
-                reads["petLockout"] = pet->GetSpellAuraHolder(lockout) ? 1 : 0;
+                reads["petLockout"] = pet->Auras().GetSpellAuraHolder(lockout) ? 1 : 0;
                 reads["petLockoutLength"] = HolderDuration(pet, lockout);
             }
         }
@@ -265,7 +265,7 @@ namespace Harness
         /// as 0).
         static int64 Landed(Unit* unit, uint32 spell)
         {
-            SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+            SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
             return holder && holder->GetAuraMaxDuration() - holder->GetAuraDuration() < kFreshMs ? 1 : 0;
         }
 
@@ -276,7 +276,7 @@ namespace Harness
             std::string text;
             for (uint32 spell : { haste, lockout })
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(spell);
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(spell);
                 text += (text.empty() ? "" : ", ") + U(spell) + " " + HolderOf(unit, spell) +
                         (holder ? " (" + std::to_string(holder->GetAuraDuration()) + " of " +
                                   std::to_string(holder->GetAuraMaxDuration()) + " ms)"

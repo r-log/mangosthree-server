@@ -190,7 +190,7 @@ TEST(MageScripts_ASpellCountsItsTargetAsFrozenByTheStateOrByAFingersChargeForTwo
 
     // A frozen target: every spell counts it as frozen, with the charge or without, and so does a periodic effect.
     Freeze(victim);
-    CHECK(victim.IsFrozen());
+    CHECK(victim.Auras().IsFrozen());
     for (uint32 spellId : { kIceLance, kDeepFreeze, kDeepFreezeDamage, kFrostbolt, kFrostfireBoltSpell, 122u })
     {
         CHECK_EQ(int(Mage::CountsAsFrozen(fingers, victim, SpellRow(row, spellId), SPELL_DIRECT_DAMAGE, 0)),

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -356,7 +357,7 @@ struct npc_akama : public CreatureScript
                 m_pInstance->SetData(TYPE_SHADE, IN_PROGRESS);
             }
 
-            m_creature->RemoveAurasDueToSpell(SPELL_STEALTH);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_STEALTH);
             m_creature->RemoveFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
             m_creature->GetMotionMaster()->MovePoint(PHASE_CHANNEL, afAkamaWP[0].m_fX, afAkamaWP[0].m_fY, afAkamaWP[0].m_fZ);
         }

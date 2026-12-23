@@ -191,14 +191,14 @@ namespace Harness
                     if (k == 5)
                     {
                         // the Slaughter off him, so that a stack the next strike starts is seen
-                        p->RemoveAurasDueToSpell(kSlaughter);
+                        p->Auras().RemoveAurasDueToSpell(kSlaughter);
                     }
                     Arm(*p);
                 }
                 else if (k == 6)
                 {
                     reads["stacks"] = StacksOf(*p);
-                    camel->RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
+                    camel->Auras().RemoveAurasByCasterSpell(kRendBleed, p->GetObjectGuid());
                     m_rec.Note("after Heroic Strike: the Slaughter " + std::to_string(reads["stacks"]) + " stack(s); Rend off the first Camel: " +
                                HolderOf(camel, kRendBleed));
                     Arm(*p);
@@ -282,7 +282,7 @@ namespace Harness
             /// The stacks of the Slaughter he holds; 0 for none.
             static int64 StacksOf(Player& p)
             {
-                SpellAuraHolder* const holder = p.GetSpellAuraHolder(kSlaughter);
+                SpellAuraHolder* const holder = p.Auras().GetSpellAuraHolder(kSlaughter);
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 

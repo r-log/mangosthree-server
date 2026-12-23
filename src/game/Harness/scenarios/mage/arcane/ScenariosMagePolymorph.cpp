@@ -139,12 +139,12 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kRankOne) + (p.HasAura(kRankOne) ? " on him" : " not on him") + "; " + U(kRankTwo) +
-                       (p.HasAura(kRankTwo) ? " on him" : " not on him"));
+            m_rec.Note("his " + U(kRankOne) + (p.Auras().HasAura(kRankOne) ? " on him" : " not on him") + "; " + U(kRankTwo) +
+                       (p.Auras().HasAura(kRankTwo) ? " on him" : " not on him"));
         }
 
         std::vector<Step> Steps() const override
@@ -203,11 +203,11 @@ namespace Harness
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
             const std::string at = atRead ? "" : "act.";
-            SpellAuraHolder const* polymorph = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid());
-            SpellAuraHolder const* stunOne = target->GetSpellAuraHolder(kStunOne);
-            SpellAuraHolder const* stunTwo = target->GetSpellAuraHolder(kStunTwo);
+            SpellAuraHolder const* polymorph = target->Auras().GetSpellAuraHolder(kPolymorph, p->GetObjectGuid());
+            SpellAuraHolder const* stunOne = target->Auras().GetSpellAuraHolder(kStunOne);
+            SpellAuraHolder const* stunTwo = target->Auras().GetSpellAuraHolder(kStunTwo);
             SpellAuraHolder const* stun = stunTwo ? stunTwo : stunOne;
-            SpellAuraHolder const* marker = target->GetSpellAuraHolder(kMarker);
+            SpellAuraHolder const* marker = target->Auras().GetSpellAuraHolder(kMarker);
             reads[at + "polymorph"] = polymorph ? 1 : 0;
             reads[at + "stun"] = stun ? int64(stun->GetId()) : 0;
             reads[at + "stunMax"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
@@ -352,12 +352,12 @@ namespace Harness
             {
                 p->learnSpell(kRankTwo, false);
                 m_rec.Note("he learns " + U(kRankTwo) + (p->HasSpell(kRankTwo) ? " (known, " : " (unknown, ") +
-                           (p->HasAura(kRankTwo) ? "its aura on him); " : "no aura); ") + U(kRankOne) +
-                           (p->HasAura(kRankOne) ? " still on him" : " no longer on him"));
+                           (p->Auras().HasAura(kRankTwo) ? "its aura on him); " : "no aura); ") + U(kRankOne) +
+                           (p->Auras().HasAura(kRankOne) ? " still on him" : " no longer on him"));
             }
             else if (k == kExpireStep)
             {
-                SpellAuraHolder* polymorph = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid());
+                SpellAuraHolder* polymorph = target->Auras().GetSpellAuraHolder(kPolymorph, p->GetObjectGuid());
                 if (polymorph)
                 {
                     polymorph->SetAuraDuration(0);
@@ -420,11 +420,11 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kGlyph) + (p.HasAura(kGlyph) ? " on him" : " not on him"));
+            m_rec.Note("his " + U(kGlyph) + (p.Auras().HasAura(kGlyph) ? " on him" : " not on him"));
         }
 
         std::vector<Step> Steps() const override
@@ -476,21 +476,21 @@ namespace Harness
                 return;
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            const bool polymorph = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) != NULL;
-            const bool bomb = target->GetSpellAuraHolder(kLivingBomb, p->GetObjectGuid()) != NULL;
-            const bool blaze = other && target->GetSpellAuraHolder(kBlaze, other->GetObjectGuid()) != NULL;
+            const bool polymorph = target->Auras().GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) != NULL;
+            const bool bomb = target->Auras().GetSpellAuraHolder(kLivingBomb, p->GetObjectGuid()) != NULL;
+            const bool blaze = other && target->Auras().GetSpellAuraHolder(kBlaze, other->GetObjectGuid()) != NULL;
             reads["polymorph"] = polymorph ? 1 : 0;
             reads["bomb"] = bomb ? 1 : 0;
             reads["blaze"] = blaze ? 1 : 0;
-            reads["glyph"] = p->HasAura(kGlyph) ? 1 : 0;
+            reads["glyph"] = p->Auras().HasAura(kGlyph) ? 1 : 0;
             m_rec.Note("at the read: his " + U(kPolymorph) + " on the Camel " + (polymorph ? "held" : "gone") +
                        "; his " + U(kLivingBomb) + " " + (bomb ? "held" : "gone") + "; the other Camel's " +
                        U(kBlaze) + " " + (blaze ? "held" : "gone") + "; his " + U(kGlyph) +
                        (reads["glyph"] ? " on him" : " not on him"));
             if (k == kWaitA || k == kWaitB)
             {
-                target->RemoveAurasDueToSpell(kLivingBomb);
-                target->RemoveAurasDueToSpell(kBlaze);
+                target->Auras().RemoveAurasDueToSpell(kLivingBomb);
+                target->Auras().RemoveAurasDueToSpell(kBlaze);
                 m_rec.Note(U(kLivingBomb) + " and " + U(kBlaze) + " taken off the Camel by call: " +
                            HolderOf(target, kLivingBomb) + ", " + HolderOf(target, kBlaze));
             }
@@ -688,21 +688,21 @@ namespace Harness
             Seen& seen = st.seen[k];
             if (atRead)
             {
-                seen.reads["poly"] = target->HasAura(kPolymorph) ? 1 : 0;
-                seen.reads["sting"] = target->HasAura(kWyvernSting) ? 1 : 0;
-                seen.reads["wakeUp"] = target->HasAura(kWyvernStingDot) ? 1 : 0;
+                seen.reads["poly"] = target->Auras().HasAura(kPolymorph) ? 1 : 0;
+                seen.reads["sting"] = target->Auras().HasAura(kWyvernSting) ? 1 : 0;
+                seen.reads["wakeUp"] = target->Auras().HasAura(kWyvernStingDot) ? 1 : 0;
                 seen.reads["shield"] = ShieldLeft(target);
                 seen.reads["health"] = target->GetHealth();
                 if (k == kAfterTickStep)
                 {
-                    target->RemoveAurasDueToSpell(kLivingBomb);
+                    target->Auras().RemoveAurasDueToSpell(kLivingBomb);
                     m_rec.Note(U(kLivingBomb) + " taken off the Camel: " + HolderOf(target, kLivingBomb));
                 }
                 else if (k == kStingHit)
                 {
                     m_rec.Note(U(kWyvernStingDot) + " on the Camel: " + HolderOf(target, kWyvernStingDot) +
                                "; taken off it");
-                    target->RemoveAurasDueToSpell(kWyvernStingDot);
+                    target->Auras().RemoveAurasDueToSpell(kWyvernStingDot);
                 }
                 return;
             }
@@ -718,14 +718,14 @@ namespace Harness
             }
             else if (k == kStrikeStep)
             {
-                p->CastSpell(target, kMoltenArmorHit, true, NULL, p->GetAura(kMoltenArmor, EFFECT_INDEX_0));
+                p->CastSpell(target, kMoltenArmorHit, true, NULL, p->Auras().GetAura(kMoltenArmor, EFFECT_INDEX_0));
                 m_rec.Note(U(kMoltenArmorHit) + " cast at the Camel by call; " + U(kPolymorph) + " on it: " +
                            HolderOf(target, kPolymorph));
             }
             else if (k == kShieldStep)
             {
                 PutReadyAura(target, kShield, kAuraMs);
-                if (Aura* shield = target->GetAura(kShield, EFFECT_INDEX_0))
+                if (Aura* shield = target->Auras().GetAura(kShield, EFFECT_INDEX_0))
                 {
                     shield->GetModifier()->m_amount = kShieldAmount;
                 }
@@ -749,17 +749,17 @@ namespace Harness
             }
             else if (k == kHealStep)
             {
-                p->ProcDamageAndSpell(target, PROC_FLAG_NONE, PROC_FLAG_TAKEN_POSITIVE_SPELL, PROC_EX_NORMAL_HIT,
+                p->Auras().ProcDamageAndSpell(target, PROC_FLAG_NONE, PROC_FLAG_TAKEN_POSITIVE_SPELL, PROC_EX_NORMAL_HIT,
                                       kHealAmount, BASE_ATTACK, sSpellStore.LookupEntry(kFlashHeal));
                 m_rec.Note("the sheep's proc of a heal of " + U(kHealAmount) + " by call; " + U(kPolymorph) +
                            " on it: " + HolderOf(target, kPolymorph));
             }
             else if (k == kStingStep)
             {
-                target->RemoveAurasDueToSpell(kPolymorph);
-                target->RemoveAurasDueToSpell(kShield);
+                target->Auras().RemoveAurasDueToSpell(kPolymorph);
+                target->Auras().RemoveAurasDueToSpell(kShield);
                 PutReadyAura(target, kWyvernSting, kAuraMs, p);
-                seen.reads["stingPut"] = target->HasAura(kWyvernSting) ? 1 : 0;
+                seen.reads["stingPut"] = target->Auras().HasAura(kWyvernSting) ? 1 : 0;
                 m_rec.Note(U(kPolymorph) + " and " + U(kShield) + " taken off the Camel; " + U(kWyvernSting) +
                            " put on it: " + HolderOf(target, kWyvernSting));
             }
@@ -770,18 +770,18 @@ namespace Harness
                 uint32 broke = 0;
                 for (uint32 i = 0; i < kHexHits; ++i)
                 {
-                    if (!target->HasAura(kHex))
+                    if (!target->Auras().HasAura(kHex))
                     {
                         PutReadyAura(target, kHex, kAuraMs);
                     }
-                    if (SpellAuraHolder* hex = target->GetSpellAuraHolder(kHex))
+                    if (SpellAuraHolder* hex = target->Auras().GetSpellAuraHolder(kHex))
                     {
                         hex->SetAuraDuration(hex->GetAuraMaxDuration() - kAgeMs);
                     }
-                    p->ProcDamageAndSpell(target, PROC_FLAG_ON_DO_PERIODIC,
+                    p->Auras().ProcDamageAndSpell(target, PROC_FLAG_ON_DO_PERIODIC,
                                           PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, PROC_EX_NORMAL_HIT,
                                           tickDamage, BASE_ATTACK, bomb);
-                    broke += target->HasAura(kHex) ? 0 : 1;
+                    broke += target->Auras().HasAura(kHex) ? 0 : 1;
                 }
                 seen.reads["hexBroke"] = broke;
                 m_rec.Note(U(kHexHits) + " tick procs of " + U(tickDamage) + " (the Camel's maximum health " +
@@ -881,7 +881,7 @@ namespace Harness
         /// What the Camel's Power Word: Shield has left to absorb; -1 when it holds none.
         static int64 ShieldLeft(Unit* unit)
         {
-            Aura* shield = unit->GetAura(kShield, EFFECT_INDEX_0);
+            Aura* shield = unit->Auras().GetAura(kShield, EFFECT_INDEX_0);
             return shield ? int64(shield->GetModifier()->m_amount) : -1;
         }
     };
@@ -965,14 +965,14 @@ namespace Harness
             }
             else if (!atRead && k == kHitStep)
             {
-                reads["sheepBeforeBreak"] = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
+                reads["sheepBeforeBreak"] = target->Auras().GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
                 reads["victimBeforeBreak"] = VictimCode(target, p);
                 m_rec.Note("before the break: " + U(kPolymorph) + " " + HolderOf(target, kPolymorph) + ", victim " +
                            Num(reads["victimBeforeBreak"]) + " (0 none, 1 him, 2 other)");
             }
             else if (atRead && k == kReadStep)
             {
-                reads["sheep"] = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
+                reads["sheep"] = target->Auras().GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
                 reads["victim"] = VictimCode(target, p);
                 reads["evade"] = target->IsInEvadeMode() ? 1 : 0;
                 reads["combat"] = target->IsInCombat() ? 1 : 0;
@@ -1127,15 +1127,15 @@ namespace Harness
                 }
                 else if (k == kPolymorphStep)
                 {
-                    reads["dotBefore"] = target->GetSpellAuraHolder(kFlamestrike) ? 1 : 0;
+                    reads["dotBefore"] = target->Auras().GetSpellAuraHolder(kFlamestrike) ? 1 : 0;
                     m_rec.Note("before the Polymorph: " + U(kFlamestrike) + " on the Camel " + HolderOf(target, kFlamestrike));
                 }
                 return;
             }
-            reads["sheep"] = target->GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
-            reads["dot"] = target->GetSpellAuraHolder(kFlamestrike) ? 1 : 0;
-            reads["glyph"] = p->HasAura(kGlyph) ? 1 : 0;
-            SpellAuraHolder const* ground = target->GetSpellAuraHolder(kFlamestrike);
+            reads["sheep"] = target->Auras().GetSpellAuraHolder(kPolymorph, p->GetObjectGuid()) ? 1 : 0;
+            reads["dot"] = target->Auras().GetSpellAuraHolder(kFlamestrike) ? 1 : 0;
+            reads["glyph"] = p->Auras().HasAura(kGlyph) ? 1 : 0;
+            SpellAuraHolder const* ground = target->Auras().GetSpellAuraHolder(kFlamestrike);
             reads["dotLeftMs"] = ground ? int64(ground->GetAuraDuration()) : -1;
             m_rec.Note("at the read: the time left on the Camel's " + U(kFlamestrike) + " holder: " +
                        std::to_string(reads["dotLeftMs"]) + " ms (-1 none; about 7.5 s for a holder the dynamic "
@@ -1184,15 +1184,15 @@ namespace Harness
         /// hold it, by a triggered self-cast, the crit aura at NonCritAuraPoints, and his mana at its maximum.
         void ReadyToCast(Player* p)
         {
-            if (!p->HasAura(kPrecision))
+            if (!p->Auras().HasAura(kPrecision))
             {
                 p->CastSpell(p, kPrecision, true);
             }
             int32 points = NonCritAuraPoints();
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             if (!critAura || critAura->GetModifier()->m_amount != points)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
             p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));

@@ -48,6 +48,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -485,6 +486,6 @@ TEST(PriestEchoOfLight_TheProcCastsNothingForItsSecondEffectOrWithoutAUnitHealed
     }
 
     // Nothing reached either unit.
-    CHECK_EQ(healed.GetSpellAuraHolderMap().size(), std::size_t(0));
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(healed.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 }

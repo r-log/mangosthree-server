@@ -31,6 +31,7 @@
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -55,7 +56,7 @@ namespace
     /// Revelations and is in the Word's state.
     SpellHandlerOutcome<SpellCastResult> HolyWordCheck(CheckCastContext& ctx)
     {
-        SpellCastResult const result = Priest::HolyWordRefusal(ctx.spell.ID, ctx.caster.HasAura(REVELATIONS),
+        SpellCastResult const result = Priest::HolyWordRefusal(ctx.spell.ID, ctx.caster.Auras().HasAura(REVELATIONS),
                                                                Priest::ChakraState(ctx.caster));
         return result == SPELL_CAST_OK ? SpellHandlerOutcome<SpellCastResult>::Continue()
                                        : SpellHandlerOutcome<SpellCastResult>::Return(result);

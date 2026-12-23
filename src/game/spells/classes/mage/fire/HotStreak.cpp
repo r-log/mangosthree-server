@@ -40,6 +40,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -82,8 +83,8 @@ namespace
         float const sheetCrit = ctx.caster.GetTypeId() == TYPEID_PLAYER
             ? ctx.caster.GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + GetFirstSchoolInMask(GetSpellSchoolMask(ctx.procSpell)))
             : 0.0f;
-        int32 const improved = ctx.caster.HasAura(IMPROVED_HOT_STREAK_RANK_2) ? 100
-                             : ctx.caster.HasAura(IMPROVED_HOT_STREAK_RANK_1) ? 50 : 0;
+        int32 const improved = ctx.caster.Auras().HasAura(IMPROVED_HOT_STREAK_RANK_2) ? 100
+                             : ctx.caster.Auras().HasAura(IMPROVED_HOT_STREAK_RANK_1) ? 50 : 0;
         bool const baseRoll = crit && roll_chance_f(Mage::HotStreakChance(sheetCrit));
         bool const improvedRoll = crit && !baseRoll && improved > 0 && roll_chance_i(improved);
         if (!Mage::HotStreakStep(ctx.aura.ScriptWord(EFFECT_INDEX_0), crit, baseRoll, improvedRoll))
@@ -98,7 +99,7 @@ namespace
     /// that caster. Its running out, a dispel or a cancel gives nothing. The script ends the removal's boosts.
     SpellHandlerOutcome<void> HotStreakBuffRemove(AuraRemoveContext& ctx)
     {
-        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->HasAura(Mage::ITEM_MAGE_T10_2P_BONUS)))
+        if (Mage::PushingTheLimitOnRemove(ctx.mode, ctx.caster && ctx.caster->Auras().HasAura(Mage::ITEM_MAGE_T10_2P_BONUS)))
         {
             ctx.CastTriggered(ctx.target, Mage::PUSHING_THE_LIMIT);
         }

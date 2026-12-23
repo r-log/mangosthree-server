@@ -41,6 +41,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -93,7 +94,7 @@ namespace
     {
         Unit* const stunned = ctx.castTarget;
         if (ctx.effIndex != EFFECT_INDEX_1 || !ctx.target || !stunned || ctx.target == stunned ||
-            ctx.target->HasAuraType(SPELL_AURA_MOD_CONFUSE) || ctx.target->HasAuraType(SPELL_AURA_MOD_FEAR))
+            ctx.target->Auras().HasAuraType(SPELL_AURA_MOD_CONFUSE) || ctx.target->Auras().HasAuraType(SPELL_AURA_MOD_FEAR))
         {
             return SpellHandlerOutcome<void>::Return();
         }

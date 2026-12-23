@@ -29,6 +29,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -62,7 +63,7 @@ namespace
     {
         for (uint32 const rank : MANA_FEED_RANKS)
         {
-            if (SpellAuraHolder* holder = warlock.GetSpellAuraHolder(rank))
+            if (SpellAuraHolder* holder = warlock.Auras().GetSpellAuraHolder(rank))
             {
                 return AuraHandle(*holder).Amount(PERCENT_EFFECT);
             }

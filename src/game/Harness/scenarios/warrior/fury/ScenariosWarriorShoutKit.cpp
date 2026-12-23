@@ -211,10 +211,10 @@ namespace Harness
                         reads["ms"] = MaxMs(camel, kDemoralizingShout);
                         break;
                     case kGlyphDemoralize:
-                        camel->RemoveAurasDueToSpell(kDemoralizingShout);
+                        camel->Auras().RemoveAurasDueToSpell(kDemoralizingShout);
                         if (second)
                         {
-                            second->RemoveAurasDueToSpell(kDemoralizingShout);
+                            second->Auras().RemoveAurasDueToSpell(kDemoralizingShout);
                         }
                         PutAura(p, kGlyphOfDemoralizing, p);
                         reads["glyph"] = Holds(p, kGlyphOfDemoralizing);
@@ -313,7 +313,7 @@ namespace Harness
             /// The longest duration, in ms, of `unit`'s holder of `spell`; -1 for none.
             static int64 MaxMs(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
@@ -324,7 +324,7 @@ namespace Harness
                 {
                     if (unit)
                     {
-                        unit->RemoveAurasDueToSpell(spell);
+                        unit->Auras().RemoveAurasDueToSpell(spell);
                     }
                 }
             }

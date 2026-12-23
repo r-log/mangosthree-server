@@ -25,6 +25,7 @@
 
 #include "spells/classes/warrior/arms/ShatteringThrow.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -41,7 +42,7 @@ namespace
     {
         if (ctx.target)
         {
-            ctx.target->RemoveAurasAtMechanicImmunity(Warrior::IMMUNE_SHIELD_MECHANIC_MASK, 0);
+            ctx.target->Auras().RemoveAurasAtMechanicImmunity(Warrior::IMMUNE_SHIELD_MECHANIC_MASK, 0);
             ctx.CastTriggered(*ctx.target, Warrior::SHATTERING_THROW_REMOVAL);
         }
         return SpellHandlerOutcome<void>::Continue();
@@ -57,7 +58,7 @@ namespace
         }
         if (ctx.target)
         {
-            ctx.target->RemoveAurasAtMechanicImmunity(Warrior::IMMUNE_SHIELD_MECHANIC_MASK, 0);
+            ctx.target->Auras().RemoveAurasAtMechanicImmunity(Warrior::IMMUNE_SHIELD_MECHANIC_MASK, 0);
         }
         return SpellHandlerOutcome<void>::Return();
     }

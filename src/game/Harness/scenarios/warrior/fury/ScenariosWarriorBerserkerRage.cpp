@@ -120,7 +120,7 @@ namespace Harness
                 }
                 if (k == kGlyph)
                 {
-                    p->RemoveAurasDueToSpell(kBerserkerRage);
+                    p->Auras().RemoveAurasDueToSpell(kBerserkerRage);
                     PutAura(p, kGlyphOfBerserkerRage, p);
                     reads["glyph"] = Holds(p, kGlyphOfBerserkerRage);
                     m_rec.Note("Glyph of Berserker Rage put on him by call: " + U(uint32(reads["glyph"])));

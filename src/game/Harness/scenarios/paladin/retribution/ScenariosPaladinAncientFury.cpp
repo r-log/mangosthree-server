@@ -244,7 +244,7 @@ namespace Harness
                     case kExpireStep:
                     {
                         PrepareFury(reads, *p, camels, *critter, false);
-                        SpellAuraHolder* form = p->GetSpellAuraHolder(kForm, p->GetObjectGuid());
+                        SpellAuraHolder* form = p->Auras().GetSpellAuraHolder(kForm, p->GetObjectGuid());
                         reads["held"] = form ? 1 : 0;
                         if (form)
                         {
@@ -427,7 +427,7 @@ namespace Harness
                 EndGuardiansOf(p, kCreature);
                 for (uint32 aura : { kForm, kPaladinAura, kAncientPower })
                 {
-                    p.RemoveAurasDueToSpell(aura);
+                    p.Auras().RemoveAurasDueToSpell(aura);
                 }
                 p.AttackStop();
                 p.SetSelectionGuid(ObjectGuid());

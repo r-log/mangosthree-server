@@ -49,6 +49,8 @@
 #include "entities/Bag.h"
 #include "entities/Creature.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 // void called when player click on auctioneer npc
 void AuctionHandlers::HandleAuctionHello(WorldSession& session, WorldPacket& recv_data)
@@ -66,7 +68,7 @@ void AuctionHandlers::HandleAuctionHello(WorldSession& session, WorldPacket& rec
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     session.SendAuctionHello(unit);
@@ -205,7 +207,7 @@ void AuctionHandlers::HandleAuctionSellItem(WorldSession& session, WorldPacket& 
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     for (uint32 i = 0; i < itemCount; ++i)
@@ -322,7 +324,7 @@ void AuctionHandlers::HandleAuctionPlaceBid(WorldSession& session, WorldPacket& 
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     AuctionEntry* auction = auctionHouse->GetAuction(auctionId);
@@ -411,7 +413,7 @@ void AuctionHandlers::HandleAuctionRemoveItem(WorldSession& session, WorldPacket
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     AuctionEntry* auction = auctionHouse->GetAuction(auctionId);
@@ -499,7 +501,7 @@ void AuctionHandlers::HandleAuctionListBidderItems(WorldSession& session, WorldP
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     WorldPacket data(SMSG_AUCTION_BIDDER_LIST_RESULT, (4 + 4 + 4));
@@ -560,7 +562,7 @@ void AuctionHandlers::HandleAuctionListOwnerItems(WorldSession& session, WorldPa
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     WorldPacket data(SMSG_AUCTION_OWNER_LIST_RESULT, (4 + 4 + 4));
@@ -652,7 +654,7 @@ void AuctionHandlers::HandleAuctionListItems(WorldSession& session, WorldPacket&
     // remove fake death
     if (session.GetPlayer()->IsFeigningDeath())
     {
-        session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
+        session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
     }
 
     // DEBUG_LOG("Auctionhouse search %s list from: %u, searchedname: %s, levelmin: %u, levelmax: %u, auctionSlotID: %u, auctionMainCategory: %u, auctionSubCategory: %u, quality: %u, usable: %u",

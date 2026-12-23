@@ -28,6 +28,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -50,7 +51,7 @@ namespace
         {
             ctx.CastTriggered(*ctx.castTarget, Warrior::CHARGE_STUN);
         }
-        if (ctx.caster.HasAura(Warrior::JUGGERNAUT))
+        if (ctx.caster.Auras().HasAura(Warrior::JUGGERNAUT))
         {
             // Juggernaut: Intercept's shared cooldown, then the next Mortal Strike's or Slam's critical strike chance
             ctx.CastTriggered(ctx.caster, Warrior::JUGGERNAUT_COOLDOWN);

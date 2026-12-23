@@ -416,7 +416,7 @@ namespace Harness
                 reads["friendAfter"] = FireCrit(Friend());
                 reads["ownAfter"] = FireCrit(&p);
                 Player* mate = Friend();
-                reads["friendAura"] = mate && mate->HasAura(kOathRankTwo) ? 1 : 0;
+                reads["friendAura"] = mate && mate->Auras().HasAura(kOathRankTwo) ? 1 : 0;
                 reads["friendAmount"] = AmountOf(mate, kOathRankTwo, EFFECT_INDEX_0);
                 m_rec.Note("his Fire spell crit is " + std::to_string(reads["ownAfter"]) + " thousandths of a percent after Oath, the friend's " + std::to_string(reads["friendAfter"]) +
                            " (the friend holds the aura: " + std::to_string(reads["friendAura"]) + ", amount " + std::to_string(reads["friendAmount"]) + ")");
@@ -464,8 +464,8 @@ namespace Harness
             void CloseAct(St const& st, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 (void)st;
-                p.RemoveAurasDueToSpell(kLavaFlowsRankThree);
-                camel.RemoveAurasDueToSpell(kFlameShock);
+                p.Auras().RemoveAurasDueToSpell(kLavaFlowsRankThree);
+                camel.Auras().RemoveAurasDueToSpell(kFlameShock);
                 p.RemoveSpellCooldown(kElementalMastery, true);
                 PutPrecision(p);
                 p.CastSpell(&p, kElementalMastery, true);
@@ -481,7 +481,7 @@ namespace Harness
                 reads["buffHaste"] = AmountOf(&p, kMasteryBuff, EFFECT_INDEX_0);
                 reads["buffDamage"] = AmountOf(&p, kMasteryBuff, EFFECT_INDEX_1);
                 reads["buffTaken"] = AmountOf(&p, kMasteryBuff, EFFECT_INDEX_2);
-                Aura const* taken = p.GetAura(kMasteryBuff, EFFECT_INDEX_2);
+                Aura const* taken = p.Auras().GetAura(kMasteryBuff, EFFECT_INDEX_2);
                 reads["buffSchools"] = taken ? int64(taken->GetModifier()->m_miscvalue) : -1;
                 reads["takenFire"] = TakenProbe(p, camel, kFlameShock);
                 reads["takenNature"] = TakenProbe(p, camel, kLightningBolt);

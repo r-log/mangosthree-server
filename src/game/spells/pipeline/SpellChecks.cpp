@@ -120,7 +120,7 @@ SpellCastResult Spell::CheckCast(bool strict)
             }
 
     if (!m_IsTriggeredSpell && IsNonCombatSpell(m_spellInfo) &&
-        m_caster->IsInCombat() && !m_caster->IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_COMBAT_STATE))
+        m_caster->IsInCombat() && !m_caster->Auras().IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_COMBAT_STATE))
         {
             return SPELL_FAILED_AFFECTING_COMBAT;
         }
@@ -145,7 +145,7 @@ SpellCastResult Spell::CheckCast(bool strict)
     if (strict && !m_IsTriggeredSpell)
     {
         // Ignore form req aura
-        if (!m_caster->HasAffectedAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, m_spellInfo))
+        if (!m_caster->Auras().HasAffectedAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, m_spellInfo))
         {
             // Cannot be used in this stance/form
             SpellCastResult shapeError = GetErrorAtShapeshiftedCast(m_spellInfo, m_caster->GetShapeshiftForm());
@@ -154,7 +154,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                 return shapeError;
             }
 
-            if (m_spellInfo->HasAttribute(SPELL_ATTR_ONLY_STEALTHED) && !(m_caster->HasStealthAura()))
+            if (m_spellInfo->HasAttribute(SPELL_ATTR_ONLY_STEALTHED) && !(m_caster->Auras().HasStealthAura()))
             {
                 return SPELL_FAILED_ONLY_STEALTHED;
             }
@@ -164,22 +164,22 @@ SpellCastResult Spell::CheckCast(bool strict)
     SpellAuraRestrictionsEntry const* auraRestrictions = m_spellInfo->GetSpellAuraRestrictions();
 
     // caster state requirements
-    if (auraRestrictions && auraRestrictions->CasterAuraState && !m_caster->HasAuraState(AuraState(auraRestrictions->CasterAuraState)))
+    if (auraRestrictions && auraRestrictions->CasterAuraState && !m_caster->Auras().HasAuraState(AuraState(auraRestrictions->CasterAuraState)))
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
-    if (auraRestrictions && auraRestrictions->ExcludeCasterAuraState && m_caster->HasAuraState(AuraState(auraRestrictions->ExcludeCasterAuraState)))
+    if (auraRestrictions && auraRestrictions->ExcludeCasterAuraState && m_caster->Auras().HasAuraState(AuraState(auraRestrictions->ExcludeCasterAuraState)))
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
 
     // Caster aura req check if need
-    if (auraRestrictions && auraRestrictions->CasterAuraSpell && !m_caster->HasAura(auraRestrictions->CasterAuraSpell))
+    if (auraRestrictions && auraRestrictions->CasterAuraSpell && !m_caster->Auras().HasAura(auraRestrictions->CasterAuraSpell))
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
     if (auraRestrictions && auraRestrictions->ExcludeCasterAuraSpell &&
-        m_caster->HasAura(auraRestrictions->ExcludeCasterAuraSpell))
+        m_caster->Auras().HasAura(auraRestrictions->ExcludeCasterAuraSpell))
     {
         return SPELL_FAILED_CASTER_AURASTATE;
     }
@@ -188,7 +188,7 @@ SpellCastResult Spell::CheckCast(bool strict)
     {
         // cancel autorepeat spells if cast start when moving
         // (not wand currently autorepeat cast delayed to moving stop anyway in spell update code)
-        if (casterPlayer->isMoving() && !m_caster->HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
+        if (casterPlayer->isMoving() && !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
         {
             // skip stuck spell to allow use it in falling case and apply spell limitations at movement
             if ((!m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR) || m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_0) != SPELL_EFFECT_STUCK) &&
@@ -196,7 +196,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                 return SPELL_FAILED_MOVING;
         }
 
-        if (!m_IsTriggeredSpell && NeedsComboPoints(m_spellInfo) && !m_caster->IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_TARGET_STATE) &&
+        if (!m_IsTriggeredSpell && NeedsComboPoints(m_spellInfo) && !m_caster->Auras().IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_TARGET_STATE) &&
                 (!m_targets.getUnitTarget() || m_targets.getUnitTarget()->GetObjectGuid() != casterPlayer->GetComboTargetGuid()) &&
                 !m_spellInfo->HasAttribute(SPELL_ATTR_EX8_IGNORE_TARGET_FOR_COMBO_POINTS))
             // warrior not have real combo-points at client side but use this way for mark allow Overpower use
@@ -214,7 +214,7 @@ SpellCastResult Spell::CheckCast(bool strict)
     if (Unit *target = m_targets.getUnitTarget())
     {
         // target state requirements (not allowed state), apply to self also
-        if (auraRestrictions && auraRestrictions->ExcludeTargetAuraState && target->HasAuraState(AuraState(auraRestrictions->ExcludeTargetAuraState)))
+        if (auraRestrictions && auraRestrictions->ExcludeTargetAuraState && target->Auras().HasAuraState(AuraState(auraRestrictions->ExcludeTargetAuraState)))
         {
             return SPELL_FAILED_TARGET_AURASTATE;
         }
@@ -225,13 +225,13 @@ SpellCastResult Spell::CheckCast(bool strict)
         }
 
         // Target aura req check if need
-        if (auraRestrictions && auraRestrictions->TargetAuraSpell && !target->HasAura(auraRestrictions->TargetAuraSpell))
+        if (auraRestrictions && auraRestrictions->TargetAuraSpell && !target->Auras().HasAura(auraRestrictions->TargetAuraSpell))
         {
             return SPELL_FAILED_CASTER_AURASTATE;
         }
 
         if (auraRestrictions && auraRestrictions->ExcludeTargetAuraSpell &&
-            target->HasAura(auraRestrictions->ExcludeTargetAuraSpell))
+            target->Auras().HasAura(auraRestrictions->ExcludeTargetAuraSpell))
         {
             return SPELL_FAILED_CASTER_AURASTATE;
         }
@@ -250,8 +250,8 @@ SpellCastResult Spell::CheckCast(bool strict)
         if (non_caster_target)
         {
             // target state requirements (apply to non-self only), to allow cast affects to self like Dirty Deeds
-            if (auraRestrictions && auraRestrictions->TargetAuraState && !target->HasAuraStateForCaster(AuraState(auraRestrictions->TargetAuraState), m_caster->GetObjectGuid()) &&
-                !m_caster->IsIgnoreUnitState(m_spellInfo, auraRestrictions->TargetAuraState == AURA_STATE_FROZEN ? IGNORE_UNIT_TARGET_NON_FROZEN : IGNORE_UNIT_TARGET_STATE))
+            if (auraRestrictions && auraRestrictions->TargetAuraState && !target->Auras().HasAuraStateForCaster(AuraState(auraRestrictions->TargetAuraState), m_caster->GetObjectGuid()) &&
+                !m_caster->Auras().IsIgnoreUnitState(m_spellInfo, auraRestrictions->TargetAuraState == AURA_STATE_FROZEN ? IGNORE_UNIT_TARGET_NON_FROZEN : IGNORE_UNIT_TARGET_STATE))
                 return SPELL_FAILED_TARGET_AURASTATE;
 
             // Not allow casting on flying player, except some spells cast from a taxi flight
@@ -907,7 +907,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                     // a caster whose aura ignores the target state for this spell (Sanctified Wrath's, misc 127)
                     // may cast it at any health, as the target aura state check above lets it
                     if (m_targets.getUnitTarget()->GetHealth() > m_targets.getUnitTarget()->GetMaxHealth() * 0.2 &&
-                        !m_caster->IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_TARGET_STATE))
+                        !m_caster->Auras().IsIgnoreUnitState(m_spellInfo, IGNORE_UNIT_TARGET_STATE))
                     {
                         return SPELL_FAILED_BAD_TARGETS;
                     }
@@ -1055,7 +1055,7 @@ SpellCastResult Spell::CheckCast(bool strict)
             {
                 uint32 glyphId = spellEffect->EffectMiscValue_0;
                 if (GlyphPropertiesEntry const *gp = sGlyphPropertiesStore.LookupEntry(glyphId))
-                    if (m_caster->HasAura(gp->SpellID))
+                    if (m_caster->Auras().HasAura(gp->SpellID))
                     {
                         return SPELL_FAILED_UNIQUE_GLYPH;
                     }
@@ -1121,7 +1121,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                 // checks have run above this case, so a cast they refuse frees nobody.
                 if (strict && Spells::ClassScriptTakesSpell(*m_caster, 6953, *m_spellInfo))
                 {
-                    m_caster->RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 0, true);
+                    m_caster->Auras().RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 0, true);
                 }
 
                 if (m_caster->Blocked(Motion::ReasonRooted))
@@ -1409,7 +1409,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                     {
                         if (Player* owner = sPlayerRegistry.Find(corpse->GetOwnerGuid()))
                         {
-                            if (owner->HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
+                            if (owner->Auras().HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
                             {
                                 return SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED;
                             }
@@ -1427,7 +1427,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                 else if (m_targets.m_targetMask & TARGET_FLAG_UNIT)
                 {
                     Unit* target = m_targets.getUnitTarget();
-                    if (!target || target->HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
+                    if (!target || target->Auras().HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
                     {
                         return SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED;
                     }
@@ -1441,7 +1441,7 @@ SpellCastResult Spell::CheckCast(bool strict)
             }
             case SPELL_EFFECT_SELF_RESURRECT:
             {
-                if (m_caster->HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
+                if (m_caster->Auras().HasAuraType(SPELL_AURA_PREVENT_RESURRECTION))
                 {
                     return SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED;
                 }
@@ -1717,7 +1717,7 @@ SpellCastResult Spell::CheckCast(bool strict)
             }
             case SPELL_AURA_CONTROL_VEHICLE:
             {
-                if (m_caster->HasAuraType(SPELL_AURA_MOUNTED))
+                if (m_caster->Auras().HasAuraType(SPELL_AURA_MOUNTED))
                 {
                     return SPELL_FAILED_NOT_MOUNTED;
                 }
@@ -1770,7 +1770,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                 }
 
                 // It is assumed that target can not be cloned if already cloned by same or other clone auras
-                if (expectedTarget->HasAuraType(SPELL_AURA_MIRROR_IMAGE))
+                if (expectedTarget->Auras().HasAuraType(SPELL_AURA_MIRROR_IMAGE))
                 {
                     return SPELL_FAILED_BAD_TARGETS;
                 }
@@ -2021,7 +2021,7 @@ SpellCastResult Spell::CheckCasterAuras() const
         // Pain Suppression (have SPELL_ATTR_EX5_USABLE_WHILE_STUNNED that must be used only with glyph)
         if (m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_PRIEST && m_spellInfo->SpellIconID == 2178)
         {
-            if (!m_caster->HasAura(63248))                  // Glyph of Pain Suppression
+            if (!m_caster->Auras().HasAura(63248))                  // Glyph of Pain Suppression
             {
                 spellUsableWhileStunned = false;
             }
@@ -2031,8 +2031,8 @@ SpellCastResult Spell::CheckCasterAuras() const
         if (spellUsableWhileStunned)
         {
             bool is_stun_mechanic = true;
-            Unit::AuraList const& stunAuras = m_caster->GetAurasByType(SPELL_AURA_MOD_STUN);
-            for (Unit::AuraList::const_iterator itr = stunAuras.begin(); itr != stunAuras.end(); ++itr)
+            UnitAuras::AuraList const& stunAuras = m_caster->Auras().GetAurasByType(SPELL_AURA_MOD_STUN);
+            for (UnitAuras::AuraList::const_iterator itr = stunAuras.begin(); itr != stunAuras.end(); ++itr)
                 if (!(*itr)->HasMechanic(MECHANIC_STUN))
                 {
                     is_stun_mechanic = false;
@@ -2064,10 +2064,10 @@ SpellCastResult Spell::CheckCasterAuras() const
     {
         prevented_reason = SPELL_FAILED_PACIFIED;
     }
-    else if (m_caster->HasAuraType(SPELL_AURA_ALLOW_ONLY_ABILITY))
+    else if (m_caster->Auras().HasAuraType(SPELL_AURA_ALLOW_ONLY_ABILITY))
     {
-        Unit::AuraList const& casingLimit = m_caster->GetAurasByType(SPELL_AURA_ALLOW_ONLY_ABILITY);
-        for (Unit::AuraList::const_iterator itr = casingLimit.begin(); itr != casingLimit.end(); ++itr)
+        UnitAuras::AuraList const& casingLimit = m_caster->Auras().GetAurasByType(SPELL_AURA_ALLOW_ONLY_ABILITY);
+        for (UnitAuras::AuraList::const_iterator itr = casingLimit.begin(); itr != casingLimit.end(); ++itr)
         {
             if (!(*itr)->isAffectedOnSpell(m_spellInfo))
             {
@@ -2083,8 +2083,8 @@ SpellCastResult Spell::CheckCasterAuras() const
         if (school_immune || mechanic_immune || dispel_immune)
         {
             // Checking auras is needed now, because you are prevented by some state but the spell grants immunity.
-            Unit::SpellAuraHolderMap const& auras = m_caster->GetSpellAuraHolderMap();
-            for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+            UnitAuras::SpellAuraHolderMap const& auras = m_caster->Auras().GetSpellAuraHolderMap();
+            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
             {
                 SpellAuraHolder* holder = itr->second;
                 SpellEntry const* pEntry = holder->GetSpellProto();
@@ -2179,14 +2179,14 @@ bool Spell::CanAutoCast(Unit* target)
         {
             if ( m_spellInfo->GetStackAmount() <= 1)
             {
-                if (target->HasAura(m_spellInfo->ID, SpellEffectIndex(j)))
+                if (target->Auras().HasAura(m_spellInfo->ID, SpellEffectIndex(j)))
                 {
                     return false;
                 }
             }
             else
             {
-                if (Aura* aura = target->GetAura(m_spellInfo->ID, SpellEffectIndex(j)))
+                if (Aura* aura = target->Auras().GetAura(m_spellInfo->ID, SpellEffectIndex(j)))
                     if (aura->GetStackAmount() >= m_spellInfo->GetStackAmount())
                     {
                         return false;
@@ -2195,7 +2195,7 @@ bool Spell::CanAutoCast(Unit* target)
         }
         else if ( IsAreaAuraEffect( spellEffect->Effect ))
         {
-            if (target->HasAura(m_spellInfo->ID, SpellEffectIndex(j)))
+            if (target->Auras().HasAura(m_spellInfo->ID, SpellEffectIndex(j)))
             {
                 return false;
             }
@@ -2371,8 +2371,8 @@ uint32 Spell::CalculatePowerCost(SpellEntry const* spellInfo, Unit* caster, Spel
 
     SpellSchoolMask schoolMask = spell ? spell->m_spellSchoolMask : GetSpellSchoolMask(spellInfo);
     // Flat mod from caster auras by spell school
-    Unit::AuraList const& pwrCostAuras = caster->GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL);
-    for (Unit::AuraList::const_iterator itr = pwrCostAuras.begin(); itr != pwrCostAuras.end(); ++itr)
+    UnitAuras::AuraList const& pwrCostAuras = caster->Auras().GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL);
+    for (UnitAuras::AuraList::const_iterator itr = pwrCostAuras.begin(); itr != pwrCostAuras.end(); ++itr)
     {
         if (((*itr)->GetModifier()->m_miscvalue & schoolMask) &&
             (!(*itr)->GetSpellEffect()->EffectMiscValue_1 || (*itr)->GetSpellEffect()->EffectMiscValue_1 & (1 << spellInfo->PowerType)))
@@ -2399,8 +2399,8 @@ uint32 Spell::CalculatePowerCost(SpellEntry const* spellInfo, Unit* caster, Spel
 
     // PCT mod from user auras by school
     float pctCostMultiplier = 1.0f;
-    Unit::AuraList const& pwrCostPctAuras = caster->GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT);
-    for (Unit::AuraList::const_iterator itr = pwrCostPctAuras.begin(); itr != pwrCostPctAuras.end(); ++itr)
+    UnitAuras::AuraList const& pwrCostPctAuras = caster->Auras().GetAurasByType(SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT);
+    for (UnitAuras::AuraList::const_iterator itr = pwrCostPctAuras.begin(); itr != pwrCostPctAuras.end(); ++itr)
     {
         if (((*itr)->GetModifier()->m_miscvalue & schoolMask) &&
             (!(*itr)->GetSpellEffect()->EffectMiscValue_1 || (*itr)->GetSpellEffect()->EffectMiscValue_1 & (1 << spellInfo->PowerType)))

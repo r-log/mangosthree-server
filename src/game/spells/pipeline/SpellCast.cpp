@@ -188,7 +188,7 @@ void Spell::Prepare()
 
     if (!m_IsTriggeredSpell)
     {
-        m_caster->RemoveAurasOnCast(m_spellInfo);
+        m_caster->Auras().RemoveAurasOnCast(m_spellInfo);
     }
 
     // add non-triggered (with cast time and without)
@@ -264,7 +264,7 @@ void Spell::cancel()
                     Unit* unit = m_caster->GetObjectGuid() == (*ihit).targetGUID ? m_caster : ObjectLookup::GetUnit(*m_caster, ihit->targetGUID);
                     if (unit && unit->IsAlive())
                     {
-                        unit->RemoveAurasByCasterSpell(m_spellInfo->ID, m_caster->GetObjectGuid());
+                        unit->Auras().RemoveAurasByCasterSpell(m_spellInfo->ID, m_caster->GetObjectGuid());
                     }
 
                     // prevent other effects applying if spell is already interrupted
@@ -304,8 +304,8 @@ namespace
         std::vector<Spells::OverrideAuraView> views;
         for (AuraType type : overrideTypes)
         {
-            Unit::AuraList const& overrides = caster.GetAurasByType(type);
-            for (Unit::AuraList::const_iterator itr = overrides.begin(); itr != overrides.end(); ++itr)
+            UnitAuras::AuraList const& overrides = caster.Auras().GetAurasByType(type);
+            for (UnitAuras::AuraList::const_iterator itr = overrides.begin(); itr != overrides.end(); ++itr)
             {
                 Aura const* aura = *itr;
                 Spells::OverrideAuraView const view = { uint32(type), aura->GetId(), aura->GetModifier()->m_amount,
@@ -315,7 +315,7 @@ namespace
         }
         for (uint32 spellId : Spells::UsedUpOverrides(views, cast.ID))
         {
-            caster.RemoveAurasDueToSpell(spellId);
+            caster.Auras().RemoveAurasDueToSpell(spellId);
         }
     }
 }
@@ -411,7 +411,7 @@ void Spell::cast(bool skipCheck)
             {
                 if (m_caster->IsInWorgenForm())
                 {
-                    m_caster->RemoveSpellsCausingAura(SPELL_AURA_WORGEN_TRANSFORM);
+                    m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_WORGEN_TRANSFORM);
                 }
                 else if (m_caster->HasWorgenForm())
                 {
@@ -440,7 +440,7 @@ void Spell::cast(bool skipCheck)
             // Clearcasting
             else if (m_spellInfo->ID == 16870)
             {
-                if (m_caster->HasAura(70718))               // Item - Druid T10 Balance 2P Bonus
+                if (m_caster->Auras().HasAura(70718))               // Item - Druid T10 Balance 2P Bonus
                 {
                     AddPrecastSpell(70721);                 // Omen of Doom
                 }
@@ -470,7 +470,7 @@ void Spell::cast(bool skipCheck)
             // Kill Command
             else if (m_spellInfo->ID == 34026)
             {
-                if (m_caster->HasAura(37483))               // Improved Kill Command - Item set bonus
+                if (m_caster->Auras().HasAura(37483))               // Improved Kill Command - Item set bonus
                 {
                     m_caster->CastSpell(m_caster, 37482, true);// Exploited Weakness
                 }
@@ -487,7 +487,7 @@ void Spell::cast(bool skipCheck)
             // Divine Illumination
             if (m_spellInfo->ID == 31842)
             {
-                if (m_caster->HasAura(70755))               // Item - Paladin T10 Holy 2P Bonus
+                if (m_caster->Auras().HasAura(70755))               // Item - Paladin T10 Holy 2P Bonus
                 {
                     AddPrecastSpell(71166);                 // Divine Illumination
                 }
@@ -552,7 +552,7 @@ void Spell::cast(bool skipCheck)
     Unit& procOwner = Spells::CastEndProcOwner(*m_caster, GetAffectiveCaster());
 
     // a held aura that keeps the swing timers for this spell is asked before the cast-end proc, which drops its charge
-    m_keepsSwingTimers = m_caster->HasAffectedAura(SPELL_AURA_MAELSTROM_WEAPON, m_spellInfo);
+    m_keepsSwingTimers = m_caster->Auras().HasAffectedAura(SPELL_AURA_MAELSTROM_WEAPON, m_spellInfo);
 
     // Okay, everything is prepared. Now we need to distinguish between immediate and evented delayed spells
     float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
@@ -581,7 +581,7 @@ void Spell::cast(bool skipCheck)
         // 0 victim proc since there is no victim proc dependent on successfull cast for caster
         // the modifiers it takes off the proc owner stay with this spell for its hits
         SpellModMgr::KeepScope keep(procOwner.GetSpellMods(), m_spellInfo->ID, m_keptSpellMods);
-        procOwner.ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo);
+        procOwner.Auras().ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo);
     }
     else
     {
@@ -589,7 +589,7 @@ void Spell::cast(bool skipCheck)
 
         {
             SpellModMgr::KeepScope keep(procOwner.GetSpellMods(), m_spellInfo->ID, m_keptSpellMods);
-            procOwner.ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo);
+            procOwner.Auras().ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo);
         }
 
         // Immediate spell, no big deal
@@ -875,7 +875,7 @@ void Spell::update(uint32 difftime)
     if (((m_caster->GetTypeId() == TYPEID_PLAYER || m_caster->GetTypeId() == TYPEID_UNIT) && m_timer != 0) &&
         (m_castPositionX != m_caster->Where().X() || m_castPositionY != m_caster->Where().Y() || m_castPositionZ != m_caster->Where().Z()) &&
         ((spellEffect && spellEffect->Effect != SPELL_EFFECT_STUCK) || !m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR)) &&
-        !m_caster->HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
+        !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
     {
         // always cancel for channeled spells
         if (m_spellState == SPELL_STATE_CASTING && !m_spellInfo->HasAttribute(SPELL_ATTR_EX5_CAN_CHANNEL_WHEN_MOVING))
@@ -918,7 +918,7 @@ void Spell::update(uint32 difftime)
                 {
                     // check if player has jumped before the channeling finished
                     if (m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLING) &&
-                        !m_caster->HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
+                        !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
                     {
                         cancel();
                     }
@@ -1067,8 +1067,8 @@ void Spell::finish(bool ok)
     }
 
     // handle SPELL_AURA_ADD_TARGET_TRIGGER auras
-    Unit::AuraList const& targetTriggers = m_caster->GetAurasByType(SPELL_AURA_ADD_TARGET_TRIGGER);
-    for (Unit::AuraList::const_iterator i = targetTriggers.begin(); i != targetTriggers.end(); ++i)
+    UnitAuras::AuraList const& targetTriggers = m_caster->Auras().GetAurasByType(SPELL_AURA_ADD_TARGET_TRIGGER);
+    for (UnitAuras::AuraList::const_iterator i = targetTriggers.begin(); i != targetTriggers.end(); ++i)
     {
         if (!(*i)->isAffectedOnSpell(m_spellInfo))
         {

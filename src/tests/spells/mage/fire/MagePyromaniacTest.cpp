@@ -226,6 +226,6 @@ TEST(MageScripts_PyromaniacRunsOnTheAuraApplyAndRemoveHooks)
         CHECK(registry.Dispatch<AuraApplyHook>(spellId, beforeAdd).IsContinue());
         AuraRemoveContext unlearned(mage, &mage, SpellRow(row, spellId), AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
         CHECK(registry.Dispatch<AuraRemoveHook>(spellId, unlearned).IsContinue());
-        CHECK(!mage.HasAura(83582));
+        CHECK(!mage.Auras().HasAura(83582));
     }
 }

@@ -47,6 +47,7 @@
 #include "stratholme.h"
 #include "social/Group.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## go_service_gate
@@ -108,7 +109,7 @@ struct go_gauntlet_gate : public GameObjectScript
                     continue;
                 }
 
-                if (!pGroupie->HasAura(SPELL_BARON_ULTIMATUM))
+                if (!pGroupie->Auras().HasAura(SPELL_BARON_ULTIMATUM))
                 {
                     pGroupie->CastSpell(pGroupie, SPELL_BARON_ULTIMATUM, true);
                 }
@@ -116,7 +117,7 @@ struct go_gauntlet_gate : public GameObjectScript
         }
         else
         {
-            if (!pPlayer->HasAura(SPELL_BARON_ULTIMATUM))
+            if (!pPlayer->Auras().HasAura(SPELL_BARON_ULTIMATUM))
             {
                 pPlayer->CastSpell(pPlayer, SPELL_BARON_ULTIMATUM, true);
             }

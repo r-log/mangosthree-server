@@ -70,11 +70,11 @@ TEST(MageScripts_FrostboltChillsNothingWithoutACritOrTheTalentsAura)
     // does not hold, so nothing is cast and the target holds nothing.
     HolderStorage talentStorage;
     mage.HoldAura(83157, EmptyHolder(talentStorage));
-    CHECK(mage.HasAura(83157));
-    CHECK(mage.GetAura(83157, EFFECT_INDEX_0) == NULL);
+    CHECK(mage.Auras().HasAura(83157));
+    CHECK(mage.Auras().GetAura(83157, EFFECT_INDEX_0) == NULL);
     AfterHitContext crit(mage, target, SpellRow(row, 116), 1000, true, 0, 0, false);
     CHECK(registry.Dispatch<AfterHitHook>(116, crit).IsContinue());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(MageScripts_AFrostboltCastStartsTheLockoutOfTheRankTheMageKnowsUnlessOneIsUp)

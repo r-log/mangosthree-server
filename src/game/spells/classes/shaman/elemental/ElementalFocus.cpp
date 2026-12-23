@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -114,7 +115,7 @@ int32 Shaman::ElementalOathBonus(bool rank1, bool rank2, int32 pointsOne, int32 
 
 bool Shaman::HoldsOwnOath(Unit const& shaman, uint32 rank)
 {
-    return shaman.GetSpellAuraHolder(rank, shaman.GetObjectGuid()) != NULL;
+    return shaman.Auras().GetSpellAuraHolder(rank, shaman.GetObjectGuid()) != NULL;
 }
 
 bool Shaman::ElementalFocusProcs(uint32 procSpell)

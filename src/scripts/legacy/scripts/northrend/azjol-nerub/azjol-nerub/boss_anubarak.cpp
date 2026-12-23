@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "azjol-nerub.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -350,8 +351,8 @@ struct boss_anubarak : public CreatureScript
                 if (m_uiEmergeTimer < uiDiff)
                 {
                     DoCastSpellIfCan(m_creature, SPELL_EMERGE, CAST_INTERRUPT_PREVIOUS);
-                    m_creature->RemoveAurasDueToSpell(SPELL_SUBMERGE);
-                    m_creature->RemoveAurasDueToSpell(SPELL_IMPALE_AURA);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUBMERGE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_IMPALE_AURA);
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_NOT_SELECTABLE);
                     m_uiPhase = PHASE_GROUND;
                 }
@@ -411,7 +412,7 @@ struct npc_impale_target : public CreatureScript
                         return;
                     }
 
-                    m_creature->RemoveAurasDueToSpell(SPELL_IMPALE_VISUAL);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_IMPALE_VISUAL);
 
                     // The impale is cast by Anub on the impale target
                     if (Creature* pAnub = m_pInstance->GetSingleCreatureFromStorage(NPC_ANUBARAK))

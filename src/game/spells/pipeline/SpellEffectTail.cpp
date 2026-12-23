@@ -89,14 +89,14 @@ void Spell::EffectDispelMechanic(SpellEffectEntry const* effect)
         return;
     }
 
-    Unit::SpellAuraHolderMap& Auras = unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::iterator iter = Auras.begin(), next; iter != Auras.end(); iter = next)
+    UnitAuras::SpellAuraHolderMap& Auras = unitTarget->Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::iterator iter = Auras.begin(), next; iter != Auras.end(); iter = next)
     {
         next = iter;
         ++next;
         if (iter->second->HasMechanic(mechanic))
         {
-            unitTarget->RemoveSpellAuraHolder(iter->second);
+            unitTarget->Auras().RemoveSpellAuraHolder(iter->second);
             if ((!dismount && --left == 0) || Auras.empty())
             {
                 break;
@@ -554,7 +554,7 @@ void Spell::EffectSpiritHeal(SpellEffectEntry const* /*effect*/)
     {
         return;
     }
-    if (m_spellInfo->ID == 22012 && !unitTarget->HasAura(2584))
+    if (m_spellInfo->ID == 22012 && !unitTarget->Auras().HasAura(2584))
     {
         return;
     }
@@ -592,8 +592,8 @@ void Spell::EffectStealBeneficialBuff(SpellEffectEntry const* effect)
     StealList steal_list;
     // Create dispel mask by dispel type
     uint32 dispelMask  = GetDispellMask( DispelType(effect->EffectMiscValue_0) );
-    Unit::SpellAuraHolderMap const& auras = unitTarget->GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+    UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
     {
         SpellAuraHolder *holder = itr->second;
         if (holder && (1<<holder->GetSpellProto()->GetDispel()) & dispelMask)
@@ -644,7 +644,7 @@ void Spell::EffectStealBeneficialBuff(SpellEffectEntry const* effect)
             {
                 SpellEntry const* spellInfo = sSpellStore.LookupEntry(j->first);
                 stolen.push_back(spellInfo->ID);
-                unitTarget->RemoveAurasDueToSpellBySteal(spellInfo->ID, j->second, m_caster);
+                unitTarget->Auras().RemoveAurasDueToSpellBySteal(spellInfo->ID, j->second, m_caster);
             }
             sSpellEffectNotices.StealLog(*this, *unitTarget, stolen);
         }
@@ -809,7 +809,7 @@ void Spell::EffectTitanGrip(SpellEffectEntry const* effect)
     if (plr && unitTarget && unitTarget->GetTypeId() == TYPEID_PLAYER)
     {
         plr->SetCanTitanGrip(true);
-        if (plr->HasTwoHandWeaponInOneHand() && !plr->HasAura(49152))
+        if (plr->HasTwoHandWeaponInOneHand() && !plr->Auras().HasAura(49152))
         {
             plr->CastSpell(plr, 49152, true);
         }
@@ -1040,7 +1040,7 @@ void Spell::EffectCancelAura(SpellEffectEntry const* effect)
         return;
     }
 
-    unitTarget->RemoveAurasDueToSpell(spellId);
+    unitTarget->Auras().RemoveAurasDueToSpell(spellId);
 }
 
 void Spell::EffectKnockBackFromPosition(SpellEffectEntry const* effect)

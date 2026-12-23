@@ -283,8 +283,8 @@ namespace Harness
                 else if (k == kChargeStep)
                 {
                     // (b) what (a) left on him taken off by call; the Camel snares him; he Charges the second Camel
-                    p->RemoveAurasDueToSpell(kFrostNova);
-                    p->RemoveAurasDueToSpell(kHamstring);
+                    p->Auras().RemoveAurasDueToSpell(kFrostNova);
+                    p->Auras().RemoveAurasDueToSpell(kHamstring);
                     ReadyAgain(*p, kCharge);
                     EnemyCastsAt(*camel, *p, kHamstring);
                     m_rec.Note("his Frost Nova and Hamstring taken off by call, then the Camel's Hamstring on him");
@@ -298,9 +298,9 @@ namespace Harness
                 {
                     // (c) no talent: Defensive Stance, Warbringer and the friend's buff off, rooted again
                     EnterStance(*p, kDefensiveStance);
-                    p->RemoveAurasDueToSpell(kWarbringer);
-                    p->RemoveAurasDueToSpell(kHamstring);
-                    mate->RemoveAurasDueToSpell(kInterveneBuff);
+                    p->Auras().RemoveAurasDueToSpell(kWarbringer);
+                    p->Auras().RemoveAurasDueToSpell(kHamstring);
+                    mate->Auras().RemoveAurasDueToSpell(kInterveneBuff);
                     ReadyAgain(*p, kIntervene);
                     float const novaYards = p->Where().DistanceTo(camel->Where());
                     reads["novaChecked"] = 1;

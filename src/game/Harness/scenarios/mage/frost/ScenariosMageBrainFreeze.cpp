@@ -244,11 +244,11 @@ namespace Harness
                     seen.reads["castingAtBuff"] = p->IsNonMeleeSpellCasted(false) ? 1 : 0;
                     if (k == kHardBoltStep)
                     {
-                        p->RemoveAurasDueToSpell(kFingersTalent);
+                        p->Auras().RemoveAurasDueToSpell(kFingersTalent);
                         p->CastSpell(p, kFingersOfFrost, true);
                         seen.reads["fingersAfterAct"] = FingersStack(p);
                         m_rec.Note(std::string("Fingers of Frost's talent aura on him: ") +
-                                   (p->HasAura(kFingersTalent) ? "yes" : "no") + "; a charge cast on him, triggered, "
+                                   (p->Auras().HasAura(kFingersTalent) ? "yes" : "no") + "; a charge cast on him, triggered, "
                                    "during the cast: stack " + std::to_string(seen.reads["fingersAfterAct"]));
                     }
                     p->CastSpell(p, kBrainFreeze, true);
@@ -262,7 +262,7 @@ namespace Harness
                 else if (k == kMissedBoltStep - 1)
                 {
                     PutReadyAura(target, kWilyWits, kWilyWitsMs);
-                    m_rec.Note(std::string("Wily Wits on the Camel: ") + (target->HasAura(kWilyWits) ? "yes" : "no"));
+                    m_rec.Note(std::string("Wily Wits on the Camel: ") + (target->Auras().HasAura(kWilyWits) ? "yes" : "no"));
                 }
                 else if (k == kByCallStep)
                 {
@@ -272,29 +272,29 @@ namespace Harness
                                U(uint64(seen.reads["chill"])) + ", Frost Armor's Chilled " +
                                U(uint64(seen.reads["frostArmor"])));
                 }
-                seen.reads["buffAfterAct"] = p->HasAura(kBrainFreeze) ? 1 : 0;
-                seen.reads["missilesAfterAct"] = p->HasAura(kArcaneMissilesBuff) ? 1 : 0;
+                seen.reads["buffAfterAct"] = p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
+                seen.reads["missilesAfterAct"] = p->Auras().HasAura(kArcaneMissilesBuff) ? 1 : 0;
                 seen.reads["manaAfterAct"] = manaGone;
                 m_rec.Note(std::string("right after the act: Brain Freeze's buff on him ") +
                            (seen.reads["buffAfterAct"] ? "yes" : "no") + ", Arcane Missiles! " +
                            (seen.reads["missilesAfterAct"] ? "yes" : "no") + ", mana gone " + std::to_string(manaGone));
                 return;
             }
-            seen.reads["buffAtRead"] = p->HasAura(kBrainFreeze) ? 1 : 0;
-            seen.reads["missilesAtRead"] = p->HasAura(kArcaneMissilesBuff) ? 1 : 0;
+            seen.reads["buffAtRead"] = p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
+            seen.reads["missilesAtRead"] = p->Auras().HasAura(kArcaneMissilesBuff) ? 1 : 0;
             seen.reads["manaAtRead"] = manaGone;
             if (k == kHardBoltStep)
             {
                 seen.reads["fingersAtRead"] = FingersStack(p);
-                p->RemoveAurasDueToSpell(kFingersOfFrost);
+                p->Auras().RemoveAurasDueToSpell(kFingersOfFrost);
                 p->CastSpell(p, kFingersTalent, true);
                 m_rec.Note("Fingers of Frost's stack at the read " + std::to_string(seen.reads["fingersAtRead"]) +
                            "; the charge taken off him; the talent aura on him again: " +
-                           (p->HasAura(kFingersTalent) ? "yes" : "no"));
+                           (p->Auras().HasAura(kFingersTalent) ? "yes" : "no"));
             }
             if (k == kMissedBoltStep)
             {
-                target->RemoveAurasDueToSpell(kWilyWits);
+                target->Auras().RemoveAurasDueToSpell(kWilyWits);
             }
             target->SetHealth(target->GetMaxHealth());
         }
@@ -395,7 +395,7 @@ namespace Harness
         /// The stack of Fingers of Frost (44544) he holds; 0 for none.
         static int64 FingersStack(Player* p)
         {
-            SpellAuraHolder* holder = p->GetSpellAuraHolder(kFingersOfFrost);
+            SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kFingersOfFrost);
             return holder ? int64(holder->GetStackAmount()) : 0;
         }
 
@@ -410,37 +410,37 @@ namespace Harness
                 return;
             }
             p->CastSpell(p, kShatter, true);
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             int32 points = critAura ? critAura->GetModifier()->m_amount : 0;
             if (critAura)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
             }
             int32 rollPoints = kRollCritPoints;
             p->CastCustomSpell(p, kCritAura, &rollPoints, NULL, NULL, true);
             SpellSchoolMask const mask = GetSpellSchoolMask(bolt);
             float const sheet = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + GetFirstSchoolInMask(mask));
-            seen.reads["rollHeld"] = p->HasAura(kFingersOfFrost) && p->HasAura(kBrainFreeze) && p->HasAura(kShatter) &&
+            seen.reads["rollHeld"] = p->Auras().HasAura(kFingersOfFrost) && p->Auras().HasAura(kBrainFreeze) && p->Auras().HasAura(kShatter) &&
                                      p->IsNonMeleeSpellCasted(false) ? 1 : 0;
             uint32 hits = 0;
             for (uint32 roll = 0; roll < kRolls; ++roll)
             {
                 hits += p->IsSpellCrit(target, bolt, mask) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kCritAura);
+            p->Auras().RemoveAurasDueToSpell(kCritAura);
             if (points)
             {
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
-            p->RemoveAurasDueToSpell(kShatter);
+            p->Auras().RemoveAurasDueToSpell(kShatter);
             seen.reads["sheet"] = int64(std::lround(sheet * 100.0f));
             seen.reads["hitShare"] = int64(hits) * 10000 / kRolls;
             m_rec.Note(std::string("Fingers of Frost, Brain Freeze's buff and Shatter on him, his bolt under way: ") +
                        (seen.reads["rollHeld"] ? "yes" : "no") + "; the Camel " +
-                       (target->IsFrozen() ? "frozen" : "not frozen") + "; his crit chance for the bolt " +
+                       (target->Auras().IsFrozen() ? "frozen" : "not frozen") + "; his crit chance for the bolt " +
                        U(uint64(seen.reads["sheet"])) + " hundredths of a percent with the crit aura at " +
                        std::to_string(kRollCritPoints) + "; of " + U(kRolls) + " IsSpellCrit rolls " + U(hits) +
-                       " crit; Shatter on him after: " + (p->HasAura(kShatter) ? "yes" : "no"));
+                       " crit; Shatter on him after: " + (p->Auras().HasAura(kShatter) ? "yes" : "no"));
         }
 
         /// A read kept by ReadOwn for step k, kNone when the step kept none of that name.
@@ -484,12 +484,12 @@ namespace Harness
             int64 grants = 0;
             for (uint32 call = 0; call < kCalls; ++call)
             {
-                p->RemoveAurasDueToSpell(kBrainFreeze);
-                p->ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE, PROC_EX_CAST_END,
+                p->Auras().RemoveAurasDueToSpell(kBrainFreeze);
+                p->Auras().ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE, PROC_EX_CAST_END,
                                       0, BASE_ATTACK, info);
-                grants += p->HasAura(kBrainFreeze) ? 1 : 0;
+                grants += p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kBrainFreeze);
+            p->Auras().RemoveAurasDueToSpell(kBrainFreeze);
             return grants;
         }
     };
@@ -582,21 +582,21 @@ namespace Harness
                 }
                 else if (k == kAgainStep)
                 {
-                    p->RemoveAurasDueToSpell(kPushingTheLimit);
-                    p->RemoveAurasDueToSpell(kT10Bonus);
+                    p->Auras().RemoveAurasDueToSpell(kPushingTheLimit);
+                    p->Auras().RemoveAurasDueToSpell(kT10Bonus);
                     PutAura(p, kBrainFreeze, p);
                 }
-                seen.reads["bonusAfterAct"] = p->HasAura(kT10Bonus) ? 1 : 0;
-                seen.reads["buffAfterAct"] = p->HasAura(kBrainFreeze) ? 1 : 0;
-                seen.reads["pushingAfterAct"] = p->HasAura(kPushingTheLimit) ? 1 : 0;
+                seen.reads["bonusAfterAct"] = p->Auras().HasAura(kT10Bonus) ? 1 : 0;
+                seen.reads["buffAfterAct"] = p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
+                seen.reads["pushingAfterAct"] = p->Auras().HasAura(kPushingTheLimit) ? 1 : 0;
                 m_rec.Note(std::string("right after the act: the T10 bonus on him ") +
                            (seen.reads["bonusAfterAct"] ? "yes" : "no") + ", Brain Freeze's buff " +
                            (seen.reads["buffAfterAct"] ? "yes" : "no") + ", Pushing the Limit " +
                            (seen.reads["pushingAfterAct"] ? "yes" : "no"));
                 return;
             }
-            seen.reads["buffAtRead"] = p->HasAura(kBrainFreeze) ? 1 : 0;
-            seen.reads["pushingAtRead"] = p->HasAura(kPushingTheLimit) ? 1 : 0;
+            seen.reads["buffAtRead"] = p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
+            seen.reads["pushingAtRead"] = p->Auras().HasAura(kPushingTheLimit) ? 1 : 0;
             target->SetHealth(target->GetMaxHealth());
         }
 

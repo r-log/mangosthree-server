@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/holy/SpiritOfRedemption.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -68,7 +69,7 @@ namespace
     SpellHandlerOutcome<void> RootRemoved(AuraRemoveContext& ctx)
     {
         if (Priest::SpiritOfRedemptionStuns(ctx.target.IsAlive(), ctx.target.GetHealth(), ctx.target.IsInWorld(),
-                                            ctx.target.HasAura(SPIRIT_OF_REDEMPTION)))
+                                            ctx.target.Auras().HasAura(SPIRIT_OF_REDEMPTION)))
         {
             ctx.RemoveAura(ctx.target, SPIRIT_IMMUNITY);
             ctx.CastTriggered(ctx.target, SPIRIT_END_STUN);

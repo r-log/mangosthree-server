@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/affliction/Haunt.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
@@ -56,7 +57,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 const heal = Warlock::HauntHealAmount(ctx.amount, ctx.absorbed);
-        if (SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(HAUNT[0], ctx.caster.GetObjectGuid()))
+        if (SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(HAUNT[0], ctx.caster.GetObjectGuid()))
         {
             AuraHandle(*holder).ScriptWord(HAUNT_WORD) = heal;
         }

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "hyjalAI.h"
+#include "entities/unit/UnitAuras.h"
 
 struct HyjalLocation
 {
@@ -224,7 +225,7 @@ bool hyjalAI::IsEventInProgress() const
 
 void hyjalAI::EnterEvadeMode()
 {
-    m_creature->RemoveAllAurasOnEvade();
+    m_creature->Auras().RemoveAllAurasOnEvade();
     m_creature->DeleteThreatList();
     m_creature->CombatStop(true);
 

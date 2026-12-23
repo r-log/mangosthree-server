@@ -39,6 +39,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_floating_spirit
@@ -174,7 +175,7 @@ struct npc_injured_miner : public CreatureScript
                 DoScriptText(SAY_MINER_READY, m_creature);
                 m_creature->SetStandState(UNIT_STAND_STATE_STAND);
                 m_creature->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
-                m_creature->RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
                 m_creature->SetFactionTemporary(FACTION_ESCORT_N_FRIEND_ACTIVE, TEMPFACTION_RESTORE_RESPAWN);
             }
             else if (eventType == AI_EVENT_CUSTOM_A && pInvoker->GetTypeId() == TYPEID_PLAYER)
@@ -221,7 +222,7 @@ struct npc_injured_miner : public CreatureScript
             pPlayer->PrepareQuestMenu(pCreature->GetObjectGuid());
         }
 
-        if (!pCreature->HasAura(SPELL_FEIGN_DEATH))
+        if (!pCreature->Auras().HasAura(SPELL_FEIGN_DEATH))
         {
             pPlayer->ADD_GOSSIP_ITEM_ID(GOSSIP_ICON_CHAT, GOSSIP_ITEM_ID_READY, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
             pPlayer->SEND_GOSSIP_MENU(TEXT_ID_READY, pCreature->GetObjectGuid());

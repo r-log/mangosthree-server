@@ -216,8 +216,8 @@ TEST(ShamanSpiritWolf_TheRowAnswersContinueForEachUnitSpiritWalkHitsAndMissesAno
         PreHitContext inGame(wolf, *unit, SpellRow(row, SPIRIT_WALK), NULL);
         CHECK(SpellHandlerRegistry::Game().Dispatch<PreHitHook>(SPIRIT_WALK, inGame).IsContinue());
     }
-    CHECK(wolf.GetSpellAuraHolderMap().empty());
-    CHECK(master.GetSpellAuraHolderMap().empty());
+    CHECK(wolf.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(master.Auras().GetSpellAuraHolderMap().empty());
 
     // A spell with no row is a miss.
     PreHitContext other(wolf, master, SpellRow(row, FERAL_SPIRIT), NULL);

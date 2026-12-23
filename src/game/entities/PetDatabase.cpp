@@ -40,6 +40,7 @@
 #include "Utilities/Util.h"
 #include "entities/player/pets/PetMgr.h"
 #include "CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file PetDatabase.cpp
@@ -526,7 +527,7 @@ void Pet::SavePetToDB(PetSaveMode mode)
         // stable and not in slot saves
         if (mode != PET_SAVE_AS_CURRENT)
         {
-            RemoveAllAuras();
+            Auras().RemoveAllAuras();
         }
 
         // save pet's data as one single transaction
@@ -638,7 +639,7 @@ void Pet::SavePetToDB(PetSaveMode mode)
     }
     else
     {
-        RemoveAllAuras(AURA_REMOVE_BY_DELETE);
+        Auras().RemoveAllAuras(AURA_REMOVE_BY_DELETE);
         DeleteFromDB(m_charmInfo->GetPetNumber());
         // Pet::DeleteFromDB is a static with no owner, and its other caller
         // (Player::DeleteFromDB) runs for a character who is offline and has no cache. This

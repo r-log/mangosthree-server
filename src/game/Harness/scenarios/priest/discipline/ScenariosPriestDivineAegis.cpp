@@ -461,7 +461,7 @@ namespace Harness
             /// `unit`'s holder of 47753 whose caster is `caster`, effect 0's aura; NULL when there is none.
             static Aura* AegisAura(Unit* unit, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kAegis, caster);
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kAegis, caster);
                 return holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
             }
 
@@ -476,8 +476,8 @@ namespace Harness
             static int64 HoldersOf(Unit const* unit, ObjectGuid caster)
             {
                 int64 count = 0;
-                Unit::SpellAuraHolderConstBounds bounds = unit->GetSpellAuraHolderBounds(kAegis);
-                for (Unit::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
+                UnitAuras::SpellAuraHolderConstBounds bounds = unit->Auras().GetSpellAuraHolderBounds(kAegis);
+                for (UnitAuras::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
                 {
                     count += i->second->GetCasterGuid() == caster ? 1 : 0;
                 }
@@ -489,14 +489,14 @@ namespace Harness
             static void HoldCrit(Player* p, bool crit)
             {
                 int32 points = crit ? kCritAuraPoints : -kCritAuraPoints;
-                Aura const* aura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+                Aura const* aura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
                 if (aura && aura->GetModifier()->m_amount == points)
                 {
                     return;
                 }
                 if (aura)
                 {
-                    p->RemoveAurasDueToSpell(kCritAura);
+                    p->Auras().RemoveAurasDueToSpell(kCritAura);
                 }
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
@@ -505,7 +505,7 @@ namespace Harness
             /// and his mastery, kept in `seen`, and noted.
             void ReadTheData(Seen& seen, Player* p)
             {
-                SpellAuraHolder* discipline = p->GetSpellAuraHolder(kShieldDiscipline);
+                SpellAuraHolder* discipline = p->Auras().GetSpellAuraHolder(kShieldDiscipline);
                 Aura* masteryAura = discipline ? discipline->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 seen.reads["rank"] = DataValue(kDivineAegisRank3, EFFECT_INDEX_0);
                 seen.reads["mastery"] = masteryAura ? int64(masteryAura->GetModifier()->m_amount) : 0;
@@ -620,14 +620,14 @@ namespace Harness
                 }
                 const int64 threshold = Kept(st, 0, "threshold");
                 p->SetHealth(p->GetMaxHealth());
-                p->RemoveAurasDueToSpell(kFocusedWillBuff);
+                p->Auras().RemoveAurasDueToSpell(kFocusedWillBuff);
                 Hit const& hit = kHits[k];
                 const bool crit = hit.crit;
                 const uint32 damage = hit.light ? uint32(uint64(p->GetMaxHealth()) * kCritPercent / 100)
                                                 : uint32(threshold + hit.overThreshold);
                 const uint32 procEx = crit ? uint32(PROC_EX_CRITICAL_HIT) : uint32(PROC_EX_NORMAL_HIT);
                 seen.reads["damage"] = damage;
-                target->ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                target->Auras().ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                            PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, procEx, damage,
                                            BASE_ATTACK, NULL, 0);
                 seen.reads["stacks"] = StacksOf(p);
@@ -689,7 +689,7 @@ namespace Harness
             /// The stacks of his 45242; 0 when he holds none.
             static int64 StacksOf(Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kFocusedWillBuff);
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kFocusedWillBuff);
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
         };
@@ -1097,8 +1097,8 @@ namespace Harness
                 }
                 else if (k == kRenewStep)
                 {
-                    p->RemoveAurasDueToSpell(kAegis);
-                    p->RemoveAurasDueToSpell(kNecroticStrike);
+                    p->Auras().RemoveAurasDueToSpell(kAegis);
+                    p->Auras().RemoveAurasDueToSpell(kNecroticStrike);
                     const uint32 maxHealth = p->GetMaxHealth();
                     p->SetHealth(maxHealth - maxHealth * kMissingPercent / 100);
                     PutWithAmount(p, kRenew, kRenewMs, int32(maxHealth * kTickPercent / 100), p);
@@ -1110,7 +1110,7 @@ namespace Harness
                 else if (k == kFullStep)
                 {
                     seen.reads["aegis"] = AegisOf(p);
-                    p->RemoveAurasDueToSpell(kAegis);
+                    p->Auras().RemoveAurasDueToSpell(kAegis);
                     p->SetHealth(p->GetMaxHealth());
                     m_rec.Note("his own " + U(kAegis) + " after the first tick " + Shown(seen.reads["aegis"]) +
                                ", taken off him; his health set to " + U(p->GetHealth()) + " of " +
@@ -1121,7 +1121,7 @@ namespace Harness
                     seen.reads["aegis"] = AegisOf(p);
                     seen.reads["health"] = p->GetHealth();
                     seen.reads["maxHealth"] = p->GetMaxHealth();
-                    seen.reads["renew"] = p->HasAura(kRenew) ? 1 : 0;
+                    seen.reads["renew"] = p->Auras().HasAura(kRenew) ? 1 : 0;
                     const TickRead fullTick = TickOf(kFullStep, st.player.GetRawValue());
                     m_rec.Note("his own " + U(kAegis) + " after the second tick " + Shown(seen.reads["aegis"]) +
                                "; his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) + "; his " +
@@ -1253,7 +1253,7 @@ namespace Harness
             /// The effect 0 amount of his own holder of 47753; -1 when he holds none.
             static int64 AegisOf(Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kAegis, p->GetObjectGuid());
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kAegis, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
@@ -1261,7 +1261,7 @@ namespace Harness
             /// His Shield Discipline holder's effect 0 amount; 0 when he holds none.
             static int64 MasteryOf(Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kShieldDiscipline);
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kShieldDiscipline);
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }
@@ -1269,7 +1269,7 @@ namespace Harness
             /// The effect 0 amount of `unit`'s holder of `spell`; -1 when it holds none.
             static int64 AmountOf(Unit* unit, uint32 spell)
             {
-                Aura const* aura = unit->GetAura(spell, EFFECT_INDEX_0);
+                Aura const* aura = unit->Auras().GetAura(spell, EFFECT_INDEX_0);
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
 
@@ -1278,7 +1278,7 @@ namespace Harness
             static void PutWithAmount(Unit* unit, uint32 spell, int32 durationMs, int32 amount, Unit* caster = NULL)
             {
                 PutReadyAura(unit, spell, durationMs, caster);
-                if (Aura* aura = unit->GetAura(spell, EFFECT_INDEX_0))
+                if (Aura* aura = unit->Auras().GetAura(spell, EFFECT_INDEX_0))
                 {
                     aura->GetModifier()->m_amount = amount;
                 }
@@ -1289,14 +1289,14 @@ namespace Harness
             static void HoldCrit(Player* p)
             {
                 int32 points = kCritAuraPoints;
-                Aura const* aura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+                Aura const* aura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
                 if (aura && aura->GetModifier()->m_amount == points)
                 {
                     return;
                 }
                 if (aura)
                 {
-                    p->RemoveAurasDueToSpell(kCritAura);
+                    p->Auras().RemoveAurasDueToSpell(kCritAura);
                 }
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }

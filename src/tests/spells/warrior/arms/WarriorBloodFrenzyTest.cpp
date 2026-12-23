@@ -40,7 +40,7 @@
 #include "entities/Creature.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -59,7 +59,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -67,7 +67,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -133,8 +133,8 @@ TEST(WarriorBloodFrenzy_TheRemovalRowsKeepTheDebuffWhileTheOtherBleedStands)
     AuraRemoveContext rend(target, &warrior, SpellRow(row, Warrior::REND_BLEED), AuraHandle(EmptyHolder(removed)),
                            AURA_REMOVE_BY_EXPIRE);
     CHECK(registry.Dispatch<AuraRemoveHook>(Warrior::REND_BLEED, rend).IsContinue());
-    CHECK(target.HasAura(Warrior::BLOOD_FRENZY_DEBUFF_RANK_2));
-    CHECK(target.HasAura(Warrior::DEEP_WOUNDS_BLEED));
+    CHECK(target.Auras().HasAura(Warrior::BLOOD_FRENZY_DEBUFF_RANK_2));
+    CHECK(target.Auras().HasAura(Warrior::DEEP_WOUNDS_BLEED));
 }
 
 TEST(WarriorBloodFrenzy_TheRemovalRowsOfBothBleedsLetTheBoostsRun)
@@ -156,6 +156,6 @@ TEST(WarriorBloodFrenzy_TheRemovalRowsOfBothBleedsLetTheBoostsRun)
         SpellHandlerOutcome<void> const outcome = registry.Dispatch<AuraRemoveHook>(bleed, ctx);
         CHECK(outcome.IsContinue());
         CHECK(!outcome.IsReturn());
-        CHECK(target.GetSpellAuraHolderMap().empty());
+        CHECK(target.Auras().GetSpellAuraHolderMap().empty());
     }
 }

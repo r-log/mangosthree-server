@@ -96,7 +96,7 @@ namespace Harness
             {
                 PutAura(&p, kActsOfSacrifice, &p);
                 m_rec.Note(std::string("Acts of Sacrifice on him by call: ") +
-                           (p.HasAura(kActsOfSacrifice) ? "held" : "NOT held"));
+                           (p.Auras().HasAura(kActsOfSacrifice) ? "held" : "NOT held"));
                 m_friend = ObjectGuid();
                 if (Player* mate = FriendCaster(CLASS_PRIEST, kFriendLevel))
                 {
@@ -142,8 +142,8 @@ namespace Harness
                 if (k != kAgainStep)
                 {
                     // the root and the snare: the Camel's, put on by call (the second step finds the snare left)
-                    healed->RemoveAurasDueToSpell(kRoot);
-                    healed->RemoveAurasDueToSpell(kSnare);
+                    healed->Auras().RemoveAurasDueToSpell(kRoot);
+                    healed->Auras().RemoveAurasDueToSpell(kSnare);
                     PutAura(healed, kRoot, camel);
                     PutAura(healed, kSnare, camel);
                 }

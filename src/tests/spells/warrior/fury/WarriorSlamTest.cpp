@@ -41,7 +41,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
 #include "spells/hooks/DummyEffectHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -60,7 +60,7 @@ namespace
 
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -68,7 +68,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -152,8 +152,8 @@ TEST(WarriorSlam_TheRowEndsTheFirstEffectAndLeavesTheOthersAlone)
     CHECK(outcome.IsReturn());
     CHECK_EQ(value, int32(250));
     CHECK_EQ(word, int32(3));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // With no unit target it still ends the effect.
     DummyEffectContext untargeted(caster, NULL, NULL, NULL, SpellRow(row, Warrior::SLAM), EFFECT_INDEX_0, value,
@@ -184,9 +184,9 @@ TEST(WarriorSlam_TheRowEndsTheEffectForACasterWithBloodsurgeAndSingleMindedFury)
     CHECK(registry.Dispatch<DummyEffectHook>(Warrior::SLAM, first).IsReturn());
     CHECK_EQ(value, int32(250));
     CHECK_EQ(word, int32(3));
-    CHECK_EQ(caster.GetSpellAuraHolderMap().size(), std::size_t(2));
-    CHECK(caster.HasAura(Warrior::BLOODSURGE_BUFF));
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK_EQ(caster.Auras().GetSpellAuraHolderMap().size(), std::size_t(2));
+    CHECK(caster.Auras().HasAura(Warrior::BLOODSURGE_BUFF));
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarriorSlam_BloodsurgePicksTheTwinsOfTheMainAndTheOffHandHit)

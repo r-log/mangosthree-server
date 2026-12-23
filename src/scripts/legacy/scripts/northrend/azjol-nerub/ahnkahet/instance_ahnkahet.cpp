@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "ahnkahet.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 
 enum
@@ -160,7 +161,7 @@ struct is_ahnkahet : public InstanceScript
                             if (Creature* pVolazj = GetSingleCreatureFromStorage(NPC_HERALD_VOLAZJ))
                             {
                                 pVolazj->CastSpell(pVolazj, SPELL_INSANITY_CLEAR, true);
-                                pVolazj->RemoveAllAuras();
+                                pVolazj->Auras().RemoveAllAuras();
                             }
 
                             // Clear insanity manually for now, because the spell won't hit phased players
@@ -215,7 +216,7 @@ struct is_ahnkahet : public InstanceScript
                             if (Creature* pVolazj = GetSingleCreatureFromStorage(NPC_HERALD_VOLAZJ))
                             {
                                 pVolazj->CastSpell(pVolazj, SPELL_INSANITY_CLEAR, true);
-                                pVolazj->RemoveAllAuras();
+                                pVolazj->Auras().RemoveAllAuras();
                             }
 
                             // Clear insanity manually for now, because the spell won't hit phased players
@@ -339,7 +340,7 @@ struct is_ahnkahet : public InstanceScript
                             case 1:
                                 if (Creature* pTemp = instance->GetCreature(m_jedogaSacrificeController))
                                 {
-                                    pTemp->RemoveAurasDueToSpell(SPELL_JE_SACRIFICE_VISUAL);
+                                    pTemp->Auras().RemoveAurasDueToSpell(SPELL_JE_SACRIFICE_VISUAL);
                                 }
                                 break;
                             case 2:
@@ -477,7 +478,7 @@ struct is_ahnkahet : public InstanceScript
                 {
                     if (Player* pPlayer = instance->GetPlayer(*itr))
                     {
-                        pPlayer->RemoveSpellsCausingAura(SPELL_AURA_PHASE);
+                        pPlayer->Auras().RemoveSpellsCausingAura(SPELL_AURA_PHASE);
                     }
                 }
             }
@@ -485,7 +486,7 @@ struct is_ahnkahet : public InstanceScript
             void HandleInsanitySwitch(Player* pPlayer)
             {
                 // Get the phase aura id
-                std::list<Aura*> lAuraList = pPlayer->GetAurasByType(SPELL_AURA_PHASE);
+                std::list<Aura*> lAuraList = pPlayer->Auras().GetAurasByType(SPELL_AURA_PHASE);
                 if (lAuraList.empty())
                 {
                     return;
@@ -501,7 +502,7 @@ struct is_ahnkahet : public InstanceScript
                 {
                     if (Player* pTemp = instance->GetPlayer(*itr))
                     {
-                        if (pTemp->HasAura(uiPhaseAura))
+                        if (pTemp->Auras().HasAura(uiPhaseAura))
                         {
                             lSamePhasePlayers.push_back(pTemp);
                         }
@@ -523,7 +524,7 @@ struct is_ahnkahet : public InstanceScript
                 Player* pNewPlayer = vOtherPhasePlayers[urand(0, vOtherPhasePlayers.size() - 1)];
 
                 // Get the phase aura id
-                std::list<Aura*> lNewAuraList = pNewPlayer->GetAurasByType(SPELL_AURA_PHASE);
+                std::list<Aura*> lNewAuraList = pNewPlayer->Auras().GetAurasByType(SPELL_AURA_PHASE);
                 if (lNewAuraList.empty())
                 {
                     return;

@@ -138,8 +138,8 @@ TEST(ShamanNaturesGuardian_AHitThatLeavesHimHealthyIsAFailedProcWithNothingCast)
     attacker.Be(50249, 8);
     SpellCooldownMgr cooldowns;
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_0, 1000, cooldowns), 0);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
-    CHECK(attacker.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(attacker.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(ShamanNaturesGuardian_TheSecondEffectHoldsTheThresholdAndItsRowContinues)
@@ -157,7 +157,7 @@ TEST(ShamanNaturesGuardian_TheSecondEffectHoldsTheThresholdAndItsRowContinues)
     // takes more than all his health casts nothing here
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_1, 1000, cooldowns), -1);
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_2, 1000, cooldowns), -1);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
     CHECK(!cooldowns.HasSpellCooldown(NATURES_GUARDIAN_HEALTH, time(NULL)));
 }
 
@@ -176,5 +176,5 @@ TEST(ShamanNaturesGuardian_AFiringHitInsideTheCooldownOf31616IsAFailedProcWithNo
     // A hit that takes more than all his health fires the rule, and the store holds 31616 on cooldown: the row fails
     // before it cuts any threat or casts anything
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_0, 1000, cooldowns), 0);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

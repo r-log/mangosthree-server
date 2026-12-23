@@ -146,7 +146,7 @@ namespace Harness
                 if (k == 5)
                 {
                     // the state its next update would set: the cast is in this act, so no update comes between
-                    camel->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
+                    camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
                 }
                 if (k == 3)
                 {
@@ -158,7 +158,7 @@ namespace Harness
                 DropForced();
                 if (k == 3)
                 {
-                    camel->RemoveAurasDueToSpell(kDivineShield);
+                    camel->Auras().RemoveAurasDueToSpell(kDivineShield);
                 }
                 m_rec.Note("cast " + U(k) + " of " + U(spell) + ": his rage " + U(kRageBefore) + " before, " + U(p->GetPower(POWER_RAGE)) +
                            " after, the Camel at " + U(uint32(uint64(camel->GetHealth()) * 100 / camel->GetMaxHealth())) + "% of its health");

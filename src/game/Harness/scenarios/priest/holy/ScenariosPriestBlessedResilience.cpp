@@ -97,7 +97,7 @@ namespace Harness
             /// The effect 0 amount of `unit`'s holder of `spell` whose caster is `caster`; -1 when there is none.
             static int64 AmountOf(Unit* unit, uint32 spell, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
@@ -184,7 +184,7 @@ namespace Harness
                 }
                 const int64 threshold = Kept(st, 0, "threshold");
                 p->SetHealth(p->GetMaxHealth());
-                p->RemoveAurasDueToSpell(kBuff);
+                p->Auras().RemoveAurasDueToSpell(kBuff);
                 Hit const& hit = kHits[k];
                 const uint32 damage = hit.light ? uint32(uint64(p->GetMaxHealth()) * kCritPercent / 100)
                                                 : uint32(threshold + hit.overThreshold);
@@ -192,13 +192,13 @@ namespace Harness
                 seen.reads["damage"] = damage;
                 if (hit.tick)
                 {
-                    target->ProcDamageAndSpell(p, PROC_FLAG_ON_DO_PERIODIC,
+                    target->Auras().ProcDamageAndSpell(p, PROC_FLAG_ON_DO_PERIODIC,
                                                PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, procEx, damage,
                                                BASE_ATTACK, sSpellStore.LookupEntry(kTickSpell), 0);
                 }
                 else
                 {
-                    target->ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                    target->Auras().ProcDamageAndSpell(p, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                                PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, procEx, damage,
                                                BASE_ATTACK, NULL, 0);
                 }
@@ -391,7 +391,7 @@ namespace Harness
                     ReadTheData(seen);
                     p->CastSpell(p, kPowerWordShield, true);
                     m_rec.Note("he casts " + U(kPowerWordShield) + " at himself, triggered; his " + U(kSurgeBuff) +
-                               " right after: " + (p->HasAura(kSurgeBuff) ? "held" : "none"));
+                               " right after: " + (p->Auras().HasAura(kSurgeBuff) ? "held" : "none"));
                 }
                 else if (k == kMendingStep)
                 {
@@ -407,11 +407,11 @@ namespace Harness
                 {
                     friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
                     const uint32 healthBefore = friendPlayer->GetHealth();
-                    target->ProcDamageAndSpell(friendPlayer, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
+                    target->Auras().ProcDamageAndSpell(friendPlayer, PROC_FLAG_SUCCESSFUL_MELEE_HIT,
                                                PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE,
                                                PROC_EX_NORMAL_HIT, kHitDamage, BASE_ATTACK, NULL, 0);
                     const int64 inspiration = AmountOf(friendPlayer, kInspirationBuff, p->GetObjectGuid());
-                    const bool held = friendPlayer->GetSpellAuraHolder(kInspirationBuff, p->GetObjectGuid()) != NULL;
+                    const bool held = friendPlayer->Auras().GetSpellAuraHolder(kInspirationBuff, p->GetObjectGuid()) != NULL;
                     seen.reads["inspirationHeld"] = held ? 1 : 0;
                     seen.reads["inspiration"] = held ? inspiration : 0;
                     seen.reads["mendingAfter"] = MendingCharges(friendPlayer, p);
@@ -508,7 +508,7 @@ namespace Harness
             /// The charges of `unit`'s holder of his Prayer of Mending (41635); -1 when there is none.
             static int64 MendingCharges(Unit* unit, Player* p)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kMendingAura, p->GetObjectGuid());
                 return holder ? int64(holder->GetAuraCharges()) : -1;
             }
 

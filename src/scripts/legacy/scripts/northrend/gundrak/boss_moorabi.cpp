@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "gundrak.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -136,7 +137,7 @@ struct boss_moorabi : public CreatureScript
                 return;
             }
 
-            if (m_creature->HasAura(SPELL_TRANSFORMATION) && !m_bMammothPhase)
+            if (m_creature->Auras().HasAura(SPELL_TRANSFORMATION) && !m_bMammothPhase)
             {
                 DoScriptText(EMOTE_TRANSFORMED, m_creature);
                 m_bMammothPhase = true;

@@ -65,7 +65,7 @@ TEST(PriestShadowSpells_TheFormsRowsCastAndRemoveNothingAtTheCallsThatAreNotThei
     // The aura-apply row at the call before the holder is added casts no look: the holder is not on the priest yet.
     AuraApplyContext before(priest, &priest, form, AuraHandle(holder), false);
     CHECK(registry.Dispatch<AuraApplyHook>(SHADOWFORM, before).IsContinue());
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(0));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(0));
 
     // The aura-remove row on a priest who holds neither look takes nothing off him and leaves his other holders: it
     // removes by the looks' ids only.
@@ -74,6 +74,6 @@ TEST(PriestShadowSpells_TheFormsRowsCastAndRemoveNothingAtTheCallsThatAreNotThei
     priest.HoldAura(GLYPH_OF_SHADOW, other);
     AuraRemoveContext removal(priest, &priest, form, AuraHandle(holder), AURA_REMOVE_BY_DEFAULT);
     CHECK(registry.Dispatch<AuraRemoveHook>(SHADOWFORM, removal).IsContinue());
-    CHECK_EQ(priest.GetSpellAuraHolderMap().size(), std::size_t(1));
-    CHECK(priest.HasAura(GLYPH_OF_SHADOW));
+    CHECK_EQ(priest.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(priest.Auras().HasAura(GLYPH_OF_SHADOW));
 }

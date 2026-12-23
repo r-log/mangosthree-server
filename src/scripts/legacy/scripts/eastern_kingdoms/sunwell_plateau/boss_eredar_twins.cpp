@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -211,16 +212,16 @@ struct boss_alythess : public CreatureScript
 
         void SpellHitTarget(Unit* pTarget, const SpellEntry* pSpell) override
         {
-            if (pTarget->HasAura(SPELL_DARK_FLAME))
+            if (pTarget->Auras().HasAura(SPELL_DARK_FLAME))
             {
                 return;
             }
 
             if (pSpell->SchoolMask == SPELL_SCHOOL_MASK_FIRE)
             {
-                if (pTarget->HasAura(SPELL_DARK_TOUCHED))
+                if (pTarget->Auras().HasAura(SPELL_DARK_TOUCHED))
                 {
-                    pTarget->RemoveAurasDueToSpell(SPELL_DARK_TOUCHED);
+                    pTarget->Auras().RemoveAurasDueToSpell(SPELL_DARK_TOUCHED);
                     pTarget->CastSpell(pTarget, SPELL_DARK_FLAME, true);
                 }
                 else
@@ -230,9 +231,9 @@ struct boss_alythess : public CreatureScript
             }
             else if (pSpell->SchoolMask == SPELL_SCHOOL_MASK_SHADOW)
             {
-                if (pTarget->HasAura(SPELL_FLAME_TOUCHED))
+                if (pTarget->Auras().HasAura(SPELL_FLAME_TOUCHED))
                 {
-                    pTarget->RemoveAurasDueToSpell(SPELL_FLAME_TOUCHED);
+                    pTarget->Auras().RemoveAurasDueToSpell(SPELL_FLAME_TOUCHED);
                     pTarget->CastSpell(pTarget, SPELL_DARK_FLAME, true);
                 }
                 else
@@ -293,7 +294,7 @@ struct boss_alythess : public CreatureScript
                 }
 
                 // If sister is dead cast shadownova instead of conflagration
-                bool bSwitchSpell = m_creature->HasAura(SPELL_EMPOWER);
+                bool bSwitchSpell = m_creature->Auras().HasAura(SPELL_EMPOWER);
                 if (DoCastSpellIfCan(pTarget, bSwitchSpell ? SPELL_SHADOW_NOVA : SPELL_CONFLAGRATION) == CAST_OK)
                 {
                     if (!bSwitchSpell)
@@ -434,16 +435,16 @@ struct boss_sacrolash : public CreatureScript
 
         void SpellHitTarget(Unit* pTarget, const SpellEntry* pSpell) override
         {
-            if (pTarget->HasAura(SPELL_DARK_FLAME))
+            if (pTarget->Auras().HasAura(SPELL_DARK_FLAME))
             {
                 return;
             }
 
             if (pSpell->SchoolMask == SPELL_SCHOOL_MASK_FIRE)
             {
-                if (pTarget->HasAura(SPELL_DARK_TOUCHED))
+                if (pTarget->Auras().HasAura(SPELL_DARK_TOUCHED))
                 {
-                    pTarget->RemoveAurasDueToSpell(SPELL_DARK_TOUCHED);
+                    pTarget->Auras().RemoveAurasDueToSpell(SPELL_DARK_TOUCHED);
                     pTarget->CastSpell(pTarget, SPELL_DARK_FLAME, true);
                 }
                 else
@@ -453,9 +454,9 @@ struct boss_sacrolash : public CreatureScript
             }
             else if (pSpell->SchoolMask == SPELL_SCHOOL_MASK_SHADOW)
             {
-                if (pTarget->HasAura(SPELL_FLAME_TOUCHED))
+                if (pTarget->Auras().HasAura(SPELL_FLAME_TOUCHED))
                 {
-                    pTarget->RemoveAurasDueToSpell(SPELL_FLAME_TOUCHED);
+                    pTarget->Auras().RemoveAurasDueToSpell(SPELL_FLAME_TOUCHED);
                     pTarget->CastSpell(pTarget, SPELL_DARK_FLAME, true);
                 }
                 else
@@ -546,7 +547,7 @@ struct boss_sacrolash : public CreatureScript
                 }
 
                 // If sister is dead cast conflagration instead of shadownova
-                bool bSwitchSpell = m_creature->HasAura(SPELL_EMPOWER);
+                bool bSwitchSpell = m_creature->Auras().HasAura(SPELL_EMPOWER);
                 if (DoCastSpellIfCan(pTarget, bSwitchSpell ? SPELL_CONFLAGRATION : SPELL_SHADOW_NOVA) == CAST_OK)
                 {
                     if (!bSwitchSpell)

@@ -366,7 +366,7 @@ namespace Harness
             /// The effect 0 amount of his own holder of 47753 on him; -1 when there is none.
             static int64 AegisOf(Player* p)
             {
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kAegis, p->GetObjectGuid());
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kAegis, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
@@ -375,8 +375,8 @@ namespace Harness
             static int64 HoldersOf(Player const* p)
             {
                 int64 count = 0;
-                Unit::SpellAuraHolderConstBounds bounds = p->GetSpellAuraHolderBounds(kAegis);
-                for (Unit::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
+                UnitAuras::SpellAuraHolderConstBounds bounds = p->Auras().GetSpellAuraHolderBounds(kAegis);
+                for (UnitAuras::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
                 {
                     count += i->second->GetCasterGuid() == p->GetObjectGuid() ? 1 : 0;
                 }
@@ -406,7 +406,7 @@ namespace Harness
             /// far one beyond, kept in `seen`, and noted.
             void ReadTheData(Seen& seen, Player* p, Creature* target, Player const* nearFriend, Player const* farFriend)
             {
-                SpellAuraHolder* discipline = p->GetSpellAuraHolder(kShieldDiscipline);
+                SpellAuraHolder* discipline = p->Auras().GetSpellAuraHolder(kShieldDiscipline);
                 Aura* masteryAura = discipline ? discipline->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 seen.reads["percent"] = DataValue(kAtonementRank2, EFFECT_INDEX_0);
                 seen.reads["yards"] = DataValue(kAtonementRank1, EFFECT_INDEX_1);

@@ -26,6 +26,8 @@
 #include "combat/Block.h"
 
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellAuraDefines.h"
 #include "spells/data/tables/DamageTables.h"
 
 #include <algorithm>
@@ -41,7 +43,7 @@ namespace
     {
         for (uint32 index = 0; uint32 const spellId = Spells::ExcessToCriticalBlockSpellAt(index); ++index)
         {
-            if (victim.HasAura(spellId))
+            if (victim.Auras().HasAura(spellId))
             {
                 return true;
             }
@@ -68,7 +70,7 @@ float Combat::ShieldBlockExcess(float miss, float dodge, float parry, float bloc
 
 int32 Combat::CriticalBlockChance(Unit const& victim, Unit const& attacker)
 {
-    int32 chance = victim.GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
+    int32 chance = victim.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
     if (HoldsExcessToCriticalBlock(victim))
     {
         chance += int32(ShieldBlockExcess(attacker.MeleeMissChanceCalc(&victim, BASE_ATTACK),

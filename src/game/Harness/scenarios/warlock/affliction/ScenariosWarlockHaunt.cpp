@@ -139,7 +139,7 @@ namespace Harness
                 {
                     int32 const amount = k == kPutShield ? kShieldAmount : kBigAmount;
                     PutReadyAura(camel, kShield, kShieldAuraMs, p);
-                    if (Aura* aura = camel->GetAura(kShield, EFFECT_INDEX_0))
+                    if (Aura* aura = camel->Auras().GetAura(kShield, EFFECT_INDEX_0))
                     {
                         aura->GetModifier()->m_amount = amount;
                     }
@@ -159,15 +159,15 @@ namespace Harness
                 }
                 else if (k == kRemoveShield || k == kRemoveBig)
                 {
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kHaunt, p->GetObjectGuid());
-                    Aura* dummy = camel->GetAura(kHaunt, EFFECT_INDEX_1);
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kHaunt, p->GetObjectGuid());
+                    Aura* dummy = camel->Auras().GetAura(kHaunt, EFFECT_INDEX_1);
                     reads["held"] = holder ? 1 : 0;
                     reads["word"] = holder ? int64(AuraHandle(*holder).ScriptWord(EFFECT_INDEX_1)) : -1;
                     reads["counter"] = dummy ? int64(dummy->GetModifier()->m_amount) : -1;
                     reads["shieldLeft"] = ShieldAmount(camel);
                     p->SetHealth(p->GetMaxHealth() / 2);
-                    camel->RemoveAurasDueToSpell(kHaunt);
-                    reads["gone"] = camel->HasAura(kHaunt) ? 0 : 1;
+                    camel->Auras().RemoveAurasDueToSpell(kHaunt);
+                    reads["gone"] = camel->Auras().HasAura(kHaunt) ? 0 : 1;
                     m_rec.Note("the Camel's Haunt before its removal: " + HolderOf(camel, kHaunt) + "; the holder's script word " +
                                std::to_string(reads["word"]) + " and the dummy aura's amount " + std::to_string(reads["counter"]) +
                                " (recorded, not judged), its shield " + std::to_string(reads["shieldLeft"]) + " (-1 for none); his health " +
@@ -176,8 +176,8 @@ namespace Harness
                 }
                 else if (k == kLow)
                 {
-                    reads["shieldHeld"] = camel->HasAura(kShield) ? 1 : 0;
-                    camel->RemoveAurasDueToSpell(kShield);
+                    reads["shieldHeld"] = camel->Auras().HasAura(kShield) ? 1 : 0;
+                    camel->Auras().RemoveAurasDueToSpell(kShield);
                     camel->SetHealth(camel->GetMaxHealth() / 100);
                     reads["health"] = camel->GetHealth();
                     m_rec.Note(std::string("his shield on the Camel ") + (reads["shieldHeld"] ? "was still held; taken off by call" : "is gone") +
@@ -261,7 +261,7 @@ namespace Harness
             /// The effect 0 amount of the Camel's holder of the shield; -1 when it holds none.
             static int64 ShieldAmount(Unit* camel)
             {
-                Aura const* aura = camel->GetAura(kShield, EFFECT_INDEX_0);
+                Aura const* aura = camel->Auras().GetAura(kShield, EFFECT_INDEX_0);
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
         };
@@ -334,7 +334,7 @@ namespace Harness
                 }
                 if (k == kWith)
                 {
-                    camel->RemoveAurasDueToSpell(kHaunt);
+                    camel->Auras().RemoveAurasDueToSpell(kHaunt);
                     p->RemoveSpellCooldown(kHaunt, true);
                     PutAura(p, kGlyph, p);
                     m_rec.Note("Haunt taken off the Camel, its cooldown taken off him; Glyph of Haunt (" + U(kGlyph) + ") put on him by call: " + HolderOf(p, kGlyph));
@@ -435,7 +435,7 @@ namespace Harness
                 }
                 if (k == 1)
                 {
-                    camel->RemoveAurasDueToSpell(kHaunt);
+                    camel->Auras().RemoveAurasDueToSpell(kHaunt);
                     p->RemoveSpellCooldown(kHaunt, true);
                     p->ApplySpellPowerBonus(kMoreSpellPower, true);
                     m_rec.Note("Haunt taken off the Camel, its cooldown off him; " + std::to_string(kMoreSpellPower) + " spell power put on him by call");
@@ -695,19 +695,19 @@ namespace Harness
                 uint32 spell = kCorruption;
                 if (k == 1)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     spell = kHaunt;
                 }
                 else if (k == 3)
                 {
-                    camel->RemoveAurasDueToSpell(kCorruption);
+                    camel->Auras().RemoveAurasDueToSpell(kCorruption);
                     PutAura(camel, kEmbrace, p);
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kEmbrace, p->GetObjectGuid());
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kEmbrace, p->GetObjectGuid());
                     if (holder)
                     {
                         holder->ModStackAmount(2);
                     }
-                    holder = camel->GetSpellAuraHolder(kEmbrace, p->GetObjectGuid());
+                    holder = camel->Auras().GetSpellAuraHolder(kEmbrace, p->GetObjectGuid());
                     if (holder)
                     {
                         holder->SetAuraMaxDuration(kEmbraceHoldMs);

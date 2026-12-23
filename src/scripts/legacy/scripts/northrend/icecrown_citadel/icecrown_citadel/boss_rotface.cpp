@@ -32,6 +32,7 @@ SDCategory: Icecrown Citadel
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 #include "icecrown_citadel.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -188,7 +189,7 @@ struct boss_rotface : public CreatureScript
                 {
                     if (DoCastSpellIfCan(m_creature, uiMutatedInfections[m_uiInfectionsRate], CAST_TRIGGERED) == CAST_OK)
                     {
-                        m_creature->RemoveAurasDueToSpell(uiMutatedInfections[m_uiInfectionsRate - 1]);
+                        m_creature->Auras().RemoveAurasDueToSpell(uiMutatedInfections[m_uiInfectionsRate - 1]);
                         // every next 15 seconds faster
                         m_uiMutatedInfectionTimer = 60000 - m_uiInfectionsRate * 15000;
                         ++m_uiInfectionsRate;
@@ -333,7 +334,7 @@ struct mob_big_ooze : public CreatureScript
                 {
                     m_uiUnstableExplosionCheckTimer = 1000;
 
-                    SpellAuraHolder* holder = m_creature->GetSpellAuraHolder(SPELL_UNSTABLE_OOZE);
+                    SpellAuraHolder* holder = m_creature->Auras().GetSpellAuraHolder(SPELL_UNSTABLE_OOZE);
                     if (holder && holder->GetStackAmount() >= 5)
                     {
                         if (DoCastSpellIfCan(m_creature, SPELL_UNSTABLE_EXPLOSION) == CAST_OK)

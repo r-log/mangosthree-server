@@ -30,6 +30,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -65,7 +66,7 @@ namespace
         {
             bool const bloodsurge = CastUsedBloodsurge(ctx.caster);
             bool bothHands = false;
-            if (ctx.caster.HasAura(Warrior::SINGLE_MINDED_FURY))
+            if (ctx.caster.Auras().HasAura(Warrior::SINGLE_MINDED_FURY))
             {
                 SpellEntry const* requirement = sSpellStore.LookupEntry(Warrior::SINGLE_MINDED_FURY);
                 bothHands = requirement &&

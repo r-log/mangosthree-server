@@ -201,7 +201,7 @@ namespace Harness
                     AddAttackPower(*p, kMoreAttackPower);
                     // the first cast's stun comes off the Camel by call, so that the second hit lands on a unit that is
                     // not stunned (the stun's own reads are the first cast's)
-                    camel->RemoveAurasDueToSpell(kConcussionBlow);
+                    camel->Auras().RemoveAurasDueToSpell(kConcussionBlow);
                 }
                 // in one act, so that no regeneration or decay tick runs between the set and the spend: held in combat,
                 // the cooldown off, the rage at the cost, a plain hit armed, the clock read around the cast
@@ -213,7 +213,7 @@ namespace Harness
                 reads["cast"] = int64(CastAsHandler(p, kConcussionBlow, camel, uint8(k + 1)));
                 time_t const after = time(NULL);
                 p->AttackStop();
-                SpellAuraHolder const* stun = camel->GetSpellAuraHolder(kConcussionBlow);
+                SpellAuraHolder const* stun = camel->Auras().GetSpellAuraHolder(kConcussionBlow);
                 reads["stunMs"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
                 reads["rage"] = int64(kCostRage) - int64(p->GetPower(POWER_RAGE));
                 reads["cooldownMs"] = StoredCooldownMs(*p, kConcussionBlow, before, after, kCooldownSeconds);

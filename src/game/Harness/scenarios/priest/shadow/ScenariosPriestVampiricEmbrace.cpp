@@ -198,8 +198,8 @@ namespace Harness
                     }
                     else if (k == kTouch)
                     {
-                        const bool had = target->GetSpellAuraHolder(kShadowWordPain, p->GetObjectGuid()) != NULL;
-                        target->RemoveAurasDueToSpell(kShadowWordPain);
+                        const bool had = target->Auras().GetSpellAuraHolder(kShadowWordPain, p->GetObjectGuid()) != NULL;
+                        target->Auras().RemoveAurasDueToSpell(kShadowWordPain);
                         m_rec.Note(std::string("his Shadow Word: Pain ") + (had ? "taken off the Camel by call" : "was not on the Camel"));
                     }
                     else if (k == kSecond)
@@ -218,7 +218,7 @@ namespace Harness
                 }
                 if (k == kEmbrace)
                 {
-                    seen.reads["held"] = p->HasAura(kVampiricEmbrace) ? 1 : 0;
+                    seen.reads["held"] = p->Auras().HasAura(kVampiricEmbrace) ? 1 : 0;
                     m_rec.Note("his " + U(kVampiricEmbrace) + ": " + HolderOf(p, kVampiricEmbrace));
                 }
                 else if (k == kEnd)
@@ -390,7 +390,7 @@ namespace Harness
             void ReadReplenishment(Seen& seen, char const* which, Player* unit, uint32 k, uint64 guid)
             {
                 const std::string key = std::string("regen.") + which;
-                SpellAuraHolder* held = unit ? unit->GetSpellAuraHolder(kReplenishment) : NULL;
+                SpellAuraHolder* held = unit ? unit->Auras().GetSpellAuraHolder(kReplenishment) : NULL;
                 Aura* aura = held ? held->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 seen.reads[key + "amount"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
                 seen.reads[key + "limit"] = unit ? int64(unit->GetMaxPower(POWER_MANA)) : -1;

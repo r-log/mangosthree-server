@@ -116,7 +116,7 @@ namespace Harness
             {
                 PutAura(&p, kPrecision);
                 m_player = p.GetObjectGuid();
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -142,7 +142,7 @@ namespace Harness
                     m_camel = camel->GetObjectGuid();
                     m_healthBefore = camel->GetHealth();
                     p->CastSpell(camel, kBaneOfDoom, true);
-                    reads["doom"] = camel->GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
+                    reads["doom"] = camel->Auras().GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
                     PutAura(p, kShadowTrance);
                     reads["trance"] = Holds(p, kShadowTrance);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));

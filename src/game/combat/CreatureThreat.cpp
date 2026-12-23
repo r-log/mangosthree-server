@@ -43,6 +43,7 @@
 #include "maps/CreatureLinkingHolder.h"
 #include "HostileRefManager.h"
 #include "ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 //======================================================================
 
@@ -189,12 +190,12 @@ bool Creature::SelectHostileTarget()
     // then checking if we have some taunt on us
     if (!target)
     {
-        const AuraList& tauntAuras = GetAurasByType(SPELL_AURA_MOD_TAUNT);
+        const UnitAuras::AuraList& tauntAuras = Auras().GetAurasByType(SPELL_AURA_MOD_TAUNT);
         Unit* caster;
 
         // Find first available taunter target
         // Auras are pushed_back, last caster will be on the end
-        for (AuraList::const_reverse_iterator aura = tauntAuras.rbegin(); aura != tauntAuras.rend(); ++aura)
+        for (UnitAuras::AuraList::const_reverse_iterator aura = tauntAuras.rbegin(); aura != tauntAuras.rend(); ++aura)
         {
             if ((caster = (*aura)->GetCaster()) && caster->Where().ShareFrame(this->Where()) &&
                 caster->IsTargetableForAttack() && caster->isInAccessablePlaceFor(this) &&
@@ -235,7 +236,7 @@ bool Creature::SelectHostileTarget()
             if (!GetMotionMaster()->IsReachable())
             {
                 // remove all taunts
-                RemoveSpellsCausingAura(SPELL_AURA_MOD_TAUNT);
+                Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_TAUNT);
 
                 if (GetThreatManager().getThreatList().size() < 2)
                 {
@@ -265,7 +266,7 @@ bool Creature::SelectHostileTarget()
     }
 
     // no target but something prevent go to evade mode
-    if (!IsInCombat() || HasAuraType(SPELL_AURA_MOD_TAUNT))
+    if (!IsInCombat() || Auras().HasAuraType(SPELL_AURA_MOD_TAUNT))
     {
         return false;
     }
@@ -313,8 +314,8 @@ bool Creature::IsSecondChoiceTarget(Unit* pTarget, bool checkThreatArea) const
     // a target held by a control that any damage breaks (a stun with one proc charge such as Repentance's and Gouge's,
     // a polymorph, a confuse) is a second choice, as one whose aura carries the damage interrupt flag already is
     return
-        pTarget->IsImmunedToDamage(GetMeleeDamageSchoolMask()) ||
-        pTarget->hasNegativeAuraWithInterruptFlag(AURA_INTERRUPT_FLAG_DAMAGE) ||
+        pTarget->Auras().IsImmunedToDamage(GetMeleeDamageSchoolMask()) ||
+        pTarget->Auras().hasNegativeAuraWithInterruptFlag(AURA_INTERRUPT_FLAG_DAMAGE) ||
         Spells::HeldByControlDamageBreaks(*pTarget) ||
         (checkThreatArea && IsOutOfThreatArea(pTarget));
 }

@@ -212,7 +212,7 @@ namespace Harness
                 reads["maxWith"] = int64(p->GetMaxHealth());
                 reads["lifeWith"] = int64(p->GetHealth());
                 reads["held"] = Holds(p, kLastStandAura);
-                SpellAuraHolder const* holder = p->GetSpellAuraHolder(kLastStandAura);
+                SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kLastStandAura);
                 reads["durationMs"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
                 reads["cooldownMs"] = StoredCooldownMs(*p, kLastStand, before, after, kCooldownSeconds);
                 m_rec.Note("his Last Stand at himself: maximum health " + std::to_string(reads["maxBefore"]) +
@@ -221,7 +221,7 @@ namespace Harness
                            ", the aura held " + std::to_string(reads["held"]) + " for " +
                            std::to_string(reads["durationMs"]) + " ms, the cooldown stored " +
                            std::to_string(reads["cooldownMs"]) + " ms");
-                p->RemoveAurasDueToSpell(kLastStandAura);
+                p->Auras().RemoveAurasDueToSpell(kLastStandAura);
                 reads["maxAfter"] = int64(p->GetMaxHealth());
                 reads["lifeAfter"] = int64(p->GetHealth());
                 reads["heldAfter"] = Holds(p, kLastStandAura);

@@ -92,11 +92,11 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) + " at -100: " +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 const spell : Passives())
                 {
                     PutAura(&p, spell);
-                    m_rec.Note("his " + U(spell) + " put on him by call: " + (p.HasAura(spell) ? "held" : "not held"));
+                    m_rec.Note("his " + U(spell) + " put on him by call: " + (p.Auras().HasAura(spell) ? "held" : "not held"));
                 }
             }
 
@@ -114,7 +114,7 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell`, else 0.
             static int64 Holds(Unit const* unit, uint32 spell)
             {
-                return unit && unit->HasAura(spell) ? 1 : 0;
+                return unit && unit->Auras().HasAura(spell) ? 1 : 0;
             }
 
             /// The live meteors within kSearchYards of `around`, found through the map's grid (a temporary summon is a grid
@@ -391,7 +391,7 @@ namespace Harness
             static ImmolateRead ReadImmolate(Unit* camel)
             {
                 ImmolateRead read;
-                SpellAuraHolder* holder = camel ? camel->GetSpellAuraHolder(kImmolate) : NULL;
+                SpellAuraHolder* holder = camel ? camel->Auras().GetSpellAuraHolder(kImmolate) : NULL;
                 if (!holder)
                 {
                     return read;

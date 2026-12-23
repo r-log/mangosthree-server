@@ -28,6 +28,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -47,8 +48,8 @@ namespace
     template <class Context>
     void PairArcaneMissilesAurastate(Context& ctx)
     {
-        switch (Mage::ArcaneMissilesAurastateStep(ctx.target.HasAura(ARCANE_MISSILES_BUFF),
-                                                  ctx.target.HasAura(ARCANE_MISSILES_AURASTATE)))
+        switch (Mage::ArcaneMissilesAurastateStep(ctx.target.Auras().HasAura(ARCANE_MISSILES_BUFF),
+                                                  ctx.target.Auras().HasAura(ARCANE_MISSILES_AURASTATE)))
         {
             case Mage::AURASTATE_APPLY:
                 ctx.CastTriggered(ctx.target, ARCANE_MISSILES_AURASTATE);

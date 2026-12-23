@@ -28,6 +28,8 @@
 #include "entities/Unit.h"
 #include "data/GameConfig.h"
 #include "DamageInfo.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -94,7 +96,7 @@ uint32 Combat::SwingRage(CalcDamageInfo const& swing)
         return 0;
     }
     return WhiteSwingRage(SwingBaseTimeMs(*attacker, swing.attackType), swing.attackType == OFF_ATTACK,
-                          attacker->GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT),
+                          attacker->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT),
                           sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME));
 }
 

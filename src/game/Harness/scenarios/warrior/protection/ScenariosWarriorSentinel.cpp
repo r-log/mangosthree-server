@@ -251,8 +251,8 @@ namespace Harness
                 m_ran = true;
                 m_canBlock = p->CanBlock();
                 m_weaponMs = p->GetAttackTime(BASE_ATTACK);
-                m_angerManagement = p->GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
-                if (Aura const* effect = p->GetAura(kSentinel, EFFECT_INDEX_1))
+                m_angerManagement = p->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
+                if (Aura const* effect = p->Auras().GetAura(kSentinel, EFFECT_INDEX_1))
                 {
                     m_percent = effect->GetModifier()->m_amount;
                 }
@@ -268,7 +268,7 @@ namespace Harness
                 // P7: the stat and the block chance, with the passive and (its holder taken off by call) without it
                 int64 const staminaWith = int64(p->GetStat(STAT_STAMINA));
                 int64 const blockWith = BlockHundredths(*p);
-                p->RemoveAurasDueToSpell(kSentinel);
+                p->Auras().RemoveAurasDueToSpell(kSentinel);
                 int64 const staminaWithout = int64(p->GetStat(STAT_STAMINA));
                 int64 const blockWithout = BlockHundredths(*p);
                 m_stamina = staminaWithout > 0

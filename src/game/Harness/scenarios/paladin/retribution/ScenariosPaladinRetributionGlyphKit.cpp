@@ -355,7 +355,7 @@ namespace Harness
                 reads["cast"] = CastAsHandler(&p, kTemplarsVerdict, &camel, uint8(k + 1)) ? 1 : 0;
                 DropForced();
                 p.AttackStop();
-                p.RemoveAurasDueToSpell(kVerdictGlyph);
+                p.Auras().RemoveAurasDueToSpell(kVerdictGlyph);
                 m_rec.Note("step " + U(k) + ": Templar's Verdict, the glyph " + (glyph ? "on him" : "off him") +
                            ", the cast " + (reads["cast"] ? "was taken" : "was refused by the spellbook"));
             }
@@ -380,7 +380,7 @@ namespace Harness
                 ArmSealRolls(p);
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
                 p.AttackStop();
-                p.RemoveAurasDueToSpell(kJudgementGlyph);
+                p.Auras().RemoveAurasDueToSpell(kJudgementGlyph);
                 m_rec.Note("step " + U(k) + ": Judgement under Seal of Justice, the glyph " +
                            (glyph ? "on him" : "off him") + ", the cast " +
                            (reads["cast"] ? "was taken" : "was refused by the spellbook"));
@@ -408,7 +408,7 @@ namespace Harness
                     reads[entry.key] = int64(p.GetUInt32Value(PLAYER_EXPERTISE));
                 }
                 SealsOff(p);
-                p.RemoveAurasDueToSpell(kTruthGlyph);
+                p.Auras().RemoveAurasDueToSpell(kTruthGlyph);
                 m_rec.Note("his expertise " + U(uint32(reads["base"])) + " with no seal, " + U(uint32(reads["glyph"])) +
                            " with the glyph alone, " + U(uint32(reads["truth"])) + " under Truth, " +
                            U(uint32(reads["righteousness"])) + " under Righteousness and " +
@@ -426,7 +426,7 @@ namespace Harness
                     PutAura(&p, kCostGlyphs[i], &p);
                     reads[std::string("own") + U(i)] = Modified(p, kSeals[i], SPELLMOD_COST, kFullCost);
                     reads[std::string("other") + U(i)] = Modified(p, kSeals[next], SPELLMOD_COST, kFullCost);
-                    p.RemoveAurasDueToSpell(kCostGlyphs[i]);
+                    p.Auras().RemoveAurasDueToSpell(kCostGlyphs[i]);
                 }
                 m_rec.Note("the seals' cost percent with their glyphs: " + U(uint32(reads["own0"])) + ", " +
                            U(uint32(reads["own1"])) + ", " + U(uint32(reads["own2"])) + " and " +
@@ -441,10 +441,10 @@ namespace Harness
                 if (k == kWithoutRankStep)
                 {
                     p.removeSpell(kRankThree, false, false);
-                    p.RemoveAurasDueToSpell(kRankThree);
+                    p.Auras().RemoveAurasDueToSpell(kRankThree);
                     reads["ranked"] = p.HasSpell(kRankThree) ? 1 : 0;
                 }
-                else if (!p.HasAura(kRankThree))
+                else if (!p.Auras().HasAura(kRankThree))
                 {
                     // the stage teaches the rank, whose passive aura the learn casts; one that did not land is put on
                     // him by call (he its caster) so that the cast reads the modifier
@@ -452,7 +452,7 @@ namespace Harness
                     m_rec.Note("the rank's aura did not stand after the teach: put on him by call");
                 }
                 reads["aura"] = Holds(&p, kRankThree);
-                p.RemoveAurasDueToSpell(kAvengingWrath);
+                p.Auras().RemoveAurasDueToSpell(kAvengingWrath);
                 ReadyCast(p, kAvengingWrath);
                 reads["cast"] = CastAsHandler(&p, kAvengingWrath, &p, uint8(k + 1)) ? 1 : 0;
                 reads["left"] = StoredLeft(p, kAvengingWrath);

@@ -101,7 +101,7 @@ namespace Harness
             /// The amount of effect `index` of `unit`'s holder of `spell` (that `caster` put on it); -9999 for none.
             static int64 AmountOf(Unit const* unit, uint32 spell, ObjectGuid const& caster, SpellEffectIndex index)
             {
-                SpellAuraHolder* holder = unit ? const_cast<Unit*>(unit)->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? const_cast<Unit*>(unit)->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(index) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -9999;
             }

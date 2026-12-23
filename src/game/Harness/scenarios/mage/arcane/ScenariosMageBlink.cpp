@@ -115,11 +115,11 @@ namespace Harness
         {
             for (uint32 spell : { kOffensiveState, kManaAdept })
             {
-                const bool held = p.HasAura(spell);
-                p.RemoveAurasDueToSpell(spell);
+                const bool held = p.Auras().HasAura(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 m_rec.Note("his " + U(spell) + (held ? " taken off" : " was not on him"));
             }
-            m_rec.Note("his " + U(kImprovedBlink) + (p.HasAura(kImprovedBlink) ? " on him" : " not on him") + "; " + U(kBlink) +
+            m_rec.Note("his " + U(kImprovedBlink) + (p.Auras().HasAura(kImprovedBlink) ? " on him" : " not on him") + "; " + U(kBlink) +
                        (p.HasSpell(kBlink) ? " known" : " unknown"));
         }
 
@@ -171,7 +171,7 @@ namespace Harness
                 return;
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            Aura const* speed = p->GetAura(kSpeed, EFFECT_INDEX_0);
+            Aura const* speed = p->Auras().GetAura(kSpeed, EFFECT_INDEX_0);
             reads["speed"] = speed ? 1 : 0;
             reads["amount"] = speed ? int64(speed->GetModifier()->m_amount) : 0;
             reads["length"] = HolderDuration(p, kSpeed);

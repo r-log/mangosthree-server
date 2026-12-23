@@ -106,7 +106,7 @@ namespace Harness
                     reads["read"] = 1;
                     if (k == kInvisStep && pet)
                     {
-                        SpellAuraHolder* invis = pet->GetSpellAuraHolder(kLesserInvisibility);
+                        SpellAuraHolder* invis = pet->Auras().GetSpellAuraHolder(kLesserInvisibility);
                         reads["invis"] = invis ? 1 : 0;
                         reads["whole"] = invis ? int64(invis->GetAuraMaxDuration()) : -1;
                         m_rec.Note(std::string("the Succubus holds Lesser Invisibility: ") + (reads["invis"] ? "yes" : "no") + ", whole " + std::to_string(reads["whole"]) + " ms");
@@ -158,7 +158,7 @@ namespace Harness
                 }
                 else if (k == kLashStep)
                 {
-                    pet->RemoveAurasDueToSpell(kLesserInvisibility);
+                    pet->Auras().RemoveAurasDueToSpell(kLesserInvisibility);
                     PutAura(pet, kPrecision);
                     PutAura(pet, kDenounce, pet);
                     camel->SetHealth(camel->GetMaxHealth());

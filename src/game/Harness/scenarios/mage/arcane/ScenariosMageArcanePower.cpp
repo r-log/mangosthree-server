@@ -244,7 +244,7 @@ namespace Harness
                 }
                 if (k == kPresenceStep)
                 {
-                    reads["presence"] = p->HasAura(kPresenceOfMind) ? 1 : 0;
+                    reads["presence"] = p->Auras().HasAura(kPresenceOfMind) ? 1 : 0;
                 }
                 return;
             }
@@ -293,11 +293,11 @@ namespace Harness
                 case kRankStep:
                     p->removeSpell(kImprovedExplosionOne, false, false);
                     p->learnSpell(kImprovedExplosionTwo, false);
-                    m_rec.Note(U(kImprovedExplosionOne) + (p->HasAura(kImprovedExplosionOne) ? " still on him, " : " gone, ") +
-                               U(kImprovedExplosionTwo) + (p->HasAura(kImprovedExplosionTwo) ? " on him" : " not on him"));
+                    m_rec.Note(U(kImprovedExplosionOne) + (p->Auras().HasAura(kImprovedExplosionOne) ? " still on him, " : " gone, ") +
+                               U(kImprovedExplosionTwo) + (p->Auras().HasAura(kImprovedExplosionTwo) ? " on him" : " not on him"));
                     break;
                 case kUnhasteStep:
-                    p->RemoveAurasDueToSpell(kPowerInfusion);
+                    p->Auras().RemoveAurasDueToSpell(kPowerInfusion);
                     p->ApplyRatingMod(CR_HASTE_SPELL, kHasteRating, false);
                     NoteSpeed(*p, "Power Infusion and the rating taken off");
                     break;
@@ -307,7 +307,7 @@ namespace Harness
                     break;
                 case kSlowedExplosionStep:
                     reads["haste"] = int64(std::lround(p->GetFloatValue(UNIT_MOD_CAST_HASTE) * 1000.0f));
-                    p->RemoveAurasDueToSpell(kSlow);
+                    p->Auras().RemoveAurasDueToSpell(kSlow);
                     NoteSpeed(*p, "Slow taken off him");
                     break;
                 default:

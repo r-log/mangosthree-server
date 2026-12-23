@@ -44,6 +44,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 #include "legacy/base/escort_ai.h"
 #include "shadowfang_keep.h"
 
@@ -464,7 +465,7 @@ struct mob_arugal_voidwalker : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);
@@ -1058,7 +1059,7 @@ struct npc_deathstalker_vincent : public CreatureScript
 
         void EnterEvadeMode() override
         {
-            m_creature->RemoveAllAuras();
+            m_creature->Auras().RemoveAllAuras();
             m_creature->DeleteThreatList();
             m_creature->CombatStop(true);
             m_creature->LoadCreatureAddon(true);

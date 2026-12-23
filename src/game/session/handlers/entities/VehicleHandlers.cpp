@@ -34,6 +34,8 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/PlayerConditions.h"
 #include "maps/Map.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "entities/unit/UnitAuras.h"
 
 void VehicleHandlers::HandleDismissControlledVehicle(WorldSession& session, WorldPacket& recvPacket)
 {
@@ -59,7 +61,7 @@ void VehicleHandlers::HandleDismissControlledVehicle(WorldSession& session, Worl
     }
 
     // Remove Vehicle Control Aura
-    vehicle->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, session.GetPlayer()->GetObjectGuid());
+    vehicle->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, session.GetPlayer()->GetObjectGuid());
 }
 
 void VehicleHandlers::HandleRequestVehicleExit(WorldSession& session, WorldPacket& recvPacket)
@@ -79,7 +81,7 @@ void VehicleHandlers::HandleRequestVehicleExit(WorldSession& session, WorldPacke
     if (VehicleSeatEntry const* seatEntry = vehicle->GetVehicleInfo()->GetSeatEntry(transportInfo->GetTransportSeat()))
         if (seatEntry->Flags & SEAT_FLAG_CAN_EXIT)
         {
-            vehicle->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, session.GetPlayer()->GetObjectGuid());
+            vehicle->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, session.GetPlayer()->GetObjectGuid());
         }
 }
 
@@ -227,7 +229,7 @@ void VehicleHandlers::HandleEjectPassenger(WorldSession& session, WorldPacket& r
     {
         if (seatEntry->FlagsB & SEAT_FLAG_B_EJECTABLE)
         {
-            session.GetPlayer()->RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, passengerGuid);
+            session.GetPlayer()->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, passengerGuid);
         }
     }
 }

@@ -357,8 +357,8 @@ namespace Harness
                 {
                     if (k == kSteps - 1)
                     {
-                        reads["gone"] = p->HasAura(kBladestorm) ? 0 : 1;
-                        m_rec.Note(std::string("Bladestorm on him at the last read: ") + (p->HasAura(kBladestorm) ? "held" : "gone"));
+                        reads["gone"] = p->Auras().HasAura(kBladestorm) ? 0 : 1;
+                        m_rec.Note(std::string("Bladestorm on him at the last read: ") + (p->Auras().HasAura(kBladestorm) ? "held" : "gone"));
                     }
                     return;
                 }
@@ -566,7 +566,7 @@ namespace Harness
                     reads["asks"] = int64(answered);
                     m_rec.Note("the Deep Wounds bleed on " + U(bleeds) + " Camel(s); the mastery's lands answered " +
                                U(answered) + " of its " + U(uint32(asks.size())) + " ask(s) since the first tick");
-                    p->RemoveAurasDueToSpell(kBladestorm);
+                    p->Auras().RemoveAurasDueToSpell(kBladestorm);
                     ClearForced();
                 }
             }
@@ -710,14 +710,14 @@ namespace Harness
                 }
                 else if (k == kGoneStep)
                 {
-                    reads["gone"] = p->HasAura(kBladestorm) ? 0 : 1;
-                    m_rec.Note(std::string("Bladestorm on him 1400 ms in: ") + (p->HasAura(kBladestorm) ? "held" : "gone"));
+                    reads["gone"] = p->Auras().HasAura(kBladestorm) ? 0 : 1;
+                    m_rec.Note(std::string("Bladestorm on him 1400 ms in: ") + (p->Auras().HasAura(kBladestorm) ? "held" : "gone"));
                 }
                 else if (k == kFresh)
                 {
                     // a fresh Bladestorm, the disarm off him, plain hits armed again
-                    p->RemoveAurasDueToSpell(kDisarm);
-                    p->RemoveAurasDueToSpell(kBladestorm);
+                    p->Auras().RemoveAurasDueToSpell(kDisarm);
+                    p->Auras().RemoveAurasDueToSpell(kBladestorm);
                     HoldAllInCombat(st, *p);
                     SetRage(*p, 600);
                     ForceCleanHits(*p, kSets);
@@ -731,9 +731,9 @@ namespace Harness
                     reads["root"] = Holds(p, kRoot);
                     m_rec.Note(std::string("the Camel's Hamstring on him: ") + (Holds(p, kSnare) ? "held" : "not held") +
                                ", Frost Nova: " + (Holds(p, kRoot) ? "held" : "not held") + "; Bladestorm: " + HolderOf(p, kBladestorm));
-                    p->RemoveAurasDueToSpell(kSnare);
-                    p->RemoveAurasDueToSpell(kRoot);
-                    p->RemoveAurasDueToSpell(kBladestorm);
+                    p->Auras().RemoveAurasDueToSpell(kSnare);
+                    p->Auras().RemoveAurasDueToSpell(kRoot);
+                    p->Auras().RemoveAurasDueToSpell(kBladestorm);
                     ClearForced();
                 }
             }

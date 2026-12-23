@@ -153,7 +153,7 @@ namespace Harness
                     if (k == kFull)
                     {
                         reads["soulburn"] = Holds(p, kSoulburn);
-                        p->RemoveAurasDueToSpell(kSoulburn);
+                        p->Auras().RemoveAurasDueToSpell(kSoulburn);
                         m_rec.Note(std::string("his Soulburn ") + (reads["soulburn"] ? "was still on him; taken off by call" : "is gone"));
                     }
                     camel->SetHealth(k == kFull ? camel->GetMaxHealth() : camel->GetMaxHealth() * (k == kLow ? kLowPercent : kCrossPercent) / 100);

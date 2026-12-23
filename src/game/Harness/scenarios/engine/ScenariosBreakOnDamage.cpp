@@ -95,9 +95,9 @@ namespace Harness
             /// holder taken off first, then aged `ageMs` by call; 1 when he holds it, else 0.
             static int64 PutControl(Player& p, Creature& camel, uint32 spell, int32 ageMs)
             {
-                p.RemoveAurasDueToSpell(spell);
+                p.Auras().RemoveAurasDueToSpell(spell);
                 p.CastSpell(&p, spell, true, NULL, NULL, camel.GetObjectGuid());
-                SpellAuraHolder* holder = p.GetSpellAuraHolder(spell);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(spell);
                 if (!holder)
                 {
                     return 0;
@@ -111,7 +111,7 @@ namespace Harness
             /// when he holds none.
             static int64 AgeOf(Player& p, uint32 spell)
             {
-                SpellAuraHolder* holder = p.GetSpellAuraHolder(spell);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(spell);
                 return holder ? int64(holder->GetAuraMaxDuration() - holder->GetAuraDuration()) : -1;
             }
 
@@ -386,7 +386,7 @@ namespace Harness
                            "; he " + (reads["held"] ? "still holds" : "no longer holds") + " it");
                 // a fear that holds moves him for the rest of the step, into areas the plan does not explore
                 // (noPersistence reads each EXPLORE_AREA criteria the run fires): it is taken off once read
-                p->RemoveAurasDueToSpell(kFear);
+                p->Auras().RemoveAurasDueToSpell(kFear);
             }
 
             std::string Own(St const& st) const override

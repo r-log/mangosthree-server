@@ -98,10 +98,10 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call; his spell crit taken to none by " + U(kCritAura) +
-                           " at -100: " + (p.HasAura(kCritAura) ? "held" : "not held"));
+                           " at -100: " + (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 for (uint32 passive : { kFieryApocalypse, kCataclysm })
                 {
-                    Aura const* aura = p.GetAura(passive, EFFECT_INDEX_0);
+                    Aura const* aura = p.Auras().GetAura(passive, EFFECT_INDEX_0);
                     m_rec.Note("his " + U(passive) + ": " + HolderOf(&p, passive) + ", amount " +
                                std::to_string(aura ? int64(aura->GetModifier()->m_amount) : int64(-1)));
                 }
@@ -122,13 +122,13 @@ namespace Harness
             /// 1 when `unit` holds `spell` put on by `caster`, else 0.
             static int64 HoldsOf(Unit* unit, uint32 spell, ObjectGuid const& caster)
             {
-                return unit && unit->GetSpellAuraHolder(spell, caster) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(spell, caster) ? 1 : 0;
             }
 
             /// The whole duration of the holder of `spell` that `caster` put on `unit`, in ms; -1 when there is none.
             static int64 WholeOf(Unit* unit, uint32 spell, ObjectGuid const& caster)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
@@ -138,7 +138,7 @@ namespace Harness
             /// aura lacks. Noted as `when` says.
             void ReadImmolate(std::map<std::string, int64>& reads, Player* p, Unit* camel, std::string const& key, char const* when)
             {
-                SpellAuraHolder* holder = camel->GetSpellAuraHolder(kImmolate, p->GetObjectGuid());
+                SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kImmolate, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_2) : NULL;
                 reads[key + ".held"] = holder ? 1 : 0;
                 reads[key + ".tick"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
@@ -148,7 +148,7 @@ namespace Harness
                 m_rec.Note(std::string("his Immolate on the Camel ") + when + ": " + (holder ? "held" : "not held") + "; its third effect's amount " +
                            std::to_string(reads[key + ".tick"]) + ", ticking every " + std::to_string(reads[key + ".period"]) + " ms, " +
                            std::to_string(reads[key + ".left"]) + " of " + std::to_string(reads[key + ".whole"]) + " ms left; the Camel's Conflagrate state " +
-                           (camel->HasAuraState(AURA_STATE_CONFLAGRATE) ? "set" : "not set"));
+                           (camel->Auras().HasAuraState(AURA_STATE_CONFLAGRATE) ? "set" : "not set"));
             }
 
             /// What Immolate's tick should be, from the client's data and the spell power read: the base its scaling row gives at
@@ -440,7 +440,7 @@ namespace Harness
                 if (k == kImmolateStep)
                 {
                     m_rec.Note("his cast haste " + std::to_string(Millionths(p->GetFloatValue(UNIT_MOD_CAST_HASTE))) + " millionths, his Glyph of Conflagrate (" +
-                               U(kGlyphOfConflagrate) + "): " + (p->HasAura(kGlyphOfConflagrate) ? "held" : "not held"));
+                               U(kGlyphOfConflagrate) + "): " + (p->Auras().HasAura(kGlyphOfConflagrate) ? "held" : "not held"));
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     reads["cast"] = int64(CastAsHandler(p, kImmolate, a, uint8(k + 1)));
                     m_rec.Note("he casts Immolate at A: cast " + U(uint32(reads["cast"])));
@@ -469,7 +469,7 @@ namespace Harness
                     m_rec.Note(std::string("his Conflagrate's cooldown taken off by call: ") + (p->HasSpellCooldown(kConflagrate) ? "still on" : "off"));
                     reads["dotB"] = HoldsOf(b, kShadowflameDot, own);
                     reads["immolateB"] = HoldsOf(b, kImmolate, own);
-                    reads["stateB"] = b->HasAuraState(AURA_STATE_CONFLAGRATE) ? 1 : 0;
+                    reads["stateB"] = b->Auras().HasAuraState(AURA_STATE_CONFLAGRATE) ? 1 : 0;
                     m_rec.Note("B holds his Shadowflame's damage over time: " + std::string(reads["dotB"] ? "yes" : "no") + ", his Immolate: " +
                                (reads["immolateB"] ? "yes" : "no") + "; its Conflagrate state: " + (reads["stateB"] ? "set" : "not set"));
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
@@ -594,8 +594,8 @@ namespace Harness
             {
                 WarlockConflagrateScenario::AfterStage(p);
                 PutAura(&p, kImprovedFear);
-                m_rec.Note("Improved Fear (" + U(kImprovedFear) + ") put on him by call: " + (p.HasAura(kImprovedFear) ? "held" : "not held") +
-                           "; his Glyph of Shadowflame (" + U(kGlyphOfShadowflame) + "): " + (p.HasAura(kGlyphOfShadowflame) ? "held" : "not held"));
+                m_rec.Note("Improved Fear (" + U(kImprovedFear) + ") put on him by call: " + (p.Auras().HasAura(kImprovedFear) ? "held" : "not held") +
+                           "; his Glyph of Shadowflame (" + U(kGlyphOfShadowflame) + "): " + (p.Auras().HasAura(kGlyphOfShadowflame) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -617,7 +617,7 @@ namespace Harness
                     {
                         reads["nightmare"] = HoldsOf(camel, kNightmare, own);
                         reads["nightmareWhole"] = WholeOf(camel, kNightmare, own);
-                        reads["fearGone"] = camel->HasAura(kFear) ? 0 : 1;
+                        reads["fearGone"] = camel->Auras().HasAura(kFear) ? 0 : 1;
                         m_rec.Note("the Camel's Nightmare (" + U(kNightmare) + ") put on by him: " + std::string(reads["nightmare"] ? "held" : "not held") +
                                    ", whole " + std::to_string(reads["nightmareWhole"]) + " ms; his Fear: " + (reads["fearGone"] ? "gone" : "still held"));
                     }
@@ -639,14 +639,14 @@ namespace Harness
                     reads["victim"] = camel->Attack(p, false) ? 1 : 0;
                     m_rec.Note(std::string("the Camel takes him as its victim: ") + (reads["victim"] ? "it does" : "refused"));
                     PutAura(camel, kFear, p);
-                    reads["fear"] = camel->HasAura(kFear) ? 1 : 0;
+                    reads["fear"] = camel->Auras().HasAura(kFear) ? 1 : 0;
                     m_rec.Note(std::string("his Fear put on the Camel by call: ") + (reads["fear"] ? "held" : "not held"));
                     return;
                 }
                 if (k == kNightmareStep)
                 {
-                    camel->RemoveAurasDueToSpell(kFear);
-                    m_rec.Note(std::string("the Camel's Fear taken off by call: ") + (camel->HasAura(kFear) ? "still held" : "gone"));
+                    camel->Auras().RemoveAurasDueToSpell(kFear);
+                    m_rec.Note(std::string("the Camel's Fear taken off by call: ") + (camel->Auras().HasAura(kFear) ? "still held" : "gone"));
                 }
             }
 
@@ -775,7 +775,7 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k == 1 || k == 2)
                 {
-                    SpellAuraHolder* holder = camel->GetSpellAuraHolder(kImmolate, p->GetObjectGuid());
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kImmolate, p->GetObjectGuid());
                     Aura* tick = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_2) : NULL;
                     reads["held"] = holder ? 1 : 0;
                     reads["period"] = tick ? int64(tick->GetModifier()->periodictime) : -1;

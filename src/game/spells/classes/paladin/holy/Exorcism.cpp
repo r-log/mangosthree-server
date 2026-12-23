@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/holy/Exorcism.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -62,7 +63,7 @@ namespace
     /// the unit the hit reaches.
     SpellHandlerOutcome<void> ExorcismPreHit(PreHitContext& ctx)
     {
-        if (!ctx.caster.HasAura(GLYPH_OF_EXORCISM))
+        if (!ctx.caster.Auras().HasAura(GLYPH_OF_EXORCISM))
         {
             ctx.SkipEffect(EFFECT_INDEX_1);
         }
@@ -77,8 +78,8 @@ namespace
     /// that step, so the glyph's part follows the taken percents twice (a known gap).
     SpellHandlerOutcome<void> ExorcismAfterHit(AfterHitContext& ctx)
     {
-        SpellAuraHolder* glyph = ctx.caster.GetSpellAuraHolder(GLYPH_OF_EXORCISM);
-        SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(EXORCISM, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_EXORCISM);
+        SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(EXORCISM, ctx.caster.GetObjectGuid());
         if (!glyph || !holder)
         {
             return SpellHandlerOutcome<void>::Continue();

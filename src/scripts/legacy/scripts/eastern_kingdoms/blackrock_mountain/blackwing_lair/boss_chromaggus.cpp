@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -157,7 +158,7 @@ struct boss_chromaggus : public CreatureScript
                 // Remove old vulnerability spell
                 if (m_uiCurrentVulnerabilitySpell)
                 {
-                    m_creature->RemoveAurasDueToSpell(m_uiCurrentVulnerabilitySpell);
+                    m_creature->Auras().RemoveAurasDueToSpell(m_uiCurrentVulnerabilitySpell);
                 }
 
                 // Cast new random vurlnabilty on self
@@ -239,11 +240,11 @@ struct boss_chromaggus : public CreatureScript
                         DoCastSpellIfCan(pUnit, m_uiSpellAfflict, CAST_TRIGGERED);
 
                         // Chromatic mutation if target is effected by all afflictions
-                        if (pUnit->HasAura(SPELL_BROODAF_BLUE, EFFECT_INDEX_0) &&
-                            pUnit->HasAura(SPELL_BROODAF_BLACK, EFFECT_INDEX_0) &&
-                            pUnit->HasAura(SPELL_BROODAF_RED, EFFECT_INDEX_0) &&
-                            pUnit->HasAura(SPELL_BROODAF_BRONZE, EFFECT_INDEX_0) &&
-                            pUnit->HasAura(SPELL_BROODAF_GREEN, EFFECT_INDEX_0))
+                        if (pUnit->Auras().HasAura(SPELL_BROODAF_BLUE, EFFECT_INDEX_0) &&
+                            pUnit->Auras().HasAura(SPELL_BROODAF_BLACK, EFFECT_INDEX_0) &&
+                            pUnit->Auras().HasAura(SPELL_BROODAF_RED, EFFECT_INDEX_0) &&
+                            pUnit->Auras().HasAura(SPELL_BROODAF_BRONZE, EFFECT_INDEX_0) &&
+                            pUnit->Auras().HasAura(SPELL_BROODAF_GREEN, EFFECT_INDEX_0))
                         {
                             // target->RemoveAllAuras();
                             // DoCastSpellIfCan(target,SPELL_CHROMATIC_MUT_1);

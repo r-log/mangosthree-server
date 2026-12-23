@@ -134,7 +134,7 @@ namespace Harness
                     }
                     return;
                 }
-                SpellAuraHolder* holder = p->GetSpellAuraHolder(kRetaliation);
+                SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kRetaliation);
                 reads["held"] = holder ? 1 : 0;
                 reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
                 m_rec.Note("step " + U(k) + ": Retaliation held " + U(uint32(reads["held"])) + ", the Camel in front of him " +

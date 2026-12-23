@@ -169,11 +169,11 @@ namespace Harness
                     {
                         // the step after the wait the tick landed in: its Fortitude and Vigor were read above
                         reads["tick"] = AmountOf(friendPlayer, kRiptide, EFFECT_INDEX_1);
-                        friendPlayer->RemoveAurasDueToSpell(kRiptide);
+                        friendPlayer->Auras().RemoveAurasDueToSpell(kRiptide);
                     }
                     else if (k == kRainStep)
                     {
-                        p->RemoveAurasDueToSpell(kHealingRainSpell);
+                        p->Auras().RemoveAurasDueToSpell(kHealingRainSpell);
                     }
                     if (k == kSteps - 1)
                     {
@@ -192,7 +192,7 @@ namespace Harness
                 if (k == 0)
                 {
                     PutAura(p, kRankTwo, p);
-                    m_rec.Note(std::string("Ancestral Healing rank 2 put on him by call: ") + (p->HasAura(kRankTwo) ? "held" : "not held"));
+                    m_rec.Note(std::string("Ancestral Healing rank 2 put on him by call: ") + (p->Auras().HasAura(kRankTwo) ? "held" : "not held"));
                     return;
                 }
                 if (k == kTickReadStep)
@@ -204,8 +204,8 @@ namespace Harness
                 // The friend's auras are left standing only where a step judges the one before it.
                 if (k != kGreaterStep && k != kSurgeStep)
                 {
-                    friendPlayer->RemoveAurasDueToSpell(kFortitude);
-                    friendPlayer->RemoveAurasDueToSpell(kVigor);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kFortitude);
+                    friendPlayer->Auras().RemoveAurasDueToSpell(kVigor);
                 }
                 reads["cur"] = std::max<int64>(0, AmountOf(friendPlayer, kVigor, EFFECT_INDEX_0));
                 reads["maxHealth"] = friendPlayer->GetMaxHealth();
@@ -241,7 +241,7 @@ namespace Harness
                 p->CastSpell(friendPlayer, spell, true);
                 if (spell == kUnleashLifeSpell)
                 {
-                    p->RemoveAurasDueToSpell(kUnleashLifeSpell);
+                    p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
                     p->RemoveSpellCooldown(kUnleashLifeSpell, true);
                 }
             }
@@ -335,14 +335,14 @@ namespace Harness
             /// The time left on `unit`'s holder of `spell`; -1 when it holds none.
             static int64 HolderLeft(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraDuration()) : -1;
             }
 
             /// How many holders of Vigor `unit` holds.
             static int64 VigorHolders(Unit* unit)
             {
-                return unit && unit->GetSpellAuraHolder(kVigor) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(kVigor) ? 1 : 0;
             }
 
             /// The Vigor a heal of `heal` wants: the Vigor `held` plus the percent of the heal held to a tenth of `maxHealth`, the

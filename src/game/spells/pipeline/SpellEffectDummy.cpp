@@ -93,7 +93,7 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
                 {
                     if (m_triggeredByAuraSpell)
                     {
-                        m_caster->RemoveAurasDueToSpell(m_triggeredByAuraSpell->ID);
+                        m_caster->Auras().RemoveAurasDueToSpell(m_triggeredByAuraSpell->ID);
                     }
                     return;
                 }
@@ -147,8 +147,8 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
                 bool found = false;
 
                 // check dazed affect
-                Unit::AuraList const& decSpeedList = unitTarget->GetAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
-                for (Unit::AuraList::const_iterator iter = decSpeedList.begin(); iter != decSpeedList.end(); ++iter)
+                UnitAuras::AuraList const& decSpeedList = unitTarget->Auras().GetAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
+                for (UnitAuras::AuraList::const_iterator iter = decSpeedList.begin(); iter != decSpeedList.end(); ++iter)
                 {
                     if ((*iter)->GetSpellProto()->SpellIconID==15 && (*iter)->GetSpellProto()->GetDispel()==0)
                     {
@@ -276,8 +276,8 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             else if (dkClassOptions && dkClassOptions->SpellClassMask & UI64LIT(0x0000000000000010))
             {
                 uint32 count = 0;
-                Unit::SpellAuraHolderMap const& auras = unitTarget->GetSpellAuraHolderMap();
-                for (Unit::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
+                UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
+                for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
                 {
                     if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE &&
                         itr->second->GetCasterGuid() == m_caster->GetObjectGuid())
@@ -295,8 +295,8 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
                 int32 bp = int32(count * m_caster->GetMaxHealth() * (dsSpellEffect ? dsSpellEffect->EffectChainAmplitude : 0.0f) / 100);
 
                 // Improved Death Strike (percent stored in nonexistent EFFECT_INDEX_2 effect base points)
-                Unit::AuraList const& auraMod = m_caster->GetAurasByType(SPELL_AURA_ADD_FLAT_MODIFIER);
-                for (Unit::AuraList::const_iterator iter = auraMod.begin(); iter != auraMod.end(); ++iter)
+                UnitAuras::AuraList const& auraMod = m_caster->Auras().GetAurasByType(SPELL_AURA_ADD_FLAT_MODIFIER);
+                for (UnitAuras::AuraList::const_iterator iter = auraMod.begin(); iter != auraMod.end(); ++iter)
                 {
                     // only required spell have spellicon for SPELL_AURA_ADD_FLAT_MODIFIER
                     if ((*iter)->GetSpellProto()->SpellIconID == 2751 && (*iter)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT)
@@ -340,8 +340,8 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             else if (dkClassOptions && dkClassOptions->SpellClassMask & UI64LIT(0x0002000000000000))
             {
                 // search for Annihilation
-                Unit::AuraList const& dummyList = m_caster->GetAurasByType(SPELL_AURA_DUMMY);
-                for (Unit::AuraList::const_iterator itr = dummyList.begin(); itr != dummyList.end(); ++itr)
+                UnitAuras::AuraList const& dummyList = m_caster->Auras().GetAurasByType(SPELL_AURA_DUMMY);
+                for (UnitAuras::AuraList::const_iterator itr = dummyList.begin(); itr != dummyList.end(); ++itr)
                 {
                     if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT && (*itr)->GetSpellProto()->SpellIconID == 2710)
                     {
@@ -357,7 +357,7 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
                 }
 
                 // consume diseases
-                unitTarget->RemoveAurasWithDispelType(DISPEL_DISEASE, m_caster->GetObjectGuid());
+                unitTarget->Auras().RemoveAurasWithDispelType(DISPEL_DISEASE, m_caster->GetObjectGuid());
             }
             break;
         }
@@ -377,7 +377,7 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
     // pet auras
     if (PetAura const* petSpell = sSpellMgr.GetPetAura(m_spellInfo->ID, SpellEffectIndex(effect->EffectIndex)))
     {
-        m_caster->AddPetAura(petSpell);
+        m_caster->Auras().AddPetAura(petSpell);
         return;
     }
 

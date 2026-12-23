@@ -116,7 +116,7 @@ namespace Harness
                     reads["read"] = 1;
                     if (k != kStageStep)
                     {
-                        SpellAuraHolder* holder = p->GetSpellAuraHolder(kRage);
+                        SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kRage);
                         reads["debuff"] = Holds(p, kDebuff);
                         reads["rage"] = holder ? 1 : 0;
                         reads["duration"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -137,8 +137,8 @@ namespace Harness
                 }
                 if (k == kGlyphStep)
                 {
-                    p->RemoveAurasDueToSpell(kRage);
-                    p->RemoveAurasDueToSpell(kDebuff);
+                    p->Auras().RemoveAurasDueToSpell(kRage);
+                    p->Auras().RemoveAurasDueToSpell(kDebuff);
                     PutAura(p, kGlyph, p);
                     reads["glyph"] = Holds(p, kGlyph);
                     m_rec.Note("his glyph " + U(kGlyph) + " put by call: " + (reads["glyph"] ? "held" : "not held"));

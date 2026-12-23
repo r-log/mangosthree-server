@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "forge_of_souls.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -99,7 +100,7 @@ struct boss_bronjahm : public CreatureScript
             }
 
             // Remove OOC visual soulstorm effect (added in creature_template_addon
-            m_creature->RemoveAurasDueToSpell(SPELL_SOULSTORM_VISUAL_OOC);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_SOULSTORM_VISUAL_OOC);
         }
 
         void KilledUnit(Unit* pVictim) override

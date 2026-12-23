@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "draktharon_keep.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 
 enum
@@ -317,7 +318,7 @@ struct boss_novos : public CreatureScript
                         m_uiPhase = PHASE_NORMAL;
                         // Remove Immunity and Shield Aura
                         m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
-                        m_creature->RemoveAllAuras();
+                        m_creature->Auras().RemoveAllAuras();
 
                         if (!m_bIsRegularMode)
                         {

@@ -156,7 +156,7 @@ namespace Harness
                         break;
                     default:
                         // Death Wish, the one Enrage left, taken off: the state goes, the heal goes on
-                        p->RemoveAurasDueToSpell(kDeathWish);
+                        p->Auras().RemoveAurasDueToSpell(kDeathWish);
                         reads["state"] = Enraged(*p) ? 1 : 0;
                         reads["regen"] = Holds(p, kEnragedRegeneration);
                         m_rec.Note(std::string("Death Wish taken off by call: the state ") + (reads["state"] ? "still set" : "gone") + ", Enraged Regeneration " +
@@ -231,7 +231,7 @@ namespace Harness
                 {
                     for (uint32 spell : enrages)
                     {
-                        p.RemoveAurasDueToSpell(spell);
+                        p.Auras().RemoveAurasDueToSpell(spell);
                     }
                     std::string const n = std::to_string(i);
                     reads["clear" + n] = Enraged(p) ? 0 : 1;
@@ -246,7 +246,7 @@ namespace Harness
                         state = EnrageBy(p, enrages[i]);
                     }
                     reads["set" + n] = state && Holds(&p, enrages[i]) ? 1 : 0;
-                    p.RemoveAurasDueToSpell(enrages[i]);
+                    p.Auras().RemoveAurasDueToSpell(enrages[i]);
                     reads["gone" + n] = Enraged(p) ? 0 : 1;
                     m_rec.Note("alone: " + U(enrages[i]) + " by call, the state " + (reads["set" + n] ? "set" : "clear") + "; taken off, the state " +
                                (reads["gone" + n] ? "clear" : "still set"));

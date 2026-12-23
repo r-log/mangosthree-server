@@ -155,7 +155,7 @@ namespace Harness
                 else if (k == kBeforeSecond)
                 {
                     // the second cast: the bleed off the Camel, more attack power on him, no crit armed
-                    camel->RemoveAurasDueToSpell(kBleed);
+                    camel->Auras().RemoveAurasDueToSpell(kBleed);
                     AddAttackPower(*p, kAddedAttackPower);
                     m_rec.Note("the bleed taken off the Camel: " + HolderOf(camel, kBleed) + "; his attack power raised by " +
                                U(uint32(kAddedAttackPower)) + " to " + U(uint32(AttackPowerOf(*p))));

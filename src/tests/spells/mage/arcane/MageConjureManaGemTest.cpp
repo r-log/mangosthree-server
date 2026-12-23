@@ -94,5 +94,5 @@ TEST(MageScripts_ConjureManaGemsRowRunsForTheSecondEffectAlone)
     CHECK(!outcome.IsContinue());
     CHECK_EQ(value, int32(11));
     CHECK_EQ(word, int32(2));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }

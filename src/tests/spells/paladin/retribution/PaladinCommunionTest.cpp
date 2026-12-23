@@ -63,6 +63,6 @@ TEST(PaladinCommunion_ThePaladinWithNoCommunionCastsNothing)
 
     AfterCastContext ctx(paladin, SpellRow(storage, JUDGEMENT), 1, &camel, false, 0.0f, 0.0f, 0.0f, 0);
     Paladin::CommunionAfter(ctx);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(camel.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(camel.Auras().GetSpellAuraHolderMap().empty());
 }

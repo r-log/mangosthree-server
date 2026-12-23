@@ -207,7 +207,7 @@ TEST(ShamanAncestralAwakening_TheEffectRowHealsNobodyWithNoTargetOrNoValueAndLea
     int32 empty = 0;
     DummyEffectContext zero(shaman, &healed, NULL, NULL, spell, EFFECT_INDEX_0, empty, ObjectGuid(), NULL, word);
     CHECK(registry.Dispatch<DummyEffectHook>(AWAKENING_PICK, zero).IsReturn());
-    CHECK(healed.GetSpellAuraHolderMap().empty());
+    CHECK(healed.Auras().GetSpellAuraHolderMap().empty());
     // Another effect of the spell is left to the engine
     DummyEffectContext other(shaman, &healed, NULL, NULL, spell, EFFECT_INDEX_1, value, ObjectGuid(), NULL, word);
     CHECK(registry.Dispatch<DummyEffectHook>(AWAKENING_PICK, other).IsContinue());
@@ -221,5 +221,5 @@ TEST(ShamanAncestralAwakening_TheProcRowLeavesTheTalentsOtherEffectsToTheEngine)
     shaman.Be(50249, 12);
     CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_1), -1);
     CHECK_EQ(ProcAnswer(registry, shaman, EFFECT_INDEX_2), -1);
-    CHECK(shaman.GetSpellAuraHolderMap().empty());
+    CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
 }

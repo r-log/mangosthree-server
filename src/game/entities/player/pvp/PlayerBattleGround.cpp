@@ -134,7 +134,7 @@ void Player::SetBattleGroundEntryPoint()
         // Mount spell id storing
         if (IsMounted())
         {
-            AuraList const& auras = GetAurasByType(SPELL_AURA_MOUNTED);
+            UnitAuras::AuraList const& auras = Auras().GetAurasByType(SPELL_AURA_MOUNTED);
             if (!auras.empty())
             {
                 m_bgData.mountSpell = (*auras.begin())->GetId();
@@ -210,7 +210,7 @@ void Player::LeaveBattleground(bool teleportToEntryPoint)
 bool Player::CanJoinToBattleground() const
 {
     // check Deserter debuff
-    if (GetDummyAura(26013))
+    if (Auras().GetDummyAura(26013))
     {
         return false;
     }
@@ -239,7 +239,7 @@ void Player::ReportedAfkBy(Player* reporter)
     }
 
     // check if player has 'Idle' or 'Inactive' debuff
-    if (m_bgData.bgAfkReporter.find(reporter->GetGUIDLow()) == m_bgData.bgAfkReporter.end() && !HasAura(43680, EFFECT_INDEX_0) && !HasAura(43681, EFFECT_INDEX_0) && reporter->CanReportAfkDueToLimit())
+    if (m_bgData.bgAfkReporter.find(reporter->GetGUIDLow()) == m_bgData.bgAfkReporter.end() && !Auras().HasAura(43680, EFFECT_INDEX_0) && !Auras().HasAura(43681, EFFECT_INDEX_0) && reporter->CanReportAfkDueToLimit())
     {
         m_bgData.bgAfkReporter.insert(reporter->GetGUIDLow());
         // 3 players have to complain to apply debuff
@@ -351,10 +351,10 @@ bool Player::CanUseBattleGroundObject()
     // BUG: sometimes when player clicks on flag in AB - client won't send gameobject_use, only gameobject_report_use packet
     return (IsAlive() &&                                    // living
             // the following two are incorrect, because invisible/stealthed players should get visible when they click on flag
-            !HasStealthAura() &&                            // not stealthed
-            !HasInvisibilityAura() &&                       // visible
+            !Auras().HasStealthAura() &&                            // not stealthed
+            !Auras().HasInvisibilityAura() &&                       // visible
             !isTotalImmune() &&                             // vulnerable (not immune)
-            !HasAura(SPELL_RECENTLY_DROPPED_FLAG, EFFECT_INDEX_0));
+            !Auras().HasAura(SPELL_RECENTLY_DROPPED_FLAG, EFFECT_INDEX_0));
 }
 
 void Player::SendPvPRewards()

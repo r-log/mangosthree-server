@@ -63,7 +63,7 @@ namespace
     // effects are empty, so it reads an amount of 0.
     void HoldAura(Unit& unit, uint32 spellId, HolderStorage& storage)
     {
-        unit.GetSpellAuraHolderMap().insert(std::make_pair(spellId, &EmptyHolder(storage)));
+        unit.Auras().GetSpellAuraHolderMap().insert(std::make_pair(spellId, &EmptyHolder(storage)));
     }
 
     // Whether the game's table and the golden hold a row of `Hook` on `spellId`.
@@ -210,7 +210,7 @@ TEST(PaladinDivinePurpose_TheRollGivesNothingToACasterWithNoRankOrNoChance)
             AfterCastContext ctx(paladin, SpellRow(storage, kTemplarsVerdict), enemies, &camel, false, 0.0f, 0.0f, 0.0f,
                                  0);
             Paladin::RollDivinePurpose(ctx, needsEnemy);
-            CHECK(paladin.GetSpellAuraHolderMap().empty());
+            CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
         }
     }
 
@@ -223,8 +223,8 @@ TEST(PaladinDivinePurpose_TheRollGivesNothingToACasterWithNoRankOrNoChance)
         AfterCastContext ctx(paladin, SpellRow(storage, kTemplarsVerdict), enemies, &camel, false, 0.0f, 0.0f, 0.0f, 0);
         Paladin::RollDivinePurpose(ctx, true);
         Paladin::RollDivinePurpose(ctx, false);
-        CHECK_EQ(paladin.GetSpellAuraHolderMap().size(), std::size_t(1));
-        CHECK(!paladin.HasAura(DIVINE_PURPOSE));
+        CHECK_EQ(paladin.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+        CHECK(!paladin.Auras().HasAura(DIVINE_PURPOSE));
     }
 }
 
@@ -235,13 +235,13 @@ TEST(PaladinDivinePurpose_TheSpendOfACasterWithNoAuraChangesNothing)
     SpellRowStorage storage;
     LaunchContext ctx(paladin, SpellRow(storage, kTemplarsVerdict), 0);
     Paladin::SpendDivinePurpose(ctx);
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
 
     // the talent's rank is no aura to spend: it stays
     HolderStorage rankStorage;
     HoldAura(paladin, kRankOne, rankStorage);
     LaunchContext again(paladin, SpellRow(storage, kInquisition), 0);
     Paladin::SpendDivinePurpose(again);
-    CHECK(paladin.HasAura(kRankOne));
-    CHECK_EQ(paladin.GetSpellAuraHolderMap().size(), std::size_t(1));
+    CHECK(paladin.Auras().HasAura(kRankOne));
+    CHECK_EQ(paladin.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 }

@@ -238,7 +238,7 @@ namespace Harness
                     }
                     case kExtraHitStep:
                     {
-                        SpellAuraHolder* seal = p->GetSpellAuraHolder(kSealOfTruth);
+                        SpellAuraHolder* seal = p->Auras().GetSpellAuraHolder(kSealOfTruth);
                         Aura* sealAura = seal ? seal->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                         reads["seal"] = sealAura ? 1 : 0;
                         ArmSealRolls(*p);
@@ -258,7 +258,7 @@ namespace Harness
                             camel->SetHealth(camel->GetMaxHealth());
                             WhiteHit(*p, *camel);
                         }
-                        if (SpellAuraHolder const* holder = p->GetSpellAuraHolder(kAncientPower, p->GetObjectGuid()))
+                        if (SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kAncientPower, p->GetObjectGuid()))
                         {
                             reads["cap"] = int64(holder->GetStackAmount());
                             reads["left"] = int64(holder->GetAuraDuration());

@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
+#include "entities/unit/UnitAuras.h"
 #include <random>
 
 enum
@@ -239,7 +240,7 @@ struct boss_netherspite : public CreatureScript
                     DoResetPortals();
 
                     DoCastSpellIfCan(m_creature, SPELL_SHADOWFORM, CAST_TRIGGERED);
-                    m_creature->RemoveAurasDueToSpell(SPELL_EMPOWERMENT);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_EMPOWERMENT);
 
                     SetCombatMovement(false);
                     m_creature->GetMotionMaster()->MoveIdle();
@@ -253,7 +254,7 @@ struct boss_netherspite : public CreatureScript
             }
             else
             {
-                m_creature->RemoveAurasDueToSpell(SPELL_SHADOWFORM);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_SHADOWFORM);
                 SetCombatMovement(true);
                 DoStartMovement(m_creature->getVictim());
 
@@ -414,7 +415,7 @@ struct boss_netherspite : public CreatureScript
             {
                 if (Player* pPlayer = itr->getSource())
                 {
-                    if (m_portal[portalIndex] && !pPlayer->HasAura(auiPortalVector[PORTAL_DEBUFF][portalIndex]) && IsPlayerPositionBetweenPortalAndNetherspite(portalIndex, pPlayer) && m_portal[portalIndex]->Where().DistanceTo(m_creature->Where(), false) > m_portal[portalIndex]->Where().DistanceTo(pPlayer->Where(), false))
+                    if (m_portal[portalIndex] && !pPlayer->Auras().HasAura(auiPortalVector[PORTAL_DEBUFF][portalIndex]) && IsPlayerPositionBetweenPortalAndNetherspite(portalIndex, pPlayer) && m_portal[portalIndex]->Where().DistanceTo(m_creature->Where(), false) > m_portal[portalIndex]->Where().DistanceTo(pPlayer->Where(), false))
                     {
                         if (!closestPlayer || m_portal[portalIndex]->Where().DistanceTo(closestPlayer->Where(), false) > m_portal[portalIndex]->Where().DistanceTo(pPlayer->Where(), false))
                         {

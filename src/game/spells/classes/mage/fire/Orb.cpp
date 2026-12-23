@@ -41,6 +41,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cmath>
@@ -143,7 +144,7 @@ namespace
             *scans = 0;
             orb->CastSpell(orb, spells->snareSpell, true);
         }
-        if (!orb->HasAura(spells->snareSpell))
+        if (!orb->Auras().HasAura(spells->snareSpell))
         {
             return SpellHandlerOutcome<void>::Return();
         }
@@ -217,7 +218,7 @@ namespace
                     }
                 }
                 m_lifeMs -= int32(diff);
-                bool const snared = m_creature->HasAura(m_spells->snareSpell);
+                bool const snared = m_creature->Auras().HasAura(m_spells->snareSpell);
                 if (Mage::OrbEndDue(m_snared, snared, m_lifeMs))
                 {
                     End(true);
@@ -418,7 +419,7 @@ namespace
                     uint32 talent = 0;
                     for (uint32 spellId : m_spells->explosionTalents)
                     {
-                        if (spellId && owner->HasAura(spellId))
+                        if (spellId && owner->Auras().HasAura(spellId))
                         {
                             talent = spellId;
                             break;
@@ -550,7 +551,7 @@ bool Mage::IsOrbCreature(uint32 creatureEntry)
 
 uint32 Mage::OrbHitSpellFor(OrbSpells const& spells, Unit const& owner)
 {
-    if (spells.rankHitSpell && spells.rankHitTalent && owner.HasAura(spells.rankHitTalent))
+    if (spells.rankHitSpell && spells.rankHitTalent && owner.Auras().HasAura(spells.rankHitTalent))
     {
         return spells.rankHitSpell;
     }
@@ -564,7 +565,7 @@ Unit* Mage::ClosestOrbTarget(WorldObject const& from, std::list<Unit*> const& ca
     float closestDistance = 0.0f;
     for (Unit* unit : candidates)
     {
-        if (!unit || !unit->IsAlive() || unit->GetCreatureType() == CREATURE_TYPE_CRITTER || unit->IsPolymorphed() ||
+        if (!unit || !unit->IsAlive() || unit->GetCreatureType() == CREATURE_TYPE_CRITTER || unit->Auras().IsPolymorphed() ||
             !from.Where().ShareFrame(unit->Where()) || !sees(*unit))
         {
             continue;

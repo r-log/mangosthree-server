@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/FelFlame.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
@@ -53,7 +54,7 @@ namespace
         int32 const prolong = Warlock::FelFlameMilliseconds(ctx.spell.CalculateSimpleValue(EFFECT_INDEX_1));
         for (uint32 spellId : { IMMOLATE, UNSTABLE_AFFLICTION })
         {
-            if (SpellAuraHolder* holder = ctx.target.GetSpellAuraHolder(spellId, ctx.caster.GetObjectGuid()))
+            if (SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(spellId, ctx.caster.GetObjectGuid()))
             {
                 AuraHandle(*holder).Prolong(prolong);
             }

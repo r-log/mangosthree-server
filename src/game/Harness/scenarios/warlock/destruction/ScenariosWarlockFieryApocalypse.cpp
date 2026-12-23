@@ -97,14 +97,14 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k == 0 || k == 2)
                 {
-                    Aura const* aura = p->GetAura(kFieryApocalypse, EFFECT_INDEX_0);
+                    Aura const* aura = p->Auras().GetAura(kFieryApocalypse, EFFECT_INDEX_0);
                     reads["amount"] = aura ? int64(aura->GetModifier()->m_amount) : -1;
                     reads["mastery"] = int64(p->GetFloatValue(PLAYER_MASTERY) * 100.0f + 0.5f);
                     m_rec.Note("his Fiery Apocalypse amount " + std::to_string(reads["amount"]) + ", his mastery " + std::to_string(reads["mastery"]) +
                                " hundredths of a point; his 86478: " + HolderOf(p, kMasteryPassive));
                     if (k == 2)
                     {
-                        camel->RemoveAurasDueToSpell(kImmolate);
+                        camel->Auras().RemoveAurasDueToSpell(kImmolate);
                     }
                     reads["cast"] = Cast(p, kImmolate, camel, k);
                     m_rec.Note("he casts Immolate at the Camel: cast " + U(uint32(reads["cast"])));
@@ -112,14 +112,14 @@ namespace Harness
                 }
                 if (k == 1)
                 {
-                    camel->RemoveAurasDueToSpell(kImmolate);
+                    camel->Auras().RemoveAurasDueToSpell(kImmolate);
                     p->learnSpell(kMasteryPassive, false);
                     reads["learned"] = p->HasSpell(kMasteryPassive) ? 1 : 0;
                     m_rec.Note(std::string("he learns his Mastery passive (") + U(kMasteryPassive) + "): " + (reads["learned"] ? "known" : "unknown") + ", its aura on him: " +
                                HolderOf(p, kMasteryPassive));
                     return;
                 }
-                camel->RemoveAurasDueToSpell(kImmolate);
+                camel->Auras().RemoveAurasDueToSpell(kImmolate);
             }
 
             std::string Own(St const& st) const override

@@ -693,7 +693,7 @@ void Creature::Update(uint32 update_diff, uint32 diff)
                 lootForSkin         = false;
 
                 // Clear possible auras having IsDeathPersistent() attribute
-                RemoveAllAuras();
+                Auras().RemoveAllAuras();
 
                 if (m_originalEntry != GetEntry())
                 {
@@ -907,7 +907,7 @@ void Creature::RegenerateAll(uint32 update_diff)
         return;
     }
 
-    if (!IsInCombat() || IsPolymorphed())
+    if (!IsInCombat() || Auras().IsPolymorphed())
     {
         RegenerateHealth();
     }
@@ -966,8 +966,8 @@ void Creature::RegeneratePower()
     }
 
     // Apply modifiers (if any)
-    AuraList const& ModPowerRegenAuras = GetAurasByType(SPELL_AURA_MOD_POWER_REGEN);
-    for(AuraList::const_iterator i = ModPowerRegenAuras.begin(); i != ModPowerRegenAuras.end(); ++i)
+    UnitAuras::AuraList const& ModPowerRegenAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN);
+    for(UnitAuras::AuraList::const_iterator i = ModPowerRegenAuras.begin(); i != ModPowerRegenAuras.end(); ++i)
     {
         Modifier const* modifier = (*i)->GetModifier();
         if (modifier->m_miscvalue == int32(powerType))
@@ -976,8 +976,8 @@ void Creature::RegeneratePower()
         }
     }
 
-    AuraList const& ModPowerRegenPCTAuras = GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
-    for(AuraList::const_iterator i = ModPowerRegenPCTAuras.begin(); i != ModPowerRegenPCTAuras.end(); ++i)
+    UnitAuras::AuraList const& ModPowerRegenPCTAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
+    for(UnitAuras::AuraList::const_iterator i = ModPowerRegenPCTAuras.begin(); i != ModPowerRegenPCTAuras.end(); ++i)
     {
         Modifier const* modifier = (*i)->GetModifier();
         if (modifier->m_miscvalue == int32(powerType))
@@ -1941,10 +1941,10 @@ float Creature::GetAttackDistance(Unit const* pl) const
     if (creaturelevel + 5 <= sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL))
     {
         // detect range auras
-        RetDistance += GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE);
+        RetDistance += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE);
 
         // detected range auras
-        RetDistance += pl->GetTotalAuraModifier(SPELL_AURA_MOD_DETECTED_RANGE);
+        RetDistance += pl->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DETECTED_RANGE);
     }
 
     // "Minimum Aggro Radius for a mob seems to be combat range (5 yards)"
@@ -2697,7 +2697,7 @@ bool Creature::LoadCreatureAddon(bool reload)
     {
         for (uint32 const* cAura = cainfo->auras; *cAura; ++cAura)
         {
-            if (HasAuraOfDifficulty(*cAura))
+            if (Auras().HasAuraOfDifficulty(*cAura))
             {
                 if (!reload)
                 {
@@ -3244,7 +3244,7 @@ void Creature::ApplyGameEventSpells(GameEventCreatureData const* eventData, bool
         if (SpellEntry const* spellEntry = sSpellStore.LookupEntry(remove_spell))
             if (IsSpellAppliesAura(spellEntry))
             {
-                RemoveAurasDueToSpell(remove_spell);
+                Auras().RemoveAurasDueToSpell(remove_spell);
             }
 
     if (cast_spell)

@@ -197,8 +197,8 @@ DispelWatch::Stacks DispelWatch::Held(Unit const& unit, uint32 dispelMask)
     {
         return held;
     }
-    Unit::SpellAuraHolderMap const& holders = unit.GetSpellAuraHolderMap();
-    for (Unit::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+    UnitAuras::SpellAuraHolderMap const& holders = unit.Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
     {
         SpellAuraHolder const* holder = i->second;
         uint32 const dispel = holder->GetSpellProto()->GetDispel();
@@ -334,7 +334,7 @@ uint32 DummyEffectContext::CastTriggeredDispel(Unit& to, uint32 spellId)
 
 void DummyEffectContext::RemoveAura(Unit& from, uint32 spellId)
 {
-    from.RemoveAurasDueToSpell(spellId);
+    from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
 void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
@@ -345,7 +345,7 @@ void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
 bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
                                           int32 const* basePoints)
 {
-    Aura* aura = caster.GetAura(auraSpellId, auraEffect);
+    Aura* aura = caster.Auras().GetAura(auraSpellId, auraEffect);
     if (!aura)
     {
         return false;
@@ -426,7 +426,7 @@ void AfterHitContext::ShowImmune(Unit& to, uint32 spellId)
 
 void AfterHitContext::RemoveAura(Unit& from, uint32 spellId)
 {
-    from.RemoveAurasDueToSpell(spellId);
+    from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
 void AuraApplyContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
@@ -447,7 +447,7 @@ void AuraApplyContext::CastTriggeredByAura(Unit& from, Unit& to, uint32 spellId,
 
 void AuraApplyContext::RemoveAura(Unit& from, uint32 spellId)
 {
-    from.RemoveAurasDueToSpell(spellId);
+    from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
 void AuraRemoveContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
@@ -472,12 +472,12 @@ void AuraRemoveContext::EnemiesAround(Unit const& center, float radius, std::lis
 
 void AuraRemoveContext::RemoveAura(Unit& from, uint32 spellId)
 {
-    from.RemoveAurasDueToSpell(spellId);
+    from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
 void AuraRemoveContext::RemoveAuraOfCaster(Unit& from, uint32 spellId)
 {
-    from.RemoveAurasByCasterSpell(spellId, aura.CasterGuid());
+    from.Auras().RemoveAurasByCasterSpell(spellId, aura.CasterGuid());
 }
 
 void DummyAuraContext::CastTriggeredByAura(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
@@ -492,7 +492,7 @@ void DummyAuraContext::CastTriggered(Unit& from, Unit& to, uint32 spellId, int32
 
 void DummyAuraContext::RemoveAura(Unit& from, uint32 spellId)
 {
-    from.RemoveAurasDueToSpell(spellId);
+    from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
 void PeriodicTickContext::CastTriggeredAt(float x, float y, float z, uint32 spellId)
@@ -641,12 +641,12 @@ void LaunchContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
 
 void LaunchContext::RemoveSlowsOf(AuraType type)
 {
-    Unit::AuraList const& auras = caster.GetAurasByType(type);
-    for (Unit::AuraList::const_iterator itr = auras.begin(); itr != auras.end();)
+    UnitAuras::AuraList const& auras = caster.Auras().GetAurasByType(type);
+    for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end();)
     {
         if ((*itr)->GetModifier()->m_amount < 0)
         {
-            caster.RemoveSpellAuraHolder((*itr)->GetHolder());
+            caster.Auras().RemoveSpellAuraHolder((*itr)->GetHolder());
             itr = auras.begin();
         }
         else
@@ -709,8 +709,8 @@ void Spells::DispatchDamageTaken(SpellHandlerRegistry const& registry, std::vect
     std::vector<SpellAuraHolder*> held;
     for (std::vector<uint32>::const_iterator id = spellIds.begin(); id != spellIds.end(); ++id)
     {
-        Unit::SpellAuraHolderBounds bounds = victim.GetSpellAuraHolderBounds(*id);
-        for (Unit::SpellAuraHolderMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+        UnitAuras::SpellAuraHolderBounds bounds = victim.Auras().GetSpellAuraHolderBounds(*id);
+        for (UnitAuras::SpellAuraHolderMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
         {
             SpellAuraHolder* holder = itr->second;
             if (holder->GetState() != SPELLAURAHOLDER_STATE_READY || holder->IsDeleted())

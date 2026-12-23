@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "the_eye.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -883,9 +884,9 @@ struct advisor_base_ai : public ScriptedAI
         m_creature->SetHealth(0);
         m_creature->StopMoving();
         m_creature->ClearComboPointHolders();
-        m_creature->RemoveAllAurasOnDeath();
-        m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-        m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+        m_creature->Auras().RemoveAllAurasOnDeath();
+        m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+        m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
         m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
         m_creature->ClearAllReactives();
         m_creature->GetMotionMaster()->Clear();
@@ -1360,9 +1361,9 @@ struct mob_phoenix_tk : public CreatureScript
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->ClearComboPointHolders();
-            m_creature->RemoveAllAurasOnDeath();
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
-            m_creature->ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
+            m_creature->Auras().RemoveAllAurasOnDeath();
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, false);
+            m_creature->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, false);
             m_creature->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
             m_creature->ClearAllReactives();
             m_creature->SetTargetGuid(ObjectGuid());
@@ -1378,7 +1379,7 @@ struct mob_phoenix_tk : public CreatureScript
         void SummonedCreatureDespawn(Creature* /*pSummoned*/) override
         {
             // Remove fake death if the egg despawns after 15 secs
-            m_creature->RemoveAurasDueToSpell(SPELL_EMBER_BLAST);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_EMBER_BLAST);
             m_creature->SetStandState(UNIT_STAND_STATE_STAND);
             m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
 

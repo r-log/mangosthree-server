@@ -213,12 +213,12 @@ namespace Harness
                 const bool learnt = p->LearnTalent(kEarlyFrostTalent, 1);
                 m_rec.Note(std::string("LearnTalent(") + U(kEarlyFrostTalent) + ", rank index 1) " +
                            (learnt ? "learnt" : "refused") + "; " + U(kRankOne) +
-                           (p->HasAura(kRankOne) ? " on him, " : " not on him, ") + U(kRankTwo) +
-                           (p->HasAura(kRankTwo) ? " on him" : " not on him"));
+                           (p->Auras().HasAura(kRankOne) ? " on him, " : " not on him, ") + U(kRankTwo) +
+                           (p->Auras().HasAura(kRankTwo) ? " on him" : " not on him"));
             }
             else if (k == kUnhasteStep)
             {
-                p->RemoveAurasDueToSpell(kPowerInfusion);
+                p->Auras().RemoveAurasDueToSpell(kPowerInfusion);
                 NoteSpeed(p, "Power Infusion taken off him");
             }
             else if (k == kSlowStep)
@@ -232,7 +232,7 @@ namespace Harness
             else if (k == kIcyVeinsStep)
             {
                 ReadSlows(reads, p);
-                reads["icyVeins"] = p->HasAura(kIcyVeins) ? 1 : 0;
+                reads["icyVeins"] = p->Auras().HasAura(kIcyVeins) ? 1 : 0;
             }
         }
 
@@ -317,8 +317,8 @@ namespace Harness
         /// The lockout he holds, under `at`: its id (0 for none), its time left and its full duration (-1 for none).
         static void ReadLockout(std::map<std::string, int64>& reads, std::string const& at, Player* p)
         {
-            SpellAuraHolder const* one = p->GetSpellAuraHolder(kLockoutOne);
-            SpellAuraHolder const* two = p->GetSpellAuraHolder(kLockoutTwo);
+            SpellAuraHolder const* one = p->Auras().GetSpellAuraHolder(kLockoutOne);
+            SpellAuraHolder const* two = p->Auras().GetSpellAuraHolder(kLockoutTwo);
             SpellAuraHolder const* held = two ? two : one;
             reads[at + "lockout"] = held ? int64(held->GetId()) : 0;
             reads[at + "lockoutLeft"] = held ? int64(held->GetAuraDuration()) : -1;
@@ -359,8 +359,8 @@ namespace Harness
                      "cast-speed field %.6f, cast-haste field %.6f; ", (long long)reads[at + "gcd"],
                      (long long)reads[at + "castTime"], p->GetFloatValue(UNIT_MOD_CAST_SPEED),
                      p->GetFloatValue(UNIT_MOD_CAST_HASTE));
-            m_rec.Note(buf + LockoutText(reads, at) + "; " + U(kRankOne) + (p->HasAura(kRankOne) ? " on him, " :
-                       " not on him, ") + U(kRankTwo) + (p->HasAura(kRankTwo) ? " on him" : " not on him"));
+            m_rec.Note(buf + LockoutText(reads, at) + "; " + U(kRankOne) + (p->Auras().HasAura(kRankOne) ? " on him, " :
+                       " not on him, ") + U(kRankTwo) + (p->Auras().HasAura(kRankTwo) ? " on him" : " not on him"));
         }
 
         /// Notes his two cast fields after `what`.
@@ -378,7 +378,7 @@ namespace Harness
             std::string text;
             for (uint32 spell : { kMindTremor, kIcyWinds, kCurseOfTongues, kPowerInfusion })
             {
-                reads[U(spell)] = p->HasAura(spell) ? 1 : 0;
+                reads[U(spell)] = p->Auras().HasAura(spell) ? 1 : 0;
                 text += (text.empty() ? "" : ", ") + U(spell) + (reads[U(spell)] ? " held" : " gone");
             }
             m_rec.Note(text);

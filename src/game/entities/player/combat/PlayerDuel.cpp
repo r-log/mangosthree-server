@@ -133,8 +133,8 @@ void Player::DuelComplete(DuelCompleteType type)
     /* remove auras */
     // TODO: Needs a simpler method
     std::vector<uint32> auras2remove;
-    SpellAuraHolderMap const& vAuras = opponent->GetSpellAuraHolderMap();
-    for (SpellAuraHolderMap::const_iterator i = vAuras.begin(); i != vAuras.end(); ++i)
+    UnitAuras::SpellAuraHolderMap const& vAuras = opponent->Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator i = vAuras.begin(); i != vAuras.end(); ++i)
     {
         SpellAuraHolder const* aura = i->second;
         if (!aura->IsPositive() && aura->GetCasterGuid() == GetObjectGuid() && aura->GetAuraApplyTime() >= duel->startTime)
@@ -145,12 +145,12 @@ void Player::DuelComplete(DuelCompleteType type)
 
     for (size_t i = 0; i < auras2remove.size(); ++i)
     {
-        opponent->RemoveAurasDueToSpell(auras2remove[i]);
+        opponent->Auras().RemoveAurasDueToSpell(auras2remove[i]);
     }
 
     auras2remove.clear();
-    SpellAuraHolderMap const& auras = GetSpellAuraHolderMap();
-    for (SpellAuraHolderMap::const_iterator i = auras.begin(); i != auras.end(); ++i)
+    UnitAuras::SpellAuraHolderMap const& auras = Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator i = auras.begin(); i != auras.end(); ++i)
     {
         SpellAuraHolder const* aura = i->second;
         if (!aura->IsPositive() && aura->GetCasterGuid() == opponent->GetObjectGuid() && aura->GetAuraApplyTime() >= duel->startTime)
@@ -160,7 +160,7 @@ void Player::DuelComplete(DuelCompleteType type)
     }
     for (size_t i = 0; i < auras2remove.size(); ++i)
     {
-        RemoveAurasDueToSpell(auras2remove[i]);
+        Auras().RemoveAurasDueToSpell(auras2remove[i]);
     }
 
     // cleanup combo points

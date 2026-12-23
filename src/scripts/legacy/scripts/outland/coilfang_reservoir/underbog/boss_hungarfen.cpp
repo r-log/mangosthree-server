@@ -32,6 +32,7 @@ SDCategory: Coilfang Resevoir, Underbog
 EndScriptData */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -196,7 +197,7 @@ struct mob_underbog_mushroom : public CreatureScript
             {
                 if (m_uiShrinkTimer <= uiDiff)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_GROW);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_GROW);
                     m_uiShrinkTimer = 0;
                 }
                 else

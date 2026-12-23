@@ -129,6 +129,7 @@ struct item_gossip_test : public ItemScript
 
 #include "spells/pipeline/Spell.h" // This include is not needed in Zero, but is in the rest
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 /*#####
 # item_ogre_brew
@@ -247,7 +248,7 @@ struct item_gor_dreks_ointment : public ItemScript
 
     bool OnUse(Player* pPlayer, Item* pItem, const SpellCastTargets& pTargets) override
     {
-        if (pTargets.getUnitTarget() && pTargets.getUnitTarget()->GetTypeId() == TYPEID_UNIT && pTargets.getUnitTarget()->HasAura(SPELL_GORDREKS_OINTMENT))
+        if (pTargets.getUnitTarget() && pTargets.getUnitTarget()->GetTypeId() == TYPEID_UNIT && pTargets.getUnitTarget()->Auras().HasAura(SPELL_GORDREKS_OINTMENT))
         {
             pPlayer->SendEquipError(EQUIP_ERR_NONE, pItem, nullptr);
 

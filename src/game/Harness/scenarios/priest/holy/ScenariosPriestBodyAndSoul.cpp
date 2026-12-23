@@ -167,7 +167,7 @@ namespace Harness
                                std::to_string(Yards(p, friendPlayer)) + " yards from him");
                     CastAsHandler(p, kPowerWordShield, friendPlayer, uint8(k + 1));
                     reads["shieldHeld"] =
-                        friendPlayer->GetSpellAuraHolder(kPowerWordShield, p->GetObjectGuid()) ? 1 : 0;
+                        friendPlayer->Auras().GetSpellAuraHolder(kPowerWordShield, p->GetObjectGuid()) ? 1 : 0;
                     ReadSpeed(reads, friendPlayer, p);
                     m_rec.Note("the friend holds his " + U(kPowerWordShield) + ": " +
                                (reads["shieldHeld"] ? "yes" : "no") + "; his speed on the friend: " + SpeedNote(reads));
@@ -176,7 +176,7 @@ namespace Harness
                 {
                     for (const uint32 speed : { kSpeedRank1, kSpeedRank2 })
                     {
-                        friendPlayer->RemoveAurasByCasterSpell(speed, p->GetObjectGuid());
+                        friendPlayer->Auras().RemoveAurasByCasterSpell(speed, p->GetObjectGuid());
                     }
                     reads["yardsBefore"] = Yards(p, friendPlayer);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
@@ -191,15 +191,15 @@ namespace Harness
                 {
                     reads["yardsAfter"] = Yards(p, friendPlayer);
                     PutAura(p, kPoison, target);
-                    reads["poisonBefore"] = p->HasAura(kPoison) ? 1 : 0;
+                    reads["poisonBefore"] = p->Auras().HasAura(kPoison) ? 1 : 0;
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     m_rec.Note("the friend " + std::to_string(reads["yardsAfter"]) + " yards from him; " + U(kPoison) +
                                " put on him, cast by the Camel: " + (reads["poisonBefore"] ? "held" : "not held") +
                                "; his " + U(kCureDisease) + " at himself");
                     CastAsHandler(p, kCureDisease, p, uint8(k + 1));
-                    reads["poisonAfter"] = p->HasAura(kPoison) ? 1 : 0;
+                    reads["poisonAfter"] = p->Auras().HasAura(kPoison) ? 1 : 0;
                     m_rec.Note("after the cast his " + U(kPoison) + ": " + (reads["poisonAfter"] ? "kept" : "gone"));
-                    p->RemoveAurasDueToSpell(kPoison);
+                    p->Auras().RemoveAurasDueToSpell(kPoison);
                 }
             }
 
@@ -295,7 +295,7 @@ namespace Harness
                 reads["speedSpell"] = 0;
                 for (const uint32 speed : { kSpeedRank2, kSpeedRank1 })
                 {
-                    SpellAuraHolder* holder = friendUnit->GetSpellAuraHolder(speed, p->GetObjectGuid());
+                    SpellAuraHolder* holder = friendUnit->Auras().GetSpellAuraHolder(speed, p->GetObjectGuid());
                     if (!holder)
                     {
                         continue;
@@ -469,13 +469,13 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (k == 1)
                 {
-                    p->RemoveAurasDueToSpell(kWeakenedSoul);
+                    p->Auras().RemoveAurasDueToSpell(kWeakenedSoul);
                 }
-                SpellAuraHolder* speed = p->GetSpellAuraHolder(kSpeed, p->GetObjectGuid());
+                SpellAuraHolder* speed = p->Auras().GetSpellAuraHolder(kSpeed, p->GetObjectGuid());
                 reads["left"] = speed ? int64(speed->GetAuraDuration()) : -1;
                 reads["max"] = speed ? int64(speed->GetAuraMaxDuration()) : -1;
-                reads["marker"] = p->HasAura(kMarker) ? 1 : 0;
-                reads["shield"] = p->HasAura(kShield) ? 1 : 0;
+                reads["marker"] = p->Auras().HasAura(kMarker) ? 1 : 0;
+                reads["shield"] = p->Auras().HasAura(kShield) ? 1 : 0;
                 if (k == 0)
                 {
                     SpellEntry const* info = sSpellStore.LookupEntry(kSpeed);

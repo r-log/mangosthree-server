@@ -230,16 +230,16 @@ namespace Harness
                 reads["mastery"] = MasteryHundredths(p);
                 PutAura(self, kEnrageBuff, self);
                 reads["enrage"] = FirstAmountOf(self, kEnrageBuff);
-                p.RemoveAurasDueToSpell(kEnrageBuff);
+                p.Auras().RemoveAurasDueToSpell(kEnrageBuff);
                 PutAura(self, kDeathWish, self);
                 reads["deathWish"] = FirstAmountOf(self, kDeathWish);
-                Aura const* taken = self->GetAura(kDeathWish, EFFECT_INDEX_2);
+                Aura const* taken = self->Auras().GetAura(kDeathWish, EFFECT_INDEX_2);
                 reads["taken"] = taken ? int64(taken->GetModifier()->m_amount) : -1;
-                p.RemoveAurasDueToSpell(kDeathWish);
+                p.Auras().RemoveAurasDueToSpell(kDeathWish);
 
                 // Berserker Rage with its glyph: no rage before, the rage right after the cast (nothing runs between)
-                p.RemoveAurasDueToSpell(kBerserkerRage);
-                if (!p.HasAura(kGlyphOfBerserkerRage))
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
+                if (!p.Auras().HasAura(kGlyphOfBerserkerRage))
                 {
                     PutAura(self, kGlyphOfBerserkerRage, self);
                 }
@@ -247,7 +247,7 @@ namespace Harness
                 SetRage(p, 0);
                 CastAsHandler(&p, kBerserkerRage, self, uint8(k + 1));
                 reads["glyphRage"] = int64(p.GetPower(POWER_RAGE));
-                reads["enraged"] = p.HasAuraState(AURA_STATE_ENRAGE) ? 1 : 0;
+                reads["enraged"] = p.Auras().HasAuraState(AURA_STATE_ENRAGE) ? 1 : 0;
 
                 // Enraged Regeneration under the Enrage state: held in combat, the rage for its cost
                 HoldInCombat(p, camel);
@@ -255,8 +255,8 @@ namespace Harness
                 SetRage(p, kRegenRage);
                 CastAsHandler(&p, kEnragedRegeneration, self, uint8(k + 1));
                 reads["regen"] = FirstAmountOf(self, kEnragedRegeneration);
-                p.RemoveAurasDueToSpell(kEnragedRegeneration);
-                p.RemoveAurasDueToSpell(kBerserkerRage);
+                p.Auras().RemoveAurasDueToSpell(kEnragedRegeneration);
+                p.Auras().RemoveAurasDueToSpell(kBerserkerRage);
 
                 reads["blow"] = CastValueOf(p, &camel, kRagingBlowHit, EFFECT_INDEX_1);
                 m_rec.Note("at mastery " + MasteryText(p) + ": the Enrage buff " + std::to_string(reads["enrage"]) + ", Death Wish " +

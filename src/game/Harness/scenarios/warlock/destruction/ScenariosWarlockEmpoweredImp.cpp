@@ -163,7 +163,7 @@ namespace Harness
             /// What `unit` holds of the buff, kept under `key`.held (1 or 0), `key`.charges, `key`.whole and `key`.left.
             static void ReadBuff(std::map<std::string, int64>& reads, Unit* unit, std::string const& key)
             {
-                SpellAuraHolder const* holder = unit->GetSpellAuraHolder(kEmpoweredImpBuff);
+                SpellAuraHolder const* holder = unit->Auras().GetSpellAuraHolder(kEmpoweredImpBuff);
                 reads[key + ".held"] = holder ? 1 : 0;
                 reads[key + ".charges"] = ChargesOf(unit, kEmpoweredImpBuff);
                 reads[key + ".whole"] = holder ? int64(holder->GetAuraMaxDuration()) : -1;
@@ -248,7 +248,7 @@ namespace Harness
                     PutAura(p, kEmpoweredImpBuff, pet);
                     m_rec.Note("the buff (" + U(kEmpoweredImpBuff) + ") put on him by call with the Imp as its caster, mid-cast: " + HolderOf(p, kEmpoweredImpBuff));
                 }
-                SpellAuraHolder const* holder = p->GetSpellAuraHolder(kEmpoweredImpBuff);
+                SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kEmpoweredImpBuff);
                 reads["held"] = holder ? 1 : 0;
                 reads["charges"] = ChargesOf(p, kEmpoweredImpBuff);
                 m_rec.Note(std::string("the buff: ") + (reads["held"] ? "held" : "gone") + ", " + std::to_string(reads["charges"]) + " charges");

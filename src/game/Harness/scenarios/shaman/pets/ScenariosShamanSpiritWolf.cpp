@@ -462,7 +462,7 @@ namespace Harness
                 Pet* wolf = m_walker.IsEmpty() ? NULL : p->GetMap()->GetPet(m_walker);
                 reads["wolfImmune"] = Holds(wolf, kSpiritWalkImmunity);
                 reads["wolfWalk"] = Holds(wolf, kSpiritWalk);
-                SpellAuraHolder* immunity = wolf ? wolf->GetSpellAuraHolder(kSpiritWalkImmunity) : NULL;
+                SpellAuraHolder* immunity = wolf ? wolf->Auras().GetSpellAuraHolder(kSpiritWalkImmunity) : NULL;
                 reads["immuneMs"] = immunity ? int64(immunity->GetAuraMaxDuration()) : -1;
                 reads["himWalk"] = Holds(p, kSpiritWalk);
                 reads["himAmount"] = AmountOf(p, kSpiritWalk, EFFECT_INDEX_1);

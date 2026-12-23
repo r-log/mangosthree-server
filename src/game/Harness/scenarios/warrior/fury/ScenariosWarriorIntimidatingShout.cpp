@@ -158,8 +158,8 @@ namespace Harness
                     {
                         if (Creature* unit = Get(st.targets[i]))
                         {
-                            unit->RemoveAurasDueToSpell(kIntimidatingShout);
-                            unit->RemoveAurasDueToSpell(kCower);
+                            unit->Auras().RemoveAurasDueToSpell(kIntimidatingShout);
+                            unit->Auras().RemoveAurasDueToSpell(kCower);
                             if (i < m_places.size())
                             {
                                 unit->NearTeleportTo(m_places[i].first, m_places[i].second, Ground(m_places[i].first, m_places[i].second, P0.z),
@@ -248,13 +248,13 @@ namespace Harness
             /// 1 when `unit` holds the cower, else 0.
             static int64 Cowers(Unit const* unit)
             {
-                return unit && unit->HasAura(kCower) ? 1 : 0;
+                return unit && unit->Auras().HasAura(kCower) ? 1 : 0;
             }
 
             /// 1 when `unit` is under a fear, else 0.
             static int64 Flees(Unit const* unit)
             {
-                return unit && unit->HasAuraType(SPELL_AURA_MOD_FEAR) ? 1 : 0;
+                return unit && unit->Auras().HasAuraType(SPELL_AURA_MOD_FEAR) ? 1 : 0;
             }
 
             /// Step k's reads as the line prints them: `A <cowers>/<flees>,six <cowering>/<fleeing>`.

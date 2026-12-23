@@ -25,6 +25,7 @@
 
 #include "spells/classes/priest/holy/CircleOfHealing.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -71,6 +72,6 @@ uint32 Priest::CircleOfHealingUnits(int32 glyph)
 
 int32 Priest::CircleOfHealingGlyph(Unit const& caster)
 {
-    SpellAuraHolder* glyph = caster.GetSpellAuraHolder(GLYPH_OF_CIRCLE_OF_HEALING);
+    SpellAuraHolder* glyph = caster.Auras().GetSpellAuraHolder(GLYPH_OF_CIRCLE_OF_HEALING);
     return glyph ? AuraHandle(*glyph).Amount(EFFECT_INDEX_0) : 0;
 }

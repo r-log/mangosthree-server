@@ -30,6 +30,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -64,7 +65,7 @@ namespace
         int32 const chance = Priest::PhantasmChance(Priest::PhantasmRank(ctx.target));
         if (chance > 0 && (chance >= 100 || Priest::PhantasmRolls(chance, irand(0, 99))))
         {
-            ctx.target.RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 0, true);
+            ctx.target.Auras().RemoveAurasAtMechanicImmunity(IMMUNE_TO_ROOT_AND_SNARE_MASK, 0, true);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -77,11 +78,11 @@ uint32 Priest::RegisterPhantasm(SpellHandlerRegistry& registry)
 
 uint32 Priest::PhantasmRank(Unit const& priest)
 {
-    if (priest.HasAura(PHANTASM_RANK_2))
+    if (priest.Auras().HasAura(PHANTASM_RANK_2))
     {
         return PHANTASM_RANK_2;
     }
-    return priest.HasAura(PHANTASM_RANK_1) ? PHANTASM_RANK_1 : 0;
+    return priest.Auras().HasAura(PHANTASM_RANK_1) ? PHANTASM_RANK_1 : 0;
 }
 
 int32 Priest::PhantasmChance(uint32 rank)

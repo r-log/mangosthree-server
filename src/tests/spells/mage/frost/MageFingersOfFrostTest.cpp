@@ -233,7 +233,7 @@ TEST(MageScripts_FingersOfFrostsUsersTakeTheChargeAtTheLaunchHookAndNowhereElse)
     CHECK(!Mage::UseFingersCharge(none));
     LaunchContext hardCast(fingersMage, SpellRow(row, kFrostfireBoltSpell), 2750);
     CHECK(registry.Dispatch<LaunchHook>(kFrostfireBoltSpell, hardCast).IsContinue());
-    CHECK(fingersMage.HasAura(kFingersOfFrost));
+    CHECK(fingersMage.Auras().HasAura(kFingersOfFrost));
 
     // A Fireball and a Frostfire Bolt that took their cast time keep Brain Freeze's buff, which came during the cast.
     BareCreature brainFreezeMage;
@@ -243,7 +243,7 @@ TEST(MageScripts_FingersOfFrostsUsersTakeTheChargeAtTheLaunchHookAndNowhereElse)
     {
         LaunchContext tookItsTime(brainFreezeMage, SpellRow(row, spellId), 2500);
         CHECK(registry.Dispatch<LaunchHook>(spellId, tookItsTime).IsContinue());
-        CHECK(brainFreezeMage.HasAura(kBrainFreezeBuff));
+        CHECK(brainFreezeMage.Auras().HasAura(kBrainFreezeBuff));
     }
 
     // A Frostfire Bolt cast in full under both buffs keeps both: the buff did not make it instant, so it uses no
@@ -255,6 +255,6 @@ TEST(MageScripts_FingersOfFrostsUsersTakeTheChargeAtTheLaunchHookAndNowhereElse)
     bothMage.HoldAura(kBrainFreezeBuff, EmptyHolder(bothBrainFreeze));
     LaunchContext fullBolt(bothMage, SpellRow(row, kFrostfireBoltSpell), 2500);
     CHECK(registry.Dispatch<LaunchHook>(kFrostfireBoltSpell, fullBolt).IsContinue());
-    CHECK(bothMage.HasAura(kFingersOfFrost));
-    CHECK(bothMage.HasAura(kBrainFreezeBuff));
+    CHECK(bothMage.Auras().HasAura(kFingersOfFrost));
+    CHECK(bothMage.Auras().HasAura(kBrainFreezeBuff));
 }

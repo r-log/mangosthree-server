@@ -237,7 +237,7 @@ namespace Harness
                         m_rec.Note("rank 3: the reflect paid " + m_reflect3.energize + "; the charge " +
                                    (m_reflect3.spent ? "spent" : "not spent") + ", the Spark " +
                                    (m_reflect3.ended ? "done" : "still running"));
-                        p->RemoveAurasDueToSpell(kRankThree);
+                        p->Auras().RemoveAurasDueToSpell(kRankThree);
                         PutAura(p, kRankOne, p);
                         m_swapped = !Holds(p, kRankThree) && Holds(p, kRankOne);
                         m_block1 = SwingAt(*p, *camel, Combat::ForcedOutcome::Block, kRankOneEnergize);
@@ -370,7 +370,7 @@ namespace Harness
             /// recorder's packet count before the Spark is kept.
             void StartReflect(Player& p, Creature& camel, Reflection& read)
             {
-                p.RemoveAurasDueToSpell(kSpellReflection);
+                p.Auras().RemoveAurasDueToSpell(kSpellReflection);
                 ReadyAgain(p, kSpellReflection);
                 p.CastSpell(&p, kSpellReflection, true);
                 read.held = Holds(&p, kSpellReflection) == 1;

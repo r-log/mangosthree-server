@@ -156,15 +156,15 @@ namespace Harness
                         CastAt(*p, *camel, k, kWhirlwind, reads);
                         break;
                     case kStrikeStep:
-                        p->RemoveAurasDueToSpell(kBuffRank2);
+                        p->Auras().RemoveAurasDueToSpell(kBuffRank2);
                         CastAt(*p, *camel, k, kHeroicStrike, reads);
                         break;
                     case kThirstStep:
                         CastAt(*p, *camel, k, kBloodthirst, reads);
-                        p->RemoveAurasDueToSpell(kBloodthirstBuff);
+                        p->Auras().RemoveAurasDueToSpell(kBloodthirstBuff);
                         break;
                     case kPairStep:
-                        p->RemoveAurasDueToSpell(kBuffRank2);
+                        p->Auras().RemoveAurasDueToSpell(kBuffRank2);
                         CastAt(*p, *camel, k, kWhirlwind, reads);
                         break;
                     default:
@@ -241,7 +241,7 @@ namespace Harness
             /// The stack amount of the holder of `spell` on `unit`; 0 for none.
             static int64 StacksOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
 
@@ -283,7 +283,7 @@ namespace Harness
                 {
                     with[i] = DoneStepOf(p, &camel, spells[i]);
                 }
-                p.RemoveAurasDueToSpell(kBuffRank2);
+                p.Auras().RemoveAurasDueToSpell(kBuffRank2);
                 for (size_t i = 0; i < 3; ++i)
                 {
                     int64 const without = DoneStepOf(p, &camel, spells[i]);

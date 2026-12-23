@@ -48,6 +48,7 @@
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/ClientCallbacks.h"
 #include "CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Creates a pet instance of the specified type.
@@ -255,7 +256,7 @@ void Pet::RegenerateAll(uint32 update_diff)
     // regenerate focus for hunter pets or energy for deathknight's ghoul
     if (m_regenTimer <= update_diff)
     {
-        if (!IsInCombat() || IsPolymorphed())
+        if (!IsInCombat() || Auras().IsPolymorphed())
         {
             RegenerateHealth();
         }
@@ -1109,14 +1110,14 @@ void Pet::CastPetAuras(bool current)
 
     Unit* owner = GetOwner();
 
-    for (PetAuraSet::const_iterator itr = owner->m_petAuras.begin(); itr != owner->m_petAuras.end();)
+    for (UnitAuras::PetAuraSet::const_iterator itr = owner->Auras().m_petAuras.begin(); itr != owner->Auras().m_petAuras.end();)
     {
         PetAura const* pa = *itr;
         ++itr;
 
         if (!current && pa->IsRemovedOnChangePet())
         {
-            owner->RemovePetAura(pa);
+            owner->Auras().RemovePetAura(pa);
         }
         else
         {
@@ -1141,17 +1142,17 @@ void Pet::CastOwnerTalentAuras()
     if (pOwner && pOwner->getClass() == CLASS_HUNTER)
     {
         // clear any existing Ferocious Inspiration auras
-        if (HasAura(75593))
+        if (Auras().HasAura(75593))
         {
-            RemoveAurasDueToSpell(75593);
+            Auras().RemoveAurasDueToSpell(75593);
         }
-        if (HasAura(75446))
+        if (Auras().HasAura(75446))
         {
-            RemoveAurasDueToSpell(75446);
+            Auras().RemoveAurasDueToSpell(75446);
         }
-        if (HasAura(75447))
+        if (Auras().HasAura(75447))
         {
-            RemoveAurasDueToSpell(75447);
+            Auras().RemoveAurasDueToSpell(75447);
         }
 
         if (IsAlive())

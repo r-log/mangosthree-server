@@ -92,12 +92,12 @@ namespace Harness
 
             void AfterStage(Player& p) override
             {
-                bool const taught = p.HasAura(kJinx2);
+                bool const taught = p.Auras().HasAura(kJinx2);
                 if (!taught)
                 {
                     PutAura(&p, kJinx2);
                 }
-                m_rec.Note("Shadow Mastery (" + U(kShadowMastery) + "): " + (p.HasAura(kShadowMastery) ? "held" : "not held") + "; his Jinx (" + U(kJinx2) +
+                m_rec.Note("Shadow Mastery (" + U(kShadowMastery) + "): " + (p.Auras().HasAura(kShadowMastery) ? "held" : "not held") + "; his Jinx (" + U(kJinx2) +
                            (taught ? ") came with the spells he is taught: " : ") put on him by call: ") + HolderOf(&p, kJinx2));
             }
 
@@ -115,27 +115,27 @@ namespace Harness
             /// 1 when `unit` holds the aura `spell` cast by `caster`, else 0.
             static int64 HoldsOwn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                return unit && unit->GetSpellAuraHolder(spell, caster) ? 1 : 0;
+                return unit && unit->Auras().GetSpellAuraHolder(spell, caster) ? 1 : 0;
             }
 
             /// The whole duration, in ms, of `spell`'s holder on `unit` that `caster` cast; -1 when there is none.
             static int64 WholeOn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 return holder ? int64(holder->GetAuraMaxDuration()) : -1;
             }
 
             /// The time, in ms, `spell`'s holder on `unit` that `caster` cast has left; -1 when there is none.
             static int64 LeftOn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                SpellAuraHolder const* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder const* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 return holder ? int64(holder->GetAuraDuration()) : -1;
             }
 
             /// The amount of the first aura of `spell`'s holder on `unit` that `caster` cast; -1 when there is none.
             static int64 AmountOn(Unit const* unit, uint32 spell, ObjectGuid caster)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell, caster) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell, caster) : NULL;
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
@@ -307,9 +307,9 @@ namespace Harness
                 else if (k == kEndStep)
                 {
                     KeepState(st, k, "gone.", p);
-                    p->RemoveAurasDueToSpell(kJinx2);
+                    p->Auras().RemoveAurasDueToSpell(kJinx2);
                     PutAura(p, kJinx1);
-                    reads["rank1"] = p->HasAura(kJinx1) && !p->HasAura(kJinx2) ? 1 : 0;
+                    reads["rank1"] = p->Auras().HasAura(kJinx1) && !p->Auras().HasAura(kJinx2) ? 1 : 0;
                     m_rec.Note("Jinx taken to rank 1 by call (" + U(kJinx2) + " off, " + U(kJinx1) + " on): " + YesNo(reads["rank1"]));
                     reads["cast"] = Cast(p, kElements, camel, k);
                     m_rec.Note("he casts Curse of the Elements at A again: cast " + U(uint32(reads["cast"])));
@@ -499,7 +499,7 @@ namespace Harness
                 }
                 else if (k == kGoneStep)
                 {
-                    camel->RemoveAurasDueToSpell(kWeakness);
+                    camel->Auras().RemoveAurasDueToSpell(kWeakness);
                     KeepState(st, k, "gone.", p);
                     m_rec.Note("Weakness taken off A by call");
                 }

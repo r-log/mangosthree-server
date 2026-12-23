@@ -85,6 +85,6 @@ TEST(PriestPrayerOfHealing_ItRefusesAnEventWithNoUnitHealedAndLeavesOtherEffects
     CHECK_EQ(int(noStore.GetValue()), int(SPELL_AURA_PROC_FAILED));
     CHECK(DispatchProc(registry, priest, GLYPH_OF_PRAYER_OF_HEALING, EFFECT_INDEX_1, &healed, NULL, 900, 20)
               .IsContinue());
-    CHECK(priest.GetSpellAuraHolderMap().empty());
-    CHECK(healed.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(healed.Auras().GetSpellAuraHolderMap().empty());
 }

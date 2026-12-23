@@ -187,8 +187,8 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                     {
                         Aura* poison = 0;
                         // Lookup for Deadly poison (only attacker applied)
-                        Unit::AuraList const& auras = unitTarget->GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-                        for(Unit::AuraList::const_iterator itr = auras.begin(); itr!=auras.end(); ++itr)
+                        UnitAuras::AuraList const& auras = unitTarget->Auras().GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
+                        for(UnitAuras::AuraList::const_iterator itr = auras.begin(); itr!=auras.end(); ++itr)
                         {
                             SpellClassOptionsEntry const* poisonClassOptions = (*itr)->GetSpellProto()->GetSpellClassOptions();
                             if (!poisonClassOptions)
@@ -215,8 +215,8 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                             }
 
                             // Master Poisoner
-                            Unit::AuraList const& auraList = m_caster->GetAurasByType(SPELL_AURA_MOD_DURATION_OF_EFFECTS_BY_DISPEL);
-                            for (Unit::AuraList::const_iterator iter = auraList.begin(); iter != auraList.end(); ++iter)
+                            UnitAuras::AuraList const& auraList = m_caster->Auras().GetAurasByType(SPELL_AURA_MOD_DURATION_OF_EFFECTS_BY_DISPEL);
+                            for (UnitAuras::AuraList::const_iterator iter = auraList.begin(); iter != auraList.end(); ++iter)
                             {
                                 if ((*iter)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_ROGUE && (*iter)->GetSpellProto()->SpellIconID == 1960)
                                 {
@@ -232,14 +232,14 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
 
                             if (needConsume)
                             {
-                                unitTarget->RemoveAuraHolderFromStack(spellId, doses, m_caster->GetObjectGuid());
+                                unitTarget->Auras().RemoveAuraHolderFromStack(spellId, doses, m_caster->GetObjectGuid());
                             }
 
                             damage *= doses;
                             damage += int32(m_caster->GetTotalAttackPowerValue(BASE_ATTACK) * 0.09f * doses);
                         }
                         // Eviscerate and Envenom Bonus Damage (item set effect)
-                        if (m_caster->GetDummyAura(37169))
+                        if (m_caster->Auras().GetDummyAura(37169))
                         {
                             damage += casterPlayer->GetComboPoints() * 40;
                         }
@@ -254,7 +254,7 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                         damage += irand(int32(ap * combo * 0.03f), int32(ap * combo * 0.07f));
 
                         // Eviscerate and Envenom Bonus Damage (item set effect)
-                        if (m_caster->GetDummyAura(37169))
+                        if (m_caster->Auras().GetDummyAura(37169))
                         {
                             damage += combo * 40;
                         }
@@ -267,7 +267,7 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 // Gore
                 if (m_spellInfo->SpellIconID == 1578)
                 {
-                    if (m_caster->HasAura(57627))           // Charge 6 sec post-affect
+                    if (m_caster->Auras().HasAura(57627))           // Charge 6 sec post-affect
                     {
                         damage *= 2;
                     }

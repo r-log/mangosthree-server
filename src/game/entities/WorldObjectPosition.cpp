@@ -220,7 +220,7 @@ void ClampToAllowedZ(WorldObject const& obj, float x, float y, float& z, Map* at
     if (unit.CanSwim())
     {
         ceiling = atMap->GetTerrain()->GetWaterOrGroundLevel(
-                      x, y, z, NULL, !unit.HasAuraType(SPELL_AURA_WATER_WALK));
+                      x, y, z, NULL, !unit.Auras().HasAuraType(SPELL_AURA_WATER_WALK));
     }
 
     if (z > ceiling)

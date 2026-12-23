@@ -201,16 +201,16 @@ namespace Harness
                         }
                         break;
                     case kDevotionStep:
-                        p->RemoveAurasDueToSpell(kRetributionAura);
+                        p->Auras().RemoveAurasDueToSpell(kRetributionAura);
                         if (mate)
                         {
-                            mate->RemoveAurasDueToSpell(kOverflow);
+                            mate->Auras().RemoveAurasDueToSpell(kOverflow);
                         }
                         reads["entered"] = EnterAura(*p, kDevotionAura).held ? 1 : 0;
                         break;
                     case kLastStep:
-                        reads["devFriend"] = mate && mate->HasAura(kDevotionAura) ? 1 : 0;
-                        reads["dev"] = mate ? AmountAt(mate->GetSpellAuraHolder(kOverflow, p->GetObjectGuid()),
+                        reads["devFriend"] = mate && mate->Auras().HasAura(kDevotionAura) ? 1 : 0;
+                        reads["dev"] = mate ? AmountAt(mate->Auras().GetSpellAuraHolder(kOverflow, p->GetObjectGuid()),
                                                        EFFECT_INDEX_1)
                                             : -1;
                         break;
@@ -218,7 +218,7 @@ namespace Harness
                         break;
                 }
                 m_rec.Note("step " + U(k + 1) + ": the friend is " + (mate ? "staged" : "NOT staged") +
-                           ", his Replenishment " + (p->HasAura(kReplenishment) ? "holds" : "is not held"));
+                           ", his Replenishment " + (p->Auras().HasAura(kReplenishment) ? "holds" : "is not held"));
             }
 
             std::string Own(St const& st) const override
@@ -292,7 +292,7 @@ namespace Harness
                 mate.SetPower(POWER_MANA, kFriendMana);
                 reads["mana.him"] = int64(p.GetMaxPower(POWER_MANA));
                 reads["mana.friend"] = int64(mate.GetMaxPower(POWER_MANA));
-                reads["friendAura"] = mate.HasAura(kRetributionAura) ? 1 : 0;
+                reads["friendAura"] = mate.Auras().HasAura(kRetributionAura) ? 1 : 0;
                 ReadyCast(p, kJudgement);
                 ArmSealRolls(p);
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
@@ -300,8 +300,8 @@ namespace Harness
                 SetMana(p, kManaAfter);
                 reads["rep.him"] = Holds(&p, kReplenishment);
                 reads["rep.friend"] = Holds(&mate, kReplenishment);
-                reads["own"] = AmountAt(p.GetSpellAuraHolder(kCommunion), EFFECT_INDEX_2);
-                reads["raid"] = AmountAt(mate.GetSpellAuraHolder(kOverflow, p.GetObjectGuid()), EFFECT_INDEX_1);
+                reads["own"] = AmountAt(p.Auras().GetSpellAuraHolder(kCommunion), EFFECT_INDEX_2);
+                reads["raid"] = AmountAt(mate.Auras().GetSpellAuraHolder(kOverflow, p.GetObjectGuid()), EFFECT_INDEX_1);
             }
 
             /// The amount of `holder`'s aura at `eff`; -1 for no holder or no aura there.

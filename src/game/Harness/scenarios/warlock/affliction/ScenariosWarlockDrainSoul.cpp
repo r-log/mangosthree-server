@@ -143,11 +143,11 @@ namespace Harness
                     reads["ran"] = 1;
                     reads["shards"] = Shards(*p);
                     reads["dead"] = target && !target->IsAlive() ? 1 : 0;
-                    reads["marker"] = target && target->HasAura(kMarker) ? 1 : 0;
+                    reads["marker"] = target && target->Auras().HasAura(kMarker) ? 1 : 0;
                     reads["items"] = items;
                     m_rec.Note("his shards " + U(Shards(*p)) + ", his 6265 items " + U(uint64(items)) + "; the Camel " +
                                (target && target->IsAlive() ? "alive" : "dead") + ", its marker " +
-                               (target && target->HasAura(kMarker) ? "on" : "off"));
+                               (target && target->Auras().HasAura(kMarker) ? "on" : "off"));
                     if (k == kDrainA)
                     {
                         reads["maxMana"] = p->GetMaxPower(POWER_MANA);
@@ -164,13 +164,13 @@ namespace Harness
                 reads["read"] = 1;
                 reads["shardsRead"] = Shards(*p);
                 reads["deadRead"] = target && !target->IsAlive() ? 1 : 0;
-                reads["markerRead"] = target && target->HasAura(kMarker) ? 1 : 0;
-                reads["channelRead"] = target && target->HasAura(kDrainSoul) ? 1 : 0;
+                reads["markerRead"] = target && target->Auras().HasAura(kMarker) ? 1 : 0;
+                reads["channelRead"] = target && target->Auras().HasAura(kDrainSoul) ? 1 : 0;
                 reads["itemsRead"] = items;
                 m_rec.Note("his shards " + U(Shards(*p)) + ", his mana " + U(p->GetPower(POWER_MANA)) + ", his 6265 items " +
                            U(uint64(items)) + "; the Camel " + (target && target->IsAlive() ? "alive" : "dead") + ", its marker " +
-                           (target && target->HasAura(kMarker) ? "on" : "off") + ", its Drain Soul " +
-                           (target && target->HasAura(kDrainSoul) ? "on" : "off"));
+                           (target && target->Auras().HasAura(kMarker) ? "on" : "off") + ", its Drain Soul " +
+                           (target && target->Auras().HasAura(kDrainSoul) ? "on" : "off"));
             }
 
             std::string Own(St const& st) const override

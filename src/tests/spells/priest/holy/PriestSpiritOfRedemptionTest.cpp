@@ -43,7 +43,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -72,7 +72,7 @@ namespace
             // map first.
             ~BareCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -80,7 +80,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -242,7 +242,7 @@ TEST(PriestSpiritOfRedemption_TheRowsCastNothingBeforeTheStackingChecksOrWhereNo
         // The form's apply row at the call before the stacking checks: nothing; a bare creature that is cast at
         // would hold the immunity, and the cast needs a world.
         CHECK(FormApplied(registry, priest, false).IsContinue());
-        CHECK(!priest.HasAura(FORM_IMMUNITY));
+        CHECK(!priest.Auras().HasAura(FORM_IMMUNITY));
 
         // The root's removal for a priest who is not in the world, whatever he holds: no stun, and the immunity,
         // which the row takes off only right before the stun, stays.
@@ -251,10 +251,10 @@ TEST(PriestSpiritOfRedemption_TheRowsCastNothingBeforeTheStackingChecksOrWhereNo
                                      AURA_REMOVE_BY_EXPIRE, AURA_REMOVE_BY_DISPEL, AURA_REMOVE_BY_STACK })
         {
             CHECK(Removed(registry, FORM_ROOT, priest, mode).IsContinue());
-            CHECK(!priest.HasAura(FORM_END_STUN));
-            CHECK(priest.HasAura(FORM_IMMUNITY));
+            CHECK(!priest.Auras().HasAura(FORM_END_STUN));
+            CHECK(priest.Auras().HasAura(FORM_IMMUNITY));
         }
-        priest.RemoveAurasDueToSpell(FORM_IMMUNITY);
+        priest.Auras().RemoveAurasDueToSpell(FORM_IMMUNITY);
 
         // The same through the engine: a root taken off him, with the form standing and then without it, leaves the
         // form as it was. He is not in the world and has no health, so he takes no stun whatever the rule says: these
@@ -262,15 +262,15 @@ TEST(PriestSpiritOfRedemption_TheRowsCastNothingBeforeTheStackingChecksOrWhereNo
         // by the checks above.
         Hold(FORM, priest);
         Hold(FORM_ROOT, priest);
-        priest.RemoveAurasDueToSpell(FORM_ROOT);
-        CHECK(!priest.HasAura(FORM_ROOT));
-        CHECK(priest.HasAura(FORM));
-        CHECK(!priest.HasAura(FORM_END_STUN));
-        priest.RemoveAurasDueToSpell(FORM);
+        priest.Auras().RemoveAurasDueToSpell(FORM_ROOT);
+        CHECK(!priest.Auras().HasAura(FORM_ROOT));
+        CHECK(priest.Auras().HasAura(FORM));
+        CHECK(!priest.Auras().HasAura(FORM_END_STUN));
+        priest.Auras().RemoveAurasDueToSpell(FORM);
         Hold(FORM_ROOT, priest);
-        priest.RemoveAurasDueToSpell(FORM_ROOT);
-        CHECK(!priest.HasAura(FORM_ROOT));
-        CHECK(!priest.HasAura(FORM_END_STUN));
+        priest.Auras().RemoveAurasDueToSpell(FORM_ROOT);
+        CHECK(!priest.Auras().HasAura(FORM_ROOT));
+        CHECK(!priest.Auras().HasAura(FORM_END_STUN));
     }
     ForgetRows();
 }
@@ -290,26 +290,26 @@ TEST(PriestSpiritOfRedemption_TheFormTakesTheImmunityOffWhateverTookItOff)
                                      AURA_REMOVE_BY_EXPIRE, AURA_REMOVE_BY_DISPEL, AURA_REMOVE_BY_STACK })
         {
             Hold(FORM_IMMUNITY, priest);
-            CHECK(priest.HasAura(FORM_IMMUNITY));
+            CHECK(priest.Auras().HasAura(FORM_IMMUNITY));
             CHECK(Removed(registry, FORM, priest, mode).IsContinue());
-            CHECK(!priest.HasAura(FORM_IMMUNITY));
+            CHECK(!priest.Auras().HasAura(FORM_IMMUNITY));
         }
 
         // A form with no immunity on him leaves nothing to take off.
         CHECK(Removed(registry, FORM, priest, AURA_REMOVE_BY_EXPIRE).IsContinue());
-        CHECK(!priest.HasAura(FORM_IMMUNITY));
+        CHECK(!priest.Auras().HasAura(FORM_IMMUNITY));
 
         // Through the engine: the form's removal takes the immunity with it.
         Hold(FORM, priest);
         Hold(FORM_IMMUNITY, priest);
-        priest.RemoveAurasDueToSpell(FORM);
-        CHECK(!priest.HasAura(FORM));
-        CHECK(!priest.HasAura(FORM_IMMUNITY));
+        priest.Auras().RemoveAurasDueToSpell(FORM);
+        CHECK(!priest.Auras().HasAura(FORM));
+        CHECK(!priest.Auras().HasAura(FORM_IMMUNITY));
 
         // The immunity alone, taken off by the engine, runs no row.
         Hold(FORM_IMMUNITY, priest);
-        priest.RemoveAurasDueToSpell(FORM_IMMUNITY);
-        CHECK(!priest.HasAura(FORM_IMMUNITY));
+        priest.Auras().RemoveAurasDueToSpell(FORM_IMMUNITY);
+        CHECK(!priest.Auras().HasAura(FORM_IMMUNITY));
     }
     ForgetRows();
 }

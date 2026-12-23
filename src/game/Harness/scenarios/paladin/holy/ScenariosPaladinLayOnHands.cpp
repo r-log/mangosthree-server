@@ -121,7 +121,7 @@ namespace Harness
                 int32 points = -kCritAuraPoints;
                 p.CastCustomSpell(&p, kCritAura, &points, NULL, NULL, true);
                 m_rec.Note(std::string("his spell crit taken to none by the crit aura: ") +
-                           (p.HasAura(kCritAura) ? "held" : "not held"));
+                           (p.Auras().HasAura(kCritAura) ? "held" : "not held"));
                 m_friend = ObjectGuid();
                 if (Player* mate = FriendCaster(CLASS_MAGE, kFriendLevel))
                 {
@@ -162,8 +162,8 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                p->RemoveAurasDueToSpell(kGlyphOfDivinity);
-                p->RemoveAurasDueToSpell(kGlyphOfLayOnHands);
+                p->Auras().RemoveAurasDueToSpell(kGlyphOfDivinity);
+                p->Auras().RemoveAurasDueToSpell(kGlyphOfLayOnHands);
                 if (k == kDivinityStep)
                 {
                     PutAura(p, kGlyphOfDivinity, p);
@@ -172,8 +172,8 @@ namespace Harness
                 {
                     PutAura(p, kGlyphOfLayOnHands, p);
                 }
-                mate->RemoveAurasDueToSpell(kForbearance);
-                mate->RemoveAurasDueToSpell(kForbearanceMarker);
+                mate->Auras().RemoveAurasDueToSpell(kForbearance);
+                mate->Auras().RemoveAurasDueToSpell(kForbearanceMarker);
                 ReadyAgain(*p, kLayOnHands);
                 SetMana(*p, p->GetMaxPower(POWER_MANA) / 2);
                 mate->SetHealth(mate->GetMaxHealth() / 2);

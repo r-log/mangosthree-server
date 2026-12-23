@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -88,7 +89,7 @@ uint32 Priest::RenewedHopeRank(Unit const& priest)
 {
     for (std::size_t i = sizeof(RENEWED_HOPE_RANKS) / sizeof(RENEWED_HOPE_RANKS[0]); i > 0; --i)
     {
-        if (priest.HasAura(RENEWED_HOPE_RANKS[i - 1]))
+        if (priest.Auras().HasAura(RENEWED_HOPE_RANKS[i - 1]))
         {
             return RENEWED_HOPE_RANKS[i - 1];
         }
@@ -112,13 +113,13 @@ bool Priest::FlashHealGlyphTakes(SpellEntry const& spell)
 
 bool Priest::RenewedHopeTarget(Unit const& priest, Unit const& target)
 {
-    if (target.HasAura(WEAKENED_SOUL))
+    if (target.Auras().HasAura(WEAKENED_SOUL))
     {
         return true;
     }
     for (uint32 grace : GRACE_AURAS)
     {
-        if (target.GetSpellAuraHolder(grace, priest.GetObjectGuid()))
+        if (target.Auras().GetSpellAuraHolder(grace, priest.GetObjectGuid()))
         {
             return true;
         }
@@ -143,7 +144,7 @@ int32 Priest::HealCritBonus(Unit const& priest, Unit const& target, SpellEntry c
     {
         bonus += EffectValue(rank, EFFECT_INDEX_0);
     }
-    if (priest.HasAura(GLYPH_OF_FLASH_HEAL) && FlashHealGlyphTakes(spell) &&
+    if (priest.Auras().HasAura(GLYPH_OF_FLASH_HEAL) && FlashHealGlyphTakes(spell) &&
         AtOrUnderPercent(target.GetHealth(), target.GetMaxHealth(), EffectValue(GLYPH_OF_FLASH_HEAL, EFFECT_INDEX_1)))
     {
         bonus += EffectValue(GLYPH_OF_FLASH_HEAL, EFFECT_INDEX_0);

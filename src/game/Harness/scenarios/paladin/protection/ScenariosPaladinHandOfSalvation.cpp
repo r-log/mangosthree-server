@@ -151,7 +151,7 @@ namespace Harness
                         break;
                     case kPlainReadStep:
                         reads["pct"] = Percent(*camel, *priest);
-                        priest->RemoveAurasDueToSpell(kHandOfSalvation);
+                        priest->Auras().RemoveAurasDueToSpell(kHandOfSalvation);
                         m_rec.Note("the priest's threat after two ticks: " + std::to_string(reads["pct"]) + " percent");
                         break;
                     case kGlyphStep:
@@ -237,7 +237,7 @@ namespace Harness
                 ReadyAgain(p, kHandOfSalvation);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
                 reads["cast"] = CastAsHandler(&p, kHandOfSalvation, &friendUnit, uint8(k + 1)) ? 1 : 0;
-                SpellAuraHolder const* holder = friendUnit.GetSpellAuraHolder(kHandOfSalvation);
+                SpellAuraHolder const* holder = friendUnit.Auras().GetSpellAuraHolder(kHandOfSalvation);
                 reads["held"] = holder ? 1 : 0;
                 reads["e0"] = holder && holder->GetAuraByEffectIndex(EFFECT_INDEX_0) ? 1 : 0;
                 Aura const* threatEffect = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;

@@ -255,7 +255,7 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kRank1);
+                    p->Auras().RemoveAurasDueToSpell(kRank1);
                     PutAura(p, kRank2, p);
                 }
                 reads["agony"] = ModifiedBy(p, kAgony, SPELLMOD_CRITICAL_CHANCE, 0.0f);

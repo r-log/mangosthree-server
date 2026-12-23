@@ -163,7 +163,7 @@ namespace Harness
                     m_rec.Note(std::string("Spark's log: it ") + (reads["himHurt"] ? "hit" : "did not hit") + " him, it " +
                                (reads["camelHurt"] ? "hit" : "did not hit") + " the Camel, the totem " + (reads["totemGone"] ? "is gone" : "stands"));
                     EndTotems(p);
-                    p->RemoveAurasDueToSpell(kGlyph);
+                    p->Auras().RemoveAurasDueToSpell(kGlyph);
                     p->RemoveSpellCooldown(kGroundingTotemSpell, true);
                     DropTotem(*p, kGroundingTotemSpell);
                     Totem* plain = FirstTotem(*p);

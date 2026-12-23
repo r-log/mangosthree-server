@@ -127,7 +127,7 @@ TEST(MageScripts_IgniteBanksNothingForWhatIsNoDirectFireCritOrBelowATickAPoint)
     CHECK_EQ(int(outcome.GetValue()), int(SPELL_AURA_PROC_FAILED));
 
     // Nothing was cast: the victim holds no Ignite.
-    CHECK(victim.GetSpellAuraHolder(12654) == NULL);
+    CHECK(victim.Auras().GetSpellAuraHolder(12654) == NULL);
 }
 
 TEST(MageScripts_TwoIgniteSharesRolledInOneUpdateKeepBoth)

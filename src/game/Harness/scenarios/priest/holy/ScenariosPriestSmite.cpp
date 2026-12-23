@@ -120,8 +120,8 @@ namespace Harness
                 }
                 if (k == kFirstSmite || k == kSecondSmite)
                 {
-                    reads["holyFire"] = target->GetSpellAuraHolder(kHolyFire, p->GetObjectGuid()) ? 1 : 0;
-                    Aura const* glyph = p->GetAura(kGlyph, EFFECT_INDEX_0);
+                    reads["holyFire"] = target->Auras().GetSpellAuraHolder(kHolyFire, p->GetObjectGuid()) ? 1 : 0;
+                    Aura const* glyph = p->Auras().GetAura(kGlyph, EFFECT_INDEX_0);
                     reads["glyph"] = glyph ? int64(glyph->GetModifier()->m_amount) : -1;
                     m_rec.Note("the Camel's " + U(kHolyFire) + ": " + HolderOf(target, kHolyFire) + " (his: " +
                                std::to_string(reads["holyFire"]) + "), his " + U(kGlyph) + ": " + HolderOf(p, kGlyph) +
@@ -130,7 +130,7 @@ namespace Harness
                 else if (k == kSecondFire)
                 {
                     PutAura(p, kGlyph, p);
-                    Aura const* glyph = p->GetAura(kGlyph, EFFECT_INDEX_0);
+                    Aura const* glyph = p->Auras().GetAura(kGlyph, EFFECT_INDEX_0);
                     reads["put"] = glyph ? int64(glyph->GetModifier()->m_amount) : -1;
                     m_rec.Note(U(kGlyph) + " put on him: " + HolderOf(p, kGlyph) + ", its effect 0 amount " +
                                std::to_string(reads["put"]) + " (-1 for none)");

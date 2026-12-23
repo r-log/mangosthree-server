@@ -208,11 +208,11 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                p->RemoveAurasDueToSpell(kVengeanceBuff);
+                p->Auras().RemoveAurasDueToSpell(kVengeanceBuff);
                 if (k == kRankOneBlockStep)
                 {
-                    p->RemoveAurasDueToSpell(kRankTwo);
-                    p->RemoveAurasDueToSpell(kShieldBlock);
+                    p->Auras().RemoveAurasDueToSpell(kRankTwo);
+                    p->Auras().RemoveAurasDueToSpell(kShieldBlock);
                     PutAura(p, kRankOne, p);
                     m_rec.Note("Heavy Repercussions rank 2 taken off by call and rank 1 put on him, he the caster: " +
                                HolderOf(p, kRankOne));

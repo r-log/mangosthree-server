@@ -142,7 +142,7 @@ namespace Harness
                     reads["chance"] = DataValue(kPhantasmRank2, EFFECT_INDEX_0);
                     reads["silenceMs"] = SpellDurationMs(kSilence);
                     reads["interruptMs"] = SpellDurationMs(kInterrupt);
-                    reads["rank"] = p->HasAura(kPhantasmRank2) ? 1 : 0;
+                    reads["rank"] = p->Auras().HasAura(kPhantasmRank2) ? 1 : 0;
                     reads["silenceKnown"] = p->HasActiveSpell(kSilence) ? 1 : 0;
                     m_rec.Note("Phantasm's second rank's chance " + Shown(reads["chance"]) + ", held " + Shown(reads["rank"]) +
                                "; Silence " + Shown(reads["silenceMs"]) + " ms, known " + Shown(reads["silenceKnown"]) + "; the interrupt " +
@@ -157,7 +157,7 @@ namespace Harness
                 else if (k == kSilenceCast)
                 {
                     reads["casting"] = Casting(target);
-                    SpellAuraHolder* silence = target->GetSpellAuraHolder(kSilence, p->GetObjectGuid());
+                    SpellAuraHolder* silence = target->Auras().GetSpellAuraHolder(kSilence, p->GetObjectGuid());
                     reads["silence"] = silence ? int64(silence->GetAuraMaxDuration()) : -1;
                     m_rec.Note("right after the Silence: the Camel " + std::string(reads["casting"] ? "still casts " + U(kSpark) : "casts nothing") +
                                "; his " + U(kSilence) + " on the Camel " + (silence ? "for " + Shown(reads["silence"]) + " ms" : std::string("none")));
@@ -258,10 +258,10 @@ namespace Harness
             void ReadFreed(std::map<std::string, int64>& reads, Player* p, char const* tag) const
             {
                 const std::string prefix = tag;
-                reads[prefix + "Hamstring"] = p->GetSpellAuraHolder(kHamstring) ? 1 : 0;
-                reads[prefix + "Net"] = p->GetSpellAuraHolder(kNet) ? 1 : 0;
-                reads[prefix + "Rooted"] = p->HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
-                reads[prefix + "Fade"] = p->GetSpellAuraHolder(kFade) ? 1 : 0;
+                reads[prefix + "Hamstring"] = p->Auras().GetSpellAuraHolder(kHamstring) ? 1 : 0;
+                reads[prefix + "Net"] = p->Auras().GetSpellAuraHolder(kNet) ? 1 : 0;
+                reads[prefix + "Rooted"] = p->Auras().HasAuraType(SPELL_AURA_MOD_ROOT) ? 1 : 0;
+                reads[prefix + "Fade"] = p->Auras().GetSpellAuraHolder(kFade) ? 1 : 0;
             }
 
             /// The reads `ReadFreed` kept for `tag` at step k as `<Hamstring>/<Net>/<rooted>/<Fade>`.

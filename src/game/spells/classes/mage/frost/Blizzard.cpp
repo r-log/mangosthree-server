@@ -35,6 +35,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -59,8 +60,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const talent = ctx.caster.HasAura(ICE_SHARDS_RANK_TWO) ? ICE_SHARDS_RANK_TWO :
-                              ctx.caster.HasAura(ICE_SHARDS_RANK_ONE) ? ICE_SHARDS_RANK_ONE : 0;
+        uint32 const talent = ctx.caster.Auras().HasAura(ICE_SHARDS_RANK_TWO) ? ICE_SHARDS_RANK_TWO :
+                              ctx.caster.Auras().HasAura(ICE_SHARDS_RANK_ONE) ? ICE_SHARDS_RANK_ONE : 0;
         uint32 const chill = Mage::IceShardsChill(talent);
         if (chill)
         {

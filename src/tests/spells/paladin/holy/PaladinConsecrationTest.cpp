@@ -171,7 +171,7 @@ TEST(PaladinConsecration_ATickWithNoGroundCastsNothingAndEndsTheTickOfItsOneEffe
                                  AuraHandle(EmptyHolder(holderStorage)), amount, true);
         CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, tick).IsReturn());
     }
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
 
     // The cast's other effects are not this row's: the engine goes on with them.
     for (SpellEffectIndex effect : { EFFECT_INDEX_0, EFFECT_INDEX_2 })
@@ -220,8 +220,8 @@ TEST(PaladinConsecration_ATickOfAHolderOnAnotherUnitEndsAtOnceAndCastsNothing)
                                  AuraHandle(EmptyHolder(holderStorage)), amount, true);
         CHECK(registry.Dispatch<PeriodicTickHook>(CONSECRATION, tick).IsReturn());
     }
-    CHECK(paladin.GetSpellAuraHolderMap().empty());
-    CHECK(enemy.GetSpellAuraHolderMap().empty());
+    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(enemy.Auras().GetSpellAuraHolderMap().empty());
 
     // Another effect of that holder is not this row's.
     PeriodicTickContext other(enemy, &paladin, consecration, EFFECT_INDEX_2, AuraHandle(EmptyHolder(holderStorage)),

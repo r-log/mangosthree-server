@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "sunwell_plateau.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -139,7 +140,7 @@ struct boss_kalecgos : public CreatureScript
             // Check if the boss is uncorrupted when evading
             if (m_bIsUncorrupted)
             {
-                m_creature->RemoveAllAurasOnEvade();
+                m_creature->Auras().RemoveAllAurasOnEvade();
                 m_creature->DeleteThreatList();
                 m_creature->CombatStop(true);
                 m_creature->LoadCreatureAddon(true);
@@ -290,7 +291,7 @@ struct boss_kalecgos : public CreatureScript
             if (!m_bIsEnraged && m_creature->GetHealthPercent() < 10.0f)
             {
                 // If the boss already has the aura, then mark the enraged as true
-                if (m_creature->HasAura(SPELL_CRAZED_RAGE))
+                if (m_creature->Auras().HasAura(SPELL_CRAZED_RAGE))
                 {
                     m_bIsEnraged = true;
                 }
@@ -487,7 +488,7 @@ struct boss_sathrovarr : public CreatureScript
             // !!! Workaround which ejects the players from the spectral realm !!!
             if (pWho->GetTypeId() == TYPEID_PLAYER && HasLineOfSight(*pWho, *m_creature) && InReach(*pWho, *m_creature, 75.0f))
             {
-                if (!pWho->HasAura(SPELL_SPECTRAL_REALM_AURA))
+                if (!pWho->Auras().HasAura(SPELL_SPECTRAL_REALM_AURA))
                 {
                     pWho->CastSpell(pWho, SPELL_TELEPORT_NORMAL_REALM, true);
                     pWho->CastSpell(pWho, SPELL_SPECTRAL_EXHAUSTION, true);
@@ -538,7 +539,7 @@ struct boss_sathrovarr : public CreatureScript
             if (!m_bIsEnraged && m_creature->GetHealthPercent() < 10.0f)
             {
                 // If the boss already has the aura, then mark the enraged as true
-                if (m_creature->HasAura(SPELL_CRAZED_RAGE))
+                if (m_creature->Auras().HasAura(SPELL_CRAZED_RAGE))
                 {
                     m_bIsEnraged = true;
                 }

@@ -440,8 +440,8 @@ namespace Harness
                 // proc handler (HandleDummyAuraProc, HandleProcTriggerSpellAuraProc, ...) runs.
                 st->procSelf = ProcHolders(p);
                 st->procTarget = ProcHolders(target);
-                st->holdersSelf = uint32(p->GetSpellAuraHolderMap().size());
-                st->holdersTarget = uint32(target->GetSpellAuraHolderMap().size());
+                st->holdersSelf = uint32(p->Auras().GetSpellAuraHolderMap().size());
+                st->holdersTarget = uint32(target->Auras().GetSpellAuraHolderMap().size());
                 m_rec.Note("holders that can proc: self [" + st->procSelf + "] of " + U(st->holdersSelf) +
                            ", target [" + st->procTarget + "] of " + U(st->holdersTarget));
                 if (!st->procSelf.empty() || !st->procTarget.empty())
@@ -500,8 +500,8 @@ namespace Harness
                 st->targetCombat = target->IsInCombat();
                 st->selfVictim = Trace::RoleOf(m_rec.Roles(), p->getVictim() ? p->getVictim()->GetObjectGuid().GetRawValue() : 0);
                 st->targetVictim = Trace::RoleOf(m_rec.Roles(), target->getVictim() ? target->getVictim()->GetObjectGuid().GetRawValue() : 0);
-                st->holdersSelfAfter = uint32(p->GetSpellAuraHolderMap().size());
-                st->holdersTargetAfter = uint32(target->GetSpellAuraHolderMap().size());
+                st->holdersSelfAfter = uint32(p->Auras().GetSpellAuraHolderMap().size());
+                st->holdersTargetAfter = uint32(target->Auras().GetSpellAuraHolderMap().size());
                 m_rec.Note("slots " + st->slotsAfter + "; cooldown keys [" + st->cooldownsAfter + "]; mana " + U(st->manaAfter) +
                            "; target health " + U(st->targetHealthAfter));
                 m_rec.Open("after+tick");
@@ -806,7 +806,7 @@ namespace Harness
                 Creature* c = Get(st->cougar);
                 if (!p || !c) { return; }
                 st->webAfterApply = HolderOf(p, WEB);
-                if (SpellAuraHolder* h = p->GetSpellAuraHolder(WEB)) { st->slotAfterApply = h->GetAuraSlot(); }
+                if (SpellAuraHolder* h = p->Auras().GetSpellAuraHolder(WEB)) { st->slotAfterApply = h->GetAuraSlot(); }
                 m_rec.Open("web-again");
                 m_rec.Note("Web on the priest: " + st->webAfterApply);
                 c->CastSpell(p, WEB, false);
@@ -819,10 +819,10 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(st->player);
                 if (!p) { return; }
                 st->webAfterReapply = HolderOf(p, WEB);
-                if (SpellAuraHolder* h = p->GetSpellAuraHolder(WEB)) { st->slotAfterReapply = h->GetAuraSlot(); }
+                if (SpellAuraHolder* h = p->Auras().GetSpellAuraHolder(WEB)) { st->slotAfterReapply = h->GetAuraSlot(); }
                 m_rec.Open("web-removed");
                 m_rec.Note("Web on the priest: " + st->webAfterReapply);
-                p->RemoveAurasDueToSpell(WEB);
+                p->Auras().RemoveAurasDueToSpell(WEB);
                 st->webAfterRemove = HolderOf(p, WEB);
                 st->guardAfterRemove = HolderOf(p, NET_GUARD);
                 m_rec.Note("after RemoveAurasDueToSpell(745): Web " + st->webAfterRemove + ", Net Guard " + st->guardAfterRemove);
@@ -859,7 +859,7 @@ namespace Harness
                 Creature* c = Get(st->cougar);
                 if (!c) { return; }
                 m_rec.Open("stance-removed");
-                c->RemoveAurasDueToSpell(STANCE_A);
+                c->Auras().RemoveAurasDueToSpell(STANCE_A);
                 st->stance1Removed = HolderOf(c, STANCE_A);
                 st->aura41105Removed = HolderOf(c, DEF_AURA);
                 m_rec.Note("after RemoveAurasDueToSpell(41101): 41101 " + st->stance1Removed + ", 41105 " + st->aura41105Removed);
@@ -883,7 +883,7 @@ namespace Harness
                 Creature* c = Get(st->cougar);
                 if (!c) { return; }
                 m_rec.Open("stance2-removed");
-                c->RemoveAurasDueToSpell(STANCE_B);
+                c->Auras().RemoveAurasDueToSpell(STANCE_B);
                 st->stance2Removed = HolderOf(c, STANCE_B);
                 st->aura41105Removed2 = HolderOf(c, DEF_AURA);
                 m_rec.Note("after RemoveAurasDueToSpell(53790): 53790 " + st->stance2Removed + ", 41105 " + st->aura41105Removed2);
@@ -1506,7 +1506,7 @@ namespace Harness
                 st->es2 = HolderOf(p, EARTH_SHIELD);
                 m_rec.Open("earth-shield-removed");
                 m_rec.Note("Earth Shield on the priest: " + st->es2);
-                p->RemoveAurasDueToSpell(EARTH_SHIELD);
+                p->Auras().RemoveAurasDueToSpell(EARTH_SHIELD);
                 st->esGone = HolderOf(p, EARTH_SHIELD);
                 m_rec.Open("earth-shield-removed+tick");
                 st->ran[3] = true;
@@ -1548,7 +1548,7 @@ namespace Harness
                 st->keysAfterHit4 = CooldownKeys(p);
                 m_rec.Open("lightning-shield-removed");
                 m_rec.Note("Lightning Shield: " + st->ls2 + "; stored cooldown keys [" + st->keysAfterHit4 + "]");
-                p->RemoveAurasDueToSpell(LIGHTNING_SHIELD);
+                p->Auras().RemoveAurasDueToSpell(LIGHTNING_SHIELD);
                 st->lsGone = HolderOf(p, LIGHTNING_SHIELD);
                 m_rec.Open("lightning-shield-removed+tick");
                 st->ran[8] = true;
@@ -1753,7 +1753,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(st->player);
                 if (!p) { return; }
                 m_rec.Open("focus-removed");
-                p->RemoveAurasDueToSpell(INNER_FOCUS);
+                p->Auras().RemoveAurasDueToSpell(INNER_FOCUS);
                 st->keysAfterFocusRemoved = CooldownKeys(p);
                 m_rec.Note("after RemoveAurasDueToSpell(89485): Inner Focus " + HolderOf(p, INNER_FOCUS) + "; stored keys [" + st->keysAfterFocusRemoved + "]");
                 m_rec.Open("focus-removed+tick");
@@ -2021,7 +2021,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(st->player);
                 if (!p) { return; }
                 m_rec.Open("stun-removed");
-                p->RemoveAurasDueToSpell(BASH);
+                p->Auras().RemoveAurasDueToSpell(BASH);
                 m_rec.Note("after RemoveAurasDueToSpell(5211): stun " + HolderOf(p, BASH));
                 m_rec.Open("stun-removed+tick");
                 st->ran[2] = true;
@@ -2849,7 +2849,7 @@ namespace Harness
                     // (Unit::ResetControlState), which turns on the warlock at once. The recording
                     // decorator goes back over it and is silenced the moment the call returns, and
                     // the combat it started is stopped, so nothing swings before the verdict.
-                    charmed->RemoveAurasDueToSpell(CHARM);
+                    charmed->Auras().RemoveAurasDueToSpell(CHARM);
                     charmed->SetAI(new HarnessAI(charmed, charmed->AI(), this));
                     Silence(charmed);
                     charmed->CombatStop(true);

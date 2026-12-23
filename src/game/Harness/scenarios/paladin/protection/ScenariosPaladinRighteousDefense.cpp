@@ -158,7 +158,7 @@ namespace Harness
                 uint32 const wanted = kAttackers[k];
                 for (Creature* one : camels)
                 {
-                    one->RemoveAurasDueToSpell(kTaunt);
+                    one->Auras().RemoveAurasDueToSpell(kTaunt);
                     one->AttackStop();
                 }
                 for (uint32 i = 0; i < wanted; ++i)

@@ -33,6 +33,7 @@
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <set>
 
@@ -193,7 +194,7 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     CHECK(caster == NULL);
     CHECK(target == NULL);
     CHECK_EQ(damage, int32(79057));
-    CHECK(mageUnit.GetSpellAuraHolderMap().empty());
+    CHECK(mageUnit.Auras().GetSpellAuraHolderMap().empty());
     CHECK(targets.empty());
 }
 

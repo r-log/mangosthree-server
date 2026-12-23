@@ -156,7 +156,7 @@ namespace Harness
                 }
                 if (k == kSwitchStep)
                 {
-                    p->RemoveAurasDueToSpell(kEnhancedElements);
+                    p->Auras().RemoveAurasDueToSpell(kEnhancedElements);
                     reads["melee"] = Holds(p, kEnhancedElements);
                     m_rec.Note(std::string("Enhanced Elements taken off him: he ") + (reads["melee"] ? "still holds it" : "does not hold it"));
                     return;
@@ -346,7 +346,7 @@ namespace Harness
                     reads["cast"] = Imbue(*p, WeaponOf(*p, m_off), kFlametongueWeapon) ? 1 : 0;
                     reads["enchant"] = TemporaryEnchantOf(WeaponOf(*p, m_off));
                     m_rec.Note("his Fire damage done multiplier of the damage-percent auras: " +
-                               std::to_string(p->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE)) +
+                               std::to_string(p->Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, SPELL_SCHOOL_MASK_FIRE)) +
                                " (Enhanced Elements' mastery share beside the holders' effect 1)");
                 }
                 else if (k == kRefreshStep)
@@ -435,10 +435,10 @@ namespace Harness
             /// `off.mask`: the holder's cast item against the two weapons' guids).
             void ReadHolders(std::map<std::string, int64>& reads, Player& p)
             {
-                Unit::SpellAuraHolderBounds bounds = p.GetSpellAuraHolderBounds(kFlametonguePassive);
+                UnitAuras::SpellAuraHolderBounds bounds = p.Auras().GetSpellAuraHolderBounds(kFlametonguePassive);
                 int64 count = 0;
                 std::string text;
-                for (Unit::SpellAuraHolderMap::iterator i = bounds.first; i != bounds.second && count < 2; ++i, ++count)
+                for (UnitAuras::SpellAuraHolderMap::iterator i = bounds.first; i != bounds.second && count < 2; ++i, ++count)
                 {
                     SpellAuraHolder* holder = i->second;
                     int64 mask = 0;

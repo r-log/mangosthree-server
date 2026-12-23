@@ -1381,7 +1381,7 @@ void World::ApplyOffMapAuraUpdates()
     {
         Map* map = sMapMgr.FindMap(itr->mapId, itr->instanceId);
         Unit* target = map ? map->GetUnit(ObjectGuid(itr->target)) : NULL;
-        SpellAuraHolder* holder = target ? target->GetSpellAuraHolder(itr->spellId, ObjectGuid(itr->caster)) : NULL;
+        SpellAuraHolder* holder = target ? target->Auras().GetSpellAuraHolder(itr->spellId, ObjectGuid(itr->caster)) : NULL;
         if (!holder)
         {
             continue;
@@ -1390,7 +1390,7 @@ void World::ApplyOffMapAuraUpdates()
         holder->UpdateHolder(itr->diff);
         if (!holder->IsDeleted() && !(holder->IsPermanent() || holder->IsPassive()) && holder->GetAuraDuration() == 0)
         {
-            target->RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
+            target->Auras().RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
         }
     }
 }

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -297,7 +298,7 @@ struct boss_lady_vashj : public CreatureScript
                 m_creature->SetHealth(m_creature->GetHealth() - m_creature->GetMaxHealth()*.05f);
 
                 // Check if all generators have been deactivated, or the creature doesn't have the spell barrier aura (in order to avoid eventual aura stacking bugs)
-                if (m_uiGeneratorsUsed == MAX_SHIELD_GEN || !m_creature->HasAura(SPELL_MAGIC_BARRIER))
+                if (m_uiGeneratorsUsed == MAX_SHIELD_GEN || !m_creature->Auras().HasAura(SPELL_MAGIC_BARRIER))
                 {
                     DoScriptText(SAY_PHASE3, m_creature);
                     SetCombatMovement(true);

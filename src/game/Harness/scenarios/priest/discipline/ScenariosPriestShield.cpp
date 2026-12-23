@@ -437,7 +437,7 @@ namespace Harness
             /// The effect 0 amount of `unit`'s holder of `spell`; -1 when it holds none.
             static int64 AmountOf(Unit* unit, uint32 spell)
             {
-                Aura const* aura = unit->GetAura(spell, EFFECT_INDEX_0);
+                Aura const* aura = unit->Auras().GetAura(spell, EFFECT_INDEX_0);
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }
 

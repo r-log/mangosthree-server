@@ -48,7 +48,7 @@
 #include "data/ServerSpellStore.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstddef>
@@ -71,7 +71,7 @@ namespace
             // The holders HoldAura put in the map are the test's own storage and leave the map first.
             ~OrbTestCreature()
             {
-                m_auras->Holders().clear();
+                Auras().GetSpellAuraHolderMap().clear();
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
@@ -82,7 +82,7 @@ namespace
             // Puts `holder` in the holder map under `spellId`.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
 
             // Places the creature in map 0's world frame at (x, 0, 0).
@@ -536,7 +536,7 @@ TEST(MageOrb_TheScanKeepsTheClosestEnemyTheOrbMayStrike)
 
     // A polymorphed unit is skipped, and with every unit polymorphed there is none.
     at3.SetTransform(118);
-    CHECK(at3.IsPolymorphed());
+    CHECK(at3.Auras().IsPolymorphed());
     CHECK(Mage::ClosestOrbTarget(orb, candidates, seesAll) == &at5);
     at5.SetTransform(118);
     at8.SetTransform(118);

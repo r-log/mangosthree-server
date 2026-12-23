@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -240,7 +241,7 @@ struct boss_headless_horseman : public CreatureScript
         void DoTossHead()
         {
             // in the first transition; spawn the head
-            if (m_creature->HasAura(SPELL_BODY_STAGE_1))
+            if (m_creature->Auras().HasAura(SPELL_BODY_STAGE_1))
             {
                 float fX, fY, fZ;
                 const Geometry::Vector3 randSpot1 = RandomGroundPointNear(*m_creature, Geometry::Vector3(m_creature->Where().X(), m_creature->Where().Y(), m_creature->Where().Z()), 15.0f);
@@ -257,13 +258,13 @@ struct boss_headless_horseman : public CreatureScript
             }
 
             // only from second transition we start whirlwind
-            if (m_creature->HasAura(SPELL_BODY_STAGE_2) || m_creature->HasAura(SPELL_BODY_STAGE_3))
+            if (m_creature->Auras().HasAura(SPELL_BODY_STAGE_2) || m_creature->Auras().HasAura(SPELL_BODY_STAGE_3))
             {
                 DoCastSpellIfCan(m_creature, SPELL_WHIRLWIND, CAST_TRIGGERED);
             }
 
             // remove head visual and set transition phase auras
-            m_creature->RemoveAurasDueToSpell(SPELL_HEAD_VISUAL);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_HEAD_VISUAL);
             DoCastSpellIfCan(m_creature, SPELL_BODY_REGEN_PROC, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_BODY_REGEN, CAST_TRIGGERED);
             DoCastSpellIfCan(m_creature, SPELL_BODY_REGEN_CONFUSE, CAST_TRIGGERED);
@@ -276,26 +277,26 @@ struct boss_headless_horseman : public CreatureScript
         void DoRejoinHead()
         {
             // remove transition auras and set the head visual
-            m_creature->RemoveAurasDueToSpell(SPELL_BODY_REGEN_CONFUSE);
-            m_creature->RemoveAurasDueToSpell(SPELL_BODY_REGEN);
-            m_creature->RemoveAurasDueToSpell(SPELL_BODY_REGEN_PROC);
-            m_creature->RemoveAurasDueToSpell(SPELL_WHIRLWIND);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_BODY_REGEN_CONFUSE);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_BODY_REGEN);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_BODY_REGEN_PROC);
+            m_creature->Auras().RemoveAurasDueToSpell(SPELL_WHIRLWIND);
 
             DoScriptText(SAY_REJOINED, m_creature);
             DoCastSpellIfCan(m_creature, SPELL_BODY_HEAD_VISUAL, CAST_TRIGGERED | CAST_AURA_NOT_PRESENT);
 
             // switch from phase 1 to phase 2
-            if (m_creature->HasAura(SPELL_BODY_STAGE_1))
+            if (m_creature->Auras().HasAura(SPELL_BODY_STAGE_1))
             {
                 m_fightPhase = PHASE_CONFLAGRATION;
-                m_creature->RemoveAurasDueToSpell(SPELL_BODY_STAGE_1);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_BODY_STAGE_1);
                 DoCastSpellIfCan(m_creature, SPELL_BODY_STAGE_2, CAST_TRIGGERED | CAST_AURA_NOT_PRESENT);
             }
             // switch from phase 2 to phase 3 or repeat phase 3
-            else if (m_creature->HasAura(SPELL_BODY_STAGE_2) || m_creature->HasAura(SPELL_BODY_STAGE_3))
+            else if (m_creature->Auras().HasAura(SPELL_BODY_STAGE_2) || m_creature->Auras().HasAura(SPELL_BODY_STAGE_3))
             {
                 m_fightPhase = PHASE_PUMPKINS;
-                m_creature->RemoveAurasDueToSpell(SPELL_BODY_STAGE_2);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_BODY_STAGE_2);
                 DoCastSpellIfCan(m_creature, SPELL_BODY_STAGE_3, CAST_TRIGGERED | CAST_AURA_NOT_PRESENT);
                 DoCastSpellIfCan(m_creature, SPELL_SUMMON_PUMPKIN, CAST_TRIGGERED);
             }
@@ -489,7 +490,7 @@ struct boss_head_of_horseman : public CreatureScript
         void DoRejoinHead(bool bForced)
         {
             // script targets on body
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
             m_creature->GetMotionMaster()->Clear();
             m_creature->GetMotionMaster()->MoveIdle();
 

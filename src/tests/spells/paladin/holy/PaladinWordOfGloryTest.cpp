@@ -45,7 +45,7 @@
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/PreHitHook.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -75,7 +75,7 @@ namespace
             /// Puts `holder` in his holder map under `spellId`; the test keeps the holder.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
-                m_auras->AddHolder(spellId, &holder);
+                Auras().AddHolder(spellId, &holder);
             }
     };
 
@@ -315,8 +315,8 @@ TEST(PaladinWordOfGlory_TheAfterHitRowFindsNoHolderWithoutTheGlyphAndLeavesTheWo
     for (int32 word : { 0, 1, 2, 3 })
     {
         AfterHit(registry, paladin, friendUnit, word);
-        CHECK(friendUnit.GetSpellAuraHolderMap().empty());
-        CHECK(paladin.GetSpellAuraHolderMap().empty());
+        CHECK(friendUnit.Auras().GetSpellAuraHolderMap().empty());
+        CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // A holder of the spell with no caster of his (the map keeps it by the spell's id) is not the cast's: it is not

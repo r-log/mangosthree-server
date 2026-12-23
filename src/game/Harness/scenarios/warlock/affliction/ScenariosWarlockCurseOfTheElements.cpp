@@ -158,7 +158,7 @@ namespace Harness
             {
                 PutAura(&p, kPrecision);
                 m_player = p.GetObjectGuid();
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
                 m_hostileA = StageHostile(p, kSideYards, kSideYards, "first");
                 m_hostileB = StageHostile(p, kSideYards, -kSideYards, "second");
             }

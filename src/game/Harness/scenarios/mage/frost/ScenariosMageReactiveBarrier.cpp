@@ -189,11 +189,11 @@ namespace Harness
                            " at him, triggered");
                 target->CastSpell(p, kFireBlast, true);
             }
-            Aura const* barrier = p->GetAura(kIceBarrier, EFFECT_INDEX_0);
+            Aura const* barrier = p->Auras().GetAura(kIceBarrier, EFFECT_INDEX_0);
             reads["health"] = p->GetHealth();
             reads["belowHalf"] = uint64(p->GetHealth()) * 2 < uint64(p->GetMaxHealth()) ? 1 : 0;
             reads["barrier"] = barrier ? 1 : 0;
-            reads["buff"] = p->HasAura(kReactiveBuff) ? 1 : 0;
+            reads["buff"] = p->Auras().HasAura(kReactiveBuff) ? 1 : 0;
             reads["cooldown"] = p->HasSpellCooldown(kIceBarrier) ? 1 : 0;
             reads["fullMana"] = p->GetPower(POWER_MANA) == p->GetMaxPower(POWER_MANA) ? 1 : 0;
             m_rec.Note("right after the step: his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) +
@@ -379,8 +379,8 @@ namespace Harness
             if (k == kClearStep)
             {
                 p->RemoveSpellCooldown(kIceBarrier, true);
-                p->RemoveAurasDueToSpell(kIceBarrier);
-                p->RemoveAurasDueToSpell(kReactiveBuff);
+                p->Auras().RemoveAurasDueToSpell(kIceBarrier);
+                p->Auras().RemoveAurasDueToSpell(kReactiveBuff);
                 m_rec.Note("his cooldown of " + U(kIceBarrier) + " taken off by call and his barrier off: " +
                            HolderOf(p, kIceBarrier) + "; " + U(kReactiveBuff) + " " + HolderOf(p, kReactiveBuff));
             }

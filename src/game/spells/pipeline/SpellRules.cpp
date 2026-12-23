@@ -35,6 +35,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/interaction/TradeData.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief The duration the caster's cast haste gives a spell that has a periodic effect and carries
@@ -424,12 +425,12 @@ bool IsFitToRequirements(SpellArea const& spellArea, Player const* player, uint3
         if (spellArea.auraSpell > 0)
             // have expected aura
         {
-            return player->HasAura(spellArea.auraSpell);
+            return player->Auras().HasAura(spellArea.auraSpell);
         }
         else
             // not have expected aura
         {
-            return !player->HasAura(-spellArea.auraSpell);
+            return !player->Auras().HasAura(-spellArea.auraSpell);
         }
     }
 
@@ -452,14 +453,14 @@ void ApplyOrRemoveSpellIfCan(SpellArea const& spellArea, Player* player, uint32 
 
     if (IsFitToRequirements(spellArea, player, newZone, newArea, meetsCondition))
     {
-        if (spellArea.autocast && !player->HasAura(spellArea.spellId))
+        if (spellArea.autocast && !player->Auras().HasAura(spellArea.spellId))
         {
             player->CastSpell(player, spellArea.spellId, true);
         }
     }
-    else if (!onlyApply && player->HasAura(spellArea.spellId))
+    else if (!onlyApply && player->Auras().HasAura(spellArea.spellId))
     {
-        player->RemoveAurasDueToSpell(spellArea.spellId);
+        player->Auras().RemoveAurasDueToSpell(spellArea.spellId);
     }
 }
 

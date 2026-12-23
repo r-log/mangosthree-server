@@ -153,14 +153,14 @@ int32 Player::getMaxTimer(MirrorTimerType timer)
             return sGameConfig.getConfig(CONFIG_UINT32_TIMERBAR_FATIGUE_MAX) * IN_MILLISECONDS;
         case BREATH_TIMER:
         {
-            if (!IsAlive() || HasAuraType(SPELL_AURA_WATER_BREATHING) ||
+            if (!IsAlive() || Auras().HasAuraType(SPELL_AURA_WATER_BREATHING) ||
                 GetSession()->GetSecurity() >= (AccountTypes)sGameConfig.getConfig(CONFIG_UINT32_TIMERBAR_BREATH_GMLEVEL))
             {
                 return DISABLED_MIRROR_TIMER;
             }
             int32 UnderWaterTime = sGameConfig.getConfig(CONFIG_UINT32_TIMERBAR_BREATH_MAX) * IN_MILLISECONDS;
-            AuraList const& mModWaterBreathing = GetAurasByType(SPELL_AURA_MOD_WATER_BREATHING);
-            for (AuraList::const_iterator i = mModWaterBreathing.begin(); i != mModWaterBreathing.end(); ++i)
+            UnitAuras::AuraList const& mModWaterBreathing = Auras().GetAurasByType(SPELL_AURA_MOD_WATER_BREATHING);
+            for (UnitAuras::AuraList::const_iterator i = mModWaterBreathing.begin(); i != mModWaterBreathing.end(); ++i)
             {
                 UnderWaterTime = uint32(UnderWaterTime * (100.0f + (*i)->GetModifier()->m_amount) / 100.0f);
             }

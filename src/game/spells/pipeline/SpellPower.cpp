@@ -209,7 +209,7 @@ void Spell::TakePower()
         if (hit)
         {
             // Divine Purpose
-            if (m_caster->HasAura(90174))
+            if (m_caster->Auras().HasAura(90174))
             {
                 m_usedHolyPower = m_caster->GetMaxPower(POWER_HOLY_POWER);
                 return;
@@ -396,7 +396,7 @@ void Spell::TakeRunePower(bool hit)
             }
 
             rp = int32(sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RUNICPOWER_INCOME) * rp);
-            rp += m_caster->GetTotalAuraModifier(SPELL_AURA_MOD_RUNIC_POWER_REGEN) * rp / 100;
+            rp += m_caster->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RUNIC_POWER_REGEN) * rp / 100;
             if (rp > 0)
             {
                 plr->ModifyPower(POWER_RUNIC_POWER, (int32)rp);

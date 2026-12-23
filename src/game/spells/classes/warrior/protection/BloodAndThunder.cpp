@@ -33,6 +33,7 @@
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <list>
 
@@ -66,7 +67,7 @@ namespace
         ctx.EnemiesAround(ctx.caster, ThunderClapRadius(ctx.spell), around);
         for (Unit* enemy : around)
         {
-            if (enemy && enemy->GetSpellAuraHolder(Warrior::REND_BLEED, ctx.caster.GetObjectGuid()))
+            if (enemy && enemy->Auras().GetSpellAuraHolder(Warrior::REND_BLEED, ctx.caster.GetObjectGuid()))
             {
                 return true;
             }
@@ -86,7 +87,7 @@ namespace
         }
         for (uint32 rank : BLOOD_AND_THUNDER_RANKS)
         {
-            SpellAuraHolder* const holder = ctx.caster.GetSpellAuraHolder(rank);
+            SpellAuraHolder* const holder = ctx.caster.Auras().GetSpellAuraHolder(rank);
             if (!holder)
             {
                 continue;

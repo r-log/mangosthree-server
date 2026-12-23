@@ -40,6 +40,7 @@
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <type_traits>
 #include <utility>
@@ -88,7 +89,7 @@ namespace
         explicit Snapshot(ClientControlUnit const& unit)
             : x(unit.Where().X()), y(unit.Where().Y()), z(unit.Where().Z()), facing(unit.Where().Facing()),
               fields(unit.Fields()), flags(unit.ClientStatus().GetMovementFlags()),
-              flags2(unit.ClientStatus().GetMovementFlags2()), auras(unit.GetSpellAuraHolderMap().size())
+              flags2(unit.ClientStatus().GetMovementFlags2()), auras(unit.Auras().GetSpellAuraHolderMap().size())
         {
         }
 

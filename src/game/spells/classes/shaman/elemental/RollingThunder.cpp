@@ -30,6 +30,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -53,7 +54,7 @@ namespace
     {
         uint32 const procSpell = ctx.procSpell ? ctx.procSpell->ID : 0;
         bool const hit = !(ctx.procEx & PROC_EX_CAST_END);
-        bool const shield = ctx.owner.GetSpellAuraHolder(LIGHTNING_SHIELD) != NULL;
+        bool const shield = ctx.owner.Auras().GetSpellAuraHolder(LIGHTNING_SHIELD) != NULL;
         return SpellHandlerOutcome<bool>::Return(Shaman::RollingThunderProcs(procSpell, hit, shield));
     }
 
@@ -65,7 +66,7 @@ namespace
         {
             return ProcOutcome::Continue();
         }
-        SpellAuraHolder* shield = ctx.caster.GetSpellAuraHolder(LIGHTNING_SHIELD);
+        SpellAuraHolder* shield = ctx.caster.Auras().GetSpellAuraHolder(LIGHTNING_SHIELD);
         if (!shield)
         {
             return ProcOutcome::Continue();

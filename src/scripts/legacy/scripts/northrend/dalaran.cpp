@@ -37,6 +37,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "maps/GridMap.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -71,8 +72,8 @@ struct npc_dalaran_guardian_mage : public CreatureScript
             if (pWho->IsTargetableForAttack() && m_creature->IsHostileTo(pWho))
             {
                 // exception for quests 20439 and 24451
-                if (pWho->HasAura(SPELL_COVENANT_DISGUISE_1) || pWho->HasAura(SPELL_COVENANT_DISGUISE_2) ||
-                    pWho->HasAura(SPELL_SUNREAVER_DISGUISE_1) || pWho->HasAura(SPELL_SUNREAVER_DISGUISE_2))
+                if (pWho->Auras().HasAura(SPELL_COVENANT_DISGUISE_1) || pWho->Auras().HasAura(SPELL_COVENANT_DISGUISE_2) ||
+                    pWho->Auras().HasAura(SPELL_SUNREAVER_DISGUISE_1) || pWho->Auras().HasAura(SPELL_SUNREAVER_DISGUISE_2))
                     return;
 
                 if (InReach(*m_creature, *pWho, m_creature->GetAttackDistance(pWho)) && HasLineOfSight(*m_creature, *pWho))

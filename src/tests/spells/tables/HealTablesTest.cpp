@@ -34,7 +34,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/HealTables.h"
-#include "spells/AuraContainer.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -196,7 +196,7 @@ namespace
             {
                 for (AuraType type : m_listedTypes)
                 {
-                    m_auras->ByType(type).clear();
+                    Auras().ByType(type).clear();
                 }
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
@@ -205,14 +205,14 @@ namespace
             /// Puts `aura` in the list of `type`, so the unit's reads of that aura type read it.
             void ListAura(AuraType type, Aura* aura)
             {
-                m_auras->ByType(type).push_back(aura);
+                Auras().ByType(type).push_back(aura);
                 m_listedTypes.push_back(type);
             }
 
             /// Empties the list of `type`.
             void Unlist(AuraType type)
             {
-                m_auras->ByType(type).clear();
+                Auras().ByType(type).clear();
             }
 
         private:

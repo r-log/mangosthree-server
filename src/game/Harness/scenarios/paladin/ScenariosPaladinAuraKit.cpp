@@ -212,15 +212,15 @@ namespace Harness
             /// Whether `unit` holds his own `own` and the `other` aura of `caster`'s (a holder of it with that caster).
             static bool BothHeld(Unit const& unit, uint32 own, Unit const& caster, uint32 other)
             {
-                return unit.HasAura(own) && unit.GetSpellAuraHolder(other, caster.GetObjectGuid()) != NULL;
+                return unit.Auras().HasAura(own) && unit.Auras().GetSpellAuraHolder(other, caster.GetObjectGuid()) != NULL;
             }
 
             /// How many holders of `spell` `unit` holds.
             static uint32 HoldersOf(Unit const& unit, uint32 spell)
             {
                 uint32 count = 0;
-                Unit::SpellAuraHolderConstBounds const bounds = unit.GetSpellAuraHolderBounds(spell);
-                for (Unit::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
+                UnitAuras::SpellAuraHolderConstBounds const bounds = unit.Auras().GetSpellAuraHolderBounds(spell);
+                for (UnitAuras::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
                 {
                     ++count;
                 }
@@ -232,11 +232,11 @@ namespace Harness
             {
                 for (uint32 aura : kAuras)
                 {
-                    unit.RemoveAurasDueToSpell(aura);
+                    unit.Auras().RemoveAurasDueToSpell(aura);
                 }
                 for (uint32 overflow : kAuraOverflows)
                 {
-                    unit.RemoveAurasDueToSpell(overflow);
+                    unit.Auras().RemoveAurasDueToSpell(overflow);
                 }
             }
 
@@ -266,8 +266,8 @@ namespace Harness
             {
                 EnterAura(p, kDevotionAura);
                 EnterAura(p, kRetributionAura);
-                reads["oldHeld"] = p.HasAura(kDevotionAura) ? 1 : 0;
-                reads["newHeld"] = p.HasAura(kRetributionAura) ? 1 : 0;
+                reads["oldHeld"] = p.Auras().HasAura(kDevotionAura) ? 1 : 0;
+                reads["newHeld"] = p.Auras().HasAura(kRetributionAura) ? 1 : 0;
                 m_rec.Note(std::string("Retribution Aura entered over Devotion Aura: Devotion Aura ") +
                            (reads["oldHeld"] ? "held" : "gone") + ", Retribution Aura " +
                            (reads["newHeld"] ? "held" : "not held"));

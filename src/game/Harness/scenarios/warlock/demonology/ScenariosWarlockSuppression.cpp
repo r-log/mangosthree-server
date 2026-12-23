@@ -75,11 +75,11 @@ namespace Harness
                 // A level 85 warlock spawns holding Suppression already (the passive, slot 64, in the spawn state of the box run): the
                 // first strike read 150 ms and the put made a second holder (his reduction read 140). Taken off here, so that step 1
                 // is the plain pushback and the put at step 2 the only holder.
-                p.RemoveAurasDueToSpell(kSuppression);
-                m_rec.Note("Suppression (" + U(kSuppression) + ") taken off him by call: " + (p.HasAura(kSuppression) ? "still held" : "not held") +
-                           ", his pushback reduction " + std::to_string(int64(p.GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK))));
+                p.Auras().RemoveAurasDueToSpell(kSuppression);
+                m_rec.Note("Suppression (" + U(kSuppression) + ") taken off him by call: " + (p.Auras().HasAura(kSuppression) ? "still held" : "not held") +
+                           ", his pushback reduction " + std::to_string(int64(p.Auras().GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK))));
                 PutAura(&p, kHitMe);
-                m_rec.Note("Hit Me (" + U(kHitMe) + ") put on him by call, so that the Camel's swing cannot miss or be dodged: " + (p.HasAura(kHitMe) ? "held" : "not held"));
+                m_rec.Note("Hit Me (" + U(kHitMe) + ") put on him by call, so that the Camel's swing cannot miss or be dodged: " + (p.Auras().HasAura(kHitMe) ? "held" : "not held"));
             }
 
             std::vector<Step> Steps() const override
@@ -108,7 +108,7 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 reads["ran"] = 1;
                 PutAura(p, kSuppression, p);
-                reads["held"] = int64(p->GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK));
+                reads["held"] = int64(p->Auras().GetTotalAuraModifier(SPELL_AURA_REDUCE_PUSHBACK));
                 m_rec.Note("Suppression (" + U(kSuppression) + ") put on him by call: " + HolderOf(p, kSuppression) + ", his pushback reduction " + std::to_string(reads["held"]));
             }
 

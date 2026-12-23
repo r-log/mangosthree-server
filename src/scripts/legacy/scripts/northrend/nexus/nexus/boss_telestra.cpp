@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "nexus.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -183,7 +184,7 @@ struct boss_telestra : public CreatureScript
 
                     if (m_uiCloneDeadCount == 3 || m_uiCloneDeadCount == 6)
                     {
-                        m_creature->RemoveAurasDueToSpell(SPELL_SUMMON_CLONES);
+                        m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUMMON_CLONES);
                         m_creature->CastSpell(m_creature, SPELL_SPAWN_BACK_IN, false);
 
                         m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);

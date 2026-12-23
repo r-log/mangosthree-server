@@ -92,7 +92,7 @@ TEST(WarlockControl_BanishEndsTheCastersOwnBanishAndOnlyThat)
     CHECK(!Warlock::HoldsBanishOf(&target, warlock));
     CHECK(Warlock::HoldsBanishOf(&target, target));
     CHECK(!Warlock::EndBanish(&target, warlock));
-    CHECK(target.GetSpellAuraHolder(BANISH) == foreign);
+    CHECK(target.Auras().GetSpellAuraHolder(BANISH) == foreign);
 
     // The hook leaves a list whose targets hold none of the caster's Banish as it was: the target and the holder stay,
     // and the cast goes on to its other checks.
@@ -104,15 +104,15 @@ TEST(WarlockControl_BanishEndsTheCastersOwnBanishAndOnlyThat)
     SelectTargetsContext keeps(warlock, cast, EFFECT_INDEX_0, TARGET_CHAIN_DAMAGE, targets, maxTargets);
     CHECK(SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(BANISH, keeps).IsContinue());
     CHECK_EQ(targets.size(), std::size_t(1));
-    CHECK(target.GetSpellAuraHolder(BANISH) == foreign);
+    CHECK(target.Auras().GetSpellAuraHolder(BANISH) == foreign);
 
     // A caster whose own Banish the target holds (here the target is the caster, the one unit whose guid the holder's
     // caster is): the holder goes, the list is cleared and final, so the cast lands on nothing.
     SelectTargetsContext ends(target, cast, EFFECT_INDEX_0, TARGET_CHAIN_DAMAGE, targets, maxTargets);
     CHECK(SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(BANISH, ends).IsReturn());
     CHECK(targets.empty());
-    CHECK(target.GetSpellAuraHolder(BANISH) == NULL);
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolder(BANISH) == NULL);
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 
     // The same cast again, with nothing to end: the list is kept.
     targets.push_back(&target);

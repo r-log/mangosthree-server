@@ -111,8 +111,8 @@ namespace Harness
                         ReadHolder(reads, p, kHavocTracker, own, "trk");
                         ReadHolder(reads, b, kBaneOfHavoc, own, "bane");
                         reads["tracked"] = 0;
-                        Unit::TrackedAuraTargetMap const& tracked = p->GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
-                        for (Unit::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
+                        UnitAuras::TrackedAuraTargetMap const& tracked = p->Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+                        for (UnitAuras::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
                         {
                             if (i->first && i->first->ID == kBaneOfHavoc && i->second == b->GetObjectGuid())
                             {

@@ -134,7 +134,7 @@ namespace Harness
                 if (atRead)
                 {
                     reads["read"] = 1;
-                    SpellAuraHolder* haste = p->GetSpellAuraHolder(kHaste);
+                    SpellAuraHolder* haste = p->Auras().GetSpellAuraHolder(kHaste);
                     reads["amount"] = AmountOf(p, kHaste, EFFECT_INDEX_0);
                     reads["seconds"] = haste ? int64(haste->GetAuraMaxDuration() / 1000) : -1;
                     m_rec.Note(std::string("at the read: his haste holder ") + (haste ? "is on him" : "is not on him") + ", first effect " +
@@ -155,10 +155,10 @@ namespace Harness
                     return;
                 }
                 uint32 const rank = RankOf(k);
-                p->RemoveAurasDueToSpell(kHaste);
+                p->Auras().RemoveAurasDueToSpell(kHaste);
                 for (uint32 held : { kRankOne, kRankTwo, kRankThree })
                 {
-                    p->RemoveAurasDueToSpell(held);
+                    p->Auras().RemoveAurasDueToSpell(held);
                 }
                 if (rank)
                 {
@@ -166,10 +166,10 @@ namespace Harness
                 }
                 PutAura(camel, kFlameShock, p);
                 reads["rankHeld"] = rank ? Holds(p, rank) : 1;
-                reads["shocked"] = camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
+                reads["shocked"] = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
                 reads["clean"] = Holds(p, kHaste) ? 0 : 1;
-                camel->RemoveAuraHolderDueToSpellByDispel(kFlameShock, 1, p->GetObjectGuid(), friendPlayer);
-                reads["dispelled"] = camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 0 : 1;
+                camel->Auras().RemoveAuraHolderDueToSpellByDispel(kFlameShock, 1, p->GetObjectGuid(), friendPlayer);
+                reads["dispelled"] = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 0 : 1;
                 m_rec.Note(std::string("he holds ") + (rank ? U(rank) : std::string("no Lava Flows rank")) + "; his Flame Shock on the Camel is taken off "
                            "by the friend's dispel: " + (reads["dispelled"] ? "gone" : "still on"));
             }

@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/elemental/LavaBurst.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/Register.h"
 
@@ -44,7 +45,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (Shaman::LavaBurstCrits(ctx.victim.GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid()) != NULL))
+        if (Shaman::LavaBurstCrits(ctx.victim.Auras().GetSpellAuraHolder(FLAME_SHOCK, ctx.caster.GetObjectGuid()) != NULL))
         {
             ctx.critChance = SURE_CRIT;
         }

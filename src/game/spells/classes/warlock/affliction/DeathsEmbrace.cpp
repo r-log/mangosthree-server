@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <utility>
 
@@ -119,7 +120,7 @@ uint32 Warlock::DeathsEmbraceRank(Unit const& warlock)
 {
     for (uint32 rank = 3; rank >= 1; --rank)
     {
-        if (warlock.HasAura(DEATHS_EMBRACE_RANKS[rank - 1]))
+        if (warlock.Auras().HasAura(DEATHS_EMBRACE_RANKS[rank - 1]))
         {
             return rank;
         }

@@ -250,17 +250,17 @@ namespace Harness
                         VictoryRushAt(*p, *camel, k, reads);
                         break;
                     case kHighDevastate:
-                        p->RemoveAurasDueToSpell(kImpendingVictorious);
+                        p->Auras().RemoveAurasDueToSpell(kImpendingVictorious);
                         Strike(*p, *camel, kDevastate, kHighPercent, k, reads);
                         break;
                     case kLowStrike:
                         ReadVictorious(*p, kImpendingVictorious, reads);
-                        p->RemoveAurasDueToSpell(kImpendingVictorious);
+                        p->Auras().RemoveAurasDueToSpell(kImpendingVictorious);
                         Strike(*p, *camel, kHeroicStrike, kLowPercent, k, reads);
                         break;
                     case kReadStrike:
                         ReadVictorious(*p, kImpendingVictorious, reads);
-                        p->RemoveAurasDueToSpell(kImpendingVictorious);
+                        p->Auras().RemoveAurasDueToSpell(kImpendingVictorious);
                         break;
                     case kKillStep:
                         break;
@@ -335,7 +335,7 @@ namespace Harness
             static void ReadVictorious(Player& p, uint32 spell, std::map<std::string, int64>& reads)
             {
                 reads["held"] = Holds(&p, spell);
-                reads["state"] = p.HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
+                reads["state"] = p.Auras().HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
             }
 
             /// The armor of `unit` taken to 0 so that any rebuild of it yields 0 (SetArmor alone is rebuilt from the base

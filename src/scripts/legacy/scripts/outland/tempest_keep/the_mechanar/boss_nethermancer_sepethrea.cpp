@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "mechanar.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -104,8 +105,8 @@ struct boss_nethermancer_sepethrea : public CreatureScript
         {
             if (pSummoned->GetEntry() == NPC_RAGING_FLAMES)
             {
-                pSummoned->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_MAGIC, true);
-                pSummoned->ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, true);
+                pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_MAGIC, true);
+                pSummoned->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, true);
 
                 // ToDo: need to fixate target and make them walk!
                 if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))

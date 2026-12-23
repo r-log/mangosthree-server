@@ -111,6 +111,6 @@ TEST(PriestVampiricTouch_ItRefusesWhatIsNotTheCastersHitAndLeavesThePeriodicDama
                                                                   &caster, NULL, 900, 0);
     CHECK(third.IsReturn());
     CHECK_EQ(int(third.GetValue()), int(SPELL_AURA_PROC_FAILED));
-    CHECK(priest.GetSpellAuraHolderMap().empty());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(priest.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }

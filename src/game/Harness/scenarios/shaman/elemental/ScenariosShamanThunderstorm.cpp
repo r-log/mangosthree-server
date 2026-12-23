@@ -140,7 +140,7 @@ namespace Harness
                 if (k == kFirstCast)
                 {
                     Begin(st, *p);
-                    m_rec.Note("his Thunderstorm cast, triggered, with no glyph: " + std::string(p->HasAura(kThunderstormGlyph) ? "glyph held" : "no glyph held"));
+                    m_rec.Note("his Thunderstorm cast, triggered, with no glyph: " + std::string(p->Auras().HasAura(kThunderstormGlyph) ? "glyph held" : "no glyph held"));
                     p->CastSpell(p, kThunderstorm, true);
                     return;
                 }
@@ -246,10 +246,10 @@ namespace Harness
                     {
                         continue;
                     }
-                    camel->RemoveAurasDueToSpell(kSlow);
+                    camel->Auras().RemoveAurasDueToSpell(kSlow);
                     camel->NearTeleportTo(m_start[i].x, m_start[i].y, Ground(m_start[i].x, m_start[i].y, P0.z), camel->Where().Facing());
                 }
-                m_rec.Note("the Camels put back where they stood and the slow taken off them, " + std::string(p.HasAura(kThunderstormGlyph) ? "" : "no ") + "glyph held");
+                m_rec.Note("the Camels put back where they stood and the slow taken off them, " + std::string(p.Auras().HasAura(kThunderstormGlyph) ? "" : "no ") + "glyph held");
             }
 
             /// What the cast of step `cast` did, kept under the names of the step that reads it.
@@ -261,13 +261,13 @@ namespace Harness
                 {
                     Creature* camel = Get(st.targets[i]);
                     knocked += camel && Moved(*camel, m_start[i]) ? 1 : 0;
-                    slowed += camel && camel->GetSpellAuraHolder(kSlow, p.GetObjectGuid()) ? 1 : 0;
+                    slowed += camel && camel->Auras().GetSpellAuraHolder(kSlow, p.GetObjectGuid()) ? 1 : 0;
                 }
                 Creature* distant = st.targets.size() > kNear ? Get(st.targets[kNear]) : NULL;
                 reads["knocked"] = knocked;
                 reads["slowed"] = slowed;
                 reads["farMoved"] = distant && m_start.size() > kNear && Moved(*distant, m_start[kNear]) ? 1 : 0;
-                reads["farSlowed"] = distant && distant->GetSpellAuraHolder(kSlow, p.GetObjectGuid()) ? 1 : 0;
+                reads["farSlowed"] = distant && distant->Auras().GetSpellAuraHolder(kSlow, p.GetObjectGuid()) ? 1 : 0;
                 reads["hits"] = int64(HitsIn(cast, cast, kThunderstorm));
                 std::string const amounts = EnergizeAmounts(cast, kThunderstorm);
                 uint32 const gained = amounts.empty() ? 0 : uint32(std::strtoul(amounts.c_str(), NULL, 10));

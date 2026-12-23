@@ -237,7 +237,7 @@ namespace Harness
                 reads["doneWith"] = DoneStepOf(p, &camel, kBloodthirst);
                 reads["mainWith"] = Hundredths(p.GetFloatValue(UNIT_FIELD_MINDAMAGE));
                 reads["offWith"] = Hundredths(p.GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE));
-                p.RemoveAurasDueToSpell(kSingleMindedFury);
+                p.Auras().RemoveAurasDueToSpell(kSingleMindedFury);
                 reads["removed"] = Holds(&p, kSingleMindedFury) ? 0 : 1;
                 reads["doneWithout"] = DoneStepOf(p, &camel, kBloodthirst);
                 reads["mainWithout"] = Hundredths(p.GetFloatValue(UNIT_FIELD_MINDAMAGE));

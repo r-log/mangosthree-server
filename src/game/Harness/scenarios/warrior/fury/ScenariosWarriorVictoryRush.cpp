@@ -160,7 +160,7 @@ namespace Harness
                     }
                     return;
                 }
-                reads["state"] = p->HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
+                reads["state"] = p->Auras().HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
                 reads["length"] = int64(HolderDuration(p, kVictorious));
                 m_rec.Note("step " + U(k) + ": Victorious " + U(uint32(Holds(p, kVictorious))) + ", its length " +
                            std::to_string(reads["length"]) + " ms, Victory Rush's state " + U(uint32(reads["state"])));
@@ -171,7 +171,7 @@ namespace Harness
                 else if (k == kRefused)
                 {
                     // the second kill: the first Victorious off him, the glyphs on him, and more attack power for the second cast
-                    p->RemoveAurasDueToSpell(kVictorious);
+                    p->Auras().RemoveAurasDueToSpell(kVictorious);
                     PutAura(p, kGlyphOfVictoryRush, p);
                     PutAura(p, kGlyphOfVictorious, p);
                     AddAttackPower(*p, kAddedAttackPower);
@@ -423,9 +423,9 @@ namespace Harness
                 {
                     reads["kill"] = Holds(p, kVictorious);
                     reads["impending"] = Holds(p, kImpendingVictorious);
-                    reads["state"] = p->HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
+                    reads["state"] = p->Auras().HasAuraState(AURA_STATE_WARRIOR_VICTORY_RUSH) ? 1 : 0;
                     reads["length"] = int64(HolderDuration(p, kVictorious));
-                    SpellAuraHolder* held = p->GetSpellAuraHolder(kVictorious);
+                    SpellAuraHolder* held = p->Auras().GetSpellAuraHolder(kVictorious);
                     reads["left"] = held ? int64(held->GetAuraDuration()) : -1;
                     m_rec.Note("step " + U(k) + ": Victorious " + U(uint32(reads["kill"])) + " (length " +
                                std::to_string(reads["length"]) + " ms, left " + std::to_string(reads["left"]) +
@@ -593,7 +593,7 @@ namespace Harness
                     PutAura(&p, kVictorious, &p);
                     // a buff from a kill a second ago: a holder's timer has run since it was put on, as that of an
                     // earlier kill's buff has when the cast begins
-                    if (SpellAuraHolder* held = p.GetSpellAuraHolder(kVictorious))
+                    if (SpellAuraHolder* held = p.Auras().GetSpellAuraHolder(kVictorious))
                     {
                         held->SetAuraDuration(held->GetAuraMaxDuration() - kAgedMs);
                     }

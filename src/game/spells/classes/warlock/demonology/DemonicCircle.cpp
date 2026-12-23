@@ -33,6 +33,7 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 
@@ -77,9 +78,9 @@ namespace
         bool const within = circle && Warlock::DemonicCircleHolds(CentreDistance(warlock, *circle), Warlock::DemonicCircleRange());
         if (!within)
         {
-            warlock.RemoveAurasDueToSpell(CIRCLE_REACH);
+            warlock.Auras().RemoveAurasDueToSpell(CIRCLE_REACH);
         }
-        else if (!warlock.HasAura(CIRCLE_REACH))
+        else if (!warlock.Auras().HasAura(CIRCLE_REACH))
         {
             warlock.CastSpell(&warlock, CIRCLE_REACH, true, NULL, NULL, ObjectGuid(), &ctx.spell);
         }

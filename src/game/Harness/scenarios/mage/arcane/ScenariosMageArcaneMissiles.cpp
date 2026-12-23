@@ -136,10 +136,10 @@ namespace Harness
 
         void AfterStage(Player& p) override
         {
-            p.RemoveAurasDueToSpell(kOffensiveState);
+            p.Auras().RemoveAurasDueToSpell(kOffensiveState);
             int32 points = kOffensiveStatePoints;
             p.CastCustomSpell(&p, kOffensiveState, &points, NULL, NULL, true);
-            Aura const* offensiveState = p.GetAura(kOffensiveState, EFFECT_INDEX_0);
+            Aura const* offensiveState = p.Auras().GetAura(kOffensiveState, EFFECT_INDEX_0);
             m_rec.Note("his " + U(kOffensiveState) + " taken off and cast again at " + U(uint32(kOffensiveStatePoints)) + ": " +
                        (offensiveState ? "its effect 0 holds " + std::to_string(offensiveState->GetModifier()->m_amount)
                                        : std::string("not on him")));
@@ -203,14 +203,14 @@ namespace Harness
                     {
                         p->learnSpell(spell, false);
                         known += (known.empty() ? "" : ", ") + U(spell) + (p->HasSpell(spell) ? " known, " : " unknown, ") +
-                                 (p->HasAura(spell) ? "its aura on him" : "no aura");
+                                 (p->Auras().HasAura(spell) ? "its aura on him" : "no aura");
                     }
                     m_rec.Note("he learns " + known);
                 }
                 return;
             }
-            reads["buff"] = p->HasAura(kBuff) ? 1 : 0;
-            reads["aurastate"] = p->HasAura(kAurastate) ? 1 : 0;
+            reads["buff"] = p->Auras().HasAura(kBuff) ? 1 : 0;
+            reads["aurastate"] = p->Auras().HasAura(kAurastate) ? 1 : 0;
             int32 period = 0, timer = 0, duration = 0, maxDuration = 0;
             const bool channel = PeriodicOf(p, kArcaneMissiles, period, timer, duration, maxDuration);
             if (channel)

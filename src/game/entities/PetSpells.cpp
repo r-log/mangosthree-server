@@ -40,6 +40,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/ClientCallbacks.h"
 #include "CharmInfo.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @file PetSpells.cpp
@@ -209,7 +210,7 @@ void Pet::_SaveSpells(PlayerPetCache& cache)
  */
 void Pet::_LoadAuras(uint32 timediff, PlayerPetCache const& cache)
 {
-    RemoveAllAuras();
+    Auras().RemoveAllAuras();
 
     // Decoupling D7e: `SELECT caster_guid, item_guid, spell, ... FROM pet_aura WHERE guid = P`,
     // cached with the character and in the same primary-key order the SELECT returned.
@@ -313,7 +314,7 @@ void Pet::_LoadAuras(uint32 timediff, PlayerPetCache const& cache)
             if (!holder->IsEmptyHolder())
             {
                 // a loaded holder is no spell's hit, so it procs from the add on
-                if (AddSpellAuraHolder(holder))
+                if (Auras().AddSpellAuraHolder(holder))
                 {
                     holder->SetState(SPELLAURAHOLDER_STATE_READY);
                 }
@@ -338,7 +339,7 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
     // cache with no rows -- which is what the table has.
     PlayerPetCache::AuraList saved;
 
-    SpellAuraHolderMap const& auraHolders = GetSpellAuraHolderMap();
+    UnitAuras::SpellAuraHolderMap const& auraHolders = Auras().GetSpellAuraHolderMap();
 
     if (auraHolders.empty())
     {
@@ -348,7 +349,7 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
 
     std::vector<PetAuraSaveRow> rows;
 
-    for (SpellAuraHolderMap::const_iterator itr = auraHolders.begin(); itr != auraHolders.end(); ++itr)
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auraHolders.begin(); itr != auraHolders.end(); ++itr)
     {
         SpellAuraHolder* holder = itr->second;
 
@@ -749,7 +750,7 @@ bool Pet::removeSpell(uint32 spell_id, bool learn_prev, bool clear_ab)
         itr->second.state = PETSPELL_REMOVED;
     }
 
-    RemoveAurasDueToSpell(spell_id);
+    Auras().RemoveAurasDueToSpell(spell_id);
 
     uint32 talentCost = GetTalentSpellCost(spell_id);
     if (talentCost > 0)
@@ -1055,7 +1056,7 @@ uint8 Pet::GetMaxTalentPointsForLevel(uint32 level)
     // Mod points from owner SPELL_AURA_MOD_PET_TALENT_POINTS
     if (Unit* owner = GetOwner())
     {
-        points += owner->GetTotalAuraModifier(SPELL_AURA_MOD_PET_TALENT_POINTS);
+        points += owner->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_PET_TALENT_POINTS);
     }
     return points;
 }

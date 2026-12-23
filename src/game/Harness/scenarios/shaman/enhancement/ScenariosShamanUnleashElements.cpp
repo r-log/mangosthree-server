@@ -483,7 +483,7 @@ namespace Harness
             /// The charges of `unit`'s holder of `spell`; 0 for none.
             static int64 ChargesOf(Unit* unit, uint32 spell)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(spell) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spell) : NULL;
                 return holder ? int64(holder->GetAuraCharges()) : 0;
             }
 

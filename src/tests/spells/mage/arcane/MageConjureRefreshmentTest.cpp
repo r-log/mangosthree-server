@@ -93,6 +93,6 @@ TEST(MageScripts_ConjureRefreshmentRunsOnTheDummyEffectHookAndMakesNothingWithou
     CHECK(!outcome.IsContinue());
     CHECK_EQ(value, int32(20));
     CHECK_EQ(word, int32(0));
-    CHECK(target.GetSpellAuraHolderMap().empty());
-    CHECK(caster.GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }

@@ -38,6 +38,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -81,7 +82,7 @@ uint32 Warrior::RegisterSuddenDeath(SpellHandlerRegistry& registry)
 
 SpellHandlerOutcome<void> Warrior::ExtraChargeAfterCast(AfterCastContext& ctx)
 {
-    SpellAuraHolder* const piece = ctx.caster.GetSpellAuraHolder(T10_MELEE_4P_BONUS);
+    SpellAuraHolder* const piece = ctx.caster.Auras().GetSpellAuraHolder(T10_MELEE_4P_BONUS);
     if (piece)
     {
         float const chance = float(AuraHandle(*piece).Amount(EFFECT_INDEX_0));
@@ -103,7 +104,7 @@ int32 Warrior::SuddenDeathKeptRage(Unit const& caster)
     int32 kept = 0;
     for (uint32 const rank : SUDDEN_DEATH_RANKS)
     {
-        SpellEntry const* spell = caster.HasAura(rank) ? sSpellStore.LookupEntry(rank) : NULL;
+        SpellEntry const* spell = caster.Auras().HasAura(rank) ? sSpellStore.LookupEntry(rank) : NULL;
         SpellEffectEntry const* effect = spell ? spell->GetSpellEffect(EFFECT_INDEX_0) : NULL;
         if (effect && effect->EffectBasePoints > kept / 10)
         {

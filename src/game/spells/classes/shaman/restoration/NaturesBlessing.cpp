@@ -30,6 +30,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -68,12 +69,12 @@ float Shaman::NaturesBlessingMultiplier(Unit const& caster, Unit const& victim)
     int32 percent = 0;
     for (uint32 rank : NATURES_BLESSING_RANKS)
     {
-        if (SpellAuraHolder* holder = caster.GetSpellAuraHolder(rank))
+        if (SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(rank))
         {
             percent = AuraHandle(*holder).Amount(EFFECT_INDEX_0);
             break;
         }
     }
-    bool const shielded = percent > 0 && victim.GetSpellAuraHolder(EARTH_SHIELD, caster.GetObjectGuid()) != NULL;
+    bool const shielded = percent > 0 && victim.Auras().GetSpellAuraHolder(EARTH_SHIELD, caster.GetObjectGuid()) != NULL;
     return NaturesBlessingMultiplier(percent, shielded);
 }

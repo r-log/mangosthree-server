@@ -98,7 +98,7 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kRank1);
+                    p->Auras().RemoveAurasDueToSpell(kRank1);
                     PutAura(p, kRank2, p);
                 }
                 reads["time"] = ModifiedBy(p, kSummonImp, SPELLMOD_CASTING_TIME, 6000.0f);

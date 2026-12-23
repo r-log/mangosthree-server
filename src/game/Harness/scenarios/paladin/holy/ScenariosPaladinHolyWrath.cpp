@@ -225,7 +225,7 @@ namespace Harness
                     {
                         continue;
                     }
-                    held->RemoveAurasDueToSpell(kHolyWrath);
+                    held->Auras().RemoveAurasDueToSpell(kHolyWrath);
                     held->SetHealth(held->GetMaxHealth());
                     bool const in = (kIncluded[cast] >> unit) & 1u;
                     if (in)
@@ -247,7 +247,7 @@ namespace Harness
                 {
                     NoteUnits(st, helper);
                 }
-                p->RemoveAurasDueToSpell(kGlyph);
+                p->Auras().RemoveAurasDueToSpell(kGlyph);
                 if (cast == kGlyphCast)
                 {
                     PutAura(p, kGlyph, p);

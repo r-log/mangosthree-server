@@ -254,10 +254,10 @@ namespace Harness
                     {
                         for (uint32 aura : { 86701u, 86700u })
                         {
-                            p->RemoveAurasDueToSpell(aura);
+                            p->Auras().RemoveAurasDueToSpell(aura);
                         }
                     }
-                    p->RemoveAurasDueToSpell(tree.form);
+                    p->Auras().RemoveAurasDueToSpell(tree.form);
                     reads["reset"] = p->resetTalents(true) ? 1 : 0;
                     reads["after"] = p->HasSpell(tree.primary[0]) ? 1 : 0;
                 }

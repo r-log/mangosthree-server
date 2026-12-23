@@ -30,6 +30,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -52,7 +53,7 @@ namespace
             return ProcOutcome::Continue();
         }
         bool const offHand = (ctx.procFlag & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT) != 0;
-        int32 const percentMore = ctx.caster.GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
+        int32 const percentMore = ctx.caster.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT);
         uint32 const baseMs = Combat::SwingBaseTimeMs(ctx.caster, offHand ? OFF_ATTACK : BASE_ATTACK);
         uint32 const swing = Combat::WhiteSwingRage(baseMs, offHand, percentMore,
                                                     sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RAGE_INCOME));

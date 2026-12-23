@@ -29,6 +29,7 @@
 #include "entities/Unit.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -39,7 +40,7 @@ namespace
     SpellHandlerOutcome<bool> BattleTranceCheckProc(CheckProcContext& ctx)
     {
         uint32 const spellId = ctx.procSpell ? ctx.procSpell->ID : 0;
-        bool const freeByBloodsurge = spellId == Warrior::SLAM && ctx.owner.HasAura(Warrior::BLOODSURGE_BUFF);
+        bool const freeByBloodsurge = spellId == Warrior::SLAM && ctx.owner.Auras().HasAura(Warrior::BLOODSURGE_BUFF);
         if (Warrior::BattleTranceSpendsFrom(spellId, freeByBloodsurge))
         {
             return SpellHandlerOutcome<bool>::Continue();

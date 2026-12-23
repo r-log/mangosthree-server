@@ -126,7 +126,7 @@ namespace Harness
                 if (atRead)
                 {
                     reads["read"] = 1;
-                    SpellAuraHolder* holder = p->GetSpellAuraHolder(kBuff);
+                    SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kBuff);
                     reads["left"] = holder ? int64(holder->GetAuraDuration()) : -1;
                     reads["amountEnd"] = AmountOf(p, kBuff, EFFECT_INDEX_0);
                     return;
@@ -144,7 +144,7 @@ namespace Harness
                     reads["percent"] = AmountOf(p, kNaturesGuardian, EFFECT_INDEX_0);
                     SpellEntry const* rank = sSpellStore.LookupEntry(kNaturesGuardian);
                     reads["threshold"] = rank ? rank->CalculateSimpleValue(EFFECT_INDEX_1) : 0;
-                    m_rec.Note("Nature's Guardian rank 3 put on him by call: " + std::string(p->HasAura(kNaturesGuardian) ? "held" : "not held") + ", its percent " +
+                    m_rec.Note("Nature's Guardian rank 3 put on him by call: " + std::string(p->Auras().HasAura(kNaturesGuardian) ? "held" : "not held") + ", its percent " +
                                std::to_string(Kept(st, 0, "percent")) + ", its threshold " + std::to_string(Kept(st, 0, "threshold")) +
                                "; the Camel holds " + std::to_string(int64(camel->GetThreatManager().getThreat(p) + 0.5f)) + " threat on him");
                 }

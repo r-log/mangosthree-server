@@ -36,6 +36,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 
@@ -160,8 +161,8 @@ TEST(MageScripts_ReactiveBarrierCastsTheFreeBarrierOnlyOffCooldownForAHitThatAns
     SpellHandlerOutcome<SpellAuraProcResult> answered = ReactiveProc(registry, mage, EFFECT_INDEX_0, 200, ready);
     CHECK(answered.IsReturn());
     CHECK_EQ(int(answered.GetValue()), int(SPELL_AURA_PROC_FAILED));
-    CHECK(!mage.HasAura(86347));
-    CHECK(!mage.HasAura(11426));
+    CHECK(!mage.Auras().HasAura(86347));
+    CHECK(!mage.Auras().HasAura(11426));
 }
 
 TEST(MageScripts_ReactiveBarrierKeepsAHitAnAbsorbTookWholeWhileTheMageIsBelowHalf)

@@ -194,9 +194,9 @@ namespace Harness
                 }
                 return;
             }
-            SpellAuraHolder* holder = p->GetSpellAuraHolder(kFingersOfFrost);
+            SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kFingersOfFrost);
             seen.reads["stack"] = holder ? int64(holder->GetStackAmount()) : 0;
-            seen.reads["stun"] = target->HasAura(kDeepFreeze) ? 1 : 0;
+            seen.reads["stun"] = target->Auras().HasAura(kDeepFreeze) ? 1 : 0;
             target->SetHealth(target->GetMaxHealth());
         }
 
@@ -307,7 +307,7 @@ namespace Harness
         /// Frostburn's effect-0 amount on him; kNone when he holds none.
         static int64 FrostburnAmount(Player* p)
         {
-            Aura const* frostburn = p->GetAura(kFrostburn, EFFECT_INDEX_0);
+            Aura const* frostburn = p->Auras().GetAura(kFrostburn, EFFECT_INDEX_0);
             return frostburn ? int64(frostburn->GetModifier()->m_amount) : kNone;
         }
 
@@ -330,7 +330,7 @@ namespace Harness
                        " with Frostburn " + std::to_string(seen.reads["frostburnBefore"]) + ", " +
                        std::to_string(seen.reads["doneAfter"]) + " with Frostburn " +
                        std::to_string(seen.reads["frostburnAfter"]) + " after " + std::to_string(kRatingGain) +
-                       " more mastery rating; the Camel " + (target->IsFrozen() ? "frozen" : "not frozen"));
+                       " more mastery rating; the Camel " + (target->Auras().IsFrozen() ? "frozen" : "not frozen"));
         }
 
         /// kRolls rolls of Unit::IsSpellCrit for Deep Freeze's damage at the Infernal, with the crit aura held at
@@ -343,11 +343,11 @@ namespace Harness
             {
                 return;
             }
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             int32 points = critAura ? critAura->GetModifier()->m_amount : 0;
             if (critAura)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
             }
             int32 rollPoints = kRollCritPoints;
             p->CastCustomSpell(p, kCritAura, &rollPoints, NULL, NULL, true);
@@ -357,15 +357,15 @@ namespace Harness
             {
                 crits += p->IsSpellCrit(target, damage, SPELL_SCHOOL_MASK_FROST) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kCritAura);
+            p->Auras().RemoveAurasDueToSpell(kCritAura);
             if (points)
             {
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
-            seen.reads["rollFrozen"] = target->IsFrozen() ? 1 : 0;
+            seen.reads["rollFrozen"] = target->Auras().IsFrozen() ? 1 : 0;
             seen.reads["sheet"] = int64(std::lround(sheet * 100.0f));
             seen.reads["share"] = int64(crits) * 10000 / kRolls;
-            m_rec.Note(std::string("the Camel ") + (target->IsFrozen() ? "frozen" : "not frozen") +
+            m_rec.Note(std::string("the Camel ") + (target->Auras().IsFrozen() ? "frozen" : "not frozen") +
                        "; his frost crit chance " + std::to_string(seen.reads["sheet"]) +
                        " hundredths of a percent with the crit aura at " + std::to_string(kRollCritPoints) + "; of " +
                        U(kRolls) + " IsSpellCrit rolls for 71757 " + U(crits) + " crit");

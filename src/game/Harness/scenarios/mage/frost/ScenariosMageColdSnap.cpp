@@ -210,8 +210,8 @@ namespace Harness
             Step const& step = st.steps[k];
             if (k == kThawStep)
             {
-                const bool held = p->HasAura(kHypothermia);
-                p->RemoveAurasDueToSpell(kHypothermia);
+                const bool held = p->Auras().HasAura(kHypothermia);
+                p->Auras().RemoveAurasDueToSpell(kHypothermia);
                 m_rec.Note("his " + U(kHypothermia) + (held ? " taken off by call" : " was not on him"));
                 return;
             }
@@ -250,7 +250,7 @@ namespace Harness
                     reads["after." + U(spell)] = SecondsLeft(p, spell);
                     text += "; " + U(spell) + " " + Shown(reads["after." + U(spell)]);
                 }
-                reads["held"] = p->HasAura(kHypothermia) ? 1 : 0;
+                reads["held"] = p->Auras().HasAura(kHypothermia) ? 1 : 0;
                 text += std::string("; ") + U(kHypothermia) + (reads["held"] ? " held" : " gone");
             }
             else if (k == kGlyphStep)

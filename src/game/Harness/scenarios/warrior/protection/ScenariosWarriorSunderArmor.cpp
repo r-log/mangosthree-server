@@ -149,10 +149,10 @@ namespace Harness
                     reads["a"] = StacksOf(camel);
                     reads["b"] = StacksOf(side);
                     // the next cast starts from Camels with no debuff
-                    camel->RemoveAurasDueToSpell(kSunder);
+                    camel->Auras().RemoveAurasDueToSpell(kSunder);
                     if (side)
                     {
-                        side->RemoveAurasDueToSpell(kSunder);
+                        side->Auras().RemoveAurasDueToSpell(kSunder);
                     }
                 }
                 switch (k)
@@ -161,11 +161,11 @@ namespace Harness
                         PutAura(p, kGlyphOfSunderArmor, p);
                         break;
                     case 2:
-                        p->RemoveAurasDueToSpell(kGlyphOfSunderArmor);
+                        p->Auras().RemoveAurasDueToSpell(kGlyphOfSunderArmor);
                         PutAura(p, kGlyphOfFuriousSundering, p);
                         break;
                     case 3:
-                        p->RemoveAurasDueToSpell(kGlyphOfFuriousSundering);
+                        p->Auras().RemoveAurasDueToSpell(kGlyphOfFuriousSundering);
                         PutAura(p, kGlyphOfHeroicThrow, p);
                         m_rec.Note("Glyph of Heroic Throw put on him by call, he its caster: " + HolderOf(p, kGlyphOfHeroicThrow));
                         break;
@@ -235,7 +235,7 @@ namespace Harness
             /// The stacks of Sunder Armor's debuff on `unit`; 0 for none.
             static int64 StacksOf(Unit* unit)
             {
-                SpellAuraHolder* holder = unit ? unit->GetSpellAuraHolder(kSunder) : NULL;
+                SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(kSunder) : NULL;
                 return holder ? int64(holder->GetStackAmount()) : 0;
             }
         };

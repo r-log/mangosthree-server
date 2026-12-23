@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -214,7 +215,7 @@ struct boss_svala : public CreatureScript
                     pArthas->InterruptNonMeleeSpells(true);
                 }
 
-                m_creature->RemoveAurasDueToSpell(SPELL_TRANSFORMING_FLOATING);
+                m_creature->Auras().RemoveAurasDueToSpell(SPELL_TRANSFORMING_FLOATING);
                 m_creature->UpdateEntry(NPC_SVALA_SORROW);
             }
         }

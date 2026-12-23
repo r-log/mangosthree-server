@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "oculus.h"
 #include "combat/ThreatManager.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -189,7 +190,7 @@ struct boss_eregos : public CreatureScript
                 return;
             }
 
-            if (m_creature->HasAura(SPELL_PLANAR_SHIFT))
+            if (m_creature->Auras().HasAura(SPELL_PLANAR_SHIFT))
             {
                 return;
             }

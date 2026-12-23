@@ -39,6 +39,7 @@
 
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 
@@ -59,7 +60,7 @@ namespace
     {
         if (Unit* target = aura->GetTarget())
         {
-            target->RemoveSpellAuraHolder(const_cast<Aura*>(aura)->GetHolder());
+            target->Auras().RemoveSpellAuraHolder(const_cast<Aura*>(aura)->GetHolder());
         }
     }
 }
@@ -67,21 +68,21 @@ namespace
 void Player::UpdateRuneRegen(RuneType rune)
 {
     float auraMod = 1.0f;
-    Unit::AuraList const& regenAuras = GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
-    for (Unit::AuraList::const_iterator i = regenAuras.begin(); i != regenAuras.end(); ++i)
+    UnitAuras::AuraList const& regenAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
+    for (UnitAuras::AuraList::const_iterator i = regenAuras.begin(); i != regenAuras.end(); ++i)
         if ((*i)->GetMiscValue() == POWER_RUNE && (*i)->GetSpellEffect()->EffectMiscValue_1 == rune)
         {
             auraMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
         }
 
     // Unholy Presence
-    if (Aura* aura = GetAura(48265, EFFECT_INDEX_0))
+    if (Aura* aura = Auras().GetAura(48265, EFFECT_INDEX_0))
     {
         auraMod *= (100.0f + aura->GetModifier()->m_amount) / 100.0f;
     }
 
     // Runic Corruption
-    if (Aura* aura = GetAura(51460, EFFECT_INDEX_0))
+    if (Aura* aura = Auras().GetAura(51460, EFFECT_INDEX_0))
     {
         auraMod *= (100.0f + aura->GetModifier()->m_amount) / 100.0f;
     }
@@ -102,7 +103,7 @@ void Player::UpdateRuneRegen()
 void Player::AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura)
 {
     // Item - Death Knight T11 DPS 4P Bonus
-    if (newType == RUNE_DEATH && HasAura(90459))
+    if (newType == RUNE_DEATH && Auras().HasAura(90459))
     {
         CastSpell(this, 90507, true);   // Death Eater
     }
@@ -118,7 +119,7 @@ void Player::RestoreBaseRune(uint8 index)
     // If rune was converted by a non-pasive aura that still active we should keep it converted
     facts.nonPassive = aura && !IsPassiveSpell(aura->GetSpellProto());
     // Blood of the North
-    facts.bloodOfTheNorthHeld = aura && aura->GetId() == 54637 && HasAura(54637);
+    facts.bloodOfTheNorthHeld = aura && aura->GetId() == 54637 && Auras().HasAura(54637);
     // Don't drop passive talents providing rune convertion
     facts.convertsRunes = aura && aura->GetModifier()->m_auraname == SPELL_AURA_CONVERT_RUNE;
 

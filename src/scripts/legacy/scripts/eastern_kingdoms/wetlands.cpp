@@ -42,6 +42,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_tapoke_slim_jahn
@@ -115,7 +116,7 @@ struct npc_tapoke_slim_jahn : public CreatureScript
             {
                 case WAYPOINT_MAILBOX:
                     SetRun();
-                    m_creature->RemoveAurasDueToSpell(SPELL_STEALTH);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_STEALTH);
                     m_creature->SetFactionTemporary(FACTION_ENEMY, TEMPFACTION_RESTORE_RESPAWN | TEMPFACTION_RESTORE_COMBAT_STOP);
                     break;
 
@@ -278,7 +279,7 @@ struct npc_mikhail : public CreatureScript
                 return false;
             }
 
-            if (!pSlim->HasAura(SPELL_STEALTH))
+            if (!pSlim->Auras().HasAura(SPELL_STEALTH))
             {
                 pSlim->CastSpell(pSlim, SPELL_STEALTH, true);
             }

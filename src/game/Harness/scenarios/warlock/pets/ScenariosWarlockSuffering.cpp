@@ -103,7 +103,7 @@ namespace Harness
                     Pet* pet = p->GetPet();
                     if (k == kSufferingStep && pet && camel)
                     {
-                        SpellAuraHolder* taunt = camel->GetSpellAuraHolder(kSuffering, pet->GetObjectGuid());
+                        SpellAuraHolder* taunt = camel->Auras().GetSpellAuraHolder(kSuffering, pet->GetObjectGuid());
                         reads["aura"] = taunt ? 1 : 0;
                         reads["whole"] = taunt ? int64(taunt->GetAuraMaxDuration()) : -1;
                         reads["petThreat"] = int64(camel->GetThreatManager().getThreat(pet) + 0.5f);

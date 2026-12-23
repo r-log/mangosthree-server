@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/TemporarySummon.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -286,8 +287,8 @@ struct boss_ahune : public CreatureScript
             {
                 if (m_uiPhaseChangeTimer < uiDiff)
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_SUBMERGE);
-                    m_creature->RemoveAurasDueToSpell(SPELL_AHUNE_SELF_STUN);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_SUBMERGE);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_AHUNE_SELF_STUN);
                     m_creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NOT_SELECTABLE);
 
                     DoCastSpellIfCan(m_creature, SPELL_BIRTH);

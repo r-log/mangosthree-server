@@ -43,6 +43,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitAuras.h"
 
 /*######
 ## npc_helice
@@ -315,7 +316,7 @@ struct npc_injured_rainspeaker : public CreatureScript
     {
         if (pQuest->GetQuestId() == QUEST_FORTUNATE_MISUNDERSTAND)
         {
-            pCreature->RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
+            pCreature->Auras().RemoveAurasDueToSpell(SPELL_FEIGN_DEATH);
             DoScriptText(SAY_ACCEPT, pCreature, pPlayer);
 
             // Workaround, GossipHello/GossipSelect doesn't work well when object already has gossip from database

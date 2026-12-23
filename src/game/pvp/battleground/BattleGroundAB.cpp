@@ -50,6 +50,7 @@
 #include "data/Language.h"
 #include "data/dbc/DBCStores.h"                                   // TODO REMOVE this when graveyard handling for pvp is updated
 #include "entities/player/PlayerSession.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Constructor for BattleGroundAB.
@@ -504,7 +505,7 @@ void BattleGroundAB::EventPlayerClickedOnFlag(Player* source, GameObject* target
         return;
     }
 
-    source->RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
+    source->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
     uint32 sound = 0;
 
     // TODO in the following code we should restructure a bit to avoid

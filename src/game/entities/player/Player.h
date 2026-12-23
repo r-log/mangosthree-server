@@ -2082,7 +2082,7 @@ class Player : public Unit
         void SetCanDualWield(bool value) { m_canDualWield = value; }
         bool CanTitanGrip() const { return m_canTitanGrip; }
         void SetCanTitanGrip(bool value) { m_canTitanGrip = value; }
-        bool CanTameExoticPets() const { return isGameMaster() || HasAuraType(SPELL_AURA_ALLOW_TAME_PET_TYPE); }
+        bool CanTameExoticPets() const;
 
         // Set the regular attack time
         void SetRegularAttackTime();
@@ -2360,7 +2360,7 @@ class Player : public Unit
         bool IsFlying() const { return ClientStatus().HasMovementFlag(MOVEFLAG_FLYING); }
 
         // Check if the player is free flying
-        bool IsFreeFlying() const { return HasAuraType(SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED) || HasAuraType(SPELL_AURA_FLY); }
+        bool IsFreeFlying() const;
         bool CanStartFlyInArea(uint32 mapid, uint32 zone, uint32 area) const;
 
         /// The one entry point of every control transition (spec §5): the control

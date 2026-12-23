@@ -47,6 +47,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/OnProcHook.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
 #include <utility>
@@ -288,8 +289,8 @@ TEST(WarriorBloodthirst_TheDummyRowEndsTheSecondEffectAndLeavesTheOthersAlone)
     CHECK(outcome.IsReturn());
     CHECK_EQ(value, int32(700));
     CHECK_EQ(word, int32(3));
-    CHECK(caster.GetSpellAuraHolderMap().empty());
-    CHECK(target.GetSpellAuraHolderMap().empty());
+    CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
+    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(WarriorBloodthirst_TheProcRowEndsTheProcAsDoneAndLeavesTheSecondEffectAlone)
@@ -317,7 +318,7 @@ TEST(WarriorBloodthirst_TheProcRowEndsTheProcAsDoneAndLeavesTheSecondEffectAlone
                                                                                             first);
         CHECK(done.IsReturn());
         CHECK_EQ(int(done.GetValue()), int(SPELL_AURA_PROC_OK));
-        CHECK(warrior.GetSpellAuraHolderMap().empty());
+        CHECK(warrior.Auras().GetSpellAuraHolderMap().empty());
     }
 
     // the second effect is not the proc's: Continue

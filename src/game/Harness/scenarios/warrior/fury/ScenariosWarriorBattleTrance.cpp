@@ -153,7 +153,7 @@ namespace Harness
                 p->RemoveSpellCooldown(spell, true);
                 if (k == 2)
                 {
-                    p->RemoveAurasDueToSpell(kBuff);
+                    p->Auras().RemoveAurasDueToSpell(kBuff);
                 }
                 SetRage(*p, k == 0 ? 1000 : 600);
                 ForceCleanHits(*p, 1);

@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "obsidian_sanctum.h"
+#include "entities/unit/UnitAuras.h"
 
 enum
 {
@@ -781,9 +782,9 @@ struct dummy_dragonAI : public ScriptedAI
 
             for (Map::PlayerList::const_iterator i = PlayerList.begin(); i != PlayerList.end(); ++i)
             {
-                if (i->getSource()->IsAlive() && i->getSource()->HasAura(uiSpellId))
+                if (i->getSource()->IsAlive() && i->getSource()->Auras().HasAura(uiSpellId))
                 {
-                    i->getSource()->RemoveAurasDueToSpell(uiSpellId);
+                    i->getSource()->Auras().RemoveAurasDueToSpell(uiSpellId);
                 }
             }
         }
@@ -1109,12 +1110,12 @@ struct mob_shadron : public CreatureScript
                 {
                     if (Creature* pSartharion = m_pInstance->GetSingleCreatureFromStorage(NPC_SARTHARION))
                     {
-                        pSartharion->RemoveAurasDueToSpell(SPELL_GIFT_OF_TWILIGTH_SAR);
+                        pSartharion->Auras().RemoveAurasDueToSpell(SPELL_GIFT_OF_TWILIGTH_SAR);
                     }
                 }
                 else
                 {
-                    m_creature->RemoveAurasDueToSpell(SPELL_GIFT_OF_TWILIGTH_SHA);
+                    m_creature->Auras().RemoveAurasDueToSpell(SPELL_GIFT_OF_TWILIGTH_SHA);
                 }
             }
 
@@ -1450,7 +1451,7 @@ struct npc_flame_tsunami : public CreatureScript
                 return;
             }
 
-            m_creature->RemoveAllAurasOnEvade();
+            m_creature->Auras().RemoveAllAurasOnEvade();
         }
 
         void UpdateAI(const uint32 uiDiff) override

@@ -31,6 +31,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <cstdint>
 
@@ -48,7 +49,7 @@ namespace
     /// The percent Glyph of Earth Shield's effect 0 holds for `caster`; 0 without the glyph.
     int32 GlyphPercent(Unit const& caster)
     {
-        SpellAuraHolder* holder = caster.GetSpellAuraHolder(GLYPH_OF_EARTH_SHIELD);
+        SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(GLYPH_OF_EARTH_SHIELD);
         return holder ? AuraHandle(*holder).Amount(EFFECT_INDEX_0) : 0;
     }
 

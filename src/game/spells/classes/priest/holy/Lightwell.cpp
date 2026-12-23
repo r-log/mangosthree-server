@@ -33,6 +33,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 namespace
 {
@@ -56,7 +57,7 @@ namespace
     /// The charges `well` holds of Lightwell Charges (59907); 0 when it holds none.
     uint32 LightwellChargesOf(Unit const& well)
     {
-        SpellAuraHolder* holder = well.GetSpellAuraHolder(LIGHTWELL_CHARGES);
+        SpellAuraHolder* holder = well.Auras().GetSpellAuraHolder(LIGHTWELL_CHARGES);
         return holder ? AuraHandle(*holder).Charges() : 0;
     }
 
@@ -144,7 +145,7 @@ namespace
             return SpellHandlerOutcome<void>::Return();
         }
         well.CastSpell(clicker, LIGHTWELL_RENEW[0], true, NULL, NULL, priest->GetObjectGuid(), &ctx.spell);
-        if (SpellAuraHolder* charges = well.GetSpellAuraHolder(LIGHTWELL_CHARGES))
+        if (SpellAuraHolder* charges = well.Auras().GetSpellAuraHolder(LIGHTWELL_CHARGES))
         {
             AuraHandle(*charges).DropCharge();
         }

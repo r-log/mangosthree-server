@@ -446,8 +446,8 @@ TEST(MageImages_CloneMeGivesTheMagesImageHisWeaponsAndNothingComesBackAtHim)
     CHECK_EQ(image.GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + 1), uint32(71154));
     CHECK_EQ(image.GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + 2), uint32(71153));
     CHECK(!image.IsNonMeleeSpellCasted(false));
-    CHECK(!mage.HasAura(45205));
-    CHECK(!mage.HasAura(45206));
+    CHECK(!mage.Auras().HasAura(45205));
+    CHECK(!mage.Auras().HasAura(45206));
 
     // Another mage's image takes nothing of his and goes on to the effect's handler.
     ImageTestCreature other;

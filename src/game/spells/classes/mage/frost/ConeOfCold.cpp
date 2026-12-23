@@ -35,6 +35,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 #include <iterator>
@@ -58,8 +59,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        uint32 const talent = ctx.caster.HasAura(IMPROVED_CONE_OF_COLD_RANK_TWO) ? IMPROVED_CONE_OF_COLD_RANK_TWO :
-                              ctx.caster.HasAura(IMPROVED_CONE_OF_COLD_RANK_ONE) ? IMPROVED_CONE_OF_COLD_RANK_ONE : 0;
+        uint32 const talent = ctx.caster.Auras().HasAura(IMPROVED_CONE_OF_COLD_RANK_TWO) ? IMPROVED_CONE_OF_COLD_RANK_TWO :
+                              ctx.caster.Auras().HasAura(IMPROVED_CONE_OF_COLD_RANK_ONE) ? IMPROVED_CONE_OF_COLD_RANK_ONE : 0;
         uint32 const freeze = Mage::ImprovedConeOfColdFreeze(talent);
         SpellEntry const* freezeSpell = freeze ? sSpellStore.LookupEntry(freeze) : NULL;
         if (!freezeSpell)

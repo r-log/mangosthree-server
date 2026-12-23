@@ -210,9 +210,9 @@ namespace Harness
                 seen.reads["frostArmor"] = GrantsByCall(p, target, kFrostArmorChill);
                 seen.reads["bolt"] = GrantsByCall(p, target, kFrostfireBolt);
                 p->CastSpell(p, kGlyphOfFrostfire, true);
-                m_rec.Note(std::string("Glyph of Frostfire on him: ") + (p->HasAura(kGlyphOfFrostfire) ? "yes" : "no"));
+                m_rec.Note(std::string("Glyph of Frostfire on him: ") + (p->Auras().HasAura(kGlyphOfFrostfire) ? "yes" : "no"));
                 seen.reads["glyphedBolt"] = GrantsByCall(p, target, kFrostfireBolt);
-                p->RemoveAurasDueToSpell(kGlyphOfFrostfire);
+                p->Auras().RemoveAurasDueToSpell(kGlyphOfFrostfire);
                 m_rec.Note("hit procs by call, " + U(kCalls) + " each: Blizzard's Chilled " +
                            U(uint64(seen.reads["chill"])) + ", Frost Armor's Chilled " +
                            U(uint64(seen.reads["frostArmor"])) + ", Frostfire Bolt " + U(uint64(seen.reads["bolt"])) +
@@ -304,12 +304,12 @@ namespace Harness
             int64 grants = 0;
             for (uint32 call = 0; call < kCalls; ++call)
             {
-                p->RemoveAurasDueToSpell(kFingersOfFrost);
-                p->ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE,
+                p->Auras().RemoveAurasDueToSpell(kFingersOfFrost);
+                p->Auras().ProcDamageAndSpell(target, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE,
                                       PROC_EX_NORMAL_HIT, 0, BASE_ATTACK, info);
-                grants += p->HasAura(kFingersOfFrost) ? 1 : 0;
+                grants += p->Auras().HasAura(kFingersOfFrost) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kFingersOfFrost);
+            p->Auras().RemoveAurasDueToSpell(kFingersOfFrost);
             return grants;
         }
 
@@ -438,8 +438,8 @@ namespace Harness
                 {
                     p->CastSpell(p, st.steps[k].spell, true);
                 }
-                seen.reads["frozenAfter"] = target->IsFrozen() ? 1 : 0;
-                seen.reads["brainFreezeAfter"] = p->HasAura(kBrainFreeze) ? 1 : 0;
+                seen.reads["frozenAfter"] = target->Auras().IsFrozen() ? 1 : 0;
+                seen.reads["brainFreezeAfter"] = p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
                 if (k == kPairStep)
                 {
                     p->CastSpell(target, kIceLance, true);
@@ -453,22 +453,22 @@ namespace Harness
                 else if (k == kKeptBoltStep - 1)
                 {
                     p->CastSpell(p, kGlyphOfFrostfire, true);
-                    target->RemoveAurasDueToSpell(kFrostfireBolt);
+                    target->Auras().RemoveAurasDueToSpell(kFrostfireBolt);
                     m_rec.Note(std::string("Glyph of Frostfire on him: ") +
-                               (p->HasAura(kGlyphOfFrostfire) ? "yes" : "no") + "; Frostfire Bolt on the Camel: " +
-                               (target->HasAura(kFrostfireBolt) ? "yes" : "no"));
+                               (p->Auras().HasAura(kGlyphOfFrostfire) ? "yes" : "no") + "; Frostfire Bolt on the Camel: " +
+                               (target->Auras().HasAura(kFrostfireBolt) ? "yes" : "no"));
                 }
                 else if (k == kKeptBoltStep)
                 {
                     p->CastSpell(p, kFingersOfFrost, true);
-                    SpellAuraHolder* holder = p->GetSpellAuraHolder(kFingersOfFrost);
+                    SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kFingersOfFrost);
                     m_rec.Note("a charge cast on him, triggered, after the bolt's launch: stack " +
                                U(holder ? holder->GetStackAmount() : 0));
                 }
                 else if (k == kMissStep - 1)
                 {
                     PutReadyAura(target, kWilyWits, kWilyWitsMs);
-                    m_rec.Note(std::string("Wily Wits on the Camel: ") + (target->HasAura(kWilyWits) ? "yes" : "no"));
+                    m_rec.Note(std::string("Wily Wits on the Camel: ") + (target->Auras().HasAura(kWilyWits) ? "yes" : "no"));
                 }
                 else if (k == kRollStep)
                 {
@@ -476,11 +476,11 @@ namespace Harness
                 }
                 return;
             }
-            SpellAuraHolder* holder = p->GetSpellAuraHolder(kFingersOfFrost);
+            SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kFingersOfFrost);
             seen.reads["stack"] = holder ? int64(holder->GetStackAmount()) : 0;
             if (k == kMissStep)
             {
-                target->RemoveAurasDueToSpell(kWilyWits);
+                target->Auras().RemoveAurasDueToSpell(kWilyWits);
             }
             target->SetHealth(target->GetMaxHealth());
         }
@@ -641,11 +641,11 @@ namespace Harness
             {
                 return;
             }
-            Aura const* critAura = p->GetAura(kCritAura, EFFECT_INDEX_0);
+            Aura const* critAura = p->Auras().GetAura(kCritAura, EFFECT_INDEX_0);
             int32 points = critAura ? critAura->GetModifier()->m_amount : 0;
             if (critAura)
             {
-                p->RemoveAurasDueToSpell(kCritAura);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
             }
             int32 rollPoints = kRollCritPoints;
             p->CastCustomSpell(p, kCritAura, &rollPoints, NULL, NULL, true);
@@ -658,18 +658,18 @@ namespace Harness
                 hits += p->IsSpellCrit(target, bolt, mask) ? 1 : 0;
                 ticks += p->IsSpellCrit(target, bolt, mask, BASE_ATTACK, DOT) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kCritAura);
+            p->Auras().RemoveAurasDueToSpell(kCritAura);
             if (points)
             {
                 p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
             }
-            seen.reads["held"] = p->HasAura(kFingersOfFrost) && p->HasAura(kBrainFreeze) ? 1 : 0;
+            seen.reads["held"] = p->Auras().HasAura(kFingersOfFrost) && p->Auras().HasAura(kBrainFreeze) ? 1 : 0;
             seen.reads["sheet"] = int64(std::lround(sheet * 100.0f));
             seen.reads["hitShare"] = int64(hits) * 10000 / kRolls;
             seen.reads["tickShare"] = int64(ticks) * 10000 / kRolls;
             m_rec.Note(std::string("Fingers of Frost and Brain Freeze's buff on him: ") +
                        (seen.reads["held"] ? "yes" : "no") + "; the Camel " +
-                       (target->IsFrozen() ? "frozen" : "not frozen") + "; his crit chance for the bolt " +
+                       (target->Auras().IsFrozen() ? "frozen" : "not frozen") + "; his crit chance for the bolt " +
                        U(uint64(seen.reads["sheet"])) + " hundredths of a percent with the crit aura at " +
                        std::to_string(kRollCritPoints) + "; of " + U(kRolls) + " IsSpellCrit rolls " + U(hits) +
                        " crit as a hit and " + U(ticks) + " as a periodic tick");
@@ -802,14 +802,14 @@ namespace Harness
             }
             else if (!atRead && (k == kFlightStep || immuneStep))
             {
-                const bool held = p->HasAura(kFingers);
-                p->RemoveAurasDueToSpell(kFingers);
+                const bool held = p->Auras().HasAura(kFingers);
+                p->Auras().RemoveAurasDueToSpell(kFingers);
                 m_rec.Note("his " + U(kFingers) + (held ? " taken off him" : " was not on him") +
                            " as the cast begins");
             }
             else if (atRead && k == kFlightStep)
             {
-                reads["flight"] = p->HasAura(kFingers) ? 1 : 0;
+                reads["flight"] = p->Auras().HasAura(kFingers) ? 1 : 0;
                 m_rec.Note("his bolt in flight: " + U(kFingers) + (reads["flight"] ? " on him" : " not on him") +
                            "; Camel 1's health " + U(st.seen[k].healthBefore) + " at the cast, " +
                            U(target->GetHealth()) + " now");
@@ -826,7 +826,7 @@ namespace Harness
                 for (uint32 camel = 0; camel < st.targets.size(); ++camel)
                 {
                     Creature* unit = Get(st.targets[camel]);
-                    const bool held = unit && unit->GetSpellAuraHolder(kConeOfCold, st.player);
+                    const bool held = unit && unit->Auras().GetSpellAuraHolder(kConeOfCold, st.player);
                     chilled += held ? 1 : 0;
                     text += (camel ? "; " : "") + std::string("Camel ") + U(camel + 1) + (held ? " holds it" : " not");
                 }
@@ -835,7 +835,7 @@ namespace Harness
             }
             else if (!atRead && k == kBlizzardStep)
             {
-                p->RemoveAurasDueToSpell(kFingers);
+                p->Auras().RemoveAurasDueToSpell(kFingers);
                 ReadyToCast(p);
                 CastAtPoint(p, kBlizzard, target->Where().X(), target->Where().Y(), target->Where().Z(), uint8(k + 1));
             }
@@ -922,12 +922,12 @@ namespace Harness
             int64 held = 0;
             for (uint32 call = 0; call < kCalls; ++call)
             {
-                p->RemoveAurasDueToSpell(kFingers);
-                p->ProcDamageAndSpell(victim, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE, procEx, 0,
+                p->Auras().RemoveAurasDueToSpell(kFingers);
+                p->Auras().ProcDamageAndSpell(victim, PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_FLAG_NONE, procEx, 0,
                                       BASE_ATTACK, bolt);
-                held += p->HasAura(kFingers) ? 1 : 0;
+                held += p->Auras().HasAura(kFingers) ? 1 : 0;
             }
-            p->RemoveAurasDueToSpell(kFingers);
+            p->Auras().RemoveAurasDueToSpell(kFingers);
             return held;
         }
 
@@ -1030,7 +1030,7 @@ namespace Harness
             {
                 if (k == kImmuneLanceStep || k == kDeadLanceStep)
                 {
-                    SpellAuraHolder const* charge = p->GetSpellAuraHolder(kFingers);
+                    SpellAuraHolder const* charge = p->Auras().GetSpellAuraHolder(kFingers);
                     reads["stacks"] = charge ? int64(charge->GetStackAmount()) : 0;
                     m_rec.Note("at the read: " + U(kFingers) + " " + HolderOf(p, kFingers) + ", stack " +
                                std::to_string(reads["stacks"]));
@@ -1040,13 +1040,13 @@ namespace Harness
             if (k == kImmuneStep)
             {
                 p->CastSpell(p, kFingers, true);
-                target->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
+                target->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true);
                 m_rec.Note("a charge cast on him, triggered: " + HolderOf(p, kFingers) +
                            "; the Camel made immune to frost");
             }
             else if (k == kRechargeStep)
             {
-                target->ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, false);
+                target->Auras().ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, false);
                 p->CastSpell(p, kFingers, true);
                 m_rec.Note("the immunity taken off; a charge cast on him, triggered: " + HolderOf(p, kFingers));
             }

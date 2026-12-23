@@ -25,6 +25,7 @@
 
 #include "spells/classes/warlock/destruction/Conflagrate.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
@@ -55,7 +56,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        SpellAuraHolder* holder = ctx.target->GetSpellAuraHolder(IMMOLATE, ctx.caster.GetObjectGuid());
+        SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(IMMOLATE, ctx.caster.GetObjectGuid());
         if (!holder)
         {
             return SpellHandlerOutcome<void>::Continue();

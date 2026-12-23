@@ -103,7 +103,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -129,7 +129,7 @@ namespace Harness
                     }
                     m_point = Geometry::Vector3(camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                     p->CastSpell(second, kBaneOfAgony, true);
-                    reads["agony"] = second->GetSpellAuraHolder(kBaneOfAgony, p->GetObjectGuid()) ? 1 : 0;
+                    reads["agony"] = second->Auras().GetSpellAuraHolder(kBaneOfAgony, p->GetObjectGuid()) ? 1 : 0;
                     m_rec.Note(std::string("his Bane of Agony on the second Camel: ") + (reads["agony"] ? "held" : "not held"));
                     reads["cast"] = int64(CastAtPoint(p, kSummonInfernal, m_point.x, m_point.y, m_point.z, uint8(k + 1)));
                     return;
@@ -270,7 +270,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -301,7 +301,7 @@ namespace Harness
                         return;
                     }
                     p->CastSpell(camel, kBaneOfDoom, true);
-                    reads["doom"] = camel->GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
+                    reads["doom"] = camel->Auras().GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     reads["cast"] = int64(CastAsHandler(p, kSummonDoomguard, p, uint8(k + 1)));
                     m_rec.Note(std::string("his Bane of Doom on the Camel: ") + (reads["doom"] ? "held" : "not held") + "; he casts Summon Doomguard: spell " +
@@ -454,7 +454,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -496,7 +496,7 @@ namespace Harness
                 for (uint32 i = 0; i < 2; ++i)
                 {
                     Creature* unit = i < st.targets.size() ? Get(st.targets[i]) : NULL;
-                    SpellAuraHolder* stun = unit ? unit->GetSpellAuraHolder(kAwakening) : NULL;
+                    SpellAuraHolder* stun = unit ? unit->Auras().GetSpellAuraHolder(kAwakening) : NULL;
                     std::string const key = i == 0 ? "landing" : "near";
                     reads[key + "Stun"] = stun ? 1 : 0;
                     reads[key + "Whole"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;

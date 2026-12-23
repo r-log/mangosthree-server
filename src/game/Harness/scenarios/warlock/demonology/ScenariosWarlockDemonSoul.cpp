@@ -123,7 +123,7 @@ namespace Harness
                 ReadPowers(reads, p, k == kImp ? kFelhunterPower : kImpPower);
                 if (k == kImp)
                 {
-                    p->RemoveAurasDueToSpell(kFelhunterPower);
+                    p->Auras().RemoveAurasDueToSpell(kFelhunterPower);
                     EndDemon(p);
                     if (!BuildOwnedPet(p, kImpEntry, P0.x, P0.y + kPetOffset, 0.0f, PetRunsAI()))
                     {
@@ -421,7 +421,7 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 PutAura(&p, kPrecision);
-                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.HasAura(kPrecision) ? "held" : "not held"));
+                m_rec.Note("Precision (" + U(kPrecision) + ") put on him by call: " + (p.Auras().HasAura(kPrecision) ? "held" : "not held"));
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -445,7 +445,7 @@ namespace Harness
                         return;
                     }
                     p->CastSpell(camel, kBaneOfDoom, true);
-                    reads["doom"] = camel->GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
+                    reads["doom"] = camel->Auras().GetSpellAuraHolder(kBaneOfDoom, p->GetObjectGuid()) ? 1 : 0;
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     reads["cast"] = int64(CastAsHandler(p, kSummonDoomguard, p, uint8(k + 1)));
                     m_rec.Note(std::string("his Bane of Doom on the Camel: ") + (reads["doom"] ? "held" : "not held") + "; Summon Doomguard cast " + U(uint32(reads["cast"])));
@@ -470,7 +470,7 @@ namespace Harness
                     }
                     else if (pass == 2)
                     {
-                        p->RemoveAurasDueToSpell(kDemonSoulImp);
+                        p->Auras().RemoveAurasDueToSpell(kDemonSoulImp);
                         PutAura(p, kMetamorphosis, p);
                         reads["form"] = p->GetShapeshiftForm();
                         m_rec.Note("Demon Soul taken off, Metamorphosis (" + U(kMetamorphosis) + ") put on him by call: " + HolderOf(p, kMetamorphosis) + ", his form " +
@@ -618,7 +618,7 @@ namespace Harness
                 int64 mask = 0;
                 for (uint32 i = 0; i < 5; ++i)
                 {
-                    mask |= (p->HasAura(kPowers[i]) ? int64(1) : int64(0)) << i;
+                    mask |= (p->Auras().HasAura(kPowers[i]) ? int64(1) : int64(0)) << i;
                 }
                 return mask;
             }
@@ -697,7 +697,7 @@ namespace Harness
                 {
                     for (uint32 power : kPowers)
                     {
-                        p->RemoveAurasDueToSpell(power);
+                        p->Auras().RemoveAurasDueToSpell(power);
                     }
                     EndDemon(p);
                     if (!BuildOwnedPet(p, kFelguardEntry, P0.x, P0.y + kPetOffset, 0.0f, false))
@@ -709,19 +709,19 @@ namespace Harness
                 }
                 for (uint32 power : kPowers)
                 {
-                    p->RemoveAurasDueToSpell(power);
+                    p->Auras().RemoveAurasDueToSpell(power);
                 }
                 PutAura(p, kImp, p);
                 reads["impBolt"] = ModifiedBy(p, kShadowBolt, SPELLMOD_CRITICAL_CHANCE, 0.0f);
                 reads["impCorruption"] = ModifiedBy(p, kCorruption, SPELLMOD_CRITICAL_CHANCE, 0.0f);
-                p->RemoveAurasDueToSpell(kImp);
+                p->Auras().RemoveAurasDueToSpell(kImp);
                 PutAura(p, kFelhunter, p);
                 reads["felhunter"] = ModifiedBy(p, kCorruption, SPELLMOD_DOT, 10000.0f);
-                p->RemoveAurasDueToSpell(kFelhunter);
+                p->Auras().RemoveAurasDueToSpell(kFelhunter);
                 PutAura(p, kSuccubus, p);
                 reads["succubusBolt"] = ModifiedBy(p, kShadowBolt, SPELLMOD_DAMAGE, 10000.0f);
                 reads["succubusIncinerate"] = ModifiedBy(p, kIncinerate, SPELLMOD_DAMAGE, 10000.0f);
-                p->RemoveAurasDueToSpell(kSuccubus);
+                p->Auras().RemoveAurasDueToSpell(kSuccubus);
                 reads["plainBolt"] = DoneOf(p, camel, kShadowBolt);
                 reads["plainIncinerate"] = DoneOf(p, camel, kIncinerate);
                 reads["plainFrostbolt"] = DoneOf(p, camel, kFrostbolt);
@@ -730,7 +730,7 @@ namespace Harness
                 reads["doneBolt"] = DoneOf(p, camel, kShadowBolt);
                 reads["doneIncinerate"] = DoneOf(p, camel, kIncinerate);
                 reads["doneFrostbolt"] = DoneOf(p, camel, kFrostbolt);
-                p->RemoveAurasDueToSpell(kFelguard);
+                p->Auras().RemoveAurasDueToSpell(kFelguard);
                 m_rec.Note("by call, each in turn: Imp's crit on Shadow Bolt " + std::to_string(reads["impBolt"]) + " and Corruption " + std::to_string(reads["impCorruption"]) +
                            "; Felhunter's damage over time of Corruption " + std::to_string(reads["felhunter"]) + "; Succubus' damage of Shadow Bolt " + std::to_string(reads["succubusBolt"]) +
                            " and Incinerate " + std::to_string(reads["succubusIncinerate"]) + "; Felguard's haste " + std::to_string(reads["haste"]) + ", done for Shadow Bolt " +

@@ -527,7 +527,7 @@ namespace Harness
                     reads["read"] = 1;
                     if (k >= kStackFirst && k < kSpreadFirst)
                     {
-                        reads["gone"] = camel->GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid()) ? 0 : 1;
+                        reads["gone"] = camel->Auras().GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid()) ? 0 : 1;
                     }
                     if (k >= kSpreadFirst && Kept(st, k, "attempt") == 1)
                     {
@@ -557,13 +557,13 @@ namespace Harness
                 }
                 if (k >= kStackFirst && k < kSpreadFirst)
                 {
-                    camel->RemoveAurasDueToSpell(kSearingFlamesDot);
+                    camel->Auras().RemoveAurasDueToSpell(kSearingFlamesDot);
                     PutAura(camel, kSearingFlamesDot, p);
-                    if (SpellAuraHolder* holder = camel->GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid()))
+                    if (SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid()))
                     {
                         holder->ModStackAmount(4);
                     }
-                    SpellAuraHolder* put = camel->GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid());
+                    SpellAuraHolder* put = camel->Auras().GetSpellAuraHolder(kSearingFlamesDot, p->GetObjectGuid());
                     reads["stacks"] = put ? int64(put->GetStackAmount()) : 0;
                     m_rec.Note("his Searing Flames (" + U(kSearingFlamesDot) + ") put on the Camel by call: " + std::to_string(reads["stacks"]) + " stacks");
                 }
@@ -582,8 +582,8 @@ namespace Harness
                     {
                         if (Creature* other = Get(st.targets[i]))
                         {
-                            other->RemoveAurasDueToSpell(kFlameShock);
-                            other->RemoveAurasDueToSpell(kSearingFlamesDot);
+                            other->Auras().RemoveAurasDueToSpell(kFlameShock);
+                            other->Auras().RemoveAurasDueToSpell(kSearingFlamesDot);
                         }
                     }
                     reads["controls"] = PutControls(st, *p) ? 1 : 0;
@@ -596,7 +596,7 @@ namespace Harness
                     }
                     p->RemoveSpellCooldown(kFlameShock, true);
                     p->CastSpell(camel, kFlameShock, true);
-                    SpellAuraHolder* shock = camel->GetSpellAuraHolder(kFlameShock, p->GetObjectGuid());
+                    SpellAuraHolder* shock = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid());
                     reads["origHolds"] = shock ? 1 : 0;
                     reads["origWhole"] = shock ? int64(shock->GetAuraMaxDuration()) : 0;
                     reads["origAmount"] = AmountOf(camel, kFlameShock, EFFECT_INDEX_1);
@@ -742,7 +742,7 @@ namespace Harness
                 for (uint32 i = 1; i <= kSapCamel; ++i)
                 {
                     Creature* other = i < st.targets.size() ? Get(st.targets[i]) : NULL;
-                    SpellAuraHolder* shock = other ? other->GetSpellAuraHolder(kFlameShock, p.GetObjectGuid()) : NULL;
+                    SpellAuraHolder* shock = other ? other->Auras().GetSpellAuraHolder(kFlameShock, p.GetObjectGuid()) : NULL;
                     reads["has" + U(i)] = shock ? 1 : 0;
                     reads["whole" + U(i)] = shock ? int64(shock->GetAuraMaxDuration()) : 0;
                     reads["amount" + U(i)] = shock ? AmountOf(other, kFlameShock, EFFECT_INDEX_1) : 0;
@@ -765,8 +765,8 @@ namespace Harness
                     m_rec.Note("the controlled Camels or their spells are missing");
                     return false;
                 }
-                hammered->RemoveAurasDueToSpell(kHammerOfJustice);
-                sapped->RemoveAurasDueToSpell(kSap);
+                hammered->Auras().RemoveAurasDueToSpell(kHammerOfJustice);
+                sapped->Auras().RemoveAurasDueToSpell(kSap);
                 PutAura(hammered, kHammerOfJustice, &p);
                 PutAura(sapped, kSap, &p);
                 bool const held = Holds(hammered, kHammerOfJustice) && Holds(sapped, kSap);
@@ -928,7 +928,7 @@ namespace Harness
                     p->UpdateMasteryAuras();
                     reads["had"] = Holds(p, kMasteryEnhancedElements);
                     reads["stagedAmount"] = AmountOf(p, kMasteryEnhancedElements, EFFECT_INDEX_0);
-                    p->RemoveAurasDueToSpell(kMasteryEnhancedElements);
+                    p->Auras().RemoveAurasDueToSpell(kMasteryEnhancedElements);
                     reads["gone"] = Holds(p, kMasteryEnhancedElements) ? 0 : 1;
                     reads["offMin"] = int64(p->GetFloatValue(UNIT_FIELD_MINOFFHANDDAMAGE));
                     reads["offMax"] = int64(p->GetFloatValue(UNIT_FIELD_MAXOFFHANDDAMAGE));
@@ -962,10 +962,10 @@ namespace Harness
                     Item* off = p->GetWeaponForAttack(OFF_ATTACK, true, true);
                     reads["cast"] = Imbue(*p, off, kFrostbrandWeaponSpell) ? 1 : 0;
                     reads["ench"] = TemporaryEnchantOf(off);
-                    camel->RemoveAurasDueToSpell(kFrostbrandAttack);
+                    camel->Auras().RemoveAurasDueToSpell(kFrostbrandAttack);
                     uint32 const swings = SwingUntilHeld(*p, *camel);
                     reads["swings"] = int64(swings);
-                    reads["held"] = camel->GetSpellAuraHolder(kFrostbrandAttack, p->GetObjectGuid()) ? 1 : 0;
+                    reads["held"] = camel->Auras().GetSpellAuraHolder(kFrostbrandAttack, p->GetObjectGuid()) ? 1 : 0;
                     reads["amount"] = reads["held"] ? AmountOf(camel, kFrostbrandAttack, EFFECT_INDEX_2) : 0;
                     camel->SetHealth(camel->GetMaxHealth());
                     m_rec.Note("Frozen Power (" + U(kFrozenPowerRankTwo) + ") put on him: " + (reads["frozenPower"] ? "held" : "not held") + "; Frostbrand Weapon cast at the off-hand mace: enchantment " +
@@ -977,7 +977,7 @@ namespace Harness
                 {
                     uint32 const swings = SwingUntilHeld(*p, *camel);
                     reads["swings"] = int64(swings);
-                    reads["held"] = camel->GetSpellAuraHolder(kFrostbrandAttack, p->GetObjectGuid()) ? 1 : 0;
+                    reads["held"] = camel->Auras().GetSpellAuraHolder(kFrostbrandAttack, p->GetObjectGuid()) ? 1 : 0;
                     reads["amount"] = reads["held"] ? AmountOf(camel, kFrostbrandAttack, EFFECT_INDEX_2) : 0;
                     camel->SetHealth(camel->GetMaxHealth());
                     m_rec.Note(std::to_string(reads["swings"]) + " off-hand swings, the Camel " + (reads["held"] ? "holds " : "does not hold ") + U(kFrostbrandAttack) +
@@ -989,7 +989,7 @@ namespace Harness
                     if (reads["mastery"])
                     {
                         m_rec.Note("the engine put his mastery back: taken off again");
-                        p->RemoveAurasDueToSpell(kMasteryEnhancedElements);
+                        p->Auras().RemoveAurasDueToSpell(kMasteryEnhancedElements);
                     }
                 }
                 ClearStrikeCooldowns(*p);
@@ -1067,7 +1067,7 @@ namespace Harness
             static uint32 SwingUntilHeld(Player& p, Creature& camel)
             {
                 uint32 swings = 0;
-                while (swings < kMostSwings && !camel.GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid()))
+                while (swings < kMostSwings && !camel.Auras().GetSpellAuraHolder(kFrostbrandAttack, p.GetObjectGuid()))
                 {
                     p.AttackerStateUpdate(&camel, OFF_ATTACK);
                     ++swings;

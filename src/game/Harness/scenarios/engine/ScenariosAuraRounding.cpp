@@ -159,7 +159,7 @@ namespace Harness
                                 " " + std::to_string(reads[names[i]]);
                     }
                     m_rec.Note("Devotion Aura on the friends: " + text);
-                    p->RemoveAurasDueToSpell(kDevotionAura);
+                    p->Auras().RemoveAurasDueToSpell(kDevotionAura);
                     reads["retribution"] = EnterAura(*p, kRetributionAura).held ? 1 : 0;
                 }
                 else if (k == kRetributionStep)
@@ -219,7 +219,7 @@ namespace Harness
             /// the holder has no aura at that effect.
             static int64 AmountAt(Unit const& unit, uint32 spell, SpellEffectIndex index)
             {
-                SpellAuraHolder const* holder = unit.GetSpellAuraHolder(spell);
+                SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(spell);
                 Aura const* aura = holder ? holder->GetAuraByEffectIndex(index) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : 0;
             }

@@ -34,6 +34,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * Script Info
@@ -137,7 +138,7 @@ struct npc_spirit_guide : public CreatureScript
             for (Map::PlayerList::const_iterator itr = PlayerList.begin(); itr != PlayerList.end(); ++itr)
             {
                 Player* pPlayer = itr->getSource();
-                if (!pPlayer || !InReach(*pPlayer, *m_creature, 20.0f) || !pPlayer->HasAura(SPELL_WAITING_TO_RESURRECT))
+                if (!pPlayer || !InReach(*pPlayer, *m_creature, 20.0f) || !pPlayer->Auras().HasAura(SPELL_WAITING_TO_RESURRECT))
                 {
                     continue;
                 }
@@ -159,7 +160,7 @@ struct npc_spirit_guide : public CreatureScript
         void SpellHitTarget(Unit* pUnit, const SpellEntry* pSpellEntry) override
         {
             if (SD3_SpellId(pSpellEntry) == SPELL_SPIRIT_HEAL && pUnit->GetTypeId() == TYPEID_PLAYER &&
-                pUnit->HasAura(SPELL_WAITING_TO_RESURRECT))
+                pUnit->Auras().HasAura(SPELL_WAITING_TO_RESURRECT))
             {
                 pUnit->CastSpell(pUnit, SPELL_SPIRIT_HEAL_MANA, true);
             }

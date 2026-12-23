@@ -150,7 +150,7 @@ namespace Harness
                 if (k == kGlyphStep)
                 {
                     PutAura(p, kGlyph, p);
-                    Aura const* glyph = p->GetDummyAura(kGlyph);
+                    Aura const* glyph = p->Auras().GetDummyAura(kGlyph);
                     reads["glyph"] = glyph ? int64(glyph->GetModifier()->m_amount) : 0;
                     uint32 grouped = 0;
                     if (Group* group = p->GetGroup())
@@ -167,11 +167,11 @@ namespace Harness
                 }
                 else
                 {
-                    p->RemoveAurasDueToSpell(kGlyph);
-                    p->RemoveAurasDueToSpell(kGlyphHeal);
+                    p->Auras().RemoveAurasDueToSpell(kGlyph);
+                    p->Auras().RemoveAurasDueToSpell(kGlyphHeal);
                     if (friendPlayer)
                     {
-                        friendPlayer->RemoveAurasDueToSpell(kGlyphHeal);
+                        friendPlayer->Auras().RemoveAurasDueToSpell(kGlyphHeal);
                     }
                     m_rec.Note(U(kGlyph) + " and both units' " + U(kGlyphHeal) + " taken off");
                 }
@@ -272,7 +272,7 @@ namespace Harness
             /// The effect 0 amount of `unit`'s holder of 56161 whose caster is `p`; -1 when it holds none.
             static int64 TickOn(Player* p, Unit* unit)
             {
-                SpellAuraHolder* holder = unit->GetSpellAuraHolder(kGlyphHeal, p->GetObjectGuid());
+                SpellAuraHolder* holder = unit->Auras().GetSpellAuraHolder(kGlyphHeal, p->GetObjectGuid());
                 Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 return aura ? int64(aura->GetModifier()->m_amount) : -1;
             }

@@ -245,7 +245,7 @@ namespace Harness
                     {
                         if (Creature* const unit = Get(st.targets[i]))
                         {
-                            unit->RemoveAurasDueToSpell(kShockwave);
+                            unit->Auras().RemoveAurasDueToSpell(kShockwave);
                         }
                     }
                     PutAura(p, kGlyph, p);
@@ -277,7 +277,7 @@ namespace Harness
                 time_t const after = time(NULL);
                 DropForced();
                 p->AttackStop();
-                SpellAuraHolder const* stun = camel->GetSpellAuraHolder(kShockwave);
+                SpellAuraHolder const* stun = camel->Auras().GetSpellAuraHolder(kShockwave);
                 reads["stunMs"] = stun ? int64(stun->GetAuraMaxDuration()) : -1;
                 for (uint32 i = 0; i < kCamels; ++i)
                 {

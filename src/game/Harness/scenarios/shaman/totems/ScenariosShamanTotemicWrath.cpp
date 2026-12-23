@@ -343,7 +343,7 @@ namespace Harness
                 }
                 else if (k == kFlametongueStep)
                 {
-                    p.RemoveAurasDueToSpell(kTotemicWrath);
+                    p.Auras().RemoveAurasDueToSpell(kTotemicWrath);
                     m_rec.Note(U(kTotemicWrath) + " taken off him: " + HolderOf(&p, kTotemicWrath));
                     DropTotem(p, kFlametongueTotemSpell);
                 }
