@@ -34,6 +34,7 @@
 #include "entities/player/PlayerConditions.h"
 #include "entities/player/Player.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/player/interaction/TradeData.h"
 
 /**
  * @brief The duration the caster's cast haste gives a spell that has a periodic effect and carries

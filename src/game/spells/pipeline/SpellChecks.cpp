@@ -79,6 +79,7 @@
 #include "data/InstanceTemplateStore.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/interaction/TradeData.h"
 
 /**
  * @brief Validates whether the spell can currently be cast.

@@ -29,6 +29,7 @@
 #include "Opcodes.h"
 #include "entities/player/Player.h"
 #include "entities/Item.h"
+#include "entities/player/interaction/TradeData.h"
 
 /**
  * @brief Sends a trade status packet to the client.

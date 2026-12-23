@@ -47,6 +47,7 @@
 #include "spells/data/tables/ClassSpellTables.h"
 #include "InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
+#include "entities/player/interaction/TradeData.h"
 
 namespace
 {

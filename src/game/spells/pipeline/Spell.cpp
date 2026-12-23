@@ -70,6 +70,7 @@
 #include "data/GameConfig.h"
 #include "maps/GridMap.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/player/interaction/TradeData.h"
 
 /**
  * @brief Checks whether a spell matches the quest tame spell pattern.
