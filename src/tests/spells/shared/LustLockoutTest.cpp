@@ -36,7 +36,6 @@
 #include "spells/classes/shared/LustLockout.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/data/SpellTables.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"

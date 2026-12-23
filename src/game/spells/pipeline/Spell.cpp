@@ -62,7 +62,8 @@
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
 #include "spells/handlers/SpellTargetingHandlers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/CastRuleTables.h"
+#include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/Map.h"
 

@@ -54,7 +54,8 @@
 #include "entities/motion/MotionMaster.h"
 #include <random>
 #include "spells/handlers/SpellEffectDummyHandlers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
+#include "spells/data/tables/HealTables.h"
 #include "spells/SpellScriptHooks.h"
 
 /**

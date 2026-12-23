@@ -25,9 +25,10 @@
 
 /// Tests of what the four seal files share: the attacks a seal strikes with (Paladin::IsSealTriggerAttack, in
 /// spells/classes/paladin/Paladin.cpp) and the game's table holding each seal's rows, Seal of Truth's legacy dummy-proc
-/// row gone. The table of spell specifics and the holders' aura-state rows are SpellTablesTest's; each seal's own
-/// bodies are in its file's test (PaladinSealOfTruthTest, PaladinSealOfJusticeTest, PaladinSealOfInsightTest,
-/// PaladinSealOfRighteousnessTest). Scenarios 2015 to 2020 record the seals in play.
+/// row gone. The table of spell specifics and the holders' aura-state rows are StackingTablesTest's and
+/// AuraRuleTablesTest's; each seal's own bodies are in its file's test (PaladinSealOfTruthTest,
+/// PaladinSealOfJusticeTest, PaladinSealOfInsightTest, PaladinSealOfRighteousnessTest). Scenarios 2015 to 2020 record
+/// the seals in play.
 
 #include "TestHarness.h"
 #include "spells/classes/paladin/Paladin.h"

@@ -65,7 +65,7 @@
 #include "data/Language.h"
 #include "entities/motion/MotionMaster.h"
 #include "spells/handlers/AuraControlHandlers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 
 #define NULL_AURA_SLOT 0xFF
 

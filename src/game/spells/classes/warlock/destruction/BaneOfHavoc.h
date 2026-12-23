@@ -52,7 +52,7 @@
  * Hellfire at the units around him (5857). The copy is the
  * percent of the primary's final damage, its crit and the reductions of the primary's victim included, so that it takes
  * no damage-done bonus of its own and cannot be a second roll of a crit (the data's attributes: it cannot crit, and the
- * done-side table SpellTables.cpp keeps it from the bonus), and it is mitigated by the baned unit's own taken side, its
+ * done-side table DamageTables.cpp keeps it from the bonus), and it is mitigated by the baned unit's own taken side, its
  * resistance and its absorbs, as fire damage. The tracker holder's ProcChance of 100, the world's proc row (every school,
  * no class mask) and the flags of the data make the engine's own roll pass for each of those events.
  */

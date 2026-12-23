@@ -45,7 +45,7 @@ namespace Harness
         /**
          * S1390 `warlock-backlash-shadow-trance-charges`: Shadow Trance (17941: ADD_PCT_MODIFIER -100 of the casting time of
          * Shadow Bolt, 10,000 ms) and Backlash (34936: the same on Shadow Bolt and Incinerate, 8,000 ms), each given one charge
-         * by the engine's table of one-charge modifier auras (`SpellTables.cpp`, ONE_CHARGE_MODIFIER_AURAS), put on a level 85
+         * by the engine's table of one-charge modifier auras (`AuraRuleTables.cpp`, ONE_CHARGE_MODIFIER_AURAS), put on a level 85
          * Destruction warlock by call (the warlock as their caster), who is taught Shadow Bolt (686) and Incinerate (29722) and
          * casts them at the Camel six yards ahead. His mana is set to its maximum before each cast, which is the cast handler's
          * (CastAsHandler). Steps, each a wait whose act is named:

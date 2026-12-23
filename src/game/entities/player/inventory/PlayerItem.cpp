@@ -44,7 +44,7 @@
 #include "data/dbc/DB2Stores.h"
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 
 namespace
 {

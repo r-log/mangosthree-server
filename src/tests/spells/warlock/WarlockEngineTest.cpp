@@ -28,7 +28,7 @@
 /// AI's cast check that reads it (CreatureAI::CanCastSpell). The creature is a bare one (update fields allocated; no
 /// world, map, template or AI of its own), so the cast check is asked only where it answers before it reads the map: a
 /// locked school. Scenario 1304 records a locked and an unlocked cast through the creature's AI in play, and
-/// SpellTablesTest holds the positivity of target type 25's spells.
+/// SpellMgrTablesTest holds the positivity of target type 25's spells.
 
 #include "TestHarness.h"
 #include "ai/CreatureAI.h"

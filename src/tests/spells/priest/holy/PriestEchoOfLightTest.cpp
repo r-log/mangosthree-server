@@ -27,7 +27,7 @@
 /// critical Prayer of Mending echoes, the Echo's amount, the ticks a holder has left and the tick a sum is spread into,
 /// the rows the file registers, in the game's table too, and the exits of its scripts that cast nothing. The scripts
 /// run on a bare Creature (update fields allocated; no map, template or AI); the heal mastery reads a Player built as
-/// SpellTablesTest builds one (a session and Object::_Create, never in a world). The spells whose effects a test reads
+/// HealTablesTest builds one (a session and Object::_Create, never in a world). The spells whose effects a test reads
 /// are rows of the test's own ids, their effects put beside them once; the mastery's aura (77485) is put into the
 /// spell store by the one test that reads it and taken out again. Scenario 1222 records the Echo in play.
 

@@ -1,0 +1,158 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "spells/data/tables/SummonPetTables.h"
+#include "spells/data/tables/TableSupport.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "spells/data/SpellMgr.h"
+#include "data/dbc/SharedDefines.h"
+
+namespace
+{
+    /// The spells that summon while their caster still holds the aura of an earlier cast of the same spell.
+    constexpr uint32 SUMMONS_PAST_OWN_AURA[] =
+    {
+        82676,  // Ring of Frost: a second ring ends the first
+    };
+
+    static_assert(SortedBySpellId(SUMMONS_PAST_OWN_AURA), "summon-past-own-aura ids are sorted, each once");
+
+    /// The summon spells whose pet or guardian takes the Assist stance and attacks the target of its summoner.
+    constexpr uint32 SUMMONS_OF_ASSISTING_PETS[] =
+    {
+        34433,  // Shadowfiend
+        86698,  // Guardian of Ancient Kings, the Retribution form
+    };
+
+    static_assert(SortedBySpellId(SUMMONS_OF_ASSISTING_PETS), "assisting pet summon ids are sorted, each once");
+
+    /// The summon spells whose summon stands in front of their caster when they are cast at him.
+    constexpr uint32 SUMMONS_BEFORE_THEIR_CASTER[] =
+    {
+        86659,  // Guardian of Ancient Kings, the Protection form
+        86669,  // Guardian of Ancient Kings, the Holy form
+        86698,  // Guardian of Ancient Kings, the Retribution form
+    };
+
+    static_assert(SortedBySpellId(SUMMONS_BEFORE_THEIR_CASTER), "summon-before-caster ids are sorted, each once");
+
+    /// The warlock's demons' scaling passives, "Warlock Pet Scaling 01" to "06" in the client's data.
+    constexpr uint32 PET_SCALING_PASSIVES[] =
+    {
+        34947,  // 01: maximum health, attack power, spell damage
+        34956,  // 02: maximum mana, armor and fire resistance
+        34957,  // 03: frost, arcane and nature resistance
+        34958,  // 04: shadow resistance, mana regeneration, spell hit
+        61013,  // 05: hit, spell hit, expertise
+        89953,  // 06: crit, haste, spell penetration
+    };
+
+    static_assert(SortedBySpellId(PET_SCALING_PASSIVES), "pet scaling passive ids are sorted, each once");
+
+    /// The attribute bits a family passive holds: ability, passive, and the two bits above passive.
+    constexpr uint32 FAMILY_PASSIVE_ATTRIBUTES =
+        SPELL_ATTR_ABILITY | SPELL_ATTR_PASSIVE | SPELL_ATTR_UNK7 | SPELL_ATTR_UNK8;
+
+    /// The Tamed Pet Passives of the warlock's demons, one for each family: the Voidwalker's, the Imp's, the Succubus',
+    /// the Felhunter's and the Felguard's. Each holds the demon's done percent (an aura of MOD_DAMAGE_PERCENT_DONE for
+    /// the physical school and one for the magic schools) at 0 base points and the class mask of the warlock's Mastery:
+    /// Master Demonologist's spell modifier adds its amount, so that the amount follows the owner's mastery.
+    constexpr uint32 DEMON_MASTERY_PASSIVES[] =
+    {
+        18727,  // Voidwalker
+        18728,  // Imp
+        18729,  // Succubus
+        18730,  // Felhunter
+        30147,  // Felguard
+    };
+
+    static_assert(SortedBySpellId(DEMON_MASTERY_PASSIVES), "demon mastery passive ids are sorted, each once");
+
+    /// The demon spells that start with their autocast on.
+    constexpr uint32 DEMON_AUTOCASTS[] =
+    {
+        3716,   // Torment
+        6307,   // Blood Pact
+        19647,  // Spell Lock
+        30213,  // Legion Strike
+        54049,  // Shadow Bite
+        54424,  // Fel Intelligence
+    };
+
+    static_assert(SortedBySpellId(DEMON_AUTOCASTS), "demon autocast ids are sorted, each once");
+
+    /// The charm spells whose creature obeys the pet bar as a pet does.
+    constexpr uint32 PET_BAR_CHARMS[] =
+    {
+        1098,   // Enslave Demon
+    };
+
+    static_assert(SortedBySpellId(PET_BAR_CHARMS), "pet bar charm ids are sorted, each once");
+}
+
+bool SummonsPastOwnAura(uint32 spellId)
+{
+    return Holds(SUMMONS_PAST_OWN_AURA, spellId);
+}
+
+bool Spells::SummonedPetAssists(uint32 spellId)
+{
+    return Holds(SUMMONS_OF_ASSISTING_PETS, spellId);
+}
+
+bool Spells::SummonsBeforeCaster(uint32 spellId)
+{
+    return Holds(SUMMONS_BEFORE_THEIR_CASTER, spellId);
+}
+
+bool Spells::PetScalingPassive(uint32 spellId)
+{
+    return Holds(PET_SCALING_PASSIVES, spellId);
+}
+
+bool Spells::LearnedAsFamilyPassive(uint32 attributes, uint32 spellId)
+{
+    return (attributes & FAMILY_PASSIVE_ATTRIBUTES) == FAMILY_PASSIVE_ATTRIBUTES || PetScalingPassive(spellId);
+}
+
+bool Spells::DemonMasteryPassive(uint32 spellId)
+{
+    return Holds(DEMON_MASTERY_PASSIVES, spellId);
+}
+
+bool Spells::DemonAutocastsByDefault(uint32 spellId)
+{
+    return Holds(DEMON_AUTOCASTS, spellId);
+}
+
+bool Spells::CharmRunsPetAI(uint32 spellId)
+{
+    return Holds(PET_BAR_CHARMS, spellId);
+}
+
+uint32 Spells::PetBarCharmAt(uint32 index)
+{
+    return index < sizeof(PET_BAR_CHARMS) / sizeof(PET_BAR_CHARMS[0]) ? PET_BAR_CHARMS[index] : 0;
+}

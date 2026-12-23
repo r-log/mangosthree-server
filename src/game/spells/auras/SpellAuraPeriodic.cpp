@@ -60,7 +60,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "data/Language.h"
 #include "spells/handlers/AuraPeriodicHandlers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
 
 #define NULL_AURA_SLOT 0xFF
 

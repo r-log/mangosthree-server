@@ -28,7 +28,6 @@
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
 #include "spells/SpellModMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/PeriodicTiming.h"

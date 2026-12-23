@@ -38,7 +38,7 @@
  * that casts the rank's heal (86961 for rank 1, 86958 for rank 2) at the target when the cast removed at least one
  * stack of anything, from either of its two dispel effects (the curse, and the Magic of Improved Cleanse Spirit). The
  * heal's own cooldown (6000 ms in the client's data) keeps the interval: a triggered cast is refused by it and starts
- * it. The heals are damage class none; SpellTables.cpp names both so that they take his spell power at their
+ * it. The heals are damage class none; HealTables.cpp names both so that they take his spell power at their
  * coefficients (0.141 and 0.282) and his done percents, and roll a crit.
  */
 

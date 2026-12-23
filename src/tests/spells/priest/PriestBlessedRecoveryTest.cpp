@@ -35,7 +35,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/priest/PriestTestHelpers.h"
 
 #include <cstddef>

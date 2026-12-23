@@ -25,7 +25,7 @@
 
 #include "spells/classes/shared/LustLockout.h"
 #include "spells/SpellScriptHooks.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 
 namespace
 {

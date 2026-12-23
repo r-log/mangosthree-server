@@ -395,7 +395,7 @@ namespace Harness
          * S1454 `priest-body-and-soul-rank-1`: the first rank's speed after a second shield on himself within the
          * 4 seconds of the first. Claim (#890's close comment): rank 1 Body and Soul within 4 s of a self-shield. The
          * rank's speed (64128, +30% for 4 s) names the Run Speed Marker (96223) in its aura restrictions row as the aura
-         * its caster must not hold (`SpellTables.cpp:1756`, CarriesSpeedBuffMarker; `SpellChecks.cpp:174`, the cast
+         * its caster must not hold (`CastRuleTables.cpp:72`, CarriesSpeedBuffMarker; `SpellChecks.cpp:174`, the cast
          * check), and a holder of such a buff puts the marker on its unit for 30 s (`SpellAuras.cpp:3544`): a priest who
          * shields himself holds the marker, so his speed spell is refused at the second shield. The second rank's speed
          * (65081) has no such row. The value no source fixes: the line pins the server's answer against its own data.

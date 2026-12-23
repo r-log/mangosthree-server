@@ -257,7 +257,7 @@ TEST(MageImages_AnImageInterruptsACastAtAUnitABreakableControlNowHolds)
 
 TEST(MageImages_AUnitWithNoAuraIsHeldByNoControl)
 {
-    // The query reads the unit's confuse and stun auras; SpellTablesTest holds the rule it applies to each one.
+    // The query reads the unit's confuse and stun auras; DamageTablesTest holds the rule it applies to each one.
     ImageTestCreature camel;
     camel.SetEntry(50249);
     CHECK(!Spells::HeldByControlDamageBreaks(camel));

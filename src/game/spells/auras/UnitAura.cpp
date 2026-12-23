@@ -46,7 +46,8 @@
 #include <math.h>
 #include <stdarg.h>
 #include <vector>
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/TargetingTables.h"
 #include "spells/SpellScriptHooks.h"
 #include "maps/Map.h"
 #include "social/Group.h"

@@ -32,7 +32,6 @@
 #include "spells/classes/mage/arcane/ArcaneBlast.h"
 #include "spells/classes/mage/arcane/ArcaneShared.h"
 #include "spells/mage/MageTestHelpers.h"
-#include "spells/data/SpellTables.h"
 #include "spells/SpellScriptQueries.h"
 
 using namespace MageTests;

@@ -33,8 +33,8 @@ class Unit;
 
 /**
  * @file LustLockout.h
- * @brief The rule the haste spells of LustLockoutOf's table share (SpellTables.h): each puts its own lockout on every
- *        unit it hastes, and none of them hastes a unit that holds any of their lockouts.
+ * @brief The rule the haste spells of LustLockoutOf's table share (spells/data/tables/ClassSpellTables.h): each puts its
+ *        own lockout on every unit it hastes, and none of them hastes a unit that holds any of their lockouts.
  *
  * LustLockout.cpp registers two scripts under each haste spell: at the target hook, the units that hold a lockout
  * leave the effect's list; at the aura-apply hook, a unit the haste lands on casts the spell's lockout on itself,

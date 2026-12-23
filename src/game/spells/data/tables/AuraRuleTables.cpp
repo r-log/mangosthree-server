@@ -1,0 +1,290 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/TableSupport.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "spells/data/SpellMgr.h"
+#include "data/dbc/SharedDefines.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <iterator>
+
+namespace
+{
+    /// The modifier auras that get exactly one charge.
+    constexpr uint32 ONE_CHARGE_MODIFIER_AURAS[] =
+    {
+        17941,  // Shadow Trance
+        22008,  // Netherwind Focus
+        34936,  // Backlash
+        47283,  // Empowered Imp (the Imp's proc: the warlock's next Soul Fire is instant)
+        51124,  // Killing Machine
+        57761,  // Brain Freeze
+        64823,  // Elune's Wrath (Balance druid t8 set)
+    };
+
+    /// The max-health percent auras that set their target's health to the new maximum.
+    constexpr uint32 HEALTH_TO_MAX_AURAS[] =
+    {
+        60430,  // Molten Fury
+        64193,  // Heartbreak
+        65737,  // Heartbreak
+    };
+
+    /// The auras whose holders start at the spell's maximum stack.
+    constexpr uint32 MAX_STACK_AT_CREATE_AURAS[] =
+    {
+        24575,  // Brittle Armor
+        24659,  // Unstable Power
+        24662,  // Restless Strength
+        26464,  // Mercurial Shield
+        62519,  // Attuned to Nature
+        63050,  // Sanity
+        64455,  // Feral Essence
+        65294,  // Empowered
+        71564,  // Deadly Precision
+    };
+
+    /// The spells whose control effect also counts in the shared diminishing-returns group.
+    constexpr uint32 SHARED_DIMINISHING[] =
+    {
+        44572,  // Deep Freeze
+        82691,  // Ring of Frost (the freeze)
+    };
+
+    static_assert(SortedBySpellId(ONE_CHARGE_MODIFIER_AURAS), "one-charge modifier ids are sorted, each once");
+
+    static_assert(SortedBySpellId(HEALTH_TO_MAX_AURAS), "health-to-max ids are sorted, each once");
+
+    static_assert(SortedBySpellId(MAX_STACK_AT_CREATE_AURAS), "max-stack ids are sorted, each once");
+
+    static_assert(SortedBySpellId(SHARED_DIMINISHING), "shared diminishing ids are sorted, each once");
+
+    /// The periodic damage spells whose recast rolls the damage the old one had not dealt into the new one's ticks.
+    constexpr uint32 ROLLS_UNSPENT_DAMAGE[] =
+    {
+        12721,  // Deep Wounds: the retail sniff's 72 refreshes (new tick = (own x 6 + old x ticks left) / 7)
+    };
+
+    static_assert(SortedBySpellId(ROLLS_UNSPENT_DAMAGE), "unspent-damage rolling ids are sorted, each once");
+
+    /// A spell whose holder sets an aura state on the unit that holds it.
+    struct HolderAuraStateRow
+    {
+        uint32 spellId;
+        AuraState state;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(HolderAuraStateRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells whose holders set an aura state on their holder. Conflagrate's state is per caster
+    /// (Unit::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
+    /// states are the unit's: Victory Rush's usable state stands while either holder does. The paladin's seals are the
+    /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while
+    /// any seal does.
+    constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
+    {
+        { 348, AURA_STATE_CONFLAGRATE },            // Immolate
+        { 20154, AURA_STATE_JUDGEMENT },            // Seal of Righteousness
+        { 20164, AURA_STATE_JUDGEMENT },            // Seal of Justice
+        { 20165, AURA_STATE_JUDGEMENT },            // Seal of Insight
+        { 31801, AURA_STATE_JUDGEMENT },            // Seal of Truth
+        { 32216, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious
+        { 33127, AURA_STATE_JUDGEMENT },            // Seal of Command, a creature's
+        { 37555, AURA_STATE_JUDGEMENT },            // Mark of Light, a creature's seal
+        { 38008, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
+        { 41459, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
+        { 82368, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious (Impending Victory's)
+        { 94286, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
+        { 94288, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
+        { 94289, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
+    };
+
+    static_assert(SortedBySpellId(HOLDER_AURA_STATES), "holder aura state rows are sorted by spell id, each once");
+
+    /// The Enrage-dispel spells whose holders set no Enrage aura state.
+    constexpr uint32 SETS_NO_ENRAGE_STATE[] =
+    {
+        76691,  // Vengeance: its text, "but does not activate Enraged Regeneration" (dispel type 9 in the data)
+    };
+
+    static_assert(SortedBySpellId(SETS_NO_ENRAGE_STATE), "no-enrage-state ids are sorted, each once");
+
+    /// A spell and the diminishing-returns group its control effect belongs to.
+    struct DiminishingRow
+    {
+        uint32 spellId;
+        DiminishingGroup group;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedBySpellId(DiminishingRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].spellId < rows[i].spellId))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The spells the old tests of the mage's and the priest's cases of GetDiminishingReturnsGroupForSpell gave the
+    /// disorient group: the icon 1548 of Dragon's Breath and of its glyph's passive, and the icon 27 of Shackle Undead
+    /// and of its glyph's passive.
+    /// Hamstring (1715) and Improved Hamstring (24428) are the limit-only group, the duration limit of a hit on a player
+    /// (the default 8 s): the rows the warrior's case of that function answered by the family's mask 0x2.
+    // generated from the 4.3.4 client data (dragonsbreath)
+    // generated from the 4.3.4 client data (shackle)
+    constexpr DiminishingRow DIMINISHING_GROUPS[] =
+    {
+        { 1715, DIMINISHING_LIMITONLY },        // Hamstring [class]
+        { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
+        { 24428, DIMINISHING_LIMITONLY },       // Improved Hamstring [other]
+        { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
+        { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
+        { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
+        { 40135, DIMINISHING_DISORIENT },       // Shackle Undead [other]
+        { 56373, DIMINISHING_DISORIENT },       // Glyph of Dragon's Breath [class]
+        { 57986, DIMINISHING_DISORIENT },       // Glyph of Shackle Undead [class]
+    };
+
+    static_assert(SortedBySpellId(DIMINISHING_GROUPS), "diminishing rows are sorted by spell id, each once");
+
+    /// The spells that last their duration for each Holy Power the cast spent.
+    constexpr uint32 LASTS_PER_HOLY_POWER[] =
+    {
+        84963,  // Inquisition
+    };
+
+    static_assert(SortedBySpellId(LASTS_PER_HOLY_POWER), "per-Holy-Power duration ids are sorted, each once");
+
+    /// The spells that hold a player for a limit of their own, and that limit in milliseconds.
+    constexpr SpellAnswer PVP_DURATION_LIMITS[] =
+    {
+        { 20066, 6000 },    // Repentance
+    };
+
+    static_assert(SortedBySpellId(PVP_DURATION_LIMITS), "PvP duration limit rows are sorted by spell id, each once");
+}
+
+bool IsOneChargeModifierAura(uint32 spellId)
+{
+    return Holds(ONE_CHARGE_MODIFIER_AURAS, spellId);
+}
+
+bool IsHealthToMaxAura(uint32 spellId)
+{
+    return Holds(HEALTH_TO_MAX_AURAS, spellId);
+}
+
+bool IsMaxStackAtCreateAura(uint32 spellId)
+{
+    return Holds(MAX_STACK_AT_CREATE_AURAS, spellId);
+}
+
+bool SharesDiminishingReturns(uint32 spellId)
+{
+    return Holds(SHARED_DIMINISHING, spellId);
+}
+
+bool Spells::RollsUnspentDamage(uint32 spellId)
+{
+    return Holds(ROLLS_UNSPENT_DAMAGE, spellId);
+}
+
+AuraState Spells::HolderAuraState(uint32 spellId)
+{
+    HolderAuraStateRow const* end = std::end(HOLDER_AURA_STATES);
+    HolderAuraStateRow const* row = std::lower_bound(std::begin(HOLDER_AURA_STATES), end, spellId,
+                                                     [](HolderAuraStateRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->state : NoAuraState;
+}
+
+bool Spells::SetsNoEnrageState(uint32 spellId)
+{
+    return Holds(SETS_NO_ENRAGE_STATE, spellId);
+}
+
+uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
+{
+    // Bladestorm: the mask names the disarm (mechanic 3, bit 1 << 2), which the 15595 text leaves out of what it ignores
+    uint32 const BLADESTORM = 46924;
+    uint32 const DISARM_BIT = 1u << (MECHANIC_DISARM - 1);
+    return spellId == BLADESTORM ? (dataMask & ~DISARM_BIT) : dataMask;
+}
+
+DiminishingGroup Spells::DiminishingGroupOf(uint32 spellId)
+{
+    DiminishingRow const* end = std::end(DIMINISHING_GROUPS);
+    DiminishingRow const* row = std::lower_bound(std::begin(DIMINISHING_GROUPS), end, spellId,
+                                                 [](DiminishingRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->group : DIMINISHING_NONE;
+}
+
+bool Spells::LastsPerHolyPower(uint32 spellId)
+{
+    return Holds(LASTS_PER_HOLY_POWER, spellId);
+}
+
+int32 Spells::HighestExclusive(int32 const* amounts, std::size_t count)
+{
+    int32 highest = 0;
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        highest = std::max(highest, amounts[i]);
+    }
+    return highest;
+}
+
+int32 Spells::ExclusiveChange(int32 const* others, std::size_t count, int32 amount, bool apply)
+{
+    if (amount <= 0)
+    {
+        return apply ? amount : -amount;
+    }
+    int32 const alone = HighestExclusive(others, count);
+    int32 const together = std::max(alone, amount);
+    return apply ? together - alone : alone - together;
+}
+
+int32 Spells::PvpDurationLimitMs(uint32 spellId)
+{
+    return int32(AnswerOf(PVP_DURATION_LIMITS, spellId));
+}

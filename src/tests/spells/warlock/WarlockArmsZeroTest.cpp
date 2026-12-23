@@ -26,7 +26,7 @@
 /// Tests of the rules the warlock's four last engine arms gave up (WL28): affliction/SeedOfCorruption.cpp (the on-proc
 /// rows of the Seed and of the creatures' Seeds), demonology/FelSynergy.cpp, affliction/Nightfall.cpp,
 /// warlock/ItemSpells.cpp (the three set bonuses), demonology/DemonicEmpowerment.cpp and demonology/Healthstone.cpp (Create
-/// Healthstone), and the two tables of SpellTables.cpp that took the classifier's and the stacking rules' place
+/// Healthstone), and the two tables of StackingTables.cpp that took the classifier's and the stacking rules' place
 /// (Spells::WarlockSpellSpecific, Spells::WarlockStackingAnswer): the rows each file registers, in the game's table and the
 /// golden too (seventeen new keys, the nineteen of the two legacy sites gone); the leaves, each at its edges; the rows that
 /// run on bare Creatures (update fields allocated; no world, map, template or AI), the cast they make refused by the
@@ -45,7 +45,7 @@
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/Creature.h"

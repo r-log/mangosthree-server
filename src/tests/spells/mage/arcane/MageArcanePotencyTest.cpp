@@ -32,7 +32,7 @@
 #include "spells/classes/mage/arcane/ArcanePotency.h"
 #include "spells/classes/mage/arcane/ArcaneShared.h"
 #include "spells/mage/MageTestHelpers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ProcTables.h"
 
 #include <cstddef>
 

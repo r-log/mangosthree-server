@@ -42,7 +42,10 @@
 #include "social/Group.h"
 #include "Utilities/Util.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
+#include "spells/data/tables/DamageTables.h"
+#include "spells/data/tables/HealTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/SpellScriptHooks.h"
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =

@@ -27,7 +27,8 @@
 #include "spells/auras/SpellAuras.h"
 #include "combat/SpellBonus.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/DamageTables.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/UnitSpellBonusHandlers.h"
 

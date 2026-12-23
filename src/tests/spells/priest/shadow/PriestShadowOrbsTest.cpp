@@ -30,7 +30,7 @@
 /// their scripts that spend nothing; and the engine rule the Mind Spike debuff stands on, a crit-from-caster aura
 /// (aura 308) read for a damage spell of the aura's caster whose class mask the aura names, for a heal as before.
 /// The scripts run on a bare Creature or a bare Player (update fields allocated; no map, template or AI); the crit
-/// read runs on a Player and a Creature as SpellTablesTest builds them (a session and Object::_Create, never in a
+/// read runs on a Player and a Creature as HealTablesTest builds them (a session and Object::_Create, never in a
 /// world). The spells whose rows a test reads are rows of the test's own ids, or, for the two spells the orb percent
 /// is read from, put into the spell store by the one test that reads them and taken out again. Scenarios 1234 and 1235
 /// record the orbs and Mind Spike in play.

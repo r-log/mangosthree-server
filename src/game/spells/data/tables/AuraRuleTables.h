@@ -1,0 +1,115 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_SPELLS_DATA_TABLES_AURARULETABLES_H
+#define MANGOSSERVER_SPELLS_DATA_TABLES_AURARULETABLES_H
+
+#include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
+
+#include <cstddef>
+
+/**
+ * @file AuraRuleTables.h
+ * @brief What an aura does when it is made and while it holds: charges, stacks, diminishing returns, the aura
+ *        state a holder sets, durations and the exclusive resistance sums.
+ */
+
+/// Whether a modifier aura gets exactly one charge when it applies.
+bool IsOneChargeModifierAura(uint32 spellId);
+
+/// Whether a max-health percent aura sets its target's health to the new maximum when it changes.
+bool IsHealthToMaxAura(uint32 spellId);
+
+/// Whether an aura holder starts at the spell's maximum stack.
+bool IsMaxStackAtCreateAura(uint32 spellId);
+
+/// Whether the control effect of a spell also counts in the one shared diminishing-returns group besides its own group:
+/// Deep Freeze (44572) and Ring of Frost's freeze (82691).
+bool SharesDiminishingReturns(uint32 spellId);
+
+namespace Spells
+{
+    /// Whether a recast of the periodic damage `spellId` by the same caster rolls what the old one had not dealt into
+    /// the new one (Aura holder replacement, as SPELL_ATTR_EX4_STACK_DOT_MODIFIER spells do): Deep Wounds' bleed (12721),
+    /// whose attribute the client data lacks.
+    bool RollsUnspentDamage(uint32 spellId);
+
+    /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
+    constexpr AuraState NoAuraState = AuraState(0);
+
+    /// The aura state a holder of `spellId` sets on the unit that holds it, while any such holder stands
+    /// (SpellAuraHolder::_AddSpellAuraHolder sets it, _RemoveSpellAuraHolder clears it once no other holder of a spell
+    /// the table gives that state is left): AURA_STATE_CONFLAGRATE for Immolate (348) alone, the state Conflagrate's
+    /// cast check reads on its target for the warlock's own holder (Unit::HasAuraStateForCaster); NoAuraState for every
+    /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included; and
+    /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368), and AURA_STATE_JUDGEMENT for
+    /// every seal (the spells PaladinSpellSpecific answers SPELL_SEAL for: Judgement's cast check asks for it). The
+    /// state the other classes' holders set stays with their family cases.
+    AuraState HolderAuraState(uint32 spellId);
+
+    /// Whether a holder of `spellId` sets no Enrage aura state on its unit (AURA_STATE_ENRAGE, which a holder whose
+    /// dispel type is Enrage sets and Enraged Regeneration's cast needs) though its dispel type is Enrage: Vengeance's
+    /// buff (76691), whose text reads "can be disabled by abilities which dispel Enrage, but does not activate Enraged
+    /// Regeneration". A dispel still takes it off; the state a holder of any other Enrage spell sets is unchanged.
+    bool SetsNoEnrageState(uint32 spellId);
+
+    /// The mechanics a spell's mechanic immunity mask effect (SPELL_AURA_MECHANIC_IMMUNITY_MASK) makes its holder immune
+    /// to, given the mask `dataMask` the effect holds in the client data: Bladestorm's (46924) 1733 without the disarm
+    /// bit (mechanic 3), as its 4.3.4 text reads "cannot be stopped unless killed or disarmed"; the data's own mask for
+    /// every other spell. The aura's modifier and the cast check of a caster holding the spell both read it.
+    uint32 ImmunityMaskOf(uint32 spellId, uint32 dataMask);
+
+    /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
+    /// 35250, 37289) and Glyph of Dragon's Breath (56373), Shackle Undead (9484, 40135) and Glyph of Shackle Undead
+    /// (57986) are the disorient group.
+    DiminishingGroup DiminishingGroupOf(uint32 spellId);
+
+    /// Whether the duration of `spellId` is a duration for each Holy Power the cast spent (Unit::CalculateAuraDuration
+    /// multiplies it by Spell::GetUsedHolyPower): Inquisition (84963), 4 s for each of the 1 to 3 Holy Power spent. The
+    /// duration of every other spell is its own.
+    bool LastsPerHolyPower(uint32 spellId);
+
+    /// The most a unit's exclusive resistance auras (aura 143, Aura::HandleAuraModResistanceExclusive) give it in one
+    /// school: the highest of their `count` positive `amounts`, 0 when none is positive. Only the highest counts, so a
+    /// racial resistance, Mark of the Wild and Shadow Protection never add up; a negative amount is no buff and holds
+    /// no place in it.
+    int32 HighestExclusive(int32 const* amounts, std::size_t count);
+
+    /// What an exclusive resistance effect of `amount` changes in what a unit carries of its school when it is applied
+    /// (`apply`) or taken off, beside `others`, the `count` amounts of the unit's other aura-143 effects on the school:
+    /// the difference of HighestExclusive with and without it (the whole of `amount` while it is the highest, the
+    /// part by which it passes the next one, 0 under another one), taken off the other way on removal. A negative or
+    /// empty amount carries in full: +`amount` on apply, -`amount` on removal.
+    int32 ExclusiveChange(int32 const* others, std::size_t count, int32 amount, bool apply);
+
+    /// The longest `spellId` holds a player, in milliseconds, in place of the 8 s limit a duration-limited diminishing
+    /// returns group gives by default (GetDiminishingReturnsLimitDuration reads it first): Repentance (20066) 6000, as
+    /// the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it on players, 9 of 9 casts at 6,000 ms. 0 for every
+    /// other spell, which has no limit of its own in this table.
+    int32 PvpDurationLimitMs(uint32 spellId);
+}
+
+#endif

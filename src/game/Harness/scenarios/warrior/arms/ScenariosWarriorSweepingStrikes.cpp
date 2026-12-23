@@ -129,7 +129,7 @@ namespace Harness
             }
 
             static constexpr uint32 kSweepingStrikes = 12328;
-            static constexpr uint32 kCopy = 12723;                      ///< SCHOOL_DAMAGE bp 1, cannot crit; in SpellTables.cpp's no-done-percents table
+            static constexpr uint32 kCopy = 12723;                      ///< SCHOOL_DAMAGE bp 1, cannot crit; in DamageTables.cpp's no-done-percents table
             static constexpr uint32 kOldCopy = 26654;                   ///< NORMALIZED_WEAPON_DMG, the master's copy
             static constexpr int32 kMinuteMs = 60000;
 
@@ -148,7 +148,7 @@ namespace Harness
          * stored cooldown of 60000 ms (counted from the stored entry's end and the clock before and after the cast, never
          * printed as a time); then it is put back by call for the minute, as 1877 has it. Each hit casts 12723 at B
          * with the damage the hit dealt to A as its base points (its own bp 1 is replaced, #1042's rule); 12723 cannot crit
-         * (its attributes) and takes no done percents (SpellTables.cpp's DAMAGE_WITHOUT_DONE_BONUS: the dealt damage it copies
+         * (its attributes) and takes no done percents (DamageTables.cpp's DAMAGE_WITHOUT_DONE_BONUS: the dealt damage it copies
          * already holds them), so B takes that damage reduced by B's armor again, which the engine's own
          * Unit::CalcArmorReducedDamage reads (the fraction it keeps of a million, taken at the first act), within a point or
          * 1%. The crit's copy is the crit's dealt damage, not a crit. A white swing's damage is read from the swing's

@@ -28,7 +28,7 @@
 /// runs Wind Shear at creature casts.
 
 #include "TestHarness.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/CastRuleTables.h"
 
 namespace
 {

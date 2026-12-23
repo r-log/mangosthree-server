@@ -43,7 +43,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "ai/CreatureAI.h"

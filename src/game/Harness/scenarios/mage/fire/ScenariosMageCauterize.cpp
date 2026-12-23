@@ -244,7 +244,7 @@ namespace Harness
      * with a heal that is the floor (40% of his maximum health) less his health (DeathPrevention.cpp:59-62) through
      * Unit::CastCustomSpell (UnitDamage.cpp:695-700), and the heal effect goes through SpellHealingBonusTaken
      * (SpellEffectHealPower.cpp:386-387), so a debuff of the healing taken cuts it; 87023 goes on cooldown for 60 s
-     * (SpellTables.cpp:472). Mortal Strike (12294: effect 0 MOD_HEALING_PCT -25) is put on him by call, the Camel its
+     * (DamageTables.cpp:57). Mortal Strike (12294: effect 0 MOD_HEALING_PCT -25) is put on him by call, the Camel its
      * caster, for 30000 ms, and the crit aura at -100, so the heal cannot crit. Steps:
      *  1. a wait, at whose act 12294 and the crit aura are put on him;
      *  2. 969's Blow at 1 health: the save;

@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/ChainHeal.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/TargetingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

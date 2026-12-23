@@ -35,7 +35,11 @@
 #include "Utilities/ProgressBar.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/world/spells/SpellDataRepository.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
+#include "spells/data/tables/PositivityTables.h"
+#include "spells/data/tables/ProcTables.h"
+#include "spells/data/tables/StackingTables.h"
 
 /**
  * @brief Checks whether a skill line is a primary profession.

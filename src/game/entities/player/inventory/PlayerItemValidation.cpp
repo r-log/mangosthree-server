@@ -39,7 +39,7 @@
 #include "entities/Bag.h"
 #include "data/dbc/DBCStores.h"
 #include "pvp/battleground/BattleGround.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 
 namespace
 {

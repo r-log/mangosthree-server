@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/BlessedRecovery.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "entities/Unit.h"
 
 namespace

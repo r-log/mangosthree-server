@@ -26,10 +26,10 @@
 /// Tests of the Holy Power rules that need no script: the bar the engine holds (power 9, three at most, a step every
 /// 10 s out of combat), and the one engine rule that names a spell, Inquisition's duration for each Holy Power spent.
 /// The used-Holy-Power reads of the effect-value and after-cast contexts are SpellScriptHooksTest's, and the table's
-/// own rows SpellTablesTest's; a spend in play is scenarios 2001 and 2002's.
+/// own rows AuraRuleTablesTest's; a spend in play is scenarios 2001 and 2002's.
 
 #include "TestHarness.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "entities/Unit.h"
 

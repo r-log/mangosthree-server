@@ -35,7 +35,7 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/Judgement.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 
 #include <cstddef>

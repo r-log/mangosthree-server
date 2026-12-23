@@ -26,7 +26,7 @@
 /// Tests of the mage's ring (mage/frost/Ring.cpp): its table row, the creature it names, its band, the time
 /// it takes to form, the units it takes, the removals that leave the marker, its rows at the periodic-tick, target and
 /// aura-remove hooks with its creature AI's factory, the exits of its scripts, the summon a second cast makes while the
-/// first cast's aura holds and the display each viewer is sent (SpellTables) with the friend test that picks it
+/// first cast's aura holds and the display each viewer is sent (TargetingTables) with the friend test that picks it
 /// (SeesAsFriend), and the diminishing-returns group its freeze shares with Deep Freeze (SpellMgr). The spells the
 /// leaves read are put into the stores as the client's data holds them, once for the rest of the run; no other test
 /// reads them. The human's and the orc's faction templates are put there the same way. The units are bare creatures
@@ -39,7 +39,9 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/SummonPetTables.h"
+#include "spells/data/tables/TargetingTables.h"
 #include "ai/CreatureAI.h"
 #include "Auth/BigNumber.h"
 #include "entities/Creature.h"

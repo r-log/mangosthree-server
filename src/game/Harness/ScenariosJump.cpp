@@ -29,7 +29,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/MovementTables.h"
 #include "Log/Log.h"
 #include "movement/typedefs.h"
 #include "movement/JumpArc.h"

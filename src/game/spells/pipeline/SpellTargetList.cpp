@@ -51,7 +51,7 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
 #include "entities/ObjectLookup.h"

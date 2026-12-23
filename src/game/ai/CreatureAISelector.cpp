@@ -32,7 +32,7 @@
 #include "NullCreatureAI.h"
 #include "Policies/Singleton.h"
 #include "data/ScriptHooks.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "entities/Pet.h"
 #include "Log/Log.h"
 

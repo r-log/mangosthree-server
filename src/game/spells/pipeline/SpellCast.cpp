@@ -61,7 +61,6 @@
 #include "Utilities/Util.h"
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
-#include "spells/data/SpellTables.h"
 #include "spells/pipeline/SpellRules.h"
 #include "spells/ActionBarOverride.h"
 #include "spells/SpellScriptHooks.h"

@@ -50,7 +50,7 @@
  *    procs) give none. Every stack is the paladin's own cast, so the two sources add to one holder, and each stack
  *    gives the 30 s again.
  * Where the guardian stands (in front of the paladin) and its stance (Assist) are the engine's, by tables in
- * spells/data/SpellTables.h (Spells::SummonsBeforeCaster, Spells::SummonedPetAssists).
+ * spells/data/tables/SummonPetTables.h (Spells::SummonsBeforeCaster, Spells::SummonedPetAssists).
  *
  * The form ends after its 30 s, or when its guardian dies, and four more rows answer that:
  *  - a pet-death row on the form: the engine runs the summon spell's row for a guardian that dies as for any pet, and

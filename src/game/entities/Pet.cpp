@@ -36,7 +36,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "Unit.h"
 #include "Utilities/Util.h"
 #include "data/GameConfig.h"

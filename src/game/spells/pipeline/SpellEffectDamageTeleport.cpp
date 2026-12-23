@@ -49,7 +49,7 @@
 #include "entities/motion/MotionMaster.h"
 #include <random>
 #include "spells/handlers/SpellEffectDamageTeleportHandlers.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/MovementTables.h"
 
 /**
  * @brief Sends a resurrection request to a dead player target.

@@ -37,7 +37,7 @@
 #include "Database/SqlOperations.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 #include "data/ResetSchedule.h"
 #include "data/GameConfig.h"
 #include "Time/GameTime.h"

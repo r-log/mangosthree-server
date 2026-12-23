@@ -373,7 +373,7 @@ namespace Harness
          * each a 1 for a holder and a 0 for none. OK at `after-ua=1/0,after-immolate=0/1,after-ua-again=1/0`: each cast leaves
          * its own holder and takes the other off. The two ends tell the behaviours apart: a refusal reads `1/0` after the
          * Immolate (it would be 0/1 here), no exclusivity reads `1/1`. Both casts must have answered their own spell. The rule is
-         * SPELL_UA_IMMOLATE (SpellTables.cpp:1305, :1316), one per caster per target (SpellMgr.cpp:1013): the new holder
+         * SPELL_UA_IMMOLATE (StackingTables.cpp:107-137), one per caster per target (SpellMgr.cpp:1013): the new holder
          * removes the old one (UnitAura.cpp:993-1001); 1370 pins `uaImmolate=1`. The master reads the same: the line is the same
          * on both trees.
          */

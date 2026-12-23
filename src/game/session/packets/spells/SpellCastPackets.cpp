@@ -34,7 +34,7 @@
 #include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/Spell.h"
 
 #include <cstring>

@@ -34,7 +34,7 @@
 #include "spells/classes/priest/discipline/Penance.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/HealTables.h"
 #include "spells/priest/PriestTestHelpers.h"
 
 #include <cstddef>

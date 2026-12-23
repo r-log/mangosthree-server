@@ -40,7 +40,7 @@
  * by one within 0.8 s were 34 of 296 white swings, 19 of 163 Heroic Strikes, 13 of 119 Mortal Strikes, 10 of 94
  * Overpowers, 6 of 53 Colossus Smashes, 10 of 83 Bladestorm ticks and 18 of 206 Opportunity Strikes, about the same
  * rate for each: every melee hit of the warrior starts it, Bladestorm's ticks included. Opportunity Strike (76858) is
- * cast by Strikes of Opportunity's aura, so its hit starts a proc only because SpellTables.cpp lists it among the
+ * cast by Strikes of Opportunity's aura, so its hit starts a proc only because ProcTables.cpp lists it among the
  * triggered casts that do (in 9 of the 86 buff casts it is the only candidate source). Heroic Throw (0 of 17), Execute
  * (1 of 19), Slam's hit (0 of 12) and Retaliation's counterattack (0 of 13) did not: 1 of 61 where the others' rate
  * gives about six. That refusal is a ruling, not a fact: as a group it has a chance of about 0.02 (no one spell is

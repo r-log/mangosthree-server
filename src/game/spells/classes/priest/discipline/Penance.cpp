@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/priest/discipline/Penance.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/HealTables.h"
 #include "entities/Unit.h"
 #include "Log/Log.h"
 

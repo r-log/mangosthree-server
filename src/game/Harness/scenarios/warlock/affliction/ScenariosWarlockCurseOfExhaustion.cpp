@@ -45,7 +45,7 @@ namespace Harness
          * S1497 `warlock-curse-of-exhaustion`: Curse of Exhaustion's talent rows (issue #925, To prove 3, "Curse of Exhaustion's
          * talent rows"). The talent is the spell itself (18223: a talent of the Affliction tab 871 at its second tier, learned
          * by call as 1315 teaches it; MOD_DECREASE_SPEED of -30 percent, a duration of 30 s, 6 percent of his base mana;
-         * `spell_info.py 18223`), a Curse: the curse row of the spell tables (`SpellTables.cpp:1311`) makes it replace his other
+         * `spell_info.py 18223`), a Curse: the curse row of the spell tables (`StackingTables.cpp:114`) makes it replace his other
          * curse on a target but leave his Bane. On a player the engine cuts its duration to 10 s (`CurseOfExhaustion.cpp:38-50`,
          * which 1315 proves on a hostile player); a creature keeps the data's 30 s, which this scenario reads on the Camel. A
          * level 85 human warlock (3000 spell power, Precision, no talent) who knows Curse of Exhaustion, Curse of the Elements

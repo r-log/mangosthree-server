@@ -326,6 +326,9 @@ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/spells/classes PREFIX "Spells\\Cla
 file(GLOB SRC_GRP_SPELLS_DATA spells/data/*.cpp spells/data/*.h)
 source_group("Spells\\Data" FILES ${SRC_GRP_SPELLS_DATA})
 
+file(GLOB SRC_GRP_SPELLS_DATA_TABLES spells/data/tables/*.cpp spells/data/tables/*.h)
+source_group("Spells\\Data\\Tables" FILES ${SRC_GRP_SPELLS_DATA_TABLES})
+
 file(GLOB SRC_GRP_SPELLS_HANDLERS spells/handlers/*.cpp spells/handlers/*.h)
 source_group("Spells\\Handlers" FILES ${SRC_GRP_SPELLS_HANDLERS})
 
@@ -389,6 +392,7 @@ add_library(data STATIC
     ${SRC_GRP_DATA_DBC}
     ${SRC_GRP_DATA_WORLD}
     ${SRC_GRP_SPELLS_DATA}
+    ${SRC_GRP_SPELLS_DATA_TABLES}
 )
 
 target_include_directories(data

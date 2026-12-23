@@ -1,0 +1,306 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "TestHarness.h"
+
+#include "Auth/BigNumber.h"
+#include "entities/Creature.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/player/Player.h"
+#include "session/WorldSession.h"
+#include "data/ServerSpellStore.h"
+#include "spells/auras/SpellAuras.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/data/tables/TargetingTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/CastRuleTables.h"
+#include "spells/data/tables/StackingTables.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <vector>
+
+TEST(SpellTables_TheFiveFlagSetsHoldTheirSwitchesLiveLabelsAndNoOthers)
+{
+    for (uint32 spellId : { 17941u, 22008u, 34936u, 47283u, 51124u, 57761u, 64823u })
+    {
+        CHECK(IsOneChargeModifierAura(spellId));
+    }
+    for (uint32 spellId : { 60430u, 64193u, 65737u })
+    {
+        CHECK(IsHealthToMaxAura(spellId));
+    }
+    for (uint32 spellId : { 24575u, 24659u, 24662u, 26464u, 62519u, 63050u, 64455u, 65294u, 71564u })
+    {
+        CHECK(IsMaxStackAtCreateAura(spellId));
+    }
+    for (uint32 spellId : { 45284u, 45297u, 77451u, 88148u })
+    {
+        CHECK(IsOverloadIgnoringCastTime(spellId));
+    }
+    for (uint32 spellId : { 36573u, 42316u, 42385u })
+    {
+        CHECK(MayTargetTaxiFlyer(spellId));
+    }
+
+    // The switches' ids that are not 4.3.4 spells are in no set, and neither is an id no switch held. Hot Streak's
+    // buff (48108) is in none: in 4.3.4 it holds no modifier effect and no charge. Nor is 54741, a Firestarter buff
+    // that no 4.3.4 talent or spell casts.
+    for (uint32 spellId : { 31834u, 34754u, 44401u, 48108u, 54741u, 12345u })
+    {
+        CHECK(!IsOneChargeModifierAura(spellId));
+    }
+    for (uint32 spellId : { 34027u, 55166u, 58914u, 74396u, 12345u })
+    {
+        CHECK(!IsMaxStackAtCreateAura(spellId));
+    }
+    for (uint32 spellId : { 45286u, 45296u, 49239u, 49240u, 45298u, 45302u, 49268u, 49269u, 2120u, 12345u })
+    {
+        CHECK(!IsOverloadIgnoringCastTime(spellId));
+    }
+    CHECK(!IsHealthToMaxAura(12345));
+    CHECK(!MayTargetTaxiFlyer(12345));
+}
+
+TEST(SpellTables_DeepWoundsBleedAloneRollsItsUnspentDamageByTable)
+{
+    CHECK(Spells::RollsUnspentDamage(12721));
+
+    // Ignite rolls by its own attribute, not by the table; the Deep Wounds talent ranks, Rend's bleed and an id no
+    // table holds do not roll.
+    for (uint32 spellId : { 12654u, 12834u, 12849u, 12867u, 94009u, 12345u, 0u })
+    {
+        CHECK(!Spells::RollsUnspentDamage(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::RollsUnspentDamage(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+}
+
+TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
+{
+    CHECK_EQ(int(Spells::HolderAuraState(348)), int(AURA_STATE_CONFLAGRATE));
+
+    // Shadowflame's damage over time no longer sets it (the old mask did), nor do Conflagrate itself, Unstable
+    // Affliction, the NPC ranks of Immolate, the spells the other classes' states come from, nor an id no table holds.
+    for (uint32 spellId : { 47960u, 47897u, 17962u, 30108u, 44267u, 46191u, 172u, 5782u, 31803u, 12345u, 0u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
+    CHECK_EQ(int(Spells::NoAuraState), 0);
+
+    // The table holds exactly its fourteen rows (Immolate, the two Victorious holders and the eleven seals).
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::HolderAuraState(spellId) != Spells::NoAuraState)
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(14));
+}
+
+TEST(SpellTables_BothVictoriousHoldersSetVictoryRushsState)
+{
+    CHECK_EQ(int(Spells::HolderAuraState(32216)), int(AURA_STATE_WARRIOR_VICTORY_RUSH));
+    CHECK_EQ(int(Spells::HolderAuraState(82368)), int(AURA_STATE_WARRIOR_VICTORY_RUSH));
+    CHECK_EQ(int(Spells::HolderAuraState(348)), int(AURA_STATE_CONFLAGRATE));
+
+    // The spells around them (the Victorious proc 32215, Victory Rush 34428, the trigger 80128) set none.
+    for (uint32 spellId : { 32215u, 34428u, 80128u, 32217u, 82369u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
+}
+
+TEST(SpellTables_InquisitionIsTheOnlySpellThatLastsItsDurationForEachHolyPower)
+{
+    // Inquisition 84963 lasts its 4 s for each Holy Power the cast spent; Word of Glory (85673), Guardian of Ancient
+    // Kings (86150), Avenging Wrath (31884), the Zealotry that gives Inquisition its free cast (85696), the ids beside
+    // 84963 and ids no table holds last their own duration.
+    CHECK(Spells::LastsPerHolyPower(84963));
+    for (uint32 spellId : { 85673u, 86150u, 31884u, 85696u, 84962u, 84964u, 12345u, 0u })
+    {
+        CHECK(!Spells::LastsPerHolyPower(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::LastsPerHolyPower(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+}
+
+TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
+{
+    for (uint32 spellId : { 31661u, 35250u, 37289u, 56373u, 9484u, 40135u, 57986u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_DISORIENT));
+    }
+
+    // Deep Freeze, Mind Control, Psychic Scream and ids no table holds have none
+    for (uint32 spellId : { 0u, 12345u, 44572u, 605u, 8122u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_NONE));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::DiminishingGroupOf(spellId) != DIMINISHING_NONE)
+        {
+            ++rows;
+        }
+    }
+    // the seven rows of the mage and the priest, and Hamstring's two
+    CHECK_EQ(rows, uint32(9));
+}
+
+TEST(SpellTables_HamstringAndImprovedHamstringAreTheLimitOnlyGroup)
+{
+    // the warrior's rows: the duration limit of a hit on a player, which the family's mask 0x2 gave both
+    for (uint32 spellId : { 1715u, 24428u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_LIMITONLY));
+    }
+
+    // Rend (94009), Thunder Clap (6343), Sunder Armor (7386) and Overpower (7384) hold none
+    for (uint32 spellId : { 94009u, 6343u, 7386u, 7384u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_NONE));
+    }
+}
+
+TEST(SpellTables_BladestormsMechanicImmunityMaskLeavesOutTheDisarmAndNoOtherSpellsMaskChanges)
+{
+    // Bladestorm (46924) holds the mask 1733 (mechanics 1, 3, 7, 8, 10 and 11 by bit 1 << (mechanic - 1)): the table
+    // takes the disarm (mechanic 3, bit 4) out of it, "cannot be stopped unless killed or disarmed"
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733), uint32(1729));
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) & (1u << (MECHANIC_DISARM - 1)), uint32(0));
+
+    // Every other bit of it stays, and a mask without the bit stays whole
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) | (1u << (MECHANIC_DISARM - 1)), uint32(1733));
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1729), uint32(1729));
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 0), uint32(0));
+
+    // Another spell keeps the mask the data holds, the disarm bit and all: Berserker Rage (18499), Every Man for Himself
+    // (59752), Shield Wall (871) and an id no table holds
+    for (uint32 spellId : { 18499u, 59752u, 871u, 12345u, 0u })
+    {
+        CHECK_EQ(Spells::ImmunityMaskOf(spellId, 1733), uint32(1733));
+        CHECK_EQ(Spells::ImmunityMaskOf(spellId, 4), uint32(4));
+    }
+}
+
+TEST(SpellTables_VengeancesBuffAloneSetsNoEnrageStateThoughItsDispelTypeIsEnrage)
+{
+    // Vengeance's buff (76691): the text reads "does not activate Enraged Regeneration"
+    CHECK(Spells::SetsNoEnrageState(76691));
+
+    // Death Wish (12292), Berserker Rage (18499), the Enrage buff (14202), Enraged Regeneration (55694), Vengeance's
+    // passives (93098) and an id no table holds set it as they did
+    for (uint32 spellId : { 12292u, 18499u, 14202u, 55694u, 93098u, 84839u, 12345u, 0u })
+    {
+        CHECK(!Spells::SetsNoEnrageState(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::SetsNoEnrageState(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(1));
+}
+
+TEST(SpellTables_EverySealAndNoOtherSpellSetsJudgementsStateOfItsHolder)
+{
+    // The state Judgement's cast check asks for (caster aura state 5) stands while any holder of a seal does: each seal
+    // is a holder row, and no spell of another kind is.
+    uint32 seals = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        bool const seal = Spells::PaladinSpellSpecific(spellId) == SPELL_SEAL;
+        CHECK((Spells::HolderAuraState(spellId) == AURA_STATE_JUDGEMENT) == seal);
+        seals += seal ? 1 : 0;
+    }
+    CHECK_EQ(seals, uint32(11));
+    CHECK_EQ(int(AURA_STATE_JUDGEMENT), 5);
+
+    // Seal of Justice is one of them, as the other three are
+    for (uint32 spellId : { 20154u, 20164u, 20165u, 31801u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(AURA_STATE_JUDGEMENT));
+    }
+    // and the judgements, the blessings and the strikes of the seals set none
+    for (uint32 spellId : { 31804u, 20187u, 54158u, 20271u, 19740u, 20170u, 25742u, 20167u, 31803u, 42463u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
+}
+
+TEST(SpellTables_RepentanceHoldsAPlayerForSixSecondsAtMost)
+{
+    // Repentance (20066): 6000 ms, in place of the generic 8 s limit of a duration-limited group
+    CHECK_EQ(Spells::PvpDurationLimitMs(20066), int32(6000));
+
+    // The spells next to it, a paladin stun (Hammer of Justice 853), the other spells whose limit the engine keeps
+    // elsewhere (Wyvern Sting 19386, Faerie Fire 770) and the spell 0 hold none in this table
+    for (uint32 spellId : { 20065u, 20067u, 853u, 19386u, 770u, 12345u, 0u })
+    {
+        CHECK_EQ(Spells::PvpDurationLimitMs(spellId), int32(0));
+    }
+}
+
+TEST(SpellTables_TheDiminishingLimitOfRepentanceIsTheTablesAndEveryOtherSpellKeepsTheGenericEightSeconds)
+{
+    // The engine's answer reads the table first: Repentance (a spell with no class options row in this store: the
+    // retired paladin arm read the family and a class mask, which no row of the store holds) holds a player 6 s in
+    // the disorient group it is in, and another paladin stun, Hammer of Justice, the generic 8 s of a duration-limited
+    // group.
+    ServerSpell repentance;
+    repentance.Entry().ID = 20066;
+    ServerSpell hammer;
+    hammer.Entry().ID = 853;
+    CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_DISORIENT, &repentance.Entry()), int32(6000));
+    CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_CONTROL_STUN, &hammer.Entry()), int32(8000));
+
+    // A group with no duration limit has none, whatever the spell: the table is read after that test.
+    CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_NONE, &repentance.Entry()), int32(0));
+}

@@ -33,7 +33,6 @@
 #include "spells/classes/mage/frost/FingersOfFrost.h"
 #include "spells/classes/mage/frost/FrostShared.h"
 #include "spells/mage/MageTestHelpers.h"
-#include "spells/data/SpellTables.h"
 
 using namespace MageTests;
 

@@ -45,7 +45,6 @@
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
 #include "entities/motion/MotionMaster.h"
-#include "spells/data/SpellTables.h"
 #include "maps/Map.h"
 
 /**

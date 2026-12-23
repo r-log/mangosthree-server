@@ -40,7 +40,7 @@
  * and the rolls are the script's. Aftermath.cpp registers one row, the on-proc row of both ranks at the aura's first
  * effect, which the engine reaches once for each hit of a spell the row names. A hit of Conflagrate rolls the daze at the
  * spell's own chance (50 and 100, the aura options' proc chance) and casts 18118 at the unit it hit; a hit of Rain of
- * Fire's tick (42223, which the engine lets start procs: TriggeredCastStartsProcs, SpellTables.h) rolls the stun at the second
+ * Fire's tick (42223, which the engine lets start procs: TriggeredCastStartsProcs, spells/data/tables/ProcTables.h) rolls the stun at the second
  * effect's value for each target it hits and casts 85387 at that target. Any other spell the row's mask names (the
  * channel, 5740) is no Aftermath event, and the tick never gives the daze. The row's answer replaces the engine's own
  * cast of 18118, so the daze is cast once.

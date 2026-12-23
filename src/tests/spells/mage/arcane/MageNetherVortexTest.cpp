@@ -31,7 +31,6 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/NetherVortex.h"
 #include "spells/mage/MageTestHelpers.h"
-#include "spells/data/SpellTables.h"
 
 #include <utility>
 

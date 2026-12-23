@@ -42,7 +42,7 @@
 #include "Utilities/ProgressBar.h"
 #include "SharedDefines.h"
 #include "spells/data/SpellAuraDefines.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "Utilities/ObjectGuid.h"
 
 #include "DBCfmt.h"

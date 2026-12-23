@@ -34,7 +34,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/ObjectLookup.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "spells/pipeline/SummonRules.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"

@@ -44,7 +44,7 @@ namespace Harness
         /**
          * S1498 `warlock-demon-passives`: the passives each of the five demons holds at the summon (issue #932, To prove 1, "the
          * five demons' passives at the summon"). A demon learns the spells of its family that the client's SkillLineAbility rows
-         * mark with the four passive attributes (`Spells::LearnedAsFamilyPassive`, `SpellTables.cpp:1220-1231`, `Pet::
+         * mark with the four passive attributes (`Spells::LearnedAsFamilyPassive`, `SummonPetTables.cpp:135-138`, `Pet::
          * LearnPetPassives`, `Pet.cpp:1034`) and, as a warlock's demon, the six scaling passives (34947, 34956, 34957, 34958,
          * 61013, 89953). Its Tamed Pet Passive, the mastery passive of its family (18728 Imp, 18727 Voidwalker, 18729 Succubus,
          * 18730 Felhunter, 30147 Felguard: MOD_DAMAGE_PERCENT_DONE at 0 base points on the class mask of the warlock's Mastery),

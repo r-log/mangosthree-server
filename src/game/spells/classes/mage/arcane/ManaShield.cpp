@@ -26,7 +26,6 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/ManaShield.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
 #include "spells/SpellScriptQueries.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"

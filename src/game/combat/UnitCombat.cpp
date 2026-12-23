@@ -38,7 +38,7 @@
 #include "maps/GridMap.h"
 #include "Utilities/ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/DamageTables.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"

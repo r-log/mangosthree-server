@@ -38,7 +38,7 @@
 #include "data/GameConfig.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 #include "entities/player/Player.h"
 #include "entities/Unit.h"
 #include "spells/pipeline/Spell.h"

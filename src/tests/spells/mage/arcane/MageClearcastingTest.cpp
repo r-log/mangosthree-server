@@ -30,7 +30,6 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
-#include "spells/data/SpellTables.h"
 
 #include <cstddef>
 

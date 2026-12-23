@@ -26,7 +26,7 @@
 #include "combat/Block.h"
 
 #include "entities/Unit.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/DamageTables.h"
 
 #include <algorithm>
 

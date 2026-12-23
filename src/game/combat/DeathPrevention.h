@@ -27,14 +27,14 @@
  * @file DeathPrevention.h
  * @brief How a death-prevention aura saves its bearer from a blow that would kill him: which of his auras saves,
  * whether the blow kills, how much of it the bearer still takes and how much he is healed. Pure functions over numbers;
- * the shapes are the death prevention table's column (spells/data/SpellTables.h).
+ * the shapes are the death prevention table's column (spells/data/tables/DamageTables.h).
  */
 
 #ifndef MANGOSSERVER_COMBAT_DEATHPREVENTION_H
 #define MANGOSSERVER_COMBAT_DEATHPREVENTION_H
 
 #include "Platform/Define.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/DamageTables.h"
 
 #include <cstddef>
 #include <vector>

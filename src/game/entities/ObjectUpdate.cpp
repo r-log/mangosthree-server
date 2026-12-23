@@ -47,7 +47,7 @@
 #include "TemporarySummon.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
-#include "spells/data/SpellTables.h"
+#include "spells/data/tables/TargetingTables.h"
 
 /**
  * @file ObjectUpdate.cpp
