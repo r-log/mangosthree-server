@@ -177,8 +177,8 @@ namespace Harness
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);
                 if (!cdPhase)
                 {
-                    p->RemoveSpellCooldown(kWaterShieldOrb, true);
-                    p->RemoveSpellCooldown(kWaterShield, true);
+                    p->Casting().RemoveSpellCooldown(kWaterShieldOrb, true);
+                    p->Casting().RemoveSpellCooldown(kWaterShield, true);
                 }
             }
 

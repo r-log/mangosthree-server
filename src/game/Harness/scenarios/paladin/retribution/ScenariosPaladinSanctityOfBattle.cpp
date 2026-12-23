@@ -275,7 +275,7 @@ namespace Harness
             /// The whole seconds `p`'s store holds for `spell` against the clock second `at`; -1 when it holds none.
             static int64 StoredLeft(Player& p, uint32 spell, time_t at)
             {
-                SpellCooldowns const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator held = stored.find(spell);
                 return held == stored.end() ? -1 : int64(held->second.end) - int64(at);
             }

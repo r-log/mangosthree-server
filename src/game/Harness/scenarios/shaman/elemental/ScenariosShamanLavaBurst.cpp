@@ -161,7 +161,7 @@ namespace Harness
                 reads["shocked"] = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid()) ? 1 : 0;
                 camel->SetHealth(camel->GetMaxHealth());
                 HalfMana(*p);
-                p->RemoveSpellCooldown(kLavaBurstSpell, true);
+                p->Casting().RemoveSpellCooldown(kLavaBurstSpell, true);
                 m_rec.Note(std::string("he casts Lava Burst at ") + (k < kFirstAtB ? "A" : "B") + ", triggered; the Camel " +
                            (reads["shocked"] ? "holds" : "holds no") + " Flame Shock of his");
                 p->CastSpell(camel, kLavaBurstSpell, true);

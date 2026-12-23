@@ -62,6 +62,7 @@
 #include "combat/ThreatManager.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Teaches a spell to the target player or pet.
@@ -369,7 +370,7 @@ void Spell::EffectAddFarsight(SpellEffectEntry const* effect)
         return;
     }
 
-    m_caster->AddDynObject(dynObj);
+    m_caster->Casting().AddDynObject(dynObj);
     m_caster->GetMap()->Add(dynObj);
 
     casterPlayer->GetCamera().SetView(dynObj);

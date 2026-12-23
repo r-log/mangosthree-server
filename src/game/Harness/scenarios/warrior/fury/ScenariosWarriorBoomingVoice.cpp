@@ -167,7 +167,7 @@ namespace Harness
                     case kCharge:
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                         SetRage(*p, 0);
-                        p->RemoveSpellCooldown(kChargeSpell, true);
+                        p->Casting().RemoveSpellCooldown(kChargeSpell, true);
                         CastAsHandler(p, kChargeSpell, camel, uint8(k + 1));
                         reads["rage"] = int64(p->GetPower(POWER_RAGE));
                         reads["call"] = CastValueOf(*p, camel, kChargeRageBonus, EFFECT_INDEX_0);
@@ -248,8 +248,8 @@ namespace Harness
             /// entry, against the clock read before and after the cast; `wantSeconds` the whole seconds it should be).
             void Shout(Player& p, uint32 k, uint32 spell, int64 wantSeconds, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(spell, true);
-                p.RemoveSpellCategoryCooldown(kShoutCategory, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCategoryCooldown(kShoutCategory, true);
                 CancelGlobal(p, spell);
                 SetRage(p, 0);
                 time_t const before = time(NULL);

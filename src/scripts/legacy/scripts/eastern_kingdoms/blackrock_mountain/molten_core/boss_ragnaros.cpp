@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "molten_core.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * Notes:
@@ -353,7 +354,7 @@ struct boss_ragnaros : public CreatureScript
             // TODO this actually should select _any_ enemy in melee range, not only the tank
             // Range check for melee target, if nobody is found in range, then cast magma blast on random
             // If we are within range melee the target
-            if (m_creature->IsNonMeleeSpellCasted(false) || !m_creature->getVictim())
+            if (m_creature->Casting().IsNonMeleeSpellCasted(false) || !m_creature->getVictim())
             {
                 return;
             }

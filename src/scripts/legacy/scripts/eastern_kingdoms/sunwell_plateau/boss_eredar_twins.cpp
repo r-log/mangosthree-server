@@ -36,6 +36,7 @@ EndScriptData */
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -204,7 +205,7 @@ struct boss_alythess : public CreatureScript
                         // Remove loot flag and cast empower
                         m_creature->RemoveFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
                         DoScriptText(SAY_SACROLASH_EMPOWER, pSacrolash);
-                        pSacrolash->InterruptNonMeleeSpells(true);
+                        pSacrolash->Casting().InterruptNonMeleeSpells(true);
                         pSacrolash->CastSpell(pSacrolash, SPELL_EMPOWER, false);
                     }
                 }
@@ -427,7 +428,7 @@ struct boss_sacrolash : public CreatureScript
                         // Remove loot flag and cast empower
                         m_creature->RemoveFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
                         DoScriptText(SAY_ALYTHESS_EMPOWER, pAlythess);
-                        pAlythess->InterruptNonMeleeSpells(true);
+                        pAlythess->Casting().InterruptNonMeleeSpells(true);
                         pAlythess->CastSpell(pAlythess, SPELL_EMPOWER, false);
                     }
                 }
@@ -601,7 +602,7 @@ struct boss_sacrolash : public CreatureScript
             if (InMeleeReach(*m_creature, *m_creature->getVictim()))
             {
                 // Make sure our attack is ready and we aren't currently casting
-                if (m_creature->Combat().isAttackReady() && !m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Combat().isAttackReady() && !m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     DoCastSpellIfCan(m_creature->getVictim(), SPELL_DARK_STRIKE);
 

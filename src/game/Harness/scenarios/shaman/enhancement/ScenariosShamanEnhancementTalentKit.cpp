@@ -729,7 +729,7 @@ namespace Harness
             void ShockAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kEarthShock, true);
+                p.Casting().RemoveSpellCooldown(kEarthShock, true);
                 reads["costEngine"] = CostEngineOf(p, kEarthShock);
                 reads["costRule"] = CostRuleOf(p, kEarthShock);
                 reads["wisdom"] = WisdomOff(p);
@@ -781,7 +781,7 @@ namespace Harness
             {
                 p.Auras().RemoveAurasDueToSpell(kLightningShield);
                 p.Auras().RemoveAurasDueToSpell(kEarthShield);
-                p.RemoveSpellCooldown(kEarthShield, true);
+                p.Casting().RemoveSpellCooldown(kEarthShield, true);
                 SpellEntry const* shield = sSpellStore.LookupEntry(kEarthShield);
                 ScaledBand const ends = ScaledOf(p, kEarthShield, EFFECT_INDEX_0);
                 int32 const power = p.Combat().SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_NATURE);
@@ -814,8 +814,8 @@ namespace Harness
             /// The Camel strikes him once (his health made half first, so that a heal is not all overheal; the shields' own cooldowns taken off him).
             void SwingAtHim(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(kLightningShieldOrb, true);
-                p.RemoveSpellCooldown(kEarthShieldHeal, true);
+                p.Casting().RemoveSpellCooldown(kLightningShieldOrb, true);
+                p.Casting().RemoveSpellCooldown(kEarthShieldHeal, true);
                 p.SetHealth(p.GetMaxHealth() / 2);
                 camel.Combat().AttackerStateUpdate(&p);
                 reads["charges"] = ChargesOf(&p, k < kEarth ? kLightningShield : kEarthShield);
@@ -831,7 +831,7 @@ namespace Harness
                 reads["heldBefore"] = Holds(&p, kDevastationAura);
                 SetCrit(p, true);
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kLightningBolt, true);
+                p.Casting().RemoveSpellCooldown(kLightningBolt, true);
                 reads["cast"] = int64(CastAsHandler(&p, kLightningBolt, &camel, uint8(k + 1)));
                 m_rec.Note("his melee crit " + std::to_string(reads["critBefore"]) + " thousandths of a percent, his spell crit made certain, Lightning Bolt cast: cast " + std::to_string(reads["cast"]));
             }
@@ -891,7 +891,7 @@ namespace Harness
                 reads["time"] = CastTimeOf(p, kGhostWolf);
                 reads["speedOut"] = int64(std::lround(p.GetSpeed(MOVE_RUN) * 1000.0f));
                 reads["formOut"] = int64(p.GetShapeshiftForm());
-                p.RemoveSpellCooldown(kGhostWolf, true);
+                p.Casting().RemoveSpellCooldown(kGhostWolf, true);
                 reads["cast"] = int64(CastAsHandler(&p, kGhostWolf, &p, uint8(k + 1)));
                 m_rec.Note("Ghost Wolf's casting time to come " + std::to_string(reads["time"]) + " ms, his run speed " + std::to_string(reads["speedOut"]) + " thousandths of a yard a second out of the form; cast " +
                            std::to_string(reads["cast"]));
@@ -1009,8 +1009,8 @@ namespace Harness
                 reads["want"] = int64(float(plain) * float(reads["mod"]) / 1000.0f);
                 for (uint32 swing = 0; swing < kWindfurySwings; ++swing)
                 {
-                    p.RemoveSpellCooldown(kWindfuryAttack, true);
-                    p.RemoveSpellCooldown(33750, true);
+                    p.Casting().RemoveSpellCooldown(kWindfuryAttack, true);
+                    p.Casting().RemoveSpellCooldown(33750, true);
                     camel.SetHealth(camel.GetMaxHealth());
                     p.Combat().AttackerStateUpdate(&camel);
                 }

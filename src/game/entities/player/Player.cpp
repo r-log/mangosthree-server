@@ -947,7 +947,7 @@ void Player::Update(uint32 update_diff, uint32 p_time)
         Combat().UpdateMeleeAttackingState();
 
         Unit* pVictim = getVictim();
-        if (pVictim && !IsNonMeleeSpellCasted(false))
+        if (pVictim && !Casting().IsNonMeleeSpellCasted(false))
         {
             Player* vOwner = pVictim->GetCharmerOrOwnerPlayerOrPlayerItself();
             if (vOwner && vOwner->IsPvP() && !IsInDuelWith(vOwner))
@@ -1556,14 +1556,14 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
             }
 
             // remove all dyn objects
-            RemoveAllDynObjects();
+            Casting().RemoveAllDynObjects();
 
             // stop spellcasting
             // not attempt interrupt teleportation spell at caster teleport
             if (!(options & TELE_TO_SPELL))
-                if (IsNonMeleeSpellCasted(true))
+                if (Casting().IsNonMeleeSpellCasted(true))
                 {
-                    InterruptNonMeleeSpells(true);
+                    Casting().InterruptNonMeleeSpells(true);
                 }
 
             // remove auras before removing from map...
@@ -4675,10 +4675,10 @@ void Player::RemoveItemDependentAurasAndCasts(Item* pItem)
 
     // currently casted spells can be dependent from item
     for (uint32 i = 0; i < CURRENT_MAX_SPELL; ++i)
-        if (Spell* spell = GetCurrentSpell(CurrentSpellTypes(i)))
+        if (Spell* spell = Casting().GetCurrentSpell(CurrentSpellTypes(i)))
             if (spell->getState() != SPELL_STATE_DELAYED && !HasItemFitToSpellReqirements(spell->m_spellInfo, pItem))
             {
-                InterruptSpell(CurrentSpellTypes(i));
+                Casting().InterruptSpell(CurrentSpellTypes(i));
             }
 }
 

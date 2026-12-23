@@ -47,6 +47,7 @@
 #include "data/GameConfig.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 # npc_clintar_dw_spirit
@@ -925,7 +926,7 @@ struct boss_eranikus : public CreatureScript
                             // Eranikus is redeemed - make Tyrande kneel and stop casting
                             if (Creature* pTyrande = m_creature->GetMap()->GetCreature(m_tyrandeGuid))
                             {
-                                pTyrande->InterruptNonMeleeSpells(false);
+                                pTyrande->Casting().InterruptNonMeleeSpells(false);
                                 pTyrande->SetStandState(UNIT_STAND_STATE_KNEEL);
                                 DoScriptText(EMOTE_TYRANDE_KNEEL, pTyrande);
                             }

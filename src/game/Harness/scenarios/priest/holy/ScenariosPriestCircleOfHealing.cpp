@@ -171,7 +171,7 @@ namespace Harness
                 }
                 else if (k == kGlyphStep)
                 {
-                    p->RemoveSpellCooldown(kCircleOfHealing);
+                    p->Casting().RemoveSpellCooldown(kCircleOfHealing);
                     PutAura(p, kGlyph, p);
                     Aura const* glyph = p->Auras().GetDummyAura(kGlyph);
                     reads["glyph"] = glyph ? int64(glyph->GetModifier()->m_amount) : 0;

@@ -157,7 +157,7 @@ namespace Harness
                         PutAura(p, kGlyph);
                         m_rec.Note("his " + U(kGlyph) + " put on him by call: " + HolderOf(p, kGlyph) + ", amount " + std::to_string(AmountOf(p, kGlyph, EFFECT_INDEX_0)));
                     }
-                    p->RemoveSpellCooldown(kRecall, true);
+                    p->Casting().RemoveSpellCooldown(kRecall, true);
                     reads["standing"] = Standing(*p);
                     reads["cast"] = int64(CastAsHandler(p, kRecall, p, uint8(k + 1)));
                     reads["left"] = Standing(*p);
@@ -169,7 +169,7 @@ namespace Harness
                 uint32 const spell = kTotemSpells[slot];
                 SpellEntry const* info = sSpellStore.LookupEntry(spell);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 reads["base"] = info ? int64(Spell::CalculatePowerCost(info, p)) : -1;
                 int64 const before = int64(p->GetPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(p, spell, p, uint8(k + 1)));

@@ -39,6 +39,7 @@
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -193,7 +194,7 @@ namespace
                     }
                 }
                 m_fireBlastMs = m_fireBlastMs > int32(diff) ? m_fireBlastMs - int32(diff) : 0;
-                if (m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     Unit* castTarget = CastTarget();
                     if (!Mage::ImageStopsCast(castTarget != NULL,
@@ -201,7 +202,7 @@ namespace
                     {
                         return;
                     }
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                 }
                 Map* map = m_creature->FindMap();
                 Unit* selection = map ? map->GetUnit(owner->GetSelectionGuid()) : NULL;
@@ -258,7 +259,7 @@ namespace
             /// when it casts nothing, or at no unit its map holds.
             Unit* CastTarget() const
             {
-                Spell const* cast = m_creature->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = m_creature->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 Map* map = m_creature->FindMap();
                 ObjectGuid const target = cast ? cast->m_targets.getUnitTargetGuid() : ObjectGuid();
                 return map && !target.IsEmpty() ? map->GetUnit(target) : NULL;

@@ -151,7 +151,7 @@ namespace Harness
                 {
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                     p->SetHealth(p->GetMaxHealth() / 2);
-                    p->RemoveSpellCooldown(kHaunt, true);
+                    p->Casting().RemoveSpellCooldown(kHaunt, true);
                     reads["cast"] = int64(CastAsHandler(p, kHaunt, camel, uint8(k + 1)));
                     m_rec.Note("his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) + " set to half by call, his mana full, his cooldown of " +
                                U(kHaunt) + " taken off; he casts Haunt at the Camel: cast " + U(uint32(reads["cast"])) + "; the Camel's health " +
@@ -335,7 +335,7 @@ namespace Harness
                 if (k == kWith)
                 {
                     camel->Auras().RemoveAurasDueToSpell(kHaunt);
-                    p->RemoveSpellCooldown(kHaunt, true);
+                    p->Casting().RemoveSpellCooldown(kHaunt, true);
                     PutAura(p, kGlyph, p);
                     m_rec.Note("Haunt taken off the Camel, its cooldown taken off him; Glyph of Haunt (" + U(kGlyph) + ") put on him by call: " + HolderOf(p, kGlyph));
                 }
@@ -436,7 +436,7 @@ namespace Harness
                 if (k == 1)
                 {
                     camel->Auras().RemoveAurasDueToSpell(kHaunt);
-                    p->RemoveSpellCooldown(kHaunt, true);
+                    p->Casting().RemoveSpellCooldown(kHaunt, true);
                     p->ApplySpellPowerBonus(kMoreSpellPower, true);
                     m_rec.Note("Haunt taken off the Camel, its cooldown off him; " + std::to_string(kMoreSpellPower) + " spell power put on him by call");
                 }

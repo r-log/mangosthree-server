@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "halls_of_lightning.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -203,7 +204,7 @@ struct boss_bjarngrim : public CreatureScript
             if (m_uiChangeStanceTimer < uiDiff)
             {
                 // wait for current spell to finish before change stance
-                if (m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     return;
                 }

@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -212,7 +213,7 @@ struct boss_svala : public CreatureScript
             {
                 if (pArthas)
                 {
-                    pArthas->InterruptNonMeleeSpells(true);
+                    pArthas->Casting().InterruptNonMeleeSpells(true);
                 }
 
                 m_creature->Auras().RemoveAurasDueToSpell(SPELL_TRANSFORMING_FLOATING);

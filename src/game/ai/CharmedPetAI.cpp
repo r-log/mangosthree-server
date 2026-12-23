@@ -31,6 +31,7 @@
 #include "data/CreatureRecords.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 CharmedPetAI::CharmedPetAI(Creature* creature) : CreatureAI(creature), m_inCombat(false)
 {
@@ -116,7 +117,7 @@ void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
         return;
     }
 
-    if (m_creature->IsNonMeleeSpellCasted(false))
+    if (m_creature->Casting().IsNonMeleeSpellCasted(false))
     {
         return;
     }

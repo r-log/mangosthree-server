@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>
@@ -139,7 +140,7 @@ namespace Harness
                     // the second cast, in Defensive Stance: held in combat, 50 rage and a plain hit in the cast's own
                     // act, his cooldown taken off by call
                     Arm(*p, *camel);
-                    p->RemoveSpellCooldown(kThrowdown, true);
+                    p->Casting().RemoveSpellCooldown(kThrowdown, true);
                     // the global cooldown his first cast started 600 ms ago (1500 ms) taken off too: the cast check
                     // answers it (NOT_READY) before the stance
                     p->GetGlobalCooldownMgr().CancelGlobalCooldown(sSpellStore.LookupEntry(kThrowdown));
@@ -152,12 +153,12 @@ namespace Harness
                     // cast's own act (a cast regenerates first, and out of combat rage decays before its cost is
                     // taken), his cooldown taken off by call; then the rage it spent and the cooldown it stored
                     Arm(*p, *camel);
-                    p->RemoveSpellCooldown(kThrowdown, true);
+                    p->Casting().RemoveSpellCooldown(kThrowdown, true);
                     m_before = time(NULL);
                     reads["cast"] = int64(CastAsHandler(p, kThrowdown, camel, uint8(k + 1)));
                     time_t const after = time(NULL);
                     reads["spent"] = int64(kRageBefore) - int64(p->GetPower(POWER_RAGE));
-                    auto const& stored = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                    auto const& stored = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                     auto const entry = stored.find(kThrowdown);
                     int64 cooldown = -1;
                     if (entry != stored.end())

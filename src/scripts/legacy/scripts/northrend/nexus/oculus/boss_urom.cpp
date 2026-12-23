@@ -35,6 +35,7 @@ EndScriptData */
 #include "oculus.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 #include <random>
 
 enum
@@ -167,7 +168,7 @@ struct boss_urom : public CreatureScript
                 // Summon the trash mobs pack
                 m_bIsTeleporting = true;
                 m_attackTarget = pWho->GetObjectGuid();
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
                 DoSpawnTrashPack();
 
                 // teleport to next platform and spawn adds
@@ -197,7 +198,7 @@ struct boss_urom : public CreatureScript
             else if (m_bIsPlatformPhase)
             {
                 DoScriptText(SAY_AGGRO, m_creature);
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
                 m_bIsPlatformPhase = false;
 
                 ScriptedAI::AttackStart(pWho);

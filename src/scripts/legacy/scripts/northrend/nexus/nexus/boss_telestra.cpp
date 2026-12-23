@@ -35,6 +35,7 @@ EndScriptData */
 #include "nexus.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -238,7 +239,7 @@ struct boss_telestra : public CreatureScript
                 case PHASE_1:
                 case PHASE_3:
                 case PHASE_4:
-                    if (!m_creature->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+                    if (!m_creature->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL))
                     {
                         if (m_uiFirebombTimer < uiDiff)
                         {

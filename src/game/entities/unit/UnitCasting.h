@@ -51,9 +51,8 @@ class UnitCasting
         /**
          * The first step of the owner's spell update: carries on the auto-repeat spell and lets go of the
          * slots whose spell has finished.
-         * @param time the elapsed update time in milliseconds, which this step does not read
          */
-        void UpdateCurrentSpells(uint32 time);
+        void UpdateCurrentSpells();
         /**
          * The last step of the owner's spell update: deletes the game objects the unit owns that no longer
          * stand in the world.
@@ -147,7 +146,17 @@ class UnitCasting
         bool CheckAndIncreaseCastCounter();
         void DecreaseCastCounter() { if (m_castCounter) --m_castCounter; }
 
-        ObjectGuid m_ObjectSlotGuid[MAX_OBJECT_SLOT];
+        /**
+         * The game object the unit summoned into one of its object slots.
+         * @param slot the slot, below MAX_OBJECT_SLOT
+         * @return The object's guid, empty when the slot is free
+         */
+        ObjectGuid GetObjectSlotGuid(uint8 slot) const { return m_ObjectSlotGuid[slot]; }
+        /**
+         * Fills an object slot; an empty guid frees it.
+         * @param slot the slot, below MAX_OBJECT_SLOT
+         */
+        void SetObjectSlotGuid(uint8 slot, ObjectGuid guid) { m_ObjectSlotGuid[slot] = guid; }
 
         DynamicObject* GetDynObject(uint32 spellId, SpellEffectIndex effIndex);
         DynamicObject* GetDynObject(uint32 spellId);
@@ -171,6 +180,8 @@ class UnitCasting
         Unit& m_owner;
 
         std::unique_ptr<SpellCooldownMgr> m_spellCooldownMgr;
+
+        ObjectGuid m_ObjectSlotGuid[MAX_OBJECT_SLOT];
 
         GuidList m_dynObjGUIDs;
 

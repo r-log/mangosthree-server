@@ -38,6 +38,7 @@
 #include "legacy/base/escort_ai.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -394,7 +395,7 @@ struct npc_disciple_of_naralex : public CreatureScript
                                         pNaralex->SetStandState(UNIT_STAND_STATE_SIT);
                                         DoScriptText(SAY_NARALEX_AWAKE, pNaralex);
                                     }
-                                    m_creature->InterruptNonMeleeSpells(false, SPELL_AWAKENING);
+                                    m_creature->Casting().InterruptNonMeleeSpells(false, SPELL_AWAKENING);
                                     m_creature->Auras().RemoveAurasDueToSpell(SPELL_AWAKENING);
                                     m_pInstance->SetData(TYPE_DISCIPLE, DONE);
                                     ++m_uiSubeventPhase;

@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "blackrock_spire.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -779,7 +780,7 @@ struct is_blackrock_spire : public InstanceScript
                     {
                         if (pCreature->IsAlive())
                         {
-                            pCreature->InterruptNonMeleeSpells(false);
+                            pCreature->Casting().InterruptNonMeleeSpells(false);
                             pCreature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE);
                         }
                     }

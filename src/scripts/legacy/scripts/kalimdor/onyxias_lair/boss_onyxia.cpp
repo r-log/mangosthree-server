@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "onyxias_lair.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -547,7 +548,7 @@ struct boss_onyxia : public CreatureScript
 
                     if (m_uiSummonGuardTimer < uiDiff)
                     {
-                        if (!m_creature->IsNonMeleeSpellCasted(false))
+                        if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                         {
                             m_creature->CastSpell(afSpawnLocations[2][0], afSpawnLocations[2][1], afSpawnLocations[2][2], SPELL_SUMMON_LAIR_GUARD, true);
                             m_uiSummonGuardTimer = 30000;

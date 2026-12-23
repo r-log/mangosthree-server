@@ -203,7 +203,7 @@ namespace Harness
                         m_rec.Note("after the Greater Heal: " + U(kInnerFocus) + "'s cooldown " +
                                    StateName(reads["cooldown"]) + moved + "; its cooldown taken off him by call, " +
                                    "and he casts " + U(kInnerFocus) + " at himself again");
-                        p->RemoveSpellCooldown(kInnerFocus, true);
+                        p->Casting().RemoveSpellCooldown(kInnerFocus, true);
                         CastAsHandler(p, kInnerFocus, p, uint8(k + 1));
                         break;
                     }
@@ -360,7 +360,7 @@ namespace Harness
             /// left time -1 when it holds none.
             static std::pair<time_t, time_t> Left(Player* p)
             {
-                SpellCooldowns const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kInnerFocus);
                 if (itr == cooldowns.end())
                 {
@@ -420,7 +420,7 @@ namespace Harness
                 m_rec.Note("his health " + U(p->GetHealth()) + " of " + U(p->GetMaxHealth()) + ", mana " +
                            U(p->GetPower(POWER_MANA)) + "; he casts " + U(spell) + " at himself");
                 CastAsHandler(p, spell, p, uint8(k + 1));
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 const int64 cost = cast && cast->m_spellInfo->ID == spell ? int64(cast->GetPowerCost()) : -1;
                 m_rec.Note("his cast of " + U(spell) + " takes " + std::to_string(cost) + " mana (-1 for no cast)");
                 return cost;

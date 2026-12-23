@@ -195,9 +195,9 @@ namespace Harness
                 ReadBolt(reads, "", p);
                 if (k == kInterruptStep)
                 {
-                    p->InterruptNonMeleeSpells(false);
+                    p->Casting().InterruptNonMeleeSpells(false);
                     ReadLockout(reads, "after.", p);
-                    reads["after.slot"] = p->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0;
+                    reads["after.slot"] = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0;
                     m_rec.Note("his cast interrupted: his cast slot " +
                                std::string(reads["after.slot"] ? "casting" : "empty") + "; " +
                                LockoutText(reads, "after."));
@@ -350,7 +350,7 @@ namespace Harness
         void ReadBolt(std::map<std::string, int64>& reads, std::string const& at, Player* p)
         {
             SpellEntry const* bolt = sSpellStore.LookupEntry(kFrostbolt);
-            Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
             reads[at + "gcd"] = bolt ? int64(p->GetGlobalCooldownMgr().GetGlobalCooldown(bolt)) : -1;
             reads[at + "castTime"] = cast ? int64(cast->GetCastTime()) : -1;
             ReadLockout(reads, at, p);

@@ -31,6 +31,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstdio>
 
@@ -49,7 +50,7 @@ namespace
     /// A current-spell slot as "<spell> state=<SpellState>", or "none".
     std::string SlotValue(Unit* unit, uint32 slot)
     {
-        Spell* spell = unit->GetCurrentSpell(slot);
+        Spell* spell = unit->Casting().GetCurrentSpell(slot);
         if (!spell)
         {
             return "none";
@@ -137,7 +138,7 @@ namespace Harness
         if (Player* player = unit->ToPlayer())
         {
             std::set<uint32> keys;
-            auto const& cooldowns = player->GetSpellCooldownMgr().GetSpellCooldownMap();
+            auto const& cooldowns = player->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
             for (auto c = cooldowns.begin(); c != cooldowns.end(); ++c)
             {
                 keys.insert(c->first);
@@ -199,8 +200,8 @@ namespace Harness
         {
             return std::string(role) + "=gone";
         }
-        Spell* generic = unit->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        Spell* channeled = unit->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        Spell* generic = unit->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Spell* channeled = unit->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL);
         return std::string(role) + "=h" + U(unit->GetHealth()) + " p" + U(unit->GetPower(unit->GetPowerType())) +
                " c" + (unit->IsInCombat() ? "1" : "0") +
                " s" + U(generic ? generic->m_spellInfo->ID : 0) + "/" + U(channeled ? channeled->m_spellInfo->ID : 0) +

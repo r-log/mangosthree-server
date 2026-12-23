@@ -270,7 +270,7 @@ namespace Harness
                 for (uint32 cast = 0; cast < kNovas; ++cast)
                 {
                     target->Auras().RemoveAurasDueToSpell(kFrostNova);
-                    p->RemoveSpellCooldown(kFrostNova, true);
+                    p->Casting().RemoveSpellCooldown(kFrostNova, true);
                     p->CastSpell(target, kFrostNova, true);
                     SpellAuraHolder* root = target->Auras().GetSpellAuraHolder(kFrostNova, p->GetObjectGuid());
                     const bool stands = root && !root->IsDeleted();

@@ -244,8 +244,8 @@ namespace Harness
             /// and his rage at 0, as the cast handler makes it; what it answered kept.
             void Shout(Player& p, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(kBattleShout, true);
-                p.RemoveSpellCategoryCooldown(kShoutCategory, true);
+                p.Casting().RemoveSpellCooldown(kBattleShout, true);
+                p.Casting().RemoveSpellCategoryCooldown(kShoutCategory, true);
                 SetRage(p, 0);
                 reads["cast"] = int64(CastAsHandler(&p, kBattleShout, &p, uint8(k + 1)));
                 reads["shoutHeld"] = Holds(&p, kBattleShout);

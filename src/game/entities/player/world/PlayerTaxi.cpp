@@ -51,6 +51,7 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cmath>
 #include <limits>
@@ -332,7 +333,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
         }
 
         // not let cheating with start flight in time of logout process || if casting not finished || while in combat || if not use Spell's with EffectSendTaxi
-        if (IsNonMeleeSpellCasted(false))
+        if (Casting().IsNonMeleeSpellCasted(false))
         {
             GetSession()->SendActivateTaxiReply(ERR_TAXIPLAYERBUSY);
             return false;
@@ -348,18 +349,18 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
             Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT);
         }
 
-        if (Spell* spell = GetCurrentSpell(CURRENT_GENERIC_SPELL))
+        if (Spell* spell = Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL))
             if (spell->m_spellInfo->ID != spellid)
             {
-                InterruptSpell(CURRENT_GENERIC_SPELL, false);
+                Casting().InterruptSpell(CURRENT_GENERIC_SPELL, false);
             }
 
-        InterruptSpell(CURRENT_AUTOREPEAT_SPELL, false);
+        Casting().InterruptSpell(CURRENT_AUTOREPEAT_SPELL, false);
 
-        if (Spell* spell = GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        if (Spell* spell = Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL))
             if (spell->m_spellInfo->ID != spellid)
             {
-                InterruptSpell(CURRENT_CHANNELED_SPELL, true);
+                Casting().InterruptSpell(CURRENT_CHANNELED_SPELL, true);
             }
     }
 

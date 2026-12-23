@@ -79,6 +79,7 @@
 #include "data/CreatureEquipmentStore.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.
@@ -3223,7 +3224,7 @@ void Creature::ClearTemporaryFaction()
 void Creature::SendAreaSpiritHealerQueryOpcode(Player* pl)
 {
     uint32 next_resurrect = 0;
-    if (Spell* pcurSpell = GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+    if (Spell* pcurSpell = Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL))
     {
         next_resurrect = pcurSpell->GetCastedTime();
     }

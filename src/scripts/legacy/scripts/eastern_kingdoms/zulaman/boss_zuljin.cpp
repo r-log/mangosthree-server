@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "zulaman.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -382,7 +383,7 @@ struct boss_zuljin : public CreatureScript
                     // drain spirit
                     if (Creature* pSpirit = m_pInstance->GetSingleCreatureFromStorage(aZuljinPhases[m_uiPhase].uiSpiritId))
                     {
-                        pSpirit->InterruptNonMeleeSpells(false);
+                        pSpirit->Casting().InterruptNonMeleeSpells(false);
                         pSpirit->CastSpell(m_creature, SPELL_SPIRIT_DRAINED, false);
                         pSpirit->SetStandState(UNIT_STAND_STATE_DEAD);
                     }

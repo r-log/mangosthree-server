@@ -29,6 +29,7 @@
 #include "entities/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "combat/ArmorReduction.h"
 #include "combat/Block.h"
 #include "combat/DeathPrevention.h"
@@ -667,7 +668,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
         SpellAuraHolder* holder = preventing->GetHolder();
 
         const time_t now = time(NULL);
-        const bool locked = row->lockoutSeconds && m_owner.m_spellCooldownMgr->HasSpellCooldown(row->followUpSpell, now);
+        const bool locked = row->lockoutSeconds && m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(row->followUpSpell, now);
         if (!locked && (row->chanceEffect < 0 || roll_chance_i(DeathPreventionAmount(holder, row->chanceEffect, 100))))
         {
             const int32 percent = DeathPreventionAmount(holder, row->percentEffect, int32(row->percent));
@@ -701,7 +702,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
             }
             if (row->lockoutSeconds)
             {
-                m_owner.m_spellCooldownMgr->AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
+                m_owner.Casting().GetSpellCooldownMgr().AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
             }
         }
     }
@@ -1542,13 +1543,13 @@ uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* c
                         continue;
                     }
 
-                    if (Spell* spell = pVictim->GetCurrentSpell(CurrentSpellTypes(i)))
+                    if (Spell* spell = pVictim->Casting().GetCurrentSpell(CurrentSpellTypes(i)))
                     {
                         if (spell->getState() == SPELL_STATE_PREPARING)
                         {
                             if (spell->m_spellInfo->GetInterruptFlags() & SPELL_INTERRUPT_FLAG_ABORT_ON_DMG)
                             {
-                                pVictim->InterruptSpell(CurrentSpellTypes(i));
+                                pVictim->Casting().InterruptSpell(CurrentSpellTypes(i));
                             }
                             else
                             {
@@ -1559,7 +1560,7 @@ uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* c
                 }
             }
 
-            if (Spell* spell = pVictim->m_currentSpells[CURRENT_CHANNELED_SPELL])
+            if (Spell* spell = pVictim->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL))
             {
                 if (spell->getState() == SPELL_STATE_CASTING)
                 {
@@ -1574,14 +1575,14 @@ uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* c
                     else if ((channelInterruptFlags & (CHANNEL_FLAG_DAMAGE | CHANNEL_FLAG_DAMAGE2)))
                     {
                         DETAIL_LOG("Spell %u canceled at damage!", spell->m_spellInfo->ID);
-                        pVictim->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                        pVictim->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                     }
                 }
                 else if (spell->getState() == SPELL_STATE_DELAYED)
                     // break channeled spell in delayed state on damage
                 {
                     DETAIL_LOG("Spell %u canceled at damage!", spell->m_spellInfo->ID);
-                    pVictim->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                    pVictim->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                 }
             }
         }
@@ -1651,10 +1652,10 @@ void UnitCombat::JustKilledCreature(Creature* victim, Player* responsiblePlayer)
         Unit* creator = m_owner.GetMap()->GetUnit(victim->GetCreatorGuid());
         if (creator && creator->GetCharmGuid() == victim->GetObjectGuid())
         {
-            Spell* channeledSpell = creator->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            Spell* channeledSpell = creator->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL);
             if (channeledSpell && channeledSpell->m_spellInfo->ID == spellInfo->ID)
             {
-                creator->InterruptNonMeleeSpells(false);
+                creator->Casting().InterruptNonMeleeSpells(false);
             }
         }
     }

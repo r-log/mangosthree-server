@@ -36,6 +36,7 @@ EndScriptData */
 #include "entities/TemporarySummon.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -359,7 +360,7 @@ struct npc_kiljaeden_controller : public CreatureScript
                     // Interrupt Velen's casting when entropius has reached the ground
                     if (Creature* pVelen = m_pInstance->GetSingleCreatureFromStorage(NPC_VELEN))
                     {
-                        pVelen->InterruptNonMeleeSpells(false);
+                        pVelen->Casting().InterruptNonMeleeSpells(false);
                     }
                 }
                 else if (pSummoned->GetEntry() == NPC_VELEN)

@@ -48,6 +48,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstddef>
 #include <list>
@@ -374,7 +375,7 @@ TEST(MageImages_TheRowsSitOnTheDummyEffectAndTargetHooksAndTheImagesHaveTheirAI)
     ai->UpdateAI(100);
     ai->UpdateAI(30000);
     CHECK(image.IsAlive());
-    CHECK(!image.IsNonMeleeSpellCasted(false));
+    CHECK(!image.Casting().IsNonMeleeSpellCasted(false));
     delete ai;
 }
 
@@ -395,7 +396,7 @@ TEST(MageImages_MirrorImagesScriptEndsItsEffectsAndCloneMeEndsOnlyAtTheMagesImag
     DummyEffectContext threat(caster, &caster, NULL, NULL, SpellRow(row, 55342), EFFECT_INDEX_0, value, ObjectGuid(),
                               NULL, word);
     CHECK(registry.Dispatch<DummyEffectHook>(55342, threat).IsReturn());
-    CHECK(!caster.IsNonMeleeSpellCasted(false));
+    CHECK(!caster.Casting().IsNonMeleeSpellCasted(false));
 
     // Clone Me!'s auras and an effect at a unit that is no image go on to their handler.
     DummyEffectContext look(caster, &image, NULL, NULL, SpellRow(row, 45204), EFFECT_INDEX_0, value, ObjectGuid(),
@@ -445,7 +446,7 @@ TEST(MageImages_CloneMeGivesTheMagesImageHisWeaponsAndNothingComesBackAtHim)
     CHECK_EQ(image.GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + 0), uint32(71086));
     CHECK_EQ(image.GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + 1), uint32(71154));
     CHECK_EQ(image.GetUInt32Value(UNIT_VIRTUAL_ITEM_SLOT_ID + 2), uint32(71153));
-    CHECK(!image.IsNonMeleeSpellCasted(false));
+    CHECK(!image.Casting().IsNonMeleeSpellCasted(false));
     CHECK(!mage.Auras().HasAura(45205));
     CHECK(!mage.Auras().HasAura(45206));
 

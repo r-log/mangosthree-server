@@ -207,7 +207,7 @@ namespace Harness
             /// Whether the Camel is casting `spell` now.
             static bool Casting(Creature* camel, uint32 spell)
             {
-                Spell const* cast = camel->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return cast && cast->m_spellInfo->ID == spell;
             }
 

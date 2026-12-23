@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "temple_of_ahnqiraj.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -256,7 +257,7 @@ struct boss_ouro : public CreatureScript
                 // Spam Boulder spell when enraged and not tanked
                 else if (m_bEnraged)
                 {
-                    if (!m_creature->IsNonMeleeSpellCasted(false))
+                    if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                     {
                         if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
                         {

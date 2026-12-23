@@ -34,6 +34,7 @@
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <map>
 
@@ -132,7 +133,7 @@ void TotemAI::UpdateAI(const uint32 /*diff*/)
         return;
     }
 
-    if (!m_creature->IsAlive() || m_creature->IsNonMeleeSpellCasted(false))
+    if (!m_creature->IsAlive() || m_creature->Casting().IsNonMeleeSpellCasted(false))
     {
         return;
     }

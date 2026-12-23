@@ -272,7 +272,7 @@ namespace Harness
                 {
                     if (k == kLastBreakStep)
                     {
-                        p->RemoveSpellCooldown(kRaptureEnergize);
+                        p->Casting().RemoveSpellCooldown(kRaptureEnergize);
                         m_rec.Note("his cooldown of " + U(kRaptureEnergize) + " taken off by call, for the 12 s of "
                                    "time(NULL) the stepped world does not move; stored keys [" + CooldownKeys(p) + "]");
                     }

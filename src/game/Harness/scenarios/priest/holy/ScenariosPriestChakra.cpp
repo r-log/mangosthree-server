@@ -381,7 +381,7 @@ namespace Harness
             {
                 if (clear)
                 {
-                    p->RemoveSpellCooldown(kChakra, true);
+                    p->Casting().RemoveSpellCooldown(kChakra, true);
                     m_rec.Note("his cooldown of " + U(kChakra) + " taken off by call, for the time(NULL) the stepped " +
                                "world does not move; stored keys [" + CooldownKeys(p) + "]");
                 }

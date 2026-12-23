@@ -192,10 +192,10 @@ namespace Harness
                 }
                 HalveHealth(friendPlayer);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kCleanseSpirit, true);
+                p->Casting().RemoveSpellCooldown(kCleanseSpirit, true);
                 if (k != kStepB)
                 {
-                    p->RemoveSpellCooldown(kHeal, true);
+                    p->Casting().RemoveSpellCooldown(kHeal, true);
                 }
                 SetCrit(*p, false);
                 // what the heal is reckoned from, read in the act that heals

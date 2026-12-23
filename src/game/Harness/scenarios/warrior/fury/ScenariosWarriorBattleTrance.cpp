@@ -150,7 +150,7 @@ namespace Harness
                 DropForced();
                 DropForcedProcs();
                 uint32 const spell = k == 0 ? kMortalStrike : kHeroicStrike;
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 if (k == 2)
                 {
                     p->Auras().RemoveAurasDueToSpell(kBuff);

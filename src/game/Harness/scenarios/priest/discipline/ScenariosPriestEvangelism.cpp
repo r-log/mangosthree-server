@@ -782,7 +782,7 @@ namespace Harness
                 seen.reads["bonus1"] = second ? int64(second->GetModifier()->m_amount) : -1;
                 seen.reads["bonusMs"] = bonus ? int64(bonus->GetAuraMaxDuration()) : -1;
                 seen.reads["healing"] = p->Auras().HasAura(kHealingBonus) ? 1 : 0;
-                SpellCooldowns const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kArchangel);
                 const int64 left = itr == cooldowns.end() ? 0 : int64(itr->second.end) - int64(time(NULL));
                 seen.reads["cooldown"] = left >= kLeastSeconds && left <= kMostSeconds ? 1 : 0;
@@ -799,7 +799,7 @@ namespace Harness
             void ClearTheCooldown(Seen& seen, Player* p)
             {
                 seen.reads["cdBefore"] = p->HasSpellCooldown(kArchangel) ? 1 : 0;
-                p->RemoveSpellCooldown(kArchangel, true);
+                p->Casting().RemoveSpellCooldown(kArchangel, true);
                 seen.reads["cdAfter"] = p->HasSpellCooldown(kArchangel) ? 1 : 0;
                 m_rec.Note("his cooldown of " + U(kArchangel) + (seen.reads["cdBefore"] ? " was on" : " was not on") +
                            ", taken off by call: " + (seen.reads["cdAfter"] ? "still on" : "gone"));

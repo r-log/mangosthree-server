@@ -62,6 +62,7 @@
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "Harness/scenarios/mage/MageScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <algorithm>
 #include <cmath>
@@ -469,7 +470,7 @@ namespace Harness
         /// in the proc store, so this is a note and the first-call read, never the cooldown's judgement).
         static bool HasCooldownKey(Player* p, uint32 spellId)
         {
-            auto const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+            auto const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
             return cooldowns.find(spellId) != cooldowns.end();
         }
 
@@ -535,7 +536,7 @@ namespace Harness
                            " damage each: first " + U(kClearcasting) + " after call " + Num(first) + "; his cooldown keys [" +
                            CooldownKeys(p) + "]");
                 p->Auras().RemoveAurasDueToSpell(kClearcasting);
-                p->RemoveSpellCooldown(kClearcasting, false);
+                p->Casting().RemoveSpellCooldown(kClearcasting, false);
                 m_rec.Note(U(kClearcasting) + " and its cooldown taken off him: " + HolderOf(p, kClearcasting) + "; keys [" + CooldownKeys(p) + "]");
             }
             else if (k == kMageStep)
@@ -558,7 +559,7 @@ namespace Harness
                            " (0 for never); " + U(kClearcasting) + " " + HolderOf(p, kClearcasting));
                 const bool held = p->Auras().HasAura(kConcentration);
                 p->Auras().RemoveAurasDueToSpell(kConcentration);
-                p->RemoveSpellCooldown(kClearcasting, false);
+                p->Casting().RemoveSpellCooldown(kClearcasting, false);
                 m_rec.Note("his " + U(kConcentration) + (held ? " taken off" : " was not on him") + "; the cooldown of " +
                            U(kClearcasting) + " taken off: keys [" + CooldownKeys(p) + "]");
                 // Clearcasting put back as the first proc left it, the aura alone and no cast, so that step 5's SPELL_GO
@@ -568,7 +569,7 @@ namespace Harness
             }
             else if (IsBlastStep(k))
             {
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 reads["cost"] = cast && cast->m_spellInfo->ID == kArcaneBlast ? int64(cast->GetPowerCost()) : kNone;
                 m_rec.Note("the Arcane Blast's own cost right after it starts: " + Num(reads["cost"]));
                 float added = 0.0f;
@@ -761,7 +762,7 @@ namespace Harness
             else if (k == kBlizzardStep)
             {
                 p->CastSpell(target->Where().X(), target->Where().Y(), target->Where().Z(), kBlizzard, true);
-                const bool channel = p->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != NULL;
+                const bool channel = p->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL) != NULL;
                 PutClearcasting(p);
                 m_rec.Note(std::string("Blizzard cast at the Camel's point, his channel ") + (channel ? "on" : "off") +
                            "; then 12536 cast at him: " + HolderOf(p, kClearcasting));

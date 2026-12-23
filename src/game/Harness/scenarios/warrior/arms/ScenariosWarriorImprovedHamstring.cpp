@@ -183,7 +183,7 @@ namespace Harness
                 if (!atRead)
                 {
                     camel->Auras().RemoveAurasDueToSpell(kRoot);
-                    p->RemoveSpellCooldown(kHamstring, true);
+                    p->Casting().RemoveSpellCooldown(kHamstring, true);
                     SetRage(*p, 1000);
                     ForceCleanHit(*p);
                     reads["held"] = Holds(camel, kHamstring);

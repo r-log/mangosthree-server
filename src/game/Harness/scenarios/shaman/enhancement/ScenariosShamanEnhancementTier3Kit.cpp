@@ -241,7 +241,7 @@ namespace Harness
                         StrikeAct(*p, *camel, k, reads);
                         break;
                     case kRageCast:
-                        p->RemoveSpellCooldown(kShamanisticRage, true);
+                        p->Casting().RemoveSpellCooldown(kShamanisticRage, true);
                         reads["cast"] = int64(CastAsHandler(p, kShamanisticRage, p, uint8(k + 1)));
                         m_rec.Note("Shamanistic Rage cast at himself: cast " + std::to_string(reads["cast"]));
                         break;
@@ -250,7 +250,7 @@ namespace Harness
                         break;
                     case kStun:
                         p->Auras().RemoveAurasDueToSpell(kShamanisticRage);
-                        p->RemoveSpellCooldown(kShamanisticRage, true);
+                        p->Casting().RemoveSpellCooldown(kShamanisticRage, true);
                         PutAura(p, kHammerOfJustice, camel);
                         reads["stunned"] = p->Auras().HasAuraType(SPELL_AURA_MOD_STUN) ? 1 : 0;
                         reads["cast"] = int64(CastAsHandler(p, kShamanisticRage, p, uint8(k + 1)));
@@ -458,7 +458,7 @@ namespace Harness
             void BandAndCast(Player& p, Creature& camel, uint32 k, uint32 spell, SpellEffectIndex eff, int64 percent, std::map<std::string, int64>& reads)
             {
                 PutPrecision(p);
-                p.RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
                 DamageBand const band = DamageBandOf(p, camel, spell, eff, SPELL_DIRECT_DAMAGE);
                 reads["lo"] = band.known ? band.low : 0;
                 reads["hi"] = band.known ? band.high : 0;
@@ -545,7 +545,7 @@ namespace Harness
                 p.Auras().RemoveAurasDueToSpell(kMaelstromRankThree);
                 m_rec.Note(std::string("Maelstrom Weapon rank 3 taken off him until the read after the Healing Surge: ") + (Holds(&p, kMaelstromRankThree) ? "still held" : "off"));
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kLightningBolt, true);
+                p.Casting().RemoveSpellCooldown(kLightningBolt, true);
                 reads["time"] = CastTimeOf(p, kLightningBolt);
                 reads["costEngine"] = CostEngineOf(p, kLightningBolt);
                 reads["costRule"] = CostRuleOf(p, kLightningBolt);
@@ -568,7 +568,7 @@ namespace Harness
                     return;
                 }
                 friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
-                p.RemoveSpellCooldown(kHealingSurge, true);
+                p.Casting().RemoveSpellCooldown(kHealingSurge, true);
                 reads["cast"] = int64(CastAsHandler(&p, kHealingSurge, friendPlayer, uint8(k + 1)));
                 m_rec.Note("the buff " + std::string(reads["goneAfterBolt"] ? "gone" : "still held") + " after the bolt; one stack put on him (" + (reads["put"] ? "held" : "not held") +
                            "), Healing Surge cast at the friend: cast " + std::to_string(reads["cast"]));
@@ -597,7 +597,7 @@ namespace Harness
                 reads["searEngineLo"] = engineSearing.known ? engineSearing.low : 0;
                 reads["searEngineHi"] = engineSearing.known ? engineSearing.high : 0;
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kLightningBolt, true);
+                p.Casting().RemoveSpellCooldown(kLightningBolt, true);
                 reads["cast"] = int64(CastAsHandler(&p, kLightningBolt, &camel, uint8(k + 1)));
                 m_rec.Note("his mastery " + std::to_string(reads["before"]) + " then " + std::to_string(reads["mastery"]) + " thousandths of a point after the passive, Enhanced Elements " +
                            std::to_string(reads["amount"]) + "; Lightning Bolt's band " + std::to_string(reads["plainLo"]) + " to " + std::to_string(reads["plainHi"]) + " then " +
@@ -609,7 +609,7 @@ namespace Harness
             void MasterySearAct(Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kSearingTotemSpell, true);
+                p.Casting().RemoveSpellCooldown(kSearingTotemSpell, true);
                 DropTotem(p, kSearingTotemSpell);
                 Totem* totem = FirstTotem(p);
                 reads["totem"] = totem && totem->GetEntry() == kSearingTotem ? 1 : 0;

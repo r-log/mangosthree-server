@@ -32,6 +32,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include <algorithm>
 
 /// 24340 to 109184, sixty spells: Meteor, Shard of the Fallen Star, Malevolent Cleave, Dive Bomb, Saber Lash,
@@ -168,7 +169,7 @@ static SpellHandlerOutcome<void> EffectTriggerSpellVanish(SpellEffectTriggerSpel
     // reset cooldown on it if needed
     if (unitTargetPlayer->HasSpellCooldown(spellId))
     {
-        ctx.unitTarget->RemoveSpellCooldown(spellId);
+        ctx.unitTarget->Casting().RemoveSpellCooldown(spellId);
     }
 
     ctx.m_caster->CastSpell(ctx.unitTarget, spellId, true);

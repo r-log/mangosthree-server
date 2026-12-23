@@ -36,6 +36,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <ctime>
 #include <vector>
@@ -82,7 +83,7 @@ TEST(MageScripts_RitualOfRefreshmentRunsOnTheDummyEffectHook)
     CHECK(registry.Dispatch<DummyEffectHook>(43987, ctx).IsReturn());
     CHECK_EQ(value, int32(0));
     CHECK_EQ(word, int32(0));
-    CHECK(caster.GetCurrentSpell(CURRENT_CHANNELED_SPELL) == NULL);
+    CHECK(caster.Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL) == NULL);
     CHECK(caster.Auras().GetSpellAuraHolderMap().empty());
 }
 
@@ -125,7 +126,7 @@ TEST(MageScripts_RitualOfRefreshmentTakesTheCooldownOffTheRankForTheLevelAlone)
         mage.SetUInt32Value(UNIT_FIELD_LEVEL, levelRank.level);
         for (uint32 rank : ranks)
         {
-            mage.GetSpellCooldownMgr().AddSpellCooldown(rank, 0, now + 300);
+            mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(rank, 0, now + 300);
         }
         int32 value = 0;
         int32 word = 0;
@@ -134,11 +135,11 @@ TEST(MageScripts_RitualOfRefreshmentTakesTheCooldownOffTheRankForTheLevelAlone)
         CHECK(registry.Dispatch<DummyEffectHook>(43987, ctx).IsReturn());
         for (uint32 rank : ranks)
         {
-            CHECK(mage.GetSpellCooldownMgr().HasSpellCooldown(rank, now) == (rank != levelRank.rank));
+            CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(rank, now) == (rank != levelRank.rank));
         }
         CHECK_EQ(value, int32(0));
         CHECK_EQ(word, int32(0));
     }
     CHECK(s_cleared.empty());
-    CHECK(mage.GetCurrentSpell(CURRENT_CHANNELED_SPELL) == NULL);
+    CHECK(mage.Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL) == NULL);
 }

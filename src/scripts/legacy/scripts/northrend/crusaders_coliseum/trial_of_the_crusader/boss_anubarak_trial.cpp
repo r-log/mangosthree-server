@@ -35,6 +35,7 @@ EndScriptData */
 #include "trial_of_the_crusader.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -657,7 +658,7 @@ struct npc_anubarak_trial_frostsphere : public CreatureScript
                 return;
             }
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_creature->SetHealth(0);
             m_creature->StopMoving();
             m_creature->Combat().ClearComboPointHolders();

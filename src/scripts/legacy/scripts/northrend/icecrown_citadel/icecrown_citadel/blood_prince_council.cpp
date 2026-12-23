@@ -35,6 +35,7 @@ EndScriptData */
 #include "icecrown_citadel.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -401,7 +402,7 @@ struct npc_dark_nucleus : public CreatureScript
             {
                 DoResetThreat();
                 m_creature->Combat().AddThreat(pDealer, 100000.0f);
-                m_creature->InterruptNonMeleeSpells(true);
+                m_creature->Casting().InterruptNonMeleeSpells(true);
             }
         }
 

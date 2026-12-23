@@ -46,6 +46,7 @@
 #include "maps/GridMap.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Updates the repeat timer for an EventAI event.
@@ -411,7 +412,7 @@ bool CreatureEventAI::ProcessEvent(CreatureEventAIHolder& pHolder, Unit* pAction
             break;
         }
         case EVENT_T_TARGET_CASTING:
-            if (!m_creature->IsInCombat() || !m_creature->getVictim() || !m_creature->getVictim()->IsNonMeleeSpellCasted(false, false, true))
+            if (!m_creature->IsInCombat() || !m_creature->getVictim() || !m_creature->getVictim()->Casting().IsNonMeleeSpellCasted(false, false, true))
             {
                 return false;
             }
@@ -1047,7 +1048,7 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
             break;
         case ACTION_T_COMBAT_MOVEMENT:      //21
             // ignore no affect case
-            if (m_isCombatMovement == (action.combat_movement.state != 0) || m_creature->IsNonMeleeSpellCasted(false))
+            if (m_isCombatMovement == (action.combat_movement.state != 0) || m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
                 return;
             }
@@ -1806,7 +1807,7 @@ void CreatureEventAI::UpdateAI(const uint32 diff)
 
     Unit* victim = m_creature->getVictim();
     // Melee Auto-Attack
-    if (Combat && victim && !(m_creature->IsNonMeleeSpellCasted(false) || m_creature->CannotReact()))
+    if (Combat && victim && !(m_creature->Casting().IsNonMeleeSpellCasted(false) || m_creature->CannotReact()))
     {
         // Update creature dynamic movement position before doing anything else
         if (m_DynamicMovement)

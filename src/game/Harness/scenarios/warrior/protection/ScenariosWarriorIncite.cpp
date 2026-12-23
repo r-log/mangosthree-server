@@ -151,7 +151,7 @@ namespace Harness
                 {
                     p->Auras().RemoveAurasDueToSpell(kBuff);
                 }
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 SetRage(*p, 1000);
                 Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 Force(*p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);

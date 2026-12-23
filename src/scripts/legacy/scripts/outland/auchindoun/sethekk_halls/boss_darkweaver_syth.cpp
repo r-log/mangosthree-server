@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -153,9 +154,9 @@ struct boss_darkweaver_syth : public CreatureScript
         {
             DoScriptText(SAY_SUMMON, m_creature);
 
-            if (m_creature->IsNonMeleeSpellCasted(false))
+            if (m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
             }
 
             DoCastSpellIfCan(m_creature, SPELL_SUMMON_SYTH_ARCANE, CAST_TRIGGERED); // front

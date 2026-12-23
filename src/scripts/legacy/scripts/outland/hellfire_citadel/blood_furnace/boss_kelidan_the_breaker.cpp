@@ -38,6 +38,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "blood_furnace.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -171,7 +172,7 @@ struct boss_kelidan_the_breaker : public CreatureScript
                         ++m_uiKilledAdds;
                         if (m_uiKilledAdds == MAX_ADDS)
                         {
-                            m_creature->InterruptNonMeleeSpells(true);
+                            m_creature->Casting().InterruptNonMeleeSpells(true);
                             AttackStart(pInvoker);
                         }
                     }
@@ -320,7 +321,7 @@ struct mob_shadowmoon_channeler : public CreatureScript
 
         void Aggro(Unit* pWho) override
         {
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
 
             switch (urand(0, 2))
             {

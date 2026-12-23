@@ -33,6 +33,7 @@
 #include "spells/classes/mage/fire/BlastWave.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstddef>
 
@@ -131,7 +132,7 @@ TEST(MageScripts_BlastWaveRunsOnTheAfterCastHookAndCallsNothingBelowTwoEnemies)
     // Two enemies hit by a caster without Improved Flamestrike: nothing.
     AfterCastContext noTalent(caster, blastWave, 2, &aimedAt, true, 10.0f, 20.0f, 5.0f, 0);
     CHECK(body(noTalent).IsContinue());
-    CHECK(caster.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
+    CHECK(caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
 
     // With rank 2 held: none or one enemy hit, nothing; two enemies hit by a cast with neither a destination nor a
     // unit target, nothing, since the cast has no point of its own.
@@ -141,17 +142,17 @@ TEST(MageScripts_BlastWaveRunsOnTheAfterCastHookAndCallsNothingBelowTwoEnemies)
     {
         AfterCastContext few(caster, blastWave, enemies, &aimedAt, true, 10.0f, 20.0f, 5.0f, 0);
         CHECK(body(few).IsContinue());
-        CHECK(caster.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
+        CHECK(caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
     }
     AfterCastContext pointless(caster, blastWave, 2, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK(body(pointless).IsContinue());
-    CHECK(caster.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
+    CHECK(caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
 
     // A smoke case: two enemies hit with rank 2 held and a point runs the chance and the cast of 88148 at the point.
     // The test's store holds no 88148, so the cast ends at its lookup and builds nothing, and this case cannot tell
     // an attempt from none; scenario 980 pins the cast itself. The caster holds only the talent afterwards.
     AfterCastContext two(caster, blastWave, 2, &aimedAt, true, 10.0f, 20.0f, 5.0f, 0);
     CHECK(body(two).IsContinue());
-    CHECK(caster.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
+    CHECK(caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL);
     CHECK_EQ(caster.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
 }

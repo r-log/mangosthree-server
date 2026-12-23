@@ -144,7 +144,7 @@ namespace Harness
                 {
                     // the next cast of Victory Rush: a plain hit forced, its cooldown off
                     ForceCleanHit(*p);
-                    p->RemoveSpellCooldown(kVictoryRush, true);
+                    p->Casting().RemoveSpellCooldown(kVictoryRush, true);
                 }
             }
 

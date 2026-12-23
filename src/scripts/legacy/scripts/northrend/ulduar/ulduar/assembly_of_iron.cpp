@@ -35,6 +35,7 @@ EndScriptData */
 #include "ulduar.h"
 #include "maps/GridMap.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -198,7 +199,7 @@ struct boss_brundir : public CreatureScript
                 m_pInstance->SetData(TYPE_ASSEMBLY, IN_PROGRESS);
             }
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             DoCastSpellIfCan(m_creature, SPELL_BERSERK, CAST_TRIGGERED);
         }
 
@@ -546,7 +547,7 @@ struct boss_molgeim : public CreatureScript
                 m_pInstance->SetData(TYPE_ASSEMBLY, IN_PROGRESS);
             }
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             DoCastSpellIfCan(m_creature, SPELL_BERSERK, CAST_TRIGGERED);
         }
 

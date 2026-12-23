@@ -43,6 +43,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cmath>
 // If players are too far way of duel flag... then player loose the duel
@@ -106,7 +107,7 @@ void Player::DuelComplete(DuelCompleteType type)
         // Remove Duel Flag object
         if (GameObject* obj = GetMap()->GetGameObject(GetGuidValue(PLAYER_DUEL_ARBITER)))
         {
-            duel->initiator->RemoveGameObject(obj, true);
+            duel->initiator->Casting().RemoveGameObject(obj, true);
         }
 
         SetGuidValue(PLAYER_DUEL_ARBITER, ObjectGuid());
@@ -127,7 +128,7 @@ void Player::DuelComplete(DuelCompleteType type)
     // Remove Duel Flag object
     if (GameObject* obj = GetMap()->GetGameObject(GetGuidValue(PLAYER_DUEL_ARBITER)))
     {
-        duel->initiator->RemoveGameObject(obj, true);
+        duel->initiator->Casting().RemoveGameObject(obj, true);
     }
 
     /* remove auras */

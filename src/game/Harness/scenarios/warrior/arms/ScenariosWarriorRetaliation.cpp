@@ -118,7 +118,7 @@ namespace Harness
                 {
                     if (k == kCast)
                     {
-                        p->RemoveSpellCooldown(kRetaliation, true);
+                        p->Casting().RemoveSpellCooldown(kRetaliation, true);
                         reads["cast"] = int64(CastAsHandler(p, kRetaliation, p, uint8(k + 1)));
                         m_rec.Note("his Retaliation cast: spell " + U(uint32(reads["cast"])));
                     }

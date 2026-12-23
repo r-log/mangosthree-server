@@ -359,7 +359,7 @@ namespace Harness
         std::string CooldownKeys(Player* p)
         {
             std::string out;
-            auto const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+            auto const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
             for (auto c = cooldowns.begin(); c != cooldowns.end(); ++c)
             {
                 out += (out.empty() ? "" : ",") + U(c->first);

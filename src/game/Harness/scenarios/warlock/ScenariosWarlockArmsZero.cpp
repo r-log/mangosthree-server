@@ -161,7 +161,7 @@ namespace Harness
             int64 Cast(Player* p, uint32 spell, Unit* target, uint32 k)
             {
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 return int64(CastAsHandler(p, spell, target, uint8(k + 1)));
             }
 

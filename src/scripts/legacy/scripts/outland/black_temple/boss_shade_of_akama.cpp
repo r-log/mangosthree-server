@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 enum
@@ -169,7 +170,7 @@ struct npc_akama : public CreatureScript
             // When the Shade starts to attack Akama, switch to melee phase
             if (m_uiPhase == PHASE_CHANNEL && pAttacker->GetEntry() == NPC_SHADE_OF_AKAMA)
             {
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
                 AttackStart(pAttacker);
                 m_uiPhase = PHASE_COMBAT;
 

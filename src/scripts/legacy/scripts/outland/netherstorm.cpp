@@ -47,6 +47,7 @@ EndContentData */
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
 #include "maps/GridMap.h"
@@ -1705,7 +1706,7 @@ struct npc_dimensius : public CreatureScript
                 ++m_uiSpawnsDead;
                 if (m_uiSpawnsDead == 4)
                 {
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                     m_uiRainTimer = 0;
                 }
             }

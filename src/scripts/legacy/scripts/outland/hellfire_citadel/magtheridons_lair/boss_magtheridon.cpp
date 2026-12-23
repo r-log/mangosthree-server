@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "magtheridons_lair.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -388,7 +389,7 @@ struct mob_hellfire_channeler : public CreatureScript
 
         void Aggro(Unit* /*pWho*/) override
         {
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
 
             if (m_pInstance)
             {

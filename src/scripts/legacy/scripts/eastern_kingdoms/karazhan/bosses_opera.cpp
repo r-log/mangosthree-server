@@ -35,6 +35,7 @@ EndScriptData */
 #include "karazhan.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /***********************************/
 /*** OPERA WIZARD OF OZ EVENT *****/
@@ -1065,7 +1066,7 @@ struct boss_julianne : public CreatureScript
         {
             m_bIsFakingDeath = true;
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->Combat().ClearComboPointHolders();
@@ -1375,7 +1376,7 @@ struct boss_romulo : public CreatureScript
         {
             m_bIsFakingDeath = true;
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->Combat().ClearComboPointHolders();

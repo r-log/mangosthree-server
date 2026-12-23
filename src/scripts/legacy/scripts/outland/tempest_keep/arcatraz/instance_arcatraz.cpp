@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "arcatraz.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 /* Arcatraz encounters:
@@ -523,7 +524,7 @@ struct is_arcatraz : public InstanceScript
                         }
                         break;
                     case YELL_MELLICHAR_RELEASE4:
-                        pMellichar->InterruptNonMeleeSpells(false);
+                        pMellichar->Casting().InterruptNonMeleeSpells(false);
                         if (Creature* pTarget = GetSingleCreatureFromStorage(NPC_PRISON_GAMMA_POD))
                         {
                             pMellichar->SetFacingToObject(pTarget);
@@ -546,7 +547,7 @@ struct is_arcatraz : public InstanceScript
                         }
                         break;
                     case YELL_MELLICHAR_RELEASE5:
-                        pMellichar->InterruptNonMeleeSpells(false);
+                        pMellichar->Casting().InterruptNonMeleeSpells(false);
                         SetData(TYPE_WARDEN_5, IN_PROGRESS);
                         break;
                     case TYPE_WARDEN_5:

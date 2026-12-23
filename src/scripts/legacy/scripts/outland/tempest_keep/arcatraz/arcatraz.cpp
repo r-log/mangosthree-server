@@ -40,6 +40,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "arcatraz.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 /*#####
@@ -340,7 +341,7 @@ struct npc_warden_mellichar : public CreatureScript
 
         void Aggro(Unit* pWho) override
         {
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_creature->SetFacingToObject(pWho);
             m_targetPlayerGuid = pWho->GetObjectGuid();
 

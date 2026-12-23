@@ -36,6 +36,7 @@ EndScriptData */
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -291,7 +292,7 @@ struct boss_the_lurker_below : public CreatureScript
                         // Spam Waterbolt spell when not tanked
                         else
                         {
-                            if (!m_creature->IsNonMeleeSpellCasted(false))
+                            if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                             {
                                 if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
                                 {

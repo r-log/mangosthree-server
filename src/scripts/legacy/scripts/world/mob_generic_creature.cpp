@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "data/CreatureRecords.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 #define GENERIC_CREATURE_COOLDOWN   5000
@@ -115,7 +116,7 @@ struct generic_creature : public CreatureScript
             }
 
             // Return if we already cast a spell
-            if (m_creature->IsNonMeleeSpellCasted(false))
+            if (m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
                 return;
             }
@@ -215,7 +216,7 @@ struct generic_creature : public CreatureScript
                 else if (IsSelfRooted)
                 {
                     // Cancel our current spell and then allow movement agian
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                     IsSelfRooted = false;
                 }
             }

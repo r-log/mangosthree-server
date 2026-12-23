@@ -36,6 +36,7 @@
 #include "combat/ThreatManager.h"
 #include "entities/player/world/PlayerTransfer.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 // Spell summary for ScriptedAI::SelectSpell
 struct TSpellSummary
@@ -227,7 +228,7 @@ void ScriptedAI::DoStopAttack()
  */
 void ScriptedAI::DoCast(Unit* pTarget, uint32 uiSpellId, bool bTriggered)
 {
-    if (m_creature->IsNonMeleeSpellCasted(false) && !bTriggered)
+    if (m_creature->Casting().IsNonMeleeSpellCasted(false) && !bTriggered)
     {
         return;
     }
@@ -243,7 +244,7 @@ void ScriptedAI::DoCast(Unit* pTarget, uint32 uiSpellId, bool bTriggered)
  */
 void ScriptedAI::DoCastSpell(Unit* pTarget, SpellEntry const* pSpellInfo, bool bTriggered)
 {
-    if (m_creature->IsNonMeleeSpellCasted(false) && !bTriggered)
+    if (m_creature->Casting().IsNonMeleeSpellCasted(false) && !bTriggered)
     {
         return;
     }

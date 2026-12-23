@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 enum
@@ -383,7 +384,7 @@ struct boss_victor_nefarius : public CreatureScript
                     if (m_uiSpawnedAdds >= MAX_DRAKE_SUMMONS)
                     {
                         // Inturrupt any spell casting
-                        m_creature->InterruptNonMeleeSpells(false);
+                        m_creature->Casting().InterruptNonMeleeSpells(false);
 
                         // Make super invis
                         if (m_creature->GetVisibility() != VISIBILITY_OFF)

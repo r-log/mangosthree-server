@@ -49,6 +49,7 @@
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 ## npc_tyrion
@@ -994,7 +995,7 @@ struct npc_reginald_windsor : public CreatureScript
                     }
 
                     // Fake death
-                    m_creature->InterruptNonMeleeSpells(true);
+                    m_creature->Casting().InterruptNonMeleeSpells(true);
                     m_creature->SetHealth(0);
                     m_creature->StopMoving();
                     m_creature->Combat().ClearComboPointHolders();

@@ -162,7 +162,7 @@ namespace Harness
             /// taken off first (it is stored on the wall clock, which the stepped clock never runs out).
             static void CastBlessing(Player& p, uint32 blessing, Unit& target)
             {
-                p.RemoveSpellCooldown(blessing, true);
+                p.Casting().RemoveSpellCooldown(blessing, true);
                 p.CastSpell(&target, blessing, true);
             }
 

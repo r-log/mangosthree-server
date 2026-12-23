@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <map>
 #include <string>
@@ -152,7 +153,7 @@ namespace Harness
                     case kAgainStep:
                         {
                             // only 31884's cooldowns are taken off (Cast): 57318's stands, as the first cast left it
-                            auto const& stored = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                            auto const& stored = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                             reads["stored"] = stored.find(kSanctifiedWrathAura) != stored.end() ? 1 : 0;
                             reads["cast"] = Cast(k, *p, kAvengingWrath, *p);
                             ReadWrath(reads, *p);

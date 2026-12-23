@@ -94,6 +94,7 @@
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -729,7 +730,7 @@ ObjectGuid SingleEnemyTargetAura::ChannelTargetOf(Unit const& caster, uint32 cha
         return channelObject;
     }
 
-    Spell const* channel = caster.GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    Spell const* channel = caster.Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL);
     if (channel && channel->m_spellInfo->ID == channelSpellId)
     {
         if (Unit const* unitTarget = channel->m_targets.getUnitTarget())
@@ -1223,7 +1224,7 @@ void PersistentAreaAura::Update(uint32 diff)
     // or if the target moves too far from the dynamic object
     if (Unit* caster = GetCaster())
     {
-        DynamicObject* dynObj = caster->GetDynObject(GetId(), GetEffIndex());
+        DynamicObject* dynObj = caster->Casting().GetDynObject(GetId(), GetEffIndex());
         if (dynObj)
         {
             if (!InReach(*(GetTarget()), *dynObj, dynObj->GetRadius()))
@@ -2043,9 +2044,9 @@ void Aura::PeriodicTick()
                                         absorb);
             int32 new_damage = pCaster->Combat().DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, false);
 
-            if (!target->IsAlive() && pCaster->IsNonMeleeSpellCasted(false))
+            if (!target->IsAlive() && pCaster->Casting().IsNonMeleeSpellCasted(false))
                 for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
-                    if (Spell* spell = pCaster->GetCurrentSpell(CurrentSpellTypes(i)))
+                    if (Spell* spell = pCaster->Casting().GetCurrentSpell(CurrentSpellTypes(i)))
                         if (spell->m_spellInfo->ID == GetId())
                         {
                             spell->cancel();
@@ -2210,8 +2211,8 @@ void Aura::PeriodicTick()
                         pCaster->Auras().RemoveAurasDueToSpell(GetId());
 
                         // finish current generic/channeling spells, don't affect autorepeat
-                        pCaster->FinishSpell(CURRENT_GENERIC_SPELL);
-                        pCaster->FinishSpell(CURRENT_CHANNELED_SPELL);
+                        pCaster->Casting().FinishSpell(CURRENT_GENERIC_SPELL);
+                        pCaster->Casting().FinishSpell(CURRENT_CHANNELED_SPELL);
                     }
                 }
             }
@@ -2890,7 +2891,7 @@ void SpellAuraHolder::_AddSpellAuraHolder()
         if (m_spellProto->HasAttribute(SPELL_ATTR_DISABLED_WHILE_ACTIVE))
         {
             Item* castItem = m_castItemGuid ? casterPlayer->GetInventoryMgr().GetItemByGuid(m_castItemGuid) : NULL;
-            caster->AddSpellAndCategoryCooldowns(m_spellProto, castItem ? castItem->GetEntry() : 0, NULL, true);
+            caster->Casting().AddSpellAndCategoryCooldowns(m_spellProto, castItem ? castItem->GetEntry() : 0, NULL, true);
         }
     }
 
@@ -3030,7 +3031,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
     Unit* caster = GetCaster();
 
     if (caster && IsPersistent())
-        if (DynamicObject* dynObj = caster->GetDynObject(GetId()))
+        if (DynamicObject* dynObj = caster->Casting().GetDynObject(GetId()))
         {
             dynObj->RemoveAffected(m_target);
         }
@@ -3198,7 +3199,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             if (GetSpellProto()->HasAttribute(SPELL_ATTR_DISABLED_WHILE_ACTIVE))
                 // note: item based cooldowns and cooldown spell mods with charges ignored (unknown existing cases)
             {
-                caster->SendCooldownEvent(GetSpellProto());
+                caster->Casting().SendCooldownEvent(GetSpellProto());
             }
         }
     }
@@ -3869,7 +3870,7 @@ void SpellAuraHolder::Update(uint32 diff)
 
                     if (!InReach(*caster, *m_target, max_range))
                     {
-                        caster->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                        caster->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                         return;
                     }
                 }

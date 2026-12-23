@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "oculus.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 struct is_oculus : public InstanceScript
 {
@@ -128,7 +129,7 @@ struct is_oculus : public InstanceScript
                             if (Creature* pVaros = GetSingleCreatureFromStorage(NPC_VAROS))
                             {
                                 pVaros->Auras().ApplySpellImmune(0, IMMUNITY_DAMAGE, SPELL_SCHOOL_MASK_ALL, false);
-                                pVaros->InterruptNonMeleeSpells(false);
+                                pVaros->Casting().InterruptNonMeleeSpells(false);
                             }
                         }
                         break;

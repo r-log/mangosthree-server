@@ -699,7 +699,7 @@ namespace Harness
                 }
                 else if (k == kBlast)
                 {
-                    Spell* casting = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                    Spell* casting = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     seen.reads["cast"] = casting ? int64(casting->GetCastTime()) : 0;
                     m_rec.Note("his Mind Blast under way: " + (casting ? "a cast time of " + U(uint32(casting->GetCastTime())) + " ms"
                                                                        : std::string("none (instant)")));

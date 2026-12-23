@@ -39,6 +39,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstddef>
 #include <ctime>
@@ -122,26 +123,26 @@ TEST(MageScripts_ImpactClearsFireBlastsCooldownWhenItsProcTriggerEffectProcs)
     };
     mage.SetCooldownSinks(sinks);
     time_t const now = time(NULL);
-    mage.GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8);
-    CHECK(mage.GetSpellCooldownMgr().HasSpellCooldown(2136, now));
+    mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8);
+    CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(2136, now));
 
     // An effect other than the proc-trigger one goes on to its handler and leaves the cooldown.
     HolderStorage storage;
     CHECK(Proc(registry, mage, 11103, EFFECT_INDEX_1, EmptyHolder(storage), NULL, PROC_EX_NORMAL_HIT, 0).IsContinue());
-    CHECK(mage.GetSpellCooldownMgr().HasSpellCooldown(2136, now));
+    CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(2136, now));
     CHECK(s_cleared.empty());
 
     // The proc-trigger effect of either rank clears the cooldown and tells the client, then casts the effect's trigger
     // spell, the Impact buff (64343), which the test's spell store does not hold: the proc fails there.
     for (uint32 spellId : IMPACT_IDS)
     {
-        mage.GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8);
+        mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8);
         s_cleared.clear();
         SpellHandlerOutcome<SpellAuraProcResult> const proc =
             Proc(registry, mage, spellId, EFFECT_INDEX_0, EmptyHolder(storage), NULL, PROC_EX_NORMAL_HIT, 0);
         CHECK(proc.IsReturn());
         CHECK_EQ(int(proc.GetValue()), int(SPELL_AURA_PROC_FAILED));
-        CHECK(!mage.GetSpellCooldownMgr().HasSpellCooldown(2136, now));
+        CHECK(!mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(2136, now));
         CHECK_EQ(s_cleared.size(), std::size_t(1));
         CHECK(!s_cleared.empty() && s_cleared[0] == 2136);
     }

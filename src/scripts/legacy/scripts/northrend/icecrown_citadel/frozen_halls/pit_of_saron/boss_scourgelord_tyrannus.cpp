@@ -36,6 +36,7 @@ EndScriptData */
 #include "data/GameConfig.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -214,7 +215,7 @@ struct boss_tyrannus : public CreatureScript
                         {
                             if (Creature* pRimefang = m_pInstance->GetSingleCreatureFromStorage(NPC_RIMEFANG))
                             {
-                                pRimefang->InterruptNonMeleeSpells(true);
+                                pRimefang->Casting().InterruptNonMeleeSpells(true);
                                 pRimefang->CastSpell(pTarget, SPELL_HOARFROST, false);
                                 DoScriptText(EMOTE_RIMEFANG_ICEBOLT, pRimefang, pTarget);
                             }

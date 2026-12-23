@@ -46,12 +46,9 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
 #include "entities/player/ClientCallbacks.h"
-#include "maps/GridNotifiersImpl.h"
 #include "maps/Map.h"
 
-#include <math.h>
 #include <memory>
-#include <stdarg.h>
 #include <time.h>
 
 namespace
@@ -138,7 +135,7 @@ UnitCasting::~UnitCasting()
 /**
  * @brief Carries on the auto-repeat spell and lets go of the slots whose spell has finished.
  */
-void UnitCasting::UpdateCurrentSpells(uint32 /*time*/)
+void UnitCasting::UpdateCurrentSpells()
 {
     if (m_currentSpells[CURRENT_AUTOREPEAT_SPELL])
     {

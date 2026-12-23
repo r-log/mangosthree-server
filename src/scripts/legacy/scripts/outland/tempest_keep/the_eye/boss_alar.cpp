@@ -35,6 +35,7 @@ EndScriptData */
 #include "the_eye.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -279,7 +280,7 @@ struct boss_alar : public CreatureScript
                 return;
             }
 
-            m_creature->InterruptNonMeleeSpells(true);
+            m_creature->Casting().InterruptNonMeleeSpells(true);
             // We set the health to 1 in order to avoid the forced death stand flag - this way we can have the ressurrect animation
             m_creature->SetHealth(1);
             m_creature->StopMoving();

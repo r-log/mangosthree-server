@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "draktharon_keep.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/auras/SpellAuras.h"
 
 enum
@@ -326,7 +327,7 @@ struct boss_novos : public CreatureScript
                         }
                         else
                         {
-                            m_creature->InterruptNonMeleeSpells(true);
+                            m_creature->Casting().InterruptNonMeleeSpells(true);
                         }
                     }
                     else
@@ -380,7 +381,7 @@ struct boss_novos : public CreatureScript
                         m_uiWrathTimer -= uiDiff;
                     }
 
-                    if (!m_creature->IsNonMeleeSpellCasted(true))       // TODO Use this additional check, because might want to change the random target to be a target that is in LoS (which then is expensive)
+                    if (!m_creature->Casting().IsNonMeleeSpellCasted(true))       // TODO Use this additional check, because might want to change the random target to be a target that is in LoS (which then is expensive)
                     {
                         if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
                         {

@@ -272,7 +272,7 @@ namespace Harness
             {
                 HalfMana(p);
                 camel->SetHealth(camel->GetMaxHealth());
-                p.RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
                 p.CastSpell(camel, spell, true);
                 m_rec.Note("he casts " + U(spell) + " at A, triggered");
             }

@@ -158,7 +158,7 @@ namespace Harness
                 m_rec.Note("his Flame Shock on the Camels A/B/C/D: " + held + "; his fire spell power " + std::to_string(power) +
                            "; the range of a wave " + std::to_string(Kept(st, k, "low")) + " to " + std::to_string(Kept(st, k, "high")));
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kFireNova, true);
+                p->Casting().RemoveSpellCooldown(kFireNova, true);
                 p->CastSpell(camels[kCamelA], kFireNova, true);
             }
 

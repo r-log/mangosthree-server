@@ -129,7 +129,7 @@ namespace Harness
                     if (k == kPlayerCast && other)
                     {
                         // the cast at the player: the spell's own cast path, a plain hit forced
-                        p->RemoveSpellCooldown(kHamstring, true);
+                        p->Casting().RemoveSpellCooldown(kHamstring, true);
                         SetRage(*p, 1000);
                         ForceCleanHit(*p);
                         p->CastSpell(other, kHamstring, false);

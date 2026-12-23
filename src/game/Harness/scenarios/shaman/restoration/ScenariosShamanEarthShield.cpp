@@ -192,7 +192,7 @@ namespace Harness
                     }
                     RecordWant(*p, *target, reads, glyphed);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                    p->RemoveSpellCooldown(kEarthShield, true);
+                    p->Casting().RemoveSpellCooldown(kEarthShield, true);
                     m_rec.Note(std::string("Earth Shield cast at the ") + (k == 1 ? "second" : "first") + " friend, triggered, " +
                                (glyphed ? "at full health with the glyph" : k == 1 ? "at nine tenths of his health" : "at half health"));
                     p->CastSpell(target, kEarthShield, true);
@@ -201,7 +201,7 @@ namespace Harness
                 for (uint32 swing = 0; swing < kSwingsPerStep; ++swing)
                 {
                     HalveHealth(secondPlayer);
-                    secondPlayer->RemoveSpellCooldown(kEarthShieldHeal, true);
+                    secondPlayer->Casting().RemoveSpellCooldown(kEarthShieldHeal, true);
                     camel->Combat().AttackerStateUpdate(secondPlayer);
                 }
                 m_rec.Note("three swings of the Camel at the second friend, his health halved and the heal's cooldown taken off before each");

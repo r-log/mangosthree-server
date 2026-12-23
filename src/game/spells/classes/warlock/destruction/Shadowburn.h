@@ -46,7 +46,7 @@
  * only, so it never saw this dummy). The second row is the
  * after-hit row of 17877, which the engine runs for each hit that landed (a miss never reaches it): when the target is
  * still alive, the warlock holds the glyph and the glyph's own cooldown is not running, Shadowburn's cooldown, which the
- * cast started before its hit, is taken off him (Unit::RemoveSpellCooldown, the client told) and the glyph's own six
+ * cast started before its hit, is taken off him (UnitCasting::RemoveSpellCooldown, the client told) and the glyph's own six
  * seconds start in his cooldown store under the glyph's id (AfterHitContext::StartCooldownOf). A hit absorbed in full
  * still counts as a hit that left the target alive.
  */

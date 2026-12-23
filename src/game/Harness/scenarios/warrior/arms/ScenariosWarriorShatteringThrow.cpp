@@ -216,7 +216,7 @@ namespace Harness
             uint32 Throw(Player& p, Unit* target, uint32 k)
             {
                 SetRage(p, 1000);
-                p.RemoveSpellCooldown(kShatteringThrow, true);
+                p.Casting().RemoveSpellCooldown(kShatteringThrow, true);
                 uint32 const cast = CastAsHandler(&p, kShatteringThrow, target, uint8(k + 1));
                 m_rec.Note("his Shattering Throw at the " + std::string(target->GetTypeId() == TYPEID_PLAYER ? "hostile player" : "Camel") + ": cast " + U(cast));
                 return cast;

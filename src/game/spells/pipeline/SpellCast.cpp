@@ -71,6 +71,7 @@
 #include "maps/Map.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <vector>
 
@@ -98,7 +99,7 @@ namespace
 SpellCastResult Spell::PreCastCheck(Aura* triggeredByAura /*= NULL*/)
 {
     // Prevent casting at cast another spell (ServerSide check)
-    if (m_caster->IsNonMeleeSpellCasted(false, true, true) && m_cast_count && !m_spellInfo->HasAttribute(SPELL_ATTR_EX4_CAN_CAST_WHILE_CASTING))
+    if (m_caster->Casting().IsNonMeleeSpellCasted(false, true, true) && m_cast_count && !m_spellInfo->HasAttribute(SPELL_ATTR_EX4_CAN_CAST_WHILE_CASTING))
     {
         return SPELL_FAILED_SPELL_IN_PROGRESS;
     }
@@ -143,7 +144,7 @@ void Spell::SpellStart(SpellCastTargets const* targets, Aura* triggeredByAura)
     m_caster->m_Events.AddEvent(Event, m_caster->m_Events.CalculateTime(1));
 
     // Prevent casting at cast another spell (ServerSide check)
-    if (m_caster->IsNonMeleeSpellCasted(false, true, true) && m_cast_count)
+    if (m_caster->Casting().IsNonMeleeSpellCasted(false, true, true) && m_cast_count)
     {
         SendCastResult(SPELL_FAILED_SPELL_IN_PROGRESS);
         finish(false);
@@ -196,7 +197,7 @@ void Spell::Prepare()
     if (!m_IsTriggeredSpell)
     {
         // add to cast type slot
-        m_caster->SetCurrentCastedSpell(this);
+        m_caster->Casting().SetCurrentCastedSpell(this);
 
         // will show cast bar
         SendSpellStart();
@@ -290,8 +291,8 @@ void Spell::cancel()
     }
 
     finish(false);
-    m_caster->RemoveDynObject(m_spellInfo->ID);
-    m_caster->RemoveGameObject(m_spellInfo->ID, true);
+    m_caster->Casting().RemoveDynObject(m_spellInfo->ID);
+    m_caster->Casting().RemoveGameObject(m_spellInfo->ID, true);
 }
 
 namespace
@@ -330,7 +331,7 @@ void Spell::cast(bool skipCheck)
 {
     SetExecutedCurrently(true);
 
-    if (!m_caster->CheckAndIncreaseCastCounter())
+    if (!m_caster->Casting().CheckAndIncreaseCastCounter())
     {
         if (m_triggeredByAuraSpell)
         {
@@ -354,7 +355,7 @@ void Spell::cast(bool skipCheck)
     if (!m_targets.getUnitTarget() && m_targets.getUnitTargetGuid() && m_targets.getUnitTargetGuid() != m_caster->GetObjectGuid())
     {
         cancel();
-        m_caster->DecreaseCastCounter();
+        m_caster->Casting().DecreaseCastCounter();
         SetExecutedCurrently(false);
         return;
     }
@@ -369,7 +370,7 @@ void Spell::cast(bool skipCheck)
     {
         SendCastResult(castResult);
         finish(false);
-        m_caster->DecreaseCastCounter();
+        m_caster->Casting().DecreaseCastCounter();
         SetExecutedCurrently(false);
         return;
     }
@@ -382,7 +383,7 @@ void Spell::cast(bool skipCheck)
         {
             SendCastResult(castResult);
             finish(false);
-            m_caster->DecreaseCastCounter();
+            m_caster->Casting().DecreaseCastCounter();
             SetExecutedCurrently(false);
             return;
         }
@@ -526,7 +527,7 @@ void Spell::cast(bool skipCheck)
 
     if (m_spellState == SPELL_STATE_FINISHED)               // stop cast if spell marked as finish somewhere in FillTargetMap
     {
-        m_caster->DecreaseCastCounter();
+        m_caster->Casting().DecreaseCastCounter();
         SetExecutedCurrently(false);
         return;
     }
@@ -597,7 +598,7 @@ void Spell::cast(bool skipCheck)
         handle_immediate();
     }
 
-    m_caster->DecreaseCastCounter();
+    m_caster->Casting().DecreaseCastCounter();
     SetExecutedCurrently(false);
 }
 
@@ -834,7 +835,7 @@ void Spell::SendSpellCooldown()
     if (m_CastItem && m_CastItem->IsPotion())
     {
         // need in some way provided data for Spell::finish SendCooldownEvent
-        _player->SetLastPotionId(m_CastItem->GetEntry());
+        _player->Casting().SetLastPotionId(m_CastItem->GetEntry());
         return;
     }
 
@@ -844,7 +845,7 @@ void Spell::SendSpellCooldown()
         return;
     }
 
-    _player->AddSpellAndCategoryCooldowns(m_spellInfo, m_CastItem ? m_CastItem->GetEntry() : 0, this);
+    _player->Casting().AddSpellAndCategoryCooldowns(m_spellInfo, m_CastItem ? m_CastItem->GetEntry() : 0, this);
 }
 
 /**
@@ -1144,7 +1145,7 @@ void Spell::finish(bool ok)
     // potions disabled by client, send event "not in combat" if need
     if (m_caster->GetTypeId() == TYPEID_PLAYER)
     {
-        m_caster->UpdatePotionCooldown(this);
+        m_caster->Casting().UpdatePotionCooldown(this);
     }
 
     // call triggered spell only at successful cast (after clear combo points -> for add some if need)

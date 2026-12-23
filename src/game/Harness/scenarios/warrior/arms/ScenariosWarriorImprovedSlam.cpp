@@ -146,7 +146,7 @@ namespace Harness
                     {
                         // the cast has started (it is a cast with a time): the spell holds the cast time it was
                         // given, and his modifiers still give the damage of its hit
-                        Spell const* const cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                        Spell const* const cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                         reads["castTime"] = cast && cast->m_spellInfo->ID == kSlam ? int64(cast->GetCastTime()) : -1;
                         float damage = 100.0f;
                         if (SpellModMgr* mods = p->GetSpellMods())

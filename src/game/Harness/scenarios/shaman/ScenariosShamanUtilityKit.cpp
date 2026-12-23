@@ -215,13 +215,13 @@ namespace Harness
                     case kPurgeStep:
                         PutAura(camel, kMagicBuff, camel);
                         reads["before"] = Holds(camel, kMagicBuff);
-                        p->RemoveSpellCooldown(kPurge, true);
+                        p->Casting().RemoveSpellCooldown(kPurge, true);
                         reads["cast"] = int64(CastAsHandler(p, kPurge, camel, uint8(k + 1)));
                         m_rec.Note("a magic buff put on the Camel (" + std::string(reads["before"] ? "held" : "not held") + "), Purge cast at it");
                         break;
                     case kHexStep:
                         reads["native"] = int64(camel->GetDisplayId());
-                        p->RemoveSpellCooldown(kHex, true);
+                        p->Casting().RemoveSpellCooldown(kHex, true);
                         reads["cast"] = int64(CastAsHandler(p, kHex, camel, uint8(k + 1)));
                         break;
                     case kHexReadStep:
@@ -248,7 +248,7 @@ namespace Harness
                     case kHeroismStep:
                         // the stun after the bolt, read now: the bolt (speed 35) lands some 320 ms after its cast, past the step's read
                         reads["bindAfter"] = Holds(elemental, kBind);
-                        p->RemoveSpellCooldown(kHeroism, true);
+                        p->Casting().RemoveSpellCooldown(kHeroism, true);
                         reads["cast"] = int64(CastAsHandler(p, kHeroism, p, uint8(k + 1)));
                         break;
                     case kHeroismReadStep:
@@ -258,7 +258,7 @@ namespace Harness
                         {
                             a->Auras().RemoveAurasDueToSpell(kHeroism);
                         }
-                        p->RemoveSpellCooldown(kHeroism, true);
+                        p->Casting().RemoveSpellCooldown(kHeroism, true);
                         reads["cast"] = int64(CastAsHandler(p, kHeroism, p, uint8(k + 1)));
                         m_rec.Note("Heroism read, taken off him and the friend, cast again with its cooldown taken off by call");
                         break;
@@ -287,7 +287,7 @@ namespace Harness
                         break;
                     case kGraceStep:
                         PutBack(*p);
-                        p->RemoveSpellCooldown(kGrace, true);
+                        p->Casting().RemoveSpellCooldown(kGrace, true);
                         reads["cast"] = int64(CastAsHandler(p, kGrace, p, uint8(k + 1)));
                         break;
                     case kGlyphOffStep:
@@ -548,7 +548,7 @@ namespace Harness
                 m_y = p.Where().Y();
                 m_z = p.Where().Z();
                 m_o = p.Where().Facing();
-                reads["castBefore"] = p.GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0;
+                reads["castBefore"] = p.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0;
                 p.GetMap()->PlayerRelocation(&p, m_x, m_y + kMoveYards, m_z, m_o);
                 reads["moved"] = std::fabs(p.Where().Y() - m_y) > 0.5f * kMoveYards ? 1 : 0;
                 m_moved = true;
@@ -565,7 +565,7 @@ namespace Harness
                 }
                 m_moved = false;
                 p.GetMap()->PlayerRelocation(&p, m_x, m_y, m_z, m_o);
-                m_rec.Note(std::string("he is put back at his place; a cast of his is ") + (p.GetCurrentSpell(CURRENT_GENERIC_SPELL) ? "still running" : "over"));
+                m_rec.Note(std::string("he is put back at his place; a cast of his is ") + (p.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) ? "still running" : "over"));
             }
 
             /// How many SMSG_SPELL_GO packets of `spell` (or, for any other opcode, packets of it) step k's windows hold.

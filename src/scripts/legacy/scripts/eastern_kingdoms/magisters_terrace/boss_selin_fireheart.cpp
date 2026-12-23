@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "magisters_terrace.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -102,7 +103,7 @@ struct boss_selin_fireheart : public CreatureScript
         bool DoSelectNearestCrystal()
         {
             // Wait to finish casting
-            if (m_creature->IsNonMeleeSpellCasted(false))
+            if (m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
                 return false;
             }
@@ -112,7 +113,7 @@ struct boss_selin_fireheart : public CreatureScript
                 m_crystalGuid = pCrystal->GetObjectGuid();
                 DoScriptText(SAY_ENERGY, m_creature);
                 DoScriptText(EMOTE_CRYSTAL, m_creature);
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
 
                 float fX, fY, fZ;
                 SetCombatMovement(false);
@@ -342,7 +343,7 @@ struct mob_fel_crystal : public CreatureScript
                 }
 
                 // Mark Mana rage as completed
-                pSelin->InterruptNonMeleeSpells(false);
+                pSelin->Casting().InterruptNonMeleeSpells(false);
                 SendAIEvent(AI_EVENT_CUSTOM_A, m_creature, pSelin);
             }
         }

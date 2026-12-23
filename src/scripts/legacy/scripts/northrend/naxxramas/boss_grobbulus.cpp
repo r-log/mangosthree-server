@@ -42,6 +42,7 @@ Enrages 26527*/
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -117,7 +118,7 @@ struct boss_grobbulus : public CreatureScript
         // This custom selecting function, because we only want to select players without mutagen aura
         bool DoCastMutagenInjection()
         {
-            if (m_creature->IsNonMeleeSpellCasted(true))
+            if (m_creature->Casting().IsNonMeleeSpellCasted(true))
             {
                 return false;
             }

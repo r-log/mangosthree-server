@@ -233,7 +233,7 @@ namespace Harness
                 }
                 PutPrecision(p);
                 HalfMana(p);
-                p.RemoveSpellCooldown(kThunderstorm, true);
+                p.Casting().RemoveSpellCooldown(kThunderstorm, true);
             }
 
             /// Every Camel back at its place, the slow taken off it.

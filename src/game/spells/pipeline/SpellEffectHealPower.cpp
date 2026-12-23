@@ -52,6 +52,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "combat/HostileRefManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Creates and attaches an aura effect to the current unit target.
@@ -705,7 +706,7 @@ void Spell::EffectPersistentAA(SpellEffectEntry const* effect)
         }
     }
 
-    pCaster->AddDynObject(dynObj);
+    pCaster->Casting().AddDynObject(dynObj);
     pCaster->GetMap()->Add(dynObj);
 }
 

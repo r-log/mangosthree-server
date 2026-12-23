@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "magisters_terrace.h"
+#include "entities/unit/UnitCasting.h"
 
 /*
     0  - Selin Fireheart
@@ -198,7 +199,7 @@ struct is_magisters_terrace : public InstanceScript
                             {
                                 if (Creature* pTemp = instance->GetCreature(*itr))
                                 {
-                                    pTemp->InterruptNonMeleeSpells(false);
+                                    pTemp->Casting().InterruptNonMeleeSpells(false);
                                 }
                             }
                         }

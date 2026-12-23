@@ -251,7 +251,7 @@ namespace Harness
             /// it. `reads["cd"]` and `reads["held"]`.
             void CastKept(Player& p, uint32 spell, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
                 if (spell == kSpellReflection)
                 {
                     // Spell Reflection costs rage and the stage sets it to 0: give him what the engine says the cast costs

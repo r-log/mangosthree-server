@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -115,7 +116,7 @@ struct boss_high_botanist_freywinn : public CreatureScript
                     }
 
                     // Interrupt all spells and remove auras
-                    m_creature->InterruptNonMeleeSpells(true);
+                    m_creature->Casting().InterruptNonMeleeSpells(true);
                     m_creature->Auras().RemoveAllAuras();
                     m_bCanMoveFree = true;
                 }

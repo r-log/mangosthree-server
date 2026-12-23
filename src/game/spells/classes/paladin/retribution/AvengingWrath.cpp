@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/retribution/AvengingWrath.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -54,7 +55,7 @@ namespace
     {
         if (ctx.real && ctx.caster && KnowsRank(*ctx.caster))
         {
-            ctx.target.RemoveSpellCooldown(Paladin::SANCTIFIED_WRATH_AURA);
+            ctx.target.Casting().RemoveSpellCooldown(Paladin::SANCTIFIED_WRATH_AURA);
             ctx.CastTriggered(ctx.target, Paladin::SANCTIFIED_WRATH_AURA);
         }
         return SpellHandlerOutcome<void>::Continue();

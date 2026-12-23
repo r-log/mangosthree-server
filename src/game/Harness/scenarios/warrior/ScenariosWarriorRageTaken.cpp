@@ -321,7 +321,7 @@ namespace Harness
             void ReadAbsorbed(Player& p, Creature& camel)
             {
                 m_maxHealthOk = StageHealth(p) && m_maxHealthOk;
-                p.RemoveSpellCooldown(kShield, true);
+                p.Casting().RemoveSpellCooldown(kShield, true);
                 p.CastSpell(&p, kShield, true);
                 int64 const shield = ShieldAmount(p);
                 m_shieldHeld = shield > 0;

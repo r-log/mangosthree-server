@@ -34,6 +34,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cmath>
 
@@ -74,7 +75,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         Unit& warlock = *ctx.caster;
-        GameObject const* circle = warlock.GetGameObject(CIRCLE_SUMMON);
+        GameObject const* circle = warlock.Casting().GetGameObject(CIRCLE_SUMMON);
         bool const within = circle && Warlock::DemonicCircleHolds(CentreDistance(warlock, *circle), Warlock::DemonicCircleRange());
         if (!within)
         {
@@ -99,7 +100,7 @@ namespace
     /// circle that is gone teleports no one and uses no Soulburn.
     SpellHandlerOutcome<void> CircleTeleported(AfterCastContext& ctx)
     {
-        GameObject const* circle = ctx.caster.GetGameObject(CIRCLE_SUMMON);
+        GameObject const* circle = ctx.caster.Casting().GetGameObject(CIRCLE_SUMMON);
         if (!circle)
         {
             return SpellHandlerOutcome<void>::Continue();

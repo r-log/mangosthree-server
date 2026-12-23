@@ -38,6 +38,7 @@
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -672,7 +673,7 @@ struct boss_cthun : public CreatureScript
                         if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0, uint32(0), SELECT_FLAG_IN_LOS))
                         {
                             // Cast the spell using the target as source
-                            pTarget->InterruptNonMeleeSpells(false);
+                            pTarget->Casting().InterruptNonMeleeSpells(false);
                             pTarget->CastSpell(pTarget, SPELL_MOUTH_TENTACLE, true, nullptr, nullptr, m_creature->GetObjectGuid());
                             m_stomachEnterTargetGuid = pTarget->GetObjectGuid();
 

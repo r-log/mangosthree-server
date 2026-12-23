@@ -266,14 +266,14 @@ namespace Harness
                         break;
                     case kSurge:
                         reads["castRule"] = CastTimeOf(*p, kHealingSurge);
-                        p->RemoveSpellCooldown(kHealingSurge, true);
+                        p->Casting().RemoveSpellCooldown(kHealingSurge, true);
                         reads["cast"] = int64(CastAsHandler(p, kHealingSurge, a, uint8(k + 1)));
                         m_rec.Note("Healing Surge at A, cast as the handler makes it: " + std::to_string(reads["cast"]) + "; the casting time to come by the engine " +
                                    std::to_string(reads["castRule"]));
                         break;
                     case kSwiftCast:
                         reads["ghwBefore"] = CastTimeOf(*p, kGreaterHealingWave);
-                        p->RemoveSpellCooldown(kNaturesSwiftness, true);
+                        p->Casting().RemoveSpellCooldown(kNaturesSwiftness, true);
                         reads["cast"] = int64(CastAsHandler(p, kNaturesSwiftness, p, uint8(k + 1)));
                         m_rec.Note("Nature's Swiftness cast at himself, as the handler makes it: " + std::to_string(reads["cast"]) + "; Greater Healing Wave's casting time before it " +
                                    std::to_string(reads["ghwBefore"]));
@@ -281,18 +281,18 @@ namespace Harness
                     case kSwiftGhw:
                         reads["ghwAfter"] = CastTimeOf(*p, kGreaterHealingWave);
                         reads["nsHeldNow"] = Holds(p, kNaturesSwiftness);
-                        p->RemoveSpellCooldown(kGreaterHealingWave, true);
+                        p->Casting().RemoveSpellCooldown(kGreaterHealingWave, true);
                         reads["cast"] = int64(CastAsHandler(p, kGreaterHealingWave, a, uint8(k + 1)));
                         m_rec.Note("Greater Healing Wave at A, cast as the handler makes it: " + std::to_string(reads["cast"]) + "; its casting time to come " +
                                    std::to_string(reads["ghwAfter"]) + " with Nature's Swiftness " + (Kept(st, k, "nsHeldNow") ? "held" : "gone"));
                         break;
                     case kShieldA:
-                        p->RemoveSpellCooldown(kEarthShield, true);
+                        p->Casting().RemoveSpellCooldown(kEarthShield, true);
                         reads["cast"] = int64(CastAsHandler(p, kEarthShield, a, uint8(k + 1)));
                         m_rec.Note("Earth Shield at A, cast as the handler makes it: " + std::to_string(reads["cast"]));
                         break;
                     case kShieldB:
-                        p->RemoveSpellCooldown(kEarthShield, true);
+                        p->Casting().RemoveSpellCooldown(kEarthShield, true);
                         reads["cast"] = int64(CastAsHandler(p, kEarthShield, b, uint8(k + 1)));
                         m_rec.Note("Earth Shield at B, cast as the handler makes it: " + std::to_string(reads["cast"]));
                         break;
@@ -301,7 +301,7 @@ namespace Harness
                         float const x = P0.x;
                         float const y = P0.y + kRainRefusedYards;
                         Load(x, y);
-                        p->RemoveSpellCooldown(kHealingRainSpell, true);
+                        p->Casting().RemoveSpellCooldown(kHealingRainSpell, true);
                         reads["cast"] = CastAtPoint(*p, kHealingRainSpell, x, y, Ground(x, y, P0.z), uint8(k + 1)) ? int64(kHealingRainSpell) : 0;
                         m_rec.Note("Healing Rain cast at a point " + std::to_string(int64(kRainRefusedYards)) + " yards from him: " + std::to_string(reads["cast"]));
                         break;
@@ -479,7 +479,7 @@ namespace Harness
                     m_rec.Note("the band read again with Spark of Life off him, then put back: " + std::string(reads["sparkBack"] ? "held" : "NOT held"));
                 }
                 reads["castRule"] = CastTimeOf(p, kHealingWave);
-                p.RemoveSpellCooldown(kHealingWave, true);
+                p.Casting().RemoveSpellCooldown(kHealingWave, true);
                 reads["cast"] = int64(CastAsHandler(&p, kHealingWave, &target, uint8(k + 1)));
                 m_rec.Note(std::string("Healing Wave at ") + (self ? "himself" : "A") + ", cast as the handler makes it: " + std::to_string(reads["cast"]) + "; the band " +
                            std::to_string(reads["Lo"]) + " to " + std::to_string(reads["Hi"]) + " (done " + std::to_string(reads["DoneLo"]) + " to " + std::to_string(reads["DoneHi"]) +
@@ -516,7 +516,7 @@ namespace Harness
                 reads["plainPct"] = ModifiedPercent(p, kHealingRainHeal, SPELLMOD_DAMAGE);
                 PutAura(&p, kSoothingRainsRankTwo, &p);
                 reads["rainsBack"] = Holds(&p, kSoothingRainsRankTwo);
-                p.RemoveSpellCooldown(kHealingRainSpell, true);
+                p.Casting().RemoveSpellCooldown(kHealingRainSpell, true);
                 Geometry::Placement const place = target.Where();
                 float const dx = p.Where().X() - place.X();
                 float const dy = p.Where().Y() - place.Y();

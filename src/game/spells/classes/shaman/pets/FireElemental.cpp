@@ -34,6 +34,7 @@
 #include "maps/CellImpl.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <list>
 
@@ -104,7 +105,7 @@ namespace
                 m_shield.Tick(diff);
                 m_lookMs = m_lookMs > diff ? m_lookMs - diff : 0;
 
-                bool const casting = m_creature->IsNonMeleeSpellCasted(false);
+                bool const casting = m_creature->Casting().IsNonMeleeSpellCasted(false);
                 // a stunned, feared or confused elemental keeps its cadences: none restarts on a cast it cannot make
                 if (casting || m_creature->CannotReact())
                 {

@@ -594,7 +594,7 @@ namespace Harness
                         reads["ench"] = TemporaryEnchantOf(main);
                         m_rec.Note("Flametongue Weapon cast at the main-hand mace: enchantment " + std::to_string(reads["ench"]));
                     }
-                    p->RemoveSpellCooldown(kFlameShock, true);
+                    p->Casting().RemoveSpellCooldown(kFlameShock, true);
                     p->CastSpell(camel, kFlameShock, true);
                     SpellAuraHolder* shock = camel->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid());
                     reads["origHolds"] = shock ? 1 : 0;
@@ -604,7 +604,7 @@ namespace Harness
                                std::to_string(reads["origWhole"]) + " ms, DoT amount " + std::to_string(reads["origAmount"]));
                     if (k == kUnleashStep)
                     {
-                        p->RemoveSpellCooldown(kUnleashElementsSpell, true);
+                        p->Casting().RemoveSpellCooldown(kUnleashElementsSpell, true);
                         p->CastSpell(camel, kUnleashElementsSpell, true);
                         reads["unleash"] = Holds(p, kUnleashFlame);
                         m_rec.Note(std::string("Unleash Elements cast: he ") + (reads["unleash"] ? "holds " : "does not hold ") + U(kUnleashFlame));
@@ -782,7 +782,7 @@ namespace Harness
             static std::vector<SpellCooldown> ShockCooldowns(Player& p)
             {
                 uint32 const shocks[] = { kFlameShock, kEarthShock, kFrostShock };
-                SpellCooldowns const& held = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns const& held = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 std::vector<SpellCooldown> entries;
                 for (uint32 spellId : shocks)
                 {

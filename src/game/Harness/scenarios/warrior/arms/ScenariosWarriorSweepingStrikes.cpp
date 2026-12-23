@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "Opcodes.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <map>
 #include <string>
@@ -293,7 +294,7 @@ namespace Harness
                 reads["spent"] = int64(1000) - int64(p.GetPower(POWER_RAGE));
                 reads["duration"] = holder ? int64(holder->GetAuraDuration()) : -1;
                 reads["charges"] = holder ? int64(holder->GetAuraCharges()) : -1;
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(kSweepingStrikes);
                 int64 cooldown = -1;
                 if (entry != stored.end())

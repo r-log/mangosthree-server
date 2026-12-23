@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -400,7 +401,7 @@ struct boss_gothik : public CreatureScript
                         }
                     }
                     // Shadowbold cooldown finished, cast when ready
-                    else if (!m_creature->IsNonMeleeSpellCasted(true))
+                    else if (!m_creature->Casting().IsNonMeleeSpellCasted(true))
                     {
                         // Select valid target
                         if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_TOPAGGRO, 0, SPELL_SHADOWBOLT, SELECT_FLAG_IN_LOS))

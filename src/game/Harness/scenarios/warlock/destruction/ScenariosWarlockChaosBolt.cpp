@@ -145,7 +145,7 @@ namespace Harness
                 }
                 if (spell == kChaosBolt)
                 {
-                    p->RemoveSpellCooldown(kChaosBolt, true);
+                    p->Casting().RemoveSpellCooldown(kChaosBolt, true);
                 }
                 reads["cast"] = Cast(p, spell, camel, k);
                 m_rec.Note("he casts spell " + U(spell) + " at the Camel: cast " + U(uint32(reads["cast"])));

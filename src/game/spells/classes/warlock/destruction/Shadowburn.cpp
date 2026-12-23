@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/destruction/Shadowburn.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -72,7 +73,7 @@ namespace
         if (!ctx.heal && Warlock::ShadowburnResets(ctx.target.IsAlive(), ctx.caster.Auras().HasAura(GLYPH_OF_SHADOWBURN),
                                                    ctx.OnCooldown(GLYPH_OF_SHADOWBURN)))
         {
-            ctx.caster.RemoveSpellCooldown(SHADOWBURN, true);
+            ctx.caster.Casting().RemoveSpellCooldown(SHADOWBURN, true);
             ctx.StartCooldownOf(GLYPH_OF_SHADOWBURN, GLYPH_COOLDOWN_MS);
         }
         return SpellHandlerOutcome<void>::Continue();

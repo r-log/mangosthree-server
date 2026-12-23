@@ -27,6 +27,7 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 namespace
@@ -65,7 +66,7 @@ namespace
             void Act(Unit* victim, uint32 diff) override
             {
                 m_taunt.Tick(diff);
-                bool const casting = m_creature->IsNonMeleeSpellCasted(false);
+                bool const casting = m_creature->Casting().IsNonMeleeSpellCasted(false);
                 // a stunned, feared or confused elemental keeps its cadence: it does not restart on a cast it cannot make
                 if (casting || m_creature->CannotReact())
                 {

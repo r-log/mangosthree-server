@@ -197,7 +197,7 @@ namespace Harness
                 reads["pick"] = (missB > missD && missD > missC) ? 1 : 0;
                 m_rec.Note(std::string("B misses more than D and D more than C: ") + (reads["pick"] ? "yes" : "no"));
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kChainHeal, true);
+                p->Casting().RemoveSpellCooldown(kChainHeal, true);
                 m_rec.Note("he casts Chain Heal at A, triggered");
                 p->CastSpell(a, kChainHeal, true);
             }
@@ -612,7 +612,7 @@ namespace Harness
                     HalveHealth(At(i));
                 }
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
-                p.RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
                 if (!bands)
                 {
                     return;

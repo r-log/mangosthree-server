@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "draktharon_keep.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 struct NovosCrystalInfo
 {
@@ -126,7 +127,7 @@ struct is_draktharon_keep : public InstanceScript
                                 Creature* pDummy = instance->GetCreature(m_aNovosCrystalInfo[i].m_channelGuid);
                                 if (pDummy)
                                 {
-                                    pDummy->InterruptNonMeleeSpells(false);
+                                    pDummy->Casting().InterruptNonMeleeSpells(false);
                                 }
                                 // And reset used crystals
                                 if (m_aNovosCrystalInfo[i].m_bWasUsed)
@@ -441,7 +442,7 @@ struct is_draktharon_keep : public InstanceScript
 
                 if (Creature* pDummy = instance->GetCreature(m_aNovosCrystalInfo[uiIndex].m_channelGuid))
                 {
-                    pDummy->InterruptNonMeleeSpells(false);
+                    pDummy->Casting().InterruptNonMeleeSpells(false);
                 }
             }
 

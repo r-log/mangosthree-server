@@ -45,6 +45,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "shadowfang_keep.h"
@@ -755,9 +756,9 @@ struct boss_arugal : public CreatureScript
                     }
                 }
 
-                if (m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                 }
 
                 switch (posNewPosition)

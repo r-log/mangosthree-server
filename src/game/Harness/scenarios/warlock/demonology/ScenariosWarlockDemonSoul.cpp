@@ -129,7 +129,7 @@ namespace Harness
                     {
                         m_rec.Note("his Imp was not built");
                     }
-                    p->RemoveSpellCooldown(kDemonSoul, true);
+                    p->Casting().RemoveSpellCooldown(kDemonSoul, true);
                     m_rec.Note("his Felhunter's power taken off, his Felhunter ended and an Imp built by call; his Demon Soul cooldown taken off by call: " +
                                std::string(p->HasSpellCooldown(kDemonSoul) ? "still held" : "gone"));
                     CastSoul(reads, p, k);
@@ -657,7 +657,7 @@ namespace Harness
 
             void Soul(std::map<std::string, int64>& reads, Player* p, uint32 k)
             {
-                p->RemoveSpellCooldown(kDemonSoul, true);
+                p->Casting().RemoveSpellCooldown(kDemonSoul, true);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 reads["cast"] = int64(CastAsHandler(p, kDemonSoul, p, uint8(k + 1)));
                 Pet* demon = p->GetPet();

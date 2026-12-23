@@ -119,7 +119,7 @@ namespace Harness
                 {
                     PutAura(p, kJuggernaut, p);
                     EnterStance(*p, kBerserkerStance);
-                    p->RemoveSpellCooldown(kCharge, true);
+                    p->Casting().RemoveSpellCooldown(kCharge, true);
                     m_rec.Note("Juggernaut's " + U(kJuggernaut) + " put on him by call, he the caster: " + HolderOf(p, kJuggernaut) +
                                "; he is in " + StanceName(p->GetShapeshiftForm()) + " stance, his cooldown of Charge taken off by call");
                 }

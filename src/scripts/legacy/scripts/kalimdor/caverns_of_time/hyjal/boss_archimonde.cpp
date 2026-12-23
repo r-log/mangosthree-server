@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "hyjal.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -377,7 +378,7 @@ struct boss_archimonde : public CreatureScript
             // Else spam Finger of Death
             else
             {
-                if (!m_creature->IsNonMeleeSpellCasted(false))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     if (Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0))
                     {

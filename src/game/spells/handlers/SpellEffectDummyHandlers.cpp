@@ -47,6 +47,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 #include <algorithm>
 #include <ctime>
 #include <iterator>
@@ -3542,14 +3543,14 @@ static SpellHandlerOutcome<void> EffectDummyRoguePreparation(SpellEffectDummyRog
     }
 
     // immediately finishes the cooldown on certain Rogue abilities
-    const SpellCooldowns& cm = casterPlayer->GetSpellCooldownMgr().GetSpellCooldownMap();
+    const SpellCooldowns& cm = casterPlayer->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
     for (SpellCooldowns::const_iterator itr = cm.begin(); itr != cm.end();)
     {
         SpellEntry const *spellInfo = sSpellStore.LookupEntry(itr->first);
         SpellClassOptionsEntry const* prepClassOptions = spellInfo->GetSpellClassOptions();
         if (prepClassOptions && prepClassOptions->SpellClassSet == SPELLFAMILY_ROGUE && (prepClassOptions->SpellClassMask & UI64LIT(0x0000024000000860)))
         {
-            ctx.m_caster->RemoveSpellCooldown((itr++)->first,true);
+            ctx.m_caster->Casting().RemoveSpellCooldown((itr++)->first,true);
         }
         else
         {
@@ -3586,14 +3587,14 @@ static SpellHandlerOutcome<void> EffectDummyHunterReadiness(SpellEffectDummyHunt
     }
 
     // immediately finishes the cooldown for hunter abilities
-    const SpellCooldowns& cm = casterPlayer->GetSpellCooldownMgr().GetSpellCooldownMap();
+    const SpellCooldowns& cm = casterPlayer->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
     for (SpellCooldowns::const_iterator itr = cm.begin(); itr != cm.end();)
     {
         SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
 
         if (spellInfo->GetSpellFamilyName() == SPELLFAMILY_HUNTER && spellInfo->ID != 23989 && GetSpellRecoveryTime(spellInfo) > 0 )
         {
-            ctx.m_caster->RemoveSpellCooldown((itr++)->first,true);
+            ctx.m_caster->Casting().RemoveSpellCooldown((itr++)->first,true);
         }
         else
         {
@@ -3613,7 +3614,7 @@ static SpellHandlerOutcome<void> EffectDummyHunterScatterShot(SpellEffectDummyHu
     }
 
     // break Auto Shot and autohit
-    ctx.m_caster->InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
+    ctx.m_caster->Casting().InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
     ctx.m_caster->Combat().AttackStop();
     ctx.m_caster->Combat().SendAttackSwingCancelAttack();
     return SpellHandlerOutcome<void>::Return();
@@ -3730,7 +3731,7 @@ static SpellHandlerOutcome<void> EffectDummyPaladinRighteousDefense(SpellEffectD
     // non-standard cast requirement check
     if (!friendTarget || friendTarget->getAttackers().empty())
     {
-        ctx.m_caster->RemoveSpellCooldown(ctx.m_spellInfo->ID, true);
+        ctx.m_caster->Casting().RemoveSpellCooldown(ctx.m_spellInfo->ID, true);
         ctx.spell->SendCastResult(SPELL_FAILED_TARGET_AFFECTING_COMBAT);
         return SpellHandlerOutcome<void>::Return();
     }

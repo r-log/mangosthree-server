@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 enum
@@ -411,7 +412,7 @@ struct essence_base_AI : public ScriptedAI
 
         uiDamage = 0;
 
-        m_creature->InterruptNonMeleeSpells(true);
+        m_creature->Casting().InterruptNonMeleeSpells(true);
         m_creature->SetHealth(0);
         m_creature->StopMoving();
         m_creature->Combat().ClearComboPointHolders();

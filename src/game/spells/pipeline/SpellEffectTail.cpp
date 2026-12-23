@@ -63,6 +63,7 @@
 #include "combat/ThreatManager.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Removes from the target the holders that carry the effect's mechanic. For the mount mechanic every such
@@ -430,7 +431,7 @@ void Spell::EffectTransmitted(SpellEffectEntry const* effect)
         case GAMEOBJECT_TYPE_FISHINGNODE:
         {
             m_caster->SetChannelObjectGuid(pGameObj->GetObjectGuid());
-            m_caster->AddGameObject(pGameObj);              // will removed at spell cancel
+            m_caster->Casting().AddGameObject(pGameObj);              // will removed at spell cancel
 
             // end time of range when possible catch fish (FISHING_BOBBER_READY_TIME..GetDuration(m_spellInfo))
             // start time == fish-FISHING_BOBBER_READY_TIME (0..GetDuration(m_spellInfo)-FISHING_BOBBER_READY_TIME)
@@ -451,13 +452,13 @@ void Spell::EffectTransmitted(SpellEffectEntry const* effect)
             if (Player* casterPlayer = m_caster->ToPlayer())
             {
                 pGameObj->AddUniqueUse(casterPlayer);
-                m_caster->AddGameObject(pGameObj);          // will removed at spell cancel
+                m_caster->Casting().AddGameObject(pGameObj);          // will removed at spell cancel
             }
             break;
         }
         case GAMEOBJECT_TYPE_SPELLCASTER:
         {
-            m_caster->AddGameObject(pGameObj);
+            m_caster->Casting().AddGameObject(pGameObj);
             break;
         }
         case GAMEOBJECT_TYPE_FISHINGHOLE:

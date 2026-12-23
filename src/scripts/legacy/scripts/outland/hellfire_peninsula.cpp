@@ -44,6 +44,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
@@ -838,7 +839,7 @@ struct npc_anchorite_barada : public CreatureScript
                 case SPELL_JULES_GOES_UPRIGHT:
                     if (Creature* pColonel = m_creature->GetMap()->GetCreature(m_colonelGuid))
                     {
-                        pColonel->InterruptNonMeleeSpells(false);
+                        pColonel->Casting().InterruptNonMeleeSpells(false);
                         pColonel->CastSpell(pColonel, SPELL_JULES_GOES_UPRIGHT, false);
                     }
                     break;

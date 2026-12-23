@@ -684,7 +684,7 @@ namespace Harness
             }
             else if (k == kSecondRingStep)
             {
-                p->RemoveSpellCooldown(kRing, true);
+                p->Casting().RemoveSpellCooldown(kRing, true);
                 const float x = P0.x + kSecondRingAhead;
                 const float y = P0.y + kSecondRingAcross;
                 CastAtPoint(p, kRing, x, y, Ground(x, y, P0.z), uint8(k + 1));

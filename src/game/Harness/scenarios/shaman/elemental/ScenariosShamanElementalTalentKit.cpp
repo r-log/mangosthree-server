@@ -468,9 +468,9 @@ namespace Harness
             /// The cooldowns of the three shocks, which share a category, taken off him by call.
             static void ClearShocks(Player& p)
             {
-                p.RemoveSpellCooldown(kEarthShock, true);
-                p.RemoveSpellCooldown(kFrostShock, true);
-                p.RemoveSpellCooldown(kFlameShock, true);
+                p.Casting().RemoveSpellCooldown(kEarthShock, true);
+                p.Casting().RemoveSpellCooldown(kFrostShock, true);
+                p.Casting().RemoveSpellCooldown(kFlameShock, true);
             }
 
             /// The engine's crit rule on 10000 of Lightning Bolt's damage: the damage plus its crit bonus.
@@ -588,7 +588,7 @@ namespace Harness
                 PutPrecision(p);
                 if (clear)
                 {
-                    p.RemoveSpellCooldown(spell, true);
+                    p.Casting().RemoveSpellCooldown(spell, true);
                 }
                 DamageBand const engine = DamageBandOf(p, camel, spell, rule.effect, rule.type);
                 ClientBand const client = ClientBandOf(p, spell, rule);
@@ -621,7 +621,7 @@ namespace Harness
                 reads["sz"] = int64(std::lround(camel.Where().Z() * 100.0f));
                 PutPrecision(p);
                 HalfMana(p);
-                p.RemoveSpellCooldown(kThunderstorm, true);
+                p.Casting().RemoveSpellCooldown(kThunderstorm, true);
                 DamageBand const engine = DamageBandOf(p, camel, kThunderstorm, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 ClientBand const client = ClientBandOf(p, kThunderstorm, kStormRule);
                 reads["lo"] = engine.known ? engine.low : 0;
@@ -662,7 +662,7 @@ namespace Harness
                 float const x = p.Where().X() + kSearingYards;
                 float const y = p.Where().Y();
                 camel.NearTeleportTo(x, y, Ground(x, y, camel.Where().Z()), camel.Where().Facing());
-                p.RemoveSpellCooldown(kSearingTotemSpell, true);
+                p.Casting().RemoveSpellCooldown(kSearingTotemSpell, true);
                 DamageBand const engine = DamageBandOf(p, camel, kSearingBolt, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 ClientBand const client = ClientBandOf(p, kSearingBolt, kSearingRule);
                 reads["lo"] = engine.known ? engine.low : 0;

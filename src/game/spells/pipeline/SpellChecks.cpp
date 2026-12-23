@@ -80,6 +80,7 @@
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/interaction/TradeData.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Validates whether the spell can currently be cast.
@@ -1844,7 +1845,7 @@ SpellCastResult Spell::CheckPetCast(Unit* target)
         return SPELL_FAILED_CASTER_DEAD;
     }
 
-    if (m_caster->IsNonMeleeSpellCasted(false) && !m_spellInfo->HasAttribute(SPELL_ATTR_EX4_CAN_CAST_WHILE_CASTING)) // prevent spellcast interruption by another spellcast
+    if (m_caster->Casting().IsNonMeleeSpellCasted(false) && !m_spellInfo->HasAttribute(SPELL_ATTR_EX4_CAN_CAST_WHILE_CASTING)) // prevent spellcast interruption by another spellcast
     {
         return SPELL_FAILED_SPELL_IN_PROGRESS;
     }

@@ -230,7 +230,7 @@ namespace Harness
                     reads["victim"] = p->getVictim() ? 1 : 0;
                     p->Combat().setAttackTimer(BASE_ATTACK, 0);
                     p->Combat().setAttackTimer(OFF_ATTACK, 0);
-                    p->RemoveSpellCooldown(kLightningBolt, true);
+                    p->Casting().RemoveSpellCooldown(kLightningBolt, true);
                     reads["before"] = int64(p->Combat().getAttackTimer(BASE_ATTACK));
                     reads["cast"] = int64(CastAsHandler(p, kLightningBolt, camel, uint8(k + 1)));
                     m_rec.Note("he casts " + U(kLightningBolt) + " at the Camel in full, holding " + std::to_string(reads["stacks"]) + " stacks of " +

@@ -743,7 +743,7 @@ namespace Harness
             void Cast(std::map<std::string, int64>& reads, Player* p, Creature* target)
             {
                 target->SetHealth(target->GetMaxHealth() / 2);
-                p->RemoveSpellCooldown(kMending, true);
+                p->Casting().RemoveSpellCooldown(kMending, true);
                 p->CastSpell(target, kMending, true);
                 SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(kAura, p->GetObjectGuid());
                 reads["amount"] = AmountOf(target, kAura);

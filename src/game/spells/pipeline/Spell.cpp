@@ -72,6 +72,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/interaction/TradeData.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Checks whether a spell matches the quest tame spell pattern.
@@ -644,7 +645,7 @@ void Spell::DelayedChannel()
     for (int j = 0; j < MAX_EFFECT_INDEX; ++j)
     {
         // partially interrupt persistent area auras
-        if (DynamicObject* dynObj = m_caster->GetDynObject(m_spellInfo->ID, SpellEffectIndex(j)))
+        if (DynamicObject* dynObj = m_caster->Casting().GetDynObject(m_spellInfo->ID, SpellEffectIndex(j)))
         {
             dynObj->Delay(delaytime);
         }
@@ -864,7 +865,7 @@ bool SpellEvent::Execute(uint64 e_time, uint32 p_time)
                 {
                     // evented channeled spell is processed separately, casted once after delay, and not destroyed till finish
                     // check, if we have casting anything else except this channeled spell and autorepeat
-                    if (m_Spell->GetCaster()->IsNonMeleeSpellCasted(false, true, true))
+                    if (m_Spell->GetCaster()->Casting().IsNonMeleeSpellCasted(false, true, true))
                     {
                         // another non-melee non-delayed spell is casted now, abort
                         m_Spell->cancel();

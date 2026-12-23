@@ -182,13 +182,13 @@ namespace Harness
                     m_rec.Note(std::string("Water Shield taken off him: ") + (p->Auras().HasAura(kWaterShield) ? "still held" : "gone"));
                 }
                 uint32 const spell = SpellOf(k);
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 m_rec.Note("a critical heal of " + U(spell) + " at the friend, triggered, his mana at half its maximum");
                 p->CastSpell(friendPlayer, spell, true);
                 if (spell == kUnleashLifeSpell)
                 {
                     p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
-                    p->RemoveSpellCooldown(kUnleashLifeSpell, true);
+                    p->Casting().RemoveSpellCooldown(kUnleashLifeSpell, true);
                 }
             }
 

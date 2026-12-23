@@ -47,6 +47,7 @@
 #include "social/Group.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -167,7 +168,7 @@ void SpellHandlers::HandleUseItem(WorldSession& session, WorldPacket& recvPacket
         }
 
         // Prevent potion drink if another potion in processing (client have potions disabled in like case)
-        if (pItem->IsPotion() && pUser->GetLastPotionId())
+        if (pItem->IsPotion() && pUser->Casting().GetLastPotionId())
         {
             recvPacket.rpos(recvPacket.wpos());             // prevent spam at not read packet tail
             pUser->SendEquipError(EQUIP_ERR_OBJECT_IS_BUSY, pItem, NULL);
@@ -609,9 +610,9 @@ void SpellHandlers::HandleCancelCast(WorldSession& session, WorldPacket& recvPac
         return;
     }
 
-    if (mover->IsNonMeleeSpellCasted(false))
+    if (mover->Casting().IsNonMeleeSpellCasted(false))
     {
-        mover->InterruptNonMeleeSpells(false, spellId);
+        mover->Casting().InterruptNonMeleeSpells(false, spellId);
     }
 }
 
@@ -674,10 +675,10 @@ void SpellHandlers::HandleCancelAura(WorldSession& session, WorldPacket& recvPac
     // channeled spell case (it currently casted then)
     if (IsChanneledSpell(spellInfo))
     {
-        if (Spell* curSpell = session.GetPlayer()->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+        if (Spell* curSpell = session.GetPlayer()->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL))
             if (curSpell->m_spellInfo->ID == spellId)
             {
-                session.GetPlayer()->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                session.GetPlayer()->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
             }
         return;
     }
@@ -764,7 +765,7 @@ void SpellHandlers::HandleCancelAutoRepeatSpell(WorldSession& session, WorldPack
 {
     // cancel and prepare for deleting
     // do not send SMSG_CANCEL_AUTO_REPEAT! client will send this Opcode again (loop)
-    ClientMover(session)->InterruptSpell(CURRENT_AUTOREPEAT_SPELL, true, false);
+    ClientMover(session)->Casting().InterruptSpell(CURRENT_AUTOREPEAT_SPELL, true, false);
 }
 
 /**
@@ -783,7 +784,7 @@ void SpellHandlers::HandleCancelChanneling(WorldSession& session, WorldPacket& r
         return;
     }
 
-    mover->InterruptSpell(CURRENT_CHANNELED_SPELL);
+    mover->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
 }
 
 /**

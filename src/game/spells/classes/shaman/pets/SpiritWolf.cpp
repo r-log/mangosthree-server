@@ -29,6 +29,7 @@
 #include "entities/Pet.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PreHitHook.h"
@@ -92,7 +93,7 @@ namespace
             void Act(Unit* victim, uint32 diff) override
             {
                 m_leap.Tick(diff);
-                if (!victim || !victim->IsAlive() || m_creature->IsNonMeleeSpellCasted(false) || m_creature->CannotReact())
+                if (!victim || !victim->IsAlive() || m_creature->Casting().IsNonMeleeSpellCasted(false) || m_creature->CannotReact())
                 {
                     return;
                 }

@@ -888,7 +888,7 @@ namespace Harness
                        " of " + U(p->GetMaxPower(POWER_MANA)));
             if (step.clearCooldown)
             {
-                p->RemoveSpellCooldown(step.spell, true);
+                p->Casting().RemoveSpellCooldown(step.spell, true);
                 m_rec.Note("his cooldown of " + U(step.spell) + " taken off by call; stored keys [" + CooldownKeys(p) + "]");
             }
             seen.castId = UseItemAsClient(p, step.item, step.spell, uint8(k + 1));
@@ -909,7 +909,7 @@ namespace Harness
             m_rec.Note(buf);
             if (step.clearCooldown)
             {
-                p->RemoveSpellCooldown(step.spell, true);
+                p->Casting().RemoveSpellCooldown(step.spell, true);
                 m_rec.Note("his cooldown of " + U(step.spell) + " taken off by call; stored keys [" + CooldownKeys(p) + "]");
             }
             p->CastSpell(p, step.spell, true);
@@ -960,7 +960,7 @@ namespace Harness
             m_rec.Note(buf);
             if (step.clearCooldown)
             {
-                p->RemoveSpellCooldown(step.spell, true);
+                p->Casting().RemoveSpellCooldown(step.spell, true);
                 m_rec.Note("his cooldown of " + U(step.spell) + " taken off by call; stored keys [" + CooldownKeys(p) + "]");
             }
             if (step.moving)

@@ -43,6 +43,7 @@
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * ContentData
@@ -1784,7 +1785,7 @@ struct npc_burster_worm : public CreatureScript
                 }
                 else
                 {
-                    if (!m_creature->IsNonMeleeSpellCasted(false))
+                    if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                     {
                         DoCastSpellIfCan(m_creature->getVictim(), SPELL_POISON);
                     }

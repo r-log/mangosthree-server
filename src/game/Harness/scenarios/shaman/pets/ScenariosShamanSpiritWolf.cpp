@@ -861,7 +861,7 @@ namespace Harness
                                U(uint32(reads["now"])) + " (" + U(uint32(Kept(st, kCallStep, "base"))) + " as they were made)");
                     ReadFight(reads, guids, camel);
                     EndWolves(p);
-                    p->RemoveSpellCooldown(kFeralSpirit, true);
+                    p->Casting().RemoveSpellCooldown(kFeralSpirit, true);
                     m_rec.Note("his cooldown of Feral Spirit taken off by call");
                     PutAura(p, kGlyphOfFeralSpirit, p);
                     reads["glyphHeld"] = Holds(p, kGlyphOfFeralSpirit);

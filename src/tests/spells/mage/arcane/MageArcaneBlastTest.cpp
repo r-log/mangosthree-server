@@ -37,6 +37,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
+#include "entities/unit/UnitCasting.h"
 
 using namespace MageTests;
 
@@ -118,7 +119,7 @@ TEST(MageScripts_ArcaneBlastBuffDropsEveryEventButAnOwnCastsEnd)
     reinterpret_cast<SpellEntry*>(eventRow.bytes)->SchoolMask = SPELL_SCHOOL_MASK_ARCANE;
     SpellEntry const& arcaneDamage = *reinterpret_cast<SpellEntry const*>(eventRow.bytes);
     CHECK(Mage::DealsOrTriggersDamage(arcaneDamage));
-    CHECK(mage.FindCurrentSpellBySpellId(ROW_DIRECT_DAMAGE) == NULL);
+    CHECK(mage.Casting().FindCurrentSpellBySpellId(ROW_DIRECT_DAMAGE) == NULL);
     for (uint32 procEx : { uint32(PROC_EX_CAST_END), uint32(PROC_EX_NORMAL_HIT), uint32(PROC_EX_CRITICAL_HIT) })
     {
         CheckProcContext ctx(mage, NULL, SpellRow(buffRow, 36032), AuraHandle(holder), &arcaneDamage, 0x10000, procEx,

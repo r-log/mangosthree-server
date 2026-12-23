@@ -146,9 +146,9 @@ namespace Harness
                 }
                 // The proc's cooldown, kept on the attack spells and on the passive, taken off by call; the swing's own
                 // attack time as the bonus reads it.
-                p->RemoveSpellCooldown(kWindfuryAttackMainHand, true);
-                p->RemoveSpellCooldown(kWindfuryAttackOffHand, true);
-                p->RemoveSpellCooldown(kWindfuryPassive, true);
+                p->Casting().RemoveSpellCooldown(kWindfuryAttackMainHand, true);
+                p->Casting().RemoveSpellCooldown(kWindfuryAttackOffHand, true);
+                p->Casting().RemoveSpellCooldown(kWindfuryPassive, true);
                 reads["time"] = int64(p->GetAttackTime(BASE_ATTACK));
                 p->Combat().AttackerStateUpdate(camel);
                 m_rec.Note("he swings; his main-hand swing time " + std::to_string(reads["time"]) + " ms");

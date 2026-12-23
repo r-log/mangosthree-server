@@ -554,7 +554,7 @@ namespace Harness
                 }
                 reads["buttons"] = placed;
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
-                p.RemoveSpellCooldown(kCall, true);
+                p.Casting().RemoveSpellCooldown(kCall, true);
                 reads["cast"] = int64(CastAsHandler(&p, kCall, &p, uint8(k + 1)));
                 int64 standing = 0;
                 for (uint32 slot = 0; slot < std::size(kBarEntries); ++slot)

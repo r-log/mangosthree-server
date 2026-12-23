@@ -26,6 +26,7 @@
 #include "spells/classes/warrior/fury/IntimidatingShout.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -37,7 +38,7 @@ namespace
     /// under way (a context the cast does not hold).
     ObjectGuid CastTargetGuid(Unit const& caster)
     {
-        Spell const* cast = caster.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Spell const* cast = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
         if (cast && cast->m_spellInfo && cast->m_spellInfo->ID == Warrior::INTIMIDATING_SHOUT)
         {
             return cast->m_targets.getUnitTargetGuid();

@@ -201,7 +201,7 @@ namespace Harness
                     {
                         uint32 const spell = k == 6 ? kGreaterHealingWave : kHealingWave;
                         reads["engine"] = EngineCastTime(*p, spell);
-                        p->RemoveSpellCooldown(spell, true);
+                        p->Casting().RemoveSpellCooldown(spell, true);
                         reads["cast"] = CastAsHandler(p, spell, friendPlayer, uint8(k + 1)) ? 1 : 0;
                         m_rec.Note("his " + U(spell) + " at the friend, cast as the handler makes it; the engine's casting time with the buff as it stands " +
                                    std::to_string(Kept(st, k, "engine")) + " ms");
@@ -211,24 +211,24 @@ namespace Harness
                     case 5:
                     {
                         uint32 const spell = k == 2 ? kRiptide : kChainHealSpell;
-                        p->RemoveSpellCooldown(spell, true);
+                        p->Casting().RemoveSpellCooldown(spell, true);
                         m_rec.Note("his " + U(spell) + " at the friend, triggered");
                         p->CastSpell(friendPlayer, spell, true);
                         break;
                     }
                     case 4:
                     {
-                        p->RemoveSpellCooldown(kHealingSurge, true);
+                        p->Casting().RemoveSpellCooldown(kHealingSurge, true);
                         reads["cast"] = CastAsHandler(p, kHealingSurge, friendPlayer, uint8(k + 1)) ? 1 : 0;
                         m_rec.Note("his Healing Surge at the friend, cast as the handler makes it");
                         break;
                     }
                     case 7:
                     {
-                        p->RemoveSpellCooldown(kNaturesSwiftness, true);
+                        p->Casting().RemoveSpellCooldown(kNaturesSwiftness, true);
                         p->CastSpell(p, kNaturesSwiftness, true);
                         reads["swiftness"] = Holds(p, kNaturesSwiftness);
-                        p->RemoveSpellCooldown(kGreaterHealingWave, true);
+                        p->Casting().RemoveSpellCooldown(kGreaterHealingWave, true);
                         reads["cast"] = CastAsHandler(p, kGreaterHealingWave, friendPlayer, uint8(k + 1)) ? 1 : 0;
                         m_rec.Note(std::string("Nature's Swiftness cast at himself, triggered: ") + (Kept(st, 7, "swiftness") == 1 ? "held" : "not held") +
                                    "; his Greater Healing Wave at the friend, cast as the handler makes it");

@@ -188,7 +188,7 @@ namespace Harness
                 }
                 reads["cost"] = CostOf(*p, spell, true);
                 reads["base"] = CostOf(*p, spell, false);
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 m_rec.Note("he casts " + U(spell) + (crit ? " (certain crit)" : " (no crit)") + ", triggered; its cost " + std::to_string(reads["cost"]) +
                            " of a base " + std::to_string(reads["base"]));
                 if (spell == kLightningShieldAura)

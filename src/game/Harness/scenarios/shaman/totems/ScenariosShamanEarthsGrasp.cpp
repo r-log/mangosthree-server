@@ -245,7 +245,7 @@ namespace Harness
             /// spell's recovery, which would refuse the next drop).
             void Drop(Player& p)
             {
-                p.RemoveSpellCooldown(kEarthbindTotemSpell, true);
+                p.Casting().RemoveSpellCooldown(kEarthbindTotemSpell, true);
                 DropTotem(p, kEarthbindTotemSpell);
             }
 

@@ -46,6 +46,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -247,7 +248,7 @@ struct boss_sapphiron : public CreatureScript
                         if (m_uiFlyTimer < uiDiff)
                         {
                             m_Phase = PHASE_LIFT_OFF;
-                            m_creature->InterruptNonMeleeSpells(false);
+                            m_creature->Casting().InterruptNonMeleeSpells(false);
                             SetCombatMovement(false);
                             m_creature->GetMotionMaster()->Clear(false);
                             m_creature->GetMotionMaster()->MovePoint(1, aLiftOffPosition[0], aLiftOffPosition[1], aLiftOffPosition[2]);

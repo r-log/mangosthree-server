@@ -158,7 +158,7 @@ namespace Harness
                 }
                 HalfMana(*p);
                 camel->SetHealth(camel->GetMaxHealth());
-                p->RemoveSpellCooldown(kEarthShock, true);
+                p->Casting().RemoveSpellCooldown(kEarthShock, true);
                 p->CastSpell(camel, kEarthShock, true);
                 m_rec.Note("Lightning Shield set to " + std::to_string(reads["start"]) + " charges; he casts " + U(kEarthShock) + " at the Camel, triggered");
             }

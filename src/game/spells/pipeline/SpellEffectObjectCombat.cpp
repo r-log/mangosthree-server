@@ -68,6 +68,7 @@
 #include "combat/HostileRefManager.h"
 #include "entities/player/world/PlayerTransfer.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Adds flat threat from the caster to the unit target.
@@ -131,11 +132,11 @@ void Spell::EffectInterruptCast(SpellEffectEntry const* /*effect*/)
     // also exist case: apply cooldown to interrupted cast only and to all spells
     for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
     {
-        Spell* spell = unitTarget->GetCurrentSpell(CurrentSpellTypes(i));
+        Spell* spell = unitTarget->Casting().GetCurrentSpell(CurrentSpellTypes(i));
         if (spell && StopsOnInterrupt(*spell))
         {
             unitTarget->ProhibitSpellSchool(GetSpellSchoolMask(spell->m_spellInfo), GetSpellDuration(m_spellInfo));
-            unitTarget->InterruptSpell(CurrentSpellTypes(i), false);
+            unitTarget->Casting().InterruptSpell(CurrentSpellTypes(i), false);
             m_hitInterruptedCast = true;
         }
     }
@@ -170,7 +171,7 @@ uint32 Spell::InterruptibleSchools(Unit const& unit)
     uint32 schools = 0;
     for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
     {
-        Spell const* spell = unit.GetCurrentSpell(CurrentSpellTypes(i));
+        Spell const* spell = unit.Casting().GetCurrentSpell(CurrentSpellTypes(i));
         if (spell && StopsOnInterrupt(*spell))
         {
             schools |= GetSpellSchoolMask(spell->m_spellInfo);
@@ -224,7 +225,7 @@ void Spell::EffectSummonObjectWild(SpellEffectEntry const* effect)
     map->Add(pGameObj);
 
     // Store the GO to the caster
-    m_caster->AddWildGameObject(pGameObj);
+    m_caster->Casting().AddWildGameObject(pGameObj);
 
     if (pGameObj->GetGoType() == GAMEOBJECT_TYPE_FLAGDROP && casterPlayer)
     {
@@ -372,7 +373,7 @@ void Spell::EffectDuel(SpellEffectEntry const* effect)
     pGameObj->SetRespawnTime(m_duration > 0 ? m_duration / IN_MILLISECONDS : 0);
     pGameObj->SetSpellId(m_spellInfo->ID);
 
-    m_caster->AddGameObject(pGameObj);
+    m_caster->Casting().AddGameObject(pGameObj);
     map->Add(pGameObj);
     // END
 
@@ -833,7 +834,7 @@ void Spell::EffectSummonRaidMarker(SpellEffectEntry const* effect)
     }
 
     // re-placing the same colour moves it, so drop the previous one first
-    player->RemoveDynObject(m_spellInfo->ID);
+    player->Casting().RemoveDynObject(m_spellInfo->ID);
 
     float x, y, z;
     m_targets.getDestination(x, y, z);
@@ -850,7 +851,7 @@ void Spell::EffectSummonRaidMarker(SpellEffectEntry const* effect)
         return;
     }
 
-    player->AddDynObject(dynObj);
+    player->Casting().AddDynObject(dynObj);
     player->GetMap()->Add(dynObj);
 
     group->SetRaidMarker(uint8(effect->EffectBasePoints), player->GetObjectGuid(), m_spellInfo->ID,
@@ -872,13 +873,13 @@ void Spell::EffectSummonObject(SpellEffectEntry const* effect)
         return;
     }
 
-    if (ObjectGuid guid = m_caster->m_ObjectSlotGuid[slot])
+    if (ObjectGuid guid = m_caster->Casting().GetObjectSlotGuid(slot))
     {
         if (GameObject* obj = m_caster ? m_caster->GetMap()->GetGameObject(guid) : NULL)
         {
             obj->SetLootState(GO_JUST_DEACTIVATED);
         }
-        m_caster->m_ObjectSlotGuid[slot].Clear();
+        m_caster->Casting().SetObjectSlotGuid(slot, ObjectGuid());
     }
 
     GameObject* pGameObj = new GameObject;
@@ -906,11 +907,11 @@ void Spell::EffectSummonObject(SpellEffectEntry const* effect)
     pGameObj->SetUInt32Value(GAMEOBJECT_LEVEL, m_caster->getLevel());
     pGameObj->SetRespawnTime(m_duration > 0 ? m_duration / IN_MILLISECONDS : 0);
     pGameObj->SetSpellId(m_spellInfo->ID);
-    m_caster->AddGameObject(pGameObj);
+    m_caster->Casting().AddGameObject(pGameObj);
 
     map->Add(pGameObj);
 
-    m_caster->m_ObjectSlotGuid[slot] = pGameObj->GetObjectGuid();
+    m_caster->Casting().SetObjectSlotGuid(slot, pGameObj->GetObjectGuid());
 
     pGameObj->SummonLinkedTrapIfAny();
 

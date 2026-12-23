@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "utgarde_pinnacle.h"
+#include "entities/unit/UnitCasting.h"
 #include <random>
 
 enum
@@ -207,7 +208,7 @@ struct boss_ymiron : public CreatureScript
             // Burn the last spirit
             if (Creature* pSpirit = m_creature->GetMap()->GetCreature(m_uiCurrentSpiritGuid))
             {
-                pSpirit->InterruptNonMeleeSpells(false);
+                pSpirit->Casting().InterruptNonMeleeSpells(false);
                 pSpirit->CastSpell(pSpirit, SPELL_SPIRIT_DIES, false);
             }
 
@@ -378,7 +379,7 @@ struct boss_ymiron : public CreatureScript
                 // make the current spirit die (burn)
                 if (Creature* pSpirit = m_creature->GetMap()->GetCreature(m_uiCurrentSpiritGuid))
                 {
-                    pSpirit->InterruptNonMeleeSpells(false);
+                    pSpirit->Casting().InterruptNonMeleeSpells(false);
                     pSpirit->CastSpell(pSpirit, SPELL_SPIRIT_DIES, false);
                 }
 

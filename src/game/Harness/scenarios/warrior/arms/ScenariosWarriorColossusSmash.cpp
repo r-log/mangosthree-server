@@ -293,7 +293,7 @@ namespace Harness
             /// the spell taken off first; the spell id the handler cast.
             uint32 PlayerCast(Player& p, uint32 spell, Player* target, uint32 k, uint32 sets)
             {
-                p.RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
                 ArmCast(p, sets);
                 uint32 const cast = CastAsHandler(&p, spell, target, uint8(k + 1));
                 m_rec.Note("his " + U(spell) + " at the hostile player: cast " + U(cast));
@@ -427,7 +427,7 @@ namespace Harness
                 else if (k == 2 || k == 4)
                 {
                     HoldInCombat(*p, *camel);
-                    p->RemoveSpellCooldown(kColossusSmash, true);
+                    p->Casting().RemoveSpellCooldown(kColossusSmash, true);
                     SetRage(*p, 1000);
                     ForceCleanHits(*p, 1);
                     reads["cast"] = int64(CastAsHandler(p, kColossusSmash, camel, uint8(k + 1)));

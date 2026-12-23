@@ -52,6 +52,7 @@
 #include "data/dbc/DBCStores.h"
 #include "session/WorldSession.h"
 #include "persistence/world/spawns/SpawnRepository.h"
+#include "entities/unit/UnitCasting.h"
 
  /**********************************************************************
      CommandTable : gobjectCommandTable
@@ -166,7 +167,7 @@ bool ChatHandler::HandleGameObjectDeleteCommand(char* args)
             return false;
         }
 
-        owner->RemoveGameObject(obj, false);
+        owner->Casting().RemoveGameObject(obj, false);
     }
 
     obj->SetRespawnTime(0);                                 // not save respawn time

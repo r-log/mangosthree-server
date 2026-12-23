@@ -43,6 +43,7 @@ EndContentData */
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 ## mob_lump
@@ -526,7 +527,7 @@ struct npc_rethhedron : public CreatureScript
             // go to epilog at 10% health
             if (!m_bEventFinished && m_creature->GetHealthPercent() < 10.0f)
             {
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
                 m_creature->GetMotionMaster()->Clear();
                 m_creature->GetMotionMaster()->MovePoint(POINT_ID_PORTAL_FRONT, afRethhedronPos[0][0], afRethhedronPos[0][1], afRethhedronPos[0][2]);
                 m_bEventFinished = true;

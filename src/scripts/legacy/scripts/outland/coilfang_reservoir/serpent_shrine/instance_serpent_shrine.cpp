@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 /* Serpentshrine cavern encounters:
 0 - Hydross The Unstable event
@@ -114,7 +115,7 @@ struct is_serpentshrine_cavern : public InstanceScript
                 // Interrupt spell casting on aggro
                 if (pCreature->GetEntry() == NPC_GREYHEART_SPELLBINDER)
                 {
-                    pCreature->InterruptNonMeleeSpells(false);
+                    pCreature->Casting().InterruptNonMeleeSpells(false);
                 }
             }
 
@@ -195,7 +196,7 @@ struct is_serpentshrine_cavern : public InstanceScript
                             {
                                 if (Creature* pGenerator = instance->GetCreature(*itr))
                                 {
-                                    pGenerator->InterruptNonMeleeSpells(false);
+                                    pGenerator->Casting().InterruptNonMeleeSpells(false);
                                 }
                             }
 
@@ -213,7 +214,7 @@ struct is_serpentshrine_cavern : public InstanceScript
                             {
                                 if (uiData)
                                 {
-                                    pBeam->InterruptNonMeleeSpells(false);
+                                    pBeam->Casting().InterruptNonMeleeSpells(false);
                                 }
                                 else
                                 {

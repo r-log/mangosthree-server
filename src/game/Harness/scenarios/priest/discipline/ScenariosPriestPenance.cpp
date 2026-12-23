@@ -120,7 +120,7 @@ namespace Harness
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 const ObjectGuid object = p->GetChannelObjectGuid();
-                Spell const* channel = p->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                Spell const* channel = p->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL);
                 reads["read"] = 1;
                 reads["object"] = int64(object.GetRawValue());
                 reads["spell"] = int64(p->GetUInt32Value(UNIT_CHANNEL_SPELL));

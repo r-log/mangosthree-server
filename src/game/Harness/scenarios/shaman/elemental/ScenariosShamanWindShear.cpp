@@ -129,7 +129,7 @@ namespace Harness
                     camel->CastSpell(p, spell, false);
                     m_rec.Note("the Camel casts " + U(spell) + " at him");
                 }
-                Spell const* cast = camel->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 reads["casting"] = cast && cast->m_spellInfo->ID == spell ? 1 : 0;
                 reads["locked"] = camel->IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
                 m_rec.Note("right after the step acts: the Camel " + std::string(reads["casting"] ? "casts " + U(spell) : std::string("casts nothing")) +

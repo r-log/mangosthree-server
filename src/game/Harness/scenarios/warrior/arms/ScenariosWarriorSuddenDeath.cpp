@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>
@@ -198,7 +199,7 @@ namespace Harness
                         break;
                     case 4:
                         Ready(*p, *camel);
-                        p->RemoveSpellCooldown(kMortalStrike, true);
+                        p->Casting().RemoveSpellCooldown(kMortalStrike, true);
                         SetRage(*p, 1000);
                         ForceCleanHits(*p, 1);
                         ForceProc(*p, kSuddenDeathRank2, true);
@@ -229,7 +230,7 @@ namespace Harness
                                        HolderOf(p, kSuddenDeathRank1));
                         }
                         Ready(*p, *camel);
-                        p->RemoveSpellCooldown(kExecute, true);
+                        p->Casting().RemoveSpellCooldown(kExecute, true);
                         camel->SetHealth(camel->GetMaxHealth() * 15 / 100);
                         // the state its next update would set
                         camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
@@ -314,7 +315,7 @@ namespace Harness
             /// Whether his Colossus Smash is still on cooldown in his store.
             static bool SmashOnCooldown(Player& p)
             {
-                return p.GetSpellCooldownMgr().HasSpellCooldown(kColossusSmash, time(NULL));
+                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kColossusSmash, time(NULL));
             }
 
             /// The cooldown of Colossus Smash in milliseconds, from the stored entry's end and the clock read before
@@ -322,7 +323,7 @@ namespace Harness
             /// two; -1 for none. No wall-clock value is kept or printed.
             static int64 StoredCooldownMs(Player& p, time_t before, time_t after)
             {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(kColossusSmash);
                 if (entry == stored.end())
                 {
@@ -339,7 +340,7 @@ namespace Harness
             void CastSmash(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
                 Ready(p, camel);
-                p.RemoveSpellCooldown(kColossusSmash, true);
+                p.Casting().RemoveSpellCooldown(kColossusSmash, true);
                 SetRage(p, 1000);
                 ForceCleanHits(p, 1);
                 for (uint32 roll = 0; roll < 4; ++roll)

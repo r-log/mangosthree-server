@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>
@@ -331,7 +332,7 @@ namespace Harness
             /// Whether the Camel is casting Spark.
             static int64 CastsSpark(Creature const& camel)
             {
-                Spell const* cast = camel.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = camel.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;
             }
 
@@ -354,7 +355,7 @@ namespace Harness
             /// none. No wall-clock value is kept or printed.
             static int64 StoredCooldownMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
             {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(spell);
                 if (entry == stored.end())
                 {

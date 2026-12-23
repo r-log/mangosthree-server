@@ -144,8 +144,8 @@ namespace Harness
                 else if (k == kCry)
                 {
                     reads["held"] = Holds(p, kBuff);
-                    p->RemoveSpellCooldown(kRallyingCry, true);
-                    p->RemoveSpellCategoryCooldown(kCategory, true);
+                    p->Casting().RemoveSpellCooldown(kRallyingCry, true);
+                    p->Casting().RemoveSpellCategoryCooldown(kCategory, true);
                     reads["cast"] = int64(CastAsHandler(p, kRallyingCry, p, uint8(k + 1)));
                 }
                 else

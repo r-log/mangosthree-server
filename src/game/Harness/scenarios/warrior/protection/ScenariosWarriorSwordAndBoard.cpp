@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cmath>
 #include <ctime>
@@ -395,7 +396,7 @@ namespace Harness
             /// longer of the two; -1 for none. No wall-clock value is kept or printed.
             static int64 StoredMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
             {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(spell);
                 if (entry == stored.end())
                 {
@@ -409,7 +410,7 @@ namespace Harness
             /// Whether the store holds a cooldown entry of `spell`.
             static bool OnCooldown(Player& p, uint32 spell)
             {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 return stored.find(spell) != stored.end();
             }
 

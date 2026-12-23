@@ -36,6 +36,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "data/CreatureRecords.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <ctime>
 
@@ -92,7 +93,7 @@ void SessionPlayerSpellNotices::InitialSpellsShown(Player const& player)
      * * * * * * * * * * * * * * * * */
     uint16 spellCount = 0;
 
-    WorldPacket data(SMSG_INITIAL_SPELLS, (1 + 2 + 4 * player.GetSpellMap().size() + 2 + player.GetSpellCooldownMgr().GetSpellCooldownMap().size() * (2 + 2 + 2 + 4 + 4)));
+    WorldPacket data(SMSG_INITIAL_SPELLS, (1 + 2 + 4 * player.GetSpellMap().size() + 2 + player.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().size() * (2 + 2 + 2 + 4 + 4)));
     data << uint8(0);
 
     /* * * * * * * * * * * * * * * * *
@@ -128,9 +129,9 @@ void SessionPlayerSpellNotices::InitialSpellsShown(Player const& player)
     data.put<uint16>(countPos, spellCount);                 // write real count value
 
     /* For each spell the player has on cooldown */
-    uint16 spellCooldowns = player.GetSpellCooldownMgr().GetSpellCooldownMap().size();
+    uint16 spellCooldowns = player.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().size();
     data << uint16(spellCooldowns);
-    for (SpellCooldowns::const_iterator itr = player.GetSpellCooldownMgr().GetSpellCooldownMap().begin(); itr != player.GetSpellCooldownMgr().GetSpellCooldownMap().end(); ++itr)
+    for (SpellCooldowns::const_iterator itr = player.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().begin(); itr != player.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().end(); ++itr)
     {
         /* If the spell doesn't exist in the spellbook, just ignore it */
         SpellEntry const* sEntry = sSpellStore.LookupEntry(itr->first);

@@ -428,7 +428,7 @@ namespace Harness
                 reads["critProbeAfter"] = CritProbe(p, camel, kLavaBurstSpell);
                 SetCrit(p, true);
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kLavaBurstSpell, true);
+                p.Casting().RemoveSpellCooldown(kLavaBurstSpell, true);
                 DamageBand const engine = DamageBandOf(p, camel, kLavaBurstSpell, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 ClientBand const client = ClientBandOf(p, kLavaBurstSpell, kBurstRule);
                 reads["lo"] = engine.known ? engine.low : 0;
@@ -447,7 +447,7 @@ namespace Harness
             {
                 SetCrit(p, false);
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kFlameShock, true);
+                p.Casting().RemoveSpellCooldown(kFlameShock, true);
                 DamageBand const engine = DamageBandOf(p, camel, kFlameShock, EFFECT_INDEX_1, DOT);
                 ClientBand const client = ClientBandOf(p, kFlameShock, kTickRule);
                 reads["tlo"] = engine.known ? engine.low : 0;
@@ -466,7 +466,7 @@ namespace Harness
                 (void)st;
                 p.Auras().RemoveAurasDueToSpell(kLavaFlowsRankThree);
                 camel.Auras().RemoveAurasDueToSpell(kFlameShock);
-                p.RemoveSpellCooldown(kElementalMastery, true);
+                p.Casting().RemoveSpellCooldown(kElementalMastery, true);
                 PutPrecision(p);
                 p.CastSpell(&p, kElementalMastery, true);
                 reads["emHeld"] = Holds(&p, kElementalMastery);
@@ -508,7 +508,7 @@ namespace Harness
             void BoltAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
                 PutPrecision(p);
-                p.RemoveSpellCooldown(kLightningBolt, true);
+                p.Casting().RemoveSpellCooldown(kLightningBolt, true);
                 DamageBand const engine = DamageBandOf(p, camel, kLightningBolt, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                 ClientBand const client = ClientBandOf(p, kLightningBolt, kBoltRule);
                 reads["lo"] = engine.known ? engine.low : 0;
@@ -544,7 +544,7 @@ namespace Harness
             /// Earthquake at the Camel's feet, its cost read both ways first.
             void QuakeAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(kEarthquakeSpell, true);
+                p.Casting().RemoveSpellCooldown(kEarthquakeSpell, true);
                 reads["costEngine"] = CostEngineOf(p, kEarthquakeSpell);
                 reads["costRule"] = CostRuleOf(p, kEarthquakeSpell);
                 reads["tickCast"] = RegenTickOf(p);

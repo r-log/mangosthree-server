@@ -140,7 +140,7 @@ namespace Harness
                 {
                     for (uint32 spell : { kFlametongueTotemSpell, kManaSpringTotemSpell, kWrathOfAirTotemSpell, kStoneclawTotemSpell })
                     {
-                        p->RemoveSpellCooldown(spell, true);
+                        p->Casting().RemoveSpellCooldown(spell, true);
                         DropTotem(*p, spell);
                     }
                     reads["placed"] = Placed(*p) ? 1 : 0;

@@ -56,6 +56,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "combat/DamageInfo.h"
 #include "UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 {
@@ -726,7 +727,7 @@ SpellAuraProcResult UnitAuras::HandleHasteAuraProc(Unit* pVictim, uint32 damage,
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -742,7 +743,7 @@ SpellAuraProcResult UnitAuras::HandleHasteAuraProc(Unit* pVictim, uint32 damage,
 
     if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_owner.m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
+        m_owner.Casting().GetSpellCooldownMgr().AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -784,7 +785,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
     {
         case SPELLFAMILY_GENERIC:
         {
-            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcGenericSite>(dummySpell->ID, ctx);
@@ -796,7 +797,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
         }
         case SPELLFAMILY_DRUID:
         {
-            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcDruidSite>(dummySpell->ID, ctx);
@@ -873,7 +874,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
         }
         case SPELLFAMILY_ROGUE:
         {
-            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcRogueSite>(dummySpell->ID, ctx);
@@ -1030,7 +1031,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
         }
         case SPELLFAMILY_PALADIN:
         {
-            DummyAuraProcContext ctx(&m_owner, *m_owner.m_spellCooldownMgr, pVictim, damage, triggeredByAura, procSpell, procFlag,
+            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
                                      cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
                                      triggered_spell_id, target, basepoints);
             SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcPaladinSite>(dummySpell->ID, ctx);
@@ -1178,7 +1179,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1196,7 +1197,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
 
     if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_owner.m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
+        m_owner.Casting().GetSpellCooldownMgr().AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1537,7 +1538,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
         return outcome.GetValue();
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(trigger_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(trigger_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(trigger_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(trigger_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1567,7 +1568,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
 
     if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_owner.m_spellCooldownMgr->AddProcCooldown(trigger_spell_id, getMSTime(), cooldown);
+        m_owner.Casting().GetSpellCooldownMgr().AddProcCooldown(trigger_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1686,7 +1687,7 @@ SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, 
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -1695,7 +1696,7 @@ SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, 
 
     if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
     {
-        m_owner.m_spellCooldownMgr->AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
+        m_owner.Casting().GetSpellCooldownMgr().AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
     }
 
     return SPELL_AURA_PROC_OK;
@@ -1795,7 +1796,7 @@ SpellAuraProcResult UnitAuras::HandleModDamagePercentDoneAuraProc(Unit* /*pVicti
         uint32 maxmana = m_owner.GetMaxPower(POWER_MANA);
         int32 bp = int32(maxmana * m_owner.GetAttackTime(RANGED_ATTACK) / 1000.0f / 100.0f);
 
-        if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.m_spellCooldownMgr->HasSpellCooldown(34075, time(NULL)) || m_owner.m_spellCooldownMgr->HasProcCooldown(34075, getMSTime())))
+        if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(34075, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(34075, getMSTime())))
         {
             return SPELL_AURA_PROC_FAILED;
         }
@@ -2308,7 +2309,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                 OnProcContext onProcCtx(m_owner, pTarget, *triggeredByHolder->GetSpellProto(), SpellEffectIndex(i),
                                         AuraHandle(*triggeredByHolder), procSpell, procFlag, procExtra, damage,
                                         triggeredByAura->GetModifier()->m_amount, triggeredByAura->GetCastItemGuid(),
-                                        cooldown, triggeredByAura, *m_owner.m_spellCooldownMgr,
+                                        cooldown, triggeredByAura, m_owner.Casting().GetSpellCooldownMgr(),
                                         m_owner.m_cooldownCallbacks ? &m_owner.m_cooldownCallbacks->modified : NULL, absorb);
                 SpellHandlerOutcome<SpellAuraProcResult> onProc = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(triggeredByHolder->GetId(), onProcCtx);
                 SpellAuraProcResult procResult = onProc.IsReturn() ? onProc.GetValue()

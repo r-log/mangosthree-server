@@ -49,6 +49,7 @@ EndContentData */
 #include "legacy/include/precompiled.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 #include "legacy/base/pet_ai.h"
@@ -413,7 +414,7 @@ struct npc_dragonmaw_peon : public CreatureScript
                 {
                     if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_playerGuid))
                     {
-                        GameObject* pMutton = pPlayer->GetGameObject(SPELL_SERVING_MUTTON);
+                        GameObject* pMutton = pPlayer->Casting().GetGameObject(SPELL_SERVING_MUTTON);
 
                         // Workaround for broken function GetGameObject
                         if (!pMutton)

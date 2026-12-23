@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "dark_portal.h"
 #include "entities/player/quests/QuestStatusMgr.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 struct PortalData
@@ -115,7 +116,7 @@ struct is_dark_portal : public InstanceScript
                     case NPC_CHRONOMANCER:
                     case NPC_EXECUTIONER:
                     case NPC_VANQUISHER:
-                        pCreature->InterruptNonMeleeSpells(false);
+                        pCreature->Casting().InterruptNonMeleeSpells(false);
                         break;
                 }
             }
@@ -203,7 +204,7 @@ struct is_dark_portal : public InstanceScript
                             {
                                 DoScriptText(SAY_MEDIVH_WIN, pMedivh);
                                 pMedivh->SetFacingTo(6.15f);
-                                pMedivh->InterruptNonMeleeSpells(false);
+                                pMedivh->Casting().InterruptNonMeleeSpells(false);
                                 pMedivh->SetFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_QUESTGIVER);
                             }
 

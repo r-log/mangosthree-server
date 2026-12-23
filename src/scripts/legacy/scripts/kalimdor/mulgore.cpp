@@ -40,6 +40,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 # npc_kyle_the_frenzied
@@ -139,7 +140,7 @@ struct npc_kyle_the_frenzied : public CreatureScript
                         case 1:
                             if (Player* pPlayer = m_creature->GetMap()->GetPlayer(m_playerGuid))
                             {
-                                GameObject* pGo = pPlayer->GetGameObject(SPELL_LUNCH);
+                                GameObject* pGo = pPlayer->Casting().GetGameObject(SPELL_LUNCH);
 
                                 // Workaround for broken function GetGameObject
                                 if (!pGo)

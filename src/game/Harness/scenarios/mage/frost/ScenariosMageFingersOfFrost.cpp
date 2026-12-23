@@ -841,8 +841,8 @@ namespace Harness
             }
             else if (!atRead && k == kStopStep)
             {
-                const bool channel = p->GetCurrentSpell(CURRENT_CHANNELED_SPELL) != NULL;
-                p->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                const bool channel = p->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL) != NULL;
+                p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                 m_rec.Note(std::string("his channel ") + (channel ? "ended by call" : "was already over"));
             }
         }

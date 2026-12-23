@@ -382,7 +382,7 @@ namespace Harness
             /// reflection's charge is gone, and the amounts of the energize `energize` logged since the Spark began.
             void FinishReflect(Player& p, Creature& camel, uint32 energize, Reflection& read)
             {
-                read.ended = !camel.IsNonMeleeSpellCasted(false);
+                read.ended = !camel.Casting().IsNonMeleeSpellCasted(false);
                 EnemyCastDone(camel);
                 read.spent = !Holds(&p, kSpellReflection);
                 read.energize = EnergizeSince(read.mark, energize);

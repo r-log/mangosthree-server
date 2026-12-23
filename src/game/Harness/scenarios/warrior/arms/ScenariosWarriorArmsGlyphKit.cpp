@@ -158,7 +158,7 @@ namespace Harness
                     m_rec.Note("Glyph of Sweeping Strikes put on him by call, he its caster: " + HolderOf(p, kGlyphOfSweepingStrikes));
                 }
                 uint32 const spell = k < 2 ? kMortalStrike : kSweepingStrikes;
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 SetRage(*p, 600);
                 if (k < 2)
                 {

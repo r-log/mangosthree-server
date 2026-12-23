@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>
@@ -316,7 +317,7 @@ namespace Harness
                 time_t const before = time(NULL);
                 CastAsHandler(&p, kGuardian, &p, uint8(k + 1));
                 time_t const after = time(NULL);
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(kGuardian);
                 if (entry == stored.end())
                 {

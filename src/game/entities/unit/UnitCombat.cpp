@@ -27,6 +27,7 @@
 #include "entities/Unit.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/Vehicle.h"
 #include "entities/WorldObjectNotices.h"
 #include "data/dbc/DBCStores.h"
@@ -205,7 +206,7 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
         return;
     }
 
-    if (m_owner.IsNonMeleeSpellCasted(false))
+    if (m_owner.Casting().IsNonMeleeSpellCasted(false))
     {
         return;
     }
@@ -218,9 +219,9 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     uint32 extraAttacks = m_extraAttacks;
 
     // melee attack spell casted at main hand attack only
-    if (attType == BASE_ATTACK && m_owner.m_currentSpells[CURRENT_MELEE_SPELL])
+    if (attType == BASE_ATTACK && m_owner.Casting().GetCurrentSpell(CURRENT_MELEE_SPELL))
     {
-        m_owner.m_currentSpells[CURRENT_MELEE_SPELL]->cast();
+        m_owner.Casting().GetCurrentSpell(CURRENT_MELEE_SPELL)->cast();
 
         // not recent extra attack only at any non extra attack (melee spell case)
         if (!extra && extraAttacks)
@@ -240,7 +241,7 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     m_owner.Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_MELEE_ATTACK);
 
     // attack can be redirected to another target
-    pVictim = m_owner.SelectMagnetTarget(pVictim);
+    pVictim = m_owner.Casting().SelectMagnetTarget(pVictim);
 
     CalcDamageInfo damageInfo;
     CalculateMeleeDamage(pVictim, &damageInfo, attType);
@@ -519,7 +520,7 @@ MeleeHitOutcome UnitCombat::RollMeleeOutcomeAgainst(const Unit* pVictim, WeaponA
     //
     // Verified against warcraft.wiki.gg/wiki/Crushing_blow (2025-11-27)
     // and the Cataclysm-Preservation TrinityCore 4.3.4 reference impl.
-    if ((m_owner.getLevel() - 4) >= pVictim->getLevel() && !m_owner.IsNonMeleeSpellCasted(false))
+    if ((m_owner.getLevel() - 4) >= pVictim->getLevel() && !m_owner.Casting().IsNonMeleeSpellCasted(false))
     {
         // skill_diff = attacker_skill - victim_skill, both = level*5.
         // 3.0.2 floor: minimum 20 skill points (= 4-level diff).
@@ -1237,13 +1238,13 @@ float UnitCombat::MeleeMissChanceCalc(const Unit* pVictim, WeaponAttackType attT
         {
             for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
             {
-                if (m_owner.m_currentSpells[i] && (GetSpellSchoolMask(m_owner.m_currentSpells[i]->m_spellInfo) & SPELL_SCHOOL_MASK_NORMAL))
+                if (m_owner.Casting().GetCurrentSpell(i) && (GetSpellSchoolMask(m_owner.Casting().GetCurrentSpell(i)->m_spellInfo) & SPELL_SCHOOL_MASK_NORMAL))
                 {
                     isNormalSpellActive = true;
                     break;
                 }
             }
-            hasMeleeSpell = m_owner.m_currentSpells[CURRENT_MELEE_SPELL] != NULL;
+            hasMeleeSpell = m_owner.Casting().GetCurrentSpell(CURRENT_MELEE_SPELL) != NULL;
         }
 
         attackerSkill = m_owner.GetMaxSkillValueForLevel(pVictim);
@@ -1310,7 +1311,7 @@ float UnitCombat::GetUnitDodgeChance() const
  */
 float UnitCombat::GetUnitParryChance() const
 {
-    bool const isCastingNonMeleeSpell = m_owner.IsNonMeleeSpellCasted(false);
+    bool const isCastingNonMeleeSpell = m_owner.Casting().IsNonMeleeSpellCasted(false);
     bool const isStunned = m_owner.Blocked(Motion::ReasonStunned);
     bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
     bool const isCreature = m_owner.GetTypeId() == TYPEID_UNIT;
@@ -1362,7 +1363,7 @@ float UnitCombat::GetUnitParryChance() const
  */
 float UnitCombat::GetUnitBlockChance() const
 {
-    bool const isCastingNonMeleeSpell = m_owner.IsNonMeleeSpellCasted(false);
+    bool const isCastingNonMeleeSpell = m_owner.Casting().IsNonMeleeSpellCasted(false);
     bool const isStunned = m_owner.Blocked(Motion::ReasonStunned);
     bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
 
@@ -1461,7 +1462,7 @@ float UnitCombat::GetUnitCriticalChance(WeaponAttackType attackType, const Unit*
 bool UnitCombat::UpdateMeleeAttackingState()
 {
     Unit* victim = m_owner.getVictim();
-    if (!victim || m_owner.IsNonMeleeSpellCasted(false))
+    if (!victim || m_owner.Casting().IsNonMeleeSpellCasted(false))
     {
         return false;
     }
@@ -1860,7 +1861,7 @@ bool UnitCombat::AttackStop(bool targetSwitch /*=false*/)
 
     m_owner.clearUnitState(UNIT_STAT_MELEE_ATTACKING);
 
-    m_owner.InterruptSpell(CURRENT_MELEE_SPELL);
+    m_owner.Casting().InterruptSpell(CURRENT_MELEE_SPELL);
 
     // reset only at real combat stop
     if (!targetSwitch)
@@ -1880,9 +1881,9 @@ bool UnitCombat::AttackStop(bool targetSwitch /*=false*/)
  */
 void UnitCombat::CombatStop(bool includingCast)
 {
-    if (includingCast && m_owner.IsNonMeleeSpellCasted(false))
+    if (includingCast && m_owner.Casting().IsNonMeleeSpellCasted(false))
     {
-        m_owner.InterruptNonMeleeSpells(false);
+        m_owner.Casting().InterruptNonMeleeSpells(false);
     }
 
     AttackStop();
@@ -1985,11 +1986,11 @@ void UnitCombat::SetInCombatState(bool PvP, Unit* enemy)
     // interrupt all delayed non-combat casts
     for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
     {
-        if (Spell* spell = m_owner.GetCurrentSpell(CurrentSpellTypes(i)))
+        if (Spell* spell = m_owner.Casting().GetCurrentSpell(CurrentSpellTypes(i)))
         {
             if (Spells::CombatEntryInterrupts(IsNonCombatSpell(spell->m_spellInfo), spell->IsExecutedCurrently()))
             {
-                m_owner.InterruptSpell(CurrentSpellTypes(i), false);
+                m_owner.Casting().InterruptSpell(CurrentSpellTypes(i), false);
             }
         }
     }
@@ -2019,7 +2020,7 @@ void UnitCombat::ClearInCombat()
     }
 
     m_owner.LeftCombat();
-    m_owner.UpdatePotionCooldown();
+    m_owner.Casting().UpdatePotionCooldown();
 }
 
 /**
@@ -2232,9 +2233,9 @@ void UnitCombat::StopAttackFaction(uint32 faction_id)
         if (victim->getFactionTemplateEntry()->Faction == faction_id)
         {
             AttackStop();
-            if (m_owner.IsNonMeleeSpellCasted(false))
+            if (m_owner.Casting().IsNonMeleeSpellCasted(false))
             {
-                m_owner.InterruptNonMeleeSpells(false);
+                m_owner.Casting().InterruptNonMeleeSpells(false);
             }
 
             // melee and ranged forced attack cancel

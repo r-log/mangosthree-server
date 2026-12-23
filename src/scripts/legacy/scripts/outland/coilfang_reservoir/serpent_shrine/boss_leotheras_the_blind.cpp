@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -307,9 +308,9 @@ struct boss_leotheras_the_blind : public CreatureScript
 
                 if (m_uiSwitchTimer < uiDiff)
                 {
-                    if (m_creature->IsNonMeleeSpellCasted(false))
+                    if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                     {
-                        m_creature->InterruptNonMeleeSpells(false);
+                        m_creature->Casting().InterruptNonMeleeSpells(false);
                     }
 
                     // switch to nightelf form
@@ -339,9 +340,9 @@ struct boss_leotheras_the_blind : public CreatureScript
                 // reset him to human form if necessary
                 if (m_bDemonForm)
                 {
-                    if (m_creature->IsNonMeleeSpellCasted(false))
+                    if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                     {
-                        m_creature->InterruptNonMeleeSpells(false);
+                        m_creature->Casting().InterruptNonMeleeSpells(false);
                     }
 
                     // switch to nightelf form

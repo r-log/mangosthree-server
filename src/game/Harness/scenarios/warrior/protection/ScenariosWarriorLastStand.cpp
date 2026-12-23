@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>
@@ -294,7 +295,7 @@ namespace Harness
             /// or printed.
             static int64 StoredCooldownMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
             {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(spell);
                 if (entry == stored.end())
                 {

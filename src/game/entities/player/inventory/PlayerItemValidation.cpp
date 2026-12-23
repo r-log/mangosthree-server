@@ -43,6 +43,7 @@
 #include "InventoryMgr.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -200,7 +201,7 @@ InventoryResult Player::CanEquipItem(uint8 slot, uint16& dest, Item* pItem, bool
                     return EQUIP_ERR_CANT_DO_RIGHT_NOW;     // maybe exist better err
                 }
 
-                if (IsNonMeleeSpellCasted(false))
+                if (Casting().IsNonMeleeSpellCasted(false))
                 {
                     return EQUIP_ERR_CANT_DO_RIGHT_NOW;
                 }

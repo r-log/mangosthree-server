@@ -106,7 +106,7 @@ namespace Harness
                     m_rec.Note("he casts Hellfire at himself: cast " + U(uint32(reads["cast"])));
                     return;
                 }
-                p->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                 m_rec.Note("his Hellfire ended by call");
             }
 

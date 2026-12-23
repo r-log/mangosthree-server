@@ -178,7 +178,7 @@ namespace Harness
             std::map<std::string, int64>& reads = st.seen[k].reads;
             if (k == kFirstClearStep || k == kSecondClearStep || k == kSpellStep)
             {
-                p->RemoveSpellCooldown(kIceBarrier, true);
+                p->Casting().RemoveSpellCooldown(kIceBarrier, true);
                 m_rec.Note("his cooldown of " + U(kIceBarrier) + " taken off by call");
             }
             if (k == kSpellStep)
@@ -378,7 +378,7 @@ namespace Harness
             std::map<std::string, int64>& reads = st.seen[k].reads;
             if (k == kClearStep)
             {
-                p->RemoveSpellCooldown(kIceBarrier, true);
+                p->Casting().RemoveSpellCooldown(kIceBarrier, true);
                 p->Auras().RemoveAurasDueToSpell(kIceBarrier);
                 p->Auras().RemoveAurasDueToSpell(kReactiveBuff);
                 m_rec.Note("his cooldown of " + U(kIceBarrier) + " taken off by call and his barrier off: " +
@@ -386,7 +386,7 @@ namespace Harness
             }
             else if (k == kKillStep)
             {
-                p->RemoveSpellCooldown(kIceBarrier, true);
+                p->Casting().RemoveSpellCooldown(kIceBarrier, true);
                 p->SetHealth(1);
                 m_rec.Note("his cooldown of " + U(kIceBarrier) + " taken off by call, his health set to 1; the Camel "
                            "casts " + U(kFireBlast) + " at him, triggered");

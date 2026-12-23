@@ -141,8 +141,8 @@ namespace Harness
                                (reads["charges"] > 0 ? std::to_string(reads["charges"]) + " charges" : std::string("no charges (gone)")));
                 }
                 // The proc's cooldown, kept on the damage spell and on the shield, taken off for the next swing.
-                p->RemoveSpellCooldown(kLightningShieldDamage, true);
-                p->RemoveSpellCooldown(kLightningShield, true);
+                p->Casting().RemoveSpellCooldown(kLightningShieldDamage, true);
+                p->Casting().RemoveSpellCooldown(kLightningShield, true);
             }
 
             std::string Own(St const& st) const override
@@ -327,7 +327,7 @@ namespace Harness
                 }
                 static uint32 const spells[kSteps] = { kLightningShield, kWaterShield, kEarthShield, kWaterShield, kEarthShield, kEarthShield };
                 Unit* const targets[kSteps] = { p, p, p, p, a, b };
-                p->RemoveSpellCooldown(spells[k], true);
+                p->Casting().RemoveSpellCooldown(spells[k], true);
                 p->CastSpell(targets[k], spells[k], true);
                 m_rec.Note(U(spells[k]) + " cast at " + (k < 4 ? "himself" : (k == 4 ? "A" : "B")) + ", triggered");
             }

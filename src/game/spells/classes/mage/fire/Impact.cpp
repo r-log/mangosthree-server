@@ -42,6 +42,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <iterator>
@@ -62,7 +63,7 @@ namespace
         {
             return ProcOutcome::Continue();
         }
-        ctx.caster.RemoveSpellCooldown(FIRE_BLAST, true);
+        ctx.caster.Casting().RemoveSpellCooldown(FIRE_BLAST, true);
         return ProcOutcome::Return(Mage::CastProcTriggerSpell(ctx, Mage::EffectTriggerSpell(ctx), &ctx.caster));
     }
 

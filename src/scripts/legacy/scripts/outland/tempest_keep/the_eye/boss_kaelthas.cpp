@@ -35,6 +35,7 @@ EndScriptData */
 #include "the_eye.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -375,7 +376,7 @@ struct boss_kaelthas : public CreatureScript
                 {
                     SetCombatMovement(true);
                     m_creature->SetLevitate(false);
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                     m_creature->GetMotionMaster()->Clear();
                     DoStartMovement(m_creature->getVictim(), 25.0f);
                     m_uiShockBarrierTimer = 10000;
@@ -639,7 +640,7 @@ struct boss_kaelthas : public CreatureScript
                         if (m_creature->GetHealthPercent() < 50.0f)
                         {
                             // ToDo: should he cast something here?
-                            m_creature->InterruptNonMeleeSpells(false);
+                            m_creature->Casting().InterruptNonMeleeSpells(false);
                             DoScriptText(SAY_PHASE5_NUTS, m_creature);
 
                             SetCombatMovement(false);
@@ -881,7 +882,7 @@ struct advisor_base_ai : public ScriptedAI
         uiDamage = 0;
         m_bFakeDeath = true;
 
-        m_creature->InterruptNonMeleeSpells(true);
+        m_creature->Casting().InterruptNonMeleeSpells(true);
         m_creature->SetHealth(0);
         m_creature->StopMoving();
         m_creature->Combat().ClearComboPointHolders();
@@ -1358,7 +1359,7 @@ struct mob_phoenix_tk : public CreatureScript
         {
             m_bFakeDeath = true;
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->Combat().ClearComboPointHolders();

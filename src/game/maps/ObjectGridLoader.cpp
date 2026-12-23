@@ -58,6 +58,7 @@
 #include "CellImpl.h"
 #include "GridDefines.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @class ObjectGridRespawnMover
@@ -486,7 +487,7 @@ ObjectGridStoper::Visit(CreatureMapType& m)
     {
         iter->getSource()->Combat().CombatStop();
         iter->getSource()->Combat().DeleteThreatList();
-        iter->getSource()->RemoveAllDynObjects();
+        iter->getSource()->Casting().RemoveAllDynObjects();
     }
 }
 

@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -44,7 +45,7 @@ namespace
         SpellEntry const* shieldSlam = sSpellStore.LookupEntry(Warrior::SHIELD_SLAM);
         if (shieldSlam)
         {
-            ctx.target.RemoveSpellCategoryCooldown(shieldSlam->GetCategory(), true);
+            ctx.target.Casting().RemoveSpellCategoryCooldown(shieldSlam->GetCategory(), true);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

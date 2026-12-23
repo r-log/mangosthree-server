@@ -144,7 +144,7 @@ namespace Harness
                 m_rec.Note("on the friend before the cast: the curse " + std::string(reads["curseBefore"] ? "held" : "not held") + ", the Magic debuff " +
                            (reads["magicBefore"] ? "held" : "not held"));
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kCleanseSpirit, true);
+                p->Casting().RemoveSpellCooldown(kCleanseSpirit, true);
                 m_rec.Note("he casts Cleanse Spirit at the friend, triggered");
                 p->CastSpell(friendPlayer, kCleanseSpirit, true);
             }

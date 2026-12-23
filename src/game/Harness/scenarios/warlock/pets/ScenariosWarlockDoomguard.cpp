@@ -267,7 +267,7 @@ namespace Harness
                     {
                         m_doomguardLevel = doomguard->getLevel();
                     }
-                    Spell* spell = doomguard->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                    Spell* spell = doomguard->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     if (spell && spell->m_spellInfo && spell->m_spellInfo->ID == kDoomBolt)
                     {
                         castTime = int(spell->GetCastTime());

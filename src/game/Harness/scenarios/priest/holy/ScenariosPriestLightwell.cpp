@@ -766,7 +766,7 @@ namespace Harness
                         break;
                     }
                     case kSecond:
-                        p->RemoveSpellCooldown(kLightwell, true);
+                        p->Casting().RemoveSpellCooldown(kLightwell, true);
                         p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                         reads["cast"] = CastAtPoint(p, kLightwell, p->Where().X(), p->Where().Y() - kSecondYards,
                                                     p->Where().Z(), uint8(k + 1)) ? 1 : 0;

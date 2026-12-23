@@ -168,7 +168,7 @@ namespace Harness
                         break;
                     case kStrikeStep:
                         ForceCleanHit(*p);
-                        p->RemoveSpellCooldown(kHeroicStrike, true);
+                        p->Casting().RemoveSpellCooldown(kHeroicStrike, true);
                         reads["cast"] = int64(CastAsHandler(p, kHeroicStrike, camel, uint8(k + 1)));
                         p->Combat().AttackStop();
                         break;

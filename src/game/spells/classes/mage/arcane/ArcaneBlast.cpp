@@ -33,6 +33,7 @@
 #include "Log/Log.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <iterator>
@@ -51,7 +52,7 @@ namespace
         SpellEntry const* const spell = ctx.procSpell;
         if (spell && Mage::ArcaneBlastBuffEnds(spell->ID, spell->SchoolMask, Mage::DealsOrTriggersDamage(*spell),
                                                (ctx.procEx & PROC_EX_CAST_END) != 0,
-                                               ctx.owner.FindCurrentSpellBySpellId(spell->ID) != NULL))
+                                               ctx.owner.Casting().FindCurrentSpellBySpellId(spell->ID) != NULL))
         {
             return SpellHandlerOutcome<bool>::Continue();
         }

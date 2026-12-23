@@ -270,7 +270,6 @@ class Spell
 {
         friend struct MaNGOS::SpellNotifierPlayer;
         friend struct MaNGOS::SpellNotifierCreatureAndPlayer;
-        friend class UnitCasting;
 
     public:
         void EffectEmpty(SpellEffectEntry const* effect);

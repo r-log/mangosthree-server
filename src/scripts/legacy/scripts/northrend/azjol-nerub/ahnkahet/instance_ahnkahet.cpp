@@ -35,6 +35,7 @@ EndScriptData */
 #include "ahnkahet.h"
 #include "entities/TemporarySummon.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/auras/SpellAuras.h"
 
 enum
@@ -194,7 +195,7 @@ struct is_ahnkahet : public InstanceScript
                             {
                                 if (Creature* pTemp = instance->GetCreature(*itr))
                                 {
-                                    pTemp->InterruptNonMeleeSpells(false);
+                                    pTemp->Casting().InterruptNonMeleeSpells(false);
                                 }
                             }
                         }
@@ -291,7 +292,7 @@ struct is_ahnkahet : public InstanceScript
                                 {
                                     if (Creature* pTemp = instance->GetCreature(*itr))
                                     {
-                                        pTemp->InterruptNonMeleeSpells(false);
+                                        pTemp->Casting().InterruptNonMeleeSpells(false);
                                     }
                                 }
                             }

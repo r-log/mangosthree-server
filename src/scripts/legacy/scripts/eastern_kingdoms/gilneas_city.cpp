@@ -45,6 +45,7 @@
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 #include <cmath>
 
 /*######
@@ -268,7 +269,7 @@ struct npc_prince_liam_greymane_phase2 : public CreatureScript
             else if (IsSelfRooted)
             {
                 // Cancel our current spell and then allow movement again
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
                 IsSelfRooted = false;
             }
 
@@ -347,7 +348,7 @@ struct rampaging_worgen : public CreatureScript
             }
 
             // Return if we already cast a spell
-            if (m_creature->IsNonMeleeSpellCasted(false))
+            if (m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
                 return;
             }
@@ -366,7 +367,7 @@ struct rampaging_worgen : public CreatureScript
             else if (IsSelfRooted)
             {
                 // Cancel our current spell and then allow movement again
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
                 IsSelfRooted = false;
             }
 

@@ -260,7 +260,7 @@ namespace Harness
                 }
                 m_rec.Note(std::string("imbues ") + row.name + ": enchantments " + std::to_string(reads["enchMain"]) + " (main hand)" +
                            (row.offImbue ? " and " + std::to_string(reads["enchOff"]) + " (off hand)" : std::string()) + "; he unleashes");
-                p->RemoveSpellCooldown(kUnleashElements, true);
+                p->Casting().RemoveSpellCooldown(kUnleashElements, true);
                 p->CastSpell(camel, kUnleashElements, true);
             }
 
@@ -424,7 +424,7 @@ namespace Harness
                         p->CastSpell(camel, kLightningStrike, true);
                         break;
                     case kFlameShock:
-                        p->RemoveSpellCooldown(kFlameShockSpell, true);
+                        p->Casting().RemoveSpellCooldown(kFlameShockSpell, true);
                         p->CastSpell(camel, kFlameShockSpell, true);
                         break;
                     case kLifeStep:
@@ -436,7 +436,7 @@ namespace Harness
                         p->CastSpell(p, kHeal, true);
                         break;
                     default:
-                        p->RemoveSpellCooldown(kHealingSurge, true);
+                        p->Casting().RemoveSpellCooldown(kHealingSurge, true);
                         p->CastSpell(p, kHealingSurge, true);
                         break;
                 }
@@ -490,7 +490,7 @@ namespace Harness
             /// Unleash Elements cast by him at the Camel, triggered, its cooldown taken off him first.
             static void Unleash(Player& p, Creature* camel)
             {
-                p.RemoveSpellCooldown(kUnleashElements, true);
+                p.Casting().RemoveSpellCooldown(kUnleashElements, true);
                 p.CastSpell(camel, kUnleashElements, true);
             }
 

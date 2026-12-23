@@ -47,6 +47,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "maps/Map.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Sends the cast result for this spell to the appropriate receiver.
@@ -318,7 +319,7 @@ void Spell::SendChannelStart(uint32 duration)
     // select dynobject created by first effect if any
     if (m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_0) == SPELL_EFFECT_PERSISTENT_AREA_AURA)
     {
-        target = m_caster->GetDynObject(m_spellInfo->ID, EFFECT_INDEX_0);
+        target = m_caster->Casting().GetDynObject(m_spellInfo->ID, EFFECT_INDEX_0);
     }
     // a channel that lands on its caster alone shows the caster
     else if (m_UniqueTargetInfo.size() == 1 && m_UniqueGOTargetInfo.empty() &&

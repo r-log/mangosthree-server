@@ -305,7 +305,7 @@ namespace Harness
                             m_rec.Note("his crit taken off again");
                         }
                         p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
-                        p->RemoveSpellCooldown(kUnleashLifeSpell, true);
+                        p->Casting().RemoveSpellCooldown(kUnleashLifeSpell, true);
                         p->CastSpell(a, kUnleashLifeSpell, true);
                         m_rec.Note("Unleash Life cast at A, triggered; the buff before it: " + std::string(Kept(st, k, "held") ? "held" : "gone"));
                         break;
@@ -314,7 +314,7 @@ namespace Harness
                         break;
                     case kUlRainB:
                     {
-                        p->RemoveSpellCooldown(kHealingRainSpell, true);
+                        p->Casting().RemoveSpellCooldown(kHealingRainSpell, true);
                         float const x = a->Where().X();
                         float const y = a->Where().Y();
                         float const z = a->Where().Z();
@@ -640,7 +640,7 @@ namespace Harness
             void RealCast(Player& p, Player& target, uint32 spell, uint32 k, std::map<std::string, int64>& reads)
             {
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
-                p.RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
                 reads["tickCast"] = RegenTick(p);
                 reads["combatCast"] = p.IsInCombat() ? 1 : 0;
                 KeepBand(reads, p, target, spell, EFFECT_INDEX_0, SPELLMOD_DAMAGE, "", -1.0f);
@@ -674,7 +674,7 @@ namespace Harness
                     m_rec.Note(std::string("a haste aura (44605) put on him at ") + std::to_string(kHastePoints) + ": " + (reads["haste"] ? "held" : "not held") +
                                ", his cast haste " + std::to_string(int64(std::lround(p.GetFloatValue(UNIT_MOD_CAST_HASTE) * 100000.0f))) + " hundred-thousandths");
                 }
-                p.RemoveSpellCooldown(kRiptide, true);
+                p.Casting().RemoveSpellCooldown(kRiptide, true);
                 KeepBand(reads, p, target, kRiptide, EFFECT_INDEX_0, SPELLMOD_DAMAGE, "", -1.0f);
                 // each tick takes Deep Healing at the friend's health at that tick, which the direct heal and the ticks before it
                 // raise: the first read gives the tick band's high edge (the act's health), the band's highs give the highest health

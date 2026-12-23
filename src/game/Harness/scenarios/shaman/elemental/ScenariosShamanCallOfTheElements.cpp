@@ -165,7 +165,7 @@ namespace Harness
                     m_rec.Note("his base mana " + std::to_string(reads["baseMana"]) + "; the four costs the engine reckons " + std::to_string(reads["engine0"]) + "/" +
                                std::to_string(reads["engine1"]) + "/" + std::to_string(reads["engine2"]) + "/" + std::to_string(reads["engine3"]) + ", the client's rule " +
                                std::to_string(rule) + " in all; " + std::to_string(mods) + " cost modifiers on him; " + std::to_string(placed) + " buttons placed");
-                    p->RemoveSpellCooldown(kCall, true);
+                    p->Casting().RemoveSpellCooldown(kCall, true);
                     int64 const before = int64(p->GetPower(POWER_MANA));
                     reads["cast"] = int64(CastAsHandler(p, kCall, p, 1));
                     reads["fall"] = before - int64(p->GetPower(POWER_MANA));
@@ -180,7 +180,7 @@ namespace Harness
                                std::to_string(standing) + " of his four totems stand");
                     return;
                 }
-                p->RemoveSpellCooldown(kRecall, true);
+                p->Casting().RemoveSpellCooldown(kRecall, true);
                 reads["cast"] = int64(CastAsHandler(p, kRecall, p, 2));
                 int64 left = 0;
                 for (uint32 slot = 0; slot < 4; ++slot)

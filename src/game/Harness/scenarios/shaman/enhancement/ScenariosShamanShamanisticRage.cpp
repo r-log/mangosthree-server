@@ -145,7 +145,7 @@ namespace Harness
                 }
                 PutAura(p, kDebuff, camel);
                 reads["put"] = Holds(p, kDebuff);
-                p->RemoveSpellCooldown(kRage, true);
+                p->Casting().RemoveSpellCooldown(kRage, true);
                 reads["cast"] = int64(CastAsHandler(p, kRage, p, uint8(k + 1)));
                 m_rec.Note("his debuff " + U(kDebuff) + " put by call: " + (reads["put"] ? "held" : "not held") + "; he casts " + U(kRage));
             }

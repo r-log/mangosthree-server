@@ -42,6 +42,7 @@ EndContentData */
 #include "naxxramas.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -433,7 +434,7 @@ struct npc_tesla_coil : public CreatureScript
             else                                                // if called from next tick, needed because otherwise the spell doesn't bind
             {
                 m_bReapply = false;
-                m_creature->InterruptNonMeleeSpells(true);
+                m_creature->Casting().InterruptNonMeleeSpells(true);
                 GameObject* pGo = m_pInstance->GetSingleGameObjectFromStorage(m_bToFeugen ? GO_CONS_NOX_TESLA_FEUGEN : GO_CONS_NOX_TESLA_STALAGG);
 
                 if (pGo && pGo->GetGoType() == GAMEOBJECT_TYPE_BUTTON && pGo->getLootState() == GO_ACTIVATED)
@@ -724,7 +725,7 @@ struct boss_thaddiusAddsAI : public ScriptedAI
         uiDamage = 0;
         m_bFakeDeath = true;
 
-        m_creature->InterruptNonMeleeSpells(false);
+        m_creature->Casting().InterruptNonMeleeSpells(false);
         m_creature->SetHealth(0);
         m_creature->StopMoving();
         m_creature->Combat().ClearComboPointHolders();

@@ -43,6 +43,7 @@
 #include "maps/Map.h"
 #include "combat/HostileRefManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -309,7 +310,7 @@ void Unit::SetFeared(bool apply, ObjectGuid casterGuid, uint32 spellID, uint32 t
         }
 
         SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_FLEEING);
-        CastStop(GetObjectGuid() == casterGuid ? spellID : 0);
+        Casting().CastStop(GetObjectGuid() == casterGuid ? spellID : 0);
 
         // Control is taken once per episode (design v2 §8), before the flee spline is laid:
         // a second fear or confuse on an already controlled player sends no second revoke.
@@ -411,7 +412,7 @@ void Unit::SetConfused(bool apply, ObjectGuid casterGuid, uint32 spellID, uint8 
 
         SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_CONFUSED);
 
-        CastStop(GetObjectGuid() == casterGuid ? spellID : 0);
+        Casting().CastStop(GetObjectGuid() == casterGuid ? spellID : 0);
 
         // Control is taken once per episode (design v2 §8), before the wander is laid.
         if (GetTypeId() == TYPEID_PLAYER &&
@@ -503,9 +504,9 @@ void Unit::SetFeignDeath(bool apply, ObjectGuid casterGuid, uint32 spellID)
         // prevent interrupt message
         if (casterGuid == GetObjectGuid())
         {
-            FinishSpell(CURRENT_GENERIC_SPELL, false);
+            Casting().FinishSpell(CURRENT_GENERIC_SPELL, false);
         }
-        InterruptNonMeleeSpells(true);
+        Casting().InterruptNonMeleeSpells(true);
         Combat().GetHostileRefManager().deleteReferences();
     }
     else

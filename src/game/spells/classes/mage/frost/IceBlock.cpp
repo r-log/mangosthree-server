@@ -36,6 +36,7 @@
 #include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <iterator>
@@ -56,7 +57,7 @@ namespace
     {
         if (ctx.caster.Auras().HasAura(GLYPH_OF_ICE_BLOCK))
         {
-            ctx.caster.RemoveSpellCategoryCooldown(FROST_NOVA_CATEGORY, true);
+            ctx.caster.Casting().RemoveSpellCategoryCooldown(FROST_NOVA_CATEGORY, true);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

@@ -80,6 +80,7 @@
 #include "spells/pipeline/SpellTargetDistanceOrder.h"
 #include "spells/handlers/SpellTargetingHandlers.h"
 #include "spells/hooks/SelectTargetsHook.h"
+#include "entities/unit/UnitCasting.h"
 
 template<typename T>
 /**
@@ -440,7 +441,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
         {
             if (EffectChainTarget <= 1)
             {
-                if (Unit* pUnitTarget = m_caster->SelectMagnetTarget(m_targets.getUnitTarget(), this, effIndex))
+                if (Unit* pUnitTarget = m_caster->Casting().SelectMagnetTarget(m_targets.getUnitTarget(), this, effIndex))
                 {
                     if (m_targets.getUnitTarget() && m_targets.getUnitTarget() != pUnitTarget)
                     {
@@ -1119,7 +1120,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                 }
                 else
                 {
-                    if (Unit* pUnitTarget = m_caster->SelectMagnetTarget(target, this, effIndex))
+                    if (Unit* pUnitTarget = m_caster->Casting().SelectMagnetTarget(target, this, effIndex))
                     {
                         if (target != pUnitTarget)
                         {
@@ -1163,7 +1164,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             break;
         case TARGET_SINGLE_ENEMY:
         {
-            if (Unit* pUnitTarget = m_caster->SelectMagnetTarget(m_targets.getUnitTarget(), this, effIndex))
+            if (Unit* pUnitTarget = m_caster->Casting().SelectMagnetTarget(m_targets.getUnitTarget(), this, effIndex))
             {
                 if (m_targets.getUnitTarget() && m_targets.getUnitTarget() != pUnitTarget)
                 {
@@ -1467,7 +1468,7 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
         }
         case TARGET_DYNAMIC_OBJECT_COORDINATES:
             // if parent spell create dynamic object extract area from it
-            if (DynamicObject* dynObj = m_caster->GetDynObject(m_triggeredByAuraSpell ? m_triggeredByAuraSpell->ID : m_spellInfo->ID))
+            if (DynamicObject* dynObj = m_caster->Casting().GetDynObject(m_triggeredByAuraSpell ? m_triggeredByAuraSpell->ID : m_spellInfo->ID))
             {
                 m_targets.setDestination(dynObj->Where().X(), dynObj->Where().Y(), dynObj->Where().Z());
             }

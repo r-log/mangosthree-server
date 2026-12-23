@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "steam_vault.h"
+#include "entities/unit/UnitCasting.h"
 
 /* Steam Vaults encounters:
 1 - Hydromancer Thespia Event
@@ -106,7 +107,7 @@ struct is_steam_vault : public InstanceScript
                 {
                     if (Creature* pWarlord = GetSingleCreatureFromStorage(NPC_KALITHRESH))
                     {
-                        pWarlord->InterruptNonMeleeSpells(false);
+                        pWarlord->Casting().InterruptNonMeleeSpells(false);
                     }
                 }
             }

@@ -333,8 +333,8 @@ namespace Harness
             /// shout that gives rage, as the cast handler makes it; what it answered, and his rage right after it, kept.
             void Shout(Player& p, uint32 k, uint32 spell, Unit* target, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(spell, true);
-                p.RemoveSpellCategoryCooldown(kShoutCategory, true);
+                p.Casting().RemoveSpellCooldown(spell, true);
+                p.Casting().RemoveSpellCategoryCooldown(kShoutCategory, true);
                 SetRage(p, spell == kBattleShout || spell == kCommandingShout ? 0 : 1000);
                 reads["cast"] = int64(CastAsHandler(&p, spell, target, uint8(k + 1)));
                 reads["rage"] = int64(p.GetPower(POWER_RAGE));

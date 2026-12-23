@@ -181,7 +181,7 @@ namespace Harness
                         member->Combat().CombatStop();
                     }
                 }
-                p->RemoveSpellCooldown(kCharge, true);
+                p->Casting().RemoveSpellCooldown(kCharge, true);
                 SetRage(*p, 0);
                 PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                 reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;

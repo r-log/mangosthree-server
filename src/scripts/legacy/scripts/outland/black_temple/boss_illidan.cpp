@@ -35,6 +35,7 @@ EndScriptData */
 #include "black_temple.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "legacy/base/escort_ai.h"
 
@@ -464,7 +465,7 @@ struct boss_illidan_stormrage : public CreatureScript
             }
 
             uiDamage = 0;
-            m_creature->InterruptNonMeleeSpells(true);
+            m_creature->Casting().InterruptNonMeleeSpells(true);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->Auras().RemoveAllAurasOnDeath();
@@ -650,14 +651,14 @@ struct boss_illidan_stormrage : public CreatureScript
             {
                 m_uiLandTimer = 5000;
                 m_uiPhase = PHASE_TRANSITION;
-                m_creature->InterruptNonMeleeSpells(false);
+                m_creature->Casting().InterruptNonMeleeSpells(false);
             }
         }
 
         // Wrapper to handle the Eye Blast cast
         bool DoCastEyeBlastIfCan()
         {
-            if (m_creature->IsNonMeleeSpellCasted(false))
+            if (m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
                 return false;
             }

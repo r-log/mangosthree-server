@@ -147,7 +147,7 @@ namespace Harness
                     reads["cooldown"] = left >= kLongCooldownSeconds ? 2 : left > 0 ? 1 : 0;
                     reads["alive"] = FirstTotem(*p) ? 1 : 0;
                     camel->CastSpell(p, kSpark, false);
-                    Spell const* cast = camel->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                    Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     reads["casting"] = cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;
                     m_rec.Note(std::string("the party aura on him: the reflect ") + (reads["reflect"] ? "held" : "not held") + ", the magnet " +
                                (reads["magnet"] ? "held" : "not held") + "; the cooldown of Grounding Totem " + CooldownWord(reads["cooldown"]) +
@@ -164,7 +164,7 @@ namespace Harness
                                (reads["camelHurt"] ? "hit" : "did not hit") + " the Camel, the totem " + (reads["totemGone"] ? "is gone" : "stands"));
                     EndTotems(p);
                     p->Auras().RemoveAurasDueToSpell(kGlyph);
-                    p->RemoveSpellCooldown(kGroundingTotemSpell, true);
+                    p->Casting().RemoveSpellCooldown(kGroundingTotemSpell, true);
                     DropTotem(*p, kGroundingTotemSpell);
                     Totem* plain = FirstTotem(*p);
                     reads["plainTotem"] = plain && plain->GetEntry() == kGroundingTotem ? 1 : 0;

@@ -397,7 +397,7 @@ namespace Harness
                 if (k == kRiptideStep)
                 {
                     friendPlayer->Auras().RemoveAurasDueToSpell(kRiptide);
-                    p->RemoveSpellCooldown(kRiptide, true);
+                    p->Casting().RemoveSpellCooldown(kRiptide, true);
                     reads["spell"] = int64(CastAsHandler(p, kRiptide, friendPlayer, uint8(k + 1)));
                 }
                 else if (k == kChainStep)
@@ -406,10 +406,10 @@ namespace Harness
                 }
                 else if (k == kUnleashStep)
                 {
-                    p->RemoveSpellCooldown(kUnleashElementsSpell, true);
+                    p->Casting().RemoveSpellCooldown(kUnleashElementsSpell, true);
                     p->CastSpell(friendPlayer, kUnleashElementsSpell, true);
                     p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
-                    p->RemoveSpellCooldown(kUnleashLifeSpell, true);
+                    p->Casting().RemoveSpellCooldown(kUnleashLifeSpell, true);
                     reads["spell"] = int64(kUnleashElementsSpell);
                 }
                 else

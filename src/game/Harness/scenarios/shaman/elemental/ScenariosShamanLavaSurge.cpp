@@ -171,7 +171,7 @@ namespace Harness
                     }
                     else
                     {
-                        p->RemoveSpellCooldown(kFlameShock, true);
+                        p->Casting().RemoveSpellCooldown(kFlameShock, true);
                         p->CastSpell(shocked, kFlameShock, true);
                         SpellAuraHolder* holder = shocked->Auras().GetSpellAuraHolder(kFlameShock, p->GetObjectGuid());
                         reads["shocked"] = holder ? 1 : 0;
@@ -181,7 +181,7 @@ namespace Harness
                     }
                 }
                 // Lava Burst's cooldown, 8 s from now.
-                p->GetSpellCooldownMgr().AddSpellCooldown(kLavaBurst, 0, time(NULL) + kCooldownSeconds);
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kLavaBurst, 0, time(NULL) + kCooldownSeconds);
                 reads["armed"] = p->HasSpellCooldown(kLavaBurst) ? 1 : 0;
             }
 

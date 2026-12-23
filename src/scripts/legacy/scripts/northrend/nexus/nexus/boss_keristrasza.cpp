@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "nexus.h"
 #include "social/Group.h"
@@ -186,7 +187,7 @@ struct boss_keristrasza : public CreatureScript
 
             if (!m_bIsEnraged && m_creature->GetHealthPercent() < 25.0f)
             {
-                if (!m_creature->IsNonMeleeSpellCasted(false))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     m_bIsEnraged = true;
                     DoScriptText(SAY_ENRAGE, m_creature);
@@ -196,7 +197,7 @@ struct boss_keristrasza : public CreatureScript
 
             if (uiCrystalChainTimer < uiDiff)
             {
-                if (!m_creature->IsNonMeleeSpellCasted(false))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     if (m_bIsRegularMode)
                     {

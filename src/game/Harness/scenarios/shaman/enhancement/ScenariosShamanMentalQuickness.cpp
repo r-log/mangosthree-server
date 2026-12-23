@@ -147,8 +147,8 @@ namespace Harness
                 }
                 // A swing step: the proc's cooldown, kept on the orb and on the shield, taken off for the next swing.
                 reads["shield"] = Holds(p, kLightningShield);
-                p->RemoveSpellCooldown(kLightningShieldOrb, true);
-                p->RemoveSpellCooldown(kLightningShield, true);
+                p->Casting().RemoveSpellCooldown(kLightningShieldOrb, true);
+                p->Casting().RemoveSpellCooldown(kLightningShield, true);
             }
 
             std::string Own(St const& st) const override

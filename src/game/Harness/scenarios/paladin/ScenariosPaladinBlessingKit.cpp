@@ -230,7 +230,7 @@ namespace Harness
             /// the wall clock, which the stepped clock never runs out).
             static void Bless(Player& caster, uint32 blessing, Unit& target)
             {
-                caster.RemoveSpellCooldown(blessing, true);
+                caster.Casting().RemoveSpellCooldown(blessing, true);
                 caster.CastSpell(&target, blessing, true);
             }
 

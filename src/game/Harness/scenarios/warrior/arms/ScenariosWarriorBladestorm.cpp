@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "Opcodes.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
 #include <map>
@@ -223,7 +224,7 @@ namespace Harness
             /// longer of the two; -1 for none. No wall-clock value is kept or printed.
             static int64 StoredCooldownMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
             {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(spell);
                 if (entry == stored.end())
                 {
@@ -239,7 +240,7 @@ namespace Harness
             /// Bladestorm's 15 cut) kept in `reads`.
             void CastBladestorm(uint32 k, Player& p, Creature& camel, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(kBladestorm, true);
+                p.Casting().RemoveSpellCooldown(kBladestorm, true);
                 uint32 const rageBefore = p.GetPower(POWER_RAGE);
                 time_t const before = time(NULL);
                 uint32 const cast = CastAsHandler(&p, kBladestorm, &camel, uint8(k + 1));
@@ -376,7 +377,7 @@ namespace Harness
                 }
                 else if (k == kMortalStrikeStep)
                 {
-                    p->RemoveSpellCooldown(kMortalStrike, true);
+                    p->Casting().RemoveSpellCooldown(kMortalStrike, true);
                     reads["rageBefore"] = int64(p->GetPower(POWER_RAGE));
                     reads["cast"] = int64(CastAsHandler(p, kMortalStrike, camel, uint8(k + 1)));
                     m_rec.Note("his cast of Mortal Strike inside Bladestorm: spell " + std::to_string(reads["cast"]) + ", rage " +

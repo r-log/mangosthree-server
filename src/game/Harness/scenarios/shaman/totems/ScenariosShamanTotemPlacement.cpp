@@ -157,7 +157,7 @@ namespace Harness
                     placed += p->addActionButton(p->GetTalentMgr().ActiveSpec(), uint8(ACTION_BUTTON_SHAMAN_TOTEMS_BAR + i), kTotemSpells[i], ACTION_BUTTON_SPELL) ? 1 : 0;
                 }
                 reads["buttons"] = placed;
-                p->RemoveSpellCooldown(kCall, true);
+                p->Casting().RemoveSpellCooldown(kCall, true);
                 reads["cast"] = int64(CastAsHandler(p, kCall, p, 1));
                 m_rec.Note("Call of the Elements cast: cast " + U(uint32(reads["cast"])) + "; " + std::to_string(placed) + " buttons placed");
             }

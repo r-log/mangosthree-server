@@ -187,7 +187,7 @@ namespace Harness
                 uint32 const spell = k == kChainStep ? kChainLightning : kLightningBolt;
                 HalfMana(*p);
                 camel->SetHealth(camel->GetMaxHealth());
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 p->CastSpell(camel, spell, true);
                 m_rec.Note("he casts " + U(spell) + " at A, triggered");
             }
@@ -243,7 +243,7 @@ namespace Harness
             /// Only differences of it are judged or printed.
             static int64 StoredEnd(Player& p)
             {
-                SpellCooldowns const& held = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns const& held = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator const found = held.find(kElementalMastery);
                 return found == held.end() ? -1 : int64(found->second.end);
             }

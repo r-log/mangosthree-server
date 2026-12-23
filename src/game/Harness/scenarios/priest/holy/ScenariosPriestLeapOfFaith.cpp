@@ -434,7 +434,7 @@ namespace Harness
                 reads["mounted"] = target->IsMounted() ? 1 : 0;
                 reads["start"] = Yards(p, target);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kLeapOfFaith, true);
+                p->Casting().RemoveSpellCooldown(kLeapOfFaith, true);
                 m_rec.Note("the Camel " + std::string(reads["friendly"] ? "friendly" : "not friendly") + ", " +
                            (reads["rooted"] ? "rooted" : "not rooted") + ", " + (reads["mounted"] ? "mounted" : "not mounted") +
                            ", " + std::to_string(reads["start"]) + " yards from him; his " + U(kLeapOfFaith) + " at it");

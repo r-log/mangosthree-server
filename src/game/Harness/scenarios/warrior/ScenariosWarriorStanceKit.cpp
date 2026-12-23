@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <string>
 #include <vector>
@@ -135,7 +136,7 @@ namespace Harness
                         // right after the cast: the other two stance spells' stored entries (the shared category), counted from the
                         // map and not asked of the wall clock, which a stepped run does not advance as its steps do
                         int64 others = 0;
-                        auto const& stored = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                        auto const& stored = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                         for (uint32 stance : kStances)
                         {
                             others += stance != plan[k].spell && stored.find(stance) != stored.end() ? 1 : 0;
@@ -165,7 +166,7 @@ namespace Harness
                         DropForced();
                         for (uint32 stance : kStances)
                         {
-                            p->RemoveSpellCooldown(stance, true);
+                            p->Casting().RemoveSpellCooldown(stance, true);
                         }
                         SetRage(*p, kRage);
                     }

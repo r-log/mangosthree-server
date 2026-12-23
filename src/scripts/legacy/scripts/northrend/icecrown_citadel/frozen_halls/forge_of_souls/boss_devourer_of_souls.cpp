@@ -35,6 +35,7 @@ EndScriptData */
 #include "forge_of_souls.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -323,7 +324,7 @@ struct boss_devourer_of_souls : public CreatureScript
             // DMG reflection
             if (m_uiMirrorTimer < uiDiff)
             {
-                if (!m_creature->IsNonMeleeSpellCasted(true))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(true))
                 {
                     DoCastSpellIfCan(m_creature, SPELL_MIRRORED_SOUL, CAST_TRIGGERED);
                     m_uiMirrorTimer = urand(25000, 35000);      // TODO

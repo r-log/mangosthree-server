@@ -42,6 +42,7 @@
 #include "data/CreatureRecords.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Determines whether PetAI can control the given creature.
@@ -321,7 +322,7 @@ void PetAI::UpdateAI(const uint32 diff)
         }
     }
     // Autocast (casted only in combat or persistent spells in any state)
-    else if (!m_creature->IsNonMeleeSpellCasted(false))
+    else if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
     {
         typedef std::vector<std::pair<Unit*, Spell*> > TargetSpellList;
         TargetSpellList targetSpellStore;
@@ -466,7 +467,7 @@ void PetAI::UpdateAI(const uint32 diff)
         victim = m_creature->getVictim();
 
     // Stop here if casting spell (No melee and no movement)
-    if (m_creature->IsNonMeleeSpellCasted(false))
+    if (m_creature->Casting().IsNonMeleeSpellCasted(false))
     {
         return;
     }

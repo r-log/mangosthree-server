@@ -203,7 +203,7 @@ namespace Harness
                 m_rec.Note("the Camel casts " + U(kSpark) + " at him");
             }
             std::map<std::string, int64>& reads = st.seen[k].reads;
-            Spell const* cast = target->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            Spell const* cast = target->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
             Aura const* buff = p->Auras().GetAura(kInvocationBuff, EFFECT_INDEX_0);
             SpellAuraHolder const* silence = target->Auras().GetSpellAuraHolder(kSilence, p->GetObjectGuid());
             reads["casting"] = cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;

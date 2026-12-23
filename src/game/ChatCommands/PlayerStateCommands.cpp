@@ -42,6 +42,7 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @file PlayerStateCommands.cpp
@@ -268,7 +269,7 @@ bool ChatHandler::HandleCooldownCommand(char* args)
             return false;
         }
 
-        target->RemoveSpellCooldown(spell_id, true);
+        target->Casting().RemoveSpellCooldown(spell_id, true);
         PSendSysMessage(LANG_REMOVE_COOLDOWN, spell_id, target == m_session->GetPlayer() ? GetMangosString(LANG_YOU) : tNameLink.c_str());
     }
     return true;

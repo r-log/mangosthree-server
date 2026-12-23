@@ -161,7 +161,7 @@ namespace Harness
                     PutAura(p, kGlyph, p);
                     m_rec.Note("Glyph of Piercing Howl put on him by call, he its caster: " + HolderOf(p, kGlyph));
                 }
-                p->RemoveSpellCooldown(kPiercingHowl, true);
+                p->Casting().RemoveSpellCooldown(kPiercingHowl, true);
                 SetRage(*p, 500);
                 float const owned = p->Combat().m_modSpellHitChance;
                 p->Combat().m_modSpellHitChance = owned + 100.0f;

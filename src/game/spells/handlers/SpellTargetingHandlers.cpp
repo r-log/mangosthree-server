@@ -34,6 +34,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 /// 30769, 30843, 31347, 37676, 38028, 40618, 41376, 62166, 63981: the caster's victim is not a target
 static SpellHandlerOutcome<void> TargetAllEnemyInAreaSkipVictim(SpellTargetAllEnemyInAreaContext& ctx)
@@ -92,7 +93,7 @@ static SpellHandlerOutcome<void> TargetEffectDummyCannibalize(SpellTargetEffectD
         // clear cooldown at fail
         if (ctx.m_caster->GetTypeId() == TYPEID_PLAYER)
         {
-            ctx.m_caster->RemoveSpellCooldown(ctx.m_spellInfo->ID, true);
+            ctx.m_caster->Casting().RemoveSpellCooldown(ctx.m_spellInfo->ID, true);
         }
         ctx.spell->SendCastResult(SPELL_FAILED_NO_EDIBLE_CORPSES);
         ctx.spell->finish(false);

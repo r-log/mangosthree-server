@@ -259,7 +259,7 @@ namespace Harness
             Seen& seen = st.seen[k];
             if (!atRead && step.spell == kScorch && !step.moving)
             {
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 seen.reads["powerCost"] = cast && cast->m_spellInfo->ID == kScorch ? int64(cast->GetPowerCost()) : -1;
                 m_rec.Note("the Scorch's own cost right after it starts: " + std::to_string(seen.reads["powerCost"]));
             }

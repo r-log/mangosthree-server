@@ -319,7 +319,7 @@ namespace Harness
             /// The end the Shadowfiend's cooldown holds in his store, on the wall clock; 0 when it holds none.
             static int64 ShadowfiendEnd(Player* p)
             {
-                SpellCooldowns const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kShadowfiend);
                 return itr == cooldowns.end() ? 0 : int64(itr->second.end);
             }
@@ -327,7 +327,7 @@ namespace Harness
             /// The Shadowfiend's cooldown put in his store for kShadowfiendSeconds, as a cast puts it.
             static void PutShadowfiend(Player* p)
             {
-                p->GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, time(NULL) + time_t(kShadowfiendSeconds));
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, time(NULL) + time_t(kShadowfiendSeconds));
             }
 
             /// The judgements that read the logs, made at the last step: the hits of the backlash in the dispel's step

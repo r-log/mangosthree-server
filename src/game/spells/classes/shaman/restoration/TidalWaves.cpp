@@ -30,6 +30,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstdint>
 
@@ -71,7 +72,7 @@ namespace
             // the cast-end event is raised while the cast is still the caster's current spell, so its final cast time
             // is there to read (a Nature's Swiftness cast has none); an event with no such cast keeps the spell's
             // own answer
-            Spell const* cast = ctx.owner.FindCurrentSpellBySpellId(ctx.procSpell->ID);
+            Spell const* cast = ctx.owner.Casting().FindCurrentSpellBySpellId(ctx.procSpell->ID);
             int32 const castTime = cast ? cast->GetCastTime() : INT32_MAX;
             if (Shaman::TidalWavesSpendsAt(ctx.procSpell->ID, castTime))
             {

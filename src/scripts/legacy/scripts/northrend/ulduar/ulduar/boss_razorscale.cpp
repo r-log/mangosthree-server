@@ -37,6 +37,7 @@ EndScriptData */
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -943,7 +944,7 @@ struct spell_ulduar_firebolt : public SpellScript
             // force reset for harpoon trigger npcs
             if (Creature* pTrigger = GetClosestCreatureWithEntry(pCreatureTarget, NPC_RAZORSCALE_CONTROLLER, 5.0f))
             {
-                pTrigger->InterruptNonMeleeSpells(false);
+                pTrigger->Casting().InterruptNonMeleeSpells(false);
             }
 
             // always return true when we are handling this spell and effect

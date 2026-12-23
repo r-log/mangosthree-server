@@ -258,7 +258,7 @@ namespace Harness
             /// Whether the Camel is casting Spark.
             static int64 CastsSpark(Creature const& camel)
             {
-                Spell const* cast = camel.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = camel.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;
             }
 

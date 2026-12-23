@@ -31,6 +31,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -47,7 +48,7 @@ namespace
     /// the buff. False when he has no cast under way.
     bool CastUsedBloodsurge(Unit const& caster)
     {
-        Spell const* cast = caster.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        Spell const* cast = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
         return cast && cast->m_spellInfo && Warrior::SlamUsedBloodsurge(cast->m_spellInfo->ID, cast->GetCastTime());
     }
 

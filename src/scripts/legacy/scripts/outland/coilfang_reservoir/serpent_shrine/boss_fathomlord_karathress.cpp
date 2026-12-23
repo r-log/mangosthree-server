@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -218,7 +219,7 @@ struct boss_fathomlord_karathress : public CreatureScript
                         // stack max three times (one for each alive)
                         if (pAdvisor->IsAlive())
                         {
-                            pAdvisor->InterruptNonMeleeSpells(false);
+                            pAdvisor->Casting().InterruptNonMeleeSpells(false);
                             pAdvisor->CastSpell(m_creature, SPELL_BLESSING_OF_THE_TIDES, true);
                         }
                     }
@@ -469,7 +470,7 @@ struct boss_fathomguard_tidalvess : public CreatureScript
 
             if (m_uiTotemTimer < uiDiff)
             {
-                if (m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     switch (urand(0, 2))
                     {

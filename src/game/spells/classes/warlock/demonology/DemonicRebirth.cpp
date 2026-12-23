@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/demonology/DemonicRebirth.h"
 #include "entities/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/PetDeathHook.h"
 #include "spells/hooks/Register.h"
@@ -70,7 +71,7 @@ namespace
             ctx.CastTriggered(*owner, REBIRTH_BUFF, points);
             // 88448 carries a 180 s recovery in the client data, which the triggered cast starts and which would
             // refuse the next buff: the talent's 2 min is the marker's.
-            owner->RemoveSpellCooldown(REBIRTH_BUFF, true);
+            owner->Casting().RemoveSpellCooldown(REBIRTH_BUFF, true);
             ctx.CastTriggered(*owner, REBIRTH_MARKER);
         }
         return SpellHandlerOutcome<void>::Continue();

@@ -191,7 +191,7 @@ namespace Harness
                 }
                 m_rec.Note(std::string("his demon ") + U(index + 1) + " before the cast: " + (demon ? "entry " + U(demon->GetEntry()) + ", health " + U(demon->GetHealth()) + " of " + U(demon->GetMaxHealth()) + ", holds " + U(kScaling) + ": " + std::to_string(reads["scaled"])
                                                                                                  : std::string("none")));
-                p->RemoveSpellCooldown(kEmpowerment, true);
+                p->Casting().RemoveSpellCooldown(kEmpowerment, true);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 reads["cast"] = Cast(p, kEmpowerment, p, k);
                 m_rec.Note("he casts Demonic Empowerment: cast " + U(uint32(reads["cast"])));

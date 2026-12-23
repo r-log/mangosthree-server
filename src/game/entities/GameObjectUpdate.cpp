@@ -39,6 +39,7 @@
 #include "ai/GameObjectAI.h"
 #include "maps/PoolSpawner.h"
 #include "entities/player/ClientCallbacks.h"
+#include "entities/unit/UnitCasting.h"
 #include <memory>
 
 /**
@@ -119,7 +120,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                             Unit* caster = GetOwner();
                             if (caster && caster->GetTypeId() == TYPEID_PLAYER)
                             {
-                                caster->FinishSpell(CURRENT_CHANNELED_SPELL);
+                                caster->Casting().FinishSpell(CURRENT_CHANNELED_SPELL);
 
                                 if (ClientCallbacks const* client = caster->GetClientCallbacks())
                                 {
@@ -149,7 +150,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                                 {
                                     if (Unit* owner = GetOwner())
                                     {
-                                        owner->RemoveGameObject(this, false);
+                                        owner->Casting().RemoveGameObject(this, false);
                                     }
                                     Delete();
                                 }
@@ -309,7 +310,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
             {
                 if (Unit* owner = GetOwner())
                 {
-                    owner->RemoveGameObject(this, false);
+                    owner->Casting().RemoveGameObject(this, false);
                 }
                 Delete();
                 return;

@@ -46,6 +46,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -374,5 +375,5 @@ TEST(PriestHolyWord_TheTickEndsOnEffectOneAndCastsNothingWhereNoAreaStandsAndThe
     // The launch of a priest with no area standing takes nothing away and lets the cast go on.
     LaunchContext launch(priest, SpellRow(row, SANCTUARY_WORD), 500);
     CHECK(registry.Dispatch<LaunchHook>(SANCTUARY_WORD, launch).IsContinue());
-    CHECK(priest.GetDynObject(SANCTUARY_WORD) == NULL);
+    CHECK(priest.Casting().GetDynObject(SANCTUARY_WORD) == NULL);
 }

@@ -36,6 +36,7 @@
 #include "legacy/include/precompiled.h"
 #include "blackwing_lair.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include <random>
 
 static const uint32 aRazorgoreSpawns[MAX_EGGS_DEFENDERS] = { NPC_BLACKWING_LEGIONNAIRE, NPC_BLACKWING_MAGE, NPC_DRAGONSPAWN, NPC_DRAGONSPAWN };
@@ -165,7 +166,7 @@ struct is_blackwing_lair : public InstanceScript
 
                     if (Creature* pOrbTrigger = GetSingleCreatureFromStorage(NPC_BLACKWING_ORB_TRIGGER))
                     {
-                        pOrbTrigger->InterruptNonMeleeSpells(false);
+                        pOrbTrigger->Casting().InterruptNonMeleeSpells(false);
                     }
                 }
             }

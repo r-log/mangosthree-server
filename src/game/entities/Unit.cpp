@@ -400,7 +400,7 @@ void Unit::Update(uint32 update_diff, uint32 p_time)
     // Spells must be processed with event system BEFORE they go to UpdateCurrentSpells.
     // Or else we may have some SPELL_STATE_FINISHED spells stalled in pointers, that is bad.
     m_Events.Update(update_diff);
-    m_casting->UpdateCurrentSpells(update_diff);
+    m_casting->UpdateCurrentSpells();
     m_auras->UpdateHolders(update_diff);
     m_casting->UpdateSpellObjects();
 

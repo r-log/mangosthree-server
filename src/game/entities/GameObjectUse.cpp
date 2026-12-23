@@ -53,6 +53,7 @@
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/world/PlayerTransfer.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @file GameObjectUse.cpp
@@ -473,7 +474,7 @@ void GameObject::Use(Unit* user)
                     if (success || sGameConfig.getConfig(CONFIG_BOOL_SKILL_FAIL_LOOT_FISHING))
                     {
                         // prevent removing GO at spell cancel
-                        player->RemoveGameObject(this, false);
+                        player->Casting().RemoveGameObject(this, false);
                         SetOwnerGuid(player->GetObjectGuid());
 
                         if (fishingHole)                    // will set at success only
@@ -509,7 +510,7 @@ void GameObject::Use(Unit* user)
                 }
             }
 
-            player->FinishSpell(CURRENT_CHANNELED_SPELL);
+            player->Casting().FinishSpell(CURRENT_CHANNELED_SPELL);
             return;
         }
         case GAMEOBJECT_TYPE_SUMMONING_RITUAL:              // 18
@@ -539,7 +540,7 @@ void GameObject::Use(Unit* user)
                 }
 
                 // expect owner to already be channeling, so if not...
-                if (!owner->GetCurrentSpell(CURRENT_CHANNELED_SPELL))
+                if (!owner->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL))
                 {
                     return;
                 }
@@ -604,7 +605,7 @@ void GameObject::Use(Unit* user)
             // finish owners spell
             if (owner)
             {
-                owner->FinishSpell(CURRENT_CHANNELED_SPELL);
+                owner->Casting().FinishSpell(CURRENT_CHANNELED_SPELL);
             }
 
             // can be deleted now, if

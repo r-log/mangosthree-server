@@ -169,7 +169,7 @@ namespace Harness
                                (p->Auras().HasAura(kOathRankOne) ? "held" : "not held") + "; Clearcasting taken off");
                 }
                 SetCrit(*p, giving);
-                p->RemoveSpellCooldown(kLightningBolt, true);
+                p->Casting().RemoveSpellCooldown(kLightningBolt, true);
                 m_rec.Note(std::string("he casts a bolt at the Camel, triggered, ") + (giving ? "with a certain crit" : "with no crit"));
                 p->CastSpell(camel, kLightningBolt, true);
             }

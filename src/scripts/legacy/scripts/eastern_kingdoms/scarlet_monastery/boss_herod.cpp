@@ -35,6 +35,7 @@
 
 #include "legacy/include/precompiled.h"
 #include "legacy/base/escort_ai.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -114,7 +115,7 @@ struct boss_herod : public CreatureScript
             }
 
             // If we are < 30% hp enrage
-            if (!m_bEnrage && m_creature->GetHealthPercent() <= 30.0f && !m_creature->IsNonMeleeSpellCasted(false))
+            if (!m_bEnrage && m_creature->GetHealthPercent() <= 30.0f && !m_creature->Casting().IsNonMeleeSpellCasted(false))
             {
                 if (DoCastSpellIfCan(m_creature, SPELL_FRENZY) == CAST_OK)
                 {

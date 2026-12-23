@@ -44,6 +44,7 @@
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 # npc_ranshalla
@@ -467,7 +468,7 @@ struct npc_ranshalla : public CreatureScript
             {
                 if (m_uiDelayTimer <= uiDiff)
                 {
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                     SetEscortPaused(false);
                     m_uiDelayTimer = 0;
                 }

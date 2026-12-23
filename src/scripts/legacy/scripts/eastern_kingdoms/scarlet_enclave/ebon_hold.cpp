@@ -52,6 +52,7 @@ EndContentData */
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 // four guards spawned for the outro
 static sSpawnLocation aGuardsSpawnLoc[MAX_LIGHT_GUARDS] =
@@ -1246,7 +1247,7 @@ struct npc_unworthy_initiate : public CreatureScript
         {
             if (SD3_SpellId(pSpell) == SPELL_CHAINED_PESANT_BREATH)
             {
-                pCaster->InterruptNonMeleeSpells(true);
+                pCaster->Casting().InterruptNonMeleeSpells(true);
                 m_creature->SetStandState(UNIT_STAND_STATE_STAND);
 
                 m_uiPhase = PHASE_DRESSUP;
@@ -2740,7 +2741,7 @@ struct npc_highlord_darion_mograine : public CreatureScript
                                 m_pInstance->DoRespawnGameObject(GO_LIGHT_OF_DAWN, 5 * MINUTE);
                                 if (Creature* pLichKing = m_pInstance->GetSingleCreatureFromStorage(NPC_THE_LICH_KING))
                                 {
-                                    pLichKing->InterruptNonMeleeSpells(false);
+                                    pLichKing->Casting().InterruptNonMeleeSpells(false);
                                 }
                                 m_uiEventTimer = 2000;
                                 break;

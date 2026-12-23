@@ -135,7 +135,7 @@ namespace Harness
                 if (k == 1)
                 {
                     PutAura(p, kGlyph, p);
-                    p->RemoveSpellCooldown(kIntercept, true);
+                    p->Casting().RemoveSpellCooldown(kIntercept, true);
                     m_rec.Note("Glyph of Intercept " + U(kGlyph) + " put on him by call, he the caster: " + HolderOf(p, kGlyph) +
                                "; his cooldown of Intercept taken off by call");
                 }

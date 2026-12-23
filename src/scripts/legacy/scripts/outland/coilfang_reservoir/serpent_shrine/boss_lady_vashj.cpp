@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "serpent_shrine.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -554,7 +555,7 @@ struct go_shield_generator : public GameObjectScript
         {
             if (Creature* pGenerator = GetClosestCreatureWithEntry(pGo, NPC_SHIELD_GENERATOR, 5.0f))
             {
-                pGenerator->InterruptNonMeleeSpells(false);
+                pGenerator->Casting().InterruptNonMeleeSpells(false);
             }
 
             if (Creature* pVashj = pInstance->GetSingleCreatureFromStorage(NPC_LADYVASHJ))

@@ -27,6 +27,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <string>
 #include <vector>
@@ -358,11 +359,11 @@ namespace Harness
             {
                 uint32 const native = camel.getFaction();
                 bool const started = EnemyStartsCast(camel, p, kSpark);
-                Spell const* cast = camel.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = camel.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 m_casting = cast ? cast->m_spellInfo->ID : 0;
                 m_hostileDuring = camel.getFaction() == kHostileCasterFaction;
-                camel.InterruptNonMeleeSpells(false);
-                m_cutShort = camel.GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL;
+                camel.Casting().InterruptNonMeleeSpells(false);
+                m_cutShort = camel.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) == NULL;
                 EnemyCastDone(camel);
                 m_factionBack = camel.getFaction() == native;
                 m_rec.Note(std::string("the Camel's cast of ") + U(kSpark) + ": " + (started ? "begun" : "not begun") + ", current spell " +
@@ -403,7 +404,7 @@ namespace Harness
                 {
                     return;
                 }
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 m_ownBefore = stored.count(kBloodthirst) != 0;
                 m_categoryBefore = stored.count(kMortalStrike) != 0;
                 m_gcdBefore = p.GetGlobalCooldownMgr().GetGlobalCooldown(info);

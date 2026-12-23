@@ -190,7 +190,7 @@ namespace Harness
                 HalveHealth(friendPlayer);
                 if (k == kRainStep || k == kPlainRainStep)
                 {
-                    p->RemoveSpellCooldown(kHealingRainSpell, true);
+                    p->Casting().RemoveSpellCooldown(kHealingRainSpell, true);
                     reads["modRainBefore"] = ModifiedPercent(*p, kRainHeal, SPELLMOD_DAMAGE);
                     float const x = friendPlayer->Where().X();
                     float const y = friendPlayer->Where().Y();
@@ -201,9 +201,9 @@ namespace Harness
                 }
                 if (IsShockStep(k))
                 {
-                    p->RemoveSpellCooldown(kFrostShock, true);
-                    p->RemoveSpellCooldown(kEarthShock, true);
-                    p->RemoveSpellCooldown(kFlameShock, true);
+                    p->Casting().RemoveSpellCooldown(kFrostShock, true);
+                    p->Casting().RemoveSpellCooldown(kEarthShock, true);
+                    p->Casting().RemoveSpellCooldown(kFlameShock, true);
                     uint32 const shock = k == kFrostStep ? kFrostShock : kEarthShock;
                     if (k == kEarthStep)
                     {
@@ -220,7 +220,7 @@ namespace Harness
                 if (k == kRipplePlainStep || k == kRippleBuffStep)
                 {
                     friendPlayer->Auras().RemoveAurasDueToSpell(kRiptide);
-                    p->RemoveSpellCooldown(kRiptide, true);
+                    p->Casting().RemoveSpellCooldown(kRiptide, true);
                     reads["modRipBefore"] = ModifiedPercent(*p, kRiptide, SPELLMOD_DOT);
                     reads["cast"] = CastAsHandler(p, kRiptide, friendPlayer, uint8(k + 1)) ? 1 : 0;
                     m_rec.Note("his Riptide at the friend, cast as the handler makes it");
@@ -229,7 +229,7 @@ namespace Harness
                 // Greater Healing Wave, plain at the second step and under the buff at the fifth.
                 reads["modWaveBefore"] = ModifiedPercent(*p, kGreaterHealingWave, SPELLMOD_DAMAGE);
                 reads["cast"] = CastAsHandler(p, kGreaterHealingWave, friendPlayer, uint8(k + 1)) ? 1 : 0;
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 reads["cost"] = cast && cast->m_spellInfo->ID == kGreaterHealingWave ? int64(cast->GetPowerCost()) : -1;
                 m_rec.Note("his Greater Healing Wave at the friend takes " + std::to_string(Kept(st, k, "cost")) + " mana (-1 for no cast)");
             }

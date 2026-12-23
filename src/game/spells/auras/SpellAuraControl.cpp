@@ -69,6 +69,7 @@
 #include "combat/HostileRefManager.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -228,7 +229,7 @@ void Aura::HandleModCharm(bool apply, bool Real)
 
         target->SetCharmerGuid(GetCasterGuid());
         target->setFaction(caster->getFaction());
-        target->CastStop(target == caster ? GetId() : 0);
+        target->Casting().CastStop(target == caster ? GetId() : 0);
         caster->SetCharm(target);
 
         target->Combat().CombatStop(true);
@@ -502,7 +503,7 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
         target->SetTargetGuid(ObjectGuid());
 
         target->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED);
-        target->CastStop(target->GetObjectGuid() == GetCasterGuid() ? GetId() : 0);
+        target->Casting().CastStop(target->GetObjectGuid() == GetCasterGuid() ? GetId() : 0);
 
         if (!clientMover)
         {
@@ -518,7 +519,7 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
             {
                 pObj->SetRespawnTime(GetAuraDuration() / IN_MILLISECONDS);
                 pObj->SetSpellId(GetId());
-                target->AddGameObject(pObj);
+                target->Casting().AddGameObject(pObj);
                 target->GetMap()->Add(pObj);
             }
             else
@@ -959,11 +960,11 @@ void Aura::HandleAuraModSilence(bool apply, bool Real)
         target->SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SILENCED);
         // Stop cast only spells vs PreventionType == SPELL_PREVENTION_TYPE_SILENCE
         for (uint32 i = CURRENT_MELEE_SPELL; i < CURRENT_MAX_SPELL; ++i)
-            if (Spell* spell = target->GetCurrentSpell(CurrentSpellTypes(i)))
+            if (Spell* spell = target->Casting().GetCurrentSpell(CurrentSpellTypes(i)))
                 if (spell->m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_SILENCE)
                     // Stop spells on prepare or casting state
                 {
-                    target->InterruptSpell(CurrentSpellTypes(i), false);
+                    target->Casting().InterruptSpell(CurrentSpellTypes(i), false);
                 }
     }
     else
@@ -1375,7 +1376,7 @@ void Aura::HandleModMechanicImmunity(bool apply, bool /*Real*/)
     // Heroic Fury (Intercept cooldown remove)
     else if (apply && GetSpellProto()->ID == 60970 && target->GetTypeId() == TYPEID_PLAYER)
     {
-        target->RemoveSpellCooldown(20252, true);
+        target->Casting().RemoveSpellCooldown(20252, true);
     }
 }
 

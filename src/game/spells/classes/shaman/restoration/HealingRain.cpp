@@ -35,6 +35,7 @@
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <list>
 
@@ -56,7 +57,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (DynamicObject* area = ctx.caster->GetDynObject(HEALING_RAIN, EFFECT_INDEX_0))
+        if (DynamicObject* area = ctx.caster->Casting().GetDynObject(HEALING_RAIN, EFFECT_INDEX_0))
         {
             ctx.CastTriggeredAt(area->Where().X(), area->Where().Y(), area->Where().Z(), HEALING_RAIN_HEAL);
         }

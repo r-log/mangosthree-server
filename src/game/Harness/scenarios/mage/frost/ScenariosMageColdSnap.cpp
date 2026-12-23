@@ -225,7 +225,7 @@ namespace Harness
             {
                 if (SpellEntry const* summon = sSpellStore.LookupEntry(kSummon))
                 {
-                    p->AddSpellAndCategoryCooldowns(summon, 0);
+                    p->Casting().AddSpellAndCategoryCooldowns(summon, 0);
                 }
                 m_rec.Note("the cooldowns of " + U(kSummon) + " started by call; stored keys [" + CooldownKeys(p) +
                            "]");

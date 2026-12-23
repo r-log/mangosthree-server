@@ -41,6 +41,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 #include <ctime>
 
 /// `Unit`'s own list and map types, so the bodies can name them unqualified.
@@ -1524,7 +1525,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric6
 {
     if (Unit* caster = ctx.triggeredByAura->GetCaster())
     {
-        caster->InterruptNonMeleeSpells(false);
+        caster->Casting().InterruptNonMeleeSpells(false);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
 }
@@ -1650,7 +1651,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
 static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered14189(ProcTriggerSpellAuraProcContext& ctx)
 {
     // Need add combopoint AFTER finishing move (or they get dropped in finish phase)
-    if (Spell* spell = ctx.unit->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+    if (Spell* spell = ctx.unit->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL))
     {
         spell->AddTriggeredSpell(ctx.trigger_spell_id);
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
@@ -1768,7 +1769,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
     // Howling Blast cooldown reset
     if (ctx.unit->GetTypeId() == TYPEID_PLAYER)
     {
-        ctx.unit->RemoveSpellCategoryCooldown(1248, true);
+        ctx.unit->Casting().RemoveSpellCategoryCooldown(1248, true);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Druid - Savage Defense

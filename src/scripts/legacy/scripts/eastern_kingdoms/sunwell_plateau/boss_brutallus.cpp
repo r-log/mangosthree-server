@@ -36,6 +36,7 @@ EndScriptData */
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -285,7 +286,7 @@ struct boss_brutallus : public CreatureScript
             if (pTarget->GetEntry() == NPC_MADRIGOSA && SD3_SpellId(pSpell) == SPELL_CHARGE)
             {
                 DoScriptText(YELL_MADR_DEATH, pTarget);
-                pTarget->InterruptNonMeleeSpells(true);
+                pTarget->Casting().InterruptNonMeleeSpells(true);
                 pTarget->SetHealth(0);
                 pTarget->StopMoving();
                 pTarget->Combat().ClearComboPointHolders();

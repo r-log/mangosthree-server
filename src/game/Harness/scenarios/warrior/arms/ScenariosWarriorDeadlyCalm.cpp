@@ -200,7 +200,7 @@ namespace Harness
                     // Inner Rage on him, Deadly Calm's aura and cooldown off
                     p->Auras().RemoveAurasDueToSpell(kDeadlyCalm);
                     PutAura(p, kInnerRage, p);
-                    p->RemoveSpellCooldown(kDeadlyCalm, true);
+                    p->Casting().RemoveSpellCooldown(kDeadlyCalm, true);
                     m_rec.Note("Inner Rage " + HolderOf(p, kInnerRage) + ", Deadly Calm " + HolderOf(p, kDeadlyCalm) + ", its cooldown off");
                 }
                 if (k + 1 < kSteps && k != 7)

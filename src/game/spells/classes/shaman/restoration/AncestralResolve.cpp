@@ -25,6 +25,7 @@
 
 #include "spells/classes/shaman/restoration/AncestralResolve.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/Register.h"
 
@@ -39,7 +40,7 @@ namespace
     /// remaining damage loses the rank's percent; otherwise the blow is whole.
     SpellHandlerOutcome<void> AncestralResolveAbsorbs(AbsorbContext& ctx)
     {
-        if (ctx.target.IsNonMeleeSpellCasted(false))
+        if (ctx.target.Casting().IsNonMeleeSpellCasted(false))
         {
             ctx.remaining -= Shaman::AncestralResolveCut(ctx.remaining, ctx.aura.Amount(ctx.effIndex));
         }

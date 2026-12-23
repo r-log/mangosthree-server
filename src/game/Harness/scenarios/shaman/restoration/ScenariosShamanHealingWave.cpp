@@ -148,7 +148,7 @@ namespace Harness
                 }
                 HalveHealth(p);
                 HalveFriend();
-                p->RemoveSpellCooldown(kHealingWave, true);
+                p->Casting().RemoveSpellCooldown(kHealingWave, true);
                 Unit* healed = k == 1 ? static_cast<Unit*>(friendPlayer) : static_cast<Unit*>(p);
                 m_rec.Note(std::string("a Healing Wave at ") + (k == 1 ? "the friend" : "himself") + ", triggered, his health halved by call");
                 p->CastSpell(healed, kHealingWave, true);

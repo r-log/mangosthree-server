@@ -37,6 +37,7 @@ EndScriptData */
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -255,7 +256,7 @@ struct boss_thorim : public CreatureScript
                 {
                     if (Creature* pSif = m_pInstance->GetSingleCreatureFromStorage(NPC_SIF))
                     {
-                        pSif->InterruptNonMeleeSpells(false);
+                        pSif->Casting().InterruptNonMeleeSpells(false);
                     }
 
                     m_pInstance->SetData(TYPE_THORIM_HARD, DONE);
@@ -965,7 +966,7 @@ struct npc_runic_colossus : public CreatureScript
 
         void Aggro(Unit* /*pWho*/) override
         {
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_uiRunicSmashTimer = 0;
         }
 

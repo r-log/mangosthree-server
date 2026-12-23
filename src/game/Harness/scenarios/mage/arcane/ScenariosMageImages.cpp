@@ -316,7 +316,7 @@ namespace Harness
                 for (size_t i = 0; i < images.size(); ++i)
                 {
                     Pet* image = p->GetMap()->GetPet(images[i]);
-                    Spell const* cast = image ? image->GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
+                    Spell const* cast = image ? image->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
                     const bool atCamel = cast && cast->getState() == SPELL_STATE_PREPARING &&
                                          cast->m_spellInfo->ID == kFrostbolt &&
                                          cast->m_targets.getUnitTargetGuid() == target->GetObjectGuid();
@@ -341,9 +341,9 @@ namespace Harness
                 for (size_t i = 0; i < images.size(); ++i)
                 {
                     Pet* image = p->GetMap()->GetPet(images[i]);
-                    Spell const* cast = image ? image->GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
+                    Spell const* cast = image ? image->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
                     const bool inWorld = image && image->IsInWorld();
-                    const bool idle = inWorld && !image->IsNonMeleeSpellCasted(true);
+                    const bool idle = inWorld && !image->Casting().IsNonMeleeSpellCasted(true);
                     stopped += idle ? 1 : 0;
                     std::string doing = " casts nothing";
                     if (!inWorld)

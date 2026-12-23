@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "violet_hold.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 #include <random>
 
 struct BossInformation
@@ -290,7 +291,7 @@ struct is_violet_hold : public InstanceScript
                     case NPC_AZURE_BINDER:
                     case NPC_AZURE_MAGE_SLAYER:
                         // Interrupt door seal casting (if necessary)
-                        pCreature->InterruptNonMeleeSpells(false);
+                        pCreature->Casting().InterruptNonMeleeSpells(false);
                         break;
                 }
             }

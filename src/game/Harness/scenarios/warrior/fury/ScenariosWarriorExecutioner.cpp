@@ -141,7 +141,7 @@ namespace Harness
                 camel->SetHealth(kCamelHealth * 15 / 100);
                 // the state its next update would set
                 camel->Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_20_PERCENT, true);
-                p->RemoveSpellCooldown(kExecute, true);
+                p->Casting().RemoveSpellCooldown(kExecute, true);
                 SetRage(*p, 500);
                 ForceCleanHits(*p, 1);
                 reads["cast"] = int64(CastAsHandler(p, kExecute, camel, uint8(k + 1)));

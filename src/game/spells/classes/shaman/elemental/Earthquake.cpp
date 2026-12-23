@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/elemental/Earthquake.h"
 #include "entities/DynamicObject.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
@@ -48,7 +49,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (DynamicObject* area = ctx.caster->GetDynObject(EARTHQUAKE, EFFECT_INDEX_0))
+        if (DynamicObject* area = ctx.caster->Casting().GetDynObject(EARTHQUAKE, EFFECT_INDEX_0))
         {
             ctx.CastTriggeredAt(area->Where().X(), area->Where().Y(), area->Where().Z(), EARTHQUAKE_SHAKE);
         }

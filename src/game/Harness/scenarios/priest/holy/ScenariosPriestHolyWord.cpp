@@ -376,7 +376,7 @@ namespace Harness
                         break;
                     case kRecastStep:
                         ReadEchoes(reads, "echo", p, friends);
-                        p->RemoveSpellCooldown(kSanctuaryWord, true);
+                        p->Casting().RemoveSpellCooldown(kSanctuaryWord, true);
                         m_rec.Note("his cooldown of " + U(kSanctuaryWord) + " taken off by call; stored keys [" +
                                    CooldownKeys(p) + "]");
                         reads["cast"] = CastAtPoint(p, kSanctuaryWord, friends[kOutside]->Where().X(),
@@ -406,7 +406,7 @@ namespace Harness
                                    HolderOf(friends[kFirstInside], kSerenityWord));
                         break;
                     case kWrongStateStep:
-                        p->RemoveSpellCooldown(kSanctuaryWord, true);
+                        p->Casting().RemoveSpellCooldown(kSanctuaryWord, true);
                         m_rec.Note("his cooldown of " + U(kSanctuaryWord) + " taken off by call; stored keys [" +
                                    CooldownKeys(p) + "]");
                         reads["cast"] = CastAtPoint(p, kSanctuaryWord, p->Where().X(), p->Where().Y(),
@@ -715,7 +715,7 @@ namespace Harness
             {
                 if (clear)
                 {
-                    p->RemoveSpellCooldown(spellId, true);
+                    p->Casting().RemoveSpellCooldown(spellId, true);
                     m_rec.Note("his cooldown of " + U(spellId) + " taken off by call; stored keys [" + CooldownKeys(p) +
                                "]");
                 }
@@ -748,7 +748,7 @@ namespace Harness
             /// to `from`; kNone when he owns none.
             static int64 AreaYards(Player* p, Unit* from)
             {
-                DynamicObject* area = p->GetDynObject(kSanctuaryWord);
+                DynamicObject* area = p->Casting().GetDynObject(kSanctuaryWord);
                 return area ? int64(area->Where().DistanceTo(from->Where()) + 0.5f) : kNone;
             }
 

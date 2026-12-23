@@ -59,6 +59,7 @@
 #include "maps/Transports.h"
 #include "social/Group.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -1676,7 +1677,7 @@ void UnitAuras::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mo
     if (mode != AURA_REMOVE_BY_EXPIRE && IsChanneledSpell(AurSpellInfo) && !IsAreaOfEffectSpell(AurSpellInfo) &&
         caster && caster->GetObjectGuid() != m_owner.GetObjectGuid())
     {
-        caster->InterruptSpell(CURRENT_CHANNELED_SPELL);
+        caster->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
     }
 }
 

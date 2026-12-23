@@ -165,7 +165,7 @@ namespace Harness
                 }
                 KeepBand(*p, reads);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kHealingRain, true);
+                p->Casting().RemoveSpellCooldown(kHealingRain, true);
                 std::pair<float, float> const point = PointOf(k);
                 float const x = P0.x + point.first;
                 float const y = P0.y + point.second;

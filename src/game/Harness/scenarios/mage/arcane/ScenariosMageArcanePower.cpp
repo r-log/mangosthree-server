@@ -256,7 +256,7 @@ namespace Harness
             }
             if (step.spell == kArcaneBlast && IsCast(step))
             {
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 reads["cost"] = cast && cast->m_spellInfo->ID == kArcaneBlast ? int64(cast->GetPowerCost()) : kNone;
                 m_rec.Note("the Arcane Blast's own cost right after it starts: " + Num(reads["cost"]));
             }

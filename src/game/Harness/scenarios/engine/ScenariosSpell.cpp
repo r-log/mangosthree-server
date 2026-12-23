@@ -464,7 +464,7 @@ namespace Harness
                            "; target health " + U(st->targetHealthBefore) + "/" + U(st->targetHealthMax));
                 st->castId = CastAsHandler(p, spellId, target, 1);
                 st->cast = st->castId != 0;
-                if (Spell* current = p->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                if (Spell* current = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL))
                 {
                     st->slotSpell = current->m_spellInfo->ID;
                     st->slotState = current->getState();
@@ -486,11 +486,11 @@ namespace Harness
                 st->targetAlive = target->IsAlive();
                 for (uint32 slot = 0; slot < CURRENT_MAX_SPELL; ++slot)
                 {
-                    Spell* s = p->GetCurrentSpell(slot);
+                    Spell* s = p->Casting().GetCurrentSpell(slot);
                     st->slotsAfter += (slot ? "," : "") + (s ? U(s->m_spellInfo->ID) : std::string("none"));
                 }
                 std::string cds;
-                auto const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
+                auto const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 for (auto c = cooldowns.begin(); c != cooldowns.end(); ++c)
                 {
                     cds += (cds.empty() ? "" : ",") + U(c->first);
@@ -1533,7 +1533,7 @@ namespace Harness
                 st->keysAfterHit3 = CooldownKeys(p);
                 m_rec.Open("proc-cooldown-cleared");
                 m_rec.Note("Lightning Shield: " + st->ls1 + "; stored cooldown keys [" + st->keysAfterHit3 + "]");
-                p->RemoveSpellCooldown(LS_DAMAGE, true);
+                p->Casting().RemoveSpellCooldown(LS_DAMAGE, true);
                 st->keysAfterClear = CooldownKeys(p);
                 m_rec.Note("after RemoveSpellCooldown(26364, true): keys [" + st->keysAfterClear + "]");
                 m_rec.Open("proc-cooldown-cleared+tick");
@@ -1766,14 +1766,14 @@ namespace Harness
                 if (!p || !c) { return; }
                 m_rec.Open("smite");
                 st->castSmite = CastAsHandler(p, SMITE, c, 3);
-                Spell* current = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell* current = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 st->smiteSlot = current ? U(current->m_spellInfo->ID) + " state " + U(current->getState()) : std::string("none");
                 m_rec.Note("generic slot " + st->smiteSlot);
                 m_rec.Open("interrupt");
                 c->CastSpell(p, INTERRUPT, false);
                 st->keysAfterLockout = CooldownKeys(p);
                 m_rec.Note("after the cougar's Interrupt: generic slot " +
-                           (p->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? U(p->GetCurrentSpell(CURRENT_GENERIC_SPELL)->m_spellInfo->ID) : std::string("none")) +
+                           (p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) ? U(p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL)->m_spellInfo->ID) : std::string("none")) +
                            "; stored keys [" + st->keysAfterLockout + "]");
                 m_rec.Open("interrupt+tick");
                 st->ran[3] = true;
@@ -1783,7 +1783,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(st->player);
                 if (!p) { return; }
                 m_rec.Open("clear-category");
-                p->RemoveSpellCategoryCooldown(CATEGORY, true);
+                p->Casting().RemoveSpellCategoryCooldown(CATEGORY, true);
                 st->keysAfterClearCategory = CooldownKeys(p);
                 m_rec.Note("after RemoveSpellCategoryCooldown(1182, true): stored keys [" + st->keysAfterClearCategory + "]");
                 st->ran[4] = true;
@@ -1793,7 +1793,7 @@ namespace Harness
                 Player* p = sPlayerRegistry.Find(st->player);
                 if (!p) { return; }
                 m_rec.Open("clear-spell");
-                p->RemoveSpellCooldown(INNER_FOCUS, true);
+                p->Casting().RemoveSpellCooldown(INNER_FOCUS, true);
                 st->keysAfterClearSpell = CooldownKeys(p);
                 m_rec.Note("after RemoveSpellCooldown(89485, true): stored keys [" + st->keysAfterClearSpell + "]");
                 st->ran[5] = true;
@@ -1980,7 +1980,7 @@ namespace Harness
 
             auto slot = [](Player* p)
             {
-                Spell* s = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell* s = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return s ? U(s->m_spellInfo->ID) + " state " + U(s->getState()) : std::string("none");
             };
 
@@ -2224,7 +2224,7 @@ namespace Harness
                     st->holders.push_back(HolderOf(p, HELLFIRE));
                     m_rec.Open(name);
                     m_rec.Note("Hellfire on himself: " + st->holders.back());
-                    p->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                    p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                     st->holdersAfterStop.push_back(HolderOf(p, HELLFIRE));
                     m_rec.Note("after InterruptSpell(CURRENT_CHANNELED_SPELL): " + st->holdersAfterStop.back());
                     m_rec.Open(std::string(name) + "+tick");
@@ -3190,7 +3190,7 @@ namespace Harness
                 return;
             }
             p->SetPower(p->GetPowerType(), p->GetMaxPower(p->GetPowerType()));
-            p->RemoveSpellCooldown(CastSpell());
+            p->Casting().RemoveSpellCooldown(CastSpell());
             if (const uint32 pct = TargetHealthPct())
             {
                 target->SetHealth(target->GetMaxHealth() * pct / 100);

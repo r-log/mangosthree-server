@@ -37,6 +37,7 @@
 #include "Utilities/Util.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -51,7 +52,7 @@ namespace
     SpellHandlerOutcome<void> RitualOfRefreshmentEffect(DummyEffectContext& ctx)
     {
         uint32 const rank = Mage::RitualOfRefreshmentRank(ctx.caster.getLevel());
-        ctx.caster.RemoveSpellCooldown(rank);
+        ctx.caster.Casting().RemoveSpellCooldown(rank);
         ctx.CastTriggered(ctx.caster, rank);
         return SpellHandlerOutcome<void>::Return();
     }

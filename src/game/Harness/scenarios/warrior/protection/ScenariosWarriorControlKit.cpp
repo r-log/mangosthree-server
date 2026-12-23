@@ -154,14 +154,14 @@ namespace Harness
                     case kLead:
                     {
                         camel->CastSpell(p, kLizardBolt, false);
-                        Spell const* cast = camel->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                        Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                         reads["casting"] = cast && cast->m_spellInfo->ID == kLizardBolt ? 1 : 0;
                         m_rec.Note(std::string("the Camel casts ") + U(kLizardBolt) + " at him: " + (reads["casting"] ? "it casts" : "it casts nothing"));
                         break;
                     }
                     case kPummelCast:
                     {
-                        Spell const* cast = camel->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                        Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                         reads["casting"] = cast && cast->m_spellInfo->ID == kLizardBolt ? 1 : 0;
                         reads["locked"] = camel->IsSpellSchoolLocked(SPELL_SCHOOL_MASK_NATURE) ? 1 : 0;
                         m_rec.Note(std::string("right after Pummel: the Camel ") + (reads["casting"] ? "casts" : "casts nothing") + ", its Nature school " +

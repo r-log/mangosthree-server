@@ -34,6 +34,7 @@ EndScriptData */
 #include "legacy/include/precompiled.h"
 #include "karazhan.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -292,7 +293,7 @@ struct boss_shade_of_aran : public CreatureScript
             // Normal spell casts
             if (m_uiNormalCastTimer < uiDiff)
             {
-                if (!m_creature->IsNonMeleeSpellCasted(false))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     Unit* pTarget = m_creature->SelectAttackingTarget(ATTACKING_TARGET_RANDOM, 0);
                     if (!pTarget)
@@ -367,7 +368,7 @@ struct boss_shade_of_aran : public CreatureScript
 
             if (m_uiSuperCastTimer < uiDiff)
             {
-                if (!m_creature->IsNonMeleeSpellCasted(false))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     uint8 uiAvailableSpell = urand(SUPER_FLAME_WREATH, SUPER_ARCANE_EXPL);
 

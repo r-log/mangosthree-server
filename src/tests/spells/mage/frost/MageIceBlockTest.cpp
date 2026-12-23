@@ -40,6 +40,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PreHitHook.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstddef>
 #include <ctime>
@@ -79,14 +80,14 @@ TEST(MageScripts_GlyphOfIceBlockEndsFrostNovasCooldownWhenIceBlockGoesOff)
     };
     mage.SetCooldownSinks(sinks);
     time_t const now = time(NULL);
-    mage.GetSpellCooldownMgr().AddSpellCooldown(kFrostNova, 0, now + 20);
-    CHECK(mage.GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
+    mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(kFrostNova, 0, now + 20);
+    CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
     SpellRowStorage row;
 
     // Without the glyph, Ice Block's launch leaves the cooldown and tells the client nothing.
     LaunchContext bare(mage, SpellRow(row, kIceBlock), 0);
     CHECK(registry.Dispatch<LaunchHook>(kIceBlock, bare).IsContinue());
-    CHECK(mage.GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
+    CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
     CHECK(s_cleared.empty());
 
     // With the glyph, it ends the cooldown and tells the client.
@@ -94,7 +95,7 @@ TEST(MageScripts_GlyphOfIceBlockEndsFrostNovasCooldownWhenIceBlockGoesOff)
     mage.HoldAura(kGlyphOfIceBlock, EmptyHolder(glyphStorage));
     LaunchContext glyphed(mage, SpellRow(row, kIceBlock), 0);
     CHECK(registry.Dispatch<LaunchHook>(kIceBlock, glyphed).IsContinue());
-    CHECK(!mage.GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
+    CHECK(!mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
     CHECK_EQ(s_cleared.size(), std::size_t(1));
     CHECK(!s_cleared.empty() && s_cleared[0] == kFrostNova);
 

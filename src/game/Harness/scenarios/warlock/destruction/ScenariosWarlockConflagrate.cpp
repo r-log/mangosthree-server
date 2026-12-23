@@ -465,7 +465,7 @@ namespace Harness
                 }
                 if (k == kRefusedStep)
                 {
-                    p->RemoveSpellCooldown(kConflagrate, true);
+                    p->Casting().RemoveSpellCooldown(kConflagrate, true);
                     m_rec.Note(std::string("his Conflagrate's cooldown taken off by call: ") + (p->HasSpellCooldown(kConflagrate) ? "still on" : "off"));
                     reads["dotB"] = HoldsOf(b, kShadowflameDot, own);
                     reads["immolateB"] = HoldsOf(b, kImmolate, own);

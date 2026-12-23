@@ -33,6 +33,7 @@ EndScriptData */
 
 #include "legacy/include/precompiled.h"
 #include "naxxramas.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -193,7 +194,7 @@ struct boss_heigan : public CreatureScript
             {
                 if (m_uiPhaseTimer < uiDiff)                    // Return to fight
                 {
-                    m_creature->InterruptNonMeleeSpells(true);
+                    m_creature->Casting().InterruptNonMeleeSpells(true);
                     DoScriptText(EMOTE_RETURN, m_creature);
                     m_creature->GetMotionMaster()->MoveChase(m_creature->getVictim());
 

@@ -6133,7 +6133,7 @@ TEST(SpellEffectScriptHandlers_TheMirrorImageAuraReadsTheOriginalCasterThroughTh
 
     Item weapon;
     player.GetInventoryMgr().SlotRef(EQUIPMENT_SLOT_MAINHAND) = &weapon;
-    player.GetSpellCooldownMgr().AddSpellCooldown(HolderSpell()->ID, 0, time(NULL) + 3600);
+    player.Casting().GetSpellCooldownMgr().AddSpellCooldown(HolderSpell()->ID, 0, time(NULL) + 3600);
     CHECK(game.Dispatch<SpellEffectScriptGenericSite>(50218, ctx).IsReturn());
     player.GetInventoryMgr().SlotRef(EQUIPMENT_SLOT_MAINHAND) = NULL;
     CHECK_EQ(sent.size(), std::size_t(1));

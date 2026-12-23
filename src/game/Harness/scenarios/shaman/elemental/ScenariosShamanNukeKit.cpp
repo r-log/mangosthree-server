@@ -235,7 +235,7 @@ namespace Harness
                         CastAct(*p, *camel, k, kFrostShock, false, reads);
                         break;
                     case kShieldStep:
-                        p->RemoveSpellCooldown(kLightningShield, true);
+                        p->Casting().RemoveSpellCooldown(kLightningShield, true);
                     {
                         DamageBand const orb = DamageBandOf(*p, *camel, kShieldOrb, EFFECT_INDEX_0, SPELL_DIRECT_DAMAGE);
                         reads["lo"] = orb.known ? orb.low : 0;
@@ -338,9 +338,9 @@ namespace Harness
             /// The cooldowns of the three shocks, which share a category, taken off him by call.
             static void ClearShocks(Player& p)
             {
-                p.RemoveSpellCooldown(kEarthShock, true);
-                p.RemoveSpellCooldown(kFrostShock, true);
-                p.RemoveSpellCooldown(kFlameShock, true);
+                p.Casting().RemoveSpellCooldown(kEarthShock, true);
+                p.Casting().RemoveSpellCooldown(kFrostShock, true);
+                p.Casting().RemoveSpellCooldown(kFlameShock, true);
             }
 
             /// What the stage holds: his spell power in the three schools, the base mana, his main-hand weapon, the Camel's Hit Me, the
@@ -367,7 +367,7 @@ namespace Harness
             {
                 if (clear)
                 {
-                    p.RemoveSpellCooldown(spell, true);
+                    p.Casting().RemoveSpellCooldown(spell, true);
                 }
                 SpellEffectIndex const eff = (spell == kEarthShock || spell == kFrostShock) ? EFFECT_INDEX_1 : EFFECT_INDEX_0;
                 DamageBand const band = DamageBandOf(p, camel, spell, eff, SPELL_DIRECT_DAMAGE);
@@ -389,7 +389,7 @@ namespace Harness
             /// through the Camel's armor), then the cast.
             void StrikeAct(Player& p, Creature& camel, uint32 k, std::map<std::string, int64>& reads)
             {
-                p.RemoveSpellCooldown(kPrimalStrike, true);
+                p.Casting().RemoveSpellCooldown(kPrimalStrike, true);
                 SpellEntry const* info = sSpellStore.LookupEntry(kPrimalStrike);
                 int64 fixed = 0;
                 int64 share = 0;

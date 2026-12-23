@@ -51,6 +51,7 @@
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitCasting.h"
 #include <iterator>
 
 /// 8856: Bending Shinbone
@@ -3066,7 +3067,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric67751(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
-    ctx.unitTarget->InterruptNonMeleeSpells(false);
+    ctx.unitTarget->Casting().InterruptNonMeleeSpells(false);
     ctx.unitTarget->CastSpell(ctx.unitTarget, 67729, false);
     return SpellHandlerOutcome<void>::Return();
 }

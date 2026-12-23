@@ -45,6 +45,7 @@
 #include "data/CreatureRecords.h"
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /// 812: Periodic Mana Burn
 static SpellHandlerOutcome<void> AuraTriggerSpellGeneric812(AuraTriggerSpellContext& ctx)
@@ -324,7 +325,7 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGenericTeslaChain(AuraTriggerSp
     Creature* casterCreature = pCaster ? pCaster->ToCreature() : NULL;
     if (casterCreature && !InReach(*pCaster, *ctx.target, 60.0f))
     {
-        pCaster->InterruptNonMeleeSpells(true);
+        pCaster->Casting().InterruptNonMeleeSpells(true);
         casterCreature->SetInCombatWithZone();
         // Stalagg Tesla Passive or Feugen Tesla Passive
         pCaster->CastSpell(pCaster, ctx.auraId == 28096 ? 28097 : 28109, true, NULL, NULL, ctx.target->GetObjectGuid());
@@ -2037,7 +2038,7 @@ static SpellHandlerOutcome<void> AuraBoostHunterDefault(AuraBoostContext& ctx)
         // triggered spell have same category as main spell and cooldown
         if (ctx.apply && ctx.holder->GetTarget()->GetTypeId() == TYPEID_PLAYER)
         {
-            ctx.holder->GetTarget()->RemoveSpellCooldown(61848);
+            ctx.holder->GetTarget()->Casting().RemoveSpellCooldown(61848);
         }
     }
     else

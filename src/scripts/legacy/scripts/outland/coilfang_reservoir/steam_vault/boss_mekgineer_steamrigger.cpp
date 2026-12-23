@@ -38,6 +38,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "steam_vault.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -284,7 +285,7 @@ struct mob_steamrigger_mechanic : public CreatureScript
                 return;
             }
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             ScriptedAI::AttackStart(pWho);
             m_bCanStartAttack = true;
         }

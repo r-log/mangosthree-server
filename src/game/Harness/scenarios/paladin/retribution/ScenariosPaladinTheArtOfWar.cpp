@@ -324,7 +324,7 @@ namespace Harness
                 ArmSealRolls(p);
                 reads["manaBefore"] = int64(p.GetPower(POWER_MANA));
                 reads["cast"] = CastAsHandler(&p, kExorcism, &camel, uint8(k + 1)) ? 1 : 0;
-                reads["casting"] = p.IsNonMeleeSpellCasted(false) ? 1 : 0;
+                reads["casting"] = p.Casting().IsNonMeleeSpellCasted(false) ? 1 : 0;
                 reads["buff"] = Holds(&p, kBuff);
                 reads["companion"] = Holds(&p, kCompanion);
                 m_rec.Note("step " + U(k + 1) + ": Exorcism " + (reads["cast"] ? "was taken" : "was refused by the "

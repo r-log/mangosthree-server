@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/pets/Doomguard.h"
 #include "spells/classes/warlock/pets/Infernal.h"
 #include "entities/Creature.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -58,7 +59,7 @@ namespace
             void Act(Unit& victim) override
             {
                 bool const inRange = InReach(*m_creature, victim, DOOM_BOLT_RANGE) && HasLineOfSight(*m_creature, victim);
-                if (Warlock::DoomguardCastsDoomBolt(m_creature->IsNonMeleeSpellCasted(false), inRange))
+                if (Warlock::DoomguardCastsDoomBolt(m_creature->Casting().IsNonMeleeSpellCasted(false), inRange))
                 {
                     m_creature->StopMoving();
                     m_creature->SetInFront(&victim);

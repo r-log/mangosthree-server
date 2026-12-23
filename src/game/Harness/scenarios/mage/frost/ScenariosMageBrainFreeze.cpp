@@ -242,7 +242,7 @@ namespace Harness
                 }
                 if (k == kHardFireballStep || k == kHardBoltStep)
                 {
-                    seen.reads["castingAtBuff"] = p->IsNonMeleeSpellCasted(false) ? 1 : 0;
+                    seen.reads["castingAtBuff"] = p->Casting().IsNonMeleeSpellCasted(false) ? 1 : 0;
                     if (k == kHardBoltStep)
                     {
                         p->Auras().RemoveAurasDueToSpell(kFingersTalent);
@@ -422,7 +422,7 @@ namespace Harness
             SpellSchoolMask const mask = GetSpellSchoolMask(bolt);
             float const sheet = p->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + GetFirstSchoolInMask(mask));
             seen.reads["rollHeld"] = p->Auras().HasAura(kFingersOfFrost) && p->Auras().HasAura(kBrainFreeze) && p->Auras().HasAura(kShatter) &&
-                                     p->IsNonMeleeSpellCasted(false) ? 1 : 0;
+                                     p->Casting().IsNonMeleeSpellCasted(false) ? 1 : 0;
             uint32 hits = 0;
             for (uint32 roll = 0; roll < kRolls; ++roll)
             {

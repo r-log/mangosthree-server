@@ -35,6 +35,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "SpellCooldownMgr.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <ctime>
 #include <vector>
@@ -161,7 +162,7 @@ namespace
         }
 
         time_t const now = time(NULL);
-        player->GetSpellCooldownMgr().AddSpellCooldown(spellId, 0, now + time_t(ms / IN_MILLISECONDS));
+        player->Casting().GetSpellCooldownMgr().AddSpellCooldown(spellId, 0, now + time_t(ms / IN_MILLISECONDS));
 
         SpellCooldownTime cooldown;
         cooldown.spellId = spellId;
@@ -293,14 +294,14 @@ void DummyEffectContext::EndCooldownsWhere(bool (*picks)(SpellEntry const& spell
         return;
     }
 
-    const SpellCooldowns& cooldowns = player->GetSpellCooldownMgr().GetSpellCooldownMap();
+    const SpellCooldowns& cooldowns = player->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
     for (SpellCooldowns::const_iterator itr = cooldowns.begin(); itr != cooldowns.end();)
     {
         SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
 
         if (spellInfo && picks(*spellInfo))
         {
-            caster.RemoveSpellCooldown((itr++)->first, true);
+            caster.Casting().RemoveSpellCooldown((itr++)->first, true);
         }
         else
         {
@@ -385,7 +386,7 @@ void AfterHitContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
         }
     }
 
-    SpellCooldownMgr& store = player->GetSpellCooldownMgr();
+    SpellCooldownMgr& store = player->Casting().GetSpellCooldownMgr();
     SpellCooldowns const& held = store.GetSpellCooldownMap();
     std::vector<std::pair<uint32, SpellCooldown> > before;
     for (uint32 id : ids)
@@ -397,12 +398,12 @@ void AfterHitContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
         }
     }
 
-    player->RemoveSpellCooldown(spellId);
+    player->Casting().RemoveSpellCooldown(spellId);
     CastTriggered(to, spellId);
 
     for (uint32 id : ids)
     {
-        player->RemoveSpellCooldown(id);
+        player->Casting().RemoveSpellCooldown(id);
     }
     for (std::pair<uint32, SpellCooldown> const& noted : before)
     {
@@ -536,7 +537,7 @@ bool AfterCastContext::ShortenCooldown(uint32 spellId, uint32 ms)
     }
 
     // the store's own report of the cut goes to his client as the cut, as the proc path's cut sink sends it
-    return player->GetSpellCooldownMgr().ShortenCooldown(spellId, ms, time(NULL), caster.GetObjectGuid(),
+    return player->Casting().GetSpellCooldownMgr().ShortenCooldown(spellId, ms, time(NULL), caster.GetObjectGuid(),
                                                          [player](CooldownModifiedFact const& fact)
     {
         sWorldObjectNotices.SpellCooldownCut(*player, fact.spellId, fact.owner, fact.deltaMs);
@@ -614,7 +615,7 @@ void DamageDoneContext::SetCastWord(int32 value)
 bool AfterHitContext::OnCooldown(uint32 spellId) const
 {
     Player* player = CooldownOwner(caster);
-    return player && player->GetSpellCooldownMgr().HasSpellCooldown(spellId, time(NULL));
+    return player && player->Casting().GetSpellCooldownMgr().HasSpellCooldown(spellId, time(NULL));
 }
 
 void AfterHitContext::StartCooldownOf(uint32 spellId, uint32 ms)

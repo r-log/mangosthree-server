@@ -35,6 +35,7 @@ EndScriptData */
 #include "magisters_terrace.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -198,7 +199,7 @@ struct boss_felblood_kaelthas : public CreatureScript
             StartNextDialogueText(SAY_DEATH);
             m_creature->HandleEmote(EMOTE_STATE_TALK);
 
-            m_creature->InterruptNonMeleeSpells(true);
+            m_creature->Casting().InterruptNonMeleeSpells(true);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->Combat().ClearComboPointHolders();
@@ -554,7 +555,7 @@ struct mob_felkael_phoenix : public CreatureScript
         {
             m_bFakeDeath = true;
 
-            m_creature->InterruptNonMeleeSpells(false);
+            m_creature->Casting().InterruptNonMeleeSpells(false);
             m_creature->SetHealth(1);
             m_creature->StopMoving();
             m_creature->Combat().ClearComboPointHolders();

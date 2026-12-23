@@ -37,6 +37,7 @@ EndContentData */
 
 #include "legacy/include/precompiled.h"
 #include "black_temple.h"
+#include "entities/unit/UnitCasting.h"
 
 /*###
 # npc_spirit_of_olum
@@ -70,7 +71,7 @@ struct npc_spirit_of_olum : public CreatureScript
             pPlayer->CLOSE_GOSSIP_MENU();
         }
 
-        pPlayer->InterruptNonMeleeSpells(false);
+        pPlayer->Casting().InterruptNonMeleeSpells(false);
         pPlayer->CastSpell(pPlayer, SPELL_TELEPORT, false);
         return true;
     }

@@ -133,7 +133,7 @@ namespace Harness
                 }
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);
                 p->Combat().AttackStop();
-                p->RemoveSpellCooldown(kLightningBolt, true);
+                p->Casting().RemoveSpellCooldown(kLightningBolt, true);
                 reads["manaBefore"] = int64(p->GetPower(POWER_MANA));
                 reads["absorbOnCamel"] = camel->Auras().HasAuraType(SPELL_AURA_SCHOOL_ABSORB) ? 1 : 0;
                 reads["cast"] = int64(CastAsHandler(p, kLightningBolt, camel, uint8(k + 1)));

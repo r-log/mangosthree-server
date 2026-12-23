@@ -431,7 +431,7 @@ namespace Harness
                         break;
                     case kFirstReachStep:
                     case kSecondReachStep:
-                        p->RemoveSpellCooldown(kSearingTotemSpell, true);
+                        p->Casting().RemoveSpellCooldown(kSearingTotemSpell, true);
                         Drop(reads, *p, *camel);
                         break;
                     case kSecondGapStep:

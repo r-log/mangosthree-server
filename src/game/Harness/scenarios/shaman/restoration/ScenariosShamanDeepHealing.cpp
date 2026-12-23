@@ -145,7 +145,7 @@ namespace Harness
                     {
                         SetCrit(*p, false);
                         p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                        p->RemoveSpellCooldown(kRiptide, true);
+                        p->Casting().RemoveSpellCooldown(kRiptide, true);
                         p->CastSpell(friendPlayer, kRiptide, true);
                         m_rec.Note("Riptide cast at the friend, triggered, his crit taken off");
                     }

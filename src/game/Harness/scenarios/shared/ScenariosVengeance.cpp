@@ -662,7 +662,7 @@ namespace Harness
             {
                 p.Auras().RemoveAurasDueToSpell(kShieldSpell);
                 p.Auras().RemoveAurasDueToSpell(kWeakenedSoul);
-                p.RemoveSpellCooldown(kShieldSpell, true);
+                p.Casting().RemoveSpellCooldown(kShieldSpell, true);
                 p.CastSpell(&p, kShieldSpell, true);
                 return ShieldAmount(p);
             }
@@ -902,7 +902,7 @@ namespace Harness
                                    ShownText(m_bear) + ", the cap " + std::to_string(m_cap));
                         break;
                     case kCatStep:
-                        p->RemoveSpellCooldown(kCatForm, true);
+                        p->Casting().RemoveSpellCooldown(kCatForm, true);
                         p->CastSpell(p, kCatForm, true);
                         break;
                     case kGoneStep:

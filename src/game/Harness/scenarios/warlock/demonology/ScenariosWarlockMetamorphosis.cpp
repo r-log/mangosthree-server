@@ -286,7 +286,7 @@ namespace Harness
                 else if (k == kSecond)
                 {
                     p->Auras().RemoveAurasDueToSpell(kMetamorphosis);
-                    p->RemoveSpellCooldown(kMetamorphosis, true);
+                    p->Casting().RemoveSpellCooldown(kMetamorphosis, true);
                     reads["cast"] = Cast(p, kMetamorphosis, p, k);
                     m_rec.Note("the form taken off, its cooldown off him; he casts Metamorphosis again: cast " + U(uint32(reads["cast"])));
                 }

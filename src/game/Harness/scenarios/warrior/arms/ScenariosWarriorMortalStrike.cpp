@@ -134,7 +134,7 @@ namespace Harness
                     {
                         // in one act, so that no regeneration or decay tick runs between the set and the spend
                         HoldInCombat(*p, *camel);
-                        p->RemoveSpellCooldown(kMortalStrike, true);
+                        p->Casting().RemoveSpellCooldown(kMortalStrike, true);
                         SetRage(*p, 1000);
                         ForceCleanHit(*p);
                         CastAsHandler(p, kMortalStrike, camel, uint8(k + 1));

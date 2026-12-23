@@ -32,6 +32,7 @@
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -71,7 +72,7 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (DynamicObject* area = ctx.caster->GetDynObject(SANCTUARY_WORD, EFFECT_INDEX_0))
+        if (DynamicObject* area = ctx.caster->Casting().GetDynObject(SANCTUARY_WORD, EFFECT_INDEX_0))
         {
             ctx.CastTriggeredAt(area->Where().X(), area->Where().Y(), area->Where().Z(), SANCTUARY_HEAL);
         }
@@ -82,7 +83,7 @@ namespace
     /// Sanctuary area is taken away, so the new one is the only one he owns and the tick finds it.
     SpellHandlerOutcome<void> SanctuaryLaunch(LaunchContext& ctx)
     {
-        ctx.caster.RemoveDynObject(SANCTUARY_WORD);
+        ctx.caster.Casting().RemoveDynObject(SANCTUARY_WORD);
         return SpellHandlerOutcome<void>::Continue();
     }
 }

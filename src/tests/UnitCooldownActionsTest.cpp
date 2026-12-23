@@ -228,12 +228,12 @@ TEST(UnitCooldownActions_APlayerForgetsItsLastPotionOnceCombatIsOver)
     InstallPlayerPacketSinks(player);
 
     player.Casting().UpdatePotionCooldown();
-    CHECK_EQ(player.GetLastPotionId(), uint32(0));
+    CHECK_EQ(player.Casting().GetLastPotionId(), uint32(0));
 
-    player.SetLastPotionId(kPotion);
-    CHECK_EQ(player.GetLastPotionId(), kPotion);
+    player.Casting().SetLastPotionId(kPotion);
+    CHECK_EQ(player.Casting().GetLastPotionId(), kPotion);
     player.Casting().UpdatePotionCooldown();
 
-    CHECK_EQ(player.GetLastPotionId(), uint32(0));
+    CHECK_EQ(player.Casting().GetLastPotionId(), uint32(0));
     CHECK(sent.empty());
 }

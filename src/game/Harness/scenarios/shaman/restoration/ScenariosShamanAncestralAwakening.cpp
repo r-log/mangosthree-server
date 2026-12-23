@@ -210,7 +210,7 @@ namespace Harness
                 reads["maxN"] = int64(n->GetMaxHealth());
                 reads["donePermille"] = int64(std::lround(DonePercent(*p) * 1000.0));
                 uint32 const spell = SpellOf(k);
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 m_rec.Note("a critical heal of " + U(spell) + " at C, triggered; the friends' healths A " + std::to_string(Kept(st, k, "hA")) + " of " +
                            std::to_string(Kept(st, k, "maxA")) + ", B " + std::to_string(Kept(st, k, "hB")) + " of " + std::to_string(Kept(st, k, "maxB")) +
                            ", C " + std::to_string(Kept(st, k, "hC")) + " of " + std::to_string(Kept(st, k, "maxC")) + ", N " + std::to_string(Kept(st, k, "hN")) +
@@ -219,7 +219,7 @@ namespace Harness
                 if (spell == kUnleashLifeSpell)
                 {
                     p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
-                    p->RemoveSpellCooldown(kUnleashLifeSpell, true);
+                    p->Casting().RemoveSpellCooldown(kUnleashLifeSpell, true);
                 }
             }
 

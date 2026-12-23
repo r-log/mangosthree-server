@@ -1257,7 +1257,7 @@ namespace Harness
             /// The cast time in ms of the spell in his generic slot (0 right after an instant cast), -1 for none under way.
             static int64 CastingMs(Player const* p)
             {
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return cast ? int64(cast->GetCastTime()) : -1;
             }
 

@@ -227,7 +227,7 @@ namespace Harness
                 SetCrit(*p, k != kWaveStep);
                 if (k == kRainStep)
                 {
-                    p->RemoveSpellCooldown(kHealingRainSpell, true);
+                    p->Casting().RemoveSpellCooldown(kHealingRainSpell, true);
                     float const x = friendPlayer->Where().X();
                     float const y = friendPlayer->Where().Y();
                     float const z = friendPlayer->Where().Z();
@@ -236,13 +236,13 @@ namespace Harness
                     return;
                 }
                 uint32 const spell = SpellOf(k);
-                p->RemoveSpellCooldown(spell, true);
+                p->Casting().RemoveSpellCooldown(spell, true);
                 m_rec.Note(std::string("a heal of ") + U(spell) + " at the friend, triggered, his crit " + (k == kWaveStep ? "none" : "certain"));
                 p->CastSpell(friendPlayer, spell, true);
                 if (spell == kUnleashLifeSpell)
                 {
                     p->Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
-                    p->RemoveSpellCooldown(kUnleashLifeSpell, true);
+                    p->Casting().RemoveSpellCooldown(kUnleashLifeSpell, true);
                 }
             }
 
@@ -359,13 +359,13 @@ namespace Harness
             {
                 HalveHealth(&friendPlayer);
                 SetCrit(p, false);
-                p.RemoveSpellCooldown(kEarthShield, true);
+                p.Casting().RemoveSpellCooldown(kEarthShield, true);
                 p.CastSpell(&friendPlayer, kEarthShield, true);
                 m_rec.Note("Earth Shield cast at the friend, triggered, his crit none");
                 for (uint32 swing = 0; swing < 2; ++swing)
                 {
                     HalveHealth(&friendPlayer);
-                    friendPlayer.RemoveSpellCooldown(kEarthShieldHeal, true);
+                    friendPlayer.Casting().RemoveSpellCooldown(kEarthShieldHeal, true);
                     camel->Combat().AttackerStateUpdate(&friendPlayer);
                 }
                 reads["swings"] = 2;

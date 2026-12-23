@@ -49,6 +49,7 @@
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 ## npc_the_scourge_cauldron
@@ -451,7 +452,7 @@ struct npc_taelan_fordring : public CreatureScript
                 m_creature->Combat().CombatStop(true);
                 m_creature->SetLootRecipient(nullptr);
 
-                m_creature->InterruptNonMeleeSpells(true);
+                m_creature->Casting().InterruptNonMeleeSpells(true);
                 m_creature->SetHealth(0);
                 m_creature->StopMoving();
                 m_creature->Combat().ClearComboPointHolders();

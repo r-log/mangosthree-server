@@ -61,6 +61,7 @@
 #include "data/Language.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #define NULL_AURA_SLOT 0xFF
 
@@ -134,7 +135,7 @@ void Aura::HandleShapeshiftBoosts(bool apply)
 
             if (target->GetTypeId() == TYPEID_PLAYER)     // Spell 49868 have same category as main form spell and share cooldown
             {
-                target->RemoveSpellCooldown(49868);
+                target->Casting().RemoveSpellCooldown(49868);
             }
             break;
         case FORM_GHOSTWOLF:

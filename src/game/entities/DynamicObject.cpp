@@ -36,6 +36,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Creates an empty dynamic object instance.
@@ -231,7 +232,7 @@ void DynamicObject::Update(uint32 /*update_diff*/, uint32 p_time)
 
     if (deleteThis)
     {
-        caster->RemoveDynObjectWithGUID(GetObjectGuid());
+        caster->Casting().RemoveDynObjectWithGUID(GetObjectGuid());
         Delete();
     }
 }

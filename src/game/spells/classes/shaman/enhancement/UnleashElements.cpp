@@ -29,6 +29,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -103,7 +104,7 @@ namespace
             ctx.CastTriggered(*to, spells[i]);
             if (spells[i] == UNLEASH_EARTH || spells[i] == UNLEASH_LIFE)
             {
-                ctx.caster.RemoveSpellCooldown(spells[i], true);
+                ctx.caster.Casting().RemoveSpellCooldown(spells[i], true);
             }
         }
         return DummyOutcome::Continue();

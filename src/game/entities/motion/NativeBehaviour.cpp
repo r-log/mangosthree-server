@@ -46,6 +46,7 @@
 #include "PatrolWelding.h"    // the kernel's weld bound (src/motion is on the include path, as BehaviourModel.h is)
 #include "TargetKinematics.h" // the kernel's pure velocity classifier
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 
@@ -880,7 +881,7 @@ Motion::RouteResult NativeBehaviour::Route(Motion::Vector3 const& from, Motion::
 void NativeBehaviour::ResetRoute() { m_query.reset(); }
 
 bool NativeBehaviour::CanMove() const { return !U().CannotMove(); }
-bool NativeBehaviour::Casting() const { return U().IsNonMeleeSpellCasted(false, false, true); }
+bool NativeBehaviour::Casting() const { return U().Casting().IsNonMeleeSpellCasted(false, false, true); }
 bool NativeBehaviour::WaypointPaused() const { return U().hasUnitState(UNIT_STAT_WAYPOINT_PAUSED); }
 bool NativeBehaviour::CanFly() const { return U().GetTypeId() == TYPEID_UNIT && static_cast<Creature&>(U()).CanFly(); }
 

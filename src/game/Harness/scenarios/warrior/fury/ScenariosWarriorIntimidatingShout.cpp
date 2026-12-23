@@ -183,7 +183,7 @@ namespace Harness
                 }
                 if (k == kPlain || k == kGlyph)
                 {
-                    p->RemoveSpellCooldown(kIntimidatingShout, true);
+                    p->Casting().RemoveSpellCooldown(kIntimidatingShout, true);
                     SetRage(*p, 1000);
                     reads["cast"] = int64(CastAsHandler(p, kIntimidatingShout, camel, uint8(k + 1)));
                     int64 cowering = 0;

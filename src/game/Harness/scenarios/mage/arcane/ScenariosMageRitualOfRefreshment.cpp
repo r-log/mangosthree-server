@@ -158,7 +158,7 @@ namespace Harness
                 reads[PortalKey(entry)] = int64(found.size());
                 text += (text.empty() ? "" : ", ") + U(entry) + " x" + U(uint64(found.size()));
             }
-            Spell const* channel = p->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            Spell const* channel = p->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL);
             reads["slot"] = channel ? int64(channel->m_spellInfo->ID) : 0;
             reads["field"] = int64(p->GetUInt32Value(UNIT_CHANNEL_SPELL));
             m_rec.Note("at the read: the portals within " + U(uint32(kPortalRange)) + " yards of him " + text +

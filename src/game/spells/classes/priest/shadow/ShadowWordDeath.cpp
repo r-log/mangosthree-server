@@ -31,6 +31,7 @@
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cstddef>
 
@@ -144,8 +145,8 @@ namespace
                                                DataValue(GLYPH_OF_SHADOW_WORD_DEATH, EFFECT_INDEX_0),
                                                priest.Auras().HasAura(GLYPH_LOCKOUT)))
         {
-            priest.RemoveSpellCooldown(ctx.spell.ID, true);
-            priest.RemoveSpellCategoryCooldown(ctx.spell.GetCategory(), true);
+            priest.Casting().RemoveSpellCooldown(ctx.spell.ID, true);
+            priest.Casting().RemoveSpellCategoryCooldown(ctx.spell.GetCategory(), true);
             ctx.CastTriggered(priest, GLYPH_LOCKOUT);
         }
 

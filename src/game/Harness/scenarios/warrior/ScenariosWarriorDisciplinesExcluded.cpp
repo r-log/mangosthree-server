@@ -124,7 +124,7 @@ namespace Harness
                 }
                 if (spell)
                 {
-                    p->RemoveSpellCooldown(spell, true);
+                    p->Casting().RemoveSpellCooldown(spell, true);
                     reads["cast"] = int64(CastAsHandler(p, spell, p, uint8(k + 1)));
                     m_rec.Note("his cast of " + U(spell) + ": spell " + U(uint32(reads["cast"])) + ", Disciplines Excluded held " +
                                U(uint32(Holds(p, kExcluded))));

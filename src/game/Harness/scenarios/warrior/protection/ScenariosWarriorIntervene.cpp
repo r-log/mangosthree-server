@@ -152,7 +152,7 @@ namespace Harness
                     float const y = p->Where().Y() + kFriendYards * std::sin(p->Where().Facing());
                     friendUnit->NearTeleportTo(x, y, Ground(x, y, p->Where().Z()), friendUnit->Where().Facing());
                     PutAura(p, kGlyph, p);
-                    p->RemoveSpellCooldown(kIntervene, true);
+                    p->Casting().RemoveSpellCooldown(kIntervene, true);
                     m_rec.Note("the friend's " + U(kIntervene) + " taken off, Glyph of Intervene " + U(kGlyph) + " put on him by call, he the " +
                                "caster: " + HolderOf(p, kGlyph) + "; his cooldown of Intervene taken off by call; the friend moved " +
                                U(kFriendYards) + " yards ahead of him");

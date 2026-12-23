@@ -36,6 +36,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <memory>
 
@@ -207,8 +208,8 @@ TEST(MageScripts_AChannelWithNoChannelObjectAimsAtItsOwnUnitTarget)
     CHECK(SingleEnemyTargetAura::ChannelTargetOf(mage, ROW_OWN_TARGET_CHANNEL).IsEmpty());
 
     channel.reset(new Spell(&mage, OwnTargetChannelRow(), false));
-    mage.SetCurrentCastedSpell(channel.get());
-    CHECK(mage.GetCurrentSpell(CURRENT_CHANNELED_SPELL) == channel.get());
+    mage.Casting().SetCurrentCastedSpell(channel.get());
+    CHECK(mage.Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL) == channel.get());
     CHECK(SingleEnemyTargetAura::ChannelTargetOf(mage, ROW_OWN_TARGET_CHANNEL).IsEmpty());
 
     channel->m_targets.setUnitTarget(&camel);

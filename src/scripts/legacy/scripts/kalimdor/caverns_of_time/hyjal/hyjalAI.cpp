@@ -35,6 +35,7 @@ EndScriptData */
 #include "hyjalAI.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 struct HyjalLocation
 {
@@ -589,9 +590,9 @@ void hyjalAI::UpdateAI(const uint32 uiDiff)
         {
             if (m_uiSpellTimer[i] < uiDiff)
             {
-                if (m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                 }
 
                 Unit* pTarget = nullptr;

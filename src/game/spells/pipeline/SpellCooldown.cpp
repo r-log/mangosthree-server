@@ -59,6 +59,7 @@
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
 #include "entities/CharmInfo.h"
+#include "entities/unit/UnitCasting.h"
 
 /**
  * @brief Checks whether the spell is currently blocked by the global cooldown.
@@ -130,7 +131,7 @@ void Spell::CancelGlobalCooldown()
     }
 
     // cancel global cooldown when interrupting current cast
-    if (m_caster->GetCurrentSpell(CURRENT_GENERIC_SPELL) != this)
+    if (m_caster->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) != this)
     {
         return;
     }

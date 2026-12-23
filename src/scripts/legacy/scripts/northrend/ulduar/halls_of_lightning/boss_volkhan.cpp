@@ -35,6 +35,7 @@ EndScriptData */
 #include "halls_of_lightning.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -430,9 +431,9 @@ struct mob_molten_golem : public CreatureScript
             {
                 uiDamage = 0;
 
-                if (m_creature->IsNonMeleeSpellCasted(false))
+                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
-                    m_creature->InterruptNonMeleeSpells(false);
+                    m_creature->Casting().InterruptNonMeleeSpells(false);
                 }
 
                 EnterEvadeMode();

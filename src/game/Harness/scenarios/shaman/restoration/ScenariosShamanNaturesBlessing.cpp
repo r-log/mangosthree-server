@@ -195,7 +195,7 @@ namespace Harness
                     HalveHealth(a);
                     HalveHealth(b);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                    p->RemoveSpellCooldown(kEarthShield, true);
+                    p->Casting().RemoveSpellCooldown(kEarthShield, true);
                     p->CastSpell(a, kEarthShield, true);
                     m_rec.Note("Earth Shield cast at A, triggered");
                 }
@@ -339,12 +339,12 @@ namespace Harness
                     HalveHealth(a);
                     HalveHealth(b);
                     p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
-                    p.RemoveSpellCooldown(castSpell, true);
+                    p.Casting().RemoveSpellCooldown(castSpell, true);
                     p.CastSpell(cast == 0 ? first : second, castSpell, true);
                     if (castSpell == kUnleashElementsSpell)
                     {
                         p.Auras().RemoveAurasDueToSpell(kUnleashLifeSpell);
-                        p.RemoveSpellCooldown(kUnleashLifeSpell, true);
+                        p.Casting().RemoveSpellCooldown(kUnleashLifeSpell, true);
                     }
                 }
                 m_rec.Note(std::string(name) + " cast at " + (chain ? "B and then at A" : "A and then at B") + ", triggered");

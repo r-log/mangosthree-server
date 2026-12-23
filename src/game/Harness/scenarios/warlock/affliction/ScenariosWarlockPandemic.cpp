@@ -151,7 +151,7 @@ namespace Harness
                 }
                 else if (k == kEnd)
                 {
-                    p->InterruptNonMeleeSpells(false);
+                    p->Casting().InterruptNonMeleeSpells(false);
                     reads["ended"] = camel->Auras().HasAura(kDrainSoul) ? 0 : 1;
                     m_rec.Note(std::string("his channel ended by call: ") + (reads["ended"] ? "the Camel no longer holds Drain Soul" : "the Camel still holds Drain Soul"));
                 }

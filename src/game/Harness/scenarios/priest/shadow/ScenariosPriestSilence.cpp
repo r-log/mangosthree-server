@@ -242,7 +242,7 @@ namespace Harness
             /// 1 when `unit` casts Spark in its generic slot.
             static int64 Casting(Unit* unit)
             {
-                Spell const* cast = unit->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = unit->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return cast && cast->m_spellInfo->ID == kSpark ? 1 : 0;
             }
 

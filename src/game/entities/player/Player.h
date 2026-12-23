@@ -1386,8 +1386,6 @@ class Player : public Unit
 
         // Save spell cooldowns to the database
         void _SaveSpellCooldowns();
-        void SetLastPotionId(uint32 item_id);
-        uint32 GetLastPotionId();
 
         void setResurrectRequestData(Unit* caster, uint32 health, uint32 mana);
         void setResurrectRequestDataToGhoul(Unit* caster);

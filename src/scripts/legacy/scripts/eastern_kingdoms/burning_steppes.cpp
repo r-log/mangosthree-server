@@ -46,6 +46,7 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 /*######
 ## npc_ragged_john
@@ -354,7 +355,7 @@ struct npc_grark_lorkrub : public CreatureScript
                     break;
                 case NPC_GRARK_LORKRUB:
                     // Fake death creature when the axe is lowered. This will allow us to finish the event
-                    m_creature->InterruptNonMeleeSpells(true);
+                    m_creature->Casting().InterruptNonMeleeSpells(true);
                     m_creature->SetHealth(1);
                     m_creature->StopMoving();
                     m_creature->Combat().ClearComboPointHolders();

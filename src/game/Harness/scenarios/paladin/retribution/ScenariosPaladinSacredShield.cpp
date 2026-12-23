@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -141,8 +142,8 @@ namespace Harness
                 {
                     // the proc cooldown (a minute, the world row's) and the stored cooldown of the absorb run on clocks
                     // the stepped harness does not advance: taken off by call, as 61 s would
-                    p->GetSpellCooldownMgr().RemoveProcCooldown(kAbsorb);
-                    p->RemoveSpellCooldown(kAbsorb, true);
+                    p->Casting().GetSpellCooldownMgr().RemoveProcCooldown(kAbsorb);
+                    p->Casting().RemoveSpellCooldown(kAbsorb, true);
                 }
                 StageMaxHealth(*p, kMaxHealth);
                 p->SetHealth(kHealthBefore[k]);

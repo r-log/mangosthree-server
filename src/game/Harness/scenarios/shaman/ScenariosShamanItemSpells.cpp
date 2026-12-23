@@ -771,7 +771,7 @@ namespace Harness
                     PutAura(p, kBurnBonus, p);
                     reads["percent"] = AmountOf(p, kBurnBonus, EFFECT_INDEX_0);
                     PutAura(camel, kFlameShock, p);
-                    p->RemoveSpellCooldown(kLavaBurstSpell, true);
+                    p->Casting().RemoveSpellCooldown(kLavaBurstSpell, true);
                     m_rec.Note("67228 put on him: its percent " + std::to_string(reads["percent"]) + "; Flame Shock put on the Camel, Lava Burst cast");
                     p->CastSpell(camel, kLavaBurstSpell, true);
                 }
@@ -788,7 +788,7 @@ namespace Harness
                     PutAura(p, kChainedBonus, p);
                     reads["percent"] = AmountOf(p, kChainedBonus, EFFECT_INDEX_0);
                     friendPlayer->SetHealth(friendPlayer->GetMaxHealth() / 2);
-                    p->RemoveSpellCooldown(kChainHeal, true);
+                    p->Casting().RemoveSpellCooldown(kChainHeal, true);
                     m_rec.Note("70808 put on him: its percent " + std::to_string(reads["percent"]) + "; the pair out of the group, Chain Heal cast at the friend, his crit taken off after it");
                     p->CastSpell(friendPlayer, kChainHeal, true);
                     SetCrit(*p, false);

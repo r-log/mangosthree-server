@@ -222,10 +222,10 @@ namespace Harness
                         // Berserker Stance, rage, and the cooldowns of both charges taken off, then Intercept
                         EnterStance(*p, kBerserkerStance);
                         SetRage(*p, 1000);
-                        p->RemoveSpellCooldown(kIntercept, true);
-                        p->RemoveSpellCooldown(kCharge, true);
+                        p->Casting().RemoveSpellCooldown(kIntercept, true);
+                        p->Casting().RemoveSpellCooldown(kCharge, true);
                         // step 1's Charge put its category (1219) on 96215 too
-                        p->RemoveSpellCooldown(kInterceptChargeCooldown, true);
+                        p->Casting().RemoveSpellCooldown(kInterceptChargeCooldown, true);
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                         reads["clockBefore"] = int64(time(NULL));
                         reads["cast"] = CastAsHandler(p, kIntercept, camel, uint8(k + 1)) ? 1 : 0;

@@ -128,7 +128,7 @@ namespace Harness
                 SetRage(*p, 0);
                 PutAura(p, kFear, camel);
                 reads["fearBefore"] = Holds(p, kFear);
-                p->RemoveSpellCooldown(kBerserkerRage, true);
+                p->Casting().RemoveSpellCooldown(kBerserkerRage, true);
                 reads["cast"] = int64(CastAsHandler(p, kBerserkerRage, p, uint8(k + 1)));
                 reads["fearAfter"] = Holds(p, kFear);
                 reads["rage"] = int64(p->GetPower(POWER_RAGE));

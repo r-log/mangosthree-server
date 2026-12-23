@@ -35,6 +35,7 @@ EndScriptData */
 #include "ulduar.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include <random>
 
 enum
@@ -801,7 +802,7 @@ struct is_ulduar : public InstanceScript
                             {
                                 if (Creature* pHarpoon = instance->GetCreature(*itr))
                                 {
-                                    pHarpoon->InterruptNonMeleeSpells(false);
+                                    pHarpoon->Casting().InterruptNonMeleeSpells(false);
                                 }
                             }
 

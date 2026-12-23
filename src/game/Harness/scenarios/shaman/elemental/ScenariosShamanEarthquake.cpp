@@ -141,7 +141,7 @@ namespace Harness
                 m_rec.Note("his spell power " + std::to_string(p->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NORMAL)) +
                            " (physical), the most a shake deals " + std::to_string(Kept(st, k, "high")));
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
-                p->RemoveSpellCooldown(kEarthquake, true);
+                p->Casting().RemoveSpellCooldown(kEarthquake, true);
                 Geometry::Placement const feet = camels[kCamelA]->Where();
                 m_rec.Note("he casts Earthquake at A's feet");
                 p->CastSpell(feet.X(), feet.Y(), feet.Z(), kEarthquake, true);

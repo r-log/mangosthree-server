@@ -33,6 +33,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -78,7 +79,7 @@ namespace
         SpellEntry const* taunt = sSpellStore.LookupEntry(Warrior::TAUNT);
         if (warrior && taunt && warrior->GetTypeId() == TYPEID_PLAYER)
         {
-            warrior->RemoveSpellCategoryCooldown(taunt->GetCategory(), true);
+            warrior->Casting().RemoveSpellCategoryCooldown(taunt->GetCategory(), true);
         }
         return Outcome::Return();
     }

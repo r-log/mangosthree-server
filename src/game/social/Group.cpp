@@ -69,6 +69,7 @@
 #include "persistence/characters/social/GroupRepository.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include <atomic>
 
 static_assert(int(GROUP_DATA_ROW_ICONS) == int(TARGET_ICON_COUNT), "a group row holds every target icon");
@@ -431,7 +432,7 @@ ObjectGuid Group::_resummonMarker(uint8 slot, ObjectGuid skip)
             continue;
         }
 
-        host->AddDynObject(dynObj);
+        host->Casting().AddDynObject(dynObj);
         host->GetMap()->Add(dynObj);
         return host->GetObjectGuid();
     }
@@ -483,7 +484,7 @@ void Group::ClearRaidMarker(uint8 slot)
             Player* owner = sPlayerRegistry.Find(m_markers[i].owner);
             if (owner)
             {
-                owner->RemoveDynObject(m_markers[i].spellId);
+                owner->Casting().RemoveDynObject(m_markers[i].spellId);
             }
         }
 

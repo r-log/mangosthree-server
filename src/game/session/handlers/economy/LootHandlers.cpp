@@ -46,6 +46,7 @@
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& recv_data)
 {
@@ -374,9 +375,9 @@ void LootHandlers::HandleLoot(WorldSession& session, WorldPacket& recv_data)
     session.GetPlayer()->SendLoot(guid, LOOT_CORPSE);
 
     /* Checking if the player is casting a spell, and if so, it is interrupting it. */
-    if (session.GetPlayer()->IsNonMeleeSpellCasted(false))
+    if (session.GetPlayer()->Casting().IsNonMeleeSpellCasted(false))
     {
-        session.GetPlayer()->InterruptNonMeleeSpells(false);
+        session.GetPlayer()->Casting().InterruptNonMeleeSpells(false);
     }
 }
 

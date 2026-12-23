@@ -61,6 +61,7 @@
 #include "maps/GridMap.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/social/ReputationMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 enum
 {
@@ -155,7 +156,7 @@ void GameObject::RemoveFromWorld()
         {
             if (Unit* owner = ObjectLookup::GetUnit(*this, owner_guid))
             {
-                owner->RemoveGameObject(this, false);
+                owner->Casting().RemoveGameObject(this, false);
             }
             else
             {

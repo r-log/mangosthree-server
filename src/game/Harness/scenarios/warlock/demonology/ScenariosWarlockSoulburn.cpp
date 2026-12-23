@@ -118,7 +118,7 @@ namespace Harness
             /// in the slot until the next update), -1 when he is casting none.
             static int64 CastingMs(Player const* p)
             {
-                Spell const* cast = p->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* cast = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 return cast ? int64(cast->GetCastTime()) : -1;
             }
 
@@ -257,7 +257,7 @@ namespace Harness
                         m_rec.Note(std::string("the Imp's cast is over: his demon is ") + (reads["pet"] == kImpEntry ? "the Imp" : "not the Imp") +
                                    "; he is " + (reads["casting"] < 0 ? "casting nothing" : "still casting"));
                         EndSummonedDemon(p);
-                        p->RemoveSpellCooldown(kSoulburn, true);
+                        p->Casting().RemoveSpellCooldown(kSoulburn, true);
                         m_rec.Note("his Imp ended by call, his cooldown of " + U(kSoulburn) + " taken off by call");
                     }
                     reads["cast"] = int64(CastAsHandler(p, kSoulburn, p, uint8(k + 1)));
@@ -464,13 +464,13 @@ namespace Harness
                     if (k == kBurnStep)
                     {
                         p->Auras().RemoveAurasDueToSpell(kGlyph);
-                        p->RemoveSpellCooldown(kSoulburn, true);
+                        p->Casting().RemoveSpellCooldown(kSoulburn, true);
                         reads["soulburn"] = int64(CastAsHandler(p, kSoulburn, p, uint8(k + 1)));
                         reads["held"] = Holds(p, kSoulburn);
                         m_rec.Note("he casts Soulburn: spell " + U(uint32(reads["soulburn"])) + ", his 74434 " + HolderOf(p, kSoulburn));
                     }
                     reads["glyph"] = Holds(p, kGlyph);
-                    p->RemoveSpellCooldown(kHealthstone, true);
+                    p->Casting().RemoveSpellCooldown(kHealthstone, true);
                     p->SetHealth(p->GetMaxHealth() / 2);
                     reads["maxBefore"] = int64(p->GetMaxHealth());
                     reads["healthBefore"] = int64(p->GetHealth());
@@ -686,7 +686,7 @@ namespace Harness
                     m_rec.Note("he casts Demonic Circle: Summon: spell " + U(uint32(reads["cast"])) + ", cast time " + std::to_string(CastingMs(p)) + " ms");
                     return;
                 }
-                GameObject const* circle = p->GetGameObject(kCircle);
+                GameObject const* circle = p->Casting().GetGameObject(kCircle);
                 reads["circle"] = circle ? 1 : 0;
                 if (circle)
                 {
@@ -714,8 +714,8 @@ namespace Harness
                 }
                 else if (k == kBurnStep)
                 {
-                    p->RemoveSpellCooldown(kSoulburn, true);
-                    p->RemoveSpellCooldown(kTeleport, true);
+                    p->Casting().RemoveSpellCooldown(kSoulburn, true);
+                    p->Casting().RemoveSpellCooldown(kTeleport, true);
                     reads["soulburn"] = int64(CastAsHandler(p, kSoulburn, p, uint8(k + 1)));
                     m_rec.Note("his cooldown of " + U(kTeleport) + " taken off by call, he casts Soulburn: spell " + U(uint32(reads["soulburn"])) +
                                ", his 74434 " + HolderOf(p, kSoulburn));
@@ -737,7 +737,7 @@ namespace Harness
                     ReadSpeed(reads, p);
                     p->Auras().RemoveAurasDueToSpell(kCircle);
                     reads["reachAfter"] = Holds(p, kReach);
-                    p->RemoveGameObject(kCircle, true);
+                    p->Casting().RemoveGameObject(kCircle, true);
                     m_rec.Note(std::string("the summon aura taken off him by call: his ") + U(kReach) + " " + HolderOf(p, kReach) + "; the circle deleted");
                 }
             }
@@ -867,7 +867,7 @@ namespace Harness
             void ReadLanding(std::map<std::string, int64>& reads, Player* p)
             {
                 bool const acked = LandTeleport(p);
-                reads["landed"] = p->GetGameObject(kCircle) && Yards(p) < 1.0f ? 1 : 0;
+                reads["landed"] = p->Casting().GetGameObject(kCircle) && Yards(p) < 1.0f ? 1 : 0;
                 m_rec.Note(std::string(acked ? "his teleport acknowledged as his client would" : "no teleport pending") + ", he is " +
                            Shown(Yards(p)) + " yards from the circle" + (p->IsBeingTeleportedNear() ? ", still being teleported" : ""));
             }

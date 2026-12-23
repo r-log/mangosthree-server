@@ -1012,13 +1012,3 @@ void Player::RemoveAllSpellCooldown()
 {
     Casting().GetSpellCooldownMgr().RemoveAllSpellCooldown(GetObjectGuid(), m_cooldownSinks->cleared);
 }
-
-void Player::SetLastPotionId(uint32 item_id)
-{
-    Casting().SetLastPotionId(item_id);
-}
-
-uint32 Player::GetLastPotionId()
-{
-    return Casting().GetLastPotionId();
-}

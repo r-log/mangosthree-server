@@ -156,7 +156,7 @@ namespace Harness
                     ReadHolder(reads, b, kStun, own, "sb");
                     m_rec.Note("after the ticks the daze on A and on B: " + std::string(reads["ra.held"] ? "held" : "not held") + ", " + (reads["rb.held"] ? "held" : "not held") +
                                "; the stun on A and on B: " + (reads["sa.held"] ? "held" : "not held") + ", " + (reads["sb.held"] ? "held" : "not held"));
-                    p->InterruptSpell(CURRENT_CHANNELED_SPELL);
+                    p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
                     m_rec.Note("his Rain of Fire ended by call");
                 }
             }
