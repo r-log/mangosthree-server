@@ -63,6 +63,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "HostileRefManager.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <math.h>
 #include <stdarg.h>

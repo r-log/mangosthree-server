@@ -29,6 +29,7 @@
 #include "maps/Map.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cstdio>
 

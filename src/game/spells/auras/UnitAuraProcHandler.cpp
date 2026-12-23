@@ -51,6 +51,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/ClientCallbacks.h"
+#include "spells/SpellCooldownMgr.h"
 
 pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 {

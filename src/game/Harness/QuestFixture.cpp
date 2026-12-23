@@ -32,6 +32,7 @@
 #include "spells/data/SpellMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/achievements/AchievementMgr.h"
+#include "data/ReputationRecords.h"
 
 #include <cstdio>
 

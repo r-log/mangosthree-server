@@ -103,6 +103,7 @@
 #include "PlayerSession.h"
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "combat/HostileRefManager.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <cmath>
 

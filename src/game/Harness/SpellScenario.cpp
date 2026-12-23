@@ -38,6 +38,7 @@
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <map>
 #include <set>
