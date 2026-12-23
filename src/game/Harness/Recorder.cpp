@@ -31,6 +31,7 @@
 #include "session/OpcodeTable.h"
 #include "Log/Log.h"
 #include "Opcodes.h"
+#include "social/LFGEmpowerment.h"
 
 #include <cstdio>
 

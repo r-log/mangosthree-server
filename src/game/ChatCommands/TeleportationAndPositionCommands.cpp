@@ -48,6 +48,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "persistence/world/spawns/SpawnRepository.h"
 #include "SpawnFinders.h"
+#include "social/Group.h"
 
 #ifdef _DEBUG_VMAPS
 #endif

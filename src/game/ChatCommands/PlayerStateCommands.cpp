@@ -36,6 +36,7 @@
 #include "session/WorldSession.h"
 #include "data/world/ItemPrototypeLookup.h"
 #include "session/SessionRegistry.h"
+#include "maps/GridMap.h"
 
 /**
  * @file PlayerStateCommands.cpp

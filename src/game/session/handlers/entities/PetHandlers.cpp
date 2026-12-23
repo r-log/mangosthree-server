@@ -45,6 +45,7 @@
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
+#include "social/Group.h"
 
 static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "the saved row's declined forms");
 

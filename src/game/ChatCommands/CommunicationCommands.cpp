@@ -44,6 +44,7 @@
 #include "session/SessionRegistry.h"
 #include "session/WorldSession.h"
 #include "persistence/login/AccountRepository.h"
+#include "maps/Map.h"
 
 /**
  * @brief Handler for HandleAnnounceCommand command.

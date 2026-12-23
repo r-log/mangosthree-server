@@ -35,6 +35,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "entities/UpdateData.h"
 #include "entities/player/Player.h"
+#include "maps/Map.h"
 
 /**
  * @brief Handle auto-attack initiation (CMSG_ATTACKSWING)

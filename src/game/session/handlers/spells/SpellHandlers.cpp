@@ -44,6 +44,7 @@
 #include "entities/player/PlayerConditions.h"
 #include "session/handlers/spells/CastTargetsReader.h"
 #include "entities/player/Player.h"
+#include "social/Group.h"
 
 namespace
 {

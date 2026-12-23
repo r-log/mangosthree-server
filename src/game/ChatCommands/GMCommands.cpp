@@ -50,6 +50,7 @@
 #include "State.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/login/AccountRepository.h"
+#include "maps/Map.h"
 
 /**
  * @brief Handler for HandlePInfoCommand command.

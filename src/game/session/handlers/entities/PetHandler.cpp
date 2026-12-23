@@ -38,6 +38,7 @@
 #include "entities/player/Player.h"
 #include "Opcodes.h"
 #include "entities/Pet.h"
+#include "maps/Map.h"
 
 /**
  * @brief Sends pet name data for a specific pet number and guid.

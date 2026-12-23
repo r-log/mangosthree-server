@@ -27,6 +27,7 @@
 #define MANGOS_HARNESS_SPELL_RECORDER_H
 
 #include "Recorder.h"
+#include "social/LFGEmpowerment.h"
 
 #include <string>
 

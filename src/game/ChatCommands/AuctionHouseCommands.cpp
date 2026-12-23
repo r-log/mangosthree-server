@@ -40,6 +40,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
 #include "session/WorldSession.h"
+#include "economy/AuctionHouseMgr.h"
 
 /**
  * @brief Opens the auction house interface for the player.

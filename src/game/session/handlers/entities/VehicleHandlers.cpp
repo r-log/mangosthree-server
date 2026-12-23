@@ -33,6 +33,7 @@
 #include "entities/Vehicle.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/PlayerConditions.h"
+#include "maps/Map.h"
 
 void VehicleHandlers::HandleDismissControlledVehicle(WorldSession& session, WorldPacket& recvPacket)
 {

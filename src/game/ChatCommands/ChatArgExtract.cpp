@@ -41,6 +41,7 @@
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
 #include "SpawnFinders.h"
+#include "maps/Map.h"
 
 /**
  * Function skip all whitespaces in args string

@@ -54,6 +54,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/Creature.h"
 #include "social/ArenaTeamRegistry.h"
+#include "social/Group.h"
 
 void PvpHandlers::HandleInspectArenaTeams(WorldSession& session, WorldPacket& recv_data)
 {

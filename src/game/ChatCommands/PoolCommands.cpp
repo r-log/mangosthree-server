@@ -42,6 +42,7 @@
 #include "data/world/PoolManager.h"
 #include "maps/MapPersistentStateMgr.h"
 #include "session/WorldSession.h"
+#include "maps/Map.h"
 
 /**
  * @brief Displays summary information for a pool template.
