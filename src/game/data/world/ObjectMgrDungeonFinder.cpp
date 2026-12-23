@@ -48,6 +48,7 @@
 
 #include <limits>
 #include "persistence/world/maps/DungeonDataRepository.h"
+#include "data/LfgDungeonEntranceStore.h"
 
 void ObjectMgr::LoadDungeonFinderRequirements()
 {

@@ -48,6 +48,7 @@
 #include "entities/Creature.h"
 #include "maps/GridDefines.h"
 #include "session/WorldSession.h"
+#include "data/CellObjectGuids.h"
 
 #include <algorithm>
 #include <map>

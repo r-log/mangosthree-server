@@ -42,6 +42,7 @@
 #include "data/world/WaypointManager.h"
 #include "ai/CreatureAI.h"
 #include "persistence/world/ScriptDataRepository.h"
+#include "data/GameObjectTemplateStore.h"
 
 
 // /////////////////////////////////////////////////////////

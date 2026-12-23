@@ -34,6 +34,7 @@
 #include "data/GameConfig.h"
 #include "persistence/world/economy/LootDataRepository.h"
 #include "spells/data/SpellMgr.h"
+#include "data/GameObjectTemplateStore.h"
 
 static eConfigFloatValues const qualityToRate[MAX_ITEM_QUALITY] =
 {

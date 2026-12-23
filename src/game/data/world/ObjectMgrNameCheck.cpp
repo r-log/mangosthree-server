@@ -38,6 +38,7 @@
 #include "Utilities/Util.h"
 #include "data/GameConfig.h"
 #include "persistence/world/players/PlayerDataRepository.h"
+#include "data/ReservedNameStore.h"
 
 /**
  * @brief Loads the list of reserved player names.

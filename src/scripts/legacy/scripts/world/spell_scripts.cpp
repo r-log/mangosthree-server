@@ -61,6 +61,7 @@
  */
 
 #include "legacy/include/precompiled.h"
+#include "data/MangosStringStore.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/auras/SpellAuras.h"
 

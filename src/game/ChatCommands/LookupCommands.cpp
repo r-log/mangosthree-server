@@ -51,6 +51,7 @@
 #include "session/WorldSession.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/login/AccountRepository.h"
+#include "data/GameObjectTemplateStore.h"
 
 /**
  * @brief Handler for LookupPlayerSearchCommand command.

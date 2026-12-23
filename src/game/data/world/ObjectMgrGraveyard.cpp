@@ -49,6 +49,7 @@
 
 #include <limits>
 #include "persistence/world/maps/MapDataRepository.h"
+#include "data/GraveyardStore.h"
 
 /**
  * @brief Loads graveyard to zone links from the database.

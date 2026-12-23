@@ -35,6 +35,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/ServerSpellStore.h"
 #include "spells/data/SpellAuraDefines.h"
+#include "data/CreatureAddonStore.h"
 
 #include <chrono>
 #include <cstdio>

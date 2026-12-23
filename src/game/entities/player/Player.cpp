@@ -91,6 +91,7 @@
 #include "Authority.h"
 #include "TimeBase.h"
 #include "maps/GridMap.h"
+#include "data/MailLevelRewardStore.h"
 
 #include <cmath>
 

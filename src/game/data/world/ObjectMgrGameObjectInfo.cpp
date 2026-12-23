@@ -37,6 +37,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/Path.h"
 #include "persistence/world/gameobjects/GameObjectTemplateRepository.h"
+#include "data/GameObjectTemplateStore.h"
 
 /**
  * @brief Validates a referenced gameobject lock id.

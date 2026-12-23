@@ -34,6 +34,7 @@
 #include "legacy/system/system.h"
 #include "ScriptDevMgr.h"
 #include "spells/auras/SpellAuras.h"
+#include "data/MangosStringStore.h"
 
 typedef std::vector<Script*> SDScriptVec;
 int num_sc_scripts;

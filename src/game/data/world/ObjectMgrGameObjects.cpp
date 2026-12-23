@@ -40,6 +40,8 @@
 #include "DisableMgr.h"
 #include "persistence/world/spawns/GameObjectAddonRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
+#include "data/CellObjectGuidStore.h"
+#include "data/GameObjectTemplateStore.h"
 
 /**
  * @brief Loads gameobject spawn records and validates their database data.

@@ -38,6 +38,7 @@
 #include "data/DbScriptStore.h"
 #include "data/GossipRecords.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
+#include "data/GameObjectTemplateStore.h"
 
 /**
  * @brief Loads gossip menu headers and validates linked texts, scripts, and conditions.

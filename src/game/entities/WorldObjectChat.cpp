@@ -50,6 +50,7 @@
 #include "Time/GameTime.h"
 #include "maps/TransportMap.h"
 #include "maps/GridMap.h"
+#include "data/MangosStringStore.h"
 
 /**
  * @file WorldObjectChat.cpp

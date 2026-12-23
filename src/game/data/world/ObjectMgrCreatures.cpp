@@ -65,6 +65,11 @@
 #include "persistence/world/creatures/CreatureTemplateRepository.h"
 #include "persistence/world/creatures/VehicleAccessoryRepository.h"
 #include "persistence/world/spawns/SpawnRepository.h"
+#include "data/CellObjectGuidStore.h"
+#include "data/CreatureAddonStore.h"
+#include "data/CreatureClassLevelStatsStore.h"
+#include "data/CreatureEquipmentStore.h"
+#include "data/CreatureModelRaceStore.h"
 
 static_assert(int(CREATURE_TEMPLATE_DIFFICULTY_COLUMNS) == int(MAX_DIFFICULTY - 1), "a creature template row holds every difficulty entry");
 static_assert(int(CREATURE_TEMPLATE_MODEL_COLUMNS) == int(MAX_CREATURE_MODEL), "a creature template row holds every model");

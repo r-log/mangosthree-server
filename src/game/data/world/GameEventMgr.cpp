@@ -54,6 +54,7 @@
 #include "Log/Log.h"
 #include "Policies/Singleton.h"
 #include "persistence/world/events/GameEventDataRepository.h"
+#include "Common/TimeConstants.h"
 
 /**
  * @brief Checks whether a specific game event is active at the given time.

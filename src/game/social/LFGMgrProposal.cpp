@@ -47,6 +47,8 @@
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/Util.h"
 #include "data/GameConfig.h"
+#include "data/AreaTriggerStore.h"
+#include "data/LfgDungeonEntranceStore.h"
 
 /**
  * @file LFGMgrProposal.cpp

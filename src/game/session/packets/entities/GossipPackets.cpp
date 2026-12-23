@@ -34,6 +34,7 @@
 #include "WorldPacket.h"
 #include "combat/Formulas.h"
 #include "data/GameConfig.h"
+#include "data/PointOfInterestStore.h"
 
 void SessionGossipNotices::SendGossipMenu(PlayerSession& session, GossipMenu const& gossipMenu, QuestMenu const& questMenu, uint32 TitleTextId, ObjectGuid objectGuid)
 {

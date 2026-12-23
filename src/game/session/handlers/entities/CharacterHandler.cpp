@@ -75,6 +75,7 @@
 #include "persistence/login/AccountRepository.h"
 #include "session/packets/social/GuildBankPackets.h"
 #include "session/packets/entities/CharacterEnumPacket.h"
+#include "data/AreaTriggerStore.h"
 
 /**
  * @brief Re-find the session a queued character request came from (decoupling D7d, C1).

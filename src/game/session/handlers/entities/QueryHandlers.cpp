@@ -42,6 +42,8 @@
 #include "maps/MapManager.h"
 #include "maps/Map.h"
 #include "maps/GridMap.h"
+#include "data/GameObjectTemplateStore.h"
+#include "data/PageTextStore.h"
 
 /**
  * @brief Handles a client request to query another player's name.

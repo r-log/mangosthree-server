@@ -34,6 +34,7 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "data/ServerSpellStore.h"
+#include "data/GameObjectTemplateStore.h"
 
 #include <chrono>
 #include <cstdio>

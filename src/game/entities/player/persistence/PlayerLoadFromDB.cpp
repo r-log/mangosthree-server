@@ -59,6 +59,7 @@
 #include "persistence/characters/social/ReputationRepository.h"
 #include "persistence/characters/social/SocialRepository.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
+#include "data/AreaTriggerStore.h"
 #include <cmath>
 
 /**

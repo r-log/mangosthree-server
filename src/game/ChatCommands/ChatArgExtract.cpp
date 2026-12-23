@@ -42,6 +42,7 @@
 #include "Utilities/Util.h"
 #include "SpawnFinders.h"
 #include "maps/Map.h"
+#include "data/AreaTriggerStore.h"
 
 /**
  * Function skip all whitespaces in args string

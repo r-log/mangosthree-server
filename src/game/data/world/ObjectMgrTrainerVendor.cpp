@@ -37,6 +37,8 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
+#include "data/TrainerSpellStore.h"
+#include "data/VendorItemStore.h"
 
 /**
  * @brief Loads trainer spell data from a database table.

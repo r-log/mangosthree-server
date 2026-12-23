@@ -75,6 +75,8 @@
 #include "maps/PoolSpawner.h"
 #include "maps/GridMap.h"
 #include "maps/CreatureLinkingHolder.h"
+#include "data/CreatureAddonStore.h"
+#include "data/CreatureEquipmentStore.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.

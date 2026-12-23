@@ -39,6 +39,7 @@
 #include "data/Language.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
+#include "data/AreaTriggerStore.h"
 
 /**
  * @brief Helper function to display trigger target information.

@@ -57,6 +57,7 @@
 #include "data/world/ObjectMgr.h"
 #include "persistence/characters/mail/MailRepository.h"
 #include "entities/player/PlayerRegistry.h"
+#include "Common/TimeConstants.h"
 
 
 /**

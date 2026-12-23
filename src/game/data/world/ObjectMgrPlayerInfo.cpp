@@ -50,6 +50,8 @@
 #include <limits>
 #include "persistence/world/creatures/CreatureDataRepository.h"
 #include "persistence/world/players/PlayerDataRepository.h"
+#include "data/PetLevelInfoStore.h"
+#include "data/PlayerCreateInfoStore.h"
 
 static_assert(int(PLAYER_LEVEL_STATS_ROW_STATS) == int(MAX_STATS), "a player level stats row holds every stat");
 static_assert(int(PET_LEVEL_STATS_ROW_STATS) == int(MAX_STATS), "a pet level stats row holds every stat");

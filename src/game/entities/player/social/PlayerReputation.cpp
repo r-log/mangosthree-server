@@ -43,6 +43,7 @@
 #include "data/world/DisableMgr.h"
 #include "persistence/characters/social/ReputationRepository.h"
 #include "maps/Map.h"
+#include "data/InstanceTemplateStore.h"
 
 #include <cmath>
 

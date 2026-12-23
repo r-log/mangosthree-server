@@ -36,6 +36,7 @@
 #include "persistence/world/creatures/CreatureTemplateSpellsRepository.h"
 #include "persistence/world/economy/SkillDataRepository.h"
 #include "persistence/world/npcs/NpcDataRepository.h"
+#include "data/FishingBaseSkillStore.h"
 
 void ObjectMgr::LoadNPCSpellClickSpells()
 {

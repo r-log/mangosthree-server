@@ -50,6 +50,8 @@
 #include "SpawnFinders.h"
 #include "social/Group.h"
 #include "maps/GridMap.h"
+#include "data/AreaTriggerStore.h"
+#include "data/GraveyardStore.h"
 
 #ifdef _DEBUG_VMAPS
 #endif

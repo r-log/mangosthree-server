@@ -47,6 +47,7 @@
 
 #include <limits>
 #include "persistence/world/reputation/ReputationDataRepository.h"
+#include "data/ReputationStore.h"
 
 /**
  * @brief Loads faction-specific reputation reward rate multipliers.

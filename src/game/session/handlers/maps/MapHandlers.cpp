@@ -42,6 +42,8 @@
 #include "pvp/battleground/BattleGround.h"
 #include "pvp/outdoor/OutdoorPvP.h"
 #include "maps/GridMap.h"
+#include "data/AreaTriggerStore.h"
+#include "data/InstanceTemplateStore.h"
 
 /**
  * @brief Updates the player's cached zone and area.
