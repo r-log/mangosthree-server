@@ -24,7 +24,6 @@
  */
 
 #include "Creature.h"
-#include "CharmInfo.h"
 #include "data/CreatureRecords.h"
 
 char const* Creature::GetSubName() const
@@ -121,16 +120,4 @@ bool Creature::IsRegeneratingHealth()
 bool Creature::IsRegeneratingPower()
 {
     return GetCreatureInfo()->RegenerateStats & REGEN_FLAG_POWER;
-}
-
-uint32 Creature::GetPetAutoSpellOnPos(uint8 pos) const
-{
-    if (pos >= CREATURE_MAX_SPELLS || m_charmInfo->GetCharmSpell(pos)->GetType() != ACT_ENABLED)
-    {
-        return 0;
-    }
-    else
-    {
-        return m_charmInfo->GetCharmSpell(pos)->GetAction();
-    }
 }

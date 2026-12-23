@@ -33,6 +33,7 @@
 #include "Creature.h"
 #include "CorpseDecay.h"
 #include "entities/WorldObjectNotices.h"
+#include "entities/CharmInfo.h"
 #include "data/world/LivingWorldAnchorPolicy.h"
 #include "Database/DatabaseEnv.h"
 #include "data/WorldBroadcast.h"
@@ -2966,6 +2967,18 @@ bool Creature::HasSpell(uint32 spellID) const
             break;
         }
     return i < CREATURE_MAX_SPELLS;                         // break before end of iteration of known spells
+}
+
+uint32 Creature::GetPetAutoSpellOnPos(uint8 pos) const
+{
+    if (pos >= CREATURE_MAX_SPELLS || m_charmInfo->GetCharmSpell(pos)->GetType() != ACT_ENABLED)
+    {
+        return 0;
+    }
+    else
+    {
+        return m_charmInfo->GetCharmSpell(pos)->GetAction();
+    }
 }
 
 /**
