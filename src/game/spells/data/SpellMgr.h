@@ -31,9 +31,7 @@
 
 #include <unordered_map>
 #include <utility>
-#include "Utilities/Errors.h"
 #include "Platform/Define.h"
-#include <cstring>
 #include <functional>
 #include "data/dbc/SharedDefines.h"
 #include "spells/data/SpellAuraDefines.h"
@@ -211,32 +209,11 @@ float AttackPowerCoefficient(float coefficient, bool takesAttackPower, SpellBonu
 float AttackPowerCoefficient(SpellEntry const* spellProto, SpellBonusEntry const* row, DamageEffectType damagetype,
                              bool clientData);
 
-inline float GetSpellMinRange(SpellRangeEntry const* range, bool friendly = false)
-{
-    if (!range)
-    {
-        return 0;
-    }
-    return (friendly ? range->RangeMin_1 : range->RangeMin_0);
-}
+float GetSpellMinRange(SpellRangeEntry const* range, bool friendly = false);
 
-inline float GetSpellMaxRange(SpellRangeEntry const* range, bool friendly = false)
-{
-    if (!range)
-    {
-        return 0;
-    }
-    return (friendly ? range->RangeMax_1 : range->RangeMax_0);
-}
+float GetSpellMaxRange(SpellRangeEntry const* range, bool friendly = false);
 
-inline uint32 GetSpellRecoveryTime(SpellEntry const *spellInfo)
-{
-    if (SpellCooldownsEntry const* cooldowns = spellInfo->GetSpellCooldowns())
-    {
-        return cooldowns->RecoveryTime > cooldowns->CategoryRecoveryTime ? cooldowns->RecoveryTime : cooldowns->CategoryRecoveryTime;
-    }
-    return 0;
-}
+uint32 GetSpellRecoveryTime(SpellEntry const *spellInfo);
 
 /**
  * Returns the base duration of the specified spell.
@@ -263,91 +240,16 @@ uint16 GetSpellAuraMaxTicks(uint32 spellId);
  */
 WeaponAttackType GetWeaponAttackType(SpellEntry const* spellInfo);
 
-inline bool IsSpellHaveEffect(SpellEntry const* spellInfo, SpellEffects effect)
-{
-    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        if (SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i)))
-            if (SpellEffects(effectEntry->Effect) == effect)
-            {
-                return true;
-            }
-    }
-    return false;
-}
+bool IsSpellHaveEffect(SpellEntry const* spellInfo, SpellEffects effect);
 
-inline bool IsAuraApplyEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx)
-{
-    SpellEffectEntry const* spellEffect = spellInfo->GetSpellEffect(SpellEffectIndex(effecIdx));
-    if (!spellEffect)
-    {
-        return false;
-    }
+bool IsAuraApplyEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx);
 
-    switch (spellEffect->Effect)
-    {
-        case SPELL_EFFECT_APPLY_AURA:
-        case SPELL_EFFECT_APPLY_AREA_AURA_PARTY:
-        case SPELL_EFFECT_APPLY_AREA_AURA_RAID:
-        case SPELL_EFFECT_APPLY_AREA_AURA_PET:
-        case SPELL_EFFECT_APPLY_AREA_AURA_FRIEND:
-        case SPELL_EFFECT_APPLY_AREA_AURA_ENEMY:
-        case SPELL_EFFECT_APPLY_AREA_AURA_OWNER:
-            return true;
-    }
-    return false;
-}
+bool IsSpellAppliesAura(SpellEntry const* spellInfo,
+                       uint32 effectMask = ((1 << EFFECT_INDEX_0) | (1 << EFFECT_INDEX_1) | (1 << EFFECT_INDEX_2)));
 
-inline bool IsSpellAppliesAura(SpellEntry const* spellInfo, uint32 effectMask = ((1 << EFFECT_INDEX_0) | (1 << EFFECT_INDEX_1) | (1 << EFFECT_INDEX_2)))
-{
-    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
-        if (effectMask & (1 << i))
-            if (IsAuraApplyEffect(spellInfo, SpellEffectIndex(i)))
-            {
-                return true;
-            }
+bool IsEffectHandledOnDelayedSpellLaunch(SpellEntry const* spellInfo, SpellEffectIndex effecIdx);
 
-    return false;
-}
-
-inline bool IsEffectHandledOnDelayedSpellLaunch(SpellEntry const* spellInfo, SpellEffectIndex effecIdx)
-{
-    SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(effecIdx);
-    if (!effectEntry)
-    {
-        return false;
-    }
-    switch (effectEntry->Effect)
-    {
-        case SPELL_EFFECT_SCHOOL_DAMAGE:
-        case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
-        case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
-        case SPELL_EFFECT_WEAPON_DAMAGE:
-        case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
-            return true;
-        default:
-            return false;
-    }
-}
-
-inline bool IsPeriodicRegenerateEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx)
-{
-    SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(effecIdx);
-    if (!effectEntry)
-    {
-        return false;
-    }
-
-    switch (AuraType(effectEntry->EffectAura))
-    {
-        case SPELL_AURA_PERIODIC_ENERGIZE:
-        case SPELL_AURA_PERIODIC_HEAL:
-        case SPELL_AURA_PERIODIC_HEALTH_FUNNEL:
-            return true;
-        default:
-            return false;
-    }
-}
+bool IsPeriodicRegenerateEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx);
 
 bool IsCastEndProcModifierAura(SpellEntry const* spellInfo, SpellEffectIndex effecIdx, SpellEntry const* procSpell);
 
@@ -357,31 +259,10 @@ bool IsCastEndProcModifierAura(SpellEntry const* spellInfo, SpellEffectIndex eff
 /// mana cost or a cost in another power.
 bool IsCostReducedByModifier(SpellEntry const* modifier, SpellEffectIndex effIndex, SpellEntry const* spell);
 
-inline bool IsSpellHaveAura(SpellEntry const* spellInfo, AuraType aura, uint32 effectMask = (1 << EFFECT_INDEX_0) | (1 << EFFECT_INDEX_1) | (1 << EFFECT_INDEX_2))
-{
-    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
-        if (effectMask & (1 << i))
-            if (SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i)))
-                if (AuraType(effectEntry->EffectAura) == aura)
-                {
-                    return true;
-                }
-    return false;
-}
+bool IsSpellHaveAura(SpellEntry const* spellInfo, AuraType aura,
+                    uint32 effectMask = (1 << EFFECT_INDEX_0) | (1 << EFFECT_INDEX_1) | (1 << EFFECT_INDEX_2));
 
-inline bool IsSpellLastAuraEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx)
-{
-    for (int i = effecIdx + 1; i < MAX_EFFECT_INDEX; ++i)
-    {
-        if (SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i)))
-            if (effectEntry->EffectAura)
-            {
-                return false;
-            }
-    }
-
-    return true;
-}
+bool IsSpellLastAuraEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx);
 
 /**
  * Checks whether two auras are prevented from stacking because of their aura definitions.
@@ -397,31 +278,9 @@ inline bool IsSealSpell(SpellEntry const* spellInfo)
         spellEffect && spellEffect->ImplicitTarget_0 == TARGET_SELF;
 }
 
-inline bool IsExplicitDiscoverySpell(SpellEntry const* spellInfo)
-{
-    SpellEffectEntry const* spellEffect0 = spellInfo->GetSpellEffect(EFFECT_INDEX_0);
-    SpellEffectEntry const* spellEffect1 = spellInfo->GetSpellEffect(EFFECT_INDEX_1);
-    return ((spellEffect0 && (spellEffect0->Effect == SPELL_EFFECT_CREATE_RANDOM_ITEM ||
-        spellEffect0->Effect == SPELL_EFFECT_CREATE_ITEM_2) &&
-        (spellEffect1 && spellEffect1->Effect == SPELL_EFFECT_SCRIPT_EFFECT)) ||
-        spellInfo->ID == 64323);                         // Book of Glyph Mastery (Effect0==SPELL_EFFECT_SCRIPT_EFFECT without any other data)
-}
+bool IsExplicitDiscoverySpell(SpellEntry const* spellInfo);
 
-inline bool IsLootCraftingSpell(SpellEntry const* spellInfo)
-{
-    SpellEffectEntry const* spellEffect0 = spellInfo->GetSpellEffect(EFFECT_INDEX_0);
-    if (!spellEffect0)
-    {
-        return false;
-    }
-
-    SpellTotemsEntry const* totems = spellInfo->GetSpellTotems();
-
-    return ((spellEffect0->Effect == SPELL_EFFECT_CREATE_RANDOM_ITEM) ||
-        // different random cards from Inscription (121==Virtuoso Inking Set category) or without explicit item or explicit spells
-        ((spellEffect0->Effect == SPELL_EFFECT_CREATE_ITEM_2) && ((totems && totems->RequiredTotemCategoryID[0] != 0) || (spellEffect0->EffectItemType == 0))) ||
-        (spellInfo->ID == 62941));
-}
+bool IsLootCraftingSpell(SpellEntry const* spellInfo);
 
 /**
  * Compares two aura ranks and returns their relative ordering.
@@ -450,29 +309,9 @@ bool IsPassiveSpell(uint32 spellId);
  */
 bool IsPassiveSpell(SpellEntry const* spellProto);
 
-inline bool IsPassiveSpellStackableWithRanks(SpellEntry const* spellProto)
-{
-    MANGOS_ASSERT(IsPassiveSpell(spellProto));
-    return !IsSpellHaveEffect(spellProto, SPELL_EFFECT_APPLY_AURA);
-}
+bool IsPassiveSpellStackableWithRanks(SpellEntry const* spellProto);
 
-inline bool IsSpellRemoveAllMovementAndControlLossEffects(SpellEntry const* spellProto)
-{
-    SpellEffectEntry const* spellEffect0 = spellProto->GetSpellEffect(EFFECT_INDEX_0);
-    if (!spellEffect0)
-    {
-        return false;
-    }
-
-    return spellEffect0->EffectAura == SPELL_AURA_MECHANIC_IMMUNITY &&
-        spellEffect0->EffectMiscValue_0 == 1 &&
-        spellProto->GetEffectApplyAuraNameByIndex(EFFECT_INDEX_1) == SPELL_AURA_NONE &&
-        spellProto->GetEffectApplyAuraNameByIndex(EFFECT_INDEX_2) == SPELL_AURA_NONE &&
-        spellProto->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY)/* && -- all above selected spells have SPELL_ATTR_EX5_* mask
-        ((spellProto->AttributesEx5 &
-            (SPELL_ATTR_EX5_USABLE_WHILE_CONFUSED|SPELL_ATTR_EX5_USABLE_WHILE_FEARED|SPELL_ATTR_EX5_USABLE_WHILE_STUNNED)) ==
-            (SPELL_ATTR_EX5_USABLE_WHILE_CONFUSED|SPELL_ATTR_EX5_USABLE_WHILE_FEARED|SPELL_ATTR_EX5_USABLE_WHILE_STUNNED))*/;
-}
+bool IsSpellRemoveAllMovementAndControlLossEffects(SpellEntry const* spellProto);
 
 inline bool IsDeathOnlySpell(SpellEntry const* spellInfo)
 {
@@ -529,241 +368,25 @@ bool IsSingleTargetSpell(SpellEntry const* spellInfo);
  */
 bool IsSingleTargetSpells(SpellEntry const* spellInfo1, SpellEntry const* spellInfo2);
 
-inline bool IsCasterSourceTarget(uint32 target)
-{
-    switch (target)
-    {
-        case TARGET_SELF:
-        case TARGET_PET:
-        case TARGET_ALL_PARTY_AROUND_CASTER:
-        case TARGET_IN_FRONT_OF_CASTER:
-        case TARGET_MASTER:
-        case TARGET_MINION:
-        case TARGET_ALL_PARTY:
-        case TARGET_ALL_PARTY_AROUND_CASTER_2:
-        case TARGET_SELF_FISHING:
-        case TARGET_TOTEM_EARTH:
-        case TARGET_TOTEM_WATER:
-        case TARGET_TOTEM_AIR:
-        case TARGET_TOTEM_FIRE:
-        case TARGET_AREAEFFECT_GO_AROUND_DEST:
-        case TARGET_ALL_RAID_AROUND_CASTER:
-        case TARGET_SELF2:
-        case TARGET_DIRECTLY_FORWARD:
-        case TARGET_NONCOMBAT_PET:
-        case TARGET_IN_FRONT_OF_CASTER_30:
-            return true;
-        default:
-            break;
-    }
-    return false;
-}
+bool IsCasterSourceTarget(uint32 target);
 
-inline bool IsSpellWithCasterSourceTargetsOnly(SpellEntry const* spellInfo)
-{
-    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (!effectEntry)
-        {
-            continue;
-        }
+bool IsSpellWithCasterSourceTargetsOnly(SpellEntry const* spellInfo);
 
-        uint32 targetA = effectEntry->ImplicitTarget_0;
-        if (targetA && !IsCasterSourceTarget(targetA))
-        {
-            return false;
-        }
+bool IsPointEffectTarget(Targets target);
 
-        uint32 targetB = effectEntry->ImplicitTarget_1;
-        if (targetB && !IsCasterSourceTarget(targetB))
-        {
-            return false;
-        }
+bool IsAreaEffectPossitiveTarget(Targets target);
 
-        if (!targetA && !targetB)
-        {
-            return false;
-        }
-    }
-    return true;
-}
+bool IsAreaEffectTarget(Targets target);
 
-inline bool IsPointEffectTarget(Targets target)
-{
-    switch (target)
-    {
-        case TARGET_INNKEEPER_COORDINATES:
-        case TARGET_TABLE_X_Y_Z_COORDINATES:
-        case TARGET_CASTER_COORDINATES:
-        case TARGET_SCRIPT_COORDINATES:
-        case TARGET_CURRENT_ENEMY_COORDINATES:
-        case TARGET_DUELVSPLAYER_COORDINATES:
-        case TARGET_DYNAMIC_OBJECT_COORDINATES:
-        case TARGET_POINT_AT_NORTH:
-        case TARGET_POINT_AT_SOUTH:
-        case TARGET_POINT_AT_EAST:
-        case TARGET_POINT_AT_WEST:
-        case TARGET_POINT_AT_NE:
-        case TARGET_POINT_AT_NW:
-        case TARGET_POINT_AT_SE:
-        case TARGET_POINT_AT_SW:
-            return true;
-        default:
-            break;
-    }
-    return false;
-}
+bool IsAreaOfEffectSpell(SpellEntry const* spellInfo);
 
-inline bool IsAreaEffectPossitiveTarget(Targets target)
-{
-    switch (target)
-    {
-        case TARGET_ALL_PARTY_AROUND_CASTER:
-        case TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER:
-        case TARGET_ALL_FRIENDLY_UNITS_IN_AREA:
-        case TARGET_ALL_PARTY:
-        case TARGET_ALL_PARTY_AROUND_CASTER_2:
-        case TARGET_AREAEFFECT_PARTY:
-        case TARGET_ALL_RAID_AROUND_CASTER:
-        case TARGET_AREAEFFECT_PARTY_AND_CLASS:
-            return true;
-        default:
-            break;
-    }
-    return false;
-}
+bool IsAreaAuraEffect(uint32 effect);
 
-inline bool IsAreaEffectTarget(Targets target)
-{
-    switch (target)
-    {
-        case TARGET_AREAEFFECT_INSTANT:
-        case TARGET_AREAEFFECT_CUSTOM:
-        case TARGET_ALL_ENEMY_IN_AREA:
-        case TARGET_ALL_ENEMY_IN_AREA_INSTANT:
-        case TARGET_ALL_PARTY_AROUND_CASTER:
-        case TARGET_IN_FRONT_OF_CASTER:
-        case TARGET_ALL_ENEMY_IN_AREA_CHANNELED:
-        case TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER:
-        case TARGET_ALL_FRIENDLY_UNITS_IN_AREA:
-        case TARGET_ALL_PARTY:
-        case TARGET_ALL_PARTY_AROUND_CASTER_2:
-        case TARGET_AREAEFFECT_PARTY:
-        case TARGET_AREAEFFECT_GO_AROUND_DEST:
-        case TARGET_ALL_RAID_AROUND_CASTER:
-        case TARGET_AREAEFFECT_PARTY_AND_CLASS:
-        case TARGET_IN_FRONT_OF_CASTER_30:
-            return true;
-        default:
-            break;
-    }
-    return false;
-}
+bool HasAreaAuraEffect(SpellEntry const* spellInfo);
 
-inline bool IsAreaOfEffectSpell(SpellEntry const* spellInfo)
-{
-    SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(EFFECT_INDEX_0);
-    if (effectEntry && (IsAreaEffectTarget(Targets(effectEntry->ImplicitTarget_0)) || IsAreaEffectTarget(Targets(effectEntry->ImplicitTarget_1))))
-    {
-        return true;
-    }
-    effectEntry = spellInfo->GetSpellEffect(EFFECT_INDEX_1);
-    if (effectEntry && (IsAreaEffectTarget(Targets(effectEntry->ImplicitTarget_0)) || IsAreaEffectTarget(Targets(effectEntry->ImplicitTarget_1))))
-    {
-        return true;
-    }
-    effectEntry = spellInfo->GetSpellEffect(EFFECT_INDEX_2);
-    if (effectEntry && (IsAreaEffectTarget(Targets(effectEntry->ImplicitTarget_0)) || IsAreaEffectTarget(Targets(effectEntry->ImplicitTarget_1))))
-    {
-        return true;
-    }
-    return false;
-}
+bool HasAuraWithTriggerEffect(SpellEntry const* spellInfo);
 
-inline bool IsAreaAuraEffect(uint32 effect)
-{
-    if (effect == SPELL_EFFECT_APPLY_AREA_AURA_PARTY    ||
-            effect == SPELL_EFFECT_APPLY_AREA_AURA_RAID     ||
-            effect == SPELL_EFFECT_APPLY_AREA_AURA_FRIEND   ||
-            effect == SPELL_EFFECT_APPLY_AREA_AURA_ENEMY    ||
-            effect == SPELL_EFFECT_APPLY_AREA_AURA_PET      ||
-            effect == SPELL_EFFECT_APPLY_AREA_AURA_OWNER)
-            {
-                return true;
-            }
-    return false;
-}
-
-inline bool HasAreaAuraEffect(SpellEntry const* spellInfo)
-{
-    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (!effectEntry)
-        {
-            continue;
-        }
-        if (IsAreaAuraEffect(effectEntry->Effect))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-inline bool HasAuraWithTriggerEffect(SpellEntry const* spellInfo)
-{
-    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (!effectEntry)
-        {
-            continue;
-        }
-
-        switch(effectEntry->Effect)
-        {
-            case SPELL_AURA_PERIODIC_TRIGGER_SPELL:
-            case SPELL_AURA_PROC_TRIGGER_SPELL:
-            case SPELL_AURA_PROC_TRIGGER_DAMAGE:
-            case SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE:
-                return true;
-        }
-    }
-    return false;
-}
-
-inline bool IsOnlySelfTargeting(SpellEntry const* spellInfo)
-{
-    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (!effectEntry)
-        {
-            continue;
-        }
-
-        switch (effectEntry->ImplicitTarget_0)
-        {
-            case TARGET_SELF:
-            case TARGET_SELF2:
-                break;
-            default:
-                return false;
-        }
-        switch (effectEntry->ImplicitTarget_1)
-        {
-            case TARGET_SELF:
-            case TARGET_SELF2:
-            case TARGET_NONE:
-                break;
-            default:
-                return false;
-        }
-    }
-    return true;
-}
+bool IsOnlySelfTargeting(SpellEntry const* spellInfo);
 
 inline bool IsDispelSpell(SpellEntry const* spellInfo)
 {
@@ -790,22 +413,7 @@ inline bool IsChanneledSpell(SpellEntry const* spellInfo)
     return spellInfo->HasAttribute(SPELL_ATTR_EX_CHANNELED_1) || spellInfo->HasAttribute(SPELL_ATTR_EX_CHANNELED_2);
 }
 
-inline bool IsNeedCastSpellAtFormApply(SpellEntry const* spellInfo, ShapeshiftForm form)
-{
-    if ((!spellInfo->HasAttribute(SPELL_ATTR_PASSIVE) && !spellInfo->HasAttribute(SPELL_ATTR_UNK7)) || !form)
-    {
-        return false;
-    }
-
-    SpellShapeshiftEntry const* shapeShift = spellInfo->GetSpellShapeshift();
-    if (!shapeShift)
-    {
-        return false;
-    }
-
-    // passive spells with SPELL_ATTR_EX2_NOT_NEED_SHAPESHIFT are already active without shapeshift, do no recast!
-    return (shapeShift->ShapeshiftMask_0 & (1<<(form-1)) && !(spellInfo->AttributesExB & SPELL_ATTR_EX2_NOT_NEED_SHAPESHIFT));
-}
+bool IsNeedCastSpellAtFormApply(SpellEntry const* spellInfo, ShapeshiftForm form);
 
 inline bool IsNeedCastSpellAtOutdoor(SpellEntry const* spellInfo)
 {
@@ -822,84 +430,13 @@ inline SpellSchoolMask GetSpellSchoolMask(SpellEntry const* spellInfo)
     return SpellSchoolMask(spellInfo->SchoolMask);
 }
 
-inline uint32 GetSpellMechanicMask(SpellEntry const* spellInfo, uint32 effectMask)
-{
-    uint32 mask = 0;
-    if (uint32 mech = spellInfo->GetMechanic())
-    {
-        mask |= 1 << (mech - 1);
-    }
+uint32 GetSpellMechanicMask(SpellEntry const* spellInfo, uint32 effectMask);
 
-    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        if (!(effectMask & (1 << i)))
-        {
-            continue;
-        }
+uint32 GetAllSpellMechanicMask(SpellEntry const* spellInfo);
 
-        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (!effectEntry)
-        {
-            continue;
-        }
+Mechanics GetEffectMechanic(SpellEntry const* spellInfo, SpellEffectIndex effect);
 
-        if (effectEntry->EffectMechanic)
-        {
-            mask |= 1 << (effectEntry->EffectMechanic - 1);
-        }
-    }
-
-    return mask;
-}
-
-inline uint32 GetAllSpellMechanicMask(SpellEntry const* spellInfo)
-{
-    SpellCategoriesEntry const* spellCategory = spellInfo->GetSpellCategories();
-    uint32 mask = 0;
-    if (spellCategory && spellCategory->Mechanic)
-    {
-        mask |= 1 << (spellCategory->Mechanic - 1);
-    }
-
-    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (effectEntry && effectEntry->EffectMechanic)
-        {
-            mask |= 1 << (effectEntry->EffectMechanic-1);
-        }
-    }
-
-    return mask;
-}
-
-inline Mechanics GetEffectMechanic(SpellEntry const* spellInfo, SpellEffectIndex effect)
-{
-    SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(effect));
-    if (effectEntry && effectEntry->EffectMechanic)
-    {
-        return Mechanics(effectEntry->EffectMechanic);
-    }
-    SpellCategoriesEntry const* spellCategory = spellInfo->GetSpellCategories();
-    if (spellCategory && spellCategory->Mechanic)
-    {
-        return Mechanics(spellCategory->Mechanic);
-    }
-    return MECHANIC_NONE;
-}
-
-inline uint32 GetDispellMask(DispelType dispel)
-{
-    // If dispell all
-    if (dispel == DISPEL_ALL)
-    {
-        return DISPEL_ALL_MASK;
-    }
-    else
-    {
-        return (1 << dispel);
-    }
-}
+uint32 GetDispellMask(DispelType dispel);
 
 // Diminishing Returns interaction with spells
 DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto, bool triggered);
@@ -1119,26 +656,7 @@ class PetAura
             auras[petEntry] = aura;
         }
 
-        uint32 GetAura(uint32 petEntry) const
-        {
-            std::map<uint32, uint32>::const_iterator itr = auras.find(petEntry);
-            if (itr != auras.end())
-            {
-                return itr->second;
-            }
-            else
-            {
-                std::map<uint32, uint32>::const_iterator itr2 = auras.find(0);
-                if (itr2 != auras.end())
-                {
-                    return itr2->second;
-                }
-                else
-                {
-                    return 0;
-                }
-            }
-        }
+        uint32 GetAura(uint32 petEntry) const;
 
         void AddAura(uint32 petEntry, uint32 aura)
         {
@@ -1232,10 +750,7 @@ typedef std::map<uint32, PetLevelupSpellSet> PetLevelupSpellMap;
 
 struct PetDefaultSpellsEntry
 {
-    PetDefaultSpellsEntry()
-    {
-        memset(&spellid, 0, sizeof(spellid));
-    }
+    PetDefaultSpellsEntry();
 
     uint32 spellid[MAX_CREATURE_SPELL_DATA_SLOT];
 };
@@ -1274,92 +789,19 @@ class SpellMgr
 
         SpellElixirMap const& GetSpellElixirMap() const { return mSpellElixirs; }
 
-        uint32 GetSpellElixirMask(uint32 spellid) const
-        {
-            SpellElixirMap::const_iterator itr = mSpellElixirs.find(spellid);
-            if (itr == mSpellElixirs.end())
-            {
-                return 0x0;
-            }
+        uint32 GetSpellElixirMask(uint32 spellid) const;
 
-            return itr->second;
-        }
+        SpellSpecific GetSpellElixirSpecific(uint32 spellid) const;
 
-        SpellSpecific GetSpellElixirSpecific(uint32 spellid) const
-        {
-            uint32 mask = GetSpellElixirMask(spellid);
+        SpellThreatEntry const* GetSpellThreatEntry(uint32 spellid) const;
 
-            // flasks must have all bits set from ELIXIR_FLASK_MASK
-            if ((mask & ELIXIR_FLASK_MASK) == ELIXIR_FLASK_MASK)
-            {
-                return SPELL_FLASK_ELIXIR;
-            }
-            else if (mask & ELIXIR_BATTLE_MASK)
-            {
-                return SPELL_BATTLE_ELIXIR;
-            }
-            else if (mask & ELIXIR_GUARDIAN_MASK)
-            {
-                return SPELL_GUARDIAN_ELIXIR;
-            }
-            else if (mask & ELIXIR_WELL_FED)
-            {
-                return SPELL_WELL_FED;
-            }
-            else
-            {
-                return SPELL_NORMAL;
-            }
-        }
-
-        SpellThreatEntry const* GetSpellThreatEntry(uint32 spellid) const
-        {
-            SpellThreatMap::const_iterator itr = mSpellThreatMap.find(spellid);
-            if (itr != mSpellThreatMap.end())
-            {
-                return &itr->second;
-            }
-
-            return NULL;
-        }
-
-        float GetSpellThreatMultiplier(SpellEntry const* spellInfo) const
-        {
-            if (!spellInfo)
-            {
-                return 1.0f;
-            }
-
-            if (SpellThreatEntry const* entry = GetSpellThreatEntry(spellInfo->ID))
-            {
-                return entry->multiplier;
-            }
-
-            return 1.0f;
-        }
+        float GetSpellThreatMultiplier(SpellEntry const* spellInfo) const;
 
         // Spell proc events
-        SpellProcEventEntry const* GetSpellProcEvent(uint32 spellId) const
-        {
-            SpellProcEventMap::const_iterator itr = mSpellProcEventMap.find(spellId);
-            if (itr != mSpellProcEventMap.end())
-            {
-                return &itr->second;
-            }
-            return NULL;
-        }
+        SpellProcEventEntry const* GetSpellProcEvent(uint32 spellId) const;
 
         // Spell procs from item enchants
-        float GetItemEnchantProcChance(uint32 spellid) const
-        {
-            SpellProcItemEnchantMap::const_iterator itr = mSpellProcItemEnchantMap.find(spellid);
-            if (itr == mSpellProcItemEnchantMap.end())
-            {
-                return 0.0f;
-            }
-
-            return itr->second;
-        }
+        float GetItemEnchantProcChance(uint32 spellid) const;
 
         static bool IsSpellProcEventCanTriggeredBy(SpellProcEventEntry const* spellProcEvent, uint32 EventProcFlag, SpellEntry const* procSpell, uint32 procFlags, uint32 procExtra);
 
@@ -1373,60 +815,17 @@ class SpellMgr
         static bool InterruptedACast(uint32 procEx);
 
         // Spell bonus data
-        SpellBonusEntry const* GetSpellBonusData(uint32 spellId) const
-        {
-            // Lookup data
-            SpellBonusMap::const_iterator itr = mSpellBonusMap.find(spellId);
-            if (itr != mSpellBonusMap.end())
-            {
-                return &itr->second;
-            }
-
-            return NULL;
-        }
+        SpellBonusEntry const* GetSpellBonusData(uint32 spellId) const;
 
         // Spell target coordinates
-        SpellTargetPosition const* GetSpellTargetPosition(uint32 spell_id) const
-        {
-            SpellTargetPositionMap::const_iterator itr = mSpellTargetPositions.find(spell_id);
-            if (itr != mSpellTargetPositions.end())
-            {
-                return &itr->second;
-            }
-            return NULL;
-        }
+        SpellTargetPosition const* GetSpellTargetPosition(uint32 spell_id) const;
 
         // Spell ranks chains
-        SpellChainNode const* GetSpellChainNode(uint32 spell_id) const
-        {
-            SpellChainMap::const_iterator itr = mSpellChains.find(spell_id);
-            if (itr == mSpellChains.end())
-            {
-                return NULL;
-            }
+        SpellChainNode const* GetSpellChainNode(uint32 spell_id) const;
 
-            return &itr->second;
-        }
+        uint32 GetFirstSpellInChain(uint32 spell_id) const;
 
-        uint32 GetFirstSpellInChain(uint32 spell_id) const
-        {
-            if (SpellChainNode const* node = GetSpellChainNode(spell_id))
-            {
-                return node->first;
-            }
-
-            return spell_id;
-        }
-
-        uint32 GetPrevSpellInChain(uint32 spell_id) const
-        {
-            if (SpellChainNode const* node = GetSpellChainNode(spell_id))
-            {
-                return node->prev;
-            }
-
-            return 0;
-        }
+        uint32 GetPrevSpellInChain(uint32 spell_id) const;
 
         SpellChainMapNext const& GetSpellChainNext() const { return mSpellChainsNext; }
 
@@ -1443,37 +842,9 @@ class SpellMgr
 
         // Note: not use rank for compare to spell ranks: spell chains isn't linear order
         // Use IsHighRankOfSpell instead
-        uint8 GetSpellRank(uint32 spell_id) const
-        {
-            if (SpellChainNode const* node = GetSpellChainNode(spell_id))
-            {
-                return node->rank;
-            }
+        uint8 GetSpellRank(uint32 spell_id) const;
 
-            return 0;
-        }
-
-        bool IsHighRankOfSpell(uint32 spell1, uint32 spell2) const
-        {
-            SpellChainMap::const_iterator itr = mSpellChains.find(spell1);
-
-            uint32 rank2 = GetSpellRank(spell2);
-
-            // not ordered correctly by rank value
-            if (itr == mSpellChains.end() || !rank2 || itr->second.rank <= rank2)
-            {
-                return false;
-            }
-
-            // check present in same rank chain
-            for (; itr != mSpellChains.end(); itr = mSpellChains.find(itr->second.prev))
-                if (itr->second.prev == spell2)
-                {
-                    return true;
-                }
-
-            return false;
-        }
+        bool IsHighRankOfSpell(uint32 spell1, uint32 spell2) const;
 
         bool IsRankSpellDueToSpell(SpellEntry const* spellInfo_1, uint32 spellId_2) const;
         bool IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) const;
@@ -1489,18 +860,7 @@ class SpellMgr
         SpellEntry const* SelectAuraRankForLevel(SpellEntry const* spellInfo, uint32 Level) const;
 
         // Spell learning
-        SpellLearnSkillNode const* GetSpellLearnSkill(uint32 spell_id) const
-        {
-            SpellLearnSkillMap::const_iterator itr = mSpellLearnSkills.find(spell_id);
-            if (itr != mSpellLearnSkills.end())
-            {
-                return &itr->second;
-            }
-            else
-            {
-                return NULL;
-            }
-        }
+        SpellLearnSkillNode const* GetSpellLearnSkill(uint32 spell_id) const;
 
         bool IsSpellLearnSpell(uint32 spell_id) const
         {
@@ -1512,16 +872,7 @@ class SpellMgr
             return mSpellLearnSpells.equal_range(spell_id);
         }
 
-        bool IsSpellLearnToSpell(uint32 spell_id1, uint32 spell_id2) const
-        {
-            SpellLearnSpellMapBounds bounds = GetSpellLearnSpellMapBounds(spell_id1);
-            for (SpellLearnSpellMap::const_iterator i = bounds.first; i != bounds.second; ++i)
-                if (i->second.spell == spell_id2)
-                {
-                    return true;
-                }
-            return false;
-        }
+        bool IsSpellLearnToSpell(uint32 spell_id1, uint32 spell_id2) const;
 
         static bool IsProfessionOrRidingSpell(uint32 spellId);
         static bool IsProfessionSpell(uint32 spellId);
@@ -1546,42 +897,12 @@ class SpellMgr
             return mSkillRaceClassInfoMap.equal_range(skill_id);
         }
 
-        PetAura const* GetPetAura(uint32 spell_id, SpellEffectIndex eff)
-        {
-            SpellPetAuraMap::const_iterator itr = mSpellPetAuraMap.find((spell_id << 8) + eff);
-            if (itr != mSpellPetAuraMap.end())
-            {
-                return &itr->second;
-            }
-            else
-            {
-                return NULL;
-            }
-        }
+        PetAura const* GetPetAura(uint32 spell_id, SpellEffectIndex eff);
 
-        PetLevelupSpellSet const* GetPetLevelupSpellList(uint32 petFamily) const
-        {
-            PetLevelupSpellMap::const_iterator itr = mPetLevelupSpellMap.find(petFamily);
-            if (itr != mPetLevelupSpellMap.end())
-            {
-                return &itr->second;
-            }
-            else
-            {
-                return NULL;
-            }
-        }
+        PetLevelupSpellSet const* GetPetLevelupSpellList(uint32 petFamily) const;
 
         // < 0 for petspelldata id, > 0 for creature_id
-        PetDefaultSpellsEntry const* GetPetDefaultSpellsEntry(int32 id) const
-        {
-            PetDefaultSpellsMap::const_iterator itr = mPetDefaultSpellsMap.find(id);
-            if (itr != mPetDefaultSpellsMap.end())
-            {
-                return &itr->second;
-            }
-            return NULL;
-        }
+        PetDefaultSpellsEntry const* GetPetDefaultSpellsEntry(int32 id) const;
 
         SpellAreaMapBounds GetSpellAreaMapBounds(uint32 spell_id) const
         {
