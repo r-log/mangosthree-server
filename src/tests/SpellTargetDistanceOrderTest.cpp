@@ -27,7 +27,7 @@
 /// from the main target first, and a target outside the main target's frame before every placed one.
 /// The distances are distinct, because the order holds two equal ones each before the other.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/pipeline/SpellTargetDistanceOrder.h"
 #include "entities/creature/Creature.h"
 

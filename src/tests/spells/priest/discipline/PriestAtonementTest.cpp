@@ -31,7 +31,7 @@
 /// are Spell.dbc rows with only their id, not in the spell store, and the tests read no row of the store. Scenario
 /// 1204 records the heals in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Atonement.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

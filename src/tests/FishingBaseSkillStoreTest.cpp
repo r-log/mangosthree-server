@@ -27,7 +27,7 @@
 /// area with one (a negative value included), a second value for the same area, and a cleared
 /// store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/FishingBaseSkillStore.h"
 
 TEST(FishingBaseSkillStore_AreaWithNoValueAnswersZero)

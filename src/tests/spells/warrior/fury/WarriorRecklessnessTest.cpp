@@ -27,8 +27,8 @@
 /// table too, that the row continues the cast, and the ids it names. Scenarios 1853 and 1855 record Disciplines
 /// Excluded (98836) on the warrior and the refusal of the other two disciplines.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Recklessness.h"
 #include "spells/hooks/AfterCastHook.h"

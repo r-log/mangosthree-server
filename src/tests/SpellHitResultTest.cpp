@@ -42,7 +42,7 @@
 /// `GetModifier()->m_amount`), and the unit holds no aura holder, so the PROC_EX_REFLECT proc it
 /// fires walks an empty holder map.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/RNGen.h"

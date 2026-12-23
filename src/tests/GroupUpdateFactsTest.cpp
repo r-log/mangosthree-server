@@ -31,7 +31,7 @@
 /// it through its stealth, and a random raid member near it), which a creature answers with false
 /// and NULL and a player asks through its callbacks.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "social/Group.h"

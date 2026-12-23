@@ -29,7 +29,7 @@
 /// Scenario 1731 records the pulse on a live raid: the damage and the heal each of two friends takes, the friend at 30
 /// yards left alone and the totem ending after its six seconds.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/SpiritLinkTotem.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/SelectTargetsHook.h"

@@ -24,7 +24,7 @@
  */
 
 #include <algorithm>
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Utilities/ByteBuffer.h"
 

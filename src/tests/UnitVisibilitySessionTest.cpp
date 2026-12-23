@@ -37,7 +37,7 @@
 /// compiles through; Player.h marks each `override`, so a Player answers with its own. The group
 /// visibility question Player does not declare: Unit asks the player's group callbacks.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

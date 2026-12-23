@@ -30,7 +30,7 @@
 /// Judgement at ten yards that gives none and the range the talent's partner Improved Judgement gives are scenario
 /// 2070's: a cast needs a map. Rank 1's 50 percent is a random roll and is not judged anywhere.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/retribution/LongArmOfTheLaw.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

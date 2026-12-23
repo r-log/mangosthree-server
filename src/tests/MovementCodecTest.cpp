@@ -28,7 +28,7 @@
 // stays live until P2; these tests pin the replacement before it goes anywhere
 // near the server.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include <cstring>
 

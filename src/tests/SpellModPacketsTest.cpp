@@ -34,7 +34,7 @@
 /// packet of scenario 926: the FNV-1a of each golden's bytes is the `fnv` the harness baseline
 /// (harness-dfb8bbd80) records for it.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "session/packets/PlayerPacketSinks.h"

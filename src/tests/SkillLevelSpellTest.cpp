@@ -25,7 +25,7 @@
 
 /// The spells a class learns with its skill line at a level: the list of nine, the store that refuses
 /// every other spell, and the rule that learns a listed spell once the character reaches its base level.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/SkillLevelSpellStore.h"
 
 #include <algorithm>

@@ -29,7 +29,7 @@
 /// pre-hit row that skips a copy's direct damage and no other cast's; and what the rows do for a caster who wields
 /// nothing. Scenarios 1701, 1707 and 1708 record the cast and the amounts in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/LavaLash.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/CheckCastHook.h"

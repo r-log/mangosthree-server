@@ -29,7 +29,7 @@
 /// to the cap, untouched under it. The spells are put into the stores with only the fields the file reads, and the spell
 /// rows are taken out of the spell store again. Scenario 1810 records a warrior's rage through a stance change.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/StanceMastery.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

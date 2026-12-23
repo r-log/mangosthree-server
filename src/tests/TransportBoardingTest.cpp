@@ -26,7 +26,7 @@
 /// Whether a passenger may step aboard the vessel his movement names: she must sail his map, and
 /// he must be within her reach. A modified client can name any vessel in the world.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "maps/Transports.h"
 
 namespace

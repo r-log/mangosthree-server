@@ -28,8 +28,8 @@
 /// keeps its charge), and that a proc with no attacker or at another effect is left alone; and the ids of the file.
 /// Scenario 1852 records the counterattack 20240 from the front and none from behind.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/Retaliation.h"
 #include "spells/SpellCooldownMgr.h"

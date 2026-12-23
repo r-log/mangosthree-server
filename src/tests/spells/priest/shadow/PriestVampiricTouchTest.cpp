@@ -29,7 +29,7 @@
 /// scenario 1238 records it in play. The scripts run on bare Creatures (update fields allocated; no world, map,
 /// template or AI), and the effect rows of the client's data the proc reads are put into the effect store once.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/VampiricTouch.h"
 #include "spells/classes/priest/shadow/SinAndPunishment.h"
 #include "spells/classes/priest/shadow/VampiricEmbrace.h"

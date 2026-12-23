@@ -1,7 +1,7 @@
 // P0-D: the process clock behind getMSTime(). Real mode reads the steady clock; a
 // stepped run moves the counter by hand; leaving keeps an offset so time never runs
 // backwards. Nothing here touches a map or the world.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/WorldClock.h"
 #include "Utilities/Timer.h"
 

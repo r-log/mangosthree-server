@@ -30,7 +30,7 @@
 /// needs a map, a group and a priest in the world: scenario 1231 records it, with a pet that holds and receives the
 /// aura and the glyph's first heal.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/PrayerOfMending.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

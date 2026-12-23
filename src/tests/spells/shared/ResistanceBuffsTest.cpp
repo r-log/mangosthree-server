@@ -33,8 +33,8 @@
 /// the no-stack rule that reads it, and
 /// Spells::IsRaidStatBuffAura against RaidBuffTable. Scenarios 2008 to 2011 record the rule in play.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/shared/ResistanceBuffs.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"

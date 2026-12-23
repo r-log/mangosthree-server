@@ -27,8 +27,8 @@
 /// replaces the pages and cuts a circular chain; a failed query, an empty table and a table that
 /// changed during the read each keep the pages already loaded and answer how the read ended.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "persistence/TableRead.h"

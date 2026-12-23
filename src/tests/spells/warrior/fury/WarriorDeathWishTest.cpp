@@ -30,8 +30,8 @@
 /// before the real apply. Scenario 1922 records the cast's cost, duration, amounts and cooldown; scenarios 1921 and
 /// 1923 record the end of the buff and the refusal.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/DeathWish.h"
 #include "spells/classes/warrior/fury/Enrage.h"

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate src/tests/BigIntVectors.h: big-integer test vectors computed by Python.
+"""Generate src/tests/support/BigIntVectors.h: big-integer test vectors computed by Python.
 
 Python's integers are the second, independent reference for the in-house BigInt and
 Montgomery code (the first is what the old wrappers produced before the switch, in
 CryptoGoldenVectors.h; the third, on Linux, is s2n-bignum). Seeded, so the table is
-reproducible: python3 src/tests/tools/gen_bigint_vectors.py > src/tests/BigIntVectors.h
+reproducible: python3 src/tests/tools/gen_bigint_vectors.py > src/tests/support/BigIntVectors.h
 """
 import random
 

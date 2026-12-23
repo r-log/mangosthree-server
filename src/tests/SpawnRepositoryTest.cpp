@@ -27,8 +27,8 @@
 /// CharacterDatabase, backed by fakes: every write queued in order, the INSERTs' values written as
 /// the stream prints them.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterTransaction.h"

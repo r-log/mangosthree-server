@@ -28,8 +28,8 @@
 /// would send them to MySQL after ExecuteQueuedForTest(); a bid's write joins the transaction the
 /// auction code opens around it.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterTransaction.h"

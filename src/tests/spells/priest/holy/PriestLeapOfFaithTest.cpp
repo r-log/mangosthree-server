@@ -29,7 +29,7 @@
 /// map, template or AI). Also the speed the spell tables give its jump (Spells::JumpSpeed,
 /// spells/data/tables/MovementTables.cpp). Scenario 1211 records the pull in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/LeapOfFaith.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

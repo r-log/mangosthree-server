@@ -28,7 +28,7 @@
 /// the armor that is left of a victim's after it. Scenario 1846 records the engine's use of them on a Camel and on a
 /// player.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/ArmorReduction.h"
 
 TEST(WarriorArmorBypass_ThePercentIsTheSumHeldToAHundred)

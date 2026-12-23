@@ -32,8 +32,8 @@
 /// stacks read from the victim's holders are scenarios 2025 and 2026's; what the cast-end row gives (the mana, the
 /// Replenishment, the speed) is 2068 to 2070's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/Judgement.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"

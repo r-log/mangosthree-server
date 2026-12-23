@@ -30,8 +30,8 @@
 /// effect alone; and the rage Execute keeps, 50 for rank 1 and 100 for rank 2. Scenario 1902 records the proc from an
 /// ability and from a Bladestorm tick, each with a forced land, and Execute's rage.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "spells/classes/warrior/arms/ColossusSmash.h"

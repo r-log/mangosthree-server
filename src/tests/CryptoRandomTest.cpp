@@ -7,7 +7,7 @@
  * redirected to a throwing handler for the duration of each such case.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Crypto/Fatal.h"
 #include "Crypto/SystemRandom.h"

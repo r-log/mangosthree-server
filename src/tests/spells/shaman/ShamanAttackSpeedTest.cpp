@@ -32,7 +32,7 @@
 /// CreateAura and its modifier applied and removed by the call the game makes for an aura. Scenarios 1610 and 1611
 /// record the totem's haste on a player and Earth Shock's slow on a creature.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/stores/ServerSpellStore.h"

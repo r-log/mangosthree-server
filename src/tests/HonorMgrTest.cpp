@@ -47,7 +47,7 @@
 /// recorded as it goes on the wire: opcode, then the bytes
 /// (uint32 honor, the victim's guid as 8 raw bytes, uint32 rank; little-endian).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/player/pvp/HonorMgr.h"
 #include "entities/object/UpdateFields.h"
 #include "Common/TimeConstants.h"

@@ -28,8 +28,8 @@
 /// that the row sets the first effect's value from the caster's attack power and leaves the other effects alone.
 /// Scenario 1831 records the damage of a cast Cleave on each of its targets, with and without Glyph of Cleaving.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Cleave.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -26,8 +26,8 @@
 /// The world data repositories on the global WorldDatabase backed by fakes: every startup load runs
 /// on the calling thread, in call order, with the SQL text the loaders sent.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/world/DisableDataRepository.h"

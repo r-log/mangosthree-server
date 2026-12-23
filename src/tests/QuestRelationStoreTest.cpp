@@ -27,7 +27,7 @@
 /// entry, the enders of each quest, a game object that starts or ends a quest, and the game objects
 /// that activate for quests.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/QuestRelationStore.h"
 
 namespace

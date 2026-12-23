@@ -27,7 +27,7 @@
 /// place, a range erased while the entries outside it stay, negative entries, and the loaded counts
 /// by the lowest entry of a range.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/MangosStringStore.h"
 
 TEST(MangosStringStore_AnEntryWithNoStringAnswersNull)

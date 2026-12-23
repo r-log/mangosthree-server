@@ -24,7 +24,7 @@
  */
 
 #include <algorithm>
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Auth/ARC4.h"
 #include "Auth/BigNumber.h"

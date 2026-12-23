@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's unstable affliction (affliction/UnstableAffliction.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"

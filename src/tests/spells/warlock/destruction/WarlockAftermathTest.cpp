@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's aftermath (destruction/Aftermath.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/classes/warlock/destruction/Aftermath.h"

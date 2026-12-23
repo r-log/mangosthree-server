@@ -33,7 +33,7 @@
 /// run; no other test reads them. The units are bare creatures (update fields allocated; no map, template or AI)
 /// placed in map 0's world frame, and a bare pet.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/fire/Orb.h"
 #include "spells/classes/mage/fire/FireShared.h"

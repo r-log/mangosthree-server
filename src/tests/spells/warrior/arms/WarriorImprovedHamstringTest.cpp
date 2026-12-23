@@ -30,8 +30,8 @@
 /// each rank and its leaving the other effects alone. The root's own cast needs a live world (the test's spell store
 /// holds no 23694): scenario 1878 records the root against the stepped clock.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/ImprovedHamstring.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

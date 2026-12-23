@@ -26,7 +26,7 @@
 /// The racial models, added and looked up with no database: a native model's entries in the order
 /// added, a model with none, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/CreatureModelRaceStore.h"
 
 namespace

@@ -37,7 +37,7 @@
 /// they are not run here. The static_asserts pin Unit's declarations through the player probe,
 /// Creature's through the creature probe, and that a call through a Unit does not compile.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

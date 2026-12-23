@@ -27,7 +27,7 @@
 // back, judged by the bytes. The two lines below are real 15595-shaped
 // packets the P0-B peer sent (a start-forward and a heartbeat), recorded by the
 // server's capture; the third is a server speed set built by the P1-A engine.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Replay.hpp"
 #include "Opcodes.h"

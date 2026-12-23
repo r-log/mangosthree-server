@@ -27,7 +27,7 @@
 /// mappings, the server-only fields left as the database row set them, and the items an override in
 /// `hotfix_data` keeps on their row.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/world/ItemPrototypeClientRecords.h"
 #include "data/world/ItemPrototype.h"
 #include "data/dbc/DB2Structure.h"

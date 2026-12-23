@@ -32,8 +32,8 @@
 /// ids. The Vengeance the share gives, the redirect that is no longer cast and the Taunt reset (the category of 355, 82 in the client data) need a live world: scenario 1975
 /// records them.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Vigilance.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

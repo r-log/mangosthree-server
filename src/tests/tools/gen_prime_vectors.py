@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate src/tests/PrimeVectors.h: primality verdicts computed by Python.
+"""Generate src/tests/support/PrimeVectors.h: primality verdicts computed by Python.
 
 Python has no primality test in its standard library, so the reference is a
 Miller-Rabin with 40 fixed bases written here (a composite that survives 40 bases
 is astronomically unlikely, and for the numbers below 3.3e24 the first 12 prime
 bases are a deterministic test). Seeded, so the table is reproducible:
-python3 src/tests/tools/gen_prime_vectors.py > src/tests/PrimeVectors.h
+python3 src/tests/tools/gen_prime_vectors.py > src/tests/support/PrimeVectors.h
 """
 import random
 

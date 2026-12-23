@@ -32,7 +32,7 @@
 /// through their constructor with no aura and put in a bare creature's holder map. Scenario 1229 records the Words in
 /// play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/HolyWord.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckCastHook.h"

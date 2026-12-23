@@ -26,7 +26,7 @@
 /// How long a creature corpse stays as its loot is taken: a corpse with loot keeps its delay, an
 /// emptied one keeps at most 120 s, one that can still be skinned gets its delay again from the
 /// looting, a skinned one goes at once, and the respawn time never moves.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/corpse/CorpseDecay.h"
 #include "entities/creature/Creature.h"
 

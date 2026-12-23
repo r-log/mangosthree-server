@@ -29,8 +29,8 @@
 /// each member gains, his own share of his own maximum health, truncated; and the two spells. Scenario 1859 records the
 /// buff on three group members of different maximum health and its end.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/RallyingCry.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

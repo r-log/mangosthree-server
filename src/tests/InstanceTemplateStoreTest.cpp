@@ -27,7 +27,7 @@
 /// one (every field), a second template for the same map, the highest map, an edited parent, an
 /// erased map, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/InstanceTemplateStore.h"
 
 static InstanceTemplate MakeInstance(uint32 map, uint32 parent, uint32 levelMin, uint32 levelMax)

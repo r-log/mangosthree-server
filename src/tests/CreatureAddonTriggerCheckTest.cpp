@@ -27,8 +27,8 @@
 /// spell no store holds is reported once per aura and trigger, whichever addon tables name it, and
 /// the aura is still kept; an aura whose trigger spell exists is not reported.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"

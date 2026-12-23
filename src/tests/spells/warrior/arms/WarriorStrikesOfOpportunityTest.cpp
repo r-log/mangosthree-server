@@ -30,8 +30,8 @@
 /// the hundredth (22.66 at 10.3 points, not 22). Scenario 1893 records Opportunity Strike after a white swing and after
 /// the melee abilities, with a forced roll armed for each.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/StrikesOfOpportunity.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

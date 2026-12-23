@@ -28,7 +28,7 @@
 // formula (MoveSpline.cpp:137), the three leaps decoded out of mvcapture.log
 // (peer/live-test-decode-2026-09-22.md section 2) and spell 6544's SpellEffect.dbc row.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "movement/JumpArc.h"
 
 #include <cmath>

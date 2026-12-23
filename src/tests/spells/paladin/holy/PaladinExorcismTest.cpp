@@ -29,8 +29,8 @@
 /// resisted parts, over the three ticks); the types the crit is certain against; and what each body does on a bare
 /// caster. The hit's damage, the crit and the three ticks in play are scenario 2050's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/Exorcism.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

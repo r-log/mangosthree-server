@@ -28,7 +28,7 @@
 /// starting; what these cases pin is the part a writer can get wrong -- the three states a
 /// row can be in, and each setter doing to the cache what its statement does to the table.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "maps/InstanceDataCache.h"
 
 #include <string>

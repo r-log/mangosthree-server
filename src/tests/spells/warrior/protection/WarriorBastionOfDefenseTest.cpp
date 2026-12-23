@@ -28,8 +28,8 @@
 /// Enraged Regeneration (55694) and let through with Continue otherwise, whatever the event. Scenario 1963 records the
 /// enrage after a dodge, with and without Enraged Regeneration, and the critical hit chance the passive takes off.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/BastionOfDefense.h"
 #include "spells/classes/warrior/fury/EnragedRegeneration.h"

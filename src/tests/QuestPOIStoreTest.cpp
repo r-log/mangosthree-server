@@ -27,7 +27,7 @@
 /// quest with one (its fields), two POIs for one quest in the order added, a point pushed through
 /// Edit, Edit on a quest with no POI, two quests side by side, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/QuestPOIStore.h"
 
 TEST(QuestPOIStore_QuestWithNoPoiAnswersNull)

@@ -30,7 +30,7 @@
 /// either way (Spell::finish), and the row reads no hit. Scenario 1724 records the buff, the heals it raises and the
 /// rain it carries in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/FocusedInsight.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

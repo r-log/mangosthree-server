@@ -28,8 +28,8 @@
 /// row answers an empty table or an unreadable one. ObjectMgr::LoadCreatureAddons fills both stores
 /// and runs its checks; with no DBC loaded here, every mount, emote and aura spell is unknown.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "persistence/world/creatures/CreatureAddonRepository.h"

@@ -36,7 +36,7 @@
 /// declaration through the probe and Player's own declaration with Unit's exact signature, that a
 /// call through a Unit does not compile, and that a call through a Player compiles.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

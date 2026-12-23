@@ -31,8 +31,8 @@
 /// its own test file (WarlockScriptsTest is the folder's; a PR adds Warlock<Mechanic>Test.cpp, which src/tests'
 /// CMakeLists.txt finds by its name) tests its bodies.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warlock/Warlock.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

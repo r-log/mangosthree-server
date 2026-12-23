@@ -30,7 +30,7 @@
 /// locked school. Scenario 1304 records a locked and an unlocked cast through the creature's AI in play, and
 /// SpellMgrTablesTest holds the positivity of target type 25's spells.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "ai/CreatureAI.h"
 #include "data/stores/ServerSpellStore.h"
 #include "entities/creature/Creature.h"

@@ -27,7 +27,7 @@
 /// leaves that read the glyph; and what the rows do for a shaman with and without the glyph and for a heal. Scenario 1683 records
 /// the knock-back, the slow and the mana of Thunderstorm with and without the glyph in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/Thunderstorm.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/PreHitHook.h"

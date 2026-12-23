@@ -29,7 +29,7 @@
 /// script made, and the script manager starts, frees and reports the installed library and finds none
 /// when none is installed.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/hooks/ScriptHooks.h"
 #include "entities/creature/Creature.h"
 #include "ai/CreatureAISelector.h"

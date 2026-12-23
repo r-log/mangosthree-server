@@ -32,8 +32,8 @@
 /// and 15 percent, read from the rank's holder), the aura on the caster after each of the seven attacks, the spend by
 /// each spender and the aura beside an aura of its icon are scenario 2083's: a cast needs a map.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/HammerOfWrath.h"
 #include "spells/classes/paladin/retribution/Inquisition.h"
 #include "spells/paladin/PaladinTestHelpers.h"

@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's searing pain (destruction/SearingPain.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -26,7 +26,7 @@
 /// The spell click spells, added and looked up with no database: a creature's spells in the order
 /// added, a creature with none, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/SpellClickStore.h"
 
 namespace

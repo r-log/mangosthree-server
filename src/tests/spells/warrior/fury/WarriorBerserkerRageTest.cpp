@@ -29,8 +29,8 @@
 /// do that right now", only while he holds Enraged Regeneration (55694); and the ids it names. Scenario 1854 records
 /// the glyph's 5 rage with it and none without; scenario 1923 records the refusal.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/BerserkerRage.h"
 #include "spells/classes/warrior/fury/EnragedRegeneration.h"

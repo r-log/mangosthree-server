@@ -28,7 +28,7 @@
 /// effects and for a hit that carries no damage. A proc that casts needs a live unit and the spell store, which a bare
 /// creature has not: scenario 1734 records the energize of 40 percent of a Lightning Bolt's damage.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/TelluricCurrents.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
@@ -37,7 +37,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <utility>

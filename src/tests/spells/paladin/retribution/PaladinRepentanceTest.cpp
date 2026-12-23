@@ -30,8 +30,8 @@
 /// true (the row only narrows the engine's proc). The disease is a spell of the test's stores, whose categories row
 /// names the dispel type. The stun in play, a Censure tick on it and the 6 s on a player are scenario 2091's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/classes/paladin/retribution/Repentance.h"
 #include "spells/data/SpellMgr.h"

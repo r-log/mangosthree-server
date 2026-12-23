@@ -30,8 +30,8 @@
 /// as a cast reckons it) needs the spell's records: scenario 1961 records the damage at two attack powers, the stun
 /// and the cooldown.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/ConcussionBlow.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

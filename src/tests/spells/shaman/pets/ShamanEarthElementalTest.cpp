@@ -30,7 +30,7 @@
 /// world (a Pet, its owner, a map): scenario 1631 records the summon, the numbers read back from the guardian, Angered
 /// Earth at its first attack and the Camel's victim the elemental.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "ai/CreatureAI.h"
 #include "spells/classes/shaman/enhancement/SummonEarthElemental.h"
 #include "spells/classes/shaman/pets/EarthElemental.h"

@@ -26,7 +26,7 @@
 /// The item required targets, added and looked up with no database: an item's targets in the order
 /// added, an item with none, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/ItemRequiredTargetStore.h"
 
 TEST(ItemRequiredTargetStore_AnItemHoldsItsTargetsInTheOrderAdded)

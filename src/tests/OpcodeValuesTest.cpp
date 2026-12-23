@@ -32,7 +32,7 @@
 // direction-keyed 4.3.4 table. See src/tests/opcode_denylist.txt for the
 // parallel list of names still carrying a wrong value by the same method.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Opcodes.h"
 

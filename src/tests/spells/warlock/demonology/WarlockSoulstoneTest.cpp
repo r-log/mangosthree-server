@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's soulstone (demonology/Soulstone.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

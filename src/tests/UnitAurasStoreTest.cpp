@@ -37,7 +37,7 @@
 /// live world: insertion order inside one spell id, the erasure-safe update walk and its
 /// rule, and the deferred-deletion lists' order and emptiness.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 

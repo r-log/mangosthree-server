@@ -32,7 +32,7 @@
 /// outcome tells from: the cases that reach it are the ones the base-point leaves are tested through. The scripts run
 /// on bare Creatures (update fields allocated; no world, map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/ItemSpells.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

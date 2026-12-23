@@ -35,8 +35,8 @@
 /// CharacterDatabase backed by D7a's fakes, issues no statement on either connection. Before
 /// this PR every one of them was a blocking PQuery and the fake would have recorded it.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "entities/creature/Pet.h"

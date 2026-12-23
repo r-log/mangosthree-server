@@ -28,7 +28,7 @@
 /// both SetEncryptionKey calls, all over sizeof(m_sessionKey)). A key whose top byte is zero, about
 /// 1 in 256, has 39 significant bytes and is still hashed with its zero top byte.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "ClientConnection.h"
 #include "IClientLink.h"

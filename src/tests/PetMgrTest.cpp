@@ -37,7 +37,7 @@
 /// Values are chosen so that no two outputs can be confused: the pet numbers 4242, 7 and 99 are
 /// distinct from each other, from the stable-slot values and from the save modes (0 and 100).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/player/pets/PetMgr.h"
 #include "data/dbc/SharedDefines.h"
 

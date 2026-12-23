@@ -33,8 +33,8 @@
 /// exception for the buff, which shares its icon with 144 other client spells. Scenarios 1950 to 1955 record the rule
 /// in play.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/shared/Shared.h"
 #include "spells/classes/shared/Vengeance.h"
 #include "spells/data/SpellMgr.h"

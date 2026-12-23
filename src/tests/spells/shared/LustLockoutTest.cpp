@@ -32,7 +32,7 @@
 /// unit, a bare Creature (update fields allocated; no map, template or AI), sees the store refuse it; scenario 1123
 /// records the cast. A holder put in the creature's holder map stands for an aura it holds.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shared/LustLockout.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

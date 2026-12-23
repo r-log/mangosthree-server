@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's fel armor (demonology/FelArmor.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CheckProcHook.h"

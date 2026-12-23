@@ -27,7 +27,7 @@
 /// too with Chain Heal's row of ChainHeal.cpp, the multiplier by rank and shield, and what the rows leave alone.
 /// Scenario 1721 records each heal on a shielded and an unshielded friend.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/NaturesBlessing.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

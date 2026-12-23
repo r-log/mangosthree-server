@@ -26,8 +26,8 @@
 /// The login holder's reads: every column of a canned slot lands in its member, typed as the
 /// loader read it, and an empty slot reads as none.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/characters/talents/GlyphRepository.h"

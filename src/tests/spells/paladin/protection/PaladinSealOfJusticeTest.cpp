@@ -30,7 +30,7 @@
 /// value.
 /// The strike's casts and its damage in play are scenario 2018's.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/protection/SealOfJustice.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"

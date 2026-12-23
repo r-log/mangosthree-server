@@ -27,7 +27,7 @@
 // tables and the pure selection model. Nothing here touches a unit, a driver
 // or a map; the model only decides.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Arbiter.h"
 #include <string>
 

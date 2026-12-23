@@ -35,7 +35,7 @@
 /// Pyroblast and Living Bomb 3000 over 12000, Combustion 1000 over 10000, Frostfire Bolt 3000 over 9000, Mind Flay
 /// 3000, Arcane Missiles 2250, Rejuvenation 3000 over 12000, Wild Growth 1000 over 7000.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "spells/PeriodicTiming.h"
 

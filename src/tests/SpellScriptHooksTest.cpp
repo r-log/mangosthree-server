@@ -52,8 +52,8 @@
 /// through their constructor with no aura, their mechanic the spell's own (a SpellCategories row), held in a bare
 /// creature's holder map; each holder the effect takes leaves through UnitAuras::RemoveSpellAuraHolder.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/handlers/SpellHandlerSite.h"
 #include "spells/SpellScriptHooks.h"
 #include "spells/PeriodicTiming.h"

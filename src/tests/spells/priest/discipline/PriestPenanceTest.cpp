@@ -30,7 +30,7 @@
 /// its landing, need a map: scenario 1206 records both in play. The script runs on bare Creatures (update fields
 /// allocated; no world, map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Penance.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

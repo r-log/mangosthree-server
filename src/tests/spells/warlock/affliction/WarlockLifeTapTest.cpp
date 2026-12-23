@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's life tap (affliction/LifeTap.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/PeriodicTickHook.h"

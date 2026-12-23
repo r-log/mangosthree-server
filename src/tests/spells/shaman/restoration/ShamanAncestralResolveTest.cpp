@@ -28,14 +28,14 @@
 /// bounds), and what the row does with a blow while the shaman casts nothing: the row always answers Return, so the
 /// engine never spends the shield, and it leaves the blow whole. Scenario 1725 records the cut while he casts.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/AncestralResolve.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <cstdint>

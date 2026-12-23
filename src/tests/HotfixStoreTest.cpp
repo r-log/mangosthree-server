@@ -25,7 +25,7 @@
 
 /// The hotfixes, added and read with no database: the rows in the order added, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/HotfixStore.h"
 
 namespace

@@ -33,7 +33,7 @@
 /// nothing equipped answers NULL for every weapon and slot. The static_asserts pin Unit's
 /// declarations and that Player declares its own with Unit's exact signatures.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

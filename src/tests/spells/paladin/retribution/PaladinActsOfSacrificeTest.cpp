@@ -29,8 +29,8 @@
 /// stun or a daze none); and the row's refusals that touch nothing: a Cleanse at a friend, and one by a paladin
 /// without the talent. The removal of a root and a snare in play is scenario 2092's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/ActsOfSacrifice.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"

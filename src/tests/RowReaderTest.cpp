@@ -26,8 +26,8 @@
 /// ReadRows and ReadRow over a canned result: no result reads as none, rows are read in order, and
 /// ReadRow reads the first row only.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "persistence/RowReader.h"
 
 #include <optional>

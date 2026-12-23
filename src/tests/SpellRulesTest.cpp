@@ -30,7 +30,7 @@
 /// SPELL_ATTR_RANGED (0x2) or SPELL_ATTR_ABILITY (0x10). Frostbolt (116) has category 133, damage class magic and a
 /// start recovery time of 1500; Early Frost's two ranks take 300 and 600 off it, and their lockouts give them back.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "spells/pipeline/SpellRules.h"
 

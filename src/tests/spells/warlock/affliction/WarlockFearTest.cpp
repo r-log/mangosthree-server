@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's fear (affliction/Fear.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/affliction/Fear.h"
 #include "spells/classes/warlock/demonology/Banish.h"
 #include "spells/classes/warlock/demonology/DemonSoul.h"

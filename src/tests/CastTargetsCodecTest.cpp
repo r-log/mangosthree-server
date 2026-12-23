@@ -27,7 +27,7 @@
 /// shortcut, the locations and their transport offsets, the string, and the throw for a location
 /// off every map.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ByteBuffer.h"
 #include "entities/creature/Creature.h"
 #include "Utilities/ObjectGuid.h"

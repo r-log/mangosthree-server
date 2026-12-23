@@ -23,10 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "ConnectTo.h"
-#include "RsaTestKey.h"
+#include "support/RsaTestKey.h"
 
 #include <algorithm>
 #include <cstdio>

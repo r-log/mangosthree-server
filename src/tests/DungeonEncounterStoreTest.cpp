@@ -26,7 +26,7 @@
 /// The instance encounters, added and looked up with no database: a credit entry's encounters in the
 /// order added, an entry with none, the count, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/DungeonEncounterStore.h"
 
 TEST(DungeonEncounterStore_ACreditEntryHoldsItsEncountersInTheOrderAdded)

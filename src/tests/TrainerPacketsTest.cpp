@@ -25,7 +25,7 @@
 
 /// A trainer list spell holds every field the 15595 client reads, in its order, and nothing after them.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "WorldPacket.h"
 #include "data/records/CreatureRecords.h"
 #include "session/packets/entities/TrainerPackets.h"

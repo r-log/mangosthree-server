@@ -26,7 +26,7 @@
 #ifndef MANGOS_TESTS_SPELLS_WARLOCK_WARLOCKTESTHELPERS_H
 #define MANGOS_TESTS_SPELLS_WARLOCK_WARLOCKTESTHELPERS_H
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DamageDoneHook.h"

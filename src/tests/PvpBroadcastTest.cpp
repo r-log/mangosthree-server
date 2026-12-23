@@ -27,7 +27,7 @@
 /// world installs, once per call, the defense message with its zone and text, and the battleground
 /// announcement with its text and every argument as given.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "pvp/outdoor/OutdoorPvPMgr.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 

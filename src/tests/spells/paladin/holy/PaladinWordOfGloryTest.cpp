@@ -34,8 +34,8 @@
 /// takes Divine Purpose off the caster; a cast in play is scenario 2083's. Selfless Healer's done and after-cast rows
 /// are tested in PaladinSelflessHealerTest.cpp.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

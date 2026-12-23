@@ -27,7 +27,7 @@
 /// spell's targets in the order added read through the iterator's `->` (every field and the effect
 /// mask), an erased spell losing every target, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/SpellScriptTargetStore.h"
 
 static SpellTargetEntry MakeTarget(uint32 spell, uint32 type, uint32 target, uint32 inverseEffectMask)

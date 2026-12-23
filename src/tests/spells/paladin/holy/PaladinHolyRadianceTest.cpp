@@ -30,8 +30,8 @@
 /// and what the tick row does for an effect that is none of its and for an aura with no paladin. The heals and the
 /// pulses in play, with three and with eight allies, are scenario 2041's (a unit test builds no map for a sight line).
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/HolyRadiance.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AuraHandle.h"

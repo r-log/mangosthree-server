@@ -28,7 +28,7 @@
 /// world, map, template or AI), which has no owner and so no talent. Scenario 1692 records the aura on the shaman and his
 /// friend under each fire totem, with and without the talent.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/TotemicWrath.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/CheckCastHook.h"

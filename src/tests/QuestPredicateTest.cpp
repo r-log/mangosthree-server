@@ -42,7 +42,7 @@
 /// exclusive groups are a local multimap. The MANGOS_ASSERT on a group with no members (a
 /// data error the loader rules out) is fatal and is not driven here.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "persistence/world/quests/QuestDataRepository.h"

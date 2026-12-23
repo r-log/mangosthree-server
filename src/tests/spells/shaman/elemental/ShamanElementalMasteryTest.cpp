@@ -29,7 +29,7 @@
 /// (the decided path would drop the cast-end event where the charge falls). Scenario 1691 records a shock keeping the
 /// charge and a Lightning Bolt spending it.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/ElementalMastery.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

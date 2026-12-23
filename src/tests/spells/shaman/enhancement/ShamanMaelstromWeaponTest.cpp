@@ -28,7 +28,7 @@
 /// would admit) and leaves to the engine (a white swing, the four hits, any other spell); what the row answers in a
 /// context; and the swing leaf both ways. Scenario 1709 counts the procs and reads the swing timer in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/MaelstromWeapon.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

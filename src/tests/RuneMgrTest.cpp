@@ -46,7 +46,7 @@
 /// -msse2 -mfpmath=sse, MangosPlatform.cmake), and on AArch64, where GCC may contract a*b+c into a
 /// fused multiply-add, none of these expressions has that shape.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/player/spells/RuneMgr.h"
 #include "data/dbc/SharedDefines.h"
 #include "WorldPacket.h"

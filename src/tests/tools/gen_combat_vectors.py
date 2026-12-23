@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gen_combat_vectors.py [output-path]
 
-Generate src/tests/CombatGoldenVectors.h: golden vectors for the nine combat leaves
+Generate src/tests/support/CombatGoldenVectors.h: golden vectors for the nine combat leaves
 that decoupling D5b moves out of Unit/Player into src/game/combat/, and for the nine
 pure sub-blocks INSIDE the orchestration functions that D5c moves next to them.
 

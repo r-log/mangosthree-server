@@ -26,7 +26,7 @@
 /// The bytes of the battleground countdown, of a played sound and of a herald's yell, as the session's builders
 /// write them.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "WorldPacket.h"
 #include "session/packets/maps/SoundPacket.h"
 #include "session/packets/pvp/BattleGroundPackets.h"

@@ -32,14 +32,14 @@
 /// ranks and the shield are rows of the test's own, put into the spell store by the test that reads them and taken out
 /// again, and their holders are made through their constructor. Scenario 1213 records the reflect in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/ReflectiveShield.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/priest/PriestTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>

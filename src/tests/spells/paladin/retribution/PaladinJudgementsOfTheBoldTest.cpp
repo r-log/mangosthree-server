@@ -29,8 +29,8 @@
 /// own; and the cast-end body, which casts nothing for a paladin who holds no talent. The holder, its ten ticks and the
 /// refresh that keeps the tick phase are scenario 2068's: a cast needs a map.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/JudgementsOfTheBold.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

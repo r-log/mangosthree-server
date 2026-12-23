@@ -27,7 +27,7 @@
 /// prevention type is silence or it holds attribute Ex7 0x2000, and no interrupt flag of the spell is read. Scenario 1672
 /// runs Wind Shear at creature casts.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/dbc/SharedDefines.h"
 #include "spells/data/tables/CastRuleTables.h"
 

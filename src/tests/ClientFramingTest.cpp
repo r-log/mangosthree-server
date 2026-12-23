@@ -38,7 +38,7 @@
 // loadtest. A drift in either direction fails here instead of at the far end of
 // a handshake.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Framing.hpp"
 #include "PacketCodec.h"

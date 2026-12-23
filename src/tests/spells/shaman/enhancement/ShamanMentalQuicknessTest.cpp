@@ -27,7 +27,7 @@
 /// is the aura's percent of his attack power, not his attack power with the percent added to it. Scenario 1703 runs it on
 /// a staged shaman.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/SpellPowerFromAp.h"
 
 TEST(ShamanMentalQuickness_TheSpellPowerIsThePercentOfTheAttackPower)

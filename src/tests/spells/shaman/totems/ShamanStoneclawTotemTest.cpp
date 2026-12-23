@@ -28,7 +28,7 @@
 /// world, map, template or AI), which has no owner to shield. Scenario 1615 records the shield on the other three totems
 /// and on the shaman, with and without the glyph.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/StoneclawTotem.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

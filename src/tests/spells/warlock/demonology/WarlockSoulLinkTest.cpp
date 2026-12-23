@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's soul link (demonology/SoulLink.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"

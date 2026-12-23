@@ -31,7 +31,7 @@
 /// of Healing takes (SelectTargetsContext::RaidOrPartyByHealthWithPets). The heal on a live raid, the 40 yards and the
 /// mastery are recorded by scenario 1728; the pet by the capture's fact the file's header names.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/AncestralAwakening.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
@@ -43,7 +43,7 @@
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <cstdint>

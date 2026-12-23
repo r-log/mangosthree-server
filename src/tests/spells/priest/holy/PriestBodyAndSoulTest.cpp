@@ -33,7 +33,7 @@
 /// taken out of it again. The holders are made through their constructor with no aura and put in a bare creature's
 /// holder map. Scenario 1226 records the speed and the poison in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/BodyAndSoul.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"

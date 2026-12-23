@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's mana feed (demonology/ManaFeed.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

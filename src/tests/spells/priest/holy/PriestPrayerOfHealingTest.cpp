@@ -28,7 +28,7 @@
 /// the spell spreads over its two ticks) and the event it refuses (no unit healed). The cast needs a map: its landing
 /// is a scenario's. The scripts run on bare Creatures (update fields allocated; no world, map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/PrayerOfHealing.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

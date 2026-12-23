@@ -28,7 +28,7 @@
 /// heal's landing at the cast's own targets (23455) needs a map: scenario 1522 records it in play. The script runs on a
 /// bare Creature (update fields allocated; no world, map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/HolyNova.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

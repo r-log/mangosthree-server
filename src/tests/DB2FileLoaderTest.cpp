@@ -26,7 +26,7 @@
 /// DB2 files written to a temporary folder and read back: a file without an id index, a file with one (the
 /// layout of Item-sparse.db2), and a file whose id range is reversed.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "DataStores/DB2Store.h"
 
 #include <chrono>

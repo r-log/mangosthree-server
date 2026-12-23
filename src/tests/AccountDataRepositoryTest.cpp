@@ -28,8 +28,8 @@
 /// and INSERT as one transaction, with their values substituted as the server would send them to
 /// MySQL.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/account/AccountDataRepository.h"

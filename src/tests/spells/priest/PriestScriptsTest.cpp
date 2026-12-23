@@ -31,8 +31,8 @@
 /// its own test file (PriestScriptsTest is the folder's; a PR adds Priest<Mechanic>Test.cpp, which src/tests'
 /// CMakeLists.txt finds by its name) tests its bodies.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/priest/Priest.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

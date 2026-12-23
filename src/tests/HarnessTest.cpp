@@ -4,7 +4,7 @@
 // achievement closure's table of modelled criteria types; and the list of scenario files the
 // runner registers, against the files of src/game/Harness.
 // Nothing here touches a map.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Harness/Harness.h"
 #include "Harness/Timeline.h"
 #include "Harness/Ownership.h"

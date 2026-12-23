@@ -28,8 +28,8 @@
 /// the writes the group issues one at a time, and the disband as one of its own. What reaches the
 /// asynchronous connection after ExecuteQueuedForTest() is what the server would send to MySQL.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterTransaction.h"

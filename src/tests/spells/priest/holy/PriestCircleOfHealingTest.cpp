@@ -33,7 +33,7 @@
 /// into the spell store with its effect 0, a dummy aura, and taken out again. Scenario 1227 records the heal's units in
 /// play, a group's members and a member's pet among them.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/CircleOfHealing.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

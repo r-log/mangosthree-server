@@ -29,7 +29,7 @@
 /// (another effect, no unit hit, no plague of the priest's on it). The scripts run on bare Creatures (update fields
 /// allocated; no map, template or AI). The cast of the hit needs a map: scenario 1245 records it in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/ImprovedDevouringPlague.h"
 #include "spells/classes/priest/shadow/Shadowform.h"
 #include "spells/hooks/AuraApplyHook.h"

@@ -28,8 +28,8 @@
 /// (55694) and let through with Continue otherwise; and the ids they name. Scenario 1896 records the Enrage a Mortal
 /// Strike critical hit starts; scenario 1924 records the refusal while Enraged Regeneration heals him.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/WreckingCrew.h"
 #include "spells/classes/warrior/fury/EnragedRegeneration.h"

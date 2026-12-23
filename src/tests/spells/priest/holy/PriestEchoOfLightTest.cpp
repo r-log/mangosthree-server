@@ -31,7 +31,7 @@
 /// are rows of the test's own ids, their effects put beside them once; the mastery's aura (77485) is put into the
 /// spell store by the one test that reads it and taken out again. Scenario 1222 records the Echo in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/EchoOfLight.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

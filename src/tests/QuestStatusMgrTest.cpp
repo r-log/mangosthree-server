@@ -40,8 +40,8 @@
 /// nothing reaches a connection inside the tick, and what the delay thread would have sent to
 /// MySQL is the exact SQL asserted.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "data/world/QuestDef.h"

@@ -33,7 +33,7 @@
 /// spell it stands for; the grid search around the totem and the cast itself need a world: scenarios 1625 and 1626 record
 /// the preference, the combat rule and the range in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "ai/TotemAI.h"
 #include "spells/classes/shaman/totems/SearingTotem.h"

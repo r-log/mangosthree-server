@@ -29,8 +29,8 @@
 /// 31935, Templar's Verdict 85256). The unit tests' spell store holds none of the forms, so a row's cast lands nothing
 /// here; scenario 2061 reads the summons of each tree.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/protection/GuardianOfAncientKings.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/CheckCastHook.h"

@@ -25,7 +25,7 @@
 
 // The kernel's native behaviours (P5-B family 1): pure, driven with scripted Sights.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "BehaviourModel.h"
 #include "SimpleMoves.h"
 #include "DefaultMoves.h"

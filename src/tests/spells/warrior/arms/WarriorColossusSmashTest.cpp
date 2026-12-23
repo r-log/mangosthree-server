@@ -27,8 +27,8 @@
 /// the game's table too, and the ids it names (Glyph of Colossus Smash 89003, Sunder Armor 58567). Scenario 1846 records
 /// the armor Smash takes off and the glyph's stack.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/ColossusSmash.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

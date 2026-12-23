@@ -34,7 +34,7 @@
 /// which references a call compiles through; Player.h marks it `override final`, so a Player
 /// answers with its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/player/social/ReputationMgr.h"

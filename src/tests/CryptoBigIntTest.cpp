@@ -9,9 +9,9 @@
  * one or two too large, the add-back, a divisor whose top limb is small or all ones.
  */
 
-#include "TestHarness.h"
-#include "BigIntVectors.h"
-#include "CryptoGoldenVectors.h"
+#include "support/TestHarness.h"
+#include "support/BigIntVectors.h"
+#include "support/CryptoGoldenVectors.h"
 
 #include "Crypto/BigInt.h"
 #include "Crypto/Fatal.h"

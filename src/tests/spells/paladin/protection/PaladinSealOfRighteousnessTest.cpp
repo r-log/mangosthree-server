@@ -30,7 +30,7 @@
 /// no victim.
 /// The strike's casts and its damage in play are scenario 2020's.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/protection/SealOfRighteousness.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"

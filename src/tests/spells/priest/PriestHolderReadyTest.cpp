@@ -32,7 +32,7 @@
 /// a test cannot make, so scenario 1233 (priest-holder-ready) is their proof: the GM aura command's holder, an area
 /// aura's holder on a member, a copy and the aura of a spell's own hit.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/stores/ServerSpellStore.h"
 #include "entities/creature/Creature.h"

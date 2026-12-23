@@ -32,7 +32,7 @@
 /// a Fear leaves need a world: scenarios 1355, 1356 and 1357 record them in play. The service that removes a caster's
 /// holder is tested in SpellScriptHooksTest.cpp.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/affliction/Fear.h"
 #include "spells/classes/warlock/destruction/Conflagrate.h"
 #include "spells/classes/warlock/destruction/Shadowflame.h"

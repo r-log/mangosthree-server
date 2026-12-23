@@ -27,7 +27,7 @@
 /// the knock-down's roll; and what the rows do for effects that are none of theirs, and for a caster with no area standing.
 /// Scenario 1661 records the shakes and their knock-downs in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/Earthquake.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DummyEffectHook.h"

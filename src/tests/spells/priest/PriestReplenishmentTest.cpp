@@ -27,7 +27,7 @@
 /// body calls, spells/handlers/AuraPeriodicHandlers.cpp): a percent of the maximum mana for each ten seconds of its
 /// period, rounded to the nearest whole mana.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/dbc/DBCStructure.h"
 
 /// The mana one tick of Replenishment gives, defined by the engine's periodic energize body

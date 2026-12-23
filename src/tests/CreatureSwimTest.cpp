@@ -26,7 +26,7 @@
 /// A creature's swim state is one fact: SetSwim writes the movement word and tells the kernel
 /// together, so a creature that spawns in water and later leaves it sends the stop-swim the
 /// client expects, and one that changes its entry in water sends the start-swim.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "State.h"
 

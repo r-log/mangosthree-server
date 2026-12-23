@@ -28,8 +28,8 @@
 /// sArenaTeamRegistry answers while the guard lives. The teams are loaded from rows, as the
 /// start-up load builds them.
 
-#include "TestHarness.h"
-#include "InstalledArenaTeamRegistry.h"
+#include "support/TestHarness.h"
+#include "support/InstalledArenaTeamRegistry.h"
 #include "social/ArenaTeam.h"
 #include "Utilities/ObjectGuid.h"
 #include "persistence/characters/social/ArenaTeamRepository.h"

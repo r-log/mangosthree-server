@@ -33,7 +33,7 @@
 /// before. Engineering's skill line and one of its rank spells are seeded with DBCStorage::SetEntry
 /// and AddSpellEffectEntry, as UnlearnSpecializationTest.cpp and DbScriptStoreTest.cpp do.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/dbc/DBCStores.h"
 #include "data/stores/ServerSpellStore.h"
 #include "data/stores/TrainerSpellStore.h"

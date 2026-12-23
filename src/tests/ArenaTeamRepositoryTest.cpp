@@ -28,8 +28,8 @@
 /// (create, disband, save) each queued as one item. What reaches the asynchronous connection
 /// after ExecuteQueuedForTest() is what the server would send to MySQL, a bound name substituted.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/social/ArenaTeamRepository.h"

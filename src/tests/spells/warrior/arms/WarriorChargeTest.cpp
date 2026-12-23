@@ -28,8 +28,8 @@
 /// the test's spell store, casts nothing (the unit's cast returns on the store miss before it touches a map); and the
 /// two spells it names. Scenario 1814 records the stun, the rage and the speed of a cast Charge.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/Charge.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

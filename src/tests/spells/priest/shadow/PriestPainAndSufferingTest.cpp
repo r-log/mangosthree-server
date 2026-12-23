@@ -30,7 +30,7 @@
 /// spell store for the one test that reads them and taken out again. The script runs on bare Creatures (update fields
 /// allocated; no world, map, template or AI). Scenario 1236 records the refresh in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/PainAndSuffering.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

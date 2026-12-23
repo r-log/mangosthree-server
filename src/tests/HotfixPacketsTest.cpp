@@ -26,7 +26,7 @@
 /// The bytes of the hotfix list sent at login and of the record reply for an entry the server has no
 /// record of, as the session's builders write them.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "WorldPacket.h"
 #include "session/packets/entities/HotfixPackets.h"
 

@@ -32,7 +32,7 @@
 /// ranks are spell rows of the test's own put into the spell store by the test that reads them and taken out again.
 /// The script runs on bare Creatures (update fields allocated; no world, map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/ImprovedMindBlast.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's demonic rebirth (demonology/DemonicRebirth.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CastStartHook.h"
@@ -37,7 +37,7 @@
 #include "data/stores/ServerSpellStore.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStructure.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellCooldownMgr.h"
 #include "ai/CreatureAI.h"

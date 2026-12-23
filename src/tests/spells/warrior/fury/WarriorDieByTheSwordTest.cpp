@@ -29,8 +29,8 @@
 /// event and a unit that holds either buff is refused. Scenario 1940 records the proc, the 120 second lock and both
 /// ranks' buffs.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/DieByTheSword.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's shadowburn (destruction/Shadowburn.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"

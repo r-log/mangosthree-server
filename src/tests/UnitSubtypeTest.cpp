@@ -34,7 +34,7 @@
 /// Unit's `{ return false; }`, and that is exactly what the dropped `GetTypeId() == TYPEID_UNIT`
 /// conjunct used to produce.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/Unit.h"
 

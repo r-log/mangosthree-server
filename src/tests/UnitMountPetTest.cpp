@@ -35,7 +35,7 @@
 /// the four public with Unit's exact signature, and which references a call compiles through;
 /// Player.h marks each `override`, so a Player answers with its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

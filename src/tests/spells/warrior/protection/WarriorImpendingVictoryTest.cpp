@@ -32,8 +32,8 @@
 /// Rush's third effect run on a bare unit with those auras held. Scenario 1972 judges the proc and the heal through
 /// the real casts.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/ImpendingVictory.h"
 #include "spells/classes/warrior/protection/Devastate.h"

@@ -26,8 +26,8 @@
 /// Tests of the mage's Conjure Refreshment, the script of spells/classes/mage/arcane/ConjureRefreshment.cpp:
 /// its leaf and its row at the hook it registers it on.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/ConjureRefreshment.h"
 #include "spells/mage/MageTestHelpers.h"

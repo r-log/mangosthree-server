@@ -30,8 +30,8 @@
 /// The unit tests' spell store holds none of the talent's spells, so a row's cast lands nothing here; scenario 2060
 /// reads the holders and Hammer of Wrath's cast.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "data/stores/ServerSpellStore.h"
 #include "spells/classes/paladin/retribution/AvengingWrath.h"

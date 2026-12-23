@@ -32,7 +32,7 @@
 /// spell store with its effect 1 holding the client's 30, and taken out again. Scenario 1230 records the Lightwell in
 /// play: its charges, the Renew it gives and the hits that cancel it.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/Lightwell.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

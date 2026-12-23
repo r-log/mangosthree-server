@@ -35,8 +35,8 @@
 /// socketless session (no map, no world). Each packet is read back field by field in the order its
 /// builder writes it, which is the order the 4.3.4 client reads it in.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Auth/BigNumber.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"

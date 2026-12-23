@@ -33,7 +33,7 @@
 /// the marker with only their id into the store, to make holders of them, and take them out again. Scenario 1241
 /// records the cast, the stacks, Dark Archangel and the exclusion in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Evangelism.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

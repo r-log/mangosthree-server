@@ -27,8 +27,8 @@
 /// order with their values substituted; the startup reads on the query connection and the direct
 /// writes on the async connection; the cleanup's select-then-delete driven by a canned answer.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterTransaction.h"

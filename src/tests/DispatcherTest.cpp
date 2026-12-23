@@ -28,7 +28,7 @@
 /// when the library serves it; and the bound names no script serves are listed in id order. The
 /// objects handed to the hooks are distinct addresses the hooks pass on and never read.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "dispatch/Dispatcher.h"
 #include "data/stores/ScriptNameStore.h"
 #include "data/dbc/DBCEnums.h"

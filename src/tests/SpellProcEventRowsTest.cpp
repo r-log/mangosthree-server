@@ -39,7 +39,7 @@
 /// built as SpellHitResultTest.cpp builds a row and seeded as SpellModMgrTest.cpp seeds class options; they are not
 /// put in the spell store. The class options ids below are used by no other test in this binary.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"

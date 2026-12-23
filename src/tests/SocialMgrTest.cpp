@@ -43,8 +43,8 @@
 /// The owner is low guid 42 everywhere, and every listed guid differs from it and from the flag
 /// values, so a swapped pair of arguments shows.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "Opcodes.h"

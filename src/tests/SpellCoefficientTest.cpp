@@ -38,7 +38,7 @@
 #include <cstring>
 #include <string>
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "DataStores/DBCFileLoader.h"
 #include "data/dbc/DBCfmt.h"

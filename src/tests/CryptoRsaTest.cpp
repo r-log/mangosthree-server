@@ -10,9 +10,9 @@
  * with n does not load.
  */
 
-#include "TestHarness.h"
-#include "CryptoGoldenVectors.h"
-#include "RsaTestKey.h"
+#include "support/TestHarness.h"
+#include "support/CryptoGoldenVectors.h"
+#include "support/RsaTestKey.h"
 
 #include "Crypto/BigInt.h"
 #include "Crypto/Hex.h"

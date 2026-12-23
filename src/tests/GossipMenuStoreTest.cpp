@@ -27,7 +27,7 @@
 /// options in the order added, a menu id with none, the menus walked in id order, and each part
 /// cleared on its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/GossipMenuStore.h"
 
 namespace

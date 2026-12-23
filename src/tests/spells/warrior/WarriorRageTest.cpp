@@ -26,7 +26,7 @@
 /// Tests of the rage a white swing pays (combat/Rage.h): the amount from the weapon's base attack time with and without
 /// Anger Management (aura 213, 25 percent), the off hand's half, the income rate; which outcomes and victim states pay.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/unit/Unit.h"
 #include "combat/Rage.h"
 #include "combat/DamageInfo.h"

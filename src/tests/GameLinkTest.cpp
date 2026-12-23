@@ -28,7 +28,7 @@
 /// Create()d, never added to a map, and must leave without reaching a singleton that needs
 /// a loaded world. Whatever it does reach is named in the PR: that reach is the next seam.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "Database/DatabaseEnv.h"   // WorldDatabase, CharacterDatabase, LoginDatabase (F13)
 #include "data/hooks/GameConfig.h"         // realmID

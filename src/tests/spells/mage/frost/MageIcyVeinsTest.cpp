@@ -26,8 +26,8 @@
 /// Tests of the mage's Icy Veins, the script of spells/classes/mage/frost/IcyVeins.cpp:
 /// its rows at the hooks it registers them on, and what its launch row leaves with and without Glyph of Icy Veins.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

@@ -41,7 +41,7 @@
 // the banner, decrypted a plaintext header into noise, and dropped the socket --
 // "malformed packet framing ... 42 byte(s) read, 0 packet(s) decoded before it".
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "ClientConnection.h"
 #include "IClientLink.h"

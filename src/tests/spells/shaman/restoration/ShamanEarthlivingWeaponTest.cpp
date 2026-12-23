@@ -28,7 +28,7 @@
 /// Eternals' bonus and the share), the threshold the bonus reads, and what the row answers for each heal and for an
 /// event with no spell. Scenarios 1643 and 1735 count the procs of his heals and of a totem's in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/EarthlivingWeapon.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

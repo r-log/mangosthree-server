@@ -34,8 +34,8 @@
 /// dispel types and masks of every spell the old tests caught, held against the tables for each spell and each pair.
 /// Scenarios 1369 to 1371 record the moved rules in play.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warlock/ItemSpells.h"
 #include "spells/classes/warlock/affliction/Nightfall.h"
 #include "spells/classes/warlock/affliction/SeedOfCorruption.h"

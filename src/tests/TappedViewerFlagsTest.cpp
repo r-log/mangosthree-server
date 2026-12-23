@@ -29,7 +29,7 @@
 /// player in no world is never a tap holder this binary can find, so the tests pin the other
 /// viewers' side: the stored field, and the values a viewer that did not tap is sent.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

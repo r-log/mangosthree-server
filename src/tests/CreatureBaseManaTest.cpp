@@ -28,7 +28,7 @@
 /// the 15595 gtOCTBaseMPByClass.dbc, each at its row id (class - 1) x 100 + level - 1, through DBCStorage::SetEntry,
 /// the path GlyphMgrTest and TalentMgrTest seed their stores by; no other test in this binary reads this store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/dbc/DBCStores.h"
 #include "data/records/CreatureRecords.h"
 

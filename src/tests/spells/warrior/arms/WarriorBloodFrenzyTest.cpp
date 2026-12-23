@@ -28,8 +28,8 @@
 /// (the debuff stays) and with neither held (it runs through, taking off what is not there); the ids. Scenario 1898
 /// records the three cases on a cast Rend and a Deep Wounds proc.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "entities/unit/Unit.h"
 #include "spells/classes/warrior/arms/BloodFrenzy.h"

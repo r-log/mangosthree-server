@@ -27,7 +27,7 @@
 /// nothing before the add or with no caster. The scripts run on bare Creatures (update fields allocated; no world,
 /// map, template or AI). The cast of the interrupt needs a map: scenario 1243 records it in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/Silence.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

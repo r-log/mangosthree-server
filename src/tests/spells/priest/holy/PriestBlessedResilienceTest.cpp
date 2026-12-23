@@ -32,7 +32,7 @@
 /// spell_proc_event row, which keeps periodic ticks away, is SpellProcEventRowsTest's. Scenario 1224 records the buff
 /// in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/BlessedResilience.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

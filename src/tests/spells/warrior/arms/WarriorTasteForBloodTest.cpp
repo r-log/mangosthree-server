@@ -26,8 +26,8 @@
 /// Tests of warrior/arms/TasteForBlood.cpp: the three on-proc rows (one per rank, in the game's table and the golden
 /// too) and the one rule they hold, that a tick which dealt nothing opens no window. Scenario 1874 records the window.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/TasteForBlood.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -30,8 +30,8 @@
 /// play (a swing, Crusader Strike and a judgement under each seal, the area strike on four Camels, none under Seal of
 /// Insight) are scenario 2086's: a cast needs a map.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/protection/SealOfRighteousness.h"
 #include "spells/classes/paladin/retribution/SealsOfCommand.h"
 #include "spells/SpellCooldownMgr.h"

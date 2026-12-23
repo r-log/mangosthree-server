@@ -27,7 +27,7 @@
 /// table too; the haste each rank set gives; and what the row leaves alone (a removal that is no dispel, a caster that is
 /// lost, a shaman with no rank). Scenario 1687 records the haste holders in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/LavaFlows.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"

@@ -30,8 +30,8 @@
 /// rank; and the ids it names. Scenario 1956 records the block, the dodge, the parry and the reflect, rank 3 and rank
 /// 1.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/ShieldSpecialization.h"
 #include "spells/SpellCooldownMgr.h"

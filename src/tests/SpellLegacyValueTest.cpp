@@ -29,7 +29,7 @@
 /// the spells named. The rounding of an aura's scaled amount (Combat::ScaledAuraPoints) is pinned at the end.
 
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/SpellBonus.h"
 
 #include <limits>

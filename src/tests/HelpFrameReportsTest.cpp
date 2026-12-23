@@ -28,7 +28,7 @@
 /// 0x9E6670 lag report), laid out here by hand from those writers' bit and byte order, so a reader
 /// that agrees with itself but not with the client fails.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ByteBuffer.h"
 #include "session/handlers/social/HelpFrameReports.h"
 

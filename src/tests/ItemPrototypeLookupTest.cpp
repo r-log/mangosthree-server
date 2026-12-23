@@ -26,8 +26,8 @@
 /// An item found by its name among the loaded item prototypes: the fixture's items, whose entries are above
 /// 65,535, in any letter case, and a name no item has.
 
-#include "TestHarness.h"
-#include "ItemFixture.h"
+#include "support/TestHarness.h"
+#include "support/ItemFixture.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/ItemPrototypeLookup.h"
 

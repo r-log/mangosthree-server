@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's impending doom (demonology/ImpendingDoom.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
@@ -36,7 +36,7 @@
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "spells/data/SpellMgr.h"

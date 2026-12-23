@@ -36,7 +36,7 @@
 /// template: a totem's kill gives no experience. The static_asserts pin Unit's declarations, the
 /// protected ones through the player probe, and Creature's overrides with Unit's signatures.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

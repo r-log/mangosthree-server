@@ -32,7 +32,7 @@
 /// player, which no unit test has: scenarios 1306 to 1308 record the Soulburn use-ups, the Healthstone and the circle in
 /// play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/demonology/DemonicCircle.h"
 #include "spells/classes/warlock/demonology/Healthstone.h"
 #include "spells/classes/warlock/demonology/Soulburn.h"

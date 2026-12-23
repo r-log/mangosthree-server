@@ -39,7 +39,7 @@
 /// case is the one that proves the fix: it fails where a constructor zeroes the float after writing it. The bool case
 /// and the no-value case guard the other constructors, which were right before the fix and pass with the bug present.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"

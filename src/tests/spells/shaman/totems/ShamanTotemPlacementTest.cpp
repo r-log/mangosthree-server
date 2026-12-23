@@ -27,7 +27,7 @@
 /// Tests of the totem placement's scoping: which summon effects the 3-yard radius of targets 41-44 reaches
 /// (Spells::SummonMakesTotem, which Spell::SetTargetMap reads). Scenario 1753 records the placement itself.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/pipeline/SummonRules.h"
 #include "data/dbc/DBCEnums.h"
 #include "data/dbc/SharedDefines.h"

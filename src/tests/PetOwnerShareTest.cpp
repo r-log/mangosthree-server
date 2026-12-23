@@ -26,7 +26,7 @@
 // The pets that take a share of their master's maximum health and mana, and the maximum it gives. The pairs are
 // the retail 4.3.4 sniff's (build 15595): the Water Elemental at four owners' health and two owners' mana.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "combat/PetOwnerShare.h"
 

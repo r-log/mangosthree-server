@@ -61,8 +61,8 @@
 /// TalentMgrTest seeds its stores; no other test seeds this store) whose source item is the
 /// gem, and one enchantment id is left unseeded to show it is skipped.
 
-#include "TestHarness.h"
-#include "ItemFixture.h"
+#include "support/TestHarness.h"
+#include "support/ItemFixture.h"
 #include "entities/player/inventory/InventoryMgr.h"
 
 #include "Database/DatabaseEnv.h"

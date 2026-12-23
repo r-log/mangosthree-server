@@ -27,8 +27,8 @@
 /// canned row lands in its member, typed as the loader read it, and a vendor row's negative item
 /// loads as a currency.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"

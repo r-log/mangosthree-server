@@ -32,8 +32,8 @@
 /// event now carries. The hits themselves, with the parents' damage, the absorbed parent and the avoidance the hit
 /// never rolls, are scenario 2067's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/HandOfLight.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"

@@ -29,8 +29,8 @@
 /// (31884) or Hand of Reckoning (62124). The test's spell store holds neither aura, so a row's casts land nothing
 /// here; scenario 2030 reads the holders land.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/LayOnHands.h"
 #include "spells/classes/paladin/protection/DivineShield.h"
 #include "spells/classes/paladin/protection/HandOfProtection.h"

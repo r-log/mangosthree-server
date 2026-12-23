@@ -29,7 +29,7 @@
 /// and of the base attack time a swing pays rage by (Combat::SwingBaseTimeMs). Scenarios 1945 and 1946 record the hit
 /// on a warrior and on a bear.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "combat/Rage.h"
 

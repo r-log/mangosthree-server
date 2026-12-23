@@ -33,7 +33,7 @@
 /// are test-only rows put into the spell stores. Scenario 1944 and the Vengeance scenario of the next PR record the
 /// hook in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

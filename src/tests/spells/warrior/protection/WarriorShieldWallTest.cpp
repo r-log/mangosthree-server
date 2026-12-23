@@ -27,8 +27,8 @@
 /// table too, that the row continues the cast, and the ids it names. Scenario 1853 records Disciplines Excluded (98836)
 /// on the warrior and the refusal of the other two disciplines; scenario 1855 records the damage cut.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/ShieldWall.h"
 #include "spells/hooks/AfterCastHook.h"

@@ -33,7 +33,7 @@
 /// marker with only their id into the store, to make holders of them, and takes them out again. Scenario 1205 records
 /// the stacks, the marker and Archangel in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Evangelism.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"

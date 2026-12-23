@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "maps/Map.h"
 #include "maps/MapPhase.h"
 #include "Utilities/ObjectGuid.h"

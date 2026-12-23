@@ -33,9 +33,9 @@
 /// attached and asynchronous writes on; what the delay thread would send to MySQL is checked after
 /// ExecuteQueuedForTest(). The packets the session sends go to a socketless sink.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
-#include "InstalledSessionRegistry.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
+#include "support/InstalledSessionRegistry.h"
 #include "Database/DatabaseEnv.h"
 #include "Auth/BigNumber.h"
 #include "Opcodes.h"

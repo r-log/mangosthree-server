@@ -31,8 +31,8 @@
 /// ends there), for a holder on another unit (the tick ends there), for another effect, and for an aura with no
 /// caster. The ticks on the consecrated ground are scenario 2052's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/Consecration.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AuraHandle.h"

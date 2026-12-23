@@ -35,9 +35,9 @@
 /// instead is the abort itself, and that is proved by inducing one in a server (the PR's
 /// induced-failure run), not by a unit test that would have to survive its own abort.
 
-#include "TestHarness.h"
-#include "InstalledSessionRegistry.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/InstalledSessionRegistry.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "session/AccountMgr.h"

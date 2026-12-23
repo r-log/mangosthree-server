@@ -32,8 +32,8 @@
 /// enemies, the heal on each of the three most injured members and the Hand of Light hits, as many as the enemies
 /// damaged, are scenario 2075's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/DivineStorm.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

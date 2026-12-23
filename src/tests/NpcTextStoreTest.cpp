@@ -26,7 +26,7 @@
 /// The npc texts, filled and looked up with no database: an id with no text, a text the loader
 /// fills, and a second fill of the same id that overwrites what it sets and keeps the other ids.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/NpcTextStore.h"
 
 TEST(NpcTextStore_AnIdWithNoTextAnswersNull)

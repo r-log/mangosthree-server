@@ -27,7 +27,7 @@
 /// dungeon with one (the four floats), a second entrance for the same dungeon, two dungeons side by
 /// side, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/LfgDungeonEntranceStore.h"
 
 static LfgDungeonEntrance MakeEntrance(float x, float y, float z, float o)

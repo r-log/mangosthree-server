@@ -26,7 +26,7 @@
 /// The area triggers, set and looked up with no database: a teleport by trigger id, a second teleport
 /// for the same id, the quest a trigger serves, the taverns, and each part cleared on its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/AreaTriggerStore.h"
 
 namespace

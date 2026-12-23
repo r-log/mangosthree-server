@@ -28,7 +28,7 @@
 /// the power), the hand a swing came from, and what the row answers for the events it leaves alone. Scenario 1640
 /// records the hits in play, against the same formula, for an Enhancement shaman and for another.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/FlametongueWeapon.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraApplyHook.h"

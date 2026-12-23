@@ -31,7 +31,7 @@
 // sequences, overlong encodings, lone continuation bytes, and a surrogate half smuggled
 // in as three bytes. Rejection must be the worst outcome.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "utf8.h"
 

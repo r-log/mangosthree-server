@@ -30,7 +30,7 @@
 /// test's own, put into the spell store by the test that reads them and taken out again. The cast of the fear needs
 /// a map: scenario 1239 records it in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/SinAndPunishment.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"

@@ -32,7 +32,7 @@
 /// that the float overloads differ on at least one of the angles on the platform running them, and
 /// show what an unqualified call on a float argument gives in this file.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include <cmath>
 #include <cstdint>

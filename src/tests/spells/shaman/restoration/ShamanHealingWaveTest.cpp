@@ -28,7 +28,7 @@
 /// effects. A Healing Wave on another casts, which a bare creature cannot take: scenario 1729 records the heal and the
 /// refusal on a live unit.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/HealingWave.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
@@ -36,7 +36,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <cstdint>

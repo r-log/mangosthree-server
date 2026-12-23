@@ -28,7 +28,7 @@
 /// and 5.5, 6.0 and 14.0% parry at one, two and three levels, the difference held to 0..3. A chance is unit-tested, not
 /// judged by a scenario.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/MeleeChances.h"
 
 TEST(WarriorCreatureAvoidance_TheChancesRiseByHalfAPercentAndParryJumpsAtThreeLevels)

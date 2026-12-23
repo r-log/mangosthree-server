@@ -27,7 +27,7 @@
 /// cast and remove nothing. The scripts run on bare Creatures (update fields allocated; no map, template or AI). The
 /// casts of the look and its removal need a map: scenario 1247 records them in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/Shadowform.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

@@ -27,8 +27,8 @@
 /// startup reads run on the calling thread's query connection; the writes are queued in order with
 /// their values substituted as the server would send them to MySQL.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/achievements/AchievementRepository.h"

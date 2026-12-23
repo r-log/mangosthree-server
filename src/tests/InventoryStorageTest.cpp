@@ -67,8 +67,8 @@
 /// stays within the stack size, else (with a bag family) into a special bag's free slot, else
 /// the first free backpack slot, else a plain bag's free slot. An item in a trade counts as gone.
 
-#include "TestHarness.h"
-#include "ItemFixture.h"
+#include "support/TestHarness.h"
+#include "support/ItemFixture.h"
 #include "entities/player/inventory/InventoryMgr.h"
 
 #include "Database/DatabaseEnv.h"

@@ -27,7 +27,7 @@
 /// store, a second template for an entry overwrites the first, the edit access changes the held
 /// template, and the walk visits the templates in ascending entry order.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/GameObjectTemplateStore.h"
 
 #include <string>

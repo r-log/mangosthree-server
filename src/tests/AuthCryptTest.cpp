@@ -30,7 +30,7 @@
 // and no continuous keystream -- so these assertions describe one wire format, not the
 // family. CryptoStressTest.cpp holds what every expansion shares.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Auth/AuthCrypt.h"
 #include "Auth/BigNumber.h"

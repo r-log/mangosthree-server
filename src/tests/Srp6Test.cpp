@@ -10,8 +10,8 @@
  * minimal encoding passes the full-width handshake and fails all of them.
  */
 
-#include "TestHarness.h"
-#include "CryptoGoldenVectors.h"
+#include "support/TestHarness.h"
+#include "support/CryptoGoldenVectors.h"
 
 #include "Auth/BigNumber.h"
 #include "Auth/Sha1.h"

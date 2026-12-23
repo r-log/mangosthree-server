@@ -33,7 +33,7 @@
 #include <cmath>
 #include <vector>
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"

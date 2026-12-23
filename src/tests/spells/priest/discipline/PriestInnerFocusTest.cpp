@@ -36,7 +36,7 @@
 /// off leaves through UnitAuras::RemoveAurasDueToSpell. Scenario 1207 records Inner Focus, its immunity, Weakened Soul and
 /// the cooldown in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/InnerFocus.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraApplyHook.h"

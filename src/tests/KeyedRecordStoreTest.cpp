@@ -27,7 +27,7 @@
 /// one, a second record for the same key, the highest key, an edited record, a record filled in
 /// place, an erased key, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/KeyedRecordStore.h"
 
 namespace

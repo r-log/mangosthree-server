@@ -29,7 +29,7 @@
 /// not without the shield); and what the rows do to a shield in a context. Scenario 1680 records the charges and the
 /// energizes in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/RollingThunder.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"

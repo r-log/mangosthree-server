@@ -28,8 +28,8 @@
 /// Heroic Strike (78), of another spell, or of no spell is refused. Scenario 1842 records the stacks of Sunder Armor a
 /// cast Heroic Throw and a cast Heroic Strike put on the target with the glyph.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/GlyphOfHeroicThrow.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

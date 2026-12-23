@@ -36,7 +36,7 @@
  * client, 80 MB in total.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "terrain/FusedTerrain.hpp"
 #include "terrain/Terrain.hpp"

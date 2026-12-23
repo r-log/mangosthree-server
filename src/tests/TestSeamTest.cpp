@@ -27,8 +27,8 @@
 /// on this -- a real handler calls CharacterDatabase by name, so making that global answer
 /// from fakes is what lets the handler run at all in the test binary.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 

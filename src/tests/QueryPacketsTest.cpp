@@ -26,7 +26,7 @@
 /// The gameobject and creature query replies hold every field the 15595 client reads, in its order,
 /// and nothing after them.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "data/records/CreatureRecords.h"

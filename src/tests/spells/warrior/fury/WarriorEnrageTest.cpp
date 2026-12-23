@@ -29,8 +29,8 @@
 /// holds Death Wish or Enraged Regeneration and let through with Continue otherwise; and the ids they name. Scenarios
 /// 1921 and 1923 record the talent's proc and its refusals on a live world.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Enrage.h"
 #include "spells/classes/warrior/fury/DeathWish.h"

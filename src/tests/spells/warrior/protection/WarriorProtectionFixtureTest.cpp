@@ -32,7 +32,7 @@
 /// critical block roll and AskedChance reads back the chance the roll told the seam, from the ask the log is read from.
 /// Scenario 1944 records the rest on the staged warrior.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "Harness/StagedWarriorScenario.h"
 #include "entities/creature/Creature.h"

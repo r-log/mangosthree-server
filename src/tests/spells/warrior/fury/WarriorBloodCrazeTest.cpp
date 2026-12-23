@@ -28,8 +28,8 @@
 /// first effect's percent of his maximum health over the buff's ticks. Scenario 1903 records the ticks with and without
 /// Field Dressing.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/BloodCraze.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

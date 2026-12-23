@@ -30,8 +30,8 @@
 /// absorb the proc casts (96263) holds no row; the once a minute is the world database's proc cooldown, and the
 /// absorb in play is scenario 2089's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/SacredShield.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"

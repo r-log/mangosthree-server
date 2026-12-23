@@ -33,7 +33,7 @@
 /// effect, aura options and interrupts stores, and the stance buttons of the pet bar (CharmInfo::InitPetActionBar,
 /// CharmInfo::LoadPetActionBar).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "ai/PetAssist.h"
 #include "spells/SpellScriptQueries.h"
 #include "entities/creature/Creature.h"

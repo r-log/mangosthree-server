@@ -30,8 +30,8 @@
 /// proven by no test here: a scenario of the death knight's campaign judges the energize and the stack; the row is the
 /// arm of UnitAuraProcs.cpp that Scent of Blood held, moved.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/blood/ScentOfBlood.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"

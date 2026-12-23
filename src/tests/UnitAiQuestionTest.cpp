@@ -29,7 +29,7 @@
 /// AI is set and then that AI, through a Unit reference; a player on a socketless session answers
 /// NULL. The static_asserts pin Unit's declaration and that Creature declares its own with it.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "ai/NullCreatureAI.h"

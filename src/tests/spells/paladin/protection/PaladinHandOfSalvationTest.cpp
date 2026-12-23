@@ -29,8 +29,8 @@
 /// is read on a holder of two effects, held by no unit yet as the call before the stacking checks finds it; scenario
 /// 2063 reads the threat the glyph holds off.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "data/stores/ServerSpellStore.h"
 #include "spells/classes/paladin/protection/HandOfSalvation.h"

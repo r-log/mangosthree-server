@@ -27,7 +27,7 @@
 /// fields, its aura list owned by the store (0 terminated, or NULL for none), a second addon for a
 /// key resetting its auras, the highest key, the edit access, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/CreatureAddonStore.h"
 
 #include <vector>

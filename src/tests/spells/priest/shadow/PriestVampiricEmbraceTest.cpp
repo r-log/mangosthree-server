@@ -29,7 +29,7 @@
 /// the spells whose effects a test reads are rows of the test's own, put into the spell store by the test that reads
 /// them and taken out again. The cast of the heal needs a map: scenario 1238 records it in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/SinAndPunishment.h"
 #include "spells/classes/priest/shadow/VampiricEmbrace.h"
 #include "spells/hooks/AuraHandle.h"

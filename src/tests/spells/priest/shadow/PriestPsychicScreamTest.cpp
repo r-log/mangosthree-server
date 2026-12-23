@@ -30,7 +30,7 @@
 /// the spells whose effects a test reads are rows of the test's own, put into the spell store by the test that reads
 /// them and taken out again. The removal of the roots needs a map: scenario 1242 records it in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/Phantasm.h"
 #include "spells/classes/priest/shadow/PsychicScream.h"
 #include "spells/classes/priest/shadow/Silence.h"

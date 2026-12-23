@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "pvp/outdoor/OutdoorPvPMgr.h"
 
 #include <chrono>

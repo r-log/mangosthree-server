@@ -30,8 +30,8 @@
 /// holds neither buff, so a real call casts nothing here; scenario 2071 reads the holders and the free doubled
 /// Exorcism.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/classes/paladin/retribution/TheArtOfWar.h"
 #include "spells/data/SpellMgr.h"

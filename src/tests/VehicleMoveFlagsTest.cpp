@@ -25,7 +25,7 @@
 
 /// A vehicle's movement limits: one flags2 bit for each limit its entry sets, and none for the
 /// entry flags that are not movement limits.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/unit/Unit.h"
 #include "entities/creature/Vehicle.h"
 #include "data/dbc/DBCStructure.h"

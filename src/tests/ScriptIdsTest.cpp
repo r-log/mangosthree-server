@@ -28,7 +28,7 @@
 /// of another kind; a handle holds a guid's value and kind, names something only when the guid does,
 /// and turns back into the guid it came from.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "surface/Ids.h"
 #include "surface/detail/Guids.h"
 #include "Utilities/ObjectGuid.h"

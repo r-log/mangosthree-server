@@ -27,7 +27,7 @@
 // counted by source, and the table of what a selected behaviour may do under
 // them. Pure: no arbiter, no unit.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Mobility.h"
 
 using namespace Motion;

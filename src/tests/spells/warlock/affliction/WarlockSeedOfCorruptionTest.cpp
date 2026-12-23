@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's seed of corruption (affliction/SeedOfCorruption.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -36,7 +36,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/stores/ServerSpellStore.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "entities/player/PlayerRegistry.h"
 #include "session/WorldSession.h"
 #include "ai/CreatureAI.h"

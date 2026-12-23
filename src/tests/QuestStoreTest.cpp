@@ -26,7 +26,7 @@
 /// The quest templates and exclusive groups, set and looked up with no database: an id with no quest,
 /// an id with one, a loader's edit access, a cleared store, and the groups in the order added.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/world/QuestDef.h"
 #include "data/stores/QuestStore.h"
 #include "persistence/world/quests/QuestDataRepository.h"

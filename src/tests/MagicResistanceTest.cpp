@@ -28,7 +28,7 @@
 /// era's 10% steps: from an average of 10% the steps k/10 with a share 0.5 - 2.5 x |k/10 - average| above 0, below it
 /// one 10% step with chance average / 10% (the mean stays the average).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "combat/MagicResistance.h"
 

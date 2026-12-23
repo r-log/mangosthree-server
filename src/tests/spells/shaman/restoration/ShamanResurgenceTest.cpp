@@ -28,7 +28,7 @@
 /// the word of 0, and what the proc row answers for a caster with no Water Shield and for a spell or an effect that is not
 /// the talent's. Scenario 1722 records the energizes of the six heals in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/Resurgence.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"

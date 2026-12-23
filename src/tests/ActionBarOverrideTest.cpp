@@ -32,7 +32,7 @@
 /// 10000 ms), Dark Simulacrum 77616 (333, amount 0, 20000 ms), Ron's Test Buff 4 66109 (332 Blizzard 10, 333 Starfire
 /// 2912, 600000 ms).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "spells/ActionBarOverride.h"
 #include "spells/data/SpellAuraDefines.h"

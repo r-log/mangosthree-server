@@ -29,8 +29,8 @@
 /// first effect ends the effect, any other leaves it. The aura's cast (12976) needs a live world (the test's store
 /// holds no such spell): scenario 1960 records the maximum health, the gain, the duration and the cooldown.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/LastStand.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

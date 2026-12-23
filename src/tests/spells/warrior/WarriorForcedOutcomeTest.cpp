@@ -29,7 +29,7 @@
 /// passes none is told -1). The source the test sets gives one use per attacker and roll, so a second ask, another
 /// attacker's ask and another roll's ask each find none.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "combat/ForcedMeleeOutcome.h"
 

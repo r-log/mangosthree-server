@@ -27,8 +27,8 @@
 /// spell store does not hold is reported, one line per template; one naming a server-side spell (a
 /// `spell_template` row, which the spell store holds) is not.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"

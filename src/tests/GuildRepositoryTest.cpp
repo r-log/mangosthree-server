@@ -28,8 +28,8 @@
 /// ExecuteQueuedForTest(); the create and the rank delete are one queued transaction each, and a
 /// disband's writes join the transaction the guild opens around them, as does a rollback drop one.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterTransaction.h"

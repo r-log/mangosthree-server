@@ -28,7 +28,7 @@
 /// the school map of a store with no spell data, and what the rows leave alone. Scenario 1714 records the resistance of
 /// each school in play, with the school map read from the client's data.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/SeasonedWinds.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/PreHitHook.h"

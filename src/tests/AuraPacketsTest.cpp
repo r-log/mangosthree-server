@@ -26,7 +26,7 @@
 /// The bytes of the two aura packets a shield's hits send: the aura update that carries a shield's amount, and the
 /// points-depleted notice of a shield the hit used up.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ObjectGuid.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"

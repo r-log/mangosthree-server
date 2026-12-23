@@ -27,9 +27,9 @@
 /// test's own. The link is told its session id before the registry is handed the session, so the
 /// first packet the session sends, its auth response, goes out on a link that already knows the id.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
-#include "InstalledSessionRegistry.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
+#include "support/InstalledSessionRegistry.h"
 #include "Database/DatabaseEnv.h"
 #include "IClientLink.h"
 #include "Opcodes.h"

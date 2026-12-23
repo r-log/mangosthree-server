@@ -41,9 +41,9 @@
 /// manager's loaded data and a map). Guild::AddMember, which is where every read in that
 /// chain lived, needs neither -- it is entered through a guild loaded from a hand-made row.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
-#include "InstalledArenaTeamRegistry.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
+#include "support/InstalledArenaTeamRegistry.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"

@@ -29,8 +29,8 @@
 /// a Thunder Clap in a later update is first again, and a white swing is always first. Scenario 1974 records the
 /// stacks of the buff after each Thunder Clap, the spend by Shockwave and the modifiers.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Thunderstruck.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"

@@ -28,8 +28,8 @@
 /// thread, and answered on the world thread; the writes reach the database in order, with their
 /// values substituted as the server would send them to MySQL.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"

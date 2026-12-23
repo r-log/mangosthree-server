@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's item spells (ItemSpells.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/ItemSpells.h"
 
 TEST(WarlockHavocWards_CheatDeathActsOnTheHitThatTakesTheHolderFromAtOrAboveAFifthOfHisHealthToBelowIt)

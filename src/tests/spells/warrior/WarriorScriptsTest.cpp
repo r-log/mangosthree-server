@@ -31,8 +31,8 @@
 /// its own test file (a PR adds Warrior<Mechanic>Test.cpp under the spec folder, which src/tests' CMakeLists.txt finds
 /// by its name) tests its bodies. The folder holds no mechanic file yet, so the lists below are empty.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warrior/Warrior.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

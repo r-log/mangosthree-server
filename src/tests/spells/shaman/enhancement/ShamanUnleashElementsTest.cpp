@@ -28,7 +28,7 @@
 /// unleashes (one for each distinct imbue, the main hand first), and what the row does for a caster that is no player.
 /// Scenario 1650 records each imbue's unleash, and both hands, in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/UnleashElements.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

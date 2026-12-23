@@ -28,8 +28,8 @@
 /// and 1234.5; that the row sets the first effect's value from the caster's attack power and leaves the others alone.
 /// Scenario 1830 records the damage of a cast Heroic Strike at two attack powers.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/HeroicStrike.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

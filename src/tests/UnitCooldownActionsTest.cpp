@@ -36,7 +36,7 @@
 /// its last potion once combat is over. The static_asserts pin the part's declarations, that a call
 /// compiles through the part, and that a call through a Unit or through a Player does not.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"

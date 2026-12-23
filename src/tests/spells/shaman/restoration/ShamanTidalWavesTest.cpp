@@ -29,7 +29,7 @@
 /// grant, the two charges, the cast time and the crit modifier the talent gives, and the one charge each cast end of a
 /// Healing Wave, a Greater Healing Wave or a Healing Surge spends (the engine's cast-end rule for a modifier aura).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/TidalWaves.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
@@ -38,7 +38,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <cstdint>

@@ -28,7 +28,7 @@
 /// engine's own cut of the base gave 871) and the row's answers for an effect that is not the orb's mana. Scenario 1705
 /// records the orbs of the three ranks and the proc cooldown in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/ImprovedShields.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/data/SpellMgr.h"

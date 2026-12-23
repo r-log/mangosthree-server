@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Geometry/Placement.h"
 
 #include <cmath>

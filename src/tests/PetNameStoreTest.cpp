@@ -26,7 +26,7 @@
 /// The pet name parts, with no database: an entry with none, each half in the order added, and the
 /// two halves and the entries kept apart.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/PetNameStore.h"
 
 TEST(PetNameStore_AnEntryWithNoPartsAnswersEmptyLists)

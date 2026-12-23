@@ -33,7 +33,7 @@
 /// heals are Spell.dbc rows with their class options, not in the spell store. Scenario 1209 records the crit chance
 /// the engine computes in play, and Grace's caster check on the heal its target takes.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/HealCrit.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

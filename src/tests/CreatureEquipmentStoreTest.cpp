@@ -27,7 +27,7 @@
 /// id with one (every item), a second template for the same id, the highest id, an edited item, and
 /// a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/CreatureEquipmentStore.h"
 
 static EquipmentInfo MakeEquipment(uint32 entry, uint32 mainHand, uint32 offHand, uint32 ranged)

@@ -32,7 +32,7 @@
 /// the test's own, put into the spell store by the test that reads them and taken out again. Scenarios 1236 and 1237
 /// record Shadow Word: Death and Masochism in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/Masochism.h"
 #include "spells/classes/priest/shadow/ShadowWordDeath.h"
 #include "spells/hooks/AfterHitHook.h"

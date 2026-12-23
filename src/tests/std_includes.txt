@@ -913,9 +913,6 @@ src/tests/CryptoMontgomeryTest.cpp algorithm
 src/tests/CurrencyMgrTest.cpp functional
 src/tests/HarnessTest.cpp set
 src/tests/HarnessTest.cpp utility
-src/tests/ItemFixture.cpp memory
-src/tests/ItemFixture.cpp string
-src/tests/ItemFixture.cpp vector
 src/tests/ItemPrototypeClientRecordsTest.cpp set
 src/tests/KnockBackDirectionTest.cpp cstdio
 src/tests/LFGDungeonResolutionTest.cpp set
@@ -953,6 +950,9 @@ src/tests/spells/mage/MageScriptsTest.cpp algorithm
 src/tests/spells/warlock/affliction/WarlockJinxTest.cpp utility
 src/tests/spells/warlock/affliction/WarlockSoulSwapTest.cpp utility
 src/tests/spells/warlock/affliction/WarlockSoulSwapTest.cpp vector
+src/tests/support/ItemFixture.cpp memory
+src/tests/support/ItemFixture.cpp string
+src/tests/support/ItemFixture.cpp vector
 src/tools/loadtest/src/AckEngine.cpp vector
 src/tools/loadtest/src/Framing.cpp string
 src/tools/loadtest/src/Framing.cpp vector

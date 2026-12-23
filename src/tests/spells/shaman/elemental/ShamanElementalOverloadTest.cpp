@@ -28,7 +28,7 @@
 /// originals with Return(true) and refuses every other event; and the on-proc row's refusals (effect 1, a spell with no
 /// copy, no victim, a lost roll) and its accepted cast. Scenario 1686 records the copies in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/ElementalOverload.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"

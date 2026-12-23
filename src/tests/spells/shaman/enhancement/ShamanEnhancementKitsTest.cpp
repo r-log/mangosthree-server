@@ -30,7 +30,7 @@
 /// kits read the same numbers from the client's data and compare them with the engine's own reckoning; the arithmetic is kept here with
 /// the steps of the engine's float truncation written out.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "spells/classes/shaman/enhancement/WindfuryWeapon.h"
 #include "spells/classes/shaman/restoration/EarthShield.h"

@@ -32,7 +32,7 @@
 /// out again, so the rows other tests leave there change nothing here. Scenarios 1203 and 1214 record the shields and
 /// Focused Will in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/DivineAegis.h"
 #include "spells/classes/priest/discipline/FocusedWill.h"
 #include "spells/hooks/AuraHandle.h"

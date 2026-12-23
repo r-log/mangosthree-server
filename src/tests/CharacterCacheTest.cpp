@@ -30,8 +30,8 @@
 /// TickGuard::Scope -- which is what proves the tick no longer waits and that no SQL is
 /// issued at all.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "data/stores/CharacterCache.h"
 #include "data/dbc/DBCStores.h"
 #include "Database/DatabaseEnv.h"

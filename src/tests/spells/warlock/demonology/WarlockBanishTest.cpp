@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's banish (demonology/Banish.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/demonology/Banish.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

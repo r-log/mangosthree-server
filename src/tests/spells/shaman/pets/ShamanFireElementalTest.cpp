@@ -30,7 +30,7 @@
 /// decisions that start them. The AIs themselves need a world (a Pet, its owner, a map): scenario 1630 records the
 /// summon, the numbers read back from the guardian, a Fire Blast and the guardian's end with its totem.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "ai/CreatureAI.h"
 #include "spells/classes/shaman/elemental/SummonFireElemental.h"
 #include "spells/classes/shaman/pets/FireElemental.h"

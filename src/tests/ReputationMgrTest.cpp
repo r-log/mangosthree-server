@@ -79,8 +79,8 @@
 /// The save runs through the GLOBAL CharacterDatabase with D7a's fakes attached and asynchronous
 /// writes on, as in SocialMgrTest: the prepared statements arrive with their parameters quoted.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "data/dbc/DBCStores.h"

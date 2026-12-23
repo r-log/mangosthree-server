@@ -30,8 +30,8 @@
 /// threat list holds nothing of the friend, so that it is not hit and loses no stealth; and the ids of the buff and the
 /// cut. Scenario 1817 records the friend's threat falling by a tenth on the unit that holds it.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Intervene.h"
 #include "spells/hooks/AuraApplyHook.h"

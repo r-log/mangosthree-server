@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Opcodes.h"
 #include "session/packets/quests/QuestCompletePacket.h"

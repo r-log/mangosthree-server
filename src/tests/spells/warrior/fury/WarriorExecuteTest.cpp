@@ -32,8 +32,8 @@
 /// judges the rage it takes). Scenario 1832 records the damage of three casts at 300, 150 and 100 rage and the rage
 /// left after each.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Execute.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -30,8 +30,8 @@
 /// and of a list of critters). The units the divisor counts are Paladin::CountsInSplit's (PaladinAncientKingsTest). The
 /// damage each target takes, the stun on each and the critter's place in the divisor in play are scenario 2051's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

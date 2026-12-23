@@ -28,7 +28,7 @@
 /// Combat::ShieldBlockExcess, the part of the four chances above 100, and Combat::CriticalBlockChance of a unit that
 /// has no critical block aura and no Shield Block. Scenarios 1947 to 1949 record the blocks of a staged warrior.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "combat/Block.h"
 #include "entities/unit/UnitAuras.h"

@@ -29,7 +29,7 @@
 /// per-caster stacking rule for them. Scenario 1858 records both shouts standing on the warrior and his friend, and the master's
 /// replacement.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/data/SpellMgr.h"
 #include "data/stores/ServerSpellStore.h"
 #include "data/dbc/DBCStores.h"

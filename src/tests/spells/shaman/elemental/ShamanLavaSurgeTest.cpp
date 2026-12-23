@@ -28,7 +28,7 @@
 /// goes on to the engine's checks for them (Continue) and refuses the rest (Return(false)); and the on-proc row's refusal
 /// of an effect that is not its own. Scenario 1689 records the resets in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/LavaSurge.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"

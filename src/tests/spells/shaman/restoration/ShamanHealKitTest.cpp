@@ -28,7 +28,7 @@
 /// of SPELL_AURA_MOD_CRITICAL_HEALING_AMOUNT: 1 with no aura). The kit itself (the heals' bands, costs and casting
 /// times, Riptide's ticks, Unleash Life, Purification, Healing Stream Totem's reach) is scenario 1738.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/SpellBonus.h"
 
 TEST(ShamanHealKit_ACriticalHealIsTwiceTheNonCriticalOneWithNoCriticalHealingAura)

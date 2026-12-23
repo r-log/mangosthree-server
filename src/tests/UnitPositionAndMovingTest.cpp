@@ -38,7 +38,7 @@
 /// Unit does not. A call with four arguments binds false, which an override recording its
 /// argument shows.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

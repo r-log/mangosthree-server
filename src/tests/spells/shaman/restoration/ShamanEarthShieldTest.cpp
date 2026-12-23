@@ -27,7 +27,7 @@
 /// game's table too, the spell power share of a charge, the glyph's raise, and what the aura-amount row leaves alone.
 /// Scenario 1720 records the amount of a shield and the heals it casts against the shaman's own healing power.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/EarthShield.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/OnProcHook.h"

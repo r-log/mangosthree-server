@@ -42,9 +42,9 @@
 /// capture to assert against. A dropped continuation sends nothing at all, which is what the
 /// "wrote nothing" assertions below cover.
 
-#include "TestHarness.h"
-#include "InstalledSessionRegistry.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/InstalledSessionRegistry.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"

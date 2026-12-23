@@ -26,8 +26,8 @@
 /// The GM commands' repositories on the global databases backed by fakes: the reads run on the calling
 /// thread with their filters' text substituted, and the writes are queued in order.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/DatabaseStatus.h"

@@ -26,7 +26,7 @@
 /// The exploration base XP, set and looked up with no database: a level with no value, a level
 /// with one, a second value for the same level, and two levels side by side.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/ExplorationBaseXpStore.h"
 
 TEST(ExplorationBaseXpStore_LevelWithNoValueAnswersZero)

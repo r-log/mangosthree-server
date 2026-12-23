@@ -29,7 +29,7 @@
 /// hit, Return(false) for Stormstrike's own event and a cast end, and Continue for a white swing and for any other spell.
 /// Scenario 1704 counts the energizes in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/PrimalWisdom.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

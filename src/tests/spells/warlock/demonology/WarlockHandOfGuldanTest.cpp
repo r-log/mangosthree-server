@@ -30,7 +30,7 @@
 /// that holds the curse. What the meteor does at its landing, and the refresh of Immolate, need a world: scenarios 1344
 /// and 1345 record them.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "spells/classes/warlock/demonology/Cremation.h"
 #include "spells/classes/warlock/demonology/CurseOfGuldan.h"

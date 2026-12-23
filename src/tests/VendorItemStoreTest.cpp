@@ -28,7 +28,7 @@
 /// own, and a creature's vendor template list found by its template id, which the vendor item check
 /// searches for a repeated item.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/VendorItemStore.h"
 
 TEST(VendorItemStore_AKeyWithNoListAnswersNull)

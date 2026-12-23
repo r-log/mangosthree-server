@@ -28,8 +28,8 @@
 /// ExecuteQueuedForTest(); a new tab is one queued transaction, and an item move's writes join the
 /// transaction the bank opens around them.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterTransaction.h"

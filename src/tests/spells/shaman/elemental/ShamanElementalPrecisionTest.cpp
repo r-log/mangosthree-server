@@ -28,7 +28,7 @@
 /// Balance of Power, Enlightened Judgements, Twisted Faith) gives its percent of the Spirit gained above the level's base,
 /// not of the whole Spirit. Scenario 1685 runs it on a staged shaman.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/RatingFromStat.h"
 
 TEST(ShamanElementalPrecision_TheRatingIsThePercentOfTheSpiritAboveTheBase)

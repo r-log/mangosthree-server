@@ -24,7 +24,7 @@
  */
 
 #include <cmath>
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "nav/NavMeshBuilder.hpp"
 

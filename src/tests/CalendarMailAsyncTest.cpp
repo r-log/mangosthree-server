@@ -46,9 +46,9 @@
 /// the same position; their writes are pinned through the two helpers they now share with the
 /// paths that CAN be entered (CalendarMgr::WriteEventToDB, ArenaTeam::AddMember).
 
-#include "TestHarness.h"
-#include "InstalledSessionRegistry.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/InstalledSessionRegistry.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"

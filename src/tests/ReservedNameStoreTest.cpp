@@ -25,7 +25,7 @@
 
 /// The reserved character names, with no database: a name not held, a held name, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/ReservedNameStore.h"
 
 TEST(ReservedNameStore_AHeldNameIsReserved)

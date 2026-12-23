@@ -33,8 +33,8 @@
 /// the row once for each weapon effect it reckons, and neither file holds a warrior arm any more. Scenarios 1970 and
 /// 1971 judge the damage for each stack and the second target through the real cast.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Devastate.h"
 #include "spells/classes/warrior/protection/SunderArmor.h"

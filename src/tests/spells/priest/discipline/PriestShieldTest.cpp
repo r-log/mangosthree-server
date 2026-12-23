@@ -33,7 +33,7 @@
 /// tests leave there change nothing here. Scenario 1202 records the amount as the clients are told it, the heal, the
 /// mana and the lockout, the energize's recovery time in his cooldown store, in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Shield.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"

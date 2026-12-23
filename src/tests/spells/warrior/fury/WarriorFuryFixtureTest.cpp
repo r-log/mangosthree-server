@@ -31,7 +31,7 @@
 /// it; and that ForceHands arms its two outcomes for the attacker in order, behind the ones armed already, for the roll
 /// kind named. Scenario 1910 records the rest on the staged warrior.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "Harness/StagedWarriorScenario.h"
 #include "entities/creature/Creature.h"

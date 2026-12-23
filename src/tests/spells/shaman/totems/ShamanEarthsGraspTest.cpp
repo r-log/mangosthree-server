@@ -28,7 +28,7 @@
 /// on a bare creature (update fields allocated; no world, map, template or AI), which has no owner and so no talent.
 /// Scenario 1693 records the root on the Camels around the totem for rank 2 and counts it over ten drops for rank 1.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/EarthbindTotem.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/CheckCastHook.h"

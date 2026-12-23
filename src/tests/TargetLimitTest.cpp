@@ -27,7 +27,7 @@
 /// of three: the oldest holding targets go while the others number three or more; the new target's own entry and the
 /// entry of a unit that is missing or holds no aura of the spell from him are erased and not counted.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "spells/TargetLimit.h"
 

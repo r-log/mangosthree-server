@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's voidwalker (pets/Voidwalker.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/pets/Voidwalker.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 

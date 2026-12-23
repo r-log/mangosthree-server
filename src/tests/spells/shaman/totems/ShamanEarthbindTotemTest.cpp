@@ -27,7 +27,7 @@
 /// snares Earthen Power's dispel takes, and the row run on a bare creature (update fields allocated; no world, map,
 /// template or AI). Scenario 1618 records a friend under two snares losing both to Earthen Power (59566).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/EarthbindTotem.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckCastHook.h"

@@ -27,8 +27,8 @@
 /// Before this test, Query() on such a database indexed an empty connection vector
 /// (Database.cpp:314) and locked the garbage it read (Database.h:185).
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 
 #include <string>

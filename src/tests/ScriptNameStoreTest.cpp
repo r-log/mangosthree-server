@@ -28,7 +28,7 @@
 /// are per type, a second binding for an entry overwrites the first, clearing forgets every binding,
 /// and a type past the last answers 0.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/ScriptNameStore.h"
 
 #include <string>

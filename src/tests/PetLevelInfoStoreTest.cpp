@@ -26,7 +26,7 @@
 /// The pet stats per level, with no database: an entry with none, an entry's array added once and
 /// filled in place, a second add that keeps it, and every entry walked in entry order.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/PetLevelInfoStore.h"
 
 TEST(PetLevelInfoStore_AnEntryWithNoLevelsAnswersNull)

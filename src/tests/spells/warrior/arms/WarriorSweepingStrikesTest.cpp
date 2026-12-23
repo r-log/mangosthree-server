@@ -28,8 +28,8 @@
 /// first, a spell not first again in the update it was first in, first again in the next update). Scenarios 1876 and
 /// 1877 record the copy.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/SweepingStrikes.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"

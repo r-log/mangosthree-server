@@ -27,8 +27,8 @@
 /// its leaves and its rows at the hooks it registers them on, as the client's data holds the spells
 /// they name.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/fire/Pyromaniac.h"
 #include "spells/classes/mage/fire/FireShared.h"

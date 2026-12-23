@@ -28,8 +28,8 @@
 /// the guaranteed-critical rule: a critical at the stamped game time is the guaranteed one (the proc fails); a critical
 /// at another time and a cleared stamp are not. Scenario 1905 records the guaranteed critical on the engine's path.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Incite.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

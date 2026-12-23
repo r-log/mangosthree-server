@@ -27,7 +27,7 @@
 /// field), the store's own copy of the text, a second page for the same id, the highest id, an
 /// edited next page, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/PageTextStore.h"
 
 #include <string>

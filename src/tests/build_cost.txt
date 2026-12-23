@@ -133,4 +133,4 @@ reach src/shared/Utilities/Timer.h 2049
 reach src/shared/Utilities/TypeList.h 1206
 reach src/shared/Utilities/Util.h 2169
 reach src/shared/Utilities/WorldClock.h 2050
-reach src/tests/TestHarness.h 663
+reach src/tests/support/TestHarness.h 663

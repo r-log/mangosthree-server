@@ -31,7 +31,7 @@
 /// WorldSession and a map); the static_asserts pin that Player declares each of the five with
 /// Unit's exact signature, and Player.h marks each `override`, so a Player answers with its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

@@ -29,8 +29,8 @@
 /// Bloodsurge buff on the owner; and the buff's id. Scenario 1938 records the charge kept through a free Slam and spent
 /// by a paid one.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/BattleTrance.h"
 #include "spells/classes/warrior/fury/Bloodsurge.h"

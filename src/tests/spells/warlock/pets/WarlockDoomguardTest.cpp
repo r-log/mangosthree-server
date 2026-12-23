@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's doomguard (pets/Doomguard.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/pets/Doomguard.h"
 
 TEST(WarlockGuardians_TheDoomguardCastsDoomBoltWhenItIsFreeAndTheVictimIsInRange)

@@ -28,7 +28,7 @@
 /// stay distinct), a second set for a key overwriting the first, the whole items map, and
 /// each clear forgetting its own map only.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/DungeonFinderStore.h"
 
 static char const* const kQuestText = "You must complete the quest first.";

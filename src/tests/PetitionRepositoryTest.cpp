@@ -27,8 +27,8 @@
 /// holders are queued, not run on the calling thread, and answered on the world thread; the writes
 /// reach the database in order, the new charter and the delete as one queued transaction each.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"

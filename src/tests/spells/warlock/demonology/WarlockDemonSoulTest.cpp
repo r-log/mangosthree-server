@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's demon soul (demonology/DemonSoul.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/demonology/DemonSoul.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

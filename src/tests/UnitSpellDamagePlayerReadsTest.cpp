@@ -39,7 +39,7 @@
 /// Player compiles. That Player's three overrides are `final` is pinned by the cast proof's text of
 /// Player.h.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

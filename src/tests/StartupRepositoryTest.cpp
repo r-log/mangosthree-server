@@ -27,8 +27,8 @@
 /// expired-mail holder and writes queued in order, the group renumbering and the missing items'
 /// rows each one queued transaction, and the highest-id and corpse reads on the calling thread.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/CharacterCleanupRepository.h"

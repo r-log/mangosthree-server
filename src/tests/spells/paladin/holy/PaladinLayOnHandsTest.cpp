@@ -29,8 +29,8 @@
 /// the glyph gives, 10% of the maximum mana through the energize 54986, is scenario 2042's: a cast needs a map, and the
 /// glyph's holder is a real one.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/LayOnHands.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

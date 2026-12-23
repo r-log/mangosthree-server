@@ -50,8 +50,8 @@
 /// The templates are real `Quest` objects built from `QuestTemplateRow`s, as in
 /// QuestStatusMgrTest.cpp; ObjectMgr's store is never touched.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/quests/QuestStatusMgr.h"
 #include "entities/player/quests/QuestRewardRules.h"

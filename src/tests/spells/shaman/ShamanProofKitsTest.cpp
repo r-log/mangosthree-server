@@ -30,7 +30,7 @@
 /// power term and his percents through the engine's own UnitCombat::SpellDamageBonusDone; that part is read in the
 /// scenarios.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "data/world/ObjectMgr.h"
 

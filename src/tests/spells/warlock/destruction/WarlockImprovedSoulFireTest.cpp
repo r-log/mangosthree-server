@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's improved soul fire (destruction/ImprovedSoulFire.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 
 using namespace WarlockTests;

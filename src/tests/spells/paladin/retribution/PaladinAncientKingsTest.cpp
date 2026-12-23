@@ -34,8 +34,8 @@
 /// row multiplies by; and Paladin::CountsInSplit. The unit tests' spell store holds none of the spells, so a cast
 /// lands nothing here; scenarios 2080, 2081 and 2082 read the guardian, the stacks and the Fury.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/AncientKings.h"
 #include "spells/classes/paladin/protection/GuardianOfAncientKings.h"
 #include "spells/SpellCooldownMgr.h"

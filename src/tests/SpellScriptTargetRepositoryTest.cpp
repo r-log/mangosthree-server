@@ -27,8 +27,8 @@
 /// names its columns, every column of a canned row lands in its member, and no row answers an
 /// empty table or an unreadable one; SpellMgr::ReloadSpellScriptTarget answers how each read ended.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/world/spells/SpellScriptTargetRepository.h"
 #include "spells/data/SpellMgr.h"

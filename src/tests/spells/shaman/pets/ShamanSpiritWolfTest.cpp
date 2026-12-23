@@ -32,10 +32,10 @@
 /// `character_pet` row) and the bar need a world: scenario 1635 records the summon, 1636 Spirit Walk's immunity at the
 /// wolf and its master, 1711 the bar and the commands, 1712 Spirit Hunt and the share.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "ai/CreatureAI.h"
 #include "data/dbc/DBCEnums.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/shaman/pets/SpiritWolf.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"

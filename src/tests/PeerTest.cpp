@@ -26,7 +26,7 @@
 // The protocol peer's pure parts: the units the loadtest client feeds with a
 // clock value and sends the output of. Nothing here opens a socket.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Peer.hpp"
 #include "TimeSync.hpp"

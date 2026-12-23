@@ -27,7 +27,7 @@
 // generator's arithmetic (the node the mover has reached from the driver's path index with
 // the leading slot; the events' alternation; the cut at a map's end) is pinned here.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "BehaviourModel.h"
 #include "TaxiMove.h"
 #include "../game/data/world/TaxiDestinationsString.h"    // header-only: the suite links no game library

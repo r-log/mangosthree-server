@@ -33,7 +33,7 @@
 /// map; a holder the engine takes off leaves through UnitAuras::RemoveAurasDueToSpell. Scenario 1208 records Spell
 /// Warding's cast, its points and its removal in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/InnerSanctum.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

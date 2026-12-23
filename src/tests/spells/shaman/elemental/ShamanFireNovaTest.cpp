@@ -27,7 +27,7 @@
 /// that keeps the enemies holding the shaman's Flame Shock; the filter that drops the emitting unit from its wave; and what the
 /// rows do for effects that are none of theirs. Scenario 1660 records the waves of three Flame-Shocked Camels in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/FireNova.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/SelectTargetsHook.h"

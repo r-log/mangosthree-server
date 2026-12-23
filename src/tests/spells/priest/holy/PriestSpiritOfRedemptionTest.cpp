@@ -32,7 +32,7 @@
 /// constructor with no aura and put in a bare creature's holder map, and the engine's own removal takes them off.
 /// Scenario 1232 records the form, its immunity and its end in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/SpiritOfRedemption.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

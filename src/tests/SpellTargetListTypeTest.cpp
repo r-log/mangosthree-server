@@ -26,7 +26,7 @@
 /// The spell's target list type and its unit target add can be named outside the spell; its entry
 /// type and its game object target list type cannot.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/pipeline/Spell.h"
 
 #include <type_traits>

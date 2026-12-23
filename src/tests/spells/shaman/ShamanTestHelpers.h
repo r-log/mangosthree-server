@@ -26,7 +26,7 @@
 #ifndef MANGOS_TESTS_SPELLS_SHAMAN_SHAMANTESTHELPERS_H
 #define MANGOS_TESTS_SPELLS_SHAMAN_SHAMANTESTHELPERS_H
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"

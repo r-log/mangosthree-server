@@ -29,7 +29,7 @@
 /// effects, an event with no victim and an event no attack of the seal's list makes fail the proc. The casts of
 /// Censure and of the extra hit, the stacks read before the cast and the area attacks are scenario 2016's.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/retribution/SealOfTruth.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"

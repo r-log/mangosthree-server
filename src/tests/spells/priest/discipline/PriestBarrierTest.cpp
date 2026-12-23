@@ -34,7 +34,7 @@
 /// them. The units are bare creatures (update fields allocated; no world, map, template or AI). Scenario 1212 records
 /// the barrier in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Barrier.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/EffectValueHook.h"

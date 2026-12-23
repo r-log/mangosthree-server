@@ -31,7 +31,7 @@
 /// passive, by the generic rule over their effects; while a rival of Battle Shout's icon still replaces it. Scenarios
 /// 1930 to 1932 record the hit rolls on the staged warrior and 1933 the two spells standing together.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/StackingTables.h"

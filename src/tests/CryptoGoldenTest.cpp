@@ -10,8 +10,8 @@
  * construction; their job is to keep passing now that the wrappers are re-implemented.
  */
 
-#include "TestHarness.h"
-#include "CryptoGoldenVectors.h"
+#include "support/TestHarness.h"
+#include "support/CryptoGoldenVectors.h"
 
 #include "Auth/AuthCrypt.h"
 #include "Auth/BigNumber.h"

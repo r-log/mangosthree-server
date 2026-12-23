@@ -31,7 +31,7 @@
 #ifndef MANGOSSERVER_TESTS_SPELLS_MAGE_MAGETESTHELPERS_H
 #define MANGOSSERVER_TESTS_SPELLS_MAGE_MAGETESTHELPERS_H
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"

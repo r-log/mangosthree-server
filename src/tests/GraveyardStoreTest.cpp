@@ -26,7 +26,7 @@
 /// The graveyards linked to each zone, added and looked up with no database: a zone's links in the
 /// order added, a link found by graveyard, a team edited through the edit access, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/GraveyardStore.h"
 
 namespace

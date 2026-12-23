@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's succubus (pets/Succubus.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/pets/Succubus.h"
 
 TEST(WarlockDemonAbilities_SeductionStripsTheTargetsDamageOverTimeOnlyWhenItLandedForAnOwnerWithTheGlyph)

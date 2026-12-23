@@ -29,7 +29,7 @@
 /// roll or the off hand's second); and what the rows leave alone (a heal, a shaman with no talent). Scenario 1700
 /// records the orb in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/StaticShock.h"
 #include "spells/classes/shaman/enhancement/LavaLash.h"
 #include "spells/hooks/AfterHitHook.h"

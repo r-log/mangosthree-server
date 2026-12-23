@@ -28,8 +28,8 @@
 /// guard lives. The groups are loaded from rows whose leader is in the character cache, as the
 /// start-up load builds them.
 
-#include "TestHarness.h"
-#include "InstalledGroupRegistry.h"
+#include "support/TestHarness.h"
+#include "support/InstalledGroupRegistry.h"
 #include "data/stores/CharacterCache.h"
 #include "social/Group.h"
 #include "Utilities/ObjectGuid.h"

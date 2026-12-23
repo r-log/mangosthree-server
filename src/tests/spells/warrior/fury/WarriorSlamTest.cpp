@@ -32,8 +32,8 @@
 /// names. Scenario 1833 records the hit a cast Slam lands, and scenarios 1936 to 1939 the hits under Bloodsurge and
 /// with the talent.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Slam.h"
 #include "spells/classes/warrior/fury/Bloodsurge.h"

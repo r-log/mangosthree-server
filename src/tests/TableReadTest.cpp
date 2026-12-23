@@ -27,8 +27,8 @@
 /// query; no row answers the count of the same select, which tells an empty table (0), an
 /// unreadable one (no answer) and one that changed during the read (rows) apart.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 

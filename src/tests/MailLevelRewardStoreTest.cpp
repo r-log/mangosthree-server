@@ -27,7 +27,7 @@
 /// level's rewards do not name, the first reward in the order added when two masks share a race,
 /// the uint8 key (levels 256 and 257 look up levels 0 and 1), and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/MailLevelRewardStore.h"
 
 namespace

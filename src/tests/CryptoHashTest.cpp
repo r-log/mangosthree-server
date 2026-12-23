@@ -11,8 +11,8 @@
  * come out of the new code byte for byte.
  */
 
-#include "TestHarness.h"
-#include "CryptoGoldenVectors.h"
+#include "support/TestHarness.h"
+#include "support/CryptoGoldenVectors.h"
 
 #include "Crypto/Hex.h"
 #include "Crypto/HmacSha1.h"

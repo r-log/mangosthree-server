@@ -39,7 +39,7 @@
 /// that Player declares none of the five (the protected ones named in an explicit instantiation,
 /// where access is not checked), and which calls compile through a Unit, a Player and the part.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "Opcodes.h"

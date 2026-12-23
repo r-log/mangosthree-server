@@ -31,8 +31,8 @@
 /// avoided cast leaves, are scenario 2066's; the launch row that spends Divine Purpose and the cast-end row that rolls
 /// it are scenario 2083's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/TemplarsVerdict.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

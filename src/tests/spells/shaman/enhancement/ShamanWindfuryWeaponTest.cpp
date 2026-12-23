@@ -28,7 +28,7 @@
 /// the hand a swing came from, and what the row answers for the events it leaves alone. Scenario 1641 records the
 /// attacks of a proc in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/WindfuryWeapon.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"

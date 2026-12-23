@@ -27,7 +27,7 @@
 /// stats, a slot never set answers zeros, a level, class index or expansion past the last answers
 /// NULL, and a cleared store answers zeros again.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/CreatureClassLevelStatsStore.h"
 
 namespace

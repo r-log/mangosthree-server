@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's health funnel (demonology/HealthFunnel.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/demonology/DemonSoul.h"
 #include "spells/classes/warlock/demonology/HealthFunnel.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -40,7 +40,7 @@
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warlock/demonology/SoulLink.h"
 #include "spells/SpellCooldownMgr.h"
 #include "ai/CreatureAI.h"

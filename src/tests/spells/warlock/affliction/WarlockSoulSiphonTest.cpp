@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's soul siphon (affliction/SoulSiphon.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/affliction/SoulSiphon.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 

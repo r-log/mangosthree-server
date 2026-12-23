@@ -25,7 +25,7 @@
 
 /// A class trainer resets the talents of a player of its own class from level 10; a trainer of
 /// another class, or one that is not a class trainer, never does.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/records/CreatureRecords.h"
 #include "entities/creature/Creature.h"
 

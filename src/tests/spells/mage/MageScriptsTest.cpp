@@ -30,8 +30,8 @@
 /// or AI), with the effect rows the scripts read added to the effect store as the client's data holds them.
 /// The cases of each mechanic are in <spec>/Mage<Mechanic>Test.cpp beside this file.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/AurasHandlers.h"

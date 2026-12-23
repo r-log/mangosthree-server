@@ -28,7 +28,7 @@
 /// world, map, template or AI). Scenario 1617 records a friend under two fears and a sleep losing all of them at the
 /// first pulse.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/TremorTotem.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

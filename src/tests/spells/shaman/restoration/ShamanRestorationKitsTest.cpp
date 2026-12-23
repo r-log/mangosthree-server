@@ -29,7 +29,7 @@
 /// percents and Purification's, with the engine's float truncation written out. This is a helper test: it pins the arithmetic by hand; the
 /// kit itself takes its wanted values from the engine's own reckoning (the bands, the cost, the casting time) and the data's numbers.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "data/world/ObjectMgr.h"
 

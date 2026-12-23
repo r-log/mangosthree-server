@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's curse of tongues (affliction/CurseOfTongues.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStructure.h"

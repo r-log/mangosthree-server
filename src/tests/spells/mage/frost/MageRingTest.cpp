@@ -33,7 +33,7 @@
 /// (update fields allocated; no map, template or AI) and bare players (update fields allocated, a session with no
 /// socket, no world).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/frost/Ring.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

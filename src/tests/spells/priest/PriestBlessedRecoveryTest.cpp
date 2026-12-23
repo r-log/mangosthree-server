@@ -30,7 +30,7 @@
 /// the proc ends at the store check. The scripts run on bare Creatures (update fields allocated; no world, map,
 /// template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/BlessedRecovery.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

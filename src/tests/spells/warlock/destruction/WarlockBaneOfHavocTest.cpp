@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's bane of havoc (destruction/BaneOfHavoc.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -36,7 +36,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "spells/data/SpellMgr.h"

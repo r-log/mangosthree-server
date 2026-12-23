@@ -31,8 +31,8 @@
 /// and 1234.5, the dummy row's second effect, the proc row's first. The buff's and the heal's casts need a live world
 /// (the test's spell store holds neither): scenarios 1911 to 1914 record the hit, the three heals and their modifiers.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Bloodthirst.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

@@ -27,7 +27,7 @@
 /// Judgement's cast-end row), and the body casts nothing for a paladin who holds no Communion. Replenishment on the
 /// party and the +2 and +3 percent of the talent's modifier auras are scenario 2069's: a cast needs a map.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/retribution/Communion.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"

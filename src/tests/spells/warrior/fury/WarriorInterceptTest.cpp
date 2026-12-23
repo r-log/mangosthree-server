@@ -28,8 +28,8 @@
 /// a caster who holds Juggernaut still casts nothing (the unit's cast returns on the store miss before it touches a
 /// map); and the two spell ids it names. Scenario 1897 records Charge's cooldown put on by a cast Intercept.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Intercept.h"
 #include "spells/classes/warrior/arms/Juggernaut.h"

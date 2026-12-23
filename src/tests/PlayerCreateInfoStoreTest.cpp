@@ -27,7 +27,7 @@
 /// an info the loader edits in place, its level array owned by the store, and the XP of a level, of a
 /// level past the last and of a level reset.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/PlayerCreateInfoStore.h"
 
 TEST(PlayerCreateInfoStore_ARaceAndClassStartEmpty)

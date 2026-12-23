@@ -29,8 +29,8 @@
 /// them. A session with no socket ends at its first update, so each test sees the whole path in one
 /// Update and the registry is empty after it.
 
-#include "TestHarness.h"
-#include "InstalledSessionRegistry.h"
+#include "support/TestHarness.h"
+#include "support/InstalledSessionRegistry.h"
 #include "Auth/BigNumber.h"
 #include "Opcodes.h"
 #include "data/dbc/SharedDefines.h"

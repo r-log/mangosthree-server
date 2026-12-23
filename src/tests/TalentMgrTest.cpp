@@ -43,8 +43,8 @@
 /// asynchronous writes on: they are queued, and what the delay thread would have sent to MySQL
 /// is the exact SQL asserted after ExecuteQueuedForTest().
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "data/dbc/DBCStores.h"

@@ -32,7 +32,7 @@
 /// damage spell at an enemy) put into the spell stores while a test runs. Scenario 1627 records a Searing Totem's
 /// bolts at the owner's chance in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/stores/ServerSpellStore.h"

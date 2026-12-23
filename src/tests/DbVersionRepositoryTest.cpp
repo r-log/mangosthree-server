@@ -26,8 +26,8 @@
 /// DbVersionRepository's row reads on the global WorldDatabase backed by fakes: every column of a
 /// canned row lands in its member, typed as the loader read it.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/world/DbVersionRepository.h"
 

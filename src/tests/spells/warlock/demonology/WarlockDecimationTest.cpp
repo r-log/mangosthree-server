@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's decimation (demonology/Decimation.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/demonology/Decimation.h"
 
 TEST(WarlockHavocWards_DecimationActsAtOrBelowTheTalentsPercentOfTheVictimsHealth)

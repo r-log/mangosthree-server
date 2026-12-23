@@ -31,8 +31,8 @@
 /// cast. The Rend's cast and the roll's draw need a live world: scenario 1964 records the spread to three Camels, the
 /// roll that fails and the cast with no Rend.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/BloodAndThunder.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"

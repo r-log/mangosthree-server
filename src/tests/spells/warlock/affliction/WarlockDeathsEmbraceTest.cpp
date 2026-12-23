@@ -25,11 +25,11 @@
 
 /// Tests of the leaves of the warlock's deaths embrace (affliction/DeathsEmbrace.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warlock/affliction/DrainLife.h"
 #include "spells/classes/warlock/affliction/DeathsEmbrace.h"
 #include "spells/classes/warlock/affliction/SoulSiphon.h"

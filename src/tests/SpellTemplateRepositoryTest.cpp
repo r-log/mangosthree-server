@@ -28,8 +28,8 @@
 /// sets the result's width, so the short second row's comment reads as NULL), and no row answers an
 /// empty table or an unreadable one, as the count of the same select says.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/world/spells/SpellTemplateRepository.h"
 

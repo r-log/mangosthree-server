@@ -32,8 +32,8 @@
 /// Scenario 1959 records the rage of a swing at an enemy that is not targeting him, at one that is, and at one that
 /// dodges.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Sentinel.h"
 #include "spells/SpellCooldownMgr.h"

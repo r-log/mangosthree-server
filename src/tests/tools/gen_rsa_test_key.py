@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate src/tests/RsaTestKey.h: the throwaway RSA-2048 pair ConnectToTest carries,
+"""Generate src/tests/support/RsaTestKey.h: the throwaway RSA-2048 pair ConnectToTest carries,
 completed with its CRT parameters.
 
 The pair in the tree is (n, d) only. Knowing d and e factors n (the classic argument:
@@ -8,7 +8,7 @@ non-trivial square root of 1 modulo n after a few squarings). From p and q follo
 dP, dQ and qInv, which is what a server.secret written by the in-house key generator
 carries and what the CRT signing path needs. Deterministic: the bases are tried in order.
 
-python3 src/tests/tools/gen_rsa_test_key.py > src/tests/RsaTestKey.h
+python3 src/tests/tools/gen_rsa_test_key.py > src/tests/support/RsaTestKey.h
 """
 import math
 

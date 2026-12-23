@@ -32,7 +32,7 @@
 /// 6953 is, for Intervene only. The removal itself and the rooted refusal need a live world: scenario 1965 records a
 /// rooted warrior that Intervenes, a snared one that Charges, and the one without the talent.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"

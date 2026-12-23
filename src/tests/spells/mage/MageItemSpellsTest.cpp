@@ -27,7 +27,7 @@
 /// the Scarab Brooch's Persistent Shield (26467) and Val'anyr's Blessing of Ancient Kings (64411), as the client's data
 /// holds the spells they name. The units are bare creatures (update fields allocated; no map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/ItemSpells.h"
 #include "spells/mage/MageTestHelpers.h"

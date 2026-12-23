@@ -27,7 +27,7 @@
 /// builder, and the callbacks the session installs on a character, which build the packet at each
 /// report and send it to the session the character holds at that moment.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ObjectGuid.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/CooldownPackets.h"

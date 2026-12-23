@@ -29,7 +29,7 @@
 /// truncated; a 50000-health bearer has the floors 5000 (10%), 20000 (40%) and 25000 (50%). When several of these
 /// auras meet one blow, the first one its save uses up saves (Guardian Spirit), else the first one.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "combat/DeathPrevention.h"
 

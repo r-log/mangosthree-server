@@ -28,7 +28,7 @@
 /// owner and aura, and the roll after it draws again. The source the test sets gives one use per owner and aura, so a second
 /// ask, another owner's ask and another aura's ask each find none.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "combat/ForcedProcRoll.h"
 #include "Utilities/RNGen.h"

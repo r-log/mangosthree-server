@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's haunt (affliction/Haunt.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -35,7 +35,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStructure.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/SpellCooldownMgr.h"
 #include "ai/CreatureAI.h"
 #include "spells/classes/warlock/affliction/Haunt.h"

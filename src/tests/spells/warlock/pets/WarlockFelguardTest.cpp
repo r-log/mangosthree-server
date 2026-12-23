@@ -29,7 +29,7 @@
 /// damage whole on each target and its added part divided among them, needs a world, a Felguard and Camels: scenarios
 /// 1342 and 1343 record it.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/pets/Felguard.h"
 #include "spells/handlers/SpellEffectSkillEnchantPetHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

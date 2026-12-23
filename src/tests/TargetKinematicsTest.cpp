@@ -27,7 +27,7 @@
 // about a target's motion, classified into a velocity a native may lead with, or none.
 // Pure: no unit, no spline, no frame.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "TargetKinematics.h"
 #include "Utilities/MathDefines.h"
 

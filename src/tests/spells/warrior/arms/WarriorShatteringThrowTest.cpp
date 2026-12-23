@@ -27,8 +27,8 @@
 /// dummy-effect row of its removal (64380), both in the game's table too, and the shield mechanic's mask (29, bit 28).
 /// Scenario 1847 records the removal of a Divine Shield and an Ice Block.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/ShatteringThrow.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

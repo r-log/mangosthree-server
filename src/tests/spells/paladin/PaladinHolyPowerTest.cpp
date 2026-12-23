@@ -28,7 +28,7 @@
 /// The used-Holy-Power reads of the effect-value and after-cast contexts are SpellScriptHooksTest's, and the table's
 /// own rows AuraRuleTablesTest's; a spend in play is scenarios 2001 and 2002's.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"
 #include "entities/unit/Unit.h"

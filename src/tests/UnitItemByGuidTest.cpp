@@ -30,7 +30,7 @@
 /// a socketless session, in no world, answers through its own callbacks, from its empty inventory. The
 /// static_asserts pin Unit's declaration and that Player declares none of its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

@@ -30,9 +30,9 @@
 /// rename is refused with 48. The session has no socket and keeps what it sends; the database is
 /// the global CharacterDatabase with fakes attached.
 
-#include "TestHarness.h"
-#include "InstalledSessionRegistry.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/InstalledSessionRegistry.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "data/stores/CharacterCache.h"

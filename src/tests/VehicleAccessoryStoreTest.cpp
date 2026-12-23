@@ -27,7 +27,7 @@
 /// vehicle's passengers in the order added (every field), vehicles side by side, an erased vehicle
 /// losing every passenger, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/VehicleAccessoryStore.h"
 
 #include <vector>

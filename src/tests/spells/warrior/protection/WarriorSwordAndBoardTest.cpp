@@ -30,8 +30,8 @@
 /// itself (the category of Shield Slam, 971 in the client data, ended at the real apply) and the roll for each target
 /// need a live world: scenario 1977 records them.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/SwordAndBoard.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

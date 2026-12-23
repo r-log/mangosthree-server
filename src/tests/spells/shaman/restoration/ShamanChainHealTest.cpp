@@ -28,7 +28,7 @@
 /// in it, the nearer one on a tie; and Riptide's bonus (the multiplier
 /// leaf and the done row's cast word). Scenarios 1670 and 1736 run the casts.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/ChainHeal.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

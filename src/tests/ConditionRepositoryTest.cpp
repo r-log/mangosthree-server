@@ -28,8 +28,8 @@
 /// row answers an empty table or an unreadable one; ObjectMgr::ReloadConditions answers how each
 /// read ended and keeps the conditions it holds when the table cannot be read.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "persistence/world/ConditionRepository.h"

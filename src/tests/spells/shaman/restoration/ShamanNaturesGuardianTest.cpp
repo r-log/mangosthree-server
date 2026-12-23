@@ -29,7 +29,7 @@
 /// talent's other effects. A firing hit casts, which a bare creature cannot take: scenario 1726 records the proc, the
 /// threat cut and the cooldown.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/NaturesGuardian.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
@@ -37,7 +37,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <cstdint>

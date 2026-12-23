@@ -24,7 +24,7 @@
  */
 
 #include <vector>
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "client/AdtParser.hpp"
 #include "client/M2Parser.hpp"

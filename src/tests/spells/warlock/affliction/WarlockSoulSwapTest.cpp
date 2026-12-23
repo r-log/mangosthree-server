@@ -31,8 +31,8 @@
 /// with no target. What a bare creature cannot show (the buff cast as Soul Swap begins, the noted set, the soul, the
 /// take-back, the re-casts at the Exhale, the free window, the glyph's cooldown) is in scenarios 1333 and 1334.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warlock/affliction/SoulSwap.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AfterHitHook.h"

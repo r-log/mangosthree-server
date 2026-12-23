@@ -30,8 +30,8 @@
 /// the glyph, and nothing otherwise; the leaves and the ids. Scenario 1860 records the cower, the flight of five Camels and
 /// the glyph's cower of them all.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/IntimidatingShout.h"
 #include "spells/hooks/PreHitHook.h"

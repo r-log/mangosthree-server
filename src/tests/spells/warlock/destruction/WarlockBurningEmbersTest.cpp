@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's burning embers (destruction/BurningEmbers.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
@@ -33,7 +33,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStructure.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "spells/data/SpellMgr.h"

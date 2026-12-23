@@ -26,7 +26,7 @@
 #ifndef MANGOS_TESTS_SPELLS_PALADIN_PALADINTESTHELPERS_H
 #define MANGOS_TESTS_SPELLS_PALADIN_PALADINTESTHELPERS_H
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/creature/Creature.h"

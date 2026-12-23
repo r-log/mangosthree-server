@@ -26,7 +26,7 @@
 // Every golden capture under src/tests/goldens/movement replays clean through
 // the registry: decoded whole, re-encoded byte for byte. The files are listed
 // here by name on purpose -- a golden that goes missing must fail, not vanish.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Replay.hpp"
 #include "Opcodes.h"

@@ -29,7 +29,7 @@
 /// rows answer for an event with no victim or no spell. Scenario 1723 records Fortitude and Vigor on the friends in
 /// play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/AncestralHealing.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"

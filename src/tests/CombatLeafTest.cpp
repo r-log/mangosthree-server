@@ -31,14 +31,14 @@
 // here ever needs a Unit to be evaluated, this test stops compiling, which is the seam's
 // alarm.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "combat/ArmorReduction.h"
 #include "combat/HitInheritance.h"
 #include "combat/MeleeChances.h"
 #include "combat/SpellBonus.h"
 #include "combat/WeaponDamage.h"
-#include "CombatGoldenVectors.h"
+#include "support/CombatGoldenVectors.h"
 
 #include <algorithm>
 #include <cmath>

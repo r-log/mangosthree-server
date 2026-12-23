@@ -30,7 +30,7 @@
 /// Spells 94701 and 94702 have no spell store row in this binary, so the Creature's category
 /// check finds no category and answers from its spell map alone.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"

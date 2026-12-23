@@ -40,7 +40,7 @@
 /// declarations, that Player declares none (the protected ones named in an explicit instantiation,
 /// where access is not checked), and which calls compile through a Unit, a const probe or a Player.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

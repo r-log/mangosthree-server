@@ -25,7 +25,7 @@
 
 /// The bytes of the social notices the session builds from plain values.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ObjectGuid.h"
 #include "WorldPacket.h"
 #include "session/packets/social/ArenaTeamPackets.h"

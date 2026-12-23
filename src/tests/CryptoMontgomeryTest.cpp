@@ -10,9 +10,9 @@
  * 0x8000..., all-ones operands, and results that need the final subtraction.
  */
 
-#include "TestHarness.h"
-#include "BigIntVectors.h"
-#include "CryptoGoldenVectors.h"
+#include "support/TestHarness.h"
+#include "support/BigIntVectors.h"
+#include "support/CryptoGoldenVectors.h"
 
 #include "Crypto/BigInt.h"
 #include "Crypto/Fatal.h"

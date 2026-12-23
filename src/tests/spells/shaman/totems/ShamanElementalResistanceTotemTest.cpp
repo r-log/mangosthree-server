@@ -29,7 +29,7 @@
 /// the level formula, is the aura-amount row of spells/classes/shared/ResistanceBuffs.cpp (ResistanceBuffsTest.cpp).
 /// Scenarios 1601 and 1602 record the aura on the shaman and on a friend 30 yards away, with and without the glyph.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/ElementalResistanceTotem.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/CheckCastHook.h"

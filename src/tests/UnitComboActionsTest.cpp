@@ -34,7 +34,7 @@
 /// and a map); the static_asserts pin Unit's declarations through the probe, that Player declares
 /// both public with Unit's exact signature, and which references a call compiles through.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

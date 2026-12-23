@@ -30,7 +30,7 @@
 /// threads at once without losing any. The maps are stand-ins: MapPhase only stores and compares a
 /// map's address.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "maps/MapPhase.h"
 
 #include <thread>

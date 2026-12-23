@@ -26,7 +26,7 @@
 /// TextPool: each added text is a copy that outlives the string it was made from and keeps its
 /// address while more texts are added, until the pool is cleared.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/TextPool.h"
 
 #include <string>

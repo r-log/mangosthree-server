@@ -37,7 +37,7 @@
 /// both sides, and which references a call compiles through. That Player's test is `final` is
 /// pinned by the cast proof's text of Player.h.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

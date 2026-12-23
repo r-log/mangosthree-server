@@ -29,7 +29,7 @@
 /// holds; the heal is left as it is), and what the check-proc row on the seal's aura refuses: the hit of a judgement
 /// (31804, 54158, 20187), and nothing else. The proc in play is scenario 2019's.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/holy/SealOfInsight.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"

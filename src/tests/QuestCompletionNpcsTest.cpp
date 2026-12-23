@@ -34,7 +34,7 @@
 /// byte from bit 7. The minimap matches a game object blip against `ender & 0x7FFFFFFF`
 /// (IsCreatureInBlipList, OFFSET 0x009CF160/0x14075FDB0), so a game object ender has bit 31 set.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Auth/BigNumber.h"
 #include "session/OpcodeTable.h"

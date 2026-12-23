@@ -30,7 +30,7 @@
 /// remove. The scripts run on bare Creatures (update fields allocated; no world, map, template or AI). Scenario 1448
 /// records both spells held while Dispersion stands and gone after, in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/Dispersion.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

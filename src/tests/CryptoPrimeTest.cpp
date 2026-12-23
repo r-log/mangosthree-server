@@ -10,9 +10,9 @@
  * signs and verifies, with every CRT relation holding.
  */
 
-#include "TestHarness.h"
-#include "PrimeVectors.h"
-#include "RsaTestKey.h"
+#include "support/TestHarness.h"
+#include "support/PrimeVectors.h"
+#include "support/RsaTestKey.h"
 
 #include "Crypto/BigInt.h"
 #include "Crypto/Fatal.h"

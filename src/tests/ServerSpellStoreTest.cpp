@@ -28,7 +28,7 @@
 /// needs base points. ServerSpellStore owns the records and the name, and keeps their addresses.
 /// DBCStorage::AppendEntry adds an entry past the last row.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "data/stores/ServerSpellStore.h"

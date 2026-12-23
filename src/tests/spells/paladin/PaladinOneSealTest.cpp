@@ -30,7 +30,7 @@
 /// PaladinSealOfJusticeTest, PaladinSealOfInsightTest, PaladinSealOfRighteousnessTest). Scenarios 2015 to 2020 record
 /// the seals in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/paladin/Paladin.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

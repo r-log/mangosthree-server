@@ -28,8 +28,8 @@
 /// or an unreadable one, as the count of the same select says. ObjectMgr::LoadGameObjectAddon fills
 /// the store and runs its checks.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "persistence/world/spawns/GameObjectAddonRepository.h"

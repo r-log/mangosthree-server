@@ -31,8 +31,8 @@
 /// alone (a heal at the paladin himself, a heal by one without the talent, a cast with no Holy Power spent). The heal
 /// and the buff in play, with the glyph, are scenario 2090's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/stores/ServerSpellStore.h"

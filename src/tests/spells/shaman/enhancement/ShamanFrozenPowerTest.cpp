@@ -27,7 +27,7 @@
 /// game's table too, and the rule of the root: the distance at or beyond Freeze's 15 yards, rank 2 always, rank 1 on its
 /// chance, none without the talent. Scenario 1713 records the root in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/enhancement/FrozenPower.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

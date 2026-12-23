@@ -27,7 +27,7 @@
 /// the rule both ways; and what the rows leave alone. Scenario 1684 records the crit flags of Lava Burst and its overload
 /// copy on a Flame-Shocked Camel and on one with no Flame Shock in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/LavaBurst.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

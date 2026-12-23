@@ -26,7 +26,7 @@
 /// The creature spawns, filled and looked up with no database: a guid with no spawn, a spawn filled
 /// in place and found with its guid, a second fill of the same guid, and an erased spawn.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/CreatureSpawnStore.h"
 
 TEST(CreatureSpawnStore_AGuidWithNoSpawnAnswersNull)

@@ -29,7 +29,7 @@
 /// Scenario 1651 records the charges after each hit in play; scenario 1741 the shields one to a target, whose rule the last
 /// test names.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/dbc/DBCStores.h"
 #include "data/stores/ServerSpellStore.h"
 #include "spells/classes/shaman/enhancement/LightningShield.h"

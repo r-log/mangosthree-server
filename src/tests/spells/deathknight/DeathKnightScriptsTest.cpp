@@ -31,8 +31,8 @@
 /// its own test file (a PR adds DeathKnight<Mechanic>Test.cpp under the spec folder, which src/tests' CMakeLists.txt
 /// finds by its name) tests its bodies. The folder holds Scent of Blood's file (blood/ScentOfBlood.cpp) so far.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/DeathKnight.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"

@@ -27,8 +27,8 @@
 /// game's table too, and the cut it gives: the third effect's seconds in milliseconds at four enemies hit by the main
 /// hand or more, none below. Scenario 1848 records the cooldown with four Camels and with three.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Whirlwind.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

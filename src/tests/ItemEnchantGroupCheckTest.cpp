@@ -27,8 +27,8 @@
 /// is looked up in its DBC store, so the result never depends on a roll: a group whose chances sum
 /// below a hundred is valid, a member the store lacks is listed, and a group with no rows is missing.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ItemEnchantGroupCheck.h"

@@ -25,7 +25,7 @@
 
 // The one comparison the server's shadow mode and the replay tool both rest on:
 // which field two statuses first differ in, by name, so a report can say it.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "wire/MovementParity.h"
 #include "wire/MovementStatus.h"

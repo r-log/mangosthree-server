@@ -30,8 +30,8 @@
 /// a cast goes on, a later hit of it in the same update and an event with no spell fail, an effect other than the
 /// first is left alone. Scenario 1941 records the stacks of casts at several targets.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/MeatCleaver.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

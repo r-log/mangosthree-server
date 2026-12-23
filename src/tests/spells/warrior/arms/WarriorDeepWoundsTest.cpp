@@ -28,8 +28,8 @@
 /// rank and the tick of 0 that no level 85 staging reaches (a share below six points a bleed). Scenarios 1871 to 1873
 /// record the bleed cast.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/DeepWounds.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

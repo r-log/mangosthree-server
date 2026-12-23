@@ -28,7 +28,7 @@
 /// base); and what the row leaves alone (a heal, a shaman with no talent). Scenario 1688 records the hit and the shield in
 /// play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/Fulmination.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

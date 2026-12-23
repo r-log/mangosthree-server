@@ -30,7 +30,7 @@
 /// compare them with the engine's own reckoning through the unit's done-damage path; the arithmetic is kept here with the steps of
 /// the engine's float truncation written out.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "data/world/ObjectMgr.h"
 

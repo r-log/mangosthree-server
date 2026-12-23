@@ -27,8 +27,8 @@
 /// global CharacterDatabase backed by fakes: the queued writes in order with their values
 /// substituted, and the startup reads on the calling thread's connection.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/characters/SavedVariablesRepository.h"

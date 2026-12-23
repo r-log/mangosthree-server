@@ -27,8 +27,8 @@
 /// 42770, an amount row on each of the two buffs, in the game's table and the golden too), the rank-to-buff pairs of the texts, the stun-or-root gate
 /// and the tick of the heal. Scenario 1875 records the proc and the heal.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/SecondWind.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

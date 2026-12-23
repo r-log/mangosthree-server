@@ -28,7 +28,7 @@
 /// heals are logged and scored as its owner's (a totem's are, a statue's are not). The creatures
 /// are built without update fields or a map, so they only answer and are destroyed.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/TemporarySummon.h"
 #include "entities/creature/Totem.h"

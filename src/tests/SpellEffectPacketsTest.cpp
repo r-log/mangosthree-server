@@ -25,7 +25,7 @@
 
 /// The bytes of the spell effects' notices and of the cast's pushback.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/object/Object.h"
 #include "Utilities/ObjectGuid.h"
 #include "WorldPacket.h"

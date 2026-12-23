@@ -35,7 +35,7 @@
 /// declaration with Unit's exact signature (named in an explicit instantiation, where access is
 /// not checked), and that a call through a Unit or through a Player does not compile.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"

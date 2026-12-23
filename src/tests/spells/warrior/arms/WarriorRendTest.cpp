@@ -29,8 +29,8 @@
 /// effect's amount and leaves the others, and an aura with no caster, alone. Scenario 1838 records the ticks of a cast
 /// Rend at two attack powers.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/Rend.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

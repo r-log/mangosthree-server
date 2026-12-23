@@ -28,7 +28,7 @@
 /// 1's 10 percent), and the Spirit its aura gives, the effect's percent of the shaman's Spirit less his timed Spirit
 /// buffs. Scenario 1604 records the totem's maximum health against the shaman's; scenario 1730 records the Spirit.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/ManaTide.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/hooks/AuraAmountHook.h"

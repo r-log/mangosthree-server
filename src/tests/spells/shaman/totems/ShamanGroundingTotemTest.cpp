@@ -28,7 +28,7 @@
 /// creatures (update fields allocated; no world, map, template or AI), which have no owner and so no glyph. Scenario
 /// 1616 records the glyphed totem reflecting a Camel's Spark at the Camel and ending, and the totem's two casts.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/GroundingTotem.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/CheckCastHook.h"

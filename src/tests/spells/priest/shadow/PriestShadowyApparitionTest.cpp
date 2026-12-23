@@ -37,7 +37,7 @@
 /// guardian: scenario 1240 records them in play, with the priest's Vampiric Embrace held, so that the hit's proc
 /// events are seen.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/ShadowyApparition.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"

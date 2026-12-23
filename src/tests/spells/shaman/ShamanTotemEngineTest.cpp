@@ -28,7 +28,7 @@
 /// (Totem::CastsSecondSpell, which Totem::Summon and Totem::UnSummon read). Scenarios 1600 to 1604 record the totems in
 /// play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/pipeline/SummonRules.h"
 #include "entities/creature/Totem.h"
 #include "data/dbc/DBCEnums.h"

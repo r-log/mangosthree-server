@@ -28,8 +28,8 @@
 /// reset of its achievements, online or offline, or a criteria taken back below its goal. Other
 /// achievements stay completed on the realm. The startup load counts the holders already saved.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Auth/BigNumber.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"

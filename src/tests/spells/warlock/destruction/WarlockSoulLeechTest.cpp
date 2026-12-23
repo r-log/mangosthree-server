@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's soul leech (destruction/SoulLeech.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/destruction/SoulLeech.h"
 
 TEST(WarlockDestructionProcs_SoulLeechsHealRestoresThePercentOfBothTheHealthAndTheMana)

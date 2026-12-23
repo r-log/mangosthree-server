@@ -31,7 +31,7 @@
 /// heals of the area in play (seven allies each at 6 / 7 of the whole, six at the whole) and scenario 1724 the carrier the
 /// launch puts on a shaman who holds the buff.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/HealingRain.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/DamageDoneHook.h"

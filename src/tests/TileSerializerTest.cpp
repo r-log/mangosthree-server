@@ -24,7 +24,7 @@
  */
 
 #include <memory>
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #ifdef _WIN32
 #include <process.h>

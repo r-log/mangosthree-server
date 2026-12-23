@@ -30,8 +30,8 @@
 /// aura's other effects, a proc with no attacker, a hit of less than a point and an owner with no health. The hits
 /// themselves and the periodic tick that gives none are scenario 2072's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/EyeForAnEye.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"

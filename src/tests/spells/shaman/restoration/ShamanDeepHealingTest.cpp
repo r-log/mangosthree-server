@@ -29,7 +29,7 @@
 /// 39.99 percent of the health missing, not 39. The loop itself needs a player in a world: scenario 1737 reads its
 /// Riptide tick and its Healing Stream Totem's tick.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "spells/classes/shaman/Shaman.h"
 #include "spells/shaman/ShamanTestHelpers.h"

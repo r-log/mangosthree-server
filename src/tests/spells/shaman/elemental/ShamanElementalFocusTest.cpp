@@ -28,7 +28,7 @@
 /// three amounts of Elemental Oath's bonus; the overload copies Elemental Focus refuses, by id; and what the rows do in a
 /// context. Scenarios 1681 and 1682 record the charges, the costs and the Oath's damage in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/ElementalFocus.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraHandle.h"

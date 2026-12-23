@@ -54,8 +54,8 @@
 /// the exact SQL asserted after ExecuteQueuedForTest(). The map is an unordered_map, so a case with
 /// more than one statement compares them as a sorted list.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "data/dbc/DBCStores.h"

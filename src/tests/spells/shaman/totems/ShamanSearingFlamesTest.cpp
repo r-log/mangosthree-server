@@ -28,7 +28,7 @@
 /// and the tick it gives by stacks; and what the rows do for a heal, for a totem with no owner and for effects that are
 /// none of theirs. Scenario 1706 records the stacks and the ticks in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/SearingFlames.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"

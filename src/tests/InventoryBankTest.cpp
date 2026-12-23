@@ -65,8 +65,8 @@
 /// bags are never looked at. A stack goes onto another up to the maximum stack size (cloth 200,
 /// herb 20, everything else here 1); a free slot takes a full stack.
 
-#include "TestHarness.h"
-#include "ItemFixture.h"
+#include "support/TestHarness.h"
+#include "support/ItemFixture.h"
 #include "entities/player/inventory/InventoryMgr.h"
 
 #include "Database/DatabaseEnv.h"

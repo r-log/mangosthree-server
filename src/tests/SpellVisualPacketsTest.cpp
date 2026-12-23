@@ -25,7 +25,7 @@
 
 /// The bytes of the spell visual kit a trainer plays on itself and on the player it teaches.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ObjectGuid.h"
 #include "WorldPacket.h"
 #include "session/packets/spells/SpellVisualPackets.h"

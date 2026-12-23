@@ -35,7 +35,7 @@
 /// is read from, put into the spell store by the one test that reads them and taken out again. Scenarios 1234 and 1235
 /// record the orbs and Mind Spike in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/MindSpike.h"
 #include "spells/classes/priest/shadow/ShadowOrbs.h"
 #include "spells/hooks/AfterHitHook.h"

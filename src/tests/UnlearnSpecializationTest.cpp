@@ -31,7 +31,7 @@
 /// line it needs are seeded with DBCStorage::SetEntry, as SpellModMgrTest.cpp does. The session's
 /// spell notices are installed for each case, so the removal's packet reaches the session's sink.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "Auth/BigNumber.h"
 #include "data/dbc/DBCStores.h"

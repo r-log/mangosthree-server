@@ -49,8 +49,8 @@
 /// Every expected value is derived by hand in the comments. MONTH is 30 days (2592000 s), so the
 /// infinity mark is now + 2592000 and the save skips an end after now + 1296000.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "data/dbc/DBCStores.h"

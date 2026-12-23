@@ -29,8 +29,8 @@
 /// swing with no spell, Bloodthirst, Heroic Strike, Whirlwind); and the buff's id. Scenario 1936 records the buff
 /// spent at the cast end of a Slam, one that hits and one whose own roll is dodged.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/Bloodsurge.h"
 #include "spells/classes/warrior/fury/Slam.h"

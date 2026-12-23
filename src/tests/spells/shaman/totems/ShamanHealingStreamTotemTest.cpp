@@ -29,7 +29,7 @@
 /// the cases that read the totem's own aura and its owner are scenario 1600's, which records a tick at a known spell
 /// power with and without Soothing Rains.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/totems/HealingStreamTotem.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

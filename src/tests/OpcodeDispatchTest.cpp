@@ -87,7 +87,7 @@
 ///   CMSG_UPDATE_ACCOUNT_DATA, CMSG_REQUEST_ACCOUNT_DATA, CMSG_READY_FOR_ACCOUNT_DATA_TIMES,
 ///   CMSG_REALM_SPLIT, CMSG_REQUEST_HOTFIX and CMSG_SET_TAXI_BENCHMARK_MODE rows.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "session/OpcodeTable.h"
 #include "session/WorldSession.h"
 #include "WorldPacket.h"
@@ -122,7 +122,7 @@
 #include "session/handlers/social/CalendarHandlers.h"
 #include "session/handlers/social/ChatHandlers.h"
 #include "social/Channel.h"
-#include "FakeDatabase.h"
+#include "support/FakeDatabase.h"
 #include "social/Group.h"
 #include "Database/DatabaseEnv.h"
 #include "data/stores/CharacterCache.h"

@@ -26,7 +26,7 @@
 /// The bytes of SMSG_UPDATE_OBJECT from the blocks the domain collects: the map id, the block
 /// count, the out-of-range guids, then each block's type, guid, mask and values.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/object/UpdateData.h"
 #include "WorldPacket.h"

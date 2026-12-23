@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's felhunter (pets/Felhunter.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/DamageDoneHook.h"

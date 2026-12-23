@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's pandemic (affliction/Pandemic.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/warlock/affliction/DrainSoul.h"
 #include "spells/classes/warlock/affliction/Pandemic.h"
 #include "spells/warlock/WarlockTestHelpers.h"

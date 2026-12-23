@@ -28,7 +28,7 @@
 /// values block reads it and never writes it, and strips it for a viewer that may not loot. A creature
 /// that still holds loot without the flag stored keeps its field as it was.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"

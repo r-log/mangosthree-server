@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's summon demon (demonology/SummonDemon.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/warlock/WarlockTestHelpers.h"
 

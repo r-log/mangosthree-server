@@ -30,8 +30,8 @@
 /// judged by scenario 1834, with the heal and the refused second cast; the buffs the after-cast row takes off are
 /// judged by scenario 1980.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/VictoryRush.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

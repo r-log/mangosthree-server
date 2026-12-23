@@ -30,7 +30,7 @@
 /// allocated; no world, map, template or AI), which holds no glyph. Scenario 1619 records the refund of four totems put
 /// down by their casts, with Totemic Focus, and with the glyph.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/TotemicRecall.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

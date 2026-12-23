@@ -34,7 +34,7 @@
 // These drive a REAL loopback server through a real socket. Nothing is mocked: the
 // bytes have to survive the kernel, the send queue and the teardown path.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "net/ISession.hpp"
 #include "net/Server.hpp"

@@ -30,8 +30,8 @@
 /// mask takes. A Spell cannot be made in this binary (the store holds no spell), so scenario 1976 records the buff, its
 /// duration and its amount on the friend; the flag's value is read here.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Intervene.h"
 #include "spells/hooks/AuraApplyHook.h"

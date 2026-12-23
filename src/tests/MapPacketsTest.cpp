@@ -25,7 +25,7 @@
 
 /// The bytes of the map's notices: the permanent instance bind, the encounter frame and the weather.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "maps/InstanceData.h"
 #include "Utilities/ObjectGuid.h"
 #include "WorldPacket.h"

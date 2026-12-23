@@ -34,7 +34,7 @@
 /// creature's holder map, and leave it through the engine's removals. Scenario 1210 records the dispels, the refusal
 /// and the glyph's heal in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/DispelMagic.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DispelWatch.h"

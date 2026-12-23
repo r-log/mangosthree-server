@@ -29,13 +29,13 @@
 /// scenario 1733 records the heal, its band, the 6 second limit, the Magic removal of Improved Cleanse Spirit and the
 /// cast that had nothing to remove.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/restoration/CleansingWaters.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
-#include "SpellHandlerGolden.h"
+#include "support/SpellHandlerGolden.h"
 
 #include <cstddef>
 #include <utility>

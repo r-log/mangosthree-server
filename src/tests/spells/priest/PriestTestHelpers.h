@@ -26,7 +26,7 @@
 #ifndef MANGOS_TESTS_SPELLS_PRIEST_PRIESTTESTHELPERS_H
 #define MANGOS_TESTS_SPELLS_PRIEST_PRIESTTESTHELPERS_H
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"

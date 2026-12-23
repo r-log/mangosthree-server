@@ -26,7 +26,7 @@
 /// The named teleport locations, set and looked up with no database: an id with no location, an id
 /// with one, a second location for the same id, an erased id, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/GameTeleStore.h"
 
 #include <string>

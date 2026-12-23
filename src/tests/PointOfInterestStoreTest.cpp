@@ -27,7 +27,7 @@
 /// one (every field, the icon name included), a second point for the same id, two ids side by
 /// side, and a cleared store.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/PointOfInterestStore.h"
 
 #include <string>

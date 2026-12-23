@@ -30,7 +30,7 @@
 /// again. The scripts run on bare Creatures (update fields allocated; no world, map, template or AI). Scenario 1524
 /// records the damage with and without the glyph in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/Smite.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

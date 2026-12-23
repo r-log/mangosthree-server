@@ -26,7 +26,7 @@
 /// The reputation tables, set and looked up with no database: a key with no record, a key with one,
 /// a second record for the same key, and the reward rates and spillovers cleared on their own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/ReputationStore.h"
 
 namespace

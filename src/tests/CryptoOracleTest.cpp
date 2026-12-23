@@ -9,7 +9,7 @@
  * domain (below the modulus) at 1 to 64 limbs, plus the edge patterns, both C++ tiers.
  */
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #if defined(MANGOS_CRYPTO_ORACLE)
 

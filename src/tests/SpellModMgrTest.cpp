@@ -34,7 +34,7 @@
 /// Spell.dbc and SpellClassOptions.dbc rows are seeded with DBCStorage::SetEntry, as
 /// TalentMgrTest.cpp does; the ids below are used by no other test in this binary.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"

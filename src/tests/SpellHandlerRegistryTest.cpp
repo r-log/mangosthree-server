@@ -330,8 +330,8 @@
 ///   a stale removal mode     AuraDummyHandlers_ARemovalBodyReadsTheModeWhenItRuns,
 ///                            AurasHandlers_TheBoostBodiesReadTheRemoveModeThroughTheHolder
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/AuraDummyHandlers.h"
 #include "spells/handlers/AuraShapeshiftHandlers.h"

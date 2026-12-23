@@ -27,7 +27,7 @@
 /// mode and cell id, the same cell id under another spawn mode or map, a read that adds nothing, and
 /// the active creatures per map in the order added.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/CellObjectGuidStore.h"
 
 TEST(CellObjectGuidStore_ACellIsAddedForAnEditAndFoundAgain)

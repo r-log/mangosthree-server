@@ -28,7 +28,7 @@
 /// rank whose points are no cut); and what the row does for a caster who holds no rank. Scenario 1690 records the
 /// cooldown in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/elemental/Feedback.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

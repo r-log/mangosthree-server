@@ -25,7 +25,7 @@
 
 /// The server configuration's 64-bit values come back whole through both getters.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "app/World.h"
 #include "data/hooks/GameConfig.h"
 

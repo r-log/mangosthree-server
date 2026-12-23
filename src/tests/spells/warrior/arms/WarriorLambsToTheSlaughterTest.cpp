@@ -28,8 +28,8 @@
 /// of no victim and of another effect goes on to the handler untouched. A victim that holds the warrior's Rend is
 /// refreshed through AuraHandle::Refresh, which scenario 1895 records on a cast Rend.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/LambsToTheSlaughter.h"
 #include "spells/classes/warrior/arms/Rend.h"

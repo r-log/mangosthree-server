@@ -29,7 +29,7 @@
 /// and that the type is lock-free. The test fills the initial world states from counts stored through
 /// the same idiom.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/world/ObjectMgr.h"
 #include "pvp/outdoor/OutdoorPvPEP.h"
 

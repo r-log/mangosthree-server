@@ -28,8 +28,8 @@
 /// delete as one of its own, and the two asynchronous reads queued with their text and answered on
 /// the world thread.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Database/TickGuard.h"

@@ -28,7 +28,7 @@
 /// a lookup answers the chains a loader filled, a step's helpers read its command's fields, and the
 /// effect that starts a spell's script is the one of the highest claim, the first of equals.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/DbScriptStore.h"
 #include "data/stores/ServerSpellStore.h"
 #include "data/dbc/DBCStores.h"

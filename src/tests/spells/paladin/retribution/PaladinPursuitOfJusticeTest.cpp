@@ -30,8 +30,8 @@
 /// the proc at the aura's other effects, for a melee event, a freeze and a spell with no mechanic. The gain, the 8
 /// seconds shared with Blessed Life and the speed are scenario 2073's.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/classes/paladin/retribution/PursuitOfJustice.h"
 #include "spells/SpellCooldownMgr.h"

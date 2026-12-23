@@ -36,7 +36,7 @@
 /// player and no unit ToPet. The player is on a socketless session with its update fields allocated;
 /// the other objects are bare.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
 #include "entities/corpse/Corpse.h"
 #include "entities/creature/Creature.h"

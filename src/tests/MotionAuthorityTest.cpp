@@ -1,6 +1,6 @@
 // The allowed-mover set (design v2 §7, F1): which units one client may move and
 // the one it has selected. Pure; the session owns one and the handlers ask it.
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "Authority.h"
 
 using namespace Motion;

@@ -36,9 +36,9 @@
 /// lock; a listed session is unlisted before the test ends, since the registry deletes every session
 /// still listed when it is destroyed.
 
-#include "TestHarness.h"
-#include "InstalledSessionRegistry.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/InstalledSessionRegistry.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/SqlOperations.h"
 #include "Utilities/ObjectGuid.h"

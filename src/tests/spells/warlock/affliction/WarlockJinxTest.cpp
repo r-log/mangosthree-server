@@ -34,8 +34,8 @@
 /// What a bare creature cannot show (the tick that casts the secondary at the cursed unit's place, the area it takes, the
 /// proc that casts the power aura at a player, what the cost reads) is in scenarios 1338 and 1339.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/classes/warlock/affliction/Jinx.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

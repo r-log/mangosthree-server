@@ -27,8 +27,8 @@
 /// ban and reset writes queued in order, the start-up reads on the calling thread, and the
 /// asynchronous counts answered when the world loop drains the character results.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "persistence/DatabaseLifecycle.h"

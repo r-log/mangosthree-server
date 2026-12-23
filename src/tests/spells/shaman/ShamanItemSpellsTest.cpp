@@ -28,7 +28,7 @@
 /// bonus's row, the leaves of the eight proc rows and what those rows refuse. Scenario 1663 records both set spells in
 /// play and scenario 1702 the Stormstrike buff; 1739 and 1740 record the eight proc rows.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/shaman/ItemSpells.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/hooks/AfterCastHook.h"

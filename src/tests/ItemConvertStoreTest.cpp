@@ -26,7 +26,7 @@
 /// The item conversions, set and looked up with no database: an item with no target, an item with
 /// one, a second target for the same item, and each part cleared on its own.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/stores/ItemConvertStore.h"
 
 TEST(ItemConvertStore_AnItemWithNoTargetAnswersZero)

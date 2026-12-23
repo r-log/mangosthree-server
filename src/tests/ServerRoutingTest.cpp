@@ -31,7 +31,7 @@
 // our policy off must not be able to strand an opcode the client will only
 // accept on stream 1. Those two directions are checked separately below.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "OpcodeSlots.h"
 #include "Opcodes.h"

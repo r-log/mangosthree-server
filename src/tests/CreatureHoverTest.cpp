@@ -30,7 +30,7 @@
 /// client's data holds them, once for the rest of the run. The units are bare creatures and a bare player (update
 /// fields allocated; no map, template or AI).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/Player.h"

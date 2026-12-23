@@ -28,8 +28,8 @@
 /// whose spell the store does not hold is skipped, and the error names the encounter, the credit type
 /// and the spell; the rows after it still load.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"

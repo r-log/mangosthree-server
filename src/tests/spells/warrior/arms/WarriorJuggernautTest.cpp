@@ -29,8 +29,8 @@
 /// row names. Scenario 1897 records the charge kept through Slam's cast end, spent by its hit, spent by Mortal Strike,
 /// and kept through a Rend with Blood Frenzy.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/Juggernaut.h"
 #include "spells/handlers/SpellHandlerRegistry.h"

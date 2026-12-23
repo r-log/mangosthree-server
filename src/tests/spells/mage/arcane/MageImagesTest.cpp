@@ -31,7 +31,7 @@
 /// (Spells::ActiveSpecialization) and of a unit's crowd control (Spells::HeldByControlDamageBreaks). The units are
 /// bare creatures (update fields allocated; no map, template, aura or AI) and a player on a session with no socket.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/Images.h"
 #include "spells/mage/MageTestHelpers.h"

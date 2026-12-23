@@ -50,8 +50,8 @@
 /// PLAYER_FIELD_GLYPHS_1 = UNIT_END + 0x4B2 = 1348, PLAYER_GLYPHS_ENABLED = UNIT_END + 0x4BB = 1357.
 /// Every other expected value is derived by hand in the comments.
 
-#include "TestHarness.h"
-#include "FakeDatabase.h"
+#include "support/TestHarness.h"
+#include "support/FakeDatabase.h"
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "data/dbc/DBCStores.h"

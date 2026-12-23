@@ -29,7 +29,7 @@
 /// whose class options a test reads are rows built in the test, their class options put beside them once under the
 /// test's own ids; none goes into the spell store. Scenario 1223 records the heal in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/DivineTouch.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"

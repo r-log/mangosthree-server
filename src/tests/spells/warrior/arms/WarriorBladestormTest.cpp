@@ -29,8 +29,8 @@
 /// as one for Sweeping Strikes' tick copy. Scenarios 1890 to 1892 record the seven ticks, the procs a tick starts and
 /// the disarm that ends the aura at its next tick.
 
-#include "TestHarness.h"
-#include "SpellHandlerGolden.h"
+#include "support/TestHarness.h"
+#include "support/SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"
 #include "spells/classes/warrior/arms/Bladestorm.h"

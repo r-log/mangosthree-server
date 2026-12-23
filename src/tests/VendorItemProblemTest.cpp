@@ -28,7 +28,7 @@
 /// data does not hold, and an item type that is neither, which is reported and does not refuse the
 /// item. With nowhere to collect them, the check refuses the same item and logs instead.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "data/world/ObjectMgr.h"
 #include "data/records/Language.h"
 

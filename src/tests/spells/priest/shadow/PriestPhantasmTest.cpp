@@ -29,7 +29,7 @@
 /// spell store by the test that reads them and taken out again. The removal of the snares and roots needs a map:
 /// scenario 1243 records it in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/shadow/Phantasm.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"

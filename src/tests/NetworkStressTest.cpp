@@ -24,7 +24,7 @@
  */
 
 #include <algorithm>
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 
 #include "PacketCodec.h"
 #include "net/Server.hpp"

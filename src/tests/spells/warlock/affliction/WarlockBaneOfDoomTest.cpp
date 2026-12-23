@@ -25,7 +25,7 @@
 
 /// Tests of the leaves of the warlock's bane of doom (affliction/BaneOfDoom.cpp).
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/SelectTargetsHook.h"

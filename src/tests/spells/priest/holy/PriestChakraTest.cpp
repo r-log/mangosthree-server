@@ -32,7 +32,7 @@
 /// their holders are made through their constructor with no aura and put in a bare creature's holder map, and the
 /// engine's own removal takes them off. Scenario 1228 records the states in play.
 
-#include "TestHarness.h"
+#include "support/TestHarness.h"
 #include "spells/classes/priest/holy/Chakra.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
