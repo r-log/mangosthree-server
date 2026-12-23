@@ -25,6 +25,9 @@
 
 #include "spells/classes/priest/shadow/ImprovedDevouringPlague.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

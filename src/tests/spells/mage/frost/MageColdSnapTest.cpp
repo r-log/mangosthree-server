@@ -32,6 +32,9 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/frost/ColdSnap.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/LaunchHook.h"
 
 #include <utility>
 

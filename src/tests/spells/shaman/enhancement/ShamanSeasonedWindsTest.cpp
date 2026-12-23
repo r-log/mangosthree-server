@@ -30,7 +30,8 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/enhancement/SeasonedWinds.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/PreHitHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

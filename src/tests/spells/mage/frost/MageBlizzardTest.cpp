@@ -31,6 +31,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/frost/Blizzard.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AfterHitHook.h"
 
 using namespace MageTests;
 

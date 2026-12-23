@@ -34,6 +34,9 @@
 #include "spells/mage/MageTestHelpers.h"
 #include "session/WorldSession.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 #include <cstddef>
 #include <ctime>

@@ -31,6 +31,7 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/TasteForBlood.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <utility>

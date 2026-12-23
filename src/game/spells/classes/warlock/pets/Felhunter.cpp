@@ -26,6 +26,10 @@
 #include "spells/classes/warlock/pets/Felhunter.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

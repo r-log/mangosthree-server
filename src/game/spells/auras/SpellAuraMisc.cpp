@@ -52,7 +52,7 @@
 #include "entities/Unit.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
 #include "entities/ObjectLookup.h"
 #include "Policies/Singleton.h"
 #include "entities/Creature.h"

@@ -30,6 +30,9 @@
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <iterator>

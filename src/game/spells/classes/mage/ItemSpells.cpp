@@ -26,6 +26,8 @@
 #include "spells/classes/mage/ItemSpells.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

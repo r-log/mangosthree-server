@@ -56,7 +56,7 @@
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"
 #include "spells/data/tables/HealTables.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 /**
  * @brief Executes spell-specific dummy effect behavior.

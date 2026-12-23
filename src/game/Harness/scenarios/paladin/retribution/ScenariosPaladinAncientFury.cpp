@@ -27,7 +27,7 @@
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/Pet.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
 
 #include <algorithm>
 #include <map>

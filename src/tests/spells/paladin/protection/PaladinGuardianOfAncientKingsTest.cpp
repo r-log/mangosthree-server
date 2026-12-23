@@ -33,6 +33,8 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/protection/GuardianOfAncientKings.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 #include <cstddef>
 #include <utility>

@@ -29,7 +29,9 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/shadow/Shadowform.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStructure.h"

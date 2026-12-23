@@ -36,6 +36,8 @@
 #include "Time/GameTime.h"
 #include "Log/Log.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <iterator>

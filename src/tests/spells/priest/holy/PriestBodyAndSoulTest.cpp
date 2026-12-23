@@ -35,7 +35,12 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/holy/BodyAndSoul.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"

@@ -85,7 +85,9 @@
 #include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/SpellScriptQueries.h"
 
 #define NULL_AURA_SLOT 0xFF

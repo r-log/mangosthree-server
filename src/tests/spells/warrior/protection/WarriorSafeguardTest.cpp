@@ -34,7 +34,11 @@
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/Intervene.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageTakenHook.h"
+#include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
 

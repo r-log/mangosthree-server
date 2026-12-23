@@ -29,6 +29,10 @@
 #include "entities/Creature.h"
 #include "maps/Map.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {

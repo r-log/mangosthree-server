@@ -26,7 +26,10 @@
 /// Tests of the leaves of the warlock's fire and brimstone (destruction/FireAndBrimstone.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/DamageDoneHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"

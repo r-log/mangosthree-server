@@ -24,6 +24,9 @@
  */
 
 #include "spells/classes/paladin/retribution/Inquisition.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

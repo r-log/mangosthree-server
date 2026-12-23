@@ -34,6 +34,9 @@
 #include "entities/Pet.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <iterator>

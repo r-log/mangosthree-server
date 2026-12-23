@@ -25,6 +25,8 @@
 
 #include "spells/classes/warlock/demonology/Banish.h"
 #include "entities/Unit.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {

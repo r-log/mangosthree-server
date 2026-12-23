@@ -26,6 +26,11 @@
 #include "spells/classes/warlock/demonology/HealthFunnel.h"
 #include "entities/Unit.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

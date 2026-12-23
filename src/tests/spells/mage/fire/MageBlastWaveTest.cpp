@@ -32,6 +32,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/fire/BlastWave.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
 
 #include <cstddef>
 

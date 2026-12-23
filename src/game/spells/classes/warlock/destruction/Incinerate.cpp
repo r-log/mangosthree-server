@@ -25,6 +25,8 @@
 
 #include "spells/classes/warlock/destruction/Incinerate.h"
 #include "entities/Unit.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

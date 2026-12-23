@@ -34,6 +34,8 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/deathknight/DeathKnight.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <cstddef>

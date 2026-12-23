@@ -26,6 +26,8 @@
 #include "spells/classes/warlock/demonology/Decimation.h"
 #include "spells/classes/warlock/affliction/DeathsEmbrace.h"
 #include "entities/Unit.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -31,7 +31,8 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/totems/ElementalResistanceTotem.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

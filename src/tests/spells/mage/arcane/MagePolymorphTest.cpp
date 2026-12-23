@@ -32,6 +32,11 @@
 #include "spells/classes/mage/arcane/Polymorph.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 using namespace MageTests;
 

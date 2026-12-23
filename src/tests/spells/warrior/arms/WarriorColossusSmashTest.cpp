@@ -32,6 +32,7 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/ColossusSmash.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/AfterHitHook.h"
 
 #include <cstddef>
 #include <utility>

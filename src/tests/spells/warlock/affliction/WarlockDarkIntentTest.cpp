@@ -26,7 +26,9 @@
 /// Tests of the leaves of the warlock's dark intent (affliction/DarkIntent.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"

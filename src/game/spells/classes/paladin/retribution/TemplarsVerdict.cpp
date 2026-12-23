@@ -24,6 +24,10 @@
  */
 
 #include "spells/classes/paladin/retribution/TemplarsVerdict.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

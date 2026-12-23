@@ -31,6 +31,8 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/MageWard.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 using namespace MageTests;
 

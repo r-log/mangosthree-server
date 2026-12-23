@@ -40,7 +40,6 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "combat/HitInheritance.h"
-#include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "combat/SpellBonus.h"
 #include "data/GameConfig.h"

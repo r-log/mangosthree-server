@@ -26,6 +26,12 @@
 #include "spells/classes/warlock/affliction/SoulSwap.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CastStartHook.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

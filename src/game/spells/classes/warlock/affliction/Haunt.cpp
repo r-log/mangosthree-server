@@ -25,6 +25,10 @@
 
 #include "spells/classes/warlock/affliction/Haunt.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

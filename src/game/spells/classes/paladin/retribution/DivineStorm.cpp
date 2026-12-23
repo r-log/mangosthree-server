@@ -25,6 +25,12 @@
 
 #include "spells/classes/paladin/retribution/DivineStorm.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <algorithm>
 #include <cstdint>

@@ -36,6 +36,9 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 using namespace PaladinTests;
 

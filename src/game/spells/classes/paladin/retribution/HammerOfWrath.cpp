@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/paladin/retribution/HammerOfWrath.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

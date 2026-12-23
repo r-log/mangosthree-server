@@ -34,6 +34,12 @@
 #include "movement/MoveSpline.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARRIOR_ARMSSHARED_H
 
 #include "spells/classes/warrior/Warrior.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
 #include "Time/GameTime.h"
 
 /**

@@ -26,7 +26,9 @@
 #include "spells/classes/warrior/arms/LambsToTheSlaughter.h"
 #include "spells/classes/warrior/arms/Rend.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -27,7 +27,10 @@
 #include "spells/classes/warrior/protection/ImpendingVictory.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -25,6 +25,9 @@
 
 #include "spells/classes/warlock/affliction/LifeTap.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstddef>
 #include <cstdint>

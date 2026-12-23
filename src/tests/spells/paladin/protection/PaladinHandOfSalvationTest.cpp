@@ -35,6 +35,9 @@
 #include "data/ServerSpellStore.h"
 #include "spells/classes/paladin/protection/HandOfSalvation.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
 
 #include <cstddef>
 #include <utility>

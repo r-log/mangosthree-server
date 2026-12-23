@@ -26,6 +26,8 @@
 #include "spells/classes/priest/shadow/MindSpike.h"
 #include "spells/classes/priest/shadow/ShadowOrbs.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

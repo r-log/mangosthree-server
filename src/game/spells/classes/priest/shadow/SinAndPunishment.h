@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_PRIEST_SINANDPUNISHMENT_H
 
 #include "spells/classes/priest/Priest.h"
+#include "spells/hooks/AuraHandle.h"
 
 /**
  * @file SinAndPunishment.h

@@ -25,7 +25,8 @@
 
 #include "spells/classes/shaman/enhancement/LightningShield.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

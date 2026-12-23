@@ -35,6 +35,8 @@
 #include "spells/classes/warrior/arms/Rend.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 #include <cstddef>
 #include <utility>

@@ -26,7 +26,7 @@
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/pipeline/Spell.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "maps/CellImpl.h"
 #include "maps/GridMap.h"
 #include "maps/GridNotifiers.h"

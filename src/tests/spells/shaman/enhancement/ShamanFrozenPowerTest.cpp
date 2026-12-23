@@ -29,7 +29,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/enhancement/FrozenPower.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

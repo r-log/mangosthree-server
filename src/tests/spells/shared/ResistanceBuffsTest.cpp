@@ -36,7 +36,7 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/shared/ResistanceBuffs.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"

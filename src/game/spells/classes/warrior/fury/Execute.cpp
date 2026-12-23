@@ -26,7 +26,9 @@
 #include "spells/classes/warrior/fury/Execute.h"
 #include "spells/classes/warrior/arms/SuddenDeath.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 

@@ -32,6 +32,9 @@
 #include "spells/classes/mage/frost/ReactiveBarrier.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 

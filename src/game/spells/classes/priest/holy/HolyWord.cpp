@@ -27,6 +27,10 @@
 #include "spells/classes/priest/holy/Chakra.h"
 #include "entities/DynamicObject.h"
 #include "entities/Unit.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

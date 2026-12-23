@@ -34,7 +34,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/shadow/ImprovedMindBlast.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/priest/PriestTestHelpers.h"

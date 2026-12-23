@@ -34,7 +34,7 @@
 #include "ai/CreatureAI.h"
 #include "spells/classes/shaman/elemental/SummonFireElemental.h"
 #include "spells/classes/shaman/pets/FireElemental.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

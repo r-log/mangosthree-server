@@ -31,7 +31,7 @@
 #include "SpellHandlerGolden.h"
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/protection/ShieldWall.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
 

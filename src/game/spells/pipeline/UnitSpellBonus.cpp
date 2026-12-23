@@ -48,7 +48,8 @@
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
 #include "spells/handlers/UnitSpellBonusHandlers.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/DamageDoneHook.h"
 #include "spells/SpellScriptQueries.h"
 // NOTE: no legacy movement-layout header to avoid here anymore -- the registry
 // in src/proto/wire is the only layout source (P2-B retired MovementStructures.h).

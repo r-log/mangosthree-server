@@ -27,10 +27,14 @@
 #define MANGOSSERVER_SPELLS_CLASSES_PALADIN_PALADIN_H
 
 #include "spells/classes/ClassScripts.h"
-#include "spells/SpellScriptHooks.h"
 
 #include <cstddef>
 #include <vector>
+
+struct AfterCastContext;
+struct LaunchContext;
+struct OnProcContext;
+struct PreHitContext;
 
 /**
  * @file Paladin.h

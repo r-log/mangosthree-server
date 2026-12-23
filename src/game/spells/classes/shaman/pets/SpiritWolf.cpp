@@ -27,7 +27,10 @@
 #include "entities/Creature.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

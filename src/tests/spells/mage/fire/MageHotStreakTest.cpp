@@ -32,6 +32,8 @@
 #include "spells/classes/mage/fire/HotStreak.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/AurasHandlers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 #include <cmath>
 

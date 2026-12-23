@@ -36,6 +36,9 @@
 #include "data/ServerSpellStore.h"
 #include "spells/classes/paladin/retribution/AvengingWrath.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 #include <cstddef>
 #include <iterator>

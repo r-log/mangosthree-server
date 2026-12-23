@@ -38,6 +38,9 @@
 #include "Utilities/Util.h"
 #include "movement/MoveSpline.h"
 #include "movement/typedefs.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <algorithm>
 #include <cmath>

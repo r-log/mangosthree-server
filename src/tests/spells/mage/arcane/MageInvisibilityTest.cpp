@@ -32,6 +32,10 @@
 #include "spells/classes/mage/arcane/Invisibility.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/AuraPeriodicHandlers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 
 using namespace MageTests;
 

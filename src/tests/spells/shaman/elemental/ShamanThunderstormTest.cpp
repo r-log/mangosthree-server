@@ -29,7 +29,9 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/elemental/Thunderstorm.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

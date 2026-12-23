@@ -25,7 +25,8 @@
 
 #include "spells/classes/shaman/elemental/LavaBurst.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

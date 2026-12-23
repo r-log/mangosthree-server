@@ -29,6 +29,9 @@
 #include "entities/Unit.h"
 #include "maps/Map.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/DamageTakenHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

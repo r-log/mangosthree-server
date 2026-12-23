@@ -34,6 +34,11 @@
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 

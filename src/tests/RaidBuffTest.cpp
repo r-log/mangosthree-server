@@ -31,7 +31,7 @@
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 
 #include <set>

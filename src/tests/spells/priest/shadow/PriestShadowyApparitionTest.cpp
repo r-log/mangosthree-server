@@ -39,7 +39,12 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/shadow/ShadowyApparition.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/OnProcHook.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"

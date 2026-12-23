@@ -25,6 +25,9 @@
 
 #include "spells/classes/priest/holy/SpiritOfRedemption.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

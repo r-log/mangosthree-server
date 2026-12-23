@@ -27,7 +27,9 @@
 #include "entities/Unit.h"
 #include "spells/SpellScriptQueries.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

@@ -34,6 +34,10 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/HolyRadiance.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstddef>
 #include <list>

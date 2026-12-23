@@ -27,6 +27,11 @@
 #include "spells/classes/warlock/demonology/Soulburn.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/CastStartHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

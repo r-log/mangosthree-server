@@ -48,7 +48,9 @@
 #include <vector>
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/TargetingTables.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "maps/Map.h"
 #include "social/Group.h"
 

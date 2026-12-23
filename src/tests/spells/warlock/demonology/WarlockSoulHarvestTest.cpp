@@ -26,7 +26,11 @@
 /// Tests of the leaves of the warlock's soul harvest (demonology/SoulHarvest.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/classes/warlock/affliction/DrainSoul.h"
 #include "spells/classes/warlock/destruction/Shadowburn.h"

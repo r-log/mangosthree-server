@@ -25,6 +25,8 @@
 
 #include "spells/classes/warlock/affliction/CurseOfExhaustion.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -27,7 +27,6 @@
 #define MANGOS_TESTS_SPELLS_WARRIOR_WARRIORTESTHELPERS_H
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"

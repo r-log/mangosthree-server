@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/paladin/protection/DivineShield.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

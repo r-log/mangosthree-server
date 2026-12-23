@@ -29,7 +29,8 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/elemental/FireNova.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

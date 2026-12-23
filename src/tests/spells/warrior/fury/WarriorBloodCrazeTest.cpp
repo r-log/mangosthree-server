@@ -33,6 +33,8 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/fury/BloodCraze.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 
 #include <cstddef>
 #include <utility>

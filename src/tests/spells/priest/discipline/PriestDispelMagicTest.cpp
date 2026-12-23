@@ -36,7 +36,9 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/discipline/DispelMagic.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/DispelWatch.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/SpellMgr.h"

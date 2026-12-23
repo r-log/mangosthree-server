@@ -36,7 +36,7 @@
 #include "entities/Pet.h"
 #include "entities/Creature.h"
 #include "data/dbc/SharedDefines.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/SummonPetTables.h"

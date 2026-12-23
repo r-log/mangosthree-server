@@ -33,6 +33,8 @@
 #include "spells/warrior/WarriorTestHelpers.h"
 #include "spells/classes/warrior/arms/DeepWounds.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <utility>

@@ -34,6 +34,11 @@
 #include "spells/classes/mage/frost/FrostShared.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/LaunchHook.h"
 
 using namespace MageTests;
 

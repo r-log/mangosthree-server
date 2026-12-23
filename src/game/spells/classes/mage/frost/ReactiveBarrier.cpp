@@ -34,6 +34,9 @@
 #include "entities/Pet.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <iterator>

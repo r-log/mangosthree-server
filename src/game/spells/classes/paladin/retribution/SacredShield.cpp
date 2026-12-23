@@ -25,6 +25,8 @@
 
 #include "spells/classes/paladin/retribution/SacredShield.h"
 #include "entities/Unit.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

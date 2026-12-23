@@ -31,6 +31,8 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
 
 #include <cstddef>
 

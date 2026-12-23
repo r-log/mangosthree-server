@@ -34,6 +34,7 @@
 #include "spells/classes/paladin/retribution/ActsOfSacrifice.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
 
 #include <cstddef>
 #include <utility>

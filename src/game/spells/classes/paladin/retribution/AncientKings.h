@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_PALADIN_RETRIBUTION_ANCIENTKINGS_H
 
 #include "spells/classes/paladin/Paladin.h"
+#include "spells/hooks/AuraHandle.h"
 
 /**
  * @file AncientKings.h

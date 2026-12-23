@@ -27,7 +27,6 @@
 #define MANGOS_TESTS_SPELLS_SHAMAN_SHAMANTESTHELPERS_H
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"

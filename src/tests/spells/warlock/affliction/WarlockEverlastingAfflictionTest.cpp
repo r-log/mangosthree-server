@@ -26,7 +26,10 @@
 /// Tests of the leaves of the warlock's everlasting affliction (affliction/EverlastingAffliction.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"

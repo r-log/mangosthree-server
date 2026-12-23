@@ -50,6 +50,10 @@
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "data/ServerSpellStore.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstddef>
 #include <list>

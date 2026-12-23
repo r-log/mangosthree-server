@@ -25,7 +25,9 @@
 
 #include "spells/classes/shaman/elemental/FireNova.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {

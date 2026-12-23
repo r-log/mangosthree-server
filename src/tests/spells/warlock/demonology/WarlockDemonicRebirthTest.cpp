@@ -26,7 +26,12 @@
 /// Tests of the leaves of the warlock's demonic rebirth (demonology/DemonicRebirth.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CastStartHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/PetDeathHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"

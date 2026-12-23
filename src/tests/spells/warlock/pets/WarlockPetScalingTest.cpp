@@ -26,7 +26,11 @@
 /// Tests of the leaves of the warlock's pet scaling (pets/PetScaling.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/DummyAuraHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/Player.h"
 #include "spells/classes/warlock/pets/PetScaling.h"

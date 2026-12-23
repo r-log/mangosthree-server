@@ -30,7 +30,12 @@
 #include "entities/Unit.h"
 #include "entities/Item.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <cstddef>

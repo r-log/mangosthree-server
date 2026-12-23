@@ -33,6 +33,8 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/JudgementsOfTheBold.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraAmountHook.h"
 
 #include <cstddef>
 #include <utility>

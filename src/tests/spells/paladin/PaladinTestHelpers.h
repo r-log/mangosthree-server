@@ -27,7 +27,6 @@
 #define MANGOS_TESTS_SPELLS_PALADIN_PALADINTESTHELPERS_H
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"

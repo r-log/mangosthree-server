@@ -29,7 +29,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/elemental/LavaBurst.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CritChanceHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

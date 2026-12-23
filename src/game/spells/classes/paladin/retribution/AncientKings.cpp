@@ -27,6 +27,16 @@
 #include "spells/classes/paladin/protection/GuardianOfAncientKings.h"
 #include "entities/Pet.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PetDeathHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <algorithm>
 #include <list>

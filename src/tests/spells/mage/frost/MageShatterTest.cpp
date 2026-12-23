@@ -34,6 +34,8 @@
 #include "spells/classes/mage/frost/Shatter.h"
 #include "spells/classes/mage/frost/FrostShared.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/DamageDoneHook.h"
 
 #include <cstddef>
 

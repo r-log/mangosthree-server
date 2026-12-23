@@ -34,7 +34,8 @@
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/warrior/Warrior.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <cstddef>

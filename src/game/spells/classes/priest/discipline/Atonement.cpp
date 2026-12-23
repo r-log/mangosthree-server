@@ -30,6 +30,10 @@
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
 #include "maps/CellImpl.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {

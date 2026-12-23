@@ -27,6 +27,9 @@
 #include "spells/classes/warlock/affliction/UnstableAffliction.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

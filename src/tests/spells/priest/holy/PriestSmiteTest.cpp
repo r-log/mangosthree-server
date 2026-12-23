@@ -32,7 +32,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/holy/Smite.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DamageDoneHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/priest/PriestTestHelpers.h"

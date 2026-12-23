@@ -26,6 +26,9 @@
 #include "spells/classes/priest/discipline/InnerSanctum.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstddef>
 

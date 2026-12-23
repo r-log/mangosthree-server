@@ -34,7 +34,14 @@
 /// hook in play.
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AbsorbHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DamageTakenHook.h"
+#include "spells/hooks/HookKeys.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"

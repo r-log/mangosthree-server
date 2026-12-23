@@ -33,6 +33,9 @@
 #include "spells/classes/mage/fire/Pyromaniac.h"
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 #include <cstddef>
 

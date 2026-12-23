@@ -30,7 +30,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/holy/HolyNova.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/priest/PriestTestHelpers.h"
 

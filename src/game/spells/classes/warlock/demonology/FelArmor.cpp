@@ -26,6 +26,9 @@
 #include "spells/classes/warlock/demonology/FelArmor.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

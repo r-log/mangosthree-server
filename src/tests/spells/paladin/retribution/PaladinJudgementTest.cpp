@@ -37,6 +37,9 @@
 #include "spells/classes/paladin/retribution/Judgement.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 #include <cstddef>
 #include <utility>

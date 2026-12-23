@@ -43,6 +43,10 @@
 #include "session/WorldSession.h"
 #include "Auth/BigNumber.h"
 #include "data/dbc/DBCStructure.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstddef>
 #include <list>

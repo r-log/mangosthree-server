@@ -31,6 +31,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/frost/ImprovedFreeze.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
 
 #include <cstddef>
 #include <functional>

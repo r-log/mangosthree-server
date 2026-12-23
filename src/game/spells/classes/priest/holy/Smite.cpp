@@ -25,6 +25,9 @@
 
 #include "spells/classes/priest/holy/Smite.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

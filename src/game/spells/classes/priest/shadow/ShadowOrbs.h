@@ -28,6 +28,8 @@
 
 #include "spells/classes/priest/Priest.h"
 
+struct AfterHitContext;
+
 /**
  * @file ShadowOrbs.h
  * @brief Shadow Orbs, the Shadow mastery: which ticks give an orb, what the orbs add to Mind Blast and Mind Spike and

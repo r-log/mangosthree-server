@@ -26,7 +26,7 @@
 /// Tests of the leaves of the warlock's infernal (pets/Infernal.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/data/SpellMgr.h"

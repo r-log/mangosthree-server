@@ -27,6 +27,8 @@
 #include "spells/data/tables/HealTables.h"
 #include "entities/Unit.h"
 #include "Log/Log.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

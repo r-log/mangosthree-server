@@ -61,7 +61,8 @@
 #include "data/Language.h"
 #include "spells/handlers/AuraDummyHandlers.h"
 #include "spells/pipeline/SpellRules.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyAuraHook.h"
 #include "maps/GridMap.h"
 
 #define NULL_AURA_SLOT 0xFF

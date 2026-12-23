@@ -28,6 +28,8 @@
 
 #include "spells/classes/paladin/Paladin.h"
 
+struct AfterCastContext;
+
 /**
  * @file Judgement.h
  * @brief Judgement (20271) casts the judgement of the seal the paladin holds, and Judgement of Truth (31804) deals more

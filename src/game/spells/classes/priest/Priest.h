@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_PRIEST_PRIEST_H
 
 #include "spells/classes/ClassScripts.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <vector>

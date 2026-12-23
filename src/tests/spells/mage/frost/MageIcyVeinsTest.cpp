@@ -30,6 +30,9 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/CastStartHook.h"
+#include "spells/hooks/LaunchHook.h"
 
 #include <cstddef>
 #include <utility>

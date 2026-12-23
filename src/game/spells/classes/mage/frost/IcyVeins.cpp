@@ -25,6 +25,8 @@
 
 #include "spells/classes/mage/Mage.h"
 #include "entities/Unit.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

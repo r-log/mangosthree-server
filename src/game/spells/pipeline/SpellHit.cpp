@@ -61,7 +61,8 @@
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/PreHitHook.h"
 #include "ai/PetAssist.h"
 #include "spells/SpellScriptQueries.h"
 

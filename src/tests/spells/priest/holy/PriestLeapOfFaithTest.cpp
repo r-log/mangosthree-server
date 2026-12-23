@@ -31,7 +31,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/holy/LeapOfFaith.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/tables/MovementTables.h"
 #include "entities/Creature.h"

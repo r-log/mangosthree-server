@@ -30,6 +30,8 @@
 
 #include <functional>
 
+struct AuraApplyContext;
+
 class Unit;
 
 /**

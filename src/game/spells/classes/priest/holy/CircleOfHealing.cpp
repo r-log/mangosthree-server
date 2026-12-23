@@ -25,6 +25,9 @@
 
 #include "spells/classes/priest/holy/CircleOfHealing.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {

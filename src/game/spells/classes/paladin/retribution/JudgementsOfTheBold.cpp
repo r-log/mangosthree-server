@@ -27,6 +27,9 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStructure.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

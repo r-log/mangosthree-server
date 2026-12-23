@@ -29,7 +29,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/NaturesBlessing.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DamageDoneHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

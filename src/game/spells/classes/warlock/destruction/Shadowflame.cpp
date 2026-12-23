@@ -25,6 +25,10 @@
 
 #include "spells/classes/warlock/destruction/Shadowflame.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

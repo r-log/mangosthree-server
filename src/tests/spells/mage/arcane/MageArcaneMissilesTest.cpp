@@ -33,6 +33,9 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 #include <memory>
 

@@ -29,6 +29,10 @@
 #include "entities/GameObject.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cmath>
 

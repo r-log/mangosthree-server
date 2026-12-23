@@ -25,6 +25,7 @@
 
 #include "spells/classes/paladin/retribution/Communion.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterCastHook.h"
 
 namespace
 {

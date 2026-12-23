@@ -25,6 +25,9 @@
 
 #include "spells/classes/warlock/destruction/FelFlame.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

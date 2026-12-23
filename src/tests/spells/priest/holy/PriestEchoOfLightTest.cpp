@@ -33,7 +33,10 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/holy/EchoOfLight.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"

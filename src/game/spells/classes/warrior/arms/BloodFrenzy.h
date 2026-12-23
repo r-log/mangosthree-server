@@ -28,7 +28,7 @@
 
 #include "spells/classes/warrior/arms/DeepWounds.h"
 #include "spells/classes/warrior/arms/Rend.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 /**
  * @file BloodFrenzy.h

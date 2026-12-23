@@ -25,6 +25,9 @@
 
 #include "spells/classes/warlock/demonology/CurseOfGuldan.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

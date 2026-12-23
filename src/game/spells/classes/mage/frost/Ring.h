@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_MAGE_FROST_RING_H
 
 #include "spells/classes/mage/Mage.h"
+#include "spells/hooks/AuraHandle.h"
 
 /**
  * @file Ring.h

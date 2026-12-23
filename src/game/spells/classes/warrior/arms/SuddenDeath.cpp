@@ -33,7 +33,11 @@
 #include "combat/ForcedProcRoll.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

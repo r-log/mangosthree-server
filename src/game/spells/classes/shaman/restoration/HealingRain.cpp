@@ -28,7 +28,12 @@
 #include "entities/DynamicObject.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <list>
 

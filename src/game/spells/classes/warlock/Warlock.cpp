@@ -26,6 +26,7 @@
 #include "spells/classes/warlock/Warlock.h"
 #include "combat/GrayLevel.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 namespace Warlock
 {

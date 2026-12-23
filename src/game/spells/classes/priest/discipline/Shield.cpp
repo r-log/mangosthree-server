@@ -27,6 +27,12 @@
 #include "spells/classes/priest/holy/BodyAndSoul.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstddef>
 

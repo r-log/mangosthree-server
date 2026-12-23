@@ -41,6 +41,11 @@
 #include "data/ServerSpellStore.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/DamageTakenHook.h"
+#include "spells/hooks/HookKeys.h"
+#include "spells/hooks/PeriodicTickHook.h"
 
 #include <algorithm>
 #include <cstddef>

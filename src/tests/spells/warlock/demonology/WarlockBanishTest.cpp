@@ -27,7 +27,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/warlock/demonology/Banish.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"

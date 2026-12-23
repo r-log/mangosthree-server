@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/paladin/retribution/SealsOfCommand.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

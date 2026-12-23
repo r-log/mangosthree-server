@@ -25,6 +25,8 @@
 
 #include "spells/classes/paladin/retribution/EyeForAnEye.h"
 #include "entities/Unit.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <cstdint>

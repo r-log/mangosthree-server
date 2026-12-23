@@ -33,6 +33,9 @@
 #include "TestHarness.h"
 #include "spells/classes/paladin/retribution/LongArmOfTheLaw.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cmath>
 #include <cstddef>

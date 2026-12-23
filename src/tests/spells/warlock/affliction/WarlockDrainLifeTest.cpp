@@ -26,7 +26,8 @@
 /// Tests of the leaves of the warlock's drain life (affliction/DrainLife.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/classes/warlock/affliction/DrainLife.h"
 #include "spells/warlock/WarlockTestHelpers.h"

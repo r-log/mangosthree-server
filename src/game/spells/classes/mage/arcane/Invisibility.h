@@ -28,6 +28,8 @@
 
 #include "spells/classes/mage/Mage.h"
 
+class AuraHandle;
+
 /**
  * @file Invisibility.h
  * @brief The leaves Invisibility.cpp defines for the files and tests that call them.

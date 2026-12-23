@@ -25,7 +25,8 @@
 
 #include "spells/classes/shaman/restoration/AncestralResolve.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AbsorbHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

@@ -36,6 +36,10 @@
 #include "spells/classes/paladin/retribution/TheArtOfWar.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <utility>

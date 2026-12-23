@@ -33,6 +33,8 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/LayOnHands.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/PreHitHook.h"
 
 #include <cstddef>
 #include <utility>

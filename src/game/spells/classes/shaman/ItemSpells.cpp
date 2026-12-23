@@ -26,7 +26,10 @@
 #include "spells/classes/shaman/ItemSpells.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -28,7 +28,8 @@
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

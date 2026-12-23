@@ -31,6 +31,9 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/frost/IceBarrier.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 using namespace MageTests;
 

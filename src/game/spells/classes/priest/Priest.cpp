@@ -28,6 +28,8 @@
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/OnProcHook.h"
 
 namespace Priest
 {

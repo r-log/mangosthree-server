@@ -25,6 +25,11 @@
 
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <algorithm>
 #include <list>

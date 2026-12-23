@@ -28,6 +28,8 @@
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

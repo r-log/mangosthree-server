@@ -26,6 +26,15 @@
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/SpellModMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

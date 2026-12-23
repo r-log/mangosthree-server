@@ -37,6 +37,7 @@
 #include "entities/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
+#include "spells/hooks/AuraApplyHook.h"
 
 #include <cstddef>
 

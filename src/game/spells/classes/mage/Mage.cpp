@@ -34,6 +34,10 @@
 #include "data/dbc/DBCStores.h"
 #include "Log/Log.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <vector>
 

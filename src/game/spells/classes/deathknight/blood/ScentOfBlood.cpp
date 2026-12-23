@@ -25,6 +25,8 @@
 
 #include "spells/classes/deathknight/blood/ScentOfBlood.h"
 #include "entities/Unit.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

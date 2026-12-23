@@ -41,6 +41,9 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckCastHook.h"
 
 #include <cstddef>
 #include <utility>

@@ -33,6 +33,7 @@
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/OnProcHook.h"
 
 using namespace MageTests;
 

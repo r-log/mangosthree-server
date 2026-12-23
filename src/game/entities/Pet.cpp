@@ -34,7 +34,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/PetDeathHook.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/SummonPetTables.h"
 #include "Unit.h"

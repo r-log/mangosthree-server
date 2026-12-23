@@ -35,6 +35,8 @@
 #include "spells/classes/warrior/fury/RallyingCry.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 #include <cstddef>
 #include <utility>

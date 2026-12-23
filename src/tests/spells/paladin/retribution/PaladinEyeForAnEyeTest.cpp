@@ -37,6 +37,8 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <limits>

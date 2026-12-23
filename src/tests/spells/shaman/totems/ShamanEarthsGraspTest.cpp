@@ -31,7 +31,7 @@
 #include "TestHarness.h"
 #include "spells/classes/shaman/totems/EarthbindTotem.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

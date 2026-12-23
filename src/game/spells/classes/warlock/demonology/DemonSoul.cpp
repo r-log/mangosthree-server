@@ -26,6 +26,9 @@
 #include "spells/classes/warlock/demonology/DemonSoul.h"
 #include "entities/Unit.h"
 #include "entities/Pet.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -31,6 +31,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/ConjureRefreshment.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 #include <cstddef>
 #include <utility>

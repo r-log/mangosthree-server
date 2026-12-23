@@ -79,7 +79,7 @@
 #include "data/world/DisableMgr.h"
 #include "spells/pipeline/SpellTargetDistanceOrder.h"
 #include "spells/handlers/SpellTargetingHandlers.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 template<typename T>
 /**

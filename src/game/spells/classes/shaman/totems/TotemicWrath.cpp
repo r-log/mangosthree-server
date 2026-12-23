@@ -25,7 +25,8 @@
 
 #include "spells/classes/shaman/totems/TotemicWrath.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -46,7 +46,7 @@
 #include "Geometry/Vector3.h"
 #include <random>
 #include "spells/handlers/SpellEffectScriptHandlers.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 /**
  * @brief Executes script-driven spell effect behavior for special cases.

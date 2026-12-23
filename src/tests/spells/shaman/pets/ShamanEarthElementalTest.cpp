@@ -34,7 +34,7 @@
 #include "ai/CreatureAI.h"
 #include "spells/classes/shaman/enhancement/SummonEarthElemental.h"
 #include "spells/classes/shaman/pets/EarthElemental.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

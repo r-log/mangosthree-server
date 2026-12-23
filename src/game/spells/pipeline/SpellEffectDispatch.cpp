@@ -57,7 +57,7 @@
 #include "data/dbc/DB2Stores.h"
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/EffectValueHook.h"
 
 extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
 

@@ -27,6 +27,8 @@
 #include "entities/Creature.h"
 #include "maps/GridNotifiers.h"
 #include "maps/GridNotifiersImpl.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cmath>
 #include <list>

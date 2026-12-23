@@ -34,6 +34,7 @@
 #include "spells/classes/warrior/arms/SweepingStrikes.h"
 #include "spells/classes/warrior/arms/ArmsShared.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <utility>

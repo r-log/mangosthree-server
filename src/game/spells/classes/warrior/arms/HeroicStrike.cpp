@@ -25,7 +25,8 @@
 
 #include "spells/classes/warrior/arms/HeroicStrike.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

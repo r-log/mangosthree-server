@@ -26,7 +26,7 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
 #include "Opcodes.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
 

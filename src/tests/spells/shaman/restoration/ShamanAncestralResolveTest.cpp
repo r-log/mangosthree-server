@@ -30,7 +30,9 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/AncestralResolve.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AbsorbHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 #include "SpellHandlerGolden.h"

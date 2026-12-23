@@ -73,7 +73,7 @@
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/SpellScriptQueries.h"
 
 /**

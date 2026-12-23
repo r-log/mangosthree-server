@@ -32,6 +32,10 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/fire/LivingBomb.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/DummyAuraHook.h"
 
 using namespace MageTests;
 

@@ -30,6 +30,8 @@
 #include "TestHarness.h"
 #include "spells/classes/paladin/retribution/Communion.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraAmountHook.h"
 
 #include <cstddef>
 

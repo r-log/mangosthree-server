@@ -29,7 +29,8 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/restoration/EarthShield.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/OnProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

@@ -39,6 +39,10 @@
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageDoneHook.h"
 
 #include <cmath>
 #include <utility>

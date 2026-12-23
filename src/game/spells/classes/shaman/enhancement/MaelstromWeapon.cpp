@@ -25,7 +25,8 @@
 
 #include "spells/classes/shaman/enhancement/MaelstromWeapon.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -25,7 +25,8 @@
 
 #include "spells/classes/warrior/arms/ColossusSmash.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

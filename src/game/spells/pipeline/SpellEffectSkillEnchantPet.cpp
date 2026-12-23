@@ -57,7 +57,7 @@
 #include "entities/motion/MotionMaster.h"
 #include <random>
 #include "spells/handlers/SpellEffectSkillEnchantPetHandlers.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/EffectValueHook.h"
 
 /**
  * @brief Teaches a spell to the target player or pet.

@@ -34,6 +34,10 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/HolyWrath.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstddef>
 #include <list>

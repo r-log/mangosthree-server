@@ -25,6 +25,10 @@
 
 #include "spells/classes/paladin/holy/LayOnHands.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

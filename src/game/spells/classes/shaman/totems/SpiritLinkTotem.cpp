@@ -26,7 +26,10 @@
 #include "spells/classes/shaman/totems/SpiritLinkTotem.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstdint>
 

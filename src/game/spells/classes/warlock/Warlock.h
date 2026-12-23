@@ -27,10 +27,12 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARLOCK_WARLOCK_H
 
 #include "spells/classes/ClassScripts.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
 
 #include <cstddef>
 #include <vector>
+
+struct AuraRemoveContext;
 
 /**
  * @file Warlock.h

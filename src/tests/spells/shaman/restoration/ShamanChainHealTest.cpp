@@ -33,6 +33,7 @@
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
+#include "spells/hooks/DamageDoneHook.h"
 
 #include <cstddef>
 #include <vector>

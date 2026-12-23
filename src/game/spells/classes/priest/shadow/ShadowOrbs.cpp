@@ -28,6 +28,11 @@
 #include "combat/SpellBonus.h"
 #include "entities/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

@@ -38,6 +38,13 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/holy/WordOfGlory.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/PreHitHook.h"
 
 #include <cstddef>
 #include <utility>

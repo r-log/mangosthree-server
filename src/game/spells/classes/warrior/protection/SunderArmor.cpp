@@ -25,7 +25,8 @@
 
 #include "spells/classes/warrior/protection/SunderArmor.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <algorithm>
 

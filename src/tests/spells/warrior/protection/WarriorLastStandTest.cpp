@@ -37,6 +37,7 @@
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 #include <cstddef>
 #include <utility>

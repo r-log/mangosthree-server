@@ -38,6 +38,8 @@
 #include "spells/classes/warrior/fury/Execute.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/EffectValueHook.h"
 
 #include <cstddef>
 #include <utility>

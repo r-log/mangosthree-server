@@ -36,6 +36,11 @@
 #include "SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/DivineStorm.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstddef>
 #include <list>

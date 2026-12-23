@@ -38,6 +38,9 @@
 #include "Time/GameTime.h"
 #include "Log/Log.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <iterator>

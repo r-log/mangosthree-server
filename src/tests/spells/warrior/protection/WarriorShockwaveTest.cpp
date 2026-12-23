@@ -42,6 +42,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
 #include "Geometry/Placement.h"
+#include "spells/hooks/EffectValueHook.h"
 
 #include <cmath>
 #include <cstddef>

@@ -34,6 +34,10 @@
 #include "maps/Map.h"
 #include "entities/motion/MotionMaster.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {

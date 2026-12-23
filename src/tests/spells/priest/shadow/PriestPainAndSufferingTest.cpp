@@ -32,7 +32,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/shadow/PainAndSuffering.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/SpellRules.h"

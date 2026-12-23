@@ -26,6 +26,9 @@
 #include "spells/classes/warlock/pets/Imp.h"
 #include "spells/classes/warlock/destruction/BurningEmbers.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

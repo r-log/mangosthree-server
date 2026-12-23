@@ -26,7 +26,8 @@
 /// Tests of the leaves of the warlock's deaths embrace (affliction/DeathsEmbrace.cpp).
 
 #include "TestHarness.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "SpellHandlerGolden.h"
 #include "spells/classes/warlock/affliction/DrainLife.h"

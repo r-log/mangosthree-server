@@ -25,6 +25,11 @@
 
 #include "spells/classes/warlock/destruction/NetherWard.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

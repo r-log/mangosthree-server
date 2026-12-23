@@ -26,7 +26,9 @@
 #include "spells/classes/shaman/totems/StoneclawTotem.h"
 #include "entities/Totem.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

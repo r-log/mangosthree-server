@@ -25,7 +25,8 @@
 
 #include "spells/classes/shaman/enhancement/SummonEarthElemental.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

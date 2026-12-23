@@ -26,6 +26,8 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

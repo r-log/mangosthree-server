@@ -32,6 +32,7 @@
 #include "spells/classes/mage/frost/PiercingChill.h"
 #include "spells/classes/mage/frost/FrostShared.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <cstddef>
 #include <list>

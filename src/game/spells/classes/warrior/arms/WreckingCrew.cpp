@@ -26,7 +26,8 @@
 #include "spells/classes/warrior/arms/WreckingCrew.h"
 #include "spells/classes/warrior/fury/EnragedRegeneration.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

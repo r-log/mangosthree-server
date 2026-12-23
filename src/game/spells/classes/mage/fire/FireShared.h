@@ -28,6 +28,8 @@
 
 #include "spells/classes/mage/Mage.h"
 
+struct AuraApplyContext;
+
 /**
  * @file FireShared.h
  * @brief What the Fire folder's mechanic files share: Ignite's DoT (Ignite.cpp, Combustion.cpp), Frostfire Bolt's id

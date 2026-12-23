@@ -34,6 +34,7 @@
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/DummyEffectHook.h"
 
 using namespace MageTests;
 

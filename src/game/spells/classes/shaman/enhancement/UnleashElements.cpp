@@ -26,7 +26,9 @@
 #include "spells/classes/shaman/enhancement/UnleashElements.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

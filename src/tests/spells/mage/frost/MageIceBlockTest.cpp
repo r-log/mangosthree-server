@@ -33,6 +33,11 @@
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "session/WorldSession.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/CastStartHook.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PreHitHook.h"
 
 #include <cstddef>
 #include <ctime>

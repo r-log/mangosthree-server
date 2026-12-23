@@ -38,6 +38,8 @@
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
 
 #include <cstddef>
 #include <utility>

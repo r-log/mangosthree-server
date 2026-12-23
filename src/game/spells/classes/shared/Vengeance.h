@@ -28,6 +28,8 @@
 
 #include "spells/classes/shared/Shared.h"
 
+struct DamageTakenContext;
+
 /**
  * @file Vengeance.h
  * @brief Vengeance, the attack power the four tanks gain from the damage they take: the leaves of Vengeance.cpp.

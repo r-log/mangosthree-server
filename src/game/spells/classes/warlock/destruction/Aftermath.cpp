@@ -26,6 +26,8 @@
 #include "spells/classes/warlock/destruction/Aftermath.h"
 #include "entities/Unit.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

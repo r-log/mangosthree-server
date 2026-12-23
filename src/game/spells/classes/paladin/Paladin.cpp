@@ -29,6 +29,11 @@
 #include "entities/Unit.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/world/DisableMgr.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PreHitHook.h"
 
 namespace Paladin
 {

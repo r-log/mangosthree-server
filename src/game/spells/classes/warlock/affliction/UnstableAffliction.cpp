@@ -26,6 +26,9 @@
 #include "spells/classes/warlock/affliction/UnstableAffliction.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Unit.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/Register.h"
 
 #include <cstdint>
 

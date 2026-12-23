@@ -42,6 +42,11 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <utility>

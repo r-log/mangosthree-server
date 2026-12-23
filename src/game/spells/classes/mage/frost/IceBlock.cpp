@@ -32,6 +32,9 @@
 #include "entities/Pet.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/Util.h"
+#include "spells/hooks/LaunchHook.h"
+#include "spells/hooks/PreHitHook.h"
+#include "spells/hooks/Register.h"
 
 #include <algorithm>
 #include <iterator>

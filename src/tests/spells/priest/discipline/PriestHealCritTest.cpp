@@ -35,7 +35,7 @@
 
 #include "TestHarness.h"
 #include "spells/classes/priest/discipline/HealCrit.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/CritChanceHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/ServerSpellStore.h"

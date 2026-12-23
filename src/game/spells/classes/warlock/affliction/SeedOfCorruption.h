@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_WARLOCK_SEEDOFCORRUPTION_H
 
 #include "spells/classes/warlock/Warlock.h"
+#include "spells/hooks/AuraHandle.h"
 
 /**
  * @file SeedOfCorruption.h

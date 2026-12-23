@@ -35,6 +35,8 @@
 #include "spells/classes/paladin/protection/DivineShield.h"
 #include "spells/classes/paladin/protection/HandOfProtection.h"
 #include "spells/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterCastHook.h"
+#include "spells/hooks/PreHitHook.h"
 
 #include <cstddef>
 #include <iterator>

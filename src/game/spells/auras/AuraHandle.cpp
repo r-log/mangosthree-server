@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/SpellRules.h"
 

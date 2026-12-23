@@ -34,6 +34,7 @@
 #include "spells/classes/warrior/arms/HeroicStrike.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/Creature.h"
+#include "spells/hooks/EffectValueHook.h"
 
 #include <cstddef>
 #include <utility>

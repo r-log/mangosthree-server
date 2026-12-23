@@ -33,6 +33,9 @@
 #include "spells/classes/mage/fire/FrostfireBolt.h"
 #include "spells/classes/mage/fire/FireShared.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
 
 #include <cstddef>
 

@@ -38,6 +38,8 @@
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
 
 #include <cstddef>
 #include <utility>

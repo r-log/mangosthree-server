@@ -25,6 +25,8 @@
 
 #include "spells/classes/warlock/affliction/BaneOfAgony.h"
 #include "entities/Unit.h"
+#include "spells/hooks/PeriodicTickHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {

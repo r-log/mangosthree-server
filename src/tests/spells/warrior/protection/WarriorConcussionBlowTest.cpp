@@ -37,6 +37,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/Creature.h"
+#include "spells/hooks/EffectValueHook.h"
 
 #include <cstddef>
 #include <utility>

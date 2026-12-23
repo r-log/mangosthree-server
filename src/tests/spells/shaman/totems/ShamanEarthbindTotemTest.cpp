@@ -29,7 +29,10 @@
 
 #include "TestHarness.h"
 #include "spells/classes/shaman/totems/EarthbindTotem.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/EffectValueHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/shaman/ShamanTestHelpers.h"
 

@@ -30,6 +30,8 @@
 #include "TestHarness.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/mage/MageTestHelpers.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/DamageDoneHook.h"
 
 using namespace MageTests;
 

@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_MAGE_MAGE_H
 
 #include "spells/classes/ClassScripts.h"
-#include "spells/SpellScriptHooks.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <vector>
