@@ -61,7 +61,8 @@ class AuraHandle
         /// Writes the amount of the holder's aura at `eff`, when there is one, without applying the aura again.
         void SetAmount(SpellEffectIndex eff, int32 amount);
         /// Writes the amount of the holder's aura at `eff` and applies the aura again with it, as a mastery update
-        /// does: the aura's modifier is taken off (Aura::ApplyModifier, not a real application)...
+        /// does: the modifier is taken off, the amount written and the modifier put on again, so a stat aura moves the
+        /// unit's stat. Nothing when the holder has no aura there or it holds `amount` already.
         void ChangeAmount(SpellEffectIndex eff, int32 amount);
         /// Writes the amount the holder's aura at `eff` holds before its caster's done-side bonus (what a script reads
         /// as PeriodicDamageView::amountBeforeDone), when there is one; the aura's amount is not changed.

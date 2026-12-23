@@ -44,7 +44,8 @@ header rows below, and a `source` row for every source over 3,000 lines. --measu
 and writes nothing.
 
 Built-in hot rows (the sizes that are cut; each is required: --check fails when the file exists and its row was deleted): lines of Unit.h, Player.h, SpellMgr.h, Spell.h, StagedCasterScenario.h,
-SpellScenario.h, ObjectMgr.h, SharedDefines.h and DBCStructure.h; inline of the same nine; comment of SpellScriptHooks.h and of each header under src/game/spells/hooks/.
+SpellScenario.h, ObjectMgr.h, SharedDefines.h and DBCStructure.h; inline of the same nine; comment of SpellScriptHooks.h
+and of every header found under src/game/spells/hooks/, so a new hook header needs its row.
 A built-in row whose file has moved is left out; the unit that moves a file edits the path in the rows file.
 
 Not caught: a body whose `)` is more than 160 characters from its `{`, a digit separator (`1'000`) that opens a character
@@ -105,13 +106,8 @@ HOT_HEADERS = ('src/game/entities/Unit.h', 'src/game/entities/player/Player.h', 
                'src/game/spells/pipeline/Spell.h', 'src/game/Harness/StagedCasterScenario.h',
                'src/game/Harness/SpellScenario.h', 'src/game/data/world/ObjectMgr.h',
                'src/game/data/dbc/SharedDefines.h', 'src/game/data/dbc/DBCStructure.h')
-HOOK_HEADERS = ('AbsorbHook', 'AfterCastHook', 'AfterHitHook', 'AuraAmountHook', 'AuraApplyHook', 'AuraHandle',
-                'AuraRemoveHook', 'CastStartHook', 'CheckCastHook', 'CheckProcHook', 'CritChanceHook',
-                'DamageDoneHook', 'DamageTakenHook', 'DispelWatch', 'DummyAuraHook', 'DummyEffectHook',
-                'EffectValueHook', 'HookKeys', 'LaunchHook', 'OnProcHook', 'PeriodicTickHook', 'PetDeathHook',
-                'PreHitHook', 'Register', 'SelectTargetsHook')
-HOT_COMMENT = ('src/game/spells/SpellScriptHooks.h',) + tuple(
-    'src/game/spells/hooks/%s.h' % n for n in HOOK_HEADERS)
+HOT_COMMENT = ('src/game/spells/SpellScriptHooks.h',)
+HOOKS_DIR = 'src/game/spells/hooks'
 
 STRIP_RX = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 QUALIFIERS_RX = re.compile(r'(?:\s|const\b|volatile\b|final\b|override\b|noexcept(?:\([^)]*\))?|&&?|try\b|->[^{;]*)*')
@@ -222,14 +218,17 @@ def banded(kind):
     return kind in ('lines', 'source')
 
 
-def required():
-    """{(kind, rel)} of the built-in hot rows."""
+def required(root):
+    """{(kind, rel)} of the built-in hot rows; the hook headers are read from the tree."""
     keys = set()
     for rel in HOT_HEADERS:
         keys.add(('lines', rel))
         keys.add(('inline', rel))
     for rel in HOT_COMMENT:
         keys.add(('comment', rel))
+    hooks = os.path.join(root, *HOOKS_DIR.split('/'))
+    if os.path.isdir(hooks):
+        keys.update(('comment', '%s/%s' % (HOOKS_DIR, name)) for name in os.listdir(hooks) if name.endswith('.h'))
     return keys
 
 
@@ -283,7 +282,7 @@ def check(root, rows_path, out=print):
         bad.append('size_gate: no .cpp file under %s: a gate that reads nothing passes nothing' % os.path.join(root, 'src'))
     listed = set(rel for _, kind, rel, _ in rows if kind == 'source')
     have = set((kind, rel) for _, kind, rel, _ in rows)
-    for kind, rel in sorted(required()):
+    for kind, rel in sorted(required(root)):
         if (kind, rel) not in have and os.path.isfile(os.path.join(root, *rel.split('/'))):
             bad.append('%s: no `%s` row: a hot row cannot be deleted; add `%s %s <value>`' % (rel, kind, kind, rel))
     for rel in sorted(big):
@@ -320,7 +319,7 @@ def wanted(root, rows_path):
     if os.path.isfile(rows_path):
         rows, _ = parse_rows(rows_path)
         keys.update((kind, rel) for _, kind, rel, _ in rows if kind != 'source')
-    keys.update(required())
+    keys.update(required(root))
     big, _ = big_sources(root)
     out = {}
     for rel, n in big.items():
@@ -469,6 +468,9 @@ def self_test():
     expect_check('a hot header that is gone needs no row', files, rows, 0)
     expect_check('a deleted hot comment row fails',
                  dict(files, **{'src/game/spells/SpellScriptHooks.h': '// a\n'}), rows, 1, 'a hot row cannot be deleted')
+    hook = dict(files, **{'src/game/spells/hooks/NewHook.h': '// a\nint a;\n'})
+    expect_check('a new hook header without a row fails', hook, rows, 1, 'src/game/spells/hooks/NewHook.h: no `comment`')
+    expect_check('a hook header with its row passes', hook, rows + 'comment src/game/spells/hooks/NewHook.h 1\n', 0)
     expect_check('a missing file fails', files, rows + 'lines src/game/Gone.h 5\n', 1, 'does not exist')
     expect_check('a duplicate row fails', files, rows + 'lines src/game/A.h 7\n', 1, 'duplicate')
     expect_check('the same file under two kinds is not a duplicate', files, rows, 0)

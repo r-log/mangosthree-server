@@ -64,7 +64,8 @@ struct AfterCastContext
     /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds.
     void StartCooldown(uint32 ms);
     /// Takes `ms` milliseconds off the caster's running cooldown of `spellId` and tells his client the cut, as
-    /// OnProcContext::ShortenCooldown does for the holder of an aura: the store rounds the cut up to whole seconds...
+    /// OnProcContext::ShortenCooldown does for the holder of an aura: the store rounds the cut up to whole seconds.
+    /// True when it cut; false for a caster that is not a player, an `ms` of 0 or no such running cooldown.
     bool ShortenCooldown(uint32 spellId, uint32 ms);
     /// The caster casts `spellId`, triggered, at this cast's own targets and for its original caster, as
     /// Spell::CastTriggerSpells cast what the cast queued: a new spell started with the cast's targets...

@@ -4,7 +4,7 @@ The named hooks a spell script registers on, by spell id, in the spell handler r
 
 A hook is a site of the registry's table: a traits type with a Key, a Value and a Context. It runs at one point of
 the spell pipeline, for every spell that reaches that point. Per hook: where it runs, what its outcome does, and
-what a body may change:
+what a body may change.
 
 Each hook has a header under `src/game/spells/hooks/` (`<Name>Hook.h`) with its context and its hook type. `AuraHandle.h`, `DispelWatch.h`, `HookKeys.h` and `Register.h` (`RegisterScript`, `RegisterRanks`) sit beside them. `src/game/spells/SpellScriptHooks.h` includes them all and is for the dispatcher and the tests of the hook table; every other file includes the headers of the hooks it names. The text of this page was the comment of the one header before the split; a hook header keeps one sentence of it per member.
 

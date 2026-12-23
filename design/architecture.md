@@ -316,8 +316,8 @@ each is applied to the code a PR touches, never as a sweep of its own.
   (`spells/handlers/SpellHandlerRegistry.cpp`) calls each class's registration after the generic handlers, when
   `SpellHandlerRegistry::Game()` is built at boot. A script is a free function in an anonymous namespace, registered
   by spell id on one of the 21 hooks of `spells/hooks/` (`design/spell-script-hooks.md`); it includes neither
-  `entities/player/` nor `spells/auras/`, asks the holder through `AuraHandle` and the player through `Unit`'s virtuals, and keeps per-aura
-  state in the holder's script word. A behaviour is placed by one rule, in this order: client data, an engine
+  `entities/player/` nor `spells/auras/`, asks the holder through `AuraHandle` and the player through `Unit`'s
+  virtuals, and keeps per-aura state in the holder's script word. A behaviour is placed by one rule, in this order: client data, an engine
   mechanic, a shared engine helper beside its mechanic (`combat/`, `spells/`), a class script; code is never copied
   between classes.
 - **A mechanic more than one class has lives once, in `spells/classes/shared/`** (`Vengeance`, `LustLockout`,

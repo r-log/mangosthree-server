@@ -25,11 +25,11 @@ inline src/game/spells/data/SpellMgr.h 66
 inline src/game/spells/pipeline/Spell.h 12
 comment src/game/spells/SpellScriptHooks.h 33
 comment src/game/spells/hooks/AbsorbHook.h 39
-comment src/game/spells/hooks/AfterCastHook.h 52
+comment src/game/spells/hooks/AfterCastHook.h 53
 comment src/game/spells/hooks/AfterHitHook.h 56
 comment src/game/spells/hooks/AuraAmountHook.h 34
 comment src/game/spells/hooks/AuraApplyHook.h 41
-comment src/game/spells/hooks/AuraHandle.h 78
+comment src/game/spells/hooks/AuraHandle.h 79
 comment src/game/spells/hooks/AuraRemoveHook.h 43
 comment src/game/spells/hooks/CastStartHook.h 37
 comment src/game/spells/hooks/CheckCastHook.h 34
@@ -43,7 +43,7 @@ comment src/game/spells/hooks/DummyEffectHook.h 50
 comment src/game/spells/hooks/EffectValueHook.h 43
 comment src/game/spells/hooks/HookKeys.h 31
 comment src/game/spells/hooks/LaunchHook.h 39
-comment src/game/spells/hooks/OnProcHook.h 50
+comment src/game/spells/hooks/OnProcHook.h 51
 comment src/game/spells/hooks/PeriodicTickHook.h 39
 comment src/game/spells/hooks/PetDeathHook.h 36
 comment src/game/spells/hooks/PreHitHook.h 41

@@ -68,7 +68,8 @@ struct OnProcContext
     /// Whether the cooldown store of the unit that holds the aura holds `spellId` on cooldown now: a player's spell and
     /// category cooldowns; a unit that is not a player keeps none there.
     bool OnCooldown(uint32 spellId) const;
-    /// Takes `ms` milliseconds off the cooldown of `spellId` that runs in the store of the unit that holds the aura...
+    /// Takes `ms` milliseconds off the cooldown of `spellId` that runs in the store of the unit that holds the aura
+    /// and tells its client the cut. True when it cut; false when no such cooldown runs.
     bool ShortenCooldown(uint32 spellId, uint32 ms);
     /// The aura's holder moves to `to`: `to` takes a holder of the aura's spell for `auraCaster`, with this holder's
     /// auras at their base points, its script words and `charges` charges...
