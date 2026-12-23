@@ -36,7 +36,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
-#include "session/WorldSession.h"
+#include "data/dbc/DBCStores.h"
 #include "data/ServerSpellStore.h"
 
 #include <cmath>
@@ -263,7 +263,7 @@ namespace MageTests
     class SessionPlayer : public Player
     {
         public:
-            explicit SessionPlayer(WorldSession& session) : Player(&session)
+            explicit SessionPlayer(PlayerSession& session) : Player(&session)
             {
                 Object::_Create(1, 0, HIGHGUID_PLAYER);
             }

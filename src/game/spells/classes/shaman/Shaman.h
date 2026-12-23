@@ -27,7 +27,6 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_SHAMAN_H
 
 #include "spells/classes/ClassScripts.h"
-#include "spells/SpellScriptHooks.h"
 
 #include <cstddef>
 #include <vector>

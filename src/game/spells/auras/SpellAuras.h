@@ -26,13 +26,11 @@
 #ifndef MANGOS_SPELLAURAS_H
 #define MANGOS_SPELLAURAS_H
 
-#include "spells/pipeline/Spell.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "data/dbc/DBCEnums.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/Object.h"
 #include "entities/Item.h"
-#include "data/dbc/DBCStores.h"
 #include "entities/Unit.h"
 
 /**

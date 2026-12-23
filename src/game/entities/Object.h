@@ -40,7 +40,6 @@
 #include "Geometry/Placement.h"
 #include "Geometry/Position.h"
 #include "Utilities/Util.h"
-#include "data/GameConfig.h"
 #include "data/dbc/SharedDefines.h"
 
 #include <set>
