@@ -20,3 +20,5 @@ e0af48393acc5b1662465c27bf9bc8c7cd47ead2
 e261ad6aeed9ab964b94ef5ee1958219cf983411
 # A unit test stands at the path of the file it tests
 75c1fe39b065bb16b6997b8e7289bbd5c7f78a51
+# The class tests and the spell table tests join the tests' mirror of src/
+52f8487d6066f6153a906137e2fa8a14df1820ba
