@@ -149,7 +149,7 @@ static_assert(std::is_same<proto::SessionId, uint32>::value,
  * UPDATE in its own callback BEFORE it calls this one, so a matching old password changes
  * the password whether or not anybody is left to be told.
  *
- * Static so a test can drive it with nobody seated (src/tests/TickGuardTest.cpp).
+ * Static so a test can drive it with nobody seated (src/tests/shared/Database/TickGuardTest.cpp).
  */
 void ChatHandler::FinishAccountPasswordCommand(uint32 accountId, uint32 sessionId, ObjectGuid playerGuid,
                                                bool oldPasswordMatched, AccountOpResult result)

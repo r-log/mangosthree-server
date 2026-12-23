@@ -261,7 +261,7 @@ set(CONVERTED_FILES
 
 set(ADMIN_SCOPE_FILES
     src/scripts/commands/Chat.cpp
-    src/tests/TickGuardTest.cpp)
+    src/tests/shared/Database/TickGuardTest.cpp)
 
 set(ALLOW_GuildRepository_cpp
     "QueryResult* result = CharacterDatabase.Query(\"SELECT `guild`.`guildid`,`guild`.`name`,`leaderguid`,`EmblemStyle`,`EmblemColor`,`BorderStyle`,`BorderColor`,\""

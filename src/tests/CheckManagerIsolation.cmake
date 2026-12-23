@@ -1,7 +1,7 @@
 # Decoupling D4a: the character's managers never name the character class. A manager owns its
 # state and takes everything else -- guid, name, game time, template lookups -- as parameters,
 # which is what lets mangos_tests build one without a live character
-# (src/tests/QuestStatusMgrTest.cpp). The moment one of these files includes the character
+# (src/tests/game/entities/player/quests/QuestStatusMgrTest.cpp). The moment one of these files includes the character
 # header or names the class, that stops being true, so every file in MANAGER_FILES fails on:
 #   - an #include of Player.h, in any path form and any letter case ("Player.h",
 #     <entities/player/Player.h>, "../player.h");

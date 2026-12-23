@@ -101,7 +101,7 @@ namespace ItemFixture
      * The fields after `bagFamily` were appended by decoupling D4e1; the six rows D4e0 declared
      * are zero in them but for the masks below and the sword's display id. The last three rows
      * are D4e1's: a gem, a socketed helm and a limit-category item, for the inventory golden
-     * table (src/tests/InventoryMgrTest.cpp). `allowableClass` / `allowableRace` are -1 (every
+     * table (src/tests/game/entities/player/inventory/InventoryMgrTest.cpp). `allowableClass` / `allowableRace` are -1 (every
      * class, every race; the columns are signed in the table and read as 0xFFFFFFFF) on the
      * items a later table equips or banks as a bag -- the sword, the helm and the two bags --
      * because Player::CanEquipItem and Player::CanBankItem pass them through CanUseItem, which

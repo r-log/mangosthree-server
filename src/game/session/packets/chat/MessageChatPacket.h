@@ -42,7 +42,7 @@ class WorldPacket;
  * message (its name when it is not a player), the target for an achievement; otherwise the GM's
  * name when tagged GM, then the channel name and the target, the addon prefix, or the target.
  * Then the text's length and the text, the tag, the achievement id for an achievement, and a
- * float and a byte for a raid boss's whisper or emote. src/tests/MessageChatPacketTest.cpp pins
+ * float and a byte for a raid boss's whisper or emote. src/tests/game/session/packets/chat/MessageChatPacketTest.cpp pins
  * the bytes.
  */
 

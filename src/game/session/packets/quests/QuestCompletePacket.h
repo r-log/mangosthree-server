@@ -44,7 +44,7 @@ class WorldPacket;
  * the next quest in the chain.
  *
  * The builder takes the fact, not the quest or the character, so `mangos_tests` can pin the bytes
- * (src/tests/QuestCompletePacketTest.cpp). Player::SendQuestReward reports the fact, from the
+ * (src/tests/game/session/packets/quests/QuestCompletePacketTest.cpp). Player::SendQuestReward reports the fact, from the
  * quest template and from what RewardQuest credited.
  */
 

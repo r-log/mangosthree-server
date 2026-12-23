@@ -39,7 +39,7 @@ class Quest;
  * to live in -- the quest-XP rule, the money a character at the maximum level receives, whether the
  * required money can be paid, and which item a reward choice resolves to -- is here, over plain
  * values (and the quest template, read only), so `mangos_tests` can pin each rule over a table
- * (src/tests/QuestRewardTest.cpp). Each body is the old expression with the reads it made from
+ * (src/tests/game/entities/player/quests/QuestRewardTest.cpp). Each body is the old expression with the reads it made from
  * the character, the world config and the template turned into parameters; the owner computes
  * them with the old expressions at the old statement, so every value is the one it was.
  */

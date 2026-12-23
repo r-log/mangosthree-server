@@ -78,8 +78,8 @@
  * and the bank bag count are not kept here: whatever needs them takes them per call.
  *
  * The object never names the character class, so `mangos_tests` builds one from nothing and
- * fills it with real items (src/tests/InventoryMgrTest.cpp, src/tests/InventoryStorageTest.cpp,
- * src/tests/InventoryBankTest.cpp).
+ * fills it with real items (src/tests/game/entities/player/inventory/InventoryMgrTest.cpp, src/tests/game/entities/player/inventory/InventoryStorageTest.cpp,
+ * src/tests/game/entities/player/inventory/InventoryBankTest.cpp).
  */
 
 class Item;

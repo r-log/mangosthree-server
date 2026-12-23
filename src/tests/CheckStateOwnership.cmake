@@ -148,7 +148,7 @@ state_allow(reputation src/game/session/packets/entities/ReputationPackets.cpp
     WHY "the session's builders of the owner's five facts: the forced reactions, the standings, the initial table, a faction made visible and a faction's at-war flag"
     NAMES SMSG_INITIALIZE_FACTIONS SMSG_SET_FACTION_VISIBLE SMSG_SET_FACTION_STANDING
           SMSG_SET_FORCED_REACTIONS SMSG_SET_FACTION_ATWAR)
-state_allow(reputation src/tests/PlayerClientPacketsTest.cpp
+state_allow(reputation src/tests/game/session/packets/PlayerClientPacketsTest.cpp
     WHY "unit test of the session's builders and installed callbacks of a player's own client: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_INITIALIZE_FACTIONS SMSG_SET_FACTION_VISIBLE SMSG_SET_FACTION_STANDING
           SMSG_SET_FORCED_REACTIONS SMSG_SET_FACTION_ATWAR)
@@ -170,11 +170,11 @@ state_allow(reputation src/game/Harness/Trace.cpp
 state_allow(reputation src/game/Harness/scenarios/engine/ScenariosQuest.cpp
     WHY "a test or harness that observes the packet (classifies it by opcode, builds nothing)"
     NAMES SMSG_SET_FACTION_STANDING)
-state_allow(reputation src/tests/ReputationMgrTest.cpp
+state_allow(reputation src/tests/game/entities/player/social/ReputationMgrTest.cpp
     WHY "the manager's own test: builds the reported facts with the session's builders and checks the opcodes and bytes, and checks the statements it saves"
     NAMES SMSG_INITIALIZE_FACTIONS SMSG_SET_FACTION_VISIBLE SMSG_SET_FACTION_STANDING
           SMSG_SET_FORCED_REACTIONS SMSG_SET_FACTION_ATWAR character_reputation)
-state_allow(reputation src/tests/HarnessTest.cpp
+state_allow(reputation src/tests/game/Harness/HarnessTest.cpp
     WHY "a test or harness that observes the packet (classifies it by opcode, builds nothing)"
     NAMES SMSG_SET_FACTION_STANDING SMSG_SET_FACTION_VISIBLE)
 
@@ -207,7 +207,7 @@ state_allow(achievement src/game/entities/player/achievements/AchievementMgr.h
 state_allow(achievement src/game/persistence/characters/achievements/AchievementRepository.cpp
     WHY "the owner's repository: the rows it saves and deletes, and the realm-wide start-up reads"
     NAMES character_achievement character_achievement_progress)
-state_allow(achievement src/tests/AchievementRepositoryTest.cpp
+state_allow(achievement src/tests/game/persistence/characters/achievements/AchievementRepositoryTest.cpp
     WHY "unit test that observes the repository's statements through a fake connection (checks the statements, runs nothing itself)"
     NAMES character_achievement character_achievement_progress)
 state_allow(achievement src/game/persistence/characters/CharacterDeleteRepository.cpp
@@ -234,7 +234,7 @@ state_allow(achievement src/game/Harness/Trace.h
 state_allow(achievement src/game/Harness/Trace.cpp
     WHY "a test or harness that observes the packet (classifies it by opcode, builds nothing)"
     NAMES SMSG_CRITERIA_UPDATE SMSG_ACHIEVEMENT_EARNED)
-state_allow(achievement src/tests/HarnessTest.cpp
+state_allow(achievement src/tests/game/Harness/HarnessTest.cpp
     WHY "a test or harness that observes the packet (classifies it by opcode, builds nothing)"
     NAMES SMSG_CRITERIA_UPDATE SMSG_ACHIEVEMENT_EARNED)
 state_allow(achievement src/game/Harness/Recorder.cpp
@@ -251,10 +251,10 @@ state_row(rune
 state_allow(rune src/game/session/packets/entities/RunePackets.cpp
     WHY "the session's builders of the owner's three facts: a rune converted, the runes resynchronised and rune power added"
     NAMES SMSG_CONVERT_RUNE SMSG_RESYNC_RUNES SMSG_ADD_RUNE_POWER)
-state_allow(rune src/tests/RuneMgrTest.cpp
+state_allow(rune src/tests/game/entities/player/spells/RuneMgrTest.cpp
     WHY "unit test that builds the reported facts with the session's builders and checks each opcode and its bytes"
     NAMES SMSG_CONVERT_RUNE SMSG_RESYNC_RUNES SMSG_ADD_RUNE_POWER)
-state_allow(rune src/tests/PlayerClientPacketsTest.cpp
+state_allow(rune src/tests/game/session/packets/PlayerClientPacketsTest.cpp
     WHY "unit test of the session's builders and installed callbacks of a player's own client: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_CONVERT_RUNE SMSG_RESYNC_RUNES SMSG_ADD_RUNE_POWER)
 
@@ -289,10 +289,10 @@ state_allow(cooldown src/game/session/PlayerDump.cpp
 state_allow(cooldown src/game/session/PlayerDump.h
     WHY "character dump: the table-type doc comment"
     NAMES character_spell_cooldown)
-state_allow(cooldown src/tests/SpellCooldownMgrTest.cpp
+state_allow(cooldown src/tests/game/spells/SpellCooldownMgrTest.cpp
     WHY "unit test that observes the save's statements through a fake connection (checks each statement, builds nothing)"
     NAMES character_spell_cooldown)
-state_allow(cooldown src/tests/CooldownPacketsTest.cpp
+state_allow(cooldown src/tests/game/session/packets/spells/CooldownPacketsTest.cpp
     WHY "unit test of the session's cooldown builders and installed callbacks: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_COOLDOWN_EVENT SMSG_CLEAR_COOLDOWNS SMSG_MODIFY_COOLDOWN)
 state_allow(cooldown src/game/Harness/Trace.h
@@ -310,7 +310,7 @@ state_allow(cooldown src/game/Harness/scenarios/priest/discipline/ScenariosPries
 state_allow(cooldown src/game/Harness/scenarios/shaman/elemental/ScenariosShamanLavaSurge.cpp
     WHY "harness shaman scenario 1689: counts Lava Surge's cuts of Lava Burst's cooldown from the recorded packets by opcode for its category, builds nothing"
     NAMES SMSG_MODIFY_COOLDOWN)
-state_allow(cooldown src/tests/HarnessTest.cpp
+state_allow(cooldown src/tests/game/Harness/HarnessTest.cpp
     WHY "unit test of the harness decoders: hand-builds the packets' bytes as their writers lay them out and checks the decoded record, sends nothing"
     NAMES SMSG_COOLDOWN_EVENT SMSG_CLEAR_COOLDOWNS SMSG_MODIFY_COOLDOWN)
 
@@ -323,7 +323,7 @@ state_row(spellmod
 state_allow(spellmod src/game/session/packets/spells/SpellModPackets.cpp
     WHY "the session's builder of the owner's fact: a modifier added or removed, flat or percentage"
     NAMES SMSG_SET_FLAT_SPELL_MODIFIER SMSG_SET_PCT_SPELL_MODIFIER)
-state_allow(spellmod src/tests/SpellModPacketsTest.cpp
+state_allow(spellmod src/tests/game/session/packets/spells/SpellModPacketsTest.cpp
     WHY "unit test of the session's builder and installed callback: checks each opcode and byte they produce, and replays the count written back to compare, sends nothing"
     NAMES SMSG_SET_FLAT_SPELL_MODIFIER SMSG_SET_PCT_SPELL_MODIFIER)
 state_allow(spellmod src/scripts/commands/DebugCommands.cpp
@@ -335,7 +335,7 @@ state_allow(spellmod src/game/entities/player/Player.cpp
 state_allow(spellmod src/game/Harness/Trace.cpp
     WHY "harness recorder: classifies the packets by opcode and hashes their bytes into a TRACE line, builds nothing"
     NAMES SMSG_SET_FLAT_SPELL_MODIFIER SMSG_SET_PCT_SPELL_MODIFIER)
-state_allow(spellmod src/tests/HarnessTest.cpp
+state_allow(spellmod src/tests/game/Harness/HarnessTest.cpp
     WHY "unit test of the harness recorder: checks the rule the packets are recorded under, sends nothing"
     NAMES SMSG_SET_FLAT_SPELL_MODIFIER SMSG_SET_PCT_SPELL_MODIFIER)
 
@@ -362,7 +362,7 @@ state_allow(glyph src/game/session/PlayerDump.cpp
 state_allow(glyph src/game/session/PlayerDump.h
     WHY "character dump: the table-type doc comment"
     NAMES character_glyphs)
-state_allow(glyph src/tests/GlyphMgrTest.cpp
+state_allow(glyph src/tests/game/entities/player/talents/GlyphMgrTest.cpp
     WHY "unit test that observes the load's DELETEs and the save's statements through a fake connection (checks each statement, runs nothing itself)"
     NAMES character_glyphs)
 
@@ -378,7 +378,7 @@ state_allow(pet src/game/session/packets/entities/PetActionBarPacket.cpp
 state_allow(pet src/game/session/packets/entities/PlayerSpellPackets.cpp
     WHY "the session's builders of the owner's full spell bars of its pet and charmed unit"
     NAMES SMSG_PET_SPELLS)
-state_allow(pet src/tests/PlayerClientPacketsTest.cpp
+state_allow(pet src/tests/game/session/packets/PlayerClientPacketsTest.cpp
     WHY "unit test of the session's builders and installed callbacks of a player's own client: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_PET_SPELLS)
 state_allow(pet src/game/Harness/Trace.h
@@ -387,7 +387,7 @@ state_allow(pet src/game/Harness/Trace.h
 state_allow(pet src/game/Harness/Trace.cpp
     WHY "harness recorder (decoupling D11 PR 2): classifies the packet by opcode and decodes its bytes into a TRACE line, builds nothing"
     NAMES SMSG_PET_SPELLS)
-state_allow(pet src/tests/HarnessTest.cpp
+state_allow(pet src/tests/game/Harness/HarnessTest.cpp
     WHY "unit test of the harness decoders: hand-builds the packet's bytes as its writers lay them out and checks the decoded record, sends nothing"
     NAMES SMSG_PET_SPELLS)
 state_allow(pet src/game/Harness/scenarios/priest/shadow/ScenariosPriestShadowfiend.cpp
@@ -431,19 +431,19 @@ state_allow(social src/game/session/handlers/social/CalendarHandlers.cpp
 state_allow(social src/game/session/handlers/social/ContactHandlers.cpp
     WHY "the social handlers' debug log lines name the packet of the fact SocialMgr::SendFriendStatus reports (builds nothing)"
     NAMES SMSG_FRIEND_STATUS)
-state_allow(social src/tests/CalendarMailAsyncTest.cpp
+state_allow(social src/tests/game/social/calendar/CalendarMailAsyncTest.cpp
     WHY "unit test that observes the calendar's read through a fake connection (checks the statement, runs nothing itself)"
     NAMES character_social)
-state_allow(social src/tests/CharacterOpsAsyncTest.cpp
+state_allow(social src/tests/game/session/handlers/entities/CharacterOpsAsyncTest.cpp
     WHY "unit test that observes the delete's read through a fake connection (checks the statement, runs nothing itself)"
     NAMES character_social)
-state_allow(social src/tests/CharacterDeleteRepositoryTest.cpp
+state_allow(social src/tests/game/persistence/characters/CharacterDeleteRepositoryTest.cpp
     WHY "unit test that observes the delete's staged reads through a fake connection (checks the statements, runs nothing itself)"
     NAMES character_social)
-state_allow(social src/tests/SocialMgrTest.cpp
+state_allow(social src/tests/game/social/friends/SocialMgrTest.cpp
     WHY "unit test that builds the reported facts with the session's builders and observes the statements through a fake connection (checks each opcode, byte and statement)"
     NAMES SMSG_CONTACT_LIST SMSG_FRIEND_STATUS character_social)
-state_allow(social src/tests/PlayerClientPacketsTest.cpp
+state_allow(social src/tests/game/session/packets/PlayerClientPacketsTest.cpp
     WHY "unit test of the session's builders and installed callbacks of a player's own client: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_CONTACT_LIST SMSG_FRIEND_STATUS)
 state_row(currency
@@ -464,7 +464,7 @@ state_allow(currency src/game/entities/player/inventory/CurrencyMgr.h
 state_allow(currency src/game/session/packets/entities/CurrencyPackets.cpp
     WHY "the session's builders of the owner's four facts: a count changed, a week limit, the weekly reset and every currency"
     NAMES SMSG_SET_CURRENCY SMSG_SET_CURRENCY_WEEK_LIMIT SMSG_SEND_CURRENCIES SMSG_WEEKLY_RESET_CURRENCIES)
-state_allow(currency src/tests/PlayerClientPacketsTest.cpp
+state_allow(currency src/tests/game/session/packets/PlayerClientPacketsTest.cpp
     WHY "unit test of the session's builders and installed callbacks of a player's own client: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_SET_CURRENCY SMSG_SET_CURRENCY_WEEK_LIMIT SMSG_SEND_CURRENCIES SMSG_WEEKLY_RESET_CURRENCIES)
 state_allow(currency src/game/persistence/characters/CharacterDeleteRepository.cpp
@@ -473,7 +473,7 @@ state_allow(currency src/game/persistence/characters/CharacterDeleteRepository.c
 state_allow(currency src/game/persistence/characters/CharacterRepository.cpp
     WHY "login holder SELECT (PLAYER_LOGIN_QUERY_LOADCURRENCIES), handed to the owner's per-row load"
     NAMES character_currencies)
-state_allow(currency src/tests/RealmRepositoryTest.cpp
+state_allow(currency src/tests/game/persistence/login/RealmRepositoryTest.cpp
     WHY "unit test that observes the repository's statements through a fake connection (checks the statements, runs nothing itself)"
     NAMES character_currencies)
 state_allow(currency src/game/Harness/Trace.cpp
@@ -482,10 +482,10 @@ state_allow(currency src/game/Harness/Trace.cpp
 state_allow(currency src/game/Harness/scenarios/engine/ScenariosQuest.cpp
     WHY "harness scenario 925 counts the recorded packets by opcode, builds nothing"
     NAMES SMSG_SET_CURRENCY)
-state_allow(currency src/tests/HarnessTest.cpp
+state_allow(currency src/tests/game/Harness/HarnessTest.cpp
     WHY "unit test of the recorder's rule table (checks the opcode's rule, builds nothing)"
     NAMES SMSG_SET_CURRENCY)
-state_allow(currency src/tests/CurrencyMgrTest.cpp
+state_allow(currency src/tests/game/entities/player/inventory/CurrencyMgrTest.cpp
     WHY "unit test that builds the reported facts with the session's builders and observes the load's DELETE and the save's statements through a fake connection (checks each opcode, byte and statement)"
     NAMES SMSG_SET_CURRENCY SMSG_SET_CURRENCY_WEEK_LIMIT SMSG_SEND_CURRENCIES SMSG_WEEKLY_RESET_CURRENCIES character_currencies)
 state_row(honor
@@ -496,10 +496,10 @@ state_row(honor
 state_allow(honor src/game/session/packets/entities/PvpCreditPacket.cpp
     WHY "the session's builder of the owner's fact: the honor credit of a kill"
     NAMES SMSG_PVP_CREDIT)
-state_allow(honor src/tests/HonorMgrTest.cpp
+state_allow(honor src/tests/game/entities/player/pvp/HonorMgrTest.cpp
     WHY "unit test that builds the reported credit with the session's builder and checks the opcode and each byte"
     NAMES SMSG_PVP_CREDIT)
-state_allow(honor src/tests/PlayerClientPacketsTest.cpp
+state_allow(honor src/tests/game/session/packets/PlayerClientPacketsTest.cpp
     WHY "unit test of the session's builders and installed callbacks of a player's own client: checks each opcode and byte they produce, builds nothing itself"
     NAMES SMSG_PVP_CREDIT)
 
@@ -509,7 +509,7 @@ state_definition_site(src/game/session/OpcodeTable.cpp
     WHY "opcode table: each packet registered as a server-side opcode")
 state_definition_site(src/proto/OpcodeSlots.inc
     WHY "generated client stream-slot table: each line's comment names its opcode, in the client's spelling")
-state_definition_site(src/tests/OpcodeValuesTest.cpp
+state_definition_site(src/tests/proto/OpcodeValuesTest.cpp
     WHY "opcode value test: pins corrected opcode values")
 
 set(SCAN_EXTENSIONS c cc cpp cxx h hh hpp hxx inl inc ipp tpp in s S asm)

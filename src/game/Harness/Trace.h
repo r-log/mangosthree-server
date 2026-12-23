@@ -40,7 +40,7 @@
  * decoupling D11, the spell family -- Recorder.h is the game half): what a packet is recorded as, the
  * decoders that read the stable fields out of the raw bytes, the MVTEST TRACE line and the
  * digest folded over those lines. No map, no player, no session: the recorder hands the bytes
- * in, and src/tests/HarnessTest.cpp pins every rule here against bytes laid out the way the
+ * in, and src/tests/game/Harness/HarnessTest.cpp pins every rule here against bytes laid out the way the
  * production writers lay them out.
  *
  * WHAT IS KEPT AND WHAT IS DROPPED. A packet goes into the trace as its stable content and

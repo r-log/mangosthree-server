@@ -2118,7 +2118,7 @@ namespace Harness
             static constexpr int64 kClassMasteryPoints = 8;         ///< 86478's base points: his mastery with no rating
 
             static constexpr float kMasteryCoefficient = 2.3f;      ///< Master Demonologist 77219, effect 0: the coefficient of its modifier a point of mastery (the 4.3.4 client data)
-            static constexpr int32 kMasteryRating = 1793;           ///< 10.0 mastery points at level 85: gtCombatRatings holds 179.28 rating a point (src/tests/MasteryAmountTest.cpp)
+            static constexpr int32 kMasteryRating = 1793;           ///< 10.0 mastery points at level 85: gtCombatRatings holds 179.28 rating a point (src/tests/game/combat/MasteryAmountTest.cpp)
 
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {

@@ -9,7 +9,7 @@
 #
 # Provenance for the 'correct' column: the dispatch table reversed from
 # Wow-64.exe, cross-checked against WowPacketParser's direction-keyed 4.3.4
-# table. See the header comment on src/tests/OpcodeValuesTest.cpp for the
+# table. See the header comment on src/tests/proto/OpcodeValuesTest.cpp for the
 # same methodology applied to the names that have already been fixed.
 #
 # name                                         ours    correct

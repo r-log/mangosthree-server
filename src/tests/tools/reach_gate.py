@@ -101,8 +101,8 @@ UMBRELLAS = ('src/game/Harness/SpellScenario.h', 'src/game/Harness/StagedCasterS
 
 # Sources the model follows the CI build in not compiling, with the reason.
 SKIPPED_SOURCES = {
-    'src/tests/GracefulCloseTest.cpp': 'the socket tests, WITH_NET_TESTS, never in CI',
-    'src/tests/NetworkStressTest.cpp': 'the socket tests, WITH_NET_TESTS, never in CI',
+    'src/tests/shared/net/GracefulCloseTest.cpp': 'the socket tests, WITH_NET_TESTS, never in CI',
+    'src/tests/shared/net/NetworkStressTest.cpp': 'the socket tests, WITH_NET_TESTS, never in CI',
     'src/scripts/legacy/pch.cpp': 'the source CMake generates for the precompiled header of the legacy scripts',
 }
 

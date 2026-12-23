@@ -33,8 +33,8 @@
 /// The prototypes stay loaded for the rest of this binary once the first case here (or any
 /// other user of the fixture) has run; only the fixture's entries have prototypes.
 
-#include "support/TestHarness.h"
-#include "support/ItemFixture.h"
+#include "TestHarness.h"
+#include "ItemFixture.h"
 
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
