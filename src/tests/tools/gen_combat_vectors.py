@@ -1586,7 +1586,7 @@ def render(value, kind):
 
 def main(argv):
     here = os.path.dirname(os.path.abspath(__file__))
-    default_out = os.path.join(here, os.pardir, "CombatGoldenVectors.h")
+    default_out = os.path.join(here, os.pardir, "support", "CombatGoldenVectors.h")
     out_path = argv[1] if len(argv) > 1 else os.path.normpath(default_out)
 
     lines = []

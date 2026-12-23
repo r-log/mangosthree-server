@@ -36,7 +36,6 @@ legacy/base/escort_ai.cpp call MoveIdle
 legacy/base/escort_ai.cpp call MovePoint
 legacy/base/escort_ai.cpp call MoveTargetedHome
 legacy/base/escort_ai.cpp call MovementExpired
-legacy/base/escort_ai.cpp call PSendSysMessage
 legacy/base/escort_ai.cpp call RemoveAllAurasOnEvade
 legacy/base/escort_ai.cpp call RemoveSpellsCausingAura
 legacy/base/escort_ai.cpp call Respawn
@@ -289,7 +288,6 @@ legacy/include/sc_creature.cpp call GetMapId
 legacy/include/sc_creature.cpp call GetMechanic
 legacy/include/sc_creature.cpp call GetMotionMaster
 legacy/include/sc_creature.cpp call GetNumRows
-legacy/include/sc_creature.cpp call GetOnOffStr
 legacy/include/sc_creature.cpp call GetPower
 legacy/include/sc_creature.cpp call GetSpellEffect
 legacy/include/sc_creature.cpp call GetThreatManager
@@ -309,7 +307,6 @@ legacy/include/sc_creature.cpp call LookupEntry
 legacy/include/sc_creature.cpp call MoveChase
 legacy/include/sc_creature.cpp call MoveIdle
 legacy/include/sc_creature.cpp call MoveTargetedHome
-legacy/include/sc_creature.cpp call PSendSysMessage
 legacy/include/sc_creature.cpp call PlayDirectSound
 legacy/include/sc_creature.cpp call ReachWithSpellAttack
 legacy/include/sc_creature.cpp call RemoveAllAurasOnEvade
@@ -1838,7 +1835,6 @@ legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call GetMotionMa
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call GetObjectGuid
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call MoveFollow
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call MovePoint
-legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call PSendSysMessage
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call RegisterSelf
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call SendAIEvent
@@ -2816,7 +2812,6 @@ legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetLootRecipi
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetMap
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetMotionMaster
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetObjectGuid
-legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetOnOffStr
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetPlayer
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetPlayers
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call GetQuestId
@@ -2838,7 +2833,6 @@ legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call MoveIdle
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call MoveJump
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call MovePoint
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call MoveTargetedHome
-legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call PSendSysMessage
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call PrepareQuestMenu
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call ReceiveAIEvent
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call RegisterSelf
@@ -3749,7 +3743,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call ModifyAu
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call MoveChase
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call MoveIdle
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call MovePoint
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call PSendSysMessage
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call ReceiveAIEvent
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call RegisterSelf
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call RemoveAllAurasOnDeath
@@ -4004,7 +3997,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call IsTempor
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call MoveIdle
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call MovePoint
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call MoveRandomAroundPoint
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call PSendSysMessage
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call PointAt
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call RegisterSelf
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call RemoveAurasDueToSpell
@@ -7010,7 +7002,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call GetMa
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call GetObjectGuid
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call IsAlive
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call IsDead
-legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call PSendSysMessage
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call RegisterSelf
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call Respawn
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call SelectHostileTarget
@@ -13093,7 +13084,6 @@ legacy/scripts/outland/black_temple/boss_illidan.cpp call LoadCreatureAddon
 legacy/scripts/outland/black_temple/boss_illidan.cpp call MoveChase
 legacy/scripts/outland/black_temple/boss_illidan.cpp call MoveIdle
 legacy/scripts/outland/black_temple/boss_illidan.cpp call MovePoint
-legacy/scripts/outland/black_temple/boss_illidan.cpp call PSendSysMessage
 legacy/scripts/outland/black_temple/boss_illidan.cpp call RegisterSelf
 legacy/scripts/outland/black_temple/boss_illidan.cpp call RemoveAllAuras
 legacy/scripts/outland/black_temple/boss_illidan.cpp call RemoveAllAurasOnDeath
@@ -13486,7 +13476,6 @@ legacy/scripts/outland/blades_edge_mountains.cpp call IsTemporarySummon
 legacy/scripts/outland/blades_edge_mountains.cpp call KilledMonsterCredit
 legacy/scripts/outland/blades_edge_mountains.cpp call MoveIdle
 legacy/scripts/outland/blades_edge_mountains.cpp call MovePoint
-legacy/scripts/outland/blades_edge_mountains.cpp call PSendSysMessage
 legacy/scripts/outland/blades_edge_mountains.cpp call RegisterSelf
 legacy/scripts/outland/blades_edge_mountains.cpp call RemoveAurasDueToSpell
 legacy/scripts/outland/blades_edge_mountains.cpp call RemoveFlag
@@ -15381,7 +15370,6 @@ legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call ModifyAuraSta
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call MoveChase
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call MoveIdle
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call MovePoint
-legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call PSendSysMessage
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call ReceiveAIEvent
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call RegisterSelf
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call RemoveAllAurasOnDeath

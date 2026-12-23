@@ -4,9 +4,13 @@ source_group("Dispatch" FILES ${SRC_GRP_DISPATCH})
 file(GLOB SRC_GRP_SURFACE surface/*.cpp surface/*.h surface/detail/*.h)
 source_group("Surface" FILES ${SRC_GRP_SURFACE})
 
-source_group("Commands" FILES ${GAME_SCRIPTS_SOURCES})
+file(GLOB SRC_GRP_COMMANDS commands/*.cpp commands/*.h)
+source_group("Commands" FILES ${SRC_GRP_COMMANDS})
 
-add_library(scripts STATIC ${SRC_GRP_DISPATCH} ${SRC_GRP_SURFACE} ${GAME_SCRIPTS_SOURCES})
+file(GLOB SRC_GRP_DBSCRIPTS dbscripts/*.cpp dbscripts/*.h)
+source_group("Database Scripts" FILES ${SRC_GRP_DBSCRIPTS})
+
+add_library(scripts STATIC ${SRC_GRP_COMMANDS} ${SRC_GRP_DBSCRIPTS} ${SRC_GRP_DISPATCH} ${SRC_GRP_SURFACE})
 
 target_include_directories(scripts
     PUBLIC

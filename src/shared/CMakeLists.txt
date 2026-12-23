@@ -63,26 +63,6 @@ set(SRC_GRP_DATABASE
 )
 source_group("Database" FILES ${SRC_GRP_DATABASE})
 
-set(SRC_GRP_DYNAMIC
-  Utilities/ObjectRegistry.h
-)
-source_group("Dynamic" FILES ${SRC_GRP_DYNAMIC})
-
-set(SRC_GRP_GAMESYSTEM
-  maps/grid/Grid.h
-  maps/grid/GridRefManager.h
-  maps/grid/GridReference.h
-  maps/grid/NGrid.h
-  maps/grid/TypeContainer.h
-  maps/grid/TypeContainerVisitor.h
-)
-source_group("GameSystem" FILES ${SRC_GRP_GAMESYSTEM})
-
-set(SRC_GRP_LOCKQ
-  Utilities/LockedQueue.h
-)
-source_group("LockedQueue" FILES ${SRC_GRP_LOCKQ})
-
 set(SRC_GRP_CONSOLE
   Console/ConsoleUI.cpp
   Console/ConsoleUI.h
@@ -111,11 +91,6 @@ set(SRC_GRP_PLATFORM
   Platform/Define.h
 )
 source_group("Platform" FILES ${SRC_GRP_PLATFORM})
-
-set(SRC_GRP_POLICIES
-  Utilities/Singleton.h
-)
-source_group("Policies" FILES ${SRC_GRP_POLICIES})
 
 set(SRC_GRP_NET
   net/BindAddress.cpp
@@ -196,6 +171,9 @@ set(SRC_GRP_UTILITIES
   Utilities/LinkedReference/Reference.h
   Utilities/TypeList.h
   Utilities/Optional.h
+  Utilities/LockedQueue.h
+  Utilities/ObjectRegistry.h
+  Utilities/Singleton.h
 )
 source_group("Utilities" FILES ${SRC_GRP_UTILITIES})
 
@@ -206,15 +184,11 @@ add_library(shared STATIC
     ${SRC_GRP_COMMON}
     ${SRC_GRP_CONFIG}
     ${SRC_GRP_DATASTORE}
-    ${SRC_GRP_DYNAMIC}
-    ${SRC_GRP_GAMESYSTEM}
-    ${SRC_GRP_LOCKQ}
     ${SRC_GRP_CONSOLE}
     ${SRC_GRP_LOG}
     ${SRC_GRP_NET}
     ${SRC_GRP_THREAD}
     ${SRC_GRP_PLATFORM}
-    ${SRC_GRP_POLICIES}
     ${SRC_GRP_SVC}
     ${SRC_GRP_TIME}
     ${SRC_GRP_UTILITIES}

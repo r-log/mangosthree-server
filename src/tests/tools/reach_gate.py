@@ -266,7 +266,7 @@ def real_table(files):
         (S + '/', 'shared'), ('src/proto/', 'proto'), ('src/motion/', 'motion'), ('src/mangosd/', 'mangosd'),
         ('src/realmd/', 'realmd'), ('src/tests/', 'mangos_tests'),
         ('src/scripts/legacy/', 'scripts_legacy'), ('src/scripts/', 'scripts'),
-        (G + '/ChatCommands/', 'scripts'), (G + '/dbscripts/', 'scripts'), (G + '/persistence/', 'persistence'),
+        (G + '/persistence/', 'persistence'),
         (G + '/data/', 'data'), (G + '/spells/data/', 'data'), (G + '/session/', 'session')]
     tool_of = {}
     for target, names in TOOL_TARGETS.items():

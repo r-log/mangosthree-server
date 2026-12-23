@@ -109,6 +109,11 @@ set(MANAGER_FILES
 # D4k takes them one at a time, and each one that comes out Player-less moves to MANAGER_FILES.
 set(OWNER_FILES
     entities/player/README.md
+    entities/player/CUFProfile.h
+    entities/player/CinematicFlyover.cpp
+    entities/player/CinematicFlyover.h
+    entities/player/CinematicFlyoverRoute.cpp
+    entities/player/CinematicFlyoverRoute.h
     entities/player/Player.h
     entities/player/Player.cpp
     entities/player/PlayerDefines.h

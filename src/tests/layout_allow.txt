@@ -121,7 +121,6 @@ src/game/entities/object/WorldObjectChat.cpp -> src/game/entities/player/Player.
 # reached through Player.h before it held its managers by pointer
 src/game/entities/object/WorldObjectChat.cpp -> src/game/entities/player/PlayerSession.h
 src/game/entities/object/WorldObjectSummon.cpp -> src/game/entities/player/Player.h
-src/game/entities/player/CinematicFlyover.cpp -> src/game/entities/player/Player.h
 src/game/entities/player/Player.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/combat/PlayerDeath.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/combat/PlayerDuel.cpp -> src/game/spells/auras/SpellAuras.h
@@ -282,6 +281,14 @@ src/game/social/channels/Channel.cpp -> src/game/entities/player/PlayerRegistry.
 src/game/social/channels/Channel.cpp -> src/game/entities/player/PlayerSession.h
 src/game/social/channels/Channel.cpp -> src/game/entities/player/social/SocialList.h
 src/game/social/channels/Channel.h -> src/game/entities/player/Player.h
+# SocialMgr left entities/player/social/ for social/; it still reads the player and its list
+src/game/social/friends/SocialMgr.cpp -> src/game/entities/player/Player.h
+# SocialMgr left entities/player/social/ for social/; it still reads the player and its list
+src/game/social/friends/SocialMgr.cpp -> src/game/entities/player/PlayerRegistry.h
+# SocialMgr left entities/player/social/ for social/; it still reads the player and its list
+src/game/social/friends/SocialMgr.cpp -> src/game/entities/player/PlayerSession.h
+# SocialMgr left entities/player/social/ for social/; it still reads the player and its list
+src/game/social/friends/SocialMgr.h -> src/game/entities/player/social/SocialList.h
 src/game/social/groups/Group.cpp -> src/game/entities/player/Player.h
 # moved from the ObjectMgr::GetPlayer wrapper in #653
 src/game/social/groups/Group.cpp -> src/game/entities/player/PlayerRegistry.h

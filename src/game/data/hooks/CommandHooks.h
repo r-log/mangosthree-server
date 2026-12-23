@@ -30,7 +30,7 @@ class Player;
 
 /**
  * What the session and the domain ask of the GM command system, which sits above them
- * (`ChatCommands/`, `Chat.cpp`): whether a player may use a command, which lets a GM past an NPC's
+ * (`scripts/commands/`, `Chat.cpp`): whether a player may use a command, which lets a GM past an NPC's
  * checks, and the run of a command typed in chat. mangosd installs the command system's hooks
  * (`ChatHandler::GetCommandHooks`) at start-up; the core calls the installed ones through
  * sCommandHooks. This base answers for a core with no command system: a player may use no

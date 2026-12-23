@@ -278,7 +278,7 @@ if a cycle is cut on purpose, along section 1's peer table.
 |---|---|
 | `AuctionHouseBot/` (2 source files, a non-blizzlike feature) | **Kept:** optional, off by default, app. A harness family that needs a quiet auction house disables it in the configuration |
 | The script surface: what scripts call on the core | **Decided.** Scripts are a layer of their own under `src/scripts/`: the surface (views over handles and strong ids, implemented on the core), the dispatcher (the one implementation of `data/hooks/ScriptHooks.h`), and SD3 as legacy. A new script includes only the surface and its object file refers to no symbol another project library defines; `CheckScriptSurface` checks both. Legacy reaches the core through the listed reach, which can only shrink and is deleted with the last legacy file. The surface sits in the scripts layer because it builds gossip menus and vendor lists, which are the session's. Each family lands whole, with tests, when the first new script needs it |
-| Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR, which also moves `commands/` and `dbscripts/` out of `src/game/` (#952) |
+| Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR |
 | Per-directory domain libraries | **Open** until the unlisted peer pairs of section 1 are at zero |
 | `Creature`'s cooldown model folding into `SpellCooldownMgr` | **Open** (#600): a behaviour change, on 4.3.4 evidence |
 | `Unit` composed of parts; `SocialMgr` to `social/`; the charm and ownership model; the ownership check at the other spell sites; the `ObjectMgr` facade | **Open**, listed in #601 and #952 |
@@ -493,7 +493,7 @@ RULES = [
  (r'^(tools|genrev)/|^game/pch', None), (r'^tests/', 'tests'), (r'^realmd/', 'realmd'), (r'^mangosd/', 'app'),
  (r'^shared/Database/|^game/persistence/', 'persistence'),
  (r'^shared/', 'foundation'), (r'^proto/', 'proto'), (r'^motion/', 'motion'),
- (r'^scripts/|^game/(commands|dbscripts)/', 'scripts'),
+ (r'^scripts/', 'scripts'),
  (r'^game/(Harness|AuctionHouseBot|app)/', 'app'),
  (r'^game/session/', 'session'),
  (r'^game/data/|^game/spells/data/', 'data'),

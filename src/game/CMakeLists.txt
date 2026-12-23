@@ -10,14 +10,17 @@ source_group("App" FILES ${SRC_GRP_APP})
 file(GLOB SRC_GRP_BATTLEGROUND pvp/battleground/*.cpp pvp/battleground/*.h)
 source_group("PvP\\BattleGround" FILES ${SRC_GRP_BATTLEGROUND})
 
-file(GLOB SRC_GRP_CHAT_COMMANDS ChatCommands/*.cpp ChatCommands/*.h)
-source_group("Chat Commands" FILES ${SRC_GRP_CHAT_COMMANDS})
-
 file(GLOB SRC_GRP_COMBAT combat/*.cpp combat/*.h)
 source_group("Combat" FILES ${SRC_GRP_COMBAT})
 
-file(GLOB SRC_GRP_DATA data/*.cpp data/*.h)
-source_group("Data" FILES ${SRC_GRP_DATA})
+file(GLOB SRC_GRP_DATA_STORES data/stores/*.cpp data/stores/*.h)
+source_group("Data\\Stores" FILES ${SRC_GRP_DATA_STORES})
+
+file(GLOB SRC_GRP_DATA_RECORDS data/records/*.cpp data/records/*.h)
+source_group("Data\\Records" FILES ${SRC_GRP_DATA_RECORDS})
+
+file(GLOB SRC_GRP_DATA_HOOKS data/hooks/*.cpp data/hooks/*.h)
+source_group("Data\\Hooks" FILES ${SRC_GRP_DATA_HOOKS})
 
 file(GLOB SRC_GRP_DATA_DBC data/dbc/*.cpp data/dbc/*.h)
 source_group("Data\\DBC" FILES ${SRC_GRP_DATA_DBC})
@@ -25,14 +28,23 @@ source_group("Data\\DBC" FILES ${SRC_GRP_DATA_DBC})
 file(GLOB SRC_GRP_DATA_WORLD data/world/*.cpp data/world/*.h)
 source_group("Data\\World" FILES ${SRC_GRP_DATA_WORLD})
 
-file(GLOB SRC_GRP_DBSCRIPTS dbscripts/*.cpp dbscripts/*.h)
-source_group("Database Scripts" FILES ${SRC_GRP_DBSCRIPTS})
-
 file(GLOB SRC_GRP_ECONOMY economy/*.cpp economy/*.h)
 source_group("Economy" FILES ${SRC_GRP_ECONOMY})
 
-file(GLOB SRC_GRP_ENTITIES entities/*.cpp entities/*.h)
-source_group("Entities" FILES ${SRC_GRP_ENTITIES})
+file(GLOB SRC_GRP_ENTITIES_CORPSE entities/corpse/*.cpp entities/corpse/*.h)
+source_group("Entities\\Corpse" FILES ${SRC_GRP_ENTITIES_CORPSE})
+
+file(GLOB SRC_GRP_ENTITIES_CREATURE entities/creature/*.cpp entities/creature/*.h)
+source_group("Entities\\Creature" FILES ${SRC_GRP_ENTITIES_CREATURE})
+
+file(GLOB SRC_GRP_ENTITIES_GAMEOBJECT entities/gameobject/*.cpp entities/gameobject/*.h)
+source_group("Entities\\GameObject" FILES ${SRC_GRP_ENTITIES_GAMEOBJECT})
+
+file(GLOB SRC_GRP_ENTITIES_ITEM entities/item/*.cpp entities/item/*.h)
+source_group("Entities\\Item" FILES ${SRC_GRP_ENTITIES_ITEM})
+
+file(GLOB SRC_GRP_ENTITIES_OBJECT entities/object/*.cpp entities/object/*.h)
+source_group("Entities\\Object" FILES ${SRC_GRP_ENTITIES_OBJECT})
 
 file(GLOB SRC_GRP_ENTITIES_MOTION entities/motion/*.cpp entities/motion/*.h)
 source_group("Entities\\Motion" FILES ${SRC_GRP_ENTITIES_MOTION})
@@ -81,6 +93,9 @@ source_group("Entities\\Unit" FILES ${SRC_GRP_ENTITIES_UNIT})
 
 file(GLOB SRC_GRP_MAP_THREAD maps/*.cpp maps/*.h)
 source_group("Map Threading" FILES ${SRC_GRP_MAP_THREAD})
+
+file(GLOB SRC_GRP_MAP_GRID maps/grid/*.cpp maps/grid/*.h)
+source_group("Map Grid" FILES ${SRC_GRP_MAP_GRID})
 
 file(GLOB_RECURSE SRC_GRP_HARNESS Harness/*.cpp Harness/*.h)
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/Harness PREFIX "Harness" FILES ${SRC_GRP_HARNESS})
@@ -313,7 +328,7 @@ source_group("Session\\Packets\\Social" FILES ${SRC_GRP_SESSION_PACKETS_SOCIAL})
 file(GLOB SRC_GRP_SESSION_PACKETS_SPELLS session/packets/spells/*.cpp session/packets/spells/*.h)
 source_group("Session\\Packets\\Spells" FILES ${SRC_GRP_SESSION_PACKETS_SPELLS})
 
-file(GLOB SRC_GRP_SOCIAL social/*.cpp social/*.h)
+file(GLOB_RECURSE SRC_GRP_SOCIAL social/*.cpp social/*.h)
 source_group("Social" FILES ${SRC_GRP_SOCIAL})
 
 file(GLOB SRC_GRP_SPELLS spells/*.cpp spells/*.h)
@@ -394,7 +409,9 @@ foreach(CLASS_FOLDER IN LISTS CLASS_SCRIPT_FOLDERS)
 endforeach()
 
 add_library(data STATIC
-    ${SRC_GRP_DATA}
+    ${SRC_GRP_DATA_STORES}
+    ${SRC_GRP_DATA_RECORDS}
+    ${SRC_GRP_DATA_HOOKS}
     ${SRC_GRP_DATA_DBC}
     ${SRC_GRP_DATA_WORLD}
     ${SRC_GRP_SPELLS_DATA}
@@ -420,8 +437,12 @@ add_library(domain STATIC
     ${SRC_GRP_BATTLEGROUND}
     ${SRC_GRP_COMBAT}
     ${SRC_GRP_ECONOMY}
-    ${SRC_GRP_ENTITIES}
+    ${SRC_GRP_ENTITIES_CORPSE}
+    ${SRC_GRP_ENTITIES_CREATURE}
+    ${SRC_GRP_ENTITIES_GAMEOBJECT}
+    ${SRC_GRP_ENTITIES_ITEM}
     ${SRC_GRP_ENTITIES_MOTION}
+    ${SRC_GRP_ENTITIES_OBJECT}
     ${SRC_GRP_ENTITIES_PLAYER}
     ${SRC_GRP_ENTITIES_PLAYER_ACHIEVEMENTS}
     ${SRC_GRP_ENTITIES_PLAYER_COMBAT}
@@ -436,6 +457,7 @@ add_library(domain STATIC
     ${SRC_GRP_ENTITIES_PLAYER_TALENTS}
     ${SRC_GRP_ENTITIES_PLAYER_WORLD}
     ${SRC_GRP_ENTITIES_UNIT}
+    ${SRC_GRP_MAP_GRID}
     ${SRC_GRP_MAP_THREAD}
     ${SRC_GRP_OUTDOOR_PVP}
     ${SRC_GRP_SOCIAL}
@@ -519,7 +541,6 @@ if(PCH)
     add_cxx_pch(session pchsession.h)
 endif()
 
-set(GAME_SCRIPTS_SOURCES ${SRC_GRP_CHAT_COMMANDS} ${SRC_GRP_DBSCRIPTS} PARENT_SCOPE)
 
 configure_file(AuctionHouseBot/ahbot.conf.dist.in ${CMAKE_CURRENT_BINARY_DIR}/AuctionHouseBot/ahbot.conf.dist)
 

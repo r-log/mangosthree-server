@@ -20,9 +20,9 @@ foreach(CASE IN ITEMS "    return m_auras->HasAura(id)|1" "    { return m_combat
     endif()
 endforeach()
 
-file(GLOB UNIT_FILES "${SOURCE_ROOT}/src/game/entities/Unit*.cpp" "${SOURCE_ROOT}/src/game/entities/Unit*.h")
+file(GLOB UNIT_FILES "${SOURCE_ROOT}/src/game/entities/unit/Unit*.cpp" "${SOURCE_ROOT}/src/game/entities/unit/Unit*.h")
 list(LENGTH UNIT_FILES FILE_COUNT)
-gate_require_scanned(UnitForwarders "${FILE_COUNT}" "src/game/entities/Unit* files")
+gate_require_scanned(UnitForwarders "${FILE_COUNT}" "src/game/entities/unit/Unit* files")
 
 set(TOTAL 0)
 set(REPORT "")

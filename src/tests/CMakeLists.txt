@@ -8,12 +8,12 @@
 file(GLOB_RECURSE SRC_GRP_TESTS_ALL_CPP CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
 set(SRC_GRP_TESTS_SOURCES ${SRC_GRP_TESTS_ALL_CPP})
 list(FILTER SRC_GRP_TESTS_SOURCES INCLUDE REGEX "Test\\.cpp$")
-file(GLOB SRC_GRP_TESTS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
+file(GLOB SRC_GRP_TESTS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/support/*.h)
 file(GLOB_RECURSE SRC_GRP_TESTS_CLASS_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/spells/*.h)
 
 # The one place this file may name a *Test.cpp (CheckBuildPolicy reads this variable and nothing else): the socket
 # tests open real sockets and run for minutes, so they compile only with WITH_NET_TESTS (never in CI).
-set(TESTS_NAMED_SOURCES GracefulCloseTest.cpp NetworkStressTest.cpp)
+set(TESTS_NAMED_SOURCES shared/net/GracefulCloseTest.cpp shared/net/NetworkStressTest.cpp)
 if(NOT WITH_NET_TESTS)
     foreach(NAMED_TEST IN LISTS TESTS_NAMED_SOURCES)
         list(REMOVE_ITEM SRC_GRP_TESTS_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/${NAMED_TEST})
@@ -28,7 +28,7 @@ endif()
 # What a .cpp here may be besides a test: the harness main, the item fixture, the crypto benchmark. Anything else (a
 # misspelled FooTests.cpp or Foo_test.cpp would be skipped, and on Windows a differently cased name would differ from
 # Linux) stops configure. Files of an option that is off are not asked about.
-set(SRC_GRP_TESTS_HELPER_SOURCES main.cpp ItemFixture.cpp CryptoBench.cpp)
+set(SRC_GRP_TESTS_HELPER_SOURCES support/main.cpp support/ItemFixture.cpp support/CryptoBench.cpp)
 set(SRC_GRP_TESTS_MISNAMED ${SRC_GRP_TESTS_ALL_CPP})
 list(FILTER SRC_GRP_TESTS_MISNAMED EXCLUDE REGEX "Test\\.cpp$")
 foreach(HELPER_SOURCE IN LISTS SRC_GRP_TESTS_HELPER_SOURCES)
@@ -38,13 +38,13 @@ if(NOT WITH_CRYPTO_TESTS)
     list(FILTER SRC_GRP_TESTS_MISNAMED EXCLUDE REGEX "/(Crypto|Srp6)[^/]*$")
 endif()
 if(SRC_GRP_TESTS_MISNAMED)
-    message(FATAL_ERROR "A test source must be named <Something>Test.cpp (that spelling and case); main.cpp, ItemFixture.cpp "
-                        "and CryptoBench.cpp are the only other .cpp files in src/tests. Rename or move: ${SRC_GRP_TESTS_MISNAMED}")
+    message(FATAL_ERROR "A test source must be named <Something>Test.cpp (that spelling and case); support/main.cpp, "
+                        "support/ItemFixture.cpp and support/CryptoBench.cpp are the only other .cpp files in src/tests. Rename or move: ${SRC_GRP_TESTS_MISNAMED}")
 endif()
 
 set(SRC_GRP_TESTS
-    main.cpp
-    ItemFixture.cpp
+    support/main.cpp
+    support/ItemFixture.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Framing.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/TimeSync.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Walker.cpp
@@ -66,7 +66,7 @@ endif()
 
 if(WITH_CRYPTO_TESTS)
     list(APPEND SRC_GRP_TESTS
-        CryptoBench.cpp
+        support/CryptoBench.cpp
         ${CMAKE_SOURCE_DIR}/src/realmd/Auth/Srp6.cpp)
 endif()
 
@@ -76,7 +76,7 @@ add_executable(mangos_tests ${SRC_GRP_TESTS})
 
 target_include_directories(mangos_tests
     PRIVATE
-        # src/tests itself: the tests under spells/ include TestHarness.h and the other shared test headers by name.
+        # src/tests itself: the tests include support/TestHarness.h and the other shared test headers by their path from it.
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_SOURCE_DIR}/src/realmd
         ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src)

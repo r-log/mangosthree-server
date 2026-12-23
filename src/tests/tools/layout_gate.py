@@ -79,7 +79,7 @@ Tests under src/tests/spells/ (the class tests) and the helper folders are left 
 subject stays where it is as a row of test_layout_allow.txt, read from next to the allow-list: one row per
 test ("<test file>", path from the repository root), its reason the "#" line directly above it, rows sorted.
 A row whose test does not exist or already passes, a row with no reason, and unsorted rows fail ("delete the
-row"). It prints its count and the tests that fail it, and fails when there is one. No test runs it yet.
+row"). It prints its count and the tests that fail it, and fails when there is one. CheckLayout runs it.
 
 --renamed <map>, with --check or --generate: the map holds one "<old path> -> <new path>" line per
 renamed file, paths from the repository root ("#" lines and blank lines aside), as
@@ -129,7 +129,7 @@ RULES = [
     (r'^(tools|genrev)/|^game/pch', None), (r'^tests/', 'tests'), (r'^realmd/', 'realmd'), (r'^mangosd/', 'app'),
     (r'^shared/Database/|^game/persistence/', 'persistence'),
     (r'^shared/', 'foundation'), (r'^proto/', 'proto'), (r'^motion/', 'motion'),
-    (r'^scripts/|^game/(ChatCommands|dbscripts)/', 'scripts'),
+    (r'^scripts/', 'scripts'),
     (r'^game/(Harness|AuctionHouseBot|app)/', 'app'),
     (r'^game/session/', 'session'),
     (r'^game/data/|^game/spells/data/', 'data'),
@@ -312,7 +312,7 @@ def area(p):
         return 'tests'
     if p.startswith('scripts/legacy/'):
         return 'legacy'
-    if p.startswith(('scripts/', 'scripts/commands/', 'scripts/dbscripts/')):
+    if p.startswith('scripts/'):
         return 'scripts'
     if p.startswith('game/'):
         return 'core'

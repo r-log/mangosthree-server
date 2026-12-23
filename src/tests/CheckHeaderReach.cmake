@@ -1,5 +1,5 @@
 # Checks that no file in REACH_RULES reaches a header its rule forbids through its includes, and that
-# entities/unit/Unit.h reaches only Mobility.h of the kernel, src/motion outside movement/; reads src/game, src/shared, src/proto and src/motion.
+# entities/unit/Unit.h reaches only Mobility.h of the kernel, src/motion outside movement/; reads src/game, src/shared, src/proto, src/motion and src/scripts.
 cmake_minimum_required(VERSION 3.18)
 include("${CMAKE_CURRENT_LIST_DIR}/GateGuards.cmake")
 gate_require_source_root(HeaderReach)
@@ -11,7 +11,7 @@ set(MOVEMENT_DIR "${MOTION_DIR}/movement")
 
 # The include roots of the four libraries, one per target: an include is the path from one of them, or from the
 # includer's own directory (CheckLayout and include_paths.py say the same).
-set(INCLUDE_DIRS "${GAME_DIR}" "${SOURCE_ROOT}/src/shared" "${SOURCE_ROOT}/src/proto" "${MOTION_DIR}")
+set(INCLUDE_DIRS "${GAME_DIR}" "${SOURCE_ROOT}/src/shared" "${SOURCE_ROOT}/src/proto" "${MOTION_DIR}" "${SOURCE_ROOT}/src/scripts")
 
 set(REACH_RULES
     "entities/player/Player.h|social/tickets/GMTicketMgr.h,entities/item/Bag.h,data/dbc/DBCStores.h,data/records/GossipRecords.h,commands/Chat.h,session/WorldSession.h,pvp/battleground/BattleGround.h,social/groups/Group.h,entities/creature/Pet.h,maps/Map.h,entities/player/achievements/AchievementMgr.h,entities/player/CinematicFlyover.h,dbscripts/ScriptMgr.h,Database/DatabaseEnv.h,proto/WorldPacket.h,proto/Opcodes.h,entities/player/quests/QuestStatusMgr.h,entities/player/talents/TalentMgr.h,entities/player/talents/GlyphMgr.h,entities/player/inventory/InventoryMgr.h,entities/player/inventory/CurrencyMgr.h,entities/player/spells/RuneMgr.h,entities/player/pets/PetMgr.h,entities/player/pets/PlayerPetCache.h,entities/player/social/SocialList.h,entities/player/social/ReputationMgr.h,entities/player/pvp/HonorMgr.h,entities/player/world/PlayerTaxi.h,entities/player/CUFProfile.h,entities/player/PlayerClientFacts.h,entities/player/inventory/ItemCallbacks.h,entities/player/ClientCallbacks.h,spells/SpellModMgr.h,spells/SpellCooldownMgr.h,entities/player/interaction/TradeData.h,entities/player/world/PlayerTransfer.h,data/records/CreatureRecords.h,entities/unit/UnitAuras.h"
@@ -226,12 +226,12 @@ if(NOT SELF_TEST_COUNT EQUAL 3)
 endif()
 
 set(TREE_FILES "")
-foreach(TOP IN ITEMS "${GAME_DIR}" "${SOURCE_ROOT}/src/shared" "${SOURCE_ROOT}/src/proto" "${MOTION_DIR}")
+foreach(TOP IN ITEMS "${GAME_DIR}" "${SOURCE_ROOT}/src/shared" "${SOURCE_ROOT}/src/proto" "${MOTION_DIR}" "${SOURCE_ROOT}/src/scripts")
     file(GLOB_RECURSE TOP_FILES LIST_DIRECTORIES false "${TOP}/*")
     list(APPEND TREE_FILES ${TOP_FILES})
 endforeach()
 list(LENGTH TREE_FILES TREE_FILE_COUNT)
-gate_require_scanned(HeaderReach "${TREE_FILE_COUNT}" "files under src/game, src/shared, src/proto and src/motion")
+gate_require_scanned(HeaderReach "${TREE_FILE_COUNT}" "files under src/game, src/shared, src/proto, src/motion and src/scripts")
 
 function(forbidden_exists SUFFIX OUT_VAR)
     string(REPLACE "." "\\." SUFFIX_RE "${SUFFIX}")
