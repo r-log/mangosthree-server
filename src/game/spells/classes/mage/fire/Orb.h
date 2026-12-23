@@ -32,6 +32,8 @@
 #include <list>
 #include <optional>
 
+class WorldObject;
+
 /**
  * @file Orb.h
  * @brief The leaves Orb.cpp defines for the files and tests that call them.

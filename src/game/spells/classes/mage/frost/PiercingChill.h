@@ -30,6 +30,8 @@
 
 #include <list>
 
+class WorldObject;
+
 /**
  * @file PiercingChill.h
  * @brief The leaves PiercingChill.cpp defines for the files and tests that call them.

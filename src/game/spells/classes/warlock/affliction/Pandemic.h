@@ -28,6 +28,8 @@
 
 #include "spells/classes/warlock/Warlock.h"
 
+struct SpellEntry;
+
 /**
  * @file Pandemic.h
  * @brief Pandemic's refresh (92931): the leaves of Pandemic.cpp.

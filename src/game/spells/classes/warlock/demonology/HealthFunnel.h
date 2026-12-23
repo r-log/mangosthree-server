@@ -28,6 +28,8 @@
 
 #include "spells/classes/warlock/Warlock.h"
 
+struct SpellEntry;
+
 /**
  * @file HealthFunnel.h
  * @brief Health Funnel (755): the leaves of HealthFunnel.cpp.

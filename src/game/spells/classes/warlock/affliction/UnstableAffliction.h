@@ -28,6 +28,8 @@
 
 #include "spells/classes/warlock/Warlock.h"
 
+struct SpellEntry;
+
 /**
  * @file UnstableAffliction.h
  * @brief Unstable Affliction's backlash (30108, 31117): the leaves of UnstableAffliction.cpp.
