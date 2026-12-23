@@ -52,29 +52,22 @@
 #include <ctime>
 #include <vector>
 #include <map>
+#include <memory>
 #include <mutex>
-#include <shared_mutex>
 #include <utility>
 #include "Platform/Define.h"
 
-#include "data/dbc/DBCStructure.h"
 #include "GridDefines.h"
 #include "Cell.h"
 #include "entities/Object.h"
-#include "Utilities/Timer.h"
-#include "data/dbc/SharedDefines.h"
-#include "GridMap.h"
 #include "GameSystem/GridRefManager.h"
 #include "MapRefManager.h"
 #include "Utilities/TypeList.h"
 #include "data/DbScriptHooks.h"
 #include "data/ScriptNameStore.h"
-#include "CreatureLinkingHolder.h"
-#include "DynamicCollision.h"
 
 #include <bitset>
 #include <optional>
-#include <list>
 #include <set>
 
 struct CreatureInfo;
@@ -91,6 +84,13 @@ class BattleGroundPersistentState;
 struct ScriptInfo;
 class BattleGround;
 class GridMap;
+class TerrainInfo;
+struct GridMapLiquidData;
+struct MapEntry;
+struct MapDifficultyEntry;
+class CreatureLinkingHolder;
+class DynamicCollision;
+namespace world::terrain { class Column; }
 class GameObjectModel;
 class WeatherSystem;
 
@@ -262,16 +262,16 @@ class Map : public GridRefManager<NGridType>
         uint32 GetMaxResetDelay() const;                    // dependent from map difficulty
         MapDifficultyEntry const* GetMapDifficulty() const; // dependent from map difficulty
 
-        bool Instanceable() const { return i_mapEntry && i_mapEntry->Instanceable(); }
-        bool IsDungeon() const { return i_mapEntry && i_mapEntry->IsDungeon(); }
-        bool IsRaid() const { return i_mapEntry && i_mapEntry->IsRaid(); }
+        bool Instanceable() const;
+        bool IsDungeon() const;
+        bool IsRaid() const;
         bool IsHeroic() const { return IsRaid() ? i_spawnMode >= RAID_DIFFICULTY_10MAN_HEROIC : i_spawnMode >= DUNGEON_DIFFICULTY_HEROIC; }
-        bool IsNonRaidDungeon() const { return i_mapEntry && i_mapEntry->IsNonRaidDungeon(); }
+        bool IsNonRaidDungeon() const;
         bool IsRaidOrHeroicDungeon() const { return IsRaid() || GetDifficulty() > DUNGEON_DIFFICULTY_NORMAL; }
-        bool IsBattleGround() const { return i_mapEntry && i_mapEntry->IsBattleGround(); }
-        bool IsBattleArena() const { return i_mapEntry && i_mapEntry->IsBattleArena(); }
-        bool IsBattleGroundOrArena() const { return i_mapEntry && i_mapEntry->IsBattleGroundOrArena(); }
-        bool IsContinent() const { return i_mapEntry && i_mapEntry->IsContinent(); }
+        bool IsBattleGround() const;
+        bool IsBattleArena() const;
+        bool IsBattleGroundOrArena() const;
+        bool IsContinent() const;
         bool IsBare() const { return m_bare; }   ///< no spawns load into this map (Movement.HarnessBareMap): the GM harness's reproducible world
 
         /// This map AS A VESSEL, or NULL. Asked of the map itself rather than of its id, so
@@ -406,7 +406,7 @@ class Map : public GridRefManager<NGridType>
         void RefreshGameObjectModel(GameObjectModel& mdl);
 
         // Get Holder for Creature Linking
-        CreatureLinkingHolder* GetCreatureLinkingHolder() { return &m_creatureLinkingHolder; }
+        CreatureLinkingHolder* GetCreatureLinkingHolder() { return m_creatureLinkingHolder.get(); }
 
         // Teleport all players in that map to choosed location
         void TeleportAllPlayersTo(TeleportLocation loc);
@@ -581,10 +581,10 @@ class Map : public GridRefManager<NGridType>
         void RemoveFromGrid(T*, NGridType*, Cell const&);
 
         // Holder for information about linked mobs
-        CreatureLinkingHolder m_creatureLinkingHolder;
+        std::unique_ptr<CreatureLinkingHolder> m_creatureLinkingHolder;
 
         // Dynamic Map tree object
-        DynamicCollision m_dyn_tree;
+        std::unique_ptr<DynamicCollision> m_dyn_tree;
 
         // WeatherSystem
         WeatherSystem* m_weatherSystem;

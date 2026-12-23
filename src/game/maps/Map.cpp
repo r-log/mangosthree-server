@@ -50,6 +50,10 @@
 #include <set>
 #include "Utilities/MathDefines.h"
 #include "Map.h"
+#include "CreatureLinkingHolder.h"
+#include "DynamicCollision.h"
+#include "GridMap.h"
+#include "data/dbc/DBCStructure.h"
 #include "BareMap.h"
 #include "GameObjectModel.h"
 #include "MapManager.h"
@@ -184,6 +188,8 @@ Map::Map(uint32 id, time_t expiry, uint32 InstanceId, uint8 SpawnMode)
       i_gridExpiry(expiry), m_TerrainData(sTerrainMgr.LoadTerrain(id)),
       m_teamBuffs(this),
       i_data(NULL),
+      m_creatureLinkingHolder(std::make_unique<CreatureLinkingHolder>()),
+      m_dyn_tree(std::make_unique<DynamicCollision>()),
       m_bare(MapIsBare(sGameConfig.getConfig(CONFIG_UINT32_MOVEMENT_HARNESS_BARE_MAP), id, InstanceId))
 {
     m_CreatureGuids.Set(sObjectMgr.GetFirstTemporaryCreatureLowGuid());
@@ -1855,6 +1861,15 @@ const char* Map::GetMapName() const
     return i_mapEntry ? i_mapEntry->MapName_lang[sGameConfig.GetDefaultDbcLocale()] : "UNNAMEDMAP\x0";
 }
 
+bool Map::Instanceable() const { return i_mapEntry && i_mapEntry->Instanceable(); }
+bool Map::IsDungeon() const { return i_mapEntry && i_mapEntry->IsDungeon(); }
+bool Map::IsRaid() const { return i_mapEntry && i_mapEntry->IsRaid(); }
+bool Map::IsNonRaidDungeon() const { return i_mapEntry && i_mapEntry->IsNonRaidDungeon(); }
+bool Map::IsBattleGround() const { return i_mapEntry && i_mapEntry->IsBattleGround(); }
+bool Map::IsBattleArena() const { return i_mapEntry && i_mapEntry->IsBattleArena(); }
+bool Map::IsBattleGroundOrArena() const { return i_mapEntry && i_mapEntry->IsBattleGroundOrArena(); }
+bool Map::IsContinent() const { return i_mapEntry && i_mapEntry->IsContinent(); }
+
 /**
  * @brief Updates visibility changes for players around the specified object.
  *
@@ -3325,7 +3340,7 @@ void Map::PlayDirectSoundToMap(uint32 soundId, uint32 zoneId /*=0*/) const
 bool Map::IsInLineOfSight(float srcX, float srcY, float srcZ, float destX, float destY, float destZ, uint32 phasemask) const
 {
     return m_TerrainData->IsInLineOfSight(srcX, srcY, srcZ, destX, destY, destZ)
-           && m_dyn_tree.IsInLineOfSight(srcX, srcY, srcZ, destX, destY, destZ, phasemask);
+           && m_dyn_tree->IsInLineOfSight(srcX, srcY, srcZ, destX, destY, destZ, phasemask);
 }
 
 /**
@@ -3342,7 +3357,7 @@ bool Map::GetHitPosition(float srcX, float srcY, float srcZ, float& destX, float
     // used to, hides every game object standing in the last modifyDist of the ray,
     // because the static hit handed over had already been pulled back.
     const float staticFrac = m_TerrainData->NearestHitFraction(srcX, srcY, srcZ, destX, destY, destZ);
-    const float dynFrac = m_dyn_tree.NearestHitFraction(srcX, srcY, srcZ, destX, destY, destZ, phasemask);
+    const float dynFrac = m_dyn_tree->NearestHitFraction(srcX, srcY, srcZ, destX, destY, destZ, phasemask);
     const float frac = std::min(staticFrac, dynFrac);
     bool result0 = (frac <= 1.0f);
     if (result0)
@@ -3366,7 +3381,7 @@ bool Map::GetHitPosition(float srcX, float srcY, float srcZ, float& destX, float
 world::terrain::Column Map::ColumnAt(uint32 phasemask, float x, float y, float zTop,
                                      float zBottom) const
 {
-    return m_TerrainData->ColumnAt(x, y, zTop, zBottom, &m_dyn_tree, phasemask);
+    return m_TerrainData->ColumnAt(x, y, zTop, zBottom, m_dyn_tree.get(), phasemask);
 }
 
 // Find a height within a reasonable range of the provided Z. May fail, and the
@@ -3414,7 +3429,7 @@ float Map::GetHeight(uint32 phasemask, float x, float y, float z) const
  */
 void Map::InsertGameObjectModel(const GameObjectModel& mdl)
 {
-    m_dyn_tree.Insert(const_cast<GameObjectModel&>(mdl));
+    m_dyn_tree->Insert(const_cast<GameObjectModel&>(mdl));
 }
 
 /**
@@ -3424,7 +3439,7 @@ void Map::InsertGameObjectModel(const GameObjectModel& mdl)
  */
 void Map::RemoveGameObjectModel(const GameObjectModel& mdl)
 {
-    m_dyn_tree.Remove(const_cast<GameObjectModel&>(mdl));
+    m_dyn_tree->Remove(const_cast<GameObjectModel&>(mdl));
 }
 
 /**
@@ -3435,7 +3450,7 @@ void Map::RemoveGameObjectModel(const GameObjectModel& mdl)
  */
 bool Map::ContainsGameObjectModel(const GameObjectModel& mdl) const
 {
-    return m_dyn_tree.Contains(mdl);
+    return m_dyn_tree->Contains(mdl);
 }
 
 /**
@@ -3447,7 +3462,7 @@ bool Map::ContainsGameObjectModel(const GameObjectModel& mdl) const
 void Map::RefreshGameObjectModel(GameObjectModel& mdl)
 {
     mdl.UpdatePose();
-    m_dyn_tree.Refresh(mdl);
+    m_dyn_tree->Refresh(mdl);
 }
 
 // This will generate a random point to all directions in water for the provided point in radius range.
