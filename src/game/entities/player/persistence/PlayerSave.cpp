@@ -24,6 +24,7 @@
  */
 
 #include "Utilities/Errors.h"
+#include <memory>
 #include <sstream>
 #include <vector>
 #include "entities/player/Player.h"
