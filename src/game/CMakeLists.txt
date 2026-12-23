@@ -332,6 +332,9 @@ source_group("Spells\\Data\\Tables" FILES ${SRC_GRP_SPELLS_DATA_TABLES})
 file(GLOB SRC_GRP_SPELLS_HANDLERS spells/handlers/*.cpp spells/handlers/*.h)
 source_group("Spells\\Handlers" FILES ${SRC_GRP_SPELLS_HANDLERS})
 
+file(GLOB SRC_GRP_SPELLS_HOOKS spells/hooks/*.cpp spells/hooks/*.h)
+source_group("Spells\\Hooks" FILES ${SRC_GRP_SPELLS_HOOKS})
+
 file(GLOB SRC_GRP_SPELLS_PIPELINE spells/pipeline/*.cpp spells/pipeline/*.h)
 source_group("Spells\\Pipeline" FILES ${SRC_GRP_SPELLS_PIPELINE})
 
@@ -436,6 +439,7 @@ add_library(domain STATIC
     ${SRC_GRP_SPELLS_AURAS}
     ${SRC_GRP_SPELLS_CLASSES}
     ${SRC_GRP_SPELLS_HANDLERS}
+    ${SRC_GRP_SPELLS_HOOKS}
     ${SRC_GRP_SPELLS_PIPELINE}
 )
 
