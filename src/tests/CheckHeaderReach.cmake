@@ -16,7 +16,8 @@ set(INCLUDE_DIRS "${GAME_DIR}" "${SOURCE_ROOT}/src/shared" "${SOURCE_ROOT}/src/p
 set(REACH_RULES
     "entities/player/Player.h|social/GMTicketMgr.h,entities/Bag.h,data/dbc/DBCStores.h,data/GossipRecords.h,ChatCommands/Chat.h,session/WorldSession.h,pvp/battleground/BattleGround.h,social/Group.h,entities/Pet.h,maps/Map.h,entities/player/achievements/AchievementMgr.h,entities/CinematicFlyover.h,dbscripts/ScriptMgr.h,Database/DatabaseEnv.h,proto/WorldPacket.h,proto/Opcodes.h"
     "entities/Unit.h|entities/motion/MotionMaster.h,motion/State.h,entities/player/Player.h,session/WorldSession.h,proto/WorldPacket.h,data/dbc/Path.h,proto/Opcodes.h"
-    "entities/Object.h|proto/WorldPacket.h,proto/Opcodes.h"
+    "entities/Object.h|proto/WorldPacket.h,proto/Opcodes.h,data/GameConfig.h"
+    "spells/auras/SpellAuras.h|spells/pipeline/Spell.h"
     "maps/Map.h|proto/WorldPacket.h,proto/Opcodes.h"
     "social/Group.h|proto/WorldPacket.h,proto/Opcodes.h"
     "spells/pipeline/Spell.h|proto/WorldPacket.h,proto/Opcodes.h"

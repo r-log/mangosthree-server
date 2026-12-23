@@ -354,22 +354,22 @@ each is applied to the code a PR touches, never as a sweep of its own.
 **Reach** of a header is the number of translation units (TUs, one compiled `.cpp` of one target) that rebuild when the
 header changes: every TU whose include closure holds it, and, with the precompiled header on (the gcc, aarch64 and MSVC
 jobs), every TU of a target whose precompiled header closure holds it. The clang job builds without precompiled
-headers and sees fewer. The model holds 2,754 TUs, the union of the platforms (a Linux build compiles 2,750 of them;
-the rest are the Windows and `io_uring` sources), and 1,197 headers exist. A header edit rebuilds its whole reach, and
+headers and sees fewer. The model holds 2,777 TUs, the union of the platforms (a Linux build compiles 2,773 of them;
+the rest are the Windows and `io_uring` sources), and about 1,200 headers exist. A header edit rebuilds its whole reach, and
 the compiler cache cannot help: every one of those TUs sees changed input.
 
 | Header | Reach | Header | Reach |
 |---|---|---|---|
-| `shared/Platform/Define.h` | 2,682 | `spells/SpellCooldownMgr.h` | 2,017 |
-| `shared/Utilities/Errors.h` | 2,487 | `entities/Unit.h` | 2,013 |
-| `shared/Utilities/ByteBuffer.h` | 2,308 | `maps/Map.h` | 1,892 |
-| `data/dbc/SharedDefines.h` | 2,283 | `entities/player/Player.h` | 1,625 |
-| `data/GameConfig.h` | 2,170 | `entities/Creature.h` | 1,563 |
-| `entities/Object.h` | 2,154 | `data/world/ObjectMgr.h` | 1,416 |
+| `shared/Platform/Define.h` | 2,705 | `entities/Unit.h` | 2,025 |
+| `shared/Utilities/Errors.h` | 2,508 | `entities/Creature.h` | 1,563 |
+| `shared/Utilities/ByteBuffer.h` | 2,321 | `data/dbc/DBCStores.h` | 1,540 |
+| `data/dbc/SharedDefines.h` | 2,305 | `entities/player/Player.h` | 1,465 |
+| `entities/Object.h` | 2,105 | `maps/Map.h` | 1,328 |
+| `spells/SpellCooldownMgr.h` | 2,029 | `spells/auras/SpellAuras.h` | 840 |
 
-219 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
-five precompiled headers (129, 132, 132, 163 and 172 files: domain, scripts, world, session, legacy scripts), the
-include count of the three umbrella headers (`SpellScenario.h` 48, `StagedCasterScenario.h` 4, `precompiled.h` 24) and
+146 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
+five precompiled headers (11, 12, 11, 96 and 143 files: domain, scripts, world, session, legacy scripts), the
+include count of the three umbrella headers (`SpellScenario.h` 20, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
 **What a miss costs.** A cold compile of one TU takes 1.1 s (legacy scripts, persistence) to 3.0 s (scripts) of CPU, 1.4 s
