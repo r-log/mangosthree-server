@@ -104,9 +104,9 @@ namespace Harness
      *  4. Polymorph at B;  5. Fire Blast at B;  6. Polymorph at B;  7. Fire Blast at B, inside the marker's 10 s;
      *  8. Polymorph at C;  9. a wait at C, kShortMs before the next step: his Polymorph's time on C set to 0, so C
      *     removes it as run out at its next update;
-     * 10. Polymorph at C; 11. his Polymorph dispelled off C (Unit::RemoveAuraHolderDueToSpellByDispel), kShortMs before
+     * 10. Polymorph at C; 11. his Polymorph dispelled off C (UnitAuras::RemoveAuraHolderDueToSpellByDispel), kShortMs before
      *     the next step;
-     * 12. Polymorph at C; 13. his Polymorph taken off C by the plain call (Unit::RemoveAurasDueToSpell), kShortMs
+     * 12. Polymorph at C; 13. his Polymorph taken off C by the plain call (UnitAuras::RemoveAurasDueToSpell), kShortMs
      *     before the next step;
      * 14. Polymorph at C; 15. Fire Blast at C.
      * Right after each step acts and at its read, the scenario keeps whether the step's Camel holds his Polymorph,
@@ -614,12 +614,12 @@ namespace Harness
      *  11.-14. Polymorph; the shield put on the Camel; a Fireball, which the shield takes whole; kSwings melee swings
      *     of his at the Camel by call (Unit::AttackerStateUpdate), which the shield takes whole too;
      *  15. the sheep's side of the proc call a Flash Heal (2061) of kHealAmount on it makes
-     *     (Spell::DoAllEffectOnTarget: Unit::ProcDamageAndSpell with the taken-positive-spell flag);
+     *     (Spell::DoAllEffectOnTarget: UnitAuras::ProcDamageAndSpell with the taken-positive-spell flag);
      *  16.-17. Polymorph and the shield taken off the Camel and Wyvern Sting put on; a Fireball, at whose read the
      *     damage over time is taken off the Camel;
      *  18. kHexHits times: Hex put on the Camel when it does not hold it, then the proc call a Living Bomb tick of
      *     a tick of half of 8% of the Camel's maximum health (read at the act) makes (Aura::PeriodicTick:
-     *     Unit::ProcDamageAndSpell with the periodic and damage-taken flags), Hex's age set to kAgeMs by call (the
+     *     UnitAuras::ProcDamageAndSpell with the periodic and damage-taken flags), Hex's age set to kAgeMs by call (the
      *     holder's duration cut, its maximum kept) before each call: Hex breaks by a chance of the hit's damage over
      *     8% of the holder's maximum health, and not in its first half second (the retail 4.3.4 sniff, build 15595),
      *     so each call breaks it at one in two.
@@ -1072,7 +1072,7 @@ namespace Harness
      * prints whether the glyph's removal showed. A DoT that was not put back reads `sheep=1/1,dot=0/0`.
      * The box (063c1c89e) reads that: `sheep=1/1,dot=0/0`, a standing BUG and an engine finding (#942). The DoT was on
      * the Camel and ticked before the Polymorph; the glyph took it off and the dynamic object, still alive with the
-     * Camel inside, never put it back. Unit::RemoveSpellAuraHolder takes each aura off first (UnitAura.cpp:1647-1653;
+     * Camel inside, never put it back. UnitAuras::RemoveSpellAuraHolder takes each aura off first (UnitAuras.cpp;
      * SpellAuraHolder::RemoveAura empties its slot, SpellAuras.cpp:2835), so _RemoveSpellAuraHolder's IsPersistent
      * (SpellAuras.cpp:3046-3050) finds no aura and RemoveAffected never runs: the Camel stays in the affected set and
      * the re-put returns at IsAffecting (:1279). Only leaving the range clears it (:1200).

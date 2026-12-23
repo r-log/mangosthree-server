@@ -1006,7 +1006,7 @@ TEST(SpellTables_TheWarriorsStancesReachTheStackingRuleInEitherOrder)
 }
 
 // The old stance rule (SpellMgr.cpp, the warrior case of the family switch) tested bit 23 of the class mask's first
-// word on both spells and the family of the first alone, so a stance gained (UnitAura.cpp's no-stack pass names the new
+// word on both spells and the family of the first alone, so a stance gained (UnitAuras.cpp's no-stack pass names the new
 // holder first) was answered "no stack" against any non-passive aura held, of any caster and of any family, whose mask
 // holds that bit: the client data holds 217 such spells outside the warrior's, among them Blood Pact (6307, a
 // warlock's), Rip (1079) and Hemorrhage (16511). The table names the nine stances and nothing else, so those auras now

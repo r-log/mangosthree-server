@@ -1034,7 +1034,7 @@ class Unit : public WorldObject
          *
          * Also calculates melee damage using Unit::CalculateMeleeDamage, deals damage and
          * such using Unit::DealDamageMods and also procs any spell that might be interesting
-         * (TODO: Is that actually what ProcDamageAndSpell does?) using Unit::ProcDamageAndSpell
+         * (TODO: Is that actually what ProcDamageAndSpell does?) using UnitAuras::ProcDamageAndSpell
          *
          * @param pVictim the victim to hit
          * @param attType what hand (main/off) we were using

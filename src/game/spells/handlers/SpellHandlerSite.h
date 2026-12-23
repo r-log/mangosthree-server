@@ -144,19 +144,19 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_SPELL_HEALING_DONE = 62,
     /// `Unit::MeleeDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
     SPELL_HANDLER_SITE_UNIT_MELEE_DAMAGE_TAKEN = 63,
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`.
+    /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_GENERIC = 64,
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_DRUID's `switch (dummySpell->ID)`.
+    /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_DRUID's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_DRUID = 68,
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`.
+    /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_ROGUE = 69,
-    /// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PALADIN's `switch (dummySpell->ID)`.
+    /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_PALADIN's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_PALADIN = 70,
-    /// `Unit::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`.
+    /// `UnitAuras::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_HASTE_AURA_PROC_ROGUE = 72,
-    /// `Unit::HandleProcTriggerSpellAuraProc`, SPELLFAMILY_GENERIC's `switch (auraSpellInfo->ID)`.
+    /// `UnitAuras::HandleProcTriggerSpellAuraProc`, SPELLFAMILY_GENERIC's `switch (auraSpellInfo->ID)`.
     SPELL_HANDLER_SITE_UNIT_PROC_TRIGGER_SPELL_AURA_PROC_GENERIC = 74,
-    /// `Unit::HandleProcTriggerSpellAuraProc`'s `switch (trigger_spell_id)`.
+    /// `UnitAuras::HandleProcTriggerSpellAuraProc`'s `switch (trigger_spell_id)`.
     SPELL_HANDLER_SITE_UNIT_PROC_TRIGGER_SPELL_AURA_PROC_TRIGGERED = 75,
     /// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_HUNTER's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_HUNTER = 76,

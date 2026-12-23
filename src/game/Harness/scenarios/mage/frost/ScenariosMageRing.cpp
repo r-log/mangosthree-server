@@ -99,10 +99,10 @@ namespace Harness
      *  2. a wait of kMoveWaitMs: W moved into the band, kBandYards from C (Unit::NearTeleportTo); the ring's unit flags
      *     and display, the display and native display of the ring's create block built for him, F and P
      *     (Object::BuildCreateUpdateBlockForPlayer), and P's 82691 read;
-     *  3. A's 82691 dispelled (Unit::RemoveAuraHolderDueToSpellByDispel), kMarkerWaitMs before the next step; A's
+     *  3. A's 82691 dispelled (UnitAuras::RemoveAuraHolderDueToSpellByDispel), kMarkerWaitMs before the next step; A's
      *     91264 read right after;
      *  4. a wait of kStepMs, read inside the marker's 3 s: W takes the Camel's side of the proc call a Fireball (133)
-     *     hit makes (Unit::ProcDamageAndSpell with the taken-negative-spell and damage-taken flags), kProcHits times
+     *     hit makes (UnitAuras::ProcDamageAndSpell with the taken-negative-spell and damage-taken flags), kProcHits times
      *     of the small hit and kProcHits times of the big hit, then once of the big hit that a shield took whole and
      *     once of the big hit from Molten Armor's hit (34913, a reactive damage proc), its 82691 put back on before
      *     each call (as PutReadyAura puts it, with him as its caster) when it does not hold it, and its age set to

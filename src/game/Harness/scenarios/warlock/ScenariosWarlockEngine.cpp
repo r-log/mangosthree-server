@@ -274,7 +274,7 @@ namespace Harness
          *     judges is what the dispel does;
          *  2. B casts Dispel Magic (527) at A, triggered, by call: his own cast, whose script casts the dispel it holds
          *     for a friendly unit (97690, two harmful magic effects off); the dispel path it makes
-         *     (Unit::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A and casts the
+         *     (UnitAuras::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A and casts the
          *     backlash (31117) at B: a hit of school damage (target type 25) and a silence of 4 s;
          *  3. B cancels the backlash through the CMSG_CANCEL_AURA handler, as the client's right-click does;
          *  4. the Camel's hit table for Shadow Bolt (69607: school damage aimed at type 25 alone) at him, read 100 times

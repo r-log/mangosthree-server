@@ -71,7 +71,7 @@ struct AuraApplyContext
     bool real;                                      ///< true at the call after the holder is added
 };
 
-/// `Unit::AddSpellAuraHolder`, before the stacking checks (`real` false, the outcome not read) and at the holder's
+/// `UnitAuras::AddSpellAuraHolder`, before the stacking checks (`real` false, the outcome not read) and at the holder's
 /// boosts (`real` true, Return() skips the boosts).
 struct AuraApplyHook
 {

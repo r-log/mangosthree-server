@@ -231,7 +231,7 @@ namespace MageTests
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
+            // Puts `holder` in the holder map under `spellId`, so UnitAuras::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);
@@ -243,7 +243,7 @@ namespace MageTests
                 m_deathState = CORPSE;
             }
 
-            // Puts an entry with no aura in the list of `type`, so Unit::HasAuraType(type) answers true; the list is
+            // Puts an entry with no aura in the list of `type`, so UnitAuras::HasAuraType(type) answers true; the list is
             // emptied before the creature goes.
             void MarkAuraType(AuraType type)
             {
@@ -280,7 +280,7 @@ namespace MageTests
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
+            // Puts `holder` in the holder map under `spellId`, so UnitAuras::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

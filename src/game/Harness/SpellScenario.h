@@ -112,7 +112,7 @@ namespace Harness
                                      std::map<std::string, int64> const& expected);
 
         /// Every aura holder on `unit` that a proc can trigger, but those of a spell in `except`: its
-        /// proc flags -- the spell's own or spell_proc_event's, as Unit::IsTriggeredAtSpellProcEvent
+        /// proc flags -- the spell's own or spell_proc_event's, as UnitAuras::IsTriggeredAtSpellProcEvent
         /// reads them -- not zero. "" when none; a holder that is not in this list never reaches a
         /// proc handler.
         std::string ProcHolders(Unit* unit, std::set<uint32> const& except);
@@ -187,8 +187,8 @@ namespace Harness
         bool PeriodicOf(Unit* unit, uint32 spell, int32& period, int32& timer, int32& duration,
                         int32& maxDuration);
 
-        /// The holders ProcHolders lists, split by the chance Unit::IsTriggeredAtSpellProcEvent
-        /// rolls (UnitAuraProcHandler.cpp:519-540): the spell's own proc chance, spell_proc_event's
+        /// The holders ProcHolders lists, split by the chance UnitAuras::IsTriggeredAtSpellProcEvent
+        /// rolls (UnitAuraProcs.cpp): the spell's own proc chance, spell_proc_event's
         /// custom chance over it, a PPM rate over both. `live` true: those with a chance or a PPM
         /// rate; false: those with neither -- roll_chance_f(0) never passes (a chance-of-success
         /// spell mod could raise it; the scenario that uses this reads the owner's mods: none).

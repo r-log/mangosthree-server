@@ -266,6 +266,11 @@ add_test(NAME headless_console
         -DSOURCE_ROOT=${CMAKE_SOURCE_DIR}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/CheckHeadlessConsole.cmake)
 
+add_test(NAME unit_forwarders
+    COMMAND ${CMAKE_COMMAND}
+        -DSOURCE_ROOT=${CMAKE_SOURCE_DIR}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/CheckUnitForwarders.cmake)
+
 add_test(NAME team_buff_drain
     COMMAND ${CMAKE_COMMAND}
         -DSOURCE_ROOT=${CMAKE_SOURCE_DIR}
@@ -388,8 +393,12 @@ if(Python3_Interpreter_FOUND)
             --class Player --header ${CMAKE_SOURCE_DIR}/src/game/entities/player/Player.h)
 
     add_test(NAME unit_methods
-        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 671
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 552
             --class Unit --header ${CMAKE_SOURCE_DIR}/src/game/entities/Unit.h)
+
+    add_test(NAME unit_auras_methods
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 135
+            --class UnitAuras --header ${CMAKE_SOURCE_DIR}/src/game/entities/unit/UnitAuras.h)
 
     add_test(NAME world_session_methods
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 150
@@ -447,7 +456,7 @@ if(Python3_Interpreter_FOUND)
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/class_logic.py
             --root ${CMAKE_SOURCE_DIR} --check
             --gate legacy_sites=66 --gate legacy_rows=1146 --gate family_mentions=171
-            --gate icon_compares=122 --gate mask_literals=134 --gate family_switches=29
+            --gate icon_compares=122 --gate mask_literals=122 --gate family_switches=29
             --gate arms_mage=0 --gate arms_warrior=0 --gate arms_warlock=0 --gate arms_priest=0
             --gate arms_druid=22 --gate arms_rogue=18 --gate arms_hunter=20 --gate arms_paladin=11
             --gate arms_shaman=0 --gate arms_deathknight=14)

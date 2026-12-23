@@ -58,7 +58,7 @@ namespace Harness
          *  3. Inner Will.
          * At each step's read the scenario notes and keeps Inner Fire and Inner Will on him, his Spell Warding holders
          * and the first one's effect 0 amount; at step 1's read also his damage taken multiplier for the shadow school
-         * and for the physical one (Unit::GetTotalAuraMultiplierByMiscMask of SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN),
+         * and for the physical one (UnitAuras::GetTotalAuraMultiplierByMiscMask of SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN),
          * and, in the note alone, Inner Fire's effect 0 amount.
          *
          * `innerSanctum`: `fire=<Inner Fire on him at step 1's read: up, gone>/<at step 2's>/<at step 3's>,will=<Inner

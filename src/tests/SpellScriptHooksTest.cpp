@@ -40,8 +40,8 @@
 /// build, the second tells the clients). The script words of a constructed holder are read from a holder built, on a
 /// spell put into the store as the registry's own holder test does, in storage whose bytes were all 0xA5. The periodic
 /// damage query reads holders and auras made through their constructors, on spells put into the spell, effect and
-/// duration stores, held in a bare creature's holder map; the copy is added through Unit::AddSpellAuraHolder to a bare
-/// creature, which sends nothing out of a world, and removed through Unit::RemoveSpellAuraHolder. The effect removal,
+/// duration stores, held in a bare creature's holder map; the copy is added through UnitAuras::AddSpellAuraHolder to a bare
+/// creature, which sends nothing out of a world, and removed through UnitAuras::RemoveSpellAuraHolder. The effect removal,
 /// the stack count and the stack cap run on holders made the same way, of auras whose apply and removal change nothing
 /// on the unit; the cap's spell takes its three stacks from a SpellAuraOptions row put into its store.
 /// The low-health multiplier reads class-script auras made through their constructors, on spells put into the spell,
@@ -50,7 +50,7 @@
 /// The dispel-mechanic effect's count, and its mount dispel that takes every mount, run Spell::EffectDispelMechanic of a
 /// spell built on a bare creature, with the target and the value Spell::HandleEffects would set, at holders made
 /// through their constructor with no aura, their mechanic the spell's own (a SpellCategories row), held in a bare
-/// creature's holder map; each holder the effect takes leaves through Unit::RemoveSpellAuraHolder.
+/// creature's holder map; each holder the effect takes leaves through UnitAuras::RemoveSpellAuraHolder.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"
@@ -128,7 +128,7 @@ namespace
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            // Puts `holder` in the holder map under `spellId`, as UnitAuras::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);
@@ -407,7 +407,7 @@ namespace
         return *row;
     }
 
-    // A bare creature whose class-script auras sit in its per-type list, as Unit::AddSpellAuraHolder files them, from
+    // A bare creature whose class-script auras sit in its per-type list, as UnitAuras::AddSpellAuraHolder files them, from
     // holders made through their constructors; it deletes them when it goes.
     class ClassScriptCaster : public BareCreature
     {
@@ -1773,7 +1773,7 @@ namespace
         return spell;
     }
 
-    // A holder of `spell` that `unit` cast at itself, made as Unit::AddSpellAuraHolder is handed one (its constructor
+    // A holder of `spell` that `unit` cast at itself, made as UnitAuras::AddSpellAuraHolder is handed one (its constructor
     // with no caster, an aura of 500 a tick at effect 0) and an applied one is (the aura periodic), with `timeToTick`
     // ms to the next tick.
     SpellAuraHolder* PeriodicHolder(SpellEntry const* spell, Unit& unit, int32 timeToTick)

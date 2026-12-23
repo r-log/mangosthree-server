@@ -124,7 +124,7 @@ namespace Harness
          * takes whose damage is greater than the first rank's percent of his maximum health, and for a critical hit,
          * whatever its damage; never for a normal hit at or under that percent, nor for a periodic tick, however large.
          * Staged as PriestHolyTalentScenario stages him, with Blessed Resilience 2 (33145) learned as a spell. Each
-         * event is the proc call the Camel's hit makes on its victim (Unit::ProcDamageAndSpell with the hit's flags,
+         * event is the proc call the Camel's hit makes on its victim (UnitAuras::ProcDamageAndSpell with the hit's flags,
          * its kind and its damage after absorbs), his health set to its maximum and his 33143 taken off him by call
          * first.
          * With P the first rank's effect 1 percent (33142) and T his maximum health x P / 100, truncated, read at step
@@ -296,7 +296,7 @@ namespace Harness
          *  2. the friend's health set to half its maximum; his Prayer of Mending (33076) cast at the friend, triggered;
          *     his Prayer of Mending on the friend (41635) read;
          *  3. the friend's health set to half its maximum; the Camel's normal melee hit of kHitDamage at the friend, as
-         *     the proc call the hit makes (Unit::ProcDamageAndSpell): his Mending on the friend heals it (33110, the
+         *     the proc call the hit makes (UnitAuras::ProcDamageAndSpell): his Mending on the friend heals it (33110, the
          *     friend's cast for him); his 15357 on the friend and his Mending there read.
          *
          * `inspirationMending`: `mending=<the charges of his 41635 on the friend at step 2; none>,heal=<crit or normal

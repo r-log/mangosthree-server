@@ -45,8 +45,8 @@
 // fourteen spells whose ExcludeCasterAuraSpell is 96223, of Invisibility (81) and of Divine Shield (6), and a row of
 // the test's own that names 96223 in every spell column but ExcludeCasterAuraSpell. The holder arm runs on a bare
 // Creature (update fields allocated; no map, template or AI): its holders are made through their constructor with no
-// aura, on rows put into the spell store, and put in its holder map as Unit::AddSpellAuraHolder files them, so no add
-// runs the arm; each leaves through Unit::RemoveSpellAuraHolder, which runs SpellAuraHolder::HandleSpellSpecificBoosts.
+// aura, on rows put into the spell store, and put in its holder map as UnitAuras::AddSpellAuraHolder files them, so no add
+// runs the arm; each leaves through UnitAuras::RemoveSpellAuraHolder, which runs SpellAuraHolder::HandleSpellSpecificBoosts.
 namespace
 {
     const uint32 kRunSpeedMarker = 96223;
@@ -168,7 +168,7 @@ namespace
             }
 
             /// A holder of the stored spell `spellId` on this creature, made through its constructor with no aura and
-            /// put in the holder map as Unit::AddSpellAuraHolder files it. Its caster is this creature, whose guid is
+            /// put in the holder map as UnitAuras::AddSpellAuraHolder files it. Its caster is this creature, whose guid is
             /// empty, so its removal looks up no other unit.
             SpellAuraHolder* Hold(uint32 spellId)
             {

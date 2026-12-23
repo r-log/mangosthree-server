@@ -111,7 +111,7 @@ namespace
                 SetByteValue(UNIT_FIELD_BYTES_0, 3, uint8(power));
             }
 
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            // Puts `holder` in the holder map under `spellId`, as UnitAuras::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

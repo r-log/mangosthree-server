@@ -35,8 +35,6 @@ src/game/combat/UnitDamage.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/combat/UnitDamage.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
 src/game/combat/UnitDamage.cpp -> src/game/spells/auras/SpellAuras.h
-# reached through ObjectMgr.h before #512
-src/game/combat/UnitDiminishing.cpp -> src/game/entities/player/Player.h
 src/game/combat/UnitHostility.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/combat/UnitHostility.cpp -> src/game/entities/player/social/ReputationMgr.h
@@ -142,14 +140,8 @@ src/game/entities/Unit.cpp -> src/game/entities/player/PlayerRegistry.h
 src/game/entities/Unit.cpp -> src/game/entities/player/PlayerSession.h
 # reached through Player.h before it held its managers by pointer
 src/game/entities/Unit.cpp -> src/game/entities/player/inventory/ItemCallbacks.h
-# reached through Unit.h before it held the aura container by pointer
-src/game/entities/Unit.cpp -> src/game/spells/AuraContainer.h
 src/game/entities/Unit.cpp -> src/game/spells/auras/SpellAuras.h
-# the aura maps and lists Unit.h's accessors return; the container itself stays out
-src/game/entities/Unit.h -> src/game/spells/AuraContainerTypes.h
 src/game/entities/UnitVisibility.cpp -> src/game/entities/player/Player.h
-# reached through Unit.h before it held the aura container by pointer
-src/game/entities/UnitVisibility.cpp -> src/game/spells/AuraContainer.h
 src/game/entities/UnitVisibility.cpp -> src/game/spells/auras/SpellAuras.h
 # reached through ObjectMgr.h before #512
 src/game/entities/Vehicle.cpp -> src/game/entities/player/Player.h
@@ -176,6 +168,16 @@ src/game/entities/player/spells/PlayerRune.cpp -> src/game/spells/auras/SpellAur
 src/game/entities/player/spells/PlayerSpellMod.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/world/PlayerMirror.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/entities/player/world/PlayerZone.cpp -> src/game/spells/auras/SpellAuras.h
+# the aura part owns the proc bodies; they moved from spells/auras/
+src/game/entities/unit/UnitAuraProcs.cpp -> src/game/entities/player/ClientCallbacks.h
+# the aura part owns the proc bodies; they moved from spells/auras/
+src/game/entities/unit/UnitAuraProcs.cpp -> src/game/entities/player/Player.h
+# the aura part owns the bodies that work on auras and holders; they moved from spells/auras/
+src/game/entities/unit/UnitAuraProcs.cpp -> src/game/spells/auras/SpellAuras.h
+# the aura part owns the bodies that send these notices; they moved from spells/auras/
+src/game/entities/unit/UnitAuras.cpp -> src/game/spells/auras/AuraNotices.h
+# the aura part owns the bodies that work on auras and holders; they moved from spells/auras/
+src/game/entities/unit/UnitAuras.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerRegistry.h
 # reached through Player.h before it held its managers by pointer
 src/game/maps/GridNotifiers.cpp -> src/game/entities/player/PlayerSession.h
@@ -336,9 +338,6 @@ src/game/spells/auras/SpellAuraTrailing.cpp -> src/game/entities/player/spells/R
 src/game/spells/auras/SpellAuras.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/auras/SpellAuras.cpp -> src/game/entities/player/inventory/InventoryMgr.h
-# reached through Player.h before it held its managers by pointer
-src/game/spells/auras/UnitAuraProcHandler.cpp -> src/game/entities/player/ClientCallbacks.h
-src/game/spells/auras/UnitAuraProcHandler.cpp -> src/game/entities/player/Player.h
 # The bodies cast a unit to a player for player methods and to name the player a sound plays to; retires with the Unit page's row 13 successor.
 src/game/spells/handlers/AuraDummyHandlers.cpp -> src/game/entities/player/Player.h
 # The handlers read the aura and its holder through their public methods; some set the holder's duration or charges, or the aura's period and periodic flag.

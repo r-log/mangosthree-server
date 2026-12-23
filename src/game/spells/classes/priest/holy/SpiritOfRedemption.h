@@ -41,7 +41,7 @@
  * seconds after the cast; 27792 is never in it. SpiritOfRedemption.cpp adds the two spells the engine lacked and keeps
  * 27792 until a live test shows the sniff's set alone roots the priest and makes him unattackable:
  *  - an aura-apply row on 27827: once the form is on him and its boosts have cast 27792 and 27795, he casts 62371, the
- *    immunity to the damage of every school, at himself. 62371 is a passive, so Unit::RemoveAllAurasOnDeath would not
+ *    immunity to the damage of every school, at himself. 62371 is a passive, so UnitAuras::RemoveAllAurasOnDeath would not
  *    take it off his corpse;
  *  - an aura-remove row on 27792: the form ends by taking its boosts off in the order they were cast, 27792 first and
  *    then 27795, whose aura 176 kills him inside its own removal, so this is the last moment he is alive: he takes
@@ -52,7 +52,7 @@
  *    has not taken it already.
  * 27792, 27795, 62371 and 99755 share a name and the spell icon 1 but are no chain of ranks, and the no-stack rules
  * never set a passive beside a spell that is not one (SpellMgr.cpp, IsNoStackSpellDueToSpell) or beside another
- * passive that is no rank of it (Unit::RemoveNoStackAurasDueToAuraHolder), so no pair needs an exemption: 99755 is the
+ * passive that is no rank of it (UnitAuras::RemoveNoStackAurasDueToAuraHolder), so no pair needs an exemption: 99755 is the
  * one that is no passive, and it meets only the auras of the priest that the death takes off a moment later.
  * 25100 (Untransform Hero, a script effect) is cosmetic and is not cast.
  */

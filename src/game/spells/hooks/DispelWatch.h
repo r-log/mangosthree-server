@@ -42,7 +42,7 @@ class Unit;
 
 /// What a unit has lost of the auras a dispel can take: the stacks it holds of the auras whose spells' dispel types a
 /// mask names, noted by spell and caster when the watch is made, against those it holds when Taken is asked. A dispel
-/// names the holder it takes by its spell and its caster (Unit::RemoveAuraHolderDueToSpellByDispel) and takes it a
+/// names the holder it takes by its spell and its caster (UnitAuras::RemoveAuraHolderDueToSpellByDispel) and takes it a
 /// stack at a time. Its bodies sit in SpellScriptHooks.cpp.
 class DispelWatch
 {

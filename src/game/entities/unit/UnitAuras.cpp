@@ -62,7 +62,7 @@
 
 namespace
 {
-    /// The dispel one call of Unit::RemoveAuraHolderDueToSpellByDispel is making: the unit whose dispel it is, and the
+    /// The dispel one call of UnitAuras::RemoveAuraHolderDueToSpellByDispel is making: the unit whose dispel it is, and the
     /// spell and the caster of the holder it takes (a caster guid of none names any caster, as the call's own argument
     /// does).
     struct DispelNote
@@ -1035,7 +1035,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             // Its a parent aura (create this aura in ApplyModifier)
             if ((*i).second->IsInUse())
             {
-                sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for Unit::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
+                sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                 continue;
             }
             RemoveAurasDueToSpell(i_spellId);
@@ -1066,7 +1066,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             // Its a parent aura (create this aura in ApplyModifier)
             if ((*i).second->IsInUse())
             {
-                sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for Unit::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
+                sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                 continue;
             }
             RemoveAurasDueToSpell(i_spellId);
@@ -1097,7 +1097,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 // Its a parent aura (create this aura in ApplyModifier)
                 if ((*i).second->IsInUse())
                 {
-                    sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for Unit::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
+                    sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                     continue;
                 }
                 RemoveAurasDueToSpell(i_spellId);
@@ -1127,7 +1127,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 // Its a parent aura (create this aura in ApplyModifier)
                 if ((*i).second->IsInUse())
                 {
-                    sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for Unit::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
+                    sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                     continue;
                 }
                 RemoveAurasDueToSpell(i_spellId);
@@ -2454,7 +2454,7 @@ void UnitAuras::RemoveAurasAtMechanicImmunity(uint32 mechMask, uint32 exceptSpel
 void UnitAuras::CleanupDeletedAuras()
 {
     // The lists are taken BEFORE the delete loops, so no destructor reached from here may queue a
-    // deferred deletion: such a pointer would land in the emptied container and survive to the next
+    // deferred deletion: such a pointer would land in the emptied lists and survive to the next
     // call -- and, at the last call before the unit dies, trip ~Unit's DeferredEmpty() assert.
     // Nothing does today: Aura::~Aura and its three subclasses' destructors are empty, and
     // ~SpellAuraHolder only deletes its three m_auras[i], which are Auras.
@@ -2924,7 +2924,7 @@ namespace
 void UnitAuras::UpdateHolders(uint32 time)
 {
     // update auras
-    // the container's update iterator can be moved on by AuraContainer::EraseHolder from indirectly
+    // the update iterator can be moved on by EraseHolder from indirectly
     // called code at aura remove, to skip an entry that was planned to update but has been removed
     for (SpellAuraHolder* i_holder = BeginUpdate(); i_holder; i_holder = NextUpdate())
     {

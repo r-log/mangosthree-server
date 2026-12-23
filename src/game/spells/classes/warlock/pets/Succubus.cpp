@@ -39,7 +39,7 @@ namespace
     uint32 const GLYPH_OF_SEDUCTION = 56250;
 
     /// 6358: Seduction's holder has landed. When the Succubus' owner holds Glyph of Seduction, the target loses every
-    /// holder with a periodic damage aura (Unit::RemoveSpellsCausingAura); Seduction's own holder has none and stays.
+    /// holder with a periodic damage aura (UnitAuras::RemoveSpellsCausingAura); Seduction's own holder has none and stays.
     /// Nothing for the call before the stacking checks, nor for a holder whose caster is not found.
     SpellHandlerOutcome<void> SeductionApplied(AuraApplyContext& ctx)
     {

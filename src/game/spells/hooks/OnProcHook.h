@@ -70,7 +70,7 @@ struct OnProcContext
     /// The item the aura was cast from, looked up in the caster's items when asked; NULL when none.
     Item* CastItem() const;
     /// The caster casts `spellId` at `to`, triggered by this aura effect, from the aura's item, as
-    /// `Unit::HandleDummyAuraProc` ends...
+    /// `UnitAuras::HandleDummyAuraProc` ends...
     bool CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     /// `from` casts `spellId` at `to`, triggered by this aura effect, as `from->CastSpell(to, spellId, true, NULL,
     /// aura)` casts: with no item, no cooldown bookkeeping and no check of `to` (the caller's own).
@@ -85,7 +85,7 @@ struct OnProcContext
     /// auras at their base points, its script words and `charges` charges...
     bool MoveAuraTo(Unit& to, Unit& auraCaster, uint32 charges);
     /// The unit the unit that holds the aura has its single-target aura `spellId` on: the entry of its tracked
-    /// single-target list (Unit::GetTrackedAuraTargets) whose spell is `spellId`...
+    /// single-target list (UnitAuras::GetTrackedAuraTargets) whose spell is `spellId`...
     Unit* TrackedSingleTarget(uint32 spellId) const;
     /// A unit at random of the group of the unit that holds the aura, or of its owner's when it is a pet: of the
     /// members and their pets, one that may take a jumping aura from it (GroupUnitMayTake) within `radius` yards of
@@ -115,7 +115,7 @@ struct OnProcContext
         CooldownModifiedSink const* m_cutSink;      ///< where the caster's cut cooldowns go: his client's callback
 };
 
-/// `Unit::ProcDamageAndSpellFor`, before the aura type's proc handler. Return(result) replaces the handler.
+/// `UnitAuras::ProcDamageAndSpellFor`, before the aura type's proc handler. Return(result) replaces the handler.
 struct OnProcHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_ON_PROC;

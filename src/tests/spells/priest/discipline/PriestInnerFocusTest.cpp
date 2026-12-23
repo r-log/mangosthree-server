@@ -33,7 +33,7 @@
 /// their records as the client's data holds them, and the spell rows are taken out of the spell store again; a cast
 /// spell the scripts only name is a Spell.dbc row that is not in the spell store, with its class options. The holders
 /// are made through their constructor with no aura and put in a bare creature's holder map; a holder the engine takes
-/// off leaves through Unit::RemoveAurasDueToSpell. Scenario 1207 records Inner Focus, its immunity, Weakened Soul and
+/// off leaves through UnitAuras::RemoveAurasDueToSpell. Scenario 1207 records Inner Focus, its immunity, Weakened Soul and
 /// the cooldown in play.
 
 #include "TestHarness.h"
@@ -106,7 +106,7 @@ namespace
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            // Puts `holder` in the holder map under `spellId`, as UnitAuras::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

@@ -634,7 +634,7 @@ namespace Harness
      *     through the handler's calls; it lands while A's slow is on;
      *  3. a wait of kEndMs, read after B's bolt landed.
      * Step 1's read notes A's slow; step 3's read notes A's and B's holders of 44614 on the Camel, the Camel's
-     * strongest slow (Unit::GetMaxNegativeAuraModifier of SPELL_AURA_MOD_DECREASE_SPEED) and whether the stacking check
+     * strongest slow (UnitAuras::GetMaxNegativeAuraModifier of SPELL_AURA_MOD_DECREASE_SPEED) and whether the stacking check
      * answers that 44614 does not stack with itself (SpellMgr::IsNoStackSpellDueToSpell).
      *
      * `twoMages`: `heldA=<1 when the Camel holds A's 44614 at step 3's read>,slowA=<its slow then, or absent>,

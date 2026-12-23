@@ -73,7 +73,7 @@ namespace Harness
          *     its whole duration, and what he holds of Chakra and the states;
          *  4. Chakra; Prayer of Mending (33076) at the friend; his Mending on the friend (41635) read; what he holds;
          *  5. Chakra; the Camel's normal melee hit of kHitDamage at the friend, as the proc call the hit makes
-         *     (Unit::ProcDamageAndSpell): his Mending on the friend heals it (33110, the friend's cast for him); his
+         *     (UnitAuras::ProcDamageAndSpell): his Mending on the friend heals it (33110, the friend's cast for him); his
          *     Mending on the friend read; what he holds;
          *  6. Chakra; Precision (13843, +6% spell hit) put on him as the GM aura command puts it, so Smite cannot miss
          *     the level 85 Camel; Smite (585) at the Camel; Precision taken off; what he holds.
@@ -550,7 +550,7 @@ namespace Harness
          *
          * `serenityRefresh`: `refresh=<next tick in ms>/<duration left in ms>/<ticks counted>,recast=<the same>,
          * whole=<Renew's duration>/<its period>`. A same-caster recast goes through CarryPeriodicTimers
-         * (`UnitAura.cpp:419-449`, called at `:615`): the new holder keeps the old one's time to its next tick (T) and
+         * (`UnitAuras.cpp`, called at `:615`): the new holder keeps the old one's time to its next tick (T) and
          * its duration grows by T. The refresh puts the duration back to the whole and keeps T. OK when the refresh
          * reads refreshTimer == bTimer (the timer read before the cast) and refreshLeft == whole, the recast reads
          * recastTimer == cTimer and recastLeft == whole + cTimer, and the ticks over each holder's whole life are the

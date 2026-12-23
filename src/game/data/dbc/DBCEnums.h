@@ -544,7 +544,7 @@ enum SpellCastTargetFlags
 };
 
 /**
- * Used in \ref Unit::HasAura for example, also used in \ref Spell::m_currentBasePoints. These
+ * Used in \ref UnitAuras::HasAura for example, also used in \ref Spell::m_currentBasePoints. These
  * reference the three effects a \ref Spell can have which do different things, for instance it
  * can be applying a \ref Aura. For a reference see QSW which you can get at
  * https://bitbucket.org/sidsukana/qsw

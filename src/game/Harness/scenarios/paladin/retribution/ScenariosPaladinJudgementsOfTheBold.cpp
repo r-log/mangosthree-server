@@ -103,7 +103,7 @@ namespace Harness
          *  - 2 (11.5 s): the holder's time to its next tick and its time left read, Judgement a third time (4.5 s
          *    into the second holder, 0.5 s before its fifth tick), and the same two read again right after the cast,
          *    in the same act (no update runs between): the engine's re-application of a periodic aura keeps the tick
-         *    that was due and gives the holder its whole duration after it (UnitAura.cpp CarryPeriodicTimers);
+         *    that was due and gives the holder its whole duration after it (UnitAuras.cpp CarryPeriodicTimers);
          *  - 3 (1 s): the last read.
          * One tick is a tenth of 25 percent of his base mana (89906's effect: 25 percent over its 10 ticks of 1000 ms,
          * the text "Gain $s1% of your base mana over $d"), rounded to the nearest mana: 586 of the 23422 a level 85

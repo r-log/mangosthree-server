@@ -159,7 +159,7 @@ TEST(WarlockSoulburnSeed_ASeedSpendsSoulburnOnlyForAWarlockWhoKnowsTheSpellAndHo
 
 TEST(WarlockSoulburnSeed_ADetonationPaysOnlyTheEnginesOwnRemovalOfAWarlockWhoHoldsTheMark)
 {
-    // The detonation's own removal (Unit::HandleDummyAuraProc removes that caster's Seed by AURA_REMOVE_BY_DAMAGE before
+    // The detonation's own removal (UnitAuras::HandleDummyAuraProc removes that caster's Seed by AURA_REMOVE_BY_DAMAGE before
     // it casts the damage), the caster found and holding the mark: it pays.
     CHECK(Warlock::SeedDetonationPays(AURA_REMOVE_BY_DAMAGE, true, true));
 
@@ -238,7 +238,7 @@ TEST(WarlockSoulburnSeed_TheDeadCasesAreGoneFromTheSourceAndTheSearchIsOneBody)
 {
     // The branch of the trigger-spell proc that cast the Improved Drain Soul mana (18371) is gone; so is the Siphon Life
     // dummy proc, with the glyph aura (56216) it read and its row.
-    std::string const proc = GameFile("spells/auras", "UnitAuraProcHandler.cpp");
+    std::string const proc = GameFile("entities/unit", "UnitAuraProcs.cpp");
     CHECK(!proc.empty());
     CHECK(proc.find("18371") == std::string::npos);
     CHECK(proc.find("Improved Drain Soul") == std::string::npos);
@@ -249,7 +249,7 @@ TEST(WarlockSoulburnSeed_TheDeadCasesAreGoneFromTheSourceAndTheSearchIsOneBody)
     CHECK(handlers.find("DummyAuraProcWarlock63108") == std::string::npos);
 
     // The Seed's detonation case has left the proc handler with the warlock's case (WL28): the Seed's own on-proc row takes
-    // the Seed off its unit with the damage's mode (AuraHandle::Remove passes it to Unit::RemoveSpellAuraHolder;
+    // the Seed off its unit with the damage's mode (AuraHandle::Remove passes it to UnitAuras::RemoveSpellAuraHolder;
     // RemoveAurasByCasterSpell drops the mode it is given), so the removal row sees AURA_REMOVE_BY_DAMAGE, and then casts
     // the detonation: the removal row's refund and Corruptions come before the engine casts the damage.
     CHECK(proc.find("27285") == std::string::npos);

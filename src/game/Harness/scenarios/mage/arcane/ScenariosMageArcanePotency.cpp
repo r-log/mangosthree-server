@@ -367,7 +367,7 @@ namespace Harness
      * "rank 1's hidden aura 33421 stacks to 4 as the client data says ... two channels within 10 s gets +14 %", and
      * (:142) that "Glyph of Arcane Blast (62210, +3 on C 0x4) also matches 33421's mask ... +10 %". A channel takes a
      * charge as it starts and casts the hidden aura at himself (ArcanePotency.cpp:84-91), so a second channel within
-     * the 10 s adds a stack (UnitAura.cpp:587-599: the same caster) and the aura's amount is the base of one stack
+     * the 10 s adds a stack (UnitAuras.cpp: the same caster) and the aura's amount is the base of one stack
      * times the stacks (SpellAuras.cpp:3305-3340). Steps, kShortMs apart unless named:
      *  1. 57529 cast by him at himself, triggered: two charges; he then selects the Camel;
      *  2. a wait, at whose act he casts Arcane Missiles! (79683) at himself, triggered;

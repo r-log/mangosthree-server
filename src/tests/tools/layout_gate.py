@@ -147,7 +147,7 @@ MAY['realmd'] = {'foundation', 'persistence'}
 
 SEAMS = [
     ('entities/player', r'^game/entities/player/'),
-    ('spells/aura', r'^game/spells/(auras/|AuraContainer(Types)?\.)'),
+    ('spells/aura', r'^game/spells/auras/'),
 ]
 # True: an include into a seam from the seam's own peer, outside the seam, is a seam edge too.
 SEAM_SAME_PEER = True
@@ -834,7 +834,7 @@ SELF_TREE = {
     'src/game/entities/player/Player.h': '#include "Unit.h"\n',
     'src/game/entities/player/Player.cpp': '#include "Player.h"\n#include "entities/Unit.h"\n',
     'src/game/data/Store.cpp': '#include "Unit.h"\n',
-    'src/game/spells/AuraContainer.h': '#include "Common.h"\n',
+    'src/game/spells/auras/SpellAuras.h': '#include "Common.h"\n',
     'src/game/spells/pipeline/Spell.cpp': '#include "Unit.h"\n#include "WorldPacket.h"\n',
     'src/game/maps/Map.cpp': '#include "Map.h"\n#include "Unit.h"\n#include "Player.h"\n#include "Map.h"\n',
     'src/game/maps/Map.h': '#include "Common.h"\n',

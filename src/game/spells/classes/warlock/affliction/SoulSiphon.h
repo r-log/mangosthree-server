@@ -62,7 +62,7 @@ namespace Warlock
     uint32 SoulSiphonEffectSpell(std::size_t effect, std::size_t alternative);
 
     /// How many of the Affliction effects Soul Siphon counts the unit `caster` has on `victim`: each effect once, by
-    /// the holder of any of its spells that `caster` cast (Unit::GetSpellAuraHolder).
+    /// the holder of any of its spells that `caster` cast (UnitAuras::GetSpellAuraHolder).
     uint32 SoulSiphonCount(Unit const& victim, ObjectGuid const& caster);
 
     /// The rank of Soul Siphon `warlock` holds, the higher of the passive auras 17804 and 17805 he holds (1 or 2); 0 for

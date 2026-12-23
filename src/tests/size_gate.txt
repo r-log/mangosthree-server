@@ -10,8 +10,9 @@ lines src/game/Harness/StagedCasterScenario.h 500
 lines src/game/data/dbc/DBCStructure.h 2693
 lines src/game/data/dbc/SharedDefines.h 4258
 lines src/game/data/world/ObjectMgr.h 993
-lines src/game/entities/Unit.h 3659
+lines src/game/entities/Unit.h 3100
 lines src/game/entities/player/Player.h 3074
+lines src/game/entities/unit/UnitAuras.h 738
 lines src/game/spells/data/SpellMgr.h 987
 lines src/game/spells/pipeline/Spell.h 787
 inline src/game/Harness/SpellScenario.h 0
@@ -19,8 +20,9 @@ inline src/game/Harness/StagedCasterScenario.h 10
 inline src/game/data/dbc/DBCStructure.h 211
 inline src/game/data/dbc/SharedDefines.h 35
 inline src/game/data/world/ObjectMgr.h 101
-inline src/game/entities/Unit.h 174
+inline src/game/entities/Unit.h 152
 inline src/game/entities/player/Player.h 4
+inline src/game/entities/unit/UnitAuras.h 52
 inline src/game/spells/data/SpellMgr.h 66
 inline src/game/spells/pipeline/Spell.h 12
 comment src/game/spells/SpellScriptHooks.h 33
@@ -53,7 +55,7 @@ comment src/game/spells/hooks/SelectTargetsHook.h 42
 source src/game/Harness/scenarios/engine/ScenariosControl.cpp 5143
 source src/game/Harness/scenarios/engine/ScenariosSpell.cpp 3495
 source src/game/entities/Creature.cpp 3348
-source src/game/entities/Unit.cpp 4472
+source src/game/entities/Unit.cpp 4405
 source src/game/entities/player/Player.cpp 6185
 source src/game/maps/Map.cpp 3630
 source src/game/spells/auras/SpellAuras.cpp 4078

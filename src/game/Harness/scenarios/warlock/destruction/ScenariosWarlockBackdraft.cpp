@@ -192,7 +192,7 @@ namespace Harness
          * 2011-02-18 named in the Warlock issue's left list: an instant Shadow Bolt from Shadow Trance does not take a
          * Backdraft charge) reads OK at `cast=0,charges=3/3`: the bolt is instant and the buff keeps its three charges. The
          * head takes a charge at the cast end of every spell its class mask names, whatever the cast time (`SpellAuras.cpp`
-         * Aura::CanProcFrom accepts a cast-end event for a modifier aura with charges, and `UnitAuraProcHandler.cpp` drops
+         * Aura::CanProcFrom accepts a cast-end event for a modifier aura with charges, and `UnitAuraProcs.cpp` drops
          * the charge): `cast=0,charges=3/2` (BUG expected; the master reads the same code). The retail hotfix has no
          * measured case, so the OK line is the claim as the issue words it.
          */

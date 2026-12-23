@@ -63,7 +63,7 @@ namespace Spells
     /// The aura state a holder of `spellId` sets on the unit that holds it, while any such holder stands
     /// (SpellAuraHolder::_AddSpellAuraHolder sets it, _RemoveSpellAuraHolder clears it once no other holder of a spell
     /// the table gives that state is left): AURA_STATE_CONFLAGRATE for Immolate (348) alone, the state Conflagrate's
-    /// cast check reads on its target for the warlock's own holder (Unit::HasAuraStateForCaster); NoAuraState for every
+    /// cast check reads on its target for the warlock's own holder (UnitAuras::HasAuraStateForCaster); NoAuraState for every
     /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included; and
     /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368), and AURA_STATE_JUDGEMENT for
     /// every seal (the spells PaladinSpellSpecific answers SPELL_SEAL for: Judgement's cast check asks for it). The
@@ -87,7 +87,7 @@ namespace Spells
     /// (57986) are the disorient group.
     DiminishingGroup DiminishingGroupOf(uint32 spellId);
 
-    /// Whether the duration of `spellId` is a duration for each Holy Power the cast spent (Unit::CalculateAuraDuration
+    /// Whether the duration of `spellId` is a duration for each Holy Power the cast spent (UnitAuras::CalculateAuraDuration
     /// multiplies it by Spell::GetUsedHolyPower): Inquisition (84963), 4 s for each of the 1 to 3 Holy Power spent. The
     /// duration of every other spell is its own.
     bool LastsPerHolyPower(uint32 spellId);

@@ -40,7 +40,7 @@
  * third effect's amount, which holds the warlock's done side, taken once at the apply) times the ticks of a whole Immolate
  * (its whole duration over its period, the ticks haste adds included) times that percent. Spells::DamageTakesNoDoneBonus
  * names 17962, so the hit takes no done side a second time. The cast check, which needs the warlock's Immolate on the
- * target, is the aura state Spells::HolderAuraState gives Immolate (Unit::HasAuraStateForCaster).
+ * target, is the aura state Spells::HolderAuraState gives Immolate (UnitAuras::HasAuraStateForCaster).
  */
 
 namespace Warlock

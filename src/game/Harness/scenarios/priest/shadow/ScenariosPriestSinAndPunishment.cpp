@@ -61,7 +61,7 @@ namespace Harness
          *  1. a wait: the data read, the distances noted, Precision put on H;
          *  2. Vampiric Touch at the first Camel;
          *  3. a wait, at whose act H casts Dispel Magic (97690), triggered, at the first Camel, by call: the dispel
-         *     path the spell makes (Spell::EffectDispel, Unit::RemoveAuraHolderDueToSpellByDispel with H as the
+         *     path the spell makes (Spell::EffectDispel, UnitAuras::RemoveAuraHolderDueToSpellByDispel with H as the
          *     dispeller); Vampiric Touch on the first Camel read before and after, and the fear (87204) read on H, S, U
          *     and the first Camel;
          *  4. a wait: the Shadowfiend's cooldown (34433) put in his store by call for 300 s, its stored end read;

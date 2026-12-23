@@ -42,7 +42,7 @@
  * Prayer of Mending the heal before its critical bonus (EchoesHealBeforeCrit, HealBeforeCrit), spread over the ticks
  * of 77489's duration (EchoAmount, EchoTicksLeft, EchoTick). When the unit holds his Echo already, what its ticks still
  * due would heal is added and the sum spread over one tick more: the engine's re-application by the same caster keeps
- * the old holder's time to its next tick and lengthens the new one by it (Unit::AddSpellAuraHolder), so the new holder
+ * the old holder's time to its next tick and lengthens the new one by it (UnitAuras::AddSpellAuraHolder), so the new holder
  * ticks at the old one's phase, once more than a fresh one, its duration the time to that tick plus 77489's duration.
  * The retail 4.3.4 sniff (build 15595, 2012-05-28) shows such sums: 2232 + 713 = 2945 over 7 ticks of 421, packets
  * 34976, 35168 and 35280, and 5 x 1068 + 2679 = 8019 over 7 ticks of 1146, packets 42101, 42322 and 42363, whose

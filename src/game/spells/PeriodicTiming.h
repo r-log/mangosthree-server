@@ -171,7 +171,7 @@ namespace Spells
      * the running timer says, and every tick after it one period later (the retail 4.3.4 sniff, build 15595,
      * 2012-05-28: Censure's ticks fall 2964 ms apart through every re-application). The aura is then as one whose
      * first tick comes `timeToNextTick` after its apply (TickCount from that delay, no tick dealt yet), which is how
-     * a refreshed aura carries its timer (UnitAura.cpp CarryPeriodicTimers); a held last tick is not kept: the periods
+     * a refreshed aura carries its timer (UnitAuras.cpp CarryPeriodicTimers); a held last tick is not kept: the periods
      * that fit the duration from the running timer are the ticks.
      *
      * @param duration The holder's whole duration after the refresh, in milliseconds.

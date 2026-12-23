@@ -138,7 +138,7 @@ namespace Spells
     bool ExcessToCriticalBlock(uint32 spellId);
 
     /// The spell at `index` of ExcessToCriticalBlock's table, by ascending id: 2565 at 0; 0 at any later index. A unit
-    /// that holds any of them is found by asking the unit for each (Unit::HasAura), without the aura headers.
+    /// that holds any of them is found by asking the unit for each (UnitAuras::HasAura), without the aura headers.
     uint32 ExcessToCriticalBlockSpellAt(uint32 index);
 
     /// What SplitDamageCapEffect answers for a spell that has no cap.

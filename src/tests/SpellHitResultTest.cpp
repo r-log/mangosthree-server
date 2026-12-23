@@ -38,7 +38,7 @@
 /// For the reflect check the unit carries one SPELL_AURA_REFLECT_SPELLS aura of amount 100. An
 /// `Aura` cannot be constructed in this binary (its constructor reaches the spell stores and a
 /// holder), so it is zeroed storage the size of one with only its modifier's amount written:
-/// the reflect check reads nothing else of it (Unit::GetTotalAuraModifier reads
+/// the reflect check reads nothing else of it (UnitAuras::GetTotalAuraModifier reads
 /// `GetModifier()->m_amount`), and the unit holds no aura holder, so the PROC_EX_REFLECT proc it
 /// fires walks an empty holder map.
 

@@ -78,7 +78,7 @@ namespace Harness
          * crit at -100, a friend (a level 85 mage in his group) who dispels, and one Camel ten yards ahead. Each step is one
          * case, with his Lava Flows rank put on him by call with him as its caster (lesson 22; the talent is not taught) and any
          * older haste and rank taken off first, his Flame Shock (8050) put on the Camel with him as its caster, and the Camel's
-         * Flame Shock taken off by a dispel of the friend's: Unit::RemoveAuraHolderDueToSpellByDispel, the engine's dispel path.
+         * Flame Shock taken off by a dispel of the friend's: UnitAuras::RemoveAuraHolderDueToSpellByDispel, the engine's dispel path.
          * What the dispel cast is read at the step's read: his haste holder (65264), its first effect's amount and its
          * duration. Steps:
          *  1. rank 3 (51482);

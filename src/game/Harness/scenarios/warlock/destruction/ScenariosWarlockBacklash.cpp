@@ -65,7 +65,7 @@ namespace Harness
          * #942 records that at world 22.16.028 the head loses neither: the charge roll comes before the charge drop and a spell
          * with no proc chance in the client data (17941 and 34936 have none) and no custom chance in its proc row
          * (`spell_proc_event` 17941 and 34936: procFlags 0x10000, procEx CAST_END, CustomChance 0) fails the roll
-         * (`UnitAuraProcHandler.cpp`, roll_chance_f(0)), so the buffs stay for their whole 10 and 8 seconds and the second casts
+         * (`UnitAuraProcs.cpp`, roll_chance_f(0)), so the buffs stay for their whole 10 and 8 seconds and the second casts
          * are instant too: `trance=0/1/0,backlash=0/1/0`, BUG at world 22.16.028 (the master reads the same). The paired world
          * update 22.16.029 (`Rel22_16_029_Warlock_Trance_Backlash_Charges.sql`: CustomChance 100 on 17941 and 34936, as 028 gave
          * 47283) turns the line OK: each buff loses its one charge to the instant cast.

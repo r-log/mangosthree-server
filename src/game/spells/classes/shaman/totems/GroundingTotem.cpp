@@ -56,7 +56,7 @@ namespace
     }
 
     /// 89523: a reflect of the holder's owner spends the reflect, which ends the totem that cast it, as the magnet's
-    /// proc ends the totem (Unit::HandleSpellMagnetAuraProc): the holder's caster takes its whole health as plain
+    /// proc ends the totem (UnitAuras::HandleSpellMagnetAuraProc): the holder's caster takes its whole health as plain
     /// damage. A proc that was not a reflect spends nothing (SPELL_AURA_PROC_FAILED keeps the charge).
     SpellHandlerOutcome<SpellAuraProcResult> GroundingReflected(OnProcContext& ctx)
     {

@@ -26,7 +26,7 @@
 /// Tests of Avenging Wrath with Sanctified Wrath: the two rows of 31884 (the apply row that casts Sanctified Wrath's
 /// aura 57318 for a paladin who knows a rank, the remove row that takes it off), their place in the game's table and
 /// the golden, the three ranks, and the engine's answer to the aura 57318 holds: an ignore-unit-state aura whose misc
-/// value is 127 stands for every state (Unit::IsIgnoreUnitState) where the values 0, 1 and 126 stand for their own.
+/// value is 127 stands for every state (UnitAuras::IsIgnoreUnitState) where the values 0, 1 and 126 stand for their own.
 /// The unit tests' spell store holds none of the talent's spells, so a row's cast lands nothing here; scenario 2060
 /// reads the holders and Hammer of Wrath's cast.
 
@@ -81,7 +81,7 @@ namespace
                 }
             }
 
-            // Files `aura` in the list of his ignore-unit-state auras, as Unit::AddAuraToModList files it.
+            // Files `aura` in the list of his ignore-unit-state auras, as UnitAuras::AddAuraToModList files it.
             void HoldIgnoreAura(Aura* aura)
             {
                 Auras().ByType(SPELL_AURA_IGNORE_UNIT_STATE).push_back(aura);

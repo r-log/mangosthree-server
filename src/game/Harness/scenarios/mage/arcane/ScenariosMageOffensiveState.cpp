@@ -285,7 +285,7 @@ namespace Harness
      * outside the ten yards of Shattered Barrier's freeze (83073). A cast step is read kCastReadMs after it acts.
      * Steps:
      *  1. a wait at whose act the scenario makes kCalls procs of Frostbolt (116) on him by call, as Spell::cast makes
-     *     one as a cast ends (Unit::ProcDamageAndSpell at Camel 1 with the harmful-spell flag and PROC_EX_CAST_END),
+     *     one as a cast ends (UnitAuras::ProcDamageAndSpell at Camel 1 with the harmful-spell flag and PROC_EX_CAST_END),
      *     each with Arcane Missiles! taken off him first, and keeps the calls that left him holding it;
      *  2. the same with PROC_EX_NORMAL_HIT, the hit kind of a hit that lands;
      *  3. a wait at whose act the scenario makes kChillCalls cast-end procs, as in step 1, of each of Frost Armor's

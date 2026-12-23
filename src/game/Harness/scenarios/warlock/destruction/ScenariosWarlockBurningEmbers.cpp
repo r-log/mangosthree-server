@@ -71,7 +71,7 @@ namespace Harness
          * the second plus H3 x 50 / 100 / 7 held at the cap (the warlock's fire spell power x 7 / 10 x 2 + the talent's
          * second effect, over 7), which binds (Soul Fire's hit, about 4,000 to 4,700 with Fiery Apocalypse's 10 and
          * Cataclysm's 25 percent, gives a share of about 285 to 335 against a cap of 220); each ember's whole duration is
-         * 7,000 ms, the re-cast of the same caster keeping the tick that is due on top of it (UnitAura.cpp's
+         * 7,000 ms, the re-cast of the same caster keeping the tick that is due on top of it (UnitAuras.cpp's
          * CarryPeriodicTimers: up to one more period), and has more than 4,000 ms left a second or two after the hit
          * that made it; and the first tick of the second step's windows is the first ember's amount and the first tick of
          * the last step's windows is the last ember's: the tick lands as it was cast (the ember takes no done bonus, the

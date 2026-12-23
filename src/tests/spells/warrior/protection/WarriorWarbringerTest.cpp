@@ -163,7 +163,7 @@ namespace
         return *row;
     }
 
-    // A bare creature whose class-script auras sit in its per-type list, as Unit::AddSpellAuraHolder files them, from
+    // A bare creature whose class-script auras sit in its per-type list, as UnitAuras::AddSpellAuraHolder files them, from
     // holders made through their constructors; it deletes them when it goes.
     class ClassScriptCaster : public BareCreature
     {

@@ -64,7 +64,7 @@ namespace
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, so Unit::HasAura(spellId) finds it.
+            // Puts `holder` in the holder map under `spellId`, so UnitAuras::HasAura(spellId) finds it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

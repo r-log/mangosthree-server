@@ -1962,7 +1962,7 @@ namespace Harness
             }
 
             /// An ember's whole duration as a line prints it: the ember's 7,000 ms when it is that and at most `carried`
-            /// more (the time to the due tick a re-cast of the same caster keeps on top of it, UnitAura.cpp's
+            /// more (the time to the due tick a re-cast of the same caster keeps on top of it, UnitAuras.cpp's
             /// CarryPeriodicTimers), `none` for no ember, else the number.
             static std::string WholeText(int64 whole, int64 carried)
             {

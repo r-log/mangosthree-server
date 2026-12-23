@@ -52,7 +52,7 @@ namespace Warrior
     /// Shattering Throw's removal, the spell with the script effect.
     uint32 const SHATTERING_THROW_REMOVAL = 64380;
 
-    /// The mask of the shield mechanic (29, MECHANIC_IMMUNE_SHIELD) as Unit::RemoveAurasAtMechanicImmunity reads it:
+    /// The mask of the shield mechanic (29, MECHANIC_IMMUNE_SHIELD) as UnitAuras::RemoveAurasAtMechanicImmunity reads it:
     /// bit 28.
     uint32 const IMMUNE_SHIELD_MECHANIC_MASK = 1u << (29 - 1);
 }

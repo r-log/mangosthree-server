@@ -80,7 +80,7 @@ namespace Mage
     /// and lets the handler of any other run. Defined in Mage.cpp.
     bool ProcEffectIs(OnProcContext const& ctx, uint32 auraType);
 
-    /// The end of a proc that casts `spellId` at `to`, as Unit::HandleDummyAuraProc ends: FAILED, and an error line,
+    /// The end of a proc that casts `spellId` at `to`, as UnitAuras::HandleDummyAuraProc ends: FAILED, and an error line,
     /// when the spell store has no `spellId`; otherwise OK when ctx.CastTriggered cast it, FAILED when it refused.
     /// `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value. Defined in
     /// Mage.cpp.
@@ -90,7 +90,7 @@ namespace Mage
     /// Mage.cpp.
     uint32 EffectTriggerSpell(OnProcContext const& ctx);
 
-    /// The end of a proc-trigger aura's proc that casts `spellId`, as Unit::HandleProcTriggerSpellAuraProc ends for a
+    /// The end of a proc-trigger aura's proc that casts `spellId`, as UnitAuras::HandleProcTriggerSpellAuraProc ends for a
     /// trigger spell no row of its legacy site of trigger spells names: FAILED when the spell store has no `spellId`
     /// or when it adds extra attacks while the owner has some pending; at `to`, or when `to` is NULL at the owner when
     /// the event is no positive spell and `spellId` is positive, else at the victim, FAILED when there is none; then

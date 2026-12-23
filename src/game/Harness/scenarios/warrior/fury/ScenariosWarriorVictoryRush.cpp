@@ -319,7 +319,7 @@ namespace Harness
          *     kills it: the kill's proc gives him a fresh 32216 inside the cast, before the after-cast row runs, and
          *     the row leaves that one: 32216 is held after the cast, its length 20000.
          *
-         * The kills give experience, which Victorious State's proc asks for (UnitAuraProcHandler.cpp:587-596: the
+         * The kills give experience, which Victorious State's proc asks for (UnitAuraProcs.cpp: the
          * killer is a player and `Player::isHonorOrXPTarget` is true, PlayerReward.cpp:50-62): the Camel (50249) is
          * level 85, above the gray level of a level 85 player, and `Creature::GrantsXPAtKill` (Creature.h) is true
          * for a creature that is no totem, no pet and has no no-experience flag; the first kill of 1811 and 1834
@@ -328,14 +328,14 @@ namespace Harness
          *
          * The rule that makes the two Victorious auras replace one another, read and not changed. 32216 and 82368 are
          * both family 4 with mask word 1 bit 18, one DUMMY aura effect, 20 s, the same name and the same icon (2053),
-         * and neither has a modifier aura. `Unit::AddSpellAuraHolder` (UnitAura.cpp:711-716) asks
+         * and neither has a modifier aura. `UnitAuras::AddSpellAuraHolder` (UnitAuras.cpp) asks
          * `RemoveNoStackAurasDueToAuraHolder` (:917) for each holder the unit has. Both are SPELL_NORMAL
          * (`GetSpellSpecific`), so the spell-specific branches (:993-1055) pass, and the generic branch (:1058-1086)
          * asks `SpellMgr::IsNoStackSpellDueToSpell` (:1066). Neither the warrior's stacking table
          * (`WarriorSpellsStack`) nor the stance table names them, and the family switch has no warrior case, so the
          * answer is the "more generic checks" of SpellMgr.cpp:2565-2591: the same non-zero icon and no ADD_FLAT or
          * ADD_PCT modifier aura means they do not stack, and the branch takes the HELD holder off
-         * (`RemoveAurasDueToSpell(i_spellId)`, UnitAura.cpp:1074) before the new one is added. So whichever Victorious
+         * (`RemoveAurasDueToSpell(i_spellId)`, UnitAuras.cpp) before the new one is added. So whichever Victorious
          * comes last replaces the other, in either order, and none is ever refused. The record run's "the put of 32216
          * did not take" was the old third step's own order: it put 32216 and at once 82368, which took the 32216 off.
          * The exception for a spell a talent aura can affect (:1060-1064) does not reach the kill's proc: it asks the

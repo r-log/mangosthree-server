@@ -204,7 +204,7 @@ namespace Harness
          * that it stands after it with its charge and the next Soul Fire is instant: OK at `afterCast=held/1,second=0,afterSecond=gone` (the last read shows the charge was used by the second, instant cast, so
          * that a buff that never loses its charge, as at a world without 22.16.028's row for 47283, does not read OK). The
          * head drops the charge of a modifier aura at the cast end of any spell its mask names (`SpellAuras.cpp`
-         * Aura::CanProcFrom takes a cast-end event for a modifier aura with charges; `UnitAuraProcHandler.cpp` drops it), which
+         * Aura::CanProcFrom takes a cast-end event for a modifier aura with charges; `UnitAuraProcs.cpp` drops it), which
          * the cast that began before the buff came is: `afterCast=gone/0,second=4000,afterSecond=gone` (BUG expected; the master reads the same
          * code).
          */

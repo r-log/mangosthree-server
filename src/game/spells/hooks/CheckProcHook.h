@@ -64,7 +64,7 @@ struct CheckProcContext
     uint32 absorbed;                                ///< the part of the event's hit the victim's absorbs took
 };
 
-/// `Unit::ProcDamageAndSpellFor`, after the event accepted a holder. Return(false) drops the holder from the proc;
+/// `UnitAuras::ProcDamageAndSpellFor`, after the event accepted a holder. Return(false) drops the holder from the proc;
 /// Return(true) keeps it and lets the effects of a holder with no proc row skip their class-mask and hit-kind checks.
 struct CheckProcHook
 {

@@ -38,7 +38,7 @@
  * tests see.
  */
 
-/// What the bodies of `Unit::HandleDummyAuraProc`'s per-spell switches read and set: the unit, its spell cooldowns,
+/// What the bodies of `UnitAuras::HandleDummyAuraProc`'s per-spell switches read and set: the unit, its spell cooldowns,
 /// the function's parameters and locals. The bodies set the triggered spell, its target and its base points, and one
 /// raises the function's copy of the aura's amount. Built, it checks that this thread owns the unit
 /// (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
@@ -82,7 +82,7 @@ struct DummyAuraProcContext
     int32 (&basepoints)[MAX_EFFECT_INDEX];          ///< the function's local `basepoints`, which bodies set
 };
 
-/// `Unit::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`. A label sets what the proc casts or
+/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`. A label sets what the proc casts or
 /// ends the proc with its result; a miss goes on to the cast after the family switch.
 struct DummyAuraProcGenericSite
 {
@@ -91,7 +91,7 @@ struct DummyAuraProcGenericSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `Unit::HandleDummyAuraProc`, SPELLFAMILY_DRUID's `switch (dummySpell->ID)`, before the checks by spell icon. A label
+/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_DRUID's `switch (dummySpell->ID)`, before the checks by spell icon. A label
 /// sets what the proc casts or ends the proc with its result; a miss goes on to the checks by spell icon.
 struct DummyAuraProcDruidSite
 {
@@ -100,7 +100,7 @@ struct DummyAuraProcDruidSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `Unit::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`, before the checks by spell icon. A label
+/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`, before the checks by spell icon. A label
 /// sets what the proc casts or fails the proc; a miss goes on to the checks by spell icon.
 struct DummyAuraProcRogueSite
 {
@@ -109,7 +109,7 @@ struct DummyAuraProcRogueSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `Unit::HandleDummyAuraProc`, SPELLFAMILY_PALADIN's `switch (dummySpell->ID)`, after the checks by spell id and spell
+/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_PALADIN's `switch (dummySpell->ID)`, after the checks by spell id and spell
 /// icon. A label sets what the proc casts or ends the proc with its result; a miss goes on to the cast after the family
 /// switch.
 struct DummyAuraProcPaladinSite
@@ -119,7 +119,7 @@ struct DummyAuraProcPaladinSite
     typedef DummyAuraProcContext Context;
 };
 
-/// What the body of `Unit::HandleHasteAuraProc`'s per-spell switch reads and sets: the unit, the function's
+/// What the body of `UnitAuras::HandleHasteAuraProc`'s per-spell switch reads and sets: the unit, the function's
 /// parameters and locals. The body sets the triggered spell, its target and its base points. Built, it checks
 /// that this thread owns the unit (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
 struct HasteAuraProcContext
@@ -143,7 +143,7 @@ struct HasteAuraProcContext
     int32& basepoints0;                             ///< the function's local `basepoints0`, which the body sets
 };
 
-/// `Unit::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`. A label sets what the proc casts or
+/// `UnitAuras::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`. A label sets what the proc casts or
 /// fails the proc; a miss goes on after the family switch.
 struct HasteAuraProcRogueSite
 {
@@ -152,7 +152,7 @@ struct HasteAuraProcRogueSite
     typedef HasteAuraProcContext Context;
 };
 
-/// What the bodies of `Unit::HandleProcTriggerSpellAuraProc`'s two per-spell switches read and set: the unit, the
+/// What the bodies of `UnitAuras::HandleProcTriggerSpellAuraProc`'s two per-spell switches read and set: the unit, the
 /// function's parameters and locals. The bodies set the spell to trigger, its target and its base points; the second
 /// switch is keyed by that spell, and its bodies never set it. Built, it checks that this thread owns the
 /// unit (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
@@ -193,7 +193,7 @@ struct ProcTriggerSpellAuraProcContext
     Item* const& castItem;                          ///< the function's local `castItem`
 };
 
-/// `Unit::HandleProcTriggerSpellAuraProc`, SPELLFAMILY_GENERIC's `switch (auraSpellInfo->ID)`. A label sets what the
+/// `UnitAuras::HandleProcTriggerSpellAuraProc`, SPELLFAMILY_GENERIC's `switch (auraSpellInfo->ID)`. A label sets what the
 /// proc casts or ends the proc with its result; a miss goes on after the family switch to the checks of the spell to
 /// trigger.
 struct ProcTriggerSpellAuraProcGenericSite
@@ -203,7 +203,7 @@ struct ProcTriggerSpellAuraProcGenericSite
     typedef ProcTriggerSpellAuraProcContext Context;
 };
 
-/// `Unit::HandleProcTriggerSpellAuraProc`'s `switch (trigger_spell_id)`, after the checks of the spell to trigger. A
+/// `UnitAuras::HandleProcTriggerSpellAuraProc`'s `switch (trigger_spell_id)`, after the checks of the spell to trigger. A
 /// label checks the proc, sets the cast's target or base points, ends a category cooldown or ends the proc with its
 /// result; a miss goes on to the cooldown check and the cast.
 struct ProcTriggerSpellAuraProcTriggeredSite

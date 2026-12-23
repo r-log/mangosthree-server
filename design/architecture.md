@@ -115,11 +115,13 @@ and `SpellModMgr` are in `spells/`, held through `Unit` (`Unit::GetSpellMods`), 
 | `SpellCooldownMgr` in `spells/`; `Creature` has its own cooldown model (6 methods, `entities/CreatureSpellCooldown.cpp`) | the creature fold is #600, on 4.3.4 evidence |
 | `SocialMgr` (realm-wide, built by the world, holds no player's state) in `entities/player/social/` | `social/` (#952) |
 
-**Today (`Unit`):** 671 member functions, grouped roughly by defining file and name: combat 190, auras 113, movement
-83, lifecycle and update 80, stats and power 72, spell casting 72, pets, charm and summons 57, visibility 4. The
-combat bodies, the threat managers and the leaf math are in `combat/`, the aura bodies in `spells/auras/` beside the
-aura storage (`spells/AuraContainer.h`), the movement shell in `entities/motion/` over the kernel. `Unit` becoming
-component classes it owns is #601.
+**Today (`Unit`):** 552 member functions, grouped roughly by defining file and name: combat 187, movement 81,
+lifecycle and update 76, stats and power 70, spell casting 69, pets, charm and summons 57, auras 8, visibility 4. Its
+auras are the first part it owns as a class of its own: `UnitAuras` (`entities/unit/`, 135 member functions) holds the
+aura storage, the immunities, the diminishing returns and the proc walk, and a caller reaches it through
+`Unit::Auras()`; `unit_forwarders` keeps `Unit` from growing methods that only pass a call on. The combat bodies, the
+threat managers and the leaf math are in `combat/`, the movement shell in `entities/motion/` over the kernel. The
+other parts are #601.
 
 **Today (player-only code in `Unit`):** its 17 `Unit*.cpp` files hold no C-style cast to `Player` (the two
 accessors that find the player behind a unit, `GetCharmerOrOwnerPlayerOrPlayerItself` and its const twin, use the
@@ -140,7 +142,7 @@ move together.
 
 | Ratchet | ctest | Today |
 |---|---|---|
-| method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `world_session_methods`, `object_mgr_methods` | Player 897, Unit 671, WorldSession 150, ObjectMgr 233 |
+| method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `unit_auras_methods`, `world_session_methods`, `object_mgr_methods` | Player 897, Unit 552, UnitAuras 135, WorldSession 150, ObjectMgr 233 |
 | downcasts in `src/game` (`downcast_count.py`) | `player_downcasts`, `creature_downcasts`, `pet_downcasts`, `subtype_downcasts` | 0 C-style casts to Player, Creature or Pet, 0 type-test-then-cast sites |
 | | `total_downcasts` | 514: the 512 calls of the checked `ToPlayer()`, `ToCreature()` and `ToPet()` plus the 2 `static_cast`s inside `ToPet`; a cast rewritten as a checked downcast leaves it where it was |
 | | `static_downcasts`, `dynamic_downcasts`, `const_casts` | 2, 12 (the waypoint commands' and the harness's), 0 |
@@ -156,7 +158,7 @@ move together.
 | motion | proto and foundation only | `CheckMotionBoundary`: the same, plus no entity, data, session or map include, and the kernel outside `movement/` may not log. `CheckMovementWriters`: the movement record is written only through its named operations, each from its own files. `CheckBlockedMasks`, `CheckMotionMasterShim` (legacy `MotionMaster` calls) |
 | persistence | the only place a `*Database.` call is spelled and a row is read | `CheckDatabaseCalls`, `CheckRowTypes`, `CheckSyncDb` |
 | data | no domain, session or scripts header | `CheckLayout`; `CheckHeaderReach`: a rule per header listing what its include closure may not reach (`Player.h`, `Unit.h`, `Object.h`, `Map.h`, `Group.h`, `Spell.h` reach neither `WorldPacket.h` nor `Opcodes.h`; the combat leaf headers reach no entity; the managers, the facts and `ResetSchedule.h` reach no `Player.h`, `WorldSession.h` or `ObjectMgr.h`; `Unit.h` reaches only `Mobility.h` of the kernel) |
-| domain | no packet, opcode or wire word; the peers under the ratchet; the two seams; managers never name `Player` | `CheckLayout`, `CheckDomainPackets`, `CheckManagerIsolation`, `stored_callbacks`, `CheckHeaderReach`, `CheckSessionSeam` (four files make no session call: `SpellAuraPeriodic.cpp`, `SpellReports.cpp`, `UnitAura.cpp`, `UnitVisibility.cpp`), `CheckSpatialBoundary` (the eleven entity hierarchy headers declare no position or distance member; that math lives outside them), `CheckStateOwnership`, `player_sinks` (every player creation installs the session's callbacks; the player's five callback pointers are set last and cleared last) |
+| domain | no packet, opcode or wire word; the peers under the ratchet; the two seams; managers never name `Player` | `CheckLayout`, `CheckDomainPackets`, `CheckManagerIsolation`, `stored_callbacks`, `CheckHeaderReach`, `CheckSessionSeam` (four files make no session call: `SpellAuraPeriodic.cpp`, `SpellReports.cpp`, `UnitAuras.cpp`, `UnitVisibility.cpp`), `CheckSpatialBoundary` (the eleven entity hierarchy headers declare no position or distance member; that math lives outside them), `CheckStateOwnership`, `player_sinks` (every player creation installs the session's callbacks; the player's five callback pointers are set last and cleared last) |
 | session | builds the packets; never includes scripts or app | `CheckLayout`; `CheckStateOwnership` (who may spell an opcode); `CheckOpcodeDenylist` (the 36 opcode names of `src/tests/opcode_denylist.txt`, whose values disagree with every 4.3.4 source, are built and dispatched by nothing) |
 | scripts | new content reaches only the surface; legacy reaches the core only through the listed reach, which can only shrink | `CheckScriptSurface`: what the surface headers include, that a content object refers to no symbol of `world`, the harness libraries, `session`, `domain`, `data`, `persistence`, `shared`, `shared_db`, `proto`, `motion`, `terrain` or `mangos_crypto`, that nothing outside `legacy/` includes a legacy header, and the reach list; it refuses to pass when it finds no surface |
 | the tick | no synchronous database acquisition under it (section 5) | `TickGuard` asserts in strict mode; `CheckAfterMapPhaseDrain` and `CheckTeamBuffDrain` pin the two drains; the Linux CI job builds with `MANGOS_STRICT_TICK=ON` and proves the four strict abort cases stand |
@@ -354,22 +356,22 @@ each is applied to the code a PR touches, never as a sweep of its own.
 **Reach** of a header is the number of translation units (TUs, one compiled `.cpp` of one target) that rebuild when the
 header changes: every TU whose include closure holds it, and, with the precompiled header on (the gcc, aarch64 and MSVC
 jobs), every TU of a target whose precompiled header closure holds it. The clang job builds without precompiled
-headers and sees fewer. The model holds 2,783 TUs, the union of the platforms (a Linux build compiles 2,779 of them;
+headers and sees fewer. The model holds 2,782 TUs, the union of the platforms (a Linux build compiles 2,778 of them;
 the rest are the Windows and `io_uring` sources), and about 1,200 headers exist. A header edit rebuilds its whole reach, and
 the compiler cache cannot help: every one of those TUs sees changed input.
 
 | Header | Reach | Header | Reach |
 |---|---|---|---|
-| `shared/Platform/Define.h` | 2,711 | `entities/Unit.h` | 1,991 |
+| `shared/Platform/Define.h` | 2,710 | `entities/Unit.h` | 1,991 |
 | `shared/Utilities/Errors.h` | 2,494 | `entities/Creature.h` | 1,546 |
-| `shared/Utilities/ByteBuffer.h` | 2,324 | `data/dbc/DBCStores.h` | 1,540 |
-| `data/dbc/SharedDefines.h` | 2,311 | `entities/player/Player.h` | 1,425 |
+| `shared/Utilities/ByteBuffer.h` | 2,324 | `data/dbc/DBCStores.h` | 1,539 |
+| `data/dbc/SharedDefines.h` | 2,311 | `entities/player/Player.h` | 1,424 |
 | `entities/Object.h` | 2,027 | `maps/Map.h` | 1,122 |
-| `spells/AuraContainerTypes.h` | 1,992 | `spells/auras/SpellAuras.h` | 840 |
+| `entities/unit/UnitAuras.h` | 1,305 | `spells/auras/SpellAuras.h` | 840 |
 
 114 headers reach more than 600 TUs; `src/tests/build_cost.txt` lists them all, with the closure size of each of the
-five precompiled headers (11, 12, 11, 29 and 115 files: domain, scripts, world, session, legacy scripts), the
-include count of the three umbrella headers (`SpellScenario.h` 20, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
+five precompiled headers (11, 12, 11, 29 and 113 files: domain, scripts, world, session, legacy scripts), the
+include count of the three umbrella headers (`SpellScenario.h` 21, `StagedCasterScenario.h` 4, `precompiled.h` 23) and
 the TU count the file was written at.
 
 **What a miss costs.** A cold compile of one TU takes 1.1 s (legacy scripts, persistence) to 3.0 s (scripts) of CPU, 1.4 s
@@ -435,10 +437,11 @@ section 1's directory table as code. Today's values are in parentheses.
   files (64). The facts: `grep -cE '^\s*struct\s+\w+Fact\b' <header>` per header named in section 2; the notices:
   `git ls-files 'src/game/**/*Notices.h' | wc -l` (19). The stores: `grep -hoE '^\s*(class|struct)\s+\w+Store\b' src/game/data/*.h | sort -u | wc -l` (43).
 - Method counts (section 4): `python src/tests/tools/method_count.py --class <C> --header <C.h> --all` for Player
-  (`entities/player/Player.h`, 897), Unit (`entities/Unit.h`, 671), WorldSession (`session/WorldSession.h`, 150) and
-  ObjectMgr (`data/world/ObjectMgr.h`, 233). Downcasts: `python src/tests/tools/downcast_count.py src/game` (every
-  counter of the table). Class logic: `python src/tests/tools/class_logic.py --root . --measure` (the sixteen
-  counters). The gate values are the `--gate` arguments of `src/tests/CMakeLists.txt`, and equal the measured ones.
+  (`entities/player/Player.h`, 897), Unit (`entities/Unit.h`, 552), UnitAuras (`entities/unit/UnitAuras.h`, 135),
+  WorldSession (`session/WorldSession.h`, 150) and ObjectMgr (`data/world/ObjectMgr.h`, 233). Downcasts: `python
+  src/tests/tools/downcast_count.py src/game` (every counter of the table). Class logic: `python
+  src/tests/tools/class_logic.py --root . --measure` (the sixteen counters). The gate values are the `--gate`
+  arguments of `src/tests/CMakeLists.txt`, and equal the measured ones.
 - Unit's families (section 3):
   `python src/tests/tools/method_count.py --class Unit --header src/game/entities/Unit.h --all --list | python layers.py src unit`.
   The player-only code, with
@@ -556,7 +559,7 @@ def main():
         for f in files(root):
             if f.startswith('game/') and f.endswith('.cpp'):
                 for m in re.finditer(r'\bUnit::(~?\w+)\s*\(', ''.join(lines(root, f))): defs[m.group(1)].add(f.rsplit('/', 1)[-1])
-        byfile = {'UnitAura': 'auras', 'UnitAuraProcHandler': 'auras', 'UnitSpellBonus': 'spell casting',
+        byfile = {'UnitSpellBonus': 'spell casting',
                   'UnitDynObject': 'spell casting', 'UnitSpeed': 'movement', 'UnitPower': 'stats and power',
                   'UnitStatModifier': 'stats and power', 'StatSystem': 'stats and power', 'UnitVisibility': 'visibility',
                   **{x: 'combat' for x in ('UnitCombat', 'UnitDamage', 'UnitMeleeDamage', 'UnitThreat', 'UnitHostility', 'UnitDiminishing')}}

@@ -1058,7 +1058,7 @@ TEST(AuraDummyHandlers_GetRemoveModeAnswersTheModeSetRemoveModeWrote)
     Aura* aura = ModeAura();
     for (AuraRemoveMode mode : modes)
     {
-        aura->SetRemoveMode(mode);                              // Unit::RemoveAura's write
+        aura->SetRemoveMode(mode);                              // UnitAuras::RemoveAura's write
         CHECK_EQ(int(aura->GetRemoveMode()), int(mode));
     }
     aura->SetRemoveMode(AURA_REMOVE_BY_DEFAULT);
@@ -1131,7 +1131,7 @@ TEST(SpellAuraHolder_GetRemoveModeAnswersTheModeSetRemoveModeWrote)
         SpellAuraHolder* holder = HolderFilledWith(storage, fill);
         for (AuraRemoveMode mode : modes)
         {
-            holder->SetRemoveMode(mode);                        // Unit::RemoveSpellAuraHolder's write
+            holder->SetRemoveMode(mode);                        // UnitAuras::RemoveSpellAuraHolder's write
             CHECK_EQ(int(holder->GetRemoveMode()), int(mode));
         }
     }
@@ -6781,7 +6781,7 @@ namespace
         return reinterpret_cast<Unit*>(s_procVictim);
     }
 
-    // `Unit::HandleDummyAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
+    // `UnitAuras::HandleDummyAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
     // `unit`: the damage is 1000, the aura's amount 15, the target the victim and nothing triggered yet.
     struct DummyProcLocals
     {
@@ -7311,7 +7311,7 @@ namespace
     uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 30824,
                                                   35095, 48090, 52179, 54748, 56453, 59052, 62606 };
 
-    // `Unit::HandleHasteAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
+    // `UnitAuras::HandleHasteAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
     // `unit`: the damage is 1000, the target the victim and nothing triggered yet.
     struct HasteProcLocals
     {
@@ -7332,7 +7332,7 @@ namespace
         HasteProcLocals& operator=(HasteProcLocals const&) = delete;
     };
 
-    // `Unit::HandleProcTriggerSpellAuraProc`'s parameters and locals as its two dispatches bind them, with the context
+    // `UnitAuras::HandleProcTriggerSpellAuraProc`'s parameters and locals as its two dispatches bind them, with the context
     // over them for `unit`: the damage is 1000, the aura's amount 15, no proc spell, no target yet and no spell to
     // trigger.
     struct ProcTriggerLocals

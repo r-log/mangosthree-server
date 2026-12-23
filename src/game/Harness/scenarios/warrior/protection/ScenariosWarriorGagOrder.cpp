@@ -154,7 +154,7 @@ namespace Harness
          * The 4.3.4 client data: 12311 / 12958 (effect 0 a dummy aura that names 18498, proc chance 50 / 100, effect 1
          * op 11 of -15000 / -30000 on Heroic Throw's mask), 18498 (aura 27, silence, mechanic 9, 3000 ms), Pummel
          * (6552: INTERRUPT_CAST, 10 rage, category 88) and Heroic Throw (57755: 60000 ms, speed 50). The engine casts
-         * the silence itself: the legacy dummy proc path (Unit::HandleDummyAuraProc) casts the dummy aura's own trigger
+         * the silence itself: the legacy dummy proc path (UnitAuras::HandleDummyAuraProc) casts the dummy aura's own trigger
          * spell at the victim, and the world database's proc row admits the two spells (spell_proc_event, 22.16.043:
          * Pummel's word 0 bit 0x8 as the client's data has it, Heroic Throw's word 1 bit 0x1). No class script is
          * involved: the scenario proves that the rule works, on both trees.

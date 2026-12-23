@@ -92,7 +92,7 @@ namespace Harness
      * spell hit), so no chill misses a level-85 Camel. Steps, each read kCastReadMs after it: Frostbolt at
      * Camel 1, which must crit; Frostbolt at Camel 1, which must not; a wait at whose act the scenario makes kCalls
      * pairs of procs of the chill on him by call, each pair with Fingers of Frost (44544) and Brain Freeze's buff
-     * (57761) taken off him first: a hit's, as a chill that lands makes one (Unit::ProcDamageAndSpell with the
+     * (57761) taken off him first: a hit's, as a chill that lands makes one (UnitAuras::ProcDamageAndSpell with the
      * harmful-spell flag and PROC_EX_NORMAL_HIT), the event Fingers of Frost's row takes, then a cast end's, as
      * Spell::cast makes one at a launch (PROC_EX_CAST_END), the event Brain Freeze's row takes.
      *

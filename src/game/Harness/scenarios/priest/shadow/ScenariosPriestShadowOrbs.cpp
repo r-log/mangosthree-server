@@ -205,7 +205,7 @@ namespace Harness
          *  8. a wait: the orbs and Empowered Shadow taken off him by call; then kBlasts Mind Blasts one after another,
          *     each with its cooldown taken off him and the Camel's health put back by call, none with an orb to spend;
          *  9. a wait: the orbs he holds after the Mind Blasts read, then taken off him; the Camel's normal melee hit at
-         *     him, the proc call the hit makes on its victim (Unit::ProcDamageAndSpell with the melee hit's flags,
+         *     him, the proc call the hit makes on its victim (UnitAuras::ProcDamageAndSpell with the melee hit's flags,
          *     as 1233 and 1224 make it), his orbs read;
          * 10. the same with a critical melee hit;
          * 11. the same with a critical hit of a spell of another class (Frostbolt, 116);
@@ -827,13 +827,13 @@ namespace Harness
          *     three times);
          *  3. a Mind Blast, its cooldown taken off him by call: the orbed hit;
          *  4. a wait: his orbs taken off him, then kTicks ticks of the priest's periodic damage reach his procs, each as
-         *     the call a tick makes on its caster (Unit::ProcDamageAndSpell with PROC_FLAG_ON_DO_PERIODIC,
+         *     the call a tick makes on its caster (UnitAuras::ProcDamageAndSpell with PROC_FLAG_ON_DO_PERIODIC,
          *     `SpellAuras.cpp:1943`): the first half of Shadow Word: Pain's, the second half of Mind Flay's (a damage
          *     above 0 each); after each the orb he holds is counted and taken off him.
          *
          * `orbRate`: `ticks=<orbs counted>/<kTicks>@<the chance in percent>,band=<the least>-<the most counted that
          * stays within four standard deviations of the chance>,bare=<Mind Blast>,orbed=<Mind Blast>,x=<orbed over
-         * bare in thousandths>/<wanted>`. The chance is the engine's own for the proc (`UnitAuraProcHandler.cpp:643`):
+         * bare in thousandths>/<wanted>`. The chance is the engine's own for the proc (`UnitAuraProcs.cpp`):
          * 77486's procChance in the client's data (10), a spell_proc_event row's custom chance when it holds one, then
          * his chance-of-success modifiers; there is no row for 77486 (`ShadowOrbs.cpp:57-61`) and no modifier staged, so
          * OK wants the chance at exactly the data's, chanceTenth == 100. OK when the Mind Blasts both landed and none crit, three orbs were held

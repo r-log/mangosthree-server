@@ -559,7 +559,7 @@ namespace Harness
          *    76691's text, "does not activate Enraged Regeneration"), and Enraged Regeneration (55694, in his kit,
          *    its cooldown taken off, cast through the cast handler) refused for its caster aura state (23,
          *    SPELL_FAILED_CASTER_AURASTATE);
-         *  - the buff dispelled by call (Unit::RemoveAuraHolderDueToSpellByDispel): Tranquilized 84958 on him with
+         *  - the buff dispelled by call (UnitAuras::RemoveAuraHolderDueToSpellByDispel): Tranquilized 84958 on him with
          *    20000 ms left, and a blow of 6000 from the Camel under it: none.
          * The friend's blow and the blow under Tranquilized must each take 6000 health, so that "none" means no
          * Vengeance from a hit that landed; if either took another amount the line reads INVALID, not BUG.

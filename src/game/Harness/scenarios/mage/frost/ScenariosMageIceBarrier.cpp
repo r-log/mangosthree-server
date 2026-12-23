@@ -99,7 +99,7 @@ namespace Harness
      *  3. Ice Barrier at himself again: the new barrier, with the glyph, replaces the first;
      *  4. the Camel's blow of kBlow frost damage at him: the barrier absorbs its whole amount and is removed as broken;
      *  5. a wait of kRootsOutMs, past the freeze's 4 s;
-     *  6. Ice Barrier; 7. a wait, at which his barrier is dispelled (Unit::RemoveAuraHolderDueToSpellByDispel);
+     *  6. Ice Barrier; 7. a wait, at which his barrier is dispelled (UnitAuras::RemoveAuraHolderDueToSpellByDispel);
      *  8. Ice Barrier; 9. his barrier cancelled as the client's right-click does;
      * 10. Ice Barrier, kExpireEveryMs before the next step, so it runs out its 60 s; 11. a wait.
      * Each Ice Barrier but the first has its cooldown taken off him by call first. Right after each step acts the

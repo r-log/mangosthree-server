@@ -555,7 +555,7 @@ namespace Harness
          * (87532) is cast by the apparition triggered by its visual (87427), so its spell starts no procs
          * (`SpellTargetList.cpp:376`, prepareDataForTriggerSystem: a spell triggered by an aura starts none), and the
          * Camel's Polymorph breaks on damage only through the taken-damage proc of its confuse aura
-         * (`UnitAuraProcHandler.cpp:2552`, HandleRemoveByDamageProc). A control shows the sheep breakable: a Smite cast at
+         * (`UnitAuraProcs.cpp`, HandleRemoveByDamageProc). A control shows the sheep breakable: a Smite cast at
          * the Camel by call, triggered with no aura behind it, takes the Polymorph off. Staged as 1443 (priest-shadow-orb-rate)
          * stages him (the Shadow primary tree, kSpellPower spell power) with no apparition talent: the summon (87426) is
          * cast at the Camel by call, as 1240 casts it. Steps, each a wait that acts by call right after it starts:

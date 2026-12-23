@@ -277,7 +277,7 @@ namespace Harness
          * pin of the head's reading, not a claim of retail (the Warlock issue's left item says only "(none here)"): the tracker
          * (85466) the warlock casts at himself with the bane (`BaneOfHavoc.cpp`: a triggered cast at his own apply) is not
          * death-persistent (the client's data: Attr3 0x00030000 lacks 0x00100000, and it is not passive), so a death takes it
-         * off him (`UnitAura.cpp` RemoveAllAurasOnDeath) and nothing casts it again; the bane on B stays, but B takes no copy.
+         * off him (`UnitAuras.cpp` RemoveAllAurasOnDeath) and nothing casts it again; the bane on B stays, but B takes no copy.
          * What retail does after a death is unknown; the client data's attributes suggest the same. OK at `tracker=1/0,bane=1,
          * copy=<I1 x 15 / 100>/none`: the first Incinerate gives B the share of its hit, the second gives none. The master reads
          * the same code.

@@ -50,7 +50,7 @@ namespace Harness
          * 2.6 s in each hand (70229, 63799), a Camel three yards ahead and the proc seam's answer armed for each swing.
          * Every swing is made by call (StrikeRead) with its outcome armed for its roll and its answer armed for the
          * chance of 46910, the Camel's 56112 taken off first unless the step says otherwise:
-         *  1. the chance of 46910 for each hand: the engine's own Unit::GetPPMProcChance of the hand's swing time and
+         *  1. the chance of 46910 for each hand: the engine's own UnitAuras::GetPPMProcChance of the hand's swing time and
          *     the procs a minute of the world's row (spell_proc_event: 5.5), which the data's 100 percent does not
          *     give;
          *  2. a main-hand hit with the land armed: 56112 on the Camel (10000 ms), and the healing he takes from a heal
@@ -222,8 +222,8 @@ namespace Harness
             }
 
             /// The chance of 46910 for each hand, in hundredths of a percent: the engine's own
-            /// Unit::GetPPMProcChance of the hand's swing time (Unit::GetAttackTime) and the procs a minute of the
-            /// world's row (spell_proc_event, the 5.5 of DB-WR5), the call Unit::IsTriggeredAtSpellProcEvent makes; 0
+            /// UnitAuras::GetPPMProcChance of the hand's swing time (Unit::GetAttackTime) and the procs a minute of the
+            /// world's row (spell_proc_event, the 5.5 of DB-WR5), the call UnitAuras::IsTriggeredAtSpellProcEvent makes; 0
             /// when the world has no row. Kept in `reads` as `ppm` (the row's rate in tenths, 0 for none), `main` and
             /// `off`; the main hand's alone at a later read.
             void ReadChances(Player& p, std::map<std::string, int64>& reads)

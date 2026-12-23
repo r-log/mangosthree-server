@@ -72,7 +72,7 @@ size_t FindPeriodicDamage(Unit const& target, ObjectGuid const& caster, uint32 c
 /// source has left as both the copy's duration and its full duration, so the copy's tick count is the ticks the source
 /// has left. A periodic aura of the copy starts from the source aura's amount before its caster's bonus (a rolled-over
 /// bank included), so a later re-application carries what the source would. The copy is added as a new holder
-/// (Unit::AddSpellAuraHolder), so the stacking and target limit rules apply; then each periodic aura of it takes the
+/// (UnitAuras::AddSpellAuraHolder), so the stacking and target limit rules apply; then each periodic aura of it takes the
 /// source aura's amount, which already holds the caster's bonus, so the apply's own bonus is not taken twice. False,
 /// and nothing done, when `from` holds none, when its caster cannot be found, when `to` already holds that caster's, or
 /// when `to` refuses it.
@@ -140,7 +140,7 @@ namespace Spells
      *
      * True for a spell with an aura effect when its aura interrupt flags hold AURA_INTERRUPT_FLAG_DAMAGE, and for one
      * that procs on a hit that deals damage (spell_proc_event's proc flags when its row names some, else the spell's
-     * own) with an aura the damage proc removes (Unit::HandleRemoveByDamageProc): a confuse, a fear, a root, a
+     * own) with an aura the damage proc removes (UnitAuras::HandleRemoveByDamageProc): a confuse, a fear, a root, a
      * pacify-silence, or a stun that has charges or that CountsPreventedDamage selects. A fear, a root, a
      * pacify-silence and such a stun break by a chance that grows with the damage; a holder with charges loses one a
      * hit.

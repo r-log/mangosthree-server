@@ -160,7 +160,7 @@ namespace
         return false;
     }
 
-    /// The proc flags the proc loop reads for `spell` (Unit::IsTriggeredAtSpellProcEvent): its spell_proc_event row's
+    /// The proc flags the proc loop reads for `spell` (UnitAuras::IsTriggeredAtSpellProcEvent): its spell_proc_event row's
     /// when that row names any, else the spell's own.
     uint32 ProcFlagsOf(SpellEntry const& spell)
     {

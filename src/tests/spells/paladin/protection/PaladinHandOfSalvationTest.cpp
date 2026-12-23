@@ -62,7 +62,7 @@ namespace
                 Be(50249, counter);
             }
 
-            // Files `holder` under `spellId`, as Unit::AddSpellAuraHolder files it; HasAura reads the key alone.
+            // Files `holder` under `spellId`, as UnitAuras::AddSpellAuraHolder files it; HasAura reads the key alone.
             void Hold(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

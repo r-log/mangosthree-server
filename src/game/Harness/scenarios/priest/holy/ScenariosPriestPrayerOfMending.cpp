@@ -70,7 +70,7 @@ namespace Harness
          * outside the 20 yard radius of both, so that the aura's only choice is the other of the two: from the friend
          * the pet, from the pet the friend, and the random pick cannot change the line. His Holy spell crit is set to
          * -100 percent by call before each step's act, so that no heal crits. Every hit is the proc call a melee hit
-         * makes on its victim (Unit::ProcDamageAndSpell, the Camel's normal hit of kHitDamage), with the victim's health
+         * makes on its victim (UnitAuras::ProcDamageAndSpell, the Camel's normal hit of kHitDamage), with the victim's health
          * set to half its maximum first, so that every heal sends a log. Steps, kStepMs apart, each a wait whose act
          * comes right after it starts:
          *  1. the data's values and the geometry read; Prayer of Mending, cast by him at the friend, triggered; the
@@ -556,7 +556,7 @@ namespace Harness
          * priest with no talents, Glyph of Prayer of Mending (glyph 271) and kSpellPower spell power; the Camel ten yards
          * in front of him, given his faction by call and held by the aura (no group, so no jump); his Holy spell crit
          * set to -100 by call at each step, so no heal crits. A hit is the proc call a melee hit makes on its victim
-         * (Unit::ProcDamageAndSpell, the priest's normal hit of kHitDamage at the Camel), the Camel's health set to half
+         * (UnitAuras::ProcDamageAndSpell, the priest's normal hit of kHitDamage at the Camel), the Camel's health set to half
          * first. Eight steps (k = 0 to 7 in the value lines), kStepMs apart:
          *  1. (k=0) the data read: 33076's coefficient and the glyph held;
          *  2. (k=1) his Prayer of Mending (33076) cast at the Camel, triggered; the aura's amount and charges read;

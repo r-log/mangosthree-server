@@ -113,7 +113,7 @@ namespace
     }
 
     /// The spells whose holders set an aura state on their holder. Conflagrate's state is per caster
-    /// (Unit::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
+    /// (UnitAuras::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
     /// states are the unit's: Victory Rush's usable state stands while either holder does. The paladin's seals are the
     /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while
     /// any seal does.

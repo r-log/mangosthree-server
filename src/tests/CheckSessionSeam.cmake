@@ -8,7 +8,7 @@ set(GAME_DIR "${SOURCE_ROOT}/src/game")
 set(SEAM_FILES
     "${GAME_DIR}/spells/auras/SpellAuraPeriodic.cpp"
     "${GAME_DIR}/spells/pipeline/SpellReports.cpp"
-    "${GAME_DIR}/spells/auras/UnitAura.cpp"
+    "${GAME_DIR}/entities/unit/UnitAuras.cpp"
     "${GAME_DIR}/entities/UnitVisibility.cpp")
 
 set(SESSION_CALL_RE "GetSession[ \t]*\\(")

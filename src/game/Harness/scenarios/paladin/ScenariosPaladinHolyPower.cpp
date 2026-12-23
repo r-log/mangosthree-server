@@ -76,7 +76,7 @@ namespace Harness
          *    adds 2 to the energize; aura 107, misc 23, on Crusader Strike's third effect), and Zealotry taken off
          *    again;
          *  - steps 5 to 7: Inquisition (84963) cast with his Holy Power set to 1, 2 and 3: the holder's duration (4000
-         *    ms for each Holy Power spent: Unit::CalculateAuraDuration reads the cast's used Holy Power through the
+         *    ms for each Holy Power spent: UnitAuras::CalculateAuraDuration reads the cast's used Holy Power through the
          *    table Spells::LastsPerHolyPower) and his Holy Power after the cast (a spender spends all of it); the
          *    holder taken off again;
          *  - step 8: Divine Purpose (90174) put on him by call, his Holy Power 1, Inquisition cast: the cast counts 3

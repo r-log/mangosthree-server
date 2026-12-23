@@ -553,7 +553,7 @@ namespace Harness
          * trees. The same warlock with Glyph of Shadowflame (63310, GlyphProperties 759) and Improved Fear's second rank
          * (53759, put on him by call: its talent is of the third tier of Affliction); Shadowflame (47897) cast at the Camel six
          * yards ahead, which stands in its cone of 10 yards; then Fear (5782) put on the Camel by call, as 1337 puts it, and taken
-         * off by call as 1316 ends it (Unit::RemoveAurasDueToSpell). His mana is set to its maximum before the cast. Steps, each a
+         * off by call as 1316 ends it (UnitAuras::RemoveAurasDueToSpell). His mana is set to its maximum before the cast. Steps, each a
          * wait whose act is named:
          *  1. at 0.3 s: Shadowflame at the Camel; read 0.3 s on: his damage over time (47960) on the Camel, put on by him, and
          *     its whole duration, Shadowsnare (63311) on the Camel, put on by him, and its whole duration; the step lasts 6.5 s;
@@ -724,7 +724,7 @@ namespace Harness
          * 15,000 ms), then 2561 haste rating is put on him by call as an item's rating is (CR_HASTE_MELEE, CR_HASTE_RANGED and
          * CR_HASTE_SPELL: 2561 / 128.05716 rating a percent at level 85 is 19.9989 percent, the rating 1356 stages), and
          * Immolate is cast again over the first, a refresh by the same caster (the new holder replaces the old and carries its time to the
-         * next tick, which lengthens it: `UnitAura.cpp` AddSpellAuraHolder, CarryPeriodicTimers), whose period is 2500 ms (3000 x 100 / 119.9989, rounded) for the 15,000 ms plus that carry (at
+         * next tick, which lengthens it: `UnitAuras.cpp` AddSpellAuraHolder, CarryPeriodicTimers), whose period is 2500 ms (3000 x 100 / 119.9989, rounded) for the 15,000 ms plus that carry (at
          * most the old period, 3000): six ticks. His mana is set to its maximum before each cast, which is the cast handler's (CastAsHandler). Steps, each
          * a wait whose act is named:
          *  1. at 0.3 s: Immolate with no haste; the step lasts 6 s, which holds its first tick at about 5.2 s;

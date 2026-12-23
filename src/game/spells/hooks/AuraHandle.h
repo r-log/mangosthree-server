@@ -70,7 +70,7 @@ class AuraHandle
         /// Writes the amount the holder's aura at `eff` holds before its caster's done-side bonus (what a script reads
         /// as PeriodicDamageView::amountBeforeDone), when there is one; the aura's amount is not changed.
         void SetAmountBeforeDone(SpellEffectIndex eff, int32 amount);
-        /// Takes the holder off its unit now, with `mode` as the reason (Unit::RemoveSpellAuraHolder), so that the
+        /// Takes the holder off its unit now, with `mode` as the reason (UnitAuras::RemoveSpellAuraHolder), so that the
         /// holder's aura-remove row reads that mode: AURA_REMOVE_BY_DAMAGE is the unit's damage breaking a Seed of
         /// Corruption.
         void Remove(AuraRemoveMode mode);
@@ -117,7 +117,7 @@ class AuraHandle
         /// spell gets for its caster now) plus the time to the next tick of its first periodic aura...
         void Prolong(int32 ms);
         /// Makes the holder's time left its whole duration again and keeps the tick that is due, as a re-application by
-        /// the holder's caster does (Unit::AddSpellAuraHolder)...
+        /// the holder's caster does (UnitAuras::AddSpellAuraHolder)...
         void Refresh();
         /// Makes the holder's time left its current maximum duration and tells the clients (SpellAuraHolder::
         /// RefreshHolder): the whole duration is not reckoned again, and the amounts, the periods and the tick counts

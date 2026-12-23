@@ -477,8 +477,8 @@ namespace
     };
 
     /// The product of (100 + amount) / 100 over the auras of `auras` with an amount below 0 that apply to a hit of
-    /// school mask or mechanic mask `mask`, matched as Unit::GetTotalAuraMultiplierByMiscMask (School) and
-    /// Unit::GetTotalAuraMultiplierByMiscValueForMask (Mechanic) match them; 1.0 when none does.
+    /// school mask or mechanic mask `mask`, matched as UnitAuras::GetTotalAuraMultiplierByMiscMask (School) and
+    /// UnitAuras::GetTotalAuraMultiplierByMiscValueForMask (Mechanic) match them; 1.0 when none does.
     float ReductionsOf(UnitAuras::AuraList const& auras, uint32 mask, TakenMatch match)
     {
         float multiplier = 1.0f;
@@ -715,7 +715,7 @@ SpellAuraProcResult UnitAuras::HandleHasteAuraProc(Unit* pVictim, uint32 damage,
 
     if (!triggerEntry)
     {
-        sLog.outError("Unit::HandleHasteAuraProc: Spell %u have nonexistent triggered spell %u", hasteSpell->ID, triggered_spell_id);
+        sLog.outError("UnitAuras::HandleHasteAuraProc: Spell %u have nonexistent triggered spell %u", hasteSpell->ID, triggered_spell_id);
         return SPELL_AURA_PROC_FAILED;
     }
 
@@ -1008,7 +1008,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             // EFFECT_0 only. EFFECT_INDEX_0 gate prevents double-firing
             // if the DBC carries additional SPELL_AURA_DUMMY effects
             // (Main Gauche pattern). A CanProcFrom bypass for 76659 is
-            // added in Unit::ProcDamageAndSpellFor because auto-shot
+            // added in UnitAuras::ProcDamageAndSpellFor because auto-shot
             // passes procSpell=m_spellInfo (non-NULL), so the upstream
             // mask check would otherwise drop the proc.
             if (dummySpell->ID == 76659)
@@ -1167,7 +1167,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
 
     if (!triggerEntry)
     {
-        sLog.outError("Unit::HandleDummyAuraProc: Spell %u have nonexistent triggered spell %u", dummySpell->ID, triggered_spell_id);
+        sLog.outError("UnitAuras::HandleDummyAuraProc: Spell %u have nonexistent triggered spell %u", dummySpell->ID, triggered_spell_id);
         return SPELL_AURA_PROC_FAILED;
     }
 
@@ -1334,7 +1334,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
                     case 31830:                         // Rank 3
                         break;
                     default:
-                        sLog.outError("Unit::HandleProcTriggerSpellAuraProc: Spell %u miss posibly Blessed Life", auraSpellInfo->Id);
+                        sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u miss posibly Blessed Life", auraSpellInfo->Id);
                         return SPELL_AURA_PROC_FAILED;
                 }
             }
@@ -1366,7 +1366,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
                     uint32 holyShock = GetHolyShockOfHeal(procSpell->ID);
                     if (!holyShock)
                     {
-                        sLog.outError("Unit::HandleProcTriggerSpellAuraProc: Spell %u not handled in HShock", procSpell->ID);
+                        sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u not handled in HShock", procSpell->ID);
                         return SPELL_AURA_PROC_FAILED;
                     }
                     originalSpellId = holyShock;
@@ -1374,7 +1374,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
                 SpellEntry const* originalSpell = sSpellStore.LookupEntry(originalSpellId);
                 if (!originalSpell)
                 {
-                    sLog.outError("Unit::HandleProcTriggerSpellAuraProc: Spell %u unknown but selected as original in Illu", originalSpellId);
+                    sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u unknown but selected as original in Illu", originalSpellId);
                     return SPELL_AURA_PROC_FAILED;
                 }
                 // percent stored in effect 1 (class scripts) base points
@@ -1515,7 +1515,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
     if (!triggerEntry)
     {
         // Not cast unknown spell
-        // sLog.outError("Unit::HandleProcTriggerSpellAuraProc: Spell %u have 0 in EffectTriggered[%d], not handled custom case?",auraSpellInfo->Id,triggeredByAura->GetEffIndex());
+        // sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u have 0 in EffectTriggered[%d], not handled custom case?",auraSpellInfo->Id,triggeredByAura->GetEffIndex());
         return SPELL_AURA_PROC_FAILED;
     }
 
@@ -1681,7 +1681,7 @@ SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, 
 
     if (!triggerEntry)
     {
-        sLog.outError("Unit::HandleOverrideClassScriptAuraProc: Spell %u triggering for class script id %u", triggered_spell_id, scriptId);
+        sLog.outError("UnitAuras::HandleOverrideClassScriptAuraProc: Spell %u triggering for class script id %u", triggered_spell_id, scriptId);
         return SPELL_AURA_PROC_FAILED;
     }
 

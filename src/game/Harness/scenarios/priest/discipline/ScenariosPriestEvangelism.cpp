@@ -813,7 +813,7 @@ namespace Harness
          * Staged as PriestEvangelism (1205): Improved Power Word: Shield 2 first, Evangelism 2, Archangel and Smite
          * learned, his spell crit at -kCritAuraPoints. Steps:
          *  1. Smite: one stack of 81661 and the marker; at its read the marker is dispelled by call
-         *     (Unit::RemoveAuraHolderDueToSpellByDispel, the call Dispel Magic's effect makes for the holder it picks);
+         *     (UnitAuras::RemoveAuraHolderDueToSpellByDispel, the call Dispel Magic's effect makes for the holder it picks);
          *  2. Archangel with the stack held and no marker: refused;
          *  3. Smite: the second stack, and the marker is cast again by the proc;
          *  4. Archangel: cast, the stacks consumed.

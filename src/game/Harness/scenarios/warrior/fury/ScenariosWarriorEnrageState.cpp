@@ -73,7 +73,7 @@ namespace Harness
          *     its caster aura state is 17) is cast with his health at 50000 and rage 50, as the client casts it;
          *  3. Death Wish taken off by call 2.5 s into the heal: the state goes (no Enrage is left), and Enraged
          *     Regeneration goes on healing (the engine's state removal ends no aura that needs it: the continuing
-         *     auras of Unit::ModifyAuraState are kept for the Enrage state), its periodic heal read in the steps
+         *     auras of UnitAuras::ModifyAuraState are kept for the Enrage state), its periodic heal read in the steps
          *     windows.
          * The client data: Enraged Regeneration 55694 holds caster aura state 17, 10000 ms, a periodic heal (aura 20)
          * of 3 percent a second.

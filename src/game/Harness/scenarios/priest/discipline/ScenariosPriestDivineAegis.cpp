@@ -560,7 +560,7 @@ namespace Harness
          * S1214 `priest-focused-will`: Focused Will gives its buff for a hit he takes whose damage is greater than the
          * first rank's percent of his maximum health, and for a critical hit, whatever its damage. Staged as
          * PriestDisciplineProcScenario stages him, with Focused Will 2 (45243) learned as a talent rank. Each hit is
-         * the proc call the Camel's melee hit makes on its victim (Unit::ProcDamageAndSpell with the melee hit's flags,
+         * the proc call the Camel's melee hit makes on its victim (UnitAuras::ProcDamageAndSpell with the melee hit's flags,
          * its kind and its damage after absorbs), his health set to its maximum and his Focused Will (45242) taken off
          * him by call first. With P the first rank's effect 1 percent (45234) and T his maximum health x P / 100,
          * truncated, read at step 1, steps, each a wait whose hit comes right after it acts:

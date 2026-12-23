@@ -126,7 +126,7 @@ TEST(UnitAurasStore_UpdateWalkVisitsEveryHolderOnce)
     CHECK(seen[2] == Holder(2));
     CHECK(seen[3] == Holder(3));
 
-    // the walk leaves the iterator at end(), which is what Unit::RemoveSpellAuraHolder's
+    // the walk leaves the iterator at end(), which is what UnitAuras::RemoveSpellAuraHolder's
     // rule relies on outside an update
     CHECK(c.NextUpdate() == NULL);
 
@@ -237,7 +237,7 @@ TEST(UnitAurasStore_TakeDeferredReturnsBothListsInOrderAndEmpties)
     CHECK(*h++ == Holder(3));
     CHECK(*h++ == Holder(4));
 
-    // Unit::~Unit asserts on this, and Unit::CleanupDeletedAuras deletes what it took: the
+    // Unit::~Unit asserts on this, and UnitAuras::CleanupDeletedAuras deletes what it took: the
     // container must be empty the moment it hands the lists over, or something is deleted
     // twice.
     CHECK(c.DeferredEmpty());
@@ -265,7 +265,7 @@ TEST(UnitAurasStore_ByTypeHoldsWhatWasAddedAndDropsWhatWasRemoved)
     CHECK(ro.GetAurasByType(SPELL_AURA_MOD_STUN).back() == AuraAt(1));
     CHECK_EQ(ro.GetAurasByType(SPELL_AURA_MOD_ROOT).size(), size_t(1));
 
-    // Unit::RemoveAura's spelling
+    // UnitAuras::RemoveAura's spelling
     c.ByType(SPELL_AURA_MOD_STUN).remove(AuraAt(0));
     CHECK_EQ(ro.GetAurasByType(SPELL_AURA_MOD_STUN).size(), size_t(1));
     CHECK(ro.GetAurasByType(SPELL_AURA_MOD_STUN).front() == AuraAt(1));

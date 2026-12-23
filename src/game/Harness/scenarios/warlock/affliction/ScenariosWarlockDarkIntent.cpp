@@ -59,7 +59,7 @@ namespace Harness
          * human mage, the friend, 4 yards to his side and in his group (linked to an in-memory Group by
          * Player::SetGroup), and the Camel ten yards ahead. Dark Intent and Shadow Bolt (686) are learned; his mana is
          * set to its maximum before each cast. A critical tick is made
-         * the way the engine makes the proc call of one (Unit::ProcDamageAndSpell with the flags of a periodic tick that
+         * the way the engine makes the proc call of one (UnitAuras::ProcDamageAndSpell with the flags of a periodic tick that
          * crit) at the Camel, of the friend's by the mage's Ignite (12654) and of his by his Corruption (172). Steps, each
          * a wait whose act is named:
          *  1. at 0.3 s: Dark Intent at the friend;

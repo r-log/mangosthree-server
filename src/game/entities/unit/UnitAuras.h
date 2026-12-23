@@ -80,9 +80,9 @@ class UnitAuras
          * List of \ref DiminishingReturn used for calculation of the same thing.
          * \see DiminishingReturn
          * \see DiminishingLevels
-         * \see Unit::GetDiminishing
-         * \see Unit::IncrDiminishing
-         * \see Unit::ApplyDiminishingToDuration
+         * \see UnitAuras::GetDiminishing
+         * \see UnitAuras::IncrDiminishing
+         * \see UnitAuras::ApplyDiminishingToDuration
          */
         typedef std::list<DiminishingReturn> Diminishing;
         typedef std::map<uint8 /*slot*/, SpellAuraHolder* /*spellId*/> VisibleAuraMap;
@@ -150,7 +150,7 @@ class UnitAuras
                                 WeaponAttackType attType = BASE_ATTACK, SpellEntry const* procSpell = NULL,
                                 uint32 absorb = 0);
         /**
-         * Same as for Unit::ProcDamageAndSpell
+         * Same as for UnitAuras::ProcDamageAndSpell
          * @param isVictim whether the target is considered the victim or not
          * @param pTarget
          * @param procFlag
@@ -199,7 +199,7 @@ class UnitAuras
             return m_holders.equal_range(spell_id);
         }
         /**
-         * Same as \ref Unit::GetSpellAuraHolderBounds
+         * Same as \ref UnitAuras::GetSpellAuraHolderBounds
          */
         SpellAuraHolderConstBounds GetSpellAuraHolderBounds(uint32 spell_id) const
         {
@@ -234,8 +234,8 @@ class UnitAuras
         bool HasAura(uint32 spellId, SpellEffectIndex effIndex) const;
         /**
          * Checks if we have at least one \ref Aura that is associated with the given spell id via
-         * the holder multimap in \ref Unit::m_auras. Generalized version of the other
-         * \ref Unit::HasAura
+         * the holder multimap \ref m_holders. Generalized version of the other
+         * \ref UnitAuras::HasAura
          * @param spellId the spell id to look for
          * @return true if there was at least one \ref Aura associated with the id, false otherwise
          */
@@ -247,7 +247,7 @@ class UnitAuras
          * @return true if this \ref Unit has the \ref AuraType \ref AuraType::SPELL_AURA_MOD_STEALTH
          * applied, false otherwise
          * \see Modifier
-         * \see Unit::HasAuraType
+         * \see UnitAuras::HasAuraType
          * \see AuraType
          */
         bool HasStealthAura()      const { return HasAuraType(SPELL_AURA_MOD_STEALTH); }
@@ -256,7 +256,7 @@ class UnitAuras
          * @return true if this \ref Unit has the \ref AuraType
          * \ref AuraType::SPELL_AURA_MOD_INVISIBILITY applied, false otherwise
          * \see Modifier
-         * \see Unit::HasAuraType
+         * \see UnitAuras::HasAuraType
          * \see AuraType
          */
         bool HasInvisibilityAura() const { return HasAuraType(SPELL_AURA_MOD_INVISIBILITY); }
@@ -265,7 +265,7 @@ class UnitAuras
          * @return true if this \ref Unit has the \ref AuraType \ref AuraType::SPELL_AURA_MOD_FEAR
          * applied, false otherwise
          * \see Modifier
-         * \see Unit::HasAuraType
+         * \see UnitAuras::HasAuraType
          * \see AuraType
          */
         bool isFeared()  const { return HasAuraType(SPELL_AURA_MOD_FEAR); }
@@ -275,7 +275,7 @@ class UnitAuras
          * @return true if this \ref Unit has the \ref AuraType \ref AuraType::SPELL_AURA_MOD_ROOT
          * applied, false otherwise
          * \see Modifier
-         * \see Unit::HasAuraType
+         * \see UnitAuras::HasAuraType
          * \see AuraType
          */
         bool IsInRoots() const { return HasAuraType(SPELL_AURA_MOD_ROOT); }
@@ -294,7 +294,7 @@ class UnitAuras
          * @return true if this \ref Unit has the \ref AuraType \ref AuraType::AURA_STATE_FROZEN,
          * false otherwise
          * \see Modifier
-         * \see Unit::HasAuraType
+         * \see UnitAuras::HasAuraType
          * \see AuraType
          * \todo Move the implementation to .h file exactly as the earlier ones?
          */
@@ -308,7 +308,7 @@ class UnitAuras
          */
         bool AddSpellAuraHolder(SpellAuraHolder* holder);
         /**
-         * Adds a \ref Aura to the per-type list in \ref Unit::m_auras
+         * Adds a \ref Aura to its per-type list in \ref m_modAuras
          * @param aura the \ref Aura to add
          */
         void AddAuraToModList(Aura* aura);
@@ -346,7 +346,7 @@ class UnitAuras
          */
         void RemoveSingleAuraFromSpellAuraHolder(SpellAuraHolder* holder, SpellEffectIndex index, AuraRemoveMode mode = AURA_REMOVE_BY_DEFAULT);
         /**
-         * Does the same thing as \ref Unit::RemoveSingleAuraFromSpellAuraHolder but with spell id
+         * Does the same thing as \ref UnitAuras::RemoveSingleAuraFromSpellAuraHolder but with spell id
          * instead of a \ref SpellAuraHolder
          * @param id id of the spell to find the \ref Aura in
          * @param index the effect index to tell which \ref Aura we want to remove
@@ -412,14 +412,14 @@ class UnitAuras
          */
         void RemoveSpellsCausingAura(AuraType auraType);
         /**
-         * Same as \ref Unit::RemoveSpellsCausingAura but with an exception
+         * Same as \ref UnitAuras::RemoveSpellsCausingAura but with an exception
          * for a \ref SpellAuraHolder that shouldn't be removed
          * @param auraType the type of auras we would like to remove spells for
          * @param except this will be excepted from removal
          */
         void RemoveSpellsCausingAura(AuraType auraType, SpellAuraHolder* except);
         /**
-         * Same as \ref Unit::RemoveSpellsCausingAura but for a matching caster aswell.
+         * Same as \ref UnitAuras::RemoveSpellsCausingAura but for a matching caster aswell.
          * @param auraType the type of auras we would like to remove spells for
          * @param casterGuid remove the aura only if the caster is equal to this guid
          */
@@ -527,7 +527,7 @@ class UnitAuras
          * affecting this \ref Unit.
          * @param type the aura type we want to find
          * @return A list of the auras currently applied to the \ref Unit with the given \ref AuraType
-         * \see AuraContainer::ByType
+         * \see UnitAuras::ByType
          */
         AuraList const& GetAurasByType(AuraType type) const { return m_modAuras[type]; }
         void ApplyAuraProcTriggerDamage(Aura* aura, bool apply);
@@ -635,7 +635,7 @@ class UnitAuras
          * first, so the walk in \ref BeginUpdate / \ref NextUpdate resumes at the entry
          * after the erased one instead of holding a dangling iterator.
          *
-         * @param it The entry to erase; must be a valid entry of this container.
+         * @param it The entry to erase; must be a valid entry of \ref m_holders.
          * @return The iterator following the erased entry.
          */
         SpellAuraHolderMap::iterator EraseHolder(SpellAuraHolderMap::iterator it)
@@ -684,11 +684,11 @@ class UnitAuras
 
         AuraList&       ByType(AuraType type)       { return m_modAuras[type]; }
 
-        // ---- deferred deletion (the part never deletes) ---------------------------
+        // ---- deferred deletion ----------------------------------------------------
 
-        /// Queues an aura that was removed while in use; the owner deletes it later.
+        /// Queues an aura that was removed while in use; CleanupDeletedAuras deletes it.
         void DeferDelete(Aura* aura)                { m_deletedAuras.push_back(aura); }
-        /// Queues a holder that was removed while in use; the owner deletes it later.
+        /// Queues a holder that was removed while in use; CleanupDeletedAuras deletes it.
         void DeferDelete(SpellAuraHolder* holder)   { m_deletedHolders.push_back(holder); }
 
         bool DeferredEmpty() const
@@ -697,11 +697,11 @@ class UnitAuras
         }
 
         /**
-         * @brief Hands both deferred lists to the caller and empties the container.
+         * @brief Hands both deferred lists to the caller and empties them here.
          *
          * Call with two empty lists: whatever they held is dropped on the floor, not
-         * deleted and not kept. The container is empty when this returns, which is what
-         * makes the deletion the caller's alone -- the container never deletes (F6).
+         * deleted and not kept. Nothing is queued here when this returns, which is what
+         * makes the deletion the caller's alone (CleanupDeletedAuras).
          */
         void TakeDeferred(AuraList& auras, SpellAuraHolderList& holders)
         {

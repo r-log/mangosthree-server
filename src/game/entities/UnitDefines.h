@@ -154,7 +154,7 @@ enum AuraRemoveMode
     AURA_REMOVE_BY_EXPIRE,          ///< at duration end
     AURA_REMOVE_BY_TRACKING,        ///< aura is removed because of a conflicting tracked aura
     AURA_REMOVE_BY_TARGET_LIMIT,    ///< the caster applied the spell to one target more than its limit
-    AURA_REMOVE_BY_DAMAGE           ///< damage the unit took broke it (Unit::HandleRemoveByDamageProc)
+    AURA_REMOVE_BY_DAMAGE           ///< damage the unit took broke it (UnitAuras::HandleRemoveByDamageProc)
 };
 
 enum UnitMods
@@ -391,10 +391,10 @@ enum DiminishingLevels
 /**
  * Structure to keep track of diminishing returns, for more information
  * about the idea behind diminishing returns, see: http://www.wowwiki.com/Diminishing_returns
- * \see Unit::GetDiminishing
- * \see Unit::IncrDiminishing
- * \see Unit::ApplyDiminishingToDuration
- * \see Unit::ApplyDiminishingAura
+ * \see UnitAuras::GetDiminishing
+ * \see UnitAuras::IncrDiminishing
+ * \see UnitAuras::ApplyDiminishingToDuration
+ * \see UnitAuras::ApplyDiminishingAura
  */
 struct DiminishingReturn
 {
@@ -408,7 +408,7 @@ struct DiminishingReturn
     DiminishingGroup        DRGroup: 16;
     /**
      * Seems to be how many times this has been stacked, modified in
-     * Unit::ApplyDiminishingAura
+     * UnitAuras::ApplyDiminishingAura
      */
     uint16                  stack: 16;
     /**

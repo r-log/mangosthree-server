@@ -36,7 +36,7 @@ class Unit;
  * Prayer of Mending (55685): the leaves of PrayerOfMending.cpp.
  *
  * Prayer of Mending casts its aura (41635, 5 charges, 30 seconds) at its target with a value, which the aura keeps as
- * its amount. Aura type 225, whose proc handler the engine kept in UnitAuraProcHandler.cpp, is used by that aura alone,
+ * its amount. Aura type 225, whose proc handler the engine kept in UnitAuraProcs.cpp, is used by that aura alone,
  * so PrayerOfMending.cpp holds the handler: an on-proc row on 41635. When the holder is hit, the row heals the holder
  * with Prayer of Mending's heal (33110) for the aura's amount, cast by the holder with the priest as the original caster
  * and no triggering aura, so that the heal starts the priest's procs (Inspiration, Echo of Light); the heal's spell id

@@ -28,7 +28,7 @@
 /// stack off the buff; the spell store of these tests holds neither spell, so a proc on a bare creature ends at the
 /// store check of the cast and reaches the row's own answer, OK, with no holder to take a stack off. The stack-off is
 /// proven by no test here: a scenario of the death knight's campaign judges the energize and the stack; the row is the
-/// arm of UnitAuraProcHandler.cpp that Scent of Blood held, moved.
+/// arm of UnitAuraProcs.cpp that Scent of Blood held, moved.
 
 #include "TestHarness.h"
 #include "SpellHandlerGolden.h"

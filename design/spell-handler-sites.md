@@ -27,11 +27,11 @@ that merely reads a site's key is rebuilt.
 | 51 | SpellAuraHolder::HandleSpellSpecificBoosts's SPELLFAMILY_PRIEST site | Retired with the priest's last case there. |
 | 54 | Spell::EffectScriptEffect's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
 | 55 | Spell::EffectScriptEffect's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
-| 65 | Unit::HandleDummyAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
-| 66 | Unit::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
-| 67 | Unit::HandleDummyAuraProc's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
-| 71 | Unit::HandleDummyAuraProc's SPELLFAMILY_SHAMAN site | Retired with the shaman's last case there. |
-| 73 | Unit::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 65 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
+| 66 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
+| 67 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
+| 71 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_SHAMAN site | Retired with the shaman's last case there. |
+| 73 | UnitAuras::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
 | 77 | Aura::HandleAuraDummy's AT APPLY shaman-family site | Retired with the shaman's last case there. |
 | 84 | Spell::EffectDummy's SPELLFAMILY_PRIEST site | Retired with the priest's last case there. |
 

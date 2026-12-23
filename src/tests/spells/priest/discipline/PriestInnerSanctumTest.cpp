@@ -30,7 +30,7 @@
 /// world, map, template or AI), none of which holds a rank where a script would cast. The spells are put into the
 /// spell store with only the fields the scripts read, their records as the client's data holds them, and are taken
 /// out of it again. The holders are made through their constructor with no aura and put in a bare creature's holder
-/// map; a holder the engine takes off leaves through Unit::RemoveAurasDueToSpell. Scenario 1208 records Spell
+/// map; a holder the engine takes off leaves through UnitAuras::RemoveAurasDueToSpell. Scenario 1208 records Spell
 /// Warding's cast, its points and its removal in play.
 
 #include "TestHarness.h"
@@ -75,7 +75,7 @@ namespace
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            // Puts `holder` in the holder map under `spellId`, as UnitAuras::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

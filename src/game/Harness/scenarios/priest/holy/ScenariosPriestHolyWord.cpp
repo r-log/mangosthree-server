@@ -219,7 +219,7 @@ namespace Harness
          * world does not move. Steps, each a wait, each acting right after it starts, the first eleven kQuickMs (1 s)
          * apart and the last four kSlowMs (2 s) apart, so that a cast never follows another inside the 1.5 second
          * global cooldown. The first Sanctuary's ticks fall at 2.8 and 4.8 seconds into the run, the second's, which
-         * keeps the old aura's time to its next tick (Unit::AddSpellAuraHolder), at 6.8, 8.8 and 10.8, half a second
+         * keeps the old aura's time to its next tick (UnitAuras::AddSpellAuraHolder), at 6.8, 8.8 and 10.8, half a second
          * from the edges of the steps' windows:
          *  1. his Sanctuary at his feet; the data's values read;
          *  2. the area read: its distance from him;

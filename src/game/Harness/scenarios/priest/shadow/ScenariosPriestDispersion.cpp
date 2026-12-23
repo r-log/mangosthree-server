@@ -46,7 +46,7 @@ namespace Harness
          * S1448 `priest-dispersion-clears`: Dispersion (47585) "clears all snare and movement impairing effects when
          * cast, and makes you immune to them while dispersed" (the client's text). Claim (#904's close comment): the
          * cast clears the snares and roots already on the priest. The spell holds no script of this server's: its
-         * holder's boosts (`AurasHandlers.cpp:2014`, cast when the holder lands, `UnitAura.cpp:852`) cast 60069 (the
+         * holder's boosts (`AurasHandlers.cpp:2014`, cast when the holder lands, `UnitAuras.cpp`) cast 60069 (the
          * mana) and 63230, whose two effects are the immunity of the root (7) and snare (11) mechanics and whose
          * attribute SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY has the immunity's apply take off him the auras of those
          * mechanics (`SpellAuraControl.cpp:1332`, RemoveAurasAtMechanicImmunity). Staged: a level 85 human priest, Shadow

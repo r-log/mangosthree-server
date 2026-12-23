@@ -661,7 +661,7 @@ namespace Harness
          * beside the first's. Claim (#890's close comment, #874's follow-ups): each Holy priest's Echo of Light heal over
          * time (77489) on a unit is his own, and so is each priest's Renew, as 4.3.4 keeps every caster's heal over time
          * apart; the other caster's cast must not remove the first's. The server exempts three spells by id from the
-         * rule that a second caster's aura of a spell replaces the first's (`UnitAura.cpp:463`, StandsPerCaster: 47753,
+         * rule that a second caster's aura of a spell replaces the first's (`UnitAuras.cpp`, StandsPerCaster: 47753,
          * 77489 and 85421); Renew is not one of them. Staged: a level 85 human priest (the first caster) with no talents;
          * the second caster a second harness player, a human priest taken to level 85 with that level's stats, kSideYards
          * yards to his side, as 1230 stages its friend; the Camel ten yards in front of him, given his faction by call
@@ -676,7 +676,7 @@ namespace Harness
          * holders stand (1/1), his Renew stands after his cast and after the second priest's, and the second priest's
          * stands (renew=1/1/1, late=1/1). The code answers renew=1/0/1 and late=0/1: the stacking check
          * (`SpellMgr.cpp:2722`, the generic equal-icon rule, which has no answer for one spell against itself) and
-         * Unit::RemoveNoStackAurasDueToAuraHolder (`UnitAura.cpp:1065`) take the first caster's Renew off the Camel when
+         * UnitAuras::RemoveNoStackAurasDueToAuraHolder (`UnitAuras.cpp`) take the first caster's Renew off the Camel when
          * the second's lands; the Echoes stand together. BUG expected on head and on master alike: this is #942's "two Holy
          * priests" item, whose named live check is exactly this staging (#874 holds the earlier follow-up).
          */
@@ -815,7 +815,7 @@ namespace Harness
          * `echoIcon`: `<X>=<older held>/<newer held>|<older held>/<newer held>,...` for X in 53658, 54739, 72595,
          * 73650, 81975 (the first pair with Echo the older, the second with X the older); then `rule=<count of X for
          * which the rule answers true both ways>/5`. OK when every pair reads 0/1 (the newer holder removes the older,
-         * Unit::RemoveNoStackAurasDueToAuraHolder, `UnitAura.cpp:1065`) in both orders and the rule answers true for
+         * UnitAuras::RemoveNoStackAurasDueToAuraHolder, `UnitAuras.cpp`) in both orders and the rule answers true for
          * all five both ways (the generic equal-icon branch, `SpellMgr.cpp:2722`: the six share the icon, none carries
          * a modifier aura, none is passive). The OK lines are this server's generic rule (a pin): retail's answer for
          * these pairs is not provable here. Master reads the same.

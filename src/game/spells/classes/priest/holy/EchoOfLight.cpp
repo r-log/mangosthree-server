@@ -76,7 +76,7 @@ namespace
     /// (Priest::HealBeforeCrit). When the unit holds his Echo already, what its ticks still due heal
     /// (Priest::EchoTicksLeft of its time left, through AuraHandle, times its tick) is added and the sum spread over
     /// one tick more: the new holder keeps the old one's time to its next tick and lasts that long past 77489's
-    /// duration (Unit::AddSpellAuraHolder). The cast's hit starts no procs. CANT_TRIGGER for effect 1, a second dummy
+    /// duration (UnitAuras::AddSpellAuraHolder). The cast's hit starts no procs. CANT_TRIGGER for effect 1, a second dummy
     /// (125); FAILED, with nothing cast, for no unit healed, no spell, a store without 77489 or a tick of 0.
     ProcOutcome EchoOfLightProc(OnProcContext& ctx)
     {

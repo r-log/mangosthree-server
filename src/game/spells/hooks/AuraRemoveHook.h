@@ -67,7 +67,7 @@ struct AuraRemoveContext
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
     /// Removes from `from` the auras of `spellId` that the removed aura's caster put on it
-    /// (Unit::RemoveAurasByCasterSpell, which takes its removal as AURA_REMOVE_BY_DEFAULT whatever the mode of this
+    /// (UnitAuras::RemoveAurasByCasterSpell, which takes its removal as AURA_REMOVE_BY_DEFAULT whatever the mode of this
     /// removal)...
     void RemoveAuraOfCaster(Unit& from, uint32 spellId);
 
@@ -79,7 +79,7 @@ struct AuraRemoveContext
     Unit* dispeller;                                ///< the unit whose dispel took the holder
 };
 
-/// `Unit::RemoveSpellAuraHolder`, at the holder's boosts. Return() skips the boosts.
+/// `UnitAuras::RemoveSpellAuraHolder`, at the holder's boosts. Return() skips the boosts.
 struct AuraRemoveHook
 {
     static constexpr uint32 Key = SPELL_SCRIPT_HOOK_AURA_REMOVE;

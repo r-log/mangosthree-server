@@ -519,7 +519,7 @@ namespace Harness
          * Shadow Word: Death) as the talent the scenario reads; Shadow Word: Death learned. Each event sets his mana to
          * half its maximum by call first and reads it right after. Steps, the waits acting right after they start:
          *  1. a wait: the Camel's normal melee hit at him of 9% of his maximum health, the proc call the hit makes on
-         *     its victim (Unit::ProcDamageAndSpell with the melee hit's flags, as 1233 and 1234 make it);
+         *     its victim (UnitAuras::ProcDamageAndSpell with the melee hit's flags, as 1233 and 1234 make it);
          *  2. a wait: the same of 11%;
          *  3. a wait: a periodic tick of 12%, the proc call a tick makes (PROC_FLAG_ON_TAKE_PERIODIC), of Shadow Word:
          *     Pain;

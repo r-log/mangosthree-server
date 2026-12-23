@@ -36,7 +36,7 @@
  * removes his snares and roots, and a proc flag that does nothing. Phantasm.cpp registers one row, the aura-apply row
  * of Fade: once the holder stands on a priest who holds a rank (PhantasmRank), a roll at the rank's chance
  * (PhantasmChance, PhantasmRolls; a chance of 100 draws none) takes every harmful root and snare off him
- * (Unit::RemoveAurasAtMechanicImmunity). The rows of the talent itself stay as they were.
+ * (UnitAuras::RemoveAurasAtMechanicImmunity). The rows of the talent itself stay as they were.
  */
 
 namespace Priest

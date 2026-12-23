@@ -109,7 +109,7 @@ namespace Harness
      *     Fireball, which the two effects reduce to 0.36 of itself;
      *  9. kProcHits times: Frost Nova put on the Camel when it does not hold it, then the Camel's side of the proc call
      *     a Fireball hit (half of 8% of the Camel's maximum health, read at the act) makes
-     *     (Spell::DoAllEffectOnTarget: Unit::ProcDamageAndSpell with the taken-negative-spell and damage-taken
+     *     (Spell::DoAllEffectOnTarget: UnitAuras::ProcDamageAndSpell with the taken-negative-spell and damage-taken
      *     flags), still under the two effects, Frost Nova's age set to kAgeMs by call (the holder's duration cut, its
      *     maximum kept) before each call;
      *  10. Shield Wall and Pain Suppression taken off the Camel; the same kProcHits proc calls.

@@ -302,7 +302,7 @@ namespace Harness
             }
 
             /// The data's values, kept in `seen` and noted: 63542's effect 0 value and its proc chance as
-            /// Unit::IsTriggeredAtSpellProcEvent rolls it (spell_proc_event's custom chance over the spell's own),
+            /// UnitAuras::IsTriggeredAtSpellProcEvent rolls it (spell_proc_event's custom chance over the spell's own),
             /// Renew's base duration and its effect 0 period.
             void ReadTheData(Seen& seen)
             {

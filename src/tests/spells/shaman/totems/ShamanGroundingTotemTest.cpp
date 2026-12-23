@@ -56,7 +56,7 @@ TEST(ShamanGroundingTotem_TheFileHoldsItsThreeRowsInTheGame)
     }
     CHECK(registry.Find<OnProcHook>(GROUNDING_REFLECT) != NULL);
     CHECK(game.Find<OnProcHook>(GROUNDING_REFLECT) == registry.Find<OnProcHook>(GROUNDING_REFLECT));
-    // The magnet is spent by the engine's own proc (a spell_proc_event row and Unit::HandleSpellMagnetAuraProc): no
+    // The magnet is spent by the engine's own proc (a spell_proc_event row and UnitAuras::HandleSpellMagnetAuraProc): no
     // on-proc row. Grounding Totem's summon (8177) and the glyph hold no row of the file.
     CHECK(registry.Find<OnProcHook>(GROUNDING_MAGNET) == NULL);
     for (uint32 spellId : { 8177u, GLYPH_OF_GROUNDING_TOTEM })

@@ -94,7 +94,7 @@ namespace
     /// the second effect, is left alone). The demon casts the damage cut of the warlock's Improved Health Funnel
     /// (Warlock::ImprovedHealthFunnelAura) at itself, triggered, for the warlock as the cut's caster, so that the cut is
     /// not saved with the demon, and with the funnel as the spell that triggered it: the cut and the funnel share an icon,
-    /// and a holder never removes the holder that triggered it (Unit::RemoveNoStackAurasDueToAuraHolder). Nothing for the
+    /// and a holder never removes the holder that triggered it (UnitAuras::RemoveNoStackAurasDueToAuraHolder). Nothing for the
     /// call before the holder is added (`real` false), for a warlock without the talent and for an aura with no caster.
     SpellHandlerOutcome<void> FunnelApplied(AuraApplyContext& ctx)
     {

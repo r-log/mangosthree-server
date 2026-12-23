@@ -76,7 +76,7 @@ namespace Harness
          * SpellAuraHolder::HandleSpellSpecificBoosts), and
          * SpellMgr::IsNoStackSpellDueToSpell takes 63531 and Retribution Aura (7294) for one stack by their shared icon
          * 555 (its generic icon rule; the paladin family's exemptions before it name the icons 291, 3028 and 1487, not
-         * 555), so the overflow landing on him takes his Retribution Aura off (Unit::RemoveNoStackAurasDueToAuraHolder)
+         * 555), so the overflow landing on him takes his Retribution Aura off (UnitAuras::RemoveNoStackAurasDueToAuraHolder)
          * before it reaches the friend; the other way round the same pair would take the friend's own overflow off.
          * Every other pair of the five auras and their overflows stands.
          */

@@ -68,7 +68,7 @@ namespace Harness
          * is staged, a second harness player, a human priest taken to level 85 with that level's stats, kFriendSide
          * yards to his side: the friend, who makes every click. The friend is never in combat at a click (the handler
          * refuses a player in combat outside a dungeon, which no step relies on): the Camel's hits on him are the proc
-         * call a melee hit makes on its victim (Unit::ProcDamageAndSpell with the hit's flags, its kind and its
+         * call a melee hit makes on its victim (UnitAuras::ProcDamageAndSpell with the hit's flags, its kind and its
          * damage), which puts nobody in combat, and should he be in combat anyway it is taken off him by call
          * (Unit::CombatStop) before the click, which the line counts. His health is set to half its maximum before
          * each click, so that every tick heals. His Holy spell crit is set to -100 percent by call before the second click, so that the
@@ -616,7 +616,7 @@ namespace Harness
             }
 
             /// The Camel's hit on the friend of `percent` percent of his maximum health, the proc call a melee hit makes
-            /// on its victim (Unit::ProcDamageAndSpell with the hit's flags, a normal hit and the damage); answers the
+            /// on its victim (UnitAuras::ProcDamageAndSpell with the hit's flags, a normal hit and the damage); answers the
             /// damage.
             int64 Hit(Player* ally, Creature* camel, uint32 percent)
             {

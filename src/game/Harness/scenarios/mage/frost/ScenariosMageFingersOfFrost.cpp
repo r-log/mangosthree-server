@@ -91,7 +91,7 @@ namespace Harness
      * Cone of Cold 2, then Fingers of Frost 3, Ice Shards 2, Brain Freeze 3 and Enduring Winter 3; Glyph of Ice Block),
      * with Fingers of Frost's refusals. Steps: twenty Frostbolts (116); five Fire Blasts (2136), the cooldown taken off
      * before each; a wait at whose act the scenario makes kCalls hit procs on him by call, the event Fingers of Frost's
-     * row takes, as a hit that lands makes one (Unit::ProcDamageAndSpell with the harmful-spell flag and
+     * row takes, as a hit that lands makes one (UnitAuras::ProcDamageAndSpell with the harmful-spell flag and
      * PROC_EX_NORMAL_HIT), each with Fingers of Frost (44544) taken off him first, for Blizzard's Chilled (12484),
      * Frost Armor's Chilled (7321), Frostfire Bolt (44614), and Frostfire Bolt again with Glyph of Frostfire (61205)
      * cast on him, triggered, as a staged glyph is; then Frost Nova (122) and Ice Block (45438), whose glyph is to take
@@ -685,7 +685,7 @@ namespace Harness
      * inside Cone of Cold's twelve yards and outside Blizzard's eight around Camel 1 (ExtraTargets). A cast step is
      * read kCastReadMs after it acts and the next step comes kCastEveryMs after it. Steps:
      *  1. a wait at whose act the scenario makes kCalls procs of Frostbolt on him by call, as Spell::cast makes one at
-     *     a launch (Unit::ProcDamageAndSpell at Camel 1 with the harmful-spell flag and PROC_EX_CAST_END), each with
+     *     a launch (UnitAuras::ProcDamageAndSpell at Camel 1 with the harmful-spell flag and PROC_EX_CAST_END), each with
      *     Fingers of Frost's charge (44544) taken off him first, and keeps the calls that left him holding it;
      *  2. the same with PROC_EX_NORMAL_HIT, the hit kind of a hit that lands;
      *  3. Frostbolt at Camel 1, 44544 taken off him at its act; its read, after the bolt's launch and before it lands,
@@ -977,7 +977,7 @@ namespace Harness
      * teaches the Frost tree's spells; Ice Lance learned), Precision on him before each cast and the crit aura at
      * -100, as every Frost proof scenario. Steps:
      *  1. a wait, at whose act he casts 44544 at himself, triggered (994's way), and the Camel is made immune to frost
-     *     (Unit::ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true));
+     *     (UnitAuras::ApplySpellImmune(0, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_FROST, true));
      *  2. Ice Lance at the Camel, which the immunity turns away (the step is flagged `refusal`: no hit is logged);
      *  3. a wait, at whose act the immunity is taken off and 44544 is cast at himself again;
      *  4. Ice Lance at the Camel, flagged `refusal`; at its act, right after the base's cast, the Camel is killed by

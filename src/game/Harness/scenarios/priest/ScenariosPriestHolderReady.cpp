@@ -39,7 +39,7 @@
 /**
  * @file ScenariosPriestHolderReady.cpp
  * @brief The engine's aura holder ready state, order 1233: a holder starts unready, and every way a holder reaches a
- * unit but a spell's hit marks it ready as it lands, so the proc loop (Unit::ProcDamageAndSpellFor) passes over the
+ * unit but a spell's hit marks it ready as it lands, so the proc loop (UnitAuras::ProcDamageAndSpellFor) passes over the
  * new holder of a spell during that spell's own hit and over no other.
  */
 
@@ -66,12 +66,12 @@ namespace Harness
          *     cast by him at the Camel through the engine's calls (Unit::CastSpell, triggered), with Precision
          *     (13843) put on him first so that no cast misses; the real holder of his 122 on the Camel is looked up
          *     after each hit and counted when it stands. Frost Nova's flags 0xA22A8 include PROC_FLAG_ON_TAKE_PERIODIC,
-         *     so the own-spell rule of Unit::IsTriggeredAtSpellProcEvent does not cover its root, which rolls the
-         *     hit's own damage against 25 x the Camel's level - 150 (Unit::HandleRemoveByDamageProc): only the holder's
+         *     so the own-spell rule of UnitAuras::IsTriggeredAtSpellProcEvent does not cover its root, which rolls the
+         *     hit's own damage against 25 x the Camel's level - 150 (UnitAuras::HandleRemoveByDamageProc): only the holder's
          *     state keeps it out of its own hit's procs;
          *  2. Focused Will's second rank (45243) put on him as the GM aura command puts it (PutAura), his health set
          *     to its maximum and his Focused Will (45242) taken off him, then the Camel's normal melee hit of 1 more
-         *     than 45234's percent (10) of his maximum health reaches his procs (Unit::ProcDamageAndSpell with the
+         *     than 45234's percent (10) of his maximum health reaches his procs (UnitAuras::ProcDamageAndSpell with the
          *     melee hit's flags, as 1214 does): the rank procs only when its holder is ready;
          *  3. Shadowform (15473) cast by him at himself, triggered: its shapeshift aura casts Mind Quickening (49868),
          *     whose raid area aura reaches the friend through AreaAura::Update, which adds a holder of it there;

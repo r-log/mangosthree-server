@@ -55,7 +55,7 @@ namespace Harness
          *     value (Unit::CalculateSpellDamage), Shadow Mastery's percent and the word are read;       the step lasts 1 s;
          *  2. at 1.3 s: B casts Dispel Magic at A, triggered, by call: his own cast, whose script casts the friendly
          *     dispel (97690, two harmful magic effects off, since B is a friend of A); the dispel path it makes
-         *     (Unit::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A, and the backlash
+         *     (UnitAuras::RemoveAuraHolderDueToSpellByDispel with B as the dispeller) takes the dot off A, and the backlash
          *     (31117) lands on B: a hit of school damage and a silence of 4 s, which B casts at himself for the
          *     warlock (the hit is the warlock's, and a unit's own cast at himself is not rolled against him, so it
          *     cannot miss); whether the client data keeps 31117 from critting (SPELL_ATTR_EX2_CANT_CRIT) is read from
@@ -376,7 +376,7 @@ namespace Harness
          * its own holder and takes the other off. The two ends tell the behaviours apart: a refusal reads `1/0` after the
          * Immolate (it would be 0/1 here), no exclusivity reads `1/1`. Both casts must have answered their own spell. The rule is
          * SPELL_UA_IMMOLATE (StackingTables.cpp:107-137), one per caster per target (SpellMgr.cpp:1013): the new holder
-         * removes the old one (UnitAura.cpp:993-1001); 1370 pins `uaImmolate=1`. The master reads the same: the line is the same
+         * removes the old one (UnitAuras.cpp); 1370 pins `uaImmolate=1`. The master reads the same: the line is the same
          * on both trees.
          */
         class WarlockUnstableAfflictionImmolate : public WarlockSpecProofScenario

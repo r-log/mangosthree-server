@@ -551,9 +551,6 @@ src/game/spells/TargetLimit.cpp vector
 src/game/spells/auras/SpellAuraTrailing.cpp vector
 src/game/spells/auras/SpellAuras.cpp utility
 src/game/spells/auras/SpellScriptQueries.cpp vector
-src/game/spells/auras/UnitAura.cpp algorithm
-src/game/spells/auras/UnitAura.cpp utility
-src/game/spells/auras/UnitAuraProcHandler.cpp list
 src/game/spells/classes/ClassScripts.cpp vector
 src/game/spells/classes/deathknight/DeathKnight.cpp vector
 src/game/spells/classes/mage/arcane/Images.cpp functional

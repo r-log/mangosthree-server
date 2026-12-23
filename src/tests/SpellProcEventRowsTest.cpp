@@ -32,8 +32,8 @@
 /// built by hand with the values the world database holds for it. The gate is the two checks a proc event meets
 /// before an aura's effect handles it: SpellMgr::IsSpellProcEventCanTriggeredBy (the proc flags, the school, the
 /// family and the kind of hit) and, for an effect whose row names a family mask, the proc spell's class mask against
-/// that mask (SpellEntry::IsFitToFamilyMask, as Unit::ProcDamageAndSpellFor tests it). The proc flags are the
-/// spell's own from Spell.dbc where the row holds none, as Unit::IsTriggeredAtSpellProcEvent reads them.
+/// that mask (SpellEntry::IsFitToFamilyMask, as UnitAuras::ProcDamageAndSpellFor tests it). The proc flags are the
+/// spell's own from Spell.dbc where the row holds none, as UnitAuras::IsTriggeredAtSpellProcEvent reads them.
 ///
 /// The proc spells are Spell.dbc rows with their 4.3.4 school and the class mask of their SpellClassOptions.dbc row,
 /// built as SpellHitResultTest.cpp builds a row and seeded as SpellModMgrTest.cpp seeds class options; they are not
@@ -382,7 +382,7 @@ namespace
 
     /// The proc spell's class mask against the row's family mask of each of the three effects; false when they
     /// disagree between effects. A row with no mask on any effect fits every spell: the proc handler reads an
-    /// effect's mask only when it is set (UnitAuraProcHandler.cpp), so the gate alone decides (Permafrost's row).
+    /// effect's mask only when it is set (UnitAuraProcs.cpp), so the gate alone decides (Permafrost's row).
     bool FitsMask(SpellProcEventEntry const& row, ProcSpell const& spell)
     {
         if (row.spellFamilyMask[0].Empty() && row.spellFamilyMask[1].Empty() && row.spellFamilyMask[2].Empty())

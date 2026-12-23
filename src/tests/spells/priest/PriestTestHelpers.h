@@ -67,7 +67,7 @@ namespace PriestTests
                 m_uint32Values = NULL;
             }
 
-            // Puts `holder` in the holder map under `spellId`, as Unit::AddSpellAuraHolder files it.
+            // Puts `holder` in the holder map under `spellId`, as UnitAuras::AddSpellAuraHolder files it.
             void HoldAura(uint32 spellId, SpellAuraHolder& holder)
             {
                 Auras().AddHolder(spellId, &holder);

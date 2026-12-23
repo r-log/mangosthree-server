@@ -847,7 +847,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue57934(DummyAur
 // points; without this gate the
 // handler would fire twice per hit and a 200%-clamped
 // roll would proc 100% of the time. No CanProcFrom
-// bypass needed in Unit::ProcDamageAndSpellFor because
+// bypass needed in UnitAuras::ProcDamageAndSpellFor because
 // auto-attack procs pass procSpell=NULL and skip the
 // bypass site entirely.
 }

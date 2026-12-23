@@ -236,10 +236,10 @@ TEST(WarlockHauntUa_TheEngineNoLongerNamesHauntsIconOrTheBacklashsSpell)
 {
     // The three legacy cases the two files replace are gone: Haunt's store before the hit (SpellHit.cpp), its dummy case
     // (SpellAuraDummy.cpp, which named its icon, 3172, and the heal) and the Unstable Affliction dispel case
-    // (UnitAura.cpp, which cast the backlash, 31117, at the dispeller with 9 times the wrong effect's value).
+    // (UnitAuras.cpp, which cast the backlash, 31117, at the dispeller with 9 times the wrong effect's value).
     std::string const hit = GameFile("spells/pipeline", "SpellHit.cpp");
     std::string const dummy = GameFile("spells/auras", "SpellAuraDummy.cpp");
-    std::string const aura = GameFile("spells/auras", "UnitAura.cpp");
+    std::string const aura = GameFile("entities/unit", "UnitAuras.cpp");
     REQUIRE(!hit.empty());
     REQUIRE(!dummy.empty());
     REQUIRE(!aura.empty());

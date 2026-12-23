@@ -683,7 +683,7 @@ namespace Harness
     /**
      * S931 `spell-aura-apply-reapply-remove`: a spawned, silenced Mountain Cougar (2961) ten yards
      * in front of a human priest casts Web (745, the harness's root) at him, casts it again while
-     * the first holds, and the aura is then taken off by call (Unit::RemoveAurasDueToSpell). Then
+     * the first holds, and the aura is then taken off by call (UnitAuras::RemoveAurasDueToSpell). Then
      * the cougar raises the priest family's creature stances on itself -- Defensive Stance 41101
      * and Defensive Stance 53790, each applied, applied again and taken off -- which is how the
      * scenario reaches Aura::HandleAuraDummy's warrior labels (SpellAuraDummy.cpp:402 and :421 at
@@ -1365,14 +1365,14 @@ namespace Harness
      * (SpellTargetList.cpp:514-515).
      *
      *  - Earth Shield (66063, the generic NPC one): a DUMMY aura, 6 charges, proc mask 0x222a8, no
-     *    spell_proc_event row. Its proc runs Unit::HandleDummyAuraProc's generic label 66063
-     *    (UnitAuraProcHandler.cpp:1180), `triggered_spell_id = 66064; break;`, and the handler's
+     *    spell_proc_event row. Its proc runs UnitAuras::HandleDummyAuraProc's generic label 66063
+     *    (UnitAuraProcs.cpp), `triggered_spell_id = 66064; break;`, and the handler's
      *    tail casts 66064 (a HEAL at A=1: the priest heals himself). Two hits, two procs.
      *  - Lightning Shield rank 1 (324): a PROC_TRIGGER_SPELL aura, 3 charges, proc mask 0x222a8,
-     *    spell_proc_event cooldown 3 s. Its proc runs Unit::HandleProcTriggerSpellAuraProc's shaman
-     *    label 324 (UnitAuraProcHandler.cpp:4286, under the class-mask test 0x400), `trigger_spell_id
+     *    spell_proc_event cooldown 3 s. Its proc runs UnitAuras::HandleProcTriggerSpellAuraProc's shaman
+     *    label 324 (UnitAuraProcs.cpp, under the class-mask test 0x400), `trigger_spell_id
      *    = 26364`, and the tail casts 26364 (SCHOOL_DAMAGE at A=6) at the cougar and stores the proc
-     *    cooldown under 26364's key (UnitAuraProcHandler.cpp:4648-4651), in the proc cooldown store
+     *    cooldown under 26364's key (UnitAuraProcs.cpp), in the proc cooldown store
      *    (milliseconds of the world timer, 3 s): a hit inside it gives no 26364 and spends no charge, and before the
      *    next hit the scenario clears it by call
      *    (Player::RemoveSpellCooldown(26364, true)) -- the rule: no proc re-attempted while a
@@ -2640,7 +2640,7 @@ namespace Harness
      * Every caster faces its target from the start, so no cast turns anybody (a turn is an
      * SMSG_MONSTER_MOVE, recorded by its size alone). The pet's passive holders 35695, 35697 and
      * 91702 carry proc flags with a proc chance of 0: roll_chance_f(0) never passes
-     * (UnitAuraProcHandler.cpp:519-540), so the scenario counts only holders with a chance
+     * (UnitAuraProcs.cpp), so the scenario counts only holders with a chance
      * (LiveProcHolders) and names the others in the record.
      *
      * Pins: the stored keys of both of Creature's maps for the pet and the charmed creature, the

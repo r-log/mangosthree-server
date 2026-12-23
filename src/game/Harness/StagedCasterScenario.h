@@ -83,7 +83,7 @@ namespace Harness
      *    a killing cast (KillingCast) is a cast whose hit kills the Camel, its health set below the hit by an earlier
      *    step, and the achievement plan counts that kill as it counts a kill step's;
      *  - a removal: the holder of the step's spell taken off the Camel, by dispel
-     *    (Unit::RemoveAuraHolderDueToSpellByDispel, one stack) or by the plain call (Unit::RemoveAurasDueToSpell),
+     *    (UnitAuras::RemoveAuraHolderDueToSpellByDispel, one stack) or by the plain call (UnitAuras::RemoveAurasDueToSpell),
      *    read kSwingReadMs after;
      *  - a Camel health step (TargetHealth): the Camel's health set by call to the step's percent of its maximum, read
      *    kSwingReadMs after;
@@ -209,7 +209,7 @@ namespace Harness
         static Step TargetHealth(uint32 pct, uint32 everyMs);
         /// Nothing done; the step's reads mark a moment, `everyMs` before the next step.
         static Step Wait(uint32 everyMs);
-        /// The holder of `spell` on the mage cancelled through Unit::RemoveAurasDueToSpellByCancel.
+        /// The holder of `spell` on the mage cancelled through UnitAuras::RemoveAurasDueToSpellByCancel.
         static Step SelfRemoval(uint32 spell, uint32 everyMs);
         /// The mage's kill of the Camel: he deals it its health as plain damage.
         static Step Kill(uint32 everyMs);
@@ -237,7 +237,7 @@ namespace Harness
             /// The Camel's for a cast and a kill, the mage's for a swing, a blow and a health step: before the step,
             /// and at its read, or for a blow right after it.
             uint32 healthBefore = 0, healthAfter = 0;
-            bool targetFrozen = false;                  ///< Unit::IsFrozen on the Camel when the step ran
+            bool targetFrozen = false;                  ///< UnitAuras::IsFrozen on the Camel when the step ran
             std::string watchedBefore;                  ///< HolderOf the watched spell when the step ran
             std::string holder;                         ///< HolderOf the scenario's watched spell, at the read
             int32 watchedAmount = 0;                    ///< the watched holder's effect 0 amount at the read; 0 for none

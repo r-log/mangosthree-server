@@ -106,7 +106,7 @@ namespace Harness
      *  17. a Frostfire Bolt the buff makes instant, cast with Precision taken off him, which misses; the Camel's aura
      *      is taken off at its read;
      *  18. a wait at whose act the scenario makes kCalls cast-end procs on him by call, as Spell::cast makes one at a
-     *      launch (Unit::ProcDamageAndSpell with the harmful-spell flag and PROC_EX_CAST_END), each with the buff taken
+     *      launch (UnitAuras::ProcDamageAndSpell with the harmful-spell flag and PROC_EX_CAST_END), each with the buff taken
      *      off him first, for Frostbolt and for Frost Armor's Chilled (7321).
      *
      * `brainFreeze`: `instant=<steps 10, 13 and 17: 1 when the cast's SPELL_GO came in the step's first window and no

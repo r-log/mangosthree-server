@@ -580,8 +580,8 @@ namespace Harness
          * when the barrier's field reads 34 (#953: retail's UnitFlags2 for the dome), the Camel held the ward before,
          * and the ward and Divine Guardian are both held right after the put and at step 3 (put=1/1,settled=1/1).
          * The code says otherwise: the two spells share SpellIconID 3837 and no pair rule names them, so the generic
-         * equal-icon rule (`SpellMgr.cpp:2722`, IsNoStackSpellDueToSpell, then Unit::RemoveNoStackAurasDueToAuraHolder,
-         * `UnitAura.cpp:1065`) makes the later holder remove the earlier: put=0/1, then the barrier's next 100 ms cast
+         * equal-icon rule (`SpellMgr.cpp:2722`, IsNoStackSpellDueToSpell, then UnitAuras::RemoveNoStackAurasDueToAuraHolder,
+         * `UnitAuras.cpp`) makes the later holder remove the earlier: put=0/1, then the barrier's next 100 ms cast
          * of 81782 removes Divine Guardian: settled=1/0; and the dome's template carries unit_flags2 0 of the
          * database. Two parts, judged apart:
          *  - (a) the dome's field: the OK line stays 34, retail's per #953 (0x2 plus 0x20, "appears instantly"). It

@@ -49,7 +49,7 @@ namespace Priest
 
     /// The ticks a periodic aura with `remainingMs` left deals at one tick every `periodMs`: the time left over the
     /// period, rounded up. A plague made at the hit has a whole number of periods left, and one that replaced another
-    /// has the time to the old one's next tick as well (UnitAura.cpp CarryPeriodicTimers), which makes a tick of its own
+    /// has the time to the old one's next tick as well (UnitAuras.cpp CarryPeriodicTimers), which makes a tick of its own
     /// at that time; the engine counts the same (Spells::TickCount). 0 when either is not above 0 (an aura that does not
     /// run out has no time to count).
     int32 DevouringPlagueTicks(int32 remainingMs, int32 periodMs);
