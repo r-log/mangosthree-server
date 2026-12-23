@@ -44,9 +44,8 @@
 #include "economy/AuctionEnums.h"
 #include "data/world/ItemPrototype.h"
 #include "social/LfgJoinResult.h"
-#include "SessionMailbox.h"
 #include "SessionProtocolPolicy.h"
-#include "IWorldGateway.h"
+#include "SessionId.h"
 #include "TimeBase.h"
 #include "Authority.h"
 #include "entities/player/PlayerSession.h"
@@ -54,10 +53,8 @@
 #include <atomic>
 #include <chrono>
 #include <memory>
-#include <mutex>
 #include <optional>
 
-struct ItemPrototype;
 struct AuctionEntry;
 struct AuctionHouseEntry;
 struct DeclinedName;
@@ -82,6 +79,7 @@ class SqlQueryHolder;
 class LoginQueryHolder;
 class GMTicket;
 class MovementInfo;
+class SessionMailbox;
 class WorldSession;
 
 namespace proto { class SessionLinks; }

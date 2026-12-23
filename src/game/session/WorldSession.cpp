@@ -63,6 +63,7 @@
 #include "wire/MovementFamilies.h"
 #include "wire/MovementSequences.h"
 #include "WorldSession.h"
+#include "session/SessionMailbox.h"
 #include "entities/player/Player.h"
 #include "session/packets/entities/UpdateObjectPacket.h"
 #include "data/world/ObjectMgr.h"
