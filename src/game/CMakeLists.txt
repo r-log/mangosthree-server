@@ -519,7 +519,7 @@ set(GAME_SCRIPTS_SOURCES ${SRC_GRP_CHAT_COMMANDS} ${SRC_GRP_DBSCRIPTS} PARENT_SC
 
 configure_file(AuctionHouseBot/ahbot.conf.dist.in ${CMAKE_CURRENT_BINARY_DIR}/AuctionHouseBot/ahbot.conf.dist)
 
-# Each folder Harness/scenarios/<folder>/ (a class's scenarios, or shared/) builds as its own static library,
+# Each folder Harness/scenarios/<folder>/ (a class's scenarios, shared/ or engine/) builds as its own static library,
 # harness_<folder>, from the .cpp files under it at any depth: one archive holding all of them passes MSVC's 4 GB limit
 # on a static library (LNK1248) in a Release build with /Z7 (MSVC_DEBUG_IN_OBJECTS: the debug info lies in each object).
 # A new folder needs no line here. The registration list above (HarnessScenarioFiles.inc) still names every

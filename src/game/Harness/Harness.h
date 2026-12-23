@@ -195,7 +195,7 @@ namespace Harness
         void (*registerScenarios)(Runner& r);       ///< Register<topic>Scenarios
     };
 
-    /// Every Harness/Scenarios<Topic>.cpp, by file name, as src/game/CMakeLists.txt found them at configure time. The
+    /// Every Scenarios<Topic>.cpp under Harness/, by file name, as src/game/CMakeLists.txt found them at configure time. The
     /// runner registers each file's scenarios from this list, so a new scenario file needs no line in any other file.
     std::vector<ScenarioFile> const& ScenarioFiles();
 }
