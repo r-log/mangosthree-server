@@ -125,7 +125,6 @@ struct AreaTrigger;
 #include <memory>
 #include <optional>
 #include "maps/Cell.h"
-#include "spells/SpellCooldownMgr.h"
 
 // Decoupling D3: named by pointer or reference only. The .cpp files that use them include them.
 class SqlQueryHolder;
@@ -2141,8 +2140,6 @@ class Player : public Unit
         // the manager directly.
         SpellCooldownMgr& GetSpellCooldownMgr() { return *m_spellCooldownMgr; }
         SpellCooldownMgr const& GetSpellCooldownMgr() const { return *m_spellCooldownMgr; }
-        static uint32 const infinityCooldownDelay = SpellCooldownMgr::infinityCooldownDelay; // used for set "infinity cooldowns" for spells and check
-        static uint32 const infinityCooldownDelayCheck = SpellCooldownMgr::infinityCooldownDelayCheck;
 
         /// Where the cooldown event, the clear of every cooldown and a cut go: the session's callbacks,
         /// installed once by InstallPlayerPacketSinks where the player is created.

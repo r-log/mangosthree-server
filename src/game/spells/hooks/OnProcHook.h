@@ -29,10 +29,15 @@
 #include "entities/Unit.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
-#include "spells/SpellCooldownMgr.h"
+#include <functional>
 
 class Aura;
 class Item;
+class SpellCooldownMgr;
+struct CooldownModifiedFact;
+
+/// The same type as in SpellCooldownMgr.h: a script that reads no cooldown does not include that header.
+typedef std::function<void(CooldownModifiedFact const& fact)> CooldownModifiedSink;
 
 /**
  * @file OnProcHook.h
