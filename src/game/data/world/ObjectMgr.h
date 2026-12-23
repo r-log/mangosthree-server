@@ -28,6 +28,7 @@
 
 #include <unordered_map>
 #include <functional>
+#include <memory>
 #include <utility>
 #include "Utilities/Errors.h"
 #include "Platform/Define.h"
@@ -48,56 +49,53 @@
 #include "Database/DatabaseEnv.h"
 #include "Utilities/ObjectGuid.h"
 #include "Policies/Singleton.h"
-#include "data/AreaTriggerStore.h"
-#include "data/CellObjectGuidStore.h"
-#include "data/CellObjectGuids.h"
-#include "data/CreatureClassLevelStatsStore.h"
-#include "data/CreatureAddonStore.h"
-#include "data/CreatureEquipmentStore.h"
-#include "data/CreatureModelInfoStore.h"
-#include "data/CreatureModelRaceStore.h"
 #include "data/CreatureSpawnStore.h"
 #include "data/DungeonEncounterStore.h"
 #include "data/DungeonFinderStore.h"
-#include "data/ExplorationBaseXpStore.h"
-#include "data/FishingBaseSkillStore.h"
 #include "data/GameObjectSpawnStore.h"
-#include "data/GameObjectTemplateStore.h"
 #include "data/GameTeleStore.h"
 #include "data/GossipMenuStore.h"
-#include "data/GraveyardStore.h"
 #include "data/HotfixStore.h"
-#include "data/InstanceTemplateStore.h"
-#include "data/ItemConvertStore.h"
 #include "data/ItemRequiredTargetStore.h"
-#include "data/KeyedRecordStore.h"
-#include "data/LfgDungeonEntranceStore.h"
-#include "data/MailLevelRewardStore.h"
-#include "data/MangosStringStore.h"
-#include "data/NpcTextStore.h"
-#include "data/PlayerCreateInfo.h"
-#include "data/PageTextStore.h"
-#include "data/PetLevelInfoStore.h"
-#include "data/PetNameStore.h"
-#include "data/PlayerCreateInfoStore.h"
-#include "data/PointOfInterestStore.h"
+#include "data/QuestPOIStore.h"
 #include "data/QuestRelationStore.h"
 #include "data/QuestStore.h"
-#include "data/QuestPOIStore.h"
-#include "data/ReputationRecords.h"
-#include "data/ReputationStore.h"
-#include "data/ReservedNameStore.h"
-#include "data/ServerSpellStore.h"
 #include "data/SpellClickStore.h"
+#include "data/CreatureModelInfoStore.h"
+#include "data/KeyedRecordStore.h"
 #include "data/TextPool.h"
-#include "data/TrainerSpellStore.h"
 #include "data/VehicleAccessoryStore.h"
-#include "data/VendorItemStore.h"
 
 #include <string>
 #include <map>
 #include <limits>
 
+class AreaTriggerStore;
+class CellObjectGuidStore;
+class CreatureAddonStore;
+class CreatureClassLevelStatsStore;
+class CreatureEquipmentStore;
+class CreatureModelRaceStore;
+class ExplorationBaseXpStore;
+class FishingBaseSkillStore;
+class GameObjectTemplateStore;
+class GraveyardStore;
+class InstanceTemplateStore;
+class ItemConvertStore;
+class LfgDungeonEntranceStore;
+class MailLevelRewardStore;
+class MangosStringStore;
+class NpcTextStore;
+class PageTextStore;
+class PetLevelInfoStore;
+class PetNameStore;
+class PlayerCreateInfoStore;
+class PointOfInterestStore;
+class ReputationStore;
+class ReservedNameStore;
+class ServerSpellStore;
+class TrainerSpellStore;
+class VendorItemStore;
 struct GameEventCreatureData;
 class Group;
 class ArenaTeam;
@@ -113,6 +111,27 @@ enum class TableReadStatus;
 struct SpellTemplateRow;
 struct ItemTemplateRow;
 struct ItemSparseRow;
+struct CellObjectGuids;
+struct PlayerInfo;
+struct PlayerLevelInfo;
+struct RepRewardRate;
+struct RepSpilloverTemplate;
+struct ReputationOnKillEntry;
+struct AreaTrigger;
+struct CreatureDataAddon;
+struct EquipmentInfo;
+struct GameObjectInfo;
+struct GraveYardData;
+struct InstanceTemplate;
+struct LfgDungeonEntrance;
+struct MailLevelReward;
+struct MangosStringLocale;
+struct PageText;
+struct PetLevelInfo;
+struct PointOfInterest;
+struct SkillLineEntry;
+struct WorldSafeLocsEntry;
+class ServerSpell;
 
 // mangos string ranges
 #define MIN_MANGOS_STRING_ID           1                    // 'mangos_string'
@@ -353,9 +372,7 @@ class ObjectMgr
 
         typedef QuestStore::QuestMap QuestMap;
 
-        typedef AreaTriggerStore::AreaTriggerMap AreaTriggerMap;
-
-        typedef CellObjectGuidStore::ActiveCreatureGuidsOnMap ActiveCreatureGuidsOnMap;
+        typedef std::multimap<uint32 /*mapId*/, uint32 /*guid*/> ActiveCreatureGuidsOnMap;
 
         void LoadGameobjectInfo();
         void AddGameobjectInfo(GameObjectInfo* goinfo);
@@ -367,23 +384,7 @@ class ObjectMgr
 
         void GetPlayerClassLevelInfo(uint32 class_, uint32 level, uint32& baseHP, uint32& baseMana) const;
 
-        PlayerInfo const* GetPlayerInfo(uint32 race, uint32 class_) const
-        {
-            if (race   >= MAX_RACES)
-            {
-                return NULL;
-            }
-            if (class_ >= MAX_CLASSES)
-            {
-                return NULL;
-            }
-            PlayerInfo const* info = &m_playerInfos.Get(race, class_);
-            if (info->displayId_m == 0 || info->displayId_f == 0)
-            {
-                return NULL;
-            }
-            return info;
-        }
+        PlayerInfo const* GetPlayerInfo(uint32 race, uint32 class_) const;
         void GetPlayerLevelInfo(uint32 race, uint32 class_, uint32 level, PlayerLevelInfo* info) const;
 
         ObjectGuid GetPlayerGuidByName(std::string name) const;
@@ -396,28 +397,13 @@ class ObjectMgr
         void GetTaxiPath(uint32 source, uint32 destination, uint32& path, uint32& cost);
         uint32 GetTaxiMountDisplayId(uint32 id, Team team, bool allowed_alt_team = false);
 
-        Quest const* GetQuestTemplate(uint32 quest_id) const
-        {
-            return m_quests.Find(quest_id);
-        }
-        QuestMap const& GetQuestTemplates() const
-        {
-            return m_quests.All();
-        }
+        Quest const* GetQuestTemplate(uint32 quest_id) const;
+        QuestMap const& GetQuestTemplates() const;
 
-        uint32 GetQuestForAreaTrigger(uint32 Trigger_ID) const
-        {
-            return m_areaTriggers.QuestFor(Trigger_ID);
-        }
-        bool IsTavernAreaTrigger(uint32 Trigger_ID) const
-        {
-            return m_areaTriggers.IsTavern(Trigger_ID);
-        }
+        uint32 GetQuestForAreaTrigger(uint32 Trigger_ID) const;
+        bool IsTavernAreaTrigger(uint32 Trigger_ID) const;
 
-        bool IsGameObjectForQuests(uint32 entry) const
-        {
-            return m_questRelations.IsGameObjectForQuests(entry);
-        }
+        bool IsGameObjectForQuests(uint32 entry) const;
 
         GossipText const* GetGossipText(uint32 Text_ID) const;
 
@@ -427,28 +413,16 @@ class ObjectMgr
         void LoadGraveyardZones();
         GraveYardData const* FindGraveYardData(uint32 id, uint32 zone) const;
 
-        AreaTrigger const* GetAreaTrigger(uint32 trigger) const
-        {
-            return m_areaTriggers.FindTeleport(trigger);
-        }
+        AreaTrigger const* GetAreaTrigger(uint32 trigger) const;
 
         AreaTrigger const* GetGoBackTrigger(uint32 Map) const;
         AreaTrigger const* GetMapEntranceTrigger(uint32 Map) const;
 
-        RepRewardRate const* GetRepRewardRate(uint32 factionId) const
-        {
-            return m_reputation.RewardRate(factionId);
-        }
+        RepRewardRate const* GetRepRewardRate(uint32 factionId) const;
 
-        ReputationOnKillEntry const* GetReputationOnKillEntry(uint32 id) const
-        {
-            return m_reputation.OnKill(id);
-        }
+        ReputationOnKillEntry const* GetReputationOnKillEntry(uint32 id) const;
 
-        RepSpilloverTemplate const* GetRepSpilloverTemplate(uint32 factionId) const
-        {
-            return m_reputation.Spillover(factionId);
-        }
+        RepSpilloverTemplate const* GetRepSpilloverTemplate(uint32 factionId) const;
 
         /// The condition `id`, or NULL when there is none or the load erased it.
         PlayerCondition const* GetCondition(uint32 id) const
@@ -456,38 +430,20 @@ class ObjectMgr
             return m_conditions.Find(id);
         }
 
-        PointOfInterest const* GetPointOfInterest(uint32 id) const
-        {
-            return m_pointsOfInterest.Find(id);
-        }
+        PointOfInterest const* GetPointOfInterest(uint32 id) const;
 
-        PageText const* GetPageText(uint32 id) const
-        {
-            return m_pageTexts.Find(id);
-        }
+        PageText const* GetPageText(uint32 id) const;
 
         /// The passengers boarded onto `vehicleEntry`, in the order they were loaded.
-        VehicleAccessoryStore::Bounds GetVehicleAccessories(uint32 vehicleEntry) const
-        {
-            return m_vehicleAccessories.GetBounds(vehicleEntry);
-        }
+        VehicleAccessoryStore::Bounds GetVehicleAccessories(uint32 vehicleEntry) const;
 
-        QuestPOIVector const* GetQuestPOIVector(uint32 questId) const
-        {
-            return m_questPoi.Find(questId);
-        }
+        QuestPOIVector const* GetQuestPOIVector(uint32 questId) const;
 
-        DungeonFinderRequirements const* GetDungeonFinderRequirements(uint32 mapId, uint32 difficulty) const
-        {
-            return m_dungeonFinder.FindRequirements(mapId, difficulty);
-        }
+        DungeonFinderRequirements const* GetDungeonFinderRequirements(uint32 mapId, uint32 difficulty) const;
 
-        DungeonFinderRewards const* GetDungeonFinderRewards(uint32 level) const
-        {
-            return m_dungeonFinder.FindRewards(level);
-        }
+        DungeonFinderRewards const* GetDungeonFinderRewards(uint32 level) const;
 
-        DungeonFinderItemsMap const& GetDungeonFinderItemsMap() const { return m_dungeonFinder.Items(); }
+        DungeonFinderItemsMap const& GetDungeonFinderItemsMap() const;
 
         typedef ::LfgDungeonEntrance LfgDungeonEntrance;
 
@@ -508,13 +464,10 @@ class ObjectMgr
         /// The game object templates, walked in ascending entry order.
         GameObjectTemplateStore const& GetGameObjectTemplates() const
         {
-            return m_gameObjectTemplates;
+            return *m_gameObjectTemplates;
         }
 
-        LfgDungeonEntrance const* GetLfgDungeonEntrance(uint32 dungeonId) const
-        {
-            return m_lfgDungeonEntrances.Find(dungeonId);
-        }
+        LfgDungeonEntrance const* GetLfgDungeonEntrance(uint32 dungeonId) const;
 
         // Static wrappers for various accessors
         static GameObjectInfo const* GetGameObjectInfo(uint32 id);                  ///< Lookup in the game object template store
@@ -633,20 +586,14 @@ class ObjectMgr
         void LoadVehicleAccessory();
 
         std::string GeneratePetName(uint32 entry);
-        uint32 GetBaseXP(uint32 level) const
-        {
-            return m_explorationBaseXp.Get(level);
-        }
+        uint32 GetBaseXP(uint32 level) const;
         uint32 GetXPForLevel(uint32 level) const;
         uint32 GetXPForPetLevel(uint32 level) const
         {
             return GetXPForLevel(level) / 20;
         }
 
-        int32 GetFishingBaseSkillLevel(uint32 entry) const
-        {
-            return m_fishingBaseSkill.Get(entry);
-        }
+        int32 GetFishingBaseSkillLevel(uint32 entry) const;
 
 
         void SetHighestGuids();
@@ -714,15 +661,9 @@ class ObjectMgr
             return m_PetNumbers.Generate();
         }
 
-        MailLevelReward const* GetMailLevelReward(uint32 level, uint32 raceMask)
-        {
-            return m_mailLevelRewards.Find(level, raceMask);
-        }
+        MailLevelReward const* GetMailLevelReward(uint32 level, uint32 raceMask);
 
-        CreatureDataPair const* GetCreatureDataPair(uint32 guid) const
-        {
-            return m_creatureSpawns.Find(guid);
-        }
+        CreatureDataPair const* GetCreatureDataPair(uint32 guid) const;
 
         CreatureData const* GetCreatureData(uint32 guid) const
         {
@@ -730,26 +671,20 @@ class ObjectMgr
             return dataPair ? &dataPair->second : NULL;
         }
 
-        CreatureData& NewOrExistCreatureData(uint32 guid)
-        {
-            return m_creatureSpawns.FindOrAdd(guid);
-        }
+        CreatureData& NewOrExistCreatureData(uint32 guid);
         void DeleteCreatureData(uint32 guid);
 
         template<typename Worker>
         void DoCreatureData(Worker& worker) const
         {
-            for (CreatureDataMap::const_iterator itr = m_creatureSpawns.All().begin(); itr != m_creatureSpawns.All().end(); ++itr)
+            for (CreatureDataMap::const_iterator itr = m_creatureSpawns->All().begin(); itr != m_creatureSpawns->All().end(); ++itr)
                 if (worker(*itr))
                 {
                     break;
                 }
         }
 
-        ActiveCreatureGuidsOnMap const* GetActiveCreatureGuids() const
-        {
-            return &m_cellObjectGuids.ActiveCreatures();
-        }
+        ActiveCreatureGuidsOnMap const* GetActiveCreatureGuids() const;
 
         CreatureLocale const* GetCreatureLocale(uint32 entry) const
         {
@@ -801,10 +736,7 @@ class ObjectMgr
             return m_pointOfInterestLocales.Find(poi_id);
         }
 
-        GameObjectDataPair const* GetGODataPair(uint32 guid) const
-        {
-            return m_gameObjectSpawns.Find(guid);
-        }
+        GameObjectDataPair const* GetGODataPair(uint32 guid) const;
 
         GameObjectData const* GetGOData(uint32 guid) const
         {
@@ -812,30 +744,21 @@ class ObjectMgr
             return dataPair ? &dataPair->second : NULL;
         }
 
-        GameObjectData& NewGOData(uint32 guid)
-        {
-            return m_gameObjectSpawns.FindOrAdd(guid);
-        }
+        GameObjectData& NewGOData(uint32 guid);
         void DeleteGOData(uint32 guid);
 
         template<typename Worker>
         void DoGOData(Worker& worker) const
         {
-            for (GameObjectDataMap::const_iterator itr = m_gameObjectSpawns.All().begin(); itr != m_gameObjectSpawns.All().end(); ++itr)
+            for (GameObjectDataMap::const_iterator itr = m_gameObjectSpawns->All().begin(); itr != m_gameObjectSpawns->All().end(); ++itr)
                 if (worker(*itr))                           // arg = GameObjectDataPair
                 {
                     break;
                 }
         }
 
-        MangosStringLocale const* GetMangosStringLocale(int32 entry) const
-        {
-            return m_mangosStrings.Find(entry);
-        }
-        uint32 GetLoadedStringsCount(int32 minEntry) const
-        {
-            return m_mangosStrings.LoadedCount(minEntry);
-        }
+        MangosStringLocale const* GetMangosStringLocale(int32 entry) const;
+        uint32 GetLoadedStringsCount(int32 minEntry) const;
 
         const char* GetMangosString(int32 entry, int locale_idx) const;
         const char* GetMangosStringForDBCLocale(int32 entry) const { return GetMangosString(entry, DBCLocaleIndex); }
@@ -843,17 +766,11 @@ class ObjectMgr
         void SetDBCLocaleIndex(uint32 lang) { DBCLocaleIndex = GetIndexForLocale(LocaleConstant(lang)); }
 
         // global grid objects state (static DB spawns, global spawn mods from gameevent system)
-        CellObjectGuids const& GetCellObjectGuids(uint32 mapid, uint8 spawnMode, uint32 cell_id)
-        {
-            return m_cellObjectGuids.FindOrAddCell(mapid, spawnMode, cell_id);
-        }
+        CellObjectGuids const& GetCellObjectGuids(uint32 mapid, uint8 spawnMode, uint32 cell_id);
 
         // The spawns filed under one cell of a map and spawn mode, or NULL when the cell has none;
         // unlike GetCellObjectGuids() it never adds an empty cell, so a scan of many cells changes nothing.
-        CellObjectGuids const* GetCellObjectGuidsReadOnly(uint32 mapid, uint8 spawnMode, uint32 cell_id) const
-        {
-            return m_cellObjectGuids.FindCell(mapid, spawnMode, cell_id);
-        }
+        CellObjectGuids const* GetCellObjectGuidsReadOnly(uint32 mapid, uint8 spawnMode, uint32 cell_id) const;
 
         // modifiers for global grid objects state (static DB spawns, global spawn mods from gameevent system)
         // Don't must be used for modify instance specific spawn state modifications
@@ -882,38 +799,20 @@ class ObjectMgr
 
         void GetConditions(uint32 conditionId, std::vector<PlayerCondition const*>& out) const;
 
-        GameTele const* GetGameTele(uint32 id) const
-        {
-            return m_gameTeles.Find(id);
-        }
+        GameTele const* GetGameTele(uint32 id) const;
 
         GameTele const* GetGameTele(const std::string& name) const;
-        GameTeleMap const& GetGameTeleMap() const
-        {
-            return m_gameTeles.All();
-        }
+        GameTeleMap const& GetGameTeleMap() const;
         bool AddGameTele(GameTele& data);
         bool DeleteGameTele(const std::string& name);
 
-        TrainerSpellData const* GetNpcTrainerSpells(uint32 entry) const
-        {
-            return m_trainerSpells.Find(false, entry);
-        }
+        TrainerSpellData const* GetNpcTrainerSpells(uint32 entry) const;
 
-        TrainerSpellData const* GetNpcTrainerTemplateSpells(uint32 entry) const
-        {
-            return m_trainerSpells.Find(true, entry);
-        }
+        TrainerSpellData const* GetNpcTrainerTemplateSpells(uint32 entry) const;
 
-        VendorItemData const* GetNpcVendorItemList(uint32 entry) const
-        {
-            return m_vendorItems.Find(false, entry);
-        }
+        VendorItemData const* GetNpcVendorItemList(uint32 entry) const;
 
-        VendorItemData const* GetNpcVendorTemplateItemList(uint32 entry) const
-        {
-            return m_vendorItems.Find(true, entry);
-        }
+        VendorItemData const* GetNpcVendorTemplateItemList(uint32 entry) const;
 
         void AddVendorItem(uint32 entry, uint32 item, uint8 type, uint32 maxcount, uint32 incrtime, uint32 ExtendedCost);
         bool RemoveVendorItem(uint32 entry, uint32 item, uint8 type);
@@ -930,76 +829,33 @@ class ObjectMgr
 
         int GetOrNewIndexForLocale(LocaleConstant loc);
 
-        SpellClickInfoMapBounds GetSpellClickInfoMapBounds(uint32 creature_id) const
-        {
-            return m_spellClicks.ForCreature(creature_id);
-        }
+        SpellClickInfoMapBounds GetSpellClickInfoMapBounds(uint32 creature_id) const;
 
-        uint32 GetItemConvert(uint32 itemEntry, uint32 raceMask) const
-        {
-            uint32 targetEntry = m_itemConverts.RaceConvert(itemEntry);
-            if (!targetEntry)
-            {
-                return 0;
-            }
+        uint32 GetItemConvert(uint32 itemEntry, uint32 raceMask) const;
 
-            ItemPrototype const* proto = GetItemPrototype(targetEntry);
-            return (proto && proto->AllowableRace & raceMask) ? targetEntry : 0;
-        }
+        uint32 GetItemExpireConvert(uint32 itemEntry) const;
 
-        uint32 GetItemExpireConvert(uint32 itemEntry) const
-        {
-            return m_itemConverts.ExpireConvert(itemEntry);
-        }
+        ItemRequiredTargetMapBounds GetItemRequiredTargetMapBounds(uint32 uiItemEntry) const;
 
-        ItemRequiredTargetMapBounds GetItemRequiredTargetMapBounds(uint32 uiItemEntry) const
-        {
-            return m_itemRequiredTargets.ForItem(uiItemEntry);
-        }
+        DungeonEncounterMapBounds GetDungeonEncounterBounds(uint32 creditEntry) const;
 
-        DungeonEncounterMapBounds GetDungeonEncounterBounds(uint32 creditEntry) const
-        {
-            return m_dungeonEncounters.ForCredit(creditEntry);
-        }
+        GossipMenusMapBounds GetGossipMenusMapBounds(uint32 uiMenuId) const;
 
-        GossipMenusMapBounds GetGossipMenusMapBounds(uint32 uiMenuId) const
-        {
-            return m_gossipMenus.Menus(uiMenuId);
-        }
+        GossipMenuItemsMapBounds GetGossipMenuItemsMapBounds(uint32 uiMenuId) const;
 
-        GossipMenuItemsMapBounds GetGossipMenuItemsMapBounds(uint32 uiMenuId) const
-        {
-            return m_gossipMenus.MenuItems(uiMenuId);
-        }
+        ExclusiveQuestGroupsMapBounds GetExclusiveQuestGroupsMapBounds(int32 groupId) const;
 
-        ExclusiveQuestGroupsMapBounds GetExclusiveQuestGroupsMapBounds(int32 groupId) const
-        {
-            return m_quests.ExclusiveGroup(groupId);
-        }
+        QuestRelationsMapBounds GetCreatureQuestRelationsMapBounds(uint32 entry) const;
 
-        QuestRelationsMapBounds GetCreatureQuestRelationsMapBounds(uint32 entry) const
-        {
-            return m_questRelations.CreatureStarts(entry);
-        }
+        QuestRelationsMapBounds GetCreatureQuestInvolvedRelationsMapBounds(uint32 entry) const;
 
-        QuestRelationsMapBounds GetCreatureQuestInvolvedRelationsMapBounds(uint32 entry) const
-        {
-            return m_questRelations.CreatureEnds(entry);
-        }
+        QuestRelationsMapBounds GetGOQuestRelationsMapBounds(uint32 entry) const;
 
-        QuestRelationsMapBounds GetGOQuestRelationsMapBounds(uint32 entry) const
-        {
-            return m_questRelations.GameObjectStarts(entry);
-        }
-
-        QuestRelationsMapBounds GetGOQuestInvolvedRelationsMapBounds(uint32 entry) const
-        {
-            return m_questRelations.GameObjectEnds(entry);
-        }
+        QuestRelationsMapBounds GetGOQuestInvolvedRelationsMapBounds(uint32 entry) const;
 
         QuestRelationStore const& QuestRelations() const
         {
-            return m_questRelations;
+            return *m_questRelations;
         }
         uint32 GetModelForRace(uint32 sourceModelId, uint32 racemask);
         /**
@@ -1017,19 +873,8 @@ class ObjectMgr
         CreatureClassLvlStats const* GetCreatureClassLvlStats(uint32 level, uint32 unitClass, int32 expansion) const;
 
         void LoadHotfixData();
-        HotfixData const& GetHotfixData() const { return m_hotfixes.All(); }
-        uint32 GetHotfixDate(uint32 entry, uint32 type) const
-        {
-            uint32 ret = 0;
-            for (HotfixData::const_iterator itr = m_hotfixes.All().begin(); itr != m_hotfixes.All().end(); ++itr)
-                if (itr->Entry == entry && itr->Type == type)
-                    if (itr->Timestamp > ret)
-                    {
-                        ret = itr->Timestamp;
-                    }
-
-            return ret ? ret : uint32(time(NULL));
-        }
+        HotfixData const& GetHotfixData() const;
+        uint32 GetHotfixDate(uint32 entry, uint32 type) const;
 
     protected:
 
@@ -1056,34 +901,31 @@ class ObjectMgr
         ObjectGuidGenerator<HIGHGUID_INSTANCE>   m_InstanceGuids;
         ObjectGuidGenerator<HIGHGUID_GROUP>      m_GroupGuids;
 
-        QuestStore          m_quests;
-        QuestRelationStore  m_questRelations;
+        std::unique_ptr<QuestStore> m_quests;
+        std::unique_ptr<QuestRelationStore> m_questRelations;
 
-        typedef CreatureModelRaceStore::CreatureModelRaceMap CreatureModelRaceMap;
-        typedef CreatureModelRaceStore::CreatureModelRaceMapBounds CreatureModelRaceMapBounds;
+        std::unique_ptr<NpcTextStore> m_npcTexts;
+        std::unique_ptr<AreaTriggerStore> m_areaTriggers;
 
-        NpcTextStore        m_npcTexts;
-        AreaTriggerStore    m_areaTriggers;
+        std::unique_ptr<ReputationStore> m_reputation;
 
-        ReputationStore     m_reputation;
+        std::unique_ptr<GossipMenuStore> m_gossipMenus;
+        std::unique_ptr<PointOfInterestStore> m_pointsOfInterest;
 
-        GossipMenuStore     m_gossipMenus;
-        PointOfInterestStore m_pointsOfInterest;
+        std::unique_ptr<PageTextStore> m_pageTexts;
 
-        PageTextStore m_pageTexts;
+        std::unique_ptr<InstanceTemplateStore> m_instanceTemplates;
 
-        InstanceTemplateStore m_instanceTemplates;
+        std::unique_ptr<CreatureEquipmentStore> m_creatureEquipment;
 
-        CreatureEquipmentStore m_creatureEquipment;
-
-        VehicleAccessoryStore m_vehicleAccessories;
+        std::unique_ptr<VehicleAccessoryStore> m_vehicleAccessories;
 
         KeyedRecordStore<PlayerCondition> m_conditions;
 
-        CreatureAddonStore m_creatureAddons;
-        CreatureAddonStore m_creatureTemplateAddons;
+        std::unique_ptr<CreatureAddonStore> m_creatureAddons;
+        std::unique_ptr<CreatureAddonStore> m_creatureTemplateAddons;
 
-        CreatureModelInfoStore m_creatureModels;
+        std::unique_ptr<CreatureModelInfoStore> m_creatureModels;
 
         KeyedRecordStore<CreatureTemplateSpells> m_creatureTemplateSpells;
 
@@ -1093,27 +935,27 @@ class ObjectMgr
         KeyedRecordStore<CreatureInfo> m_creatureTemplates;
         TextPool m_creatureTemplateTexts;
 
-        GameObjectTemplateStore m_gameObjectTemplates;
+        std::unique_ptr<GameObjectTemplateStore> m_gameObjectTemplates;
 
         KeyedRecordStore<GameObjectDataAddon> m_gameObjectAddons;
 
-        ServerSpellStore m_serverSpells;
+        std::unique_ptr<ServerSpellStore> m_serverSpells;
 
-        QuestPOIStore m_questPoi;
+        std::unique_ptr<QuestPOIStore> m_questPoi;
 
-        DungeonFinderStore m_dungeonFinder;
-        LfgDungeonEntranceStore m_lfgDungeonEntrances;
+        std::unique_ptr<DungeonFinderStore> m_dungeonFinder;
+        std::unique_ptr<LfgDungeonEntranceStore> m_lfgDungeonEntrances;
 
-        ReservedNameStore   m_reservedNames;
+        std::unique_ptr<ReservedNameStore> m_reservedNames;
 
-        GraveyardStore      m_graveyards;
+        std::unique_ptr<GraveyardStore> m_graveyards;
 
-        GameTeleStore       m_gameTeles;
+        std::unique_ptr<GameTeleStore> m_gameTeles;
 
-        SpellClickStore     m_spellClicks;
+        std::unique_ptr<SpellClickStore> m_spellClicks;
 
-        ItemConvertStore        m_itemConverts;
-        ItemRequiredTargetStore m_itemRequiredTargets;
+        std::unique_ptr<ItemConvertStore> m_itemConverts;
+        std::unique_ptr<ItemRequiredTargetStore> m_itemRequiredTargets;
 
         typedef             std::vector<LocaleConstant> LocalForIndex;
         LocalForIndex        m_LocalForIndex;
@@ -1128,41 +970,41 @@ class ObjectMgr
         void LoadGossipMenu(std::set<uint32>& gossipScriptSet);
         void LoadGossipMenuItems(std::set<uint32>& gossipScriptSet);
 
-        MailLevelRewardStore m_mailLevelRewards;
+        std::unique_ptr<MailLevelRewardStore> m_mailLevelRewards;
 
-        PetLevelInfoStore m_petLevels;
+        std::unique_ptr<PetLevelInfoStore> m_petLevels;
 
         void BuildPlayerLevelInfo(uint8 race, uint8 class_, uint8 level, PlayerLevelInfo* plinfo) const;
-        PlayerCreateInfoStore m_playerInfos;
+        std::unique_ptr<PlayerCreateInfoStore> m_playerInfos;
 
-        ExplorationBaseXpStore m_explorationBaseXp;
+        std::unique_ptr<ExplorationBaseXpStore> m_explorationBaseXp;
 
-        FishingBaseSkillStore m_fishingBaseSkill;
+        std::unique_ptr<FishingBaseSkillStore> m_fishingBaseSkill;
 
-        PetNameStore m_petNames;
+        std::unique_ptr<PetNameStore> m_petNames;
 
-        CreatureClassLevelStatsStore m_creatureClassLevelStats;
+        std::unique_ptr<CreatureClassLevelStatsStore> m_creatureClassLevelStats;
 
-        CellObjectGuidStore m_cellObjectGuids;
-        CreatureSpawnStore m_creatureSpawns;
+        std::unique_ptr<CellObjectGuidStore> m_cellObjectGuids;
+        std::unique_ptr<CreatureSpawnStore> m_creatureSpawns;
         KeyedRecordStore<CreatureLocale> m_creatureLocales;
-        GameObjectSpawnStore m_gameObjectSpawns;
+        std::unique_ptr<GameObjectSpawnStore> m_gameObjectSpawns;
         KeyedRecordStore<GameObjectLocale> m_gameObjectLocales;
         KeyedRecordStore<ItemLocale> m_itemLocales;
         KeyedRecordStore<QuestLocale> m_questLocales;
         KeyedRecordStore<NpcTextLocale> m_npcTextLocales;
         KeyedRecordStore<PageTextLocale> m_pageTextLocales;
-        MangosStringStore m_mangosStrings;
+        std::unique_ptr<MangosStringStore> m_mangosStrings;
         KeyedRecordStore<GossipMenuItemsLocale> m_gossipMenuItemsLocales;
         KeyedRecordStore<PointOfInterestLocale> m_pointOfInterestLocales;
-        DungeonEncounterStore m_dungeonEncounters;
+        std::unique_ptr<DungeonEncounterStore> m_dungeonEncounters;
 
-        CreatureModelRaceStore  m_creatureModelRaces;
+        std::unique_ptr<CreatureModelRaceStore> m_creatureModelRaces;
 
-        VendorItemStore m_vendorItems;
-        TrainerSpellStore m_trainerSpells;
+        std::unique_ptr<VendorItemStore> m_vendorItems;
+        std::unique_ptr<TrainerSpellStore> m_trainerSpells;
 
-        HotfixStore m_hotfixes;
+        std::unique_ptr<HotfixStore> m_hotfixes;
 };
 
 #define sObjectMgr MaNGOS::Singleton<ObjectMgr>::Instance()

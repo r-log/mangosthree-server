@@ -46,7 +46,7 @@
  */
 void ObjectMgr::LoadTrainers(char const* tableName, bool isTemplates)
 {
-    m_trainerSpells.Clear(isTemplates);                     // For reload case
+    m_trainerSpells->Clear(isTemplates);                     // For reload case
 
     std::set<uint32> skip_trainers;
 
@@ -126,7 +126,7 @@ void ObjectMgr::LoadTrainers(char const* tableName, bool isTemplates)
             }
         }
 
-        TrainerSpellData& data = m_trainerSpells.FindOrAdd(isTemplates, entry);
+        TrainerSpellData& data = m_trainerSpells->FindOrAdd(isTemplates, entry);
 
         TrainerSpell& trainerSpell = data.spellList[spell];
         trainerSpell.spell         = spell;
@@ -216,7 +216,7 @@ void ObjectMgr::LoadTrainers(char const* tableName, bool isTemplates)
         ++count;
     }
 
-    m_trainerSpells.DeriveTrainerTypes(isTemplates);
+    m_trainerSpells->DeriveTrainerTypes(isTemplates);
 
     sLog.outString(">> Loaded %d trainer %sspells", count, isTemplates ? "template " : "");
     sLog.outString();
@@ -233,7 +233,7 @@ void ObjectMgr::LoadTrainerTemplates()
     std::set<uint32> trainer_ids;
     bool hasErrored = false;
 
-    for (CacheTrainerSpellMap::const_iterator tItr = m_trainerSpells.Templates().begin(); tItr != m_trainerSpells.Templates().end(); ++tItr)
+    for (CacheTrainerSpellMap::const_iterator tItr = m_trainerSpells->Templates().begin(); tItr != m_trainerSpells->Templates().end(); ++tItr)
     {
         trainer_ids.insert(tItr->first);
     }
@@ -244,7 +244,7 @@ void ObjectMgr::LoadTrainerTemplates()
         {
             if (cInfo->TrainerTemplateId)
             {
-                if (m_trainerSpells.Find(true, cInfo->TrainerTemplateId))
+                if (m_trainerSpells->Find(true, cInfo->TrainerTemplateId))
                 {
                     trainer_ids.erase(cInfo->TrainerTemplateId);
                 }
@@ -257,11 +257,11 @@ void ObjectMgr::LoadTrainerTemplates()
         }
     }
 
-    for (GossipMenuItemsMap::value_type const& item : m_gossipMenus.AllMenuItems())
+    for (GossipMenuItemsMap::value_type const& item : m_gossipMenus->AllMenuItems())
     {
         if (uint32 trainerId = item.second.action_trainer_id)
         {
-            if (m_trainerSpells.Find(true, trainerId))
+            if (m_trainerSpells->Find(true, trainerId))
             {
                 trainer_ids.erase(trainerId);
             }
@@ -292,7 +292,7 @@ void ObjectMgr::LoadTrainerTemplates()
  */
 void ObjectMgr::LoadVendors(char const* tableName, bool isTemplates)
 {
-    m_vendorItems.Clear(isTemplates);                       // For reload case
+    m_vendorItems->Clear(isTemplates);                       // For reload case
 
     std::set<uint32> skip_vendors;
 
@@ -328,7 +328,7 @@ void ObjectMgr::LoadVendors(char const* tableName, bool isTemplates)
             continue;
         }
 
-        VendorItemData& vList = m_vendorItems.FindOrAdd(isTemplates, entry);
+        VendorItemData& vList = m_vendorItems->FindOrAdd(isTemplates, entry);
 
         vList.AddItem(item_id, type, maxcount, incrtime, ExtendedCost, conditionId);
         ++count;
@@ -349,7 +349,7 @@ void ObjectMgr::LoadVendorTemplates()
     // post loading check
     std::set<uint32> vendor_ids;
 
-    for (CacheVendorItemMap::const_iterator vItr = m_vendorItems.Templates().begin(); vItr != m_vendorItems.Templates().end(); ++vItr)
+    for (CacheVendorItemMap::const_iterator vItr = m_vendorItems->Templates().begin(); vItr != m_vendorItems->Templates().end(); ++vItr)
     {
         vendor_ids.insert(vItr->first);
     }
@@ -360,7 +360,7 @@ void ObjectMgr::LoadVendorTemplates()
         {
             if (cInfo->VendorTemplateId)
             {
-                if (m_vendorItems.Find(true, cInfo->VendorTemplateId))
+                if (m_vendorItems->Find(true, cInfo->VendorTemplateId))
                 {
                     vendor_ids.erase(cInfo->VendorTemplateId);
                 }

@@ -121,7 +121,7 @@ void ObjectMgr::LoadPageTexts()
         exit(1);
     }
 
-    FillPageTexts(m_pageTexts, read);
+    FillPageTexts(*m_pageTexts, read);
 }
 
 /**
@@ -132,11 +132,11 @@ TableReadStatus ObjectMgr::ReloadPageTexts()
     TableRead<PageTextRow> read = PageTextRepository::QueryPageTexts();
     if (read.Unreadable())
     {
-        sLog.outError("Error loading `page_text` table: %s; the %u page texts already loaded are kept\n", TableReadReason(read.status), m_pageTexts.GetCount());
+        sLog.outError("Error loading `page_text` table: %s; the %u page texts already loaded are kept\n", TableReadReason(read.status), m_pageTexts->GetCount());
         return read.status;
     }
 
-    FillPageTexts(m_pageTexts, read);
+    FillPageTexts(*m_pageTexts, read);
     return read.status;
 }
 
@@ -173,7 +173,7 @@ void ObjectMgr::LoadGossipText()
             continue;
         }
 
-        GossipText& gText = m_npcTexts.FindOrAdd(Text_ID);
+        GossipText& gText = m_npcTexts->FindOrAdd(Text_ID);
 
         for (int i = 0; i < MAX_GOSSIP_TEXT_OPTIONS; ++i)
         {

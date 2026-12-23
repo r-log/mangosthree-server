@@ -41,14 +41,14 @@
  * @param map The instance map id.
  * @return The instance template, or null if missing.
  */
-InstanceTemplate const* ObjectMgr::GetInstanceTemplate(uint32 map) { return sObjectMgr.m_instanceTemplates.Find(map); }
+InstanceTemplate const* ObjectMgr::GetInstanceTemplate(uint32 map) { return sObjectMgr.m_instanceTemplates->Find(map); }
 
 /* ********************************************************************************************* */
 /* *                                Loading Functions                                            */
 /* ********************************************************************************************* */
 void ObjectMgr::LoadInstanceEncounters()
 {
-    m_dungeonEncounters.Clear();         // need for reload case
+    m_dungeonEncounters->Clear();         // need for reload case
 
     std::vector<InstanceEncounterRow> rows = DungeonDataRepository::QueryInstanceEncounters();
 
@@ -107,9 +107,9 @@ void ObjectMgr::LoadInstanceEncounters()
         }
         uint32 lastEncounterDungeon = row.lastEncounterDungeon;
 
-        m_dungeonEncounters.Add(creditEntry, new DungeonEncounter(dungeonEncounter, EncounterCreditType(creditType), creditEntry, lastEncounterDungeon));
+        m_dungeonEncounters->Add(creditEntry, new DungeonEncounter(dungeonEncounter, EncounterCreditType(creditType), creditEntry, lastEncounterDungeon));
     }
 
     sLog.outString();
-    sLog.outString(">> Loaded %zu Instance Encounters", m_dungeonEncounters.Count());
+    sLog.outString(">> Loaded %zu Instance Encounters", m_dungeonEncounters->Count());
 }

@@ -52,7 +52,7 @@
 void ObjectMgr::LoadDungeonFinderRequirements()
 {
     uint32 count = 0;
-    m_dungeonFinder.ClearRequirements();      // in case of a reload
+    m_dungeonFinder->ClearRequirements();      // in case of a reload
 
     std::vector<DungeonFinderRequirementRow> rows = DungeonDataRepository::QueryDungeonFinderRequirements();
 
@@ -110,7 +110,7 @@ void ObjectMgr::LoadDungeonFinderRequirements()
 
         if (allianceQuest)
         {
-            if (!m_quests.Find(allianceQuest))
+            if (!m_quests->Find(allianceQuest))
             {
                 sLog.outString();
                 sLog.outErrorDb("Table `dungeonfinder_requirements` has invalid quest requirement %u for map %u ! Removing requirement.", allianceQuest, mapId);
@@ -120,7 +120,7 @@ void ObjectMgr::LoadDungeonFinderRequirements()
 
         if (hordeQuest)
         {
-            if (!m_quests.Find(hordeQuest))
+            if (!m_quests->Find(hordeQuest))
             {
                 sLog.outString();
                 sLog.outErrorDb("Table `dungeonfinder_requirements` has invalid quest requirement %u for map %u ! Removing requirement.", hordeQuest, mapId);
@@ -140,7 +140,7 @@ void ObjectMgr::LoadDungeonFinderRequirements()
 
         // add to map after checks
         DungeonFinderRequirements requirement(minItemLevel, item, item2, allianceQuest, hordeQuest, achievement, questText);
-        m_dungeonFinder.SetRequirements(dungeonKey, requirement);
+        m_dungeonFinder->SetRequirements(dungeonKey, requirement);
 
         ++count;
     }
@@ -152,7 +152,7 @@ void ObjectMgr::LoadDungeonFinderRequirements()
 void ObjectMgr::LoadDungeonFinderRewards()
 {
     uint32 count = 0;
-    m_dungeonFinder.ClearRewards();      // in case of a reload
+    m_dungeonFinder->ClearRewards();      // in case of a reload
 
     std::vector<DungeonFinderRewardRow> rows = DungeonDataRepository::QueryDungeonFinderRewards();
 
@@ -178,7 +178,7 @@ void ObjectMgr::LoadDungeonFinderRewards()
         int32 baseMoney  = row.baseMonetaryReward;
 
         DungeonFinderRewards reward(baseXP, baseMoney);
-        m_dungeonFinder.SetRewards(level, reward);
+        m_dungeonFinder->SetRewards(level, reward);
 
         ++count;
     }
@@ -190,7 +190,7 @@ void ObjectMgr::LoadDungeonFinderRewards()
 void ObjectMgr::LoadDungeonFinderItems()
 {
     uint32 count = 0;
-    m_dungeonFinder.ClearItems();   // in case of reload
+    m_dungeonFinder->ClearItems();   // in case of reload
 
     std::vector<DungeonFinderItemRewardRow> rows = DungeonDataRepository::QueryDungeonFinderItemRewards();
 
@@ -219,7 +219,7 @@ void ObjectMgr::LoadDungeonFinderItems()
         uint32 dungeonType = row.dungeonType;
 
         DungeonFinderItems rewardItems(minLevel, maxLevel, itemReward, itemAmount, dungeonType);
-        m_dungeonFinder.SetItems(id, rewardItems);
+        m_dungeonFinder->SetItems(id, rewardItems);
 
         ++count;
     }
@@ -231,7 +231,7 @@ void ObjectMgr::LoadDungeonFinderItems()
 void ObjectMgr::LoadLfgDungeonEntrances()
 {
     uint32 count = 0;
-    m_lfgDungeonEntrances.Clear();     // in case of a reload
+    m_lfgDungeonEntrances->Clear();     // in case of a reload
 
     std::vector<DungeonEntranceRow> rows = DungeonDataRepository::QueryDungeonEntrances();
 
@@ -263,7 +263,7 @@ void ObjectMgr::LoadLfgDungeonEntrances()
         entrance.y = row.positionY;
         entrance.z = row.positionZ;
         entrance.o = row.orientation;
-        m_lfgDungeonEntrances.Set(dungeonId, entrance);
+        m_lfgDungeonEntrances->Set(dungeonId, entrance);
 
         ++count;
     }

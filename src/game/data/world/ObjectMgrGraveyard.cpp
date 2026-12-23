@@ -55,7 +55,7 @@
  */
 void ObjectMgr::LoadGraveyardZones()
 {
-    m_graveyards.Clear();                                   // need for reload case
+    m_graveyards->Clear();                                   // need for reload case
 
     std::vector<GraveyardZoneRow> rows = MapDataRepository::QueryGraveyardZones();
 
@@ -139,7 +139,7 @@ WorldSafeLocsEntry const* ObjectMgr::GetClosestGraveYard(float x, float y, float
     //     then check faction
     //   if mapId != graveyard.mapId (ghost in instance) and search any graveyard associated
     //     then check faction
-    GraveYardMapBounds bounds = m_graveyards.Zone(zoneId);
+    GraveYardMapBounds bounds = m_graveyards->Zone(zoneId);
 
     if (bounds.first == bounds.second)
     {
@@ -252,7 +252,7 @@ WorldSafeLocsEntry const* ObjectMgr::GetClosestGraveYard(float x, float y, float
  */
 GraveYardData const* ObjectMgr::FindGraveYardData(uint32 id, uint32 zoneId) const
 {
-    return m_graveyards.Find(id, zoneId);
+    return m_graveyards->Find(id, zoneId);
 }
 
 /**
@@ -276,7 +276,7 @@ bool ObjectMgr::AddGraveYardLink(uint32 id, uint32 zoneId, Team team, bool inDB)
     data.safeLocId = id;
     data.team = team;
 
-    m_graveyards.Add(zoneId, data);
+    m_graveyards->Add(zoneId, data);
 
     // add link to DB
     if (inDB)
@@ -296,7 +296,7 @@ bool ObjectMgr::AddGraveYardLink(uint32 id, uint32 zoneId, Team team, bool inDB)
  */
 void ObjectMgr::SetGraveYardLinkTeam(uint32 id, uint32 zoneId, Team team)
 {
-    if (GraveYardData* data = m_graveyards.FindForEdit(id, zoneId))
+    if (GraveYardData* data = m_graveyards->FindForEdit(id, zoneId))
     {
         data->team = team;                                  // Validate link
         return;

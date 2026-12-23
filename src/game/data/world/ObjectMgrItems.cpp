@@ -295,7 +295,7 @@ void ObjectMgr::LoadItemPrototypes()
 
     // The client's files hold every field the client reads of the items they ship; `item_sparse` holds those
     // fields of the items the client does not ship and of the overrides `hotfix_data` tells the client about.
-    std::set<uint32> const overrides = ItemSparseOverrides(m_hotfixes.All());
+    std::set<uint32> const overrides = ItemSparseOverrides(m_hotfixes->All());
     std::set<uint32> sparseRows;
     for (ItemSparseRow const& row : sparseRead.rows)
     {
@@ -983,7 +983,7 @@ void ObjectMgr::LoadItemPrototypes()
 
 void ObjectMgr::LoadItemConverts()
 {
-    m_itemConverts.ClearRaceConverts();                     // needed for reload case
+    m_itemConverts->ClearRaceConverts();                     // needed for reload case
 
     uint32 count = 0;
 
@@ -1033,7 +1033,7 @@ void ObjectMgr::LoadItemConverts()
             continue;
         }
 
-        m_itemConverts.SetRaceConvert(itemEntry, itemTargetId);
+        m_itemConverts->SetRaceConvert(itemEntry, itemTargetId);
 
         ++count;
     }
@@ -1044,7 +1044,7 @@ void ObjectMgr::LoadItemConverts()
 
 void ObjectMgr::LoadItemExpireConverts()
 {
-    m_itemConverts.ClearExpireConverts();                   // needed for reload case
+    m_itemConverts->ClearExpireConverts();                   // needed for reload case
 
     uint32 count = 0;
 
@@ -1091,7 +1091,7 @@ void ObjectMgr::LoadItemExpireConverts()
             continue;
         }
 
-        m_itemConverts.SetExpireConvert(itemEntry, itemTargetId);
+        m_itemConverts->SetExpireConvert(itemEntry, itemTargetId);
 
         ++count;
     }
@@ -1105,7 +1105,7 @@ void ObjectMgr::LoadItemExpireConverts()
  */
 void ObjectMgr::LoadItemRequiredTarget()
 {
-    m_itemRequiredTargets.Clear();                          // needed for reload case
+    m_itemRequiredTargets->Clear();                          // needed for reload case
 
     uint32 count = 0;
 
@@ -1201,7 +1201,7 @@ void ObjectMgr::LoadItemRequiredTarget()
             continue;
         }
 
-        m_itemRequiredTargets.Add(uiItemId, ItemRequiredTarget(ItemRequiredTargetType(uiType), uiTargetEntry));
+        m_itemRequiredTargets->Add(uiItemId, ItemRequiredTarget(ItemRequiredTargetType(uiType), uiTargetEntry));
 
         ++count;
     }

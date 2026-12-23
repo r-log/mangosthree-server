@@ -63,7 +63,7 @@ static_assert(int(QUEST_LOCALE_ROW_OBJECTIVES) == int(QUEST_OBJECTIVES_COUNT), "
 void ObjectMgr::LoadQuests()
 {
     // For reload case
-    m_quests.Clear();
+    m_quests->Clear();
 
     std::vector<QuestTemplateRow> rows = QuestDataRepository::QueryQuests();
     if (rows.empty())
@@ -86,14 +86,14 @@ void ObjectMgr::LoadQuests()
         bar.step();
 
         Quest* newQuest = new Quest(row);
-        m_quests.Set(newQuest->GetQuestId(), newQuest);
+        m_quests->Set(newQuest->GetQuestId(), newQuest);
     }
 
     // Post processing
 
     std::map<uint32, uint32> usedMailTemplates;
 
-    QuestMap& quests = m_quests.AllForEdit();
+    QuestMap& quests = m_quests->AllForEdit();
     for (QuestMap::iterator iter = quests.begin(); iter != quests.end(); ++iter)
     {
         // skip post-loading checks for disabled quests
@@ -630,7 +630,7 @@ void ObjectMgr::LoadQuests()
 
         if (qinfo->NextQuestInChain)
         {
-            Quest* qNext = m_quests.FindForEdit(qinfo->NextQuestInChain);
+            Quest* qNext = m_quests->FindForEdit(qinfo->NextQuestInChain);
             if (!qNext)
             {
                 sLog.outErrorDb("Quest %u has `NextQuestInChain` = %u but quest %u does not exist, quest chain will not work.",
@@ -646,7 +646,7 @@ void ObjectMgr::LoadQuests()
         // fill additional data stores
         if (qinfo->PrevQuestId)
         {
-            if (!m_quests.Find(abs(qinfo->GetPrevQuestId())))
+            if (!m_quests->Find(abs(qinfo->GetPrevQuestId())))
             {
                 sLog.outErrorDb("Quest %d has PrevQuestId %i, but no such quest", qinfo->GetQuestId(), qinfo->GetPrevQuestId());
             }
@@ -658,7 +658,7 @@ void ObjectMgr::LoadQuests()
 
         if (qinfo->NextQuestId)
         {
-            Quest* qNext = m_quests.FindForEdit(abs(qinfo->GetNextQuestId()));
+            Quest* qNext = m_quests->FindForEdit(abs(qinfo->GetNextQuestId()));
             if (!qNext)
             {
                 sLog.outErrorDb("Quest %d has NextQuestId %i, but no such quest", qinfo->GetQuestId(), qinfo->GetNextQuestId());
@@ -812,7 +812,7 @@ void ObjectMgr::LoadQuests()
 
         if (qinfo->ExclusiveGroup)
         {
-            m_quests.AddToExclusiveGroup(qinfo->ExclusiveGroup, qinfo->GetQuestId());
+            m_quests->AddToExclusiveGroup(qinfo->ExclusiveGroup, qinfo->GetQuestId());
         }
 
         if (qinfo->LimitTime)
@@ -863,7 +863,7 @@ void ObjectMgr::LoadQuests()
         }
     }
 
-    sLog.outString(">> Loaded %zu quests definitions", m_quests.All().size());
+    sLog.outString(">> Loaded %zu quests definitions", m_quests->All().size());
     sLog.outString();
 }
 

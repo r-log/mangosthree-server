@@ -733,12 +733,12 @@ static void LoadCreatureAddonTable(CreatureAddonStore& addons, TableRead<Creatur
 void ObjectMgr::LoadCreatureAddons()
 {
     ReportedAuraTriggers reportedTriggers;
-    LoadCreatureAddonTable(m_creatureTemplateAddons, CreatureAddonRepository::QueryCreatureTemplateAddons(), "creature_template_addon", "Entry", "creature template addons", reportedTriggers);
+    LoadCreatureAddonTable(*m_creatureTemplateAddons, CreatureAddonRepository::QueryCreatureTemplateAddons(), "creature_template_addon", "Entry", "creature template addons", reportedTriggers);
 
     // check entry ids
-    for (uint32 i = 1; i < m_creatureTemplateAddons.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_creatureTemplateAddons->GetMaxEntry(); ++i)
     {
-        if (CreatureDataAddon const* addon = m_creatureTemplateAddons.Find(i))
+        if (CreatureDataAddon const* addon = m_creatureTemplateAddons->Find(i))
         {
             if (!ObjectMgr::GetCreatureTemplate(addon->guidOrEntry))
             {
@@ -747,14 +747,14 @@ void ObjectMgr::LoadCreatureAddons()
         }
     }
 
-    LoadCreatureAddonTable(m_creatureAddons, CreatureAddonRepository::QueryCreatureAddons(), "creature_addon", "GUID", "creature addons", reportedTriggers);
+    LoadCreatureAddonTable(*m_creatureAddons, CreatureAddonRepository::QueryCreatureAddons(), "creature_addon", "GUID", "creature addons", reportedTriggers);
 
     // check entry ids
-    for (uint32 i = 1; i < m_creatureAddons.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_creatureAddons->GetMaxEntry(); ++i)
     {
-        if (CreatureDataAddon const* addon = m_creatureAddons.Find(i))
+        if (CreatureDataAddon const* addon = m_creatureAddons->Find(i))
         {
-            if (!m_creatureSpawns.Find(addon->guidOrEntry))
+            if (!m_creatureSpawns->Find(addon->guidOrEntry))
             {
                 sLog.outErrorDb("Creature (GUID: %u) does not exist but has a record in `creature_addon`", addon->guidOrEntry);
             }
@@ -767,7 +767,7 @@ void ObjectMgr::LoadCreatureAddons()
  */
 void ObjectMgr::LoadCreatureClassLvlStats()
 {
-    m_creatureClassLevelStats.Clear();
+    m_creatureClassLevelStats->Clear();
 
     std::vector<ClassLevelStatsRow> rows = CreatureDataRepository::QueryClassLevelStats(MAX_EXPANSION);
 
@@ -818,7 +818,7 @@ void ObjectMgr::LoadCreatureClassLvlStats()
             cCLS.BaseHealth = row.baseHealth[i];
             cCLS.BaseDamage = row.baseDamage[i];
 
-            m_creatureClassLevelStats.Set(creatureLevel, classToIndex[creatureClass], i, cCLS);
+            m_creatureClassLevelStats->Set(creatureLevel, classToIndex[creatureClass], i, cCLS);
         }
         ++DataCount;
     }
@@ -841,7 +841,7 @@ CreatureClassLvlStats const* ObjectMgr::GetCreatureClassLvlStats(uint32 level, u
         return NULL;
     }
 
-    CreatureClassLvlStats const* cCLS = m_creatureClassLevelStats.Find(level, classToIndex[unitClass], uint32(expansion));
+    CreatureClassLvlStats const* cCLS = m_creatureClassLevelStats->Find(level, classToIndex[unitClass], uint32(expansion));
 
     if (cCLS && cCLS->BaseHealth != 0 && cCLS->BaseDamage > 0.1f)
     {
@@ -871,7 +871,7 @@ void ObjectMgr::LoadEquipmentTemplates()
     }
     else
     {
-        m_creatureEquipment.Clear();
+        m_creatureEquipment->Clear();
         BarGoLink bar(read.rows.size());
         for (CreatureEquipmentRow const& row : read.rows)
         {
@@ -881,14 +881,14 @@ void ObjectMgr::LoadEquipmentTemplates()
             equipment.equipentry[0] = row.equipentry1;
             equipment.equipentry[1] = row.equipentry2;
             equipment.equipentry[2] = row.equipentry3;
-            m_creatureEquipment.Set(equipment);
+            m_creatureEquipment->Set(equipment);
         }
         loaded = uint32(read.rows.size());
     }
 
-    for (uint32 i = 0; i < m_creatureEquipment.GetMaxEntry(); ++i)
+    for (uint32 i = 0; i < m_creatureEquipment->GetMaxEntry(); ++i)
     {
-        EquipmentInfo const* eqInfo = m_creatureEquipment.Find(i);
+        EquipmentInfo const* eqInfo = m_creatureEquipment->Find(i);
 
         if (!eqInfo)
         {
@@ -906,7 +906,7 @@ void ObjectMgr::LoadEquipmentTemplates()
             if (!dbcitem)
             {
                 sLog.outErrorDb("Unknown item (entry=%u) in creature_equip_template.equipentry%u for entry = %u, forced to 0.", eqInfo->equipentry[j], j + 1, i);
-                m_creatureEquipment.FindForEdit(i)->equipentry[j] = 0;
+                m_creatureEquipment->FindForEdit(i)->equipentry[j] = 0;
                 continue;
             }
 
@@ -922,7 +922,7 @@ void ObjectMgr::LoadEquipmentTemplates()
                     dbcitem->InventoryType != INVTYPE_RELIC)
             {
                 sLog.outErrorDb("Item (entry=%u) in creature_equip_template.equipentry%u for entry = %u is not equipable in a hand, forced to 0.", eqInfo->equipentry[j], j + 1, i);
-                m_creatureEquipment.FindForEdit(i)->equipentry[j] = 0;
+                m_creatureEquipment->FindForEdit(i)->equipentry[j] = 0;
             }
         }
     }
@@ -980,9 +980,9 @@ uint32 ObjectMgr::GetModelForRace(uint32 sourceModelId, uint32 racemask)
 {
     uint32 modelId = 0;
 
-    CreatureModelRaceMapBounds bounds = m_creatureModelRaces.ForModel(sourceModelId);
+    CreatureModelRaceStore::CreatureModelRaceMapBounds bounds = m_creatureModelRaces->ForModel(sourceModelId);
 
-    for (CreatureModelRaceMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
+    for (CreatureModelRaceStore::CreatureModelRaceMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
     {
         if (!(itr->second.racemask & racemask))
         {
@@ -1023,7 +1023,7 @@ void ObjectMgr::LoadCreatureModelInfo()
     }
     else
     {
-        m_creatureModels.Clear();
+        m_creatureModels->Clear();
         BarGoLink bar(read.rows.size());
         for (CreatureModelInfoRow const& row : read.rows)
         {
@@ -1035,15 +1035,15 @@ void ObjectMgr::LoadCreatureModelInfo()
             model.gender = row.gender;
             model.modelid_other_gender = row.modelidOtherGender;
             model.modelid_alternative = row.modelidAlternative;
-            m_creatureModels.Set(row.modelid, model);
+            m_creatureModels->Set(row.modelid, model);
         }
         loaded = uint32(read.rows.size());
     }
 
     // post processing
-    for (uint32 i = 1; i < m_creatureModels.GetMaxEntry(); ++i)
+    for (uint32 i = 1; i < m_creatureModels->GetMaxEntry(); ++i)
     {
-        CreatureModelInfo const* minfo = m_creatureModels.Find(i);
+        CreatureModelInfo const* minfo = m_creatureModels->Find(i);
         if (!minfo)
         {
             continue;
@@ -1057,7 +1057,7 @@ void ObjectMgr::LoadCreatureModelInfo()
         if (minfo->gender >= MAX_GENDER)
         {
             sLog.outErrorDb("Table `creature_model_info` has invalid gender (%u) for model id (%u).", uint32(minfo->gender), minfo->modelid);
-            m_creatureModels.FindForEdit(minfo->modelid)->gender = GENDER_MALE;
+            m_creatureModels->FindForEdit(minfo->modelid)->gender = GENDER_MALE;
         }
 
         if (minfo->modelid_other_gender)
@@ -1065,12 +1065,12 @@ void ObjectMgr::LoadCreatureModelInfo()
             if (minfo->modelid_other_gender == minfo->modelid)
             {
                 sLog.outErrorDb("Table `creature_model_info` has redundant modelid_other_gender model (%u) defined for model id %u.", minfo->modelid_other_gender, minfo->modelid);
-                m_creatureModels.FindForEdit(minfo->modelid)->modelid_other_gender = 0;
+                m_creatureModels->FindForEdit(minfo->modelid)->modelid_other_gender = 0;
             }
             else if (!sCreatureDisplayInfoStore.LookupEntry(minfo->modelid_other_gender))
             {
                 sLog.outErrorDb("Table `creature_model_info` has nonexistent modelid_other_gender model (%u) defined for model id %u.", minfo->modelid_other_gender, minfo->modelid);
-                m_creatureModels.FindForEdit(minfo->modelid)->modelid_other_gender = 0;
+                m_creatureModels->FindForEdit(minfo->modelid)->modelid_other_gender = 0;
             }
         }
 
@@ -1079,12 +1079,12 @@ void ObjectMgr::LoadCreatureModelInfo()
             if (minfo->modelid_alternative == minfo->modelid)
             {
                 sLog.outErrorDb("Table `creature_model_info` has redundant modelid_alternative model (%u) defined for model id %u.", minfo->modelid_alternative, minfo->modelid);
-                m_creatureModels.FindForEdit(minfo->modelid)->modelid_alternative = 0;
+                m_creatureModels->FindForEdit(minfo->modelid)->modelid_alternative = 0;
             }
             else if (!sCreatureDisplayInfoStore.LookupEntry(minfo->modelid_alternative))
             {
                 sLog.outErrorDb("Table `creature_model_info` has nonexistent modelid_alternative model (%u) defined for model id %u.", minfo->modelid_alternative, minfo->modelid);
-                m_creatureModels.FindForEdit(minfo->modelid)->modelid_alternative = 0;
+                m_creatureModels->FindForEdit(minfo->modelid)->modelid_alternative = 0;
             }
         }
     }
@@ -1118,13 +1118,13 @@ void ObjectMgr::LoadCreatureModelInfo()
             if (minfo->bounding_radius <= 0.0f)
             {
                 sLog.outErrorDb("Table `creature_model_info` have wrong bounding_radius %f for character race %u female model id %u, use %f instead", minfo->bounding_radius, race, raceEntry->FemaleDisplayID, DEFAULT_WORLD_OBJECT_SIZE);
-                m_creatureModels.FindForEdit(minfo->modelid)->bounding_radius = DEFAULT_WORLD_OBJECT_SIZE;
+                m_creatureModels->FindForEdit(minfo->modelid)->bounding_radius = DEFAULT_WORLD_OBJECT_SIZE;
             }
 
             if (minfo->combat_reach != 1.5f)
             {
                 sLog.outErrorDb("Table `creature_model_info` have wrong combat_reach %f for character race %u female model id %u, expected always 1.5f", minfo->combat_reach, race, raceEntry->FemaleDisplayID);
-                m_creatureModels.FindForEdit(minfo->modelid)->combat_reach = 1.5f;
+                m_creatureModels->FindForEdit(minfo->modelid)->combat_reach = 1.5f;
             }
         }
         else
@@ -1147,13 +1147,13 @@ void ObjectMgr::LoadCreatureModelInfo()
             if (minfo->bounding_radius <= 0.0f)
             {
                 sLog.outErrorDb("Table `creature_model_info` have wrong bounding_radius %f for character race %u male model id %u, use %f instead", minfo->bounding_radius, race, raceEntry->FemaleDisplayID, DEFAULT_WORLD_OBJECT_SIZE);
-                m_creatureModels.FindForEdit(minfo->modelid)->bounding_radius = DEFAULT_WORLD_OBJECT_SIZE;
+                m_creatureModels->FindForEdit(minfo->modelid)->bounding_radius = DEFAULT_WORLD_OBJECT_SIZE;
             }
 
             if (minfo->combat_reach != 1.5f)
             {
                 sLog.outErrorDb("Table `creature_model_info` have wrong combat_reach %f for character race %u male model id %u, expected always 1.5f", minfo->combat_reach, race, raceEntry->MaleDisplayID);
-                m_creatureModels.FindForEdit(minfo->modelid)->combat_reach = 1.5f;
+                m_creatureModels->FindForEdit(minfo->modelid)->combat_reach = 1.5f;
             }
         }
         else
@@ -1171,7 +1171,7 @@ void ObjectMgr::LoadCreatureModelInfo()
  */
 void ObjectMgr::LoadCreatureModelRace()
 {
-    m_creatureModelRaces.Clear();                           // can be used for reload
+    m_creatureModelRaces->Clear();                           // can be used for reload
 
     std::vector<CreatureModelRaceRow> rows = CreatureDataRepository::QueryModelRaces();
 
@@ -1274,7 +1274,7 @@ void ObjectMgr::LoadCreatureModelRace()
             continue;
         }
 
-        m_creatureModelRaces.Add(raceData);
+        m_creatureModelRaces->Add(raceData);
 
         ++count;
     }
@@ -1357,7 +1357,7 @@ void ObjectMgr::LoadCreatures()
             continue;
         }
 
-        CreatureData& data = m_creatureSpawns.FindOrAdd(guid);
+        CreatureData& data = m_creatureSpawns->FindOrAdd(guid);
 
         data.id                 = entry;
         data.mapid              = row.map;
@@ -1484,7 +1484,7 @@ void ObjectMgr::LoadCreatures()
             if ((cInfo->ExtraFlags & CREATURE_FLAG_EXTRA_ACTIVE) || lwCats != 0)
             {
                 BASIC_FILTER_LOG(LOG_FILTER_MAP_LOADING, "Adding `creature` with Active Flag: Map: %u, Guid %u", data.mapid, guid);
-                m_cellObjectGuids.AddActiveCreature(data.mapid, guid);
+                m_cellObjectGuids->AddActiveCreature(data.mapid, guid);
 
                 if (lwCats != 0)
                 {
@@ -1506,7 +1506,7 @@ void ObjectMgr::LoadCreatures()
         }
     }
 
-    sLog.outString(">> Loaded %zu creatures", m_creatureSpawns.All().size());
+    sLog.outString(">> Loaded %zu creatures", m_creatureSpawns->All().size());
     sLog.outString("[LivingWorld] anchor policy mask=0x%X: world-boss/leaders=%u, flight-masters=%u, settlement-defenders=%u, total-anchors=%u (continent-only; instance spawns excluded)",
         lwAnchorMask, lwWorldBossLeaderCount, lwFlightMasterCount, lwSettlementDefenderCount, lwAnchorTotal);
     sLog.outString();
@@ -1528,7 +1528,7 @@ void ObjectMgr::AddCreatureToGrid(uint32 guid, CreatureData const* data)
             CellPair cell_pair = MaNGOS::ComputeCellPair(data->posX, data->posY);
             uint32 cell_id = (cell_pair.y_coord * TOTAL_NUMBER_OF_CELLS_PER_MAP) + cell_pair.x_coord;
 
-            CellObjectGuids& cell_guids = m_cellObjectGuids.FindOrAddCell(data->mapid, i, cell_id);
+            CellObjectGuids& cell_guids = m_cellObjectGuids->FindOrAddCell(data->mapid, i, cell_id);
             cell_guids.creatures.insert(guid);
         }
     }
@@ -1550,7 +1550,7 @@ void ObjectMgr::RemoveCreatureFromGrid(uint32 guid, CreatureData const* data)
             CellPair cell_pair = MaNGOS::ComputeCellPair(data->posX, data->posY);
             uint32 cell_id = (cell_pair.y_coord * TOTAL_NUMBER_OF_CELLS_PER_MAP) + cell_pair.x_coord;
 
-            CellObjectGuids& cell_guids = m_cellObjectGuids.FindOrAddCell(data->mapid, i, cell_id);
+            CellObjectGuids& cell_guids = m_cellObjectGuids->FindOrAddCell(data->mapid, i, cell_id);
             cell_guids.creatures.erase(guid);
         }
     }
@@ -1637,7 +1637,7 @@ void ObjectMgr::LoadVehicleAccessory()
     }
     else
     {
-        m_vehicleAccessories.Clear();
+        m_vehicleAccessories->Clear();
         BarGoLink bar(read.rows.size());
         for (VehicleAccessoryRow const& row : read.rows)
         {
@@ -1646,7 +1646,7 @@ void ObjectMgr::LoadVehicleAccessory()
             accessory.vehicleEntry = row.vehicleEntry;
             accessory.seatId = row.seat;
             accessory.passengerEntry = row.accessoryEntry;
-            m_vehicleAccessories.Add(accessory.vehicleEntry, accessory);
+            m_vehicleAccessories->Add(accessory.vehicleEntry, accessory);
         }
         loaded = uint32(read.rows.size());
     }
@@ -1660,19 +1660,19 @@ void ObjectMgr::LoadVehicleAccessory()
         if (!ObjectMgr::GetCreatureTemplate(row.vehicleEntry))
         {
             sLog.outErrorDb("Table `vehicle_accessory` has entry (vehicle entry: %u, seat %u, passenger %u) where vehicle_entry is invalid, skip vehicle.", row.vehicleEntry, row.seat, row.accessoryEntry);
-            m_vehicleAccessories.Erase(row.vehicleEntry);
+            m_vehicleAccessories->Erase(row.vehicleEntry);
             continue;
         }
         if (!ObjectMgr::GetCreatureTemplate(row.accessoryEntry))
         {
             sLog.outErrorDb("Table `vehicle_accessory` has entry (vehicle entry: %u, seat %u, passenger %u) where accessory_entry is invalid, skip vehicle.", row.vehicleEntry, row.seat, row.accessoryEntry);
-            m_vehicleAccessories.Erase(row.vehicleEntry);
+            m_vehicleAccessories->Erase(row.vehicleEntry);
             continue;
         }
         if (row.seat >= MAX_VEHICLE_SEAT)
         {
             sLog.outErrorDb("Table `vehicle_accessory` has entry (vehicle entry: %u, seat %u, passenger %u) where seat is invalid (must be between 0 and %u), skip vehicle.", row.vehicleEntry, row.seat, row.accessoryEntry, MAX_VEHICLE_SEAT - 1);
-            m_vehicleAccessories.Erase(row.vehicleEntry);
+            m_vehicleAccessories->Erase(row.vehicleEntry);
             continue;
         }
     }

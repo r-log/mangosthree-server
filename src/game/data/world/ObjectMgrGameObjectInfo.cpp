@@ -198,7 +198,7 @@ void ObjectMgr::LoadGameobjectInfo()
     }
     else
     {
-        m_gameObjectTemplates.Clear();
+        m_gameObjectTemplates->Clear();
         BarGoLink bar(read.rows.size());
         for (GameObjectTemplateRow const& row : read.rows)
         {
@@ -221,7 +221,7 @@ void ObjectMgr::LoadGameobjectInfo()
             info.requiredLevel = row.unk2;
             info.MinMoneyLoot = row.minGold;
             info.MaxMoneyLoot = row.maxGold;
-            m_gameObjectTemplates.Set(info, row.name, row.iconName, row.castBarCaption, row.unk1);
+            m_gameObjectTemplates->Set(info, row.name, row.iconName, row.castBarCaption, row.unk1);
         }
         loaded = uint32(read.rows.size());
     }
@@ -229,7 +229,7 @@ void ObjectMgr::LoadGameobjectInfo()
     // some checks, on every row read, in the order read
     for (GameObjectTemplateRow const& row : read.rows)
     {
-        GameObjectInfo* goInfo = m_gameObjectTemplates.FindForEdit(row.entry);
+        GameObjectInfo* goInfo = m_gameObjectTemplates->FindForEdit(row.entry);
         if (!goInfo)
         {
             continue;

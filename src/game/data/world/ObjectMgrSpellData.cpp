@@ -41,7 +41,7 @@ void ObjectMgr::LoadNPCSpellClickSpells()
 {
     uint32 count = 0;
 
-    m_spellClicks.Clear();
+    m_spellClicks->Clear();
     std::vector<SpellClickSpellRow> rows = NpcDataRepository::QuerySpellClickSpells();
 
     if (rows.empty())
@@ -96,21 +96,21 @@ void ObjectMgr::LoadNPCSpellClickSpells()
         else if (!info.conditionId)                         // TODO Drop block after finished converting
         {
             // quest might be 0 to enable spellclick independent of any quest
-            if (info.questStart && !m_quests.Find(info.questStart))
+            if (info.questStart && !m_quests->Find(info.questStart))
             {
                 sLog.outErrorDb("Table npc_spellclick_spells references unknown start quest %u. Skipping entry.", info.questStart);
                 continue;
             }
 
             // quest might be 0 to enable spellclick active infinity after start quest
-            if (info.questEnd && !m_quests.Find(info.questEnd))
+            if (info.questEnd && !m_quests->Find(info.questEnd))
             {
                 sLog.outErrorDb("Table npc_spellclick_spells references unknown end quest %u. Skipping entry.", info.questEnd);
                 continue;
             }
         }
 
-        m_spellClicks.Add(npc_entry, info);
+        m_spellClicks->Add(npc_entry, info);
 
         // mark creature template as spell clickable
         m_creatureTemplates.FindForEdit(cInfo->Entry)->NpcFlags |= UNIT_NPC_FLAG_SPELLCLICK;
@@ -127,7 +127,7 @@ void ObjectMgr::LoadNPCSpellClickSpells()
  */
 void ObjectMgr::LoadFishingBaseSkillLevel()
 {
-    m_fishingBaseSkill.Clear();                             // for reload case
+    m_fishingBaseSkill->Clear();                             // for reload case
 
     uint32 count = 0;
     std::vector<FishingBaseLevelRow> rows = SkillDataRepository::QueryFishingBaseLevels();
@@ -157,7 +157,7 @@ void ObjectMgr::LoadFishingBaseSkillLevel()
             continue;
         }
 
-        m_fishingBaseSkill.Set(entry, skill);
+        m_fishingBaseSkill->Set(entry, skill);
         ++count;
     }
 

@@ -42,7 +42,7 @@
  */
 void ObjectMgr::LoadAreaTriggerTeleports()
 {
-    m_areaTriggers.ClearTeleports();                        // need for reload case
+    m_areaTriggers->ClearTeleports();                        // need for reload case
 
     uint32 count = 0;
 
@@ -130,7 +130,7 @@ void ObjectMgr::LoadAreaTriggerTeleports()
 
         if (at.requiredQuest)
         {
-            if (!m_quests.Find(at.requiredQuest))
+            if (!m_quests->Find(at.requiredQuest))
             {
                 sLog.outErrorDb("Table `areatrigger_teleport` has nonexistent required quest %u for trigger %u, remove quest done requirement.", at.requiredQuest, Trigger_ID);
                 at.requiredQuest = 0;
@@ -139,7 +139,7 @@ void ObjectMgr::LoadAreaTriggerTeleports()
 
         if (at.requiredQuestHeroic)
         {
-            if (!m_quests.Find(at.requiredQuestHeroic))
+            if (!m_quests->Find(at.requiredQuestHeroic))
             {
                 sLog.outErrorDb("Table `areatrigger_teleport` has nonexistent required heroic quest %u for trigger %u, remove quest done requirement.", at.requiredQuestHeroic, Trigger_ID);
                 at.requiredQuestHeroic = 0;
@@ -159,7 +159,7 @@ void ObjectMgr::LoadAreaTriggerTeleports()
             continue;
         }
 
-        m_areaTriggers.SetTeleport(Trigger_ID, at);
+        m_areaTriggers->SetTeleport(Trigger_ID, at);
     }
 
     sLog.outString(">> Loaded %u area trigger teleport definitions", count);
@@ -180,7 +180,7 @@ AreaTrigger const* ObjectMgr::GetGoBackTrigger(uint32 map_id) const
     // Try to find one that teleports to the map we want to enter
     std::list<AreaTrigger const*> ghostTrigger;
     AreaTrigger const* compareTrigger = NULL;
-    for (AreaTriggerMap::const_iterator itr = m_areaTriggers.Teleports().begin(); itr != m_areaTriggers.Teleports().end(); ++itr)
+    for (AreaTriggerStore::AreaTriggerMap::const_iterator itr = m_areaTriggers->Teleports().begin(); itr != m_areaTriggers->Teleports().end(); ++itr)
     {
         if (itr->second.target_mapId == uint32(mapEntry->CorpseMapID))
         {
@@ -226,7 +226,7 @@ AreaTrigger const* ObjectMgr::GetMapEntranceTrigger(uint32 Map) const
     AreaTrigger const* compareTrigger = NULL;
     MapEntry const* mEntry = sMapStore.LookupEntry(Map);
 
-    for (AreaTriggerMap::const_iterator itr = m_areaTriggers.Teleports().begin(); itr != m_areaTriggers.Teleports().end(); ++itr)
+    for (AreaTriggerStore::AreaTriggerMap::const_iterator itr = m_areaTriggers->Teleports().begin(); itr != m_areaTriggers->Teleports().end(); ++itr)
     {
         if (itr->second.target_mapId == Map)
         {

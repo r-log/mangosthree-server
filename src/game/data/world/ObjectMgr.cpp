@@ -193,7 +193,48 @@ ObjectMgr::ObjectMgr() :
     m_PetNumbers("Pet numbers"),
     m_FirstTemporaryCreatureGuid(1),
     m_FirstTemporaryGameObjectGuid(1),
-    DBCLocaleIndex(LOCALE_enUS)
+    m_quests(new QuestStore),
+    m_questRelations(new QuestRelationStore),
+    m_npcTexts(new NpcTextStore),
+    m_areaTriggers(new AreaTriggerStore),
+    m_reputation(new ReputationStore),
+    m_gossipMenus(new GossipMenuStore),
+    m_pointsOfInterest(new PointOfInterestStore),
+    m_pageTexts(new PageTextStore),
+    m_instanceTemplates(new InstanceTemplateStore),
+    m_creatureEquipment(new CreatureEquipmentStore),
+    m_vehicleAccessories(new VehicleAccessoryStore),
+    m_creatureAddons(new CreatureAddonStore),
+    m_creatureTemplateAddons(new CreatureAddonStore),
+    m_creatureModels(new CreatureModelInfoStore),
+    m_gameObjectTemplates(new GameObjectTemplateStore),
+    m_serverSpells(new ServerSpellStore),
+    m_questPoi(new QuestPOIStore),
+    m_dungeonFinder(new DungeonFinderStore),
+    m_lfgDungeonEntrances(new LfgDungeonEntranceStore),
+    m_reservedNames(new ReservedNameStore),
+    m_graveyards(new GraveyardStore),
+    m_gameTeles(new GameTeleStore),
+    m_spellClicks(new SpellClickStore),
+    m_itemConverts(new ItemConvertStore),
+    m_itemRequiredTargets(new ItemRequiredTargetStore),
+    DBCLocaleIndex(LOCALE_enUS),
+    m_mailLevelRewards(new MailLevelRewardStore),
+    m_petLevels(new PetLevelInfoStore),
+    m_playerInfos(new PlayerCreateInfoStore),
+    m_explorationBaseXp(new ExplorationBaseXpStore),
+    m_fishingBaseSkill(new FishingBaseSkillStore),
+    m_petNames(new PetNameStore),
+    m_creatureClassLevelStats(new CreatureClassLevelStatsStore),
+    m_cellObjectGuids(new CellObjectGuidStore),
+    m_creatureSpawns(new CreatureSpawnStore),
+    m_gameObjectSpawns(new GameObjectSpawnStore),
+    m_mangosStrings(new MangosStringStore),
+    m_dungeonEncounters(new DungeonEncounterStore),
+    m_creatureModelRaces(new CreatureModelRaceStore),
+    m_vendorItems(new VendorItemStore),
+    m_trainerSpells(new TrainerSpellStore),
+    m_hotfixes(new HotfixStore)
 {
 }
 
@@ -202,7 +243,289 @@ ObjectMgr::ObjectMgr() :
  */
 ObjectMgr::~ObjectMgr()
 {
-    m_quests.Clear();
+    m_quests->Clear();
+}
+
+/* ********************************************************************************************* */
+/* *                                 Accessors over the stores                                 * */
+/* ********************************************************************************************* */
+
+PlayerInfo const* ObjectMgr::GetPlayerInfo(uint32 race, uint32 class_) const
+{
+    if (race   >= MAX_RACES)
+    {
+        return NULL;
+    }
+    if (class_ >= MAX_CLASSES)
+    {
+        return NULL;
+    }
+    PlayerInfo const* info = &m_playerInfos->Get(race, class_);
+    if (info->displayId_m == 0 || info->displayId_f == 0)
+    {
+        return NULL;
+    }
+    return info;
+}
+
+Quest const* ObjectMgr::GetQuestTemplate(uint32 quest_id) const
+{
+    return m_quests->Find(quest_id);
+}
+
+ObjectMgr::QuestMap const& ObjectMgr::GetQuestTemplates() const
+{
+    return m_quests->All();
+}
+
+uint32 ObjectMgr::GetQuestForAreaTrigger(uint32 Trigger_ID) const
+{
+    return m_areaTriggers->QuestFor(Trigger_ID);
+}
+
+bool ObjectMgr::IsTavernAreaTrigger(uint32 Trigger_ID) const
+{
+    return m_areaTriggers->IsTavern(Trigger_ID);
+}
+
+bool ObjectMgr::IsGameObjectForQuests(uint32 entry) const
+{
+    return m_questRelations->IsGameObjectForQuests(entry);
+}
+
+AreaTrigger const* ObjectMgr::GetAreaTrigger(uint32 trigger) const
+{
+    return m_areaTriggers->FindTeleport(trigger);
+}
+
+RepRewardRate const* ObjectMgr::GetRepRewardRate(uint32 factionId) const
+{
+    return m_reputation->RewardRate(factionId);
+}
+
+ReputationOnKillEntry const* ObjectMgr::GetReputationOnKillEntry(uint32 id) const
+{
+    return m_reputation->OnKill(id);
+}
+
+RepSpilloverTemplate const* ObjectMgr::GetRepSpilloverTemplate(uint32 factionId) const
+{
+    return m_reputation->Spillover(factionId);
+}
+
+PointOfInterest const* ObjectMgr::GetPointOfInterest(uint32 id) const
+{
+    return m_pointsOfInterest->Find(id);
+}
+
+PageText const* ObjectMgr::GetPageText(uint32 id) const
+{
+    return m_pageTexts->Find(id);
+}
+
+VehicleAccessoryStore::Bounds ObjectMgr::GetVehicleAccessories(uint32 vehicleEntry) const
+{
+    return m_vehicleAccessories->GetBounds(vehicleEntry);
+}
+
+QuestPOIVector const* ObjectMgr::GetQuestPOIVector(uint32 questId) const
+{
+    return m_questPoi->Find(questId);
+}
+
+DungeonFinderRequirements const* ObjectMgr::GetDungeonFinderRequirements(uint32 mapId, uint32 difficulty) const
+{
+    return m_dungeonFinder->FindRequirements(mapId, difficulty);
+}
+
+DungeonFinderRewards const* ObjectMgr::GetDungeonFinderRewards(uint32 level) const
+{
+    return m_dungeonFinder->FindRewards(level);
+}
+
+DungeonFinderItemsMap const& ObjectMgr::GetDungeonFinderItemsMap() const
+{
+    return m_dungeonFinder->Items();
+}
+
+ObjectMgr::LfgDungeonEntrance const* ObjectMgr::GetLfgDungeonEntrance(uint32 dungeonId) const
+{
+    return m_lfgDungeonEntrances->Find(dungeonId);
+}
+
+uint32 ObjectMgr::GetBaseXP(uint32 level) const
+{
+    return m_explorationBaseXp->Get(level);
+}
+
+int32 ObjectMgr::GetFishingBaseSkillLevel(uint32 entry) const
+{
+    return m_fishingBaseSkill->Get(entry);
+}
+
+MailLevelReward const* ObjectMgr::GetMailLevelReward(uint32 level, uint32 raceMask)
+{
+    return m_mailLevelRewards->Find(level, raceMask);
+}
+
+CreatureDataPair const* ObjectMgr::GetCreatureDataPair(uint32 guid) const
+{
+    return m_creatureSpawns->Find(guid);
+}
+
+CreatureData& ObjectMgr::NewOrExistCreatureData(uint32 guid)
+{
+    return m_creatureSpawns->FindOrAdd(guid);
+}
+
+ObjectMgr::ActiveCreatureGuidsOnMap const* ObjectMgr::GetActiveCreatureGuids() const
+{
+    return &m_cellObjectGuids->ActiveCreatures();
+}
+
+GameObjectDataPair const* ObjectMgr::GetGODataPair(uint32 guid) const
+{
+    return m_gameObjectSpawns->Find(guid);
+}
+
+GameObjectData& ObjectMgr::NewGOData(uint32 guid)
+{
+    return m_gameObjectSpawns->FindOrAdd(guid);
+}
+
+MangosStringLocale const* ObjectMgr::GetMangosStringLocale(int32 entry) const
+{
+    return m_mangosStrings->Find(entry);
+}
+
+uint32 ObjectMgr::GetLoadedStringsCount(int32 minEntry) const
+{
+    return m_mangosStrings->LoadedCount(minEntry);
+}
+
+CellObjectGuids const& ObjectMgr::GetCellObjectGuids(uint32 mapid, uint8 spawnMode, uint32 cell_id)
+{
+    return m_cellObjectGuids->FindOrAddCell(mapid, spawnMode, cell_id);
+}
+
+CellObjectGuids const* ObjectMgr::GetCellObjectGuidsReadOnly(uint32 mapid, uint8 spawnMode, uint32 cell_id) const
+{
+    return m_cellObjectGuids->FindCell(mapid, spawnMode, cell_id);
+}
+
+GameTele const* ObjectMgr::GetGameTele(uint32 id) const
+{
+    return m_gameTeles->Find(id);
+}
+
+GameTeleMap const& ObjectMgr::GetGameTeleMap() const
+{
+    return m_gameTeles->All();
+}
+
+TrainerSpellData const* ObjectMgr::GetNpcTrainerSpells(uint32 entry) const
+{
+    return m_trainerSpells->Find(false, entry);
+}
+
+TrainerSpellData const* ObjectMgr::GetNpcTrainerTemplateSpells(uint32 entry) const
+{
+    return m_trainerSpells->Find(true, entry);
+}
+
+VendorItemData const* ObjectMgr::GetNpcVendorItemList(uint32 entry) const
+{
+    return m_vendorItems->Find(false, entry);
+}
+
+VendorItemData const* ObjectMgr::GetNpcVendorTemplateItemList(uint32 entry) const
+{
+    return m_vendorItems->Find(true, entry);
+}
+
+SpellClickInfoMapBounds ObjectMgr::GetSpellClickInfoMapBounds(uint32 creature_id) const
+{
+    return m_spellClicks->ForCreature(creature_id);
+}
+
+uint32 ObjectMgr::GetItemConvert(uint32 itemEntry, uint32 raceMask) const
+{
+    uint32 targetEntry = m_itemConverts->RaceConvert(itemEntry);
+    if (!targetEntry)
+    {
+        return 0;
+    }
+
+    ItemPrototype const* proto = GetItemPrototype(targetEntry);
+    return (proto && proto->AllowableRace & raceMask) ? targetEntry : 0;
+}
+
+uint32 ObjectMgr::GetItemExpireConvert(uint32 itemEntry) const
+{
+    return m_itemConverts->ExpireConvert(itemEntry);
+}
+
+ItemRequiredTargetMapBounds ObjectMgr::GetItemRequiredTargetMapBounds(uint32 uiItemEntry) const
+{
+    return m_itemRequiredTargets->ForItem(uiItemEntry);
+}
+
+DungeonEncounterMapBounds ObjectMgr::GetDungeonEncounterBounds(uint32 creditEntry) const
+{
+    return m_dungeonEncounters->ForCredit(creditEntry);
+}
+
+GossipMenusMapBounds ObjectMgr::GetGossipMenusMapBounds(uint32 uiMenuId) const
+{
+    return m_gossipMenus->Menus(uiMenuId);
+}
+
+GossipMenuItemsMapBounds ObjectMgr::GetGossipMenuItemsMapBounds(uint32 uiMenuId) const
+{
+    return m_gossipMenus->MenuItems(uiMenuId);
+}
+
+ExclusiveQuestGroupsMapBounds ObjectMgr::GetExclusiveQuestGroupsMapBounds(int32 groupId) const
+{
+    return m_quests->ExclusiveGroup(groupId);
+}
+
+QuestRelationsMapBounds ObjectMgr::GetCreatureQuestRelationsMapBounds(uint32 entry) const
+{
+    return m_questRelations->CreatureStarts(entry);
+}
+
+QuestRelationsMapBounds ObjectMgr::GetCreatureQuestInvolvedRelationsMapBounds(uint32 entry) const
+{
+    return m_questRelations->CreatureEnds(entry);
+}
+
+QuestRelationsMapBounds ObjectMgr::GetGOQuestRelationsMapBounds(uint32 entry) const
+{
+    return m_questRelations->GameObjectStarts(entry);
+}
+
+QuestRelationsMapBounds ObjectMgr::GetGOQuestInvolvedRelationsMapBounds(uint32 entry) const
+{
+    return m_questRelations->GameObjectEnds(entry);
+}
+
+HotfixData const& ObjectMgr::GetHotfixData() const
+{
+    return m_hotfixes->All();
+}
+
+uint32 ObjectMgr::GetHotfixDate(uint32 entry, uint32 type) const
+{
+    uint32 ret = 0;
+    for (HotfixData::const_iterator itr = m_hotfixes->All().begin(); itr != m_hotfixes->All().end(); ++itr)
+        if (itr->Entry == entry && itr->Type == type)
+            if (itr->Timestamp > ret)
+            {
+                ret = itr->Timestamp;
+            }
+
+    return ret ? ret : uint32(time(NULL));
 }
 
 
@@ -294,7 +617,7 @@ uint32 ObjectMgr::GetPlayerAccountIdByPlayerName(const std::string& name) const
  * @param id The gameobject entry id.
  * @return The gameobject template, or null if missing.
  */
-GameObjectInfo const* ObjectMgr::GetGameObjectInfo(uint32 id) { return sObjectMgr.m_gameObjectTemplates.Find(id); }
+GameObjectInfo const* ObjectMgr::GetGameObjectInfo(uint32 id) { return sObjectMgr.m_gameObjectTemplates->Find(id); }
 
 /**
  * @brief Gets a game object spawn's addon.
@@ -318,7 +641,7 @@ CreatureInfo const* ObjectMgr::GetCreatureTemplate(uint32 id) { return sObjectMg
  * @param modelid The creature model id.
  * @return The creature model info, or null if missing.
  */
-CreatureModelInfo const* ObjectMgr::GetCreatureModelInfo(uint32 modelid) { return sObjectMgr.m_creatureModels.Find(modelid); }
+CreatureModelInfo const* ObjectMgr::GetCreatureModelInfo(uint32 modelid) { return sObjectMgr.m_creatureModels->Find(modelid); }
 
 /**
  * @brief Gets a creature entry's template spells.
@@ -334,7 +657,7 @@ CreatureTemplateSpells const* ObjectMgr::GetCreatureTemplateSpells(uint32 entry)
  * @param entry The equipment template entry id.
  * @return The equipment template, or null if missing.
  */
-EquipmentInfo const* ObjectMgr::GetEquipmentInfo(uint32 entry) { return sObjectMgr.m_creatureEquipment.Find(entry); }
+EquipmentInfo const* ObjectMgr::GetEquipmentInfo(uint32 entry) { return sObjectMgr.m_creatureEquipment->Find(entry); }
 
 /**
  * @brief Gets creature spawn addon data by low GUID.
@@ -342,7 +665,7 @@ EquipmentInfo const* ObjectMgr::GetEquipmentInfo(uint32 entry) { return sObjectM
  * @param lowguid The creature spawn low GUID.
  * @return The addon data, or null if missing.
  */
-CreatureDataAddon const* ObjectMgr::GetCreatureAddon(uint32 lowguid) { return sObjectMgr.m_creatureAddons.Find(lowguid); }
+CreatureDataAddon const* ObjectMgr::GetCreatureAddon(uint32 lowguid) { return sObjectMgr.m_creatureAddons->Find(lowguid); }
 
 /**
  * @brief Gets creature template addon data by entry id.
@@ -350,7 +673,7 @@ CreatureDataAddon const* ObjectMgr::GetCreatureAddon(uint32 lowguid) { return sO
  * @param entry The creature entry id.
  * @return The template addon data, or null if missing.
  */
-CreatureDataAddon const* ObjectMgr::GetCreatureTemplateAddon(uint32 entry) { return sObjectMgr.m_creatureTemplateAddons.Find(entry); }
+CreatureDataAddon const* ObjectMgr::GetCreatureTemplateAddon(uint32 entry) { return sObjectMgr.m_creatureTemplateAddons->Find(entry); }
 
 /**
  * @brief Gets item prototype data by entry id.
@@ -381,7 +704,7 @@ void ObjectMgr::LoadInstanceTemplate()
     }
     else
     {
-        m_instanceTemplates.Clear();
+        m_instanceTemplates->Clear();
         BarGoLink bar(read.rows.size());
         for (InstanceTemplateRow const& row : read.rows)
         {
@@ -391,14 +714,14 @@ void ObjectMgr::LoadInstanceTemplate()
             instance.parent = row.parent;
             instance.levelMin = row.levelMin;
             instance.levelMax = row.levelMax;
-            m_instanceTemplates.Set(instance);
+            m_instanceTemplates->Set(instance);
         }
         loaded = uint32(read.rows.size());
     }
 
-    for (uint32 i = 0; i < m_instanceTemplates.GetMaxEntry(); ++i)
+    for (uint32 i = 0; i < m_instanceTemplates->GetMaxEntry(); ++i)
     {
-        InstanceTemplate const* temp = m_instanceTemplates.Find(i);
+        InstanceTemplate const* temp = m_instanceTemplates->Find(i);
         if (!temp)
         {
             continue;
@@ -408,14 +731,14 @@ void ObjectMgr::LoadInstanceTemplate()
         if (!mapEntry)
         {
             sLog.outErrorDb("ObjectMgr::LoadInstanceTemplate: bad mapid %d for template!", temp->map);
-            m_instanceTemplates.Erase(i);
+            m_instanceTemplates->Erase(i);
             continue;
         }
 
         if (!mapEntry->Instanceable())
         {
             sLog.outErrorDb("ObjectMgr::LoadInstanceTemplate: non-instanceable mapid %d for template!", temp->map);
-            m_instanceTemplates.Erase(i);
+            m_instanceTemplates->Erase(i);
             continue;
         }
 
@@ -427,7 +750,7 @@ void ObjectMgr::LoadInstanceTemplate()
             {
                 sLog.outErrorDb("ObjectMgr::LoadInstanceTemplate: bad parent map id %u for instance template %d template!",
                                 temp->parent, temp->map);
-                m_instanceTemplates.FindForEdit(i)->parent = 0;
+                m_instanceTemplates->FindForEdit(i)->parent = 0;
                 continue;
             }
 
@@ -435,7 +758,7 @@ void ObjectMgr::LoadInstanceTemplate()
             {
                 sLog.outErrorDb("ObjectMgr::LoadInstanceTemplate: parent point to continent map id %u for instance template %d template, ignored, need be set only for non-continent parents!",
                                 parentEntry->ID, temp->map);
-                m_instanceTemplates.FindForEdit(i)->parent = 0;
+                m_instanceTemplates->FindForEdit(i)->parent = 0;
                 continue;
             }
         }
@@ -528,7 +851,7 @@ TableReadStatus ObjectMgr::ReloadConditions()
  */
 GossipText const* ObjectMgr::GetGossipText(uint32 Text_ID) const
 {
-    return m_npcTexts.Find(Text_ID);
+    return m_npcTexts->Find(Text_ID);
 }
 
 /**
@@ -536,7 +859,7 @@ GossipText const* ObjectMgr::GetGossipText(uint32 Text_ID) const
  */
 void ObjectMgr::LoadQuestAreaTriggers()
 {
-    m_areaTriggers.ClearQuestTriggers();                    // need for reload case
+    m_areaTriggers->ClearQuestTriggers();                    // need for reload case
 
     std::vector<QuestRelationRow> rows = QuestDataRepository::QueryActorQuestRelations(QA_AREATRIGGER);
 
@@ -585,7 +908,7 @@ void ObjectMgr::LoadQuestAreaTriggers()
             // continue; - quest modified to required objective and trigger can be allowed.
         }
 
-        m_areaTriggers.SetQuestTrigger(trigger_ID, quest_ID);
+        m_areaTriggers->SetQuestTrigger(trigger_ID, quest_ID);
     }
 
     sLog.outString(">> Loaded %u quest trigger points", count);
@@ -597,7 +920,7 @@ void ObjectMgr::LoadQuestAreaTriggers()
  */
 void ObjectMgr::LoadTavernAreaTriggers()
 {
-    m_areaTriggers.ClearTaverns();                          // need for reload case
+    m_areaTriggers->ClearTaverns();                          // need for reload case
 
     std::vector<TavernAreaTriggerRow> rows = MapDataRepository::QueryTavernAreaTriggers();
 
@@ -628,7 +951,7 @@ void ObjectMgr::LoadTavernAreaTriggers()
             continue;
         }
 
-        m_areaTriggers.AddTavern(Trigger_ID);
+        m_areaTriggers->AddTavern(Trigger_ID);
     }
 
     sLog.outString(">> Loaded %u tavern triggers", count);
@@ -737,7 +1060,7 @@ void ObjectMgr::LoadExplorationBaseXP()
 
         uint32 level  = row.level;
         uint32 basexp = row.basexp;
-        m_explorationBaseXp.Set(level, basexp);
+        m_explorationBaseXp->Set(level, basexp);
         ++count;
     }
 
@@ -753,7 +1076,7 @@ void ObjectMgr::LoadExplorationBaseXP()
  */
 uint32 ObjectMgr::GetXPForLevel(uint32 level) const
 {
-    return m_playerInfos.XpForLevel(level);
+    return m_playerInfos->XpForLevel(level);
 }
 
 /**
@@ -784,11 +1107,11 @@ void ObjectMgr::LoadPetNames()
         bool   half      = row.half;
         if (half)
         {
-            m_petNames.AddSecondHalf(entry, word);
+            m_petNames->AddSecondHalf(entry, word);
         }
         else
         {
-            m_petNames.AddFirstHalf(entry, word);
+            m_petNames->AddFirstHalf(entry, word);
         }
         ++count;
     }
@@ -822,8 +1145,8 @@ void ObjectMgr::LoadPetNumber()
  */
 std::string ObjectMgr::GeneratePetName(uint32 entry)
 {
-    std::vector<std::string> const& list0 = m_petNames.FirstHalves(entry);
-    std::vector<std::string> const& list1 = m_petNames.SecondHalves(entry);
+    std::vector<std::string> const& list0 = m_petNames->FirstHalves(entry);
+    std::vector<std::string> const& list1 = m_petNames->SecondHalves(entry);
 
     if (list0.empty() || list1.empty())
     {
@@ -844,7 +1167,7 @@ std::string ObjectMgr::GeneratePetName(uint32 entry)
  */
 void ObjectMgr::LoadPointsOfInterest()
 {
-    m_pointsOfInterest.Clear();                             // need for reload case
+    m_pointsOfInterest->Clear();                             // need for reload case
 
     uint32 count = 0;
 
@@ -881,7 +1204,7 @@ void ObjectMgr::LoadPointsOfInterest()
             continue;
         }
 
-        m_pointsOfInterest.Set(point_id, POI);
+        m_pointsOfInterest->Set(point_id, POI);
 
         ++count;
     }
@@ -891,7 +1214,7 @@ void ObjectMgr::LoadPointsOfInterest()
 
 void ObjectMgr::LoadQuestPOI()
 {
-    m_questPoi.Clear();                                // need for reload case
+    m_questPoi->Clear();                                // need for reload case
 
     uint32 count = 0;
 
@@ -925,7 +1248,7 @@ void ObjectMgr::LoadQuestPOI()
 
         QuestPOI POI(poiId, objIndex, mapId, mapAreaId, floorId, unk3, unk4);
 
-        m_questPoi.Add(questId, POI);
+        m_questPoi->Add(questId, POI);
 
         ++count;
     }
@@ -939,7 +1262,7 @@ void ObjectMgr::LoadQuestPOI()
         int32  x            = pointRow.x;
         int32  y            = pointRow.y;
 
-        QuestPOIVector& vect = m_questPoi.Edit(questId);
+        QuestPOIVector& vect = m_questPoi->Edit(questId);
 
         for (QuestPOIVector::iterator itr = vect.begin(); itr != vect.end(); ++itr)
         {
@@ -1073,7 +1396,7 @@ void ObjectMgr::LoadSpellTemplate()
                 continue;
             }
 
-            ServerSpell& spell = m_serverSpells.Add(row.id, row.comments);
+            ServerSpell& spell = m_serverSpells->Add(row.id, row.comments);
             FillServerSpell(row, spell);
             if (!spell.hasEffect && row.effect)
             {
@@ -1105,10 +1428,10 @@ void ObjectMgr::DeleteCreatureData(uint32 guid)
     if (data)
     {
         RemoveCreatureFromGrid(guid, data);
-        m_cellObjectGuids.RemoveActiveCreature(data->mapid, guid);
+        m_cellObjectGuids->RemoveActiveCreature(data->mapid, guid);
     }
 
-    m_creatureSpawns.Erase(guid);
+    m_creatureSpawns->Erase(guid);
 }
 
 /**
@@ -1125,7 +1448,7 @@ void ObjectMgr::DeleteGOData(uint32 guid)
         RemoveGameobjectFromGrid(guid, data);
     }
 
-    m_gameObjectSpawns.Erase(guid);
+    m_gameObjectSpawns->Erase(guid);
 }
 
 /**
@@ -1139,7 +1462,7 @@ void ObjectMgr::DeleteGOData(uint32 guid)
 void ObjectMgr::AddCorpseCellData(uint32 mapid, uint32 cellid, uint32 player_guid, uint32 instance)
 {
     // corpses are always added to spawn mode 0 and they are spawned by their instance id
-    CellObjectGuids& cell_guids = m_cellObjectGuids.FindOrAddCell(mapid, 0, cellid);
+    CellObjectGuids& cell_guids = m_cellObjectGuids->FindOrAddCell(mapid, 0, cellid);
     cell_guids.corpses[player_guid] = instance;
 }
 
@@ -1153,7 +1476,7 @@ void ObjectMgr::AddCorpseCellData(uint32 mapid, uint32 cellid, uint32 player_gui
 void ObjectMgr::DeleteCorpseCellData(uint32 mapid, uint32 cellid, uint32 player_guid)
 {
     // corpses are always added to spawn mode 0 and they are spawned by their instance id
-    CellObjectGuids& cell_guids = m_cellObjectGuids.FindOrAddCell(mapid, 0, cellid);
+    CellObjectGuids& cell_guids = m_cellObjectGuids->FindOrAddCell(mapid, 0, cellid);
     cell_guids.corpses.erase(player_guid);
 }
 
@@ -1292,7 +1615,7 @@ bool ObjectMgr::LoadMangosStrings(DatabaseType& db, char const* table, int32 min
     }
 
     // cleanup affected map part for reloading case
-    m_mangosStrings.EraseRange(start_value, end_value);
+    m_mangosStrings->EraseRange(start_value, end_value);
 
     sLog.outString("Loading texts from %s%s", table, extra_content ? ", with additional data" : "");
 
@@ -1337,7 +1660,7 @@ bool ObjectMgr::LoadMangosStrings(DatabaseType& db, char const* table, int32 min
             continue;
         }
 
-        MangosStringLocale& data = m_mangosStrings.FindOrAdd(entry);
+        MangosStringLocale& data = m_mangosStrings->FindOrAdd(entry);
 
         if (!data.Content.empty())
         {
@@ -1415,7 +1738,7 @@ bool ObjectMgr::LoadMangosStrings(DatabaseType& db, char const* table, int32 min
     }
     sLog.outString();
 
-    m_mangosStrings.SetLoadedCount(min_value, count);
+    m_mangosStrings->SetLoadedCount(min_value, count);
 
     return true;
 }
@@ -1959,7 +2282,7 @@ SkillRangeType GetSkillRangeType(SkillLineEntry const* pSkill, bool racial)
 
 void ObjectMgr::LoadMailLevelRewards()
 {
-    m_mailLevelRewards.Clear();                             // for reload case
+    m_mailLevelRewards->Clear();                             // for reload case
 
     uint32 count = 0;
     std::vector<LevelRewardMailRow> rows = PlayerDataRepository::QueryLevelRewardMails();
@@ -2010,7 +2333,7 @@ void ObjectMgr::LoadMailLevelRewards()
             continue;
         }
 
-        m_mailLevelRewards.Add(level, MailLevelReward(raceMask, mailTemplateId, senderEntry));
+        m_mailLevelRewards->Add(level, MailLevelReward(raceMask, mailTemplateId, senderEntry));
 
         ++count;
     }
@@ -2021,7 +2344,7 @@ void ObjectMgr::LoadMailLevelRewards()
 
 void ObjectMgr::AddVendorItem(uint32 entry, uint32 item, uint8 type, uint32 maxcount, uint32 incrtime, uint32 extendedcost)
 {
-    VendorItemData& vList = m_vendorItems.FindOrAdd(false, entry);
+    VendorItemData& vList = m_vendorItems->FindOrAdd(false, entry);
     vList.AddItem(item, type, maxcount, incrtime, extendedcost, 0);
 
     NpcDataRepository::InsertVendorItem(entry, type == VENDOR_ITEM_TYPE_CURRENCY ? -int32(item) : item, maxcount, incrtime, extendedcost);
@@ -2036,7 +2359,7 @@ void ObjectMgr::AddVendorItem(uint32 entry, uint32 item, uint8 type, uint32 maxc
  */
 bool ObjectMgr::RemoveVendorItem(uint32 entry, uint32 item, uint8 type)
 {
-    VendorItemData* vList = m_vendorItems.FindForEdit(false, entry);
+    VendorItemData* vList = m_vendorItems->FindForEdit(false, entry);
     if (!vList)
     {
         return false;
@@ -2162,7 +2485,7 @@ bool ObjectMgr::IsVendorItemValid(bool isTemplate, char const* tableName, uint32
     }
 
     VendorItemData const* vItems = isTemplate ? GetNpcVendorTemplateItemList(vendor_entry) : GetNpcVendorItemList(vendor_entry);
-    VendorItemData const* tItems = isTemplate ? NULL : m_vendorItems.FindTemplateOf(*cInfo);
+    VendorItemData const* tItems = isTemplate ? NULL : m_vendorItems->FindTemplateOf(*cInfo);
 
     if (!vItems && !tItems)
     {
@@ -2380,7 +2703,7 @@ bool ObjectMgr::IsVendorItemValid(bool isTemplate, char const* tableName, uint32
     }
 
     VendorItemData const* vItems = isTemplate ? GetNpcVendorTemplateItemList(vendor_entry) : GetNpcVendorItemList(vendor_entry);
-    VendorItemData const* tItems = isTemplate ? NULL : m_vendorItems.FindTemplateOf(*cInfo);
+    VendorItemData const* tItems = isTemplate ? NULL : m_vendorItems->FindTemplateOf(*cInfo);
 
     if (!vItems && !tItems)
         return true;                                        // later checks for non-empty lists
@@ -2487,7 +2810,7 @@ MangosStringLocale const* GetMangosStringData(int32 entry)
 void ObjectMgr::LoadHotfixData()
 {
     uint32 count = 0;
-    m_hotfixes.Clear();
+    m_hotfixes->Clear();
 
     std::vector<HotfixRow> rows = ItemDataRepository::QueryHotfixes();
     if (rows.empty())
@@ -2506,7 +2829,7 @@ void ObjectMgr::LoadHotfixData()
         info.Entry      = row.entry;
         info.Type       = row.type;
         info.Timestamp  = row.timestamp;
-        m_hotfixes.Add(info);
+        m_hotfixes->Add(info);
         ++count;
     }
 

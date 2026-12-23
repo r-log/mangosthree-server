@@ -70,7 +70,7 @@ void ObjectMgr::LoadQuestRelationsHelper(QuestRelationsMap& map, QuestActor acto
         uint32 id    = row.entry;
         uint32 quest = row.quest;
 
-        if (!m_quests.Find(quest))
+        if (!m_quests->Find(quest))
         {
             sLog.outErrorDb("Table `quest_relations`: Quest %u listed for entry %u does not exist.", quest, id);
             continue;
@@ -90,7 +90,7 @@ void ObjectMgr::LoadQuestRelationsHelper(QuestRelationsMap& map, QuestActor acto
  */
 void ObjectMgr::LoadGameobjectQuestRelations()
 {
-    QuestRelationsMap& relations = m_questRelations.GameObjectStartsForEdit();
+    QuestRelationsMap& relations = m_questRelations->GameObjectStartsForEdit();
     LoadQuestRelationsHelper(relations, QA_GAMEOBJECT, QR_START);
 
     for (QuestRelationsMap::iterator itr = relations.begin(); itr != relations.end(); ++itr)
@@ -112,7 +112,7 @@ void ObjectMgr::LoadGameobjectQuestRelations()
  */
 void ObjectMgr::LoadGameobjectInvolvedRelations()
 {
-    QuestRelationsMap& relations = m_questRelations.GameObjectEndsForEdit();
+    QuestRelationsMap& relations = m_questRelations->GameObjectEndsForEdit();
     LoadQuestRelationsHelper(relations, QA_GAMEOBJECT, QR_END);
 
     for (QuestRelationsMap::iterator itr = relations.begin(); itr != relations.end(); ++itr)
@@ -128,7 +128,7 @@ void ObjectMgr::LoadGameobjectInvolvedRelations()
         }
     }
 
-    m_questRelations.RebuildQuestEnders();
+    m_questRelations->RebuildQuestEnders();
 }
 
 /**
@@ -136,7 +136,7 @@ void ObjectMgr::LoadGameobjectInvolvedRelations()
  */
 void ObjectMgr::LoadCreatureQuestRelations()
 {
-    QuestRelationsMap& relations = m_questRelations.CreatureStartsForEdit();
+    QuestRelationsMap& relations = m_questRelations->CreatureStartsForEdit();
     LoadQuestRelationsHelper(relations, QA_CREATURE, QR_START);
 
     for (QuestRelationsMap::iterator itr = relations.begin(); itr != relations.end(); ++itr)
@@ -158,7 +158,7 @@ void ObjectMgr::LoadCreatureQuestRelations()
  */
 void ObjectMgr::LoadCreatureInvolvedRelations()
 {
-    QuestRelationsMap& relations = m_questRelations.CreatureEndsForEdit();
+    QuestRelationsMap& relations = m_questRelations->CreatureEndsForEdit();
     LoadQuestRelationsHelper(relations, QA_CREATURE, QR_END);
 
     for (QuestRelationsMap::iterator itr = relations.begin(); itr != relations.end(); ++itr)
@@ -174,7 +174,7 @@ void ObjectMgr::LoadCreatureInvolvedRelations()
         }
     }
 
-    m_questRelations.RebuildQuestEnders();
+    m_questRelations->RebuildQuestEnders();
 }
 
 /**
@@ -182,9 +182,9 @@ void ObjectMgr::LoadCreatureInvolvedRelations()
  */
 void ObjectMgr::LoadGameObjectForQuests()
 {
-    m_questRelations.ClearGameObjectsForQuests();          // need for reload case
+    m_questRelations->ClearGameObjectsForQuests();          // need for reload case
 
-    if (!m_gameObjectTemplates.GetMaxEntry())
+    if (!m_gameObjectTemplates->GetMaxEntry())
     {
         BarGoLink bar(1);
         bar.step();
@@ -193,7 +193,7 @@ void ObjectMgr::LoadGameObjectForQuests()
         return;
     }
 
-    BarGoLink bar(m_gameObjectTemplates.GetCount());
+    BarGoLink bar(m_gameObjectTemplates->GetCount());
     uint32 count = 0;
 
     // collect GO entries for GO that must activated
@@ -204,9 +204,9 @@ void ObjectMgr::LoadGameObjectForQuests()
         {
             case GAMEOBJECT_TYPE_QUESTGIVER:
             {
-                if (m_questRelations.GameObjectStartsOrEndsQuests(itr->id))
+                if (m_questRelations->GameObjectStartsOrEndsQuests(itr->id))
                 {
-                    m_questRelations.AddGameObjectForQuests(itr->id);
+                    m_questRelations->AddGameObjectForQuests(itr->id);
                     ++count;
                 }
 
@@ -221,7 +221,7 @@ void ObjectMgr::LoadGameObjectForQuests()
                 if (itr->chest.questId || LootTemplates_Gameobject.HaveQuestLootFor(loot_id) ||
                     LootTemplates_Gameobject.HaveConditionalLootFor(loot_id))
                 {
-                    m_questRelations.AddGameObjectForQuests(itr->id);
+                    m_questRelations->AddGameObjectForQuests(itr->id);
                     ++count;
                 }
                 break;
@@ -230,7 +230,7 @@ void ObjectMgr::LoadGameObjectForQuests()
             {
                 if (itr->_generic.questID)                  // quest related objects, has visual effects
                 {
-                    m_questRelations.AddGameObjectForQuests(itr->id);
+                    m_questRelations->AddGameObjectForQuests(itr->id);
                     ++count;
                 }
                 break;
@@ -239,7 +239,7 @@ void ObjectMgr::LoadGameObjectForQuests()
             {
                 if (itr->spellFocus.questID)                // quest related objects, has visual effect
                 {
-                    m_questRelations.AddGameObjectForQuests(itr->id);
+                    m_questRelations->AddGameObjectForQuests(itr->id);
                     ++count;
                 }
                 break;
@@ -248,7 +248,7 @@ void ObjectMgr::LoadGameObjectForQuests()
             {
                 if (itr->goober.questId)                    // quests objects
                 {
-                    m_questRelations.AddGameObjectForQuests(itr->id);
+                    m_questRelations->AddGameObjectForQuests(itr->id);
                     ++count;
                 }
                 break;
