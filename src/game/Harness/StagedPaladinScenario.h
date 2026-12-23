@@ -33,6 +33,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <memory>
@@ -169,7 +170,7 @@ namespace Harness
         /// it, and a scenario that wants a seal alone takes the old one off by RemoveAurasDueToSpell first.
         static bool EnterSeal(Player& p, uint32 seal)
         {
-            p.RemoveSpellCooldown(seal, true);
+            p.Casting().RemoveSpellCooldown(seal, true);
             p.CastSpell(&p, seal, true);
             return p.Auras().HasAura(seal);
         }
@@ -209,7 +210,7 @@ namespace Harness
         static AuraRead EnterAura(Player& p, uint32 aura)
         {
             AuraRead read;
-            p.RemoveSpellCooldown(aura, true);
+            p.Casting().RemoveSpellCooldown(aura, true);
             p.CastSpell(&p, aura, true);
             read.held = p.Auras().HasAura(aura);
             read.amount = FirstAmount(p, aura);

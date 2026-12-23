@@ -107,6 +107,7 @@
 #include "entities/player/world/PlayerTransfer.h"
 #include "entities/player/interaction/TradeData.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cmath>
 
@@ -4015,7 +4016,7 @@ void Player::ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs)
             cooldown.spellId = unSpellId;
             cooldown.remainingMs = unTimeMs;                // in m.secs
             cooldowns.push_back(cooldown);
-            m_spellCooldownMgr->AddSpellCooldown(unSpellId, 0, curTime + unTimeMs / IN_MILLISECONDS);
+            Casting().GetSpellCooldownMgr().AddSpellCooldown(unSpellId, 0, curTime + unTimeMs / IN_MILLISECONDS);
         }
     }
     sWorldObjectNotices.SpellCooldownsTold(*this, GetObjectGuid(), 0x0, cooldowns);
@@ -4331,7 +4332,7 @@ void Player::ApplyEquipCooldown(Item* pItem)
             continue;
         }
 
-        m_spellCooldownMgr->AddSpellCooldown(spellData.SpellId, pItem->GetEntry(), time(NULL) + 30);
+        Casting().GetSpellCooldownMgr().AddSpellCooldown(spellData.SpellId, pItem->GetEntry(), time(NULL) + 30);
 
         sPlayerSpellNotices.ItemCooldownStarted(*this, pItem->GetObjectGuid(), spellData.SpellId);
     }

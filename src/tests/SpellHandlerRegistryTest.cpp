@@ -368,6 +368,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <chrono>
@@ -6826,7 +6827,7 @@ namespace
         public:
             SpellCooldownMgr& Cooldowns()
             {
-                return *m_spellCooldownMgr;
+                return Casting().GetSpellCooldownMgr();
             }
     };
 

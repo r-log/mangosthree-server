@@ -270,7 +270,7 @@ class Spell
 {
         friend struct MaNGOS::SpellNotifierPlayer;
         friend struct MaNGOS::SpellNotifierCreatureAndPlayer;
-        friend void Unit::SetCurrentCastedSpell(Spell* pSpell);
+        friend class UnitCasting;
 
     public:
         void EffectEmpty(SpellEffectEntry const* effect);

@@ -64,7 +64,6 @@
 #include "session/handlers/entities/PetHandlers.h"
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
-#include "spells/SpellCooldownMgr.h"
 #include "entities/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 
@@ -657,11 +656,7 @@ namespace Harness
             }
 
             /// Whether his cooldown map holds a key of `spellId`.
-            static bool HasCooldownKey(Player* p, uint32 spellId)
-            {
-                auto const& cooldowns = p->GetSpellCooldownMgr().GetSpellCooldownMap();
-                return cooldowns.find(spellId) != cooldowns.end();
-            }
+            static bool HasCooldownKey(Player* p, uint32 spellId);
 
             /// `amounts` joined by `+`, `none` for none.
             static std::string Plus(std::vector<uint32> const& amounts)

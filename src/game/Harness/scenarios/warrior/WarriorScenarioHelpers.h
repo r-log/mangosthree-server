@@ -35,9 +35,9 @@
 #include "entities/player/PlayerRegistry.h"
 #include "spells/pipeline/Spell.h"
 #include "maps/GridMap.h"
-#include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <cmath>
@@ -784,18 +784,7 @@ namespace Harness
             /// The cooldown of `spell` in milliseconds, from the stored entry's end and the clock read before and after
             /// the cast (the cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the
             /// longer of the two; -1 for none. No wall-clock value is kept or printed.
-            static int64 StoredCooldownMsOf(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
-            {
-                auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
-                auto const entry = stored.find(spell);
-                if (entry == stored.end())
-                {
-                    return -1;
-                }
-                int64 const upTo = int64(entry->second.end) - int64(before);
-                int64 const from = int64(entry->second.end) - int64(after);
-                return (from <= wantSeconds && wantSeconds <= upTo) ? wantSeconds * 1000 : upTo * 1000;
-            }
+            static int64 StoredCooldownMsOf(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds);
 
             /// The heal logs of `spell` on him in step k's windows, in order: the amount each log tells (the whole heal
             /// the engine reckoned, what it healed and what overflowed: SendHealSpellLog's first amount).
@@ -1218,7 +1207,7 @@ namespace Harness
                 reads["rageBefore"] = int64(p.GetPower(POWER_RAGE));
                 reads["bloodsurgeBefore"] = Holds(&p, kBloodsurgeBuff);
                 reads["cast"] = int64(CastAsHandler(&p, kSlam, &camel, uint8(k + 1)));
-                Spell const* live = p.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                Spell const* live = p.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 reads["cost"] = live ? int64(live->GetPowerCost()) : -1;
                 reads["rageAfter"] = int64(p.GetPower(POWER_RAGE));
                 reads["bloodsurgeAfter"] = Holds(&p, kBloodsurgeBuff);

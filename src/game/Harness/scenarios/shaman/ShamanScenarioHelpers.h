@@ -33,6 +33,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 #include "social/Group.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
@@ -791,9 +792,9 @@ namespace Harness
             /// The cooldowns of his three strikes taken off him by call (Stormstrike and Primal Strike share a category).
             static void ClearStrikeCooldowns(Player& p)
             {
-                p.RemoveSpellCooldown(kStormstrike, true);
-                p.RemoveSpellCooldown(kPrimalStrike, true);
-                p.RemoveSpellCooldown(kLavaLash, true);
+                p.Casting().RemoveSpellCooldown(kStormstrike, true);
+                p.Casting().RemoveSpellCooldown(kPrimalStrike, true);
+                p.Casting().RemoveSpellCooldown(kLavaLash, true);
             }
 
             /// Precision put on him by call when he does not hold it, so that no spell of his misses a level 85 Camel.

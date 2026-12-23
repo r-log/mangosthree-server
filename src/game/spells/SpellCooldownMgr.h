@@ -29,6 +29,7 @@
 #include "Platform/Define.h"
 #include "Common/TimeConstants.h"
 #include "Utilities/ObjectGuid.h"
+#include "spells/CooldownFacts.h"
 #include <ctime>
 #include <functional>
 #include <map>
@@ -49,38 +50,6 @@ struct SpellCooldown
 };
 
 typedef std::map<uint32, SpellCooldown> SpellCooldowns;
-
-/// A cooldown started for the client: the spell whose timer starts (possibly at 0) and its owner.
-struct CooldownEventFact
-{
-    uint32 spellId = 0;
-    ObjectGuid owner;
-};
-
-/// Reports a CooldownEventFact; the owner turns it into the client's packet.
-typedef std::function<void(CooldownEventFact const& fact)> CooldownEventSink;
-
-/// Every cooldown of an owner cleared at once: the owner and the spell ids, in spell id order.
-struct CooldownsClearedFact
-{
-    ObjectGuid owner;
-    std::vector<uint32> spellIds;
-};
-
-/// Reports a CooldownsClearedFact; the owner turns it into the client's packet.
-typedef std::function<void(CooldownsClearedFact const& fact)> CooldownsClearedSink;
-
-/// A running cooldown cut short: the spell, its owner and the milliseconds the client moves the
-/// cooldown's end by, negative for a cut.
-struct CooldownModifiedFact
-{
-    uint32 spellId = 0;
-    ObjectGuid owner;
-    int32 deltaMs = 0;
-};
-
-/// Reports a CooldownModifiedFact; the owner turns it into the client's packet.
-typedef std::function<void(CooldownModifiedFact const& fact)> CooldownModifiedSink;
 
 /**
  * @brief A character's active spell cooldowns and the rules over them, held apart from the object

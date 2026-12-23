@@ -23,21 +23,22 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Unit holds the spell cooldown manager, default-constructed; a Creature's own cooldown maps
+/// A unit's casting part holds the spell cooldown manager, default-constructed; a Creature's own cooldown maps
 /// (CreatureSpellCooldown.cpp) stand beside it and neither reads nor writes the other.
 ///
-/// The probe is a bare Creature (no map, no AI) that makes Unit's protected manager readable.
+/// The probe is a bare Creature (no map, no AI).
 /// Spells 94701 and 94702 have no spell store row in this binary, so the Creature's category
 /// check finds no category and answers from its spell map alone.
 
 #include "TestHarness.h"
 #include "entities/Creature.h"
 #include "entities/Unit.h"
+#include "entities/unit/UnitCasting.h"
 #include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
-#include <memory>
 #include <type_traits>
+#include <utility>
 
 namespace
 {
@@ -45,11 +46,10 @@ namespace
     {
         public:
             CooldownProbe() : Creature(CREATURE_SUBTYPE_GENERIC) { }
-            using Unit::m_spellCooldownMgr;
     };
 
-    static_assert(std::is_same<decltype(&CooldownProbe::m_spellCooldownMgr), std::unique_ptr<SpellCooldownMgr> Unit::*>::value,
-                  "the spell cooldown manager is a member of Unit");
+    static_assert(std::is_same<decltype(std::declval<UnitCasting&>().GetSpellCooldownMgr()), SpellCooldownMgr&>::value,
+                  "the spell cooldown manager is a member of the casting part");
 
     const uint32 kUnitSpell = 94701;
     const uint32 kCreatureSpell = 94702;
@@ -60,9 +60,9 @@ TEST(UnitSpellCooldown_AUnitHoldsADefaultConstructedManager)
     CooldownProbe probe;
     time_t const now = time(NULL);
 
-    CHECK(probe.m_spellCooldownMgr->GetSpellCooldownMap().empty());
-    CHECK(!probe.m_spellCooldownMgr->HasSpellCooldown(kUnitSpell, now));
-    CHECK_EQ(probe.m_spellCooldownMgr->GetSpellCooldownDelay(kUnitSpell, now), time_t(0));
+    CHECK(probe.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().empty());
+    CHECK(!probe.Casting().GetSpellCooldownMgr().HasSpellCooldown(kUnitSpell, now));
+    CHECK_EQ(probe.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(kUnitSpell, now), time_t(0));
 }
 
 TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
@@ -71,7 +71,7 @@ TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
     time_t const now = time(NULL);
     time_t const end = now + 3600;
 
-    probe.m_spellCooldownMgr->AddSpellCooldown(kUnitSpell, 0, end);
+    probe.Casting().GetSpellCooldownMgr().AddSpellCooldown(kUnitSpell, 0, end);
     CHECK(!probe.HasSpellCooldown(kUnitSpell));
     CHECK_EQ(probe.GetCreatureSpellCooldownDelay(kUnitSpell), uint32(0));
 
@@ -79,7 +79,7 @@ TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
     CHECK(probe.HasSpellCooldown(kCreatureSpell));
     CHECK(probe.GetCreatureSpellCooldownDelay(kCreatureSpell) > uint32(3500));
 
-    CHECK_EQ(probe.m_spellCooldownMgr->GetSpellCooldownMap().size(), size_t(1));
-    CHECK(probe.m_spellCooldownMgr->HasSpellCooldown(kUnitSpell, now));
-    CHECK(!probe.m_spellCooldownMgr->HasSpellCooldown(kCreatureSpell, now));
+    CHECK_EQ(probe.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().size(), size_t(1));
+    CHECK(probe.Casting().GetSpellCooldownMgr().HasSpellCooldown(kUnitSpell, now));
+    CHECK(!probe.Casting().GetSpellCooldownMgr().HasSpellCooldown(kCreatureSpell, now));
 }

@@ -113,6 +113,7 @@ class Spell;
 class SpellModMgr;
 class UnitAuras;
 class UnitCombat;
+class UnitCasting;
 class DynamicObject;
 class GameObject;
 class Item;
@@ -147,6 +148,7 @@ class Unit : public WorldObject
 {
         friend class UnitAuras;
         friend class UnitCombat;
+        friend class UnitCasting;
 
     public:
         /// Ordered by guid: the walk is the same in every process (P0-D).
@@ -159,6 +161,8 @@ class Unit : public WorldObject
         UnitAuras const& Auras() const { return *m_auras; }
         UnitCombat&       Combat()       { return *m_combat; }
         UnitCombat const& Combat() const { return *m_combat; }
+        UnitCasting&       Casting()       { return *m_casting; }
+        UnitCasting const& Casting() const { return *m_casting; }
 
         //These are probably interesting for learning how/when objects/units get added to the
         //world, take a look at them and write something tutorialishy about it to introduce
@@ -220,12 +224,6 @@ class Unit : public WorldObject
             return NULL;
         }
         /**
-         * Stop all spells from casting except the one give by except_spellid
-         * @param except_spellid This spell id will not be stopped from casting, defaults to 0
-         * \see Unit::InterruptSpell
-         */
-        void CastStop(uint32 except_spellid = 0);
-        /**
          * @return The Unit::m_attackers, ie. the units that are attacking you
          */
         AttackerSet const& getAttackers() const { return m_attackers; }
@@ -263,8 +261,8 @@ class Unit : public WorldObject
 
     public:
         /**
-         * Tells the client its auto-repeat spell is cancelled; InterruptSpell calls it on a player
-         * when it interrupts the auto-repeat spell.
+         * Tells the client its auto-repeat spell is cancelled; UnitCasting::InterruptSpell calls it on a
+         * player when it interrupts the auto-repeat spell.
          * @param target the unit whose guid the packet carries
          * A player reports the cancel and the target's guid to the callback its session installed, and
          * the session sends SMSG_CANCEL_AUTO_REPEAT; a unit that is not a player is told nothing.
@@ -1644,43 +1642,7 @@ class Unit : public WorldObject
         float GetNegStat(Stats stat) const { return GetFloatValue(UNIT_FIELD_NEGSTAT0 + stat); }
         float GetCreateStat(Stats stat) const { return m_createStats[stat]; }
 
-        void SetCurrentCastedSpell(Spell* pSpell);
         virtual void ProhibitSpellSchool(SpellSchoolMask /*idSchoolMask*/, uint32 /*unTimeMs*/) { }
-
-    public:
-        /**
-         * Starts a spell's cooldown and its category's; a cast, an aura and AddGameObject (for an
-         * object whose spell stays disabled while the object stands) call it.
-         * A player stores both cooldowns in its manager; a unit that is not a player does nothing.
-         */
-        void AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, Spell* spell = NULL,
-                                          bool infinityCooldown = false);
-        /**
-         * Starts a spell's cooldown and its category's and reports the cooldown event; an aura and
-         * RemoveGameObject (when an object whose spell stayed disabled goes) call it.
-         * A player stores both cooldowns and reports the event to the callback its session installed,
-         * and the session sends it; a unit that is not a player does nothing.
-         */
-        void SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId = 0, Spell* spell = NULL);
-        /**
-         * Ends a spell's cooldown; procs, spell handlers and a GM command end one.
-         * A player removes it from its manager and, with update, tells its client; a unit that is not
-         * a player does nothing.
-         */
-        void RemoveSpellCooldown(uint32 spell_id, bool update = false);
-        /**
-         * Ends the cooldown of every spell of a category; the Glyph of Ice Block, Sword and Board
-         * and Freezing Fog procs end one.
-         * A player removes them from its manager and, with update, tells its client; a unit that is
-         * not a player does nothing.
-         */
-        void RemoveSpellCategoryCooldown(uint32 cat, bool update = false);
-        /**
-         * Starts the cooldown of the potion used in combat; ClearInCombat and a potion's cast call it.
-         * A player, out of combat, sends the cooldown event of the last potion it used and forgets the
-         * potion; a unit that is not a player does nothing.
-         */
-        void UpdatePotionCooldown(Spell* spell = NULL);
 
     protected:
         /**
@@ -1894,26 +1856,7 @@ class Unit : public WorldObject
         void ResetCameraView();
 
     public:
-        void InterruptSpell(CurrentSpellTypes spellType, bool withDelayed = true, bool sendAutoRepeatCancelToClient = true);
-        void FinishSpell(CurrentSpellTypes spellType, bool ok = true);
 
-        // set withDelayed to true to account delayed spells as casted
-        // delayed+channeled spells are always accounted as casted
-        // we can skip channeled or delayed checks using flags
-        bool IsNonMeleeSpellCasted(bool withDelayed, bool skipChanneled = false, bool skipAutorepeat = false) const;
-
-        // set withDelayed to true to interrupt delayed spells too
-        // delayed+channeled spells are always interrupted
-        void InterruptNonMeleeSpells(bool withDelayed, uint32 spellid = 0);
-
-        Spell* GetCurrentSpell(CurrentSpellTypes spellType) const { return m_currentSpells[spellType]; }
-        Spell* GetCurrentSpell(uint32 spellType) const { return m_currentSpells[spellType]; }
-        Spell* FindCurrentSpellBySpellId(uint32 spell_id) const;
-
-        bool CheckAndIncreaseCastCounter();
-        void DecreaseCastCounter() { if (m_castCounter) --m_castCounter; }
-
-        ObjectGuid m_ObjectSlotGuid[MAX_OBJECT_SLOT];
         uint32 m_detectInvisibilityMask;
         uint32 m_invisibilityMask;
 
@@ -2015,22 +1958,7 @@ class Unit : public WorldObject
         void UpdateModelData();
         void SendCollisionHeightUpdate(float height);
 
-        DynamicObject* GetDynObject(uint32 spellId, SpellEffectIndex effIndex);
-        DynamicObject* GetDynObject(uint32 spellId);
-        void AddDynObject(DynamicObject* dynObj);
-        void RemoveDynObject(uint32 spellid);
-        void RemoveDynObjectWithGUID(ObjectGuid guid) { m_dynObjGUIDs.remove(guid); }
-        void RemoveAllDynObjects();
-
-        GameObject* GetGameObject(uint32 spellId) const;
-        void AddGameObject(GameObject* gameObj);
-        void AddWildGameObject(GameObject* gameObj);
-        void RemoveGameObject(GameObject* gameObj, bool del);
-        void RemoveGameObject(uint32 spellid, bool del);
-        void RemoveAllGameObjects();
-
         void UnsummonAllTotems();
-        Unit* SelectMagnetTarget(Unit* victim, Spell* spell = NULL, SpellEffectIndex eff = EFFECT_INDEX_0);
 
         /**
          * The item this unit holds under a guid; the proc handlers ask it for the item an aura was
@@ -2221,9 +2149,6 @@ class Unit : public WorldObject
     protected:
         explicit Unit();
 
-        void _UpdateSpells(uint32 time);
-        void _UpdateAutoRepeatSpell();
-
         float m_createStats[MAX_STATS];
 
         AttackerSet m_attackers;
@@ -2233,14 +2158,8 @@ class Unit : public WorldObject
 
         std::unique_ptr<UnitAuras> m_auras;
         std::unique_ptr<UnitCombat> m_combat;
-        std::unique_ptr<SpellCooldownMgr> m_spellCooldownMgr;
+        std::unique_ptr<UnitCasting> m_casting;
 
-        GuidList m_dynObjGUIDs;
-
-        typedef std::list<GameObject*> GameObjectList;
-        GameObjectList m_gameObj;
-        typedef std::map<uint32, ObjectGuid> WildGameObjectMap;
-        WildGameObjectMap m_wildGameObjs;
         uint32 m_transform;
 
         float m_auraModifiersGroup[UNIT_MOD_END][MODIFIER_TYPE_END];
@@ -2266,9 +2185,6 @@ class Unit : public WorldObject
         CooldownSinks const* m_cooldownCallbacks;
         // The player's item callbacks, NULL for a unit that is not a player
         ItemCallbacks const* m_itemCallbacks;
-        // The last health or mana potion the player used in combat, which blocks the next until
-        // combat ends; 0 for none
-        uint32 m_lastPotionId;
         // The player's spell modifiers, NULL for a unit that is not a player
         SpellModMgr* m_spellMods;
         void DisableSpline();
@@ -2286,9 +2202,6 @@ class Unit : public WorldObject
         Unit* _GetPet(ObjectGuid guid) const;
 
         uint32 m_state;                                     // Even derived shouldn't modify
-
-        Spell* m_currentSpells[CURRENT_MAX_SPELL];
-        uint32 m_castCounter;                               // count casts chain of triggered spells for prevent infinity cast crashes
 
         UnitVisibility m_Visibility;
         Position m_last_notified_position;

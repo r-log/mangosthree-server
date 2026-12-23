@@ -31,8 +31,8 @@
 #include "combat/ForcedProcRoll.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
-#include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <map>
@@ -534,22 +534,7 @@ namespace Harness
         /// on cooldown, and a recast in the next step is refused NOT_READY (69) while the global cooldown stands. It
         /// reads none of the clocks. True when the store holds no entry of the spell afterwards and the global cooldown
         /// is 0.
-        static bool ReadyAgain(Player& p, uint32 spellId)
-        {
-            SpellEntry const* info = sSpellStore.LookupEntry(spellId);
-            if (!info)
-            {
-                return false;
-            }
-            p.RemoveSpellCooldown(spellId, true);
-            if (uint32 const category = info->GetCategory())
-            {
-                p.RemoveSpellCategoryCooldown(category, true);
-            }
-            p.GetGlobalCooldownMgr().CancelGlobalCooldown(info);
-            auto const& stored = p.GetSpellCooldownMgr().GetSpellCooldownMap();
-            return stored.find(spellId) == stored.end() && p.GetGlobalCooldownMgr().GetGlobalCooldown(info) == 0;
-        }
+        static bool ReadyAgain(Player& p, uint32 spellId);
 
         /// `caster` casts `spellId` at `victim` by call, as its own triggered cast (its original caster is itself), so that
         /// the victim's procs see another unit's spell: Charge Stun 7922, Frost Nova 122, Hamstring 1715, Disarm 676. Its
@@ -592,7 +577,7 @@ namespace Harness
             }
             caster.setFaction(kHostileCasterFaction);
             caster.CastSpell(&victim, spellId, false);
-            Spell const* cast = caster.GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            Spell const* cast = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
             return cast && cast->m_spellInfo->ID == spellId;
         }
 

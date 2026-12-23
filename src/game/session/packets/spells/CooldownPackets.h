@@ -26,7 +26,7 @@
 #ifndef MANGOS_H_COOLDOWNPACKETS
 #define MANGOS_H_COOLDOWNPACKETS
 
-#include "spells/SpellCooldownMgr.h"
+#include "spells/CooldownFacts.h"
 
 class WorldPacket;
 

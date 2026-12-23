@@ -36,6 +36,7 @@
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <cmath>
@@ -221,7 +222,7 @@ namespace Harness
             static uint32 const stances[] = { 2457, 71, 2458 };
             for (uint32 stance : stances)
             {
-                p.RemoveSpellCooldown(stance, true);
+                p.Casting().RemoveSpellCooldown(stance, true);
             }
             p.CastSpell(&p, stanceSpell, true);
             return p.GetShapeshiftForm() == FormOf(stanceSpell);
@@ -478,7 +479,7 @@ namespace Harness
         /// (Aura::ApplyModifier), so it reads in the same act.
         static bool EnrageBy(Player& p, uint32 enrageSpell)
         {
-            p.RemoveSpellCooldown(enrageSpell, true);
+            p.Casting().RemoveSpellCooldown(enrageSpell, true);
             p.CastSpell(&p, enrageSpell, true);
             return p.Auras().HasAuraState(AURA_STATE_ENRAGE);
         }

@@ -49,6 +49,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <cmath>
 
@@ -985,7 +986,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
  */
 bool Player::HasSpellCooldown(uint32 spell_id) const
 {
-    return m_spellCooldownMgr->HasSpellCooldown(spell_id, time(NULL));
+    return Casting().GetSpellCooldownMgr().HasSpellCooldown(spell_id, time(NULL));
 }
 
 /**
@@ -996,7 +997,7 @@ bool Player::HasSpellCooldown(uint32 spell_id) const
  */
 time_t Player::GetSpellCooldownDelay(uint32 spell_id) const
 {
-    return m_spellCooldownMgr->GetSpellCooldownDelay(spell_id, time(NULL));
+    return Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(spell_id, time(NULL));
 }
 
 /**
@@ -1004,10 +1005,20 @@ time_t Player::GetSpellCooldownDelay(uint32 spell_id) const
  */
 void Player::_SaveSpellCooldowns()
 {
-    m_spellCooldownMgr->SaveToDB(GetGUIDLow(), time(NULL));
+    Casting().GetSpellCooldownMgr().SaveToDB(GetGUIDLow(), time(NULL));
 }
 
 void Player::RemoveAllSpellCooldown()
 {
-    m_spellCooldownMgr->RemoveAllSpellCooldown(GetObjectGuid(), m_cooldownSinks->cleared);
+    Casting().GetSpellCooldownMgr().RemoveAllSpellCooldown(GetObjectGuid(), m_cooldownSinks->cleared);
+}
+
+void Player::SetLastPotionId(uint32 item_id)
+{
+    Casting().SetLastPotionId(item_id);
+}
+
+uint32 Player::GetLastPotionId()
+{
+    return Casting().GetLastPotionId();
 }

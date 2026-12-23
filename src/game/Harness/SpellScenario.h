@@ -37,6 +37,7 @@
 #include "maps/GridNotifiers.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <algorithm>
 #include <cmath>

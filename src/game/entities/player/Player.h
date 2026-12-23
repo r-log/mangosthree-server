@@ -1326,16 +1326,13 @@ class Player : public Unit
 
         void AddSpellMod(Aura* aura, bool apply);
 
-        // Spell cooldowns (delegated to m_spellCooldownMgr): the clock is read here (time(NULL)) and
-        // handed in. RemoveArenaSpellCooldowns and _LoadSpellCooldowns build the manager's inputs or
-        // callbacks and live in spells/PlayerSpellCooldown.cpp; Unit starts and ends a cast's
-        // cooldowns and the potion's through the CooldownSinks this player points it at. The
+        // Spell cooldowns (delegated to the manager Casting().GetSpellCooldownMgr() returns): the clock is
+        // read here (time(NULL)) and handed in. RemoveArenaSpellCooldowns and _LoadSpellCooldowns build the
+        // manager's inputs or callbacks and live in spells/PlayerSpellCooldown.cpp; UnitCasting starts and
+        // ends a cast's cooldowns and the potion's through the CooldownSinks this player points it at. The
         // cooldown event, the clear of every cooldown and the cut of a running one go to the session
         // through the CooldownSinks it installed. The cooldown map and AddSpellCooldown are called on
         // the manager directly.
-        SpellCooldownMgr& GetSpellCooldownMgr() { return *m_spellCooldownMgr; }
-        SpellCooldownMgr const& GetSpellCooldownMgr() const { return *m_spellCooldownMgr; }
-
         /// Where the cooldown event, the clear of every cooldown and a cut go: the session's callbacks,
         /// installed once by InstallPlayerPacketSinks where the player is created.
         void SetCooldownSinks(CooldownSinks const& sinks);
@@ -1389,8 +1386,8 @@ class Player : public Unit
 
         // Save spell cooldowns to the database
         void _SaveSpellCooldowns();
-        void SetLastPotionId(uint32 item_id) { m_lastPotionId = item_id; }
-        uint32 GetLastPotionId() { return m_lastPotionId; }
+        void SetLastPotionId(uint32 item_id);
+        uint32 GetLastPotionId();
 
         void setResurrectRequestData(Unit* caster, uint32 health, uint32 mana);
         void setResurrectRequestDataToGhoul(Unit* caster);

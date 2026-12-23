@@ -31,7 +31,7 @@
  * The wrappers here read and write the character for it: the clock, the one-spell clear of the
  * arena reset and the login loop. Each input is read just before the one call into the manager;
  * each write is a callback the manager calls at the write. A cast's cooldowns and the potion's are
- * Unit's (Unit.cpp), the forwarders whose inputs are plain expressions (the clock, the guid, a
+ * UnitCasting's (UnitCasting.cpp), the forwarders whose inputs are plain expressions (the clock, the guid, a
  * stored callback) stay inline in Player.h, and the cooldown event and the clear of every cooldown
  * go to the session's callbacks in CooldownSinks.
  */
@@ -43,6 +43,7 @@
 #include "spells/data/SpellMgr.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
 #include "spells/SpellCooldownMgr.h"
+#include "entities/unit/UnitCasting.h"
 
 #include <ctime>
 
@@ -60,7 +61,7 @@ namespace
 
 void Player::RemoveArenaSpellCooldowns()
 {
-    m_spellCooldownMgr->RemoveArenaSpellCooldowns(ClearCooldownSink(this));
+    Casting().GetSpellCooldownMgr().RemoveArenaSpellCooldowns(ClearCooldownSink(this));
 }
 
 void Player::_LoadSpellCooldowns(std::vector<SpellCooldownRow> const& rows)
@@ -73,7 +74,7 @@ void Player::_LoadSpellCooldowns(std::vector<SpellCooldownRow> const& rows)
 
         for (SpellCooldownRow const& row : rows)
         {
-            m_spellCooldownMgr->LoadRow(row, curTime, GetGUIDLow());
+            Casting().GetSpellCooldownMgr().LoadRow(row, curTime, GetGUIDLow());
         }
 
     }
