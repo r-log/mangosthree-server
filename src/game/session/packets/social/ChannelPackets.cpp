@@ -26,6 +26,7 @@
 #include "ChannelPackets.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerSession.h"
 #include "WorldPacket.h"
 #include "session/packets/chat/MessageChatPacket.h"
 

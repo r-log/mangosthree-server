@@ -44,6 +44,7 @@
 #include "Auth/BigNumber.h"
 #include "entities/Creature.h"
 #include "entities/player/Player.h"
+#include "entities/player/ClientCallbacks.h"
 #include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"

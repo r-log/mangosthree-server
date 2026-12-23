@@ -27,6 +27,7 @@
 #include "Opcodes.h"
 #include "entities/Pet.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerSession.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/Vehicle.h"
 #include "WorldPacket.h"

@@ -33,6 +33,7 @@
 #include "spells/mage/MageTestHelpers.h"
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "session/WorldSession.h"
+#include "entities/player/ClientCallbacks.h"
 #include "spells/hooks/DummyEffectHook.h"
 
 #include <ctime>

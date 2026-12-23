@@ -31,6 +31,7 @@
 #include "data/world/ObjectMgr.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerSession.h"
 #include "entities/Unit.h"
 #include "WorldPacket.h"
 #include "spells/data/SpellMgr.h"

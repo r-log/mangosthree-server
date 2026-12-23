@@ -30,6 +30,7 @@
 #include "Log/Log.h"
 #include "Opcodes.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerSession.h"
 #include "entities/player/PlayerRegistry.h"
 #include "Utilities/Util.h"
 #include "WorldPacket.h"

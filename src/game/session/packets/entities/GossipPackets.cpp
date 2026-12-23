@@ -30,6 +30,7 @@
 #include "data/world/QuestDef.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerSession.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "combat/Formulas.h"

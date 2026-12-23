@@ -33,6 +33,7 @@
 #include "spells/classes/mage/fire/Impact.h"
 #include "spells/mage/MageTestHelpers.h"
 #include "session/WorldSession.h"
+#include "entities/player/ClientCallbacks.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
