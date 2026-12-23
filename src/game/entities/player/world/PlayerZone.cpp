@@ -49,7 +49,6 @@
 #include "data/world/DisableMgr.h"
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"
-#include "spells/AuraContainer.h"
 
 #include <cmath>
 
@@ -403,13 +402,13 @@ void Player::UpdateZoneDependentAuras()
 void Player::UpdateAreaDependentAuras()
 {
     // remove auras from spells with area limitations
-    for (SpellAuraHolderMap::iterator iter = m_auras->Holders().begin(); iter != m_auras->Holders().end();)
+    for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         // use m_zoneUpdateId for speed: UpdateArea called from UpdateZone or instead UpdateZone in both cases m_zoneUpdateId up-to-date
         if (GetSpellAllowedInLocationError(iter->second->GetSpellProto(), GetMapId(), m_zoneUpdateId, m_areaUpdateId, this, SpellAreaConditionCheckFor(this)) != SPELL_CAST_OK)
         {
             RemoveSpellAuraHolder(iter->second);
-            iter = m_auras->Holders().begin();
+            iter = GetSpellAuraHolderMap().begin();
         }
         else
         {

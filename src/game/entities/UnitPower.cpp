@@ -25,7 +25,7 @@
 
 /**
  * @file UnitPower.cpp
- * @brief Unit's power accessors and modifiers, and ApplyAuraProcTriggerDamage.
+ * @brief Unit's power accessors and modifiers.
  */
 
 #include "Utilities/Errors.h"
@@ -36,7 +36,6 @@
 #include "entities/GroupUpdateFacts.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/WorldObjectNotices.h"
-#include "spells/AuraContainer.h"
 
 /**
  * @brief Looks up the power-array index used by a given class for a power type.
@@ -252,25 +251,6 @@ void Unit::ApplyPowerMod(Powers power, uint32 val, bool apply)
                 ReportGroupFact(InstalledGroupCallbacks(owner->m_groupCallbacks).stat, GroupStatFact{GROUP_UPDATE_FLAG_PET_CUR_POWER});
             }
         }
-    }
-}
-
-/**
- * @brief Registers or unregisters an aura in the proc-trigger-damage list.
- *
- * @param aura The aura to add or remove.
- * @param apply True to add the aura; false to remove it.
- */
-void Unit::ApplyAuraProcTriggerDamage(Aura* aura, bool apply)
-{
-    AuraList& tAuraProcTriggerDamage = m_auras->ByType(SPELL_AURA_PROC_TRIGGER_DAMAGE);
-    if (apply)
-    {
-        tAuraProcTriggerDamage.push_back(aura);
-    }
-    else
-    {
-        tAuraProcTriggerDamage.remove(aura);
     }
 }
 

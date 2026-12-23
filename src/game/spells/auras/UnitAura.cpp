@@ -2528,6 +2528,25 @@ SpellAuraHolder* Unit::GetSpellAuraHolder(uint32 spellid, ObjectGuid casterGuid)
 }
 
 /**
+ * @brief Registers or unregisters an aura in the proc-trigger-damage list.
+ *
+ * @param aura The aura to add or remove.
+ * @param apply True to add the aura; false to remove it.
+ */
+void Unit::ApplyAuraProcTriggerDamage(Aura* aura, bool apply)
+{
+    AuraList& tAuraProcTriggerDamage = m_auras->ByType(SPELL_AURA_PROC_TRIGGER_DAMAGE);
+    if (apply)
+    {
+        tAuraProcTriggerDamage.push_back(aura);
+    }
+    else
+    {
+        tAuraProcTriggerDamage.remove(aura);
+    }
+}
+
+/**
  * @brief Tells a viewer every visible aura of this unit, when it has any.
  *
  * @param viewer The player whose client is told.

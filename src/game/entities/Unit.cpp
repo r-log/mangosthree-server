@@ -412,6 +412,10 @@ Unit::~Unit()
         }
     }
 
+    // A spell still queued is cancelled here, while the auras and the other helpers it reads exist:
+    // the event queue is destroyed after them.
+    m_Events.KillAllEvents(true);
+
     delete m_charmInfo;
     delete m_vehicleInfo;
     delete movespline;

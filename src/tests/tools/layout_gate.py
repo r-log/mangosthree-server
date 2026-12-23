@@ -147,7 +147,7 @@ MAY['realmd'] = {'foundation', 'persistence'}
 
 SEAMS = [
     ('entities/player', r'^game/entities/player/'),
-    ('spells/aura', r'^game/spells/(auras/|AuraContainer\.)'),
+    ('spells/aura', r'^game/spells/(auras/|AuraContainer(Types)?\.)'),
 ]
 # True: an include into a seam from the seam's own peer, outside the seam, is a seam edge too.
 SEAM_SAME_PEER = True
