@@ -179,7 +179,6 @@ void Player::ModifyMoney(int64 d)
 
 void Player::SetMoney(uint64 value)
 {
-
     // Set the player's money
     SetUInt64Value(PLAYER_FIELD_COINAGE, value);
     MoneyChanged(value);

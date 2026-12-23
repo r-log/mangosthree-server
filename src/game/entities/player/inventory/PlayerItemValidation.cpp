@@ -668,3 +668,9 @@ InventoryResult Player::CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& des
     uint32 count = pItem->GetCount();
     return _CanStoreItem(bag, slot, dest, pItem->GetEntry(), count, pItem, swap, NULL);
 }
+
+InventoryResult Player::CanStoreNewItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, uint32 item, uint32 count,
+                                        uint32* no_space_count) const
+{
+    return _CanStoreItem(bag, slot, dest, item, count, NULL, false, no_space_count);
+}

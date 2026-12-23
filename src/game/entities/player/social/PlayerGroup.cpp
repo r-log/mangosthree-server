@@ -266,3 +266,8 @@ void Player::SetOriginalGroup(Group* group, int8 subgroup)
         m_originalGroup.setSubGroup((uint8)subgroup);
     }
 }
+
+bool Player::IsInSameRaidWith(Player const* p) const
+{
+    return p == this || (GetGroup() != NULL && GetGroup() == p->GetGroup());
+}

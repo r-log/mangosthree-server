@@ -1559,3 +1559,8 @@ void Player::SendSellError(SellResult msg, Creature* pCreature, ObjectGuid itemG
     DEBUG_LOG("WORLD: Sent SMSG_SELL_ITEM");
     sInventoryNotices.SellFailed(*this, msg, pCreature ? pCreature->GetObjectGuid() : ObjectGuid(), itemGuid, param);
 }
+
+Item* Player::BankItem(ItemPosCountVec const& dest, Item* pItem, bool update)
+{
+    return StoreItem(dest, pItem, update);
+}

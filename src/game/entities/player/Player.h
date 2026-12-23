@@ -41,7 +41,7 @@
  * - Cosmetic customization
  * - Account and session management
  *
- * The file also contains enumerations and constants for player-related functionality.
+ * The enumerations and constants the class names live in PlayerDefines.h.
  *
  * @see Player for the main player implementation
  * @see Unit for the base unit class
@@ -119,6 +119,7 @@ class PlayerSocial;
 class DungeonPersistentState;
 class Spell;
 class Item;
+class TradeData;
 
 struct AreaTrigger;
 
@@ -159,7 +160,6 @@ struct CreatureInfo;
 typedef std::deque<Mail*> PlayerMails;
 
 // PlayerCurrencyFlag / PlayerCurrencyState / PlayerCurrency moved to CurrencyMgr.h (2026-05-12).
-// PlayerSpellState moved to TalentMgr.h (decoupling D4c): the talent map needs it there.
 
 /**
  * @brief Structure to hold player spell information
@@ -188,17 +188,6 @@ struct PvPInfo
     time_t endTimer;    // End timer
 };
 
-// Structure to hold area information
-struct Areas
-{
-    uint32 areaID;   // Area ID
-    uint32 areaFlag; // Area flag
-    float x1;        // X1 coordinate
-    float x2;        // X2 coordinate
-    float y1;        // Y1 coordinate
-    float y2;        // Y2 coordinate
-};
-
 struct EnchantDuration
 {
     EnchantDuration() : item(NULL), slot(MAX_ENCHANTMENT_SLOT), leftduration(0) {};
@@ -215,14 +204,6 @@ typedef std::list<Item*> ItemDurationList;
 // ItemPosCount / ItemPosCountVec, the destinations the storage checks answer, live in
 // inventory/InventorySlots.h with the slot enums.
 
-// Trade slots
-enum TradeSlots
-{
-    TRADE_SLOT_COUNT            = 7, // Total trade slots
-    TRADE_SLOT_TRADED_COUNT     = 6, // Traded slots count
-    TRADE_SLOT_NONTRADED        = 6  // Non-traded slots count
-};
-
 // Structure to hold instance player bind information
 struct InstancePlayerBind
 {
@@ -234,36 +215,6 @@ struct InstancePlayerBind
        or when they enter an instance that the group leader is permanently bound to. */
     InstancePlayerBind() : state(NULL), perm(false) {}
 };
-
-/// Holder for BattleGround data
-// Class to manage player taxi information
-        // Nodes
-
-        // Check if a taxi node is known
-
-        // Set a taxi node as known
-
-        // Append taxi mask to data
-
-        // Load taxi destinations from string
-
-        // Save taxi destinations to string
-
-        // Clear taxi destinations
-
-        // Add a taxi destination
-
-        // Get the source of the taxi
-
-        // Get the destination of the taxi
-
-        // Get the current taxi path
-
-        // Get the next taxi destination
-
-        // Check if there are no taxi destinations
-
-        // Friend function to output taxi information
 
 /// Structure to hold battleground data
 struct BGData
@@ -299,86 +250,6 @@ struct BGData
     bool HasTaxiPath() const { return taxiPath[0] && taxiPath[1]; }
 };
 
-// Structure to hold trade status information
-
-
-// Class to manage trade data
-class TradeData
-{
-    public: // Constructors
-        TradeData(Player* player, Player* trader) :
-            m_player(player),  m_trader(trader), m_accepted(false), m_acceptProccess(false),
-            m_money(0), m_spell(0) {}
-
-    public: // Access functions
-
-        // Get the trader
-        Player* GetTrader() const { return m_trader; }
-
-        // Get the trade data of the trader
-        TradeData* GetTraderData() const;
-
-        // Get the item in the specified trade slot
-        Item* GetItem(TradeSlots slot) const;
-
-        // Check if the trade has the specified item
-        bool HasItem(ObjectGuid item_guid) const;
-
-        // Get the spell applied to the trade
-        uint32 GetSpell() const { return m_spell; }
-
-        // Get the item used to cast the spell
-        Item* GetSpellCastItem() const;
-
-        // Check if there is a spell cast item
-        bool HasSpellCastItem() const { return !m_spellCastItem.IsEmpty(); }
-
-        uint64 GetMoney() const { return m_money; } // Get the money placed in the trade
-
-        // Check if the trade is accepted
-        bool IsAccepted() const { return m_accepted; }
-
-        // Check if the trade is in the accept process
-        bool IsInAcceptProcess() const { return m_acceptProccess; }
-
-    public: // Access functions
-
-        // Set the item in the specified trade slot
-        void SetItem(TradeSlots slot, Item* item);
-
-        // Set the spell applied to the trade
-        void SetSpell(uint32 spell_id, Item* castItem = NULL);
-        void SetMoney(uint64 money);
-
-        // Set the money placed in the trade
-
-        // Set the accepted state of the trade
-        void SetAccepted(bool state, bool crosssend = false);
-
-        // Set the accept process state of the trade
-        void SetInAcceptProcess(bool state) { m_acceptProccess = state; }
-
-    private: // Internal functions
-
-        // Update the trade data
-        void Update(bool for_trader = true);
-
-    private: // Fields
-
-        Player* m_player; // Player who owns this TradeData
-        Player* m_trader; // Player who trades with m_player
-
-        bool m_accepted; // Indicates if m_player has accepted the trade
-        bool m_acceptProccess; // Indicates if the accept process is ongoing
-
-        uint64     m_money;                                 // m_player place money to trade
-
-        uint32 m_spell; // Spell applied to the non-traded slot item
-        ObjectGuid m_spellCastItem; // Item used to cast the spell
-
-        ObjectGuid m_items[TRADE_SLOT_COUNT]; // Items traded from m_player's side, including non-traded slot
-};
-
 class Player : public Unit
 {
         friend class WorldSession;
@@ -404,10 +275,7 @@ class Player : public Unit
         bool TeleportTo(uint32 mapid, float x, float y, float z, float orientation, uint32 options = 0, AreaTrigger const* at = NULL);
 
         // Teleport the player to a specific location using WorldLocation
-        bool TeleportTo(WorldLocation const& loc, uint32 options = 0)
-        {
-            return TeleportTo(loc.mapid, loc.coord_x, loc.coord_y, loc.coord_z, loc.orientation, options);
-        }
+        bool TeleportTo(WorldLocation const& loc, uint32 options = 0);
 
         bool TeleportToBGEntryPoint(); // Teleport the player to the battleground entry point
 
@@ -698,10 +566,8 @@ class Player : public Unit
         InventoryResult CanTakeMoreSimilarItems(uint32 entry, uint32 count) const { return _CanTakeMoreSimilarItems(entry, count, NULL); }
 
         // Check if the player can store a new item
-        InventoryResult CanStoreNewItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, uint32 item, uint32 count, uint32* no_space_count = NULL) const
-        {
-            return _CanStoreItem(bag, slot, dest, item, count, NULL, false, no_space_count);
-        }
+        InventoryResult CanStoreNewItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, uint32 item, uint32 count,
+                                        uint32* no_space_count = NULL) const;
 
         // Check if the player can store an item
         InventoryResult CanStoreItem(uint8 bag, uint8 slot, ItemPosCountVec& dest, Item* pItem,
@@ -799,7 +665,7 @@ class Player : public Unit
         void SetVisibleItemSlot(uint8 slot, Item* pItem);
 
         // Bank an item
-        Item* BankItem(ItemPosCountVec const& dest, Item* pItem, bool update) { return StoreItem(dest, pItem, update); }
+        Item* BankItem(ItemPosCountVec const& dest, Item* pItem, bool update);
 
         // Bank an item (overloaded)
         Item* BankItem(uint16 pos, Item* pItem, bool update);
@@ -879,7 +745,7 @@ class Player : public Unit
         float GetReputationPriceDiscount(FactionTemplateEntry const* factionTemplate) const;
 
         // Get the trader
-        Player* GetTrader() const { return m_trade ? m_trade->GetTrader() : NULL; }
+        Player* GetTrader() const;
 
         // Get the trade data
         TradeData* GetTradeData() const { return m_trade; }
@@ -1287,7 +1153,7 @@ class Player : public Unit
 
         uint64 GetMoney() const { return GetUInt64Value(PLAYER_FIELD_COINAGE); }
         void ModifyMoney(int64 d);
-        void SetMoney(uint64 value); // Get the player's money
+        void SetMoney(uint64 value); // Set the player's money
 
         // Get the player's current selection GUID
         ObjectGuid GetSelectionGuid() const override final { return m_curSelectionGuid; }
@@ -1326,10 +1192,7 @@ class Player : public Unit
         void RemoveMail(uint32 id);
 
         // Add a mail to the player's mail list
-        void AddMail(Mail* mail)
-        {
-            m_mail.push_front(mail);   // for call from WorldSession::SendMailTo
-        }
+        void AddMail(Mail* mail);
 
         // Get the size of the player's mail list
         uint32 GetMailSize() { return m_mail.size(); }
@@ -1361,7 +1224,7 @@ class Player : public Unit
         void AddMItem(Item* it);
 
         // Remove a mailed item by ID
-        bool RemoveMItem(uint32 id) { return mMitems.erase(id) ? true : false; }
+        bool RemoveMItem(uint32 id);
 
         // Initialize pet spells; with no pet, the bar of a guardian he commands, or its removal when `clearWhenNone`
         void PetSpellInitialize(bool clearWhenNone = false);
@@ -1618,10 +1481,7 @@ class Player : public Unit
         bool IsInSameGroupWith(Player const* p) const;
 
         // Check if the player is in the same raid with another player
-        bool IsInSameRaidWith(Player const* p) const
-        {
-            return p == this || (GetGroup() != NULL && GetGroup() == p->GetGroup());
-        }
+        bool IsInSameRaidWith(Player const* p) const;
 
         // Uninvite the player from the group
         void UninviteFromGroup();
@@ -1683,10 +1543,7 @@ class Player : public Unit
         void SetInArenaTeam(uint32 ArenaTeamId, uint8 slot, ArenaType type);
 
         // Set the player's arena team info field
-        void SetArenaTeamInfoField(uint8 slot, ArenaTeamInfoType type, uint32 value)
-        {
-            SetUInt32Value(PLAYER_FIELD_ARENA_TEAM_INFO_1_1 + (slot * ARENA_TEAM_END) + type, value);
-        }
+        void SetArenaTeamInfoField(uint8 slot, ArenaTeamInfoType type, uint32 value);
 
         // Get the player's arena team ID
         uint32 GetArenaTeamId(uint8 slot) { return GetUInt32Value(PLAYER_FIELD_ARENA_TEAM_INFO_1_1 + (slot * ARENA_TEAM_END) + ARENA_TEAM_ID); }
@@ -2479,7 +2336,7 @@ class Player : public Unit
         void UpdateFallInformationIfNeed(MovementInfo const& minfo, bool landed);
 
         // Set fall information
-        void SetFallInformation(uint32 time, float z) { m_lastFallTime = time; m_lastFallZ = z; }
+        void SetFallInformation(uint32 time, float z);
 
         // Handle fall
         void HandleFall(MovementInfo const& movementInfo);

@@ -183,3 +183,13 @@ void Player::SetAuctionAccessMode(int state)
         m_ExtraFlags |= PLAYER_EXTRA_AUCTION_NEUTRAL;
     }
 }
+
+void Player::AddMail(Mail* mail)
+{
+    m_mail.push_front(mail);   // for call from WorldSession::SendMailTo
+}
+
+bool Player::RemoveMItem(uint32 id)
+{
+    return mMitems.erase(id) ? true : false;
+}

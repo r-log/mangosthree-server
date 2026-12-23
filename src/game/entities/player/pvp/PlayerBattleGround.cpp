@@ -480,3 +480,8 @@ bool Player::IsInvitedForBattleGroundInstance(uint32 instanceId) const
         }
     return false;
 }
+
+void Player::SetArenaTeamInfoField(uint8 slot, ArenaTeamInfoType type, uint32 value)
+{
+    SetUInt32Value(PLAYER_FIELD_ARENA_TEAM_INFO_1_1 + (slot * ARENA_TEAM_END) + type, value);
+}

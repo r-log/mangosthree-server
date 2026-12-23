@@ -106,17 +106,6 @@ enum BuyBackSlots
     BUYBACK_SLOT_END            = 86  // End of buy back slots
 };
 
-/**
- * @brief Buy bank slot result enumeration
- */
-enum BuyBankSlotResult
-{
-    ERR_BANKSLOT_FAILED_TOO_MANY = 0,    ///< Failed - too many bank slots
-    ERR_BANKSLOT_INSUFFICIENT_FUNDS = 1, ///< Failed - insufficient funds
-    ERR_BANKSLOT_NOTBANKER = 2,          ///< Failed - not a banker
-    ERR_BANKSLOT_OK = 3                  ///< Success
-};
-
 /// One destination a storage check found: a packed position (bag << 8 | slot) and how many of
 /// the item go there.
 struct ItemPosCount

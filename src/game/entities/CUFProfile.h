@@ -39,7 +39,6 @@
 #define MANGOS_H_CUFPROFILE
 
 #include "Platform/Define.h"
-#include "entities/player/PlayerDefines.h"
 
 #include <bitset>
 #include <string>

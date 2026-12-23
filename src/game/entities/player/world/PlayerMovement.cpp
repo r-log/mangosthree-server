@@ -155,3 +155,9 @@ void Player::SetSummonPoint(uint32 mapid, float x, float y, float z)
     m_summon_y = y;
     m_summon_z = z;
 }
+
+void Player::SetFallInformation(uint32 time, float z)
+{
+    m_lastFallTime = time;
+    m_lastFallZ = z;
+}
