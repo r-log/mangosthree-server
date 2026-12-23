@@ -1,13 +1,13 @@
 # The architecture
 
-What the code is, measured on this commit on 2026-12-22. Every number in the body comes from a command in the
+What the code is, measured on this commit on 2026-12-23. Every number in the body comes from a command in the
 appendix, and the gates in `src/tests/` hold the rules. Code comments and gate messages point at sections of this page
 by number (sections 1, 2, 4, 6, 7 and 9), so the sections keep their numbers.
 
 ## 1. Layers and the include direction
 
 A layer includes only what its row allows, and nothing includes upward. `proto` is the wire library near the bottom
-that session and motion build on: session includes it 233 times, the motion layer 23 (8 from the kernel's writers,
+that session and motion build on: session includes it 234 times, the motion layer 23 (8 from the kernel's writers,
 15 from `movement/`), and `src/proto` itself includes only `src/shared`.
 
 | Layer | Directories | May include |
@@ -15,15 +15,15 @@ that session and motion build on: session includes it 233 times, the motion laye
 | app | `src/mangosd/`; `src/game/app/` (`World`, `WorldConfig`, `GameEventScheduler`, `CharacterDatabaseCleaner`); `src/game/Harness/`; `src/game/AuctionHouseBot/` | everything |
 | scripts | `src/scripts/`: `surface/` (what a script may call), `dispatch/` (the one implementation of the core's hook interface), `legacy/` (SD3); `src/scripts/commands/` (the commands, `Chat`, `CommandMgr`) and `src/scripts/dbscripts/` (`ScriptMgr`, `ScriptAction`). No new-content directory exists yet | everything below app |
 | session | `src/game/session/`: `WorldSession`, `OpcodeTable`, `SessionRegistry`, the gateway, `handlers/<domain>/` (combat, connection, economy, entities, maps, pvp, social, spells) and `packets/<domain>/` (chat, combat, economy, entities, maps, pvp, quests, social, spells) | domain, data, motion, proto, persistence, foundation |
-| domain | peers: `entities/` (`entities/player/` and its twelve sub-folders, `entities/motion/`), `spells/`, `combat/`, `maps/`, `ai/`, `social/`, `pvp/battleground/`, `pvp/outdoor/`, `economy/` | data, motion, persistence, foundation (**not** proto) |
-| data | `data/` (the 43 stores and the interfaces, directly in it), `data/dbc/` (the client data), `data/world/` (`ObjectMgr`, its loaders and the world tables), `spells/data/` (the spell tables, `SpellAuraDefines`) | persistence, foundation |
+| domain | peers: `entities/`, a folder per kind of object (`object/`, `unit/`, `creature/`, `player/` and its twelve sub-folders, `item/`, `gameobject/`, `corpse/`) and `motion/`; `spells/` (`pipeline/`, `auras/`, `handlers/`, `hooks/`, `classes/<class>/`); `combat/`; `maps/` and `maps/grid/`; `ai/`; `social/`, a folder per topic (`arena/`, `calendar/`, `channels/`, `friends/`, `groups/`, `guilds/`, `lfg/`, `mail/`, `tickets/`); `pvp/battleground/`, `pvp/outdoor/`; `economy/` | data, motion, persistence, foundation (**not** proto) |
+| data | `data/stores/` (the 43 stores), `data/records/` (the row types several of them share), `data/hooks/` (the interfaces), `data/dbc/` (the client data), `data/world/` (`ObjectMgr`, its loaders and the world tables), `spells/data/` (the spell tables, `SpellAuraDefines`) | persistence, foundation |
 | motion | `src/motion/` (the kernel) and `src/motion/movement/` (splines and the movement record) | proto, foundation |
 | proto | `src/proto/` (`WorldPacket`, `Opcodes`, the codecs in `wire/`) | foundation |
 | persistence | `src/shared/Database/` (the driver) and `src/game/persistence/{characters,login,world}/` (repositories: namespaces of free functions over plain rows) | foundation |
 | foundation | the rest of `src/shared/` (`ObjectGuid` in `Utilities/`, the game clock in `Time/`, the network engine in `net/`) | nothing |
 
 `realmd` is a separate program on foundation and persistence. `src/tests/` may include anything. The interfaces in
-`data/` are how lower layers reach upward without including: `ScriptHooks` (the core calls the scripts), `CommandHooks`
+`data/hooks/` are how lower layers reach upward without including: `ScriptHooks` (the core calls the scripts), `CommandHooks`
 (the GM commands), `DbScriptHooks` (the database scripts), `BattleGroundHooks`, `OutdoorPvPHooks`, `GroupHooks` (a kill
 or a heal tells pvp and groups), `WorldBroadcast`, `ServerControl`, `ResetSchedule`, `GameConfig` (the configuration,
 read-only) and `TerrainFacts`; `mangosd` or `World` installs each.
@@ -39,11 +39,11 @@ reached a header only through a header a PR cuts may include it directly in that
 peers is counted by layer pair and reported, not gated: the peers are one tier (section 6), and their coupling is
 reduced where the code is changed.
 
-**Today:** 306 seam lines listed (spells -> `entities/player` 75, entities 55, social 42, pvp 41, combat 17, maps 13,
-economy 10, ai 3; into `spells/aura`: entities 22, spells 21, combat 5, ai 1, social 1) and 1,292 sideways lines, the
-largest spells -> entities 508, entities -> maps 192, spells -> maps 106, spells -> combat 73, entities -> social 46,
-maps -> entities 31, pvp -> entities 29, entities -> pvp 28. The class scripts under `spells/classes/` are most of
-spells -> entities.
+**Today:** 310 seam lines listed (into `entities/player`: spells 72, entities 68, social 46, pvp 41, maps 13, economy
+10, combat 6, ai 3; into `spells/aura`: entities 27, spells 20, combat 2, ai 1, social 1) and 1,657 sideways lines,
+the largest spells -> entities 784, entities -> maps 208, spells -> maps 104, spells -> combat 66, entities -> combat
+52, entities -> social 49, entities -> spells 47, ai -> entities 43. The class scripts under `spells/classes/` are
+most of spells -> entities.
 
 **Which peers may know which.** The gate keeps the cross lines from growing; this table says which are the design.
 A pair not listed is debt, and the domain tier splits into per-directory libraries along these rows only once the
@@ -60,7 +60,7 @@ unlisted pairs are gone.
 | pvp | entities, social, maps, combat | a battleground is a map of groups fighting |
 | economy | entities, social | an auction or a trade is between players |
 
-The two largest unlisted pairs, entities -> social (46) and entities -> pvp (28), are the same shape of debt: a group
+The two largest unlisted pairs, entities -> social (49) and entities -> pvp (27), are the same shape of debt: a group
 or a battleground tells the player, never the reverse; the player asks through a fact callback social supplies.
 
 ## 2. What each layer may know
@@ -78,7 +78,7 @@ them in a domain file, allow list none. The callbacks are installed where a play
 
 What is declared beside its owner today: 31 `*Fact` structs in `entities/player/PlayerClientFacts.h`, 3 beside
 `RuneMgr`, 4 beside `CurrencyMgr`, 5 beside `ReputationMgr`, 2 beside `SocialList`, 3 beside `SpellCooldownMgr` and
-1 beside `SpellModMgr`; and 19 `*Notices.h` headers in the domain (`CombatNotices`, `MapNotices`, `GroupNotices`,
+1 beside `SpellModMgr`; and 18 `*Notices.h` headers in the domain (`CombatNotices`, `MapNotices`, `GroupNotices`,
 `GuildNotices`, `SpellNotices`, `AuraNotices`, `MotionNotices` and the rest), each built by `session/packets/`.
 
 `persistence/` makes every `CharacterDatabase.`, `WorldDatabase.` and `LoginDatabase.` call, and only it reads a
@@ -113,7 +113,7 @@ and `SpellModMgr` are in `spells/`, held through `Unit` (`Unit::GetSpellMods`), 
 | the player managers above, `AchievementMgr` in `entities/player/achievements/` | stay |
 | `QuestCompletePacket` in `session/packets/quests/` (the builder of the player's quest-complete fact) | stays |
 | `SpellCooldownMgr` in `spells/`; `Creature` has its own cooldown model (6 methods, `entities/creature/CreatureSpellCooldown.cpp`) | the creature fold is #600, on 4.3.4 evidence |
-| `SocialMgr` (realm-wide, built by the world, holds no player's state) in `entities/player/social/` | `social/` (#952) |
+| `SocialMgr` (realm-wide, built by the world, holds no player's state) in `social/friends/`; `SocialList`, a player's own list, in `entities/player/social/` | stay |
 
 **Today (`Unit`):** 418 member functions, grouped roughly by defining file and name: combat 97, movement 81, lifecycle
 and update 75, stats and power 70, pets, charm and summons 57, spell casting 28, auras 6, visibility 4. Three parts
@@ -128,7 +128,7 @@ are #601.
 
 **Today (player-only code in `Unit`):** its 18 `Unit*.cpp` files hold no C-style cast to `Player` (the two
 accessors that find the player behind a unit, `GetCharmerOrOwnerPlayerOrPlayerItself` and its const twin, use the
-checked `ToPlayer()` and are the charm and ownership model's debt, #952) and 144 `TYPEID_PLAYER` tests. Of its 91
+checked `ToPlayer()` and are the charm and ownership model's debt, #952) and 143 `TYPEID_PLAYER` tests. Of its 91
 virtuals, 41 are overridden only by `Player`: questions `Unit` asks of a player with the non-player answer as the
 default (`GetWeaponForAttack`, `GetRatingBonusValue`, `IsInWater`, `isGameMaster`, `RewardRage`, `KilledMonster`
 and the rest), of which `SetSheath`, `Say`, `Uncharm` and `setFactionForRace` are named debt (#952, #601). What `Unit`
@@ -140,19 +140,19 @@ tells a player's own client, asks of its group or its items, it asks through the
 A layer is done when its gate enforces its rule on a clean clone, and finished when it is its own build target
 (section 6): from then the linker enforces the include direction and the gate guards only what the linker cannot
 see. Every layer is a target today. The counters below are **ratchets against regression, not finish lines**; each
-is lowered in the PR that cuts it, and the gate fails both above and below its ceiling, so a count and its ceiling
-move together.
+is lowered in the change that cuts it. The layout, reach, method and class-logic gates fail below their ceiling too, so
+a count and its ceiling move together; the downcast gates fail above theirs only.
 
 | Ratchet | ctest | Today |
 |---|---|---|
 | method counts (`method_count.py --all --gate`) | `player_methods`, `unit_methods`, `unit_auras_methods`, `unit_combat_methods`, `unit_casting_methods`, `world_session_methods`, `object_mgr_methods` | Player 893, Unit 418, UnitAuras 135, UnitCombat 110, UnitCasting 42, WorldSession 150, ObjectMgr 233 |
-| downcasts in `src/game` (`downcast_count.py`) | `player_downcasts`, `creature_downcasts`, `pet_downcasts`, `subtype_downcasts` | 0 C-style casts to Player, Creature or Pet, 0 type-test-then-cast sites |
+| downcasts in `src/game` and `src/scripts/` without SD3 (`downcast_count.py`) | `player_downcasts`, `creature_downcasts`, `pet_downcasts`, `subtype_downcasts` | 0 C-style casts to Player, Creature or Pet, 0 type-test-then-cast sites |
 | | `total_downcasts` | 514: the 512 calls of the checked `ToPlayer()`, `ToCreature()` and `ToPet()` plus the 2 `static_cast`s inside `ToPet`; a cast rewritten as a checked downcast leaves it where it was |
 | | `static_downcasts`, `dynamic_downcasts`, `const_casts` | 2, 12 (the waypoint commands' and the harness's), 0 |
 | class logic left in engine files (`class_logic.py`) | `class_logic` | legacy sites 66, legacy rows 1146, family mentions 171, icon compares 122, mask literals 134, family switches 29; `arms_<class>` (`case SPELLFAMILY_<CLASS>` arms outside `spells/classes/`): mage, warrior, warlock, priest and shaman 0, paladin 11, deathknight 14, rogue 18, hunter 20, druid 22 |
-| seam edges (`layout_gate.py`) | `layout` | 306 listed, 0 against the table |
-| legacy reach (`script_surface.py`) | `script_surface` | 15,351 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
-| raw random draws (`raw_rand.py`) | `raw_rand` | 0 `rand()` draws in `src/game`; one `srand`, `World.cpp`'s, kept for SD3's 21 draws |
+| seam edges (`layout_gate.py`) | `layout` | 310 listed, 0 against the table |
+| legacy reach (`script_surface.py`) | `script_surface` | 16,137 lines over 440 legacy files in `src/tests/script_legacy_reach.txt`, which can only shrink |
+| raw random draws (`raw_rand.py`) | `raw_rand` | 0 `rand()` draws in `src/game` and in `src/scripts/` outside SD3; one `srand`, `World.cpp`'s, kept for SD3's 21 draws |
 
 | Layer | Rule | Gate |
 |---|---|---|
@@ -225,7 +225,7 @@ the movement kernel (`Unit::AssertMotionOwner`) and the spell seam (`Unit::Asser
 per-spell handler context is built: the six registry contexts of the `Unit` sites (`UnitAuraProcHandlerHandlers.h`,
 `UnitSpellBonusHandlers.h`) and the script hook contexts of `spells/hooks/`. The `Aura`,
 `SpellAuraHolder`, `Spell` and `SpellMgr` sites are not checked (#952). The game draws from the seeded `RNG` only:
-`CheckRawRand` holds `src/game` at 0 C library draws; SD3's 21 `rand()` draws (10 files) still use it, seeded by
+`CheckRawRand` holds `src/game` and the scripts other than SD3 at 0 C library draws; SD3's 21 `rand()` draws (10 files) still use it, seeded by
 `World.cpp`'s one `srand`, which on Windows seeds the main thread only.
 
 ## 6. Build targets
@@ -240,7 +240,7 @@ domain's exclusion of proto, kept by `CheckDomainPackets`) and the peers inside 
 | persistence | `shared_db` (the driver), `persistence` (the repositories) | `shared` and MySQL; `shared_db` |
 | proto | `proto` | `shared`, `mangos_crypto` |
 | motion | `motion` (with `movement/`) | `proto` |
-| data | `data` (`data/`, `data/dbc/`, `data/world/`, `spells/data/`), no precompiled header | `persistence` |
+| data | `data` (`data/` whole, `spells/data/`), no precompiled header | `persistence` |
 | domain | `domain` (the domain directories whole; `pchdomain.h`) | `data`, `persistence`, `terrain`, `geometry`, `shared_db`, `motion`, Detour, zlib; `proto` comes through `motion` |
 | session | `session` (`pchsession.h`) | `domain`, `proto` |
 | scripts | `scripts` (`src/scripts/dispatch/`, `surface/`, `src/scripts/commands/`, `src/scripts/dbscripts/`; `pchscripts.h`); `scripts_legacy` (SD3, optional) | `session`; `scripts_legacy` links `scripts` |
@@ -256,10 +256,9 @@ in `src/game/CMakeLists.txt`: `HarnessScenarioFiles.inc` (every `Scenarios<Topic
 new scenario or mechanic file edits no list. Configure stops on a class test or scenario file left at the old flat
 place (`src/tests/`, `Harness/`).
 
-Lines of `.h`/`.cpp` by layer (`layers.py src files`): scripts 260k (SD3 most of it), app 225k (the harness
-scenarios most of it), tests 179k, spells 116k, entities 95k, data 59k, session 53k, foundation 30k, persistence 27k,
-social 22k, maps 20k, pvp 19k, combat 14k, motion 11k, proto 11k, ai 8k, realmd 5k, economy 3k. `src/game` is
-686,205 lines.
+Lines of `.h`/`.cpp` by layer (`layers.py src files`): scripts 261k (SD3 most of it), app 226k (the harness scenarios
+most of it), tests 180k, spells 111k, entities 107k, data 58k, session 53k, foundation 27k, persistence 27k, social
+22k, maps 21k, pvp 19k, motion 11k, combat 9k, proto 8k, ai 8k, realmd 5k, economy 3k. `src/game` is 656,844 lines.
 
 **Includes name the path from the library root.** A target's own include directories are library roots, never folders inside one
 (`src/game`, `src/shared`, `src/proto`, `src/motion`, `src/scripts` and so on), so an include reads
@@ -281,7 +280,7 @@ if a cycle is cut on purpose, along section 1's peer table.
 | Where new scripts live | **Open.** No content directory exists under `src/scripts/`; it is made, with its target, by the first new-content PR |
 | Per-directory domain libraries | **Open** until the unlisted peer pairs of section 1 are at zero |
 | `Creature`'s cooldown model folding into `SpellCooldownMgr` | **Open** (#600): a behaviour change, on 4.3.4 evidence |
-| `Unit` composed of parts; `SocialMgr` to `social/`; the charm and ownership model; the ownership check at the other spell sites; the `ObjectMgr` facade | **Open**, listed in #601 and #952 |
+| The parts still in `Unit` itself (movement, stats, pets and charm); the charm and ownership model; the ownership check at the other spell sites; the `ObjectMgr` facade | **Open**, listed in #601 and #952 |
 
 ## 8. Divergences
 
@@ -301,7 +300,7 @@ each is applied to the code a PR touches, never as a sweep of its own.
 - **No new globals.** The 78 `s<Name>` singletons stay as they are. A new manager or store belongs to the object
   that uses it, or is handed to it.
 - **`ObjectMgr` is the data entry point, and it does not grow.** Its method count only goes down
-  (`object_mgr_methods`). A new world table gets its own store in `data/`.
+  (`object_mgr_methods`). A new world table gets its own store in `data/stores/`.
 - **`Player` and `Unit` grow only through their managers.** New player or unit features go into a class the object
   owns, as talents, inventory, currencies, reputation, honor, pets, runes, glyphs, quest status, cooldowns and spell
   modifiers already do, never into new members on `Player` or `Unit`. Their method ratchets only go down, and a class
@@ -334,20 +333,24 @@ each is applied to the code a PR touches, never as a sweep of its own.
   finished when its `arms_<class>` counter reads 0 and stays gated there: mage, warrior, warlock, priest and shaman
   today. `spells/handlers/` keeps the hook-type files for spells that belong to no class: items, creatures and
   quests, whose rows move in the content campaigns.
-- **A class's tests and scenarios mirror its scripts.** `src/tests/spells/<class>/<spec>/<Class><Mechanic>Test.cpp`
-  tests `spells/classes/<class>/<spec>/<Mechanic>.cpp`, and
+- **A unit test stands at the path of what it tests.** A test of `src/<dir>/<Name>.h` is
+  `src/tests/<dir>/<Name>Test.cpp`, held by `CheckLayout`; the few tests with no single subject are listed with their
+  reasons in `src/tests/test_layout_allow.txt`, and the shared helpers are in `src/tests/support/`.
+- **A class's tests and scenarios mirror its scripts.**
+  `src/tests/game/spells/classes/<class>/<spec>/<Class><Mechanic>Test.cpp` tests
+  `spells/classes/<class>/<spec>/<Mechanic>.cpp`, and
   `src/game/Harness/scenarios/<class>/<spec>/Scenarios<Class><Mechanic>.cpp` holds its scenarios: one file each per
   mechanic, the class prefix kept so test and topic names stay unique across classes. A class spell with no mechanic
   file is placed by the same client data and named after the spell; tests and scenarios of the class-wide file or of
   the engine's handling of the class sit in the class folder. Helpers shared by a class's files live once, in
   `<Class>TestHelpers.h` and `<Class>ScenarioHelpers.h` in the class folder; the fixtures every class uses
-  (`Harness/StagedCasterScenario.h` and the like) stay in `Harness/`. CMake finds the files by name
-  (`spells/*Test.cpp`, `Scenarios*.cpp`), each scenario folder builds as `harness_<folder>`, and configure stops on a
-  class test or scenario file left at the old flat place.
+  (`Harness/StagedCasterScenario.h` and the like) stay in `Harness/`. CMake finds the files by name (`*Test.cpp`,
+  `Scenarios*.cpp`), each scenario folder builds as `harness_<folder>`, and configure stops on a class test or
+  scenario file left at the old flat place.
 - **The client's files are the source of truth for the data the client reads.** A value the 4.3.4 client takes from
   its own DBC or DB2 files comes from those files on the server too. The world database holds only what the client
   does not have: server-only fields, records the client lacks, and, for the item DB2 tables the client can be told
-  about, the overrides `hotfix_data` lists (`data/HotfixStore`).
+  about, the overrides `hotfix_data` lists (`data/stores/HotfixStore`).
 - **The domain peers may include each other.** The layout gate counts those includes by layer pair and does not
   gate them (section 4); the layer rules and the two seams stay gated. Coupling between peers is reduced where code
   is changed.
@@ -369,7 +372,7 @@ the compiler cache cannot help: every one of those TUs sees changed input.
 | `shared/Utilities/Errors.h` | 2,497 | `entities/creature/Creature.h` | 1,548 |
 | `shared/Utilities/ByteBuffer.h` | 2,327 | `data/dbc/DBCStores.h` | 1,542 |
 | `data/dbc/SharedDefines.h` | 2,314 | `entities/player/Player.h` | 1,426 |
-| `entities/object/Object.h` | 2,030 | `maps/Map.h` | 1,125 |
+| `entities/object/Object.h` | 2,030 | `maps/Map.h` | 1,123 |
 | `entities/unit/UnitAuras.h` | 1,308 | `spells/auras/SpellAuras.h` | 844 |
 | `entities/unit/UnitCombat.h` | 754 | `spells/data/SpellMgr.h` | 664 |
 | `entities/unit/UnitCasting.h` | 636 | | |
@@ -429,31 +432,32 @@ From the repository root, with Python 3 and a POSIX shell. `layers.py` is the sc
 section 1's directory table as code. Today's values are in parentheses.
 
 - Edges (section 1): `python layers.py src against` (0); `python layers.py src edges | grep -E 'proto'` (session ->
-  proto 234, motion -> proto 23, proto -> proto 82 and proto -> foundation 54, nothing else from proto);
+  proto 234, motion -> proto 23, app -> proto 238, scripts -> proto 10, proto -> proto 82 and proto -> foundation 54,
+  nothing else from proto);
   `grep -hE '#\s*include\s*"(wire/[A-Za-z]+\.h|WorldPacket\.h|Opcodes\.h)"' src/motion/*.h src/motion/*.cpp | wc -l`
   (8) and the same over `src/motion/movement/*` (15).
-- The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (306 seam edges listed,
-  1,292 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,522) counts every
-  include between two different peers: the 1,292 plus the 230 seam lines that cross peers; it leaves out the 76 seam
-  lines from a peer into its own seam (entities -> `entities/player` 55, spells -> `spells/aura` 21).
+- The seams and the sideways lines: `python src/tests/tools/layout_gate.py --check --root .` (310 seam edges listed,
+  1,657 sideways, 0 against), which prints both per layer pair. `python layers.py src sideways` (1,879) counts every
+  include between two different peers: the 1,657 plus the 222 seam lines that cross peers; it leaves out the 88 seam
+  lines from a peer into its own seam (entities -> `entities/player` 68, spells -> `spells/aura` 20).
 - Packets and the database (section 2): `python layers.py src packets` (285: session 276, scripts 6, app 3) and
   `python layers.py src db` (840, all persistence). For game `.cpp` only:
   `grep -rhoE '\b(Character|World|Login)Database\.' --include=*.cpp src/game | wc -l` (839), with `-l` for the
   files (64). The facts: `grep -cE '^\s*struct\s+\w+Fact\b' <header>` per header named in section 2; the notices:
-  `git ls-files 'src/game/**/*Notices.h' | wc -l` (19). The stores: `grep -hoE '^\s*(class|struct)\s+\w+Store\b' src/game/data/*.h | sort -u | wc -l` (43).
+  `git ls-files 'src/game/**/*Notices.h' | wc -l` (19, one of them the session's
+  `ClientNotices.h`). The stores: `grep -hoE '^\s*(class|struct)\s+\w+Store\b' src/game/data/stores/*.h | sort -u | wc -l` (43).
 - Method counts (section 4): `python src/tests/tools/method_count.py --class <C> --header <C.h> --all` for Player
   (`entities/player/Player.h`, 893), Unit (`entities/unit/Unit.h`, 418), UnitAuras (`entities/unit/UnitAuras.h`, 135),
   UnitCombat (`entities/unit/UnitCombat.h`, 110), UnitCasting (`entities/unit/UnitCasting.h`, 42),
   WorldSession (`session/WorldSession.h`, 150) and ObjectMgr (`data/world/ObjectMgr.h`, 233). Downcasts: `python
-  src/tests/tools/downcast_count.py src/game` (every counter of the table). Class logic: `python
+  src/tests/tools/downcast_count.py src/game src/scripts/{commands,dbscripts,dispatch,surface}` (every counter of the table). Class logic: `python
   src/tests/tools/class_logic.py --root . --measure` (the sixteen counters). The gate values are the `--gate`
   arguments of `src/tests/CMakeLists.txt`, and equal the measured ones.
 - Unit's families (section 3):
   `python src/tests/tools/method_count.py --class Unit --header src/game/entities/unit/Unit.h --all --list | python layers.py src unit`.
   The player-only code, with
-  `F="src/game/entities/Unit*.cpp src/game/combat/Unit*.cpp src/game/spells/auras/Unit*.cpp src/game/spells/pipeline/Unit*.cpp"`
-  (17 files): `grep -ohE '\(\s*Player\s*\*\s*\)\s*this|static_cast<\s*Player\s*\*\s*>\s*\(\s*this' $F | wc -l` (0)
-  and `grep -ohE 'GetTypeId\(\)\s*[!=]=\s*TYPEID_PLAYER' $F | wc -l` (129). The player-only virtuals are the
+  `F=$(git ls-files 'src/game/**/Unit*.cpp')` (18 files): `grep -ohE '\(\s*Player\s*\*\s*\)\s*this|static_cast<\s*Player\s*\*\s*>\s*\(\s*this' $F | wc -l` (0)
+  and `grep -ohE 'GetTypeId\(\)\s*[!=]=\s*TYPEID_PLAYER' $F | wc -l` (143). The player-only virtuals are the
   `virtual` lines of the `--all --list` output whose name `Player.h` declares again and none of `Creature.h`,
   `Pet.h`, `Totem.h`, `TemporarySummon.h` or `Vehicle.h` does, where only a unit's declaration counts:
   `Vehicle.h`'s `GetTransport` is `TransportInfo`'s (41 of 91). Creature cooldowns:
@@ -466,17 +470,17 @@ section 1's directory table as code. Today's values are in parentheses.
   map-phase rows are
   `grep -E '^\s*OPCODE\(' src/game/session/OpcodeTable.cpp | grep -vE 'Handle_(ServerSide|NULL|EarlyProccess|Deprecated)\b' | grep -cE 'PROCESS_(THREADSAFE|INPLACE)'`
   (75; without the last filter, 447 bound rows). Raw generators: `python src/tests/tools/raw_rand.py --root . --list`
-  (0 draws, one `srand`, `World.cpp:276`) and `grep -rnE '\brand\s*\(' src/scripts/legacy | grep -vE 'urand|irand|frand'`
+  (0 draws, one `srand`, `World.cpp:278`) and `grep -rnE '\brand\s*\(' src/scripts/legacy | grep -vE 'urand|irand|frand'`
   (20 lines, 21 draws, 10 files). The strict-mode proof is the "Check strict tick mode is armed" step of
   `.github/workflows/core_linux_build.yml`.
 - The build targets (section 6): `grep -rnE "^\s*add_(library|executable)" --include=CMakeLists.txt src` and each
   target's `target_link_libraries`; the generated lists are `write_source_file_list` in `src/game/CMakeLists.txt`;
   the harness libraries are the folders of `src/game/Harness/scenarios/` with a `.cpp` under them. Lines per layer:
   `python layers.py src files`, summing `wc -l` per file by layer; `src/game`:
-  `git ls-files 'src/game/*.cpp' 'src/game/*.h' | xargs cat | wc -l` (686,205).
+  `git ls-files 'src/game/*.cpp' 'src/game/*.h' | xargs cat | wc -l` (656,844).
 - The singletons (section 9):
   `grep -rhoE '#define\s+s[A-Z]\w+' --include=*.h src/game src/shared src/scripts src/proto src/motion | sort -u | wc -l` (78).
-  The class layout: `git ls-files src/game/spells/classes src/tests/spells src/game/Harness/scenarios`, read by folder;
+  The class layout: `git ls-files src/game/spells/classes src/tests/game/spells/classes src/game/Harness/scenarios`, read by folder;
   the hooks: `grep -hE '^struct \w+Hook\b' src/game/spells/hooks/*Hook.h | wc -l` (21).
 - The gates: every `src/tests/Check*.cmake` runs as `cmake -DSOURCE_ROOT=<root> [-D<GATE>_PYTHON=<python>] -P <gate>`
   (the `-D` names are in `src/tests/CMakeLists.txt`); the Python gates as their ctest lines say.
