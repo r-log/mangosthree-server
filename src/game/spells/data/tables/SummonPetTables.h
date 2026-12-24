@@ -31,7 +31,7 @@
 /**
  * @file SummonPetTables.h
  * @brief What a summon does and how pets are learned and bar-run: the summons whose pets assist, the summons that
- *        come before their caster, the pet passives and the demons' autocast.
+ *        come before their caster, the pet passives and the pet spells' autocast.
  */
 
 /// Whether a spell's summon effect summons while its caster still holds the spell's aura from an earlier cast: Ring of
@@ -76,14 +76,15 @@ namespace Spells
     /// amount of each such passive again as its owner's mastery changes (Pet::UpdateOwnerScaling), follows it.
     bool DemonMasteryPassive(uint32 spellId);
 
-    /// Whether a demon's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell
-    /// Lock (19647), Torment (3716), Blood Pact (6307), Fel Intelligence (54424) and Legion Strike (30213). The rule the
-    /// other pet spells follow (PetSpellAutocastDefault: harmful, damaging, no cooldown) leaves all six off, for Shadow
-    /// Bite, Spell Lock, Torment and Legion Strike carry a cooldown and Blood Pact and Fel Intelligence are no damage;
-    /// Legion Strike shares the Basic Attack subtext of Torment and Shadow Bite; the retail 4.3.4 sniff (build
-    /// 15595, 2012-05-28) shows the demons casting Shadow Bite every 6.4 s and Blood Pact and Fel Intelligence on
-    /// themselves, with Spell Lock's casts 24 s apart. Devour Magic (19505) stays off.
-    bool DemonAutocastsByDefault(uint32 spellId);
+    /// Whether a pet's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell
+    /// Lock (19647), Torment (3716), Blood Pact (6307), Fel Intelligence (54424), Legion Strike (30213) and the death
+    /// knight ghoul's Claw (47468). The rule the other pet spells follow (PetSpellAutocastDefault: harmful, damaging,
+    /// no cooldown) leaves the demons' six off, for Shadow Bite, Spell Lock, Torment and Legion Strike carry a cooldown
+    /// and Blood Pact and Fel Intelligence are no damage; Legion Strike shares the Basic Attack subtext of Torment and
+    /// Shadow Bite; the retail 4.3.4 sniff (build 15595, 2012-05-28) shows the demons casting Shadow Bite every 6.4 s
+    /// and Blood Pact and Fel Intelligence on themselves, with Spell Lock's casts 24 s apart. Devour Magic (19505)
+    /// stays off.
+    bool PetSpellStartsOnAutocast(uint32 spellId);
 
     /// Whether the creature a charm spell (a mind control aura, Aura::HandleModCharm) puts under a player's control
     /// takes the pet's AI, the one that obeys the pet bar's stance and command buttons (CreatureAISelector), instead of

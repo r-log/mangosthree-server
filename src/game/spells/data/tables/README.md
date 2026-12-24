@@ -10,7 +10,7 @@ One header and one source per area; a lookup is a free function over a table sor
 | `HealTables` | how a heal is counted: done bonus, damage class of the heal rule, taken percent, Penance and Holy Shock spell pairs |
 | `ProcTables` | what starts procs and what a proc casts for the rank of its aura |
 | `CastRuleTables` | how a cast is read: overload copies, interrupt, the run speed marker |
-| `SummonPetTables` | summons and pets: which summons assist or come first, pet passives, demon autocast, pet bar charms |
+| `SummonPetTables` | summons and pets: which summons assist or come first, pet passives, pet autocast, pet bar charms |
 | `StackingTables` | which auras stack: spell specifics and stacking rules of each class, warrior stances, raid stat buffs, banes and curses |
 | `PositivityTables` | which effects and auras count as positive or negative whatever their data says |
 | `MovementTables` | how a jump or a charge moves |

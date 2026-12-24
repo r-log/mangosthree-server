@@ -376,8 +376,8 @@ bool Spells::AutocastsByDefault(bool harmful, bool dealsDamage, uint32 recoveryM
 
 ActiveStates Spells::PetSpellAutocastDefault(SpellEntry const& spell)
 {
-    // the demon spells the table names start on whatever their cooldowns and damage say
-    if (DemonAutocastsByDefault(spell.ID))
+    // the pet spells the table names start on whatever their cooldowns and damage say
+    if (PetSpellStartsOnAutocast(spell.ID))
     {
         return ACT_ENABLED;
     }

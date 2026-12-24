@@ -157,7 +157,7 @@ TEST(SpellTables_TheSevenPetSpellsAreTheOnlyOnesThatStartOnAutocast)
     // Legion Strike 30213, and the death knight ghoul's Claw 47468.
     for (uint32 spellId : { 3716u, 6307u, 19647u, 30213u, 47468u, 54049u, 54424u })
     {
-        CHECK(Spells::DemonAutocastsByDefault(spellId));
+        CHECK(Spells::PetSpellStartsOnAutocast(spellId));
     }
 
     // Devour Magic (19505) and its heal (19658) stay off, as do the other demons' spells (Firebolt 3110, Lash of Pain
@@ -168,14 +168,14 @@ TEST(SpellTables_TheSevenPetSpellsAreTheOnlyOnesThatStartOnAutocast)
                             3715u, 3717u, 6306u, 6308u, 19646u, 19648u, 30212u, 30214u, 47467u, 47469u,
                             54048u, 54050u, 54423u, 54425u, 12345u, 0u })
     {
-        CHECK(!Spells::DemonAutocastsByDefault(spellId));
+        CHECK(!Spells::PetSpellStartsOnAutocast(spellId));
     }
 
     // The table holds exactly its seven rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 100000; ++spellId)
     {
-        if (Spells::DemonAutocastsByDefault(spellId))
+        if (Spells::PetSpellStartsOnAutocast(spellId))
         {
             ++rows;
         }

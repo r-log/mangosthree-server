@@ -91,7 +91,7 @@ namespace
     static_assert(SortedBySpellId(DEMON_MASTERY_PASSIVES), "demon mastery passive ids are sorted, each once");
 
     /// The pet spells (demons' and the ghoul's) that start with their autocast on.
-    constexpr uint32 DEMON_AUTOCASTS[] =
+    constexpr uint32 PET_AUTOCASTS[] =
     {
         3716,   // Torment
         6307,   // Blood Pact
@@ -102,7 +102,7 @@ namespace
         54424,  // Fel Intelligence
     };
 
-    static_assert(SortedBySpellId(DEMON_AUTOCASTS), "demon autocast ids are sorted, each once");
+    static_assert(SortedBySpellId(PET_AUTOCASTS), "pet autocast ids are sorted, each once");
 
     /// The charm spells whose creature obeys the pet bar as a pet does.
     constexpr uint32 PET_BAR_CHARMS[] =
@@ -143,9 +143,9 @@ bool Spells::DemonMasteryPassive(uint32 spellId)
     return Holds(DEMON_MASTERY_PASSIVES, spellId);
 }
 
-bool Spells::DemonAutocastsByDefault(uint32 spellId)
+bool Spells::PetSpellStartsOnAutocast(uint32 spellId)
 {
-    return Holds(DEMON_AUTOCASTS, spellId);
+    return Holds(PET_AUTOCASTS, spellId);
 }
 
 bool Spells::CharmRunsPetAI(uint32 spellId)
