@@ -712,6 +712,21 @@ namespace
     static_assert(SortedBySpellId(PALADIN_SPELL_SPECIFICS),
                   "paladin spell specific rows are sorted by spell id, each once");
 
+    /// Two spells of the paladin's that share an icon and stand together, in either order.
+    struct PaladinPair
+    {
+        uint32 first;
+        uint32 second;
+    };
+
+    /// The pairs the paladin's auras make that the generic rule of one icon would make replace each other. A later
+    /// pair is one row more; Divine Purpose's aura (90174), which stands beside any aura, is no pair and stays code.
+    constexpr PaladinPair PALADIN_PAIRS[] =
+    {
+        { 7294, 63531 },    // Retribution Aura and its overflow, cast beside another paladin aura
+        { 31884, 57318 },   // Avenging Wrath and Sanctified Wrath's aura, cast at Avenging Wrath's apply
+    };
+
     /// The kinds of aura the old stacking case of the shaman's family told apart.
     enum ShamanKind
     {
@@ -1010,16 +1025,20 @@ bool Spells::WarriorSpellsStack(uint32 spellId_1, uint32 spellId_2)
 
 bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
-    uint32 const retributionAura = 7294;       // Retribution Aura
-    uint32 const retributionOverflow = 63531;  // Retribution Aura Overflow, cast beside another paladin aura
-    uint32 const avengingWrath = 31884;        // Avenging Wrath
-    uint32 const sanctifiedWrath = 57318;      // Sanctified Wrath's aura, cast at Avenging Wrath's apply
     uint32 const divinePurpose = 90174;        // Divine Purpose's aura, of the icon 502 that dozens of auras share
-    return (spellId_1 == retributionAura && spellId_2 == retributionOverflow) ||
-           (spellId_1 == retributionOverflow && spellId_2 == retributionAura) ||
-           (spellId_1 == avengingWrath && spellId_2 == sanctifiedWrath) ||
-           (spellId_1 == sanctifiedWrath && spellId_2 == avengingWrath) ||
-           spellId_1 == divinePurpose || spellId_2 == divinePurpose;
+    if (spellId_1 == divinePurpose || spellId_2 == divinePurpose)
+    {
+        return true;
+    }
+    for (PaladinPair const& pair : PALADIN_PAIRS)
+    {
+        if ((spellId_1 == pair.first && spellId_2 == pair.second) ||
+            (spellId_1 == pair.second && spellId_2 == pair.first))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)

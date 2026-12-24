@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Harness/scenarios/paladin/holy/HolyScenarioHelpers.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
@@ -63,51 +64,6 @@ namespace Harness
 { 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
             return prints;
-        }
-
-        /// The scaled base of effect `eff` of `spellId` for a caster of `level`, as UnitCombat::CalculateSpellDamage
-        /// reckons it: the class table's value with the cast-time and the nerf factors, times the effect's coefficient
-        /// (a heal effect keeps the integer part), and the half range of its roll (the base runs from `mid - half` to
-        /// `mid + half`).
-        struct ScaledBase
-        {
-            bool ok = false;
-            int32 mid = 0;
-            int32 half = 0;
-            float coefficient = 0.0f;       ///< the effect's spell power coefficient
-        };
-
-        ScaledBase ScaledBaseOf(uint32 spellId, SpellEffectIndex eff, uint32 level)
-        {
-            ScaledBase out;
-            SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
-            SpellScalingEntry const* scaling = spell ? spell->GetSpellScaling() : NULL;
-            SpellEffectEntry const* effect = spell ? spell->GetSpellEffect(eff) : NULL;
-            if (!scaling || !effect || !scaling->IsScalableEffect(eff))
-            {
-                return out;
-            }
-            uint32 const classRow = int32(scaling->Class) == -1 ? uint32(MAX_CLASSES - 1) : uint32(scaling->Class - 1);
-            GtSpellScalingEntry const* gt = sGtSpellScalingStore.LookupEntry(classRow * GT_MAX_LEVEL + level - 1);
-            if (!gt)
-            {
-                return out;
-            }
-            float scale = gt->value;
-            if (uint32(scaling->CastTimeMax) > 0 && uint32(scaling->CastTimeMaxLevel) > level)
-            {
-                scale *= float(scaling->CastTimeMin + float(level - 1) * (scaling->CastTimeMax - scaling->CastTimeMin) /
-                               (scaling->CastTimeMaxLevel - 1)) / float(scaling->CastTimeMax);
-            }
-            if (uint32(scaling->NerfMaxLevel) > level)
-            {
-                scale *= (1.0f - scaling->NerfFactor) * (level - 1) / (scaling->NerfMaxLevel - 1) + scaling->NerfFactor;
-            }
-            out.mid = int32(scaling->Coefficient[eff] * scale);
-            out.half = int32(scaling->Coefficient[eff] * scale * scaling->Variance[eff]) / 2;
-            out.coefficient = effect->EffectBonusCoefficient;
-            out.ok = true;
-            return out;
         }
 
         /**

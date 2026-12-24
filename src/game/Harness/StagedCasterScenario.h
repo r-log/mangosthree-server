@@ -87,7 +87,7 @@ namespace Harness
      *    read kSwingReadMs after;
      *  - a Camel health step (TargetHealth): the Camel's health set by call to the step's percent of its maximum, read
      *    kSwingReadMs after;
-     *  - a wait: nothing done, read kSwingReadMs after;
+     *  - a wait: nothing done, read kSwingReadMs after, or at the time WaitRead names;
      *  - a cancel: the holder of the step's spell on him removed through RemoveAurasDueToSpellByCancel, as the client's
      *    right-click does, read kSwingReadMs after.
      * A step that names its own time to the next step takes it instead. A step is not run when a holder on either
@@ -171,6 +171,7 @@ namespace Harness
             bool kill = false;                  ///< the mage deals the Camel its health as plain damage
             bool killing = false;               ///< a cast whose hit kills the Camel: the plan counts the kill
             bool wait = false;                  ///< nothing done: the step only marks a moment for its reads
+            uint32 readMs = 0;                  ///< a wait's time to its read; 0 for kSwingReadMs
             bool selfRemoval = false;           ///< the holder of `spell` on the mage cancelled as the client's right-click does
             bool noCasterAura = false;          ///< a cast that takes the scenario's caster aura off him instead of putting it on
             bool asClient = false;              ///< a cast sent as the client's CMSG_CAST_SPELL to the cast handler (CastAsClient)
@@ -209,6 +210,9 @@ namespace Harness
         static Step TargetHealth(uint32 pct, uint32 everyMs);
         /// Nothing done; the step's reads mark a moment, `everyMs` before the next step.
         static Step Wait(uint32 everyMs);
+        /// A wait read `readMs` after it starts, before the next step: for a scenario whose own reads make a cast with
+        /// a cast time at the step's start and read what the finished cast left.
+        static Step WaitRead(uint32 everyMs, uint32 readMs);
         /// The holder of `spell` on the mage cancelled through UnitAuras::RemoveAurasDueToSpellByCancel.
         static Step SelfRemoval(uint32 spell, uint32 everyMs);
         /// The mage's kill of the Camel: he deals it its health as plain damage.

@@ -230,7 +230,8 @@ namespace Harness
             {
                 At(at + steps[k].swingAtMs, [this, st, k]() { StrikeCast(*st, k); });
             }
-            At(at + (IsCast(steps[k]) ? CastReadMs() : kSwingReadMs), [this, st, k]() { ReadStep(*st, k); });
+            uint32 const readMs = IsCast(steps[k]) ? CastReadMs() : steps[k].readMs ? steps[k].readMs : kSwingReadMs;
+            At(at + readMs, [this, st, k]() { ReadStep(*st, k); });
             at += steps[k].everyMs ? steps[k].everyMs : steps[k].swing || steps[k].blow ? kSwingEveryMs : CastEveryMs();
         }
         At(at, [this, st]() { Finish(*st); });
@@ -391,6 +392,13 @@ namespace Harness
         Step s;
         s.wait = true;
         s.everyMs = everyMs;
+        return s;
+    }
+
+    StagedCasterScenario::Step StagedCasterScenario::WaitRead(uint32 everyMs, uint32 readMs)
+    {
+        Step s = Wait(everyMs);
+        s.readMs = readMs;
         return s;
     }
 
