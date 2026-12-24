@@ -120,7 +120,8 @@ namespace Harness
          *  - 1 to 7: Judgement, Exorcism, Holy Wrath (the three Camels), Hammer of Wrath (the first Camel at a tenth
          *    of its health and its under-20-percent state set by call), Templar's Verdict (his Holy Power 1), Divine
          *    Storm (the three Camels) and Inquisition (his Holy Power 1; no enemy is hit);
-         *  - 8: Judgement with a dodge forced for its hit roll: no judgement is cast and no aura comes;
+         *  - 8: Judgement with a miss forced for its hit roll (it can no longer be dodged): no judgement is cast and
+         *    no aura comes;
          *  - 9: 90174 put on him, Holy Power 1, Templar's Verdict with the roll forced to fail: 235 percent of the
          *    weapon hit, his Holy Power kept, 90174 gone;
          *  - 10: the same with the roll forced to land: the aura the cast rolled stands, the one before it spent;
@@ -264,7 +265,7 @@ namespace Harness
                 }
                 int64 const wrath = Kept(st, kWrathStep, "asks");
                 // an avoided Judgement: no judgement was cast, no aura came
-                bool const dodged = Kept(st, kDodgeStep, "dodged") == 1;
+                bool const missed = Kept(st, kDodgeStep, "missed") == 1;
                 std::string const dodge = Kept(st, kDodgeStep, "dp") == 0 && Kept(st, kDodgeStep, "asks") == 0
                                               ? "none" : "aura";
 
@@ -292,7 +293,7 @@ namespace Harness
                                           ",wrath=" + std::to_string(wrath) + ",dodge=" + dodge + ",tv=" + tv +
                                           ",again=" + again + ",inq=" + inq + ",glory=" + glory + ",zealotry=" +
                                           zealotry + ",icon=" + icon;
-                bool const ok = Kept(st, kSetupStep, "amount") == kChance && rolled && wrath == 1 && dodged &&
+                bool const ok = Kept(st, kSetupStep, "amount") == kChance && rolled && wrath == 1 && missed &&
                                 dodge == "none" && fits && tv == "2.35/1/gone" && again == "stands" &&
                                 inq == "12000/1/gone" && glory == "1/gone" && zealotry == "1/1/stands" &&
                                 icon == "2/2";
@@ -347,9 +348,9 @@ namespace Harness
                 {
                     return "Inquisition left no holder";
                 }
-                if (Kept(st, kDodgeStep, "dodged") != 1 || !HitAmounts(kDodgeStep, kTruthJudgement).empty())
+                if (Kept(st, kDodgeStep, "missed") != 1 || !HitAmounts(kDodgeStep, kTruthJudgement).empty())
                 {
-                    return "the forced dodge was not taken by the Judgement's roll, or a judgement was dealt";
+                    return "the forced miss was not taken by the Judgement's roll, or a judgement was dealt";
                 }
                 for (uint32 k : { kSpentVerdictStep, kRolledVerdictStep })
                 {
@@ -457,7 +458,7 @@ namespace Harness
                         reads["inq"] = Holds(&p, kInquisition);
                         break;
                     case kDodgeStep:
-                        Dodge(p, k, camel, reads);
+                        Miss(p, k, camel, reads);
                         break;
                     case kSpentVerdictStep:
                     case kRolledVerdictStep:
@@ -541,30 +542,31 @@ namespace Harness
                            " right after");
             }
 
-            /// Judgement with a dodge forced for its roll: the answer armed alone, the answer of the talent's chance
-            /// armed too (an attack that rolled would land it); whether the cast's roll took the dodge is read.
-            void Dodge(Player& p, uint32 k, Creature& camel, std::map<std::string, int64>& reads)
+            /// Judgement with a miss forced for its roll (it can no longer be dodged): the answer armed alone, the
+            /// answer of the talent's chance armed too (an attack that rolled would land it); whether the cast's roll
+            /// took the miss is read.
+            void Miss(Player& p, uint32 k, Creature& camel, std::map<std::string, int64>& reads)
             {
                 ReadyCast(p, kJudgement);
                 DropForced();
                 size_t const asked = ForcedOutcomes::LogSize();
-                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Dodge);
+                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Miss);
                 ForceProc(p, kRankTwo, true);
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
-                reads["dodged"] = TookDodge(p, asked) ? 1 : 0;
+                reads["missed"] = TookMiss(p, asked) ? 1 : 0;
                 DropForced();
                 p.Combat().AttackStop();
             }
 
-            /// Whether the cast's roll took the dodge armed for it: an ask of his special-hit roll since the log held
-            /// `from` asks that the seam answered with a dodge.
-            static bool TookDodge(Player const& p, size_t from)
+            /// Whether the cast's roll took the miss armed for it: an ask of his special-hit roll since the log held
+            /// `from` asks that the seam answered with a miss.
+            static bool TookMiss(Player const& p, size_t from)
             {
                 uint64 const mine = p.GetObjectGuid().GetRawValue();
                 for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(from))
                 {
                     if (ask.attacker == mine && ask.roll == Combat::ForcedRoll::SpecialHit && ask.answered &&
-                        ask.outcome == Combat::ForcedOutcome::Dodge)
+                        ask.outcome == Combat::ForcedOutcome::Miss)
                     {
                         return true;
                     }

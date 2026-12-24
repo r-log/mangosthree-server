@@ -658,6 +658,17 @@ void UnitCombat::ReportSwingError(uint8 swingError)
     m_lastSwingError = swingError;
 }
 
+/// Whether nothing of a target's (dodge, parry, block) can avoid the spell: the one attribute that says all three, or
+/// the three single attributes together. The order of the three single bits is a reading, not a known fact (seven
+/// class spells hold only the first two: strikes with both weapons that can still be blocked), so a spell that holds
+/// one or two of them keeps the full roll.
+static bool CannotBeAvoided(SpellEntry const* spell)
+{
+    return spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK) ||
+           (spell->HasAttribute(SPELL_ATTR_EX7_CANT_DODGE) && spell->HasAttribute(SPELL_ATTR_EX7_CANT_PARRY) &&
+            spell->HasAttribute(SPELL_ATTR_EX8_CANT_BLOCK));
+}
+
 /**
  * @brief Checks whether an incoming melee or ranged spell can be blocked.
  *
@@ -676,7 +687,7 @@ bool UnitCombat::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, Wea
     if (spellEntry)
     {
         // Some spells can not be blocked
-        if (spellEntry->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK))
+        if (CannotBeAvoided(spellEntry))
         {
             return false;
         }
@@ -822,7 +833,7 @@ SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* s
     if (Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced,
                                   -1))
     {
-        bool const noDodgeParry = spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK) || attType == RANGED_ATTACK;
+        bool const noDodgeParry = CannotBeAvoided(spell) || attType == RANGED_ATTACK;
         switch (forced)
         {
             case Combat::ForcedOutcome::Miss:
@@ -873,7 +884,7 @@ SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* s
     bool canParry = true;
 
     // Same spells can not be parry/dodge
-    if (spell->HasAttribute(SPELL_ATTR_IMPOSSIBLE_DODGE_PARRY_BLOCK))
+    if (CannotBeAvoided(spell))
     {
         return SPELL_MISS_NONE;
     }
