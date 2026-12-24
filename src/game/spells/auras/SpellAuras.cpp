@@ -3635,29 +3635,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
             }
             break;
         }
-        case SPELLFAMILY_PALADIN:
-        {
-            // Only process on player casting paladin aura
-            // all aura bonuses applied also in aura area effect way to caster
-            if (GetCasterGuid() != m_target->GetObjectGuid() || !GetCasterGuid().IsPlayer())
-            {
-                return;
-            }
-
-            if (GetSpellSpecific(m_spellProto->ID) != SPELL_AURA)
-            {
-                return;
-            }
-
-            // The three placeholders ride every paladin aura, Retribution Aura included: the talents' spell mods reach
-            // the aura's area through them. Communion's +3 percent damage (31876 effect 1, a modifier of the second
-            // effect of the spells of class mask word 2 bit 0x1000) reaches the raid through 63531's effect 1, the
-            // only spell of that bit.
-            spellId1 = 63531;                               // placeholder for talent spell mods
-            spellId2 = 63510;                               // placeholder for talent spell mods
-            spellId3 = 63514;                               // placeholder for talent spell mods
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             // second part of spell apply

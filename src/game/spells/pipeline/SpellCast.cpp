@@ -484,18 +484,6 @@ void Spell::cast(bool skipCheck)
             }
             break;
         }
-        case SPELLFAMILY_PALADIN:
-        {
-            // Divine Illumination
-            if (m_spellInfo->ID == 31842)
-            {
-                if (m_caster->Auras().HasAura(70755))               // Item - Paladin T10 Holy 2P Bonus
-                {
-                    AddPrecastSpell(71166);                 // Divine Illumination
-                }
-            }
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             // Chains of Ice

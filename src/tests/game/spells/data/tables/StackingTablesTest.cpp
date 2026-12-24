@@ -1269,6 +1269,28 @@ TEST(SpellTables_RetributionAuraStandsBesideAnotherPaladinsOverflowPlaceholder)
     CHECK(!Spells::PaladinSpellsStack(7294, 465));
 }
 
+TEST(SpellTables_ConcentrationAuraStandsBesideItsImprovedAuraAndAuraMasterysImmunity)
+{
+    // Concentration Aura (19746), Improved Concentration Aura (63510) and Aura Mastery's immunity aura (64364) share icon
+    // 1487: each pair stands together, either order
+    CHECK(Spells::PaladinSpellsStack(19746, 64364));
+    CHECK(Spells::PaladinSpellsStack(64364, 19746));
+    CHECK(Spells::PaladinSpellsStack(19746, 63510));
+    CHECK(Spells::PaladinSpellsStack(63510, 19746));
+    CHECK(Spells::PaladinSpellsStack(63510, 64364));
+    CHECK(Spells::PaladinSpellsStack(64364, 63510));
+    // the other paladin auras and overflows are no such pair, and neither is a spell beside itself
+    CHECK(!Spells::PaladinSpellsStack(465, 64364));
+    CHECK(!Spells::PaladinSpellsStack(64364, 465));
+    CHECK(!Spells::PaladinSpellsStack(19746, 465));
+    CHECK(!Spells::PaladinSpellsStack(63514, 64364));
+    CHECK(!Spells::PaladinSpellsStack(19746, 19746));
+    CHECK(!Spells::PaladinSpellsStack(64364, 64364));
+    // Retribution Aura's pair is unchanged and still excludes the other overflows
+    CHECK(Spells::PaladinSpellsStack(7294, 63531));
+    CHECK(!Spells::PaladinSpellsStack(7294, 63510));
+}
+
 TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
 {
     // Avenging Wrath (31884) and Sanctified Wrath's aura (57318) share icon 2168: they stand together, either order

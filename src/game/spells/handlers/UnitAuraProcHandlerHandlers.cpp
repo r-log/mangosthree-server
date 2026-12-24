@@ -1107,15 +1107,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin53736(DummyA
 // Glyph of Holy Light
 }
 
-/// 54937: Glyph of Divine Favor: triggers 54968 for the aura's percent of the damage
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin54937(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 54968;
-    ctx.basepoints[0] = ctx.triggerAmount * ctx.damage / 100;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Sacred Shield (buff)
-}
-
 /// 58597: absent from the client's spell data: triggers 66922 on the unit for the damage spread over its ticks; fails
 /// when 66922 or its first effect is missing
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin58597(DummyAuraProcContext& ctx)
@@ -1775,7 +1766,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 31878, &DummyAuraProcPaladin31878 },
         { 40470, &DummyAuraProcPaladin40470 },
         { 53736, &DummyAuraProcPaladin53736 },
-        { 54937, &DummyAuraProcPaladin54937 },
         { 58597, &DummyAuraProcPaladin58597 },
         { 53601, &DummyAuraProcPaladin53601 },
         { 64890, &DummyAuraProcPaladin64890 },

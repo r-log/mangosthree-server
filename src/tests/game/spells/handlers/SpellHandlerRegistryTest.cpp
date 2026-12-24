@@ -6760,7 +6760,7 @@ namespace
                                             70723 };
     uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
-                                              31878, 40470, 53736, 54937, 58597, 53601,
+                                              31878, 40470, 53736, 58597, 53601,
                                               64890, 71406, 71545, 71880, 71892 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
@@ -6863,8 +6863,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 34, 11, 4 and 21 labels at the four dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger
-    // sites, and no default: 104 rows and 104 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
+    // 34, 11, 4 and 20 labels at the four dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger
+    // sites, and no default: 103 rows and 103 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
     // hook row of the warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's
     // proc row casts it. The shaman's dummy proc site is gone: its labels
     // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
@@ -6876,15 +6876,15 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // (31876) and the absent 31877 are gone (the Communion script holds the talent), leaving Judgements of the Wise
     // (31878); Beacon of Light's area aura (53651) and Illuminated Healing (76669) are hook rows of the paladin's
     // files.
-    std::size_t const perSite[] = { 34, 11, 4, 21, 2, 16, 16 };
+    std::size_t const perSite[] = { 34, 11, 4, 20, 2, 16, 16 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(104));
-    CHECK_EQ(registry.Count(), std::size_t(104));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(103));
+    CHECK_EQ(registry.Count(), std::size_t(103));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 7; ++k)
     {
@@ -6892,8 +6892,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(104));
-    CHECK_EQ(registry.Count(), std::size_t(104));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(103));
+    CHECK_EQ(registry.Count(), std::size_t(103));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7104,10 +7104,10 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 21 in 18; no default.
+    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 20 in 17; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
-    CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 18);
+    CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 17);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcPaladinSite>() == NULL);
@@ -7202,7 +7202,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
         { DummyAuraProcPaladinSite::Key, 20335, 21183, false, 0 },
         { DummyAuraProcPaladinSite::Key, 20336, 54498, false, 0 },
         { DummyAuraProcPaladinSite::Key, 20337, 54499, false, 0 },
-        { DummyAuraProcPaladinSite::Key, 54937, 54968, false, 150 },     // the aura's percent of the damage
         { DummyAuraProcPaladinSite::Key, 53601, 0, true, 0 },            // the trigger spell is the spell data's
     };
     for (TriggerCase const& c : cases)

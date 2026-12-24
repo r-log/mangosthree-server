@@ -137,8 +137,11 @@ namespace Spells
     /// aura can change it. It also changes one pair: the rule of equal effects within a family (the same effect, aura
     /// and misc value at each index) would take Saint's Vigor (105742, paladin, one aura 108 of misc 14 like 90174's)
     /// off 90174 or 90174 off it; the two are different buffs and stand together; and any two of Beacon of Light's three
-    /// spells (53563, 53651, 53652), icon 3032, the same spell twice included. False for every other pair, a spell
-    /// beside itself included.
+    /// spells (53563, 53651, 53652), icon 3032, the same spell twice included; and the spells of icon 1487 that the
+    /// paladin's Concentration Aura (19746) holds beside itself: Improved Concentration Aura (63510) and Aura Mastery's
+    /// immunity aura (64364) with it and with each other. (The three passive item auras of that icon, 27733, 30515 and
+    /// 30519, need no pair: a passive spell and an active one stand together, and a passive spell is removed only by a
+    /// rank of itself.) False for every other pair, a spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two

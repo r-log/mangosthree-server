@@ -722,6 +722,9 @@ namespace
     {
         { 7294, 63531 },    // Retribution Aura and its overflow, cast beside another paladin aura
         { 31884, 57318 },   // Avenging Wrath and Sanctified Wrath's aura, cast at Avenging Wrath's apply
+        { 19746, 63510 },   // Concentration Aura and Improved Concentration Aura, icon 1487
+        { 19746, 64364 },   // Concentration Aura and Aura Mastery's immunity aura, icon 1487
+        { 63510, 64364 },   // Improved Concentration Aura and Aura Mastery's immunity aura, icon 1487
     };
 
     /// The spells of Beacon of Light, which share icon 3032 and stand together as any two of the set: the talent's aura
