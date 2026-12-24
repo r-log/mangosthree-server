@@ -47,7 +47,9 @@ namespace Harness
         /**
          * S2226 `deathknight-blood-tap`: a two-hander. The blood runes spent with 6000 and 10000 ms left, Blood Tap
          * 45529 cast, then Blood Strike 45902 with slot 1 still spent, then Blood Tap's aura removed, all in one act
-         * so that nothing recharges in between. `told` counts SMSG_ADD_RUNE_POWER of the Blood Tap.
+         * so that nothing recharges in between. `told` counts SMSG_ADD_RUNE_POWER of the Blood Tap. Then, with all
+         * runes ready again, a second Blood Tap, Blood of the North 54637 on him while it lasts, and Blood Tap removed:
+         * `north` is the runes left.
          */
         class DeathKnightBloodTap : public DeathKnightProofScenario
         {
@@ -68,6 +70,8 @@ namespace Harness
 { 45902, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 260 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 125 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 25 }, { "eff2.EffectIndex", 2 } } },
 // 45529: 49 fields, fnv 3db51b8f
 { 45529, { { "eff0.present", 1 }, { "eff0.Effect", 146 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 3 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 249 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_1", 3 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 54637: 49 fields, fnv 6f476ebc
+{ 54637, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 249 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_1", 3 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 249 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_1", 3 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 });
             }
 
@@ -97,6 +101,13 @@ namespace Harness
 
                 p->Auras().RemoveAurasDueToSpell(kBloodTap);
                 m_end = RuneText(ReadRunes(*p));
+
+                ReadyCast(*p, kBloodTap);
+                p->CastSpell(p, kBloodTap, false);
+                m_tapWent = m_tapWent && p->Auras().HasAura(kBloodTap);
+                p->CastSpell(p, kBloodOfTheNorth, true);
+                p->Auras().RemoveAurasDueToSpell(kBloodTap);
+                m_north = RuneText(ReadRunes(*p));
             }
 
             std::string Own(St const& st) const override
@@ -111,8 +122,9 @@ namespace Harness
                     return "INVALID(the two-hander or Blood Tap did not hold)";
                 }
                 std::string const value = "tap=" + m_tap + ",spent=" + m_spent + ",end=" + m_end +
-                                          ",told=" + std::to_string(m_told);
-                return value + (value == "tap=DbUUFF,spent=dbUUFF,end=bbUUFF,told=1" ? "(OK: " : "(BUG: ") +
+                                          ",told=" + std::to_string(m_told) + ",north=" + m_north;
+                bool const ok = value == "tap=DbUUFF,spent=dbUUFF,end=bbUUFF,told=1,north=DDUUFF";
+                return value + (ok ? "(OK: " : "(BUG: ") +
                        "Blood Tap readies a spent blood rune and makes it a death rune while it lasts)";
             }
 
@@ -123,6 +135,7 @@ namespace Harness
             std::string m_tap;
             std::string m_spent;
             std::string m_end;
+            std::string m_north;
             uint32 m_told = 0;
             bool m_tapWent = false;
             bool m_armed = false;

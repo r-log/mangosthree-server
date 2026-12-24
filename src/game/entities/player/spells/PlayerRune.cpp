@@ -101,6 +101,12 @@ void Player::InitRunes()
 void Player::RemoveRunesByAuraEffect(Aura const* aura)
 {
     m_runeMgr->RemoveRunesByAuraEffect(aura, m_clientSinks->runeConverted);
+
+    // The convert auras still held are offered the freed slots. The leaving aura is off this list already.
+    for (Aura const* held : Auras().GetAurasByType(SPELL_AURA_CONVERT_RUNE))
+    {
+        ConvertRunesFor(*held);
+    }
 }
 
 void Player::SendConvertedRune(RuneConvertedFact const& fact)

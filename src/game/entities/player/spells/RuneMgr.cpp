@@ -233,6 +233,8 @@ uint8 RuneMgr::ReadyRunes(RuneType type, uint32 count)
 uint8 RuneMgr::ReadyForConversion(RuneType base)
 {
     m_next = -1;
+    // Best first: no owner and still of its base type, then no owner, then owned.
+    uint32 best = 3;
     for (uint8 i = 0; i < MAX_RUNES; ++i)
     {
         if (GetBaseRune(i) != base || !GetRuneCooldown(i))
@@ -240,14 +242,10 @@ uint8 RuneMgr::ReadyForConversion(RuneType base)
             continue;
         }
 
-        if (!GetRuneConvertAura(i))
+        uint32 const rank = GetRuneConvertAura(i) ? 2 : GetCurrentRune(i) == base ? 0 : 1;
+        if (rank < best)
         {
-            m_next = i;
-            break;
-        }
-
-        if (m_next < 0)
-        {
+            best = rank;
             m_next = i;
         }
     }
@@ -265,7 +263,15 @@ uint8 RuneMgr::ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 c
                           RuneConvertedSink const& converted)
 {
     int32 const next = m_next;
-    m_next = -1;
+
+    // What the aura already owns counts against what it asks for.
+    for (uint8 i = 0; count > 0 && i < MAX_RUNES; ++i)
+    {
+        if (GetRuneConvertAura(i) == aura)
+        {
+            --count;
+        }
+    }
 
     uint8 slots = 0;
     auto const take = [&](uint8 i)
@@ -286,7 +292,21 @@ uint8 RuneMgr::ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 c
 
     for (uint8 i = 0; i < MAX_RUNES; ++i)
     {
+        if (GetCurrentRune(i) == from)
+        {
+            take(i);
+        }
+    }
+
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
         take(i);
+    }
+
+    // An aura that takes nothing, such as one offered the runes again, leaves the readied slot to the next one.
+    if (slots)
+    {
+        m_next = -1;
     }
 
     return slots;

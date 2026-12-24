@@ -698,10 +698,94 @@ TEST(RuneMgr_ReadyRunesByCurrentType)
     SpendAll(runes, 5000);
     runes.SetCurrentRune(5, RUNE_DEATH);
 
+    // A count of 0 readies nothing; a ready rune is skipped without using up the count; then none is left.
+    CHECK_EQ(int(runes.ReadyRunes(RUNE_BLOOD, 0)), 0);
     CHECK_EQ(int(runes.ReadyRunes(RUNE_BLOOD, 1)), 0x01);
+    CHECK_EQ(int(runes.ReadyRunes(RUNE_BLOOD, 1)), 0x02);
+    CHECK_EQ(int(runes.ReadyRunes(RUNE_BLOOD, 1)), 0);
     CHECK_EQ(int(runes.ReadyRunes(RUNE_FROST, 2)), 0x10);
     CHECK_EQ(int(runes.ReadyRunes(RUNE_DEATH, 6)), 0x20);
-    CHECK_EQ(int(runes.GetRunesState()), 0x31);
+    CHECK_EQ(int(runes.GetRunesState()), 0x33);
+}
+
+TEST(RuneMgr_AnAuraTakesTheFreedSlotWhenTheOtherGoes)
+{
+    // A is Blood Tap (one slot); B and C are the two effects of Blood of the North (two slots and one).
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+
+    // Blood Tap first: Blood of the North gets the other slot only.
+    CHECK_EQ(int(runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0x01);
+    CHECK_EQ(int(runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted())), 0x02);
+    CHECK_EQ(int(runes.ConvertFor(kAuraC, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0);
+
+    // Blood Tap ends and the held auras are offered the runes again: B has one and takes one more, no third.
+    runes.RemoveRunesByAuraEffect(kAuraA, wire.Converted());
+    CHECK_EQ(int(runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted())), 0x01);
+    CHECK_EQ(int(runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted())), 0);
+    CHECK_EQ(int(runes.ConvertFor(kAuraC, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0);
+    CHECK(runes.GetRuneConvertAura(0) == kAuraB);
+    CHECK(runes.GetRuneConvertAura(1) == kAuraB);
+}
+
+TEST(RuneMgr_BloodTapKeepsItsSlotWhenBloodOfTheNorthGoes)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+    runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted());
+    runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted());
+
+    // Blood of the North goes first: its second effect holds the slot for a moment, then loses it too.
+    runes.RemoveRunesByAuraEffect(kAuraB, wire.Converted());
+    CHECK_EQ(int(runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0);
+    CHECK_EQ(int(runes.ConvertFor(kAuraC, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0x02);
+    runes.RemoveRunesByAuraEffect(kAuraC, wire.Converted());
+    CHECK_EQ(int(runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0);
+    CHECK_EQ(int(runes.GetCurrentRune(0)), int(RUNE_DEATH));
+    CHECK_EQ(int(runes.GetCurrentRune(1)), int(RUNE_BLOOD));
+
+    runes.RemoveRunesByAuraEffect(kAuraA, wire.Converted());
+    CHECK_EQ(int(runes.GetCurrentRune(0)), int(RUNE_BLOOD));
+}
+
+TEST(RuneMgr_LoginBloodTapThenBloodOfTheNorthThenTapExpires)
+{
+    // A login restores the saved Blood Tap before the passive talent: Init, A, then B and C.
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+    runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted());
+    runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted());
+    runes.ConvertFor(kAuraC, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted());
+    wire.Clear();
+
+    runes.RemoveRunesByAuraEffect(kAuraA, wire.Converted());
+    runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted());
+    runes.ConvertFor(kAuraC, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted());
+    REQUIRE(wire.events.size() == 2);
+    CHECK_STR(wire.events[0], "4f14:0000");
+    CHECK_STR(wire.events[1], "4f14:0003");
+    CHECK_EQ(int(runes.GetCurrentRune(0)), int(RUNE_DEATH));
+    CHECK_EQ(int(runes.GetCurrentRune(1)), int(RUNE_DEATH));
+}
+
+TEST(RuneMgr_ConversionPrefersARuneThatIsNotDeathAlready)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+    runes.SetCurrentRune(0, RUNE_DEATH);
+
+    // Both ready: the blood rune, not the death rune.
+    CHECK_EQ(int(runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0x02);
+
+    // Both spent: the same slot is readied and then taken.
+    runes.RemoveRunesByAuraEffect(kAuraA, wire.Converted());
+    SpendAll(runes, 5000);
+    CHECK_EQ(int(runes.ReadyForConversion(RUNE_BLOOD)), 0x02);
+    CHECK_EQ(int(runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0x02);
 }
 
 TEST(RuneMgr_ConvertSlotsTurnsSpentUnownedRunesOfTheTypes)

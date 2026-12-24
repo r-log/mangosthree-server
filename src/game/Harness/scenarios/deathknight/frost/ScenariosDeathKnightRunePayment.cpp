@@ -49,7 +49,8 @@ namespace Harness
          * 49143, each against a Camel that is hit, misses, dodges and parries, all in one act so that nothing
          * recharges or decays in between. For the rune strikes each cast starts with six ready runes and no runic
          * power and is read as runes spent and runic power held, in tenths; for Frost Strike (cost 400) it starts with
-         * 1000 and is read as the tenths spent.
+         * 1000 and is read as the tenths spent. `goMasks` is the ready mask before and after that SMSG_SPELL_GO
+         * carries for each Obliterate.
          */
         class DeathKnightFailedAbilityPays : public DeathKnightProofScenario
         {
@@ -104,9 +105,9 @@ namespace Harness
                     return "INVALID(the two-hander did not hold, or a strike did not take its forced outcome)";
                 }
                 std::string const value = "obliterate=" + m_obliterate + ",deathStrike=" + m_deathStrike +
-                                          ",frostStrike=" + m_frostStrike;
+                                          ",frostStrike=" + m_frostStrike + ",goMasks=" + m_masks;
                 bool const ok = value == "obliterate=2:200/0:0/0:0/0:0,deathStrike=2:200/2:200/2:200/2:200,"
-                                         "frostStrike=400/80/80/80";
+                                         "frostStrike=400/80/80/80,goMasks=63>43/63>63/63>63/63>63";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "an avoided ability with the discount costs no rune and a fifth of its runic power)";
             }
@@ -138,6 +139,13 @@ namespace Harness
                     {
                         spent += (ready & (1u << i)) ? 0u : 1u;
                     }
+                    if (spell == kObliterate)
+                    {
+                        GoRunes const go = GoRunesSince(m_rec, from, p, spell);
+                        m_masks += m_masks.empty() ? "" : "/";
+                        m_masks += go.carried ? std::to_string(go.before) + ">" + std::to_string(go.after) : "none";
+                    }
+
                     text += text.empty() ? "" : "/";
                     text += spell == kFrostStrike ? std::to_string(int32(power) - int32(RunicPower(p)))
                                                   : std::to_string(spent) + ":" + std::to_string(RunicPower(p));
@@ -148,6 +156,7 @@ namespace Harness
             std::string m_obliterate;
             std::string m_deathStrike;
             std::string m_frostStrike;
+            std::string m_masks;
             bool m_outcomes = true;
             bool m_armed = false;
         };

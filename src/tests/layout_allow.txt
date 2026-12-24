@@ -460,6 +460,8 @@ src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/Player.
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # reached through Player.h before it held its managers by pointer
+src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/spells/RuneMgr.h
+# reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/world/PlayerTaxi.h
 src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellHit.cpp -> src/game/entities/player/Player.h
@@ -468,8 +470,6 @@ src/game/spells/pipeline/SpellHit.cpp -> src/game/entities/player/achievements/A
 # reached through GridNotifiersImpl.h before #572
 src/game/spells/pipeline/SpellHit.cpp -> src/game/spells/auras/SpellAuras.h
 src/game/spells/pipeline/SpellPower.cpp -> src/game/entities/player/Player.h
-# reached through Player.h before it held its managers by pointer
-src/game/spells/pipeline/SpellEffectTail.cpp -> src/game/entities/player/spells/RuneMgr.h
 # reached through Player.h before it held its managers by pointer
 src/game/spells/pipeline/SpellPower.cpp -> src/game/entities/player/spells/RuneMgr.h
 src/game/spells/pipeline/SpellReports.cpp -> src/game/entities/player/Player.h

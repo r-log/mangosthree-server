@@ -177,15 +177,17 @@ class RuneMgr
         /// Pays with ready runes of the own type, then with ready death runes, each in slot order. A death rune that no
         /// aura owns returns to its base type. Answers the slots spent and keeps them as SpentSlots().
         uint8 Pay(RuneCost const& cost, RuneConvertedSink const& converted);
+        /// The slots of the last cast that paid runes: a cast that pays none (runic power, no rune row) leaves them.
         uint8 SpentSlots() const { return m_spent; }
         void ClearSpentSlots() { m_spent = 0; }
         /// Readies up to `count` runes of the current type `type`, in slot order; the slots.
         uint8 ReadyRunes(RuneType type, uint32 count);
-        /// Readies one rune of base type `base`, the lowest slot not ready (one no aura owns first); it is the slot the
-        /// next ConvertFor takes first. The slot's mask, 0 when all are ready.
+        /// Readies one rune of base type `base` that is not ready: the lowest one no aura owns that still has that
+        /// type, else the lowest no aura owns, else the lowest. It is the slot the next ConvertFor takes first. The
+        /// slot's mask, 0 when all are ready.
         uint8 ReadyForConversion(RuneType base);
-        /// `aura` takes up to `count` slots of base type `from` that no aura owns, ready or not, and turns them to
-        /// `to`; the slots.
+        /// `aura` takes slots of base type `from` that no aura owns, ready or not, until it owns `count`, and turns
+        /// them to `to`; slots still of type `from` go first. The slots taken now.
         uint8 ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 count,
                          RuneConvertedSink const& converted);
         /// The slots among `slots` that are spent, of a base type in the mask `baseTypes` (1 << RuneType) and owned by

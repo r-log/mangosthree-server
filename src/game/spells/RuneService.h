@@ -36,8 +36,8 @@ namespace Runes
 {
     /// `unit` as the death knight whose runes these are; NULL for any other unit.
     Player* KnightOf(Unit& unit);
-    /// The runes the last ability of `unit` spent, of the base types in `baseTypes` (1 << RuneType), become death
-    /// runes. How many did; 0 for a unit without runes.
+    /// The runes the last ability of `unit` that paid runes spent, of the base types in `baseTypes` (1 << RuneType),
+    /// become death runes: call it from the paying strike only. How many did; 0 for a unit without runes.
     uint32 ConvertSpent(Unit& unit, uint32 baseTypes);
     /// One rune at random among those that wait behind their pair becomes ready, and the client is told. False when
     /// none waits.
