@@ -219,17 +219,19 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
         return;                                              // ignore ranged case
     }
 
-    uint32 extraAttacks = m_extraAttacks;
-
     // melee attack spell casted at main hand attack only
-    if (attType == BASE_ATTACK && m_owner.Casting().GetCurrentSpell(CURRENT_MELEE_SPELL))
+    // (only while it still waits: a finished one stays in the slot until the next update, and this swing is then a
+    // plain one)
+    Spell* queued = m_owner.Casting().GetCurrentSpell(CURRENT_MELEE_SPELL);
+    if (attType == BASE_ATTACK && queued && queued->getState() == SPELL_STATE_PREPARING)
     {
-        m_owner.Casting().GetCurrentSpell(CURRENT_MELEE_SPELL)->cast();
+        queued->cast();
 
-        // not recent extra attack only at any non extra attack (melee spell case)
-        if (!extra && extraAttacks)
+        // the extra attacks this swing's procs gave, at once; an extra swing gives none (the count stands until it is
+        // over)
+        if (!extra)
         {
-            while (m_extraAttacks)
+            while (m_extraAttacks && pVictim->IsAlive() && m_owner.IsAlive())
             {
                 AttackerStateUpdate(pVictim, BASE_ATTACK, true);
                 if (m_extraAttacks > 0)
@@ -299,10 +301,10 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     // if damage pVictim call AI reaction
     pVictim->Combat().AttackedBy(&m_owner);
 
-    // extra attack only at any non extra attack (normal case)
-    if (!extra && extraAttacks)
+    // the extra attacks this swing's procs gave, at once; an extra swing gives none (the count stands until it is over)
+    if (!extra)
     {
-        while (m_extraAttacks)
+        while (m_extraAttacks && pVictim->IsAlive() && m_owner.IsAlive())
         {
             AttackerStateUpdate(pVictim, BASE_ATTACK, true);
             if (m_extraAttacks > 0)
