@@ -292,7 +292,9 @@ void BuildSpellStartPacket(WorldPacket& packet, Spell const& spell, uint32 castF
         packet << uint8(prediction.type);
         if (prediction.type == DOT)
         {
-            packet << caster->GetObjectGuid().WriteAsPacked();
+            // type 2 names the unit the heal also lands on: the Beacon's holder for a copied direct heal (empty when
+            // the target is the holder), the caster for a periodic heal; the spell report fills `beacon` for both
+            packet << prediction.beacon.WriteAsPacked();
         }
     }
 }

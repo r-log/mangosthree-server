@@ -148,6 +148,11 @@ uint32 Spells::BeaconShares(uint32 spellId)
     return AnswerOf(BEACON_SHARES, spellId);
 }
 
+uint32 Spells::BeaconAura()
+{
+    return 53563;
+}
+
 SpellHurtHeal const* FindPenanceSpells(uint32 spellId)
 {
     return SpellsOf(PENANCE, spellId);

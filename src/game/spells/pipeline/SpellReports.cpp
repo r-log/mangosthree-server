@@ -48,6 +48,8 @@
 #include "maps/Map.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/tables/HealTables.h"
 
 /**
  * @brief Sends the cast result for this spell to the appropriate receiver.
@@ -92,6 +94,24 @@ void Spell::SendCastResult(Player* caster, SpellEntry const* spellInfo, uint8 ca
     sSpellNotices.CastResult(*caster, spellInfo, cast_count, result, isPetCastResult);
 }
 
+namespace
+{
+    /// The unit `caster` has Beacon of Light on: the target of his tracked single-target aura of that spell; empty when
+    /// he has none out.
+    ObjectGuid BeaconHolderOf(Unit const& caster)
+    {
+        UnitAuras::TrackedAuraTargetMap const& tracked = caster.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET);
+        for (UnitAuras::TrackedAuraTargetMap::const_iterator i = tracked.begin(); i != tracked.end(); ++i)
+        {
+            if (i->first && i->first->ID == Spells::BeaconAura())
+            {
+                return i->second;
+            }
+        }
+        return ObjectGuid();
+    }
+}
+
 /**
  * @brief Sends the spell start packet for visible casts.
  */
@@ -124,15 +144,30 @@ void Spell::SendSpellStart()
     if (castFlags & CAST_FLAG_HEAL_PREDICTION)
     {
         prediction.type = DOT;
+        prediction.beacon = m_caster->GetObjectGuid();      // a periodic heal names its caster
         for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
         {
             if (m_spellInfo->GetSpellEffectIdByIndex(SpellEffectIndex(i)) == SPELL_EFFECT_HEAL || m_spellInfo->GetSpellEffectIdByIndex(SpellEffectIndex(i)) == SPELL_EFFECT_HEAL_PCT)
             {
                 prediction.type = 0;
+                prediction.beacon = ObjectGuid();
                 Unit* target = m_targets.getUnitTarget() ? m_targets.getUnitTarget() : m_caster;
                 int32 amt = CalculateDamage(SpellEffectIndex(i), target);
                 amt = m_caster->Combat().SpellHealingBonusDone(target, m_spellInfo, amt, HEAL);
                 prediction.amount = uint32(amt);
+                // a heal with a cast time that the Beacon copies, cast while the caster has a Beacon out, is shown on the
+                // holder too: type 2 with the holder's guid, empty when the heal's own target is the holder. The retail
+                // evidence covers heals with a cast time only, so an instant heal that has a heal effect and a periodic
+                // part (Word of Glory) keeps the bytes of its start.
+                if (m_casttime && Spells::BeaconShares(m_spellInfo->ID) != 0)
+                {
+                    ObjectGuid const holder = BeaconHolderOf(*m_caster);
+                    if (!holder.IsEmpty())
+                    {
+                        prediction.type = DOT;
+                        prediction.beacon = holder == target->GetObjectGuid() ? ObjectGuid() : holder;
+                    }
+                }
                 break;
             }
         }

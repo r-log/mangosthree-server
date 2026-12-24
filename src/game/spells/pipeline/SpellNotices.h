@@ -36,12 +36,14 @@ class Player;
 class Spell;
 struct SpellEntry;
 
-/// The heal a spell start predicts: its amount and its type (0 for a direct heal, DOT for a
-/// periodic one).
+/// The heal a spell start predicts: its amount and its type (0 for a direct heal, 2 for a periodic one, and 2 as well
+/// for a direct heal that is copied onto the caster's Beacon of Light's holder). A type 2 names a unit in `beacon`:
+/// the holder of the Beacon, empty when the heal's own target is the holder; a periodic heal names its caster there.
 struct SpellHealPrediction
 {
     uint32 amount = 0;
     uint8 type = 0;
+    ObjectGuid beacon;
 };
 
 /// The targets a spell go reports: the hits (the units, then the objects, which always hit), then

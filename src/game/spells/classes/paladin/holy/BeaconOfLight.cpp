@@ -38,7 +38,7 @@ namespace
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
     /// Beacon of Light's three spells: the talent's aura on the holder, the area aura on his raid and the heal it casts.
-    uint32 const BEACON_OF_LIGHT = 53563;
+    uint32 const BEACON_OF_LIGHT = Spells::BeaconAura();
     uint32 const BEACON_AREA_AURA = 53651;
     uint32 const BEACON_HEAL = 53652;
 

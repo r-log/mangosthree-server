@@ -84,6 +84,10 @@ namespace Spells
     /// unit: 2 for Holy Light (all of it), 1 for Flash of Light, Holy Shock's heal, Divine Light, Light of Dawn and
     /// Word of Glory (half of it), 0 for every other heal.
     uint32 BeaconShares(uint32 spellId);
+
+    /// Beacon of Light's aura (53563), the one a paladin gives his holder: the heal prediction finds its holder by
+    /// it, and Tower of Radiance asks for it on the healed unit.
+    uint32 BeaconAura();
 }
 
 #endif
