@@ -300,10 +300,14 @@ class Pet : public Creature
             return getPetType() == SUMMON_PET && owner && owner->GetTypeId() == TYPEID_PLAYER &&
                    owner->getClass() == CLASS_WARLOCK;
         }
-        /// A warlock's demon follows its owner: each scaling passive's aura amounts are reckoned again as at its cast
+        /// Whether the pet takes its numbers from its owner through the scaling passives its family learns: a
+        /// warlock's demon, or a death knight player's summoned ghoul (Combat::PetFollowsOwnerByPassives).
+        bool FollowsOwnerByPassives() const;
+        /// Such a pet follows its owner: each scaling passive's aura amounts are reckoned again as at its cast
         /// (the AuraAmount rows of the passive) and the aura that holds a different amount is applied again in place,
         /// one aura update sent for each such passive; and the demon's cast haste is its owner's, its swing time its
-        /// template's by that haste, as the sniffed demons' are. Nothing for any other pet. Called from Update.
+        /// template's by that haste, as the sniffed demons' are (a ghoul's haste is its owner's melee haste). Nothing
+        /// for any other pet. Called from Update.
         void UpdateOwnerScaling();
         /// The main-hand swing time of a demon whose template swings every `templateTime` ms and whose cast haste is
         /// `castHaste` (UNIT_MOD_CAST_HASTE, below 1 for haste): the product rounded to the millisecond, as the sniffed
@@ -426,6 +430,10 @@ class Pet : public Creature
 
         PetModeFlags m_petModeFlags;
         bool m_commanded;                                   ///< a guardian commanded from the owner's pet bar
+        uint32 m_energyRegenTimer;                          ///< ms to the next second of energy
+
+        static constexpr uint32 kEnergyRegenMs = 1000;
+        static constexpr float kEnergyPerSecond = 10.0f;    ///< a pet's energy regained each second, before the rate
 
         void SaveToDB(uint32, uint8, uint32) override       // overwrite of Creature::SaveToDB     - don't must be called
         {

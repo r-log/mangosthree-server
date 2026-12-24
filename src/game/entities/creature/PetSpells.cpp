@@ -820,6 +820,12 @@ void Pet::InitPetCreateSpells()
 
     LearnPetPassives();
 
+    // a new ghoul stands at the health its scaling passive just gave it
+    if (FollowsOwnerByPassives() && !IsWarlockDemon())
+    {
+        SetHealth(GetMaxHealth());
+    }
+
     CastPetAuras(false);
 }
 

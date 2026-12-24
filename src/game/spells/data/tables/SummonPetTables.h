@@ -59,10 +59,11 @@ namespace Spells
     /// victim first.
     bool SummonsBeforeCaster(uint32 spellId);
 
-    /// Whether `spellId` is one of the six scaling passives the warlock's demons carry (Warlock Pet Scaling 01 to 06 in
-    /// the client's data): 34947, 34956, 34957, 34958, 61013 and 89953. The client's data lists them in the skill lines
-    /// of the six demon families (188, 189, 204, 205, 207 and 761) and nowhere else, but their attributes lack the
-    /// ability bit the family passives hold, so a family learns them by this table.
+    /// Whether `spellId` is one of the scaling passives of a pet that follows its owner: the warlock's demons' six
+    /// (Warlock Pet Scaling 01 to 06 in the client's data: 34947, 34956, 34957, 34958, 61013 and 89953) and the death
+    /// knight's ghoul's four (51996, 54566, 61697 and 110474). The client's data lists them in the skill lines of the
+    /// six demon families (188, 189, 204, 205, 207 and 761) and of the ghoul (782) and nowhere else, but their
+    /// attributes lack the ability bit the family passives hold, so a family learns them by this table.
     bool PetScalingPassive(uint32 spellId);
 
     /// Whether a spell of `spellId` whose attributes are `attributes`, listed in the skill line of a creature family,

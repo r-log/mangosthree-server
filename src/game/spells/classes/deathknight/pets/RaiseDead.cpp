@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/deathknight/pets/RaiseDead.h"
+#include "spells/classes/deathknight/pets/GhoulScaling.h"
 #include "spells/classes/shared/GuardianAI.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
@@ -66,6 +67,14 @@ namespace
 
         protected:
             bool OwnerFits(Unit const& owner) const override { return owner.getClass() == CLASS_DEATH_KNIGHT; }
+
+            /// The guardian keeps what its owner had at its summon.
+            void TakeSnapshot(Unit& owner, Pet& guardian) override
+            {
+                Apply(guardian, DeathKnight::GhoulSnapshotNumbers(owner, guardian,
+                                                                  DeathKnight::GhoulGlyphPercent(owner)));
+                DeathKnight::GhoulSnapshotCrit(owner, guardian);
+            }
 
             /// Claw at the victim in melee reach when it has the energy, its global cooldown is over and it casts nothing.
             void Act(Unit* victim, uint32 /*diff*/) override

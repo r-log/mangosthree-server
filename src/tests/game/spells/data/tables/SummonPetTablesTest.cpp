@@ -93,23 +93,23 @@ TEST(SpellTables_TheThreeFormsOfGuardianOfAncientKingsSummonInFrontOfTheirCaster
     CHECK_EQ(rows, uint32(3));
 }
 
-TEST(SpellTables_TheSixWarlockPetScalingPassivesAreTheOnlyPetScalingPassives)
+TEST(SpellTables_TheWarlockAndGhoulScalingPassivesAreTheOnlyPetScalingPassives)
 {
-    for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u })
+    for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u, 51996u, 54566u, 61697u, 110474u })
     {
         CHECK(Spells::PetScalingPassive(spellId));
     }
 
-    // The scaling passives of the hunter's pet (34902), the death knight's ghoul (54566) and the mage's elemental
-    // (89764), Kindred Spirits (88680), the demons' two shared passives (35695, 35697), Glyph of Voidwalker (56247),
-    // the ids beside the six and an id no table holds are no warlock scaling passive.
-    for (uint32 spellId : { 34902u, 54566u, 89764u, 88680u, 35695u, 35697u, 56247u, 34946u, 34948u, 34955u, 34959u,
-                            61012u, 61014u, 89952u, 89954u, 12345u, 0u })
+    // The scaling passives of the hunter's pet (34902) and the mage's elemental (89764), Kindred Spirits (88680), the
+    // demons' two shared passives (35695, 35697), Glyph of Voidwalker (56247), the ids beside the ten and an id no
+    // table holds are none.
+    for (uint32 spellId : { 34902u, 89764u, 88680u, 35695u, 35697u, 56247u, 34946u, 34948u, 34955u, 34959u,
+                            61012u, 61014u, 89952u, 89954u, 51995u, 54567u, 61696u, 110473u, 12345u, 0u })
     {
         CHECK(!Spells::PetScalingPassive(spellId));
     }
 
-    // The table holds exactly its six rows.
+    // The table holds exactly its ten rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -118,7 +118,7 @@ TEST(SpellTables_TheSixWarlockPetScalingPassivesAreTheOnlyPetScalingPassives)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(6));
+    CHECK_EQ(rows, uint32(10));
 }
 
 TEST(SpellTables_TheFiveTamedPetPassivesOfTheDemonsAreTheOnlyDemonMasteryPassives)

@@ -30,7 +30,7 @@
 
 /**
  * @file Ghoul.h
- * @brief The death knight's ghoul: the ids RaiseDead.cpp, GhoulAbilities.cpp and DeathPact.cpp share.
+ * @brief The death knight's ghouls: the ids the files of this folder and DeathPact.cpp share.
  */
 
 namespace DeathKnight
@@ -55,6 +55,11 @@ namespace DeathKnight
     uint32 const GHOUL_LEAP_JUMP = 91809;
     uint32 const GHOUL_HUDDLE = 47484;
     uint32 const GHOUL_HUDDLE_CROUCH = 91838;
+
+    /// The ghoul's scaling passives that hold an amount: its stamina and strength, and its crit.
+    uint32 const GHOUL_SCALING_STATS = 54566;
+    uint32 const GHOUL_SCALING_CRIT = 110474;
+    uint32 const GLYPH_OF_RAISE_DEAD = 58686;
 }
 
 #endif

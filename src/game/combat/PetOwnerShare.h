@@ -28,6 +28,8 @@
 
 #include "Platform/Define.h"
 
+class Unit;
+
 /**
  * @file PetOwnerShare.h
  * @brief The pets whose maximum health and mana are a share of their master's.
@@ -37,6 +39,9 @@
  * 3946 + int(0.531632 x owner maximum health) and five mana pairs 6400 + int(0.5 x owner maximum mana), at three
  * owners). The shares are held as double: a float holds 0.531632 to the same results on those pairs, but not the
  * demons' 0.5316455, whose fit needs the seventh digit.
+ *
+ * The death knight's ghoul takes its numbers from its owner through its scaling passives, and a point of its stamina
+ * gives it 14 health at level 85, the same as a player (the same sniff: 65447 - 14921 = 14 x 3609).
  */
 
 namespace Combat
@@ -53,6 +58,16 @@ namespace Combat
 
     /// A pet's maximum from its owner's: `base` plus `share` of `ownerMaximum`, the share truncated to whole points.
     uint32 PetMaxFromOwner(uint32 base, uint32 ownerMaximum, double share);
+
+    /// Whether a pet of this creature takes its numbers from its owner through its scaling passives: the ghoul 26125.
+    bool PetFollowsOwnerByPassives(uint32 creatureEntry);
+
+    /// The health one point of its stamina gives a pet of this creature: the ghoul 14, any other 10.
+    float PetHealthPerStamina(uint32 creatureEntry);
+
+    /// The factor `unit`'s melee haste puts on a swing time (below 1 for haste): the swing its field holds over the
+    /// swing without haste (Unit::GetAttackTime divides the haste out again); 1 for a unit with no swing time.
+    float MeleeHasteFactor(Unit const& unit);
 }
 
 #endif

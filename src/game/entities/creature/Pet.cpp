@@ -68,6 +68,7 @@ Pet::Pet(PetType type) :
 {
     m_name = "Pet";
     m_regenTimer = 4000;
+    m_energyRegenTimer = kEnergyRegenMs;
     m_holyPowerRegenTimer = REGEN_TIME_HOLY_POWER;
 
     // pets always have a charminfo, even if they are not actually charmed
@@ -254,7 +255,23 @@ void Pet::Update(uint32 update_diff, uint32 diff)
  */
 void Pet::RegenerateAll(uint32 update_diff)
 {
-    // regenerate focus for hunter pets or energy for deathknight's ghoul
+    // a pet with energy regains it each second on a timer of its own, whatever its creature flags say
+    bool const energy = GetPowerType() == POWER_ENERGY;
+    if (energy)
+    {
+        if (m_energyRegenTimer <= update_diff)
+        {
+            uint32 const over = update_diff - m_energyRegenTimer;
+            m_energyRegenTimer = over < kEnergyRegenMs ? kEnergyRegenMs - over : kEnergyRegenMs;
+            ModifyPower(POWER_ENERGY, int32(kEnergyPerSecond * sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_ENERGY)));
+        }
+        else
+        {
+            m_energyRegenTimer -= update_diff;
+        }
+    }
+
+    // regenerate health, and focus for hunter pets
     if (m_regenTimer <= update_diff)
     {
         if (!IsInCombat() || Auras().IsPolymorphed())
@@ -262,7 +279,10 @@ void Pet::RegenerateAll(uint32 update_diff)
             RegenerateHealth();
         }
 
-        RegeneratePower();
+        if (!energy)
+        {
+            RegeneratePower();
+        }
 
         m_regenTimer = 4000;
     }
@@ -270,6 +290,17 @@ void Pet::RegenerateAll(uint32 update_diff)
     {
         m_regenTimer -= update_diff;
     }
+}
+
+bool Pet::FollowsOwnerByPassives() const
+{
+    if (IsWarlockDemon())
+    {
+        return true;
+    }
+    Unit const* owner = GetOwner();
+    return getPetType() == SUMMON_PET && owner && owner->GetTypeId() == TYPEID_PLAYER &&
+           owner->getClass() == CLASS_DEATH_KNIGHT && Combat::PetFollowsOwnerByPassives(GetEntry());
 }
 
 /**
@@ -905,11 +936,11 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     // create value to the base modifier, so a base modifier that held them again would count them twice at the first
     // stat change. The base modifier of mana holds only what the create value does not (a guardian's create mana is its
     // class's base, below the mana it was given); the scaling passives' amounts sit on top of the base once.
-    bool const demon = IsWarlockDemon();
+    bool const follows = FollowsOwnerByPassives();
 
-    // a warlock's demon follows the auras on it from its summon on, as a pet loaded from the database does
-    // (LoadPetFromDB): its scaling passives' health, mana and attack power reach its fields at their apply
-    if (demon)
+    // a warlock's demon or a death knight's ghoul follows the auras on it from its summon on, as a pet loaded from the
+    // database does (LoadPetFromDB): its scaling passives' health, mana and attack power reach its fields at their apply
+    if (follows)
     {
         SetCanModifyStats(true);
     }
@@ -1087,8 +1118,8 @@ void Pet::LearnPetPassives()
     {
         for (PetFamilySpellsSet::const_iterator petSet = petStore->second.begin(); petSet != petStore->second.end(); ++petSet)
         {
-            // the warlock scaling passives are a warlock's demon's: any other pet of the demon families keeps master's
-            if (Spells::PetScalingPassive(*petSet) && !IsWarlockDemon())
+            // the scaling passives are a following pet's: no other pet of their families learns them
+            if (Spells::PetScalingPassive(*petSet) && !FollowsOwnerByPassives())
             {
                 continue;
             }

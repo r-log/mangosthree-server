@@ -58,15 +58,20 @@ namespace
 
     static_assert(SortedBySpellId(SUMMONS_BEFORE_THEIR_CASTER), "summon-before-caster ids are sorted, each once");
 
-    /// The warlock's demons' scaling passives, "Warlock Pet Scaling 01" to "06" in the client's data.
+    /// The scaling passives of the pets that follow their owner: "Warlock Pet Scaling 01" to "06" and "Death Knight
+    /// Pet Scaling 01" to "03" and "05" in the client's data.
     constexpr uint32 PET_SCALING_PASSIVES[] =
     {
         34947,  // 01: maximum health, attack power, spell damage
         34956,  // 02: maximum mana, armor and fire resistance
         34957,  // 03: frost, arcane and nature resistance
         34958,  // 04: shadow resistance, mana regeneration, spell hit
+        51996,  // death knight 02: damage percent, melee haste
+        54566,  // death knight 01: stamina, strength, spell damage
         61013,  // 05: hit, spell hit, expertise
+        61697,  // death knight 03: hit, spell hit
         89953,  // 06: crit, haste, spell penetration
+        110474, // death knight 05: crit, spell penetration
     };
 
     static_assert(SortedBySpellId(PET_SCALING_PASSIVES), "pet scaling passive ids are sorted, each once");

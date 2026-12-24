@@ -24,6 +24,7 @@
  */
 
 #include "combat/PetOwnerShare.h"
+#include "entities/unit/Unit.h"
 
 namespace
 {
@@ -31,6 +32,9 @@ namespace
     constexpr uint32 ENTRY_WATER_ELEMENTAL = 510;
 
     constexpr Combat::PetOwnerShare WATER_ELEMENTAL_SHARE = { 0.531632, 0.5 };
+
+    /// The Risen Ghoul (creature 26125).
+    constexpr uint32 ENTRY_RISEN_GHOUL = 26125;
 }
 
 Combat::PetOwnerShare const* Combat::PetOwnerShareOf(uint32 creatureEntry)
@@ -45,4 +49,21 @@ uint32 Combat::PetMaxFromOwner(uint32 base, uint32 ownerMaximum, double share)
         return base;
     }
     return base + uint32(share * double(ownerMaximum));
+}
+
+bool Combat::PetFollowsOwnerByPassives(uint32 creatureEntry)
+{
+    return creatureEntry == ENTRY_RISEN_GHOUL;
+}
+
+float Combat::PetHealthPerStamina(uint32 creatureEntry)
+{
+    return creatureEntry == ENTRY_RISEN_GHOUL ? 14.0f : 10.0f;
+}
+
+float Combat::MeleeHasteFactor(Unit const& unit)
+{
+    float const hasted = unit.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+    uint32 const plain = unit.GetAttackTime(BASE_ATTACK);
+    return plain && hasted > 0.0f ? hasted / float(plain) : 1.0f;
 }

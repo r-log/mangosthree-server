@@ -1172,13 +1172,13 @@ bool Pet::UpdateStats(Stats stat)
     float value  = GetTotalStatValue(stat);
 
     Unit* owner = GetOwner();
-    // a warlock's demon takes its health and mana from its owner through its scaling passives (UpdateOwnerScaling),
-    // not through a share of his stamina and intellect
+    // a warlock's demon and a death knight's ghoul take their numbers from their owner through their scaling passives
+    // (UpdateOwnerScaling), not through a share of his stamina and intellect
     // (nor does a pet with a share of its owner's maximums: UpdateMaxHealth and UpdateMaxPower take them whole)
     bool const ownerShare = Combat::PetOwnerShareOf(GetEntry()) != nullptr;
     if (stat == STAT_STAMINA)
     {
-        if (owner && !IsWarlockDemon() && !ownerShare)
+        if (owner && !FollowsOwnerByPassives() && !ownerShare)
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1307,7 +1307,7 @@ void Pet::UpdateMaxHealth()
 
     float value   = GetModifierValue(unitMod, BASE_VALUE) + createHealth;
     value  *= GetModifierValue(unitMod, BASE_PCT);
-    value  += GetModifierValue(unitMod, TOTAL_VALUE) + stamina * 10.0f;
+    value  += GetModifierValue(unitMod, TOTAL_VALUE) + stamina * Combat::PetHealthPerStamina(GetEntry());
     value  *= GetModifierValue(unitMod, TOTAL_PCT);
 
     // the maximum is set only on a change: setting it reports a group fact for a controlled pet, and this runs on
@@ -1485,7 +1485,8 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
 }
 
 /**
- * @brief Follows the owner of a warlock's demon: its scaling passives' amounts, its mastery passive's and its haste.
+ * @brief Follows the owner of a warlock's demon or of a death knight's ghoul: its scaling passives' amounts, a
+ * demon's mastery passive's and its haste.
  *
  * Each scaling passive the pet knows and holds (Spells::PetScalingPassive) that has an AuraAmount row, and its Tamed Pet
  * Passive (Spells::DemonMasteryPassive), has the amount of each of its auras reckoned again as at the cast, base points
@@ -1494,14 +1495,15 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
  * (Master Demonologist's modifier on the Tamed Pet Passives' class mask) reaches the demon at its next update after it
  * changes: a gear change, a rating buff, or a login that made the demon while the mastery was still 0. The owner's
  * mastery auras are not touched. A demon of a warlock with no Master Demonologist reckons 0 again, which its passive
- * already holds, so that nothing is applied or sent for it. The demon's cast haste is then its owner's, and its
- * main-hand swing time its template's by that haste (an integer haste aura could not carry the sniffed demons' five
- * digits), the cast speed following the haste's change and the swing damage reckoned again. Nothing for a pet that is
- * no warlock's demon; a guardian (the Infernal, the Doomguard) is none, and keeps the mastery amount it was cast with.
+ * already holds, so that nothing is applied or sent for it. The pet's cast haste is then its owner's (a ghoul's is
+ * its owner's melee haste), and its main-hand swing time its template's by that haste (an integer haste aura could not
+ * carry the sniffed demons' five digits), the cast speed following the haste's change and the swing damage reckoned
+ * again. A ghoul keeps its health full across the re-apply, or moves it by the change of the maximum. Nothing for any
+ * other pet; a guardian (the Infernal, the Doomguard) keeps the amounts it was cast with.
  */
 void Pet::UpdateOwnerScaling()
 {
-    if (!IsWarlockDemon())
+    if (!FollowsOwnerByPassives())
     {
         return;
     }
@@ -1512,6 +1514,9 @@ void Pet::UpdateOwnerScaling()
     // for a moment and the mana with it: the demon keeps the mana it had, all of it when it was full
     uint32 const manaBefore = GetPower(POWER_MANA);
     bool const manaFull = manaBefore == GetMaxPower(POWER_MANA);
+    // a ghoul's maximum health sits in a stamina aura, so the re-apply would cut its health to the base
+    uint32 const healthBefore = GetHealth();
+    uint32 const healthTop = GetMaxHealth();
     bool reapplied = false;
 
     for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
@@ -1562,10 +1567,18 @@ void Pet::UpdateOwnerScaling()
     {
         uint32 const manaTop = GetMaxPower(POWER_MANA);
         SetPower(POWER_MANA, (manaFull || manaBefore > manaTop) ? manaTop : manaBefore);
+        if (!IsWarlockDemon())
+        {
+            int64 const moved = int64(healthBefore) + int64(GetMaxHealth()) - int64(healthTop);
+            int64 const kept = healthBefore >= healthTop ? int64(GetMaxHealth())
+                                                         : std::min<int64>(std::max<int64>(moved, 1), GetMaxHealth());
+            SetHealth(uint32(kept));
+        }
     }
 
-    // the demon's cast haste is its owner's: its own haste auras give way to his, its own cast slows (a negative
-    // casting speed or haste aura) stay on it; its swing time is its template's by his haste
+    // the pet's cast haste is its owner's: its own haste auras give way to his, its own cast slows (a negative
+    // casting speed or haste aura) stay on it; its swing time is its template's by his haste (a ghoul's by his melee
+    // haste, which its cast haste field then holds too)
     float slowed = 1.0f;
     AuraType const castSpeedAuras[] = { SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, SPELL_AURA_HASTE_ALL,
                                         SPELL_AURA_HASTE_SPELLS, SPELL_AURA_SLOW_ALL };
@@ -1581,7 +1594,8 @@ void Pet::UpdateOwnerScaling()
             }
         }
     }
-    float const ownerHaste = owner->GetFloatValue(UNIT_MOD_CAST_HASTE);
+    float const ownerHaste = IsWarlockDemon() ? owner->GetFloatValue(UNIT_MOD_CAST_HASTE)
+                                              : Combat::MeleeHasteFactor(*owner);
     float const haste = ownerHaste * slowed;
     float const had = GetFloatValue(UNIT_MOD_CAST_HASTE);
     if (haste != had && haste > 0.0f && had > 0.0f)
