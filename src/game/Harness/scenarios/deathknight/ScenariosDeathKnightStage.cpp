@@ -39,7 +39,7 @@ namespace Harness
     namespace
     {
         /**
-         * S2220 `deathknightStage`: a level 85 human death knight with no talents and a Camel three yards ahead. One
+         * S2220 `deathknight-stage`: a level 85 human death knight with no talents and a Camel three yards ahead. One
          * step (at 0.3 s): his runes (RuneText), runic power and presences read as the stage left them, then each gear
          * set equipped (a two-hander, a one-hander in each hand).
          *
@@ -49,7 +49,7 @@ namespace Harness
         class DeathKnightStage : public DeathKnightProofScenario
         {
         public:
-            DeathKnightStage() : DeathKnightProofScenario("deathknightStage", 2220, "fixture") {}
+            DeathKnightStage() : DeathKnightProofScenario("deathknight-stage", 2220, "fixture") {}
 
         protected:
             std::vector<Step> Steps() const override { return { Wait(kActMs) }; }
