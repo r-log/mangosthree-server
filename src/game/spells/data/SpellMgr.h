@@ -38,6 +38,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "data/stores/SkillLevelSpellStore.h"
 #include "data/stores/SpellScriptTargetStore.h"
+#include "spells/data/tables/AuraRuleTables.h"
 
 #include <map>
 #include <string>
@@ -310,7 +311,7 @@ inline bool IsDeathOnlySpell(SpellEntry const* spellInfo)
 
 inline bool IsDeathPersistentSpell(SpellEntry const* spellInfo)
 {
-    return spellInfo->HasAttribute(SPELL_ATTR_EX3_DEATH_PERSISTENT);
+    return spellInfo->HasAttribute(SPELL_ATTR_EX3_DEATH_PERSISTENT) || Spells::StandsWithItsPresence(spellInfo->ID);
 }
 
 inline bool IsNonCombatSpell(SpellEntry const* spellInfo)

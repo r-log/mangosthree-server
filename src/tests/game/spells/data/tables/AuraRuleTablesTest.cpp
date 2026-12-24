@@ -304,3 +304,24 @@ TEST(SpellTables_TheDiminishingLimitOfRepentanceIsTheTablesAndEveryOtherSpellKee
     // A group with no duration limit has none, whatever the spell: the table is read after that test.
     CHECK_EQ(GetDiminishingReturnsLimitDuration(DIMINISHING_NONE, &repentance.Entry()), int32(0));
 }
+
+TEST(SpellTables_ThePresencesHiddenAurasStandThroughADeath)
+{
+    // Improved Blood Presence's rune speed and Improved Frost Presence's runic power, whose client data lacks the
+    // death-persistent attribute or the arena one: the table holds them, and a death keeps them though no attribute
+    // says so. The other hidden auras (61261, 63622) carry the attributes in the client data and are not in it.
+    for (uint32 spellId : { 63611u, 63621u })
+    {
+        CHECK(Spells::StandsWithItsPresence(spellId));
+        ServerSpell companion;
+        companion.Entry().ID = spellId;
+        CHECK(IsDeathPersistentSpell(&companion.Entry()));
+    }
+    for (uint32 spellId : { 48263u, 48265u, 48266u, 61261u, 63622u, 50397u, 0u })
+    {
+        CHECK(!Spells::StandsWithItsPresence(spellId));
+    }
+    ServerSpell other;
+    other.Entry().ID = 12345;
+    CHECK(!IsDeathPersistentSpell(&other.Entry()));
+}

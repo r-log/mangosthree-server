@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <cstdio>
 #include <string>
@@ -32,8 +33,8 @@
 /**
  * @file ScenariosDeathKnightPresences.cpp
  * @brief The scenarios of the presences: one at a time and the runic power emptied (2240), and what Improved Blood
- * (2241), Improved Frost (2242) and Improved Unholy Presence (2243) keep in each presence. A talent rank is taught as a
- * spell of the stage, so that it is on him before a presence is entered.
+ * (2241), Improved Frost (2242) and Improved Unholy Presence (2243) keep in each presence; and the hidden auras through
+ * a death (2245). A talent rank is taught as a spell of the stage, so that it is on him before a presence is entered.
  */
 
 namespace Harness
@@ -332,6 +333,123 @@ namespace Harness
                 return "Blood and Frost keep 15% movement speed; Unholy has its own and 15% haste";
             }
         };
+
+        /**
+         * S2245 `deathknight-presence-through-death`: Improved Blood Presence (50371) and Improved Frost Presence
+         * (50385) taught. Blood Presence entered and 63611's and 63621's first effects read, the Camel deals him all his
+         * health, he is put back to life by call and both read again; then the same with Unholy Presence and 63621.
+         *
+         * `blood=<a>/<b>><a>/<b>,unholy=<b>><b>`, before the death and after the resurrection;
+         * OK `blood=20/4>20/4,unholy=4>4`.
+         */
+        class DeathKnightPresenceThroughDeath : public DeathKnightPresenceScenario
+        {
+        public:
+            DeathKnightPresenceThroughDeath()
+                : DeathKnightPresenceScenario("deathknight-presence-through-death", 2245, "presenceThroughDeath") {}
+
+            /// The plan kills him, so he takes damage.
+            bool TakesDamage() const override { return true; }
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { 50371, 50385 }; }
+
+            bool Dies() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kActMs), Wait(kActMs), Wait(kActMs), Wait(kActMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PresencePrints({
+// 50371: 72 fields, fnv e025e9ed
+{ 50371, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", -6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 12 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectBasePoints", 20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 50385: 49 fields, fnv 61475ea1
+{ 50385, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 3 }, { "eff1.EffectSpellClassMask.Flags", 32768 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                Mark(st, k, atRead);
+                if (atRead || !p || !camel)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    EnterPresence(*p, kBloodPresence);
+                    m_value = "blood=" + Both(*p);
+                    Kill(*p, *camel);
+                }
+                else if (k == 1)
+                {
+                    Raise(*p);
+                    m_value += ">" + Both(*p);
+                }
+                else if (k == 2)
+                {
+                    EnterPresence(*p, kUnholyPresence);
+                    m_value += ",unholy=" + std::to_string(Amount(*p, 63621, EFFECT_INDEX_0));
+                    Kill(*p, *camel);
+                }
+                else
+                {
+                    Raise(*p);
+                    m_value += ">" + std::to_string(Amount(*p, 63621, EFFECT_INDEX_0));
+                }
+                m_rec.Note(m_value);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 4))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (!m_died || !m_raised)
+                {
+                    return "BUG(" + m_value + ": he did not die and live again)";
+                }
+                return m_value + (m_value == Wanted() ? "(OK: " : "(BUG: ") + Rule() + ")";
+            }
+
+            void Act(Player& /*p*/) override {}
+
+            std::string Wanted() const override { return "blood=20/4>20/4,unholy=4>4"; }
+
+            std::string Rule() const override
+            {
+                return "the hidden auras stay with the presence through a death";
+            }
+
+        private:
+            static std::string Both(Player const& p)
+            {
+                return Slashed({ Amount(p, 63611, EFFECT_INDEX_0), Amount(p, 63621, EFFECT_INDEX_0) });
+            }
+
+            void Kill(Player& p, Creature& camel)
+            {
+                camel.Combat().DealDamage(&p, p.GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                m_died = m_died && !p.IsAlive();
+            }
+
+            void Raise(Player& p)
+            {
+                if (!p.IsAlive())
+                {
+                    p.ResurrectPlayer(1.0f);
+                }
+                m_raised = m_raised && p.IsAlive();
+            }
+
+            bool m_died = true;
+            bool m_raised = true;
+        };
     }
 
     void RegisterDeathKnightPresencesScenarios(Runner& r)
@@ -340,5 +458,6 @@ namespace Harness
         r.Register(new DeathKnightImprovedBloodPresence());
         r.Register(new DeathKnightImprovedFrostPresence());
         r.Register(new DeathKnightImprovedUnholyPresence());
+        r.Register(new DeathKnightPresenceThroughDeath());
     }
 }

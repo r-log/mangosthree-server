@@ -47,6 +47,13 @@ namespace
         64823,  // Elune's Wrath (Balance druid t8 set)
     };
 
+    /// The hidden auras that stay as long as the death knight's presence they stand beside.
+    constexpr uint32 STANDS_WITH_ITS_PRESENCE[] =
+    {
+        63611,  // Improved Blood Presence: rune speed
+        63621,  // Improved Frost Presence: runic power
+    };
+
     /// The max-health percent auras that set their target's health to the new maximum.
     constexpr uint32 HEALTH_TO_MAX_AURAS[] =
     {
@@ -76,6 +83,7 @@ namespace
         82691,  // Ring of Frost (the freeze)
     };
 
+    static_assert(SortedBySpellId(STANDS_WITH_ITS_PRESENCE), "presence aura ids are sorted, each once");
     static_assert(SortedBySpellId(ONE_CHARGE_MODIFIER_AURAS), "one-charge modifier ids are sorted, each once");
 
     static_assert(SortedBySpellId(HEALTH_TO_MAX_AURAS), "health-to-max ids are sorted, each once");
@@ -279,6 +287,11 @@ int32 Spells::ExclusiveChange(int32 const* others, std::size_t count, int32 amou
     int32 const alone = HighestExclusive(others, count);
     int32 const together = std::max(alone, amount);
     return apply ? together - alone : alone - together;
+}
+
+bool Spells::StandsWithItsPresence(uint32 spellId)
+{
+    return Holds(STANDS_WITH_ITS_PRESENCE, spellId);
 }
 
 int32 Spells::PvpDurationLimitMs(uint32 spellId)

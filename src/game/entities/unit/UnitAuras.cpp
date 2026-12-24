@@ -1789,6 +1789,7 @@ void UnitAuras::RemoveArenaAuras(bool onleave)
     for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         if (!iter->second->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_UNK21) &&
+                !Spells::StandsWithItsPresence(iter->second->GetId()) &&  // a presence's hidden auras stay with it
                 // don't remove stances, shadowform, pally/hunter auras
                 !iter->second->IsPassive() &&               // don't remove passive auras
                 (!iter->second->GetSpellProto()->HasAttribute(SPELL_ATTR_UNAFFECTED_BY_INVULNERABILITY) ||

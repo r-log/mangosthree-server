@@ -110,6 +110,12 @@ namespace Spells
     /// the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it on players, 9 of 9 casts at 6,000 ms. 0 for every
     /// other spell, which has no limit of its own in this table.
     int32 PvpDurationLimitMs(uint32 spellId);
+
+    /// Whether `spellId` is a hidden aura beside a death knight's presence that stays as long as the presence does,
+    /// though its client data would let a death or an arena entry take it: Improved Blood Presence's rune speed (63611)
+    /// and Improved Frost Presence's runic power (63621). IsDeathPersistentSpell and UnitAuras::RemoveArenaAuras read
+    /// it; the presence's removal still takes them off.
+    bool StandsWithItsPresence(uint32 spellId);
 }
 
 #endif
