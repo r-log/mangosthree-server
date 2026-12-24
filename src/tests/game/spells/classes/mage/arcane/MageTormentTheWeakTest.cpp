@@ -127,6 +127,42 @@ TEST(MageScripts_IsSnaredOrSlowedReadsTheAurasOnTheUnit)
     }
 }
 
+TEST(MageScripts_IsSnaredOrSlowedSkipsAMeleeSpeedAuraThatItsOwnHasteCancels)
+{
+    // A holder of +20 melee haste and -20 melee attack speed (Improved Blood Presence's rune speed: its swing is
+    // unchanged) slows nothing; a holder whose two amounts do not cancel, or one with the attack speed aura alone,
+    // slows. The unit lists each aura under its type and holds the holder, as a unit in the world does.
+    struct Listed
+    {
+        uint32 spellId;
+        int32 haste;
+        int32 speed;
+        bool slowed;
+    };
+    static StoredAuras rows[3];
+    Listed const cases[] =
+    {
+        { 94214, 20, -20, false }, { 94215, 10, -20, true }, { 94216, 0, -20, true },
+    };
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        Listed const& listed = cases[i];
+        SpellEntry const* spell = StoreAuras(rows[i], listed.spellId, 2, 0);
+        rows[i].spell.effect.EffectAura = SPELL_AURA_MOD_MELEE_HASTE;
+        rows[i].more[0].EffectAura = SPELL_AURA_MOD_MELEE_ATTACK_SPEED;
+        BareCreature unit;
+        SpellAuraHolder* holder = HolderWithOneAura(spell, unit, EFFECT_INDEX_0, listed.haste);
+        int32 speed = listed.speed;
+        holder->AddAura(CreateAura(spell, EFFECT_INDEX_1, &speed, holder, &unit), EFFECT_INDEX_1);
+        unit.HoldAura(listed.spellId, *holder);
+        unit.ListAura(SPELL_AURA_MOD_MELEE_HASTE, holder->GetAuraByEffectIndex(EFFECT_INDEX_0));
+        unit.ListAura(SPELL_AURA_MOD_MELEE_ATTACK_SPEED, holder->GetAuraByEffectIndex(EFFECT_INDEX_1));
+        CHECK_EQ(Mage::IsSnaredOrSlowed(unit), listed.slowed);
+        unit.Auras().GetSpellAuraHolderMap().clear();
+        delete holder;
+    }
+}
+
 TEST(MageScripts_TormentTheWeakMultipliesTheMagesArcaneSpellsAtASlowedTarget)
 {
     // 1 + the rank's percent for a mage spell whose school mask holds Arcane, at a target that is snared or slowed.

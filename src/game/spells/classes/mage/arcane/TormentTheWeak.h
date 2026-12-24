@@ -44,8 +44,10 @@ namespace Mage
     /// TormentTheWeak.cpp.
     bool CountsAsSlow(uint32 auraType, int32 amount);
 
-    /// Whether `unit` holds an aura that CountsAsSlow: the most negative amount of each of those aura types on it.
-    /// Defined in TormentTheWeak.cpp.
+    /// Whether `unit` holds an aura that CountsAsSlow: the most negative amount of each of those aura types on it. A
+    /// negative melee attack speed aura (SPELL_AURA_MOD_MELEE_ATTACK_SPEED) whose holder holds a melee haste aura of
+    /// the same amount, positive, is no slow: Runic Corruption and Improved Blood Presence carry that pair, which leaves
+    /// the swing as it was. Defined in TormentTheWeak.cpp.
     bool IsSnaredOrSlowed(Unit const& unit);
 
     /// Torment the Weak's multiplier on the damage of a spell of family `spellFamily` and school mask `schoolMask`:

@@ -72,6 +72,46 @@ namespace
         SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, SPELL_AURA_HASTE_SPELLS,
         SPELL_AURA_HASTE_ALL, SPELL_AURA_SLOW_ALL
     };
+
+    /// Whether the effect `eff` of `spell` in `holder` is a negative amount of the melee attack speed aura that slows:
+    /// not one the holder's own melee haste of the same amount cancels. The client's data pairs the two aura types in
+    /// Runic Corruption (51460) and Improved Blood Presence (63611) alone, which speed up the runes and not the swing.
+    bool SlowsByMeleeSpeed(SpellEntry const& spell, AuraHandle const& holder, SpellEffectIndex eff)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(eff);
+        int32 const amount = holder.Amount(eff);
+        if (!effect || effect->EffectAura != SPELL_AURA_MOD_MELEE_ATTACK_SPEED || amount >= 0)
+        {
+            return false;
+        }
+        for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectEntry const* other = spell.GetSpellEffect(SpellEffectIndex(i));
+            if (other && other->EffectAura == SPELL_AURA_MOD_MELEE_HASTE &&
+                holder.Amount(SpellEffectIndex(i)) == -amount)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// Whether any holder on `unit` slows its melee attacks by the melee attack speed aura (SlowsByMeleeSpeed).
+    bool HasMeleeSpeedSlow(Unit const& unit)
+    {
+        for (auto const& held : unit.Auras().GetSpellAuraHolderMap())
+        {
+            SpellEntry const* spell = sSpellStore.LookupEntry(held.first);
+            for (int32 i = 0; spell && i < MAX_EFFECT_INDEX; ++i)
+            {
+                if (SlowsByMeleeSpeed(*spell, AuraHandle(*held.second), SpellEffectIndex(i)))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
 
 bool Mage::CountsAsSlow(uint32 auraType, int32 amount)
@@ -94,7 +134,8 @@ bool Mage::IsSnaredOrSlowed(Unit const& unit)
 {
     for (AuraType type : SLOW_AURA_TYPES)
     {
-        if (CountsAsSlow(type, unit.Auras().GetMaxNegativeAuraModifier(type)))
+        if (CountsAsSlow(type, unit.Auras().GetMaxNegativeAuraModifier(type)) &&
+            (type != SPELL_AURA_MOD_MELEE_ATTACK_SPEED || HasMeleeSpeedSlow(unit)))
         {
             return true;
         }
