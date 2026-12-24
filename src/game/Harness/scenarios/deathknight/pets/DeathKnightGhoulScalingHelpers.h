@@ -48,6 +48,11 @@ namespace Harness
     constexpr uint32 kGhoulBaseHealth = 14921;
     constexpr int32 kGhoulBaseStrength = 243;
 
+    /// The Risen Ghoul's weapon at level 85 (creature_template 26125) and its swing time.
+    constexpr float kGhoulWeaponMin = 622.43f;
+    constexpr float kGhoulWeaponMax = 933.64f;
+    constexpr uint32 kGhoulSwingMs = 2000;
+
     /// The health a ghoul of `knight` should have: the base and 14 a point of its share of his stamina.
     inline uint32 ExpectedGhoulHealth(Player& knight, double glyph)
     {
@@ -67,6 +72,15 @@ namespace Harness
     {
         float const haste = knight.GetFloatValue(UNIT_FIELD_BASEATTACKTIME) / float(knight.GetAttackTime(BASE_ATTACK));
         return uint32(float(templateMs) * haste + 0.5f);
+    }
+
+    /// Whether `ghoul`'s damage is the level 85 weapon and attack power / 14 x the unhasted 2 s swing.
+    inline bool GhoulDamageFits(Player& knight, Unit& ghoul, double glyph)
+    {
+        float const share = float(ExpectedGhoulPower(knight, glyph)) / 14.0f * float(kGhoulSwingMs) / 1000.0f;
+        float const least = ghoul.GetFloatValue(UNIT_FIELD_MINDAMAGE) - (kGhoulWeaponMin + share);
+        float const most = ghoul.GetFloatValue(UNIT_FIELD_MAXDAMAGE) - (kGhoulWeaponMax + share);
+        return least > -1.0f && least < 1.0f && most > -1.0f && most < 1.0f;
     }
 
     /// Whether `ghoul` has the knight's melee crit (110474's amount).

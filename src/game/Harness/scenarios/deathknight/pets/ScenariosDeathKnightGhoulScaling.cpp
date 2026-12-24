@@ -90,6 +90,7 @@ namespace Harness
                 uint32 const wanted = ExpectedGhoulSwing(p, ghoul.GetCreatureInfo()->MeleeBaseAttackTime);
                 m_swing = Fits(swing + 1 >= wanted && swing <= wanted + 1);
                 m_crit = Fits(GhoulCritFits(p, ghoul));
+                m_damage = Fits(GhoulDamageFits(p, ghoul, 0.0));
                 m_rec.Note("the ghoul has " + U(ghoul.GetMaxHealth()) + " health (" +
                            U(ExpectedGhoulHealth(p, 0.0)) + " wanted), a swing of " + U(swing) + " ms (" + U(wanted) +
                            " wanted)");
@@ -99,16 +100,19 @@ namespace Harness
             std::string m_power = "none";
             std::string m_swing = "none";
             std::string m_crit = "none";
+            std::string m_damage = "none";
         };
 
         /**
          * S2283 `deathknight-ghoul-scaling-pet`: Master of Ghouls learnt, the knight's swing hastened by 25% and Raise
          * Dead (the pet); its health, attack power, swing and crit are read. Then a thousand strength and stamina more
-         * on the knight, read again; then Glyph of Raise Dead (58686) put on him.
+         * on the knight, read again; then Glyph of Raise Dead (58686) put on him; then the ghoul taken down a level and
+         * brought back to the knight's, as a recalled ghoul is after he levelled.
          *
          * `health=<fits the base 14921 and 14 x int(0.4785 x his stamina), full>,power=<2 x (243 + int(1.01 x his
-         * strength)) - 20>,swing=<2000 by his haste>,crit=<110474 holds his melee crit>,follows=<health and power fit
-         * his new numbers>,glyph=<both shares 40 points higher>`. With no handler every word reads `no`.
+         * strength)) - 20>,swing=<2000 by his haste>,crit=<110474 holds his melee crit>,damage=<the weapon and attack
+         * power / 14 x 2 s>,follows=<health and power fit his new numbers>,glyph=<both shares 40 points higher>,
+         * recalled=<health and damage fit after the level change>`. With no handler every word reads `no`.
          */
         class DeathKnightGhoulScalingPet : public DeathKnightGhoulScalingScenario
         {
@@ -120,7 +124,7 @@ namespace Harness
         protected:
             std::vector<Step> Steps() const override
             {
-                return { WaitRead(3000, 2500), WaitRead(2000, 1500), WaitRead(2000, 1500) };
+                return { WaitRead(3000, 2500), WaitRead(2000, 1500), WaitRead(2000, 1500), WaitRead(2000, 1500) };
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
@@ -141,9 +145,15 @@ namespace Harness
                     {
                         Strengthen(*p);
                     }
-                    else
+                    else if (k == 2)
                     {
                         p->CastSpell(p, kGlyph, true);
+                    }
+                    else if (Pet* pet = GhoulPet(*p))
+                    {
+                        // a level change and back, his stamina as it was: what a recalled ghoul goes through
+                        pet->GivePetLevel(p->getLevel() - 1);
+                        pet->SynchronizeLevelWithOwner();
                     }
                     return;
                 }
@@ -162,13 +172,20 @@ namespace Harness
                                 ghoul->GetHealth() == ghoul->GetMaxHealth() &&
                                 int32(ghoul->GetTotalAttackPowerValue(BASE_ATTACK)) == ExpectedGhoulPower(*p, 0.0);
                 }
+                else if (k == 3)
+                {
+                    m_recalled = Fits(ghoul->getLevel() == p->getLevel() &&
+                                      ghoul->GetMaxHealth() == ExpectedGhoulHealth(*p, kRaiseDeadGlyph) &&
+                                      ghoul->GetHealth() == ghoul->GetMaxHealth() &&
+                                      GhoulDamageFits(*p, *ghoul, kRaiseDeadGlyph));
+                }
                 else
                 {
                     m_glyph = Fits(ghoul->GetMaxHealth() == ExpectedGhoulHealth(*p, kRaiseDeadGlyph) &&
                                    int32(ghoul->GetTotalAttackPowerValue(BASE_ATTACK)) ==
                                        ExpectedGhoulPower(*p, kRaiseDeadGlyph));
                 }
-                if (k == 2)
+                if (k == 3)
                 {
                     EndGhouls(*p);
                 }
@@ -182,20 +199,22 @@ namespace Harness
                     return "BUG(a step did not run)";
                 }
                 std::string const value = "health=" + m_health + ",power=" + m_power + ",swing=" + m_swing +
-                                          ",crit=" + m_crit + ",follows=" + Word(m_follows) + ",glyph=" + m_glyph;
+                                          ",crit=" + m_crit + ",damage=" + m_damage + ",follows=" +
+                                          Word(m_follows) + ",glyph=" + m_glyph + ",recalled=" + m_recalled;
                 bool const ok = m_health == "fits" && m_power == "fits" && m_swing == "fits" && m_crit == "fits" &&
-                                m_follows && m_glyph == "fits";
+                                m_damage == "fits" && m_follows && m_glyph == "fits" && m_recalled == "fits";
                 std::string const detail = "the ghoul pet has its share of his strength and stamina, his haste "
                                            "and crit, follows them and takes the glyph";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            static constexpr size_t kSteps = 3;
+            static constexpr size_t kSteps = 4;
             static constexpr uint32 kGlyph = 58686;
 
             bool m_follows = false;
             std::string m_glyph = "no";
+            std::string m_recalled = "no";
         };
 
         /**
@@ -203,8 +222,9 @@ namespace Harness
          * its numbers are read. Then a thousand strength and stamina more on the knight and the guardian's energy
          * set to 0; five seconds later its health and energy are read.
          *
-         * `health,power,swing,crit` as 2283, `follows=<its health followed the knight's new stamina>,energy=<the gain
-         * in five seconds, out of a fight>`. OK at `fits` four times, `follows=no,energy=48..52`.
+         * `health,power,swing,crit,damage` as 2283, `follows=<its health followed the knight's new stamina>,
+         * energy=<the gain
+         * in five seconds, out of a fight>`. OK at `fits` five times, `follows=no,energy=48..52`.
          */
         class DeathKnightGhoulScalingGuardian : public DeathKnightGhoulScalingScenario
         {
@@ -214,7 +234,7 @@ namespace Harness
                                                   "deathknightGhoulScalingGuardian") {}
 
         protected:
-            std::vector<Step> Steps() const override { return { WaitRead(3000, 2500), WaitRead(6000, 5000) }; }
+            std::vector<Step> Steps() const override { return { WaitRead(3500, 2500), WaitRead(6000, 5000) }; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
@@ -263,10 +283,10 @@ namespace Harness
                 }
                 bool const regained = m_gained >= 48 && m_gained <= 52;
                 std::string const value = "health=" + m_health + ",power=" + m_power + ",swing=" + m_swing +
-                                          ",crit=" + m_crit + ",follows=" + Word(m_follows) + ",energy=" +
-                                          (regained ? "48..52" : m_energy);
+                                          ",crit=" + m_crit + ",damage=" + m_damage + ",follows=" +
+                                          Word(m_follows) + ",energy=" + (regained ? "48..52" : m_energy);
                 bool const ok = m_health == "fits" && m_power == "fits" && m_swing == "fits" && m_crit == "fits" &&
-                                !m_follows && regained;
+                                m_damage == "fits" && !m_follows && regained;
                 std::string const detail = "the guardian ghoul keeps what he had at its summon and regains 10 energy a "
                                            "second";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";

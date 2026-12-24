@@ -200,8 +200,9 @@ namespace Harness
         /**
          * S2286 `deathknight-army-taunt`: the Camel (made hostile) and a world boss (47120, eight yards to its side),
          * each attacking a friend who has ten million threat on it. The knight attacks the Camel and calls the Army;
-         * two seconds in he turns to the boss, so that the later ghouls take it. At the end of the channel each creature's
-         * victim is read.
+         *
+         * two seconds in he turns to the boss, so that the later ghouls take it. At the end of the channel each
+         * creature's victim is read.
          *
          * `creature=<ghoul or mate>,boss=<ghoul or mate>`. OK at `creature=ghoul,boss=mate` with a ghoul on the boss;
          * with no taunt both read `mate`.
