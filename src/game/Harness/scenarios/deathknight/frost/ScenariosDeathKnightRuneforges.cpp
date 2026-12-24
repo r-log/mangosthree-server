@@ -305,11 +305,12 @@ namespace Harness
         };
 
         /**
-         * S2253 `deathknight-razorice`: a two-hander with Rune of Razorice and five white swings forced to hit, the
-         * swing ready; then a second death knight of his group, his own two-hander forged the same, swings once. Frost
-         * Vulnerability (51714) on the Camel is read by its caster.
+         * S2253 `deathknight-razorice`: a two-hander with Rune of Razorice and five white swings forced to hit (the
+         * enchantment holds its own 100 percent for its spells); then a second death knight of his group, his own
+         * two-hander forged the same, swings once. Frost Vulnerability (51714) on the Camel is read by its caster.
          *
-         * `razorice`: `stacks=<his>,second=<the second knight's>`. A guard, OK on both trees at `stacks=5,second=1`.
+         * `razorice`: `stacks=<his>,second=<the second knight's>`. BUG `stacks=0,second=1` (the second knight's debuff
+         * takes the first one's place), OK `stacks=5,second=1`.
          */
         class DeathKnightRazorice : public DeathKnightProofScenario
         {
@@ -384,11 +385,9 @@ namespace Harness
             }
 
         private:
-            /// One white swing of `p` at the Camel with the swing ready, the swing and the runeforge's spells forced to
-            /// hit.
+            /// One white swing of `p` at the Camel, the swing and the runeforge's spells forced to hit.
             static void Swing(Player& p, Creature& camel)
             {
-                p.Combat().setAttackTimer(BASE_ATTACK, 0);
                 ForceCleanHit(p);
                 Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 Force(p, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
