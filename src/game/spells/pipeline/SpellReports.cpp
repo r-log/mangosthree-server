@@ -198,7 +198,10 @@ void Spell::SendSpellGo()
     if (m_caster->GetTypeId() == TYPEID_PLAYER && m_caster->getClass() == CLASS_DEATH_KNIGHT && m_spellInfo->RuneCostID)
     {
         castFlags |= CAST_FLAG_UNKNOWN19;                   // same as in SMSG_SPELL_START
-        castFlags |= CAST_FLAG_PREDICTED_RUNES;             // rune cooldowns list
+        if (m_spellInfo->PowerType == POWER_RUNE)           // a rune cost beside another cost carries no runes
+        {
+            castFlags |= CAST_FLAG_PREDICTED_RUNES;         // rune cooldowns list
+        }
     }
 
     SpellGoTargets targets;

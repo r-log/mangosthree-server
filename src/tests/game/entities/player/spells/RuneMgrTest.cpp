@@ -185,10 +185,16 @@ namespace
 
     // IEEE single-precision bit patterns used below.
     const uint32 kBits0_1 = 0x3DCCCCCD;      // 0.1f = 1000 / 10000
-    const uint32 kBits0_125 = 0x3E000000;    // 0.125f = 1000 / 8000
-    const uint32 kBits0_25 = 0x3E800000;     // 0.25f = 1000 / 4000
-    const uint32 kBits0_4 = 0x3ECCCCCD;      // 0.4f = 1000 / 2500
-    const uint32 kBitsInf = 0x7F800000;      // +infinity = 1000 / 0
+
+    /// Every slot spent with `left` ms of a 10 s recharge left.
+    void SpendAll(RuneMgr& runes, uint16 left)
+    {
+        for (uint8 i = 0; i < MAX_RUNES; ++i)
+        {
+            runes.SetBaseRuneCooldown(i, RUNE_BASE_COOLDOWN);
+            runes.SetRuneCooldown(i, left);
+        }
+    }
 }
 
 TEST(RuneMgr_InitBuildsTheSixDeathKnightRunes)
@@ -588,126 +594,158 @@ TEST(RuneMgr_RestoreBaseRuneFactTable)
     }
 }
 
-TEST(RuneMgr_UpdateRuneRegenChoosesTheSlotAndPinsTheFloat)
+TEST(RuneMgr_RechargeOneRuneThenBothOfAPair)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+
+    // One spent rune: 10 s at speed 1, rounded up while any of it is left.
+    runes.SetBaseRuneCooldown(4, RUNE_BASE_COOLDOWN);
+    runes.SetRuneCooldown(4, RUNE_BASE_COOLDOWN);
+    CHECK_EQ(int(runes.Recharge(4000, 1.0f)), 0);
+    CHECK_EQ(int(runes.GetRuneCooldown(4)), 6000);
+    CHECK_EQ(int(runes.Recharge(5999, 1.0f)), 0);
+    CHECK_EQ(int(runes.GetRuneCooldown(4)), 1);
+    CHECK_EQ(int(runes.GetRunesState()), 0x2F);
+    CHECK_EQ(int(runes.Recharge(1, 1.0f)), 0x10);
+    CHECK_EQ(int(runes.GetRuneCooldown(4)), 0);
+    CHECK_EQ(int(runes.GetRunesState()), 0x3F);
+
+    // Ready runes: nothing moves.
+    CHECK_EQ(int(runes.Recharge(5000, 1.0f)), 0);
+    CHECK_EQ(int(runes.GetRunesState()), 0x3F);
+
+    // Both of a pair: the one with less left recharges and the other waits, every pair at once.
+    SpendAll(runes, 10000);
+    runes.SetRuneCooldown(5, 3000);
+    CHECK_EQ(int(runes.Recharge(1000, 1.0f)), 0);
+    CHECK_EQ(int(runes.GetRuneCooldown(0)), 9000);     // a tie: the lower slot
+    CHECK_EQ(int(runes.GetRuneCooldown(1)), 10000);
+    CHECK_EQ(int(runes.GetRuneCooldown(4)), 10000);
+    CHECK_EQ(int(runes.GetRuneCooldown(5)), 2000);
+}
+
+TEST(RuneMgr_RechargeOverflowsIntoTheOtherRune)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    SpendAll(runes, 10000);
+    runes.SetRuneCooldown(4, 1000);
+
+    // 3000 ms: 1000 finish slot 4, the other 2000 go into slot 5.
+    CHECK_EQ(int(runes.Recharge(3000, 1.0f)), 0x10);
+    CHECK_EQ(int(runes.GetRuneCooldown(4)), 0);
+    CHECK_EQ(int(runes.GetRuneCooldown(5)), 8000);
+
+    // More than both need: both ready, the rest is lost.
+    CHECK_EQ(int(runes.Recharge(60000, 1.0f)), 0x2F);
+    CHECK_EQ(int(runes.GetRunesState()), 0x3F);
+}
+
+TEST(RuneMgr_RechargeSpeedInSmallStepsAsInOne)
+{
+    RuneMgr stepped;
+    RuneMgr whole;
+    InitDeathKnight(stepped);
+    InitDeathKnight(whole);
+    SpendAll(stepped, 10000);
+    SpendAll(whole, 10000);
+
+    for (int i = 0; i < 100; ++i)
+    {
+        stepped.Recharge(50, 1.15f);
+    }
+    whole.Recharge(5000, 1.15f);
+
+    // 5000 ms at 1.15 recharge 5750 ms.
+    CHECK_EQ(int(whole.GetRuneCooldown(0)), 4250);
+    CHECK(stepped.GetRuneCooldown(0) >= 4249 && stepped.GetRuneCooldown(0) <= 4251);
+    CHECK_EQ(int(stepped.GetRuneCooldown(1)), 10000);
+}
+
+TEST(RuneMgr_QueuedSlotIsTheSpentRuneThatWaits)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    for (uint8 pair = 0; pair < 3; ++pair)
+    {
+        CHECK_EQ(int(runes.QueuedSlot(pair)), -1);
+    }
+
+    runes.SetRuneCooldown(4, 5000);
+    CHECK_EQ(int(runes.QueuedSlot(2)), -1);            // one spent: none waits
+
+    runes.SetRuneCooldown(5, 10000);
+    CHECK_EQ(int(runes.QueuedSlot(2)), 5);
+    runes.SetRuneCooldown(5, 1000);
+    CHECK_EQ(int(runes.QueuedSlot(2)), 4);
+
+    runes.SetRuneCooldown(2, 10000);
+    runes.SetRuneCooldown(3, 10000);
+    CHECK_EQ(int(runes.QueuedSlot(1)), 3);             // a tie: the lower slot recharges
+}
+
+TEST(RuneMgr_SetSpeedWritesTheFourFieldsOnce)
 {
     RuneMgr runes;
     InitDeathKnight(runes);
     Wire wire;
 
-    // The unholy pair (slots 2 and 3) with distinct base cooldowns, so the chosen slot shows:
-    // 1000 / 4000 = 0.25f from slot 2, 1000 / 8000 = 0.125f from slot 3 (auraMod 1, haste 0:
-    // hastePct = (100 - 0) / 100 = 1, cooldown *= 1 / 1).
-    runes.SetBaseRuneCooldown(2, 4000);
-    runes.SetBaseRuneCooldown(3, 8000);
-
-    struct Row
-    {
-        uint16 cd2;
-        uint16 cd3;
-        uint32 regenIndex;
-        uint32 bits;
-    };
-    const Row rows[] =
-    {
-        { 0,    0,    RUNE_UNHOLY, kBits0_1 },      // none on cooldown: RUNE_BASE_COOLDOWN 10000, slot 2's type
-        { 1000, 3000, RUNE_UNHOLY, kBits0_25 },     // both, first shorter: the first slot (else branch)
-        { 3000, 1000, RUNE_UNHOLY, kBits0_125 },    // both, second shorter: the second slot
-        { 2000, 2000, RUNE_UNHOLY, kBits0_25 },     // both, equal: the first slot
-        { 0,    2000, RUNE_UNHOLY, kBits0_125 },    // second only: the second slot
-        { 2000, 0,    RUNE_UNHOLY, kBits0_25 },     // first only: the first slot
-    };
-    for (size_t r = 0; r < sizeof(rows) / sizeof(rows[0]); ++r)
-    {
-        runes.SetRuneCooldown(2, rows[r].cd2);
-        runes.SetRuneCooldown(3, rows[r].cd3);
-        wire.Clear();
-        runes.UpdateRuneRegen(RUNE_UNHOLY, 1.0f, 0.0f, wire.Regen());
-        REQUIRE(wire.regen.size() == 1);
-        CHECK_EQ(wire.regen[0].first, rows[r].regenIndex);
-        CHECK_EQ(wire.regen[0].second, rows[r].bits);
-    }
-
-    // The field written is the chosen slot's CURRENT type, in each of the three branches. Slot 2
-    // converted to death, slot 3 still unholy: the two branches that pick the first slot write the
-    // death field (3), the one that picks the second writes unholy's (1).
-    runes.SetCurrentRune(2, RUNE_DEATH);
-    const Row converted[] =
-    {
-        { 0,    0,    RUNE_DEATH,  kBits0_1 },      // none on cooldown: slot 2's type, 1000 / 10000
-        { 1000, 3000, RUNE_DEATH,  kBits0_25 },     // both, first shorter: slot 2, 1000 / 4000
-        { 3000, 1000, RUNE_UNHOLY, kBits0_125 },    // both, second shorter: slot 3, 1000 / 8000
-    };
-    for (size_t r = 0; r < sizeof(converted) / sizeof(converted[0]); ++r)
-    {
-        runes.SetRuneCooldown(2, converted[r].cd2);
-        runes.SetRuneCooldown(3, converted[r].cd3);
-        wire.Clear();
-        runes.UpdateRuneRegen(RUNE_UNHOLY, 1.0f, 0.0f, wire.Regen());
-        REQUIRE(wire.regen.size() == 1);
-        CHECK_EQ(wire.regen[0].first, converted[r].regenIndex);
-        CHECK_EQ(wire.regen[0].second, converted[r].bits);
-    }
-
-    // Slot 3 converted instead: the second-slot branch writes the death field.
-    runes.SetCurrentRune(2, RUNE_UNHOLY);
-    runes.SetCurrentRune(3, RUNE_DEATH);
-    runes.SetRuneCooldown(2, 3000);
-    runes.SetRuneCooldown(3, 1000);
-    wire.Clear();
-    runes.UpdateRuneRegen(RUNE_UNHOLY, 1.0f, 0.0f, wire.Regen());
-    REQUIRE(wire.regen.size() == 1);
-    CHECK_EQ(wire.regen[0].first, uint32(RUNE_DEATH));
-    CHECK_EQ(wire.regen[0].second, kBits0_125);
-
-    // The death rune has no pair of its own: nothing is written, whatever the inputs.
-    wire.Clear();
-    runes.UpdateRuneRegen(RUNE_DEATH, 1.0f, 0.0f, wire.Regen());
-    runes.UpdateRuneRegen(RUNE_DEATH, 2.53f, 17.3f, wire.Regen());
+    runes.SetSpeed(1.0f, wire.Regen());                 // Init left speed 1
     CHECK(wire.regen.empty());
 
-    // The loop steps over pairs: frost finds slots 4 and 5 (both ready: 10000, frost's field).
-    wire.Clear();
-    runes.UpdateRuneRegen(RUNE_FROST, 1.0f, 0.0f, wire.Regen());
-    REQUIRE(wire.regen.size() == 1);
-    CHECK_EQ(wire.regen[0].first, uint32(RUNE_FROST));
-    CHECK_EQ(wire.regen[0].second, kBits0_1);
-
-    // The arithmetic, on the blood pair (both ready: cooldown 10000).
-    struct Math
+    runes.SetSpeed(1.3f, wire.Regen());
+    REQUIRE(wire.regen.size() == NUM_RUNE_TYPES);
+    for (uint32 i = 0; i < NUM_RUNE_TYPES; ++i)
     {
-        float auraMod;
-        float hasteRating;
-        uint32 bits;
-    };
-    const Math math[] =
-    {
-        // hastePct = (100 - 50) / 100 = 0.5; 0.5 / 2 = 0.25; 10000 * 0.25 = 2500; 1000 / 2500 = 0.4f.
-        { 2.0f, 50.0f, kBits0_4 },
-        // hastePct = (100 - 150) / 100 = -0.5 < 0 -> 1.0; 10000 * (1 / 1) = 10000 -> 0.1f.
-        { 1.0f, 150.0f, kBits0_1 },
-        // KEPT: hastePct = 0 is not < 0; cooldown 10000 * 0 = 0; 1000 / 0 = +inf.
-        { 1.0f, 100.0f, kBitsInf },
-        // auraMod as the owner builds it for amounts 15, 10, 100 (a regeneration aura, Unholy
-        // Presence, Runic Corruption): 1 * (115/100) * (110/100) * (200/100) = 2.53f (0x4021EB85);
-        // hasteRating 17.3f (0x418A6666): hastePct = 82.7f / 100 = 0.82699996f (0x3F53B645);
-        // 0.82699996f / 2.53f = 0.32687744f (0x3EA75C7B); * 10000 = 3268.7744f (0x454C4C64);
-        // 1000 / 3268.7744f = 0.30592507f (0x3E9CA236). Every step single precision, round to nearest.
-        { 1.0f * ((100.0f + 15) / 100.0f) * ((100.0f + 10) / 100.0f) * ((100.0f + 100) / 100.0f), 17.3f, 0x3E9CA236 },
-    };
-    CHECK_EQ(Bits(math[3].auraMod), 0x4021EB85u);
-    for (size_t m = 0; m < sizeof(math) / sizeof(math[0]); ++m)
-    {
-        wire.Clear();
-        runes.UpdateRuneRegen(RUNE_BLOOD, math[m].auraMod, math[m].hasteRating, wire.Regen());
-        REQUIRE(wire.regen.size() == 1);
-        CHECK_EQ(wire.regen[0].first, uint32(RUNE_BLOOD));
-        CHECK_EQ(wire.regen[0].second, math[m].bits);
+        CHECK_EQ(wire.regen[i].first, i);
+        CHECK_EQ(wire.regen[i].second, Bits(0.1f * 1.3f));
     }
 
-    // UpdateRuneRegen reads the state and changes none of it.
-    CHECK_EQ(int(runes.GetRuneCooldown(2)), 3000);
-    CHECK_EQ(int(runes.GetCurrentRune(3)), int(RUNE_DEATH));
+    wire.Clear();
+    runes.SetSpeed(1.3f, wire.Regen());
+    CHECK(wire.regen.empty());
+
+    runes.SetSpeed(1.0f, wire.Regen());
+    REQUIRE(wire.regen.size() == NUM_RUNE_TYPES);
+    CHECK_EQ(wire.regen[0].second, kBits0_1);
+
+    // Init sets the speed back to 1.
+    runes.SetSpeed(1.3f, wire.Regen());
+    InitDeathKnight(runes);
+    wire.Clear();
+    runes.SetSpeed(1.0f, wire.Regen());
+    CHECK(wire.regen.empty());
+}
+
+TEST(RuneMgr_SendAllTellsAnEnteringClientWhatDiffersFromSixReadyBaseRunes)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+
+    runes.SendAll(wire.Resynced(), wire.Converted());
     CHECK(wire.events.empty());
+
+    // All ready, two slots converted: two conversions, no resync.
+    runes.ConvertRune(1, RUNE_DEATH, wire.Converted());
+    runes.ConvertRune(4, RUNE_DEATH, wire.Converted());
+    wire.Clear();
+    runes.SendAll(wire.Resynced(), wire.Converted());
+    REQUIRE(wire.events.size() == 2);
+    CHECK_STR(wire.events[0], "4f14:0103");
+    CHECK_STR(wire.events[1], "4f14:0403");
+
+    // A spent rune: the resync carries the base types, then the conversions follow.
+    runes.SetBaseRuneCooldown(4, RUNE_BASE_COOLDOWN);
+    runes.SetRuneCooldown(4, 5000);
+    wire.Clear();
+    runes.SendAll(wire.Resynced(), wire.Converted());
+    REQUIRE(wire.packets.size() == 3);
+    CHECK(wire.packets[0].GetOpcode() == SMSG_RESYNC_RUNES);
+    CHECK_HEX(wire.packets[0].contents(), wire.packets[0].size(), "06000000" "00ff" "00ff" "01ff" "01ff" "027f" "02ff");
+    CHECK_STR(wire.events[1], "4f14:0103");
+    CHECK_STR(wire.events[2], "4f14:0403");
 }
 
 TEST(RuneMgr_ResyncAndAddRunePowerBytes)
@@ -731,8 +769,8 @@ TEST(RuneMgr_ResyncAndAddRunePowerBytes)
     runes.ResyncRunes(wire.Resynced());
     REQUIRE(wire.packets.size() == 1);
     CHECK(wire.packets[0].GetOpcode() == SMSG_RESYNC_RUNES);
-    // uint32 MAX_RUNES, then (uint8 current type, uint8 cooldown fraction) per slot.
-    CHECK_HEX(wire.packets[0].contents(), wire.packets[0].size(), "06000000" "00bf" "00ff" "0100" "037f" "02ff" "02ff");
+    // uint32 MAX_RUNES, then (uint8 base type, uint8 cooldown fraction) per slot.
+    CHECK_HEX(wire.packets[0].contents(), wire.packets[0].size(), "06000000" "00bf" "00ff" "0100" "017f" "02ff" "02ff");
 
     // uint32 mask 1 << index.
     runes.AddRunePower(0, wire.PowerAdded());

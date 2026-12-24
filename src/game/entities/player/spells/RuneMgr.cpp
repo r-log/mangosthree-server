@@ -26,13 +26,13 @@
 #include "RuneMgr.h"
 #include "data/dbc/SharedDefines.h"
 
-// Every body below is the one this file held before decoupling D4k, statement for statement and
-// in the same order. What changed is where the owner comes in: the class through `classId`, the
-// regeneration auras' multiplier through `auraMod` and the melee haste rating through
-// `hasteRating` (the owner computes both with the old expressions, in the old order), the
-// convert aura's facts through `facts`; the owner's regeneration fields through `setRegen`, its
-// session through `send` and the convert aura's removal through `dropAura`, each called where the
-// old body made that write.
+#include <algorithm>
+#include <cmath>
+
+// The owner comes in through the arguments: the class through `classId`, the recharge speed
+// through `speed`, the convert aura's facts through `facts`; the owner's regeneration fields go
+// out through `setRegen`, its session through `send` and the convert aura's removal through
+// `dropAura`.
 
 static RuneType runeSlotTypes[MAX_RUNES] =
 {
@@ -44,67 +44,89 @@ static RuneType runeSlotTypes[MAX_RUNES] =
     /*5*/ RUNE_FROST
 };
 
-void RuneMgr::UpdateRuneRegen(RuneType rune, float auraMod, float hasteRating, RegenSink const& setRegen) const
+uint16 RuneMgr::GetRuneCooldown(uint8 index) const
 {
-    if (rune >= RUNE_DEATH)
+    return uint16(std::ceil(m_data.runes[index].Cooldown));
+}
+
+uint8 RuneMgr::Recharge(uint32 diff, float speed)
+{
+    uint8 ready = 0;
+    for (uint8 first = 0; first < MAX_RUNES; first += 2)
+    {
+        float time = float(diff) * speed;
+        while (time > 0.0f)
+        {
+            float const left = m_data.runes[first].Cooldown;
+            float const right = m_data.runes[first + 1].Cooldown;
+            if (left <= 0.0f && right <= 0.0f)
+            {
+                break;
+            }
+
+            // The one with less left goes first, the lower slot on a tie.
+            uint8 const slot = right > 0.0f && (left <= 0.0f || right < left) ? uint8(first + 1) : first;
+            float& cooldown = m_data.runes[slot].Cooldown;
+            float const used = std::min(time, cooldown);
+            cooldown -= used;
+            time -= used;
+
+            // Less than a thousandth of a millisecond is what the float steps leave over.
+            if (cooldown <= 0.001f)
+            {
+                cooldown = 0.0f;
+                m_data.SetRuneState(slot);
+                ready |= uint8(1 << slot);
+            }
+        }
+    }
+
+    return ready;
+}
+
+int32 RuneMgr::QueuedSlot(uint8 pair) const
+{
+    uint8 const first = pair * 2;
+    float const left = m_data.runes[first].Cooldown;
+    float const right = m_data.runes[first + 1].Cooldown;
+    if (left <= 0.0f || right <= 0.0f)
+    {
+        return -1;
+    }
+
+    return right < left ? first : first + 1;
+}
+
+void RuneMgr::SetSpeed(float speed, RegenSink const& setRegen)
+{
+    if (speed == m_speed)
     {
         return;
     }
 
-    RuneType actualRune = rune;
-    float cooldown = RUNE_BASE_COOLDOWN;
-    for (uint8 i = 0; i < MAX_RUNES; i += 2)
+    m_speed = speed;
+
+    // The client reads the field of a slot's current type, so a pair of two types runs at one speed.
+    for (uint32 i = 0; i < NUM_RUNE_TYPES; ++i)
     {
-        if (GetBaseRune(i) != rune)
-        {
-            continue;
-        }
-
-        uint32 cd = GetRuneCooldown(i);
-        uint32 secondRuneCd = GetRuneCooldown(i + 1);
-        if (!cd && !secondRuneCd)
-        {
-            actualRune = GetCurrentRune(i);
-        }
-        else if (secondRuneCd && (cd > secondRuneCd || !cd))
-        {
-            cooldown = GetBaseRuneCooldown(i + 1);
-            actualRune = GetCurrentRune(i + 1);
-        }
-        else
-        {
-            cooldown = GetBaseRuneCooldown(i);
-            actualRune = GetCurrentRune(i);
-        }
-
-        break;
+        setRegen(i, 0.1f * speed);
     }
-
-    float hastePct = (100.0f - hasteRating) / 100.0f;
-    if (hastePct < 0)
-    {
-        hastePct = 1.0f;
-    }
-
-    cooldown *= hastePct / auraMod;
-
-    float value = float(1 * IN_MILLISECONDS) / cooldown;
-    setRegen(uint8(actualRune), value);
 }
 
 uint8 RuneMgr::GetRuneCooldownFraction(uint8 index) const
 {
-    uint16 baseCd = GetBaseRuneCooldown(index);
-    if (!baseCd || !GetRuneCooldown(index))
+    uint16 const baseCd = GetBaseRuneCooldown(index);
+    float const left = m_data.runes[index].Cooldown;
+    if (!baseCd || left <= 0.0f)
     {
         return 255;
     }
-    else if (baseCd == GetRuneCooldown(index))
+    else if (left >= baseCd)
     {
         return 0;
     }
 
-    return uint8(float(baseCd - GetRuneCooldown(index)) / baseCd * 255);
+    return uint8((baseCd - left) / baseCd * 255);
 }
 
 void RuneMgr::RemoveRunesByAuraEffect(Aura const* aura, RuneConvertedSink const& converted)
@@ -182,10 +204,29 @@ void RuneMgr::ResyncRunes(RunesResyncedSink const& resynced) const
     RunesResyncedFact fact;
     for (uint32 i = 0; i < MAX_RUNES; ++i)
     {
-        fact.types[i] = uint8(GetCurrentRune(i));
+        fact.types[i] = uint8(GetBaseRune(i));
         fact.cooldownFractions[i] = uint8(GetRuneCooldownFraction(i));
     }
     resynced(fact);
+}
+
+void RuneMgr::SendAll(RunesResyncedSink const& resynced, RuneConvertedSink const& converted) const
+{
+    if (m_data.runeState != (1 << MAX_RUNES) - 1)
+    {
+        ResyncRunes(resynced);
+    }
+
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        if (GetCurrentRune(i) != GetBaseRune(i))
+        {
+            RuneConvertedFact fact;
+            fact.index = i;
+            fact.type = uint8(GetCurrentRune(i));
+            converted(fact);
+        }
+    }
 }
 
 void RuneMgr::AddRunePower(uint8 index, RunePowerAddedSink const& powerAdded) const
@@ -203,6 +244,7 @@ void RuneMgr::Init(uint8 classId, RegenSink const& setRegen)
     }
 
     m_data.runeState = 0;
+    m_speed = 1.0f;
 
     for (uint32 i = 0; i < MAX_RUNES; ++i)
     {

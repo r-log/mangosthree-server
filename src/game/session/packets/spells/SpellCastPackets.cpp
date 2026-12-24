@@ -339,7 +339,7 @@ void BuildSpellGoPacket(WorldPacket& packet, Spell const& spell, uint32 castFlag
             packet << uint8(casterPlayer->GetRuneMgr().GetRunesState());
             for (uint8 i = 0; i < MAX_RUNES; ++i)
             {
-                packet << uint8(255 - ((casterPlayer->GetRuneMgr().GetRuneCooldown(i) / REGEN_TIME_FULL) * 51));
+                packet << uint8(casterPlayer->GetRuneMgr().GetRuneCooldownFraction(i));
             }
         }
         else

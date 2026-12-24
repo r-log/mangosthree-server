@@ -251,6 +251,9 @@ state_row(rune
 state_allow(rune src/game/session/packets/entities/RunePackets.cpp
     WHY "the session's builders of the owner's three facts: a rune converted, the runes resynchronised and rune power added"
     NAMES SMSG_CONVERT_RUNE SMSG_RESYNC_RUNES SMSG_ADD_RUNE_POWER)
+state_allow(rune src/game/Harness/scenarios/deathknight/frost/ScenariosDeathKnightRuneRecharge.cpp
+    WHY "harness scenario that counts what a knight's client is sent on entering a world; builds nothing"
+    NAMES SMSG_CONVERT_RUNE SMSG_RESYNC_RUNES)
 state_allow(rune src/tests/game/entities/player/spells/RuneMgrTest.cpp
     WHY "unit test that builds the reported facts with the session's builders and checks each opcode and its bytes"
     NAMES SMSG_CONVERT_RUNE SMSG_RESYNC_RUNES SMSG_ADD_RUNE_POWER)

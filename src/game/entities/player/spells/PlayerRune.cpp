@@ -29,9 +29,9 @@
  *
  * RuneMgr holds the six runes and the rules over them and never sees the character. The
  * wrappers here are the part of the old RuneMgr bodies that read or wrote the character: the
- * regeneration auras and the haste rating, the facts about a slot's convert aura, the class, the
+ * recharge speed (haste), the facts about a slot's convert aura, the class, the
  * regeneration fields, the T11 Death Eater cast and the removal of a convert aura. Each input is
- * computed with the old expression, in the old order, just before the one call into the manager;
+ * computed just before the call into the manager;
  * each write is a callback the manager calls where the old body wrote. The forwarders with no
  * such input stay inline in Player.h, and the rune facts go to the callbacks the session installed
  * on the character (ClientCallbacks::runeConverted, runesResynced and runePowerAdded).
@@ -42,6 +42,8 @@
 #include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
+
+#include <algorithm>
 
 namespace
 {
@@ -65,39 +67,21 @@ namespace
     }
 }
 
-void Player::UpdateRuneRegen(RuneType rune)
+float Player::RuneSpeed() const
 {
-    float auraMod = 1.0f;
-    UnitAuras::AuraList const& regenAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
-    for (UnitAuras::AuraList::const_iterator i = regenAuras.begin(); i != regenAuras.end(); ++i)
-        if ((*i)->GetMiscValue() == POWER_RUNE && (*i)->GetSpellEffect()->EffectMiscValue_1 == rune)
-        {
-            auraMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
-        }
-
-    // Unholy Presence
-    if (Aura* aura = Auras().GetAura(48265, EFFECT_INDEX_0))
-    {
-        auraMod *= (100.0f + aura->GetModifier()->m_amount) / 100.0f;
-    }
-
-    // Runic Corruption
-    if (Aura* aura = Auras().GetAura(51460, EFFECT_INDEX_0))
-    {
-        auraMod *= (100.0f + aura->GetModifier()->m_amount) / 100.0f;
-    }
-
-    float hasteRating = GetRatingBonusValue(CR_HASTE_MELEE);
-
-    m_runeMgr->UpdateRuneRegen(rune, auraMod, hasteRating, RegenFields(this));
+    // Attack-speed-only auras (319, 342) speed the swing timer and not the runes, so they are not read here.
+    float speed = 1.0f + GetRatingBonusValue(CR_HASTE_MELEE) / 100.0f;
+    speed *= Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_HASTE);
+    speed *= Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_RANGED_HASTE);
+    speed *= Auras().GetTotalAuraMultiplier(SPELL_AURA_HASTE_ALL);
+    return std::max(speed, 0.1f);
 }
 
-void Player::UpdateRuneRegen()
+void Player::UpdateRunes(uint32 diff)
 {
-    for (uint8 i = 0; i < NUM_RUNE_TYPES; ++i)
-    {
-        UpdateRuneRegen(RuneType(i));
-    }
+    float const speed = RuneSpeed();
+    m_runeMgr->SetSpeed(speed, RegenFields(this));
+    m_runeMgr->Recharge(diff, speed);
 }
 
 void Player::AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura)

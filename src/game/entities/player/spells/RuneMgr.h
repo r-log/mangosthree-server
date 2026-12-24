@@ -72,7 +72,7 @@ struct RuneInfo
     uint8  BaseRune;
     uint8  CurrentRune;
     uint16 BaseCooldown;
-    uint16 Cooldown;                                        // msec
+    float  Cooldown;                                        // ms of a 10 s recharge left
     Aura const* ConvertAura;
 };
 
@@ -106,8 +106,8 @@ struct Runes
  * and asks for it only for a death knight (its callers check the class first).
  *
  * The object carries no owner. What it used to read from the owner is handed in at the call --
- * the class at Init(), the regeneration auras' multiplier and the melee haste rating at
- * UpdateRuneRegen(), the facts about a slot's convert aura at RestoreBaseRune() -- and what it
+ * the class at Init(), the recharge speed at SetSpeed() and Recharge(), the facts about a slot's convert aura at
+ * RestoreBaseRune() -- and what it
  * used to write to the owner goes out through a callback called at the exact point the old body
  * wrote it: the rune facts (a RuneConvertedSink, a RunesResyncedSink and a RunePowerAddedSink,
  * which the session builds into the client's packets), the regeneration fields (a RegenSink) and
@@ -118,10 +118,9 @@ struct Runes
  * object stores it, compares it and hands it back, and never dereferences it (Aura is only
  * forward-declared here, and CheckHeaderReach keeps SpellAuras.h out of reach of both files).
  *
- * What stays with the owner, and why: the regeneration auras' multiplier, the haste rating and
- * the convert aura's facts (they read the owner's auras and ratings), the loop that updates all
- * four regeneration rates (each needs its own multiplier), and AddRuneByAuraEffect (the
- * Death Eater cast of the T11 bonus, then two calls here).
+ * What stays with the owner, and why: the recharge speed and the convert aura's facts (they read
+ * the owner's auras and ratings), and AddRuneByAuraEffect (the Death Eater cast of the T11 bonus,
+ * then two calls here).
  *
  * KEPT SEMANTICS, stated rather than fixed (backlog): the constructor leaves the state
  * uninitialised, as it always did -- Init() fills it for a death knight only, and it never
@@ -155,13 +154,20 @@ class RuneMgr
         uint8 GetRunesState() const { return m_data.runeState; }
         RuneType GetBaseRune(uint8 index) const { return RuneType(m_data.runes[index].BaseRune); }
         RuneType GetCurrentRune(uint8 index) const { return RuneType(m_data.runes[index].CurrentRune); }
-        uint16 GetRuneCooldown(uint8 index) const { return m_data.runes[index].Cooldown; }
+        /// Rounded up, so that a rune is never read as ready before it is.
+        uint16 GetRuneCooldown(uint8 index) const;
         uint16 GetBaseRuneCooldown(uint8 index) const { return m_data.runes[index].BaseCooldown; }
         Aura const* GetRuneConvertAura(uint8 index) const { return m_data.runes[index].ConvertAura; }
         uint8 GetRuneCooldownFraction(uint8 index) const;
-        /// `auraMod` is the product of the regeneration auras' multipliers, `hasteRating` the
-        /// melee haste rating bonus in percent; both are the owner's, read by the owner.
-        void UpdateRuneRegen(RuneType rune, float auraMod, float hasteRating, RegenSink const& setRegen) const;
+        /// Every pair recharges for `diff` ms at `speed` (1 without haste): one rune of a pair at a time, the one with
+        /// less left first (the lower slot on a tie), and what is left of the time goes into the other. The mask of the
+        /// runes that became ready.
+        uint8 Recharge(uint32 diff, float speed);
+        /// The slot of the pair `pair` (0 blood, 1 unholy, 2 frost) that waits behind the other: both spent, and it is
+        /// not the one recharging; -1 for none.
+        int32 QueuedSlot(uint8 pair) const;
+        /// Writes `0.1 * speed` for all four rune types when `speed` differs from the last one written.
+        void SetSpeed(float speed, RegenSink const& setRegen);
         bool IsBaseRuneSlotsOnCooldown(RuneType runeType) const;
         void ClearLastUsedRuneMask() { m_data.lastUsedRuneMask = 0; }
         bool IsLastUsedRune(uint8 index) const { return (m_data.lastUsedRuneMask & (1 << index)) != 0; }
@@ -175,13 +181,18 @@ class RuneMgr
         void RestoreBaseRune(uint8 index, ConvertAuraFacts const& facts, RuneConvertedSink const& converted, AuraDrop const& dropAura);
         void ConvertRune(uint8 index, RuneType newType, RuneConvertedSink const& converted);
         bool ActivateRunes(RuneType type, uint32 count);
+        /// Each slot's BASE type and the share of its recharge that has passed.
         void ResyncRunes(RunesResyncedSink const& resynced) const;
+        /// What the client must hear after it entered a world, where it starts from six ready base runes: a resync with
+        /// the base types when a rune is not ready, then one conversion for each slot whose type is not its base.
+        void SendAll(RunesResyncedSink const& resynced, RuneConvertedSink const& converted) const;
         void AddRunePower(uint8 index, RunePowerAddedSink const& powerAdded) const;
         /// `classId` is the owner's class; anything but a death knight leaves the state untouched.
         void Init(uint8 classId, RegenSink const& setRegen);
 
     private:
         Runes m_data;
+        float m_speed = 1.0f;                                   // the last speed written to the client
 };
 
 #endif

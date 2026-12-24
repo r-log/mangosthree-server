@@ -1066,6 +1066,11 @@ void Player::Update(uint32 update_diff, uint32 p_time)
         {
             RegenerateAll();
         }
+
+        if (getClass() == CLASS_DEATH_KNIGHT)
+        {
+            UpdateRunes(update_diff);
+        }
     }
 
 
@@ -4292,16 +4297,19 @@ void Player::SendInitialPacketsAfterAddToMap()
         }
     }
 
-    // After the aura re-application above, not before it: fear, transform, safe fall's
-    // special case and the mounted flight-speed extras above are outside the kernel's
-    // state and still need their own resend, but water walk/feather fall/hover/fly are
-    // inside it, so the epoch's snapshot below already carries whatever the loop just
-    // changed instead of a second, superseding entry for the same flag.
+    // After the aura re-application above, not before it: fear, transform, safe fall and the mounted flight speeds
+    // still need their own resend, but water walk, feather fall, hover and fly are kernel state, so the epoch's
+    // snapshot below already carries what the loop just changed.
     StartMovementEpoch();
 
     Auras().SendVisibleAurasTo(*this);
     SendEnchantmentDurations();                             // must be after add to map
     SendItemDurations();                                    // must be after add to map
+
+    if (getClass() == CLASS_DEATH_KNIGHT)                   // the client enters a world with six ready base runes
+    {
+        m_runeMgr->SendAll(m_clientSinks->runesResynced, m_clientSinks->runeConverted);
+    }
 }
 
 /**

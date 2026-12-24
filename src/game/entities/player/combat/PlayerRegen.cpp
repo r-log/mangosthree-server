@@ -41,7 +41,6 @@
 #include "entities/creature/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "combat/Rage.h"
-#include "entities/player/spells/RuneMgr.h"
 
 #include <cmath>
 
@@ -95,11 +94,6 @@ void Player::RegenerateAll(uint32 diff)
     Regenerate(POWER_ENERGY, diff);
 
     Regenerate(POWER_MANA, diff);
-
-    if (getClass() == CLASS_DEATH_KNIGHT)
-    {
-        Regenerate(POWER_RUNE, diff);
-    }
 
     if (getClass() == CLASS_HUNTER)
     {
@@ -206,33 +200,6 @@ void Player::Regenerate(Powers power, uint32 diff)
         {
             float RunicPowerDecreaseRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RUNICPOWER_LOSS);
             addvalue = 30 * RunicPowerDecreaseRate;         // 3 RunicPower by tick
-            break;
-        }
-        case POWER_RUNE:
-        {
-            if (getClass() != CLASS_DEATH_KNIGHT)
-            {
-                break;
-            }
-
-            for (uint8 rune = 0; rune < MAX_RUNES; rune += 2)
-            {
-                uint32 cd_diff = diff;
-                uint8 runeToRegen = rune;
-                uint32 cd = m_runeMgr->GetRuneCooldown(rune);
-                uint32 secondRuneCd = m_runeMgr->GetRuneCooldown(rune + 1);
-                // Regenerate second rune of the same type only after first rune is off the cooldown
-                if (secondRuneCd && (cd > secondRuneCd || !cd))
-                {
-                    ++runeToRegen;
-                    cd = secondRuneCd;
-                }
-
-                if (cd)
-                {
-                    m_runeMgr->SetRuneCooldown(runeToRegen, (cd < cd_diff) ? 0 : cd - cd_diff);
-                }
-            }
             break;
         }
         case POWER_HEALTH:

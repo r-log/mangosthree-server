@@ -2619,8 +2619,10 @@ class Player : public Unit
         // Decoupling D4i: the rune getters and setters are called on the manager directly.
         RuneMgr& GetRuneMgr() { return *m_runeMgr; }
         RuneMgr const& GetRuneMgr() const { return *m_runeMgr; }
-        void UpdateRuneRegen(RuneType rune);
-        void UpdateRuneRegen();
+        /// His true haste: rating, then the auras 138, 192 and 193, as the attack-time handlers multiply them.
+        float RuneSpeed() const;
+        /// One update of his runes: the speed, the client's rate fields, the recharge.
+        void UpdateRunes(uint32 diff);
         void AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura);
         void RemoveRunesByAuraEffect(Aura const* aura);
         void RestoreBaseRune(uint8 index);
