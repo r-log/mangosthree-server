@@ -26,7 +26,6 @@
 #include "spells/classes/deathknight/unholy/AntiMagicShell.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
-#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/Register.h"
@@ -36,13 +35,13 @@
 
 namespace
 {
-    /// The absorb aura is made with the pool as its amount: effect 1's percent of the knight's maximum health.
+    /// Effect 1 is made holding the pool, its client value's percent of the knight's maximum health. Effect 0 keeps its
+    /// own amount, the share of a blow the shell takes. The client is sent both.
     SpellHandlerOutcome<void> AntiMagicShellPool(AuraAmountContext& ctx)
     {
-        if (ctx.effIndex == EFFECT_INDEX_0)
+        if (ctx.effIndex == EFFECT_INDEX_1)
         {
-            int32 const percent = ctx.target.Combat().CalculateSpellDamage(&ctx.target, &ctx.spell, EFFECT_INDEX_1);
-            ctx.amount = int32(uint64_t(ctx.target.GetMaxHealth()) * std::max(percent, 0) / 100);
+            ctx.amount = int32(uint64_t(ctx.target.GetMaxHealth()) * std::max(ctx.amount, 0) / 100);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -59,24 +58,34 @@ namespace
         return false;
     }
 
-    /// The share is effect 0's value on the knight, so that Magic Suppression counts. The generic step then takes it
-    /// from the blow and from the pool, and removes the shell once the pool is empty.
+    /// The share is effect 0's amount (Magic Suppression already in it), the pool effect 1's. The row does the whole
+    /// step: it lowers the blow and the pool, and breaks the shell when the pool is empty. The engine's own step would
+    /// spend effect 0's amount, so it answers Return().
     SpellHandlerOutcome<void> AntiMagicShellAbsorbs(AbsorbContext& ctx)
     {
-        int32 const percent = ctx.target.Combat().CalculateSpellDamage(&ctx.target, &ctx.spell, EFFECT_INDEX_0);
-        ctx.absorb = DeathKnight::AntiMagicShellTakes(ctx.remaining, ctx.absorb, percent);
+        int32 const pool = ctx.aura.Amount(EFFECT_INDEX_1);
+        int32 const takes = DeathKnight::AntiMagicShellTakes(ctx.remaining, pool, ctx.aura.Amount(EFFECT_INDEX_0));
+        ctx.remaining -= takes;
 
         // two tenths of runic power for every ten points taken, only with Magic Suppression
-        int32 const power = int32(int64_t(ctx.absorb) * 2 / 10);
+        int32 const power = int32(int64_t(takes) * 2 / 10);
         if (power > 0 && HasMagicSuppression(ctx.target))
         {
             int32 const basePoints[MAX_EFFECT_INDEX] = { power, 0, 0 };
             ctx.CastTriggered(DeathKnight::ANTI_MAGIC_SHELL_POWER, basePoints);
         }
-        return SpellHandlerOutcome<void>::Continue();
+
+        if (pool > takes)
+        {
+            ctx.aura.SetAmount(EFFECT_INDEX_1, pool - takes);
+        }
+        else
+        {
+            ctx.aura.Remove(AURA_REMOVE_BY_SHIELD_BREAK);   // nothing of the holder is touched after this
+        }
+        return SpellHandlerOutcome<void>::Return();
     }
 }
-
 uint32 DeathKnight::RegisterAntiMagicShell(SpellHandlerRegistry& registry)
 {
     uint32 rows = 0;

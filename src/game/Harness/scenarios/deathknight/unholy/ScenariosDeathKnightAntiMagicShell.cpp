@@ -42,14 +42,17 @@ namespace Harness
          * S2274 `deathknight-anti-magic-shell`: a level 85 human death knight with his maximum health set to 100000 and
          * a Camel three yards ahead, whose shadow damage is put through the absorbs by call
          * (UnitCombat::CalculateDamageAbsorbAndResist). One step (at 0.3 s):
-         *  1. the shell 48707 cast on him, then blows of 20000, 80000 and 10000, and whether the shell still stands;
+         *  1. the shell 48707 cast on him, a blow of 20000 and the amounts its two effects hold then, blows of 80000 and
+         *     10000, and whether the shell still stands;
          *  2. the shell cast anew, his runic power at 0, a blow of 2000 and the runic power it gave;
          *  3. Magic Suppression 49611 put on him, the shell cast anew, his runic power at 0, the same blow, the runic
          *     power and what the blow left.
          *
-         * `took=<a>/<b>/<c>,held=<yes|no>,power=<tenths>,talent=<tenths>,suppress=<left of the last blow>`. OK at
-         * `took=5000/45000/10000,held=no,power=0,talent=400,suppress=0`: 75 percent of each blow up to a pool of half
-         * the maximum, runic power only with the talent, and with it the whole blow taken.
+         * `took=<a>/<b>/<c>,shown=<effect 0>/<effect 1>,held=<yes|no>,power=<tenths>,talent=<tenths>,
+         * suppress=<left of the last blow>`. OK at
+         * `took=5000/45000/10000,shown=75/35000,held=no,power=0,talent=400,suppress=0`: 75 percent of each blow up to a
+         * pool of half the maximum, the share and the pool left shown apart, runic power only with the talent, and with
+         * it the whole blow taken.
          */
         class DeathKnightAntiMagicShell : public DeathKnightProofScenario
         {
@@ -89,6 +92,8 @@ namespace Harness
 
                 PutShell(*p);
                 m_first = Blow(*p, *camel, 20000);
+                m_share = AmountOf(*p, kShell, EFFECT_INDEX_0);
+                m_pool = AmountOf(*p, kShell, EFFECT_INDEX_1);
                 m_second = Blow(*p, *camel, 80000);
                 m_third = Blow(*p, *camel, 10000);
                 m_held = p->Auras().HasAura(kShell);
@@ -108,7 +113,8 @@ namespace Harness
                 p->Auras().RemoveAurasDueToSpell(kShell);
 
                 m_rec.Note("maximum health " + U(m_health) + ", blows taken " + U(m_first) + "/" + U(m_second) + "/" +
-                           U(m_third) + ", shell held " + Word(m_held) + ", plain blow left " + U(m_plainTaken) +
+                           U(m_third) + ", amounts after the first " + std::to_string(m_share) + "/" +
+                           std::to_string(m_pool) + ", shell held " + Word(m_held) + ", plain blow left " + U(m_plainTaken) +
                            " for " + U(m_power) + " tenths, with the talent " + Word(m_talentHeld) + " left " +
                            U(m_suppressed) + " for " + U(m_talentPower) + " tenths");
             }
@@ -121,11 +127,12 @@ namespace Harness
                     return "BUG(the step did not run or the stage did not hold)";
                 }
                 std::string const value = "took=" + std::to_string(m_first) + "/" + std::to_string(m_second) + "/" +
-                                          std::to_string(m_third) + ",held=" + Word(m_held) + ",power=" +
+                                          std::to_string(m_third) + ",shown=" + std::to_string(m_share) + "/" +
+                                          std::to_string(m_pool) + ",held=" + Word(m_held) + ",power=" +
                                           std::to_string(m_power) + ",talent=" + std::to_string(m_talentPower) +
                                           ",suppress=" + std::to_string(m_suppressed);
-                bool const ok = m_first == 5000 && m_second == 45000 && m_third == 10000 && !m_held && m_power == 0 &&
-                                m_talentPower == 400 && m_suppressed == 0;
+                bool const ok = m_first == 5000 && m_second == 45000 && m_third == 10000 && m_share == 75 &&
+                                m_pool == 35000 && !m_held && m_power == 0 && m_talentPower == 400 && m_suppressed == 0;
                 std::string const detail = "75 percent of a blow up to half the maximum health, then the shell ends; "
                                            "runic power only with Magic Suppression";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -162,6 +169,8 @@ namespace Harness
             uint32 m_suppressed = 0;
             uint32 m_power = 0;
             uint32 m_talentPower = 0;
+            int32 m_share = 0;
+            int32 m_pool = 0;
             bool m_held = false;
             bool m_talentHeld = false;
         };

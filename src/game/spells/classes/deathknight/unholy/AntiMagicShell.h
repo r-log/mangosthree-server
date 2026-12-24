@@ -33,8 +33,9 @@
  * @brief Anti-Magic Shell (48707): the ids and leaves of AntiMagicShell.cpp.
  *
  * The shell takes its percent (effect 0: 75, raised by Magic Suppression) of each magic blow until it has taken its
- * other percent (effect 1: 50) of the knight's maximum health, then it ends. The absorb aura's amount is that pool.
- * A knight with Magic Suppression gains runic power for what the shell takes.
+ * other percent (effect 1: 50) of the knight's maximum health, then it ends. Effect 0's amount stays that share and
+ * effect 1's amount is the pool that is left, as the client is shown them. A knight with Magic Suppression gains runic
+ * power for what the shell takes.
  */
 
 namespace DeathKnight
