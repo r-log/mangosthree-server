@@ -23,8 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/holy/IlluminatedHealing.cpp: the two rows it registers (the on-proc row of the
-/// mastery 76669 and the after-hit row of Holy Radiance's pulse 86452), in the game's table and the golden too; the
+/// Tests of spells/classes/paladin/holy/IlluminatedHealing.cpp: the three rows it registers (the on-proc and the
+/// check-proc row of the mastery 76669 and the after-hit row of Holy Radiance's pulse 86452), in the game's table and
+/// the golden too; the five talent heals its check-proc row refuses and no other; the
 /// shield a heal leaves (the mastery percent of the whole heal, rounded to the nearest point, with the retail 4.3.4
 /// sniff's numbers); what the shield holds after a heal (the sum of the left and the added, at most a third of the
 /// paladin's maximum health); and the refusals of both rows before they read a mastery or cast. The shields of two
@@ -38,6 +39,7 @@
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
@@ -80,15 +82,20 @@ namespace
     }
 }
 
-TEST(PaladinIlluminatedHealing_TheFileHoldsItsTwoRowsInTheGameAndTheGolden)
+TEST(PaladinIlluminatedHealing_TheFileHoldsItsThreeRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterIlluminatedHealing(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Paladin::RegisterIlluminatedHealing(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     CHECK(registry.Find<OnProcHook>(kIlluminatedHealing) != NULL);
+    CHECK(registry.Find<CheckProcHook>(kIlluminatedHealing) != NULL);
+    CHECK(SpellHandlerRegistry::Game().Find<CheckProcHook>(kIlluminatedHealing) ==
+          registry.Find<CheckProcHook>(kIlluminatedHealing));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), kIlluminatedHealing)));
     CHECK(registry.Find<AfterHitHook>(kHolyRadiancePulse) != NULL);
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -203,4 +210,43 @@ TEST(PaladinIlluminatedHealing_TheAfterHitRowChangesNothingForADamageHitForAHeal
         CHECK(registry.Dispatch<AfterHitHook>(kHolyRadiancePulse, noPoints).IsContinue());
     }
     CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+}
+
+TEST(PaladinIlluminatedHealing_TheCheckRowRefusesTheFiveTalentHealsAndLeavesTheRestToTheEngine)
+{
+    for (uint32 heal : { 87188u, 87189u, 94286u, 94288u, 94289u })
+    {
+        CHECK(Paladin::IsTalentSelfHeal(heal));
+    }
+    for (uint32 heal : { 19750u, 635u, 82326u, 25914u, 85673u, 633u, 82327u, 85222u, 53652u, 86452u, 0u })
+    {
+        CHECK(!Paladin::IsTalentSelfHeal(heal));
+    }
+
+    SpellHandlerRegistry registry;
+    Paladin::RegisterIlluminatedHealing(registry);
+    BareCreature paladin;
+    paladin.Be(50249, 2);
+    SpellRowStorage masteryStorage;
+    SpellRowStorage healStorage;
+    HolderStorage holderStorage;
+    SpellEntry const& mastery = SpellRow(masteryStorage, kIlluminatedHealing);
+
+    // The five heals are refused (the row answers false); every other heal, on himself too, goes on (the row continues)
+    for (uint32 healId : { 87188u, 94289u, 19750u })
+    {
+        SpellEntry const& heal = SpellRow(healStorage, healId);
+        CheckProcContext ctx(paladin, &paladin, mastery, AuraHandle(EmptyHolder(holderStorage)), &heal,
+                             PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL, PROC_EX_NORMAL_HIT, 0);
+        SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(kIlluminatedHealing, ctx);
+        if (Paladin::IsTalentSelfHeal(healId))
+        {
+            CHECK(outcome.IsReturn());
+            CHECK(!outcome.GetValue());
+        }
+        else
+        {
+            CHECK(!outcome.IsReturn());
+        }
+    }
 }

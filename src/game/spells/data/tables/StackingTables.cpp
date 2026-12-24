@@ -704,9 +704,6 @@ namespace
         { 79102, SPELL_BLESSING },  // Blessing of Might
         { 79233, SPELL_BLESSING },  // 1% Threat Aura
         { 93744, SPELL_BLESSING },  // Blessing of Might
-        { 94286, SPELL_SEAL },      // Protector of the Innocent
-        { 94288, SPELL_SEAL },      // Protector of the Innocent
-        { 94289, SPELL_SEAL },      // Protector of the Innocent
     };
 
     static_assert(SortedBySpellId(PALADIN_SPELL_SPECIFICS),

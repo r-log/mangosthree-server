@@ -130,9 +130,6 @@ namespace
         { 38008, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
         { 41459, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
         { 82368, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious (Impending Victory's)
-        { 94286, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
-        { 94288, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
-        { 94289, AURA_STATE_JUDGEMENT },            // Protector of the Innocent
     };
 
     static_assert(SortedBySpellId(HOLDER_AURA_STATES), "holder aura state rows are sorted by spell id, each once");

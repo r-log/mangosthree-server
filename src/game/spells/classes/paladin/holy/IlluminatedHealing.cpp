@@ -30,6 +30,7 @@
 #include "entities/unit/Unit.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
@@ -51,6 +52,10 @@ namespace
 
     /// Holy Radiance's pulse: the heal the aura of 82327 casts each second, which starts no proc of its own.
     uint32 const HOLY_RADIANCE_PULSE = 86452;
+
+    /// The five heals the paladin's talents cast on him, which leave no absorb: Protector of the Innocent's three
+    /// (94286, 94288, 94289) and Enlightened Judgements' two (87188, 87189).
+    uint32 const TALENT_SELF_HEALS[] = { 87188, 87189, 94286, 94288, 94289 };
 
     /// The share of a third of the paladin's maximum health a shield may hold: its divisor.
     uint32 const SHIELD_CAP_DIVISOR = 3;
@@ -141,6 +146,17 @@ namespace
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 
+    /// 76669, the check: the five heals of the paladin's talents leave no absorb (retail 4.3.4 sniff). The events of every
+    /// other heal go on to the engine's own rules.
+    SpellHandlerOutcome<bool> IlluminatedHealingCheckProc(CheckProcContext& ctx)
+    {
+        if (ctx.procSpell && Paladin::IsTalentSelfHeal(ctx.procSpell->ID))
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        return SpellHandlerOutcome<bool>::Continue();
+    }
+
     /// 86452, each heal: the pulses start no proc, so the same shield is made here, for the whole heal (what it
     /// healed and what the target's heal absorb took) of a caster that holds the mastery.
     SpellHandlerOutcome<void> HolyRadiancePulseAfterHit(AfterHitContext& ctx)
@@ -168,8 +184,21 @@ namespace
 uint32 Paladin::RegisterIlluminatedHealing(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<OnProcHook>(registry, ILLUMINATED_HEALING, &IlluminatedHealingProc) ? 1 : 0;
+    rows += RegisterScript<CheckProcHook>(registry, ILLUMINATED_HEALING, &IlluminatedHealingCheckProc) ? 1 : 0;
     rows += RegisterScript<AfterHitHook>(registry, HOLY_RADIANCE_PULSE, &HolyRadiancePulseAfterHit) ? 1 : 0;
     return rows;
+}
+
+bool Paladin::IsTalentSelfHeal(uint32 spellId)
+{
+    for (uint32 heal : TALENT_SELF_HEALS)
+    {
+        if (heal == spellId)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 int32 Paladin::IlluminatedShield(float masteryPercent, uint32 wholeHeal)

@@ -41,13 +41,23 @@
  * never holds more than a third of the paladin's maximum health. Another paladin's shield on the same unit stands
  * beside his (StandsPerCaster). The pulses of Holy Radiance start no proc of their own, so the after-hit row stands in
  * for the proc on them.
+ *
+ * The mastery shields every direct heal of the paladin's, on himself too, except the five heals his talents cast on him
+ * (Protector of the Innocent's 94286, 94288 and 94289, Enlightened Judgements' 87188 and 87189; retail 4.3.4 sniff: none
+ * of 30 left an absorb). The client's data gives the mastery's aura the bit that lets it proc from the casts an aura
+ * triggers (AttributesEx3 0x04000000), and ProcTables.cpp lets the five heals start such procs, so a check-proc row on
+ * 76669 refuses them.
  */
 
 namespace Paladin
 {
-    /// Registers the on-proc row of Illuminated Healing (76669) and the after-hit row of Holy Radiance's pulse (86452)
-    /// on `registry`; answers 2, the rows registered.
+    /// Registers the on-proc and check-proc rows of Illuminated Healing (76669) and the after-hit row of Holy Radiance's
+    /// pulse (86452) on `registry`; answers 3, the rows registered.
     uint32 RegisterIlluminatedHealing(SpellHandlerRegistry& registry);
+
+    /// Whether `spellId` is one of the five heals the paladin's talents cast on himself: Protector of the Innocent's
+    /// (94286, 94288, 94289) and Enlightened Judgements' (87188, 87189). The mastery's check-proc row refuses them.
+    bool IsTalentSelfHeal(uint32 spellId);
 
     /// The absorb a heal leaves: `masteryPercent` percent of `wholeHeal`, rounded to the nearest point. 0 when either
     /// is 0 or less.

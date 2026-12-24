@@ -1193,10 +1193,15 @@ TEST(SpellTables_TheShamansStackingPairsReachTheStackingRuleAndTheShieldsStayOne
 TEST(SpellTables_ThePaladinsSealsBlessingsHandsJudgementsAndAurasAreClassifiedById)
 {
     // The four seals of a player (Righteousness, Justice, Insight, Truth, Justice by id) and the creatures' (Seal of
-    // Command, Mark of Light, the two Seals of Blood, the three Protector of the Innocent heals) are seals.
-    for (uint32 spellId : { 20154u, 20164u, 20165u, 31801u, 33127u, 37555u, 38008u, 41459u, 94286u, 94288u, 94289u })
+    // Command, Mark of Light, the two Seals of Blood) are seals. Protector of the Innocent's three heals (94286,
+    // 94288, 94289) are instant heals, no seal.
+    for (uint32 spellId : { 20154u, 20164u, 20165u, 31801u, 33127u, 37555u, 38008u, 41459u })
     {
         CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_SEAL));
+    }
+    for (uint32 spellId : { 94286u, 94288u, 94289u })
+    {
+        CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_NORMAL));
     }
     // A blessing is a blessing whichever caster's: Might (19740, 79101), Kings (20217, 79062, 79063), the greater ones,
     // Salvation and Light; a hand is a hand (Protection 1022, Salvation 1038, Freedom 1044, Sacrifice 6940)
@@ -1229,7 +1234,7 @@ TEST(SpellTables_ThePaladinsSealsBlessingsHandsJudgementsAndAurasAreClassifiedBy
         CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_NORMAL));
     }
 
-    // The table holds 57 rows: 11 seals, 27 blessings, 8 hands, 6 judgements and 5 auras
+    // The table holds 54 rows: 8 seals, 27 blessings, 8 hands, 6 judgements and 5 auras
     uint32 counts[5] = { 0, 0, 0, 0, 0 };
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -1243,7 +1248,7 @@ TEST(SpellTables_ThePaladinsSealsBlessingsHandsJudgementsAndAurasAreClassifiedBy
             default:                break;
         }
     }
-    CHECK_EQ(counts[0], uint32(11));
+    CHECK_EQ(counts[0], uint32(8));
     CHECK_EQ(counts[1], uint32(27));
     CHECK_EQ(counts[2], uint32(8));
     CHECK_EQ(counts[3], uint32(6));

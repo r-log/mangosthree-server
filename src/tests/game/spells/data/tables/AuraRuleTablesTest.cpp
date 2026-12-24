@@ -118,7 +118,7 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
     }
     CHECK_EQ(int(Spells::NoAuraState), 0);
 
-    // The table holds exactly its fourteen rows (Immolate, the two Victorious holders and the eleven seals).
+    // The table holds exactly its eleven rows (Immolate, the two Victorious holders and the eight seals).
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -127,7 +127,7 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(14));
+    CHECK_EQ(rows, uint32(11));
 }
 
 TEST(SpellTables_BothVictoriousHoldersSetVictoryRushsState)
@@ -260,7 +260,7 @@ TEST(SpellTables_EverySealAndNoOtherSpellSetsJudgementsStateOfItsHolder)
         CHECK((Spells::HolderAuraState(spellId) == AURA_STATE_JUDGEMENT) == seal);
         seals += seal ? 1 : 0;
     }
-    CHECK_EQ(seals, uint32(11));
+    CHECK_EQ(seals, uint32(8));
     CHECK_EQ(int(AURA_STATE_JUDGEMENT), 5);
 
     // Seal of Justice is one of them, as the other three are

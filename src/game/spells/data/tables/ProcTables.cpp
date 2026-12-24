@@ -50,6 +50,11 @@ namespace
         76858,  // Opportunity Strike, Strikes of Opportunity's strike, a melee attack of his own; the retail 4.3.4
                 // sniff shows Sudden Death after it
         83154,  // Piercing Chill's chill, cast by the talent's aura at the target of a Frostbolt crit
+        87188,  // Enlightened Judgements' heal, first rank, cast by the talent's aura for the paladin
+        87189,  // Enlightened Judgements' heal, second rank, cast by the talent's aura for the paladin
+        94286,  // Protector of the Innocent's heal, first rank, cast by the talent's aura for the paladin
+        94288,  // Protector of the Innocent's heal, second rank, cast by the talent's aura for the paladin
+        94289,  // Protector of the Innocent's heal, third rank, cast by the talent's aura for the paladin
     };
 
     /// The spells of PROC_STARTING_TRIGGERED_CASTS that start only the procs of auras that can proc from procs.
@@ -59,6 +64,11 @@ namespace
         12485,  // Ice Shards' Chilled, second rank
         34913,  // Molten Armor's hit
         83154,  // Piercing Chill's chill
+        87188,  // Enlightened Judgements' heal, first rank
+        87189,  // Enlightened Judgements' heal, second rank
+        94286,  // Protector of the Innocent's heal, first rank
+        94288,  // Protector of the Innocent's heal, second rank
+        94289,  // Protector of the Innocent's heal, third rank
     };
 
     constexpr SpellAnswer ARCANE_POTENCY[] =

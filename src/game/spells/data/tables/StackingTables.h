@@ -107,8 +107,8 @@ namespace Spells
     SpellSpecific ShamanSpellSpecific(uint32 spellId);
 
     /// What GetSpellSpecific answers for a spell of the paladin's family: SPELL_SEAL for the seals (Righteousness,
-    /// Justice, Insight and Truth, and the creatures' Seal of Command, Mark of Light, Seals of Blood and the Protector
-    /// of the Innocent heals), SPELL_BLESSING for the blessings, SPELL_HAND for the hands, SPELL_JUDGEMENT for the
+    /// Justice, Insight and Truth, and the creatures' Seal of Command, Mark of Light and Seals of Blood),
+    /// SPELL_BLESSING for the blessings, SPELL_HAND for the hands, SPELL_JUDGEMENT for the
     /// judgements and SPELL_AURA for the auras; SPELL_NORMAL for any other spell, which the generic rules of
     /// GetSpellSpecific then classify. The rows are what the old tests of the family's case caught in the client's
     /// data, and Seal of Justice, which they missed (its family mask bit is outside the seals'): a paladin holds one

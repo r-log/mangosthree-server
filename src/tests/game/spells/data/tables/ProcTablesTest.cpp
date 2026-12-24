@@ -58,6 +58,17 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
         CHECK(TriggeredCastStartsProcs(spellId));
     }
 
+    // The paladin's five self heals the talents' auras cast: Enlightened Judgements' two ranks (87188, 87189) and
+    // Protector of the Innocent's three (94286, 94288, 94289); the talents' own ranks and the heals they copy do not
+    for (uint32 spellId : { 87188u, 87189u, 94286u, 94288u, 94289u })
+    {
+        CHECK(TriggeredCastStartsProcs(spellId));
+    }
+    for (uint32 spellId : { 53556u, 53557u, 20138u, 20139u, 20140u, 19750u, 635u, 82326u, 25914u })
+    {
+        CHECK(!TriggeredCastStartsProcs(spellId));
+    }
+
     // Frost Armor's Chilled, which shares Ice Shards' Chilled's class bit, Shattered Barrier's freeze, Living Bomb
     // itself, Ignite's DoT, Fire Power's explosion, Flame Orb's hit, Lava Burst's overload copy (77451) and an id no table
     // holds do not; nor do Bladestorm itself (46924), Whirlwind (1680) and the off-hand's whirlwinds (44949, 95738), which
@@ -83,7 +94,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
         CHECK(!TriggeredCastStartsProcs(spellId));
     }
 
-    // The table holds exactly its fourteen rows
+    // The table holds exactly its nineteen rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -92,7 +103,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(14));
+    CHECK_EQ(rows, uint32(19));
 }
 
 TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
@@ -183,8 +194,18 @@ TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcF
     }
     CHECK_EQ(uint32(SPELL_ATTR_EX3_CAN_PROC_FROM_PROCS), uint32(0x04000000));
     CHECK(TriggeredCastStartsProcsOf(83154, 0x04000000));
-    // Brain Freeze's Ex3 (44546: 0x04080000) holds the bit too
+    // Brain Freeze's Ex3 (44546: 0x04080000) holds the bit too, and Conviction's (20049: 0x04080000)
     CHECK(TriggeredCastStartsProcsOf(12485, 0x04080000));
+
+    // The paladin's five self heals start only the procs of auras that carry it: Conviction's rank answers, Protector
+    // of the Innocent and Enlightened Judgements (Ex3 without the bit) do not. The Beacon's aura and the mastery carry
+    // the bit: the Beacon refuses these heals by its share table, the mastery by its check-proc row
+    for (uint32 spellId : { 87188u, 87189u, 94286u, 94288u, 94289u })
+    {
+        CHECK(TriggeredCastStartsProcsOf(spellId, 0x04080000));
+        CHECK(!TriggeredCastStartsProcsOf(spellId, 0x00080000));
+        CHECK(!TriggeredCastStartsProcsOf(spellId, 0));
+    }
     for (uint32 spellId : { 44461u, 63544u, 63675u, 5857u, 42223u, 27285u, 7321u, 83073u, 82739u, 30482u, 12345u, 0u })
     {
         CHECK(TriggeredCastStartsProcsOf(spellId, 0));
