@@ -26,8 +26,11 @@
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "spells/data/SpellMgr.h"
 
+#include <cmath>
 #include <map>
 #include <string>
 #include <vector>
@@ -43,13 +46,15 @@ namespace Harness
     namespace
     {
         /**
-         * S2250 `deathknight-runeforge-rate`: a two-hander (3.6 s) with Rune of the Fallen Crusader, the swing timer
-         * running, and 300 calls of the combat-spell roll a landed strike makes; then the same with Rune of
-         * Cinderglacier. The roll has no seam, so each reading is a band: at 2 procs a minute the chance is 12 percent
-         * and 300 calls give 36, `some` being 12 to 72.
+         * S2250 `deathknight-runeforge-rate`: Rune of the Fallen Crusader, then Rune of Cinderglacier, each on three
+         * weapons: a two-hander (3.6 s), the main hand of two one-handers (2.6 s) and their off hand. For each, the
+         * chance the engine computes for a landed strike while the swing timers run, and the casts of one roll of
+         * Player::CastItemCombatSpell with that hand, its proc forced to land.
          *
-         * `runeforgeRate`: `crusader=<none, some or the count>,cinder=<the same>`. BUG `crusader=none,cinder=none`
-         * (the chance comes from the swing timer, which runs), OK `crusader=some,cinder=some`.
+         * `runeforgeRate`: `crusader=<two>/<one>/<off>,cinder=<the same>,casts=<six digits>`, the chances in percent.
+         * 2 procs a minute give speed * 2 / 60: BUG `crusader=0.00/0.00/0.00,cinder=0.00/0.00/0.00,casts=000000` (the
+         * chance comes from the swing timer, which runs), OK
+         * `crusader=12.00/8.67/8.67,cinder=12.00/8.67/8.67,casts=111111`.
          */
         class DeathKnightRuneforgeRate : public DeathKnightProofScenario
         {
@@ -84,9 +89,14 @@ namespace Harness
                 {
                     return;
                 }
-                bool const held = GiveTwoHander(*p) != NULL;
-                m_crusader = held ? Procs(*p, *camel, kFallenCrusader, kUnholyStrength) : -1;
-                m_cinder = held ? Procs(*p, *camel, kCinderglacierForge, kCinderglacier) : -1;
+                m_held = true;
+                for (uint32 forge = 0; forge < kForges; ++forge)
+                {
+                    for (uint32 weapon = 0; weapon < kWeapons; ++weapon)
+                    {
+                        Roll(*p, *camel, forge, weapon);
+                    }
+                }
             }
 
             std::string Own(St const& st) const override
@@ -96,57 +106,83 @@ namespace Harness
                 {
                     return "BUG(the step did not run)";
                 }
-                if (m_crusader < 0 || m_cinder < 0)
+                if (!m_held)
                 {
-                    return "INVALID(the two-hander or a runeforge did not hold)";
+                    return "INVALID(a weapon or a runeforge did not hold)";
                 }
-                std::string const value = "crusader=" + Band(m_crusader) + ",cinder=" + Band(m_cinder);
-                bool const ok = Band(m_crusader) == "some" && Band(m_cinder) == "some";
-                std::string const detail = "both runes proc twice a minute, from a strike while the swing timer runs: "
-                                           "12 percent a strike at 3.6 s";
+                std::string const value = "crusader=" + Chances(0) + ",cinder=" + Chances(1) + ",casts=" + m_casts;
+                bool const ok = value == "crusader=12.00/8.67/8.67,cinder=12.00/8.67/8.67,casts=111111";
+                std::string const detail = "both runes proc twice a minute at each hand's own speed, from a strike "
+                                           "while the swing timers run";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            /// The casts of `buff` in kCalls rolls of the runeforge `enchant`, the swing timer running; -1 when the
-            /// weapon did not take the runeforge.
-            int64 Procs(Player& p, Creature& camel, uint32 enchant, uint32 buff)
+            /// The runeforge `forge` on the weapon of case `weapon` (two-hander, one-hander, off hand): the chance the
+            /// engine computes for a strike of that hand, and the casts of one roll with its proc forced to land.
+            void Roll(Player& p, Creature& camel, uint32 forge, uint32 weapon)
             {
-                if (!Runeforge(p, enchant))
+                uint32 const enchant = forge == 0 ? kFallenCrusader : kCinderglacierForge;
+                uint32 const buff = forge == 0 ? kUnholyStrength : kCinderglacier;
+                WeaponAttackType const hand = weapon == kOffHand ? OFF_ATTACK : BASE_ATTACK;
+                bool const geared = weapon == kTwoHand ? GiveTwoHander(p) != NULL : GiveDualWield(p);
+                if (!geared || !Runeforge(p, enchant, hand))
                 {
-                    return -1;
+                    m_held = false;
+                    return;
                 }
+                p.Combat().setAttackTimer(BASE_ATTACK, kTimerMs);
+                p.Combat().setAttackTimer(OFF_ATTACK, kTimerMs);
+                Item* item = p.GetWeaponForAttack(hand, true, false);
+                if (!item)
+                {
+                    m_held = false;
+                    return;
+                }
+                // as CastItemCombatSpell reckons it for an enchantment with no chance of its own
+                float const rate = sSpellMgr.GetItemEnchantProcChance(buff);
+                float const chance = rate ? p.Auras().GetPPMProcChance(item->GetProto()->Delay, rate)
+                                          : p.Auras().GetWeaponProcChance();
+                m_chance[forge][weapon] = int64(std::lround(double(chance) * 100.0));
+                DropForcedProcs();
+                ForceProc(p, buff, true);
                 size_t const from = m_rec.Packets().size();
-                for (uint32 n = 0; n < kCalls; ++n)
-                {
-                    p.Combat().setAttackTimer(BASE_ATTACK, kTimerMs);
-                    p.CastItemCombatSpell(&camel, BASE_ATTACK);
-                }
-                int64 const casts = int64(CastsSince(m_rec, from, p, buff));
+                p.CastItemCombatSpell(&camel, hand);
+                m_casts += std::to_string(CastsSince(m_rec, from, p, buff));
+                DropForcedProcs();
                 p.Auras().RemoveAurasDueToSpell(buff);
-                return casts;
             }
 
-            static std::string Band(int64 casts)
+            /// The three chances of runeforge `forge`, in percent with two decimals.
+            std::string Chances(uint32 forge) const
             {
-                if (casts == 0)
+                std::string text;
+                for (int64 hundredths : m_chance[forge])
                 {
-                    return "none";
+                    std::string const cents = std::to_string(hundredths % 100);
+                    text += (text.empty() ? "" : "/") + std::to_string(hundredths / 100) + "." +
+                            (cents.size() < 2 ? "0" + cents : cents);
                 }
-                return casts >= 12 && casts <= 72 ? std::string("some") : std::to_string(casts);
+                return text;
             }
 
             static constexpr uint32 kFallenCrusader = 3368;
             static constexpr uint32 kCinderglacierForge = 3369;
             static constexpr uint32 kUnholyStrength = 53365;
             static constexpr uint32 kCinderglacier = 53386;
-            static constexpr uint32 kCalls = 300;
             static constexpr uint32 kTimerMs = 2000;
             static constexpr uint32 kStepMs = 1500;
             static constexpr size_t kSteps = 1;
+            static constexpr uint32 kForges = 2;
+            enum : uint32
+            {
+                kTwoHand, kOneHand, kOffHand,
+                kWeapons
+            };
 
-            int64 m_crusader = -1;
-            int64 m_cinder = -1;
+            int64 m_chance[kForges][kWeapons] = {};
+            std::string m_casts;
+            bool m_held = false;
         };
 
         /**

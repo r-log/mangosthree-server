@@ -43,6 +43,7 @@
 #include "data/world/DisableMgr.h"
 #include "InventoryMgr.h"
 #include "entities/unit/UnitCombat.h"
+#include "combat/ForcedProcRoll.h"
 
 #include <cmath>
 
@@ -873,7 +874,8 @@ void Player::CastItemCombatSpell(Unit* Target, WeaponAttackType attType)
             m_spellModMgr->ApplySpellMod(spellInfo->ID, SPELLMOD_CHANCE_OF_SUCCESS, chance);
             m_spellModMgr->ApplySpellMod(spellInfo->ID, SPELLMOD_FREQUENCY_OF_SUCCESS, chance);
 
-            if (roll_chance_f(chance))
+            // through the proc roll seam: no source in the running server, so this is the draw itself
+            if (Combat::ProcChanceLands(GetObjectGuid(), spellInfo->ID, chance))
             {
                 if (IsPositiveSpell(spellInfo->ID))
                 {

@@ -34,7 +34,8 @@
  * @file ForcedProcRoll.h
  * @brief The seam through which a test fixture forces the outcome of one proc chance roll.
  *
- * A proc's chance (UnitAuras::IsTriggeredAtSpellProcEvent, and the class scripts that roll a chance of their own) asks
+ * A proc's chance (UnitAuras::IsTriggeredAtSpellProcEvent, the class scripts that roll a chance of their own and a
+ * weapon enchantment's combat spell in Player::CastItemCombatSpell) asks
  * Combat::ProcChanceLands before it draws. No source is set in the running server, so the answer is the draw itself;
  * only the harness's staged warrior calls Combat::SetForcedProcSource. A chance of 100 or more always lands and a chance
  * of 0 or less never does, and neither asks the source, so a sure proc never spends an answer armed for a later roll.
