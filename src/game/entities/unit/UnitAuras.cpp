@@ -487,16 +487,20 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
  * Burning Embers' ember (85421) the same: each warlock's ember on a unit is his own (one aura per warlock, its tick fed
  * by his own hits). Illuminated Healing's absorb (86273) the same: each Holy paladin's shield on a unit is his own (its
  * client data carries the attribute that stacks it for different casters). Frost Vulnerability (51714), Razorice's
- * debuff, the same: each death knight's stacks on a unit are his own (the same attribute). A caster's new holder still
- * takes the place of his own.
+ * debuff, the same: each death knight's stacks on a unit are his own (the same attribute). Ebon Plague (65142) the
+ * same (the same attribute). Frost Fever (55095) the same: each death knight's disease on a unit is his own, and its
+ * attack speed slow changes the unit's speed once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp). Its client data
+ * lacks the attribute; without the line its slow effect would remove another knight's disease. A caster's new holder
+ * still takes the place of his own.
  *
  * @param spellId The spell of the holders.
- * @return True for Divine Aegis, Echo of Light's heal over time, the Burning Ember, Illuminated Healing's absorb and
- *         Frost Vulnerability; otherwise, false.
+ * @return True for Divine Aegis, Echo of Light's heal over time, the Burning Ember, Illuminated Healing's absorb,
+ *         Frost Vulnerability, Ebon Plague and Frost Fever; otherwise, false.
  */
 static bool StandsPerCaster(uint32 spellId)
 {
-    return spellId == 47753 || spellId == 77489 || spellId == 85421 || spellId == 86273 || spellId == 51714;
+    return spellId == 47753 || spellId == 77489 || spellId == 85421 || spellId == 86273 || spellId == 51714 ||
+           spellId == 65142 || spellId == 55095;
 }
 
 /**

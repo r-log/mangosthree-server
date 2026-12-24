@@ -38,7 +38,7 @@
 /**
  * @file ScenariosDeathKnightRuneforges.cpp
  * @brief The scenarios of the death knight's runeforges: how often Fallen Crusader and Cinderglacier proc from a strike
- * (2250), which abilities take Cinderglacier's charges (2251) and Razorice's stacks of two death knights (2253).
+ * (2250), which abilities take Cinderglacier's charges (2251) and what two death knights keep on one target (2253).
  */
 
 namespace Harness
@@ -343,10 +343,13 @@ namespace Harness
         /**
          * S2253 `deathknight-razorice`: a two-hander with Rune of Razorice and five white swings forced to hit (the
          * enchantment holds its own 100 percent for its spells); then a second death knight of his group, his own
-         * two-hander forged the same, swings once. Frost Vulnerability (51714) on the Camel is read by its caster.
+         * two-hander forged the same, swings once. Frost Vulnerability (51714) on the Camel is read by its caster. Then
+         * each of the two puts Blood Plague and Frost Fever on it, and the Camel's attack time is read before them,
+         * after his and after the second's.
          *
-         * `razorice`: `stacks=<his>,second=<the second knight's>`. BUG `stacks=0,second=1` (the second knight's debuff
-         * takes the first one's place), OK `stacks=5,second=1`.
+         * `razorice`: `stacks=<his>,second=<the second knight's>,fever=<his>+<second's>,plague=<the same>,slow=<none,
+         * once or twice>`. BUG `stacks=0,second=1,fever=0+1,plague=1+1,slow=once` (the second knight's debuff and
+         * Frost Fever take the first one's place), OK `stacks=5,second=1,fever=1+1,plague=1+1,slow=once`.
          */
         class DeathKnightRazorice : public DeathKnightProofScenario
         {
@@ -359,6 +362,10 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return DeathKnightPrints({
+// 55078: 49 fields, fnv 4d09f4ba
+{ 55078, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 22 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRealPointsPerLevel", 1053407838 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 55095: 49 fields, fnv 2afaf84b
+{ 55095, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 22 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRealPointsPerLevel", 1050924810 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 342 }, { "eff1.EffectBasePoints", -20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 8 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 50401: 26 fields, fnv 91bc09f8
 { 50401, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 51714: 26 fields, fnv 31f1d2fc
@@ -396,6 +403,7 @@ namespace Harness
                     {
                         Swing(*mate, *camel);
                         m_second = Stacks(*mate, *camel);
+                        Diseases(*p, *mate, *camel);
                     }
                 }
                 m_stacks = Stacks(*p, *camel);
@@ -413,10 +421,11 @@ namespace Harness
                 {
                     return "INVALID(a death knight, his two-hander or his runeforge did not hold)";
                 }
-                std::string const value = "stacks=" + std::to_string(m_stacks) + ",second=" + std::to_string(m_second);
-                bool const ok = m_stacks == 5 && m_second == 1;
-                std::string const detail = "every landed hit adds a stack, up to 5, and each death knight's debuff is "
-                                           "his own";
+                std::string const value = "stacks=" + std::to_string(m_stacks) + ",second=" + std::to_string(m_second) +
+                                          ",fever=" + m_fever + ",plague=" + m_plague + ",slow=" + m_slow;
+                bool const ok = value == "stacks=5,second=1,fever=1+1,plague=1+1,slow=once";
+                std::string const detail = "every landed hit adds a stack, up to 5, each death knight's debuff and "
+                                           "diseases are his own, and two Frost Fevers slow once";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -431,6 +440,28 @@ namespace Harness
                 DropForced();
             }
 
+            /// Both knights' diseases put on the Camel, his first: who holds each after both, and how often the Camel's
+            /// attack time grew.
+            void Diseases(Player& p, Player& mate, Creature& camel)
+            {
+                float const before = camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                PutDiseases(p, camel);
+                float const one = camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                PutDiseases(mate, camel);
+                float const two = camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                m_slow = one <= before ? "none" : (two > one + 1.0f ? "twice" : "once");
+                m_fever = Held(p, camel, kFrostFever) + "+" + Held(mate, camel, kFrostFever);
+                m_plague = Held(p, camel, kBloodPlague) + "+" + Held(mate, camel, kBloodPlague);
+                m_rec.Note("the Camel's attack time " + std::to_string(int64(before)) + " ms, " +
+                           std::to_string(int64(one)) + " with his diseases, " + std::to_string(int64(two)) +
+                           " with both");
+            }
+
+            static std::string Held(Player const& caster, Creature const& camel, uint32 spell)
+            {
+                return camel.Auras().GetSpellAuraHolder(spell, caster.GetObjectGuid()) ? "1" : "0";
+            }
+
             static int64 Stacks(Player const& caster, Creature const& camel)
             {
                 SpellAuraHolder const* holder = camel.Auras().GetSpellAuraHolder(kFrostVulnerability,
@@ -440,12 +471,17 @@ namespace Harness
 
             static constexpr uint32 kRazoriceForge = 3370;
             static constexpr uint32 kFrostVulnerability = 51714;
+            static constexpr uint32 kBloodPlague = 55078;
+            static constexpr uint32 kFrostFever = 55095;
             static constexpr uint32 kHits = 5;
             static constexpr uint32 kStepMs = 1500;
             static constexpr size_t kSteps = 1;
 
             int64 m_stacks = -1;
             int64 m_second = -1;
+            std::string m_fever;
+            std::string m_plague;
+            std::string m_slow;
         };
     }
 

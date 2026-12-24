@@ -1314,8 +1314,48 @@ void Aura::HandleModCastingSpeed(bool apply, bool /*Real*/)
     GetTarget()->ApplyCastTimePercentMod(float(m_modifier.m_amount), apply);
 }
 
-void Aura::HandleModMeleeRangedSpeedPct(bool apply, bool /*Real*/)
+/**
+ * @brief Whether another caster's holder of the aura's spell already stands for this attack speed change.
+ *
+ * Holders of one spell from different casters that stand side by side (two death knights' Frost Fever) change the
+ * unit's attack speeds once: the first applies the change and the last takes it back. When every aura is taken off
+ * and put back without being added or removed (`real` false), the first holder of the spell does both.
+ *
+ * @param aura The aura being applied or removed.
+ * @param real The handler's Real.
+ * @return True when this aura must leave the speeds alone.
+ */
+static bool OtherCastersHolderCarries(Aura& aura, bool real)
 {
+    if (IsPassiveSpell(aura.GetSpellProto()))
+    {
+        return false;
+    }
+    UnitAuras::SpellAuraHolderBounds const bounds = aura.GetTarget()->Auras().GetSpellAuraHolderBounds(aura.GetId());
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
+    {
+        if (itr->second == aura.GetHolder())
+        {
+            if (!real)
+            {
+                break;
+            }
+        }
+        else if (itr->second->GetCasterGuid() != aura.GetCasterGuid() &&
+                 itr->second->GetAuraByEffectIndex(aura.GetEffIndex()))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Aura::HandleModMeleeRangedSpeedPct(bool apply, bool Real)
+{
+    if (OtherCastersHolderCarries(*this, Real))
+    {
+        return;
+    }
     Unit* target = GetTarget();
     target->ApplyAttackTimePercentMod(BASE_ATTACK, float(m_modifier.m_amount), apply);
     target->ApplyAttackTimePercentMod(OFF_ATTACK, float(m_modifier.m_amount), apply);
