@@ -84,6 +84,30 @@ TEST(SpellTables_TheClassNoneHealsThatActAsSpellHealsAreEleven)
     CHECK_EQ(rows, uint32(11));
 }
 
+TEST(SpellTables_TheGuardiansCopyTakesNoDoneBonusBesideTheTwoHealsThatTakeNone)
+{
+    // Glyph of Power Word: Shield's heal (56160), Divine Touch's heal (63544) and Light of the Ancient Kings (86678),
+    // whose amount holds the paladin's healing-done percents already
+    for (uint32 spellId : { 56160u, 63544u, 86678u })
+    {
+        CHECK(Spells::HealTakesNoDoneBonus(spellId));
+    }
+    // The paladin's own heals, the guardian's form and its aura take it as any heal does
+    for (uint32 spellId : { 19750u, 635u, 82326u, 25914u, 85673u, 633u, 86669u, 86674u, 12345u, 0u })
+    {
+        CHECK(!Spells::HealTakesNoDoneBonus(spellId));
+    }
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::HealTakesNoDoneBonus(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(3));
+}
+
 TEST(SpellTables_TheHealRulesTakeTheElevenSpellHealsAsMagicAndEveryOtherSpellAsItsOwnClass)
 {
     // Class none in the client's data: the eleven heals are taken as magic, Echo of Light's heal and any other spell as
@@ -338,18 +362,20 @@ TEST(SpellTables_DivineHymnsHealRollsItsCritAsAMagicHealDoesAndAnotherClassNoneH
     CHECK(sSpellStore.LookupEntry(kSpellHymnHeal) == NULL);
 }
 
-TEST(SpellTables_EchoOfLightsHealIsTheHealThatIgnoresTheHealingTakenPercent)
+TEST(SpellTables_EchoOfLightsHealAndTheGuardiansCopyAreTheHealsThatIgnoreTheHealingTakenPercent)
 {
+    // Echo of Light's heal over time and Light of the Ancient Kings, whose amount holds the taken percent already
     CHECK(Spells::HealIgnoresTakenPercent(77489));
+    CHECK(Spells::HealIgnoresTakenPercent(86678));
 
     // Echo of Light's mastery (77485), Divine Hymn's heal (64844), Lightwell's Renew (7001), Guardian Spirit (47788),
-    // Flash Heal (2061) and an id no table holds do not
-    for (uint32 spellId : { 77485u, 64844u, 7001u, 47788u, 2061u, 12345u, 0u })
+    // Flash Heal (2061), the Holy guardian's form (86669) and its aura (86674) and an id no table holds do not
+    for (uint32 spellId : { 77485u, 64844u, 7001u, 47788u, 2061u, 86669u, 86674u, 12345u, 0u })
     {
         CHECK(!Spells::HealIgnoresTakenPercent(spellId));
     }
 
-    // The table holds exactly its one row
+    // The table holds exactly its two rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -358,5 +384,5 @@ TEST(SpellTables_EchoOfLightsHealIsTheHealThatIgnoresTheHealingTakenPercent)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(1));
+    CHECK_EQ(rows, uint32(2));
 }

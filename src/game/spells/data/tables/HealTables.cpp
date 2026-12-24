@@ -77,6 +77,7 @@ namespace
     {
         56160,  // Glyph of Power Word: Shield
         63544,  // Divine Touch
+        86678,  // Light of the Ancient Kings, the Holy guardian's copy of a heal (its amount holds the done bonus)
     };
 
     /// The heals of damage class none that act as spell heals: done bonus, taken bonuses and crit roll.
@@ -99,6 +100,7 @@ namespace
     constexpr uint32 HEALS_IGNORING_TAKEN_PERCENT[] =
     {
         77489,  // Echo of Light's heal over time
+        86678,  // Light of the Ancient Kings, the Holy guardian's copy of a heal (its amount holds the taken percent)
     };
 
     /// The heals Beacon of Light copies and the shares of the heal they copy: 2 halves, that is the whole heal, 1 half

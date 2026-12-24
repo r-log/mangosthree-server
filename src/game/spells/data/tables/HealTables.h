@@ -49,7 +49,9 @@ namespace Spells
     /// Whether a heal of `spellId` takes none of its caster's healing-done bonus (UnitCombat::SpellHealingBonusDone):
     /// the amount it was cast with heals, before the target's taken side and a crit. Glyph of Power Word: Shield's heal
     /// (56160), whose retail heals are a fifth of the shield and twice that on a crit, and Divine Touch's heal (63544),
-    /// cast for a share of a Renew tick that already holds the done bonus.
+    /// cast for a share of a Renew tick that already holds the done bonus, and Light of the Ancient Kings (86678), the
+    /// Holy guardian's copy of a heal: cast for the original caster, the paladin, it would take his healing-done
+    /// percents (Avenging Wrath, Divinity, Conviction) a second time on an amount that holds them already.
     bool HealTakesNoDoneBonus(uint32 spellId);
 
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
@@ -77,7 +79,10 @@ namespace Spells
 
     /// Whether a heal of `spellId` ignores the healed unit's healing-taken percent (SPELL_AURA_MOD_HEALING_PCT, read
     /// by UnitCombat::SpellHealingBonusTaken). Echo of Light's heal over time (77489), whose retail ticks keep their
-    /// amount while Guardian Spirit's +60% is on the unit they heal alone.
+    /// amount while Guardian Spirit's +60% is on the unit they heal alone, and Light of the Ancient Kings (86678), the
+    /// Holy guardian's copy of a paladin's heal: the amount it is cast with is the heal as the first healed unit took
+    /// it, with its taken percent in it already, so the copy does not take it a second time. The tenth the allies
+    /// around that unit get ignores each ally's own percent too (no client text settles it).
     bool HealIgnoresTakenPercent(uint32 spellId);
 
     /// How many halves of its points Beacon of Light's holder is healed for after a heal of spellId on another

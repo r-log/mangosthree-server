@@ -195,11 +195,11 @@ TEST(PaladinAncientKings_TheFileHoldsItsNineRowsInTheGameAndTheGolden)
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), kFury)));
 
     // The guardian's aura has no check-proc row (nothing but its guardian's swings reaches it), Ancient Power holds no
-    // row at all (it is cast by the two on-proc rows), Ancient Fury holds only its target and done rows, and the other
-    // two forms hold none of the form's kinds.
+    // row at all (it is cast by the two on-proc rows), Ancient Fury holds only its target and done rows, and the
+    // Protection form holds none of the form's kinds (the Holy form's rows are AncientHealer.cpp's).
     CHECK(game.Find<CheckProcHook>(kGuardianAura) == NULL);
     CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), kGuardianAura)));
-    for (uint32 spellId : { kAncientPower, Paladin::GUARDIAN_HOLY, Paladin::GUARDIAN_PROTECTION })
+    for (uint32 spellId : { kAncientPower, Paladin::GUARDIAN_PROTECTION })
     {
         CHECK(game.Find<AuraApplyHook>(spellId) == NULL);
         CHECK(game.Find<PreHitHook>(spellId) == NULL);

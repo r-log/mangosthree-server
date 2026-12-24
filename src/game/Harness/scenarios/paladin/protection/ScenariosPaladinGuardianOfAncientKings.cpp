@@ -48,8 +48,9 @@ namespace Harness
         /// The fingerprints of what scenario 2061 casts, teaches or puts on him beyond the base prints (the seals, the
         /// auras and what they trigger): Guardian of Ancient Kings (86150) and its three forms (86698, 86669, 86659)
         /// with the spell the Retribution form triggers (86760: the client data has no spell of that id, so its entry
-        /// is `absent`) and the auras the form puts on him and on its guardian (Ancient Crusader 86701 and 86703,
-        /// and Ancient Power 86700, which their procs cast), and what each tree teaches with its first talent: the
+        /// is `absent`) and the auras the forms put on him and on the Retribution guardian (Ancient Crusader 86701 and
+        /// 86703, and Ancient Power 86700, which their procs cast; the Holy form's 86674 and the heal 86678 its procs
+        /// cast), and what each tree teaches with its first talent: the
         /// Holy tree's Holy Shock (20473), Walk in the Light (85102), Meditation (95859), the mastery Illuminated
         /// Healing (76669) and the first talent's rank 1 (Arbiter of the Light, 20359); the Protection tree's
         /// Avenger's Shield (31935), Vengeance (84839), Touched by the Light (53592), Judgements of the Wise (31878),
@@ -67,6 +68,10 @@ namespace Harness
 { 86698, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 46506 }, { "eff0.EffectMiscValue_1", 3158 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 64 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 86760 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 4 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
 // 86669: 49 fields, fnv 24d0bb4d
 { 86669, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 46499 }, { "eff0.EffectMiscValue_1", 3158 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 64 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 86674: 26 fields, fnv 9b50fda6
+{ 86674, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 86678: 49 fields, fnv d3d9c6d0
+{ 86678, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 10 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 13 }, { "eff1.ImplicitTarget_0", 31 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 86659: 72 fields, fnv 2b3af90f
 { 86659, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 46490 }, { "eff0.EffectMiscValue_1", 3158 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 64 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 87 }, { "eff2.EffectBasePoints", -50 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
 // 86760: the client data holds no spell of this id: the Retribution form (86698) names it as the spell its second
