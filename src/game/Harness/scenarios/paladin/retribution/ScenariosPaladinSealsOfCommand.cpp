@@ -90,14 +90,13 @@ namespace Harness
          * after the act (Truth: one for each strike), the damage logs of Seal of Righteousness' strike (25742, or the
          * area strike 101423 for the pack of one) and Seal of Justice's (20170). The step's trigger count is the
          * seal's own strike count: one for a swing and Crusader Strike under Truth, Righteousness and Justice; one for
-         * Judgement under Truth (Judgement of Truth 31804) and Justice (54158); none for Judgement under
-         * Righteousness (its judgement hit 20187 is a Holy spell and Seal of Righteousness' proc row asks the
-         * Physical school alone, SpellMgr::IsSpellProcEventCanTriggeredBy) and none under Insight.
+         * Judgement under Truth (Judgement of Truth 31804), Righteousness (its judgement hit 20187, which the seal
+         * strikes with: its proc row asks any school) and Justice (54158); none under Insight.
          *
          * `sealsOfCommand`: `strikes=<swing>/<Crusader Strike>/<Judgement>` of each seal, joined by `+` in the order
          * Truth, Righteousness, Justice, Insight, `dmg=<exact, none, or the first amount off and the one wanted>`,
          * `area=<101423 logs>/<20424 logs>/<25742 logs>` of step 13. OK at
-         * `strikes=1/1/1+1/1/0+1/1/1+0/0/0,dmg=exact,area=4/4/0` (one line): one strike of the talent for each
+         * `strikes=1/1/1+1/1/1+1/1/1+0/0/0,dmg=exact,area=4/4/0` (one line): one strike of the talent for each
          * strike of the seal, a judgement's included, none under Insight, and Seal of Righteousness casts its area
          * strike on each of four Camels and not its single one, each Camel the area strike hits taking one strike of
          * the talent. The fourth Camel is within 8 yards of him and beyond 8
@@ -422,7 +421,7 @@ namespace Harness
             /// The strikes of the talent a seal's swing, Crusader Strike and Judgement each give (the line's OK).
             static constexpr size_t kTriggers[kSealCount][kAttacks] =
             {
-                { 1, 1, 1 }, { 1, 1, 0 }, { 1, 1, 1 }, { 0, 0, 0 }
+                { 1, 1, 1 }, { 1, 1, 1 }, { 1, 1, 1 }, { 0, 0, 0 }
             };
             /// The Camels: the places of the three after the first (the sides, and nine yards behind the first), the
             /// reach of the area strike in yards, the pack of step 13 and the health each is given.

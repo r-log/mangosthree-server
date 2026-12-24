@@ -942,23 +942,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin20337(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// one body for 2 labels: 20911: Sanctuary; 25899: absent from the client's spell data: a unit with mana triggers 57319
-/// on itself; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin20911(DummyAuraProcContext& ctx)
-{
-    ctx.target = ctx.unit;
-    switch (ctx.target->GetPowerType())
-    {
-        case POWER_MANA:
-            ctx.triggered_spell_id = 57319;
-            break;
-        default:
-            return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Holy Power (Redemption Armor set)
-}
-
 /// 28789: Holy Power: triggers a buff by the victim's class (28795, 28793, 28791 or 28790); fails without a victim or
 /// for another class
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin28789(DummyAuraProcContext& ctx)
@@ -1051,40 +1034,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin40470(DummyA
     }
 
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
-/// 53736: absent from the client's spell data: on the first effect, triggers 53742 after a melee hit or 53595; at five
-/// stacks of the unit's 53742 on the target, casts 53739 on it; fails on the other effects
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin53736(DummyAuraProcContext& ctx)
-{
-    if (ctx.effIndex != EFFECT_INDEX_0)         // effect 1,2 used by seal unleashing code
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // At melee attack or Hammer of the Righteous spell damage considered as melee attack
-    if ((ctx.procFlag & PROC_FLAG_SUCCESSFUL_MELEE_HIT) || (ctx.procSpell && ctx.procSpell->ID == 53595))
-    {
-        ctx.triggered_spell_id = 53742;         // Blood Corruption
-    }
-
-    // Add 5-stack effect from Blood Corruption
-    uint32 stacks = 0;
-    AuraList const& auras = ctx.target->Auras().GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-    for (AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-    {
-        if (((*itr)->GetId() == 53742) && (*itr)->GetCasterGuid() == ctx.unit->GetObjectGuid())
-        {
-            stacks = (*itr)->GetStackAmount();
-            break;
-        }
-    }
-    if (stacks >= 5)
-    {
-        ctx.unit->CastSpell(ctx.target, 53739, true, NULL, ctx.triggeredByAura);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Holy Light
 }
 
 /// 58597: absent from the client's spell data: triggers 66922 on the unit for the damage spread over its ticks; fails
@@ -1738,13 +1687,10 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 20335, &DummyAuraProcPaladin20335 },
         { 20336, &DummyAuraProcPaladin20336 },
         { 20337, &DummyAuraProcPaladin20337 },
-        { 20911, &DummyAuraProcPaladin20911 },
-        { 25899, &DummyAuraProcPaladin20911 },
         { 28789, &DummyAuraProcPaladin28789 },
         { 31785, &DummyAuraProcPaladin31785 },
         { 33776, &DummyAuraProcPaladin31785 },
         { 40470, &DummyAuraProcPaladin40470 },
-        { 53736, &DummyAuraProcPaladin53736 },
         { 58597, &DummyAuraProcPaladin58597 },
         { 53601, &DummyAuraProcPaladin53601 },
         { 64890, &DummyAuraProcPaladin64890 },

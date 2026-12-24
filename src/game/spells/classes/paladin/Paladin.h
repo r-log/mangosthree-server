@@ -70,10 +70,11 @@ namespace Paladin
     std::vector<ScriptFile> const& ScriptFiles();
 
     /// Whether an event is an attack a seal strikes with: a white swing (no spell, PROC_FLAG_SUCCESSFUL_MELEE_HIT) or a
-    /// hit of Crusader Strike (35395), Templar's Verdict (85256), Hammer of Wrath (24275), Exorcism (879), Judgement of
-    /// Truth (31804), Judgement (54158), Judgement of Righteousness (20187) or Hammer of the Righteous (53595). An area
-    /// attack (Holy Wrath, Consecration's tick) and every other spell is none. The seals of Truth and Justice read it
-    /// at their on-proc rows; `procSpell` is the spell of the event, NULL for a swing, and `procFlag` its PROC_FLAG_*
+    /// hit of Crusader Strike (35395), Templar's Verdict (85256), Hammer of Wrath (24275), Exorcism (879), Judgement
+    /// of Truth (31804), Judgement (54158), Judgement of Righteousness (20187), Hammer of the Righteous (53595) or
+    /// Shield of the Righteous (53600). Avenger's Shield is no trigger: it is thrown. An area attack (Holy Wrath,
+    /// Consecration's tick) and every other spell is none. The seals of Truth, Righteousness and Justice read it at
+    /// their on-proc rows; `procSpell` is the spell of the event, NULL for a swing, and `procFlag` its PROC_FLAG_*
     /// mask.
     bool IsSealTriggerAttack(SpellEntry const* procSpell, uint32 procFlag);
 

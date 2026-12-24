@@ -76,6 +76,7 @@ bool Paladin::IsSealTriggerAttack(SpellEntry const* procSpell, uint32 procFlag)
         case 54158:     // Judgement
         case 20187:     // Judgement of Righteousness
         case 53595:     // Hammer of the Righteous
+        case 53600:     // Shield of the Righteous
             return true;
         default:
             return false;

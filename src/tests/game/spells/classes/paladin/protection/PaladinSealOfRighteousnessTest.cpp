@@ -62,6 +62,22 @@ namespace
         SpellHandlerOutcome<SpellAuraProcResult> outcome = registry.Dispatch<OnProcHook>(SEAL_OF_RIGHTEOUSNESS, ctx);
         return outcome.IsReturn() && outcome.GetValue() == SPELL_AURA_PROC_FAILED;
     }
+
+    /// Whether the row, run for effect 0 of an event that procSpellId caused, fails the proc before it casts.
+    bool FailsForSpell(SpellHandlerRegistry& registry, BareCreature& owner, BareCreature& victim, uint32 procSpellId)
+    {
+        SpellRowStorage auraStorage;
+        SpellEntry const& aura = SpellRow(auraStorage, SEAL_OF_RIGHTEOUSNESS);
+        SpellRowStorage procStorage;
+        SpellEntry const& procSpell = SpellRow(procStorage, procSpellId);
+        HolderStorage holderStorage;
+        SpellCooldownMgr cooldowns;
+        OnProcContext ctx(owner, &victim, aura, EFFECT_INDEX_0, AuraHandle(EmptyHolder(holderStorage)), &procSpell,
+                          PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_EX_NORMAL_HIT, 100, 0, ObjectGuid(), 0, NULL,
+                          cooldowns);
+        SpellHandlerOutcome<SpellAuraProcResult> outcome = registry.Dispatch<OnProcHook>(SEAL_OF_RIGHTEOUSNESS, ctx);
+        return outcome.IsReturn() && outcome.GetValue() == SPELL_AURA_PROC_FAILED;
+    }
 }
 
 TEST(PaladinSealOfRighteousness_TheFileHoldsItsTwoRowsInTheGame)
@@ -123,4 +139,22 @@ TEST(PaladinSealOfRighteousness_TheRowFailsTheProcOfTheOtherEffectsAndOfNoVictim
     CHECK(FailsTheProc(registry, owner, &victim, EFFECT_INDEX_1));
     CHECK(FailsTheProc(registry, owner, &victim, EFFECT_INDEX_2));
     CHECK(FailsTheProc(registry, owner, NULL, EFFECT_INDEX_0));
+}
+
+TEST(PaladinSealOfRighteousness_TheRowFailsTheProcOfAnEventThatIsNoAttackOfTheSharedList)
+{
+    SpellHandlerRegistry registry;
+    Paladin::RegisterSealOfRighteousness(registry);
+    BareCreature owner;
+    owner.Be(50249, 2);
+    BareCreature victim;
+    victim.Be(50249, 3);
+
+    // Avenger's Shield (thrown), the wave of Shield of the Righteous (88263), Consecration, the seal's own strikes
+    // (25742, 101423) and Seals of Command's strike (20424) start no strike: no loop. The attacks the shared list
+    // names and Divine Storm run on to the cast, which scenarios 2020 and 2181 read in play.
+    for (uint32 spellId : { 31935u, 88263u, 26573u, 25742u, 101423u, 20424u })
+    {
+        CHECK(FailsForSpell(registry, owner, victim, spellId));
+    }
 }

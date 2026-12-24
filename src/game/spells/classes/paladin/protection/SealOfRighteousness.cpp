@@ -60,6 +60,16 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
+        // Divine Storm hits each enemy it reaches, so each hit is its own event: the strike of the one victim keeps a
+        // seal strike for each enemy at N, where the area strike for each of them would make N times N (patch 4.2.0:
+        // the talent lets the seal hit an unlimited number of melee targets; the seal's later hotfix cut the surplus
+        // procs of a seal that hits many targets). Divine Storm stays apart from the shared list of attacks a seal
+        // strikes with, which leaves it out.
+        bool const divineStorm = ctx.procSpell && ctx.procSpell->ID == DIVINE_STORM;
+        if (!divineStorm && !Paladin::IsSealTriggerAttack(ctx.procSpell, ctx.procFlag))
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
         int32 const basePoints[MAX_EFFECT_INDEX] =
         {
             Paladin::SealOfRighteousnessDamage(ctx.caster.GetAttackTime(BASE_ATTACK),
@@ -67,11 +77,6 @@ namespace
                                                ctx.caster.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY)),
             0, 0
         };
-        // Divine Storm hits each enemy it reaches, so each hit is its own event: the strike of the one victim keeps a
-        // seal strike for each enemy at N, where the area strike for each of them would make N times N (patch 4.2.0:
-        // the talent lets the seal hit an unlimited number of melee targets; the seal's later hotfix cut the surplus
-        // procs of a seal that hits many targets).
-        bool const divineStorm = ctx.procSpell && ctx.procSpell->ID == DIVINE_STORM;
         uint32 const strike = Paladin::SealOfRighteousnessStrike(ctx.caster.Auras().HasAura(Paladin::SEALS_OF_COMMAND),
                                                                  divineStorm);
         if (!ctx.CastTriggered(*ctx.victim, strike, basePoints))

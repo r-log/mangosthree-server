@@ -275,19 +275,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 }
                 break;
             }
-            case SPELLFAMILY_PALADIN:
-            {
-                // Hammer of the Righteous
-                if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0004000000000000))
-                {
-                    // Add main hand dps * effect[2] amount
-                    float average = (m_caster->GetFloatValue(UNIT_FIELD_MINDAMAGE) + m_caster->GetFloatValue(UNIT_FIELD_MAXDAMAGE)) / 2;
-                    int32 count = m_caster->Combat().CalculateSpellDamage(unitTarget, m_spellInfo, EFFECT_INDEX_2);
-                    uint32 attTime = m_caster->GetAttackTime(BASE_ATTACK);
-                    damage += attTime ? count * int32(average * IN_MILLISECONDS) / attTime : 0;
-                }
-                break;
-            }
             default:
                 break;
         }

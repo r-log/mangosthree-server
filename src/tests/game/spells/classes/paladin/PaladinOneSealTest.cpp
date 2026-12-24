@@ -60,9 +60,9 @@ TEST(PaladinOneSeal_TheSingleTargetAttacksAndTheJudgementsStrikeTheSealAndNoArea
     SpellRowStorage storage;
 
     // Crusader Strike, Templar's Verdict, Hammer of Wrath, Exorcism, Judgement of Truth, Judgement, Judgement of
-    // Righteousness and Hammer of the Righteous: whatever the flag of the hit (a melee spell, a harmful spell, the
-    // melee flag a swing carries) and the spell it is.
-    for (uint32 spellId : { 35395u, 85256u, 24275u, 879u, 31804u, 54158u, 20187u, 53595u })
+    // Righteousness, Hammer of the Righteous and Shield of the Righteous: whatever the flag of the hit (a melee
+    // spell, a harmful spell, the melee flag a swing carries) and the spell it is.
+    for (uint32 spellId : { 35395u, 85256u, 24275u, 879u, 31804u, 54158u, 20187u, 53595u, 53600u })
     {
         SpellEntry const& row = SpellRow(storage, spellId);
         CHECK(Paladin::IsSealTriggerAttack(&row, PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT));
@@ -71,10 +71,10 @@ TEST(PaladinOneSeal_TheSingleTargetAttacksAndTheJudgementsStrikeTheSealAndNoArea
     }
 
     // Holy Wrath and Consecration's tick are area attacks; the rest are spells that hit but are no attack of the
-    // list: Judgement itself (20271), the seals' own strikes, Censure, the proc of Insight, Shield of the Righteous
-    // (53600), Avenger's Shield (31935), Hammer of Justice (853), a mage's Fireball, and an id of none.
+    // list: Judgement itself (20271), the seals' own strikes, Censure, the proc of Insight, the wave of Shield of the
+    // Righteous (88263), Avenger's Shield (31935), Hammer of Justice (853), a mage's Fireball, and an id of none.
     for (uint32 spellId : { HOLY_WRATH, CONSECRATION_TICK, JUDGEMENT, SEAL_OF_JUSTICE_STRIKE,
-                            SEAL_OF_RIGHTEOUSNESS_STRIKE, SEAL_OF_TRUTH_HIT, CENSURE, SEAL_OF_INSIGHT_PROC, 53600u,
+                            SEAL_OF_RIGHTEOUSNESS_STRIKE, SEAL_OF_TRUTH_HIT, CENSURE, SEAL_OF_INSIGHT_PROC, 88263u,
                             31935u, 853u, 133u, 0u })
     {
         SpellEntry const& row = SpellRow(storage, spellId);
