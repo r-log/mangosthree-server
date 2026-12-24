@@ -24,8 +24,8 @@
  */
 
 /// Tests of deathknight/unholy/DeathCoil.cpp: the rows it registers (the dummy effect of Death Coil and of its two
-/// starting-zone versions, the damage's value) and the heal's factor. The casts need a unit on a map and are the harness
-/// scenarios' to prove.
+/// starting-zone versions, the damage's value) and the heal's factor. The casts need a unit on a map and are the
+/// harness scenarios' to prove.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"

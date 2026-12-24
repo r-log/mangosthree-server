@@ -57,8 +57,8 @@ namespace Harness
          * S2270 `deathknight-obliterate-keeps`: a level 85 human death knight with a two-hander and a Camel three yards
          * ahead with his Blood Plague and Frost Fever, then one Obliterate (49020) that hits.
          *
-         * `left`: his diseases on the Camel after it. OK at `left=2`: the client's Obliterate consumes none. At the base
-         * (BUG) `left=0`.
+         * `left`: his diseases on the Camel after it. OK at `left=2`: the client's Obliterate consumes none. At the
+         * base (BUG) `left=0`.
          */
         class DeathKnightObliterateKeeps : public DeathKnightProofScenario
         {

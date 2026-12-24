@@ -3413,11 +3413,11 @@ namespace Harness
 
     /**
      * S960 `deathknight-death-coil-ap`: Death Coil (47541) by a death knight. Its dummy effect casts Death Coil 47632
-     * at an enemy with its own amount (SpellEffectDummy.cpp), whose one SCHOOL_DAMAGE effect, shadow, its damage
-     * class magic, holds no coefficient in either client file; its attack power share is spell_bonus_data's row for
-     * 47632. His runic power is set to its maximum before each cast. Every death knight is created with Offensive State
-     * (45903, which names 45904, not in the client's data) and Death Strike Enabler (89832), and at level 85 holds Rune
-     * Strike's passive (56816, which casts 56817 on him): all three are fingerprinted.
+     * at an enemy with its own amount (deathknight/unholy/DeathCoil.cpp), whose one SCHOOL_DAMAGE effect, shadow, its
+     * damage class magic, holds no coefficient in either client file; its attack power share is spell_bonus_data's row
+     * for 47632. His runic power is set to its maximum before each cast. Every death knight is created with Offensive
+     * State (45903, which names 45904, not in the client's data) and Death Strike Enabler (89832), and at level 85
+     * holds Rune Strike's passive (56816, which casts 56817 on him): all three are fingerprinted.
      */
     class DeathKnightDeathCoilAp : public AttackPowerScenario
     {

@@ -34,8 +34,8 @@
  *
  * Death Strike (49998) heals the death knight for 20 percent of the damage he sustained during the preceding 5 seconds
  * (the chain amplitude of its first effect), at least 7 percent of his maximum health (its third effect), whether or
- * not the strike lands. Dark Succor (101568) raises that minimum to its own amount outside Blood Presence and is used up.
- * Improved Death Strike's third effect raises the whole heal. The damage is recorded on the holder of Death Strike
+ * not the strike lands. Dark Succor (101568) raises that minimum to its own amount outside Blood Presence and is used
+ * up. Improved Death Strike's third effect raises the whole heal. The damage is recorded on the holder of Death Strike
  * Enabler (89832), which only death knights have.
  */
 
