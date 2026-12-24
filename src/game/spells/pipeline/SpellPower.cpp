@@ -139,6 +139,24 @@ void Spell::TakeCastItem()
     }
 }
 
+namespace
+{
+    /// The runes a spell's cost row asks of `caster`, after his cost modifiers.
+    RuneCost ModifiedRuneCost(Unit& caster, uint32 spell, SpellRuneCostEntry const& src)
+    {
+        RuneCost cost;
+        for (uint32 i = 0; i < RUNE_DEATH; ++i)
+        {
+            cost.of[i] = src.RuneCost[i];
+            if (SpellModMgr* modOwner = caster.GetSpellMods())
+            {
+                modOwner->ApplySpellMod(spell, SPELLMOD_COST, cost.of[i]);
+            }
+        }
+        return cost;
+    }
+}
+
 /**
  * @brief Deducts the spell power cost from the caster.
  */
@@ -239,8 +257,14 @@ void Spell::TakePower()
 
     if (powerType == POWER_RUNE)
     {
-        TakeRunePower(hit);
+        TakeRunePower();
         return;
+    }
+
+    // runic power gets back the share rage does
+    if (powerType == POWER_RUNIC_POWER && AvoidedByAll())
+    {
+        m_powerCost = Combat::RageSpentOnAvoidedCost(m_powerCost);
     }
 
     m_caster->ModifyPower(powerType, -(int32)m_powerCost);
@@ -271,35 +295,7 @@ SpellCastResult Spell::CheckRunePower()
         return SPELL_CAST_OK;
     }
 
-    // at this moment for rune cost exist only no cost mods, and no percent mods
-    int32 runeCost[NUM_RUNE_TYPES];                         // blood, frost, unholy, death
-    for (uint32 i = 0; i < RUNE_DEATH; ++i)
-    {
-        runeCost[i] = src->RuneCost[i];
-        if (SpellModMgr* modOwner = m_caster->GetSpellMods())
-        {
-            modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_COST, runeCost[i]);
-        }
-    }
-
-    runeCost[RUNE_DEATH] = MAX_RUNES;                       // calculated later
-
-    for (uint32 i = 0; i < MAX_RUNES; ++i)
-    {
-        RuneType rune = plr->GetRuneMgr().GetCurrentRune(i);
-        if (!plr->GetRuneMgr().GetRuneCooldown(i) && runeCost[rune] > 0)
-        {
-            --runeCost[rune];
-        }
-    }
-
-    for (uint32 i = 0; i < RUNE_DEATH; ++i)
-        if (runeCost[i] > 0)
-        {
-            runeCost[RUNE_DEATH] += runeCost[i];
-        }
-
-    if (runeCost[RUNE_DEATH] > MAX_RUNES)
+    if (!plr->GetRuneMgr().CanPay(ModifiedRuneCost(*m_caster, m_spellInfo->ID, *src)))
     {
         return SPELL_FAILED_NO_POWER;                       // not sure if result code is correct
     }
@@ -307,7 +303,7 @@ SpellCastResult Spell::CheckRunePower()
     return SPELL_CAST_OK;
 }
 
-void Spell::TakeRunePower(bool hit)
+void Spell::TakeRunePower()
 {
     Player* plr = m_caster->ToPlayer();
     if (!plr)
@@ -332,82 +328,33 @@ void Spell::TakeRunePower(bool hit)
         return;
     }
 
-    m_runesState = plr->GetRuneMgr().GetRunesState();        // store previous state
+    RuneMgr& runes = plr->GetRuneMgr();
+    m_runesState = runes.GetRunesState();                   // store previous state
 
-    // at this moment for rune cost exist only no cost mods, and no percent mods
-    int32 runeCost[NUM_RUNE_TYPES];                         // blood, frost, unholy, death
-    for (uint32 i = 0; i < RUNE_DEATH; ++i)
+    // a strike every target avoided spends no rune and gives no runic power
+    if (AvoidedByAll())
     {
-        runeCost[i] = src->RuneCost[i];
+        runes.ClearSpentSlots();
+        return;
+    }
+
+    runes.Pay(ModifiedRuneCost(*m_caster, m_spellInfo->ID, *src),
+              [plr](RuneConvertedFact const& fact) { plr->SendConvertedRune(fact); });
+
+    // you can gain some runic power when use runes
+    int32 rp = int32(src->runePowerGain);
+    if (rp)
+    {
         if (SpellModMgr* modOwner = m_caster->GetSpellMods())
         {
-            modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_COST, runeCost[i]);
+            modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_COST, rp);
         }
-    }
 
-    runeCost[RUNE_DEATH] = 0;                               // calculated later
-
-    plr->GetRuneMgr().ClearLastUsedRuneMask();
-
-    for (uint32 i = 0; i < MAX_RUNES; ++i)
-    {
-        RuneType rune = plr->GetRuneMgr().GetCurrentRune(i);
-        if (!plr->GetRuneMgr().GetRuneCooldown(i) && runeCost[rune] > 0)
+        rp = int32(sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RUNICPOWER_INCOME) * rp);
+        rp += m_caster->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RUNIC_POWER_REGEN) * rp / 100;
+        if (rp > 0)
         {
-            uint16 baseCd = hit ? uint16(RUNE_BASE_COOLDOWN) : uint16(RUNE_MISS_COOLDOWN);
-            plr->GetRuneMgr().SetBaseRuneCooldown(i, baseCd);
-            plr->GetRuneMgr().SetRuneCooldown(i, baseCd);
-            plr->GetRuneMgr().SetLastUsedRune(rune);
-            --runeCost[rune];
-        }
-    }
-
-    runeCost[RUNE_DEATH] = runeCost[RUNE_BLOOD] + runeCost[RUNE_UNHOLY] + runeCost[RUNE_FROST];
-
-    if (runeCost[RUNE_DEATH] > 0)
-    {
-        for (uint32 i = 0; i < MAX_RUNES; ++i)
-        {
-            RuneType rune = plr->GetRuneMgr().GetCurrentRune(i);
-            if (!plr->GetRuneMgr().GetRuneCooldown(i) && rune == RUNE_DEATH)
-            {
-                uint16 baseCd = hit ? uint16(RUNE_BASE_COOLDOWN) : uint16(RUNE_MISS_COOLDOWN);
-                plr->GetRuneMgr().SetBaseRuneCooldown(i, baseCd);
-                plr->GetRuneMgr().SetRuneCooldown(i, baseCd);
-                plr->GetRuneMgr().SetLastUsedRune(rune);
-                --runeCost[rune];
-
-                // keep Death Rune type if missed
-                if (hit)
-                {
-                    plr->RestoreBaseRune(i);
-                }
-
-                if (runeCost[RUNE_DEATH] == 0)
-                {
-                    break;
-                }
-            }
-        }
-    }
-
-    if (hit)
-    {
-        // you can gain some runic power when use runes
-        int32 rp = int32(src->runePowerGain);
-        if (rp)
-        {
-            if (SpellModMgr* modOwner = m_caster->GetSpellMods())
-            {
-                modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_COST, rp);
-            }
-
-            rp = int32(sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RUNICPOWER_INCOME) * rp);
-            rp += m_caster->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_RUNIC_POWER_REGEN) * rp / 100;
-            if (rp > 0)
-            {
-                plr->ModifyPower(POWER_RUNIC_POWER, (int32)rp);
-            }
+            plr->ModifyPower(POWER_RUNIC_POWER, (int32)rp);
         }
     }
 }

@@ -79,6 +79,10 @@ namespace Combat
     /// cost and reported 0.80 to 0.83 of it left; a full immunity gave back 0.01 to 0.08 and is not this).
     uint32 RageSpentOnAvoidedCost(uint32 cost);
 
+    /// Whether this result of a cast on a unit is an avoidance that spares its cost: a miss, a dodge or a parry. A full
+    /// immunity, an evade, a deflect, a reflect, a resist and a block are not.
+    bool IsAvoidance(SpellMissInfo miss);
+
     /// The rage a warrior or a bear loses at each out-of-combat regeneration tick of 2 s, in tenths: 2.5, that is 1.25
     /// a second (the retail 4.3.4 sniff: 243 out-of-combat steps, mean -18.27 with Anger Management running).
     uint32 RageDecayPerRegenTick();

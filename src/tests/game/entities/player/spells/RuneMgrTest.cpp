@@ -23,15 +23,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Decoupling D4k: a death knight's runes, initialised, spent, converted, restored, regenerated and
+/// Decoupling D4k: a death knight's runes, initialised, spent, converted, readied, regenerated and
 /// sent with no character.
 ///
 /// Before this PR RuneMgr held a pointer to its owner and read the owner's class, auras and haste
 /// rating and wrote the owner's regeneration fields and session. Now the reads are parameters and
 /// the writes are callbacks, so every case builds a RuneMgr from nothing, and a Wire records what
 /// the callbacks received, in call order: each rune fact as the packet the session's builder makes
-/// of it (opcode and bytes), each regeneration write
-/// (rune type and the float's bits) and each convert-aura drop.
+/// of it (opcode and bytes) and each regeneration write (rune type and the float's bits).
 ///
 /// The convert auras are opaque identities: three suitably aligned blocks of a local array stand
 /// for three auras. Aura is only forward-declared here, as in the manager, so nothing in this file
@@ -62,30 +61,13 @@
 
 namespace
 {
-    // Three stand-in auras. The manager stores, compares and hands back these pointers only. Each
+    // Three stand-in auras. The manager stores and compares these pointers only. Each
     // is the start of its own block aligned for any object type, so the converted pointer values
     // are well defined even though Aura's own alignment is not visible here.
     alignas(std::max_align_t) char s_auraStorage[3][sizeof(std::max_align_t)];
     Aura const* const kAuraA = reinterpret_cast<Aura const*>(&s_auraStorage[0][0]);
     Aura const* const kAuraB = reinterpret_cast<Aura const*>(&s_auraStorage[1][0]);
     Aura const* const kAuraC = reinterpret_cast<Aura const*>(&s_auraStorage[2][0]);
-
-    std::string AuraName(Aura const* aura)
-    {
-        if (aura == kAuraA)
-        {
-            return "A";
-        }
-        if (aura == kAuraB)
-        {
-            return "B";
-        }
-        if (aura == kAuraC)
-        {
-            return "C";
-        }
-        return aura ? "?" : "NULL";
-    }
 
     uint32 Bits(float value)
     {
@@ -112,7 +94,7 @@ namespace
     struct Wire
     {
         std::vector<WorldPacket> packets;
-        std::vector<std::string> events;                // "4f14:0103" per packet, "drop A" per drop
+        std::vector<std::string> events;                // "4f14:0103" per packet
         std::vector<std::pair<uint32, uint32> > regen;  // (rune type, the value's bits)
 
         /// Records the packet the session's builder makes of each reported fact.
@@ -151,14 +133,6 @@ namespace
             };
         }
 
-        RuneMgr::AuraDrop Drop()
-        {
-            return [this](Aura const* aura)
-            {
-                events.push_back("drop " + AuraName(aura));
-            };
-        }
-
         void Clear()
         {
             packets.clear();
@@ -172,15 +146,6 @@ namespace
     {
         Wire ignored;
         runes.Init(CLASS_DEATH_KNIGHT, ignored.Regen());
-    }
-
-    RuneMgr::ConvertAuraFacts Facts(bool nonPassive, bool bloodOfTheNorthHeld, bool convertsRunes)
-    {
-        RuneMgr::ConvertAuraFacts facts;
-        facts.nonPassive = nonPassive;
-        facts.bloodOfTheNorthHeld = bloodOfTheNorthHeld;
-        facts.convertsRunes = convertsRunes;
-        return facts;
     }
 
     // IEEE single-precision bit patterns used below.
@@ -285,22 +250,6 @@ TEST(RuneMgr_TheStateMaskFollowsSetRuneCooldown)
     runes.SetBaseRune(0, RUNE_FROST);
     CHECK_EQ(int(runes.GetRunesState()), 0x3F);
     CHECK_EQ(int(runes.GetBaseRune(0)), int(RUNE_FROST));
-
-    // The last-used mask is indexed by rune TYPE on the way in, by bit on the way out.
-    runes.ClearLastUsedRuneMask();
-    for (uint8 i = 0; i < 8; ++i)
-    {
-        CHECK(!runes.IsLastUsedRune(i));
-    }
-    runes.SetLastUsedRune(RUNE_UNHOLY);
-    runes.SetLastUsedRune(RUNE_DEATH);
-    CHECK(!runes.IsLastUsedRune(0));
-    CHECK(runes.IsLastUsedRune(1));
-    CHECK(!runes.IsLastUsedRune(2));
-    CHECK(runes.IsLastUsedRune(3));
-    runes.ClearLastUsedRuneMask();
-    CHECK(!runes.IsLastUsedRune(1));
-    CHECK(!runes.IsLastUsedRune(3));
 }
 
 TEST(RuneMgr_AHasteAuraAndASlowOfTheSameSizeCancel)
@@ -356,51 +305,6 @@ TEST(RuneMgr_CooldownFractionEdges)
         runes.SetRuneCooldown(3, rows[r].cd);
         CHECK_EQ(int(runes.GetRuneCooldownFraction(3)), rows[r].expected);
     }
-}
-
-TEST(RuneMgr_ActivateRunesPicksInSlotOrderUpToTheCount)
-{
-    RuneMgr runes;
-    InitDeathKnight(runes);
-    for (uint8 i = 0; i < MAX_RUNES; ++i)
-    {
-        runes.SetRuneCooldown(i, 5000);
-    }
-    CHECK_EQ(int(runes.GetRunesState()), 0x00);
-
-    // One blood rune: the first blood slot on cooldown, slot 0.
-    CHECK(runes.ActivateRunes(RUNE_BLOOD, 1));
-    CHECK_EQ(int(runes.GetRuneCooldown(0)), 0);
-    CHECK_EQ(int(runes.GetRuneCooldown(1)), 5000);
-    CHECK_EQ(int(runes.GetRunesState()), 0x01);
-
-    // Five asked, one blood rune left on cooldown: slot 1 only, and still "modified".
-    CHECK(runes.ActivateRunes(RUNE_BLOOD, 5));
-    CHECK_EQ(int(runes.GetRuneCooldown(1)), 0);
-    CHECK_EQ(int(runes.GetRunesState()), 0x03);
-
-    // None left on cooldown: nothing to do.
-    CHECK(!runes.ActivateRunes(RUNE_BLOOD, 1));
-
-    // A count of zero does nothing.
-    CHECK(!runes.ActivateRunes(RUNE_UNHOLY, 0));
-    CHECK_EQ(int(runes.GetRunesState()), 0x03);
-
-    // A ready rune of the type is skipped and does not use up the count: slot 2 ready, slot 3 not.
-    runes.SetRuneCooldown(2, 0);
-    CHECK(runes.ActivateRunes(RUNE_UNHOLY, 1));
-    CHECK_EQ(int(runes.GetRuneCooldown(3)), 0);
-    CHECK_EQ(int(runes.GetRunesState()), 0x0F);
-
-    // The CURRENT type decides: slot 4 is a death rune now, so frost reaches slot 5 only.
-    runes.SetCurrentRune(4, RUNE_DEATH);
-    CHECK(runes.ActivateRunes(RUNE_FROST, 2));
-    CHECK_EQ(int(runes.GetRuneCooldown(4)), 5000);
-    CHECK_EQ(int(runes.GetRuneCooldown(5)), 0);
-    CHECK_EQ(int(runes.GetRunesState()), 0x2F);
-    CHECK(runes.ActivateRunes(RUNE_DEATH, 2));
-    CHECK_EQ(int(runes.GetRuneCooldown(4)), 0);
-    CHECK_EQ(int(runes.GetRunesState()), 0x3F);
 }
 
 TEST(RuneMgr_BaseRuneSlotsOnCooldown)
@@ -489,119 +393,6 @@ TEST(RuneMgr_RemoveRunesByAuraEffectRestoresEverySlotOfThatAura)
     CHECK_STR(wire.events[3], "4f14:0402");
     CHECK_STR(wire.events[4], "4f14:0502");
     CHECK(runes.GetRuneConvertAura(2) == kAuraB);
-}
-
-TEST(RuneMgr_RestoreBaseRuneFactTable)
-{
-    // Every combination: the slot's aura (NULL or A) x the three facts x `other` (another slot, 5,
-    // still holds A). Derivation, in the body's order:
-    //   aura && nonPassive          -> keep (return before anything);
-    //   aura && bloodOfTheNorthHeld -> keep;
-    //   otherwise restore: packet (index, base), aura cleared;
-    //   then !aura || !convertsRunes -> stop; another slot holds it -> stop; else drop the aura.
-    struct Row
-    {
-        bool withAura;
-        bool nonPassive;
-        bool bloodOfTheNorth;
-        bool convertsRunes;
-        bool other;
-        bool restored;
-        bool dropped;
-    };
-    const Row rows[] =
-    {
-        // NULL aura: the facts are never consulted (the owner passes false for NULL; true here
-        // proves the manager's own `aura &&` guards): always restored, never dropped.
-        { false, false, false, false, false, true,  false },
-        { false, false, false, false, true,  true,  false },
-        { false, false, false, true,  false, true,  false },
-        { false, false, false, true,  true,  true,  false },
-        { false, false, true,  false, false, true,  false },
-        { false, false, true,  false, true,  true,  false },
-        { false, false, true,  true,  false, true,  false },
-        { false, false, true,  true,  true,  true,  false },
-        { false, true,  false, false, false, true,  false },
-        { false, true,  false, false, true,  true,  false },
-        { false, true,  false, true,  false, true,  false },
-        { false, true,  false, true,  true,  true,  false },
-        { false, true,  true,  false, false, true,  false },
-        { false, true,  true,  false, true,  true,  false },
-        { false, true,  true,  true,  false, true,  false },
-        { false, true,  true,  true,  true,  true,  false },
-        // non-passive: kept, whatever else holds.
-        { true,  true,  false, false, false, false, false },
-        { true,  true,  false, false, true,  false, false },
-        { true,  true,  false, true,  false, false, false },
-        { true,  true,  false, true,  true,  false, false },
-        { true,  true,  true,  false, false, false, false },
-        { true,  true,  true,  false, true,  false, false },
-        { true,  true,  true,  true,  false, false, false },
-        { true,  true,  true,  true,  true,  false, false },
-        // passive, Blood of the North held: kept.
-        { true,  false, true,  false, false, false, false },
-        { true,  false, true,  false, true,  false, false },
-        { true,  false, true,  true,  false, false, false },
-        { true,  false, true,  true,  true,  false, false },
-        // passive, not Blood of the North, not a convert-rune aura: restored, aura stays on its target.
-        { true,  false, false, false, false, true,  false },
-        { true,  false, false, false, true,  true,  false },
-        // a convert-rune aura another slot still holds: restored, not dropped.
-        { true,  false, false, true,  true,  true,  false },
-        // a convert-rune aura no slot holds any more: restored, then dropped.
-        { true,  false, false, true,  false, true,  true  },
-    };
-    CHECK_EQ(int(sizeof(rows) / sizeof(rows[0])), 32);
-
-    for (size_t r = 0; r < sizeof(rows) / sizeof(rows[0]); ++r)
-    {
-        Row const& row = rows[r];
-        RuneMgr runes;
-        InitDeathKnight(runes);
-        Wire wire;
-
-        // Slot 2 (base unholy) is a death rune, converted by A when the row has an aura.
-        runes.ConvertRune(2, RUNE_DEATH, wire.Converted());
-        if (row.withAura)
-        {
-            runes.SetRuneConvertAura(2, kAuraA);
-        }
-        if (row.other)
-        {
-            runes.SetRuneConvertAura(5, kAuraA);
-            runes.ConvertRune(5, RUNE_DEATH, wire.Converted());
-        }
-        wire.Clear();
-
-        runes.RestoreBaseRune(2, Facts(row.nonPassive, row.bloodOfTheNorth, row.convertsRunes), wire.Converted(), wire.Drop());
-
-        std::vector<std::string> expected;
-        if (row.restored)
-        {
-            expected.push_back("4f14:0201");                 // index 2, base unholy
-        }
-        if (row.dropped)
-        {
-            expected.push_back("drop A");                    // after the packet
-        }
-        CHECK_EQ(int(wire.events.size()), int(expected.size()));
-        for (size_t e = 0; e < wire.events.size() && e < expected.size(); ++e)
-        {
-            CHECK_STR(wire.events[e], expected[e]);
-        }
-
-        CHECK_EQ(int(runes.GetCurrentRune(2)), int(row.restored ? RUNE_UNHOLY : RUNE_DEATH));
-        CHECK(runes.GetRuneConvertAura(2) == ((row.withAura && !row.restored) ? kAuraA : NULL));
-        if (row.other)
-        {
-            CHECK(runes.GetRuneConvertAura(5) == kAuraA);    // the other slot is untouched
-            CHECK_EQ(int(runes.GetCurrentRune(5)), int(RUNE_DEATH));
-        }
-        if (wire.events.size() != expected.size())
-        {
-            std::printf("  (RestoreBaseRune row %u)\n", unsigned(r));
-        }
-    }
 }
 
 TEST(RuneMgr_RechargeOneRuneThenBothOfAPair)
@@ -797,4 +588,134 @@ TEST(RuneMgr_ResyncAndAddRunePowerBytes)
     // Neither packet changes the state.
     CHECK_EQ(int(runes.GetRuneCooldown(0)), 2500);
     CHECK_EQ(int(runes.GetRunesState()), 0x22);    // slots 1 and 5 ready
+}
+
+namespace
+{
+    RuneCost Cost(int32 blood, int32 unholy, int32 frost)
+    {
+        RuneCost cost;
+        cost.of[RUNE_BLOOD] = blood;
+        cost.of[RUNE_UNHOLY] = unholy;
+        cost.of[RUNE_FROST] = frost;
+        return cost;
+    }
+}
+
+TEST(RuneMgr_PayTakesOwnRunesThenDeathRunes)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+
+    // Own type, in slot order.
+    CHECK(runes.CanPay(Cost(1, 1, 1)));
+    CHECK_EQ(int(runes.Pay(Cost(1, 0, 0), wire.Converted())), 0x01);
+    CHECK_EQ(int(runes.SpentSlots()), 0x01);
+    CHECK_EQ(int(runes.GetRuneCooldown(0)), int(RUNE_BASE_COOLDOWN));
+    CHECK_EQ(int(runes.GetBaseRuneCooldown(0)), int(RUNE_BASE_COOLDOWN));
+    CHECK(wire.events.empty());
+
+    // Mixed: slot 2 turns death and pays the second blood rune; it is unholy again once spent. Own frost runes go
+    // before any death rune.
+    runes.SetCurrentRune(2, RUNE_DEATH);
+    CHECK_EQ(int(runes.Pay(Cost(2, 0, 1), wire.Converted())), 0x16);
+    REQUIRE(wire.events.size() == 1);
+    CHECK_STR(wire.events[0], "4f14:0201");
+    CHECK_EQ(int(runes.GetCurrentRune(2)), int(RUNE_UNHOLY));
+
+    // Short: no blood rune is ready and there is no death rune.
+    CHECK(!runes.CanPay(Cost(1, 0, 0)));
+    CHECK(runes.CanPay(Cost(0, 1, 1)));
+    CHECK(!runes.CanPay(Cost(0, 2, 0)));
+    CHECK(runes.CanPay(Cost(-10, 0, 0)));
+
+    runes.ClearSpentSlots();
+    CHECK_EQ(int(runes.SpentSlots()), 0);
+}
+
+TEST(RuneMgr_AnOwnedDeathRuneKeepsItsTypeWhenSpent)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+
+    runes.SetCurrentRune(0, RUNE_DEATH);
+    runes.SetRuneConvertAura(0, kAuraA);
+    CHECK_EQ(int(runes.Pay(Cost(0, 0, 3), wire.Converted())), 0x31);
+    CHECK(wire.events.empty());
+    CHECK_EQ(int(runes.GetCurrentRune(0)), int(RUNE_DEATH));
+    CHECK(runes.GetRuneConvertAura(0) == kAuraA);
+}
+
+TEST(RuneMgr_ConvertForTakesUnownedSlotsOfTheType)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+    runes.SetBaseRuneCooldown(1, RUNE_BASE_COOLDOWN);
+    runes.SetRuneCooldown(1, RUNE_BASE_COOLDOWN);
+
+    // Two, ready or not; then one more finds none.
+    CHECK_EQ(int(runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 2, wire.Converted())), 0x03);
+    CHECK_EQ(int(runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0);
+    REQUIRE(wire.events.size() == 2);
+    CHECK_STR(wire.events[0], "4f14:0003");
+    CHECK_STR(wire.events[1], "4f14:0103");
+    CHECK(runes.GetRuneConvertAura(0) == kAuraA);
+    CHECK(runes.GetRuneConvertAura(1) == kAuraA);
+}
+
+TEST(RuneMgr_ReadyForConversionIsTheSlotConvertForTakes)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+
+    // All ready: nothing to ready.
+    CHECK_EQ(int(runes.ReadyForConversion(RUNE_BLOOD)), 0);
+
+    // Only slot 1 spent: it is readied and then converted, not slot 0.
+    runes.SetBaseRuneCooldown(1, RUNE_BASE_COOLDOWN);
+    runes.SetRuneCooldown(1, 6000);
+    CHECK_EQ(int(runes.ReadyForConversion(RUNE_BLOOD)), 0x02);
+    CHECK_EQ(int(runes.GetRuneCooldown(1)), 0);
+    CHECK_EQ(int(runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0x02);
+
+    // The lowest slot no aura owns comes first; with every slot owned, the lowest spent one is still readied.
+    SpendAll(runes, 5000);
+    CHECK_EQ(int(runes.ReadyForConversion(RUNE_BLOOD)), 0x01);
+    CHECK_EQ(int(runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0x01);
+    SpendAll(runes, 5000);
+    CHECK_EQ(int(runes.ReadyForConversion(RUNE_BLOOD)), 0x01);
+    CHECK_EQ(int(runes.ConvertFor(kAuraC, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted())), 0);
+}
+
+TEST(RuneMgr_ReadyRunesByCurrentType)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    SpendAll(runes, 5000);
+    runes.SetCurrentRune(5, RUNE_DEATH);
+
+    CHECK_EQ(int(runes.ReadyRunes(RUNE_BLOOD, 1)), 0x01);
+    CHECK_EQ(int(runes.ReadyRunes(RUNE_FROST, 2)), 0x10);
+    CHECK_EQ(int(runes.ReadyRunes(RUNE_DEATH, 6)), 0x20);
+    CHECK_EQ(int(runes.GetRunesState()), 0x31);
+}
+
+TEST(RuneMgr_ConvertSlotsTurnsSpentUnownedRunesOfTheTypes)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+    runes.Pay(Cost(1, 2, 1), wire.Converted());     // slots 0, 2, 3, 4
+    runes.SetRuneConvertAura(3, kAuraA);
+
+    // Frost and unholy only: not the blood slot, not the owned one, not the ready slot 5.
+    uint32 const types = (1u << RUNE_UNHOLY) | (1u << RUNE_FROST);
+    CHECK_EQ(int(runes.ConvertSlots(uint8(runes.SpentSlots() | 0x20), types, wire.Converted())), 0x14);
+    REQUIRE(wire.events.size() == 2);
+    CHECK_STR(wire.events[0], "4f14:0203");
+    CHECK_STR(wire.events[1], "4f14:0403");
 }

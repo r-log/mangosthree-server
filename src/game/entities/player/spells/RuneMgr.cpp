@@ -30,9 +30,8 @@
 #include <cmath>
 
 // The owner comes in through the arguments: the class through `classId`, the recharge speed
-// through `speed`, the convert aura's facts through `facts`; the owner's regeneration fields go
-// out through `setRegen`, its session through `send` and the convert aura's removal through
-// `dropAura`.
+// through `speed`, a convert aura through `aura`; the owner's regeneration fields go out through
+// `setRegen` and its session through the rune sinks.
 
 static RuneType runeSlotTypes[MAX_RUNES] =
 {
@@ -141,38 +140,6 @@ void RuneMgr::RemoveRunesByAuraEffect(Aura const* aura, RuneConvertedSink const&
     }
 }
 
-void RuneMgr::RestoreBaseRune(uint8 index, ConvertAuraFacts const& facts, RuneConvertedSink const& converted, AuraDrop const& dropAura)
-{
-    Aura const* aura = m_data.runes[index].ConvertAura;
-    // If rune was converted by a non-pasive aura that still active we should keep it converted
-    if (aura && facts.nonPassive)
-    {
-        return;
-    }
-
-    // Blood of the North
-    if (aura && facts.bloodOfTheNorthHeld)
-    {
-        return;
-    }
-
-    ConvertRune(index, GetBaseRune(index), converted);
-    SetRuneConvertAura(index, NULL);
-    // Don't drop passive talents providing rune convertion
-    if (!aura || !facts.convertsRunes)
-    {
-        return;
-    }
-
-    for (uint8 i = 0; i < MAX_RUNES; ++i)
-        if (aura == m_data.runes[i].ConvertAura)
-        {
-            return;
-        }
-
-    dropAura(aura);
-}
-
 void RuneMgr::ConvertRune(uint8 index, RuneType newType, RuneConvertedSink const& converted)
 {
     SetCurrentRune(index, newType);
@@ -183,20 +150,162 @@ void RuneMgr::ConvertRune(uint8 index, RuneType newType, RuneConvertedSink const
     converted(fact);
 }
 
-bool RuneMgr::ActivateRunes(RuneType type, uint32 count)
+bool RuneMgr::CanPay(RuneCost const& cost) const
 {
-    bool modify = false;
-    for (uint32 j = 0; count > 0 && j < MAX_RUNES; ++j)
+    int32 ready[NUM_RUNE_TYPES] = {};
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
     {
-        if (GetRuneCooldown(j) && GetCurrentRune(j) == type)
+        if (!GetRuneCooldown(i))
         {
-            SetRuneCooldown(j, 0);
-            --count;
-            modify = true;
+            ++ready[GetCurrentRune(i)];
         }
     }
 
-    return modify;
+    int32 missing = 0;
+    for (uint32 type = 0; type < RUNE_DEATH; ++type)
+    {
+        missing += std::max(cost.of[type] - ready[type], 0);
+    }
+
+    return missing <= ready[RUNE_DEATH];
+}
+
+void RuneMgr::Spend(uint8 index)
+{
+    SetBaseRuneCooldown(index, RUNE_BASE_COOLDOWN);
+    SetRuneCooldown(index, RUNE_BASE_COOLDOWN);
+    m_spent |= uint8(1 << index);
+}
+
+uint8 RuneMgr::Pay(RuneCost const& cost, RuneConvertedSink const& converted)
+{
+    m_spent = 0;
+
+    int32 left[RUNE_DEATH];
+    for (uint32 type = 0; type < RUNE_DEATH; ++type)
+    {
+        left[type] = std::max(cost.of[type], 0);
+    }
+
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        RuneType const type = GetCurrentRune(i);
+        if (type < RUNE_DEATH && left[type] > 0 && !GetRuneCooldown(i))
+        {
+            Spend(i);
+            --left[type];
+        }
+    }
+
+    int32 missing = left[RUNE_BLOOD] + left[RUNE_UNHOLY] + left[RUNE_FROST];
+    for (uint8 i = 0; i < MAX_RUNES && missing > 0; ++i)
+    {
+        if (GetCurrentRune(i) == RUNE_DEATH && !GetRuneCooldown(i))
+        {
+            Spend(i);
+            --missing;
+            if (!GetRuneConvertAura(i))
+            {
+                ConvertRune(i, GetBaseRune(i), converted);
+            }
+        }
+    }
+
+    return m_spent;
+}
+
+uint8 RuneMgr::ReadyRunes(RuneType type, uint32 count)
+{
+    uint8 slots = 0;
+    for (uint8 i = 0; count > 0 && i < MAX_RUNES; ++i)
+    {
+        if (GetRuneCooldown(i) && GetCurrentRune(i) == type)
+        {
+            SetRuneCooldown(i, 0);
+            slots |= uint8(1 << i);
+            --count;
+        }
+    }
+
+    return slots;
+}
+
+uint8 RuneMgr::ReadyForConversion(RuneType base)
+{
+    m_next = -1;
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        if (GetBaseRune(i) != base || !GetRuneCooldown(i))
+        {
+            continue;
+        }
+
+        if (!GetRuneConvertAura(i))
+        {
+            m_next = i;
+            break;
+        }
+
+        if (m_next < 0)
+        {
+            m_next = i;
+        }
+    }
+
+    if (m_next < 0)
+    {
+        return 0;
+    }
+
+    SetRuneCooldown(uint8(m_next), 0);
+    return uint8(1 << m_next);
+}
+
+uint8 RuneMgr::ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 count,
+                          RuneConvertedSink const& converted)
+{
+    int32 const next = m_next;
+    m_next = -1;
+
+    uint8 slots = 0;
+    auto const take = [&](uint8 i)
+    {
+        if (count > 0 && GetBaseRune(i) == from && !GetRuneConvertAura(i))
+        {
+            SetRuneConvertAura(i, aura);
+            ConvertRune(i, to, converted);
+            slots |= uint8(1 << i);
+            --count;
+        }
+    };
+
+    if (next >= 0)
+    {
+        take(uint8(next));
+    }
+
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        take(i);
+    }
+
+    return slots;
+}
+
+uint8 RuneMgr::ConvertSlots(uint8 slots, uint32 baseTypes, RuneConvertedSink const& converted)
+{
+    uint8 turned = 0;
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        bool const spent = (slots & (1 << i)) && GetRuneCooldown(i);
+        if (spent && (baseTypes & (1u << GetBaseRune(i))) && !GetRuneConvertAura(i) && GetCurrentRune(i) != RUNE_DEATH)
+        {
+            ConvertRune(i, RUNE_DEATH, converted);
+            turned |= uint8(1 << i);
+        }
+    }
+
+    return turned;
 }
 
 void RuneMgr::ResyncRunes(RunesResyncedSink const& resynced) const
@@ -245,6 +354,8 @@ void RuneMgr::Init(uint8 classId, RegenSink const& setRegen)
 
     m_data.runeState = 0;
     m_speed = 1.0f;
+    m_spent = 0;
+    m_next = -1;
 
     for (uint32 i = 0; i < MAX_RUNES; ++i)
     {
@@ -254,7 +365,6 @@ void RuneMgr::Init(uint8 classId, RegenSink const& setRegen)
         SetRuneCooldown(i, 0);                              // reset cooldowns
         SetRuneConvertAura(i, NULL);                        // clear convert-aura ptr:
                                                             // uninitialised it is garbage
-                                                            // and RestoreBaseRune derefs it
         m_data.SetRuneState(i);
     }
 

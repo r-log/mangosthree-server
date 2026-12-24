@@ -126,6 +126,11 @@ uint32 Combat::RageSpentOnAvoidedCost(uint32 cost)
     return cost - cost * 4 / 5;
 }
 
+bool Combat::IsAvoidance(SpellMissInfo miss)
+{
+    return miss == SPELL_MISS_MISS || miss == SPELL_MISS_DODGE || miss == SPELL_MISS_PARRY;
+}
+
 uint32 Combat::RageDecayPerRegenTick()
 {
     return RAGE_DECAY_TENTHS_PER_TICK;

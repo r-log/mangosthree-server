@@ -24,6 +24,7 @@
  */
 
 #include <utility>
+#include <algorithm>
 #include "Platform/Define.h"
 #include "Common/TimeConstants.h"
 #include "Utilities/MathDefines.h"
@@ -37,6 +38,7 @@
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
+#include "entities/player/spells/RuneMgr.h"
 #include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
@@ -784,7 +786,7 @@ void Spell::EffectQuestFail(SpellEffectEntry const* effect)
     unitTargetPlayer->FailQuest(effect->EffectMiscValue_0);
 }
 
-void Spell::EffectActivateRune(SpellEffectEntry const* /*effect*/)
+void Spell::EffectActivateRune(SpellEffectEntry const* effect)
 {
     Player* plr = m_caster->ToPlayer();
     if (!plr)
@@ -797,7 +799,33 @@ void Spell::EffectActivateRune(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    plr->ResyncRunes();
+    // A spell that also converts runes to the type it names (Blood Tap) readies the rune it then converts: one of the
+    // aura's own type. The effect runs before the aura is applied.
+    RuneMgr& runes = plr->GetRuneMgr();
+    uint8 slots = 0;
+    bool converts = false;
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX && !converts; ++i)
+    {
+        SpellEffectEntry const* convert = m_spellInfo->GetSpellEffect(SpellEffectIndex(i));
+        if (convert && convert->EffectAura == SPELL_AURA_CONVERT_RUNE &&
+            convert->EffectMiscValue_1 == effect->EffectMiscValue_0)
+        {
+            slots = runes.ReadyForConversion(RuneType(convert->EffectMiscValue_0));
+            converts = true;
+        }
+    }
+    if (!converts)
+    {
+        slots = runes.ReadyRunes(RuneType(effect->EffectMiscValue_0), uint32(std::max(damage, 0)));
+    }
+
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        if (slots & (1 << i))
+        {
+            plr->AddRunePower(i);
+        }
+    }
 }
 
 void Spell::EffectTitanGrip(SpellEffectEntry const* effect)

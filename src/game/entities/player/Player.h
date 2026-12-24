@@ -145,6 +145,7 @@ class TalentMgr;
 class GlyphMgr;
 class SpellModMgr;
 class RuneMgr;
+struct RuneConvertedFact;
 class PetMgr;
 class ReputationMgr;
 struct CUFProfile;
@@ -2613,8 +2614,8 @@ class Player : public Unit
         DeclinedName const* GetDeclinedNames() const { return m_declinedname; }
 
         // Rune functions (delegated to m_runeMgr), need check getClass() == CLASS_DEATH_KNIGHT before access.
-        // Decoupling D4k: the five declared here without a body read the character's auras, ratings
-        // or class, or cast a spell, and live in spells/PlayerRune.cpp; the rune facts go to the
+        // Decoupling D4k: those declared here without a body read the character's auras, ratings
+        // or class, and live in spells/PlayerRune.cpp; the rune facts go to the
         // installed client callbacks.
         // Decoupling D4i: the rune getters and setters are called on the manager directly.
         RuneMgr& GetRuneMgr() { return *m_runeMgr; }
@@ -2623,11 +2624,11 @@ class Player : public Unit
         float RuneSpeed() const;
         /// One update of his runes: the speed, the client's rate fields, the recharge.
         void UpdateRunes(uint32 diff);
-        void AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura);
+        /// The convert-rune aura takes its runes: the types from its effect, the count from its amount.
+        void ConvertRunesFor(Aura const& aura);
         void RemoveRunesByAuraEffect(Aura const* aura);
-        void RestoreBaseRune(uint8 index);
-        void ConvertRune(uint8 index, RuneType newType);
-        void ResyncRunes();
+        /// Tells his client of a conversion the rune manager made.
+        void SendConvertedRune(RuneConvertedFact const& fact);
         void AddRunePower(uint8 index);
         void InitRunes();
 

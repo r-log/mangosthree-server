@@ -28,20 +28,18 @@
  * @brief Decoupling D4k: the character's side of its runes (spells/RuneMgr).
  *
  * RuneMgr holds the six runes and the rules over them and never sees the character. The
- * wrappers here are the part of the old RuneMgr bodies that read or wrote the character: the
- * recharge speed (haste), the facts about a slot's convert aura, the class, the
- * regeneration fields, the T11 Death Eater cast and the removal of a convert aura. Each input is
- * computed just before the call into the manager;
- * each write is a callback the manager calls where the old body wrote. The forwarders with no
- * such input stay inline in Player.h, and the rune facts go to the callbacks the session installed
- * on the character (ClientCallbacks::runeConverted, runesResynced and runePowerAdded).
+ * wrappers here are the part that reads or writes the character: the recharge speed (haste), a
+ * convert aura's types and count, the class and the regeneration fields. Each input is computed
+ * just before the call into the manager; each write is a callback the manager calls. The
+ * forwarders with no such input stay inline in Player.h, and the rune facts go to the callbacks
+ * the session installed on the character (ClientCallbacks::runeConverted, runesResynced and
+ * runePowerAdded).
  */
 
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
-#include "spells/data/SpellMgr.h"
 
 #include <algorithm>
 
@@ -54,16 +52,6 @@ namespace
         {
             player->SetFloatValue(PLAYER_RUNE_REGEN_1 + runeType, value);
         };
-    }
-
-    /// RuneMgr::RestoreBaseRune's last statement before decoupling D4k: a convert-rune aura that
-    /// no slot holds any more leaves its target.
-    void DropConvertAura(Aura const* aura)
-    {
-        if (Unit* target = aura->GetTarget())
-        {
-            target->Auras().RemoveSpellAuraHolder(const_cast<Aura*>(aura)->GetHolder());
-        }
     }
 }
 
@@ -88,35 +76,26 @@ void Player::UpdateRunes(uint32 diff)
     m_runeMgr->Recharge(diff, speed);
 }
 
-void Player::AddRuneByAuraEffect(uint8 index, RuneType newType, Aura const* aura)
+void Player::ConvertRunesFor(Aura const& aura)
 {
-    // Item - Death Knight T11 DPS 4P Bonus
-    if (newType == RUNE_DEATH && Auras().HasAura(90459))
-    {
-        CastSpell(this, 90507, true);   // Death Eater
-    }
-
-    m_runeMgr->SetRuneConvertAura(index, aura); m_runeMgr->ConvertRune(index, newType, m_clientSinks->runeConverted);
-}
-
-void Player::RestoreBaseRune(uint8 index)
-{
-    Aura const* aura = m_runeMgr->GetRuneConvertAura(index);
-
-    RuneMgr::ConvertAuraFacts facts;
-    // If rune was converted by a non-pasive aura that still active we should keep it converted
-    facts.nonPassive = aura && !IsPassiveSpell(aura->GetSpellProto());
-    // Blood of the North
-    facts.bloodOfTheNorthHeld = aura && aura->GetId() == 54637 && Auras().HasAura(54637);
-    // Don't drop passive talents providing rune convertion
-    facts.convertsRunes = aura && aura->GetModifier()->m_auraname == SPELL_AURA_CONVERT_RUNE;
-
-    m_runeMgr->RestoreBaseRune(index, facts, m_clientSinks->runeConverted, DropConvertAura);
+    SpellEffectEntry const* effect = aura.GetSpellEffect();
+    m_runeMgr->ConvertFor(&aura, RuneType(effect->EffectMiscValue_0), RuneType(effect->EffectMiscValue_1),
+                          uint32(std::max(1, aura.GetModifier()->m_amount)), m_clientSinks->runeConverted);
 }
 
 void Player::InitRunes()
 {
     m_runeMgr->Init(getClass(), RegenFields(this));
+    if (getClass() != CLASS_DEATH_KNIGHT)
+    {
+        return;
+    }
+
+    // The convert auras he already holds take their runes again.
+    for (Aura const* aura : Auras().GetAurasByType(SPELL_AURA_CONVERT_RUNE))
+    {
+        ConvertRunesFor(*aura);
+    }
 }
 
 void Player::RemoveRunesByAuraEffect(Aura const* aura)
@@ -124,14 +103,9 @@ void Player::RemoveRunesByAuraEffect(Aura const* aura)
     m_runeMgr->RemoveRunesByAuraEffect(aura, m_clientSinks->runeConverted);
 }
 
-void Player::ConvertRune(uint8 index, RuneType newType)
+void Player::SendConvertedRune(RuneConvertedFact const& fact)
 {
-    m_runeMgr->ConvertRune(index, newType, m_clientSinks->runeConverted);
-}
-
-void Player::ResyncRunes()
-{
-    m_runeMgr->ResyncRunes(m_clientSinks->runesResynced);
+    m_clientSinks->runeConverted(fact);
 }
 
 void Player::AddRunePower(uint8 index)

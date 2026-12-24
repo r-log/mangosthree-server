@@ -409,7 +409,7 @@ class Spell
         void cast(bool skipCheck = false);
         void finish(bool ok = true);
         void TakePower();
-        void TakeRunePower(bool hit);
+        void TakeRunePower();
         void TakeAmmo();
         void TakeReagents();
         void TakeCastItem();
@@ -532,6 +532,9 @@ class Spell
         uint32 GetUsedHolyPower() const { return m_usedHolyPower; }
         /// Whether the enemy the cast names avoided it (any result but a plain hit)
         bool NamedTargetAvoided() const;
+        /// The cast failed for its cost: it has SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS and every other unit it took
+        /// avoided it (miss, dodge or parry); one that did not makes it a success.
+        bool AvoidedByAll() const;
 
         void UpdatePointers();                              // must be used at call Spell code after time delay (non triggered spell cast/update spell call/etc)
 

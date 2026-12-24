@@ -352,7 +352,7 @@ enum SpellAttributesEx
     SPELL_ATTR_EX_UNK24                        = 0x01000000,// 24 Req fishing pole??
     SPELL_ATTR_EX_UNK25                        = 0x02000000,// 25
     SPELL_ATTR_EX_UNK26                        = 0x04000000,// 26
-    SPELL_ATTR_EX_UNK27                        = 0x08000000,// 27
+    SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS       = 0x08000000,// 27 a miss, dodge or parry by all spares the cost
     SPELL_ATTR_EX_UNK28                        = 0x10000000,// 28
     SPELL_ATTR_EX_UNK29                        = 0x20000000,// 29
     SPELL_ATTR_EX_UNK30                        = 0x40000000,// 30 overpower

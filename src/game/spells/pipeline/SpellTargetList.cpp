@@ -46,6 +46,7 @@
 
 #include <cmath>
 #include "spells/pipeline/Spell.h"
+#include "combat/Rage.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "Log/Log.h"
@@ -525,6 +526,28 @@ bool Spell::NamedTargetAvoided() const
         }
     }
     return false;
+}
+
+bool Spell::AvoidedByAll() const
+{
+    if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS))
+    {
+        return false;
+    }
+    bool avoided = false;
+    for (TargetInfo const& target : m_UniqueTargetInfo)
+    {
+        if (target.targetGUID == m_caster->GetObjectGuid())
+        {
+            continue;
+        }
+        if (!Combat::IsAvoidance(SpellMissInfo(target.missCondition)))
+        {
+            return false;
+        }
+        avoided = true;
+    }
+    return avoided;
 }
 
 /**

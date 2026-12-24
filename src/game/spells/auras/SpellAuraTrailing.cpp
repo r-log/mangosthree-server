@@ -61,7 +61,7 @@
 #include "spells/pipeline/SpellRules.h"
 #include "maps/GridMap.h"
 #include "entities/player/PlayerSession.h"
-#include "entities/player/spells/RuneMgr.h"
+#include "spells/RuneService.h"
 #include "entities/unit/UnitCombat.h"
 
 #define NULL_AURA_SLOT 0xFF
@@ -333,41 +333,19 @@ void Aura::HandleAuraConvertRune(bool apply, bool Real)
         return;
     }
 
-    Player* plr = GetTarget()->ToPlayer();
+    Player* plr = Runes::KnightOf(*GetTarget());
     if (!plr)
     {
         return;
     }
 
-    if (plr->getClass() != CLASS_DEATH_KNIGHT)
-    {
-        return;
-    }
-
-    RuneType runeFrom = RuneType(m_spellEffect->EffectMiscValue_0);
-    RuneType runeTo   = RuneType(m_spellEffect->EffectMiscValue_1);
-
     if (apply)
     {
-        for (uint32 i = 0; i < MAX_RUNES; ++i)
-        {
-            if (plr->GetRuneMgr().GetCurrentRune(i) == runeFrom && !plr->GetRuneMgr().GetRuneCooldown(i))
-            {
-                plr->ConvertRune(i, runeTo);
-                break;
-            }
-        }
+        plr->ConvertRunesFor(*this);
     }
     else
     {
-        for (uint32 i = 0; i < MAX_RUNES; ++i)
-        {
-            if (plr->GetRuneMgr().GetCurrentRune(i) == runeTo && plr->GetRuneMgr().GetBaseRune(i) == runeFrom)
-            {
-                plr->ConvertRune(i, runeFrom);
-                break;
-            }
-        }
+        plr->RemoveRunesByAuraEffect(this);
     }
 }
 

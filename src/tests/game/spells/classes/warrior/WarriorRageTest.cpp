@@ -104,6 +104,18 @@ TEST(WarriorRage_AnAvoidedAbilityCostsTwentyPercentOfItsRage)
     CHECK(Combat::RageSpentOnAvoidedCost(7) == 2);
 }
 
+TEST(WarriorRage_AMissADodgeAndAParrySpareACost)
+{
+    CHECK(Combat::IsAvoidance(SPELL_MISS_MISS));
+    CHECK(Combat::IsAvoidance(SPELL_MISS_DODGE));
+    CHECK(Combat::IsAvoidance(SPELL_MISS_PARRY));
+    CHECK(!Combat::IsAvoidance(SPELL_MISS_NONE));
+    CHECK(!Combat::IsAvoidance(SPELL_MISS_RESIST));
+    CHECK(!Combat::IsAvoidance(SPELL_MISS_IMMUNE));
+    CHECK(!Combat::IsAvoidance(SPELL_MISS_EVADE));
+    CHECK(!Combat::IsAvoidance(SPELL_MISS_REFLECT));
+}
+
 TEST(WarriorRage_TheOutOfCombatDecayIsTwoAndAHalfRageATick)
 {
     CHECK(Combat::RageDecayPerRegenTick() == 25);
