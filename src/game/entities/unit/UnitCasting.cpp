@@ -55,9 +55,9 @@ namespace
 {
     /// The cooldown of `spellId` after the haste its owner's auras of type MOD_CD_FROM_HASTE give (Sanctity of Battle):
     /// each such aura whose misc value is the cooldown spell modifier and whose class mask holds the spell scales the
-    /// cooldown by the owner's main-hand haste, the hasted attack time (UNIT_FIELD_BASEATTACKTIME) over the unhasted
-    /// one (GetAttackTime), to the aura's percent; a slower attack leaves the cooldown as it is
-    /// (Combat::HasteScaledCooldown).
+    /// cooldown by the owner's cast haste (UNIT_MOD_CAST_HASTE, below 1 for haste), to the aura's percent; a slow
+    /// leaves the cooldown as it is (Combat::HasteScaledCooldown). The 15595 client reads the same field for the
+    /// cooldown it shows, so haste that speeds his swings alone shortens nothing.
     void ApplyHasteToCooldown(Unit* unit, uint32 spellId, int32& cooldown)
     {
         UnitAuras::AuraList const& auras = unit->Auras().GetAurasByType(SPELL_AURA_MOD_CD_FROM_HASTE);
@@ -67,13 +67,12 @@ namespace
         }
 
         SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
-        uint32 const unhasted = unit->GetAttackTime(BASE_ATTACK);
-        if (!spell || !unhasted)
+        if (!spell)
         {
             return;
         }
 
-        float const multiplier = unit->GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK) / float(unhasted);
+        float const multiplier = unit->GetFloatValue(UNIT_MOD_CAST_HASTE);
         for (UnitAuras::AuraList::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
             Aura const* aura = *itr;

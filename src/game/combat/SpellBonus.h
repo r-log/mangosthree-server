@@ -259,13 +259,11 @@ namespace Combat
     int32 DotShareTick(float amount, uint32 percent, uint32 ticks);
 
     /// A cooldown after the haste an aura of type MOD_CD_FROM_HASTE (Sanctity of Battle) reads: `cooldownMs` times
-    /// the haste multiplier, which is the unit's hasted attack time over its unhasted one (0.8 at 25% haste), taken
-    /// to `percent` of the aura (100 takes the whole haste, 50 half of it: 4500 ms at 0.8 gives 3600 and 4050). Only
-    /// haste shortens it: a slower attack (a multiplier of 1 or more) leaves it as it is, and so does a cooldown of
-    /// 0 or less and a `percent` or `multiplier` of 0 or less. That is the chosen safe side, not a rule a source
-    /// gives: the client computes its own cast cooldowns and the server's store only decides whether it refuses a
-    /// cast the client sends, so a slow never lengthens it here (the literal product would, and the 15595 client's
-    /// own rule for a slow is unread). The whole number below, never below 0.
+    /// the haste multiplier, which is the unit's cast haste (UNIT_MOD_CAST_HASTE: 0.8 at 25% haste), taken to
+    /// `percent` of the aura (100 takes the whole haste, 50 half of it: 4500 ms at 0.8 gives 3600 and 4050). Only
+    /// haste shortens it: a slow (a multiplier of 1 or more) leaves it as it is, and so does a cooldown of 0 or less
+    /// and a `percent` or `multiplier` of 0 or less. The 15595 client reckons the cooldown it shows the same way: it
+    /// caps the multiplier at 1 and rounds the product to the nearest millisecond. Never below 0.
     int32 HasteScaledCooldown(int32 cooldownMs, float multiplier, int32 percent);
 
     /**

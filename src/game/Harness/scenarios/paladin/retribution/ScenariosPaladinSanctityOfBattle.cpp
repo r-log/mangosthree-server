@@ -26,6 +26,7 @@
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
 
+#include <cmath>
 #include <ctime>
 #include <map>
 #include <string>
@@ -34,7 +35,8 @@
 /**
  * @file ScenariosPaladinSanctityOfBattle.cpp
  * @brief The scenario of Sanctity of Battle (2087): the cooldown of Crusader Strike and Divine Storm, which share one
- * category, shortened by his melee haste at the cast, and a spell outside the talent's mask left as it is.
+ * category, shortened by his cast haste at the cast and not by haste of his swings alone, and a spell outside the
+ * talent's mask left as it is.
  */
 
 namespace Harness
@@ -46,8 +48,8 @@ namespace Harness
         /// The fingerprints of what scenario 2087 casts, puts on him or reaches beyond the base prints (the seals, the
         /// auras and what they trigger): Sanctity of Battle (25956), Crusader Strike (35395), Divine Storm (53385)
         /// with its heal trigger (54171) and its heal (54172), Judgement (20271) and the three it casts (Judgement of
-        /// Truth 31804, of Righteousness 20187, of Justice and Insight 54158) and the haste aura (Savagery 5515), as
-        /// prints.py writes them from the client data.
+        /// Truth 31804, of Righteousness 20187, of Justice and Insight 54158), the melee haste aura (Savagery 5515) and
+        /// the cast haste aura (Spell Haste 44605), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& SanctityOfBattlePrints()
         {
             static std::vector<SpellPrint> const prints = PaladinPrints(
@@ -72,6 +74,8 @@ namespace Harness
 { 54158, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1048576000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 5515: 26 fields, fnv fe1564f7
 { 5515, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 138 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 44605: 26 fields, fnv 203c7b77
+{ 44605, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 65 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
             return prints;
         }
@@ -80,7 +84,7 @@ namespace Harness
          * S2087 `paladin-sanctity-of-battle`: a level 85 human paladin with no talents who holds Sanctity of Battle
          * (25956, put on him by call: a tier 3 talent, which the stage cannot learn; aura 347, 100 percent, on the
          * class mask of Crusader Strike and Divine Storm), taught Crusader Strike, Divine Storm and Judgement, a
-         * two-hander (3.6 s) in his hands held to one damage, and a Camel three yards ahead. Five steps 2.5 s apart,
+         * two-hander (3.6 s) in his hands held to one damage, and a Camel three yards ahead. Six steps 2.5 s apart,
          * each acting at its start with his cooldowns of the spell it casts, its category's and the global cooldown
          * taken off first, his mana full and every roll made a plain hit; each cast is made as the cast handler makes
          * it, once, and the whole seconds his cooldown store holds for the spells it names are read at once, against
@@ -90,19 +94,25 @@ namespace Harness
          * second cast (a scenario never casts again until a value lands):
          *  - 1: no haste: Crusader Strike; its entry and Divine Storm's (the category 1264 both hold, 4500 ms: 4 s);
          *  - 2: the melee haste aura Savagery (5515: 20 percent) cast on him by call, the main hand's hasted attack
-         *    time over its unhasted one read in hundredths (83); Crusader Strike again; the same two entries (4500 ms
-         *    at 0.83 is 3749 ms, the float ratio the engine truncates: 3 s);
-         *  - 3: the haste on him still: Divine Storm cast at himself, its entry and Crusader Strike's (3 s);
-         *  - 4: Seal of Truth entered and Judgement (8000 ms, outside the talent's mask) cast with the haste on him:
+         *    time over its unhasted one read in hundredths (83) and his cast haste (100: untouched); Crusader Strike
+         *    again; the same two entries (4 s); the melee haste taken off him after the read;
+         *  - 3: the cast haste aura Spell Haste (44605, by call at 20 percent) on him, his cast haste
+         *    (UNIT_MOD_CAST_HASTE) read in hundredths (83); Crusader Strike; the same two entries (4500 ms at 0.8333 is
+         *    3750 ms: 3 s);
+         *  - 4: the cast haste on him still: Divine Storm cast at himself, its entry and Crusader Strike's (3 s);
+         *  - 5: Seal of Truth entered and Judgement (8000 ms, outside the talent's mask) cast with the haste on him:
          *    its entry (8 s); the haste taken off him after the read.
+         * The 15595 client scales the cooldown it shows by the cast-haste field, not by the attack time; haste rating
+         * and the raid's haste raise both.
          * No packet carries a cast's cooldown (the 4.3.4 client reckons its own: Spell::SendSpellCooldown stores the
          * end and sends nothing), so the store is the read: it never refuses a cast the client allows.
          *
-         * `sanctityOfBattle`: `plain=<Crusader Strike>/<Divine Storm>,haste(<hundredths>)=<Crusader Strike>/<Divine
-         * Storm>,ds=<Divine Storm>/<Crusader Strike>,judgement=<seconds>`. OK at
-         * `plain=4/4,haste(83)=3/3,ds=3/3,judgement=8` (one line): his haste shortens the cooldown of both spells and
-         * the category they share, and not a spell outside the mask. At the W3 master (aura 347 has no handler) the
-         * haste changes nothing: `plain=4/4,haste(83)=4/4,ds=4/4,judgement=8` (BUG). INVALID when a cast was refused,
+         * `sanctityOfBattle`: `plain=<Crusader Strike>/<Divine Storm>,melee<hundredths>=<Crusader Strike>/<Divine
+         * Storm>,cast<hundredths>=<Crusader Strike>/<Divine Storm>,ds=<Divine Storm>/<Crusader Strike>,
+         * judgement=<seconds>`. OK at `plain=4/4,melee83=4/4,cast83=3/3,ds=3/3,judgement=8` (one line): his cast
+         * haste shortens the cooldown of both spells and the category they share, haste of his swings alone does not,
+         * and a spell outside the mask keeps its own. An engine that reads the attack time gives the two the other way
+         * round: `plain=4/4,melee83=3/3,cast83=4/4,ds=4/4,judgement=8` (BUG). INVALID when a cast was refused,
          * the clock second turned during a cast (a rare step: the run is read again), the haste did not hold or the
          * plain cooldowns are not the 4 s the data gives.
          */
@@ -164,36 +174,48 @@ namespace Harness
                 {
                     case kSetupStep:
                         SealsOff(*p);
-                        p->Auras().RemoveAurasDueToSpell(kHasteAura);
+                        p->Auras().RemoveAurasDueToSpell(kMeleeHasteAura);
+                        p->Auras().RemoveAurasDueToSpell(kCastHasteAura);
                         PutAura(p, kSanctityOfBattle, p);
                         reads["talent"] = Holds(p, kSanctityOfBattle);
                         m_rec.Note(std::string("Sanctity of Battle put on him: ") +
                                    (reads["talent"] ? "held" : "not held"));
                         return;
                     case kPlainStep:
-                        reads["haste"] = MeleeHaste(*p, 0);
+                        ReadHaste(*p, reads);
                         CastAndStore(*p, *camel, k, kCrusaderStrike, kCrusaderStrike, kDivineStorm, reads);
                         break;
-                    case kHasteStep:
-                        reads["haste"] = MeleeHaste(*p, kHasteAura);
+                    case kMeleeStep:
+                        MeleeHaste(*p, kMeleeHasteAura);
+                        ReadHaste(*p, reads);
+                        CastAndStore(*p, *camel, k, kCrusaderStrike, kCrusaderStrike, kDivineStorm, reads);
+                        p->Auras().RemoveAurasDueToSpell(kMeleeHasteAura);
+                        break;
+                    case kCastStep:
+                    {
+                        int32 points = kCastHastePoints;
+                        p->CastCustomSpell(p, kCastHasteAura, &points, NULL, NULL, true);
+                        ReadHaste(*p, reads);
                         CastAndStore(*p, *camel, k, kCrusaderStrike, kCrusaderStrike, kDivineStorm, reads);
                         break;
+                    }
                     case kStormStep:
-                        reads["haste"] = MeleeHaste(*p, 0);
+                        ReadHaste(*p, reads);
                         CastAndStore(*p, *p, k, kDivineStorm, kDivineStorm, kCrusaderStrike, reads);
                         break;
                     case kControlStep:
-                        reads["haste"] = MeleeHaste(*p, 0);
+                        ReadHaste(*p, reads);
                         SealsOff(*p);
                         reads["seal"] = EnterSeal(*p, kSealOfTruth) ? 1 : 0;
                         CastAndStore(*p, *camel, k, kJudgement, kJudgement, kJudgement, reads);
-                        p->Auras().RemoveAurasDueToSpell(kHasteAura);
+                        p->Auras().RemoveAurasDueToSpell(kCastHasteAura);
                         break;
                     default:
                         break;
                 }
-                m_rec.Note("step " + U(k) + ": his main hand's attack time at " + U(uint32(reads["haste"])) +
-                           " hundredths of its base, the cast " +
+                m_rec.Note("step " + U(k) + ": his main hand's attack time at " + U(uint32(reads["melee"])) +
+                           " hundredths of its base, his cast haste at " + U(uint32(reads["cast haste"])) +
+                           ", the cast " +
                            (reads["cast"] ? "was taken" : "was refused by the spellbook"));
             }
 
@@ -216,7 +238,8 @@ namespace Harness
                     uint32 spell;
                 };
                 for (Attempt const& attempt : { Attempt{ kPlainStep, kCrusaderStrike },
-                                                Attempt{ kHasteStep, kCrusaderStrike },
+                                                Attempt{ kMeleeStep, kCrusaderStrike },
+                                                Attempt{ kCastStep, kCrusaderStrike },
                                                 Attempt{ kStormStep, kDivineStorm },
                                                 Attempt{ kControlStep, kJudgement } })
                 {
@@ -235,12 +258,21 @@ namespace Harness
                         return "INVALID(his store held no cooldown after the cast of step " + U(attempt.step) + ")";
                     }
                 }
-                int64 const ratio = Kept(st, kHasteStep, "haste");
-                if (ratio <= 0 || ratio >= 100 || Kept(st, kPlainStep, "haste") != 100)
+                int64 const melee = Kept(st, kMeleeStep, "melee");
+                int64 const cast = Kept(st, kCastStep, "cast haste");
+                if (melee != kHastedHundredths || cast != kHastedHundredths ||
+                    Kept(st, kStormStep, "cast haste") != kHastedHundredths ||
+                    Kept(st, kControlStep, "cast haste") != kHastedHundredths ||
+                    Kept(st, kMeleeStep, "cast haste") != 100 ||
+                    Kept(st, kPlainStep, "melee") != 100 || Kept(st, kPlainStep, "cast haste") != 100)
                 {
                     return "INVALID(the haste did not hold: his attack time stood at " +
-                           std::to_string(Kept(st, kPlainStep, "haste")) + " and " + std::to_string(ratio) +
-                           " hundredths of its base)";
+                           std::to_string(Kept(st, kPlainStep, "melee")) + " and " + std::to_string(melee) +
+                           " hundredths of its base, his cast haste at " +
+                           std::to_string(Kept(st, kPlainStep, "cast haste")) + ", " +
+                           std::to_string(Kept(st, kMeleeStep, "cast haste")) + ", " + std::to_string(cast) + ", " +
+                           std::to_string(Kept(st, kStormStep, "cast haste")) + " and " +
+                           std::to_string(Kept(st, kControlStep, "cast haste")) + ")";
                 }
                 if (Kept(st, kPlainStep, "first") != kPlainSeconds || Kept(st, kPlainStep, "second") != kPlainSeconds)
                 {
@@ -250,18 +282,21 @@ namespace Harness
                 }
 
                 std::string const value =
-                    "plain=" + Pair(st, kPlainStep) + ",haste(" + std::to_string(ratio) + ")=" + Pair(st, kHasteStep) +
+                    "plain=" + Pair(st, kPlainStep) + ",melee" + std::to_string(melee) + "=" +
+                    Pair(st, kMeleeStep) + ",cast" + std::to_string(cast) + "=" + Pair(st, kCastStep) +
                     ",ds=" + Pair(st, kStormStep) + ",judgement=" + std::to_string(Kept(st, kControlStep, "first"));
-                bool const ok = Kept(st, kHasteStep, "first") == kHastedSeconds &&
-                                Kept(st, kHasteStep, "second") == kHastedSeconds &&
+                bool const ok = Kept(st, kMeleeStep, "first") == kPlainSeconds &&
+                                Kept(st, kMeleeStep, "second") == kPlainSeconds &&
+                                Kept(st, kCastStep, "first") == kHastedSeconds &&
+                                Kept(st, kCastStep, "second") == kHastedSeconds &&
                                 Kept(st, kStormStep, "first") == kHastedSeconds &&
                                 Kept(st, kStormStep, "second") == kHastedSeconds &&
                                 Kept(st, kControlStep, "first") == kJudgementSeconds;
                 std::string const detail =
-                    "his melee haste (his attack time at " + std::to_string(ratio) + " hundredths) shortens the "
-                    "cooldown of Crusader Strike and Divine Storm and the category they share from 4500 ms to 3749 "
-                    "(stored as " + U(uint32(kHastedSeconds)) + " s, from " + U(uint32(kPlainSeconds)) + "), and "
-                    "leaves Judgement's 8 s as it is";
+                    "his cast haste (at " + std::to_string(cast) + " hundredths) shortens the cooldown of Crusader "
+                    "Strike and Divine Storm and the category they share from 4500 ms to 3750 (stored as " +
+                    U(uint32(kHastedSeconds)) + " s, from " + U(uint32(kPlainSeconds)) + "), haste of his swings alone "
+                    "does not, and Judgement's 8 s stay as they are";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -270,6 +305,14 @@ namespace Harness
             static std::string Pair(St const& st, uint32 k)
             {
                 return std::to_string(Kept(st, k, "first")) + "/" + std::to_string(Kept(st, k, "second"));
+            }
+
+            /// His haste of both kinds, in hundredths (100 at none): the main hand's attack time over its unhasted one
+            /// kept as `melee`, his cast-haste field as `cast haste`.
+            static void ReadHaste(Player& p, std::map<std::string, int64>& reads)
+            {
+                reads["melee"] = MeleeHaste(p, 0);
+                reads["cast haste"] = int64(std::lround(p.GetFloatValue(UNIT_MOD_CAST_HASTE) * 100.0f));
             }
 
             /// The whole seconds `p`'s store holds for `spell` against the clock second `at`; -1 when it holds none.
@@ -306,13 +349,18 @@ namespace Harness
                 }
             }
 
-            /// Sanctity of Battle (25956), the melee haste aura (Savagery 5515: aura 138, 20 percent for 8 s) and the
-            /// spells whose cooldowns the scenario reads.
+            /// Sanctity of Battle (25956), the melee haste aura (Savagery 5515: aura 138, 20 percent for 8 s), the cast
+            /// haste aura (Spell Haste 44605: aura 65, for 30 s, cast at 20 percent) and the spells whose cooldowns the
+            /// scenario reads.
             static constexpr uint32 kSanctityOfBattle = 25956;
-            static constexpr uint32 kHasteAura = 5515;
+            static constexpr uint32 kMeleeHasteAura = 5515;
+            static constexpr uint32 kCastHasteAura = 44605;
+            static constexpr int32 kCastHastePoints = 20;
+            /// What 20 percent of haste leaves of a time, in hundredths.
+            static constexpr int64 kHastedHundredths = 83;
             static constexpr uint32 kCrusaderStrike = 35395;
             static constexpr uint32 kDivineStorm = 53385;
-            /// The whole seconds of Crusader Strike's and Divine Storm's 4500 ms plain and at 0.83 (3749 ms), and
+            /// The whole seconds of Crusader Strike's and Divine Storm's 4500 ms plain and at 0.8333 (3750 ms), and
             /// Judgement's 8000 ms.
             static constexpr int64 kPlainSeconds = 4;
             static constexpr int64 kHastedSeconds = 3;
@@ -322,10 +370,11 @@ namespace Harness
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kSetupStep = 0;
             static constexpr uint32 kPlainStep = 1;
-            static constexpr uint32 kHasteStep = 2;
-            static constexpr uint32 kStormStep = 3;
-            static constexpr uint32 kControlStep = 4;
-            static constexpr size_t kSteps = 5;
+            static constexpr uint32 kMeleeStep = 2;
+            static constexpr uint32 kCastStep = 3;
+            static constexpr uint32 kStormStep = 4;
+            static constexpr uint32 kControlStep = 5;
+            static constexpr size_t kSteps = 6;
 
             bool m_hands = false;
         };

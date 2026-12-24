@@ -311,6 +311,6 @@ namespace Combat
         }
         double const scale = 1.0 + (double(multiplier) - 1.0) * double(percent) / 100.0;
         double const scaled = double(cooldownMs) * scale;
-        return scaled <= 0.0 ? 0 : int32(scaled);
+        return scaled <= 0.0 ? 0 : int32(std::nearbyint(scaled));
     }
 }
