@@ -550,6 +550,30 @@ bool Spell::AvoidedByAll() const
     return avoided;
 }
 
+namespace
+{
+    /// Whether `effect` is a jump the caster starts at the cast: the spell's speed is the jump's own, not a missile's to
+    /// wait for (retail 4.3.4 sends the jump with the cast: 19 of 19 Heroic Leaps, 5 of 5 Leaps of Faith and a ghoul's
+    /// Leap). Not for a jump whose target another effect shares: that effect still waits for the spell's travel.
+    bool JumpsAtTheCast(SpellEntry const& spell, SpellEffectEntry const& effect)
+    {
+        if (effect.Effect != SPELL_EFFECT_JUMP && effect.Effect != SPELL_EFFECT_JUMP2)
+        {
+            return false;
+        }
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectEntry const* other = spell.GetSpellEffect(SpellEffectIndex(i));
+            if (other && other->Effect && other->EffectIndex != effect.EffectIndex &&
+                other->ImplicitTarget_0 == effect.ImplicitTarget_0)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+
 /**
  * @brief Adds a unit target entry for a spell effect.
  *
@@ -649,6 +673,12 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     else
     {
         target.timeDelay = UI64LIT(0);
+    }
+
+    if (pVictim == m_caster && target.timeDelay && JumpsAtTheCast(*m_spellInfo, *spellEffect))
+    {
+        target.timeDelay = UI64LIT(1);                      // the next update: 0 is no delay to m_delayMoment
+        m_delayMoment = target.timeDelay;
     }
 
     // If target reflect spell back to caster
