@@ -34,20 +34,21 @@ class Unit;
  * @file DeathEater.h
  * @brief Death Eater (90507): the attack power of the damage four piece bonus of tier 11 (90459).
  *
- * The bonus gives one stack of Death Eater for each death rune the death knight gains. Blood Tap's rune is counted by
- * the row of this file on 45529; the runes an ability leaves behind are counted by the files that convert them, which
- * call GainedDeathRunes.
+ * The bonus gives one stack of Death Eater for each death rune the death knight gains and each time his Killing
+ * Machine talent triggers. Killing Machine's buff (51124) and Blood Tap's rune are counted by the rows of this file;
+ * the runes an ability leaves behind are counted by the files that convert them, which call GrantDeathEater.
  */
 
 namespace DeathKnight
 {
-    /// Registers the aura-apply row on Blood Tap; answers 1, the rows registered.
+    /// Registers the aura-apply rows on Blood Tap and Killing Machine's buff; answers 2, the rows registered.
     uint32 RegisterDeathEater(SpellHandlerRegistry& registry);
 
     /// A death knight with the bonus casts Death Eater at himself `count` times; nothing without it.
-    void GainedDeathRunes(Unit& knight, uint32 count);
+    void GrantDeathEater(Unit& knight, uint32 count);
 
     uint32 const BLOOD_TAP = 45529;
+    uint32 const KILLING_MACHINE_BUFF = 51124;
     uint32 const DEATH_EATER_BONUS = 90459;
     uint32 const DEATH_EATER = 90507;
 }

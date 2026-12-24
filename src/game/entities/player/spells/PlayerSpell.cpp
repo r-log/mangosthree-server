@@ -963,6 +963,12 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
 
     UpdateArmorSpecializations();
 
+    // the death runes a passive of the tree left behind go back; those an aura holds stay
+    if (getClass() == CLASS_DEATH_KNIGHT && IsInWorld())
+    {
+        RemoveRunesByAuraEffect(NULL);
+    }
+
     // FIXME: remove pet before or after unlearn spells? for now after unlearn to allow removing of talent related, pet affecting auras
     RemovePet(PET_SAVE_REAGENTS);
     /* when prev line will dropped use next line

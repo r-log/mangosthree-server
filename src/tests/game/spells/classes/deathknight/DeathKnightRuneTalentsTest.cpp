@@ -26,7 +26,7 @@
 /// Tests of the rune talents' rows (RunicEmpowerment.cpp, RunicCorruption.cpp, Reaping.cpp, BloodRites.cpp,
 /// DeathEater.cpp and ItemSpells.cpp of spells/classes/deathknight): the keys they register and the filters of their
 /// check-proc rows, run on a bare creature. What a proc does with a death knight's runes is judged by the scenarios
-/// 2230-2234.
+/// 2230-2235.
 
 #include "support/TestHarness.h"
 #include "spells/classes/deathknight/ItemSpells.h"
@@ -123,9 +123,9 @@ TEST(DeathKnightRuneTalents_EachFileRegistersItsRows)
     CHECK_EQ(DeathKnight::RegisterRunicCorruption(registry), uint32(0));
     CHECK_EQ(DeathKnight::RegisterReaping(registry), uint32(2));
     CHECK_EQ(DeathKnight::RegisterBloodRites(registry), uint32(2));
-    CHECK_EQ(DeathKnight::RegisterDeathEater(registry), uint32(1));
+    CHECK_EQ(DeathKnight::RegisterDeathEater(registry), uint32(2));
     CHECK_EQ(DeathKnight::RegisterItemSpells(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(8));
+    CHECK_EQ(registry.Count(), std::size_t(9));
     CHECK(registry.Find<CheckProcHook>(81229) != NULL);
     CHECK(registry.Find<OnProcHook>(81229) != NULL);
     CHECK(registry.Find<CheckProcHook>(56835) != NULL);
@@ -133,6 +133,7 @@ TEST(DeathKnightRuneTalents_EachFileRegistersItsRows)
     CHECK(registry.Find<CheckProcHook>(50034) != NULL);
     CHECK(registry.Find<OnProcHook>(50034) != NULL);
     CHECK(registry.Find<AuraApplyHook>(45529) != NULL);
+    CHECK(registry.Find<AuraApplyHook>(51124) != NULL);
     CHECK(registry.Find<CheckProcHook>(70656) != NULL);
 }
 

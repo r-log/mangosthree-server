@@ -38,6 +38,7 @@ namespace Harness
     namespace
     {
         /// The spells the scenario stages (Spell.dbc).
+        constexpr uint32 kDeathCoil = 47541;
         constexpr uint32 kFrostStrike = 49143;
         constexpr uint32 kRunicEmpowerment = 81229;
 
@@ -46,7 +47,8 @@ namespace Harness
         /**
          * S2230 `deathknight-runic-empowerment`: a two-hander. Three Frost Strikes in one act, the proc forced to land
          * each time: both frost runes spent and a hit, both spent and a miss, only slot 4 spent and a hit. The runes
-         * are read after each.
+         * are read after each. Last a Death Coil 47541 with both spent: its damage 47632 is a missile, so the runes
+         * are read at the step's read (`coil`).
          */
         class DeathKnightRunicEmpowerment : public DeathKnightProofScenario
         {
@@ -55,7 +57,7 @@ namespace Harness
                 : DeathKnightProofScenario("deathknight-runic-empowerment", 2230, "runicEmpowerment") {}
 
         protected:
-            std::vector<uint32> KitSpells() const override { return { kFrostStrike, kRunicEmpowerment }; }
+            std::vector<uint32> KitSpells() const override { return { kDeathCoil, kFrostStrike, kRunicEmpowerment }; }
 
             std::vector<Step> Steps() const override { return { Wait(kEveryMs) }; }
 
@@ -64,13 +66,23 @@ namespace Harness
                 return DeathKnightPrints({
 // 49143: 49 fields, fnv f6964980
 { 49143, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 87 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 130 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 47541: 26 fields, fnv 00dd029a
+{ 47541, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 167 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 25 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 47632: 26 fields, fnv 111117a2
+{ 47632, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 600 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 });
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p || !camel)
+                if (k >= kSteps || !Mark(st, k, atRead) || !p || !camel)
                 {
+                    return;
+                }
+
+                if (atRead)
+                {
+                    m_coil = RuneText(ReadRunes(*p));
                     return;
                 }
 
@@ -79,6 +91,7 @@ namespace Harness
                 m_hit = Strike(*p, *camel, Combat::ForcedOutcome::Hit, true);
                 m_miss = Strike(*p, *camel, Combat::ForcedOutcome::Miss, true);
                 m_none = Strike(*p, *camel, Combat::ForcedOutcome::Hit, false);
+                Coil(*p, *camel);
             }
 
             std::string Own(St const& st) const override
@@ -92,9 +105,9 @@ namespace Harness
                 {
                     return "INVALID(the two-hander or Runic Empowerment did not hold)";
                 }
-                std::string const value = "hit=" + m_hit + ",miss=" + m_miss + ",none=" + m_none;
-                return value + (value == "hit=BBUUfF,miss=BBUUff,none=BBUUfF" ? "(OK: " : "(BUG: ") +
-                       "a landed Frost Strike readies a waiting rune, a miss and a lone spent rune do not)";
+                std::string const value = "hit=" + m_hit + ",miss=" + m_miss + ",none=" + m_none + ",coil=" + m_coil;
+                return value + (value == "hit=BBUUfF,miss=BBUUff,none=BBUUfF,coil=BBUUfF" ? "(OK: " : "(BUG: ") +
+                       "a landed Frost Strike or Death Coil readies a waiting rune, a miss and a lone one do not)";
             }
 
         private:
@@ -117,6 +130,23 @@ namespace Harness
                 return CastsSince(m_rec, from, p, kFrostStrike) ? RuneText(ReadRunes(p)) : "refused";
             }
 
+            /// Both frost runes spent, then one Death Coil that hits, the proc forced.
+            void Coil(Player& p, Creature& camel)
+            {
+                ReadyAgain(p, kDeathCoil);
+                ReadyRunes(p);
+                SetRune(p, 4, RUNE_FROST, kRuneMs);
+                SetRune(p, 5, RUNE_FROST, kRuneMs);
+                SetRunicPower(p, 1000);
+                DropForced();
+                Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                DropForcedProcs();
+                ForceProcs(p, kRunicEmpowerment, true);
+                p.CastSpell(&camel, kDeathCoil, false);
+            }
+
+            std::string m_coil;
             std::string m_hit;
             std::string m_miss;
             std::string m_none;

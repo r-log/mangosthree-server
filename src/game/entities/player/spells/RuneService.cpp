@@ -45,6 +45,17 @@ Player* Runes::KnightOf(Unit& unit)
     return DeathKnightOf(unit);
 }
 
+uint32 Runes::DeathRunes(Unit const& unit)
+{
+    Player const* knight = DeathKnightOf(unit);
+    uint32 count = 0;
+    for (uint8 i = 0; knight && i < MAX_RUNES; ++i)
+    {
+        count += knight->GetRuneMgr().GetCurrentRune(i) == RUNE_DEATH ? 1u : 0u;
+    }
+    return count;
+}
+
 bool Runes::AllOnCooldown(Unit const& unit)
 {
     Player const* knight = DeathKnightOf(unit);

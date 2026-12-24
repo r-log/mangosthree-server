@@ -260,7 +260,7 @@ uint8 RuneMgr::ReadyForConversion(RuneType base)
 }
 
 uint8 RuneMgr::ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 count,
-                          RuneConvertedSink const& converted)
+                          RuneConvertedSink const& converted, bool lasts)
 {
     int32 const next = m_next;
 
@@ -278,7 +278,7 @@ uint8 RuneMgr::ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 c
     {
         if (count > 0 && GetBaseRune(i) == from && !GetRuneConvertAura(i))
         {
-            SetRuneConvertAura(i, aura);
+            SetRuneConvertAura(i, aura, lasts);
             ConvertRune(i, to, converted);
             slots |= uint8(1 << i);
             --count;
@@ -318,9 +318,19 @@ uint8 RuneMgr::ConvertSlots(uint8 slots, uint32 baseTypes, RuneConvertedSink con
     for (uint8 i = 0; i < MAX_RUNES; ++i)
     {
         bool const spent = (slots & (1 << i)) && GetRuneCooldown(i);
-        if (spent && (baseTypes & (1u << GetBaseRune(i))) && !GetRuneConvertAura(i) && GetCurrentRune(i) != RUNE_DEATH)
+        if (!spent || !(baseTypes & (1u << GetBaseRune(i))))
+        {
+            continue;
+        }
+
+        if (!GetRuneConvertAura(i) && GetCurrentRune(i) != RUNE_DEATH)
         {
             ConvertRune(i, RUNE_DEATH, converted);
+            turned |= uint8(1 << i);
+        }
+        else if (GetRuneConvertAura(i) && !m_data.runes[i].ConvertLasts)
+        {
+            SetRuneConvertAura(i, NULL);
             turned |= uint8(1 << i);
         }
     }

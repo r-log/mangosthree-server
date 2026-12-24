@@ -33,7 +33,8 @@
  * @brief The death knight's item set bonuses with a script.
  *
  * 70656, the melee four piece bonus of tier 10: "Whenever all your runes are on cooldown, you gain 3% increased damage"
- * (70657). Its own class mask and chance stay as the client has them; the script adds the runes.
+ * (70657). The script follows that text: any ability the client's proc flags let through, with no rune ready. The
+ * effect's class mask is not asked; the client's chance stays.
  */
 
 namespace DeathKnight

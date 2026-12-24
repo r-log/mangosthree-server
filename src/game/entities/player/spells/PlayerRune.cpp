@@ -80,7 +80,8 @@ void Player::ConvertRunesFor(Aura const& aura)
 {
     SpellEffectEntry const* effect = aura.GetSpellEffect();
     m_runeMgr->ConvertFor(&aura, RuneType(effect->EffectMiscValue_0), RuneType(effect->EffectMiscValue_1),
-                          uint32(std::max(1, aura.GetModifier()->m_amount)), m_clientSinks->runeConverted);
+                          uint32(std::max(1, aura.GetModifier()->m_amount)), m_clientSinks->runeConverted,
+                          aura.GetHolder()->IsPermanent());
 }
 
 void Player::InitRunes()

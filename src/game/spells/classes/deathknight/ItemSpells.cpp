@@ -31,14 +31,12 @@
 
 namespace
 {
-    /// 70656: dropped while a rune is ready; otherwise the event goes on to the client's own mask.
+    /// 70656 follows its text, "whenever all your runes are on cooldown": any ability the client's proc flags let
+    /// through gives Advantage while no rune is ready. The answer is final, so the effect's class mask, which lacks
+    /// Obliterate and others, is not asked. Which abilities trigger it in retail is an inference from that text.
     SpellHandlerOutcome<bool> AllRunesSpentCheckProc(CheckProcContext& ctx)
     {
-        if (!Runes::AllOnCooldown(ctx.owner))
-        {
-            return SpellHandlerOutcome<bool>::Return(false);
-        }
-        return SpellHandlerOutcome<bool>::Continue();
+        return SpellHandlerOutcome<bool>::Return(ctx.procSpell && Runes::AllOnCooldown(ctx.owner));
     }
 }
 

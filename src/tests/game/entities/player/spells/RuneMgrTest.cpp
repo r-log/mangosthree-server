@@ -779,3 +779,27 @@ TEST(RuneMgr_ConvertSlotsTurnsSpentUnownedRunesOfTheTypes)
     CHECK_STR(wire.events[0], "4f14:0203");
     CHECK_STR(wire.events[1], "4f14:0403");
 }
+
+TEST(RuneMgr_ConvertSlotsTakesASpentRuneFromAnAuraThatRunsOutOnly)
+{
+    RuneMgr runes;
+    InitDeathKnight(runes);
+    Wire wire;
+
+    // Slot 0 owned by an aura that runs out, slot 1 by one that does not; both spent.
+    runes.ConvertFor(kAuraA, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted(), false);
+    runes.ConvertFor(kAuraB, RUNE_BLOOD, RUNE_DEATH, 1, wire.Converted(), true);
+    runes.SetRuneCooldown(0, 10000);
+    runes.SetRuneCooldown(1, 10000);
+    size_t const sent = wire.packets.size();
+
+    CHECK_EQ(int(runes.ConvertSlots(0x03, 1u << RUNE_BLOOD, wire.Converted())), 0);
+    CHECK(runes.GetRuneConvertAura(0) == NULL);
+    CHECK(runes.GetRuneConvertAura(1) == kAuraB);
+    CHECK_EQ(int(runes.GetCurrentRune(0)), int(RUNE_DEATH));
+    CHECK_EQ(wire.packets.size(), sent);                    // it was a death rune already
+
+    // The aura's end gives back nothing it no longer holds.
+    runes.RemoveRunesByAuraEffect(kAuraA, wire.Converted());
+    CHECK_EQ(int(runes.GetCurrentRune(0)), int(RUNE_DEATH));
+}

@@ -73,6 +73,7 @@ struct RuneInfo
     uint16 BaseCooldown;
     float  Cooldown;                                        // ms of a 10 s recharge left
     Aura const* ConvertAura;
+    bool ConvertLasts;                                      // that aura does not run out
 };
 
 struct RuneSet
@@ -168,7 +169,11 @@ class RuneMgr
         void SetCurrentRune(uint8 index, RuneType currentRune) { m_data.runes[index].CurrentRune = currentRune; }
         void SetRuneCooldown(uint8 index, uint16 cooldown) { m_data.runes[index].Cooldown = cooldown; m_data.SetRuneState(index, (cooldown == 0) ? true : false); }
         void SetBaseRuneCooldown(uint8 index, uint16 cooldown) { m_data.runes[index].BaseCooldown = cooldown; }
-        void SetRuneConvertAura(uint8 index, Aura const* aura) { m_data.runes[index].ConvertAura = aura; }
+        void SetRuneConvertAura(uint8 index, Aura const* aura, bool lasts = true)
+        {
+            m_data.runes[index].ConvertAura = aura;
+            m_data.runes[index].ConvertLasts = lasts;
+        }
         void RemoveRunesByAuraEffect(Aura const* aura, RuneConvertedSink const& converted);
         void ConvertRune(uint8 index, RuneType newType, RuneConvertedSink const& converted);
         /// Whether the ready runes of each own type, with the ready death runes, cover `cost`.
@@ -186,11 +191,13 @@ class RuneMgr
         /// slot's mask, 0 when all are ready.
         uint8 ReadyForConversion(RuneType base);
         /// `aura` takes slots of base type `from` that no aura owns, ready or not, until it owns `count`, and turns
-        /// them to `to`; slots still of type `from` go first. The slots taken now.
+        /// them to `to`; slots still of type `from` go first. The slots taken now. `lasts` is false for an aura that
+        /// runs out.
         uint8 ConvertFor(Aura const* aura, RuneType from, RuneType to, uint32 count,
-                         RuneConvertedSink const& converted);
+                         RuneConvertedSink const& converted, bool lasts = true);
         /// The slots among `slots` that are spent, of a base type in the mask `baseTypes` (1 << RuneType) and owned by
-        /// no aura turn to death runes; the slots turned.
+        /// no aura turn to death runes; the slots turned. Such a slot owned by an aura that runs out is taken from
+        /// it, so that it stays a death rune past that aura; it was one already and is not among the slots turned.
         uint8 ConvertSlots(uint8 slots, uint32 baseTypes, RuneConvertedSink const& converted);
         /// Each slot's BASE type and the share of its recharge that has passed.
         void ResyncRunes(RunesResyncedSink const& resynced) const;

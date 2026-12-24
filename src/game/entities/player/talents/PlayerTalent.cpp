@@ -558,6 +558,12 @@ void Player::ActivateSpec(uint8 specNum)
 
     SendInitialActionButtons();
 
+    // the death runes a passive of the tree left behind go back; those an aura holds stay
+    if (getClass() == CLASS_DEATH_KNIGHT && IsInWorld())
+    {
+        RemoveRunesByAuraEffect(NULL);
+    }
+
     Powers powerType = GetPowerType();
     if (powerType != POWER_MANA)
     {

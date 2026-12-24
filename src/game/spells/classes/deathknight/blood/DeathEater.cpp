@@ -26,23 +26,41 @@
 #include "spells/classes/deathknight/blood/DeathEater.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/RuneService.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
 {
-    /// 45529: Blood Tap's rune becomes a death rune.
+    /// 45529: a stack when Blood Tap's rune became a death rune, none when it took no rune or one that was a death
+    /// rune already: the death runes are counted before the aura is applied and compared after.
     SpellHandlerOutcome<void> BloodTapApply(AuraApplyContext& ctx)
+    {
+        int32& before = ctx.aura.ScriptWord(EFFECT_INDEX_1);
+        int32 const held = int32(Runes::DeathRunes(ctx.target));
+        if (!ctx.real)
+        {
+            before = held;
+        }
+        else if (held > before)
+        {
+            DeathKnight::GrantDeathEater(ctx.target, 1);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 51124: the Killing Machine talent triggered.
+    SpellHandlerOutcome<void> KillingMachineApply(AuraApplyContext& ctx)
     {
         if (ctx.real)
         {
-            DeathKnight::GainedDeathRunes(ctx.target, 1);
+            DeathKnight::GrantDeathEater(ctx.target, 1);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
 }
 
-void DeathKnight::GainedDeathRunes(Unit& knight, uint32 count)
+void DeathKnight::GrantDeathEater(Unit& knight, uint32 count)
 {
     if (!knight.Auras().HasAura(DEATH_EATER_BONUS))
     {
@@ -56,5 +74,7 @@ void DeathKnight::GainedDeathRunes(Unit& knight, uint32 count)
 
 uint32 DeathKnight::RegisterDeathEater(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraApplyHook>(registry, BLOOD_TAP, &BloodTapApply) ? 1 : 0;
+    uint32 rows = RegisterScript<AuraApplyHook>(registry, BLOOD_TAP, &BloodTapApply) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, KILLING_MACHINE_BUFF, &KillingMachineApply) ? 1 : 0;
+    return rows;
 }

@@ -42,6 +42,7 @@ namespace Harness
         constexpr uint32 kFrostStrike = 49143;
         constexpr uint32 kRunicEmpowerment = 81229;
         constexpr uint32 kRunicCorruption = 51462;
+        constexpr uint32 kRunicCorruptionOne = 51459;
         constexpr uint32 kCorruptionBuff = 51460;
 
         // --- 2231 --------------------------------------------------------------------------------------------------
@@ -49,7 +50,8 @@ namespace Harness
         /**
          * S2231 `deathknight-runic-corruption`: a two-hander, Runic Corruption 51462 taught. Two Frost Strikes with the
          * proc forced in one act: the buff, and its whole duration in seconds, are read at the act; the frost rune's
-         * regeneration field and the swing delay over the one before at the read.
+         * regeneration field and the swing delay over the one before at the read. A second step takes the buff and the
+         * rank off, casts rank 1 (51459) and forces one proc: `one` is the rate field at its read.
          */
         class DeathKnightRunicCorruption : public DeathKnightProofScenario
         {
@@ -63,7 +65,7 @@ namespace Harness
                 return { kFrostStrike, kRunicEmpowerment, kRunicCorruption };
             }
 
-            std::vector<Step> Steps() const override { return { Wait(kEveryMs) }; }
+            std::vector<Step> Steps() const override { return { Wait(kEveryMs), Wait(kEveryMs) }; }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -72,6 +74,8 @@ namespace Harness
 { 49143, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 87 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 130 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 51462: 49 fields, fnv bb87cbe0
 { 51462, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -60 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.EffectSpellClassMask.Flags", 8192 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 51459: 49 fields, fnv d09b4528
+{ 51459, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 5 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", -30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.EffectSpellClassMask.Flags", 8192 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 51460: 49 fields, fnv 7864d324
 { 51460, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 138 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 5 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 319 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 5 }, { "eff1.EffectMiscValue_1", 2 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 });
@@ -84,17 +88,33 @@ namespace Harness
                     return;
                 }
 
+                if (k == 1)
+                {
+                    if (atRead)
+                    {
+                        m_one = Fixed(p->GetFloatValue(PLAYER_RUNE_REGEN_1 + RUNE_FROST), 3);
+                        return;
+                    }
+                    p->Auras().RemoveAurasDueToSpell(kCorruptionBuff);
+                    p->Auras().RemoveAurasDueToSpell(kRunicCorruption);
+                    p->CastSpell(p, kRunicCorruptionOne, true);
+                    DropForcedProcs();
+                    ForceProcs(*p, kRunicEmpowerment, true);
+                    m_struck = Strike(*p, *camel) && m_struck;
+                    return;
+                }
+
                 if (atRead)
                 {
                     m_rate = Fixed(p->GetFloatValue(PLAYER_RUNE_REGEN_1 + RUNE_FROST), 3);
-                    uint32 const delay = p->GetUInt32Value(UNIT_FIELD_BASEATTACKTIME);
-                    m_swing = Fixed(m_delay ? float(delay) / float(m_delay) : 0.0f, 2);
+                    float const delay = p->GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                    m_swing = Fixed(m_delay > 0.0f ? delay / m_delay : 0.0f, 2);
                     return;
                 }
 
                 m_armed = GiveTwoHander(*p) != NULL;
                 m_holds = p->Auras().HasAura(kRunicEmpowerment) && p->Auras().HasAura(kRunicCorruption);
-                m_delay = p->GetUInt32Value(UNIT_FIELD_BASEATTACKTIME);
+                m_delay = p->GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
                 DropForcedProcs();
                 ForceProcs(*p, kRunicEmpowerment, true);
                 m_struck = Strike(*p, *camel) && Strike(*p, *camel);
@@ -115,13 +135,13 @@ namespace Harness
                     return "INVALID(the two-hander or a talent did not hold, or a Frost Strike was refused)";
                 }
                 std::string const value = std::string("buff=") + Word(m_buff) + ",rate=" + m_rate + ",swing=" +
-                                          m_swing + ",left=" + std::to_string(m_left);
-                return value + (value == "buff=yes,rate=0.200,swing=1.00,left=6" ? "(OK: " : "(BUG: ") +
+                                          m_swing + ",left=" + std::to_string(m_left) + ",one=" + m_one;
+                return value + (value == "buff=yes,rate=0.200,swing=1.00,left=6,one=0.150" ? "(OK: " : "(BUG: ") +
                        "Runic Corruption doubles the rune speed, not the swing, and a second proc adds 3 s)";
             }
 
         private:
-            static constexpr size_t kSteps = 1;
+            static constexpr size_t kSteps = 2;
             static constexpr uint32 kEveryMs = 2500;
 
             static std::string Fixed(float value, int decimals)
@@ -144,7 +164,8 @@ namespace Harness
 
             std::string m_rate;
             std::string m_swing;
-            uint32 m_delay = 0;
+            std::string m_one;
+            float m_delay = 0.0f;
             int32 m_left = 0;
             bool m_buff = false;
             bool m_armed = false;

@@ -41,13 +41,15 @@ namespace Harness
         constexpr uint32 kSetBonus = 70656;
         constexpr uint32 kAdvantage = 70657;
         constexpr uint32 kIcyTouch = 45477;
+        constexpr uint32 kObliterate = 49020;
 
         // --- 2234 --------------------------------------------------------------------------------------------------
 
         /**
          * S2234 `deathknight-rune-set-bonus`: a two-hander, the set bonus 70656 taught. Icy Touch 45477 hits twice in
          * one act, each time spending frost slot 4: first with slot 3 left ready (five runes spent after it), then
-         * with no other rune ready (six). `five` and `six` say whether Advantage 70657 was gained.
+         * with no other rune ready (six). Then an Obliterate that spends the last unholy and frost rune, a spell the
+         * effect's class mask lacks. Each word says whether Advantage 70657 was gained.
          */
         class DeathKnightRuneSetBonus : public DeathKnightProofScenario
         {
@@ -56,7 +58,7 @@ namespace Harness
                 : DeathKnightProofScenario("deathknight-rune-set-bonus", 2234, "runeSetBonus") {}
 
         protected:
-            std::vector<uint32> KitSpells() const override { return { kIcyTouch, kSetBonus }; }
+            std::vector<uint32> KitSpells() const override { return { kIcyTouch, kObliterate, kSetBonus }; }
 
             std::vector<Step> Steps() const override { return { Wait(kEveryMs) }; }
 
@@ -71,6 +73,8 @@ namespace Harness
 { 45477, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 126 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 11 }, { "eff0.EffectSpellClassMask.Flags", 14684919 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 12589815 }, { "eff1.EffectTriggerSpell", 55095 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 55095: 49 fields, fnv 2afaf84b
 { 55095, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 22 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRealPointsPerLevel", 1050924810 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 342 }, { "eff1.EffectBasePoints", -20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 8 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 49020: 72 fields, fnv 50e56a9c
+{ 49020, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 248 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 150 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 25 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
                 });
             }
 
@@ -85,6 +89,7 @@ namespace Harness
                 m_holds = p->Auras().HasAura(kSetBonus);
                 m_five = Touch(*p, *camel, true);
                 m_six = Touch(*p, *camel, false);
+                m_obliterate = Obliterate(*p, *camel);
             }
 
             std::string Own(St const& st) const override
@@ -98,8 +103,8 @@ namespace Harness
                 {
                     return "INVALID(the two-hander or the set bonus did not hold)";
                 }
-                std::string const value = "five=" + m_five + ",six=" + m_six;
-                return value + (value == "five=no,six=yes" ? "(OK: " : "(BUG: ") +
+                std::string const value = "five=" + m_five + ",six=" + m_six + ",obliterate=" + m_obliterate;
+                return value + (value == "five=no,six=yes,obliterate=yes" ? "(OK: " : "(BUG: ") +
                        "the bonus needs all six runes on cooldown)";
             }
 
@@ -127,6 +132,23 @@ namespace Harness
                 return CastsSince(m_rec, from, p, kIcyTouch) ? Word(p.Auras().HasAura(kAdvantage)) : "refused";
             }
 
+            /// Every rune but slots 2 and 4 spent, Advantage taken off, one Obliterate that hits; whether he holds
+            /// Advantage after it.
+            std::string Obliterate(Player& p, Creature& camel)
+            {
+                p.Auras().RemoveAurasDueToSpell(kAdvantage);
+                ReadyAgain(p, kObliterate);
+                ReadyRunes(p);
+                SpendRunes(p);
+                SetRune(p, 2, RUNE_UNHOLY, 0);
+                SetRune(p, 4, RUNE_FROST, 0);
+                ArmStrike(p, Combat::ForcedOutcome::Hit);
+                size_t const from = m_rec.Packets().size();
+                p.CastSpell(&camel, kObliterate, false);
+                return CastsSince(m_rec, from, p, kObliterate) ? Word(p.Auras().HasAura(kAdvantage)) : "refused";
+            }
+
+            std::string m_obliterate;
             std::string m_five;
             std::string m_six;
             bool m_armed = false;

@@ -55,7 +55,7 @@ namespace
     ProcOutcome BloodRitesProc(OnProcContext& ctx)
     {
         uint32 const turned = Runes::ConvertSpent(ctx.caster, (1u << RUNE_UNHOLY) | (1u << RUNE_FROST));
-        DeathKnight::GainedDeathRunes(ctx.caster, turned);
+        DeathKnight::GrantDeathEater(ctx.caster, turned);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }
