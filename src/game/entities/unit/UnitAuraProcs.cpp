@@ -764,12 +764,11 @@ SpellAuraProcResult UnitAuras::HandleSpellCritChanceAuraProc(Unit* /*pVictim*/, 
  *
  * @return SpellAuraProcResult The proc handling result.
  */
-SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 procFlag, uint32 procEx, uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 procFlag, uint32 /*procEx*/, uint32 cooldown)
 {
     SpellEntry const *dummySpell = triggeredByAura->GetSpellProto();
     SpellEffectIndex effIndex = triggeredByAura->GetEffIndex();
     SpellEffectEntry const* dummySpellEffect = dummySpell->GetSpellEffect(effIndex);
-    SpellClassOptionsEntry const* dummyClassOptions = dummySpell->GetSpellClassOptions();
     SpellClassOptionsEntry const* procClassOptions = procSpell ? procSpell->GetSpellClassOptions() : NULL;
     int32  triggerAmount = triggeredByAura->GetModifier()->m_amount;
 
@@ -1050,34 +1049,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
                 // NOTE: Trigger here on every attack and spell cast
                 return SPELL_AURA_PROC_FAILED;
             }
-            // Mark of Blood
-            if (dummySpell->ID == 49005)
-            {
-                // TODO: need more info (cooldowns/PPM)
-                triggered_spell_id = 61607;
-                break;
-            }
-            // Vendetta
-            if (dummyClassOptions && dummyClassOptions->SpellClassMask & UI64LIT(0x0000000000010000))
-            {
-                basepoints[0] = triggerAmount * m_owner.GetMaxHealth() / 100;
-                triggered_spell_id = 50181;
-                target = &m_owner;
-                break;
-            }
-            // Necrosis
-            if (dummySpell->SpellIconID == 2709)
-            {
-                // only melee auto attack affected and Rune Strike
-                if (procSpell && procSpell->ID != 56815)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                basepoints[0] = triggerAmount * damage / 100;
-                triggered_spell_id = 51460;
-                break;
-            }
             // Threat of Thassarian
             if (dummySpell->SpellIconID == 2023)
             {
@@ -1098,34 +1069,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
                     return SPELL_AURA_PROC_FAILED;
                 }
                 triggered_spell_id = offHand;
-                break;
-            }
-            // Runic Power Back on Snare/Root
-            if (dummySpell->ID == 61257)
-            {
-                // only for spells and hit/crit (trigger start always) and not start from self casted spells
-                if (procSpell == 0 || !(procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) || &m_owner == pVictim)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // Need snare or root mechanic
-                if (!(GetAllSpellMechanicMask(procSpell) & IMMUNE_TO_ROOT_AND_SNARE_MASK))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                triggered_spell_id = 61258;
-                target = &m_owner;
-                break;
-            }
-            // Wandering Plague
-            if (dummySpell->SpellIconID == 1614)
-            {
-                if (!roll_chance_f(m_owner.Combat().GetUnitCriticalChance(BASE_ATTACK, pVictim)))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                basepoints[0] = triggerAmount * damage / 100;
-                triggered_spell_id = 50526;
                 break;
             }
             // Blood-Caked Blade
@@ -1312,43 +1255,13 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
         }
         case SPELLFAMILY_DEATHKNIGHT:
         {
-            // Acclimation
-            if (auraSpellInfo->SpellIconID == 1930)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                switch (GetFirstSchoolInMask(GetSpellSchoolMask(procSpell)))
-                {
-                    case SPELL_SCHOOL_NORMAL:
-                        return SPELL_AURA_PROC_FAILED;      // ignore
-                    case SPELL_SCHOOL_HOLY:   trigger_spell_id = 50490; break;
-                    case SPELL_SCHOOL_FIRE:   trigger_spell_id = 50362; break;
-                    case SPELL_SCHOOL_NATURE: trigger_spell_id = 50488; break;
-                    case SPELL_SCHOOL_FROST:  trigger_spell_id = 50485; break;
-                    case SPELL_SCHOOL_SHADOW: trigger_spell_id = 50489; break;
-                    case SPELL_SCHOOL_ARCANE: trigger_spell_id = 50486; break;
-                    default:
-                        return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            // Blade Barrier
-            else if (auraSpellInfo->SpellIconID == 85)
+            // Death knight tier 10 melee four-piece (70656, the one spell of the family with this icon):
+            // only for a death knight whose blood runes are all recharging
+            if (auraSpellInfo->SpellIconID == 85)
             {
                 if (m_owner.GetTypeId() != TYPEID_PLAYER || m_owner.getClass() != CLASS_DEATH_KNIGHT ||
                         !m_owner.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD))
                     return SPELL_AURA_PROC_FAILED;
-            }
-            // Improved Blood Presence
-            else if (auraSpellInfo->ID == 63611)
-            {
-                if (m_owner.GetTypeId() != TYPEID_PLAYER || !m_owner.isHonorOrXPTarget(pVictim) || !damage)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                basepoints[0] = triggerAmount * damage / 100;
-                trigger_spell_id = 50475;
             }
             break;
         }
