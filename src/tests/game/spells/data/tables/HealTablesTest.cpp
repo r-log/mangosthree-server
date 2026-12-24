@@ -362,11 +362,13 @@ TEST(SpellTables_DivineHymnsHealRollsItsCritAsAMagicHealDoesAndAnotherClassNoneH
     CHECK(sSpellStore.LookupEntry(kSpellHymnHeal) == NULL);
 }
 
-TEST(SpellTables_EchoOfLightsHealAndTheGuardiansCopyAreTheHealsThatIgnoreTheHealingTakenPercent)
+TEST(SpellTables_ArdentDefendersHealEchoOfLightsHealAndTheGuardiansCopyAreTheHealsThatIgnoreTheHealingTakenPercent)
 {
-    // Echo of Light's heal over time and Light of the Ancient Kings, whose amount holds the taken percent already
+    // Echo of Light's heal over time and Light of the Ancient Kings, whose amount holds the taken percent already,
+    // and Ardent Defender's heal, which brings the paladin to exactly 15% of his maximum health
     CHECK(Spells::HealIgnoresTakenPercent(77489));
     CHECK(Spells::HealIgnoresTakenPercent(86678));
+    CHECK(Spells::HealIgnoresTakenPercent(66235));
 
     // Echo of Light's mastery (77485), Divine Hymn's heal (64844), Lightwell's Renew (7001), Guardian Spirit (47788),
     // Flash Heal (2061), the Holy guardian's form (86669) and its aura (86674) and an id no table holds do not
@@ -375,7 +377,7 @@ TEST(SpellTables_EchoOfLightsHealAndTheGuardiansCopyAreTheHealsThatIgnoreTheHeal
         CHECK(!Spells::HealIgnoresTakenPercent(spellId));
     }
 
-    // The table holds exactly its two rows
+    // The table holds exactly its three rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -384,5 +386,5 @@ TEST(SpellTables_EchoOfLightsHealAndTheGuardiansCopyAreTheHealsThatIgnoreTheHeal
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(2));
+    CHECK_EQ(rows, uint32(3));
 }

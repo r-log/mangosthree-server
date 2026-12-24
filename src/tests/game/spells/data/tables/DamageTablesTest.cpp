@@ -321,7 +321,7 @@ TEST(SpellTables_DivineAegisIsTheShieldAHitSpendsFirst)
     CHECK(held == spent);
 }
 
-TEST(SpellTables_TheDeathPreventionRowsAreCheatDeathGuardianSpiritAndCauterize)
+TEST(SpellTables_TheDeathPreventionRowsAreCheatDeathArdentDefenderGuardianSpiritAndCauterize)
 {
     // Cauterize: effect 0 holds the chance (50/100), effect 1 the health percent (40); 87023 heals through its effect 1;
     // "once per minute"
@@ -373,13 +373,28 @@ TEST(SpellTables_TheDeathPreventionRowsAreCheatDeathGuardianSpiritAndCauterize)
         CHECK(guardianSpirit->consumed);
     }
 
+    // Ardent Defender: always saves, effect 1 holds the percent (15), 66235 heals through its effect 0 and the save
+    // uses the aura up
+    DeathPreventionRow const* ardentDefender = DeathPreventionFor(31850);
+    CHECK(ardentDefender != NULL);
+    if (ardentDefender)
+    {
+        CHECK_EQ(int32(ardentDefender->chanceEffect), int32(-1));
+        CHECK_EQ(int32(ardentDefender->percentEffect), int32(1));
+        CHECK(ardentDefender->shape == DEATH_PREVENTION_FLOOR_AND_HEAL);
+        CHECK_EQ(ardentDefender->followUpSpell, uint32(66235));
+        CHECK_EQ(int32(ardentDefender->healEffect), int32(0));
+        CHECK_EQ(ardentDefender->lockoutSeconds, uint32(0));
+        CHECK(ardentDefender->consumed);
+    }
+
     // The follow-ups, Ignite's DoT and an id no table holds have no row
-    for (uint32 spellId : { 87023u, 31231u, 48153u, 12654u, 12345u, 0u })
+    for (uint32 spellId : { 87023u, 31231u, 48153u, 66235u, 12654u, 12345u, 0u })
     {
         CHECK(DeathPreventionFor(spellId) == NULL);
     }
 
-    // The table holds exactly its six rows
+    // The table holds exactly its seven rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -388,8 +403,8 @@ TEST(SpellTables_TheDeathPreventionRowsAreCheatDeathGuardianSpiritAndCauterize)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(6));
-    for (uint32 spellId : { 31228u, 31229u, 31230u, 47788u, 86948u, 86949u })
+    CHECK_EQ(rows, uint32(7));
+    for (uint32 spellId : { 31228u, 31229u, 31230u, 31850u, 47788u, 86948u, 86949u })
     {
         DeathPreventionRow const* row = DeathPreventionFor(spellId);
         CHECK(row != NULL && row->spellId == spellId);

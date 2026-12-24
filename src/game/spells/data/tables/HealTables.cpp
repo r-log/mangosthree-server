@@ -99,6 +99,7 @@ namespace
     /// The heals that ignore the healed unit's healing-taken percent.
     constexpr uint32 HEALS_IGNORING_TAKEN_PERCENT[] =
     {
+        66235,  // Ardent Defender's heal: it brings the paladin to exactly 15% of his maximum health
         77489,  // Echo of Light's heal over time
         86678,  // Light of the Ancient Kings, the Holy guardian's copy of a heal (its amount holds the taken percent)
     };

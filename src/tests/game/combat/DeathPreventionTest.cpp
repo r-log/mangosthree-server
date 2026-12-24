@@ -53,6 +53,7 @@ namespace
     const uint32 kCheatDeath = 31230;
     const uint32 kGuardianSpirit = 47788;
     const uint32 kCauterize = 86949;
+    const uint32 kArdentDefender = 31850;
 }
 
 TEST(DeathPrevention_OneAuraSaves)
@@ -76,6 +77,15 @@ TEST(DeathPrevention_OfTwoGuardianSpiritsTheFirstSaves)
 {
     // two priests' Guardian Spirits on one unit
     CHECK_EQ(ChoiceAmong({ kGuardianSpirit, kGuardianSpirit }), std::size_t(0));
+}
+
+TEST(DeathPrevention_ArdentDefenderIsUsedUpByItsSaveSoTheOlderOfItAndGuardianSpiritSaves)
+{
+    // Both saves use their aura up: the one the unit holds first saves, whichever it is
+    CHECK_EQ(ChoiceAmong({ kArdentDefender, kGuardianSpirit }), std::size_t(0));
+    CHECK_EQ(ChoiceAmong({ kGuardianSpirit, kArdentDefender }), std::size_t(0));
+    // Ardent Defender, whose save uses it up, saves before Cauterize, whose does not
+    CHECK_EQ(ChoiceAmong({ kCauterize, kArdentDefender }), std::size_t(1));
 }
 
 TEST(DeathPrevention_OfTwoAurasThatAreNotUsedUpTheFirstSaves)
@@ -148,4 +158,20 @@ TEST(DeathPrevention_TheFloorIsTruncated)
     const Combat::DeathPreventionOutcome outcome = Combat::SaveFromKillingBlow(DEATH_PREVENTION_FLOOR, 12345, 12345, 10);
     CHECK_EQ(outcome.damageKept, int32(11111));
     CHECK_EQ(outcome.heal, int32(0));
+}
+
+TEST(DeathPrevention_ArdentDefenderFromAbove15PercentKeepsTheDamageDownToTheFloorAndFromBelowHealsUpToIt)
+{
+    // 15 percent of 100000: from 50000 health 35000 of the blow is kept; from 10000 none is, and 5000 is healed; at
+    // the floor itself nothing is kept and the heal is 0, which the follow-up is still handed
+    const DeathPreventionShape shape = DEATH_PREVENTION_FLOOR_AND_HEAL;
+    Combat::DeathPreventionOutcome above = Combat::SaveFromKillingBlow(shape, 50000, 100000, 15);
+    CHECK_EQ(above.damageKept, int32(35000));
+    CHECK_EQ(above.heal, int32(0));
+    Combat::DeathPreventionOutcome below = Combat::SaveFromKillingBlow(shape, 10000, 100000, 15);
+    CHECK_EQ(below.damageKept, int32(0));
+    CHECK_EQ(below.heal, int32(5000));
+    Combat::DeathPreventionOutcome atFloor = Combat::SaveFromKillingBlow(shape, 15000, 100000, 15);
+    CHECK_EQ(atFloor.damageKept, int32(0));
+    CHECK_EQ(atFloor.heal, int32(0));
 }

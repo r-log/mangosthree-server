@@ -242,6 +242,20 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
     {
         std::stable_sort(spendOrder.begin(), spendOrder.end(), SpentBefore);
     }
+    // Asks the aura's AbsorbHook row, if it has one; true when the row answered Return() (the hit's remaining
+    // damage may then have changed). pool is what the shield can absorb, which a row may lower.
+    auto askAbsorbRow = [&](Aura* aura, SpellEntry const* proto, int32& pool) -> bool
+    {
+        if (!SpellHandlerRegistry::Game().Find<AbsorbHook>(proto->ID))
+        {
+            return false;
+        }
+        AbsorbContext absorbCtx(m_owner, *pCaster, *proto, aura->GetEffIndex(), AuraHandle(*aura->GetHolder()),
+                                RemainingDamage, pool, canReflect, reflectSpell, reflectDamage, reflectTriggeredBy,
+                                aura);
+        return SpellHandlerRegistry::Game().Dispatch<AbsorbHook>(proto->ID, absorbCtx).IsReturn();
+    };
+
     for (std::vector<Aura*>::const_iterator i = spendOrder.begin(); i != spendOrder.end() && RemainingDamage > 0; ++i)
     {
         // a shield this unit lost while an earlier one was spent is not spent
@@ -258,10 +272,13 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
 
         SpellEntry const* spellProto = (*i)->GetSpellProto();
 
-        // A death-prevention aura absorbs nothing here, keeps its amount and is decided on after the split damage
+        // A death-prevention aura spends none of its amount here and is decided on after the split damage; an
+        // AbsorbHook row of its own may still cut the hit (Ardent Defender's 20%)
         if (DeathPreventionRow const* row = DeathPreventionFor(spellProto->ID))
         {
             deathPreventions.push_back(std::make_pair(*i, row));
+            int32 amount = mod->m_amount;                   // a copy: a row cannot write the aura's own amount
+            askAbsorbRow(*i, spellProto, amount);
             continue;
         }
 
@@ -283,15 +300,9 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
 
         // Handle custom absorb auras
         // TODO: try find better way
-        if (SpellHandlerRegistry::Game().Find<AbsorbHook>(spellProto->ID))
+        if (askAbsorbRow(*i, spellProto, currentAbsorb))
         {
-            AbsorbContext absorbCtx(m_owner, *pCaster, *spellProto, (*i)->GetEffIndex(), AuraHandle(*(*i)->GetHolder()),
-                                    RemainingDamage, currentAbsorb, canReflect, reflectSpell, reflectDamage,
-                                    reflectTriggeredBy, *i);
-            if (SpellHandlerRegistry::Game().Dispatch<AbsorbHook>(spellProto->ID, absorbCtx).IsReturn())
-            {
-                continue;
-            }
+            continue;
         }
 
         switch(spellProto->GetSpellFamilyName())
@@ -688,7 +699,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
             {
                 int32 basePoints[MAX_EFFECT_INDEX] = { 0, 0, 0 };
                 int32 const* slots[MAX_EFFECT_INDEX] = { NULL, NULL, NULL };
-                if (row->healEffect >= 0 && row->healEffect < MAX_EFFECT_INDEX && outcome.heal > 0)
+                if (row->healEffect >= 0 && row->healEffect < MAX_EFFECT_INDEX && outcome.heal >= 0)
                 {
                     basePoints[row->healEffect] = outcome.heal;
                     slots[row->healEffect] = &basePoints[row->healEffect];

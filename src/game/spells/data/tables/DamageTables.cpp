@@ -51,6 +51,9 @@ namespace
         { 31228, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false },
         { 31229, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false },
         { 31230, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false },
+        // Ardent Defender: the attack that would kill him heals him to the percent of effect 1 (15) of his maximum
+        // health; the 20% off every hit is its AbsorbHook row
+        { 31850, -1, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 66235, 0, 0, true },
         // Guardian Spirit: "prevents the target from dying by sacrificing itself ... heals the target of $s2%"
         { 47788, -1, 1, 0, DEATH_PREVENTION_HEAL_PERCENT, 48153, 0, 0, true },
         // Cauterize: "bring you to $s2% of your maximum health ... burn ... once per minute."
