@@ -34,6 +34,7 @@ class Aura;
 class Unit;
 class SpellAuraHolder;
 struct AuraApplyContext;
+namespace Combat { class DamageWindow; }
 
 /**
  * @file AuraHandle.h
@@ -74,6 +75,7 @@ class AuraHandle
         /// holder's aura-remove row reads that mode: AURA_REMOVE_BY_DAMAGE is the unit's damage breaking a Seed of
         /// Corruption.
         void Remove(AuraRemoveMode mode);
+        Combat::DamageWindow& DamageRecord(uint32 keepMs);
         /// The holder's stack count.
         uint32 Stacks() const;
         /// Sets the holder's stack count to `stacks`, recomputing and re-applying every aura's amount as a stack change

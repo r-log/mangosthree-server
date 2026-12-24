@@ -32,6 +32,7 @@
 #include "entities/object/Object.h"
 #include "entities/item/Item.h"
 #include "entities/unit/Unit.h"
+#include <memory>
 
 /**
  * Used to modify what an Aura does to a player/npc.
@@ -75,6 +76,7 @@ struct Modifier
 };
 
 class Unit;
+namespace Combat { class DamageWindow; }
 struct SpellEntry;
 struct ProcTriggerSpell;
 
@@ -266,6 +268,8 @@ class  SpellAuraHolder
         uint32 m_in_use;                                    // > 0 while in SpellAuraHolder::ApplyModifiers call/SpellAuraHolder::Update/etc
 
         int32 m_scriptWord[MAX_EFFECT_INDEX];               // a spell script's state per effect
+        std::shared_ptr<Combat::DamageWindow> m_damageWindow;   // damage taken, for a script; null until asked
+        friend class AuraHandle;
 };
 
 typedef void(Aura::*pAuraHandler)(bool Apply, bool Real);

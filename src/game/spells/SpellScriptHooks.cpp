@@ -301,6 +301,11 @@ void DummyEffectContext::CastTriggered(Unit& to, uint32 spellId, int32 const* ba
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
 }
 
+void DummyEffectContext::CastTriggeredFromAt(Unit& from, float x, float y, float z, uint32 spellId)
+{
+    from.CastSpell(x, y, z, spellId, true, NULL, NULL, caster.GetObjectGuid(), &spell);
+}
+
 void DummyEffectContext::FinishCast()
 {
     if (m_cast)

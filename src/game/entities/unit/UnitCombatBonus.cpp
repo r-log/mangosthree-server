@@ -323,37 +323,6 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
                 DoneTotal += (*i)->GetModifier()->m_amount;
                 break;
             }
-            // Tundra Stalker
-            // Merciless Combat
-            case 7277:
-            {
-                // Merciless Combat
-                if ((*i)->GetSpellProto()->SpellIconID == 2656)
-                {
-                    if (pVictim->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
-                    {
-                        DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
-                    }
-                }
-                else // Tundra Stalker
-                {
-                    // Frost Fever (target debuff)
-                    if (pVictim->Auras().GetAura(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000000000000), 0x00000002))
-                    {
-                        DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                    }
-                    break;
-                }
-                break;
-            }
-            case 7293: // Rage of Rivendare
-            {
-                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0200000000000000)))
-                {
-                    DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                }
-                break;
-            }
             // Twisted Faith
             case 7377:
             {
@@ -429,48 +398,6 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
                             break;
                         }
                     }
-                }
-            }
-            break;
-        }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Icy Touch and Howling Blast
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000200000002))
-            {
-                // search disease
-                bool found = false;
-                UnitAuras::SpellAuraHolderMap const& auras = pVictim->Auras().GetSpellAuraHolderMap();
-                for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-                {
-                    if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE)
-                    {
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found)
-                {
-                    break;
-                }
-
-                // search for Glacier Rot dummy aura
-                UnitAuras::AuraList const& dummyAuras = m_owner.Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
-                {
-                    if ((*i)->GetSpellProto()->GetEffectMiscValue((*i)->GetEffIndex()) == 7244)
-                    {
-                        DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                        break;
-                    }
-                }
-            }
-            // Death Coil (bonus from Item - Death Knight T8 DPS Relic)
-            else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00002000))
-            {
-                if (Aura* sigil = m_owner.Auras().GetDummyAura(64962))
-                {
-                    DoneTotal += sigil->GetModifier()->m_amount;
                 }
             }
             break;
@@ -1361,37 +1288,6 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
 
             switch ((*i)->GetModifier()->m_miscvalue)
             {
-                    // Tundra Stalker
-                    // Merciless Combat
-                case 7277:
-                {
-                    // Merciless Combat
-                    if ((*i)->GetSpellProto()->SpellIconID == 2656)
-                    {
-                        if (pVictim->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT))
-                        {
-                            DonePercent *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
-                        }
-                    }
-                    else // Tundra Stalker
-                    {
-                        // Frost Fever (target debuff)
-                        if (pVictim->Auras().GetAura(SPELL_AURA_MOD_MELEE_HASTE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000000000000), 0x00000002))
-                        {
-                            DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                        }
-                        break;
-                    }
-                    break;
-                }
-                case 7293: // Rage of Rivendare
-                {
-                    if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0200000000000000)))
-                    {
-                        DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                    }
-                    break;
-                }
                 // Marked for Death
                 case 7598:
                 case 7599:
@@ -1438,37 +1334,8 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     {
         SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
 
-        // Frost Strike
-        if (classOptions && classOptions->IsFitToFamily(SPELLFAMILY_DEATHKNIGHT, UI64LIT(0x0000000400000000)))
-        {
-            // search disease
-            bool found = false;
-            UnitAuras::SpellAuraHolderMap const& auras = pVictim->Auras().GetSpellAuraHolderMap();
-            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-            {
-                if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE)
-                {
-                    found = true;
-                    break;
-                }
-            }
-
-            if (found)
-            {
-                // search for Glacier Rot dummy aura
-                UnitAuras::AuraList const& dummyAuras = m_owner.Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
-                {
-                    if ((*i)->GetSpellProto()->GetEffectMiscValue((*i)->GetEffIndex()) == 7244)
-                    {
-                        DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                        break;
-                    }
-                }
-            }
-        }
         // Glyph of Steady Shot (Steady Shot check)
-        else if (classOptions && classOptions->IsFitToFamily(SPELLFAMILY_HUNTER, UI64LIT(0x0000000100000000)))
+        if (classOptions && classOptions->IsFitToFamily(SPELLFAMILY_HUNTER, UI64LIT(0x0000000100000000)))
         {
             // search for glyph dummy aura
             if (Aura* aur = m_owner.Auras().GetDummyAura(56826))

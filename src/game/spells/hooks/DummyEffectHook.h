@@ -65,6 +65,7 @@ struct DummyEffectContext
     /// The caster casts `spellId` at `to`, triggered by this spell.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     void CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId);
+    void CastTriggeredFromAt(Unit& from, float x, float y, float z, uint32 spellId);
     /// The effect's unit target, when a player, is given the item `itemId` as the cast's own item effect gives one
     /// (Spell::DoCreateItem for this effect): the stack the effect's value makes, held to the item's stack size...
     void CreateItem(uint32 itemId);

@@ -24,10 +24,13 @@
  */
 
 #include "spells/hooks/AuraHandle.h"
+#include "combat/DamageWindow.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/SpellRules.h"
+
+#include <memory>
 
 namespace
 {
@@ -155,6 +158,15 @@ void AuraHandle::Remove(AuraRemoveMode mode)
     {
         target->Auras().RemoveSpellAuraHolder(&m_holder, mode);
     }
+}
+
+Combat::DamageWindow& AuraHandle::DamageRecord(uint32 keepMs)
+{
+    if (!m_holder.m_damageWindow)
+    {
+        m_holder.m_damageWindow = std::make_shared<Combat::DamageWindow>(keepMs);
+    }
+    return *m_holder.m_damageWindow;
 }
 
 uint32 AuraHandle::Stacks() const
