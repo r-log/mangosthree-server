@@ -90,7 +90,7 @@ namespace
 
     /// 46584's dummies: the first summons the guardian without Master of Ghouls, the second the pet with it; the value of
     /// the effect is the summon spell. The guardian that already stands goes first, for a triggered summon does not
-    /// replace it.
+    /// replace it. The summons share Raise Dead's category, so they are cast keeping the cooldown it has just stored.
     SpellHandlerOutcome<void> RaiseDeadDummy(DummyEffectContext& ctx)
     {
         bool const master = ctx.caster.Auras().HasAura(DeathKnight::MASTER_OF_GHOULS);
@@ -100,11 +100,11 @@ namespace
             {
                 standing->Unsummon(PET_SAVE_AS_DELETED, &ctx.caster);
             }
-            ctx.CastTriggered(ctx.caster, uint32(ctx.value));
+            ctx.CastTriggeredKeepingCooldowns(ctx.caster, uint32(ctx.value));
         }
         else if (ctx.effIndex == EFFECT_INDEX_1 && master)
         {
-            ctx.CastTriggered(ctx.caster, uint32(ctx.value));
+            ctx.CastTriggeredKeepingCooldowns(ctx.caster, uint32(ctx.value));
         }
         return SpellHandlerOutcome<void>::Return();
     }
