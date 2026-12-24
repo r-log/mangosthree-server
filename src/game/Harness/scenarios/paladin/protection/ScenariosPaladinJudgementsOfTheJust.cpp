@@ -224,11 +224,12 @@ namespace Harness
                 {
                     ArmStrike(p, Combat::ForcedOutcome::Miss);
                 }
-                int64 const before = int64(camel.GetAttackTime(BASE_ATTACK));
+                // the field, which a slow changes: GetAttackTime divides the slow out again
+                int64 const before = int64(std::lround(camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK)));
                 size_t const from = m_rec.Packets().size();
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
                 p.Combat().AttackStop();
-                int64 const after = int64(camel.GetAttackTime(BASE_ATTACK));
+                int64 const after = int64(std::lround(camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME + BASE_ATTACK)));
                 reads["casts"] = int64(AurasSince(m_rec, from, kSlow));
                 reads["before"] = before;
                 reads["after"] = after;
