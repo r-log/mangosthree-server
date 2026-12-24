@@ -140,19 +140,22 @@ void UnitCombat::Update(uint32 update_diff)
     // update combat timer only for players and pets
     if (m_owner.IsInCombat() && m_owner.GetCharmerOrOwnerPlayerOrPlayerItself())
     {
-        // Check melee attacking or chasing (not following, in this case) so pets can reach far away
-        // targets without stopping half way there and running off.
-        // These flags are reset after target dies or another command is given.
         if (m_hostileRefManager->isEmpty())
         {
             // m_CombatTimer set at aura start and it will be freeze until aura removing
-            if (m_CombatTimer <= update_diff)
+            if (m_CombatTimer > update_diff)
             {
-                CombatStop();
+                m_CombatTimer -= update_diff;
+            }
+            // A pet or guardian that still has a victim fights on: its owner's strike puts it in combat before it has
+            // struck and before anything hates it, and it must reach a far target without stopping on the way.
+            else if (m_owner.GetTypeId() == TYPEID_UNIT && m_owner.getVictim())
+            {
+                m_CombatTimer = 0;
             }
             else
             {
-                m_CombatTimer -= update_diff;
+                CombatStop();
             }
         }
     }
