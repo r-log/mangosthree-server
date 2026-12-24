@@ -32,8 +32,8 @@
 
 /**
  * @file ScenariosDeathKnightRunicReturn.cpp
- * @brief The scenario of Runic Return (2252): a death knight holds the passive, and a snare on him gives him the runic
- * power over time.
+ * @brief The scenario of Runic Return (2252): a death knight who holds the passive of the Gladiator's Desecration
+ * four-piece bonus is snared and gains the runic power over time.
  */
 
 namespace Harness
@@ -41,11 +41,12 @@ namespace Harness
     namespace
     {
         /**
-         * S2252 `deathknight-runic-return`: one step. Whether he holds the passive 61257 as staged, then the Camel,
-         * hostile for the cast alone, casts Chains of Ice (45524) at him, its hit forced; whether he holds Runic Return
-         * (61258) after it.
+         * S2252 `deathknight-runic-return`: one step. He is taught the passive 61257, which in play comes from the set
+         * bonus alone. The Camel, hostile for the cast alone, casts Chains of Ice (45524) at him, its hit forced;
+         * whether he holds Runic Return (61258) after it, and its amount a tick (tenths of runic power) and length.
          *
-         * `runicReturn`: `held=<yes or no>,return=<yes or no>`. BUG `held=no,return=no`, OK `held=yes,return=yes`.
+         * `runicReturn`: `held=<yes or no>,return=<yes or no>,amount=<tenths>,ms=<length>`. A guard, OK on both trees at
+         * `held=yes,return=yes,amount=30,ms=5000`: the script keeps the engine arm's rule.
          */
         class DeathKnightRunicReturn : public DeathKnightProofScenario
         {
@@ -55,6 +56,8 @@ namespace Harness
 
         protected:
             bool TakesDamage() const override { return true; }
+
+            std::vector<uint32> KitSpells() const override { return { kPassive }; }
 
             std::vector<Step> Steps() const override { return { Wait(kStepMs) }; }
 
@@ -81,6 +84,9 @@ namespace Harness
                 ChainHim(*camel, *p);
                 m_chained = Holds(p, kChainsOfIce) == 1;
                 m_return = Holds(p, kRunicReturn) == 1;
+                m_amount = AmountOf(*p, kRunicReturn, EFFECT_INDEX_0);
+                SpellAuraHolder const* power = p->Auras().GetSpellAuraHolder(kRunicReturn);
+                m_length = power ? power->GetAuraMaxDuration() : -1;
                 p->Auras().RemoveAurasDueToSpell(kChainsOfIce);
             }
 
@@ -95,10 +101,11 @@ namespace Harness
                 {
                     return "INVALID(Chains of Ice did not land on him)";
                 }
-                std::string const value = std::string("held=") + Word(m_held) + ",return=" + Word(m_return);
-                bool const ok = m_held && m_return;
-                std::string const detail = "every death knight holds Runic Return, and a snare gives him its runic "
-                                           "power";
+                std::string const value = std::string("held=") + Word(m_held) + ",return=" + Word(m_return) +
+                                          ",amount=" + std::to_string(m_amount) + ",ms=" + std::to_string(m_length);
+                bool const ok = value == "held=yes,return=yes,amount=30,ms=5000";
+                std::string const detail = "a snare gives the holder of the passive 3 runic power a second for 5 "
+                                           "seconds";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -128,6 +135,8 @@ namespace Harness
             bool m_held = false;
             bool m_chained = false;
             bool m_return = false;
+            int32 m_amount = -1;
+            int32 m_length = -1;
         };
     }
 

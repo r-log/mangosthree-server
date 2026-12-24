@@ -32,8 +32,9 @@
  * @file RunicReturn.h
  * @brief Runic Return: the ids and leaves of RunicReturn.cpp.
  *
- * Every death knight holds the passive 61257 (`playercreateinfo_spell`): a snare or root that hits him gives him
- * Runic Return (61258), runic power over 5 seconds. RunicReturn.cpp registers one on-proc row on the passive.
+ * The passive 61257 is the four-piece bonus of Gladiator's Desecration (item sets 768 and 924): a snare or root that
+ * hits its wearer gives him Runic Return (61258), runic power over 5 seconds. RunicReturn.cpp registers one on-proc
+ * row on the passive.
  */
 
 namespace DeathKnight
