@@ -148,16 +148,12 @@ namespace Harness
          * weapon hit at 1 Holy Power, three times the 4 s, the bar kept), one rolled by the cast that spent the other
          * stands, Zealotry leaves it, and an aura of its icon stands beside it. At the W3 master nothing rolls the
          * talent and nothing uses 90174 up: `rank=15,dp=0/0/0/0/0/0/0,wrath=0,dodge=none,tv=2.35/1/stays,
-         * again=stands,inq=12000/1/stays,glory=1/stays,zealotry=1/1/stands,icon=1/1` (BUG). The second order of the
-         * icon step kills the server on a tree whose paladin table lacks the pair: with 90174 as the aura that lands,
-         * SpellMgr::IsNoStackSpellDueToSpell reaches its paladin case and reads `classOptions2->SpellClassSet`
-         * (SpellMgr.cpp:2412, behind the test of 90174's own icon alone) of the aura it stands beside; an aura with no
-         * class row (92172, and any flask, food or trinket aura) gives a null row. The table's pair
-         * (Spells::PaladinSpellsStack, asked before the family switch) answers first, so the head stages both orders
-         * (`icon=2/2`) and a tree without the pair stages the first alone (`icon=1/1`, BUG); the first order stands on
-         * both trees (the legacy rule of the Sanctity Aura's visual 969, which 92172 holds, answers it). INVALID when
-         * the stage did not hold the rank, the seal or the two-hander, an attack did nothing (no damage log, no holder
-         * or heal), or the pack, the dodge or the three hits of an area attack were not as said.
+         * again=stands,inq=12000/1/stays,glory=1/stays,zealotry=1/1/stands,icon=1/1` (BUG).
+         * The paladin table's rule for 90174 (Spells::PaladinSpellsStack, asked before the family switch) answers
+         * both orders of the icon step, so the head stages both (`icon=2/2`) and a tree without the rule stages the
+         * first alone (`icon=1/1`, BUG). INVALID when the stage did not hold the rank, the seal or the two-hander, an
+         * attack did nothing (no damage log, no holder or heal), or the pack, the dodge or the three hits of an area
+         * attack were not as said.
          */
         class PaladinDivinePurpose : public PaladinSealScenario
         {
@@ -489,11 +485,9 @@ namespace Harness
                         Cast(p, k, kZealotry, &p, kNoProc, reads);
                         break;
                     case kIconStep:
-                        // the aura and Great Fortitude, which share an icon, put on him: 90174 first, which every tree
-                        // answers (the legacy rule of the Sanctity Aura's visual); then the other way round, 90174
-                        // landing on a holder of 92172, which a tree whose paladin table lacks the pair answers by
-                        // reading the null class row of 92172 (SpellMgr.cpp:2412) and dying: staged only where the
-                        // table names the pair
+                        // the aura and Great Fortitude, which share an icon, put on him: 90174 first, then the
+                        // other way round, 90174 landing on a holder of 92172. The paladin table's rule for 90174
+                        // answers both orders; the second is staged only where the table names the pair
                         PutAura(&p, kPurpose, &p);
                         PutAura(&p, kGreatFortitude, &p);
                         reads["first"] = Holds(&p, kPurpose) && Holds(&p, kGreatFortitude) ? 1 : 0;

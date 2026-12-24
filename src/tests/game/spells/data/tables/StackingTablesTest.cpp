@@ -1199,6 +1199,8 @@ TEST(SpellTables_ThePaladinsSealsBlessingsHandsJudgementsAndAurasAreClassifiedBy
     {
         CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_SEAL));
     }
+    // One seal stands on a unit: the specific is the rule that makes two of them exclude each other
+    CHECK(IsSingleFromSpellSpecificPerTarget(SPELL_SEAL, SPELL_SEAL));
     for (uint32 spellId : { 94286u, 94288u, 94289u })
     {
         CHECK_EQ(int(Spells::PaladinSpellSpecific(spellId)), int(SPELL_NORMAL));
@@ -1348,13 +1350,12 @@ TEST(SpellTables_DivinePurposesAuraStandsBesideEveryAuraThatSharesItsIcon)
     CHECK(!Spells::PaladinSpellsStack(0, 0));
 }
 
-// The paladin case of the no-stack rule meets an aura with no class row. The rows are built in the stores: a paladin
+// The no-stack rule meets a paladin aura beside an aura with no class row. The rows are built in the stores: a paladin
 // spell of icon 502 whose one effect is a percent modifier (Divine Purpose's shape; its own id is answered by the
 // table's pair before the family switch, so the shape has an id of its own here), beside three auras with no
 // ClassOptions row, the family of none: icon 502 with the visual 969 of Great Fortitude, icon 502 with no visual, and
-// another icon. The rule used to read the null class row of the second spell (and the process died); it reads the
-// family name, which is generic for no row. The spell rows go out of the spell store again; the class row and the
-// effects stay with the static rows they point at.
+// another icon. A rule that reads the second spell's class row has to guard it: no row is the generic family. The
+// spell rows go out of the spell store again; the class row and the effects stay with the static rows they point at.
 namespace
 {
     const uint32 kPaladinIcon502 = 95010;
@@ -1423,13 +1424,13 @@ namespace
     }
 }
 
-TEST(SpellTables_ThePaladinCaseOfTheNoStackRuleReadsNoClassRowOfAnAuraThatHasNone)
+TEST(SpellTables_TheNoStackRuleReadsNoClassRowOfAnAuraThatHasNone)
 {
     StoreNoRowAuras();
 
     // The paladin shape landing beside each aura with no class row, and each of them landing beside it: every pair
-    // stands (the Sanctity Aura rule answers the visual 969; the others reach the rules after it, which read no class
-    // row of a spell that has none). Before the guard the first order read the null class row and died.
+    // stands (the icon rule skips a pair with a modifier effect, and the family rule reads no class row of a spell
+    // that has none).
     for (uint32 other : { kNoRowVisual969, kNoRowIcon502, kNoRowOtherIcon })
     {
         CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kPaladinIcon502, other));
@@ -1438,4 +1439,91 @@ TEST(SpellTables_ThePaladinCaseOfTheNoStackRuleReadsNoClassRowOfAnAuraThatHasNon
 
     ForgetNoRowAuras();
     CHECK(sSpellStore.LookupEntry(kPaladinIcon502) == NULL);
+}
+
+// The paladin's auras of one icon that stand together. The rows are built in the stores with the client's shapes: class
+// set 10 (Band of the Eternal Champion has no class row), icon and visual, and on Devotion Aura the third mask word's
+// 0x20. No effect is stored, so the generic rule of one icon would make each pair replace each other: the table
+// answers.
+namespace
+{
+    const uint32 kOptionsDevotionAura = 95020;
+    const uint32 kOptionsPaladinNoMask = 95021;
+
+    SpellClassOptionsEntry s_optionsDevotionAura;
+    SpellClassOptionsEntry s_optionsPaladinNoMask;
+    ServerSpell s_paladinPairRows[7];
+
+    struct PaladinPairSpell
+    {
+        uint32 spellId;
+        uint32 icon;
+        uint32 visual;
+        uint32 options;
+    };
+
+    PaladinPairSpell const kPaladinPairSpells[7] =
+    {
+        { 465, 291, 160, kOptionsDevotionAura },     // Devotion Aura
+        { 63514, 291, 0, kOptionsPaladinNoMask },    // Improved Devotion Aura's area aura
+        { 31801, 2292, 8062, kOptionsPaladinNoMask }, // Seal of Truth
+        { 31803, 2292, 7902, kOptionsPaladinNoMask }, // Censure
+        { 33127, 561, 7992, kOptionsPaladinNoMask },  // Seal of Command, a creature's
+        { 41469, 561, 7992, kOptionsPaladinNoMask },  // Seal of Command, another creature's
+        { 35081, 561, 870, 0 },                       // Band of the Eternal Champion
+    };
+
+    /// Puts the seven spells into the spell store and the two class rows into theirs.
+    void StorePaladinPairSpells()
+    {
+        s_optionsDevotionAura.SpellClassSet = SPELLFAMILY_PALADIN;
+        s_optionsDevotionAura.SpellClassMask = ClassFamilyMask(0, 0x20);
+        s_optionsPaladinNoMask.SpellClassSet = SPELLFAMILY_PALADIN;
+        sSpellClassOptionsStore.SetEntry(kOptionsDevotionAura, &s_optionsDevotionAura);
+        sSpellClassOptionsStore.SetEntry(kOptionsPaladinNoMask, &s_optionsPaladinNoMask);
+        for (std::size_t i = 0; i < 7; ++i)
+        {
+            SpellEntry& row = s_paladinPairRows[i].Entry();
+            row.ID = kPaladinPairSpells[i].spellId;
+            row.SpellIconID = kPaladinPairSpells[i].icon;
+            row.SpellVisualID[0] = kPaladinPairSpells[i].visual;
+            row.ClassOptionsID = kPaladinPairSpells[i].options;
+            sSpellStore.SetEntry(row.ID, &row);
+        }
+    }
+
+    /// Takes the seven spells and the two class rows out again.
+    void ForgetPaladinPairSpells()
+    {
+        for (PaladinPairSpell const& spell : kPaladinPairSpells)
+        {
+            sSpellStore.SetEntry(spell.spellId, NULL);
+        }
+        sSpellClassOptionsStore.SetEntry(kOptionsDevotionAura, NULL);
+        sSpellClassOptionsStore.SetEntry(kOptionsPaladinNoMask, NULL);
+    }
+}
+
+TEST(SpellTables_ThePaladinsAurasOfOneIconStandTogether)
+{
+    StorePaladinPairSpells();
+
+    // Devotion Aura with the improved aura, Seal of Truth with Censure, two paladins' Censures, and Band of the Eternal
+    // Champion with a creature's Seal of Command: both orders
+    uint32 const pairs[4][2] =
+    {
+        { 465, 63514 }, { 31801, 31803 }, { 31803, 31803 }, { 33127, 35081 },
+    };
+    for (auto const& pair : pairs)
+    {
+        CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(pair[0], pair[1]));
+        CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(pair[1], pair[0]));
+    }
+
+    // The two creatures' Seals of Command still replace each other
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(33127, 41469));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(41469, 33127));
+
+    ForgetPaladinPairSpells();
+    CHECK(sSpellStore.LookupEntry(465) == NULL);
 }

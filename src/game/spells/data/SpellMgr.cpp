@@ -1705,21 +1705,6 @@ bool SpellMgr::canStackSpellRanksInSpellBook(SpellEntry const* spellInfo) const
         }
         switch(spellInfo->GetSpellFamilyName())
         {
-            case SPELLFAMILY_PALADIN:
-                {
-                    // Paladin aura Spell
-                    if (spellEffect->Effect == SPELL_EFFECT_APPLY_AREA_AURA_RAID)
-                    {
-                        return false;
-                    }
-                    // Seal of Righteousness, 2 version of same rank
-                    SpellClassOptionsEntry const* classOptions = spellInfo->GetSpellClassOptions();
-                    if (classOptions && (classOptions->SpellClassMask & UI64LIT(0x0000000008000000)) && spellInfo->SpellIconID == 25)
-                    {
-                        return false;
-                    }
-                }
-                break;
             case SPELLFAMILY_DRUID:
                 // Druid form Spell
                 if (spellEffect->Effect == SPELL_EFFECT_APPLY_AURA &&
@@ -2161,22 +2146,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                     }
                     break;
                 }
-                case SPELLFAMILY_PALADIN:
-                {
-                    // Unstable Currents and other -> *Sanctity Aura (multi-family check)
-                    if (spellInfo_2->SpellIconID == 502 && spellInfo_1->SpellIconID == 502 && spellInfo_1->SpellVisualID[0] == 969)
-                    {
-                        return false;
-                    }
-
-                    // *Band of Eternal Champion and Seal of Command(multi-family check)
-                    if (spellId_1 == 35081 && spellInfo_2->SpellIconID == 561 && spellInfo_2->SpellVisualID[0] == 7992)
-                    {
-                        return false;
-                    }
-
-                    break;
-                }
                 default:
                     break;
             }
@@ -2348,50 +2317,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
 
             // Concussive Shot and Imp. Concussive Shot (multi-family check)
             if (spellInfo_2->ID == 19410 && spellInfo_1->ID == 5116)
-            {
-                return false;
-            }
-            break;
-        case SPELLFAMILY_PALADIN:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_PALADIN )
-            {
-                // Paladin Seals
-                if (IsSealSpell(spellInfo_1) && IsSealSpell(spellInfo_2))
-                {
-                    return true;
-                }
-
-                // Swift Retribution / Improved Devotion Aura (talents) and Paladin Auras
-                if ((spellInfo_1->IsFitToFamilyMask(UI64LIT(0x0), 0x00000020) && (spellInfo_2->SpellIconID == 291 || spellInfo_2->SpellIconID == 3028)) ||
-                        (spellInfo_2->IsFitToFamilyMask(UI64LIT(0x0), 0x00000020) && (spellInfo_1->SpellIconID == 291 || spellInfo_1->SpellIconID == 3028)))
-                {
-                    return false;
-                }
-
-                // Seal of Corruption (caster/target parts stacking allow, other stacking checked by spell specs)
-                if (spellInfo_1->SpellIconID == 2292 && spellInfo_2->SpellIconID == 2292)
-                {
-                    return false;
-                }
-
-                // Blood Corruption, Holy Vengeance, Righteous Vengeance
-                if ((spellInfo_1->SpellIconID == 2292 && spellInfo_2->SpellIconID == 3025) ||
-                        (spellInfo_2->SpellIconID == 2292 && spellInfo_1->SpellIconID == 3025))
-                {
-                    return false;
-                }
-            }
-
-            // *Sanctity Aura -> Unstable Currents and other (multi-family check); a spell with no class row is of the
-            // generic family
-            if (spellInfo_1->SpellIconID==502 && spellInfo_2->SpellIconID==502 &&
-                spellInfo_2->GetSpellFamilyName() == SPELLFAMILY_GENERIC && spellInfo_2->SpellVisualID[0]==969 )
-            {
-                return false;
-            }
-
-            // *Seal of Command and Band of Eternal Champion (multi-family check)
-            if (spellInfo_1->SpellIconID == 561 && spellInfo_1->SpellVisualID[0] == 7992 && spellId_2 == 35081)
             {
                 return false;
             }
@@ -3295,16 +3220,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             if (spellproto->SpellIconID == 180 || spellproto->SpellIconID == 1721)
             {
                 return DIMINISHING_DISORIENT;
-            }
-            break;
-        }
-        case SPELLFAMILY_PALADIN:
-        {
-            // Judgement of Justice - Limit to 10 seconds in PvP
-            if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000100000)))
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00080000000))
-            {
-                return DIMINISHING_LIMITONLY;
             }
             break;
         }

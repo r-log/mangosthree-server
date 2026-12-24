@@ -142,8 +142,11 @@ namespace Spells
     /// immunity aura (64364) with it and with each other. (The three passive item auras of that icon, 27733, 30515 and
     /// 30519, need no pair: a passive spell and an active one stand together, and a passive spell is removed only by a
     /// rank of itself.) And Exorcism's damage over time (879) with Denounce (85509), icon 292; and Divine Guardian
-    /// (70940) with Power Word: Barrier's ward (81782) and with the healing of the barrier's glyph (90785), icon 3837.
-    /// False for every other pair, a spell beside itself included.
+    /// (70940) with Power Word: Barrier's ward (81782) and with the healing of the barrier's glyph (90785), icon 3837;
+    /// and Devotion Aura (465) with Improved Devotion Aura's area aura (63514), icon 291; Seal of Truth (31801) with
+    /// Censure (31803) and two Censures, icon 2292; and Band of the Eternal Champion (35081) with a creature's Seal of
+    /// Command (33127), icon 561.
+    /// False for every other pair, any other spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two
