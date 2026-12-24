@@ -141,7 +141,7 @@ namespace Harness
         uint32 CastEveryMs() const override { return 2500; }
         uint32 CastReadMs() const override { return 1800; }
 
-        // --- presences
+        // --- presences (a change of presence may empty his runic power: SetRunicPower comes after it)
 
         /// The presence entered alone: every presence and companion taken off by RemoveAurasDueToSpell, its cooldown
         /// cleared, then a triggered self-cast. 0 leaves him in none. True when it (and no other) is held afterwards.

@@ -48,11 +48,11 @@
 namespace Harness
 {
     /**
-     * The prints of what every level 85 death knight holds and can proc: Death Strike Enabler 89832, the Offensive
-     * State 45903 (its trigger spell 45904 is not in the client data), 56816 and 56817, Frost Fever 59921, Blood Plague
-     * 59879, Runic Focus 61455, Forceful Deflection 49410, Parry 82246, Runic Empowerment 81229 and Runic Return 61257
-     * and 61258, as prints.py writes them from the client data. `extras` are the scenario's own spells, put after
-     * them; one the list already holds is printed once.
+     * The prints of what a level 85 death knight holds or can be taught and can proc: Death Strike Enabler 89832, the
+     * Offensive State 45903 (its trigger spell 45904 is not in the client data), 56816 and 56817, Frost Fever 59921,
+     * Blood Plague 59879, Runic Focus 61455, Forceful Deflection 49410, Parry 82246, Runic Empowerment 81229 and
+     * Runic Return 61257 and 61258, as prints.py writes them from the client data. `extras` are the scenario's own
+     * spells, put after them; one the list already holds is printed once.
      */
     inline std::vector<SpellPrint> DeathKnightPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
     {
@@ -205,7 +205,7 @@ namespace Harness
         }
 
         /// `lands` armed `times` times for the chance rolls of the aura `aura` of `owner` (events that a script refuses
-        /// roll too).
+        /// roll too). Answers left over from an earlier step come first: call DropForcedProcs before it.
         static void ForceProcs(Unit const& owner, uint32 aura, bool lands, uint32 times = 6)
         {
             for (uint32 n = 0; n < times; ++n)
@@ -214,7 +214,8 @@ namespace Harness
             }
         }
 
-        /// The cooldown and the global cooldown of `spell` off, his runes ready.
+        /// The cooldown and the global cooldown of `spell` off, his runes ready at their base types (ReadyRunes: a
+        /// converted rune is lost while its aura stays, so not between the steps of a death rune scenario).
         static void ReadyCast(Player& p, uint32 spell)
         {
             ReadyAgain(p, spell);
@@ -239,14 +240,15 @@ namespace Harness
             return casts;
         }
 
-        /// Damage lines of `spell` since `from` (a triggered spell without visual and speed sends no SPELL_GO).
+        /// Damage lines of `spell` that he dealt since `from`, no other unit's (a triggered spell without visual and
+        /// speed sends no SPELL_GO).
         static uint32 HitsSince(Recorder const& log, size_t from, uint32 spell)
         {
             return RecordsSince(log, from, SMSG_SPELLNONMELEEDAMAGELOG, &Trace::DecodeSpellDamageLog,
                                 " attacker=self spell=" + std::to_string(spell) + " ");
         }
 
-        /// The times the aura of `spell` was put on a unit, or renewed on it, since `from`.
+        /// The times the aura of `spell` was put on a unit, renewed on it, or lost a charge, since `from`.
         static uint32 AurasSince(Recorder const& log, size_t from, uint32 spell)
         {
             return RecordsSince(log, from, SMSG_AURA_UPDATE, &Trace::DecodeAuraUpdate,
@@ -329,15 +331,19 @@ namespace Harness
             return found;
         }
 
-        /// A Blood Plague 55078 and a Frost Fever 55095 of `caster` on `target`, by triggered casts; the count held.
+        /// A Blood Plague 55078 and a Frost Fever 55095 of `caster` on `target`, by triggered casts that hit; the count
+        /// held. What was armed for `caster` is dropped, so call it before ArmStrike.
         static uint32 PutDiseases(Unit& caster, Unit& target)
         {
             uint32 held = 0;
             for (uint32 disease : { 55078u, 55095u })
             {
+                ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
+                Force(caster, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 caster.CastSpell(&target, disease, true);
                 held += target.Auras().GetSpellAuraHolder(disease, caster.GetObjectGuid()) ? 1u : 0u;
             }
+            ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
             return held;
         }
 
