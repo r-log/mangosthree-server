@@ -572,7 +572,6 @@ src/game/spells/handlers/SpellEffectDummyHandlers.cpp array
 src/game/spells/handlers/SpellHandlerRegistry.cpp map
 src/game/spells/handlers/SpellHandlerRegistry.cpp utility
 src/game/spells/handlers/SpellHandlerRegistry.cpp vector
-src/game/spells/handlers/UnitAuraProcHandlerHandlers.cpp algorithm
 src/game/spells/pipeline/SpellEffectNotices.cpp vector
 src/game/spells/pipeline/SpellEffectSkillEnchantPet.cpp vector
 src/game/spells/pipeline/SpellRules.cpp algorithm

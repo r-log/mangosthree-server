@@ -6761,7 +6761,7 @@ namespace
     uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     uint32 const DUMMY_PROC_PALADIN_IDS[] = { 20185, 20186, 20335, 20336, 20337, 20911, 25899, 28789, 31785, 33776,
                                               31878, 40470, 53736, 54937, 58597, 53601,
-                                              64890, 71406, 71545, 71880, 76669, 71892 };
+                                              64890, 71406, 71545, 71880, 71892 };
 
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -6863,8 +6863,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 34, 11, 4 and 22 labels at the four dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger
-    // sites, and no default: 105 rows and 105 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
+    // 34, 11, 4 and 21 labels at the four dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger
+    // sites, and no default: 104 rows and 104 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a
     // hook row of the warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's
     // proc row casts it. The shaman's dummy proc site is gone: its labels
     // (Windfury Weapon's 33757, Totemic Power, the Tier 6 trinket and the three set bonuses) are hook rows of the
@@ -6874,16 +6874,17 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // bonuses, which the warlock files hold. The paladin site's Seal of Truth (31801) is a hook row of the paladin's
     // files, and so are Eye for an Eye's two ranks (9799, 25988) at the generic site; the paladin site's Communion
     // (31876) and the absent 31877 are gone (the Communion script holds the talent), leaving Judgements of the Wise
-    // (31878); Beacon of Light's area aura (53651) is a hook row of the paladin's files.
-    std::size_t const perSite[] = { 34, 11, 4, 22, 2, 16, 16 };
+    // (31878); Beacon of Light's area aura (53651) and Illuminated Healing (76669) are hook rows of the paladin's
+    // files.
+    std::size_t const perSite[] = { 34, 11, 4, 21, 2, 16, 16 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 DummyAuraProcPaladinSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(105));
-    CHECK_EQ(registry.Count(), std::size_t(105));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(104));
+    CHECK_EQ(registry.Count(), std::size_t(104));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 7; ++k)
     {
@@ -6891,8 +6892,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(105));
-    CHECK_EQ(registry.Count(), std::size_t(105));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(104));
+    CHECK_EQ(registry.Count(), std::size_t(104));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -7103,10 +7104,10 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 22 in 19; no default.
+    // The druid site's 11 labels in 10 bodies, the rogue site's 4 in 4 and the paladin site's 21 in 18; no default.
     CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
-    CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 19);
+    CheckSiteLabels<DummyAuraProcPaladinSite>(registry, DUMMY_PROC_PALADIN_IDS, 18);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcPaladinSite>() == NULL);
@@ -7276,9 +7277,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
         { DummyAuraProcPaladinSite::Key, 31878, 0, true, EFFECT_INDEX_0, 1000, 15 },   // no proc spell
         { DummyAuraProcPaladinSite::Key, 40470, 0, true, EFFECT_INDEX_0, 1000, 15 },   // no proc spell
         { DummyAuraProcPaladinSite::Key, 71406, 0, false, EFFECT_INDEX_0, 1000, 15 },  // no victim
-        { DummyAuraProcPaladinSite::Key, 76669, 0, true, EFFECT_INDEX_1, 1000, 15 },   // not the first effect
-        { DummyAuraProcPaladinSite::Key, 76669, 0, false, EFFECT_INDEX_0, 1000, 15 },  // no victim
-        { DummyAuraProcPaladinSite::Key, 76669, 0, true, EFFECT_INDEX_0, 0, 15 },      // no heal
     };
     for (GuardCase const& c : cases)
     {

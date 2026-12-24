@@ -485,14 +485,17 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
  * Divine Aegis (47753): each caster's shield on a unit is his own holder; another caster's shield neither replaces it
  * nor is replaced by it. Echo of Light's heal over time (77489) the same: each Holy priest's Echo on a unit is his own.
  * Burning Embers' ember (85421) the same: each warlock's ember on a unit is his own (one aura per warlock, its tick fed
- * by his own hits). A caster's new holder still takes the place of his own.
+ * by his own hits). Illuminated Healing's absorb (86273) the same: each Holy paladin's shield on a unit is his own (its
+ * client data carries the attribute that stacks it for different casters). A caster's new holder still takes the place
+ * of his own.
  *
  * @param spellId The spell of the holders.
- * @return True for Divine Aegis, Echo of Light's heal over time and the Burning Ember; otherwise, false.
+ * @return True for Divine Aegis, Echo of Light's heal over time, the Burning Ember and Illuminated Healing's absorb;
+ *         otherwise, false.
  */
 static bool StandsPerCaster(uint32 spellId)
 {
-    return spellId == 47753 || spellId == 77489 || spellId == 85421;
+    return spellId == 47753 || spellId == 77489 || spellId == 85421 || spellId == 86273;
 }
 
 /**

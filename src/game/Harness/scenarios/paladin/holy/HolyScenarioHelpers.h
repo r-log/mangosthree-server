@@ -262,8 +262,8 @@ namespace Harness
             }
 
             /// A second Holy paladin in his group: HolyPath's primary spells and mastery taught as spells (20473,
-            /// 76669, 86474), `kit` besides, mana full. His talents are not spent. NULL when the spawn or his staging
-            /// failed.
+            /// 76669, 86474), `kit` besides, one talent of the Holy tree (so that his mastery aura is worked out),
+            /// mana full. NULL when the spawn or his staging failed, or his 76669 aura holds no amount above 0.
             Player* SecondHolyPaladin(std::vector<uint32> const& kit, float yards, float degrees)
             {
                 Player* him = StagedPlayer();
@@ -273,9 +273,24 @@ namespace Harness
                     return NULL;
                 }
                 StagePlan plan;
+                plan.level = him->getLevel();   // gives him the talent points of the level
+                // One talent of the Holy tree (Arbiter of the Light) names Holy his primary tree: Player::
+                // UpdateMasteryAuras (StatSystem.cpp) writes the amount of a mastery aura only for the mastery spells
+                // of the primary tree, and a mastery aura holds 0 until it does (76669's own base points are 0).
+                plan.talents = PaladinTalents({ 20360 });
+                // 76669 before 86474: the update runs when the Mastery passive (aura 318) applies, and it finds the
+                // 76669 holder to write only if that holder stands already.
                 plan.spells = Appended({ kHolyShockSpell, 76669, 86474 }, kit);
                 if (!StagePlayer(*mate, plan))
                 {
+                    return NULL;
+                }
+                Aura const* mastery = mate->Auras().GetAura(76669, EFFECT_INDEX_0);
+                if (!mastery || mastery->GetModifier()->m_amount <= 0)
+                {
+                    m_rec.Note("the second Holy paladin's 76669 aura holds no amount (" +
+                               std::to_string(mastery ? mastery->GetModifier()->m_amount : -1) +
+                               "): his mastery was not worked out, so no scenario can read his shields");
                     return NULL;
                 }
                 SetMana(*mate, mate->GetMaxPower(POWER_MANA));

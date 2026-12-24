@@ -1210,65 +1210,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin71880(DummyA
             return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Illuminated Healing (Holy Paladin mastery — spell 76669)
-// On direct heals, apply an absorb shield (86273) on the
-// heal target with amount = mastery% (triggerAmount) of
-// the heal value. Stacks with existing 86273 aura from
-// the same caster up to 33% of caster's max HP. Mirrors
-// TC-Preservation's spell_pal_illuminated_healing at
-// scripts/Spells/spell_paladin.cpp:907-941.
-//
-// EFFECT_INDEX_0 gate handles any DBC placeholder on a
-// later SPELL_AURA_DUMMY effect (Main Gauche pattern).
-// CanProcFrom bypass entry is needed because heal-cast
-// procs pass procSpell != NULL (the heal spell), so the
-// upstream class-mask check would otherwise drop them.
-}
-
-/// 76669: Illuminated Healing: on the first effect, for a heal, the aura's percent of it is added to the victim's 86273
-/// shield from the unit, which is refreshed, and the proc ends; else triggers 86273 on the victim for that amount; the
-/// shield is at most 33 percent of the unit's maximum health; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin76669(DummyAuraProcContext& ctx)
-{
-    if (ctx.effIndex != EFFECT_INDEX_0)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    if (!ctx.pVictim)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    if (ctx.damage == 0)
-    {
-        // damage param carries the heal amount on heal procs
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    int32 shieldAmount = int32(uint64(ctx.damage) * uint32(ctx.triggerAmount) / 100);
-    if (shieldAmount <= 0)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    int32 cap = int32(ctx.unit->GetMaxHealth() * 33 / 100);
-
-    // Stack with existing 86273 aura from this caster on target
-    if (SpellAuraHolder* existing = ctx.pVictim->Auras().GetSpellAuraHolder(86273, ctx.unit->GetObjectGuid()))
-    {
-        if (Aura* eff = existing->GetAuraByEffectIndex(EFFECT_INDEX_0))
-        {
-            int32 newAmount = std::min(cap, eff->GetModifier()->m_amount + shieldAmount);
-            eff->GetModifier()->m_amount = newAmount;
-            existing->RefreshHolder();
-        }
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-    }
-
-    // No existing aura — cast 86273 fresh with shield as basepoints
-    ctx.basepoints[0] = std::min(cap, shieldAmount);
-    ctx.triggered_spell_id = 86273;
-    ctx.target = ctx.pVictim;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Heartpierce, Item - Icecrown 25 Heroic Dagger Proc
 }
 
@@ -1841,7 +1782,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 71406, &DummyAuraProcPaladin71406 },
         { 71545, &DummyAuraProcPaladin71406 },
         { 71880, &DummyAuraProcPaladin71880 },
-        { 76669, &DummyAuraProcPaladin76669 },
         { 71892, &DummyAuraProcPaladin71892 },
     };
 
