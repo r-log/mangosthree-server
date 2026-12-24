@@ -487,7 +487,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // split on 73921) sit on spells with no dummy aura (Riptide's periodic heal, Unleash Life's two spell
     // modifiers). Holy Radiance's two heal rows (82327 and its pulse 86452, the split past six allies) sit on a
     // periodic dummy aura (aura 226, not the dummy aura 4) and on a heal, and Word of Glory's (85673, the charges)
-    // on a heal and its periodic heal (aura 8), and Ancient Fury's (86704, the stacks over the units) on a plain damage
+    // on a heal and its periodic heal (aura 8), Light of Dawn's (85222, the charges) on two plain heals, and Ancient
+    // Fury's (86704, the stacks over the units) on a plain damage
     // spell. A new key fails here until its auras are listed.
     struct KeyAuras
     {
@@ -513,7 +514,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 60103, { 0, 0 } },    { 61295, { 8, 0 } },
         { 71757, { 0, 0 } },    { 73685, { 108, 0 } },  { 73921, { 0, 0 } },    { 77472, { 0, 0 } },
         { 77487, { 4, 0 } },
-        { 82327, { 226, 0 } },  { 85673, { 8, 0 } },    { 86452, { 0, 0 } },    { 86704, { 0, 0 } },
+        { 82327, { 226, 0 } },  { 85222, { 0, 0 } },    { 85673, { 8, 0 } },    { 86452, { 0, 0 } },
+        { 86704, { 0, 0 } },
         { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },
         { 92315, { 3, 0 } },
     };
@@ -543,6 +545,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(65));
+    CHECK_EQ(registered.size(), std::size_t(66));
     CHECK(registered == listed);
 }

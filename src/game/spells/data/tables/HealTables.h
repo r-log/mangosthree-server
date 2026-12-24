@@ -68,7 +68,10 @@ namespace Spells
     /// DefenseType is 0 while Grace's class mask names both and Holy Word: Serenity's names 64844, and Unleash Life's
     /// heal (73685, coefficient 0.201 in the client's data, DefenseType 0 while Resurgence's text names its crits and
     /// Nature's Blessing's mask names it) and Cleansing Waters' two heals (86958 and 86961, coefficients 0.282 and 0.141
-    /// in the client's data, a crit named by Ancestral Healing's mask) alone; every other heal of damage class none
+    /// in the client's data, a crit named by Ancestral Healing's mask), Light of Dawn (85222, coefficient 0.132 in the
+    /// client's data, a heal that takes Glyph of Light of Dawn's percent), Enlightened Judgements' two heals (87188,
+    /// 87189, coefficients 0.101 and 0.202) and Protector of the Innocent's three (94286, 94288, 94289, coefficients
+    /// 0.0182, 0.0357 and 0.0539), none with a "cannot crit" attribute, alone; every other heal of damage class none
     /// does none of these.
     bool HealActsAsSpellHeal(uint32 spellId);
 
@@ -78,8 +81,8 @@ namespace Spells
     uint32 HealRuleDamageClass(uint32 spellId, uint32 damageClass);
 
     /// Whether a heal of `spellId` ignores the healed unit's healing-taken percent (SPELL_AURA_MOD_HEALING_PCT, read
-    /// by UnitCombat::SpellHealingBonusTaken). Echo of Light's heal over time (77489) alone, whose retail ticks keep
-    /// their amount while Guardian Spirit's +60% is on the unit they heal.
+    /// by UnitCombat::SpellHealingBonusTaken). Echo of Light's heal over time (77489), whose retail ticks keep their
+    /// amount while Guardian Spirit's +60% is on the unit they heal alone.
     bool HealIgnoresTakenPercent(uint32 spellId);
 
     /// How many halves of its points Beacon of Light's holder is healed for after a heal of spellId on another

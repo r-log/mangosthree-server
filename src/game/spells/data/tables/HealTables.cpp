@@ -99,8 +99,14 @@ namespace
         7001,   // Lightwell's Renew
         64844,  // Divine Hymn's heal
         73685,  // Unleash Life's heal
+        85222,  // Light of Dawn (coefficient 0.132 in the client's data)
         86958,  // Cleansing Waters' heal, rank 2 (coefficient 0.282 in the client's data)
         86961,  // Cleansing Waters' heal, rank 1 (coefficient 0.141 in the client's data)
+        87188,  // Enlightened Judgements' heal, rank 1 (coefficient 0.101 in the client's data)
+        87189,  // Enlightened Judgements' heal, rank 2 (coefficient 0.202 in the client's data)
+        94286,  // Protector of the Innocent's heal, rank 1 (coefficient 0.0182 in the client's data)
+        94288,  // Protector of the Innocent's heal, rank 2 (coefficient 0.0357 in the client's data)
+        94289,  // Protector of the Innocent's heal, rank 3 (coefficient 0.0539 in the client's data)
     };
 
     /// The heals that ignore the healed unit's healing-taken percent.

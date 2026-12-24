@@ -41,31 +41,38 @@
 #include <cstddef>
 #include <vector>
 
-TEST(SpellTables_DivineHymnsHealLightwellsRenewUnleashLifeAndCleansingWatersAreTheClassNoneHealsThatActAsSpellHeals)
+TEST(SpellTables_TheClassNoneHealsThatActAsSpellHealsAreEleven)
 {
-    // Divine Hymn's heal (64844), Lightwell's Renew (7001), Unleash Life's heal (73685) and the two heals of Cleansing
-    // Waters (86958, 86961), whose damage class is none in the client's data
+    // Divine Hymn's heal (64844), Lightwell's Renew (7001), Unleash Life's heal (73685), the two heals of Cleansing
+    // Waters (86958, 86961), Light of Dawn (85222), the two ranks of Enlightened Judgements' heal (87188, 87189)
+    // and the three of Protector of the Innocent's (94286, 94288, 94289), whose damage class is none in the client's
+    // data
     CHECK(Spells::HealActsAsSpellHeal(64844));
     CHECK(Spells::HealActsAsSpellHeal(7001));
     CHECK(Spells::HealActsAsSpellHeal(73685));
     CHECK(Spells::HealActsAsSpellHeal(86958));
     CHECK(Spells::HealActsAsSpellHeal(86961));
+    for (uint32 spellId : { 85222u, 87188u, 87189u, 94286u, 94288u, 94289u })
+    {
+        CHECK(Spells::HealActsAsSpellHeal(spellId));
+    }
 
     // Divine Hymn's channel (64843), Glyph of Power Word: Shield's heal (56160), Echo of Light's heal over time
     // (77489), Flash Heal (2061), Renew (139), Unleash Elements (73680), the Earth Shield heal (379), Healing Stream's
-    // heal (52042), Cleanse Spirit (51886) and an id no table holds do not
-    for (uint32 spellId : { 64843u, 56160u, 77489u, 2061u, 139u, 73680u, 379u, 52042u, 51886u, 12345u, 0u })
+    // heal (52042), Cleanse Spirit (51886), Light of the Ancient Kings (86678) and an id no table holds do not
+    for (uint32 spellId : { 64843u, 56160u, 77489u, 2061u, 139u, 73680u, 379u, 52042u, 51886u, 86678u, 12345u, 0u })
     {
         CHECK(!Spells::HealActsAsSpellHeal(spellId));
     }
 
     // No heal is both made a spell heal and kept from the done bonus
-    for (uint32 spellId : { 64844u, 7001u, 73685u, 86958u, 86961u, 56160u })
+    for (uint32 spellId : { 64844u, 7001u, 73685u, 86958u, 86961u, 85222u, 87188u, 87189u, 94286u, 94288u, 94289u,
+                            56160u })
     {
         CHECK(!(Spells::HealActsAsSpellHeal(spellId) && Spells::HealTakesNoDoneBonus(spellId)));
     }
 
-    // The table holds exactly its five rows
+    // The table holds exactly its eleven rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -74,28 +81,32 @@ TEST(SpellTables_DivineHymnsHealLightwellsRenewUnleashLifeAndCleansingWatersAreT
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(5));
+    CHECK_EQ(rows, uint32(11));
 }
 
-TEST(SpellTables_TheHealRulesTakeTheFiveSpellHealsAsMagicAndEveryOtherSpellAsItsOwnClass)
+TEST(SpellTables_TheHealRulesTakeTheElevenSpellHealsAsMagicAndEveryOtherSpellAsItsOwnClass)
 {
-    // Class none in the client's data: the five heals are taken as magic, Echo of Light's heal and any other spell as
+    // Class none in the client's data: the eleven heals are taken as magic, Echo of Light's heal and any other spell as
     // none
     CHECK_EQ(Spells::HealRuleDamageClass(64844, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_MAGIC));
     CHECK_EQ(Spells::HealRuleDamageClass(7001, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_MAGIC));
     CHECK_EQ(Spells::HealRuleDamageClass(73685, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_MAGIC));
     CHECK_EQ(Spells::HealRuleDamageClass(86958, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_MAGIC));
     CHECK_EQ(Spells::HealRuleDamageClass(86961, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_MAGIC));
+    for (uint32 spellId : { 85222u, 87188u, 87189u, 94286u, 94288u, 94289u })
+    {
+        CHECK_EQ(Spells::HealRuleDamageClass(spellId, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_MAGIC));
+    }
     for (uint32 spellId : { 77489u, 56160u, 12345u, 0u })
     {
         CHECK_EQ(Spells::HealRuleDamageClass(spellId, SPELL_DAMAGE_CLASS_NONE), uint32(SPELL_DAMAGE_CLASS_NONE));
     }
 
-    // Any other class stays as it is, for the five heals too
+    // Any other class stays as it is, for the eleven heals too
     for (uint32 damageClass : { uint32(SPELL_DAMAGE_CLASS_MAGIC), uint32(SPELL_DAMAGE_CLASS_MELEE),
                                 uint32(SPELL_DAMAGE_CLASS_RANGED) })
     {
-        for (uint32 spellId : { 64844u, 7001u, 73685u, 86958u, 86961u, 2061u, 12345u })
+        for (uint32 spellId : { 64844u, 7001u, 73685u, 86958u, 86961u, 85222u, 94289u, 2061u, 12345u })
         {
             CHECK_EQ(Spells::HealRuleDamageClass(spellId, damageClass), damageClass);
         }
