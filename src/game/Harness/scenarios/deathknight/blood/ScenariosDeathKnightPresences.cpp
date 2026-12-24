@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosDeathKnightPresences.cpp
- * @brief The scenarios of the presences: one at a time and the runic power emptied (2240), and what Improved Blood
+ * @brief The scenarios of the presences: one at a time and the runic power emptied by a new one (2240), and what Improved Blood
  * (2241), Improved Frost (2242) and Improved Unholy Presence (2243) keep in each presence; and the hidden auras through
  * a death (2245). A talent rank is taught as a spell of the stage, so that it is on him before a presence is entered.
  */
@@ -112,9 +112,11 @@ namespace Harness
 
         /**
          * S2240 `deathknight-one-presence`: Blood Presence entered, 50 runic power, Frost Presence cast over it, 50
-         * runic power again, Unholy Presence cast over that. The presences held and the runic power after each cast.
+         * runic power again, Unholy Presence cast over that, 50 runic power again and Unholy Presence cast again. The
+         * presences held and the runic power after each cast; the last is the same presence, which keeps the power.
          *
-         * `held=<after Frost>/<after Unholy>,power=<tenths>/<tenths>`; OK `held=frost/unholy,power=0/0`.
+         * `held=<after Frost>/<after Unholy>,power=<tenths>/<tenths>,again=<tenths>`;
+         * OK `held=frost/unholy,power=0/0,again=500`.
          */
         class DeathKnightOnePresence : public DeathKnightPresenceScenario
         {
@@ -134,16 +136,20 @@ namespace Harness
                 uint32 const frostPower = RunicPower(p);
                 SetRunicPower(p, 500);
                 SwapPresence(p, kUnholyPresence);
-                m_value = "held=" + frost + "/" + PresencesOf(p) + ",power=" + std::to_string(frostPower) + "/" +
-                          std::to_string(RunicPower(p));
+                std::string const unholy = PresencesOf(p);
+                uint32 const unholyPower = RunicPower(p);
+                SetRunicPower(p, 500);
+                SwapPresence(p, kUnholyPresence);
+                m_value = "held=" + frost + "/" + unholy + ",power=" + std::to_string(frostPower) + "/" +
+                          std::to_string(unholyPower) + ",again=" + std::to_string(RunicPower(p));
                 m_rec.Note(m_value);
             }
 
-            std::string Wanted() const override { return "held=frost/unholy,power=0/0"; }
+            std::string Wanted() const override { return "held=frost/unholy,power=0/0,again=500"; }
 
             std::string Rule() const override
             {
-                return "one presence at a time, and entering one empties the runic power";
+                return "one presence at a time, a new one empties the runic power and the same one keeps it";
             }
         };
 

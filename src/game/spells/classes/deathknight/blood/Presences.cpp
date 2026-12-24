@@ -106,12 +106,17 @@ namespace
         }
     }
 
-    /// 48263, 48265, 48266. Before the stacking checks: the other two presences end. Once it is on him: his runic power
-    /// is emptied and the hidden auras are set for this presence.
+    /// 48263, 48265, 48266. Before the stacking checks: a presence he does not hold yet empties his runic power (the one
+    /// he holds, cast again, keeps it; the old holder is still on him here), and the other two presences end. Once it is
+    /// on him: the hidden auras are set for this presence.
     SpellHandlerOutcome<void> PresenceApplied(AuraApplyContext& ctx)
     {
         if (!ctx.real)
         {
+            if (!ctx.target.Auras().HasAura(ctx.spell.ID))
+            {
+                ctx.target.SetPower(POWER_RUNIC_POWER, 0);
+            }
             for (uint32 const presence : DeathKnight::PRESENCES)
             {
                 if (presence != ctx.spell.ID)
@@ -121,7 +126,6 @@ namespace
             }
             return SpellHandlerOutcome<void>::Continue();
         }
-        ctx.target.SetPower(POWER_RUNIC_POWER, 0);
         SyncCompanions(ctx, ctx.spell.ID);
         return SpellHandlerOutcome<void>::Return();
     }
