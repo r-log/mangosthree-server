@@ -60,6 +60,11 @@ namespace DeathKnight
     uint32 const GHOUL_SCALING_STATS = 54566;
     uint32 const GHOUL_SCALING_CRIT = 110474;
     uint32 const GLYPH_OF_RAISE_DEAD = 58686;
+
+    /// Army of the Dead, its summon of one ghoul, and the single-target taunt its ghouls use (Dark Command).
+    uint32 const ARMY_OF_THE_DEAD = 42650;
+    uint32 const ARMY_SUMMON = 42651;
+    uint32 const ARMY_TAUNT = 56222;
 }
 
 #endif
