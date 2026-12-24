@@ -153,7 +153,12 @@ namespace Harness
             /// it), after the guardians of an earlier cast are ended.
             int64 CastForm(Player& p, uint32 k)
             {
+                // A form still held (on a base nothing ends it when its guardian dies) is refreshed by a second cast
+                // and summons nothing: the earlier form and its aura are taken off first, as the first cast finds
+                // none.
                 EndGuardiansOf(p, kHealerCreature);
+                p.Auras().RemoveAurasDueToSpell(kHolyForm);
+                p.Auras().RemoveAurasDueToSpell(kHealerAura);
                 ReadyAgain(p, kGuardianSpell);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
                 return int64(CastAsHandler(&p, kGuardianSpell, &p, uint8(k + 1)));
@@ -426,7 +431,8 @@ namespace Harness
          *  - 0: the form;
          *  - 1: Light of Dawn (three Holy Power) with the mage in front of him;
          *  - 2: Holy Radiance at the mage (its pulses heal him and the allies around him);
-         *  - 3: Judgement at the Camel, every roll of it a plain hit (Enlightened Judgements heals on it);
+         *  - 3: Seal of Righteousness put on him (Judgement is refused with no seal: the caster aura state), then
+         *    Judgement at the Camel, every roll of it a plain hit (Enlightened Judgements heals on it);
          *  - 4: Flash of Light at the mage; read: the aura's count in its holder's script word, the first effect's.
          *
          * `ancientHealerNotCounted`: `stray=<86678 heals in step 1>/<step 2>/<step 3>,flash=<86678 heals on the mage in
@@ -506,7 +512,10 @@ namespace Harness
                         reads["cast"] = CastAt(*p, *healed, kHolyRadiance, k);
                         break;
                     case 3:
+                        // Judgement is refused (caster aura state) with no seal on him
+                        reads["sealed"] = EnterSeal(*p, kSealOfRighteousness) ? 1 : 0;
                         ForceCleanHit(*p);
+                        Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                         Force(*p, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
                         Force(*p, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
                         reads["cast"] = CastAt(*p, *camel, kJudgementSpell, k);
@@ -539,9 +548,10 @@ namespace Harness
                         return "INVALID(step " + U(k) + ": the cast was refused by the spellbook)";
                     }
                 }
-                if (Kept(st, 0, "form") != 1 || Kept(st, 0, "guardian") != 1)
+                if (Kept(st, 0, "form") != 1 || Kept(st, 0, "guardian") != 1 || Kept(st, 3, "sealed") != 1)
                 {
-                    return "INVALID(the form's aura did not land, or it summoned no guardian)";
+                    return "INVALID(the form's aura did not land, it summoned no guardian, or no seal stood for the "
+                           "Judgement)";
                 }
                 HealSeen heal;
                 bool const dawn = HealOn(heal, 1, kLightOfDawn, m_friend);
@@ -632,6 +642,12 @@ namespace Harness
                 if (atRead)
                 {
                     ReadForm(reads, *p);
+                    if (k == kKillStep)
+                    {
+                        // The dead guardian is unsummoned now, after the read: Unsummon takes effect at the next
+                        // update, and a form cast in the same act as the call summons nothing while it still stands.
+                        EndGuardiansOf(*p, kHealerCreature);
+                    }
                     return;
                 }
                 if (!camel)
