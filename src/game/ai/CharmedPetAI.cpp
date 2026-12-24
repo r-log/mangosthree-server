@@ -133,7 +133,8 @@ void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
             victim->Combat().AddThreat(m_creature);
         }
     }
-    else if (!(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE) || !m_creature->IsStopped()))
+    else if (!(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE) || !m_creature->IsStopped() ||
+        m_creature->GetMotionMaster()->ActiveKind() == Motion::Kind::Effect))           // a chase would end its jump
     {
         AttackStart(victim);
     }

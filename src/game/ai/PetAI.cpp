@@ -509,7 +509,8 @@ void PetAI::UpdateAI(const uint32 diff)
             }
         }
         else if (!(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_DISABLE_MOVE)
-            || !m_creature->IsStopped()))
+            || !m_creature->IsStopped()
+            || m_creature->GetMotionMaster()->ActiveKind() == Motion::Kind::Effect))    // a chase would end its jump
             AttackStart(victim);
     }
     else if (owner)
