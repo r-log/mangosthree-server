@@ -227,14 +227,13 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
     CHECK(Spells::LearnedAsFamilyPassive(all, 34902));
 
     // A spell short of any one bit is no passive of a family: a family's own actives (no passive bit), a spell with
-    // three of the four, and the hunter, ghoul and mage scaling passives and Kindred Spirits, which no table names.
+    // three of the four, and the hunter and mage scaling passives and Kindred Spirits, which no table names.
     CHECK(!Spells::LearnedAsFamilyPassive(0, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~ability, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~passive, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk7, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk8, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 34902));
-    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 54566));
     CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 89764));
     CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 88680));
 
@@ -243,5 +242,11 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
     for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u })
     {
         CHECK(Spells::LearnedAsFamilyPassive(spellId == 34947u ? 0x140 : 0x1c0, spellId));
+    }
+
+    // The death knight ghoul's four, by the same table.
+    for (uint32 spellId : { 51996u, 54566u, 61697u, 110474u })
+    {
+        CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));
     }
 }
