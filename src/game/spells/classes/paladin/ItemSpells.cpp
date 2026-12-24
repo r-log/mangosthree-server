@@ -31,6 +31,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "combat/ForcedProcRoll.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "Utilities/Util.h"
@@ -48,6 +49,7 @@ namespace
     uint32 const SOUL_PRESERVER[] = { 60510 };
     uint32 const CHARGED_TRINKETS[] = { 37657, 54841, 67712, 67758 };
     uint32 const BONUS_HEALING[] = { 40971 };
+    uint32 const BLESSING_OF_FAITH[] = { 37877 };
 
     /// What the auras cast.
     uint32 const HOLY_MENDING = 64891;
@@ -226,6 +228,17 @@ namespace
         }
         return ProcOutcome::Continue();
     }
+
+    /// 37877: Blessing of Faith (Lower City Prayerbook): its dummy effect: the unit casts on itself the Blessing of
+    /// Lower City of the target's class, triggered; nothing with no target or for a class with no blessing.
+    SpellHandlerOutcome<void> BlessingOfFaithEffect(DummyEffectContext& ctx)
+    {
+        if (uint32 const buff = ctx.target ? Paladin::BlessingOfFaithBuff(ctx.target->getClass()) : 0)
+        {
+            ctx.CastTriggered(ctx.caster, buff);
+        }
+        return SpellHandlerOutcome<void>::Return();
+    }
 }
 
 uint32 Paladin::RegisterItemSpells(SpellHandlerRegistry& registry)
@@ -238,7 +251,20 @@ uint32 Paladin::RegisterItemSpells(SpellHandlerRegistry& registry)
            RegisterRanks<OnProcHook>(registry, HEALING_DISCOUNT, &HealingDiscountProc) +
            RegisterRanks<OnProcHook>(registry, SOUL_PRESERVER, &SoulPreserverProc) +
            RegisterRanks<OnProcHook>(registry, CHARGED_TRINKETS, &ChargedTrinketProc) +
-           RegisterRanks<OnProcHook>(registry, BONUS_HEALING, &BonusHealingProc);
+           RegisterRanks<OnProcHook>(registry, BONUS_HEALING, &BonusHealingProc) +
+           RegisterRanks<DummyEffectHook>(registry, BLESSING_OF_FAITH, &BlessingOfFaithEffect);
+}
+
+uint32 Paladin::BlessingOfFaithBuff(uint8 classId)
+{
+    switch (classId)
+    {
+        case CLASS_DRUID:   return 37878;
+        case CLASS_PALADIN: return 37879;
+        case CLASS_PRIEST:  return 37880;
+        case CLASS_SHAMAN:  return 37881;
+        default:            return 0;
+    }
 }
 
 uint32 Paladin::HolyPowerBuff(uint8 classId)

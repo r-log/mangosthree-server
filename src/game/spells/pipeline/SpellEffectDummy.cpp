@@ -187,15 +187,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_PALADIN:
-        {
-            SpellEffectDummyPaladinContext ctx(this, m_caster, unitTarget, m_spellInfo, m_UniqueTargetInfo);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyPaladinSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             SpellClassOptionsEntry const* dkClassOptions = m_spellInfo->GetSpellClassOptions();

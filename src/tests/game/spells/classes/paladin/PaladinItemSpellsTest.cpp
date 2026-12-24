@@ -23,13 +23,15 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/ItemSpells.cpp: the fourteen on-proc rows it registers, in the game's table too, and
-/// the maps and limits its bodies read: Holy Power's buff by class, the Ashtongue talisman's cast by proc spell,
-/// Heartpierce's buff by power, the charged trinkets' charge and release, the motes' release stack and the released
-/// strikes that grant no mote. The casts, the charge cooldown and the proc rows' filters are scenarios 2210 to 2212.
+/// Tests of spells/classes/paladin/ItemSpells.cpp: the fourteen on-proc rows and Blessing of Faith's dummy-effect row
+/// it registers, in the game's table too, and the maps and limits its bodies read: Holy Power's and Blessing of Faith's
+/// buff by class, the Ashtongue talisman's cast by proc spell, Heartpierce's buff by power, the charged trinkets'
+/// charge and release, the motes' release stack and the released strikes that grant no mote. The casts, the charge
+/// cooldown and the proc rows' filters are scenarios 2210 to 2212.
 
 #include "support/TestHarness.h"
 #include "spells/classes/paladin/ItemSpells.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "data/dbc/DBCEnums.h"
 #include "data/dbc/SharedDefines.h"
@@ -42,13 +44,16 @@ namespace
                                   37705, 60510, 37657, 54841, 67712, 67758, 40971 };
 }
 
-TEST(PaladinItemSpells_TheFileHoldsItsFourteenRowsInTheGame)
+TEST(PaladinItemSpells_TheFileHoldsItsFifteenRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterItemSpells(registry), uint32(14));
-    CHECK_EQ(registry.Count(), std::size_t(14));
+    CHECK_EQ(Paladin::RegisterItemSpells(registry), uint32(15));
+    CHECK_EQ(registry.Count(), std::size_t(15));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(14));
+    CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
+    CHECK(registry.Find<DummyEffectHook>(37877) != NULL);
+    CHECK(SpellHandlerRegistry::Game().Find<DummyEffectHook>(37877) == registry.Find<DummyEffectHook>(37877));
     for (uint32 spellId : ITEM_AURAS)
     {
         CHECK(registry.Find<OnProcHook>(spellId) != NULL);
@@ -75,6 +80,16 @@ TEST(PaladinItemSpells_HolyPowerBuffsByTheClassOfTheUnitHealed)
     {
         CHECK_EQ(Paladin::HolyPowerBuff(buff.classId), buff.buff);
     }
+}
+
+TEST(PaladinItemSpells_BlessingOfFaithBuffsByTheClassOfTheTarget)
+{
+    CHECK_EQ(Paladin::BlessingOfFaithBuff(CLASS_DRUID), uint32(37878));
+    CHECK_EQ(Paladin::BlessingOfFaithBuff(CLASS_PALADIN), uint32(37879));
+    CHECK_EQ(Paladin::BlessingOfFaithBuff(CLASS_PRIEST), uint32(37880));
+    CHECK_EQ(Paladin::BlessingOfFaithBuff(CLASS_SHAMAN), uint32(37881));
+    CHECK_EQ(Paladin::BlessingOfFaithBuff(CLASS_WARRIOR), uint32(0));
+    CHECK_EQ(Paladin::BlessingOfFaithBuff(CLASS_MAGE), uint32(0));
 }
 
 TEST(PaladinItemSpells_TheTalismanCastsByTheHealOrTheJudgement)

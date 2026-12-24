@@ -158,6 +158,7 @@ CheckCast's context. Value: SpellCastResult.
 - `Unit const* target;`: the cast's unit target; NULL when it has none
 - `SpellEntry const& spell;`: the spell cast
 - `bool strict;`: `Spell::CheckCast`'s `strict`
+- `bool InCasterRaid(Unit const& unit) const;`: Whether the caster is a player and `unit`, or its master, is a player in his raid (the caster himself is in it, with no group too). Its body sits in SpellScriptHooks.cpp.
 
 `CheckCastHook`: `Spell::CheckCast`, after the checks of the spell's aura effects. Return(result) refuses the cast unless the result is SPELL_CAST_OK.
 

@@ -97,11 +97,11 @@ namespace Harness
          * Turn Evil's creature-type gate (Demon or Undead) is read at both: refused at the Camel (a Beast, as at the
          * plan's Humanoid) and the 20 s fear held on the Undead.
          *
-         * Righteous Defense (31789) is not in this kit. Its body (EffectDummyPaladinRighteousDefense in
-         * SpellEffectDummyHandlers.cpp) takes every attacker of the target when there are three or fewer and draws
-         * three of them (urand over the attacker set) only when there are more, so the reached-spell guard
-         * (kRawRandLabels in SpellScenario.h) no longer names it; scenario 2074 judges its taunt by the count of the
-         * attackers it takes, never by which.
+         * Righteous Defense (31789) is not in this kit. Its body (RighteousDefenseTaunts in
+         * classes/paladin/protection/RighteousDefense.cpp) takes every attacker of the target when there are three or
+         * fewer and draws three of them (urand over the attacker set) only when there are more, so the reached-spell
+         * guard (kRawRandLabels in SpellScenario.h) no longer names it; scenario 2074 judges its taunt by the count of
+         * the attackers it takes, never by which.
          *
          * `controlKit`: `rebuke=<stopped or runs>/<locked or free>/<cost>/<glyphed cost>,hammer=<ms>/<range>/<glyphed
          * range>,turnEvil=<refused or taken>/<cast ms>/<glyphed cast ms>/<cooldown ms>/<glyphed cooldown ms>/<the

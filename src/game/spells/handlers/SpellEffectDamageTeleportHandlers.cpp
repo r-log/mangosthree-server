@@ -192,14 +192,6 @@ static SpellHandlerOutcome<void> EffectTriggerSpellMercurialShield(SpellEffectTr
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 31980, triggered by Righteous Defense (31789): the caster casts Righteous Defense (31790) on the target; the
-/// effect ends
-static SpellHandlerOutcome<void> EffectTriggerSpellRighteousDefense(SpellEffectTriggerSpellContext& ctx)
-{
-    ctx.m_caster->CastSpell(ctx.unitTarget, 31790, true, ctx.m_CastItem, NULL, ctx.m_originalCasterGUID);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 35729, triggered by Cloak of Shadows (31224, 39666, 65961): each harmful aura on the target that is not
 /// passive, not death-persistent and not physical is removed from the caster; the effect ends
 static SpellHandlerOutcome<void> EffectTriggerSpellCloakOfShadows(SpellEffectTriggerSpellContext& ctx)
@@ -480,7 +472,6 @@ uint32 RegisterSpellEffectDamageTeleportHandlers(SpellHandlerRegistry& registry)
         { 18461, &EffectTriggerSpellVanish },
         { 29284, &EffectTriggerSpellBrittleArmor },
         { 29286, &EffectTriggerSpellMercurialShield },
-        { 31980, &EffectTriggerSpellRighteousDefense },
         { 35729, &EffectTriggerSpellCloakOfShadows },
         { 41967, &EffectTriggerSpellShadowfiend },
     };

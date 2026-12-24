@@ -93,14 +93,13 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_TheTableRegistersEveryRowOnce,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
@@ -139,14 +138,13 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
@@ -182,14 +180,13 @@
 ///                            SpellEffectObjectCombatHandlers_TheQuestCompleteSiteHoldsItsLabelAndNoDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
@@ -214,7 +211,7 @@
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageBodiesSetTheDamageFromTheUnits,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
@@ -235,12 +232,11 @@
 ///   Return taken as Continue SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSevenLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_SniperTrainingCountsDownTheModifierThroughTheAura,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_ThePeriodicDummyTickBodiesReturnWhenThereIsNothingToDo,
@@ -288,7 +284,6 @@
 ///                            SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell,
 ///                            SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell,
 ///                            SpellEffectDummyHandlers_TheHunterContextAliasesTheSpell,
-///                            SpellEffectDummyHandlers_ThePaladinContextAliasesTheSpell,
 ///                            AurasHandlers_TheTriggerSpellContextAliasesItsLocals,
 ///                            AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell,
 ///                            AurasHandlers_TheTickContextsAliasTheirLocals,
@@ -1904,8 +1899,6 @@ namespace
                (skips(SpellEffectDummyRogueSite::Key) && registry.Find<SpellEffectDummyRogueSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyHunterSite::Key) &&
                 registry.Find<SpellEffectDummyHunterSite>(spellId) != NULL) ||
-               (skips(SpellEffectDummyPaladinSite::Key) &&
-                registry.Find<SpellEffectDummyPaladinSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyDruidSite::Key) && registry.Find<SpellEffectDummyDruidSite>(spellId) != NULL) ||
                (skips(AuraDummyRogueSite::Key) && registry.Find<AuraDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraDummyHunterSite::Key) && registry.Find<AuraDummyHunterSite>(spellId) != NULL) ||
@@ -3417,12 +3410,12 @@ namespace
     };
 
     // The trigger-spell, recall and post-teleport labels, in the switches' order.
-    uint32 const TRIGGER_SPELL_IDS[] = { 18461, 29284, 29286, 31980, 35729, 41967 };
+    uint32 const TRIGGER_SPELL_IDS[] = { 18461, 29284, 29286, 35729, 41967 };
     uint32 const TELEPORT_RECALL_IDS[] = { 48129, 60320, 60321 };
     uint32 const TELEPORT_POST_IDS[] = { 23442, 36941, 36890 };
 
-    // The file registers 73 + 6 + 3 + 3 rows and no default.
-    uint32 const DAMAGE_TELEPORT_ROWS = 85;
+    // The file registers 73 + 5 + 3 + 3 rows and no default.
+    uint32 const DAMAGE_TELEPORT_ROWS = 84;
 }
 
 TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault)
@@ -3647,14 +3640,14 @@ TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageContextAliasesTheSpell)
     CHECK_EQ(ctx.effect->EffectIndex, uint32(1));
 }
 
-TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSixLabelsAndNoDefault)
+TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDamageTeleportHandlers(registry), DAMAGE_TELEPORT_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(6));
+    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(5));
 
-    // Six labels, six bodies.
+    // Five labels, five bodies.
     typedef SpellHandler<SpellEffectTriggerSpellSite>::Function TriggerBody;
     std::set<TriggerBody> bodies;
     for (uint32 spellId : TRIGGER_SPELL_IDS)
@@ -3662,7 +3655,7 @@ TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSixLabelsAndNo
         bodies.insert(registry.Find<SpellEffectTriggerSpellSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(6));
+    CHECK_EQ(bodies.size(), std::size_t(5));
 
     // No default: a trigger id with no row (Web's 11920) finds nothing, and its dispatch is a miss, so the triggered
     // spell is looked up and cast as usual, with nothing changed.
@@ -3684,7 +3677,7 @@ TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSixLabelsAndNo
     CHECK(originalCaster.IsEmpty());
 
     // The bodies that need no live unit: Vanish ends the effect for a target that is not a player; Cloak of Shadows
-    // with no aura on the target and Shadowfiend with no pet end it too. The other three cast a spell and need a live
+    // with no aura on the target and Shadowfiend with no pet end it too. The other two cast a spell and need a live
     // unit.
     target = &targetUnit;
     caster = &casterUnit;
@@ -3701,7 +3694,7 @@ TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsSixLabelsAndNo
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDamageTeleportHandlers(registry), DAMAGE_TELEPORT_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DAMAGE_TELEPORT_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(6));
+    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(5));
 
     // Keyed on the trigger-spell site only; the game's table holds the same rows and no default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -3920,14 +3913,13 @@ namespace
     };
     uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
     uint32 const DUMMY_HUNTER_IDS[] = { 23989, 37506, 53478, 53271 };
-    uint32 const DUMMY_PALADIN_IDS[] = { 19740, 20217, 31789, 37877 };
 
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 4 + 4 + 4 + 1 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 + 4 + 4 + 1 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 237;
+    uint32 const DUMMY_ROWS = 233;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4557,82 +4549,6 @@ TEST(SpellEffectDummyHandlers_TheHunterContextAliasesTheSpell)
     CHECK_EQ(ctx.effect->EffectIndex, uint32(2));
 }
 
-TEST(SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyPaladinSite::Key), std::size_t(4));
-
-    // Four labels, three bodies: the two blessings share one.
-    typedef SpellHandler<SpellEffectDummyPaladinSite>::Function PaladinBody;
-    PaladinBody blessing = registry.Find<SpellEffectDummyPaladinSite>(19740);
-    CHECK(registry.Find<SpellEffectDummyPaladinSite>(20217) == blessing);
-    std::set<PaladinBody> bodies;
-    for (uint32 spellId : DUMMY_PALADIN_IDS)
-    {
-        bodies.insert(registry.Find<SpellEffectDummyPaladinSite>(spellId));
-    }
-    CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(3));
-
-    // No default: an id with no row (Holy Shock's 20473, which a dummy-effect row handles before it) finds nothing,
-    // and its dispatch is a miss, so the family's case reaches its `break;` with nothing changed.
-    alignas(16) static unsigned char objects[1][16];
-    Spell* spell = reinterpret_cast<Spell*>(objects[0]);
-    Unit* caster = NULL;
-    Unit* target = NULL;
-    SpellEntry const* spellInfo = ObjectCombatSpell(0, 19740);
-    Spell::TargetList targets = WeaponDamageTargets();
-    SpellEffectDummyPaladinContext ctx(spell, caster, target, spellInfo, targets);
-    CHECK(registry.FindDefault<SpellEffectDummyPaladinSite>() == NULL);
-    CHECK(registry.Find<SpellEffectDummyPaladinSite>(20473) == NULL);
-    SpellHandlerOutcome<void> miss = registry.Dispatch<SpellEffectDummyPaladinSite>(20473, ctx);
-    CHECK(miss.IsMiss());
-    CHECK(!miss.IsReturn());
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-    CHECK(spellInfo->ID == 19740);
-    CHECK_EQ(targets.size(), std::size_t(3));
-    CHECK(targets.back().effectMask == 2);
-
-    // With no unit target, the blessings and Blessing of Faith end the effect with nothing changed. Righteous
-    // Defense answers through the spell's cast result and needs a live spell.
-    for (uint32 spellId : { 19740u, 20217u, 37877u })
-    {
-        SpellHandlerOutcome<void> noTarget = registry.Dispatch<SpellEffectDummyPaladinSite>(spellId, ctx);
-        CHECK(noTarget.IsReturn());
-        CHECK(!noTarget.IsContinue());
-    }
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-    CHECK_EQ(targets.size(), std::size_t(3));
-    CHECK(targets.back().effectMask == 2);
-
-    // Registering again on the same table changes nothing.
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyPaladinSite::Key), std::size_t(4));
-    CHECK(registry.Find<SpellEffectDummyPaladinSite>(20217) == blessing);
-
-    // Keyed on the paladin site only; the game's table holds the same rows and no default. 31789's own trigger,
-    // 31980, stays at the trigger-spell site.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : DUMMY_PALADIN_IDS)
-    {
-        CHECK(!HeldByAnotherSite(game, SpellEffectDummyPaladinSite::Key, spellId));
-        CHECK(game.Find<SpellEffectDummyPaladinSite>(spellId) == registry.Find<SpellEffectDummyPaladinSite>(spellId));
-    }
-    for (uint32 spellId : { 11958u, 21977u, 5938u, 23989u, 31980u, 20473u, 24340u, 66765u })
-    {
-        CHECK(game.Find<SpellEffectDummyPaladinSite>(spellId) == NULL);
-    }
-    CHECK(game.Find<SpellEffectTriggerSpellSite>(31980) != NULL);
-    CHECK_EQ(game.CountAt(SpellEffectDummyPaladinSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectDummyPaladinSite::Key));
-    CHECK(game.FindDefault<SpellEffectDummyPaladinSite>() == NULL);
-}
-
 TEST(SpellEffectDummyHandlers_TheKickNassBodiesEndTheEffectWithNoUnitTarget)
 {
     // Kick Nass and Hair Sample Collected end the effect before they read anything else when there is no unit target.
@@ -4664,39 +4580,6 @@ TEST(SpellEffectDummyHandlers_TheKickNassBodiesEndTheEffectWithNoUnitTarget)
     CHECK_EQ(damage, int32(90));
     CHECK_EQ(duration, int32(3000));
     CHECK_EQ(targets.size(), std::size_t(3));
-}
-
-TEST(SpellEffectDummyHandlers_ThePaladinContextAliasesTheSpell)
-{
-    alignas(16) static unsigned char objects[5][16];
-    Spell* spell = reinterpret_cast<Spell*>(objects[0]);
-    Unit* caster = reinterpret_cast<Unit*>(objects[1]);
-    Unit* target = reinterpret_cast<Unit*>(objects[2]);
-    SpellEntry const* spellInfo = ObjectCombatSpell(0, 31789);
-    Spell::TargetList targets;
-    SpellEffectDummyPaladinContext ctx(spell, caster, target, spellInfo, targets);
-    CHECK(ctx.spell == spell);                                  // the spell itself, whose methods the bodies call
-    CHECK(&ctx.m_caster == &caster);
-    CHECK(&ctx.unitTarget == &target);
-    CHECK(&ctx.m_spellInfo == &spellInfo);
-    CHECK(&ctx.m_UniqueTargetInfo == &targets);
-
-    ctx.m_caster = reinterpret_cast<Unit*>(objects[3]);         // the caster is the spell's member, not a copy
-    CHECK(caster == reinterpret_cast<Unit*>(objects[3]));
-    caster = reinterpret_cast<Unit*>(objects[1]);
-    CHECK(ctx.m_caster == reinterpret_cast<Unit*>(objects[1]));
-    ctx.unitTarget = reinterpret_cast<Unit*>(objects[4]);       // so is the unit target
-    CHECK(target == reinterpret_cast<Unit*>(objects[4]));
-    target = reinterpret_cast<Unit*>(objects[2]);
-    CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(objects[2]));
-    ctx.m_spellInfo = ObjectCombatSpell(1, 37877);              // and the spell's entry
-    CHECK(spellInfo->ID == 37877);
-    spellInfo = ObjectCombatSpell(0, 19740);
-    CHECK(ctx.m_spellInfo->ID == 19740);
-    ctx.m_UniqueTargetInfo.push_back(Spell::TargetList::value_type()); // and its targets
-    CHECK_EQ(targets.size(), std::size_t(1));
-    targets.clear();
-    CHECK(ctx.m_UniqueTargetInfo.empty());
 }
 
 namespace

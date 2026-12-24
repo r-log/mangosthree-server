@@ -32,23 +32,28 @@
  * @file ItemSpells.h
  * @brief The paladin's item spells, those that no spell line or talent teaches: the leaf of ItemSpells.cpp.
  *
- * Fourteen proc auras of items and sets. Their spell family is the paladin's, and a unit of any class that may wear the
- * item holds them, so no row asks for a paladin. Seven are dummy auras: Holy Power (28789, Tier 3), the Ashtongue
- * Talisman of Zeal (40470), the Tier 8 Holy 2P Bonus (64890), the Tiny Abomination in a Jar (71406, 71545) and
- * Heartpierce (71880, 71892). Seven are proc-trigger auras whose trigger spell in the client data does not exist, but
- * for the last: Healing Discount (37705), Soul Preserver (60510), the four trinkets that gather charges and release
- * them (37657, 54841, 67712, 67758) and Bonus Healing (40971).
+ * Fourteen proc auras of items and sets, and one item's dummy effect. Their spell family is the paladin's, and a unit
+ * of any class that may wear the item holds them, so no row asks for a paladin. Seven are dummy auras: Holy Power
+ * (28789, Tier 3), the Ashtongue Talisman of Zeal (40470), the Tier 8 Holy 2P Bonus (64890), the Tiny Abomination in a
+ * Jar (71406, 71545) and Heartpierce (71880, 71892). Seven are proc-trigger auras whose trigger spell in the client
+ * data does not exist, but for the last: Healing Discount (37705), Soul Preserver (60510), the four trinkets that
+ * gather charges and release them (37657, 54841, 67712, 67758) and Bonus Healing (40971). The dummy effect is Blessing
+ * of Faith (37877, Lower City Prayerbook).
  */
 
 namespace Paladin
 {
-    /// Registers the item spells' rows on `registry`: the on-proc rows of the fourteen auras; answers 14, the rows
-    /// registered.
+    /// Registers the item spells' rows on `registry`: the on-proc rows of the fourteen auras and Blessing of Faith's
+    /// dummy-effect row; answers 15, the rows registered.
     uint32 RegisterItemSpells(SpellHandlerRegistry& registry);
 
     /// The buff Holy Power (28789) casts at a unit of class `classId`: 28795 for a paladin, priest, shaman or druid,
     /// 28793 for a mage or warlock, 28791 for a hunter or rogue, 28790 for a warrior; 0 for any other class.
     uint32 HolyPowerBuff(uint8 classId);
+
+    /// The buff Blessing of Faith (37877) casts for a target of class `classId`: 37878 for a druid, 37879 for a
+    /// paladin, 37880 for a priest, 37881 for a shaman; 0 for any other class.
+    uint32 BlessingOfFaithBuff(uint8 classId);
 
     /// The spell the Ashtongue Talisman of Zeal (40470) casts, and its chance in percent.
     struct TalismanCast

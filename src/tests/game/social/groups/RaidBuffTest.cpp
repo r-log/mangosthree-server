@@ -40,7 +40,7 @@
 /**
  * @file
  * @brief The raid buffs whose dummy effect casts a single-target or a raid-wide aura: the table of the seven
- * buffs, the dummy-effect site of each class family that reaches the shared handler, and the rule that picks the
+ * buffs, the dummy-effect site or hook row of each buff that reaches the shared handler, and the rule that picks the
  * raid-wide aura for a caster in a group.
  */
 
@@ -74,13 +74,12 @@ namespace
         { 20217, 79062, 79063, 22 },    // Blessing of Kings
     };
 
-    /// The number of the three raid buff sites holding `spellId`: the druid's and the paladin's sites and the dummy-effect
-    /// hook, which the mage's and the priest's rows are on.
+    /// The number of the two raid buff sites holding `spellId`: the druid's site and the dummy-effect hook, which the
+    /// mage's, the priest's and the paladin's rows are on.
     uint32 RaidBuffSitesHolding(SpellHandlerRegistry const& registry, uint32 spellId)
     {
         return uint32(registry.Find<SpellEffectDummyDruidSite>(spellId) != NULL) +
-               uint32(registry.Find<DummyEffectHook>(spellId) != NULL) +
-               uint32(registry.Find<SpellEffectDummyPaladinSite>(spellId) != NULL);
+               uint32(registry.Find<DummyEffectHook>(spellId) != NULL);
     }
 }
 
@@ -127,8 +126,8 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
 {
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
 
-    // Each buff is a key at its own family's site, or the dummy-effect hook for the mage and the priest, and at no
-    // other raid buff site or the generic site. The priest's two rows are one body, RaidBuffEffect, as the mage's.
+    // Each buff is a key at the druid's site, or the dummy-effect hook for the others, and at no other raid buff site
+    // or the generic site. The priest's two rows are one body, RaidBuffEffect, as the mage's and the paladin's.
     typedef SpellHandler<DummyEffectHook>::Function HookBody;
     HookBody fortitude = game.Find<DummyEffectHook>(21562);
     CHECK(fortitude != NULL);
@@ -138,8 +137,8 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     CHECK(game.Find<DummyEffectHook>(1459) != NULL);
     CHECK(game.Find<DummyEffectHook>(61316) == game.Find<DummyEffectHook>(1459));
     CHECK(game.Find<DummyEffectHook>(1126) == NULL);
-    CHECK(game.Find<SpellEffectDummyPaladinSite>(19740) != NULL);
-    CHECK(game.Find<SpellEffectDummyPaladinSite>(20217) == game.Find<SpellEffectDummyPaladinSite>(19740));
+    CHECK(game.Find<DummyEffectHook>(19740) == fortitude);
+    CHECK(game.Find<DummyEffectHook>(20217) == fortitude);
     for (RaidBuffSpells const& buff : RaidBuffTable())
     {
         CHECK_EQ(RaidBuffSitesHolding(game, buff.castSpellId), uint32(1));
@@ -180,22 +179,21 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     DummyEffectContext protectionCtx(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL,
                                      word);
     CHECK(game.Dispatch<DummyEffectHook>(27683, protectionCtx).IsReturn());
+    spellRow.ID = 19740;
+    DummyEffectContext mightCtx(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
+    CHECK(game.Dispatch<DummyEffectHook>(19740, mightCtx).IsReturn());
+    spellRow.ID = 20217;
+    DummyEffectContext kingsCtx(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
+    CHECK(game.Dispatch<DummyEffectHook>(20217, kingsCtx).IsReturn());
     // Penance is no raid buff: its row is another body.
     CHECK(game.Find<DummyEffectHook>(47540) != NULL);
     CHECK(game.Find<DummyEffectHook>(47540) != fortitude);
     CHECK_EQ(word, int32(5));
 
-    SpellEntry const* spellInfo = NULL;
-    Spell::TargetList targets;
-    SpellEffectDummyPaladinContext paladin(spell, caster, target, spellInfo, targets);
-    CHECK(game.Dispatch<SpellEffectDummyPaladinSite>(19740, paladin).IsReturn());
-    CHECK(game.Dispatch<SpellEffectDummyPaladinSite>(20217, paladin).IsReturn());
-
     CHECK(caster == NULL);
     CHECK(target == NULL);
     CHECK_EQ(damage, int32(79057));
     CHECK(mageUnit.Auras().GetSpellAuraHolderMap().empty());
-    CHECK(targets.empty());
 }
 
 TEST(RaidBuff_AGroupedCasterCastsTheRaidWideAuraOnItselfOrAGroupMember)

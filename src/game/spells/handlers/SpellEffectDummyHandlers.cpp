@@ -3704,91 +3704,6 @@ SpellHandlerOutcome<void> RaidBuffEffect(DummyEffectContext& ctx)
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 31789: Righteous Defense: for a player caster and an attacked friendly target in its raid (the unit target, or a
-/// hostile target's victim), the second effect is aimed at every attacker of the target when it has three or fewer and
-/// at three of them drawn at random when it has more; otherwise the cooldown is reset and the cast fails; the effect
-/// ends
-static SpellHandlerOutcome<void> EffectDummyPaladinRighteousDefense(SpellEffectDummyPaladinContext& ctx)
-{
-    Player* casterPlayer = ctx.m_caster->ToPlayer();
-    if (!casterPlayer)
-    {
-        ctx.spell->SendCastResult(SPELL_FAILED_TARGET_AFFECTING_COMBAT);
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // 31989 -> dummy effect (step 1) + dummy effect (step 2) -> 31709 (taunt like spell for each target)
-    Unit* friendTarget = !ctx.unitTarget || ctx.unitTarget->IsFriendlyTo(ctx.m_caster) ? ctx.unitTarget : ctx.unitTarget->getVictim();
-    if (friendTarget)
-    {
-        Player* player = friendTarget->GetCharmerOrOwnerPlayerOrPlayerItself();
-        if (!player || !player->IsInSameRaidWith(casterPlayer))
-        {
-            friendTarget = NULL;
-        }
-    }
-
-    // non-standard cast requirement check
-    if (!friendTarget || friendTarget->getAttackers().empty())
-    {
-        ctx.m_caster->Casting().RemoveSpellCooldown(ctx.m_spellInfo->ID, true);
-        ctx.spell->SendCastResult(SPELL_FAILED_TARGET_AFFECTING_COMBAT);
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // Righteous Defense (step 2) (in old version 31980 dummy effect)
-    // Clear targets for eff 1
-    for (Spell::TargetList::iterator ihit = ctx.m_UniqueTargetInfo.begin(); ihit != ctx.m_UniqueTargetInfo.end(); ++ihit)
-    {
-        ihit->effectMask &= ~(1 << 1);
-    }
-
-    // not empty (checked), copy
-    Unit::AttackerSet attackers = friendTarget->getAttackers();
-
-    // up to three of them: the count is taken once, before the attackers are taken out of the copy (a bound that
-    // read the shrinking copy each turn stopped at two of three and at one of two); with three or fewer attackers
-    // every one is taken, with no draw, and only a larger set is drawn from
-    size_t const picks = std::min(size_t(3), attackers.size());
-    bool const draw = attackers.size() > picks;
-    for (size_t i = 0; i < picks; ++i)
-    {
-        Unit::AttackerSet::iterator aItr = attackers.begin();
-        if (draw)
-        {
-            std::advance(aItr, urand(0, attackers.size() - 1));
-        }
-        ctx.spell->AddUnitTarget((*aItr), EFFECT_INDEX_1);
-        attackers.erase(aItr);
-    }
-
-    // now let next effect cast spell at each target.
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 37877: Blessing of Faith: the caster casts on itself the Blessing of Lower City of the target's class (druid,
-/// paladin, priest or shaman); the effect ends
-static SpellHandlerOutcome<void> EffectDummyPaladinBlessingOfFaith(SpellEffectDummyPaladinContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    uint32 spell_id = 0;
-    switch (ctx.unitTarget->getClass())
-    {
-        case CLASS_DRUID:   spell_id = 37878; break;
-        case CLASS_PALADIN: spell_id = 37879; break;
-        case CLASS_PRIEST:  spell_id = 37880; break;
-        case CLASS_SHAMAN:  spell_id = 37881; break;
-        default: return SpellHandlerOutcome<void>::Return();                    // ignore for not healing classes
-    }
-
-    ctx.m_caster->CastSpell(ctx.m_caster, spell_id, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 template <class Site>
 struct SpellEffectDummyRow
 {
@@ -4053,14 +3968,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 53271, &EffectDummyHunterMastersCall },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyPaladinSite> const paladin[] =
-    {
-        { 19740, &EffectDummyRaidBuff<SpellEffectDummyPaladinContext> },
-        { 20217, &EffectDummyRaidBuff<SpellEffectDummyPaladinContext> },
-        { 31789, &EffectDummyPaladinRighteousDefense },
-        { 37877, &EffectDummyPaladinBlessingOfFaith },
-    };
-
     static SpellEffectDummyRow<SpellEffectDummyDruidSite> const druid[] =
     {
         { 1126, &EffectDummyRaidBuff<SpellEffectDummyDruidContext> },
@@ -4069,7 +3976,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
     rows += RegisterSpellEffectDummyRows(registry, rogue);
     rows += RegisterSpellEffectDummyRows(registry, hunter);
-    rows += RegisterSpellEffectDummyRows(registry, paladin);
     rows += RegisterSpellEffectDummyRows(registry, druid);
     return rows;
 }

@@ -54,6 +54,8 @@ struct CheckCastContext
     Unit const* target;                             ///< the cast's unit target; NULL when it has none
     SpellEntry const& spell;                        ///< the spell cast
     bool strict;                                    ///< `Spell::CheckCast`'s `strict`
+
+    bool InCasterRaid(Unit const& unit) const;      ///< is `unit`, or its master, a player in a player caster's raid
 };
 
 /// `Spell::CheckCast`, after the checks of the spell's aura effects. Return(result) refuses the cast unless the result

@@ -129,32 +129,6 @@ struct SpellEffectDummyHunterSite
     typedef SpellEffectDummyHunterContext Context;
 };
 
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_PALADIN switch read and write: the spell, its caster, its unit
-/// target, its entry and its targets.
-struct SpellEffectDummyPaladinContext
-{
-    SpellEffectDummyPaladinContext(Spell* thisSpell, Unit*& casterMember, Unit*& targetMember,
-                                   SpellEntry const*& spellInfoMember, Spell::TargetList& targetsMember)
-        : spell(thisSpell), m_caster(casterMember), unitTarget(targetMember), m_spellInfo(spellInfoMember),
-          m_UniqueTargetInfo(targetsMember) {}
-
-    Spell* const spell;                     ///< the spell itself
-    Unit*& m_caster;                        ///< the spell's member `Unit* m_caster;`
-    Unit*& unitTarget;                      ///< the spell's member `Unit* unitTarget;`
-    SpellEntry const*& m_spellInfo;         ///< the spell's member `SpellEntry const* m_spellInfo;`
-    Spell::TargetList& m_UniqueTargetInfo;  ///< the spell's member `TargetList m_UniqueTargetInfo;`
-};
-
-/// `Spell::EffectDummy`, SPELLFAMILY_PALADIN, after the dummy-effect hook rows: its `switch (m_spellInfo->ID)`. Every
-/// label ends the effect; there is no `default:`, so a miss leaves the family case for the pet aura, script and
-/// database script steps.
-struct SpellEffectDummyPaladinSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_PALADIN;
-    typedef void Value;
-    typedef SpellEffectDummyPaladinContext Context;
-};
-
 /// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_DRUID switch read: the spell, its caster and its unit target.
 struct SpellEffectDummyDruidContext
 {

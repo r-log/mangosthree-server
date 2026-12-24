@@ -310,6 +310,13 @@ void DummyEffectContext::EndCooldownsWhere(bool (*picks)(SpellEntry const& spell
     }
 }
 
+bool CheckCastContext::InCasterRaid(Unit const& unit) const
+{
+    Player const* casterPlayer = caster.ToPlayer();
+    Player const* player = unit.GetCharmerOrOwnerPlayerOrPlayerItself();
+    return casterPlayer && player && player->IsInSameRaidWith(casterPlayer);
+}
+
 bool DummyEffectContext::CasterMayRecharge(uint32 limitCategory) const
 {
     Player* player = CooldownOwner(caster);
