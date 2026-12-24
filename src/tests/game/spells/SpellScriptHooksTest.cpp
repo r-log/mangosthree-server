@@ -3235,6 +3235,35 @@ TEST(SpellScriptHooks_ADamageDoneContextReadsAndSetsTheCastWordOnlyWithACast)
     CHECK_EQ(word, 0);
 }
 
+TEST(SpellScriptHooks_ADamageDoneRowOfAHitReadsTheWordTheCallerPassedAndWritesItBack)
+{
+    // A melee-class hit's call passes the cast's word like a heal's: the row reads it, writes it back, and reads 0
+    // when the call passes none.
+    SpellHandlerRegistry registry;
+    BareCreature caster;
+    BareCreature target;
+    SpellEntry const& spell = HookSpell();
+    CHECK(registry.Register<DamageDoneHook>(kHookSpell, [](DamageDoneContext& ctx)
+    {
+        ctx.doneTotalMod *= float(ctx.CastWord() + 1);
+        ctx.SetCastWord(ctx.CastWord() + 5);
+        return SpellHandlerOutcome<void>::Continue();
+    }));
+
+    int32 word = 2;
+    float done = 1.0f;
+    DamageDoneContext withWord(caster, target, spell, SPELL_DIRECT_DAMAGE, done, &word);
+    CHECK(registry.Dispatch<DamageDoneHook>(kHookSpell, withWord).IsContinue());
+    CHECK(done == 3.0f);
+    CHECK_EQ(word, 7);
+
+    float none = 1.0f;
+    DamageDoneContext withoutWord(caster, target, spell, SPELL_DIRECT_DAMAGE, none);
+    CHECK(registry.Dispatch<DamageDoneHook>(kHookSpell, withoutWord).IsContinue());
+    CHECK(none == 1.0f);
+    CHECK_EQ(word, 7);
+}
+
 TEST(SpellScriptHooks_ASelectTargetsContextSetsTheCastWordOnlyWithACastAndAnEffectValueContextReadsIt)
 {
     BareCreature caster;

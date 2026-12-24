@@ -44,8 +44,8 @@ class Unit;
 /// DamageDone's context. Value: void.
 struct DamageDoneContext
 {
-    /// `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): a heal's call passes it, a
-    /// damage dispatch passes none.
+    /// `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): a heal's call and a melee-class
+    /// hit's pass it, the magic damage dispatch passes none.
     DamageDoneContext(Unit& casterUnit, Unit& victimUnit, SpellEntry const& spellEntry, DamageEffectType type,
                       float& doneMultiplier, int32* castWord = NULL)
         : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), doneTotalMod(doneMultiplier),

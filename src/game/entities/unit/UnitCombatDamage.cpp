@@ -951,7 +951,7 @@ uint32 UnitCombat::SpellNonMeleeDamageLog(Unit* pVictim, uint32 spellID, uint32 
  * @param spellInfo The spell entry causing damage.
  * @param attackType The associated attack type.
  */
-void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, SpellEntry const* spellInfo, WeaponAttackType attackType)
+void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 damage, SpellEntry const* spellInfo, WeaponAttackType attackType, int32* castWord)
 {
     SpellSchoolMask damageSchoolMask = damageInfo->schoolMask;
     Unit* pVictim = damageInfo->target;
@@ -983,7 +983,7 @@ void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 dam
         case SPELL_DAMAGE_CLASS_MELEE:
         {
             // Calculate damage bonus
-            damage = MeleeDamageBonusDone(pVictim, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE);
+            damage = MeleeDamageBonusDone(pVictim, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE, 1, castWord);
             damage = pVictim->Combat().MeleeDamageBonusTaken(&m_owner, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE);
 
             // if crit add critical bonus

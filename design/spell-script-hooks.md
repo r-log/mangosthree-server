@@ -394,7 +394,7 @@ Header: `spells/hooks/DamageDoneHook.h`.
 
 DamageDone's context. Value: void.
 
-- `DamageDoneContext(Unit& casterUnit, Unit& victimUnit, SpellEntry const& spellEntry, DamageEffectType type, float& doneMultiplier, int32* castWord = NULL)`: `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): a heal's call passes it, a damage dispatch passes none.
+- `DamageDoneContext(Unit& casterUnit, Unit& victimUnit, SpellEntry const& spellEntry, DamageEffectType type, float& doneMultiplier, int32* castWord = NULL)`: `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): a heal's call and a melee-class hit's pass it, the magic damage dispatch passes none.
 - `int32 CastWord() const;`: The word the cast's hits share, 0 until a body sets it and 0 with no cast (a call that passes none).
 - `void SetCastWord(int32 value);`: Sets the word the cast's hits share; nothing with no cast.
 - `Unit& caster;`: the unit that deals the damage

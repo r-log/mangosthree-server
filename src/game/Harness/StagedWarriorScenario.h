@@ -591,11 +591,17 @@ namespace Harness
         /// the next tick: it is stopped after the hit, as StrikeAt stops his. No duel starts. The combat state is what
         /// UnitCombat::DealDamage made and is left so (the tank scenarios hold combat on purpose): a player source
         /// leaves both units in combat with each other and the source in contested PvP; a scenario that needs otherwise
-        /// ends it itself.
-        static HitRead BlowAt(Unit& attacker, Unit& victim, uint32 amount, SpellSchoolMask school)
+        /// ends it itself. With `keepHealth` the victim's health is not set first: it is read as it stands, which a
+        /// scenario that holds a health below the maximum (a paladin whose Holy Shield or Ardent Defender is read at a
+        /// set health) needs; `before` is then that health.
+        static HitRead BlowAt(Unit& attacker, Unit& victim, uint32 amount, SpellSchoolMask school,
+                              bool keepHealth = false)
         {
             HitRead read;
-            victim.SetHealth(victim.GetMaxHealth());
+            if (!keepHealth)
+            {
+                victim.SetHealth(victim.GetMaxHealth());
+            }
             read.before = int64(victim.GetHealth());
             uint32 absorb = 0;
             uint32 resist = 0;

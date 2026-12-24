@@ -313,7 +313,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             // hit stays in force.
             OwnBlowArmorHold ownBlow(!heldBefore && real_caster && UnitHoldsHolder(hitUnit, m_spellInfo->ID, m_spellAuraHolder)
                                          ? m_spellAuraHolder : NULL);
-            caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
+            caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType, &m_scriptWord);
             // a chain's jump cuts the whole hit, spell power share included
             if (m_hitMultiplier != 1.0f)
             {
@@ -800,7 +800,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
 
         if (m_damage > 0)
         {
-            caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType);
+            caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType, &m_scriptWord);
             // a chain's jump cuts the whole hit, spell power share included
             if (m_hitMultiplier != 1.0f)
             {

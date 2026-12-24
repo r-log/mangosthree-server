@@ -1202,7 +1202,7 @@ int32 UnitCombat::SpellBaseHealingBonusTaken(SpellSchoolMask schoolMask)
  * them to any amount. It ends at 0 below when the spell holds none, and a damage over time of a school with no
  * physical bit takes the done percents of its own school (Inquisition reaches Censure): Combat::DonePercentFitsSchool.
  */
-uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackType attType, SpellEntry const* spellProto, DamageEffectType damagetype, uint32 stack)
+uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackType attType, SpellEntry const* spellProto, DamageEffectType damagetype, uint32 stack, int32* castWord)
 {
     if (!pVictim || (spellProto && spellProto->HasAttribute(SPELL_ATTR_EX6_NO_DMG_MODS)))
     {
@@ -1336,7 +1336,7 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     // SpellDamageBonusDone
     if (spellProto)
     {
-        DamageDoneContext damageDoneCtx(m_owner, *pVictim, *spellProto, damagetype, DonePercent);
+        DamageDoneContext damageDoneCtx(m_owner, *pVictim, *spellProto, damagetype, DonePercent, castWord);
         SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, damageDoneCtx);
     }
 

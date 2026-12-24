@@ -296,6 +296,95 @@ namespace Harness
                 }
             }
 
+            /// The next melee-class cast of `p`: whatever was armed is dropped, then one hit roll with `hit`, one block
+            /// roll (Block when `blocked`, else Hit) and one crit roll that fails.
+            static void ArmStrike(Player& p, Combat::ForcedOutcome hit, bool blocked = false)
+            {
+                DropForced();
+                Force(p, Combat::ForcedRoll::SpecialHit, hit);
+                Force(p, Combat::ForcedRoll::SpecialBlock,
+                      blocked ? Combat::ForcedOutcome::Block : Combat::ForcedOutcome::Hit);
+                Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+            }
+
+            /// True when the seam answered a roll of kind `roll` by `attacker` since the log position `from`
+            /// (ForcedOutcomes::LogSize() before the act).
+            static bool TookRoll(Unit const& attacker, size_t from, Combat::ForcedRoll roll)
+            {
+                uint64 const mine = attacker.GetObjectGuid().GetRawValue();
+                for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(from))
+                {
+                    if (ask.attacker == mine && ask.roll == roll && ask.answered)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            /// The white swings `attacker` made since packet `from` of `log` (Recorder::Packets().size() before the
+            /// act): one for each SMSG_ATTACKERSTATEUPDATE that names it as the attacker.
+            static uint32 SwingsSince(Recorder const& log, size_t from, Unit const& attacker)
+            {
+                std::vector<Recorder::Seen> const& packets = log.Packets();
+                uint32 swings = 0;
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    if (packets[i].opcode != SMSG_ATTACKERSTATEUPDATE)
+                    {
+                        continue;
+                    }
+                    // The hit info word, then the attacker's packed guid.
+                    size_t pos = 4;
+                    uint64 guid = 0;
+                    if (PackedGuidAt(packets[i].payload, pos, guid) && guid == attacker.GetObjectGuid().GetRawValue())
+                    {
+                        ++swings;
+                    }
+                }
+                return swings;
+            }
+
+            /// The casts of `spell` by `caster` that went off since packet `from` of `log`: one for each SMSG_SPELL_GO.
+            static uint32 CastsSince(Recorder const& log, size_t from, Unit const& caster, uint32 spell)
+            {
+                std::vector<Recorder::Seen> const& packets = log.Packets();
+                uint32 casts = 0;
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    if (packets[i].opcode != SMSG_SPELL_GO)
+                    {
+                        continue;
+                    }
+                    // The item-or-caster guid, the caster's, the cast count, then the spell word
+                    // (BuildSpellGoPacket; Trace::DecodeSpellCast reads the same head).
+                    std::vector<uint8> const& payload = packets[i].payload;
+                    size_t pos = 0;
+                    uint64 source = 0;
+                    uint64 by = 0;
+                    if (!PackedGuidAt(payload, pos, source) || !PackedGuidAt(payload, pos, by) ||
+                        pos + 5 > payload.size() || by != caster.GetObjectGuid().GetRawValue())
+                    {
+                        continue;
+                    }
+                    ++pos;
+                    uint32 const id = uint32(payload[pos]) | (uint32(payload[pos + 1]) << 8) |
+                                      (uint32(payload[pos + 2]) << 16) | (uint32(payload[pos + 3]) << 24);
+                    casts += id == spell ? 1u : 0u;
+                }
+                return casts;
+            }
+
+            /// `lands` armed `times` times for the chance rolls of the aura `aura` of `owner` (events that a script
+            /// refuses roll too).
+            static void ForceProcs(Unit const& owner, uint32 aura, bool lands, uint32 times = 6)
+            {
+                for (uint32 n = 0; n < times; ++n)
+                {
+                    ForceProc(owner, aura, lands);
+                }
+            }
+
             /// One white swing of his main hand at `camel`, its outcome forced to a plain hit and the rolls of what the
             /// swing starts armed (ArmSealRolls), his own attack stopped after it (StrikeAt).
             static void WhiteHit(Player& p, Creature& camel)
@@ -328,6 +417,31 @@ namespace Harness
                     p.Auras().RemoveAurasDueToSpell(seal);
                 }
             }
+
+        private:
+            /// A packed guid at `pos` of `payload` (a mask byte, then a byte for each bit set), `pos` moved past it;
+            /// false when it does not fit.
+            static bool PackedGuidAt(std::vector<uint8> const& payload, size_t& pos, uint64& guid)
+            {
+                if (pos >= payload.size())
+                {
+                    return false;
+                }
+                uint8 const mask = payload[pos++];
+                guid = 0;
+                for (uint32 bit = 0; bit < 8; ++bit)
+                {
+                    if ((mask >> bit) & 1u)
+                    {
+                        if (pos >= payload.size())
+                        {
+                            return false;
+                        }
+                        guid |= uint64(payload[pos++]) << (bit * 8);
+                    }
+                }
+                return true;
+            }
         };
 
         // What the Retribution scenarios of the waves 3 and 4 share. Each helper is over public engine calls that exist
@@ -357,6 +471,34 @@ namespace Harness
         inline std::vector<uint32> RetMasteryKit()
         {
             return { 86474 };
+        }
+
+        /// The Protection tab's filler talents (Talent.dbc, tab 839), as the rank spells PaladinTalents reads: the
+        /// highest rank of each, 25 points in tier order, so that a talent of any tier up to 5 can follow (the points
+        /// before each tier are 7, 12, 20, 21 and 25). The first, a tier-0 talent, names Protection his primary tree.
+        /// Each one was checked against the client data (tab, tier, ranks, prerequisites):
+        ///  - tier 0: Divinity 63648 (3 points), Seals of the Pure 20225 (2), Eternal Glory 87164 (2);
+        ///  - tier 1: Toughness 20145 (3), Improved Hammer of Justice 20488 (2);
+        ///  - tier 2: Hammer of the Righteous 53595 (1), Sanctuary 84629 (3), Wrath of the Lightbringer 84636 (2),
+        ///    Hallowed Ground 84633 (2);
+        ///  - tier 3: Shield of the Righteous 53600 (1; needs all 3 points of Sanctuary);
+        ///  - tier 4: Holy Shield 20925 (1; needs Shield of the Righteous), Guarded by the Light 85646 (2), Divine
+        ///    Guardian 70940 (1).
+        /// Left out, for the scenario that tests it to append: Judgements of the Just 53696 (tier 1), Reckoning 20179
+        /// (3), Grand Crusader 85043 (3; needs Hammer of the Righteous), Vindication 26016 (4), Sacred Duty 53710 (5;
+        /// needs Holy Shield), Shield of the Templar 84854 (5) and Ardent Defender 31850 (6; needs 30 points).
+        inline std::vector<uint32> ProtPath()
+        {
+            return { 63648, 20225, 87164, 20145, 20488, 53595, 84629, 84636, 84633, 53600, 20925, 85646, 70940 };
+        }
+
+        /// The Paladin Mastery passive (86474, aura 318) and Divine Bulwark (76671) a Protection scenario lists among
+        /// its spells: 76671 before 86474, because the mastery update writes the amount of a holder that stands
+        /// already; his mastery is 0 whatever his rating until he holds both (and a tier-0 talent of ProtPath names
+        /// Protection his primary tree).
+        inline std::vector<uint32> ProtMasteryKit()
+        {
+            return { 76671, 86474 };
         }
 
         /// `a` and then `b`, the spells of `b` that `a` holds left out.

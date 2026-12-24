@@ -564,8 +564,8 @@ enum SpellAttributesEx7
     SPELL_ATTR_EX7_UNK20                       = 0x00100000,// 20
     SPELL_ATTR_EX7_UNK21                       = 0x00200000,// 21
     SPELL_ATTR_EX7_UNK22                       = 0x00400000,// 22
-    SPELL_ATTR_EX7_UNK23                       = 0x00800000,// 23
-    SPELL_ATTR_EX7_UNK24                       = 0x01000000,// 24
+    SPELL_ATTR_EX7_CANT_DODGE                  = 0x00800000,// 23 the spell cannot be dodged (a reading)
+    SPELL_ATTR_EX7_CANT_PARRY                  = 0x01000000,// 24 cannot be parried
     SPELL_ATTR_EX7_UNK25                       = 0x02000000,// 25
     SPELL_ATTR_EX7_UNK26                       = 0x04000000,// 26
     SPELL_ATTR_EX7_UNK27                       = 0x08000000,// 27
@@ -577,7 +577,7 @@ enum SpellAttributesEx7
 
 enum SpellAttributesEx8
 {
-    SPELL_ATTR_EX8_UNK0                        = 0x00000001,// 0
+    SPELL_ATTR_EX8_CANT_BLOCK                  = 0x00000001,// 0 cannot be blocked
     SPELL_ATTR_EX8_UNK1                        = 0x00000002,// 1 Single spell Summon Fire (94655)
     SPELL_ATTR_EX8_UNK2                        = 0x00000004,// 2 Luck of the Draw and Whirling Blades
     SPELL_ATTR_EX8_UNK3                        = 0x00000008,// 3
