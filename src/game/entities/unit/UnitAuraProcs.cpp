@@ -1255,8 +1255,8 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
         }
         case SPELLFAMILY_DEATHKNIGHT:
         {
-            // Death knight tier 10 melee four-piece (70656, the one spell of the family with this icon):
-            // only for a death knight whose blood runes are all recharging
+            // Death knight tier 10 melee four-piece (70656, the one proc-trigger spell of the family with this
+            // icon): only for a death knight whose blood runes are all recharging
             if (auraSpellInfo->SpellIconID == 85)
             {
                 if (m_owner.GetTypeId() != TYPEID_PLAYER || m_owner.getClass() != CLASS_DEATH_KNIGHT ||

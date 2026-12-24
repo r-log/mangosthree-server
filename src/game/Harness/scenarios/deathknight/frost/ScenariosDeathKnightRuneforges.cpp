@@ -260,8 +260,10 @@ namespace Harness
                             SpellAuraHolder const* buff = p->Auras().GetSpellAuraHolder(kCinderglacier);
                             reads["put"] = buff ? int64(buff->GetAuraCharges()) : 0;
                         }
+                        reads["before"] = int64(camel->GetHealth());
                         ForceCleanHit(*p);
                         p->CastSpell(camel, kPlagueStrike, true);
+                        reads["after"] = int64(camel->GetHealth());
                         break;
                     case kTick:
                         camel->Auras().RemoveAurasDueToSpell(kBloodPlague);
@@ -300,10 +302,11 @@ namespace Harness
                 {
                     return "INVALID(the two-hander did not hold or the buff was not put with 2 charges)";
                 }
-                if (Kept(st, kTick, "health") >= Kept(st, kTick, "before") || Kept(st, kChains, "landed") != 1 ||
+                if (Kept(st, kPlague, "after") >= Kept(st, kPlague, "before") ||
+                    Kept(st, kTick, "health") >= Kept(st, kTick, "before") || Kept(st, kChains, "landed") != 1 ||
                     Kept(st, kFrost, "after") >= Kept(st, kFrost, "before") || Kept(st, kCoil, "coilHits") < 1)
                 {
-                    return "INVALID(the tick, Chains of Ice, Frost Strike or Death Coil did not land)";
+                    return "INVALID(Plague Strike, the tick, Chains of Ice, Frost Strike or Death Coil did not land)";
                 }
                 std::string const value = "plague=" + std::to_string(Kept(st, kPlague, "charges")) +
                                           ",tick=" + std::to_string(Kept(st, kTick, "charges")) +
