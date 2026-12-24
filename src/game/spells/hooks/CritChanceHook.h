@@ -45,8 +45,9 @@ class Unit;
 struct CritChanceContext
 {
     CritChanceContext(Unit& casterUnit, Unit& victimUnit, SpellEntry const& spellEntry, DamageEffectType type,
-                      float& chance)
-        : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), critChance(chance)
+                      float& chance, bool periodicTick = false)
+        : caster(casterUnit), victim(victimUnit), spell(spellEntry), damageType(type), critChance(chance),
+          periodic(periodicTick)
     {
         AssertSpellSeamOwner(caster);
     }
@@ -54,8 +55,9 @@ struct CritChanceContext
     Unit& caster;                                   ///< the unit that casts
     Unit& victim;                                   ///< the spell's victim
     SpellEntry const& spell;                        ///< the spell
-    DamageEffectType damageType;                    ///< a hit (SPELL_DIRECT_DAMAGE), a tick (DOT) or a heal (HEAL)
+    DamageEffectType damageType;                    ///< a hit (SPELL_DIRECT_DAMAGE), a damage tick (DOT) or a heal (HEAL)
     float& critChance;                              ///< the crit chance in percent, which a body may change
+    bool periodic;                                  ///< a tick of an aura rolls: a heal tick is HEAL with this set
 };
 
 /// `UnitCombat::IsSpellCrit`, for a magic or a melee-class spell with a victim, before its family switch. The outcome

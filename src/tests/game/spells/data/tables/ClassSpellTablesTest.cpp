@@ -120,14 +120,16 @@ TEST(SpellTables_AnItemSubclassMaskHoldsItsBitsAndNoSubclassPastTheWord)
     CHECK(!Spells::ItemSubclassInMask(-1, 32));
 }
 
-TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritAndShamanisticRage)
+TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritShamanisticRageAndCleanse)
 {
     CHECK(Spells::ZeroDispelTakesNone(51886));
     CHECK(Spells::ZeroDispelTakesNone(30823));
+    // Cleanse: its Magic effect holds 0 until Sacred Cleansing adds 1, so a paladin without the talent takes none.
+    CHECK(Spells::ZeroDispelTakesNone(4987));
 
-    // The other zero dispels (Cleanse, Remove Corruption, the creature and quest spells), the improvements that add to
-    // the effect and ids no table holds keep the 0-means-1 reading.
-    for (uint32 spellId : { 4987u, 2782u, 36544u, 77130u, 63280u, 12345u, 0u })
+    // The other zero dispels (Remove Corruption, the creature and quest spells), the improvements that add to the
+    // effect (Sacred Cleansing among them) and ids no table holds keep the 0-means-1 reading.
+    for (uint32 spellId : { 2782u, 36544u, 77130u, 63280u, 53551u, 12345u, 0u })
     {
         CHECK(!Spells::ZeroDispelTakesNone(spellId));
     }

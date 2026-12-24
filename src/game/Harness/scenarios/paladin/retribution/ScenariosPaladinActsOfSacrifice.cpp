@@ -70,8 +70,8 @@ namespace Harness
          * its caster, and not taught), a friend (a priest of level 85 in his group) and the Camel three yards ahead,
          * whose root and snare are put on units by call: Net (49092: a root by the spell's own mechanic, 3 s) and
          * Hamstring (1715: a snare by its effect's mechanic, 15 s). Neither is a magic effect (their dispel type is
-         * none), so the dispel of Cleanse's third effect, which the engine reads as one magic effect where the data
-         * holds 0, takes neither: what leaves them is Acts of Sacrifice's. Three steps 2.5 s apart, each acting at its
+         * none), so the dispel of Cleanse's third effect (the Magic one, which holds 0 without Sacred Cleansing and
+         * takes nothing then) takes neither: what leaves them is Acts of Sacrifice's. Three steps 2.5 s apart, each acting at its
          * start with his mana full, Cleanse's cooldowns off and the cast made as the cast handler makes it
          * (CastAsHandler), every read in the act:
          *  - 0: the root and the snare put on him, Cleanse at himself: the root gone, the snare kept;

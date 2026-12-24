@@ -59,9 +59,11 @@ uint32 GetWyvernStingDotSpell(uint32 spellId);
 namespace Spells
 {
     /// Whether a dispel of `spellId` whose effect value is 0 takes nothing (Spell::EffectDispel reads a 0 as 1 for every
-    /// other spell): Cleanse Spirit (51886), whose second effect, the Magic dispel, holds 0 until Improved Cleanse
-    /// Spirit (77130) adds one, and Shamanistic Rage (30823), whose third effect holds 0 until Glyph of Shamanistic
-    /// Rage (63280) adds 100.
+    /// other spell). Three spells are named:
+    ///  - Cleanse Spirit (51886): its second effect, the Magic dispel, holds 0 until Improved Cleanse Spirit (77130)
+    ///    adds one;
+    ///  - Shamanistic Rage (30823): its third effect holds 0 until Glyph of Shamanistic Rage (63280) adds 100;
+    ///  - Cleanse (4987): its third effect, the Magic dispel, holds 0 until Sacred Cleansing (53551) adds 1.
     bool ZeroDispelTakesNone(uint32 spellId);
 
     /// Whether the weapon subclass `itemSubclass` (ITEM_SUBCLASS_WEAPON_*) is one of the item subclasses of the mask

@@ -2150,7 +2150,7 @@ void Aura::PeriodicTick()
                 // tick, then the critical healing auras), not a damage tick's; retail's critical Renew ticks are 2.06
                 // times its plain ones with the 3% meta gem
                 bool const isCrit =
-                    pCaster->Combat().IsSpellCrit(target, spellProto, GetSpellSchoolMask(spellProto), BASE_ATTACK, HEAL);
+                    pCaster->Combat().IsSpellCrit(target, spellProto, GetSpellSchoolMask(spellProto), BASE_ATTACK, HEAL, true);
                 if (isCrit)
                 {
                     pdamage = pCaster->Combat().SpellCriticalHealingBonus(spellProto, pdamage, target);

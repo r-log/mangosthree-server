@@ -643,7 +643,7 @@ int32 UnitCombat::SpellBaseDamageBonusTaken(SpellSchoolMask schoolMask)
  * @return True if the spell crits; otherwise, false.
  */
 bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolMask schoolMask,
-                       WeaponAttackType attackType, DamageEffectType damageType)
+                       WeaponAttackType attackType, DamageEffectType damageType, bool periodicTick)
 {
     // not critting spell
     if (spellProto->HasAttribute(SPELL_ATTR_EX2_CANT_CRIT))
@@ -728,7 +728,7 @@ bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellS
                     }
                 }
 
-                CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance);
+                CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance, periodicTick);
                 SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
 
                 // Custom crit by class
@@ -772,7 +772,7 @@ bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellS
             // a script row of the cast spell, as the magic branch runs it (Curse of Gul'dan: Legion Strike, Felstorm)
             if (pVictim)
             {
-                CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance);
+                CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance, periodicTick);
                 SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
             }
             break;

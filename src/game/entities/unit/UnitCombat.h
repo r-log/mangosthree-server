@@ -665,7 +665,7 @@ class UnitCombat
         bool   IsSpellBlocked(Unit* pCaster, SpellEntry const* spellProto, WeaponAttackType attackType = BASE_ATTACK);
         bool   IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolMask schoolMask,
                            WeaponAttackType attackType = BASE_ATTACK,
-                           DamageEffectType damageType = SPELL_DIRECT_DAMAGE);
+                           DamageEffectType damageType = SPELL_DIRECT_DAMAGE, bool periodicTick = false);
         uint32 SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim);
         uint32 SpellCriticalHealingBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim);
 

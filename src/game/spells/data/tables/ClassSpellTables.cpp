@@ -102,7 +102,7 @@ bool IsBlazingSpeedRank(uint32 spellId)
 
 bool Spells::ZeroDispelTakesNone(uint32 spellId)
 {
-    return spellId == 51886 || spellId == 30823;
+    return spellId == 51886 || spellId == 30823 || spellId == 4987;
 }
 
 bool Spells::ItemSubclassInMask(int32 mask, uint32 itemSubclass)

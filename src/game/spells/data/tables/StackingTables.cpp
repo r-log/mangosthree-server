@@ -725,6 +725,7 @@ namespace
         { 19746, 63510 },   // Concentration Aura and Improved Concentration Aura, icon 1487
         { 19746, 64364 },   // Concentration Aura and Aura Mastery's immunity aura, icon 1487
         { 63510, 64364 },   // Improved Concentration Aura and Aura Mastery's immunity aura, icon 1487
+        { 879, 85509 },     // Exorcism's damage over time (its glyph) and Denounce: one icon (292), both stand
     };
 
     /// The spells of Beacon of Light, which share icon 3032 and stand together as any two of the set: the talent's aura
