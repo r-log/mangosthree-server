@@ -38,6 +38,7 @@
 #include "entities/unit/UnitCasting.h"
 
 #include <ctime>
+#include <functional>
 #include <vector>
 
 namespace
@@ -141,6 +142,35 @@ namespace
     {
         Player* player = caster.GetCharmerOrOwnerPlayerOrPlayerItself();
         return player == &caster ? player : NULL;
+    }
+
+    /// Runs `cast`, the caster's cast of `spellId`, so that it neither waits on nor starts a cooldown of the spell or
+    /// of its category.
+    void CastKeepingCooldowns(Unit& caster, uint32 spellId, std::function<void()> const& cast)
+    {
+        Player* player = CooldownOwner(caster);
+        SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+        if (!player || !spell)
+        {
+            cast();
+            return;
+        }
+
+        // the spell and every spell of its category: the cooldowns the cast checks and starts
+        std::vector<uint32> ids(1, spellId);
+        uint32 const category = spell->GetCategory();
+        SpellCategoryStore::const_iterator const set = category ? sSpellCategoryStore.find(category) : sSpellCategoryStore.end();
+        if (set != sSpellCategoryStore.end())
+        {
+            for (uint32 member : set->second)
+            {
+                if (member != spellId)
+                {
+                    ids.push_back(member);
+                }
+            }
+        }
+        player->Casting().GetSpellCooldownMgr().CastKeepingCooldowns(ids, cast);
     }
 
     /// Starts a cooldown of `ms` on `spellId` in the store of `caster` and tells his client (the cooldown packet
@@ -370,52 +400,12 @@ void AfterHitContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, in
 
 void AfterHitContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
 {
-    Player* player = CooldownOwner(caster);
-    SpellEntry const* cast = sSpellStore.LookupEntry(spellId);
-    if (!player || !cast)
-    {
-        CastTriggered(to, spellId);
-        return;
-    }
+    CastKeepingCooldowns(caster, spellId, [&]() { CastTriggered(to, spellId); });
+}
 
-    // the spell and every spell of its category: the cooldowns the cast checks and starts
-    std::vector<uint32> ids(1, spellId);
-    uint32 const category = cast->GetCategory();
-    SpellCategoryStore::const_iterator const set = category ? sSpellCategoryStore.find(category) : sSpellCategoryStore.end();
-    if (set != sSpellCategoryStore.end())
-    {
-        for (uint32 member : set->second)
-        {
-            if (member != spellId)
-            {
-                ids.push_back(member);
-            }
-        }
-    }
-
-    SpellCooldownMgr& store = player->Casting().GetSpellCooldownMgr();
-    SpellCooldowns const& held = store.GetSpellCooldownMap();
-    std::vector<std::pair<uint32, SpellCooldown> > before;
-    for (uint32 id : ids)
-    {
-        SpellCooldowns::const_iterator const noted = held.find(id);
-        if (noted != held.end())
-        {
-            before.push_back(*noted);
-        }
-    }
-
-    player->Casting().RemoveSpellCooldown(spellId);
-    CastTriggered(to, spellId);
-
-    for (uint32 id : ids)
-    {
-        player->Casting().RemoveSpellCooldown(id);
-    }
-    for (std::pair<uint32, SpellCooldown> const& noted : before)
-    {
-        store.PutSpellCooldown(noted.first, noted.second);
-    }
+void DummyEffectContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
+{
+    CastKeepingCooldowns(caster, spellId, [&]() { CastTriggered(to, spellId); });
 }
 
 void AfterHitContext::CastTriggeredAsOwn(Unit& from, Unit& to, uint32 spellId)
@@ -443,6 +433,11 @@ void AuraApplyContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
     CastTriggeredSpell(target, to, spellId, basePoints, NULL, NULL, aura.CasterGuid(), NULL);
 }
 
+void AuraApplyContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    CastKeepingCooldowns(target, spellId, [&]() { CastTriggered(to, spellId, basePoints); });
+}
+
 void AuraApplyContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId)
 {
     CastTriggeredSpell(from, to, spellId, NULL, NULL, NULL, ObjectGuid(), NULL);
@@ -462,6 +457,11 @@ void AuraApplyContext::RemoveAura(Unit& from, uint32 spellId)
 void AuraRemoveContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(target, to, spellId, basePoints, NULL, NULL, aura.CasterGuid(), NULL);
+}
+
+void AuraRemoveContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    CastKeepingCooldowns(target, spellId, [&]() { CastTriggered(to, spellId, basePoints); });
 }
 
 void AuraRemoveContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)

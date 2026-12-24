@@ -139,6 +139,8 @@ class SpellCooldownMgr
         /// Puts `cooldown` whole (its end, item and lag) as the cooldown of `spellId`, replacing one the spell holds: a
         /// cooldown read from the map before a cast, put back after it.
         void PutSpellCooldown(uint32 spellId, SpellCooldown const& cooldown) { m_cooldowns[spellId] = cooldown; }
+        /// Runs `cast` with the first of `ids` off cooldown, then puts the cooldowns of all `ids` back as they were.
+        void CastKeepingCooldowns(std::vector<uint32> const& ids, std::function<void()> const& cast);
         void SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent);
         /// Takes `ms` off the cooldown of `spellId` that runs at `now`, then reports the cut, -`ms`,
         /// through `sendModified`, the exact delta the client moves its own end by. The store keeps

@@ -58,6 +58,7 @@ struct AuraRemoveContext
     /// The target casts `spellId` at `to`, triggered, for the aura's caster, as the holder's boosts cast: with no
     /// triggering spell.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    void CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     /// `from` casts `spellId` at `to`, triggered, as its own cast with the aura's caster as the original caster: with
     /// no triggering spell or aura.
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);

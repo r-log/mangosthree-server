@@ -68,7 +68,8 @@ namespace
         return values[0] || values[1] || values[2];
     }
 
-    /// The hidden auras of the context's target taken off and cast anew as `presence` and his talents ask.
+    /// The hidden auras of the context's target taken off and cast anew as `presence` and his talents ask. Two of them
+    /// have a category cooldown, which a second sync within it (a login, a talent change, a quick swap) must not meet.
     template <class Context>
     void SyncCompanions(Context& ctx, uint32 presence)
     {
@@ -90,19 +91,19 @@ namespace
 
         if (presence == DeathKnight::BLOOD_PRESENCE || Any(beside.taken))
         {
-            ctx.CastTriggered(knight, DeathKnight::PRESENCE_DAMAGE_TAKEN, beside.taken);
+            ctx.CastTriggeredKeepingCooldowns(knight, DeathKnight::PRESENCE_DAMAGE_TAKEN, beside.taken);
         }
         if (Any(beside.runeSpeed))
         {
-            ctx.CastTriggered(knight, DeathKnight::PRESENCE_RUNE_SPEED, beside.runeSpeed);
+            ctx.CastTriggeredKeepingCooldowns(knight, DeathKnight::PRESENCE_RUNE_SPEED, beside.runeSpeed);
         }
         if (Any(beside.power))
         {
-            ctx.CastTriggered(knight, DeathKnight::PRESENCE_RUNIC_POWER, beside.power);
+            ctx.CastTriggeredKeepingCooldowns(knight, DeathKnight::PRESENCE_RUNIC_POWER, beside.power);
         }
         if (Any(beside.speed))
         {
-            ctx.CastTriggered(knight, DeathKnight::PRESENCE_MOVEMENT, beside.speed);
+            ctx.CastTriggeredKeepingCooldowns(knight, DeathKnight::PRESENCE_MOVEMENT, beside.speed);
         }
     }
 

@@ -1159,3 +1159,27 @@ TEST(SpellCooldownMgr_EveryClearOfTheSpellStoreClearsTheProcStore)
     CHECK(!mgr.HasProcCooldown(kSpellPlain, 5100));
     CHECK(mgr.GetSpellCooldownMap().empty());
 }
+
+TEST(SpellCooldownMgr_ACastKeepingCooldownsNeitherWaitsOnThemNorStartsThem)
+{
+    SpellCooldownMgr mgr;
+    mgr.AddSpellCooldown(93001, 0, kNow + 180);
+    mgr.AddSpellCooldown(93002, 0, kNow + 180);
+    std::vector<uint32> const ids = { 93002, 93001, 93003 };
+
+    // The first id is free while the cast runs; what the cast starts is gone and what stood is back.
+    bool ran = false;
+    mgr.CastKeepingCooldowns(ids, [&]()
+    {
+        ran = true;
+        CHECK(!mgr.HasSpellCooldown(93002, kNow));
+        CHECK(mgr.HasSpellCooldown(93001, kNow));
+        mgr.AddSpellCooldown(93001, 0, kNow + 900);
+        mgr.AddSpellCooldown(93002, 0, kNow + 900);
+        mgr.AddSpellCooldown(93003, 0, kNow + 900);
+    });
+    CHECK(ran);
+    CHECK_EQ(mgr.GetSpellCooldownDelay(93001, kNow), time_t(180));
+    CHECK_EQ(mgr.GetSpellCooldownDelay(93002, kNow), time_t(180));
+    CHECK(!mgr.HasSpellCooldown(93003, kNow));
+}

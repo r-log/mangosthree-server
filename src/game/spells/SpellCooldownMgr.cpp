@@ -34,6 +34,9 @@
 #include "Utilities/Timer.h"
 
 #include <cstdint>
+#include <functional>
+#include <utility>
+#include <vector>
 
 void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, bool infinityCooldown)
 {
@@ -152,6 +155,34 @@ void SpellCooldownMgr::AddSpellCooldown(uint32 spellid, uint32 itemid, time_t en
     sc.itemid = itemid;
     sc.lagMs = 0;
     m_cooldowns[spellid] = sc;
+}
+
+void SpellCooldownMgr::CastKeepingCooldowns(std::vector<uint32> const& ids, std::function<void()> const& cast)
+{
+    std::vector<std::pair<uint32, SpellCooldown> > before;
+    for (uint32 id : ids)
+    {
+        SpellCooldowns::const_iterator const noted = m_cooldowns.find(id);
+        if (noted != m_cooldowns.end())
+        {
+            before.push_back(*noted);
+        }
+    }
+
+    if (!ids.empty())
+    {
+        m_cooldowns.erase(ids.front());
+    }
+    cast();
+
+    for (uint32 id : ids)
+    {
+        m_cooldowns.erase(id);
+    }
+    for (std::pair<uint32, SpellCooldown> const& noted : before)
+    {
+        m_cooldowns[noted.first] = noted.second;
+    }
 }
 
 void SpellCooldownMgr::AddProcCooldown(uint32 spellId, uint32 nowMs, uint32 durationMs)
