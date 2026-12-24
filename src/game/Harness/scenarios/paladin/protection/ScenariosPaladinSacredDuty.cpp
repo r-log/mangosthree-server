@@ -145,7 +145,7 @@ namespace Harness
                     // dropped
                     if (k == kShieldStep && p)
                     {
-                        st.seen[k].reads["buffs"] = int64(CastsSince(m_rec, m_from, *p, kBuff));
+                        st.seen[k].reads["buffs"] = int64(AurasSince(m_rec, m_from, kBuff));
                     }
                     DropForced();
                     DropForcedProcs();
@@ -198,7 +198,7 @@ namespace Harness
                 }
                 m_from = m_rec.Packets().size();
                 reads["cast"] = CastAsHandler(p, spell, camel, uint8(k + 1)) ? 1 : 0;
-                reads["buffs"] = int64(CastsSince(m_rec, m_from, *p, kBuff));
+                reads["buffs"] = int64(AurasSince(m_rec, m_from, kBuff));
                 if (k != kShieldStep)
                 {
                     // an instant cast: every hit has landed

@@ -83,16 +83,16 @@ namespace Harness
          *    a miss (ArmStrike), proved by the Camel's damage log of Judgement of Truth in the step's windows, which
          *    the miss leaves empty; 2: the last read.
          *
-         * `judgementsOfTheWise`: `hit=<31930 held after the landed Judgement>,miss=<31930 held after the missed
-         * one>,replenish=<57669 held after the landed one>,bold=<89906 held after the landed one>/<after the missed
-         * one>`. OK at `hit=1,miss=1,replenish=0,bold=1/0`: the talent gives its mana for a Judgement used, a missed
-         * one too, and no Replenishment (Communion's); Judgements of the Bold gives its own mana only for the one that
-         * landed. On world database 22.16.050 and the old code the talent paid nothing: its legacy dummy-proc row
-         * answers only for a Judgement (category 1210), whose hit has no damage, and the talent has no proc row, so
-         * neither the hit nor the cast end passes the hit-kind test (BUG): `hit=0,miss=0,replenish=0,bold=1/0`
-         * (`replenish=0` reads the same on both trees). INVALID when the stage did not teach
-         * 31878, Seal of Truth or 89901 did not hold, a Judgement was refused, the first did not deal its judgement or
-         * the second dealt one.
+         * `judgementsOfTheWise`: `hit=<31930 cast by the landed Judgement>,miss=<31930 cast by the missed
+         * one>,replenish=<57669 held after the landed one>,bold=<89906 cast by the landed one>/<by the missed one>`
+         * (casts, not auras: no player has both talents, and the one mana aura takes the other's place). OK at
+         * `hit=1,miss=1,replenish=0,bold=1/0`: the talent gives its mana for a Judgement used, a missed one too, and no
+         * Replenishment (Communion's); Judgements of the Bold gives its own mana only for the one that landed. On world
+         * database 22.16.050 and the old code the talent paid nothing: its legacy dummy-proc row answers only for a
+         * Judgement (category 1210), whose hit has no damage, and the talent has no proc row, so neither the hit nor
+         * the cast end passes the hit-kind test (BUG): `hit=0,miss=0,replenish=0,bold=1/0` (`replenish=0` reads the
+         * same on both trees). INVALID when the stage did not teach 31878, Seal of Truth or 89901 did not hold, a
+         * Judgement was refused, the first did not deal its judgement or the second dealt one.
          */
         class PaladinJudgementsOfTheWise : public PaladinSealScenario
         {
@@ -152,7 +152,7 @@ namespace Harness
                 }
                 Judge(*p, *camel, k, k == kLandedStep, reads);
                 m_rec.Note("step " + U(k + 1) + ": Judgement " + (k == kLandedStep ? "landed" : "forced to miss") +
-                           ", the mana aura " + U(kWiseMana) + (reads["wise"] ? " is on him" : " is not on him"));
+                           ", the mana aura " + U(kWiseMana) + (reads["wise"] ? " cast" : " not cast"));
             }
 
             std::string Own(St const& st) const override
@@ -202,8 +202,8 @@ namespace Harness
         private:
             /// One Judgement at the Camel as the cast handler makes it: its health full, combat held, Judgement made
             /// ready and his mana full, every roll of the cast and of what it starts a plain hit (`lands`) or the hit
-            /// roll of the cast a miss, his own attack stopped after it; what he holds afterwards is kept under
-            /// `wise`, `replenish` and `bold`.
+            /// roll of the cast a miss, his own attack stopped after it; the mana it gave is kept under `wise`
+            /// and `bold` (cast in the act) and `replenish` (held after it).
             void Judge(Player& p, Creature& camel, uint32 k, bool lands, std::map<std::string, int64>& reads)
             {
                 camel.SetHealth(camel.GetMaxHealth());
@@ -217,11 +217,12 @@ namespace Harness
                 {
                     ArmStrike(p, Combat::ForcedOutcome::Miss);
                 }
+                size_t const from = m_rec.Packets().size();
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
                 p.Combat().AttackStop();
-                reads["wise"] = Holds(&p, kWiseMana);
+                reads["wise"] = CastsSince(m_rec, from, p, kWiseMana) > 0 ? 1 : 0;
                 reads["replenish"] = Holds(&p, kReplenishment);
-                reads["bold"] = Holds(&p, kBoldMana);
+                reads["bold"] = CastsSince(m_rec, from, p, kBoldMana) > 0 ? 1 : 0;
             }
 
             /// Judgement of Truth, the judgement of Seal of Truth.

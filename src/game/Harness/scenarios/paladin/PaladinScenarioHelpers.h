@@ -346,6 +346,8 @@ namespace Harness
             }
 
             /// The casts of `spell` by `caster` that went off since packet `from` of `log`: one for each SMSG_SPELL_GO.
+            /// A spell that something else triggers sends none when it has no visual and no speed
+            /// (Spell::IsNeedSendToClient): count its hits (HitsSince) or its auras (AurasSince).
             static uint32 CastsSince(Recorder const& log, size_t from, Unit const& caster, uint32 spell)
             {
                 std::vector<Recorder::Seen> const& packets = log.Packets();
@@ -373,6 +375,21 @@ namespace Harness
                     casts += id == spell ? 1u : 0u;
                 }
                 return casts;
+            }
+
+            /// The hits of `spell` he dealt since packet `from` of `log`: one for each SMSG_SPELLNONMELEEDAMAGELOG.
+            static uint32 HitsSince(Recorder const& log, size_t from, uint32 spell)
+            {
+                return RecordsSince(log, from, SMSG_SPELLNONMELEEDAMAGELOG, &Trace::DecodeSpellDamageLog,
+                                    " attacker=self spell=" + std::to_string(spell) + " ");
+            }
+
+            /// The times the aura of `spell` was put on a unit, or renewed on it, since packet `from` of `log`: one for
+            /// each SMSG_AURA_UPDATE that names it.
+            static uint32 AurasSince(Recorder const& log, size_t from, uint32 spell)
+            {
+                return RecordsSince(log, from, SMSG_AURA_UPDATE, &Trace::DecodeAuraUpdate,
+                                    " spell=" + std::to_string(spell) + " ");
             }
 
             /// `lands` armed `times` times for the chance rolls of the aura `aura` of `owner` (events that a script
@@ -419,6 +436,26 @@ namespace Harness
             }
 
         private:
+            /// The packets of `opcode` since packet `from` of `log` whose fields, as `decode` writes them, hold `text`.
+            static uint32 RecordsSince(Recorder const& log, size_t from, uint16 opcode,
+                                       bool (*decode)(uint8 const*, size_t, Trace::Roles const&, std::string&),
+                                       std::string const& text)
+            {
+                std::vector<Recorder::Seen> const& packets = log.Packets();
+                uint32 found = 0;
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    std::string fields;
+                    if (packets[i].opcode == opcode && !packets[i].payload.empty() &&
+                        decode(&packets[i].payload[0], packets[i].payload.size(), log.Roles(), fields) &&
+                        fields.find(text) != std::string::npos)
+                    {
+                        ++found;
+                    }
+                }
+                return found;
+            }
+
             /// A packed guid at `pos` of `payload` (a mask byte, then a byte for each bit set), `pos` moved past it;
             /// false when it does not fit.
             static bool PackedGuidAt(std::vector<uint8> const& payload, size_t& pos, uint64& guid)

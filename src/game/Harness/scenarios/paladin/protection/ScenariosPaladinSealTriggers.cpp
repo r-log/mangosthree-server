@@ -83,8 +83,8 @@ namespace Harness
          *    cast as the cast handler makes it: its judgement hit, 20187, is what the seal sees); 5: Exorcism (879); 6:
          *    Hammer of Wrath (24275, the first Camel held at 15 percent of its health, with the aura state
          *    its spell asks of the target set and cleared for the other attacks); 7: Avenger's Shield (31935).
-         * Each step's strikes are the casts of the seal's strike (25742) he made between that step's act and the next
-         * one's (CastsSince on the recorded spell-go packets).
+         * Each step's strikes are the hits of the seal's strike (25742) he dealt between that step's act and the next
+         * one's (HitsSince on the recorded damage logs: the strike sends no spell-go packet).
          *
          * `sealOfRighteousnessTriggers`: `white=<n>,strike=<n>,hammer=<n>,judge=<n>,exorcism=<n>,wrath=<n>,shield=<n>`,
          * the seal's strikes of each attack. OK at `white=1,strike=1,hammer=1,judge=1,exorcism=1,wrath=1,shield=0` (the
@@ -153,8 +153,8 @@ namespace Harness
                         int64 const to = Kept(st, k, "from");
                         if (from >= 0 && to >= from)
                         {
-                            before["strikes"] = int64(CastsSince(m_rec, size_t(from), *p, kStrike)) -
-                                                int64(CastsSince(m_rec, size_t(to), *p, kStrike));
+                            before["strikes"] = int64(HitsSince(m_rec, size_t(from), kStrike)) -
+                                                int64(HitsSince(m_rec, size_t(to), kStrike));
                         }
                     }
                     return;
@@ -317,8 +317,8 @@ namespace Harness
          * roll of the cast and of what it starts a plain hit (ArmSealRolls) and, for a seal whose proc has a chance or
          * a rate of its own (Justice, Insight), arm that chance to land (ForceProcs), then cast Shield of the
          * Righteous at the Camel.
-         * Each step reads what its seal made of the cast: the stacks of Censure (31803) the Camel holds, the casts of
-         * Righteousness' strike (25742), of Justice's (20170) and of Insight's proc (20167).
+         * Each step reads what its seal made of the cast: the stacks of Censure (31803) the Camel holds, the hits of
+         * Righteousness' strike (25742), the auras of Justice's (20170) and the casts of Insight's proc (20167).
          *
          * `shieldOfTheRighteousFiresSeals`: `truth=<stacks>,right=<casts>,justice=<casts>,insight=<casts>`. OK at
          * `truth=1,right=1,justice=1,insight=1`: the shield strikes with every seal. Without the shield in the list of
@@ -377,8 +377,8 @@ namespace Harness
                         if (from >= 0)
                         {
                             reads["truth"] = int64(StacksOf(*p, *camel, kCensure));
-                            reads["right"] = int64(CastsSince(m_rec, size_t(from), *p, kRighteousnessStrike));
-                            reads["justice"] = int64(CastsSince(m_rec, size_t(from), *p, kJusticeStrike));
+                            reads["right"] = int64(HitsSince(m_rec, size_t(from), kRighteousnessStrike));
+                            reads["justice"] = int64(AurasSince(m_rec, size_t(from), kJusticeStrike));
                             reads["insight"] = int64(CastsSince(m_rec, size_t(from), *p, kInsightProc));
                         }
                     }

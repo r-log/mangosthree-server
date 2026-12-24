@@ -208,8 +208,8 @@ namespace Harness
             /// One Judgement at the Camel as the cast handler makes it: its health full, its slow off, combat held,
             /// Judgement made ready and his mana full, every roll of the cast and of what it starts a plain hit
             /// (`lands`) or the hit roll of the cast a miss, his own attack stopped after it; kept under `casts` (the
-            /// casts of 68055 he made in the act), `before` and `after` (the Camel's attack time in ms) and `slow` (the
-            /// percent more it reads after).
+            /// times 68055 was put on the Camel in the act), `before` and `after` (the Camel's attack time in ms) and
+            /// `slow` (the percent more it reads after).
             void Judge(Player& p, Creature& camel, uint32 k, bool lands, std::map<std::string, int64>& reads)
             {
                 camel.SetHealth(camel.GetMaxHealth());
@@ -229,7 +229,7 @@ namespace Harness
                 reads["cast"] = CastAsHandler(&p, kJudgement, &camel, uint8(k + 1)) ? 1 : 0;
                 p.Combat().AttackStop();
                 int64 const after = int64(camel.GetAttackTime(BASE_ATTACK));
-                reads["casts"] = int64(CastsSince(m_rec, from, p, kSlow));
+                reads["casts"] = int64(AurasSince(m_rec, from, kSlow));
                 reads["before"] = before;
                 reads["after"] = after;
                 reads["slow"] = before > 0 ? int64(std::lround(100.0 * double(after) / double(before))) - 100 : -100;
