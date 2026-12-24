@@ -68,6 +68,8 @@ struct AbsorbContext
     /// Records the engine's reflect: the spell `spellId` cast back at the attacker for `damage`.
     void Reflect(uint32 spellId, int32 damage);
 
+    void CastTriggered(uint32 spellId, int32 const* basePoints = NULL);
+
     Unit& target;                                   ///< the unit hit
     Unit& attacker;                                 ///< the attacker
     SpellEntry const& spell;                        ///< the shield's spell

@@ -540,6 +540,7 @@ Absorb's context: a school-absorb aura of the unit hit that the blow reaches, be
 
 - `bool ReflectTaken() const`: Whether a reflect is already recorded: the engine's reflect aura is set (when the context was built with the shield's aura), else its reflect spell is.
 - `void Reflect(uint32 spellId, int32 damage);`: Records the engine's reflect: the spell `spellId` cast back at the attacker for `damage`. Nothing when the blow cannot be reflected or a reflect is recorded. When the context was built with the shield's aura it becomes the reflect's trigger, and it and its holder are locked in use until the engine's cast is over (the engine unlocks them). Its body sits in SpellScriptHooks.cpp.
+- `void CastTriggered(uint32 spellId, int32 const* basePoints = NULL);`: The unit hit casts `spellId` at himself, triggered by the shield's aura. `basePoints`, when given, replaces each effect's value with its non-zero entry. A context without the shield's aura casts nothing.
 - `Unit& target;`: the unit hit
 - `Unit& attacker;`: the attacker
 - `SpellEntry const& spell;`: the shield's spell

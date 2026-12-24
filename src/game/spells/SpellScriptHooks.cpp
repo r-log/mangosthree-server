@@ -791,6 +791,14 @@ void AbsorbContext::Reflect(uint32 spellId, int32 damage)
     }
 }
 
+void AbsorbContext::CastTriggered(uint32 spellId, int32 const* basePoints)
+{
+    if (m_aura)
+    {
+        CastTriggeredSpell(target, target, spellId, basePoints, NULL, m_aura, ObjectGuid(), NULL);
+    }
+}
+
 Item* OnProcContext::CastItem() const
 {
     return m_castItemGuid ? caster.GetItemByGuid(m_castItemGuid) : NULL;

@@ -1309,16 +1309,11 @@ void Aura::HandleModSpellCritChanceShool(bool /*apply*/, bool Real)
 /***         ATTACK SPEED     ***/
 /********************************/
 
-void Aura::HandleModCastingSpeed(bool apply, bool /*Real*/)
-{
-    GetTarget()->ApplyCastTimePercentMod(float(m_modifier.m_amount), apply);
-}
-
 /**
- * @brief Whether another caster's holder of the aura's spell already stands for this attack speed change.
+ * @brief Whether another caster's holder of the aura's spell already stands for this speed change.
  *
- * Holders of one spell from different casters that stand side by side (two death knights' Frost Fever) change the
- * unit's attack speeds once: the first applies the change and the last takes it back. When every aura is taken off
+ * Holders of one spell from different casters that stand side by side (two death knights' Frost Fever or Necrotic Strike)
+ * change the unit's speeds once: the first applies the change and the last takes it back. When every aura is taken off
  * and put back without being added or removed (`real` false), the first holder of the spell does both.
  *
  * @param aura The aura being applied or removed.
@@ -1348,6 +1343,16 @@ static bool OtherCastersHolderCarries(Aura& aura, bool real)
         }
     }
     return false;
+}
+
+void Aura::HandleModCastingSpeed(bool apply, bool Real)
+{
+    // several knights' Necrotic Strikes slow their target's casts once
+    if (GetId() == 73975 && OtherCastersHolderCarries(*this, Real))
+    {
+        return;
+    }
+    GetTarget()->ApplyCastTimePercentMod(float(m_modifier.m_amount), apply);
 }
 
 void Aura::HandleModMeleeRangedSpeedPct(bool apply, bool Real)

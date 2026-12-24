@@ -394,23 +394,6 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
             }
             case SPELLFAMILY_DEATHKNIGHT:
             {
-                // Shadow of Death
-                if (spellProto->SpellIconID == 1958)
-                {
-                    // TODO: absorb only while transform
-                    continue;
-                }
-                // Anti-Magic Shell (on self)
-                if (spellProto->ID == 48707)
-                {
-                    // damage absorbed by Anti-Magic Shell energizes the DK with additional runic power.
-                    // This, if I'm not mistaken, shows that we get back ~2% of the absorbed damage as runic power.
-                    int32 absorbed = RemainingDamage * currentAbsorb / 100;
-                    int32 regen = absorbed * 2 / 10;
-                    m_owner.CastCustomSpell(&m_owner, 49088, &regen, NULL, NULL, true, NULL, *i);
-                    RemainingDamage -= absorbed;
-                    continue;
-                }
                 // Anti-Magic Shell (on single party/raid member)
                 if (spellProto->ID == 50462)
                 {
@@ -855,7 +838,8 @@ void UnitCombat::CalculateHealAbsorb(const uint32 heal, uint32* absorb)
         {
             if ((*i)->GetModifier()->m_amount <= 0)
             {
-                m_owner.Auras().RemoveAurasDueToSpell((*i)->GetId(), NULL, AURA_REMOVE_BY_SHIELD_BREAK);
+                // the spent holder alone: another caster's absorb of the same spell stays
+                m_owner.Auras().RemoveSpellAuraHolder((*i)->GetHolder(), AURA_REMOVE_BY_SHIELD_BREAK);
                 i = vHealAbsorb.begin();
             }
             else
