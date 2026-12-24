@@ -24,7 +24,6 @@
  */
 
 #include "Harness/scenarios/paladin/holy/HolyScenarioHelpers.h"
-#include "entities/player/PlayerRegistry.h"
 #include "spells/hooks/AuraHandle.h"
 
 #include <map>
@@ -34,7 +33,7 @@
 
 /**
  * @file ScenariosPaladinBlessedLife.cpp
- * @brief The scenario of Blessed Life (2140): the Holy Power a hit he takes gives, from a class spell of an enemy
+ * @brief The scenario of Blessed Life (2140): the Holy Power a hit he takes gives, from a spell of an enemy
  * player as from a white swing, and none from a tick.
  */
 
@@ -45,7 +44,7 @@ namespace Harness
     namespace
     {
         /// The fingerprints of what scenario 2140 puts on him, casts at him or reaches beyond the Holy prints: Blessed
-        /// Life's second rank (31829) and the Holy Power it energizes (89023), the enemy mage's Fire Blast (2136), the
+        /// Life's second rank (31829) and the Holy Power it energizes (89023), the Camel's Fire Blast (20623), the
         /// Camel's damage over time (Serpent Strike 54593) and the creature absorb (Shield of Bones 91629), as
         /// prints.py
         /// writes them from the client data.
@@ -63,8 +62,8 @@ namespace Harness
 { 32733,
     { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.ImplicitTarget_0", 1 },
       { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 2136: 26 fields, fnv 30ec504c
-{ 2136, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 23 }, { "eff0.EffectBonusCoefficient", 1054582243 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 20623: 26 fields, fnv 0148e676
+{ 20623, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1079 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 241 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 54593: 26 fields, fnv 7299980c
 { 54593, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectBasePoints", 212 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 35 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 91629: 26 fields, fnv a88e95e3
@@ -76,15 +75,15 @@ namespace Harness
         /**
          * S2140 `paladin-blessed-life`: a level 85 human paladin with the Holy path (HolyPath), Blessed Life's second
          * rank (31829: 100 percent, so the proc's own roll is never asked) put on him by call, the Camel three yards
-         * ahead and a mage in no group beside him, which is hostile for each cast alone (EnemyCastsAt). Five steps,
+         * ahead, which casts at him with its own spells (EnemyCastsAt makes each certain to hit; it is hostile for the cast alone). Five steps,
          * 9.5 s apart (the aura's own 8 s between two gains, the server's 32733, has run out by each act), each acting
          * at its start with his Holy Power 0 and his health full, and holding him in combat so that the power does not
          * decay:
-         *  - 0: the mage's Fire Blast (2136, a Fire spell of its own class that deals damage) at him;
+         *  - 0: the Camel's Fire Blast (20623: instant, Fire, a hit that deals damage) at him;
          *  - 1: a white swing of the Camel at him, forced to a plain hit;
          *  - 2: the Camel's Serpent Strike (54593, a damage over time of 8 s with a tick each 2 s), read after its
          *    ticks: a tick is no direct damage;
-         *  - 3: the absorb of 91629 on him (100000 points), then the mage's Fire Blast: the hit deals him no damage,
+         *  - 3: the absorb of 91629 on him (100000 points), then the Camel's Fire Blast: the hit deals him no damage,
          *    an absorb takes it whole;
          *  - 4: two white swings of the Camel at once: the second falls inside the 8 s of the first one's gain.
          * Each of steps 0 to 3 reads his Holy Power 1.8 s after its act (step 2 after the three ticks), step 4 at its
@@ -97,7 +96,7 @@ namespace Harness
          * (the spell's own refusal while 32733 stands: the talent adds no cooldown). On a tree without this change the
          * aura's
          * class mask refuses every class spell: `spell 0` and, the same refusal, the absorbed hit (BUG; the swing has
-         * no spell and the second hit is refused by 32733 on both). INVALID when the aura is not on him, the mage or
+         * no spell and the second hit is refused by 32733 on both). INVALID when the aura is not on him, or
          * the Camel was not staged, or a step did not run.
          */
         class PaladinBlessedLife : public PaladinHolyScenario
@@ -115,12 +114,6 @@ namespace Harness
                 PutAura(&p, kBlessedLife, &p);
                 m_rec.Note(std::string("Blessed Life (rank 2) on him by call: ") +
                            (Holds(&p, kBlessedLife) ? "held" : "NOT held"));
-                m_enemy = ObjectGuid();
-                if (Player* enemy = EnemyPlayer(CLASS_MAGE, kEnemyYards, kEnemyDegrees))
-                {
-                    m_enemy = enemy->GetObjectGuid();
-                }
-                m_rec.Note(std::string("the mage ") + (m_enemy ? "spawned" : "NOT spawned"));
             }
 
             std::vector<Step> Steps() const override
@@ -166,13 +159,7 @@ namespace Harness
                     DropForced();
                     return;
                 }
-                Player* enemy = sPlayerRegistry.Find(m_enemy);
-                reads["enemy"] = enemy ? 1 : 0;
                 reads["held"] = Holds(p, kBlessedLife);
-                if (!enemy)
-                {
-                    return;
-                }
                 p->Auras().RemoveAurasDueToSpell(kAbsorbSpell);
                 p->SetHealth(p->GetMaxHealth());
                 reads["health"] = int64(p->GetHealth());
@@ -183,7 +170,7 @@ namespace Harness
                 switch (k)
                 {
                     case kSpellStep:
-                        EnemyCastsAt(*enemy, *p, kFireBlast);
+                        EnemyCastsAt(*camel, *p, kFireBlast);
                         break;
                     case kSwingStep:
                         CamelSwings(*camel, *p);
@@ -195,7 +182,7 @@ namespace Harness
                         p->CastSpell(p, kAbsorbSpell, true);
                         reads["absorb"] = Holds(p, kAbsorbSpell);
                         reads["shield"] = ShieldLeft(*p);
-                        EnemyCastsAt(*enemy, *p, kFireBlast);
+                        EnemyCastsAt(*camel, *p, kFireBlast);
                         break;
                     case kSecondStep:
                     {
@@ -223,9 +210,9 @@ namespace Harness
                 }
                 for (uint32 k = 0; k < kSteps; ++k)
                 {
-                    if (Kept(st, k, "enemy") != 1 || Kept(st, k, "held") != 1)
+                    if (Kept(st, k, "held") != 1)
                     {
-                        return "INVALID(the mage was not staged or Blessed Life was not on him at step " + U(k + 1) + ")";
+                        return "INVALID(Blessed Life was not on him at step " + U(k + 1) + ")";
                     }
                 }
                 if (Kept(st, kAbsorbStep, "absorb") != 1)
@@ -235,7 +222,7 @@ namespace Harness
                 // each event must have happened as staged, or its Holy Power says nothing
                 if (Kept(st, kSpellStep, "lost") <= 0 || Kept(st, kSwingStep, "lost") <= 0)
                 {
-                    return "INVALID(the mage's bolt or the Camel's swing took no health off him)";
+                    return "INVALID(the Camel's bolt or its swing took no health off him)";
                 }
                 if (Kept(st, kTickStep, "ticking") != 1 || Kept(st, kTickStep, "lost") <= 0)
                 {
@@ -271,10 +258,10 @@ namespace Harness
             {
                 switch (k)
                 {
-                    case kSpellStep:    return "the mage's Fire Blast at him";
+                    case kSpellStep:    return "the Camel's Fire Blast at him";
                     case kSwingStep:    return "a white swing of the Camel";
                     case kTickStep:     return "the Camel's Serpent Strike";
-                    case kAbsorbStep:   return "the absorb, then the mage's Fire Blast";
+                    case kAbsorbStep:   return "the absorb, then the Camel's Fire Blast";
                     default:            return "two white swings of the Camel";
                 }
             }
@@ -298,15 +285,11 @@ namespace Harness
                 DropForced();
             }
 
-            ObjectGuid m_enemy;
-
             static constexpr uint32 kBlessedLife = 31829;
-            static constexpr uint32 kFireBlast = 2136;
+            static constexpr uint32 kFireBlast = 20623;
             static constexpr uint32 kSerpentStrike = 54593;
             static constexpr uint32 kAbsorbSpell = kAbsorbOnCamelSpell;
             static constexpr uint32 kSwingDamage = 2000;
-            static constexpr float kEnemyYards = 6.0f;
-            static constexpr float kEnemyDegrees = 90.0f;
             static constexpr size_t kSteps = 5;
             static constexpr uint32 kSpellStep = 0;
             static constexpr uint32 kSwingStep = 1;

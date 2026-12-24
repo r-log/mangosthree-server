@@ -69,8 +69,8 @@ TEST(PaladinLastWord_TheBonusIsTheRanksAmountAtThirtyFivePercentHealthOrLessAndN
     CHECK_EQ(Paladin::LastWordBonus(0, 0, 60, false), 0);
 
     // the products stay whole at the largest values
-    CHECK_EQ(Paladin::LastWordBonus(1500000000u, 4000000000u, 60, false), 60);
-    CHECK_EQ(Paladin::LastWordBonus(1500000001u, 4000000000u, 60, false), 0);
+    CHECK_EQ(Paladin::LastWordBonus(1400000000u, 4000000000u, 60, false), 60);
+    CHECK_EQ(Paladin::LastWordBonus(1400000001u, 4000000000u, 60, false), 0);
 }
 
 TEST(PaladinLastWord_ATickOfTheHealOverTimeGainsNothingAtAnyHealth)

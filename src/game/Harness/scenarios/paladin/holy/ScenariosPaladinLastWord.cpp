@@ -131,7 +131,9 @@ namespace Harness
                 for (uint32 percent : { kHighPercent, kLowPercent })
                 {
                     HealthTo(*mate, float(percent));
-                    reads["health" + U(percent)] = int64(mate->GetHealth()) * 100 / int64(mate->GetMaxHealth());
+                    // the staged health is the percent rounded down to a whole point, so the percent read back is rounded
+                    reads["health" + U(percent)] = (int64(mate->GetHealth()) * 100 + int64(mate->GetMaxHealth()) / 2) /
+                                                   int64(mate->GetMaxHealth());
                     float const sheet = percent == kLowPercent ? float(kFullChance - amount) : 0.0f;
                     p->SetFloatValue(field, sheet);
                     uint32 crits = 0;
