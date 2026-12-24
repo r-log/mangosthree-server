@@ -62,6 +62,9 @@ TEST(SpellTables_HeroicLeapFliesFiftyYardsASecondOnItsOwnHeightsAndLeapOfFaithOn
     CHECK_EQ(Spells::JumpSpeed(92832), 50.0f);
     CHECK(Spells::JumpFliesNaturalArc(92832));
     CHECK(!Spells::JumpFliesFloorBow(92832));
+    CHECK_EQ(Spells::JumpSpeed(91809), 50.0f);      // the ghoul's Leap, as Leap of Faith's jump
+    CHECK(Spells::JumpFliesNaturalArc(91809));
+    CHECK(!Spells::JumpFliesFloorBow(91809));
 
     // A spell the table does not hold has no speed and no natural arc.
     for (uint32 spellId : { 52174u, 100u, 0u })

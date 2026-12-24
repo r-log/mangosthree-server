@@ -48,6 +48,7 @@ namespace
         // length (15.2 to 33.3 yd) or its drop (-23.9 to +3.9 yd): gravity 20 / MoveTime^2
         { 6544, 50.0f, false, true },
         { 92832, 50.0f, true, false },  // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
+        { 91809, 50.0f, true, false },  // the ghoul's Leap: packet 175074, 25.39 yd in 508 ms, gravity 19.29
     };
 
     /// A charge spell and the speed it moves at, in yards a second.

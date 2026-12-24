@@ -37,12 +37,12 @@ namespace Spells
 {
     /// The speed, in yards a second, at which a jump of `spellId` moves where the retail spline shows one that the
     /// client's data lacks or differs from; 0 for a spell the table does not hold. Spell::EffectJump moves a jump the
-    /// table names at this speed and every other jump as before. Heroic Leap (6544) and Leap of Faith's jump (92832):
-    /// 50.
+    /// table names at this speed and every other jump as before. Heroic Leap (6544), Leap of Faith's jump (92832)
+    /// and the ghoul's Leap (91809): 50.
     float JumpSpeed(uint32 spellId);
 
-    /// Whether a jump the table names flies the arc of natural gravity (Leap of Faith's, 92832), not the heights the
-    /// spell's own effect names (Heroic Leap's, 6544); false for a spell the table does not hold.
+    /// Whether a jump the table names flies the arc of natural gravity (Leap of Faith's, 92832, and the ghoul's Leap,
+    /// 91809), not the heights the spell's own effect names (Heroic Leap's, 6544); false for a spell the table does not hold.
     bool JumpFliesNaturalArc(uint32 spellId);
 
     /// Whether a jump the table names flies a constant bow about its chord, the floor height of the spell's own effect
