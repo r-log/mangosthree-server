@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/deathknight/pets/DeathKnightPetHelpers.h"
 #include "entities/unit/UnitCasting.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/SpellCooldownMgr.h"
 #include "Time/GameTime.h"
 #include "State.h"
@@ -293,6 +294,11 @@ namespace Harness
                         Creature* camel = p->GetMap()->GetCreature(st.targets[k - 1]);
                         m_rec.Note(std::string("he attacks ") + (k == 1 ? "A" : "B") + ": " +
                                    Word(camel && p->Combat().Attack(camel, false)));
+                        // he is on its threat list: A's death leaves him in combat with B, his victim
+                        if (camel)
+                        {
+                            Engage(*p, *camel);
+                        }
                     }
                     return;
                 }
@@ -333,6 +339,15 @@ namespace Harness
 
         private:
             static constexpr size_t kSteps = 5;
+
+            /// `camel` and `p` in combat with each other, as blows between them would put them; the silenced Camel does
+            /// not strike.
+            static void Engage(Player& p, Creature& camel)
+            {
+                camel.Combat().AddThreat(&p, 1.0f);
+                camel.Combat().SetInCombatWith(&p);
+                p.Combat().SetInCombatWith(&camel);
+            }
 
             /// The letter of the Camel the guardian ghoul fights, `none` for none or with no ghoul.
             std::string VictimName(St const& st, Player& p) const

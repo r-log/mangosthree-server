@@ -25,6 +25,8 @@
 
 #include "Harness/scenarios/deathknight/pets/DeathKnightGhoulScalingHelpers.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitAuras.h"
+#include "combat/ThreatManager.h"
 
 #include <algorithm>
 #include <string>
@@ -201,11 +203,13 @@ namespace Harness
          * S2286 `deathknight-army-taunt`: the Camel (made hostile) and a world boss (47120, eight yards to its side),
          * each attacking a friend who has ten million threat on it. The knight attacks the Camel and calls the Army;
          *
-         * two seconds in he turns to the boss, so that the later ghouls take it. At the end of the channel each
-         * creature's victim is read.
+         * two seconds in he turns to the boss, so that the later ghouls take it. The creature's victim is read two seconds
+         * in, while its first taunt stands (when the taunt ends the friend keeps it, the ghoul not being ten percent
+         * above him on the threat list); the boss's at the end of the channel.
          *
-         * `creature=<ghoul or mate>,boss=<ghoul or mate>`. OK at `creature=ghoul,boss=mate` with a ghoul on the boss;
-         * with no taunt both read `mate`.
+         * `creature=<ghoul or mate>,boss=<ghoul, mate or taunted>`. OK at `creature=ghoul,boss=mate` with a ghoul on the
+         * boss; with no taunt both read `mate`. The boss reads `taunted` when it carries a taunt aura or a ghoul has as
+         * much threat on it as the friend, which only a taunt gives.
          */
         class DeathKnightArmyTaunt : public DeathKnightArmyScenario
         {
@@ -265,13 +269,19 @@ namespace Harness
                 }
                 if (k == 0)
                 {
+                    m_creature = VictimName(*camel);
                     return;
                 }
-                m_creature = VictimName(*camel);
                 m_boss = VictimName(*boss);
+                bool taunted = !boss->Auras().GetAurasByType(SPELL_AURA_MOD_TAUNT).empty();
                 for (Pet* ghoul : Army(*p))
                 {
                     m_bossTaken = m_bossTaken || ghoul->getVictim() == boss;
+                    taunted = taunted || boss->Combat().GetThreatManager().getThreat(ghoul) >= kMateThreat;
+                }
+                if (taunted)
+                {
+                    m_boss = "taunted";
                 }
                 EndArmy(*p);
             }

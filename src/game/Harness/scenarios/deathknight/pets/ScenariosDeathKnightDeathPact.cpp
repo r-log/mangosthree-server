@@ -42,7 +42,7 @@ namespace Harness
          * his health to 40000 and his runic power full and casts Death Pact: with no ghoul; with the guardian ghoul
          * (46585 by call) and nothing selected; with another and the Camel selected.
          *
-         * `none=<refused or the health gained>,free=...,enemy=...`. OK at `none=refused,free=25000,enemy=25000` with the
+         * `none=<refused or Death Pact's heal, as its heal log says it>,free=...,enemy=...`. OK at `none=refused,free=25000,enemy=25000` with the
          * ghoul dead each time; a survivor is written `-alive`.
          */
         class DeathKnightDeathPact : public DeathKnightPetScenario
@@ -87,9 +87,9 @@ namespace Harness
                 p->SetHealth(40000);
                 SetRunicPower(*p, 1000);
                 ReadyAgain(*p, kDeathPact);
-                uint32 const before = p->GetHealth();
+                size_t const from = m_rec.Packets().size();
                 CastAsHandler(p, kDeathPact, p, uint8(k + 1));
-                uint32 const gained = p->GetHealth() > before ? p->GetHealth() - before : 0;
+                uint32 const gained = HealSince(from);
                 m_result[k] = gained ? std::to_string(gained) : "refused";
                 if (gained && ghoul && ghoul->IsAlive())
                 {
@@ -113,6 +113,27 @@ namespace Harness
 
         private:
             static constexpr size_t kSteps = 3;
+
+            /// The heal of Death Pact's first heal log since `from`, health regenerated between the steps being none of
+            /// it; 0 for no log.
+            uint32 HealSince(size_t from) const
+            {
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    std::string fields;
+                    if (packets[i].opcode != SMSG_SPELLHEALLOG || packets[i].payload.empty() ||
+                        !Trace::DecodeSpellHealLog(&packets[i].payload[0], packets[i].payload.size(), m_rec.Roles(),
+                                                   fields) ||
+                        fields.find(" spell=" + std::to_string(kDeathPact) + " ") == std::string::npos)
+                    {
+                        continue;
+                    }
+                    size_t const at = fields.find(" heal=");
+                    return at == std::string::npos ? 0 : uint32(std::stoul(fields.substr(at + 6)));
+                }
+                return 0;
+            }
 
             std::string m_result[kSteps];
         };

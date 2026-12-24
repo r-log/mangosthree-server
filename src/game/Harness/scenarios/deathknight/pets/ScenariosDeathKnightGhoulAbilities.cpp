@@ -24,7 +24,9 @@
  */
 
 #include "Harness/scenarios/deathknight/pets/DeathKnightPetHelpers.h"
+#include "entities/unit/UnitCombat.h"
 
+#include <initializer_list>
 #include <string>
 #include <utility>
 #include <vector>
@@ -39,13 +41,16 @@ namespace Harness
     namespace
     {
         /**
-         * S2281 `deathknight-ghoul-abilities`: a Camel A three yards ahead and a Camel B fifteen. Steps: Master of
-         * Ghouls learnt and Raise Dead (the pet); Claw and Gnaw at A, Leap at B, Huddle, each as the pet's own cast;
+         * S2281 `deathknight-ghoul-abilities`: a Camel A three yards ahead and a Camel B twenty-one. Steps: Master of
+         * Ghouls learnt and Raise Dead (the pet, its Claw taken off autocast so that no global cooldown of its own stands
+         * before an ordered cast); Claw and Gnaw at A, Leap at B (made its victim, and read before a run could reach it),
+         * Huddle, each as the pet's own cast;
          * the pet ended, Master of Ghouls taken off, Raise Dead (the guardian) and his attack on A, read after ten
          * seconds.
          *
          * `claw=<91776 lands>,gnaw=<A holds 91800>,leap=<the pet stands by B>,huddle=<it holds 91838>,self=<the
-         * guardian's own Claws>`. OK at `claw=1,gnaw=1,leap=1,huddle=1,self=4..5`; with no ghoul every number is 0.
+         * guardian's own Claws>,known=<of Claw, Gnaw, Leap and Huddle the pet knows>,strikes=<of their eight strike spells
+         * it knows>`. OK at `claw=1,gnaw=1,leap=1,huddle=1,self=4..5,known=4,strikes=0`; with no ghoul every number is 0.
          * The guardian starts with 100 energy and regains 10 a second: 4 or 5 Claws of 40 in the ten seconds.
          */
         class DeathKnightGhoulAbilities : public DeathKnightPetScenario
@@ -57,13 +62,13 @@ namespace Harness
         protected:
             std::vector<Step> Steps() const override
             {
-                return { WaitRead(2500, 2000), WaitRead(1500, 1200), WaitRead(1500, 1200), WaitRead(3000, 2500),
+                return { WaitRead(2500, 2000), WaitRead(1500, 1200), WaitRead(1500, 1200), WaitRead(3000, 900),
                          WaitRead(1500, 1200), WaitRead(11000, 10000) };
             }
 
             std::vector<std::pair<float, float> > ExtraTargets() const override
             {
-                return { std::make_pair(12.0f, 0.0f) };
+                return { std::make_pair(18.0f, 0.0f) };
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
@@ -87,6 +92,13 @@ namespace Harness
                         case 0:
                             p->learnSpell(kMasterOfGhouls, false);
                             Raise(*p, k);
+                            if (Pet* raised = GhoulPet(*p))
+                            {
+                                if (raised->HasSpell(kClaw))
+                                {
+                                    raised->ToggleAutocast(kClaw, false);
+                                }
+                            }
                             break;
                         case 1:
                             Call(*p, pet, kClaw, first, k);
@@ -95,6 +107,10 @@ namespace Harness
                             Call(*p, pet, kGnaw, first, k);
                             break;
                         case 3:
+                            if (pet)
+                            {
+                                pet->Combat().Attack(distant, true);
+                            }
                             Call(*p, pet, kLeap, distant, k);
                             break;
                         case 4:
@@ -113,6 +129,16 @@ namespace Harness
                 }
                 switch (k)
                 {
+                    case 0:
+                        for (uint32 spell : { kClaw, kGnaw, kLeap, kHuddle })
+                        {
+                            m_known += pet && pet->HasSpell(spell) ? 1 : 0;
+                        }
+                        for (uint32 spell : { 91776u, 91778u, 91797u, 91800u, 91802u, 91809u, 91837u, 91838u })
+                        {
+                            m_strikes += pet && pet->HasSpell(spell) ? 1 : 0;
+                        }
+                        break;
                     case 1:
                         m_claw = LinesSince(m_rec, m_from, kClawStrike);
                         break;
@@ -146,9 +172,10 @@ namespace Harness
                 }
                 std::string const value = "claw=" + std::to_string(m_claw) + ",gnaw=" + std::to_string(m_gnaw) +
                                           ",leap=" + std::to_string(m_leap) + ",huddle=" + std::to_string(m_huddle) +
-                                          ",self=" + std::to_string(m_self);
+                                          ",self=" + std::to_string(m_self) + ",known=" + std::to_string(m_known) +
+                                          ",strikes=" + std::to_string(m_strikes);
                 bool const ok = m_claw == 1 && m_gnaw == 1 && m_leap == 1 && m_huddle == 1 &&
-                                m_self >= 4 && m_self <= 5;
+                                m_self >= 4 && m_self <= 5 && m_known == 4 && m_strikes == 0;
                 std::string const detail = "Claw, Gnaw, Leap and Huddle do their work, and the guardian ghoul claws by "
                                            "itself";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -177,6 +204,8 @@ namespace Harness
             uint32 m_leap = 0;
             uint32 m_huddle = 0;
             uint32 m_self = 0;
+            uint32 m_known = 0;
+            uint32 m_strikes = 0;
         };
     }
 
