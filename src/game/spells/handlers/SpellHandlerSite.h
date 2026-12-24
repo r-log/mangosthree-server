@@ -123,8 +123,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_BOOST_GENERIC = 49,
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_HUNTER's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_BOOST_HUNTER = 52,
-    /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_DEATHKNIGHT's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_BOOST_DEATH_KNIGHT = 53,
     /// `Spell::EffectScriptEffect`, SPELLFAMILY_HUNTER's `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_SCRIPT_HUNTER = 56,
     /// `Spell::EffectScriptEffect`, SPELLFAMILY_POTION's `switch (m_spellInfo->ID)`.

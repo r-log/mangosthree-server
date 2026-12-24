@@ -77,7 +77,6 @@ enum SpellSpecific
     SPELL_BATTLE_ELIXIR     = 14,
     SPELL_GUARDIAN_ELIXIR   = 15,
     SPELL_FLASK_ELIXIR      = 16,
-    SPELL_PRESENCE          = 17,
     SPELL_HAND              = 18,
     SPELL_WELL_FED          = 19,
     SPELL_FOOD              = 20,

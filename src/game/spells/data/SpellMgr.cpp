@@ -917,12 +917,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         case SPELLFAMILY_POTION:
             return sSpellMgr.GetSpellElixirSpecific(spellInfo->ID);
 
-        case SPELLFAMILY_DEATHKNIGHT:
-            if (spellInfo->GetCategory() == 47)
-            {
-                return SPELL_PRESENCE;
-            }
-            break;
         default:
             break;
     }
@@ -994,7 +988,6 @@ bool IsSingleFromSpellSpecificPerTarget(SpellSpecific spellSpec1, SpellSpecific 
         case SPELL_MAGE_ARMOR:
         case SPELL_ELEMENTAL_SHIELD:
         case SPELL_MAGE_POLYMORPH:
-        case SPELL_PRESENCE:
         case SPELL_WELL_FED:
             return spellSpec1 == spellSpec2;
         case SPELL_BATTLE_ELIXIR:

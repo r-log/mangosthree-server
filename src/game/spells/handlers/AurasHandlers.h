@@ -234,15 +234,6 @@ struct AuraBoostHunterSite
     typedef AuraBoostContext Context;
 };
 
-/// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_DEATHKNIGHT's `switch (GetId())`: no `default:`; every
-/// label continues to the improved presence code and then the boost casts.
-struct AuraBoostDeathKnightSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_BOOST_DEATH_KNIGHT;
-    typedef void Value;
-    typedef AuraBoostContext Context;
-};
-
 /// Registers every `SpellAuras.cpp` handler on `registry` (defined in AurasHandlers.cpp).
 /// Returns the number of rows it registered, a site's `default:` counting as one; a row whose key was taken,
 /// or a second default at a site, does not change the table, so a caller that registers on an empty table

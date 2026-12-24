@@ -2048,141 +2048,6 @@ static SpellHandlerOutcome<void> AuraBoostHunterDefault(AuraBoostContext& ctx)
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 49039: Lichborne
-static SpellHandlerOutcome<void> AuraBoostDeathKnight49039(AuraBoostContext& ctx)
-{
-    ctx.spellId1 = 50397;
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// one body for 3 labels: 48263: Blood Presence, 48265: Unholy Presence, 48266: Frost Presence
-static SpellHandlerOutcome<void> AuraBoostDeathKnightPresence(AuraBoostContext& ctx)
-{
-    // else part one per 3 pair
-    if (ctx.holder->GetId() == 48263 || ctx.holder->GetId() == 48265) // Frost Presence or Unholy Presence
-    {
-        // Improved Blood Presence
-        int32 heal_pct = 0;
-        if (ctx.apply)
-        {
-            UnitAuras::AuraList const& bloodAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-            for (UnitAuras::AuraList::const_iterator itr = bloodAuras.begin(); itr != bloodAuras.end(); ++itr)
-            {
-                // skip same icon
-                if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
-                    (*itr)->GetSpellProto()->SpellIconID == 2636)
-                {
-                    heal_pct = (*itr)->GetModifier()->m_amount;
-                    break;
-                }
-            }
-        }
-
-        if (heal_pct)
-        {
-            ctx.holder->GetTarget()->CastCustomSpell(ctx.holder->GetTarget(), 63611, &heal_pct, NULL, NULL, true, NULL, NULL, ctx.holder->GetCasterGuid());
-        }
-        else
-        {
-            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(63611);
-        }
-    }
-    else
-        ctx.spellId1 = 63611;                   // Improved Blood Presence, trigger for heal
-
-    if (ctx.holder->GetId() == 48263 || ctx.holder->GetId() == 48266) // Frost Presence or Blood Presence
-    {
-        // Improved Unholy Presence
-        int32 power_pct = 0;
-        if (ctx.apply)
-        {
-            UnitAuras::AuraList const& unholyAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-            for (UnitAuras::AuraList::const_iterator itr = unholyAuras.begin(); itr != unholyAuras.end(); ++itr)
-            {
-                // skip same icon
-                if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
-                    (*itr)->GetSpellProto()->SpellIconID == 2633)
-                {
-                    power_pct = (*itr)->GetModifier()->m_amount;
-                    break;
-                }
-            }
-        }
-        if (power_pct || !ctx.apply)
-            ctx.spellId2 = 49772;               // Unholy Presence, speed part, spell1 used for Improvement presence fit to own presence
-    }
-    else
-    {
-        ctx.spellId1 = 49772;                   // Unholy Presence move speed
-    }
-
-    if (ctx.holder->GetId() == 48265 || ctx.holder->GetId() == 48266)   // Unholy Presence or Blood Presence
-    {
-        // Improved Frost Presence
-        int32 stamina_pct = 0;
-        if (ctx.apply)
-        {
-            UnitAuras::AuraList const& frostAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-            for (UnitAuras::AuraList::const_iterator itr = frostAuras.begin(); itr != frostAuras.end(); ++itr)
-            {
-                // skip same icon
-                if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
-                    (*itr)->GetSpellProto()->SpellIconID == 2632)
-                {
-                    stamina_pct = (*itr)->GetModifier()->m_amount;
-                    break;
-                }
-            }
-        }
-
-        if (stamina_pct)
-        {
-            ctx.holder->GetTarget()->CastCustomSpell(ctx.holder->GetTarget(), 61261, &stamina_pct, NULL, NULL, true, NULL, NULL, ctx.holder->GetCasterGuid());
-        }
-        else
-        {
-            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(61261);
-        }
-    }
-    else
-    {
-        ctx.spellId1 = 61261;                   // Frost Presence, stamina
-    }
-
-    if (ctx.holder->GetId() == 48265)                   // Unholy Presence
-    {
-        // Improved Unholy Presence, special case for own presence
-        int32 power_pct = 0;
-        if (ctx.apply)
-        {
-            UnitAuras::AuraList const& unholyAuras = ctx.holder->GetTarget()->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-            for (UnitAuras::AuraList::const_iterator itr = unholyAuras.begin(); itr != unholyAuras.end(); ++itr)
-            {
-                // skip same icon
-                if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DEATHKNIGHT &&
-                    (*itr)->GetSpellProto()->SpellIconID == 2633)
-                {
-                    power_pct = (*itr)->GetModifier()->m_amount;
-                    break;
-                }
-            }
-        }
-
-        if (power_pct)
-        {
-            int32 bp = 5;
-            ctx.holder->GetTarget()->CastCustomSpell(ctx.holder->GetTarget(), 63622, &bp, &bp, &bp, true, NULL, NULL, ctx.holder->GetCasterGuid());
-            ctx.holder->GetTarget()->CastCustomSpell(ctx.holder->GetTarget(), 65095, &bp, NULL, NULL, true, NULL, NULL, ctx.holder->GetCasterGuid());
-        }
-        else
-        {
-            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(63622);
-            ctx.holder->GetTarget()->Auras().RemoveAurasDueToSpell(65095);
-        }
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 template <class Site>
 struct AurasRow
 {
@@ -2386,14 +2251,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 35030, &AuraBoostHunter35030 },
     };
 
-    static AurasRow<AuraBoostDeathKnightSite> const boostDeathKnight[] =
-    {
-        { 49039, &AuraBoostDeathKnight49039 },
-        { 48263, &AuraBoostDeathKnightPresence },
-        { 48265, &AuraBoostDeathKnightPresence },
-        { 48266, &AuraBoostDeathKnightPresence },
-    };
-
     uint32 rows = RegisterAurasRows(registry, triggerSpellGeneric);
     rows += RegisterAurasRows(registry, triggerSpellHunter);
     rows += RegisterAurasRows(registry, triggerSpellDruid);
@@ -2406,7 +2263,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
     rows += RegisterAurasRows(registry, boostHunter);
-    rows += RegisterAurasRows(registry, boostDeathKnight);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
     registry.RegisterDefault<AuraTriggerSpellHunterSite>(&AuraTriggerSpellHunterDefault);
     registry.RegisterDefault<AuraTriggerSpellDruidSite>(&AuraTriggerSpellDruidDefault);

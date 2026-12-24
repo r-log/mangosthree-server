@@ -1926,8 +1926,6 @@ namespace
                 registry.Find<AuraDummyApplyGenericSite>(spellId) != NULL) ||
                (skips(AuraBoostGenericSite::Key) && registry.Find<AuraBoostGenericSite>(spellId) != NULL) ||
                (skips(AuraBoostHunterSite::Key) && registry.Find<AuraBoostHunterSite>(spellId) != NULL) ||
-               (skips(AuraBoostDeathKnightSite::Key) &&
-                registry.Find<AuraBoostDeathKnightSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptGenericSite::Key) &&
                 registry.Find<SpellEffectScriptGenericSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptHunterSite::Key) &&
@@ -4623,8 +4621,8 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     // generic, hunter and death knight boost switches 6, 6 and 4; the custom, mana-leech and death knight
     // boost switches have no default. The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(149));
-    CHECK_EQ(registry.Count(), std::size_t(139));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(145));
+    CHECK_EQ(registry.Count(), std::size_t(135));
     CHECK_EQ(registry.CountDefaults(), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellHunterSite::Key), std::size_t(3));
@@ -4638,11 +4636,10 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickHunterSite::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraBoostGenericSite::Key), std::size_t(6));
     CHECK_EQ(registry.CountAt(AuraBoostHunterSite::Key), std::size_t(6));
-    CHECK_EQ(registry.CountAt(AuraBoostDeathKnightSite::Key), std::size_t(4));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(149));
-    CHECK_EQ(registry.Count(), std::size_t(139));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(145));
+    CHECK_EQ(registry.Count(), std::size_t(135));
     CHECK_EQ(registry.CountDefaults(), std::size_t(10));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -5162,10 +5159,9 @@ TEST(AurasHandlers_ThePeriodicDummyTickBodiesReturnWhenThereIsNothingToDo)
 
 namespace
 {
-    // The labels of the three boost sites, each in its switch's order.
+    // The labels of the two boost sites, each in its switch's order.
     uint32 const BOOST_GENERIC_IDS[] = { 29865, 55053, 57350, 58914, 62692, 71905 };
     uint32 const BOOST_HUNTER_IDS[] = { 34074, 19574, 34471, 34027, 35029, 35030 };
-    uint32 const BOOST_DEATH_KNIGHT_IDS[] = { 49039, 48263, 48265, 48266 };
 
     // HandleSpellSpecificBoosts' parameter and locals as the function starts them.
     struct BoostLocals
@@ -5196,16 +5192,12 @@ TEST(AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The generic, hunter and death knight switches: 6, 6 and 4 labels in 6, 5 and 2 bodies.
+    // The generic and hunter switches: 6 and 6 labels in 6 and 5 bodies.
     CheckSiteLabels<AuraBoostGenericSite>(registry, BOOST_GENERIC_IDS, 6);
     CheckSiteLabels<AuraBoostHunterSite>(registry, BOOST_HUNTER_IDS, 5);
-    CheckSiteLabels<AuraBoostDeathKnightSite>(registry, BOOST_DEATH_KNIGHT_IDS, 2);
 
-    // The shared bodies: Bestial Wrath with The Beast Within, and the three presences; Lichborne has its own.
+    // The shared body: Bestial Wrath with The Beast Within.
     CHECK(registry.Find<AuraBoostHunterSite>(34471) == registry.Find<AuraBoostHunterSite>(19574));
-    CHECK(registry.Find<AuraBoostDeathKnightSite>(48265) == registry.Find<AuraBoostDeathKnightSite>(48263));
-    CHECK(registry.Find<AuraBoostDeathKnightSite>(48266) == registry.Find<AuraBoostDeathKnightSite>(48263));
-    CHECK(registry.Find<AuraBoostDeathKnightSite>(49039) != registry.Find<AuraBoostDeathKnightSite>(48263));
 
     // Vigilance's rows are class script rows: 50720 is a key at neither of the two legacy sites it had.
     CHECK(registry.Find<AuraBoostGenericSite>(50720) == NULL);
@@ -5213,13 +5205,11 @@ TEST(AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults)
     CHECK(SpellHandlerRegistry::Game().Find<AuraBoostGenericSite>(50720) == NULL);
 
     // The generic switch's `default: return;` answers Return for an id it never held and leaves
-    // the locals as they were; the death knight switch has none, so there a miss is a miss. The hunter default reads
-    // the holder's spell entry, so it is checked as a body none of its site's labels holds.
+    // the locals as they were. The hunter default reads the holder's spell entry, so it is checked as a body none of its
+    // site's labels holds.
     BoostLocals locals;
     AuraBoostContext ctx = locals.Context(NULL);
     CHECK(registry.Dispatch<AuraBoostGenericSite>(12345, ctx).IsReturn());
-    CHECK(registry.Dispatch<AuraBoostDeathKnightSite>(12345, ctx).IsMiss());
-    CHECK(registry.FindDefault<AuraBoostDeathKnightSite>() == NULL);
     CHECK(locals.Untouched());
     for (uint32 spellId : BOOST_GENERIC_IDS)
     {
@@ -5247,12 +5237,6 @@ TEST(AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults)
         CHECK_EQ(wrath.spellId3, uint32(24397));
         CHECK_EQ(wrath.spellId4, uint32(26592));
     }
-
-    BoostLocals lichborne;
-    AuraBoostContext lichborneCtx = lichborne.Context(NULL);
-    CHECK(registry.Dispatch<AuraBoostDeathKnightSite>(49039, lichborneCtx).IsContinue());
-    CHECK_EQ(lichborne.spellId1, uint32(50397));
-    CHECK_EQ(lichborne.spellId2, uint32(0));
 }
 
 TEST(AurasHandlers_TheBoostContextAliasesItsLocals)
