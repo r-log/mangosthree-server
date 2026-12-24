@@ -44,8 +44,8 @@ namespace Harness
 
         /**
          * S2227 `deathknight-empower-rune-weapon`: all six runes spent, slot 5 as a death rune, no runic power;
-         * Empower Rune Weapon 47568, which casts 89831 for the unholy and death runes. The runes and the runic power
-         * in tenths right after the cast.
+         * Empower Rune Weapon 47568, which casts 89831 for the unholy and death runes. The runic power in
+         * tenths right after the cast, and the runes at the step's read (its effects run at the next update).
          */
         class DeathKnightEmpowerRuneWeapon : public DeathKnightProofScenario
         {
@@ -56,7 +56,7 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override { return { kEmpowerRuneWeapon }; }
 
-            std::vector<Step> Steps() const override { return { Wait(kEveryMs) }; }
+            std::vector<Step> Steps() const override { return { WaitRead(kEveryMs, kReadMs) }; }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -70,8 +70,13 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
-                if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p)
+                if (k >= kSteps || !Mark(st, k, atRead) || !p)
                 {
+                    return;
+                }
+                if (atRead)
+                {
+                    m_runes = RuneText(ReadRunes(*p));
                     return;
                 }
 
@@ -82,7 +87,6 @@ namespace Harness
                 size_t const from = m_rec.Packets().size();
                 p->CastSpell(p, kEmpowerRuneWeapon, false);
                 m_went = CastsSince(m_rec, from, *p, kEmpowerRuneWeapon) == 1;
-                m_runes = RuneText(ReadRunes(*p));
                 m_power = RunicPower(*p);
             }
 
@@ -105,6 +109,7 @@ namespace Harness
         private:
             static constexpr size_t kSteps = 1;
             static constexpr uint32 kEveryMs = 1500;
+            static constexpr uint32 kReadMs = 500;
 
             std::string m_runes;
             uint32 m_power = 0;
