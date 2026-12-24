@@ -25,16 +25,17 @@
 
 #include "PetAssist.h"
 #include "CreatureAI.h"
-#include "entities/creature/Pet.h"
 #include "entities/unit/Unit.h"
 
 void Pets::NotifyOwnerAttacked(Unit& owner, Unit& victim)
 {
-    Pet* pet = owner.GetPet();
-    if (pet && pet->AI())
+    owner.CallForAllControlledUnits([&victim](Unit* unit)
     {
-        pet->AI()->OwnerAttacked(&victim);
-    }
+        if (unit->AI())
+        {
+            unit->AI()->OwnerAttacked(&victim);
+        }
+    }, CONTROLLED_PET | CONTROLLED_GUARDIANS);
 }
 
 bool Pets::AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs)

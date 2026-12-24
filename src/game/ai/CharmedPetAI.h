@@ -40,10 +40,11 @@ class Creature;
  * its own AI, selected in FactorySelector::selectAI. It never fights on a Passive stance, fights back at what attacks
  * it on any other, takes the first unit attacking its controller on Defensive, the controller's own target on
  * Aggressive, and attacks the hostile units it sees only on Aggressive; with no victim it follows its controller
- * unless the Stay command holds it. The Assist stance is read as Defensive: the owner's attack notice reaches a pet
- * only (Pets::NotifyOwnerAttacked). It runs no autocast list and casts no spell of its own. Its idle logic repeats
- * PetAI's (the follow, the attack for the controller) without the stay position PetAI keeps; the two are to be merged
- * when PetAI no longer needs a Pet. Autocast and a real Assist stance for an enslaved demon are not done here.
+ * unless the Stay command holds it. The Assist stance is read as Defensive: the owner's attack notice reaches his
+ * pet and his guardians, never what he charms (Pets::NotifyOwnerAttacked). It runs no autocast list and casts no
+ * spell of its own. Its idle logic repeats PetAI's (the follow, the attack for the controller) without the stay
+ * position PetAI keeps; the two are to be merged when PetAI no longer needs a Pet. Autocast and a real Assist stance
+ * for an enslaved demon are not done here.
  *
  * The selector chooses a scripted AI of the creature before this one (a charmed creature with a script keeps it, as
  * FactorySelector::selectAI has always done): an enslaved demon that has a script keeps its scripted AI, which does

@@ -32,8 +32,9 @@
 
 /**
  * @file ScenariosPaladinAncientGuardian.cpp
- * @brief The scenario of the Retribution Guardian of Ancient Kings' place and stance (2080): the guardian stands in
- * front of the paladin, whatever he attacks or has selected (or nothing at all), and takes the Assist stance.
+ * @brief The scenarios of the Retribution Guardian of Ancient Kings' place, stance and target: the guardian stands in
+ * front of the paladin, whatever he attacks or has selected (or nothing at all), and takes the Assist stance (2080),
+ * and it follows him to a new target after 3 s (2093).
  */
 
 namespace Harness
@@ -42,9 +43,10 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what scenario 2080 casts, teaches or puts on him beyond the base prints (the seals, the
-        /// auras and what they trigger): Guardian of Ancient Kings (86150) and the Retribution form it casts (86698)
-        /// with the spell the form triggers (86760: the client data has no spell of that id, so its entry is `absent`),
+        /// The fingerprints of what scenarios 2080 and 2093 cast, teach or put on him beyond the base prints (the
+        /// seals, the auras and what they trigger): Guardian of Ancient Kings (86150) and the Retribution form it casts
+        /// (86698) with the spell the form triggers (86760: the client data has no spell of that id, so its entry is
+        /// `absent`),
         /// the two auras of Ancient Crusader (86701 on him, 86703 on the guardian) and Ancient Power (86700), which
         /// the form's guardian and Ancient Crusader's procs put on him; and what the Retribution tree teaches with
         /// its first talent: Templar's Verdict (85256), Sheath of Light (53503), Two-Handed Weapon Specialization
@@ -280,10 +282,180 @@ namespace Harness
             static constexpr char const* kLabels[3] = { "none", "selected", "attacking" };
             static constexpr char const* kStepNames[3] = { "no target", "the Camel selected", "attacking the Camel" };
         };
+
+        /**
+         * S2093 `paladin-ancient-guardian-switch`: the paladin of scenario 2080 with a second Camel at the first one's
+         * side. The guardian of the Retribution form takes the Assist stance, whose rule patch 4.2.0 gives: it attacks
+         * what its master attacks and switches to a new target after he has attacked it for a few seconds (3 s here,
+         * Pets::PET_ASSIST_SWITCH_MS). Four steps, the guardian's victim read at each:
+         *  - step 0: he attacks the first Camel and casts Guardian of Ancient Kings as the cast handler makes it; the
+         *    guardian the form summoned is read in the same act (its victim the first Camel: the attack it starts
+         *    with);
+         *  - step 1, 1.5 s later: one white swing of his at the second Camel, forced to a plain hit, and nothing more
+         *    of his strikes; read after the swing: the first Camel still;
+         *  - step 2, 2 s after the swing: the first Camel still, since the switch is not due;
+         *  - step 3, 4.5 s after the swing: the second Camel; the guardian is ended after the read.
+         *
+         * `ancientGuardianSwitch`: `start=<victim>,swing=<victim>,early=<victim>,late=<victim>`, each `first`,
+         * `second`, `other`, `idle` (no victim) or `none` (no guardian). OK at
+         * `start=first,swing=first,early=first,late=second`. When the owner's attack reaches his main pet alone the
+         * guardian never leaves its first target: `start=first,swing=first,early=first,late=first` (BUG). INVALID when
+         * the cast was refused, the form did not land, a Camel was not spawned or a step did not run.
+         */
+        class PaladinAncientGuardianSwitch : public PaladinSealScenario
+        {
+        public:
+            PaladinAncientGuardianSwitch()
+                : PaladinSealScenario("paladin-ancient-guardian-switch", 2093, "ancientGuardianSwitch") {}
+
+        protected:
+            /// Guardian of Ancient Kings: his stage teaches it.
+            std::vector<uint32> KitSpells() const override { return { kGuardian }; }
+
+            /// Improved Judgement rank 1: the first talent of the tree names Retribution his primary tree.
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return PaladinTalents({ 87174 }); }
+
+            /// The second Camel, at the first one's side.
+            std::vector<std::pair<float, float> > ExtraTargets() const override { return { { 0.0f, kCamelSide } }; }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                for (uint32 stepMs : kStepMs)
+                {
+                    steps.push_back(Wait(stepMs));
+                }
+                return steps;
+            }
+
+            std::vector<SpellPrint> Prints() const override { return AncientGuardianPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (atRead)
+                {
+                    DropForced();
+                    return;
+                }
+                if (!p || !camel || st.targets.size() < kCamels)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                std::vector<Creature*> camels;
+                for (ObjectGuid const& guid : st.targets)
+                {
+                    camels.push_back(Get(guid));
+                }
+                for (Creature* each : camels)
+                {
+                    if (!each)
+                    {
+                        return;
+                    }
+                }
+                Creature& second = *camels[1];
+                if (k == kStartStep)
+                {
+                    for (Creature* each : camels)
+                    {
+                        each->SetMaxHealth(kCamelHealth);
+                    }
+                    reads["pack"] = int64(CamelPack(*p, camels, kCamels, kReachYards));
+                    EndGuardiansOf(*p, kCreature);
+                    SelectCamel(*p, *camel);
+                    reads["attacking"] = p->Combat().Attack(camel, true) ? 1 : 0;
+                    ReadyAgain(*p, kGuardian);
+                    SetMana(*p, p->GetMaxPower(POWER_MANA));
+                    CastAsHandler(p, kGuardian, p, uint8(k + 1));
+                    reads["form"] = Holds(p, kForm);
+                }
+                else if (k == kSwingStep)
+                {
+                    p->Combat().AttackStop();
+                    SelectCamel(*p, second);
+                    WhiteHit(*p, second);
+                }
+                GuardianRead const guardian = GuardianOf(*p, kCreature);
+                reads["victim"] = VictimCode(guardian, *camel, second);
+                m_rec.Note("step " + U(k) + ": the guardian's victim: " + kVictims[reads["victim"]] + ", its stance " +
+                           GuardianStance(guardian));
+                if (k == kLateStep)
+                {
+                    EndGuardiansOf(*p, kCreature);
+                    p->Auras().RemoveAurasDueToSpell(kForm);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " +
+                           U(uint32(kSteps)) + ")";
+                }
+                if (CastFailedResult(kStartStep, kGuardian) != -1 || Kept(st, kStartStep, "form") != 1 ||
+                    Kept(st, kStartStep, "attacking") != 1 || Kept(st, kStartStep, "pack") != int64(kCamels))
+                {
+                    return "INVALID(Guardian of Ancient Kings was refused (" +
+                           std::string(RefusalName(CastFailedResult(kStartStep, kGuardian))) +
+                           "), its form did not land, he did not attack or a Camel stood out of reach)";
+                }
+                std::string value;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    int64 const victim = Kept(st, k, "victim");
+                    if (victim < 0 || victim >= int64(sizeof(kVictims) / sizeof(kVictims[0])))
+                    {
+                        return "INVALID(step " + U(k) + " did not read the guardian's victim)";
+                    }
+                    value += std::string(k ? "," : "") + kLabels[k] + "=" + kVictims[victim];
+                }
+                bool const ok = value == "start=first,swing=first,early=first,late=second";
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "the Retribution form's guardian attacks what the paladin attacks when it is summoned, keeps it "
+                       "for 3 s after he strikes another target and then follows him to that one)";
+            }
+
+        private:
+            /// The guardian's victim as a number (ReadOwn keeps numbers): the index of its word in kVictims.
+            static int64 VictimCode(GuardianRead const& read, Creature const& first, Creature const& second)
+            {
+                if (!read.guardian)
+                {
+                    return 0;
+                }
+                Unit const* victim = read.guardian->getVictim();
+                return !victim ? 1 : victim == &first ? 2 : victim == &second ? 3 : 4;
+            }
+
+            static constexpr uint32 kGuardian = 86150;
+            static constexpr uint32 kForm = 86698;
+            /// The creature the form summons (86698's first effect).
+            static constexpr uint32 kCreature = 46506;
+            static constexpr size_t kCamels = 2;
+            static constexpr float kCamelSide = 2.5f;
+            static constexpr float kReachYards = 8.0f;
+            static constexpr uint32 kCamelHealth = 3000000;
+            static constexpr uint32 kStartStep = 0;
+            static constexpr uint32 kSwingStep = 1;
+            static constexpr uint32 kLateStep = 3;
+            static constexpr size_t kSteps = 4;
+            static constexpr uint32 kStepMs[kSteps] = { 1500, 2000, 2500, 1000 };
+            static constexpr char const* kLabels[kSteps] = { "start", "swing", "early", "late" };
+            static constexpr char const* kVictims[5] = { "none", "idle", "first", "second", "other" };
+        };
     }
 
     void RegisterPaladinAncientGuardianScenarios(Runner& r)
     {
         r.Register(new PaladinAncientGuardian());
+        r.Register(new PaladinAncientGuardianSwitch());
     }
 }

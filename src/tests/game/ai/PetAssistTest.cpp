@@ -25,7 +25,7 @@
 
 /// Tests of what a pet's stances and its new spells start from: the Assist switch's time (Pets::AssistSwitchDue,
 /// Pets::PET_ASSIST_SWITCH_MS), the unit a Defensive or Assist pet attacks for its owner (Pets::OwnerAttacker) and the
-/// owner's notice with no pet (Pets::NotifyOwnerAttacked), the autocast state a pet's new spell starts in
+/// owner's notice with no pet and no guardian (Pets::NotifyOwnerAttacked), the autocast state a pet's new spell starts in
 /// (Spells::AutocastsByDefault, Spells::PetSpellAutocastDefault) on Spell.dbc rows shaped as the client's Waterbolt
 /// (31707) and Freeze (33395) and three others under test-only ids, put into the effect and cooldown stores, which of
 /// the owner's harmful spells count as the owner's attack for an Assist pet (Spells::BreaksOnDamage,
@@ -295,7 +295,7 @@ TEST(PetAssist_TheSwitchIsDueAtThreeSeconds)
     CHECK(Pets::AssistSwitchDue(3001, Pets::PET_ASSIST_SWITCH_MS));
 }
 
-TEST(PetAssist_AnOwnerNobodyAttacksGivesNoUnitAndAnOwnerWithNoPetTellsNobody)
+TEST(PetAssist_AnOwnerNobodyAttacksGivesNoUnitAndAnOwnerWithNoPetOrGuardianTellsNobody)
 {
     BareCreature owner;
     BareCreature victim;
