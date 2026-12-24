@@ -59,6 +59,16 @@ namespace Spells
      * @return The spell ids of the holders to remove, each once, in the order of their first aura.
      */
     std::vector<uint32> UsedUpOverrides(std::vector<OverrideAuraView> const& auras, uint32 castSpellId);
+
+    /**
+     * @brief Whether the spell cast in place of the client's costs no power.
+     *
+     * Dark Simulacrum's copy buff (77616) lets the death knight cast a spell of another class: he has no mana to pay
+     * for it, so that cast is free. Every other override's spell keeps its cost.
+     *
+     * @param overrideSpellId The spell of the override aura's holder.
+     */
+    bool OverrideCastsFree(uint32 overrideSpellId);
 }
 
 #endif

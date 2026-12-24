@@ -28,6 +28,12 @@
 
 #include <algorithm>
 
+bool Spells::OverrideCastsFree(uint32 overrideSpellId)
+{
+    uint32 const darkSimulacrumCopy = 77616;
+    return overrideSpellId == darkSimulacrumCopy;
+}
+
 std::vector<uint32> Spells::UsedUpOverrides(std::vector<OverrideAuraView> const& auras, uint32 castSpellId)
 {
     std::vector<uint32> usedUp;

@@ -50,6 +50,8 @@ namespace Harness
 { 77616, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 333 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags2", 256 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 116: 72 fields, fnv e7ba11a7
 { 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 15039: 49 fields, fnv 37f02fae
+{ 15039, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 23 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 6 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAmplitude", 1065353216 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 3000 }, { "eff1.EffectBasePoints", 4 }, { "eff1.EffectBonusCoefficient", 1036831949 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 11958: 26 fields, fnv 1b2f1172
 { 11958, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
@@ -64,10 +66,15 @@ namespace Harness
          *     ward is still held;
          *  2. the mage casts Frostbolt (116) at the Camel: the amount of the copy buff 77616 on the knight;
          *  3. the knight casts Dark Simulacrum at the Camel as his client sends it (CMSG_CAST_SPELL): the spell that
-         *     went out and whether 77616 is left.
+         *     went out and whether 77616 is left;
+         *  4. Dark Simulacrum on the mage again, and he casts Flame Shock (15039, a flat cost of 110 mana): the copy
+         *     buff's amount;
+         *  5. the knight casts Dark Simulacrum again as his client sends it: the spell that went out. He has no mana,
+         *     so it goes out only when the copy costs him nothing.
          *
-         * `free=<held|gone>,copy=<77616's amount, -1 for none>,cast=<spell>,left=<yes|no>`. OK at
-         * `free=held,copy=116,cast=116,left=no`; on master `free=held,copy=-1,cast=77606,left=no`.
+         * `free=<held|gone>,copy=<77616's amount, -1 for none>,cast=<spell>,left=<yes|no>,flat=<amount>/<spell>`. OK at
+         * `free=held,copy=116,cast=116,left=no,flat=15039/15039`; on master
+         * `free=held,copy=-1,cast=77606,left=no,flat=-1/77606`.
          */
         class DeathKnightDarkSimulacrum : public DeathKnightProofScenario
         {
@@ -80,7 +87,8 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kMarkMs), WaitRead(kCastMs, kReadMs), WaitRead(kCastMs, kReadMs) };
+                return { Wait(kMarkMs), WaitRead(kCastMs, kReadMs), WaitRead(kCastMs, kReadMs), Wait(kMarkMs),
+                         WaitRead(kCastMs, kReadMs) };
             }
 
             std::vector<SpellPrint> Prints() const override { return DarkSimulacrumPrints(); }
@@ -139,20 +147,44 @@ namespace Harness
                     DropForced();
                     m_rec.Note("the copy buff's amount after the mage's Frostbolt: " + std::to_string(reads["copy"]));
                 }
-                else if (k == kCopyCast && !atRead)
+                else if (k == kFlatMark && !atRead)
+                {
+                    if (!mage)
+                    {
+                        return;
+                    }
+                    p->CastSpell(mage, kWard, true);
+                    reads["marked"] = mage->Auras().GetSpellAuraHolder(kWard, p->GetObjectGuid()) ? 1 : 0;
+                    DropForced();
+                    Force(*mage, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                    mage->SetPower(POWER_MANA, mage->GetMaxPower(POWER_MANA));
+                    mage->SetInFront(camel);
+                    mage->CastSpell(camel, kFlameShock, false);
+                    reads["shockCast"] =
+                        mage->Casting().GetSpellCooldownMgr().HasSpellCooldown(kFlameShock, time(NULL)) ? 1 : 0;
+                }
+                else if (k == kFlatMark)
+                {
+                    reads["copy"] = AmountOf(*p, kCopy, EFFECT_INDEX_0);
+                    DropForced();
+                    m_rec.Note("the copy buff's amount after the mage's Flame Shock: " + std::to_string(reads["copy"]));
+                }
+                else if ((k == kCopyCast || k == kFlatCast) && !atRead)
                 {
                     DropForced();
                     Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                     ReadyAgain(*p, kWard);
+                    ReadyAgain(*p, kFlameShock);
                     SetRunicPower(*p, 1000);
                     p->SetInFront(camel);
                     m_from = m_rec.Packets().size();
                     CastAsClient(p, kWard, camel, uint8(k + 1));
                     p->Combat().AttackStop();
                 }
-                else if (k == kCopyCast)
+                else if (k == kCopyCast || k == kFlatCast)
                 {
-                    reads["cast"] = CastsSince(m_rec, m_from, *p, kFrostbolt) ? int64(kFrostbolt)
+                    uint32 const copied = k == kCopyCast ? kFrostbolt : kFlameShock;
+                    reads["cast"] = CastsSince(m_rec, m_from, *p, copied) ? int64(copied)
                         : (CastsSince(m_rec, m_from, *p, kWard) ? int64(kWard) : 0);
                     reads["left"] = Holds(p, kCopy);
                     DropForced();
@@ -168,18 +200,21 @@ namespace Harness
                     return "BUG(the steps did not all run)";
                 }
                 if (Kept(st, kMark, "marked") != 1 || Kept(st, kMark, "freeCast") != 1 ||
-                    Kept(st, kBolt, "casting") != 1)
+                    Kept(st, kBolt, "casting") != 1 || Kept(st, kFlatMark, "marked") != 1 ||
+                    Kept(st, kFlatMark, "shockCast") != 1)
                 {
                     return "INVALID(the ward was not put on the mage, or one of his casts did not start)";
                 }
                 std::string const value =
                     std::string("free=") + (Kept(st, kMark, "held") == 1 ? "held" : "gone") + ",copy=" +
                     std::to_string(Kept(st, kBolt, "copy")) + ",cast=" + std::to_string(Kept(st, kCopyCast, "cast")) +
-                    ",left=" + Word(Kept(st, kCopyCast, "left") == 1);
-                bool const ok = value == "free=held,copy=116,cast=116,left=no";
+                    ",left=" + Word(Kept(st, kCopyCast, "left") == 1) + ",flat=" +
+                    std::to_string(Kept(st, kFlatMark, "copy")) + "/" + std::to_string(Kept(st, kFlatCast, "cast"));
+                bool const ok = value == "free=held,copy=116,cast=116,left=no,flat=15039/15039";
                 std::string const detail = "a spell without a mana cost keeps the ward, the mage's Frostbolt "
                                            "is copied, "
-                                           "the knight's cast of the ward is that Frostbolt and uses the copy up";
+                                           "the knight's cast of the ward is that Frostbolt and uses the copy up, and a copied"
+                                           " flat mana cost is free to him";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -188,6 +223,7 @@ namespace Harness
             static constexpr uint32 kCopy = 77616;
             static constexpr uint32 kColdSnap = 11958;
             static constexpr uint32 kFrostbolt = 116;
+            static constexpr uint32 kFlameShock = 15039;
             static constexpr uint32 kMarkMs = 600;
             static constexpr uint32 kCastMs = 3500;
             static constexpr uint32 kReadMs = 3000;
@@ -195,9 +231,11 @@ namespace Harness
             static constexpr uint32 kMark = 0;
             static constexpr uint32 kBolt = 1;
             static constexpr uint32 kCopyCast = 2;
-            static constexpr size_t kSteps = kCopyCast + 1;
+            static constexpr uint32 kFlatMark = 3;
+            static constexpr uint32 kFlatCast = 4;
+            static constexpr size_t kSteps = kFlatCast + 1;
 
-            /// A mage of level 85 a few yards to the knight's side, hostile to him, who knows Frostbolt and Cold Snap;
+            /// A mage of level 85 a few yards to the knight's side, hostile to him, who knows the spells he casts;
             /// NULL when the spawn failed.
             Player* SpawnMage()
             {
@@ -210,6 +248,7 @@ namespace Harness
                     mage->InitStatsForLevel(true);
                     mage->learnSpell(kFrostbolt, false);
                     mage->learnSpell(kColdSnap, false);
+                    mage->learnSpell(kFlameShock, false);
                     mage->setFaction(kHostileCasterFaction);
                     m_mage = mage->GetObjectGuid();
                 }

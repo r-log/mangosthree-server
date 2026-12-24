@@ -480,6 +480,7 @@ class Spell
         Item* m_CastItem;
         uint8 m_cast_count;
         uint32 m_glyphIndex;
+        bool m_costsNothing = false;                        // a client cast that takes no power (OverrideCastsFree)
         SpellCastTargets m_targets;
 
         int32 GetCastTime() const { return m_casttime; }

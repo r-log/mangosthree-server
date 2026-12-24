@@ -34,6 +34,7 @@
 #include "entities/creature/Pet.h"
 #include "entities/gameobject/GameObject.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/ActionBarOverride.h"
 #include "Log/Log.h"
 #include "Opcodes.h"
 #include "spells/pipeline/Spell.h"
@@ -549,6 +550,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
         swaps.insert(swaps.end(), swaps2.begin(), swaps2.end());
     }
 
+    bool costsNothing = false;
     for (UnitAuras::AuraList::const_iterator itr = swaps.begin(); itr != swaps.end(); ++itr)
     {
         if ((*itr)->isAffectedOnSpell(spellInfo))
@@ -557,6 +559,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
             {
                 spellInfo = newInfo;
                 spellId = newInfo->ID;
+                costsNothing = Spells::OverrideCastsFree((*itr)->GetId());
             }
             break;
         }
@@ -582,6 +585,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
     Spell* spell = new Spell(mover, spellInfo, triggeredByAura ? true : false, mover->GetObjectGuid(), triggeredByAura ? triggeredByAura->GetSpellProto() : NULL);
     spell->m_cast_count = cast_count;                       // set count of casts
     spell->m_glyphIndex = glyphIndex;
+    spell->m_costsNothing = costsNothing;
     spell->SpellStart(&targets, triggeredByAura);
 }
 

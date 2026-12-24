@@ -30,6 +30,7 @@
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/blood/DarkSimulacrum.h"
+#include "spells/ActionBarOverride.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
@@ -66,4 +67,10 @@ TEST(DeathKnightDarkSimulacrum_OnlyASpellThatSpendsManaIsCopied)
     CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, false, true));
     CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, true));
     CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, false));
+}
+
+TEST(DeathKnightDarkSimulacrum_OnlyTheCopysCastIsFree)
+{
+    CHECK(Spells::OverrideCastsFree(DeathKnight::DARK_SIMULACRUM_COPY));
+    CHECK(!Spells::OverrideCastsFree(DeathKnight::DARK_SIMULACRUM));
 }
