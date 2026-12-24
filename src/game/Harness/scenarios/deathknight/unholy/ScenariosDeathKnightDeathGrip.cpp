@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
+#include "entities/motion/MotionMaster.h"
 #include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
@@ -33,8 +34,8 @@
 
 /**
  * @file ScenariosDeathKnightDeathGrip.cpp
- * @brief The scenario of Glyph of Resilient Grip (2269): Death Grip's cooldown after a grip on a creature immune to the
- * pull, with a guard on the pull itself.
+ * @brief The scenario of a Death Grip on a creature immune to the pull (2269): the taunt it still lands and the
+ * cooldown Glyph of Resilient Grip gives back, with a guard on the pull itself.
  */
 
 namespace Harness
@@ -54,6 +55,8 @@ namespace Harness
 { 49575, { { "eff0.present", 1 }, { "eff0.Effect", 42 }, { "eff0.EffectAmplitude", 1115422720 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_1", 150 }, { "eff0.ImplicitTarget_0", 87 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 59309: 26 fields, fnv 56503746
 { 59309, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 6 }, { "eff0.EffectSpellClassMask.Flags", 281474976710656 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 51399: 49 fields, fnv 50a41593
+{ 51399, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 11 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 114 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             });
             return prints;
         }
@@ -61,13 +64,13 @@ namespace Harness
         /**
          * S2269 `deathknight-resilient-grip`: a level 85 human death knight with no talents and a Camel fifteen yards
          * ahead. Three Death Grips (49576), every hit roll forced:
-         *  - (a) at the Camel made immune to grips (mechanic 6), without the glyph: the cooldown stays (a guard);
+         *  - (a) at the Camel made immune to grips (mechanic 6), without the glyph: the cooldown stays;
          *  - (b) the same with Glyph of Resilient Grip (59309);
          *  - (c) the immunity taken off, the glyph kept.
          *
-         * `immune`: the cooldown after (b), `taunt`: whether the immune Camel is taunted (49560) after (b), `plain`:
-         * the cooldown after (c), `pulled`: whether the Camel made the jump (49575) of (c). The immune grip fails as a
-         * whole, so it taunts nothing. OK at `immune=ready,taunt=no,plain=cd,pulled=yes`; at the base (BUG)
+         * `immune`: the cooldown after (b), `taunt`: whether the immune Camel is taunted after both (a) and (b) (the
+         * knight's 51399 on it), `plain`: the cooldown after (c), `pulled`: whether the Camel is in a jump right after
+         * the grip of (c) (49575). OK at `immune=ready,taunt=yes,plain=cd,pulled=yes`; at the base (BUG)
          * `immune=cd,taunt=no,plain=cd,pulled=yes`.
          */
         class DeathKnightResilientGrip : public DeathKnightProofScenario
@@ -97,38 +100,30 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    if (k == 2)
-                    {
-                        reads["pulled"] = CastsSince(m_rec, m_from, *camel, kJump) > 0 ? 1 : 0;
-                    }
                     return;
                 }
-                if (k < 2)
-                {
-                    camel->Auras().ApplySpellImmune(0, IMMUNITY_MECHANIC, MECHANIC_GRIP, true);
-                }
-                else
-                {
-                    camel->Auras().ApplySpellImmune(0, IMMUNITY_MECHANIC, MECHANIC_GRIP, false);
-                }
+                camel->Auras().ApplySpellImmune(0, IMMUNITY_MECHANIC, MECHANIC_GRIP, k < 2);
                 if (k == 1)
                 {
                     PutAura(p, kGlyph, p);
                 }
                 reads["glyph"] = Holds(p, kGlyph);
+                camel->Auras().RemoveAurasDueToSpell(kTaunt);
                 ReadyCast(*p, kDeathGrip);
                 DropForced();
                 for (uint32 n = 0; n < 2; ++n)
                 {
                     Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 }
-                m_from = m_rec.Packets().size();
+                size_t const from = m_rec.Packets().size();
                 p->CastSpell(camel, kDeathGrip, false);
-                reads["went"] = CastsSince(m_rec, m_from, *p, kDeathGrip);
+                reads["went"] = CastsSince(m_rec, from, *p, kDeathGrip);
                 reads["cd"] = p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kDeathGrip, time(NULL)) ? 1 : 0;
-                reads["taunt"] = Holds(camel, kPull);
+                reads["taunt"] = camel->Auras().GetSpellAuraHolder(kTaunt, p->GetObjectGuid()) ? 1 : 0;
+                // the jump is read as it starts: a taunted Camel walks up to him afterwards, pulled or not
+                reads["pulled"] = camel->GetMotionMaster()->ActiveKind() == Motion::Kind::Effect ? 1 : 0;
                 m_rec.Note("Death Grip " + U(k) + ": cooldown " + (reads["cd"] ? "held" : "none") + ", taunt " +
-                           Word(reads["taunt"] == 1));
+                           Word(reads["taunt"] == 1) + ", jumping " + Word(reads["pulled"] == 1));
             }
 
             std::string Own(St const& st) const override
@@ -150,23 +145,20 @@ namespace Harness
                     return "INVALID(an immune grip without the glyph holds no cooldown)";
                 }
                 std::string const value = std::string("immune=") + (Kept(st, 1, "cd") ? "cd" : "ready") +
-                                          ",taunt=" + Word(Kept(st, 1, "taunt") == 1) +
+                                          ",taunt=" + Word(Kept(st, 0, "taunt") == 1 && Kept(st, 1, "taunt") == 1) +
                                           ",plain=" + (Kept(st, 2, "cd") ? "cd" : "ready") +
                                           ",pulled=" + Word(Kept(st, 2, "pulled") == 1);
-                bool const ok = value == "immune=ready,taunt=no,plain=cd,pulled=yes";
+                bool const ok = value == "immune=ready,taunt=yes,plain=cd,pulled=yes";
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "the glyph gives back a grip that fails on an immune target, and no other)";
+                       "a creature immune to the pull is taunted, and the glyph gives back that grip and no other)";
             }
 
         private:
             static constexpr uint32 kDeathGrip = 49576;
-            static constexpr uint32 kPull = 49560;
-            static constexpr uint32 kJump = 49575;
+            static constexpr uint32 kTaunt = 51399;
             static constexpr uint32 kGlyph = 59309;
             static constexpr uint32 kActMs = 3000;
             static constexpr size_t kSteps = 3;
-
-            size_t m_from = 0;
         };
     }
 

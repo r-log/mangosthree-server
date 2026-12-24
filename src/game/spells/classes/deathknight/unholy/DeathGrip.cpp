@@ -69,12 +69,20 @@ namespace
         return Outcome::Return();
     }
 
-    /// Run for a grip the target was immune to as well (that cast has no effect at all), after its cooldown started.
-    Outcome ResilientGrip(AfterCastContext& ctx)
+    /// Run for a grip the target was immune to as well (that cast has no effect at all), after its cooldown started. A
+    /// creature immune to the pull is still taunted, and the glyph gives the grip back.
+    Outcome ImmuneGrip(AfterCastContext& ctx)
     {
         SpellEntry const* pull = sSpellStore.LookupEntry(DeathKnight::DEATH_GRIP_PULL);
-        if (ctx.target && pull && ctx.caster.Auras().HasAura(DeathKnight::GLYPH_OF_RESILIENT_GRIP) &&
-            ctx.target->IsImmuneToSpellEffect(pull, EFFECT_INDEX_0, false))
+        if (!ctx.target || !pull || !ctx.target->IsImmuneToSpellEffect(pull, EFFECT_INDEX_0, false))
+        {
+            return Outcome::Continue();
+        }
+        if (ctx.target->GetTypeId() == TYPEID_UNIT)
+        {
+            ctx.CastTriggered(*ctx.target, DeathKnight::DEATH_GRIP_TAUNT);
+        }
+        if (ctx.caster.Auras().HasAura(DeathKnight::GLYPH_OF_RESILIENT_GRIP))
         {
             ctx.caster.Casting().RemoveSpellCooldown(DeathKnight::DEATH_GRIP, true);
         }
@@ -86,6 +94,6 @@ uint32 DeathKnight::RegisterDeathGrip(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<DummyEffectHook>(registry, DEATH_GRIP, &DeathGripDummy) ? 1 : 0;
     rows += RegisterScript<DummyEffectHook>(registry, DEATH_GRIP_PULL, &DeathGripPullDummy) ? 1 : 0;
-    rows += RegisterScript<AfterCastHook>(registry, DEATH_GRIP, &ResilientGrip) ? 1 : 0;
+    rows += RegisterScript<AfterCastHook>(registry, DEATH_GRIP, &ImmuneGrip) ? 1 : 0;
     return rows;
 }

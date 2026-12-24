@@ -33,8 +33,9 @@
  * @brief Death Grip: the ids and leaves of DeathGrip.cpp.
  *
  * Death Grip (49576) casts 49560 at its target, whose dummy effect makes the target jump (49575, named by that effect)
- * to a point in front of the death knight. Glyph of Resilient Grip (59309) gives Death Grip back when it fails because
- * the target is immune to the pull.
+ * to a point in front of the death knight. A creature immune to the pull is taunted all the same (51399, the taunt
+ * without the pull). Glyph of Resilient Grip (59309) gives Death Grip back when it fails because the target is immune to
+ * the pull.
  */
 
 namespace DeathKnight
@@ -44,6 +45,7 @@ namespace DeathKnight
 
     uint32 const DEATH_GRIP = 49576;
     uint32 const DEATH_GRIP_PULL = 49560;
+    uint32 const DEATH_GRIP_TAUNT = 51399;
     uint32 const GLYPH_OF_RESILIENT_GRIP = 59309;
 }
 

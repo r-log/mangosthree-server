@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/unholy/DeathGrip.cpp: the rows it registers on Death Grip and on its pull. The pull and the
-/// glyph need units on a map and are the harness scenarios' to prove.
+/// Tests of deathknight/unholy/DeathGrip.cpp: the rows it registers on Death Grip and on its pull. The pull, the
+/// taunt and the glyph need units on a map and are the harness scenarios' to prove.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -36,7 +36,7 @@
 #include <cstddef>
 #include <utility>
 
-TEST(DeathKnightDeathGrip_TheFileHoldsThePullAndTheGlyphInTheGame)
+TEST(DeathKnightDeathGrip_TheFileHoldsThePullAndTheImmuneGripInTheGame)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(DeathKnight::RegisterDeathGrip(registry), uint32(3));
