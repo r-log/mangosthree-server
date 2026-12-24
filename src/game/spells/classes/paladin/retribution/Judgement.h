@@ -45,9 +45,11 @@ struct AfterCastContext;
  * own proc adds the next stack.
  *
  * Judgement's cast-end row is the one row a spell id may hold at that hook (a key is one file's), so it calls the
- * bodies of every talent that hangs on a Judgement that landed: Judgements of the Bold, Communion and Long Arm of the
- * Law (each in its own file), in that order. A later talent adds its body to the list and to nothing else. After the
- * bodies the row rolls Divine Purpose (Paladin::RollDivinePurpose in Paladin.cpp), once for the cast.
+ * bodies of every talent that hangs on a Judgement. First the talents that pay for a Judgement used, landed or not
+ * (Judgements of the Wise), then, for a Judgement that landed, Judgements of the Bold, Communion and Long Arm of the
+ * Law (each in its own file), in that order. A later talent adds its body to one of the two lists and to nothing
+ * else. After the bodies the row rolls Divine Purpose (Paladin::RollDivinePurpose in Paladin.cpp), once for the
+ * cast.
  */
 
 namespace Paladin
@@ -56,12 +58,16 @@ namespace Paladin
     /// row (31804) on `registry`; answers 3, the rows registered.
     uint32 RegisterJudgement(SpellHandlerRegistry& registry);
 
-    /// A talent body the cast-end row of Judgement calls: one of Paladin::JudgementsOfTheBoldAfter, CommunionAfter and
-    /// LongArmOfTheLawAfter.
+    /// A talent body the cast-end row of Judgement calls: one of Paladin::JudgementsOfTheWiseAfter,
+    /// JudgementsOfTheBoldAfter, CommunionAfter and LongArmOfTheLawAfter.
     typedef void (*JudgementAfterCastBody)(AfterCastContext& ctx);
 
-    /// The bodies the cast-end row of Judgement calls, in the order it calls them.
+    /// The bodies the cast-end row of Judgement calls for a Judgement that landed on an enemy, in the order it calls
+    /// them.
     std::vector<JudgementAfterCastBody> const& JudgementAfterCastBodies();
+
+    /// The talents that pay for a Judgement used, landed or not, in their order; they run before the landed test.
+    std::vector<JudgementAfterCastBody> const& JudgementUsedBodies();
 
     /// The judgement a seal casts, from the seal's third effect: `effect` (its SPELL_EFFECT_*), `aura` (its aura name)
     /// and `points` (its base points), all 0 for a seal with no third effect. A dummy aura holding a positive number

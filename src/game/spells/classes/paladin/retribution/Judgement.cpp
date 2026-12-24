@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/paladin/retribution/Judgement.h"
+#include "spells/classes/paladin/protection/JudgementsOfTheWise.h"
 #include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -89,14 +90,21 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 20271 at the cast's end: a Judgement that landed on an enemy runs the bodies of the talents that hang on it
-    /// (Paladin::JudgementAfterCastBodies, in their order) and then rolls Divine Purpose (Paladin::RollDivinePurpose,
-    /// once for the cast). A Judgement that missed or was avoided casts no judgement and gives no talent's part. That
-    /// is a ruling, not a captured fact (every Judgement in the retail capture landed): it follows where the judgement
+    /// 20271 at the cast's end: every Judgement used runs the bodies of the talents that pay for one used
+    /// (Paladin::JudgementUsedBodies), the official 4.2.0 note names Judgements of the Wise there ("now procs on
+    /// attempt rather than on strike") and does not name Judgements of the Bold, which therefore stays behind the
+    /// landed test. A Judgement that landed on an enemy then runs the bodies of the talents that hang on it
+    /// (Paladin::JudgementAfterCastBodies, in their order) and rolls Divine Purpose (Paladin::RollDivinePurpose, once
+    /// for the cast). A Judgement that missed or was avoided casts no judgement and gives none of those parts. That is
+    /// a ruling, not a captured fact (every Judgement in the retail capture landed): it follows where the judgement
     /// itself is cast (Judgement's dummy effect, on a hit), and a Judgement that landed is the one whose enemies hit
     /// are above 0, the reading Divine Purpose's roll on it takes too.
     SpellHandlerOutcome<void> JudgementAfterCast(AfterCastContext& ctx)
     {
+        for (Paladin::JudgementAfterCastBody body : Paladin::JudgementUsedBodies())
+        {
+            body(ctx);
+        }
         if (ctx.enemiesHit == 0)
         {
             return SpellHandlerOutcome<void>::Continue();
@@ -125,6 +133,15 @@ std::vector<Paladin::JudgementAfterCastBody> const& Paladin::JudgementAfterCastB
         &JudgementsOfTheBoldAfter,
         &CommunionAfter,
         &LongArmOfTheLawAfter,
+    };
+    return bodies;
+}
+
+std::vector<Paladin::JudgementAfterCastBody> const& Paladin::JudgementUsedBodies()
+{
+    static std::vector<JudgementAfterCastBody> const bodies =
+    {
+        &JudgementsOfTheWiseAfter,
     };
     return bodies;
 }

@@ -118,10 +118,11 @@ namespace
     /// each, as the union of the three. The priest's are Mind Flay (15407), Pain and Suffering (47581), Penance's bolts
     /// (47666, 47750, 47757) and Holy Word: Serenity (88684) (the masks 0x1800000800000 and, in the third word, 0x40),
     /// with the creatures' Mind Flays, Mind Sears and beams the two masks match; the player's Mind Sear tick (49821) is
-    /// not one. The paladin's are the Judgements (20187, 20271, 31804, 32778, 41461, 41467, 53733, 54158, 57774, 68055,
+    /// not one. The paladin's are the Judgements (20187, 20271, 31804, 32778, 41461, 41467, 53733, 54158, 57774,
     /// 85064), Holy Shock with its damage and heal (20473, 25912, 25914) and the creatures' (32771, 36340, 38921),
-    /// Consecration's tick (81297) and a set bonus (26135): the 19 spells of the paladin family the mask
-    /// 0x0001000900B80400 matches.
+    /// Consecration's tick (81297) and a set bonus (26135): 18 of the 19 spells of the paladin family the mask
+    /// 0x0001000900B80400 matches. The 19th, Judgements of the Just's slow (68055), is left out: its talent casts it
+    /// for a Judgement that landed, and that cast starts no procs.
     // generated from the 4.3.4 client data (trigger-a, trigger-b and replenish: the union, each id once)
     // generated from the 4.3.4 client data (trigger)
     constexpr uint32 TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS[] =
@@ -320,7 +321,6 @@ namespace
         60472,  // Mind Flay [other]
         61978,  // Ron's Test Spell #5 Rank 9 [other]
         61998,  // Welding Beam [other]
-        68055,  // Judgements of the Just [other]
         69608,  // Fireball Rank 1 [other]
         71023,  // Languish [other]
         73910,  // Ron's Test Fireball [other]

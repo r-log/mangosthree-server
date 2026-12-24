@@ -177,8 +177,8 @@ TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrA
             ++rows;
         }
     }
-    // 208 mage, priest and creature rows and the 19 paladin ids (PaladinJudgementTest names them)
-    CHECK_EQ(rows, uint32(227));
+    // 208 mage, priest and creature rows and the 18 paladin ids (PaladinJudgementTest names them)
+    CHECK_EQ(rows, uint32(226));
 }
 
 TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcFromProcs)

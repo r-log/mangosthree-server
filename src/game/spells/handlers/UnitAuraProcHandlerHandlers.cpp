@@ -1015,26 +1015,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31785(DummyA
     ctx.target = ctx.unit;
     ctx.triggered_spell_id = 31786;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Judgements of the Wise
-}
-
-/// 31878: Judgements of the Wise: after a Judgement (category 1210), triggers 31930 on the unit and casts 57669 on
-/// itself; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin31878(DummyAuraProcContext& ctx)
-{
-    // triggered only at casted Judgement spells, not at additional Judgement effects
-    if (!ctx.procSpell || ctx.procSpell->GetCategory() != 1210)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 31930;
-
-    // Replenishment
-    ctx.unit->CastSpell(ctx.unit, 57669, true, NULL, ctx.triggeredByAura);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Paladin Tier 6 Trinket (Ashtongue Talisman of Zeal)
 }
 
 /// 40470: Paladin Tier 6 Trinket: triggers 40471 after Flash of Light or Holy Light at 15 percent, 40472 after a
@@ -1763,7 +1743,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 28789, &DummyAuraProcPaladin28789 },
         { 31785, &DummyAuraProcPaladin31785 },
         { 33776, &DummyAuraProcPaladin31785 },
-        { 31878, &DummyAuraProcPaladin31878 },
         { 40470, &DummyAuraProcPaladin40470 },
         { 53736, &DummyAuraProcPaladin53736 },
         { 58597, &DummyAuraProcPaladin58597 },

@@ -26,7 +26,7 @@
 /// Tests of spells/classes/paladin/retribution/Judgement.cpp: the three rows it registers, in the game's table and the
 /// golden too, the bodies the cast-end row calls and their order, the judgement each seal casts (the third effect of
 /// the seal's data: Truth's 31804, Righteousness' 20187, and 54158 for Justice and Insight, which name none), the
-/// multiplier of Judgement of Truth at 0 to 5 stacks of Censure, what the rows answer on a bare caster, and the 19
+/// multiplier of Judgement of Truth at 0 to 5 stacks of Censure, what the rows answer on a bare caster, and the 18
 /// spells of the paladin family the engine's old exception let start procs from an aura or an item
 /// (Spells::TriggeredOrItemCastStartsProcs now names them by id). The casts of the judgements, the seal kept and the
 /// stacks read from the victim's holders are scenarios 2025 and 2026's; what the cast-end row gives (the mana, the
@@ -35,6 +35,7 @@
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/Judgement.h"
+#include "spells/classes/paladin/protection/JudgementsOfTheWise.h"
 #include "spells/data/tables/ProcTables.h"
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -90,14 +91,27 @@ TEST(PaladinJudgement_TheFileHoldsItsThreeRowsInTheGameAndTheGolden)
 
 TEST(PaladinJudgement_TheCastEndRowCallsTheThreeTalentBodiesInTheirOrder)
 {
-    // Judgements of the Bold, Communion and Long Arm of the Law, in that order (the one row a key allows; PL16's roll
-    // for Divine Purpose joins it later). Each is compared for equality with its function, never for difference: the
-    // linker may fold two bodies that compile alike.
+    // Judgements of the Bold, Communion and Long Arm of the Law, in that order (the one row a key allows; the roll for
+    // Divine Purpose follows them). Each is compared for equality with its function, never for difference: the linker
+    // may fold two bodies that compile alike.
     std::vector<Paladin::JudgementAfterCastBody> const& bodies = Paladin::JudgementAfterCastBodies();
     CHECK_EQ(bodies.size(), std::size_t(3));
     CHECK(bodies[0] == &Paladin::JudgementsOfTheBoldAfter);
     CHECK(bodies[1] == &Paladin::CommunionAfter);
     CHECK(bodies[2] == &Paladin::LongArmOfTheLawAfter);
+}
+
+TEST(PaladinJudgement_TheTalentThatPaysForAJudgementUsedRunsBeforeTheLandedTest)
+{
+    // Judgements of the Wise pays for every Judgement used, landed or not: it is in the list that runs before the
+    // test of a landed cast, and not in the list behind it, where Judgements of the Bold stays.
+    std::vector<Paladin::JudgementAfterCastBody> const& used = Paladin::JudgementUsedBodies();
+    CHECK_EQ(used.size(), std::size_t(1));
+    CHECK(used[0] == &Paladin::JudgementsOfTheWiseAfter);
+    for (Paladin::JudgementAfterCastBody body : Paladin::JudgementAfterCastBodies())
+    {
+        CHECK(body != &Paladin::JudgementsOfTheWiseAfter);
+    }
 }
 
 TEST(PaladinJudgement_TheCastEndRowOfAPaladinWithNoTalentCastsNothingAndTheCastGoesOn)
@@ -195,25 +209,27 @@ TEST(PaladinJudgement_TheRowsAnswerWhatTheyReadBeforeAnyCastAndNothingElse)
     CHECK_EQ(mod, 1.5f);
 }
 
-TEST(PaladinJudgement_TheNineteenSpellsOfTheOldFamilyExceptionStartProcsWhenAnAuraOrAnItemCastsThem)
+TEST(PaladinJudgement_TheEighteenSpellsOfTheOldFamilyExceptionStartProcsWhenAnAuraOrAnItemCastsThem)
 {
     // The spells of the paladin family the old exception's mask matched (the 4.3.4 client data), each by its id: the
-    // Judgements (20187, 20271, 31804, 32778, 41461, 41467, 53733, 54158, 57774, 68055, 85064), Holy Shock with its
+    // Judgements (20187, 20271, 31804, 32778, 41461, 41467, 53733, 54158, 57774, 85064), Holy Shock with its
     // damage and heal (20473, 25912, 25914) and the creatures' (32771, 36340, 38921), Consecration's tick (81297) and
     // the set bonus 26135.
     const uint32 MOVED[] = { 20187, 20271, 20473, 25912, 25914, 26135, 31804, 32771, 32778, 36340,
-                             38921, 41461, 41467, 53733, 54158, 57774, 68055, 81297, 85064 };
+                             38921, 41461, 41467, 53733, 54158, 57774, 81297, 85064 };
     for (uint32 spellId : MOVED)
     {
         CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
     }
-    CHECK_EQ(sizeof(MOVED) / sizeof(uint32), std::size_t(19));
+    CHECK_EQ(sizeof(MOVED) / sizeof(uint32), std::size_t(18));
 
     // What the seals and the attacks cast was never in the mask, and stays out: Censure, the extra hit, the strikes of
     // Justice and Righteousness, Insight's proc, Crusader Strike, Templar's Verdict, Hammer of Wrath, Exorcism, Holy
-    // Wrath, Consecration itself, Holy Light and an id none holds.
+    // Wrath, Consecration itself, Holy Light, the slow of Judgements of the Just (68055, which its talent casts and
+    // which starts no procs) and an id none holds.
     for (uint32 spellId : { CENSURE, SEAL_OF_TRUTH_HIT, SEAL_OF_JUSTICE_STRIKE, SEAL_OF_RIGHTEOUSNESS_STRIKE,
-                            SEAL_OF_INSIGHT_PROC, CRUSADER_STRIKE, 85256u, 24275u, 879u, HOLY_WRATH, 26573u, 635u, 0u })
+                            SEAL_OF_INSIGHT_PROC, CRUSADER_STRIKE, 85256u, 24275u, 879u, HOLY_WRATH, 26573u, 635u,
+                            68055u, 0u })
     {
         CHECK(!Spells::TriggeredOrItemCastStartsProcs(spellId));
     }

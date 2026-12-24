@@ -1706,27 +1706,8 @@ SpellAuraProcResult UnitAuras::HandleModDamageFromCasterAuraProc(Unit* pVictim, 
     return triggeredByAura->GetCasterGuid() == pVictim->GetObjectGuid() ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
 }
 
-SpellAuraProcResult UnitAuras::HandleAddFlatModifierAuraProc(Unit* pVictim, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
+SpellAuraProcResult UnitAuras::HandleAddFlatModifierAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
-    SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
-
-    if (spellInfo->ID == 53695 || spellInfo->ID == 53696)   // Judgements of the Just
-    {
-        if (!procSpell)
-        {
-            return SPELL_AURA_PROC_FAILED;
-        }
-
-        if (GetSpellSpecific(procSpell->ID) != SPELL_JUDGEMENT)
-        {
-            return SPELL_AURA_PROC_FAILED;
-        }
-
-        // 68055's slow is 0 in the data: the talent's own flat modifier on it (effect 0) gives the -10 or -20; a
-        // custom amount of the talent's would count it twice
-        m_owner.CastSpell(pVictim, 68055, true, NULL, triggeredByAura);
-    }
-
     return SPELL_AURA_PROC_OK;
 }
 
