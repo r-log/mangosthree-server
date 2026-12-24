@@ -35,7 +35,7 @@
  * Death and Decay (43265, Unholy skill line) lays an area on the ground (effect 0, a persistent area aura) and puts a
  * dummy aura on the death knight that ticks every second (effect 1). Each tick strikes the enemies at the area with
  * 52212. The strike's value is its own: the client's scaling gives it the base Death and Decay's effect 0 names, and
- * the spell_bonus_data row the attack power share. Glyph of Death and Decay (58629) lengthens both auras through the
+ * its Spell.dbc coefficient the attack power share. Glyph of Death and Decay (58629) lengthens both auras through the
  * spell's duration modifier.
  */
 

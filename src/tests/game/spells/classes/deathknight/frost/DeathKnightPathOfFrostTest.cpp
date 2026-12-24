@@ -23,12 +23,14 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/frost/PathOfFrost.cpp: the rows it registers, in the game's table and the golden too.
-/// Its bodies need a map and client spells; the death knight's scenarios judge them.
+/// Tests of deathknight/frost/PathOfFrost.cpp: the rows it registers, in the game's table and the golden too; and the
+/// pair of Path of Frost and its safe fall that stands together. The bodies need a map and client spells; the death
+/// knight's scenarios judge them.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/frost/PathOfFrost.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
@@ -49,4 +51,15 @@ TEST(DeathKnightPathOfFrost_TheFileHoldsItsRowsInTheGame)
     CHECK(registry.Find<AuraRemoveHook>(3714) != NULL);
     CHECK(game.Find<AuraRemoveHook>(3714) == registry.Find<AuraRemoveHook>(3714));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(3714))));
+}
+
+TEST(DeathKnightPathOfFrost_PathOfFrostAndItsSafeFallStandTogether)
+{
+    CHECK(Spells::DeathKnightSpellsStack(3714, 93061));
+    CHECK(Spells::DeathKnightSpellsStack(93061, 3714));
+
+    CHECK(!Spells::DeathKnightSpellsStack(3714, 3714));
+    CHECK(!Spells::DeathKnightSpellsStack(93061, 93061));
+    CHECK(!Spells::DeathKnightSpellsStack(3714, 59307));
+    CHECK(!Spells::DeathKnightSpellsStack(59307, 93061));
 }

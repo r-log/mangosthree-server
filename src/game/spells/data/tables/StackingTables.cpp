@@ -1065,6 +1065,13 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
     return false;
 }
 
+bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    uint32 const pathOfFrost = 3714;
+    uint32 const safeFall = 93061;              // the Glyph of Path of Frost's aura, of Path of Frost's own icon
+    return (spellId_1 == pathOfFrost && spellId_2 == safeFall) || (spellId_1 == safeFall && spellId_2 == pathOfFrost);
+}
+
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)
 {
     return spellId_1 != spellId_2 && Holds(WARRIOR_STANCES, spellId_1) && Holds(WARRIOR_STANCES, spellId_2);

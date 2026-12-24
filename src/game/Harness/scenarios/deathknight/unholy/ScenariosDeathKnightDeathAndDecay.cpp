@@ -62,14 +62,15 @@ namespace Harness
         /**
          * S2271 `deathknight-death-and-decay`: a level 85 human death knight at 10000 attack power, Camel `far` 20
          * yards ahead of him and Camel `near` 18 yards to his side. Step 1 casts Death and Decay (43265, triggered) at
-         * the far Camel's feet and at once moves him 15 yards aside, 3 yards from the near Camel, so that a strike that follows
-         * him hits `near` and one at the area hits `far`; read 12 s later. Step 2 puts the Glyph of Death and Decay
-         * (58629) on him and casts it again at the far Camel; read 17 s later. The strikes (52212) are counted from
-         * their damage logs, the rolls forced (hit, no resist, no crit).
+         * the far Camel's feet and at once moves him 15 yards aside, 3 yards from the near Camel, so that a strike that
+         * follows him hits `near` and one at the area hits `far`; read 12 s later. Step 2 puts the Glyph of Death and
+         * Decay (58629) on him and casts it again at the far Camel; read 17 s later. The strikes (52212) are counted
+         * from their damage logs, the rolls forced (hit, no resist, no crit).
          *
          * `far=<strikes>,near=<strikes>,amount=<mean>,glyph=<strikes at far>`: the first cast's strikes on each Camel,
-         * their mean amount, and the far Camel's strikes of the glyphed cast. OK at 10 far (9 allowed at the area's
-         * edge), 0 near, 686 (the client's 46 and 0.064 of 10000 attack power) and 15 glyphed (14 allowed).
+         * their mean amount, and the far Camel's strikes of the glyphed cast. The first tick comes at once (43265
+         * starts its period at apply), so 10 s hold 11 ticks and 15 s hold 16; the last one may be lost at the area's end.
+         * OK at 10 or 11 far, 0 near, 686 (the client's 46 and 0.064 of 10000 attack power) and 15 or 16 glyphed.
          */
         class DeathKnightDeathAndDecay : public DeathKnightProofScenario
         {
@@ -148,7 +149,8 @@ namespace Harness
                 p->CastSpell(feet.X(), feet.Y(), feet.Z(), kDeathAndDecay, true);
                 // Aside of the far Camel's line, 3 yards short of the near Camel.
                 float const x = nearCamel->Where().X();
-                float const y = nearCamel->Where().Y() - (nearCamel->Where().Y() > P0.y ? kNearGapYards : -kNearGapYards);
+                float const gap = nearCamel->Where().Y() > P0.y ? kNearGapYards : -kNearGapYards;
+                float const y = nearCamel->Where().Y() - gap;
                 Load(x, y);
                 p->GetMap()->PlayerRelocation(p, x, y, Ground(x, y, P0.z), PlayerFacing());
                 m_rec.Note("Death and Decay cast at the far Camel's feet, he moved aside to the near Camel");
@@ -167,10 +169,11 @@ namespace Harness
                 int64 const glyph = Kept(st, 1, "far");
                 std::string const value = "far=" + std::to_string(atArea) + ",near=" + std::to_string(atKnight) +
                                           ",amount=" + std::to_string(amount) + ",glyph=" + std::to_string(glyph);
-                bool const ok = atArea >= 9 && atArea <= 10 && atKnight == 0 && amount >= 685 && amount <= 687 &&
-                                glyph >= 14 && glyph <= 15;
-                std::string const detail = "Death and Decay strikes every second for 10 s (15 s with the glyph) at "
-                                           "the place it was cast at, for its client value and 0.064 attack power";
+                bool const ok = atArea >= 10 && atArea <= 11 && atKnight == 0 && amount >= 685 && amount <= 687 &&
+                                glyph >= 15 && glyph <= 16;
+                std::string const detail = "Death and Decay strikes at once and every second for 10 s (15 s with the "
+                                           "glyph) at the place it was cast at, for its client value and 0.064 attack "
+                                           "power";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

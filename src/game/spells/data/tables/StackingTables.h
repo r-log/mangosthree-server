@@ -149,6 +149,11 @@ namespace Spells
     /// False for every other pair, any other spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
+    /// Whether two spells held on one unit are a death knight pair that stands together, in either order: Path of
+    /// Frost (3714) and the safe fall its glyph adds (93061), which share icon 3147 with no modifier aura, so the icon
+    /// rule would take one off the other. False for every other pair, either spell beside itself included.
+    bool DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2);
+
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two
     /// different ids of the nine stances (the players' Battle, Defensive and Berserker Stance 2457, 71 and 2458, the
     /// three of a Black Temple creature 41099, 41100 and 41101, and the three of Bjarngrim 53790, 53791 and 53792),

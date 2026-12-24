@@ -54,11 +54,13 @@ namespace Harness
 
         /**
          * S2273 `deathknight-path-of-frost`: a level 85 human death knight with a Camel three yards ahead. Path of
-         * Frost (3714) is cast without and then with the Glyph of Path of Frost (59307), each a triggered self-cast; then the
-         * Camel's swing strikes him, its hit forced.
+         * Frost (3714) is cast without and then with the Glyph of Path of Frost (59307), each a triggered self-cast;
+         * then the Camel's swing strikes him, its hit forced; then Path of Frost is cast again with the glyph and taken
+         * off by call.
          *
-         * `plain=<93061 held without the glyph>,glyph=<93061 held with it>,after=<93061 held after the swing>`. OK at
-         * `plain=no,glyph=yes,after=no` with Path of Frost itself gone after the swing.
+         * `plain=<93061 held without the glyph>,glyph=<93061 held with it>,after=<93061 held after the swing>,
+         * removed=<93061 held after the removal>`. OK at `plain=no,glyph=yes,after=no,removed=no`, Path of Frost held
+         * beside the safe fall after each cast and gone after the swing.
          */
         class DeathKnightPathOfFrost : public DeathKnightProofScenario
         {
@@ -70,7 +72,8 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { WaitRead(2000, 1000), WaitRead(2000, 1000), Swing() };
+                return { WaitRead(2000, 1000), WaitRead(2000, 1000), Swing(),
+                         WaitRead(2000, 1000) };
             }
 
             std::vector<SpellPrint> Prints() const override { return DeathKnightPrints(PathOfFrostPrints()); }
@@ -102,6 +105,15 @@ namespace Harness
                 {
                     return;
                 }
+                if (k == 3)
+                {
+                    ReadyCast(*p, kPath);
+                    p->CastSpell(p, kPath, true);
+                    st.seen[k].reads["held"] = Holds(p, kSafeFall);
+                    p->Auras().RemoveAurasDueToSpell(kPath);
+                    m_rec.Note("Path of Frost cast with the glyph and taken off by call");
+                    return;
+                }
                 p->Auras().RemoveAurasDueToSpell(kPath);
                 if (k == 1)
                 {
@@ -123,10 +135,13 @@ namespace Harness
                 bool const glyph = Kept(st, 1, "fall") == 1;
                 bool const after = Kept(st, 2, "fall") == 1;
                 bool const ended = Kept(st, 2, "path") == 0;
+                bool const held = Kept(st, 3, "held") == 1;
+                bool const removed = Kept(st, 3, "fall") == 1;
                 std::string const value = "plain=" + std::string(Word(plain)) + ",glyph=" + Word(glyph) + ",after=" +
-                                          Word(after);
-                bool const ok = !plain && glyph && !after && ended;
-                std::string const detail = "with its glyph Path of Frost holds the safe fall, and damage ends both";
+                                          Word(after) + ",removed=" + Word(removed);
+                bool const ok = !plain && glyph && !after && ended && held && !removed;
+                std::string const detail = "with its glyph Path of Frost holds the safe fall, which goes when damage "
+                                           "or a removal ends Path of Frost";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -135,7 +150,7 @@ namespace Harness
             static constexpr uint32 kGlyph = 59307;
             static constexpr uint32 kSafeFall = 93061;
             static constexpr uint32 kSwingDamage = 1000;
-            static constexpr size_t kSteps = 3;
+            static constexpr size_t kSteps = 4;
         };
     }
 

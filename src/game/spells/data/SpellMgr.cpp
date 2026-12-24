@@ -1802,6 +1802,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
+    // The death knight's Path of Frost and its glyph's safe fall, which share an icon
+    if (Spells::DeathKnightSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
     // The warrior's stances, the players' and the creatures', replace one another
     if (Spells::WarriorStancesExclude(spellId_1, spellId_2))
     {
