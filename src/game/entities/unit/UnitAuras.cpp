@@ -490,17 +490,18 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
  * debuff, the same: each death knight's stacks on a unit are his own (the same attribute). Ebon Plague (65142) the
  * same (the same attribute). Frost Fever (55095) the same: each death knight's disease on a unit is his own, and its
  * attack speed slow changes the unit's speed once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp). Its client data
- * lacks the attribute; without the line its slow effect would remove another knight's disease. A caster's new holder
- * still takes the place of his own.
+ * lacks the attribute; without the line its slow effect would remove another knight's disease. Blood Plague (55078) and
+ * Unholy Blight (50536) the same: without the line the icon rule of SpellMgr::IsNoStackSpellDueToSpell, asked for the
+ * spell and itself, would remove another knight's. A caster's new holder still takes the place of his own.
  *
  * @param spellId The spell of the holders.
  * @return True for Divine Aegis, Echo of Light's heal over time, the Burning Ember, Illuminated Healing's absorb,
- *         Frost Vulnerability, Ebon Plague and Frost Fever; otherwise, false.
+ *         Frost Vulnerability, Ebon Plague, Frost Fever, Blood Plague and Unholy Blight; otherwise, false.
  */
 static bool StandsPerCaster(uint32 spellId)
 {
     return spellId == 47753 || spellId == 77489 || spellId == 85421 || spellId == 86273 || spellId == 51714 ||
-           spellId == 65142 || spellId == 55095;
+           spellId == 65142 || spellId == 55095 || spellId == 55078 || spellId == 50536;
 }
 
 /**

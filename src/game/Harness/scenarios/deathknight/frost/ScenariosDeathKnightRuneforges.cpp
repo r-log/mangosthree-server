@@ -351,8 +351,8 @@ namespace Harness
          * after his and after the second's.
          *
          * `razorice`: `stacks=<his>,second=<the second knight's>,fever=<his>+<second's>,plague=<the same>,slow=<none,
-         * once or twice>`. BUG `stacks=0,second=1,fever=0+1,plague=1+1,slow=once` (the second knight's debuff and
-         * Frost Fever take the first one's place), OK `stacks=5,second=1,fever=1+1,plague=1+1,slow=once`.
+         * once or twice>`. BUG `stacks=0,second=1,fever=0+1,plague=0+1,slow=once` (the second knight's debuff and
+         * diseases take the first one's place), OK `stacks=5,second=1,fever=1+1,plague=1+1,slow=once`.
          */
         class DeathKnightRazorice : public DeathKnightProofScenario
         {
