@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 
 #include <string>
@@ -139,9 +140,11 @@ namespace Harness
             }
 
         private:
+            /// The shell cast anew: its own cooldown would refuse the second cast.
             static void PutShell(Player& p)
             {
                 p.Auras().RemoveAurasDueToSpell(kShell);
+                p.Casting().RemoveSpellCooldown(kShell, true);
                 p.CastSpell(&p, kShell, true);
             }
 
