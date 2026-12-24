@@ -50,8 +50,8 @@ namespace Spells
     /// the amount it was cast with heals, before the target's taken side and a crit. Glyph of Power Word: Shield's heal
     /// (56160), whose retail heals are a fifth of the shield and twice that on a crit, and Divine Touch's heal (63544),
     /// cast for a share of a Renew tick that already holds the done bonus, and Light of the Ancient Kings (86678), the
-    /// Holy guardian's copy of a heal: cast for the original caster, the paladin, it would take his healing-done
-    /// percents (Avenging Wrath, Divinity, Conviction) a second time on an amount that holds them already.
+    /// Holy guardian's copy of a heal: its amount holds the paladin's healing-done percents (Avenging Wrath, Divinity,
+    /// Conviction) already, and the guardian, whose heal it is, adds nothing of its own.
     bool HealTakesNoDoneBonus(uint32 spellId);
 
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:

@@ -120,7 +120,8 @@ namespace
         return SpellHandlerOutcome<bool>::Return(true);
     }
 
-    /// 86674, effect 0: the guardian casts 86678 at the healed unit, triggered by the aura, with the whole heal
+    /// 86674, effect 0: the guardian casts 86678 at the healed unit, triggered by the aura and as its own original
+    /// caster (the heal and its threat are the guardian's, not those of the aura's caster), with the whole heal
     /// (after its crit and the healed unit's taken percent, before its absorbs and overheal) as the amount of the
     /// first effect, and the holder counts it; the fifth takes the aura off after its cast. A guardian that is not
     /// found or is dead repeats nothing and counts nothing, and neither does any other effect.
@@ -133,7 +134,7 @@ namespace
         }
         int32 const amount = int32(std::min<uint32>(ctx.damage, uint32(INT32_MAX)));
         int32 const basePoints[MAX_EFFECT_INDEX] = { amount, 0, 0 };
-        ctx.CastTriggeredFrom(*guardian, *ctx.victim, LIGHT_OF_THE_ANCIENT_KINGS, basePoints);
+        ctx.CastTriggeredFor(*guardian, *ctx.victim, *guardian, LIGHT_OF_THE_ANCIENT_KINGS, basePoints);
 
         int32& used = ctx.aura.ScriptWord(EFFECT_INDEX_0);
         ++used;
