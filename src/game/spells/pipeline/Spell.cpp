@@ -1232,14 +1232,6 @@ void Spell::GetSpellRangeAndRadius(SpellEffectEntry const* spellEffect, float& r
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            if (m_spellInfo->SpellIconID == 1737)           // Corpse Explosion // TODO - spell 50445?
-            {
-                unMaxTargets = 1;
-            }
-            break;
-        }
         default:
             break;
     }

@@ -484,15 +484,6 @@ void Spell::cast(bool skipCheck)
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Chains of Ice
-            if (m_spellInfo->ID == 45524)
-            {
-                AddTriggeredSpell(55095);                   // Frost Fever
-            }
-            break;
-        }
         default:
             break;
     }

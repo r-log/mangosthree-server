@@ -2631,68 +2631,6 @@ void Aura::PeriodicDummyTick()
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Death and Decay
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000020))
-            {
-                if (Unit* caster = GetCaster())
-                {
-                    caster->CastCustomSpell(target, 52212, &m_modifier.m_amount, NULL, NULL, true, NULL, this);
-                }
-                return;
-            }
-            // Raise Dead
-//            if (spell->SpellFamilyFlags & UI64LIT(0x0000000000001000))
-//                return;
-            // Chains of Ice
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000400000000000))
-            {
-                // Get 0 effect aura
-                Aura* slow = target->Auras().GetAura(GetId(), EFFECT_INDEX_0);
-                if (slow)
-                {
-                    slow->ApplyModifier(false, true);
-                    Modifier* mod = slow->GetModifier();
-                    mod->m_amount += m_modifier.m_amount;
-                    if (mod->m_amount > 0) mod->m_amount = 0;
-                    {
-                        slow->ApplyModifier(true, true);
-                    }
-                }
-                return;
-            }
-            // Summon Gargoyle
-//            if (spell->SpellFamilyFlags & UI64LIT(0x0000008000000000))
-//                return;
-            // Death Rune Mastery
-//            if (spell->SpellFamilyFlags & UI64LIT(0x0000000000004000))
-//                return;
-            // Bladed Armor
-            if (spell->SpellIconID == 2653)
-            {
-                // Increases your attack power by $s1 for every $s2 armor value you have.
-                // Calculate AP bonus (from 1 effect of this spell)
-                int32 apBonus = m_modifier.m_amount * target->GetArmor() / target->Combat().CalculateSpellDamage(target, spell, EFFECT_INDEX_1);
-                target->CastCustomSpell(target, 61217, &apBonus, &apBonus, NULL, true, NULL, this);
-                return;
-            }
-            // Reaping
-//            if (spell->SpellIconID == 22)
-//                return;
-            // Blood of the North
-//            if (spell->SpellIconID == 30412)
-//                return;
-            // Hysteria
-            if (spell->IsFitToFamilyMask(UI64LIT(0x0000000020000000)))
-            {
-                // damage not expected to be show in logs, not any damage spell related to damage apply
-                uint32 deal = m_modifier.m_amount * target->GetMaxHealth() / 100;
-                target->Combat().DealDamage(target, deal, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
-                return;
-            }
-            break;
-        }
         default:
             break;
     }
