@@ -32,9 +32,10 @@
 
 /**
  * @file ScenariosDeathKnightPresences.cpp
- * @brief The scenarios of the presences: one at a time and the runic power emptied by a new one (2240), and what Improved Blood
- * (2241), Improved Frost (2242) and Improved Unholy Presence (2243) keep in each presence; and the hidden auras through
- * a death (2245). A talent rank is taught as a spell of the stage, so that it is on him before a presence is entered.
+ * @brief The scenarios of the presences: one at a time and the runic power emptied by a new one (2240), what Improved
+ * Blood (2241), Improved Frost (2242) and Improved Unholy Presence (2243) keep in each presence, and the hidden auras
+ * through a death (2245). A talent rank is taught as a spell of the stage, so that it is on him before a presence is
+ * entered.
  */
 
 namespace Harness
@@ -160,6 +161,8 @@ namespace Harness
          *
          * `blood=<a>/<b>/<c>,frost=..,unholy=..,swing=<ratio>`;
          * OK `blood=-8/-6/20,frost=-4/0/0,unholy=-4/0/0,swing=1.00`.
+         * The old presence code looks for the talent by family and icon, which 50365 and 50371 lack:
+         * BUG `blood=-8/0/0,frost=0/0/0,unholy=0/0/0,swing=1.00` (the swing is a guard).
          */
         class DeathKnightImprovedBloodPresence : public DeathKnightPresenceScenario
         {
@@ -216,8 +219,8 @@ namespace Harness
 
         /**
          * S2242 `deathknight-improved-frost-presence`: Improved Frost Presence (50385) taught. The first effects of
-         * 61261 and 63621 in Blood and Unholy, the damage effect of Frost Presence (48266), then a forced Blood Strike in
-         * Unholy Presence from no runic power: what it gained.
+         * 61261 and 63621 in Blood and Unholy, the damage effect of Frost Presence (48266), then a forced Blood Strike
+         * in Unholy Presence from no runic power: what it gained.
          *
          * `blood=<a>/<b>,unholy=<a>/<b>,frost=<percent>,gain=<tenths>`; OK `blood=-8/4,unholy=0/4,frost=15,gain=104`.
          */
@@ -342,11 +345,13 @@ namespace Harness
 
         /**
          * S2245 `deathknight-presence-through-death`: Improved Blood Presence (50371) and Improved Frost Presence
-         * (50385) taught. Blood Presence entered and 63611's and 63621's first effects read, the Camel deals him all his
-         * health, he is put back to life by call and both read again; then the same with Unholy Presence and 63621.
+         * (50385) taught. Blood Presence entered and 63611's and 63621's first effects read, the Camel deals him all
+         * his health, he is put back to life by call and both read again; then the same with Unholy Presence and 63621.
          *
          * `blood=<a>/<b>><a>/<b>,unholy=<b>><b>`, before the death and after the resurrection;
          * OK `blood=20/4>20/4,unholy=4>4`.
+         * The old presence code casts neither aura with these talents (63611 is looked for by family, which 50371
+         * lacks; 63621 is never cast): BUG `blood=0/0>0/0,unholy=0>0`.
          */
         class DeathKnightPresenceThroughDeath : public DeathKnightPresenceScenario
         {
@@ -440,7 +445,8 @@ namespace Harness
 
             void Kill(Player& p, Creature& camel)
             {
-                camel.Combat().DealDamage(&p, p.GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                camel.Combat().DealDamage(&p, p.GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL,
+                                          false);
                 m_died = m_died && !p.IsAlive();
             }
 
