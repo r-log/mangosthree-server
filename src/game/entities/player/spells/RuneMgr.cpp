@@ -330,8 +330,7 @@ uint8 RuneMgr::ConvertSlots(uint8 slots, uint32 baseTypes, RuneConvertedSink con
         }
         else if (GetRuneConvertAura(i) && !m_data.runes[i].ConvertLasts)
         {
-            SetRuneConvertAura(i, NULL);
-            turned |= uint8(1 << i);
+            SetRuneConvertAura(i, NULL);        // a death rune already: kept, not turned
         }
     }
 
