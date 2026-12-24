@@ -32,11 +32,13 @@
  * @file DarkSimulacrum.h
  * @brief Dark Simulacrum: the ids and leaves of DarkSimulacrum.cpp.
  *
- * Dark Simulacrum (77606) is a ward on an enemy with one charge: the next spell it spends mana on is copied to the
- * death knight. The copy is the buff 77616 on the knight, whose action bar override (its amount is the copied spell's
- * id) makes the client's cast of 77606 the cast of that spell, once. DarkSimulacrum.cpp registers a proc check, which
- * keeps the charge for every other event (no mana cost, or a creature's helpful spell), and the proc, which casts 77616
- * on the knight with the copied spell's id as its amount.
+ * Dark Simulacrum (77606) is a ward on an enemy with one charge: the next spell it finishes casting that costs mana is
+ * copied to the death knight, whether that spell then hits or not. The copy is the buff 77616 on the knight, whose
+ * action bar override (its amount is the copied spell's id) makes the client's cast of 77606 the cast of that spell,
+ * once. A `spell_proc_event` row makes the ward answer the end of a cast only. DarkSimulacrum.cpp registers a proc
+ * check, which keeps the charge for every other event (a triggered spell, no mana cost, a summoned pet or totem, or a
+ * creature's spell the ward cannot absorb), and the proc, which casts 77616 on the knight with the copied spell's id as
+ * its amount.
  */
 
 namespace DeathKnight
@@ -49,8 +51,13 @@ namespace DeathKnight
     uint32 const DARK_SIMULACRUM_COPY = 77616;
 
     /// Whether the ward copies a spell: it spends mana (`powerType` mana with a flat or a percent cost), and a
-    /// creature's spell is not helpful.
-    bool DarkSimulacrumCopies(uint32 powerType, uint32 manaCost, uint32 manaCostPct, bool creature, bool positive);
+    /// creature's spell is harmful, reflectable and kills nobody outright.
+    bool DarkSimulacrumCopies(uint32 powerType, uint32 manaCost, uint32 manaCostPct, bool creature, bool positive,
+                              bool reflectable, bool instantKill);
+
+    /// Whether a spell with this effect may be copied: not when it brings a pet or puts down a totem (`summonTitle` is
+    /// the SummonProperties title of a summon effect, 0 for any other effect).
+    bool DarkSimulacrumCopiesEffect(uint32 effect, uint32 summonTitle);
 }
 
 #endif

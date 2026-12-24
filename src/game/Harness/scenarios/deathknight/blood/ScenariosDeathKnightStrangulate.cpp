@@ -64,8 +64,8 @@ namespace Harness
          *  1. a Camel casting Spark (32110, Nature), no glyph: whether its Nature school is locked right after (the
          *     interrupt 32747 sends no packet; its lock is what a creature keeps of it) and the silence's duration;
          *  2. Glyph of Strangulate (58618) put on him, a second Camel casting Spark: the silence's duration;
-         *  3. a second player (a mage) casting Frostbolt (116): whether Frostbolt is on cooldown (the interrupt would
-         *     lock its school on a player) and the silence's duration;
+         *  3. a second player (a mage, his enemy by free-for-all PvP) casting Frostbolt (116): whether Frostbolt is on
+         *     cooldown (the interrupt would lock its school on a player) and the silence's duration;
          *  4. a third Camel casting nothing: the silence's duration.
          *
          * `creature=<interrupted>/<ms>,glyph=<ms>,player=<interrupted>/<ms>,idle=<ms>`. OK at
@@ -110,7 +110,11 @@ namespace Harness
                     }
                     mage->SetInFront(aim);
                     reads["casting"] = EnemyStartsCast(*mage, *aim, kFrostbolt) ? 1 : 0;
+                    // two players are friends by any faction: free-for-all PvP on both makes them enemies
+                    p->SetFFAPvP(true);
+                    mage->SetFFAPvP(true);
                     reads["ms"] = Strangle(*p, *mage);
+                    p->SetFFAPvP(false);
                     reads["interrupted"] =
                         mage->Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostbolt, time(NULL)) ? 1 : 0;
                     EnemyCastDone(*mage);

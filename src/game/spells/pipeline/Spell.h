@@ -437,6 +437,8 @@ class Spell
         static bool StopsOnInterrupt(Spell const& spell);
         /// The school mask of the unit's non-melee casts an interrupt effect would stop now (StopsOnInterrupt); 0 for none.
         static uint32 InterruptibleSchools(Unit const& unit);
+        /// Whether a cast of the spell can be reflected: magic damage class, reflectable, and no friendly target.
+        static bool CanBeReflected(SpellEntry const& spellInfo);
 
         bool HaveTargetsForEffect(SpellEffectIndex effect) const;
         void Delayed();
@@ -480,7 +482,7 @@ class Spell
         Item* m_CastItem;
         uint8 m_cast_count;
         uint32 m_glyphIndex;
-        bool m_costsNothing = false;                        // a client cast that takes no power (OverrideCastsFree)
+        bool m_freeAndInstant = false;                      // a copied spell's cast (OverrideCastsFreeAndInstant)
         SpellCastTargets m_targets;
 
         int32 GetCastTime() const { return m_casttime; }

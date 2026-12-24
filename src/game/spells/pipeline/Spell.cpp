@@ -461,45 +461,37 @@ Spell::Spell(Unit* caster, SpellEntry const* info, bool triggered, ObjectGuid or
     m_needAliveTargetMask = 0;
 
     // determine reflection
-    m_canReflect = false;
+    m_canReflect = CanBeReflected(*m_spellInfo);
 
     m_spellFlags = SPELL_FLAG_NORMAL;
 
-    if (m_spellInfo->GetDmgClass() == SPELL_DAMAGE_CLASS_MAGIC && !m_spellInfo->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED))
+    CleanupTargetList();
+}
+
+bool Spell::CanBeReflected(SpellEntry const& spellInfo)
+{
+    bool reflects = false;
+    if (spellInfo.GetDmgClass() != SPELL_DAMAGE_CLASS_MAGIC || spellInfo.HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED))
     {
-        for (int j = 0; j < MAX_EFFECT_INDEX; ++j)
-        {
-            SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(SpellEffectIndex(j));
-            if (!spellEffect)
-            {
-                continue;
-            }
-            if (spellEffect->Effect == 0)
-            {
-                continue;
-            }
-
-            if (!IsPositiveTarget(spellEffect->ImplicitTarget_0, spellEffect->ImplicitTarget_1))
-            {
-                m_canReflect = true;
-            }
-            else
-            {
-                m_canReflect = m_spellInfo->HasAttribute(SPELL_ATTR_EX_UNK7);
-            }
-
-            if (m_canReflect)
-            {
-                continue;
-            }
-            else
-            {
-                break;
-            }
-        }
+        return reflects;
     }
 
-    CleanupTargetList();
+    for (int j = 0; j < MAX_EFFECT_INDEX; ++j)
+    {
+        SpellEffectEntry const* spellEffect = spellInfo.GetSpellEffect(SpellEffectIndex(j));
+        if (!spellEffect || spellEffect->Effect == 0)
+        {
+            continue;
+        }
+
+        reflects = !IsPositiveTarget(spellEffect->ImplicitTarget_0, spellEffect->ImplicitTarget_1) ||
+                   spellInfo.HasAttribute(SPELL_ATTR_EX_UNK7);
+        if (!reflects)
+        {
+            break;
+        }
+    }
+    return reflects;
 }
 
 Spell::~Spell()

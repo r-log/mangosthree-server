@@ -2319,7 +2319,7 @@ SpellCastResult Spell::CheckRange(bool strict)
 uint32 Spell::CalculatePowerCost(SpellEntry const* spellInfo, Unit* caster, Spell const* spell, Item* castItem)
 {
     // item cast not used power, nor a cast made free
-    if (castItem || (spell && spell->m_costsNothing))
+    if (castItem || (spell && spell->m_freeAndInstant))
     {
         return 0;
     }

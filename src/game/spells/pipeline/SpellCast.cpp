@@ -182,7 +182,8 @@ void Spell::Prepare()
     prepareDataForTriggerSystem();
 
     // calculate cast time (calculated after first CheckCast check to prevent charge counting for first CheckCast fail)
-    m_casttime = GetSpellCastTime(m_spellInfo, this);
+    // a copied spell goes off at once; a channel keeps its own timing
+    m_casttime = m_freeAndInstant && !IsChanneledSpell(m_spellInfo) ? 0 : GetSpellCastTime(m_spellInfo, this);
     m_duration = CalculateSpellDuration(m_spellInfo, m_caster);
 
     // set timer base at cast time

@@ -28,7 +28,7 @@
 
 #include <algorithm>
 
-bool Spells::OverrideCastsFree(uint32 overrideSpellId)
+bool Spells::OverrideCastsFreeAndInstant(uint32 overrideSpellId)
 {
     uint32 const darkSimulacrumCopy = 77616;
     return overrideSpellId == darkSimulacrumCopy;

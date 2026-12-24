@@ -550,7 +550,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
         swaps.insert(swaps.end(), swaps2.begin(), swaps2.end());
     }
 
-    bool costsNothing = false;
+    bool freeAndInstant = false;
     for (UnitAuras::AuraList::const_iterator itr = swaps.begin(); itr != swaps.end(); ++itr)
     {
         if ((*itr)->isAffectedOnSpell(spellInfo))
@@ -559,7 +559,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
             {
                 spellInfo = newInfo;
                 spellId = newInfo->ID;
-                costsNothing = Spells::OverrideCastsFree((*itr)->GetId());
+                freeAndInstant = Spells::OverrideCastsFreeAndInstant((*itr)->GetId());
             }
             break;
         }
@@ -572,8 +572,8 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
 
     ReadAdditionalCastData(recvPacket, cast_flags, targets);
 
-    // auto-selection buff level base at target level (in spellInfo)
-    if (Unit* target = targets.getUnitTarget())
+    // auto-selection buff level base at target level (in spellInfo); a copied spell stays the exact duplicate
+    if (Unit* target = freeAndInstant ? nullptr : targets.getUnitTarget())
     {
         // if rank not found then function return NULL but in explicit cast case original spell can be casted and later failed with appropriate error message
         if (SpellEntry const* actualSpellInfo = sSpellMgr.SelectAuraRankForLevel(spellInfo, target->getLevel()))
@@ -585,7 +585,7 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
     Spell* spell = new Spell(mover, spellInfo, triggeredByAura ? true : false, mover->GetObjectGuid(), triggeredByAura ? triggeredByAura->GetSpellProto() : NULL);
     spell->m_cast_count = cast_count;                       // set count of casts
     spell->m_glyphIndex = glyphIndex;
-    spell->m_costsNothing = costsNothing;
+    spell->m_freeAndInstant = freeAndInstant;
     spell->SpellStart(&targets, triggeredByAura);
 }
 

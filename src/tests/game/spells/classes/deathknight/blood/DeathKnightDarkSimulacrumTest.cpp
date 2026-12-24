@@ -34,6 +34,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
+#include "data/dbc/DBCEnums.h"
 #include "data/dbc/SharedDefines.h"
 
 #include <cstddef>
@@ -58,19 +59,37 @@ TEST(DeathKnightDarkSimulacrum_TheFileHoldsAProcCheckAndAProcInTheGame)
 TEST(DeathKnightDarkSimulacrum_OnlyASpellThatSpendsManaIsCopied)
 {
     // a flat or a percent mana cost counts; no cost and another power do not
-    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 100, 0, false, false));
-    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, false, false));
-    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 0, false, false));
-    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_RAGE, 100, 0, false, false));
-    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_RUNIC_POWER, 200, 0, false, false));
-    // a player's helpful spell is copied, a creature's is not
-    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, false, true));
-    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, true));
-    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, false));
+    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 100, 0, false, false, true, false));
+    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, false, false, true, false));
+    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 0, false, false, true, false));
+    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_RAGE, 100, 0, false, false, true, false));
+    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_RUNIC_POWER, 200, 0, false, false, true, false));
+    // every mana spell of a player is copied, helpful or not
+    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, false, true, false, false));
+    // a creature's only when it is harmful, can be reflected and kills nobody outright
+    CHECK(DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, false, true, false));
+    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, true, true, false));
+    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, false, false, false));
+    CHECK(!DeathKnight::DarkSimulacrumCopies(POWER_MANA, 0, 13, true, false, true, true));
 }
 
-TEST(DeathKnightDarkSimulacrum_OnlyTheCopysCastIsFree)
+TEST(DeathKnightDarkSimulacrum_PetsAndTotemsAreNotCopied)
 {
-    CHECK(Spells::OverrideCastsFree(DeathKnight::DARK_SIMULACRUM_COPY));
-    CHECK(!Spells::OverrideCastsFree(DeathKnight::DARK_SIMULACRUM));
+    // Summon Imp (688) brings a pet
+    CHECK(!DeathKnight::DarkSimulacrumCopiesEffect(SPELL_EFFECT_SUMMON_PET, 0));
+    // Healing Stream Totem (5394) summons with a totem's properties
+    CHECK(!DeathKnight::DarkSimulacrumCopiesEffect(SPELL_EFFECT_SUMMON, UNITNAME_SUMMON_TITLE_TOTEM));
+    // Mirror Image (55342): auras and a dummy
+    CHECK(DeathKnight::DarkSimulacrumCopiesEffect(SPELL_EFFECT_APPLY_AURA, 0));
+    CHECK(DeathKnight::DarkSimulacrumCopiesEffect(SPELL_EFFECT_DUMMY, 0));
+    // Summon Doomguard (18540) triggers its summon
+    CHECK(DeathKnight::DarkSimulacrumCopiesEffect(SPELL_EFFECT_TRIGGER_SPELL, 0));
+    // a summon that is no totem
+    CHECK(DeathKnight::DarkSimulacrumCopiesEffect(SPELL_EFFECT_SUMMON, UNITNAME_SUMMON_TITLE_GUARDIAN));
+}
+
+TEST(DeathKnightDarkSimulacrum_OnlyTheCopysCastIsFreeAndInstant)
+{
+    CHECK(Spells::OverrideCastsFreeAndInstant(DeathKnight::DARK_SIMULACRUM_COPY));
+    CHECK(!Spells::OverrideCastsFreeAndInstant(DeathKnight::DARK_SIMULACRUM));
 }
