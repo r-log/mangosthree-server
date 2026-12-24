@@ -43,8 +43,48 @@
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
 #include "entities/unit/UnitCasting.h"
+#include "entities/unit/UnitCombat.h"
+#include "combat/HostileRefManager.h"
 
 #include <cmath>
+
+namespace
+{
+    /// A duelist and what fights for him: his pet, his guardians and what he charms.
+    std::vector<Unit*> DuelSide(Player& duelist)
+    {
+        std::vector<Unit*> side(1, &duelist);
+        duelist.CallForAllControlledUnits([&side](Unit* unit)
+        {
+            side.push_back(unit);
+        }, CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
+        return side;
+    }
+
+    /// Ends every attack of `side` on a unit of `enemies`, with the threat a guardian would pick that unit by again.
+    /// A fight with anyone else goes on.
+    void CallOffAttacks(std::vector<Unit*> const& side, std::vector<Unit*> const& enemies)
+    {
+        for (Unit* unit : side)
+        {
+            for (Unit* enemy : enemies)
+            {
+                enemy->Combat().GetHostileRefManager().deleteReference(unit);
+                if (unit->getVictim() != enemy)
+                {
+                    continue;
+                }
+                unit->Combat().AttackStop();
+                unit->Casting().InterruptNonMeleeSpells(false);
+                if (unit->GetTypeId() == TYPEID_PLAYER)
+                {
+                    unit->Combat().SendAttackSwingCancelAttack();
+                }
+            }
+        }
+    }
+}
+
 // If players are too far way of duel flag... then player loose the duel
 void Player::CheckDuelDistance(time_t currTime)
 {
@@ -192,6 +232,15 @@ void Player::DuelComplete(DuelCompleteType type)
     opponent->duel = NULL;
     delete duel;
     duel = NULL;
+
+    // A duel that is won, forfeited or interrupted by a death stops both sides' combat where it ends
+    if (type == DUEL_FLED)
+    {
+        std::vector<Unit*> const ownSide = DuelSide(*this);
+        std::vector<Unit*> const opponentSide = DuelSide(*opponent);
+        CallOffAttacks(ownSide, opponentSide);
+        CallOffAttacks(opponentSide, ownSide);
+    }
 }
 
 void Player::SendDuelCountdown(uint32 counter)
