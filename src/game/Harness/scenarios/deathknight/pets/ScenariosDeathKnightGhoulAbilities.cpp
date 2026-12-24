@@ -45,9 +45,8 @@ namespace Harness
          * seconds.
          *
          * `claw=<91776 lands>,gnaw=<A holds 91800>,leap=<the pet stands by B>,huddle=<it holds 91838>,self=<the
-         * guardian's own Claws>`. OK at `claw=1,gnaw=1,leap=1,huddle=1,self=3..5`; with no ghoul every number is 0.
-         * The ghoul needs creature 26125's power regeneration flag. It claws 3 times at 20 energy every 4 s and 4 or 5
-         * times at 10 energy a second; the range holds both.
+         * guardian's own Claws>`. OK at `claw=1,gnaw=1,leap=1,huddle=1,self=4..5`; with no ghoul every number is 0.
+         * The guardian starts with 100 energy and regains 10 a second: 4 or 5 Claws of 40 in the ten seconds.
          */
         class DeathKnightGhoulAbilities : public DeathKnightPetScenario
         {
@@ -148,7 +147,8 @@ namespace Harness
                 std::string const value = "claw=" + std::to_string(m_claw) + ",gnaw=" + std::to_string(m_gnaw) +
                                           ",leap=" + std::to_string(m_leap) + ",huddle=" + std::to_string(m_huddle) +
                                           ",self=" + std::to_string(m_self);
-                bool const ok = m_claw == 1 && m_gnaw == 1 && m_leap == 1 && m_huddle == 1 && m_self >= 3 && m_self <= 5;
+                bool const ok = m_claw == 1 && m_gnaw == 1 && m_leap == 1 && m_huddle == 1 &&
+                                m_self >= 4 && m_self <= 5;
                 std::string const detail = "Claw, Gnaw, Leap and Huddle do their work, and the guardian ghoul claws by "
                                            "itself";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
