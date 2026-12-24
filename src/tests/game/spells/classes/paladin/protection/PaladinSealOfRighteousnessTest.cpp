@@ -35,6 +35,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
+#include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/OnProcHook.h"
@@ -45,6 +46,9 @@ using namespace PaladinTests;
 
 namespace
 {
+    /// The strike that hits every enemy within 8 yards of the paladin.
+    uint32 const kAreaStrike = 101423;
+
     /// Whether the row of Seal of Righteousness, run for a swing at effect `eff`, fails the proc before it casts;
     /// `victim` is NULL or a unit.
     bool FailsTheProc(SpellHandlerRegistry& registry, BareCreature& owner, BareCreature* victim, SpellEffectIndex eff)
@@ -60,19 +64,31 @@ namespace
     }
 }
 
-TEST(PaladinSealOfRighteousness_TheFileHoldsItsOneRowInTheGame)
+TEST(PaladinSealOfRighteousness_TheFileHoldsItsTwoRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterSealOfRighteousness(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Paladin::RegisterSealOfRighteousness(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(1));
     CHECK(registry.Find<OnProcHook>(SEAL_OF_RIGHTEOUSNESS) != NULL);
     CHECK(SpellHandlerRegistry::Game().Find<OnProcHook>(SEAL_OF_RIGHTEOUSNESS) ==
           registry.Find<OnProcHook>(SEAL_OF_RIGHTEOUSNESS));
     // The strike holds no row.
     CHECK(registry.Find<OnProcHook>(SEAL_OF_RIGHTEOUSNESS_STRIKE) == NULL);
     CHECK(registry.Find<EffectValueHook>(SEAL_OF_RIGHTEOUSNESS_STRIKE) == NULL);
+    // The area strike holds the second row: the strike of Seals of Command at each enemy it hits.
+    CHECK(registry.Find<AfterHitHook>(kAreaStrike) != NULL);
+    CHECK(registry.Find<AfterHitHook>(SEAL_OF_RIGHTEOUSNESS_STRIKE) == NULL);
+}
+
+TEST(PaladinSealOfRighteousness_ADivineStormHitTakesTheStrikeOfOneVictimWithOrWithoutTheTalent)
+{
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(true, true), uint32(25742));
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(false, true), uint32(25742));
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(true, false), uint32(101423));
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(false, false), uint32(25742));
 }
 
 TEST(PaladinSealOfRighteousness_TheStrikeIsOneProductOfTheWeaponsSpeedAndTheTextsShares)

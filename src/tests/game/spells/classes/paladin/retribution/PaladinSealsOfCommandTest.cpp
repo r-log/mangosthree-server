@@ -173,7 +173,10 @@ TEST(PaladinSealsOfCommand_SealOfRighteousnessCastsTheAreaStrikeOnlyWithTheTalen
 {
     // 101423 is Seal of Righteousness' own name and school with the area targets (every enemy within 8 yards of the
     // paladin); 25742 hits the one victim.
-    CHECK_EQ(Paladin::SealOfRighteousnessStrike(true), kAreaStrike);
-    CHECK_EQ(Paladin::SealOfRighteousnessStrike(false), SEAL_OF_RIGHTEOUSNESS_STRIKE);
-    CHECK(Paladin::SealOfRighteousnessStrike(true) != Paladin::SealOfRighteousnessStrike(false));
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(true, false), kAreaStrike);
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(false, false), SEAL_OF_RIGHTEOUSNESS_STRIKE);
+    CHECK(Paladin::SealOfRighteousnessStrike(true, false) != Paladin::SealOfRighteousnessStrike(false, false));
+    // A hit of Divine Storm takes the strike of one victim, talent or not.
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(true, true), SEAL_OF_RIGHTEOUSNESS_STRIKE);
+    CHECK_EQ(Paladin::SealOfRighteousnessStrike(false, true), SEAL_OF_RIGHTEOUSNESS_STRIKE);
 }

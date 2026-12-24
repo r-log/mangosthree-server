@@ -97,9 +97,10 @@ namespace Harness
          * `sealsOfCommand`: `strikes=<swing>/<Crusader Strike>/<Judgement>` of each seal, joined by `+` in the order
          * Truth, Righteousness, Justice, Insight, `dmg=<exact, none, or the first amount off and the one wanted>`,
          * `area=<101423 logs>/<20424 logs>/<25742 logs>` of step 13. OK at
-         * `strikes=1/1/1+1/1/0+1/1/1+0/0/0,dmg=exact,area=4/1/0` (one line): one strike of the talent for each
+         * `strikes=1/1/1+1/1/0+1/1/1+0/0/0,dmg=exact,area=4/4/0` (one line): one strike of the talent for each
          * strike of the seal, a judgement's included, none under Insight, and Seal of Righteousness casts its area
-         * strike on each of four Camels and not its single one. The fourth Camel is within 8 yards of him and beyond 8
+         * strike on each of four Camels and not its single one, each Camel the area strike hits taking one strike of
+         * the talent. The fourth Camel is within 8 yards of him and beyond 8
          * of the victim: an area strike centred on the victim would read 3 hits, not 4. At the W3 master (no row on
          * 85126) the talent adds nothing: its first effect, a proc-trigger-spell aura of 20424, has the class mask
          * [8,0,0], which none of the stage's attacks holds (word 0 bit 3 of family 10 is Retribution Aura's alone,
@@ -273,13 +274,14 @@ namespace Harness
                                              U(uint32(singleHits));
                 std::string const value = "strikes=" + strikes + ",dmg=" + (landed && amounts ? "exact" : dmg) +
                                           ",area=" + areaText;
-                bool const ok = counts && amounts && landed && areaHits == kAreaPack && areaLogs.size() == 1 &&
+                bool const ok = counts && amounts && landed && areaHits == kAreaPack && areaLogs.size() == kAreaPack &&
                                 singleHits == 0;
                 std::string const detail =
                     "every strike of Seal of Truth, Seal of Righteousness and Seal of Justice, a judgement's "
                     "included, brings one strike of Seals of Command, 7 percent of his weapon hit as Holy damage, and "
                     "none comes under Seal of Insight; Seal of Righteousness casts its area strike on each of the "
-                    "four Camels in melee range, the one behind him included, and not the single one";
+                    "four Camels in melee range, the one behind him included, and not the single one, and each of "
+                    "the four takes a strike of Seals of Command";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
