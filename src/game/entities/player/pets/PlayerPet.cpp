@@ -42,7 +42,8 @@
 #include "data/world/DisableMgr.h"
 #include "PetMgr.h"
 #include "entities/player/pets/PlayerPetCache.h"
-#include "entities/player/pets/SummonedPets.h"
+#include "entities/unit/SummonedPets.h"
+#include "entities/player/PlayerRegistry.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
@@ -230,9 +231,9 @@ PlayerPetCache const& Player::GetPetCache() const
     return m_petMgr->GetPetCache();
 }
 
-void PlayerPets::ForgetSummonedPet(Unit& owner, uint32 entry)
+void SummonedPets::Forget(Unit& owner, uint32 entry)
 {
-    Player* player = owner.ToPlayer();
+    Player* player = sPlayerRegistry.Find(owner.GetObjectGuid(), false);
     if (!player)
     {
         return;

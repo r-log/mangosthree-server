@@ -28,8 +28,8 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
-#include "entities/player/pets/SummonedPets.h"
 #include "entities/unit/CharmInfo.h"
+#include "entities/unit/SummonedPets.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
@@ -130,7 +130,7 @@ namespace
     {
         if (DeathKnight::MasterOfGhoulsLost(ctx.mode))
         {
-            PlayerPets::ForgetSummonedPet(ctx.target, DeathKnight::GHOUL_ENTRY);
+            SummonedPets::Forget(ctx.target, DeathKnight::GHOUL_ENTRY);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

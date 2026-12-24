@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#ifndef MANGOS_ENTITIES_PLAYER_PETS_SUMMONEDPETS_H
-#define MANGOS_ENTITIES_PLAYER_PETS_SUMMONEDPETS_H
+#ifndef MANGOS_ENTITIES_UNIT_SUMMONEDPETS_H
+#define MANGOS_ENTITIES_UNIT_SUMMONEDPETS_H
 
 #include "Platform/Define.h"
 
@@ -32,15 +32,16 @@ class Unit;
 
 /**
  * @file SummonedPets.h
- * @brief What a class script asks of a player's summoned pets without the player's header.
+ * @brief What a class script asks of a player's summoned pets: the player's side of it (entities/player/pets/PlayerPet.cpp)
+ * is behind this header.
  */
 
-namespace PlayerPets
+namespace SummonedPets
 {
     /// Ends for good the pet of creature `entry` that `owner`, a player, has: the one out is unsummoned as deleted, and
     /// every one put away (mounted, on a taxi, changing specialization) loses its saved row, so that nothing brings it
     /// back. Nothing for an owner that is no player.
-    void ForgetSummonedPet(Unit& owner, uint32 entry);
+    void Forget(Unit& owner, uint32 entry);
 }
 
 #endif
