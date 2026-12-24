@@ -3417,7 +3417,8 @@ namespace Harness
      * class magic, holds no coefficient in either client file; its attack power share is spell_bonus_data's row for
      * 47632. His runic power is set to its maximum before each cast. Every death knight is created with Offensive State
      * (45903, which names 45904, not in the client's data) and Death Strike Enabler (89832), and at level 85 holds Rune
-     * Strike's passive (56816, which casts 56817 on him): all three are fingerprinted.
+     * Strike's passive (56816, which casts 56817 on him) and Runic Return (61257, which casts 61258): all are
+     * fingerprinted.
      */
     class DeathKnightDeathCoilAp : public AttackPowerScenario
     {
@@ -3445,6 +3446,10 @@ namespace Harness
                 { 56816, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 56817 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 // 56817: 26 fields, fnv ba87eed9
                 { 56817, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 61257: 26 fields, fnv a91b0ddb
+                { 61257, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 512 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                // 61258: 26 fields, fnv 1a0c1530
+                { 61258, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 24 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 6 }, { "eff0.EffectSpellClassMask.Flags", 34359746576 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
         }
     };
