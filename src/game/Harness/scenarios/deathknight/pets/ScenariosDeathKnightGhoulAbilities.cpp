@@ -146,7 +146,16 @@ namespace Harness
                         m_gnaw = uint32(Holds(first, kGnawStrike));
                         break;
                     case 3:
-                        m_leap = pet && pet->Where().DistanceTo(distant->Where()) < 6.0f ? 1 : 0;
+                        if (pet)
+                        {
+                            float const gap = pet->Where().DistanceTo(distant->Where());
+                            m_leap = gap < 6.0f ? 1 : 0;
+                            m_rec.Note("after Leap the ghoul is " + std::to_string(gap) + " yards from B, " +
+                                       std::to_string(pet->Where().DistanceTo(first->Where())) + " from A; extents " +
+                                       std::to_string(pet->Where().Extent()) + " and " +
+                                       std::to_string(distant->Where().Extent()) + ", B " +
+                                       std::to_string(distant->Where().DistanceTo(first->Where())) + " from A");
+                        }
                         break;
                     case 4:
                         m_huddle = uint32(Holds(pet, kHuddleCrouch));
