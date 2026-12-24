@@ -24,7 +24,9 @@
  */
 
 #include "Harness/scenarios/deathknight/pets/DeathKnightPetHelpers.h"
+#include "Opcodes.h"
 #include "entities/unit/UnitCombat.h"
+#include "wire/MonsterMoveCodec.h"
 
 #include <initializer_list>
 #include <string>
@@ -150,6 +152,7 @@ namespace Harness
                         {
                             float const gap = pet->Where().DistanceTo(distant->Where());
                             m_leap = gap < 6.0f ? 1 : 0;
+                            NoteMoves(*distant);
                             m_rec.Note("after Leap the ghoul is " + std::to_string(gap) + " yards from B, " +
                                        std::to_string(pet->Where().DistanceTo(first->Where())) + " from A; extents " +
                                        std::to_string(pet->Where().Extent()) + " and " +
@@ -191,6 +194,36 @@ namespace Harness
             }
 
         private:
+            /// Notes each SMSG_MONSTER_MOVE since the step's start: whether it is a jump, its length, its duration and how
+            /// far from `aim` it ends.
+            void NoteMoves(Creature const& aim)
+            {
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = m_from; i < packets.size(); ++i)
+                {
+                    if (packets[i].opcode != SMSG_MONSTER_MOVE || packets[i].payload.empty())
+                    {
+                        continue;
+                    }
+                    ByteBuffer body;
+                    body.append(&packets[i].payload[0], packets[i].payload.size());
+                    Wire::MonsterMove move;
+                    if (!Wire::DecodeMonsterMove(body, SMSG_MONSTER_MOVE, move).ok())
+                    {
+                        continue;
+                    }
+                    Wire::Vec3 const& to = move.path == Wire::SplinePath::Linear
+                                               ? move.destination
+                                               : (move.points.empty() ? move.start : move.points.back());
+                    Geometry::Vector3 const start(move.start.x, move.start.y, move.start.z);
+                    Geometry::Vector3 const end(to.x, to.y, to.z);
+                    bool const jump = (move.flags & Wire::kSplineFlagTrajectory) != 0;
+                    m_rec.Note(std::string(jump ? "a jump" : "a move") + " of " + std::to_string((end - start).length()) +
+                               " yards in " + std::to_string(move.duration) + " ms that ends " +
+                               std::to_string((end - aim.Where().Pos()).length()) + " yards from B");
+                }
+            }
+
             static constexpr size_t kSteps = 6;
 
             /// The pet's cast of `spell` at `target` as its owner's client orders it, its hit certain; nothing with no
