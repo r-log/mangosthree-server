@@ -25,6 +25,7 @@
 
 #include "spells/classes/deathknight/unholy/DeathGrip.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/data/SpellMgr.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
@@ -69,20 +70,31 @@ namespace
         return Outcome::Return();
     }
 
+    /// Whether `target` refuses a cast of `spell` as immune: the two immunity tests of UnitCombat::SpellHitResult.
+    bool RefusedAsImmune(Unit& caster, Unit& target, SpellEntry const& spell)
+    {
+        return target.IsImmuneToSpell(&spell, &target == &caster) ||
+               target.Auras().IsImmunedToDamage(GetSpellSchoolMask(&spell));
+    }
+
     /// Run for a grip the target was immune to as well (that cast has no effect at all), after its cooldown started. A
-    /// creature immune to the pull is still taunted, and the glyph gives the grip back.
+    /// creature immune to the pull is still taunted. The glyph gives back a grip that failed because its target is
+    /// immune, to the grip or to its pull, by mechanic or by school; an evade is no immunity.
     Outcome ImmuneGrip(AfterCastContext& ctx)
     {
         SpellEntry const* pull = sSpellStore.LookupEntry(DeathKnight::DEATH_GRIP_PULL);
-        if (!ctx.target || !pull || !ctx.target->IsImmuneToSpellEffect(pull, EFFECT_INDEX_0, false))
+        if (!ctx.target || !pull)
         {
             return Outcome::Continue();
         }
-        if (ctx.target->GetTypeId() == TYPEID_UNIT)
+        bool const immuneToPull = ctx.target->IsImmuneToSpellEffect(pull, EFFECT_INDEX_0, false);
+        if (immuneToPull && ctx.target->GetTypeId() == TYPEID_UNIT)
         {
             ctx.CastTriggered(*ctx.target, DeathKnight::DEATH_GRIP_TAUNT);
         }
-        if (ctx.caster.Auras().HasAura(DeathKnight::GLYPH_OF_RESILIENT_GRIP))
+        if (ctx.caster.Auras().HasAura(DeathKnight::GLYPH_OF_RESILIENT_GRIP) && !ctx.target->IsInEvadeMode() &&
+            (immuneToPull || RefusedAsImmune(ctx.caster, *ctx.target, ctx.spell) ||
+             RefusedAsImmune(ctx.caster, *ctx.target, *pull)))
         {
             ctx.caster.Casting().RemoveSpellCooldown(DeathKnight::DEATH_GRIP, true);
         }

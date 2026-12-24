@@ -34,8 +34,8 @@
  *
  * Death Grip (49576) casts 49560 at its target, whose dummy effect makes the target jump (49575, named by that effect)
  * to a point in front of the death knight. A creature immune to the pull is taunted all the same (51399, the taunt
- * without the pull). Glyph of Resilient Grip (59309) gives Death Grip back when it fails because the target is immune to
- * the pull.
+ * without the pull). Glyph of Resilient Grip (59309) gives Death Grip back when it fails because the target is immune:
+ * to the grip or its pull, by mechanic or by school, a player too.
  */
 
 namespace DeathKnight
