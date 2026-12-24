@@ -393,11 +393,11 @@ if(Python3_Interpreter_FOUND)
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --self-test)
 
     add_test(NAME player_methods
-        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 891
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 890
             --class Player --header ${CMAKE_SOURCE_DIR}/src/game/entities/player/Player.h)
 
     add_test(NAME unit_methods
-        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 418
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/method_count.py --all --gate 417
             --class Unit --header ${CMAKE_SOURCE_DIR}/src/game/entities/unit/Unit.h)
 
     add_test(NAME unit_auras_methods
@@ -467,11 +467,11 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME class_logic
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/class_logic.py
             --root ${CMAKE_SOURCE_DIR} --check
-            --gate legacy_sites=62 --gate legacy_rows=1109 --gate family_mentions=155
-            --gate icon_compares=101 --gate mask_literals=125 --gate family_switches=29
+            --gate legacy_sites=62 --gate legacy_rows=1109 --gate family_mentions=154
+            --gate icon_compares=100 --gate mask_literals=125 --gate family_switches=29
             --gate arms_mage=0 --gate arms_warrior=0 --gate arms_warlock=0 --gate arms_priest=0
             --gate arms_druid=22 --gate arms_rogue=18 --gate arms_hunter=20 --gate arms_paladin=0
-            --gate arms_shaman=0 --gate arms_deathknight=12)
+            --gate arms_shaman=0 --gate arms_deathknight=11)
 
     add_test(NAME build_cost_selftest
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/reach_gate.py --self-test)

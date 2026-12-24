@@ -394,13 +394,3 @@ void RuneMgr::Init(uint8 classId, RegenSink const& setRegen)
     }
 }
 
-bool RuneMgr::IsBaseRuneSlotsOnCooldown(RuneType runeType) const
-{
-    for (uint32 i = 0; i < MAX_RUNES; ++i)
-        if (GetBaseRune(i) == runeType && GetRuneCooldown(i) == 0)
-        {
-            return false;
-        }
-
-    return true;
-}

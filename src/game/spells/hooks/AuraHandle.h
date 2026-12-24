@@ -92,6 +92,7 @@ class AuraHandle
         /// client is shown a debuff cut short, then tells the clients; a holder left with no time runs out at its
         /// unit's next update...
         void Shorten(int32 ms);
+        void Extend(int32 ms);
         /// The script's word for `eff`: zero when the holder is made, never saved or sent.
         int32& ScriptWord(SpellEffectIndex eff);
         /// Why the holder is removed; AURA_REMOVE_BY_DEFAULT until a removal sets it.

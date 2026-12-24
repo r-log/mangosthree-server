@@ -307,30 +307,6 @@ TEST(RuneMgr_CooldownFractionEdges)
     }
 }
 
-TEST(RuneMgr_BaseRuneSlotsOnCooldown)
-{
-    RuneMgr runes;
-    InitDeathKnight(runes);
-
-    CHECK(!runes.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD));
-    CHECK(!runes.IsBaseRuneSlotsOnCooldown(RUNE_UNHOLY));
-    CHECK(!runes.IsBaseRuneSlotsOnCooldown(RUNE_FROST));
-    // No slot has death as its BASE type: vacuously all on cooldown.
-    CHECK(runes.IsBaseRuneSlotsOnCooldown(RUNE_DEATH));
-
-    runes.SetRuneCooldown(0, 3000);
-    CHECK(!runes.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD));    // slot 1 still ready
-    runes.SetRuneCooldown(1, 3000);
-    CHECK(runes.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD));
-    CHECK(!runes.IsBaseRuneSlotsOnCooldown(RUNE_UNHOLY));
-
-    // The base type decides, not the current one.
-    runes.SetCurrentRune(1, RUNE_DEATH);
-    CHECK(runes.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD));
-    runes.SetRuneCooldown(1, 0);
-    CHECK(!runes.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD));
-}
-
 TEST(RuneMgr_ConvertRuneSetsTheCurrentTypeAndSendsItsPacket)
 {
     RuneMgr runes;

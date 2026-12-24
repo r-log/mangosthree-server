@@ -119,7 +119,3 @@ void Player::AddRunePower(uint8 index)
     m_runeMgr->AddRunePower(index, m_clientSinks->runePowerAdded);
 }
 
-bool Player::IsBaseRuneSlotsOnCooldown(RuneType runeType) const
-{
-    return GetRuneMgr().IsBaseRuneSlotsOnCooldown(runeType);
-}

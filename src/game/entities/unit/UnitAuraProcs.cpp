@@ -1253,18 +1253,6 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Death knight tier 10 melee four-piece (70656, the one proc-trigger spell of the family with this
-            // icon): only for a death knight whose blood runes are all recharging
-            if (auraSpellInfo->SpellIconID == 85)
-            {
-                if (m_owner.GetTypeId() != TYPEID_PLAYER || m_owner.getClass() != CLASS_DEATH_KNIGHT ||
-                        !m_owner.IsBaseRuneSlotsOnCooldown(RUNE_BLOOD))
-                    return SPELL_AURA_PROC_FAILED;
-            }
-            break;
-        }
         default:
             break;
     }

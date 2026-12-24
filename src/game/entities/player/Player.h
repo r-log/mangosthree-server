@@ -2942,10 +2942,6 @@ class Player : public Unit
     private:
         Cell m_currentCell;   ///< the grid cell this player is filed under (see GetCurrentCell)
 
-        // Whether every base rune of a type is on cooldown, which Unit's Blade Barrier proc asks: what
-        // the rune manager answers; private, so only a call through Unit reaches it
-        bool IsBaseRuneSlotsOnCooldown(RuneType runeType) const override final;
-
         // Casts the passive spells the player knows whose caster aura state is the flag, which Unit's
         // ModifyAuraState asks for when it sets that aura state; private, so only a call through Unit
         // reaches it

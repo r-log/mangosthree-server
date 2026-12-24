@@ -29,10 +29,26 @@
 #include "entities/player/spells/RuneMgr.h"
 #include "Utilities/Util.h"
 
+namespace
+{
+    /// `unit` as a death knight, const as `unit` is; NULL for any other unit.
+    template <class UnitType>
+    auto DeathKnightOf(UnitType& unit)
+    {
+        auto player = unit.ToPlayer();
+        return player && player->getClass() == CLASS_DEATH_KNIGHT ? player : nullptr;
+    }
+}
+
 Player* Runes::KnightOf(Unit& unit)
 {
-    Player* player = unit.ToPlayer();
-    return player && player->getClass() == CLASS_DEATH_KNIGHT ? player : NULL;
+    return DeathKnightOf(unit);
+}
+
+bool Runes::AllOnCooldown(Unit const& unit)
+{
+    Player const* knight = DeathKnightOf(unit);
+    return knight && !knight->GetRuneMgr().GetRunesState();
 }
 
 uint32 Runes::ConvertSpent(Unit& unit, uint32 baseTypes)

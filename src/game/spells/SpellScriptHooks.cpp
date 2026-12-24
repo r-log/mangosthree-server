@@ -260,6 +260,18 @@ void AuraHandle::Shorten(int32 ms)
     m_holder.SendAuraUpdate(false);
 }
 
+void AuraHandle::Extend(int32 ms)
+{
+    int32 const left = m_holder.GetAuraDuration();
+    if (ms <= 0 || left < 0 || m_holder.IsPermanent())
+    {
+        return;
+    }
+    m_holder.SetAuraMaxDuration(left + ms);
+    m_holder.SetAuraDuration(left + ms);
+    m_holder.SendAuraUpdate(false);
+}
+
 void SelectTargetsContext::RaidOrPartyByHealthWithPets(uint32 count)
 {
     targets.clear();

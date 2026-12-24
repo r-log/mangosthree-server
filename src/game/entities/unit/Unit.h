@@ -1713,15 +1713,6 @@ class Unit : public WorldObject
          */
         Player* GetNextRandomRaidMember(float radius);
         /**
-         * Whether every base rune of a type is on cooldown; Blade Barrier procs only for a death
-         * knight whose base blood runes are all on cooldown.
-         * @param runeType the rune type asked about
-         * @return false here, a unit that is not a player has no runes; the proc's player and class
-         * tests return before asking a unit that is not a player; Player returns what its rune
-         * manager answers
-         */
-        virtual bool IsBaseRuneSlotsOnCooldown(RuneType /*runeType*/) const { return false; }
-        /**
          * Casts the passive spells this unit knows whose caster aura state is the flag; ModifyAuraState
          * calls it on a player when it sets that aura state.
          * @param flag the aura state set

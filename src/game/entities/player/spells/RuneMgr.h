@@ -164,7 +164,6 @@ class RuneMgr
         }
         /// Writes `0.1 * speed` for all four rune types when `speed` differs from the last one written.
         void SetSpeed(float speed, RegenSink const& setRegen);
-        bool IsBaseRuneSlotsOnCooldown(RuneType runeType) const;
         void SetBaseRune(uint8 index, RuneType baseRune) { m_data.runes[index].BaseRune = baseRune; }
         void SetCurrentRune(uint8 index, RuneType currentRune) { m_data.runes[index].CurrentRune = currentRune; }
         void SetRuneCooldown(uint8 index, uint16 cooldown) { m_data.runes[index].Cooldown = cooldown; m_data.SetRuneState(index, (cooldown == 0) ? true : false); }

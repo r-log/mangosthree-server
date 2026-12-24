@@ -42,6 +42,8 @@ namespace Runes
     /// One rune at random among those that wait behind their pair becomes ready, and the client is told. False when
     /// none waits.
     bool ReadyQueuedRune(Unit& unit);
+    /// Whether `unit` is a death knight none of whose runes is ready.
+    bool AllOnCooldown(Unit const& unit);
 }
 
 #endif
