@@ -82,14 +82,14 @@ namespace Harness
          *  - step 3: the same at 3 Holy Power with Divine Purpose (90174) put on him by call and taken off after the
          *    cast: the spend counts 3, so 235 percent, and takes no power (the engine's own read of the aura, which
          *    this PR keeps);
-         *  - step 4: at 3 Holy Power a dodge forced for the cast's roll: no damage, and the Holy Power the engine
-         *    leaves an avoided spender (a dodge takes the cost of 1: 2 left);
+         *  - step 4: at 3 Holy Power a dodge forced for the cast's roll: no damage, and the Holy Power an avoided
+         *    spender keeps (a strike its target avoided spends none: 3 left);
          *  - step 5: nothing (the last read).
          *
          * `templarsVerdict`: `pct=1:<ratio>/2:<ratio>/3:<ratio>/dp:<ratio>,left=<after 1>/<after 2>/<after 3>/<after
          * purpose>,dodge=<left>/<before>`, each ratio the damage over the held weapon hit in hundredths (the expected
          * one when the damage is within a point of the held hit at the percent of that spend, else the ratio dealt).
-         * OK at `pct=1:0.30/2:0.90/3:2.35/dp:2.35,left=0/0/0/3,dodge=2/3`; at the W3 master (nothing yet reads the Holy
+         * OK at `pct=1:0.30/2:0.90/3:2.35/dp:2.35,left=0/0/0/3,dodge=3/3`; at the W3 master (nothing yet reads the Holy
          * Power spent) each ratio reads `0.30` (BUG). INVALID when the spellbook refuses a cast, a log is not one
          * plain hit, or the forced dodge was not taken by the cast's roll.
          */
@@ -230,11 +230,11 @@ namespace Harness
                 bool const ok = exact && Kept(st, kOneStep, "after") == 0 && Kept(st, kTwoStep, "after") == 0 &&
                                 Kept(st, kThreeStep, "after") == 0 &&
                                 Kept(st, kPurposeStep, "after") == int64(kMaxHolyPower) &&
-                                afterDodge == int64(kMaxHolyPower) - 1 && none;
+                                afterDodge == int64(kMaxHolyPower) && none;
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Templar's Verdict deals 30, 90 and 235 percent of the weapon hit at 1, 2 and 3 Holy Power "
                        "spent, and 235 percent under Divine Purpose, which takes no Holy Power; it spends all of his "
-                       "Holy Power as it hits, and a dodged cast takes the cost of 1 (the held hit " +
+                       "Holy Power as it hits, and a dodged cast takes none (the held hit " +
                        std::to_string(Kept(st, kThreeStep, "held")) + ", the damage " +
                        std::to_string(HitLogs(kThreeStep, kTemplarsVerdict).empty() ? 0
                                       : int64(HitLogs(kThreeStep, kTemplarsVerdict)[0].damage)) + " at 3)";

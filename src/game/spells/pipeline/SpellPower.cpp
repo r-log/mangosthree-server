@@ -152,7 +152,7 @@ void Spell::TakePower()
     bool hit = true;
     if (m_caster->GetTypeId() == TYPEID_PLAYER)
     {
-        if (m_spellInfo->PowerType == POWER_RAGE || m_spellInfo->PowerType == POWER_ENERGY || m_spellInfo->PowerType == POWER_HOLY_POWER)
+        if (m_spellInfo->PowerType == POWER_RAGE || m_spellInfo->PowerType == POWER_ENERGY)
         {
             ObjectGuid targetGuid = m_targets.getUnitTargetGuid();
             if (!targetGuid.IsEmpty())
@@ -204,6 +204,12 @@ void Spell::TakePower()
 
     if (powerType == POWER_HOLY_POWER)
     {
+        // a strike its target avoided spends none of it, whatever the avoidance
+        if (NamedTargetAvoided())
+        {
+            m_usedHolyPower = 0;
+            return;
+        }
         m_usedHolyPower = m_powerCost;
 
         // spells consume all holy power when successfully hit

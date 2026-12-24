@@ -530,6 +530,8 @@ class Spell
         /// The stacks this cast's dispel effects removed from its targets, summed; 0 before any and for a cast that dispels nothing.
         uint32 GetDispelledStacks() const { return m_dispelledStacks; }
         uint32 GetUsedHolyPower() const { return m_usedHolyPower; }
+        /// Whether the enemy the cast names avoided it (any result but a plain hit)
+        bool NamedTargetAvoided() const;
 
         void UpdatePointers();                              // must be used at call Spell code after time delay (non triggered spell cast/update spell call/etc)
 

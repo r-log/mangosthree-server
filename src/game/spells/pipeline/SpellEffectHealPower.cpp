@@ -734,6 +734,14 @@ void Spell::EffectEnergize(SpellEffectEntry const* effect)
 
     Powers power = Powers(effect->EffectMiscValue_0);
 
+    // a melee strike pays its Holy Power for the hit: the caster has his own entry in the target list, which no roll
+    // decides, so the named enemy's result is asked here
+    if (power == POWER_HOLY_POWER && unitTarget == m_caster &&
+        m_spellInfo->GetDmgClass() == SPELL_DAMAGE_CLASS_MELEE && NamedTargetAvoided())
+    {
+        return;
+    }
+
     // Some level depends spells
     int level_multiplier = 0;
     int level_diff = 0;

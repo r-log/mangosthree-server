@@ -508,6 +508,25 @@ void Spell::CleanupTargetList()
     m_delayMoment = 0;
 }
 
+/// Whether the enemy the cast names (its unit target, when that is not the caster) avoided it: its entry in the target
+/// list holds any result but a plain hit. False when the cast names no other unit or the unit has no entry.
+bool Spell::NamedTargetAvoided() const
+{
+    ObjectGuid const targetGuid = m_targets.getUnitTargetGuid();
+    if (targetGuid.IsEmpty() || targetGuid == m_caster->GetObjectGuid())
+    {
+        return false;
+    }
+    for (TargetInfo const& target : m_UniqueTargetInfo)
+    {
+        if (target.targetGUID == targetGuid)
+        {
+            return target.missCondition != SPELL_MISS_NONE;
+        }
+    }
+    return false;
+}
+
 /**
  * @brief Adds a unit target entry for a spell effect.
  *
