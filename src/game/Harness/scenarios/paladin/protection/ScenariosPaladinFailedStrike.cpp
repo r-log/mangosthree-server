@@ -108,7 +108,7 @@ namespace Harness
                 }
                 size_t const asked = ForcedOutcomes::LogSize();
                 size_t const from = m_rec.Packets().size();
-                reads["cast"] = int64(CastAsHandler(&p, spell, &camel, uint8(k + 1)));
+                reads["cast"] = CastAsHandler(&p, spell, &camel, uint8(k + 1)) != 0 ? 1 : 0;
                 reads["taken"] = Took(p, asked, Combat::ForcedRoll::SpecialHit, outcome) &&
                                  (!blocked || Took(p, asked, Combat::ForcedRoll::SpecialBlock,
                                                    Combat::ForcedOutcome::Block)) ? 1 : 0;

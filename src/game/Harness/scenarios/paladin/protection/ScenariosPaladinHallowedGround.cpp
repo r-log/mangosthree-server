@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Harness/scenarios/paladin/protection/ProtectionPathPrints.h"
 
 #include <algorithm>
 #include <map>
@@ -43,17 +44,22 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what scenario 2183 casts or puts on him beyond the base prints: Consecration (26573),
-        /// what it triggers (82366, its tick 81297) and Hallowed Ground rank 2 (84633), as prints.py writes them from
-        /// the client data.
+        /// The fingerprints of what scenario 2183 casts or puts on him beyond the prints of the Protection path:
+        /// Reckoning (20179), a talent of its path, with the buff it casts (20178) and its extra attack (32746),
+        /// Consecration (26573) and what it triggers (82366, its tick 81297), as prints.py writes them from the client
+        /// data.
         std::vector<SpellPrint> const& HallowedGroundPrints()
         {
-            static std::vector<SpellPrint> const prints = PaladinPrints(
+            static std::vector<SpellPrint> const prints = ProtectionPathPrints(
             {
+// 20179: 26 fields, fnv d4471381
+{ 20179, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 20178 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 20178: 26 fields, fnv 75fb8f1f
+{ 20178, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 32746 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 32746: 26 fields, fnv 5fc40f4e
+{ 32746, { { "eff0.present", 1 }, { "eff0.Effect", 19 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 26573: 49 fields, fnv cf87320c
 { 26573, { { "eff0.present", 0 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 226 }, { "eff1.EffectAuraPeriod", 1000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 14 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.ImplicitTarget_1", 16 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectRadiusIndex_1", 14 }, { "eff2.EffectTriggerSpell", 82366 }, { "eff2.ImplicitTarget_0", 18 }, { "eff2.EffectIndex", 2 } } },
-// 84633: 49 fields, fnv afa0ef24
-{ 84633, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 32 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", -80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 14 }, { "eff1.EffectSpellClassMask.Flags", 32 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 82366: 26 fields, fnv d61bc01c
 { 82366, { { "eff0.present", 0 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 28 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 43499 }, { "eff2.EffectMiscValue_1", 3002 }, { "eff2.EffectRadiusIndex_1", 14 }, { "eff2.ImplicitTarget_0", 18 }, { "eff2.EffectIndex", 2 } } },
 // 81297: 26 fields, fnv 7c561fe3

@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Harness/scenarios/paladin/protection/ProtectionPathPrints.h"
 #include "Harness/StagedWarriorScenario.h"
 #include "combat/ThreatManager.h"
 
@@ -45,25 +46,12 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what the two scenarios stage beyond the base prints: Divine Bulwark (76671), the
-        /// Paladin Mastery passive (86474), Holy Shield (20925) and Sanctuary rank 3 (84629) with
-        /// the energize it triggers (84627, which a forced block can fire), as prints.py writes them from the client
-        /// data.
+        /// The fingerprints of the two scenarios: the Protection path's hold all they stage, Divine Bulwark (76671),
+        /// Holy Shield (20925) and Sanctuary (84629) with its energize (84627), which a forced block can fire, among
+        /// them.
         std::vector<SpellPrint> const& BulwarkPrints()
         {
-            static std::vector<SpellPrint> const prints = PaladinPrints(
-            {
-// 76671: 49 fields, fnv 0a478e2f
-{ 76671, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 51 }, { "eff0.EffectBonusCoefficient", 1074790400 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 225 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 86474: 26 fields, fnv d7de8265
-{ 86474, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 20925: 26 fields, fnv a8c1dd5d
-{ 20925, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 150 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 84629: 72 fields, fnv 97dcd7e4
-{ 84629, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 87 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 42 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 84627 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 187 }, { "eff2.EffectBasePoints", -6 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-// 84627: 26 fields, fnv ef2c783d
-{ 84627, { { "eff0.present", 1 }, { "eff0.Effect", 137 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-            });
+            static std::vector<SpellPrint> const prints = ProtectionPathPrints();
             return prints;
         }
 

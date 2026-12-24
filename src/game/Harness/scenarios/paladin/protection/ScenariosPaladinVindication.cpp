@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Harness/scenarios/paladin/protection/ProtectionPathPrints.h"
 
 #include <map>
 #include <string>
@@ -42,19 +43,15 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what scenario 2200 stages beyond the base prints: Crusader Strike (35395), Hammer of the
-        /// Righteous (53595) and its wave (88263), Vindication (26016) and the debuff it triggers (26017), Judgement
-        /// (20271) and its hit under Seal of Insight (54158), as prints.py writes them from the client data.
+        /// The fingerprints of what scenario 2200 stages beyond the prints of the Protection path: Crusader Strike
+        /// (35395), Vindication (26016) and the debuff it triggers (26017), Judgement (20271) and its hit under Seal of
+        /// Insight (54158), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& VindicationPrints()
         {
-            static std::vector<SpellPrint> const prints = PaladinPrints(
+            static std::vector<SpellPrint> const prints = ProtectionPathPrints(
             {
 // 35395: 72 fields, fnv 0a1bc219
 { 35395, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 135 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 30 }, { "eff2.EffectBasePoints", 1 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 9 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
-// 53595: 72 fields, fnv 075416f2
-{ 53595, { { "eff0.present", 1 }, { "eff0.Effect", 31 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 13 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 30 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 9 }, { "eff1.EffectRadiusIndex_1", 13 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectTriggerSpell", 88263 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
-// 88263: 26 fields, fnv 68916fb6
-{ 88263, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.ImplicitTarget_0", 53 }, { "eff0.ImplicitTarget_1", 16 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 26016: 26 fields, fnv 41375a57
 { 26016, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 26017 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 26017: 26 fields, fnv 8231c667
@@ -92,14 +89,15 @@ namespace Harness
          * client's 69968: a melee spell hit 0x10, a ranged spell hit 0x100, a negative spell hit 0x10000, a
          * ranged auto shot 0x40 and an area spell hit 0x1000) ask no spell family at all, so the proc runs for any
          * of his hits that dealt damage (Aura::CanProcFrom with no class mask: SpellMgr::HitKindAccepted wants a normal
-         * or critical hit with damage). Crusader Strike's hit, the strike of the hammer, the wave on the second Camel (a magic-class hit
-         * from a triggered cast: Spell::prepareDataForTriggerSystem makes it a negative spell hit that can trigger) and
-         * the judgement hit (54158, a melee-class damage spell cast by Judgement, which can trigger) each lay the
-         * debuff on the Camel they hit, and Judgement's own cast deals no damage and none of them is refused:
-         * `cs=1,hotr=1,side=1,judge=1,reach=1`. Seal of Insight's heal on its proc is allowed (Heals), and no chance
-         * is rolled: the aura's chance is 100. INVALID when his one-hander and shield or the talent did not hold, the
-         * pack was not two Camels, an attack was refused or its strike roll was not taken, an attack that should hit
-         * dealt no damage to the first Camel, or the wave did not hurt the second Camel (side reads nothing then).
+         * or critical hit with damage). Crusader Strike's hit, the strike of the hammer, the wave on the second Camel
+         * (a magic-class hit from a triggered cast: Spell::prepareDataForTriggerSystem makes it a negative spell hit
+         * that can trigger) and the judgement hit (54158, a melee-class damage spell cast by Judgement, which can
+         * trigger) each lay the debuff on the Camel they hit, and Judgement's own cast deals no damage and none of
+         * them is refused: `cs=1,hotr=1,side=1,judge=1,reach=1`. Seal of Insight's heal on its proc is allowed
+         * (Heals), and no chance is rolled: the aura's chance is 100. INVALID when his one-hander and shield or the
+         * talent did not hold, the pack was not two Camels, an attack was refused or its strike roll was not taken, an
+         * attack that should hit dealt no damage to the first Camel, or the wave did not hurt the second Camel (side
+         * reads nothing then).
          */
         class PaladinVindication : public PaladinSealScenario
         {

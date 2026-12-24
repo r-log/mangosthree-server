@@ -25,6 +25,7 @@
 
 #include "Harness/StagedWarriorScenario.h"
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Harness/scenarios/paladin/protection/ProtectionPathPrints.h"
 
 #include <map>
 #include <string>
@@ -43,12 +44,12 @@ namespace Harness
 
     namespace
     {
-        /// The fingerprints of what scenarios 2184 and 2185 put on him beyond the base prints (the seals, the auras and
-        /// what they trigger): Reckoning (20179), the buff it casts (20178) and its extra attack (32746), Hand of
-        /// Justice (15600) and its extra attack (15601), as prints.py writes them from the client data.
+        /// The fingerprints of what scenarios 2184 and 2185 put on him beyond the prints of the Protection path:
+        /// Reckoning (20179), the buff it casts (20178) and its extra attack (32746), Hand of Justice (15600) and its
+        /// extra attack (15601), as prints.py writes them from the client data.
         std::vector<SpellPrint> const& ReckoningPrints()
         {
-            static std::vector<SpellPrint> const prints = PaladinPrints(
+            static std::vector<SpellPrint> const prints = ProtectionPathPrints(
             {
 // 20179: 26 fields, fnv d4471381
 { 20179, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 20178 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
