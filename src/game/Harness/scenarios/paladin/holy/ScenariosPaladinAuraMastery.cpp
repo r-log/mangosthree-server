@@ -330,11 +330,13 @@ namespace Harness
         private:
             /// The friend starts Frostbolt at the Camel, then the Camel's Kick and the Camel's Silence are cast at him;
             /// kept: `friend64364`, `him`, `started`, `interrupted` (the Kick ended his cast), `silenced`. His silence,
-            /// his cast and his cooldowns of what he casts are cleared first, so that each phase starts the same.
+            /// his cast, his cooldowns of what he casts and his diminishing returns (the Kick counts in the group of the
+            /// silences) are cleared first, so that each phase starts the same.
             void Strike(std::map<std::string, int64>& reads, uint32 k, Player& p, Creature& camel, Player& mate)
             {
                 mate.Casting().InterruptNonMeleeSpells(false);
                 mate.Auras().RemoveAurasDueToSpell(kSilenceId);
+                mate.Auras().ClearDiminishings();
                 ReadyAgain(mate, kFrostboltId);
                 SetMana(mate, mate.GetMaxPower(POWER_MANA));
                 reads["friend64364"] = HoldersFrom(mate, kImmunityId, p.GetObjectGuid()) > 0 ? 1 : 0;
