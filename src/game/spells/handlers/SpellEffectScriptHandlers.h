@@ -97,15 +97,6 @@ struct SpellEffectScriptPotionSite
     typedef SpellEffectScriptContext Context;
 };
 
-/// `Spell::EffectScriptEffect`, SPELLFAMILY_DEATHKNIGHT's `switch (m_spellInfo->ID)`: a label that returns ends the
-/// effect; one that breaks goes on to the database script; there is no `default:`.
-struct SpellEffectScriptDeathKnightSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_SCRIPT_DEATH_KNIGHT;
-    typedef void Value;
-    typedef SpellEffectScriptContext Context;
-};
-
 /// Registers every `SpellEffectScript.cpp` handler on `registry` (defined in SpellEffectScriptHandlers.cpp).
 /// Returns the number of rows it registered, a site's `default:` counting as one; a row whose key was taken,
 /// or a second default at a site, does not change the table, so a caller that registers on an empty table

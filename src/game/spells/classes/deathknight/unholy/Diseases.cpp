@@ -1,0 +1,101 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "spells/classes/deathknight/unholy/Diseases.h"
+#include "data/dbc/DBCStores.h"
+#include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
+#include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/Register.h"
+
+namespace
+{
+    uint32 const BLOOD_STRIKE = 45902;
+    uint32 const BLOOD_STRIKE_OFF_HAND = 66215;
+    uint32 const OBLITERATE = 49020;
+    uint32 const OBLITERATE_OFF_HAND = 66198;
+    uint32 const HEART_STRIKE = 55050;
+    uint32 const BLOOD_CAKED_STRIKE = 50463;
+
+    /// The hit multiplied for each of the caster's own diseases on the victim. `Effect` is the strike's effect that
+    /// holds the share; `Divisor` is what the share is divided by to give percent. A periodic amount is left alone.
+    template <SpellEffectIndex Effect, int Divisor>
+    SpellHandlerOutcome<void> StrikeForDiseases(DamageDoneContext& ctx)
+    {
+        if (ctx.damageType != SPELL_DIRECT_DAMAGE)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (uint32 const count = DeathKnight::OwnDiseases(ctx.caster, ctx.victim))
+        {
+            int32 const value = ctx.caster.Combat().CalculateSpellDamage(&ctx.victim, &ctx.spell, Effect);
+            ctx.doneTotalMod *= DeathKnight::DiseaseStrikeMultiplier(count, value, float(Divisor));
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+}
+
+uint32 DeathKnight::OwnDiseases(Unit const& knight, Unit const& target)
+{
+    UnitAuras::SpellAuraHolderMap const& holders = target.Auras().GetSpellAuraHolderMap();
+    uint32 count = 0;
+    uint32 last = 0;
+    // the holder map is keyed by spell id (a multimap, ascending): each key is read once with its spell's data
+    for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+    {
+        if (i->first == last)
+        {
+            continue;
+        }
+        last = i->first;
+        SpellEntry const* spell = sSpellStore.LookupEntry(i->first);
+        if (spell && spell->GetDispel() == DISPEL_DISEASE &&
+            target.Auras().GetSpellAuraHolder(i->first, knight.GetObjectGuid()))
+        {
+            ++count;
+        }
+    }
+    return count;
+}
+
+float DeathKnight::DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor)
+{
+    return 1.0f + float(count) * float(value) / divisor / 100.0f;
+}
+
+uint32 DeathKnight::RegisterDiseases(SpellHandlerRegistry& registry)
+{
+    uint32 rows = 0;
+    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_STRIKE, &StrikeForDiseases<EFFECT_INDEX_2, 10>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_STRIKE_OFF_HAND,
+                                           &StrikeForDiseases<EFFECT_INDEX_2, 10>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, OBLITERATE, &StrikeForDiseases<EFFECT_INDEX_2, 2>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, OBLITERATE_OFF_HAND,
+                                           &StrikeForDiseases<EFFECT_INDEX_2, 2>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, HEART_STRIKE, &StrikeForDiseases<EFFECT_INDEX_2, 1>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE, &StrikeForDiseases<EFFECT_INDEX_0, 2>) ? 1 : 0;
+    return rows;
+}

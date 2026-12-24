@@ -1140,66 +1140,6 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Blood Strike, Heart Strike, Obliterate
-            // Blood-Caked Strike
-            if (m_spellInfo->SpellIconID == 1736)
-            {
-                uint32 count = 0;
-                UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
-                for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-                {
-                    if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE &&
-                        itr->second->GetCasterGuid() == m_caster->GetObjectGuid())
-                        ++count;
-                }
-
-                if (count)
-                {
-                    // Effect 1(for Blood-Caked Strike)/3(other) damage is bonus
-                    float bonus = count * CalculateDamage(m_spellInfo->SpellIconID == 1736 ? EFFECT_INDEX_0 : EFFECT_INDEX_2, unitTarget) / 100.0f;
-                    // Blood Strike, Blood-Caked Strike and Obliterate store bonus*2
-                    if ((classOptions && classOptions->SpellClassMask & UI64LIT(0x0002000000400000)) ||
-                        m_spellInfo->SpellIconID == 1736)
-                        bonus /= 2.0f;
-
-                    totalDamagePercentMod *= 1.0f + bonus;
-                }
-
-                // Heart Strike secondary target
-                if (m_spellInfo->SpellIconID == 3145)
-                    if (m_targets.getUnitTarget() != unitTarget)
-                    {
-                        weaponDamagePercentMod /= 2.0f;
-                    }
-            }
-            // Glyph of Blood Strike
-            if ( classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000400000) &&
-                m_caster->Auras().HasAura(59332) &&
-                unitTarget->Auras().HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED))
-            {
-                totalDamagePercentMod *= 1.2f;              // 120% if snared
-            }
-            // Glyph of Death Strike
-            if ( classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000010) &&
-                m_caster->Auras().HasAura(59336))
-            {
-                int32 rp = m_caster->GetPower(POWER_RUNIC_POWER) / 10;
-                if (rp > 25)
-                {
-                    rp = 25;
-                }
-                totalDamagePercentMod *= 1.0f + rp / 100.0f;
-            }
-            // Glyph of Plague Strike
-            if ( classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000001) &&
-                m_caster->Auras().HasAura(58657) )
-            {
-                totalDamagePercentMod *= 1.2f;
-            }
-            break;
-        }
         default:
             break;
     }

@@ -1932,8 +1932,6 @@ namespace
                 registry.Find<SpellEffectScriptHunterSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptPotionSite::Key) &&
                 registry.Find<SpellEffectScriptPotionSite>(spellId) != NULL) ||
-               (skips(SpellEffectScriptDeathKnightSite::Key) &&
-                registry.Find<SpellEffectScriptDeathKnightSite>(spellId) != NULL) ||
                (skips(SpellAllowedInLocationSite::Key) && registry.Find<SpellAllowedInLocationSite>(spellId) != NULL) ||
                (skips(SpellDamageTakenSite::Key) && registry.Find<SpellDamageTakenSite>(spellId) != NULL) ||
                (skips(SpellHealingDoneSite::Key) && registry.Find<SpellHealingDoneSite>(spellId) != NULL) ||
@@ -5394,10 +5392,9 @@ namespace
                                                          69147, 69195, 69298, 69377, 69378, 69381, 69828, 71806, 72195,
                                                          72219, 72257, 72409, 72705, 72900, 73142, 74455 };
 
-    // The labels of the three script-effect family sites, each in its switch's order.
+    // The labels of the two script-effect family sites, each in its switch's order.
     uint32 const SCRIPT_HUNTER_IDS[] = { 53209, 53412, 53271 };
     uint32 const SCRIPT_POTION_IDS[] = { 28698, 28702, 28720 };
-    uint32 const SCRIPT_DEATH_KNIGHT_IDS[] = { 50842 };
 
     // The spell's members and the effect, all empty: no spell, no entry, no caster and no targets.
     struct ScriptMembers
@@ -5431,23 +5428,22 @@ namespace
 
 TEST(SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 289 labels at four sites and one default: 290 rows, 289 keys and one default, none twice. The generic, hunter,
-    // potion and death knight switches hold 282, 3, 3 and 1; the hunter switch has a default. The priest's switch is
+    // 288 labels at three sites and one default: 289 rows, 288 keys and one default, none twice. The generic, hunter
+    // and potion switches hold 282, 3 and 3; the hunter switch has a default. The priest's switch is
     // gone: its one label, Pain and Suffering's 47948, is a hook row, and its default did nothing.
     // The warlock's switch is gone: its ten labels were Create Healthstone's eight (seven of them absent from the client's
     // data), Demonic Empowerment and 63521 (absent); the warlock files hold the two that exist, 6201 and 47193.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(290));
-    CHECK_EQ(registry.Count(), std::size_t(289));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(289));
+    CHECK_EQ(registry.Count(), std::size_t(288));
     CHECK_EQ(registry.CountDefaults(), std::size_t(1));
     CHECK_EQ(registry.CountAt(SpellEffectScriptGenericSite::Key), std::size_t(282));
     CHECK_EQ(registry.CountAt(SpellEffectScriptHunterSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPotionSite::Key), std::size_t(3));
-    CHECK_EQ(registry.CountAt(SpellEffectScriptDeathKnightSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(290));
-    CHECK_EQ(registry.Count(), std::size_t(289));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(289));
+    CHECK_EQ(registry.Count(), std::size_t(288));
     CHECK_EQ(registry.CountDefaults(), std::size_t(1));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -5464,10 +5460,9 @@ TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterSpellEffectScriptHandlers(registry);
 
-    // The hunter, potion and death knight switches: 3, 3 and 1 labels in 3, 3 and 1 bodies.
+    // The hunter and potion switches: 3 and 3 labels in 3 and 3 bodies.
     CheckSiteLabels<SpellEffectScriptHunterSite>(registry, SCRIPT_HUNTER_IDS, 3);
     CheckSiteLabels<SpellEffectScriptPotionSite>(registry, SCRIPT_POTION_IDS, 3);
-    CheckSiteLabels<SpellEffectScriptDeathKnightSite>(registry, SCRIPT_DEATH_KNIGHT_IDS, 1);
 
     // Master's Call is a key here and at the hunter dummy-effect site, and at no third site.
     CHECK(SharedWith(53271, SpellEffectScriptHunterSite::Key) == SpellEffectDummyHunterSite::Key);
@@ -5478,15 +5473,13 @@ TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
     }
 
     // The hunter switch's `default: break;` answers Continue for an id it never held and leaves the
-    // members as they were; the potion and death knight switches have none, so there a miss is a miss.
+    // members as they were; the potion switch has none, so there a miss is a miss.
     ScriptMembers members;
     SpellEffectScriptContext ctx = members.Context();
     CHECK(registry.FindDefault<SpellEffectScriptHunterSite>() != NULL);
     CHECK(registry.FindDefault<SpellEffectScriptPotionSite>() == NULL);
-    CHECK(registry.FindDefault<SpellEffectScriptDeathKnightSite>() == NULL);
     CHECK(registry.Dispatch<SpellEffectScriptHunterSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<SpellEffectScriptPotionSite>(12345, ctx).IsMiss());
-    CHECK(registry.Dispatch<SpellEffectScriptDeathKnightSite>(12345, ctx).IsMiss());
     CHECK(members.Untouched());
     for (uint32 spellId : SCRIPT_HUNTER_IDS)
     {
@@ -5591,7 +5584,6 @@ TEST(SpellEffectScriptHandlers_ANullTargetEndsTheEffect)
     {
         CHECK(game.Dispatch<SpellEffectScriptPotionSite>(spellId, ctx).IsReturn());
     }
-    CHECK(game.Dispatch<SpellEffectScriptDeathKnightSite>(50842, ctx).IsReturn());
     for (uint32 spellId : SCRIPT_GENERIC_TARGET_CHECKED_IDS)
     {
         CHECK(game.Dispatch<SpellEffectScriptGenericSite>(spellId, ctx).IsReturn());

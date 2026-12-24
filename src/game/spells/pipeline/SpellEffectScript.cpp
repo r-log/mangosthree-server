@@ -96,16 +96,6 @@ void Spell::EffectScriptEffect(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            SpellEffectScriptContext ctx(this, m_spellInfo, m_targets, m_caster, m_originalCasterGUID, m_originalCaster,
-                                         unitTarget, itemTarget, damage, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectScriptDeathKnightSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         default:
             break;
     }

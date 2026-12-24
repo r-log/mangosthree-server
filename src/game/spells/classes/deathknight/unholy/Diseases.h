@@ -1,0 +1,56 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#ifndef MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_DISEASES_H
+#define MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_DISEASES_H
+
+#include "spells/classes/deathknight/DeathKnight.h"
+
+class Unit;
+
+/**
+ * @file Diseases.h
+ * @brief The death knight's own diseases on a target, and the strikes that hit harder for each of them.
+ *
+ * A disease of the knight's own is an aura holder of dispel type disease whose caster is the knight. Blood Strike
+ * (45902, off hand 66215), Obliterate (49020, off hand 66198), Heart Strike (55050) and Blood-Caked Strike (50463) hit
+ * harder for each of them: each carries the share in one of its effects, and Diseases.cpp registers a done-damage row
+ * on each that multiplies the whole hit. Blood Strike's effect holds it in tenths of a percent (divisor 10),
+ * Obliterate's and Blood-Caked Strike's twice the share (divisor 2), Heart Strike's the whole share (divisor 1).
+ */
+
+namespace DeathKnight
+{
+    /// Registers the done-damage rows of the six strikes on `registry`; answers the rows registered.
+    uint32 RegisterDiseases(SpellHandlerRegistry& registry);
+
+    /// The diseases of `knight`'s own that `target` holds, each spell counted once.
+    uint32 OwnDiseases(Unit const& knight, Unit const& target);
+
+    /// The multiplier of a strike for `count` diseases, each adding `value` / `divisor` percent.
+    float DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor);
+}
+
+#endif

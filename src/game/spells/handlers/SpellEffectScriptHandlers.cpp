@@ -3592,41 +3592,6 @@ static SpellHandlerOutcome<void> EffectScriptPotion28720(SpellEffectScriptContex
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 50842: Pestilence
-static SpellHandlerOutcome<void> EffectScriptDeathKnight50842(SpellEffectScriptContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    Unit* mainTarget = ctx.m_targets.getUnitTarget();
-    if (!mainTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // do only refresh diseases on main target if caster has Glyph of Disease
-    if (mainTarget == ctx.unitTarget && !ctx.m_caster->Auras().HasAura(63334))
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // Blood Plague
-    if (mainTarget->Auras().HasAura(55078))
-    {
-        ctx.m_caster->CastSpell(ctx.unitTarget, 55078, true);
-    }
-
-    // Frost Fever
-    if (mainTarget->Auras().HasAura(55095))
-    {
-        ctx.m_caster->CastSpell(ctx.unitTarget, 55095, true);
-    }
-
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 template <class Site>
 struct SpellEffectScriptRow
 {
@@ -3947,15 +3912,9 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
         { 28720, &EffectScriptPotion28720 },
     };
 
-    static SpellEffectScriptRow<SpellEffectScriptDeathKnightSite> const deathKnight[] =
-    {
-        { 50842, &EffectScriptDeathKnight50842 },
-    };
-
     uint32 rows = RegisterSpellEffectScriptRows(registry, generic);
     rows += RegisterSpellEffectScriptRows(registry, hunter);
     rows += RegisterSpellEffectScriptRows(registry, potion);
-    rows += RegisterSpellEffectScriptRows(registry, deathKnight);
     registry.RegisterDefault<SpellEffectScriptHunterSite>(&EffectScriptHunterDefault);
     return rows + 1;
 }
