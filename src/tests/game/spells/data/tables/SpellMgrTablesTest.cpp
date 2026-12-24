@@ -91,10 +91,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     REQUIRE(penance != NULL);
     CHECK_EQ(penance->hurt, uint32(47758));
     CHECK_EQ(penance->heal, uint32(47757));
-    SpellHurtHeal const* holyShock = FindHolyShockSpells(20473);
-    REQUIRE(holyShock != NULL);
-    CHECK_EQ(holyShock->hurt, uint32(25912));
-    CHECK_EQ(holyShock->heal, uint32(25914));
     CHECK_EQ(GetStarfallStarSpell(50286), uint32(50288));
     CHECK_EQ(GetDisengageSpell(57635), uint32(57636));
     CHECK_EQ(GetDisengageSpell(61507), uint32(61508));
@@ -107,7 +103,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
 
     // Ranks that are not 4.3.4 spells answer nothing, and neither does an id no switch held.
     CHECK(FindPenanceSpells(53005) == NULL);
-    CHECK(FindHolyShockSpells(20929) == NULL);
     CHECK_EQ(GetStarfallStarSpell(53196), uint32(0));
     CHECK_EQ(GetWyvernStingDotSpell(24132), uint32(0));
     CHECK_EQ(GetSpellRequiredAreaId(12345), uint32(0));

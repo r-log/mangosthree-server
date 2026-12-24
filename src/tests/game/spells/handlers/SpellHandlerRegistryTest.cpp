@@ -4591,7 +4591,7 @@ TEST(SpellEffectDummyHandlers_ThePaladinSiteHoldsItsFourLabelsAndNoDefault)
     CHECK(bodies.count(NULL) == 0);
     CHECK_EQ(bodies.size(), std::size_t(3));
 
-    // No default: an id with no row (Holy Shock's 20473, which the icon switch before it handles) finds nothing,
+    // No default: an id with no row (Holy Shock's 20473, which a dummy-effect row handles before it) finds nothing,
     // and its dispatch is a miss, so the family's case reaches its `break;` with nothing changed.
     alignas(16) static unsigned char objects[1][16];
     Spell* spell = reinterpret_cast<Spell*>(objects[0]);

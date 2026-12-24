@@ -145,7 +145,7 @@ struct SpellEffectDummyPaladinContext
     Spell::TargetList& m_UniqueTargetInfo;  ///< the spell's member `TargetList m_UniqueTargetInfo;`
 };
 
-/// `Spell::EffectDummy`, SPELLFAMILY_PALADIN, after the Holy Shock icon switch: its `switch (m_spellInfo->ID)`. Every
+/// `Spell::EffectDummy`, SPELLFAMILY_PALADIN, after the dummy-effect hook rows: its `switch (m_spellInfo->ID)`. Every
 /// label ends the effect; there is no `default:`, so a miss leaves the family case for the pet aura, script and
 /// database script steps.
 struct SpellEffectDummyPaladinSite

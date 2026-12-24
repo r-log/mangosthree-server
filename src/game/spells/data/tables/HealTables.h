@@ -31,11 +31,8 @@
 /**
  * @file HealTables.h
  * @brief How a heal is counted: the bonus it takes, the damage class its rule reads, the damage and heal spells a
- *        spell casts in its place (Penance, Holy Shock).
+ *        spell casts in its place (Penance).
  */
-
-/// The Holy Shock a Holy Shock heal comes from; 0 for any other spell.
-uint32 GetHolyShockOfHeal(uint32 healSpellId);
 
 /// The damage and the heal a spell casts on an enemy or a friend in its place.
 struct SpellHurtHeal
@@ -44,10 +41,8 @@ struct SpellHurtHeal
     uint32 heal;
 };
 
-/// Penance's and Holy Shock's damage and heal spells; NULL for any other spell.
+/// Penance's damage and heal spells; NULL for any other spell.
 SpellHurtHeal const* FindPenanceSpells(uint32 spellId);
-
-SpellHurtHeal const* FindHolyShockSpells(uint32 spellId);
 
 namespace Spells
 {

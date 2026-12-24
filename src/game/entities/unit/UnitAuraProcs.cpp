@@ -46,7 +46,6 @@
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"
 #include "spells/data/tables/DamageTables.h"
-#include "spells/data/tables/HealTables.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
@@ -1351,38 +1350,6 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
             if (auraSpellInfo->ID == 60510)
             {
                 trigger_spell_id = 60515;
-                target = &m_owner;
-            }
-            // Illumination
-            else if (auraSpellInfo->SpellIconID == 241)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // procspell is triggered spell but we need mana cost of original casted spell
-                uint32 originalSpellId = procSpell->ID;
-                // Holy Shock heal
-                if (procClassOptions && procClassOptions->SpellClassMask & UI64LIT(0x0001000000000000))
-                {
-                    uint32 holyShock = GetHolyShockOfHeal(procSpell->ID);
-                    if (!holyShock)
-                    {
-                        sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u not handled in HShock", procSpell->ID);
-                        return SPELL_AURA_PROC_FAILED;
-                    }
-                    originalSpellId = holyShock;
-                }
-                SpellEntry const* originalSpell = sSpellStore.LookupEntry(originalSpellId);
-                if (!originalSpell)
-                {
-                    sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u unknown but selected as original in Illu", originalSpellId);
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // percent stored in effect 1 (class scripts) base points
-                int32 cost = originalSpell->GetManaCost() + originalSpell->GetManaCostPercentage() * m_owner.GetCreateMana() / 100;
-                basepoints[0] = cost*auraSpellInfo->CalculateSimpleValue(EFFECT_INDEX_1)/100;
-                trigger_spell_id = 20272;
                 target = &m_owner;
             }
             // Lightning Capacitor

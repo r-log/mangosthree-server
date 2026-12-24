@@ -35,11 +35,6 @@
 
 namespace
 {
-    constexpr SpellAnswer HOLY_SHOCK_OF_HEAL[] =
-    {
-        { 25914, 20473 },
-    };
-
     /// A spell and the damage and heal spells it casts in its place.
     struct SpellHurtHealRow
     {
@@ -50,11 +45,6 @@ namespace
     constexpr SpellHurtHealRow PENANCE[] =
     {
         { 47540, { 47758, 47757 } },
-    };
-
-    constexpr SpellHurtHealRow HOLY_SHOCK[] =
-    {
-        { 20473, { 25912, 25914 } },
     };
 
     template <std::size_t N>
@@ -80,11 +70,7 @@ namespace
         return row != end && row->spellId == spellId ? &row->spells : NULL;
     }
 
-    static_assert(SortedBySpellId(HOLY_SHOCK_OF_HEAL), "Holy Shock rows are sorted, each once");
-
     static_assert(SortedBySpellId(PENANCE), "Penance rows are sorted, each once");
-
-    static_assert(SortedBySpellId(HOLY_SHOCK), "Holy Shock rows are sorted, each once");
 
     /// The heals that take none of their caster's healing-done bonus.
     constexpr uint32 HEALS_WITHOUT_DONE_BONUS[] =
@@ -135,11 +121,6 @@ namespace
                   "taken-percent-ignoring heal ids are sorted, each once");
 }
 
-uint32 GetHolyShockOfHeal(uint32 healSpellId)
-{
-    return AnswerOf(HOLY_SHOCK_OF_HEAL, healSpellId);
-}
-
 bool Spells::HealTakesNoDoneBonus(uint32 spellId)
 {
     return std::find(std::begin(HEALS_WITHOUT_DONE_BONUS), std::end(HEALS_WITHOUT_DONE_BONUS), spellId) !=
@@ -170,9 +151,4 @@ uint32 Spells::BeaconShares(uint32 spellId)
 SpellHurtHeal const* FindPenanceSpells(uint32 spellId)
 {
     return SpellsOf(PENANCE, spellId);
-}
-
-SpellHurtHeal const* FindHolyShockSpells(uint32 spellId)
-{
-    return SpellsOf(HOLY_SHOCK, spellId);
 }

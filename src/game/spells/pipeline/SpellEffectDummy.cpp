@@ -55,7 +55,6 @@
 #include <random>
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"
-#include "spells/data/tables/HealTables.h"
 #include "spells/hooks/DummyEffectHook.h"
 
 /**
@@ -190,52 +189,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
         }
         case SPELLFAMILY_PALADIN:
         {
-            switch (m_spellInfo->SpellIconID)
-            {
-                case 156:                                   // Holy Shock
-                {
-                    if (!unitTarget)
-                    {
-                        return;
-                    }
-
-                    SpellHurtHeal const* holyShock = FindHolyShockSpells(m_spellInfo->ID);
-                    if (!holyShock)
-                    {
-                        sLog.outError("Spell::EffectDummy: Spell %u not handled in HS", m_spellInfo->ID);
-                        return;
-                    }
-
-                    if (m_caster->IsFriendlyTo(unitTarget))
-                    {
-                        m_caster->CastSpell(unitTarget, holyShock->heal, true);
-                    }
-                    else
-                    {
-                        m_caster->CastSpell(unitTarget, holyShock->hurt, true);
-                    }
-
-                    return;
-                }
-                case 561:                                   // Judgement of command
-                {
-                    if (!unitTarget)
-                    {
-                        return;
-                    }
-
-                    uint32 spell_id = m_currentBasePoints[effect->EffectIndex];
-                    SpellEntry const* spell_proto = sSpellStore.LookupEntry(spell_id);
-                    if (!spell_proto)
-                    {
-                        return;
-                    }
-
-                    m_caster->CastSpell(unitTarget, spell_proto, true, NULL);
-                    return;
-                }
-            }
-
             SpellEffectDummyPaladinContext ctx(this, m_caster, unitTarget, m_spellInfo, m_UniqueTargetInfo);
             if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyPaladinSite>(m_spellInfo->ID, ctx).IsReturn())
             {

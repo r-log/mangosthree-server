@@ -209,13 +209,11 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(49998), uint32(66188));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(56815), uint32(66217));
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(45902), uint32(66215));
-    CHECK_EQ(GetHolyShockOfHeal(25914), uint32(20473));
     CHECK(IsBlazingSpeedRank(31641));
     CHECK(IsBlazingSpeedRank(31642));
 
     // Ranks that are not 4.3.4 spells answer nothing, and neither does an id no switch held.
     CHECK_EQ(GetThreatOfThassarianOffHandSpell(51423), uint32(0));
-    CHECK_EQ(GetHolyShockOfHeal(25913), uint32(0));
 
     // The hidden Arcane Potency auras answer for the buffs alone: not for the talent's ranks, the channels, or the
     // hidden auras themselves.
