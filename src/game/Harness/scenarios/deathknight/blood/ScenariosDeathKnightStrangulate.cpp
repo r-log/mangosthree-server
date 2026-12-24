@@ -195,10 +195,11 @@ namespace Harness
                 return mage;
             }
 
-            /// His Strangulate at `victim`, triggered, its magic rolls landed; the silence's whole duration in ms, -1
-            /// for none.
+            /// His Strangulate at `victim`, triggered and off cooldown, its magic rolls landed; the silence's
+            /// whole duration in ms, -1 for none.
             int64 Strangle(Player& p, Unit& victim)
             {
+                ReadyCast(p, kStrangulate);
                 DropForced();
                 Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 Force(p, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
