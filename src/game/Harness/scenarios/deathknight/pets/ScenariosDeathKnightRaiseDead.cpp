@@ -26,6 +26,8 @@
 #include "Harness/scenarios/deathknight/pets/DeathKnightPetHelpers.h"
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
+#include "maps/GridMap.h"
+#include "maps/Map.h"
 #include "spells/SpellCooldownMgr.h"
 #include "Time/GameTime.h"
 #include "State.h"
@@ -115,6 +117,7 @@ namespace Harness
                         m_refused = CastFailedResult(k, kRaiseDead) == int32(SPELL_FAILED_ALREADY_HAVE_SUMMON);
                         break;
                     case 5:
+                        PlanExploration(st, *p);
                         m_rec.Note(std::string(LandTeleport(*p) ? "teleport acknowledged, " : "no teleport pending, ") +
                                    "the ghoul pet " + (GhoulPet(*p) ? "stands" : "is gone"));
                         break;
@@ -208,6 +211,17 @@ namespace Harness
             bool Cooled() const
             {
                 return m_cooldown > 170 && m_cooldown <= 180 && m_petCooldown > 110 && m_petCooldown <= 120;
+            }
+
+            /// The area he stands in, added to the areas his own movement explores (QuestPlan::exploredAreas): the landing
+            /// of his near teleport, five yards off, explores it.
+            static void PlanExploration(St& st, Player const& p)
+            {
+                uint32 const area = p.GetMap()->GetTerrain()->GetAreaId(p.Where().X(), p.Where().Y(), p.Where().Z());
+                if (area)
+                {
+                    st.plan.exploredAreas.insert(area);
+                }
             }
 
             /// His client's answer to a near teleport: CMSG_MOVE_TELEPORT_ACK with the pending counter, down the handler
