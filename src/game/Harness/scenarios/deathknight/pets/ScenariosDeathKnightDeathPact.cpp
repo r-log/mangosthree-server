@@ -79,6 +79,7 @@ namespace Harness
                 Pet* ghoul = NULL;
                 if (k)
                 {
+                    ReadyAgain(*p, kGuardianSummon);
                     p->CastSpell(p, kGuardianSummon, true);
                     ghoul = Guardian(*p);
                 }

@@ -46,6 +46,8 @@ namespace Harness
          *
          * `claw=<91776 lands>,gnaw=<A holds 91800>,leap=<the pet stands by B>,huddle=<it holds 91838>,self=<the
          * guardian's own Claws>`. OK at `claw=1,gnaw=1,leap=1,huddle=1,self=3..5`; with no ghoul every number is 0.
+         * The ghoul needs creature 26125's power regeneration flag. It claws 3 times at 20 energy every 4 s and 4 or 5
+         * times at 10 energy a second; the range holds both.
          */
         class DeathKnightGhoulAbilities : public DeathKnightPetScenario
         {

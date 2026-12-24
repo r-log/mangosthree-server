@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/deathknight/pets/DeathKnightPetHelpers.h"
+#include "entities/unit/UnitCasting.h"
+#include "spells/SpellCooldownMgr.h"
 #include "Time/GameTime.h"
 #include "State.h"
 #include "session/handlers/entities/MovementHandlers.h"
@@ -31,14 +33,15 @@
 #include "wire/TeleportCodec.h"
 #include "WorldPacket.h"
 
+#include <ctime>
 #include <string>
 #include <utility>
 #include <vector>
 
 /**
  * @file ScenariosDeathKnightRaiseDead.cpp
- * @brief Raise Dead's scenario (2279): the guardian and the pet, a second cast of each, the guardian's end; the pet at
- * the knight's teleport, his death and the loss of Master of Ghouls are read and noted, not judged.
+ * @brief Raise Dead's scenario (2279): the guardian and the pet, a second cast of each, its cooldown, the guardian's
+ * end and the loss of Master of Ghouls; the pet at the knight's teleport and death is read and noted, not judged.
  */
 
 namespace Harness
@@ -48,12 +51,16 @@ namespace Harness
         /**
          * S2279 `deathknight-raise-dead`: a level 85 death knight, a Camel three yards ahead. Steps: Raise Dead (cooldown
          * taken off); again; a wait past the guardian's minute; Master of Ghouls learnt and Raise Dead; Raise Dead again
-         * with the pet standing; a near teleport; a blow that kills him (he is resurrected); Master of Ghouls taken off.
+         * with the pet standing; a near teleport; a blow that kills him (he is resurrected); Master of Ghouls taken off
+         * with the pet out; Master of Ghouls learnt again, the pet raised, put away and brought back, then put away,
+         * the passive taken off and the pet asked back.
          *
          * `guardian=<ghoul guardians>,again=<after the second cast>,gone=<no guardian after the wait>,
-         * pet=<1 with a ghoul pet>,refused=<the second cast with the pet refused>`. OK at
-         * `guardian=1,again=1,gone=yes,pet=1,refused=yes`; with no handler for the dummies it reads
-         * `guardian=0,again=0,gone=yes,pet=0,refused=no`.
+         * pet=<1 with a ghoul pet>,refused=<the second cast with the pet refused>,cooldown=<Raise Dead ran 180 s after
+         * the first cast and 120 s with Master of Ghouls>,lost=<the pet out ended with the passive>,forgotten=<the pet
+         * put away did not come back>`. OK at `guardian=1,again=1,gone=yes,pet=1,refused=yes,cooldown=yes,lost=yes,
+         * forgotten=yes`; with no handler for the dummies it reads `guardian=0,again=0,gone=yes,pet=0,refused=no,
+         * cooldown=yes,lost=no,forgotten=no`. The logout that keeps the pet cannot be staged: a unit test holds its rule.
          */
         class DeathKnightRaiseDead : public DeathKnightPetScenario
         {
@@ -64,7 +71,7 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 return { Wait(1500), Wait(1500), WaitRead(62000, 61000), Wait(1500), Wait(1500), WaitRead(2000, 1500),
-                         Blow(1000000, SPELL_SCHOOL_MASK_NORMAL, 3000), Wait(1500) };
+                         Blow(1000000, SPELL_SCHOOL_MASK_NORMAL, 3000), Wait(1500), Wait(1500) };
             }
 
             bool Heals() const override { return true; }
@@ -87,6 +94,7 @@ namespace Harness
                 {
                     case 0:
                         m_guardian = guardians;
+                        m_cooldown = CooldownLeft(*p);
                         if (Pet* ghoul = Guardian(*p))
                         {
                             m_rec.Note("the guardian has " + U(uint32(ghoul->GetDuration())) + " ms left");
@@ -100,6 +108,7 @@ namespace Harness
                         break;
                     case 3:
                         m_pet = pet ? 1 : 0;
+                        m_petCooldown = CooldownLeft(*p);
                         break;
                     case 4:
                         m_refused = CastFailedResult(k, kRaiseDead) == int32(SPELL_FAILED_ALREADY_HAVE_SUMMON);
@@ -113,7 +122,10 @@ namespace Harness
                                    ", guardians " + U(guardians));
                         break;
                     case 7:
-                        m_rec.Note(std::string("without Master of Ghouls the ghoul pet ") + (pet ? "stands" : "is gone"));
+                        m_lost = m_hadOut && !pet;
+                        break;
+                    case 8:
+                        m_forgotten = m_cameBack && !pet;
                         EndGhouls(*p);
                         break;
                     default:
@@ -130,15 +142,18 @@ namespace Harness
                 }
                 std::string const value = "guardian=" + std::to_string(m_guardian) + ",again=" + std::to_string(m_again) +
                                           ",gone=" + Word(m_gone) + ",pet=" + std::to_string(m_pet) + ",refused=" +
-                                          Word(m_refused);
-                bool const ok = m_guardian == 1 && m_again == 1 && m_gone && m_pet == 1 && m_refused;
+                                          Word(m_refused) + ",cooldown=" + Word(Cooled()) + ",lost=" + Word(m_lost) +
+                                          ",forgotten=" + Word(m_forgotten);
+                bool const ok = m_guardian == 1 && m_again == 1 && m_gone && m_pet == 1 && m_refused && Cooled() &&
+                                m_lost && m_forgotten;
                 std::string const detail = "Raise Dead raises one ghoul for a minute, or a pet with Master of Ghouls, "
-                                           "and a second cast with the pet standing is refused";
+                                           "a second cast with the pet standing is refused, and the pet ends for good "
+                                           "with the passive";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            static constexpr size_t kSteps = 8;
+            static constexpr size_t kSteps = 9;
 
             void Act(uint32 k, Player& p)
             {
@@ -157,11 +172,41 @@ namespace Harness
                         p.NearTeleportTo(p.Where().X() - 5.0f, p.Where().Y(), p.Where().Z(), p.Where().Facing());
                         break;
                     case 7:
+                        if (!GhoulPet(p))
+                        {
+                            Raise(p, k);
+                        }
+                        m_hadOut = GhoulPet(p) != NULL;
                         p.Auras().RemoveAurasDueToSpell(kMasterOfGhouls);
+                        break;
+                    case 8:
+                        p.removeSpell(kMasterOfGhouls);
+                        p.learnSpell(kMasterOfGhouls, false);
+                        Raise(p, k);
+                        p.UnsummonPetTemporaryIfAny();
+                        p.ResummonPetTemporaryUnSummonedIfAny();
+                        m_cameBack = GhoulPet(p) != NULL;
+                        m_rec.Note(std::string("put away with the passive, the ghoul pet ") +
+                                   (m_cameBack ? "came back" : "did not come back"));
+                        p.UnsummonPetTemporaryIfAny();
+                        p.Auras().RemoveAurasDueToSpell(kMasterOfGhouls);
+                        p.ResummonPetTemporaryUnSummonedIfAny();
                         break;
                     default:
                         break;
                 }
+            }
+
+            /// The seconds Raise Dead's cooldown still runs.
+            static uint32 CooldownLeft(Player& p)
+            {
+                return uint32(p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(kRaiseDead, time(NULL)));
+            }
+
+            /// Three minutes after the guardian's cast and two with Master of Ghouls, each read a few seconds late at most.
+            bool Cooled() const
+            {
+                return m_cooldown > 170 && m_cooldown <= 180 && m_petCooldown > 110 && m_petCooldown <= 120;
             }
 
             /// His client's answer to a near teleport: CMSG_MOVE_TELEPORT_ACK with the pending counter, down the handler
@@ -191,6 +236,12 @@ namespace Harness
             uint32 m_pet = 0;
             bool m_gone = false;
             bool m_refused = false;
+            uint32 m_cooldown = 0;
+            uint32 m_petCooldown = 0;
+            bool m_hadOut = false;
+            bool m_cameBack = false;
+            bool m_lost = false;
+            bool m_forgotten = false;
         };
 
         /**
