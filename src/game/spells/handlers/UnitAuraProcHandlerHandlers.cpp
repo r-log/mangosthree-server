@@ -1071,51 +1071,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin40470(DummyA
     }
 
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Light's Beacon (heal target area aura)
-}
-
-/// 53651: Light's Beacon: when the aura's caster is another unit holding the victim's 53563, that caster casts 53652 on
-/// itself for the aura's percent of the heal, as from the victim, and the proc ends; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcPaladin53651(DummyAuraProcContext& ctx)
-{
-    // not do bonus heal for explicit beacon focus healing
-    if (ctx.unit->GetObjectGuid() == ctx.triggeredByAura->GetCasterGuid())
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // beacon
-    Unit* beacon = ctx.triggeredByAura->GetCaster();
-    if (!beacon)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // find caster main aura at beacon
-    Aura* dummy = NULL;
-    UnitAuras::AuraList const& baa = beacon->Auras().GetAurasByType(SPELL_AURA_PERIODIC_TRIGGER_SPELL);
-    for (UnitAuras::AuraList::const_iterator i = baa.begin(); i != baa.end(); ++i)
-    {
-        if ((*i)->GetId() == 53563 && (*i)->GetCasterGuid() == ctx.pVictim->GetObjectGuid())
-        {
-            dummy = (*i);
-            break;
-        }
-    }
-
-    // original heal must be form beacon caster
-    if (!dummy)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.triggered_spell_id = 53652;             // Beacon of Light
-    ctx.basepoints[0] = ctx.triggeredByAura->GetModifier()->m_amount * ctx.damage / 100;
-
-    // cast with original caster set but beacon to beacon for apply caster mods and avoid LoS check
-    beacon->CastCustomSpell(beacon, ctx.triggered_spell_id, &ctx.basepoints[0], NULL, NULL, true, ctx.castItem, ctx.triggeredByAura, ctx.pVictim->GetObjectGuid());
-    return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-// Seal of Corruption (damage calc on apply aura)
 }
 
 /// 53736: absent from the client's spell data: on the first effect, triggers 53742 after a melee hit or 53595; at five
@@ -1878,7 +1833,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 33776, &DummyAuraProcPaladin31785 },
         { 31878, &DummyAuraProcPaladin31878 },
         { 40470, &DummyAuraProcPaladin40470 },
-        { 53651, &DummyAuraProcPaladin53651 },
         { 53736, &DummyAuraProcPaladin53736 },
         { 54937, &DummyAuraProcPaladin54937 },
         { 58597, &DummyAuraProcPaladin58597 },

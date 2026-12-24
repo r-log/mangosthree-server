@@ -258,10 +258,12 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         bool crit = real_caster &&
                     real_caster->Combat().IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask, BASE_ATTACK, HEAL);
         uint32 addhealth = m_healing;
+        uint32 beforeTaken = m_healingBeforeTaken > 0 ? uint32(m_healingBeforeTaken) : 0;
         if (crit)
         {
             procEx |= PROC_EX_CRITICAL_HIT;
             addhealth = caster->Combat().SpellCriticalHealingBonus(m_spellInfo, addhealth, NULL);
+            beforeTaken = caster->Combat().SpellCriticalHealingBonus(m_spellInfo, beforeTaken, NULL);
         }
         else
         {
@@ -278,7 +280,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
         if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
         {
-            caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, wholeHeal, m_attackType, m_spellInfo);
+            caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim, procEx, wholeHeal, m_attackType, m_spellInfo, 0, beforeTaken);
         }
 
         int32 gain = caster->Combat().DealHeal(unitTarget, addhealth, m_spellInfo, crit, absorb);
@@ -764,6 +766,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
     // Reset damage/healing counter
     m_damage = 0;
     m_healing = 0; // healing maybe not needed at this point
+    m_healingBeforeTaken = 0;
     m_hitMultiplier = 1.0f;
 
     // Fill base damage struct (unitTarget - is real spell target)

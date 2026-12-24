@@ -81,6 +81,11 @@ namespace Spells
     /// by UnitCombat::SpellHealingBonusTaken). Echo of Light's heal over time (77489) alone, whose retail ticks keep
     /// their amount while Guardian Spirit's +60% is on the unit they heal.
     bool HealIgnoresTakenPercent(uint32 spellId);
+
+    /// How many halves of its points Beacon of Light's holder is healed for after a heal of spellId on another
+    /// unit: 2 for Holy Light (all of it), 1 for Flash of Light, Holy Shock's heal, Divine Light, Light of Dawn and
+    /// Word of Glory (half of it), 0 for every other heal.
+    uint32 BeaconShares(uint32 spellId);
 }
 
 #endif

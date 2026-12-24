@@ -58,10 +58,12 @@ struct OnProcContext
                   AuraHandle const& holder, SpellEntry const* triggeringSpell, uint32 flags, uint32 extraFlags,
                   uint32 eventDamage, int32 auraAmount, ObjectGuid const& itemGuid, uint32 procCooldown,
                   Aura* triggeringAura, SpellCooldownMgr& ownerCooldowns,
-                  CooldownModifiedSink const* ownerCutSink = NULL, uint32 eventAbsorbed = 0)
+                  CooldownModifiedSink const* ownerCutSink = NULL, uint32 eventAbsorbed = 0,
+                  uint32 eventHealBeforeTaken = 0)
         : caster(ownerUnit), victim(victimUnit), spell(spellEntry), effIndex(effectIndex), aura(holder),
           procSpell(triggeringSpell), procFlag(flags), procEx(extraFlags), damage(eventDamage),
-          absorbed(eventAbsorbed), triggerAmount(auraAmount), cooldown(procCooldown), m_castItemGuid(itemGuid),
+          absorbed(eventAbsorbed), healBeforeTaken(eventHealBeforeTaken), triggerAmount(auraAmount),
+          cooldown(procCooldown), m_castItemGuid(itemGuid),
           m_triggeredByAura(triggeringAura), m_cooldowns(ownerCooldowns), m_cutSink(ownerCutSink)
     {
         AssertSpellSeamOwner(caster);
@@ -75,6 +77,7 @@ struct OnProcContext
     /// `from` casts `spellId` at `to`, triggered by this aura effect, as `from->CastSpell(to, spellId, true, NULL,
     /// aura)` casts: with no item, no cooldown bookkeeping and no check of `to` (the caller's own).
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    void CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 spellId, int32 const* basePoints);
     /// Whether the cooldown store of the unit that holds the aura holds `spellId` on cooldown now: a player's spell and
     /// category cooldowns; a unit that is not a player keeps none there.
     bool OnCooldown(uint32 spellId) const;
@@ -105,6 +108,7 @@ struct OnProcContext
     uint32 procEx;                                  ///< the event's PROC_EX_* mask
     uint32 damage;                                  ///< the event's damage or heal
     uint32 absorbed;                                ///< the part of the event's hit the victim's absorbs took
+    uint32 healBeforeTaken;                         ///< a direct heal's points after crit, before the healed unit's taken modifiers; 0 for any other event
     int32 triggerAmount;                            ///< the amount of the aura at `effIndex`
     uint32 cooldown;                                ///< the proc's cooldown in seconds; 0 when it has none
 

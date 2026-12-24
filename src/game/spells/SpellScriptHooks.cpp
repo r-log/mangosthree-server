@@ -799,6 +799,11 @@ void OnProcContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int3
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_triggeredByAura, ObjectGuid(), NULL);
 }
 
+void OnProcContext::CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 spellId, int32 const* basePoints)
+{
+    CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_triggeredByAura, giver.GetObjectGuid(), NULL);
+}
+
 bool OnProcContext::OnCooldown(uint32 spellId) const
 {
     return m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime());

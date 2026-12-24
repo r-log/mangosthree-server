@@ -1929,20 +1929,21 @@ SpellAuraProcResult UnitAuras::HandleInvisibilityAuraProc(Unit* /*pVictim*/, uin
  * @param attType The attack type.
  * @param procSpell The spell responsible for the event, if any.
  * @param absorb The part of the hit's damage the victim's absorbs took.
+ * @param healBeforeTaken A direct heal's points after crit, before the healed unit's taken modifiers.
  */
 void UnitAuras::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procExtra, uint32 amount,
-                              WeaponAttackType attType, SpellEntry const* procSpell, uint32 absorb)
+                              WeaponAttackType attType, SpellEntry const* procSpell, uint32 absorb, uint32 healBeforeTaken)
 {
     // Not much to do if no flags are set.
     if (procAttacker)
     {
-        ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, absorb);
+        ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, absorb, healBeforeTaken);
     }
     // Now go on with a victim's events'n'auras
     // Not much to do if no flags are set or there is no victim
     if (pVictim && pVictim->IsAlive() && procVictim)
     {
-        pVictim->Auras().ProcDamageAndSpellFor(true, &m_owner, procVictim, procExtra, attType, procSpell, amount, absorb);
+        pVictim->Auras().ProcDamageAndSpellFor(true, &m_owner, procVictim, procExtra, attType, procSpell, amount, absorb, healBeforeTaken);
     }
 }
 
@@ -2062,9 +2063,11 @@ uint32 createProcExtendMask(SpellNonMeleeDamage* damageInfo, SpellMissInfo missC
  * @param procSpell The spell responsible for the event, if any.
  * @param damage The event damage amount.
  * @param absorb The part of the hit's damage the absorbs took.
+ * @param healBeforeTaken A direct heal's points after crit, before the healed unit's taken modifiers.
  */
 void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
-                                 WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb)
+                                 WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb,
+                                 uint32 healBeforeTaken)
 {
     // For melee/ranged based attack need update skills and set some Aura states
     if (!(procExtra & PROC_EX_CAST_END) && procFlag & MELEE_BASED_TRIGGER_MASK)
@@ -2310,7 +2313,8 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                                         AuraHandle(*triggeredByHolder), procSpell, procFlag, procExtra, damage,
                                         triggeredByAura->GetModifier()->m_amount, triggeredByAura->GetCastItemGuid(),
                                         cooldown, triggeredByAura, m_owner.Casting().GetSpellCooldownMgr(),
-                                        m_owner.m_cooldownCallbacks ? &m_owner.m_cooldownCallbacks->modified : NULL, absorb);
+                                        m_owner.m_cooldownCallbacks ? &m_owner.m_cooldownCallbacks->modified : NULL, absorb,
+                                        healBeforeTaken);
                 SpellHandlerOutcome<SpellAuraProcResult> onProc = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(triggeredByHolder->GetId(), onProcCtx);
                 SpellAuraProcResult procResult = onProc.IsReturn() ? onProc.GetValue()
                     : (*this.*AuraProcHandler[spellEffect->EffectAura])(pTarget, effectDamage, triggeredByAura,

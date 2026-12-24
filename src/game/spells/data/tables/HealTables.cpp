@@ -109,6 +109,20 @@ namespace
         77489,  // Echo of Light's heal over time
     };
 
+    /// The heals Beacon of Light copies and the shares of the heal they copy: 2 halves, that is the whole heal, 1 half
+    /// of it (the client's text of 53563).
+    constexpr SpellAnswer BEACON_SHARES[] =
+    {
+        { 635, 2 },     // Holy Light
+        { 19750, 1 },   // Flash of Light
+        { 25914, 1 },   // Holy Shock's heal
+        { 82326, 1 },   // Divine Light
+        { 85222, 1 },   // Light of Dawn
+        { 85673, 1 },   // Word of Glory
+    };
+
+    static_assert(SortedBySpellId(BEACON_SHARES), "Beacon of Light rows are sorted, each once");
+
     static_assert(SortedBySpellId(CLASS_NONE_SPELL_HEALS), "class-none spell heal ids are sorted, each once");
 
     static_assert(SortedBySpellId(HEALS_IGNORING_TAKEN_PERCENT),
@@ -140,6 +154,11 @@ uint32 Spells::HealRuleDamageClass(uint32 spellId, uint32 damageClass)
 bool Spells::HealIgnoresTakenPercent(uint32 spellId)
 {
     return Holds(HEALS_IGNORING_TAKEN_PERCENT, spellId);
+}
+
+uint32 Spells::BeaconShares(uint32 spellId)
+{
+    return AnswerOf(BEACON_SHARES, spellId);
 }
 
 SpellHurtHeal const* FindPenanceSpells(uint32 spellId)

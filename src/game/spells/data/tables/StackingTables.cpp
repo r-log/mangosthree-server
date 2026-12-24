@@ -727,6 +727,17 @@ namespace
         { 31884, 57318 },   // Avenging Wrath and Sanctified Wrath's aura, cast at Avenging Wrath's apply
     };
 
+    /// The spells of Beacon of Light, which share icon 3032 and stand together as any two of the set: the talent's aura
+    /// on the holder, the area aura on the raid and the heal cast on the holder.
+    constexpr uint32 BEACON_SET[] =
+    {
+        53563,  // Beacon of Light
+        53651,  // Beacon of Light's area aura
+        53652,  // Beacon of Light's heal
+    };
+
+    static_assert(SortedBySpellId(BEACON_SET), "Beacon of Light ids are sorted, each once");
+
     /// The kinds of aura the old stacking case of the shaman's family told apart.
     enum ShamanKind
     {
@@ -1037,6 +1048,12 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
         {
             return true;
         }
+    }
+    // Beacon of Light (53563), its area aura (53651) and the heal it casts (53652) share icon 3032: any two of them,
+    // the same spell twice included (two paladins' area auras), stand
+    if (Holds(BEACON_SET, spellId_1) && Holds(BEACON_SET, spellId_2))
+    {
+        return true;
     }
     return false;
 }

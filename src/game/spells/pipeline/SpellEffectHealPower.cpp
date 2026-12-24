@@ -378,6 +378,7 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
         {
             addhealth = int32(addhealth * m_hitMultiplier);
         }
+        m_healingBeforeTaken += addhealth;
         addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
 
         m_healing += addhealth;

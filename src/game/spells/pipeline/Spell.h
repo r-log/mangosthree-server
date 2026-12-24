@@ -635,6 +635,7 @@ class Spell
         // Damage and healing in effects need just calculate
         int32 m_damage;                                     // Damage   in effects count here
         int32 m_healing;                                    // Healing in effects count here
+        int32 m_healingBeforeTaken = 0;                     // the same healing before the healed unit's taken modifiers
         int32 m_healthLeech;                                // Health leech in effects for all targets count here
         bool m_hitInterruptedCast;                          // the interrupt effect stopped the current target's cast
 

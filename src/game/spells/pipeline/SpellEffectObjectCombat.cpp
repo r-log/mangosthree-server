@@ -109,6 +109,7 @@ void Spell::EffectHealMaxHealth(SpellEffectEntry const* /*effect*/)
     uint32 heal = m_caster->GetMaxHealth();
 
     m_healing += heal;
+    m_healingBeforeTaken += heal;
 }
 
 /**

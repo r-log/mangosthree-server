@@ -136,7 +136,8 @@ namespace Spells
     /// modifier, which 90174's does, so for those auras the pair is the rule written out where no data of the other
     /// aura can change it. It also changes one pair: the rule of equal effects within a family (the same effect, aura
     /// and misc value at each index) would take Saint's Vigor (105742, paladin, one aura 108 of misc 14 like 90174's)
-    /// off 90174 or 90174 off it; the two are different buffs and stand together. False for every other pair, a spell
+    /// off 90174 or 90174 off it; the two are different buffs and stand together; and any two of Beacon of Light's three
+    /// spells (53563, 53651, 53652), icon 3032, the same spell twice included. False for every other pair, a spell
     /// beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
