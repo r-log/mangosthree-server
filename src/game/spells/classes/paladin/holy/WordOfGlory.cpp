@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/paladin/holy/WordOfGlory.h"
+#include "spells/classes/paladin/protection/EternalGlory.h"
+#include "spells/classes/paladin/protection/GuardedByTheLight.h"
 #include "spells/SpellModMgr.h"
 #include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -74,6 +76,19 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// The summed spell modifiers the engine takes after the done step for 85673's heal of this kind, as a fraction
+    /// (0.1 for Glyph of Word of Glory): SPELLMOD_DOT for a tick, SPELLMOD_DAMAGE for the direct heal.
+    float SummedModifier(DamageDoneContext& ctx)
+    {
+        float modified = 1.0f;
+        if (SpellModMgr* mods = ctx.caster.GetSpellMods())
+        {
+            SpellModOp const op = ctx.damageType == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE;
+            mods->ApplySpellMod(WORD_OF_GLORY, op, modified);
+        }
+        return modified - 1.0f;
+    }
+
     /// 85673, each heal's done step: the done total takes the charges the effect-value row wrote into the cast's word,
     /// so the engine's (value + spell power share) x done becomes the whole amount of one charge times the charges. A
     /// call with no word (the periodic heal's apply, a report of the amount) is one charge.
@@ -84,20 +99,19 @@ namespace
         // Selfless Healer: a heal on another (the direct heal and the heal over time alike) is worth the talent's
         // percent more, added to the summed spell modifiers of the heal's own kind (the glyphs: SPELLMOD_DAMAGE for
         // the direct heal, SPELLMOD_DOT for the heal over time), which the engine takes after this step; reading the
-        // sum through the manager changes none of them (ApplySpellMod reads its lists and spends no charge)
+        // sum through the manager changes none of them (ApplySpellMod reads its lists and spends no charge).
+        // Guarded by the Light does the same for a heal on the paladin himself, and for nobody else.
         if (ctx.victim.GetObjectGuid() != ctx.caster.GetObjectGuid())
         {
             if (SpellAuraHolder* rank = SelflessHealerRank(ctx.caster))
             {
-                float modified = 1.0f;
-                if (SpellModMgr* mods = ctx.caster.GetSpellMods())
-                {
-                    SpellModOp const op = ctx.damageType == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE;
-                    mods->ApplySpellMod(WORD_OF_GLORY, op, modified);
-                }
                 ctx.doneTotalMod *= Paladin::SelflessHealerFactor(AuraHandle(*rank).Amount(EFFECT_INDEX_0),
-                                                                  modified - 1.0f);
+                                                                  SummedModifier(ctx));
             }
+        }
+        else if (int32 const guarded = Paladin::GuardedByTheLightPercent(ctx.caster))
+        {
+            ctx.doneTotalMod *= Paladin::GuardedByTheLightFactor(guarded, SummedModifier(ctx));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -116,9 +130,11 @@ namespace
     /// 85673, once the cast is over: with Selfless Healer, a cast at a unit other than himself (an explicit target;
     /// none is himself) that spent Holy Power gives him the damage buff at the talent's percent for each charge spent
     /// (the Holy Power the cast's cost took, 3 under Divine Purpose). The buff's aura is made from the base points the
-    /// cast gives it.
+    /// cast gives it. Eternal Glory's refund of a paid cast's Holy Power comes first, for a heal on himself too.
     SpellHandlerOutcome<void> WordOfGloryAfterCast(AfterCastContext& ctx)
     {
+        // Eternal Glory counts for a heal on himself too, so it comes before the return for no other target
+        Paladin::EternalGloryAfterCast(ctx);
         uint32 const spent = ctx.UsedHolyPower();
         if (!ctx.target || ctx.target == &ctx.caster || spent == 0)
         {
@@ -143,8 +159,10 @@ namespace
     /// writes the number alone: ChangeAmount applies the aura again, and the apply would add the share and the percents
     /// a second time. The holder's script word at effect 1 marks one multiplied already (the charges it was), so a
     /// holder an earlier cast left, when this hit put none on, is left as it is; a holder this hit made holds 0 there.
+    /// First, a heal on the paladin himself that wasted something becomes Guarded by the Light's shield.
     SpellHandlerOutcome<void> WordOfGloryAfterHit(AfterHitContext& ctx)
     {
+        Paladin::GuardedShieldFromHeal(ctx);
         SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(WORD_OF_GLORY, ctx.caster.GetObjectGuid());
         if (!holder)
         {
@@ -172,10 +190,14 @@ namespace
     }
 
     /// 85673 as it goes off, after the cost is taken and before its heal: the cast uses up the caster's Divine
-    /// Purpose, which made it free and counted as 3 Holy Power.
+    /// Purpose, which made it free and counted as 3 Holy Power. With Eternal Glory, a free cast whose roll lands keeps
+    /// the Divine Purpose (Paladin::EternalGloryLaunch).
     SpellHandlerOutcome<void> WordOfGloryLaunch(LaunchContext& ctx)
     {
-        Paladin::SpendDivinePurpose(ctx);
+        if (!Paladin::EternalGloryLaunch(ctx))
+        {
+            Paladin::SpendDivinePurpose(ctx);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 }

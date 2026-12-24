@@ -71,6 +71,11 @@
  * Selfless as its trigger spell in the client data, which the engine's dummy proc would cast with base points of 0 at
  * every positive spell and which the cast's own would then join as a stack, so a check-proc row on both ranks refuses
  * the talent's every proc: the buff is the after-cast row's alone.
+ *
+ * Two Protection talents work through the same rows: Guarded by the Light (protection/GuardedByTheLight.h) adds its
+ * percent to the done row of a heal on the paladin himself, and its after-hit call turns the wasted part of the direct
+ * heal into a shield; Eternal Glory (protection/EternalGlory.h) is called by the launch row, which may keep Divine
+ * Purpose, and by the after-cast row, which may refund the Holy Power the cast spent.
  */
 
 namespace Paladin

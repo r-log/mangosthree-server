@@ -285,8 +285,10 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         int32 gain = caster->Combat().DealHeal(unitTarget, addhealth, m_spellInfo, crit, absorb);
 
+        // what the heal was worth after the absorbs and what the unit took of it: a heal an absorb ate is not overheal
+        uint32 const taken = gain > 0 ? uint32(gain) : 0;
         AfterHitContext afterHealCtx(*caster, *unitTarget, *m_spellInfo, addhealth, crit, absorb, 0, true,
-                                     &m_scriptWord);
+                                     &m_scriptWord, taken < addhealth ? addhealth - taken : 0);
         SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterHealCtx);
 
         if (real_caster)

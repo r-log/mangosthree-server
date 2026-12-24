@@ -239,7 +239,7 @@ Header: `spells/hooks/AfterHitHook.h`.
 
 AfterHit's context. Value: void.
 
-- `AfterHitContext(Unit& casterUnit, Unit& targetUnit, SpellEntry const& spellEntry, uint32 dealt, bool critical, uint32 absorbedPart, uint32 resistedPart, bool isHeal, int32* castWord = NULL)`: `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): the cast passes its own; a context built outside a cast has none.
+- `AfterHitContext(Unit& casterUnit, Unit& targetUnit, SpellEntry const& spellEntry, uint32 dealt, bool critical, uint32 absorbedPart, uint32 resistedPart, bool isHeal, int32* castWord = NULL, uint32 wasted = 0)`: `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): the cast passes its own; a context built outside a cast has none. `wasted` is the part of a heal the target had no room for (`overheal`): the cast passes the heal after the healed unit's heal absorbs, less what the target took (`DealHeal`'s gain), so a heal an absorb ate is not wasted; 0 for damage and for a context built outside a cast.
 - `void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The caster casts `spellId` at `to`, triggered by this spell. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
 - `void CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId);`: The caster casts `spellId` at `to` as CastTriggered does, but the cast neither waits on nor starts a cooldown: the spell's own cooldown is taken off his store before the cast (which Spell::CheckCast would refuse on it), and after it his cooldowns of the spell and of every spell of its category are put back as they were (a triggered cast starts both). For a caster that is not a player, whose store holds none, it is CastTriggered. Its body sits in SpellScriptHooks.cpp.
 - `bool CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect, int32 const* basePoints = NULL);`: The caster casts `spellId` at `to`, triggered by his own aura of `auraSpellId` at `auraEffect`, as a proc of that aura casts: the aura's spell is the trigger and its caster the original caster, so the cast's hits start no procs, while its cast end does; the hits of a spell TriggeredCastStartsProcs names start procs too, of the auras TriggeredCastStartsProcsOf admits. False, and nothing cast, when he holds no such aura. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
@@ -259,6 +259,7 @@ AfterHit's context. Value: void.
 - `uint32 absorbed;`: the part absorbed
 - `uint32 resisted;`: the part resisted; 0 for a heal
 - `bool heal;`: true for a heal, false for damage
+- `uint32 overheal;`: the part of a heal the target had no room for; 0 for damage
 - `int32* m_castWord;`: the cast's shared word (Spell::m_scriptWord); NULL outside a cast
 
 `AfterHitHook`: `Spell::DoAllEffectOnTarget`, after the heal or the damage is dealt. The outcome is not read.

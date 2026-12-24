@@ -49,9 +49,9 @@ struct AfterHitContext
     /// `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord): the cast passes its own; a
     /// context built outside a cast has none.
     AfterHitContext(Unit& casterUnit, Unit& targetUnit, SpellEntry const& spellEntry, uint32 dealt, bool critical,
-                    uint32 absorbedPart, uint32 resistedPart, bool isHeal, int32* castWord = NULL)
+                    uint32 absorbedPart, uint32 resistedPart, bool isHeal, int32* castWord = NULL, uint32 wasted = 0)
         : caster(casterUnit), target(targetUnit), spell(spellEntry), amount(dealt), crit(critical),
-          absorbed(absorbedPart), resisted(resistedPart), heal(isHeal), m_castWord(castWord)
+          absorbed(absorbedPart), resisted(resistedPart), heal(isHeal), overheal(wasted), m_castWord(castWord)
     {
         AssertSpellSeamOwner(caster);
     }
@@ -98,6 +98,7 @@ struct AfterHitContext
     uint32 absorbed;                                ///< the part absorbed
     uint32 resisted;                                ///< the part resisted; 0 for a heal
     bool heal;                                      ///< true for a heal, false for damage
+    uint32 overheal;                                ///< the part of a heal the target had no room for; 0 for damage
 
 private:
     int32* m_castWord;                              ///< the cast's shared word (Spell::m_scriptWord)
