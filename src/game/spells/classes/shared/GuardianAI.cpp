@@ -72,8 +72,10 @@ void Shared::AssistGuardianAI::Apply(Pet& guardian, GuardianNumbers const& numbe
     guardian.SetInt32Value(UNIT_FIELD_ATTACK_POWER, numbers.attackPower);
     guardian.SetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS, 0);
     guardian.SetFloatValue(UNIT_FIELD_ATTACK_POWER_MULTIPLIER, 0.0f);
-    guardian.SetStatFloatValue(UNIT_FIELD_MINDAMAGE, SwingDamage(numbers.weaponMin, numbers.attackPower, numbers.swingMs));
-    guardian.SetStatFloatValue(UNIT_FIELD_MAXDAMAGE, SwingDamage(numbers.weaponMax, numbers.attackPower, numbers.swingMs));
+    guardian.SetStatFloatValue(UNIT_FIELD_MINDAMAGE,
+                               SwingDamage(numbers.weaponMin, numbers.attackPower, numbers.PowerSwingMs()));
+    guardian.SetStatFloatValue(UNIT_FIELD_MAXDAMAGE,
+                               SwingDamage(numbers.weaponMax, numbers.attackPower, numbers.PowerSwingMs()));
 
     guardian.SetBonusDamage(numbers.bonusDamage);
 }

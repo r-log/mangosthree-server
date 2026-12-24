@@ -1467,7 +1467,10 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
 
     UnitMods unitMod = UNIT_MOD_DAMAGE_MAINHAND;
 
-    float att_speed = float(GetAttackTime(BASE_ATTACK)) / 1000.0f;
+    // a ghoul's share of its attack power goes by its template's swing, so that haste never weakens its Claw
+    uint32 const swing = FollowsOwnerByPassives() && !IsWarlockDemon() ? GetCreatureInfo()->MeleeBaseAttackTime
+                                                                       : GetAttackTime(BASE_ATTACK);
+    float att_speed = float(swing) / 1000.0f;
 
     float base_value  = GetModifierValue(unitMod, BASE_VALUE) + GetTotalAttackPowerValue(attType) / 14.0f * att_speed;
     float base_pct    = GetModifierValue(unitMod, BASE_PCT);

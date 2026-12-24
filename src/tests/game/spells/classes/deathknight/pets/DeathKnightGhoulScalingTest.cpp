@@ -76,6 +76,13 @@ TEST(DeathKnightGhoulScaling_AGuardiansNumbers)
     CHECK_EQ(DeathKnight::GhoulNumbers(1000, 7571, 0, 14921, 243, 1.0f, 2.0f, 2000, 1.0f).health, uint32(65629));
     // the sniffed ghoul: 1259 ms at a cast haste of 0.62945
     CHECK_EQ(DeathKnight::GhoulNumbers(0, 0, 0, 14921, 243, 1.0f, 2.0f, 2000, 0.62945f).swingMs, uint32(1259));
+    // the attack power's share of a swing does not go by the haste
+    CHECK_EQ(DeathKnight::GhoulNumbers(0, 0, 0, 14921, 243, 1.0f, 2.0f, 2000, 0.62945f).PowerSwingMs(), uint32(2000));
+
+    // a guardian that names no share swing (the shaman's) takes its own swing time, as before
+    Shared::GuardianNumbers other;
+    other.swingMs = 1500;
+    CHECK_EQ(other.PowerSwingMs(), uint32(1500));
 }
 
 TEST(DeathKnightGhoulScaling_TheGhoulsTableFunctions)

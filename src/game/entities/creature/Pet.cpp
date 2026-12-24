@@ -920,6 +920,14 @@ void Pet::InitStatsForLevel(uint32 petlevel)
         armor *= cInfo->ArmorMultiplier;
     }
 
+    // the Risen Ghoul's weapon is its template's level 85 range in proportion to its level, on both of its summons
+    if (Combat::PetFollowsOwnerByPassives(GetEntry()))
+    {
+        float const share = float(petlevel) / float(cInfo->MaxLevel);
+        SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, cInfo->MinMeleeDmg * share);
+        SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, cInfo->MaxMeleeDmg * share);
+    }
+
     // Apply custom health setting (from config)
     health *= _GetHealthMod(cInfo->Rank);
 
@@ -939,7 +947,9 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     bool const follows = FollowsOwnerByPassives();
 
     // a warlock's demon or a death knight's ghoul follows the auras on it from its summon on, as a pet loaded from the
-    // database does (LoadPetFromDB): its scaling passives' health, mana and attack power reach its fields at their apply
+    //
+    // database does (LoadPetFromDB): its scaling passives' health, mana and attack power reach its fields at their
+    // apply
     if (follows)
     {
         SetCanModifyStats(true);
@@ -965,8 +975,17 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     }
     else
     {
-        SetMaxHealth(health);
-        SetHealth(health);
+        if (follows && !IsWarlockDemon())
+        {
+            // a ghoul that changes level holds its scaling passive already: the bare base would cut off its share
+            UpdateMaxHealth();
+            SetHealth(GetMaxHealth());
+        }
+        else
+        {
+            SetMaxHealth(health);
+            SetHealth(health);
+        }
         SetMaxPower(POWER_MANA, mana);
         SetPower(POWER_MANA, mana);
     }

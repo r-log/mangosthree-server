@@ -39,7 +39,8 @@ class Unit;
  * The ghoul has a share of its owner's strength and stamina (Glyph of Raise Dead adds to both), his melee crit, his
  * melee haste and his hit (Combat::OwnerShareOf). The permanent ghoul carries the scaling passives 54566 and 110474,
  * whose amounts follow him (Pet::UpdateOwnerScaling). A guardian ghoul does not modify its stats: its AI writes them
- * once, at its summon (SnapshotGhoul). The stamina share is derived from the retail 4.3.4 sniff (build 15595): its
+ * once, at its summon (GhoulSnapshotNumbers, GhoulSnapshotCrit). The stamina share is derived
+ * from the retail 4.3.4 sniff (build 15595): its
  * health stood at 65447 and 65629 over a base of 14921, at 14 health a point of stamina.
  */
 
@@ -52,7 +53,8 @@ namespace DeathKnight
     int32 GhoulShare(int32 ownerStat, double share, int32 glyphPercent);
 
     /// A guardian ghoul's numbers: health is `baseHealth` and 14 for each point of its share of `stamina`, attack power
-    /// 2 x (`baseStrength` + its share of `strength`) - 20, the weapon as given, the swing `swingMs` by `haste`.
+    /// 2 x (`baseStrength` + its share of `strength`) - 20, the weapon as given, the swing `swingMs` by `haste`, the
+    /// attack power's share of a swing by `swingMs` whatever the haste.
     Shared::GuardianNumbers GhoulNumbers(int32 strength, int32 stamina, int32 glyphPercent, uint32 baseHealth,
                                          int32 baseStrength, float weaponMin, float weaponMax, uint32 swingMs,
                                          float haste);
@@ -61,7 +63,7 @@ namespace DeathKnight
     int32 GhoulGlyphPercent(Unit const& knight);
 
     /// The numbers `ghoul` takes from `knight` as he is now: the base health and strength of the Risen Ghoul at the
-    /// ghoul's level, its own weapon and template swing time, his melee haste, the glyph's `glyphPercent`.
+    /// ghoul's level, its own weapon, the Risen Ghoul's swing time, his melee haste, the glyph's `glyphPercent`.
     Shared::GuardianNumbers GhoulSnapshotNumbers(Unit const& knight, Pet& ghoul, int32 glyphPercent);
 
     /// What a guardian ghoul takes beside its numbers: its cast haste field (`knight`'s melee haste, the factor of its

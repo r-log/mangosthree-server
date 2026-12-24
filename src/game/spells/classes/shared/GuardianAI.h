@@ -58,6 +58,10 @@ namespace Shared
         uint32 swingMs;                                     ///< the main-hand swing time
         int32 bonusDamage;                                  ///< Pet::SetBonusDamage: the spell power its spells take
         int32 attackPower;                                  ///< UNIT_FIELD_ATTACK_POWER; 0 for a guardian that has none
+        uint32 shareSwingMs = 0;                            ///< the swing the attack power's share goes by; 0 = swingMs
+
+        /// The swing time the attack power's share of a swing is reckoned with.
+        uint32 PowerSwingMs() const { return shareSwingMs ? shareSwingMs : swingMs; }
     };
 
     /// GuardianAI.cpp registers no handler row; answers 0.

@@ -114,6 +114,7 @@ Shared::GuardianNumbers DeathKnight::GhoulNumbers(int32 strength, int32 stamina,
     numbers.weaponMin = weaponMin;
     numbers.weaponMax = weaponMax;
     numbers.swingMs = uint32(float(swingMs) * haste + 0.5f);
+    numbers.shareSwingMs = swingMs;
     numbers.bonusDamage = 0;
     numbers.attackPower = 2 * (baseStrength + GhoulShare(strength, GHOUL_STRENGTH_SHARE, glyphPercent)) - 20;
     return numbers;
@@ -130,10 +131,13 @@ Shared::GuardianNumbers DeathKnight::GhoulSnapshotNumbers(Unit const& knight, Pe
     PetLevelInfo const* info = sObjectMgr.GetPetLevelInfo(GHOUL_ENTRY, ghoul.getLevel());
     uint32 const baseHealth = info ? uint32(info->health) : ghoul.GetMaxHealth();
     int32 const baseStrength = info ? int32(info->stats[STAT_STRENGTH]) : 0;
+    // an Army ghoul swings as the Risen Ghoul does, not by its own entry's template
+    CreatureInfo const* risen = ObjectMgr::GetCreatureTemplate(GHOUL_ENTRY);
+    uint32 const swingMs = risen ? risen->MeleeBaseAttackTime : ghoul.GetCreatureInfo()->MeleeBaseAttackTime;
     return GhoulNumbers(int32(knight.GetStat(STAT_STRENGTH)), int32(knight.GetStat(STAT_STAMINA)), glyphPercent,
                         baseHealth, baseStrength, ghoul.GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE),
                         ghoul.GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE),
-                        ghoul.GetCreatureInfo()->MeleeBaseAttackTime, Combat::MeleeHasteFactor(knight));
+                        swingMs, Combat::MeleeHasteFactor(knight));
 }
 
 void DeathKnight::GhoulSnapshotCrit(Unit const& knight, Pet& ghoul)
