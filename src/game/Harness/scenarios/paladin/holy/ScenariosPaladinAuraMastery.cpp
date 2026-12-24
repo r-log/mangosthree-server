@@ -177,8 +177,9 @@ namespace Harness
 
         /**
          * S2150 `paladin-aura-mastery-silence`: a level 85 human paladin on the Holy path with Aura Mastery (31821), a
-         * mage friend (level 85, in his group, eight yards to his left, taught Frostbolt) and a rogue enemy (a player in
-         * no group, twelve yards behind him), the Camel three yards ahead. Concentration Aura's text and Aura Mastery's
+         * mage friend (level 85, in his group, eight yards to his left, taught Frostbolt) and the Camel three yards ahead, which is the
+         * enemy: it casts the Kick and the Silence at the friend (a second player of his race is on his side whatever
+         * faction a cast gives him, so a player cannot be the enemy). Concentration Aura's text and Aura Mastery's
          * text: "Causes your Concentration Aura to make all affected targets immune to Silence and Interrupt effects".
          * Four steps:
          *  - 0 (1.5 s): Concentration Aura entered (a triggered self-cast);
@@ -197,8 +198,8 @@ namespace Harness
          * (yes or no each): his own 64364 in step 2, the friend's holder of 64364, whether the Kick took his Frostbolt, whether he holds a silence, in
          * step 2 and in step 3. OK at `him=yes,friend=yes/no/no,late=no/yes/yes`: the immunity stands on him and the friend while Aura
          * Mastery lasts and he is neither interrupted nor silenced, and after its 6 seconds he is both. The record puts
-         * no 64364 on anyone, so it reads `him=no,friend=no/yes/yes,late=no/yes/yes` (BUG). INVALID when the friend or the
-         * enemy was not staged, Concentration Aura or Aura Mastery did not hold, or the friend's Frostbolt did not start.
+         * no 64364 on anyone, so it reads `him=no,friend=no/yes/yes,late=no/yes/yes` (BUG). INVALID when the friend was not
+         * staged, the Kick or the Silence did not land in step 3 (the control: nothing protects the friend then), Concentration Aura or Aura Mastery did not hold, or the friend's Frostbolt did not start.
          */
         class PaladinAuraMasterySilence : public PaladinHolyScenario
         {
@@ -211,7 +212,6 @@ namespace Harness
             void AfterStage(Player& p) override
             {
                 m_friend = ObjectGuid();
-                m_enemy = ObjectGuid();
                 if (Player* mate = FriendCaster(CLASS_MAGE, kFriendLevel))
                 {
                     StagePlan plan;
@@ -224,12 +224,7 @@ namespace Harness
                         m_friend = mate->GetObjectGuid();
                     }
                 }
-                if (Player* foe = EnemyPlayer(CLASS_ROGUE, kEnemyYards, 180.0f))
-                {
-                    m_enemy = foe->GetObjectGuid();
-                }
-                m_rec.Note(std::string("the friend ") + (m_friend ? "staged" : "not staged") + ", the enemy " +
-                           (m_enemy ? "staged" : "not staged"));
+                m_rec.Note(std::string("the friend ") + (m_friend ? "staged" : "not staged"));
             }
 
             std::vector<Step> Steps() const override
@@ -261,10 +256,9 @@ namespace Harness
                     return;
                 }
                 Player* mate = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
-                Player* foe = m_enemy ? sPlayerRegistry.Find(m_enemy) : NULL;
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                reads["staged"] = mate && foe ? 1 : 0;
-                if (!mate || !foe)
+                reads["staged"] = mate ? 1 : 0;
+                if (!mate)
                 {
                     return;
                 }
@@ -281,7 +275,7 @@ namespace Harness
                         break;
                     case kRaidStep:
                     case kLateStep:
-                        Strike(reads, k, *p, *camel, *mate, *foe);
+                        Strike(reads, k, *p, *camel, *mate);
                         break;
                     default:
                         break;
@@ -300,7 +294,7 @@ namespace Harness
                 }
                 if (Kept(st, kConcentrationStep, "staged") != 1)
                 {
-                    return "INVALID(the friend or the enemy was not staged)";
+                    return "INVALID(the friend was not staged)";
                 }
                 if (Kept(st, kConcentrationStep, "entered") != 1 || Kept(st, kMasteryStep, "cast") <= 0 ||
                     Kept(st, kMasteryStep, "mastery") != 1)
@@ -311,6 +305,14 @@ namespace Harness
                 {
                     return "INVALID(the friend's Frostbolt did not start)";
                 }
+                // the control: with Aura Mastery gone nothing protects the friend, so both must land; if either does not,
+                // the early phase proves nothing
+                if (Kept(st, kLateStep, "interrupted") != 1 || Kept(st, kLateStep, "silenced") != 1)
+                {
+                    return "INVALID(the control failed: after Aura Mastery ended the Kick interrupted " +
+                           U(uint32(Kept(st, kLateStep, "interrupted") == 1 ? 1 : 0)) + " and the Silence silenced " +
+                           U(uint32(Kept(st, kLateStep, "silenced") == 1 ? 1 : 0)) + " of the friend)";
+                }
                 std::string const value =
                     std::string("him=") + YesNo(Kept(st, kRaidStep, "him")) + ",friend=" +
                     YesNo(Kept(st, kRaidStep, "friend64364")) + "/" +
@@ -319,38 +321,34 @@ namespace Harness
                     YesNo(Kept(st, kLateStep, "interrupted")) + "/" + YesNo(Kept(st, kLateStep, "silenced"));
                 bool const ok = value == "him=yes,friend=yes/no/no,late=no/yes/yes";
                 std::string const detail =
-                    "while Aura Mastery lasts the aura 64364 is on him and on the friend and the enemy's Kick (an effect "
+                    "while Aura Mastery lasts the aura 64364 is on him and on the friend and the Camel's Kick (an effect "
                     "of the interrupt mechanic) and Silence (a spell of the silence mechanic) do nothing to the friend's "
                     "cast; 1.5 seconds after it ended the friend is interrupted and silenced";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
-            /// The friend starts Frostbolt at the Camel, then the enemy's Kick and the enemy's Silence are cast at him;
+            /// The friend starts Frostbolt at the Camel, then the Camel's Kick and the Camel's Silence are cast at him;
             /// kept: `friend64364`, `him`, `started`, `interrupted` (the Kick ended his cast), `silenced`. His silence,
             /// his cast and his cooldowns of what he casts are cleared first, so that each phase starts the same.
-            void Strike(std::map<std::string, int64>& reads, uint32 k, Player& p, Creature& camel, Player& mate,
-                        Player& foe)
+            void Strike(std::map<std::string, int64>& reads, uint32 k, Player& p, Creature& camel, Player& mate)
             {
                 mate.Casting().InterruptNonMeleeSpells(false);
                 mate.Auras().RemoveAurasDueToSpell(kSilenceId);
                 ReadyAgain(mate, kFrostboltId);
-                ReadyAgain(foe, kKickId);
-                ReadyAgain(foe, kSilenceId);
                 SetMana(mate, mate.GetMaxPower(POWER_MANA));
                 reads["friend64364"] = HoldersFrom(mate, kImmunityId, p.GetObjectGuid()) > 0 ? 1 : 0;
                 reads["him"] = Holds(&p, kImmunityId);
                 reads["started"] =
                     CastAsHandler(&mate, kFrostboltId, &camel, uint8(k + 1)) != 0 && CastsNow(mate, kFrostboltId) == 1 ? 1 : 0;
-                EnemyCastsAt(foe, mate, kKickId);
+                EnemyCastsAt(camel, mate, kKickId);
                 reads["interrupted"] = reads["started"] == 1 && CastsNow(mate, kFrostboltId) == 0 ? 1 : 0;
-                EnemyCastsAt(foe, mate, kSilenceId);
+                EnemyCastsAt(camel, mate, kSilenceId);
                 reads["silenced"] = mate.Auras().HasAuraType(SPELL_AURA_MOD_SILENCE) ? 1 : 0;
             }
 
             static constexpr uint32 kFriendLevel = 85;
             static constexpr float kFriendYards = 8.0f;
-            static constexpr float kEnemyYards = 12.0f;
             static constexpr uint32 kAuraMs = 1500;
             static constexpr uint32 kAreaMs = 1500;
             static constexpr uint32 kLateMs = 6000;
@@ -362,7 +360,6 @@ namespace Harness
             static constexpr size_t kSteps = 4;
 
             ObjectGuid m_friend;
-            ObjectGuid m_enemy;
         };
 
         /**
