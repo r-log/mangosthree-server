@@ -28,6 +28,9 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
+#include "data/dbc/DBCStores.h"
+#include "Log/Log.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/world/DisableMgr.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -58,6 +61,40 @@ std::vector<Paladin::ScriptFile> const& Paladin::ScriptFiles()
 uint32 RegisterPaladinScripts(SpellHandlerRegistry& registry)
 {
     return Paladin::RegisterFiles(registry, Paladin::ScriptFiles());
+}
+
+bool Paladin::ProcEffectIs(OnProcContext const& ctx, uint32 auraType)
+{
+    SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
+    return effect && effect->EffectAura == auraType;
+}
+
+SpellAuraProcResult Paladin::CastProcSpell(OnProcContext& ctx, Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    if (!sSpellStore.LookupEntry(spellId))
+    {
+        sLog.outError("Paladin proc script of spell %u: the spell it casts, %u, is not in the spell store",
+                      ctx.spell.ID, spellId);
+        return SPELL_AURA_PROC_FAILED;
+    }
+    return ctx.CastTriggered(to, spellId, basePoints) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
+}
+
+SpellAuraProcResult Paladin::CastProcTriggerSpell(OnProcContext& ctx, uint32 spellId, Unit* to)
+{
+    SpellEntry const* entry = sSpellStore.LookupEntry(spellId);
+    if (!entry || (ctx.caster.Combat().m_extraAttacks && IsSpellHaveEffect(entry, SPELL_EFFECT_ADD_EXTRA_ATTACKS)))
+    {
+        return SPELL_AURA_PROC_FAILED;
+    }
+    Unit* target = to ? to
+        : !(ctx.procFlag & PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL) && IsPositiveSpell(spellId) ? &ctx.caster
+        : ctx.victim;
+    if (!target)
+    {
+        return SPELL_AURA_PROC_FAILED;
+    }
+    return ctx.CastTriggered(*target, spellId) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
 }
 
 bool Paladin::IsSealTriggerAttack(SpellEntry const* procSpell, uint32 procFlag)

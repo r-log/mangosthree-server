@@ -30,6 +30,7 @@ that merely reads a site's key is rebuilt.
 | 65 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
 | 66 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
 | 67 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
+| 70 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_PALADIN site | Retired with the paladin's last case there. |
 | 71 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_SHAMAN site | Retired with the shaman's last case there. |
 | 73 | UnitAuras::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
 | 77 | Aura::HandleAuraDummy's AT APPLY shaman-family site | Retired with the shaman's last case there. |

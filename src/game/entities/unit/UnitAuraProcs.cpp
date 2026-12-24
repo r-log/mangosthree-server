@@ -1028,18 +1028,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             }
             break;
         }
-        case SPELLFAMILY_PALADIN:
-        {
-            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
-                                     cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
-                                     triggered_spell_id, target, basepoints);
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcPaladinSite>(dummySpell->ID, ctx);
-            if (outcome.IsReturn())
-            {
-                return outcome.GetValue();
-            }
-            break;
-        }
         case SPELLFAMILY_DEATHKNIGHT:
         {
             // Butchery
@@ -1318,101 +1306,6 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
             else if (auraSpellInfo->ID == 67151)
             {
                 trigger_spell_id = 68130;
-                break;
-            }
-            break;
-        }
-        case SPELLFAMILY_PALADIN:
-        {
-            // Healing Discount
-            if (auraSpellInfo->ID == 37705)
-            {
-                trigger_spell_id = 37706;
-                target = &m_owner;
-            }
-            // Soul Preserver
-            if (auraSpellInfo->ID == 60510)
-            {
-                trigger_spell_id = 60515;
-                target = &m_owner;
-            }
-            // Lightning Capacitor
-            else if (auraSpellInfo->ID == 37657)
-            {
-                if (!pVictim || !pVictim->IsAlive())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // stacking
-                m_owner.CastSpell(&m_owner, 37658, true, NULL, triggeredByAura);
-
-                Aura* dummy = GetDummyAura(37658);
-                // release at 3 aura in stack (cont contain in basepoint of trigger aura)
-                if (!dummy || dummy->GetStackAmount() < uint32(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                RemoveAurasDueToSpell(37658);
-                trigger_spell_id = 37661;
-                target = pVictim;
-            }
-            // Bonus Healing (Crystal Spire of Karabor mace)
-            else if (auraSpellInfo->ID == 40971)
-            {
-                // If your target is below $s1% health
-                if (pVictim->GetHealth() > pVictim->GetMaxHealth() * triggerAmount / 100)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            // Thunder Capacitor
-            else if (auraSpellInfo->ID == 54841)
-            {
-                if (!pVictim || !pVictim->IsAlive())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // stacking
-                m_owner.CastSpell(&m_owner, 54842, true, NULL, triggeredByAura);
-
-                // counting
-                Aura* dummy = GetDummyAura(54842);
-                // release at 3 aura in stack (cont contain in basepoint of trigger aura)
-                if (!dummy || dummy->GetStackAmount() < uint32(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                RemoveAurasDueToSpell(54842);
-                trigger_spell_id = 54843;
-                target = pVictim;
-            }
-            // Item - Coliseum 25 Normal and Heroic Caster Trinket
-            else if (auraSpellInfo->ID == 67712 || auraSpellInfo->ID == 67758)
-            {
-                if (!pVictim || !pVictim->IsAlive())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                uint32 castSpell = auraSpellInfo->ID == 67758 ? 67759 : 67713;
-
-                // stacking
-                m_owner.CastSpell(&m_owner, castSpell, true, NULL, triggeredByAura);
-
-                // counting
-                Aura* dummy = GetDummyAura(castSpell);
-
-                // release at 3 aura in stack (count contained in basepoint of trigger aura)
-                if (!dummy || dummy->GetStackAmount() < uint32(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                RemoveAurasDueToSpell(castSpell);
-                trigger_spell_id = castSpell + 1;
-                target = pVictim;
                 break;
             }
             break;

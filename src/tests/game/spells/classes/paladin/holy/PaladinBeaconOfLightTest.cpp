@@ -24,10 +24,10 @@
  */
 
 /// Tests of spells/classes/paladin/holy/BeaconOfLight.cpp: the one on-proc row it registers (the area aura 53651), in
-/// the game's table and the golden too, and the dummy-proc row it replaces gone from both; the shares of every heal
-/// Beacon of Light copies and of the heals it does not; the points of the copy (the aura's percent of the shares of
-/// the heal before the healed unit's taken modifiers, whole, cut to the largest int32); and the three spells' stacking.
-/// The copies themselves, with the healed unit's modifiers, a crit and a heal absorb, are scenarios 2096 to 2098.
+/// the game's table and the golden too; the shares of every heal Beacon of Light copies and of the heals it does
+/// not; the points of the copy (the aura's percent of the shares of the heal before the healed unit's taken
+/// modifiers, whole, cut to the largest int32); and the three spells' stacking. The copies themselves, with the
+/// healed unit's modifiers, a crit and a heal absorb, are scenarios 2096 to 2098.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -35,7 +35,6 @@
 #include "spells/data/tables/HealTables.h"
 #include "spells/data/tables/StackingTables.h"
 #include "spells/hooks/OnProcHook.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 
 #include <cstddef>
 #include <limits>
@@ -61,10 +60,7 @@ TEST(PaladinBeaconOfLight_TheFileHoldsTheAreaAurasProcRowInTheGameAndTheGolden)
     CHECK(game.Find<OnProcHook>(kBeaconArea) == registry.Find<OnProcHook>(kBeaconArea));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), kBeaconArea)));
 
-    // The old dummy-proc body is gone from the game's table and from the golden; the talent's aura and the heal hold
-    // no row of this hook.
-    CHECK(game.Find<DummyAuraProcPaladinSite>(kBeaconArea) == NULL);
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DummyAuraProcPaladinSite::Key), kBeaconArea)));
+    // The talent's aura and the heal hold no row of this hook.
     CHECK(registry.Find<OnProcHook>(kBeacon) == NULL);
     CHECK(registry.Find<OnProcHook>(kBeaconHeal) == NULL);
 }

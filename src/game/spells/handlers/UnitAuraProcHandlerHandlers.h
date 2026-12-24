@@ -109,16 +109,6 @@ struct DummyAuraProcRogueSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_PALADIN's `switch (dummySpell->ID)`, after the checks by spell id and spell
-/// icon. A label sets what the proc casts or ends the proc with its result; a miss goes on to the cast after the family
-/// switch.
-struct DummyAuraProcPaladinSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_PALADIN;
-    typedef SpellAuraProcResult Value;
-    typedef DummyAuraProcContext Context;
-};
-
 /// What the body of `UnitAuras::HandleHasteAuraProc`'s per-spell switch reads and sets: the unit, the function's
 /// parameters and locals. The body sets the triggered spell, its target and its base points. Built, it checks
 /// that this thread owns the unit (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.

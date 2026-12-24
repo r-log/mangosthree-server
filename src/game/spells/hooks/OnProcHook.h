@@ -110,7 +110,7 @@ struct OnProcContext
     uint32 absorbed;                                ///< the part of the event's hit the victim's absorbs took
     uint32 healBeforeTaken;                         ///< a direct heal's points after crit, before the healed unit's taken modifiers; 0 for any other event
     int32 triggerAmount;                            ///< the amount of the aura at `effIndex`
-    uint32 cooldown;                                ///< the proc's cooldown in seconds; 0 when it has none
+    uint32 cooldown;                                ///< the proc's cooldown in milliseconds; 0 when it has none
 
     private:
         ObjectGuid m_castItemGuid;                  ///< the guid of the item the aura was cast from

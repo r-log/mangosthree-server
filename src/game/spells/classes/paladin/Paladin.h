@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_PALADIN_PALADIN_H
 
 #include "spells/classes/ClassScripts.h"
+#include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
 #include <vector>
@@ -34,7 +35,6 @@
 class Unit;
 struct AfterCastContext;
 struct LaunchContext;
-struct OnProcContext;
 struct PreHitContext;
 struct SpellEntry;
 
@@ -42,7 +42,9 @@ struct SpellEntry;
  * @file Paladin.h
  * @brief The paladin's spell scripts, registered by spell id in the spell handler registry.
  *
- * Paladin.cpp holds RegisterPaladinScripts and the list of the folder's mechanic files. Every other .cpp under this
+ * Paladin.cpp holds RegisterPaladinScripts, the list of the folder's mechanic files and the class-wide helpers the
+ * mechanic files share. ItemSpells.cpp at the class root holds the rows of the item auras no paladin skill line
+ * teaches. Every other .cpp under this
  * folder, in a spec folder below it (holy/, protection/, retribution/: the talent tree a talent sits in, the skill
  * line a baseline spell is taught by), is a mechanic file: <Mechanic>.cpp, its name unique within the class, defines
  * Paladin::Register<Mechanic>, which registers the file's rows (a Row table per legacy site of SpellHandlerRegistry.h
@@ -68,6 +70,23 @@ namespace Paladin
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/paladin but Paladin.cpp, as
     /// src/game/CMakeLists.txt found them at configure time.
     std::vector<ScriptFile> const& ScriptFiles();
+
+    /// Whether the aura effect a proc runs for is of `auraType`. A proc script runs for every effect of its spell that
+    /// passed the proc's class-mask checks; it acts for the effects of the aura type whose proc handler it stands for,
+    /// and lets the handler of any other run.
+    bool ProcEffectIs(OnProcContext const& ctx, uint32 auraType);
+
+    /// The end of a proc that casts `spellId` at `to`, as UnitAuras::HandleDummyAuraProc ends: FAILED, and an error
+    /// line, when the spell store has no `spellId`; otherwise OK when ctx.CastTriggered cast it, FAILED when it
+    /// refused. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
+    SpellAuraProcResult CastProcSpell(OnProcContext& ctx, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+
+    /// The end of a proc-trigger aura's proc that casts `spellId`, as UnitAuras::HandleProcTriggerSpellAuraProc ends
+    /// for a trigger spell no row of its legacy site of trigger spells names: FAILED when the spell store has no
+    /// `spellId` or when it adds extra attacks while the owner has some pending; at `to`, or when `to` is NULL at the
+    /// owner when the event is no positive spell and `spellId` is positive, else at the victim, FAILED when there is
+    /// none; then OK when ctx.CastTriggered cast it, FAILED when it refused.
+    SpellAuraProcResult CastProcTriggerSpell(OnProcContext& ctx, uint32 spellId, Unit* to);
 
     /// Whether an event is an attack a seal strikes with: a white swing (no spell, PROC_FLAG_SUCCESSFUL_MELEE_HIT) or a
     /// hit of Crusader Strike (35395), Templar's Verdict (85256), Hammer of Wrath (24275), Exorcism (879), Judgement

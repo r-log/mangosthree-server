@@ -23,22 +23,18 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/classes/paladin/protection/JudgementsOfTheWise.cpp: the file holds no row of its own, and the
-/// legacy dummy-proc row of 31878 is gone from the game's table and the golden; the cast-end body casts nothing for a
-/// paladin who holds no talent; and the body stands in the list of Judgement's bodies that run for every Judgement
-/// used, and in none of the list behind the landed test. The aura, its ten ticks and the Judgement that missed are
-/// scenario 2177's: a cast needs a map.
+/// Tests of spells/classes/paladin/protection/JudgementsOfTheWise.cpp: the file holds no row of its own; the
+/// cast-end body casts nothing for a paladin who holds no talent; and the body stands in the list of Judgement's
+/// bodies that run for every Judgement used, and in none of the list behind the landed test. The aura, its ten
+/// ticks and the Judgement that missed are scenario 2177's: a cast needs a map.
 
 #include "support/TestHarness.h"
-#include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/protection/JudgementsOfTheWise.h"
 #include "spells/classes/paladin/retribution/Judgement.h"
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/hooks/AfterCastHook.h"
 
 #include <cstddef>
-#include <utility>
 #include <vector>
 
 using namespace PaladinTests;
@@ -49,18 +45,15 @@ namespace
     uint32 const kJudgementsOfTheWise = 31878;
 }
 
-TEST(PaladinJudgementsOfTheWise_TheFileHoldsNoRowAndTheLegacyDummyProcRowIsGone)
+TEST(PaladinJudgementsOfTheWise_TheFileHoldsNoRow)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(Paladin::RegisterJudgementsOfTheWise(registry), uint32(0));
     CHECK_EQ(registry.Count(), std::size_t(0));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
-    // The talent's label of the paladin's dummy-proc site is gone from the game's table and from the golden, and no
-    // hook row stands in its place: Judgement's cast-end row calls the body.
+    // No after-cast row of the talent stands in the game's table: Judgement's cast-end row calls the body.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(game.Find<DummyAuraProcPaladinSite>(kJudgementsOfTheWise) == NULL);
-    CHECK(!SpellHandlerGolden::Holds(std::make_pair(uint32(DummyAuraProcPaladinSite::Key), kJudgementsOfTheWise)));
     CHECK(game.Find<AfterCastHook>(kJudgementsOfTheWise) == NULL);
 }
 

@@ -24,17 +24,16 @@
  */
 
 /// Tests of what the four seal files share: the attacks a seal strikes with (Paladin::IsSealTriggerAttack, in
-/// spells/classes/paladin/Paladin.cpp) and the game's table holding each seal's rows, Seal of Truth's legacy dummy-proc
-/// row gone. The table of spell specifics and the holders' aura-state rows are StackingTablesTest's and
+/// spells/classes/paladin/Paladin.cpp) and the game's table holding each seal's rows.
+/// The table of spell specifics and the holders' aura-state rows are StackingTablesTest's and
 /// AuraRuleTablesTest's; each seal's own bodies are in its file's test (PaladinSealOfTruthTest,
-/// PaladinSealOfJusticeTest, PaladinSealOfInsightTest, PaladinSealOfRighteousnessTest). Scenarios 2015 to 2020 record
-/// the seals in play.
+/// PaladinSealOfJusticeTest, PaladinSealOfInsightTest, PaladinSealOfRighteousnessTest). Scenarios 2015 to 2020
+/// record the seals in play.
 
 #include "support/TestHarness.h"
 #include "spells/classes/paladin/Paladin.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/EffectValueHook.h"
@@ -84,7 +83,7 @@ TEST(PaladinOneSeal_TheSingleTargetAttacksAndTheJudgementsStrikeTheSealAndNoArea
     }
 }
 
-TEST(PaladinOneSeal_TheGamesTableHoldsEachSealsRowsAndSealOfTruthsLegacyRowIsGone)
+TEST(PaladinOneSeal_TheGamesTableHoldsEachSealsRows)
 {
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
 
@@ -110,7 +109,4 @@ TEST(PaladinOneSeal_TheGamesTableHoldsEachSealsRowsAndSealOfTruthsLegacyRowIsGon
     {
         CHECK(game.Find<EffectValueHook>(spellId) == NULL);
     }
-
-    // Seal of Truth's dummy-proc row of the paladin's legacy site is gone: its hook row decides the proc.
-    CHECK(game.Find<DummyAuraProcPaladinSite>(SEAL_OF_TRUTH) == NULL);
 }
