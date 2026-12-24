@@ -86,6 +86,7 @@ namespace
         return SpellHandlerOutcome<void>::Return();
     }
 }
+
 uint32 DeathKnight::RegisterAntiMagicShell(SpellHandlerRegistry& registry)
 {
     uint32 rows = 0;

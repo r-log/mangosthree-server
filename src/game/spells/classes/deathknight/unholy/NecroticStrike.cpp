@@ -26,6 +26,7 @@
 #include "spells/classes/deathknight/unholy/NecroticStrike.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
@@ -48,7 +49,11 @@ namespace
         {
             left = AuraHandle(*holder).Amount(EFFECT_INDEX_0);
         }
-        ctx.amount = DeathKnight::NecroticStrikeAbsorb(ctx.caster->GetTotalAttackPowerValue(BASE_ATTACK), left);
+        float const attackPower = ctx.caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        uint32 const share = uint32(DeathKnight::NecroticStrikeShare(attackPower));
+        // the new share alone is reduced by resilience; a creature has no rating and keeps all of it
+        int32 const reduction = int32(ctx.target.Combat().GetDamageReduction(share));
+        ctx.amount = DeathKnight::NecroticStrikeAbsorb(attackPower, reduction, left);
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -58,7 +63,12 @@ uint32 DeathKnight::RegisterNecroticStrike(SpellHandlerRegistry& registry)
     return RegisterScript<AuraAmountHook>(registry, NECROTIC_STRIKE, &NecroticStrikeAmount) ? 1 : 0;
 }
 
-int32 DeathKnight::NecroticStrikeAbsorb(float attackPower, int32 left)
+int32 DeathKnight::NecroticStrikeShare(float attackPower)
 {
-    return int32(0.70f * std::max(attackPower, 0.0f)) + std::max(left, 0);
+    return int32(0.70f * std::max(attackPower, 0.0f));
+}
+
+int32 DeathKnight::NecroticStrikeAbsorb(float attackPower, int32 reduction, int32 left)
+{
+    return std::max(NecroticStrikeShare(attackPower) - std::max(reduction, 0), 0) + std::max(left, 0);
 }

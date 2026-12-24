@@ -87,10 +87,19 @@ TEST(DeathKnightNecroticStrike_TheFileHoldsOneAuraAmountRowInTheGame)
 
 TEST(DeathKnightNecroticStrike_TheAbsorbIsSeventyPercentOfAttackPowerAndWhatIsLeft)
 {
-    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 0), int32(7000));
-    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 4000), int32(11000));
-    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, -1), int32(7000));
-    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(-5.0f, 0), int32(0));
+    CHECK_EQ(DeathKnight::NecroticStrikeShare(10000.0f), int32(7000));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 0, 0), int32(7000));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 0, 4000), int32(11000));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 0, -1), int32(7000));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(-5.0f, 0, 0), int32(0));
+}
+
+TEST(DeathKnightNecroticStrike_ResilienceTakesFromTheNewShareAlone)
+{
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 1400, 0), int32(5600));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 1400, 4000), int32(9600));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, 9000, 4000), int32(4000));
+    CHECK_EQ(DeathKnight::NecroticStrikeAbsorb(10000.0f, -5, 0), int32(7000));
 }
 
 TEST(DeathKnightNecroticStrike_OnlyADeathKnightsAbsorbIsSized)

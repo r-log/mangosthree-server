@@ -33,7 +33,9 @@
  * @brief Necrotic Strike (73975): the id and leaf of NecroticStrike.cpp.
  *
  * The strike's first effect (a heal absorb, aura 301) keeps the target from the next healing worth 70 percent of the
- * knight's attack power (the client text: "0.70*AP"). A new hit adds to what is left of the knight's own absorb.
+ * knight's attack power (the client text: "0.70*AP"), less the target's resilience (the 4.0.6 notes: the absorption
+ * "is now reduced by the target's resilience"). A new hit adds to what is left of the knight's own absorb, which was
+ * reduced when it was made.
  */
 
 namespace DeathKnight
@@ -43,8 +45,12 @@ namespace DeathKnight
 
     uint32 const NECROTIC_STRIKE = 73975;
 
-    /// The absorb a hit leaves: 70 percent of `attackPower`, plus `left` of the absorb it replaces (none below 0).
-    int32 NecroticStrikeAbsorb(float attackPower, int32 left);
+    /// What a hit brings of its own, before the target's resilience: 70 percent of `attackPower`.
+    int32 NecroticStrikeShare(float attackPower);
+
+    /// The absorb a hit leaves: its share less `reduction` (what the target's resilience takes of the share), plus
+    /// `left` of the absorb it replaces; neither part goes below 0.
+    int32 NecroticStrikeAbsorb(float attackPower, int32 reduction, int32 left);
 }
 
 #endif

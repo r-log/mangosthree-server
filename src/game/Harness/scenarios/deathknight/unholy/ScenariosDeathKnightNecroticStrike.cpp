@@ -69,11 +69,14 @@ namespace Harness
          * S2275 `deathknight-necrotic-strike`: a level 85 human death knight with a two-hander and a Camel three yards
          * ahead, his attack power set to 10000 by call. One step (at 0.3 s): a strike 73975 (triggered, its hit
          * forced), a heal of 3000, a second strike, then healing of 20000, each heal put through the heal absorbs by
-         * call. The absorb held is read after each of the four.
+         * call. The absorb held is read after each of the four. Then a friend with 1583 resilience rating (20.0056
+         * percent at level 85: 79.127846 rating a percent in the client data) has the knight's absorb put on him twice
+         * by call, the amount read each time.
          *
-         * `held=<a>/<b>/<c>/<d>,healed=<what the last heal gave>`. OK at `held=7000/4000/11000/0,healed=9000`: 70
-         * percent of the attack power, what is left added by the new hit. The note holds the Camel's cast speed under
-         * the strike (1300 for the client's 30 percent slower casting).
+         * `held=<a>/<b>/<c>/<d>,healed=<what the last heal gave>,resilient=<first>/<second>`. OK at
+         * `held=7000/4000/11000/0,healed=9000,resilient=5600/11200`: 70 percent of the attack power, what is left added
+         * by the new hit, and on the friend each new share less his resilience (1400 of 7000). The note holds the
+         * Camel's cast speed under the strike (1300 for the client's 30 percent slower casting).
          */
         class DeathKnightNecroticStrike : public DeathKnightProofScenario
         {
@@ -120,6 +123,17 @@ namespace Harness
                 m_third = HealAbsorbLeft(*camel);
                 m_healed = HealPast(*camel, 20000);
                 m_fourth = HealAbsorbLeft(*camel);
+
+                if (Player* mate = FriendCaster(CLASS_WARRIOR))
+                {
+                    mate->ApplyRatingMod(CR_RESILIENCE_DAMAGE_TAKEN, kResilience, true);
+                    m_resilient = PutOn(*mate, *p);
+                    m_resilientAgain = PutOn(*mate, *p);
+                    mate->Auras().RemoveAurasDueToSpell(kNecroticStrike);
+                    GroupBreak(*p);
+                }
+                m_rec.Note("on a resilient friend " + std::to_string(m_resilient) + "/" +
+                           std::to_string(m_resilientAgain));
                 m_rec.Note("attack power " + U(m_attackPower) + ", cast speed under the strike " +
                            std::to_string(m_speed) + " (thousandths), absorb held " + std::to_string(m_first) + "/" +
                            std::to_string(m_second) + "/" + std::to_string(m_third) + "/" + std::to_string(m_fourth) +
@@ -135,11 +149,12 @@ namespace Harness
                 }
                 std::string const value = "held=" + std::to_string(m_first) + "/" + std::to_string(m_second) + "/" +
                                           std::to_string(m_third) + "/" + std::to_string(m_fourth) + ",healed=" +
-                                          std::to_string(m_healed);
+                                          std::to_string(m_healed) + ",resilient=" + std::to_string(m_resilient) +
+                                          "/" + std::to_string(m_resilientAgain);
                 bool const ok = m_first == 7000 && m_second == 4000 && m_third == 11000 && m_fourth == 0 &&
-                                m_healed == 9000;
-                std::string const detail = "the strike absorbs 70 percent of his attack power and a new hit adds to "
-                                           "what is left";
+                                m_healed == 9000 && m_resilient == 5600 && m_resilientAgain == 11200;
+                std::string const detail = "the strike absorbs 70 percent of his attack power, less the target's "
+                                           "resilience, and a new hit adds to what is left";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -152,6 +167,27 @@ namespace Harness
                 DropForced();
             }
 
+            /// `caster`'s 73975 absorb effect put on `target` by call, made with the client's value; the amount it was
+            /// given, -1 when the holder is not on it.
+            static int32 PutOn(Unit& target, Unit& caster)
+            {
+                SpellEntry const* spell = sSpellStore.LookupEntry(kNecroticStrike);
+                if (!spell)
+                {
+                    return -1;
+                }
+                SpellAuraHolder* holder = CreateSpellAuraHolder(spell, &target, &caster, NULL);
+                int32 points = 1;
+                holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, &points, holder, &target, &caster, NULL),
+                                EFFECT_INDEX_0);
+                if (!target.Auras().AddSpellAuraHolder(holder))
+                {
+                    return -1;
+                }
+                return AmountOf(target, kNecroticStrike, EFFECT_INDEX_0, caster.GetObjectGuid());
+            }
+
+            static constexpr int32 kResilience = 1583;
             static constexpr int32 kAttackPower = 10000;
             static constexpr uint32 kCamelHealth = 1000000;
             static constexpr uint32 kActMs = 1500;
@@ -162,6 +198,8 @@ namespace Harness
             int64 m_third = 0;
             int64 m_fourth = 0;
             int64 m_speed = 0;
+            int32 m_resilient = 0;
+            int32 m_resilientAgain = 0;
             uint32 m_healed = 0;
             uint32 m_attackPower = 0;
             bool m_armed = false;
@@ -171,10 +209,12 @@ namespace Harness
          * S2276 `deathknight-heal-absorb-two-knights`: two level 85 death knights, the staged one and a friend, and the
          * Camel. One step (at 0.3 s): the absorb of each put on the Camel by call with 73975's absorb and slow effects,
          * the staged knight's 1000 first, then the friend's 5000; a heal of 2000; then a heal that spends the rest.
+         * Then both are put on again, his first, and the friend's, the second, is taken off by call before his.
          *
-         * `left=<points held after the heal of 2000>,slow=<cast speed with both up>/<after that heal>/<after all>`. OK
-         * at `left=4000,slow=1300/1300/1000`: each knight's absorb stands and is spent alone, and the two slow the
-         * target once.
+         * `left=<points held after the heal of 2000>,slow=<cast speed with both up>/<after that heal>/<after all>,
+         * other=<cast speed after the second is taken off>/<after the first too>`. OK at
+         * `left=4000,slow=1300/1300/1000,other=1300/1000`: each knight's absorb stands and is spent alone, and the two
+         * slow the target once, whichever goes first.
          */
         class DeathKnightHealAbsorbTwoKnights : public DeathKnightProofScenario
         {
@@ -217,8 +257,15 @@ namespace Harness
                 m_one = CastSpeed(*camel);
                 HealPast(*camel, 10000);
                 m_none = CastSpeed(*camel);
+                m_put = Put(*camel, *p, 5000) && m_put;
+                m_put = Put(*camel, *mate, 1000) && m_put;
+                TakeOff(*camel, *mate);
+                m_secondGone = CastSpeed(*camel);
+                TakeOff(*camel, *p);
+                m_bothGone = CastSpeed(*camel);
                 m_rec.Note("absorb left " + std::to_string(m_left) + ", cast speed " + std::to_string(m_both) + "/" +
-                           std::to_string(m_one) + "/" + std::to_string(m_none) + " (thousandths)");
+                           std::to_string(m_one) + "/" + std::to_string(m_none) + ", the second taken off first " +
+                           std::to_string(m_secondGone) + "/" + std::to_string(m_bothGone) + " (thousandths)");
                 GroupBreak(*p);
             }
 
@@ -230,8 +277,10 @@ namespace Harness
                     return "BUG(the step did not run or an absorb was not put)";
                 }
                 std::string const value = "left=" + std::to_string(m_left) + ",slow=" + std::to_string(m_both) + "/" +
-                                          std::to_string(m_one) + "/" + std::to_string(m_none);
-                bool const ok = m_left == 4000 && m_both == 1300 && m_one == 1300 && m_none == 1000;
+                                          std::to_string(m_one) + "/" + std::to_string(m_none) + ",other=" +
+                                          std::to_string(m_secondGone) + "/" + std::to_string(m_bothGone);
+                bool const ok = m_left == 4000 && m_both == 1300 && m_one == 1300 && m_none == 1000 &&
+                                m_secondGone == 1300 && m_bothGone == 1000;
                 std::string const detail = "each knight's absorb stands and is spent alone; together they slow once";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
@@ -261,9 +310,21 @@ namespace Harness
                 return true;
             }
 
+            /// `caster`'s holder of 73975 taken off `target`; nothing when it holds none.
+            static void TakeOff(Unit& target, Unit const& caster)
+            {
+                if (SpellAuraHolder* holder =
+                        target.Auras().GetSpellAuraHolder(kNecroticStrike, caster.GetObjectGuid()))
+                {
+                    target.Auras().RemoveSpellAuraHolder(holder);
+                }
+            }
+
             static constexpr uint32 kActMs = 1500;
             static constexpr size_t kSteps = 1;
 
+            int64 m_secondGone = 0;
+            int64 m_bothGone = 0;
             int64 m_left = 0;
             int64 m_both = 0;
             int64 m_one = 0;
