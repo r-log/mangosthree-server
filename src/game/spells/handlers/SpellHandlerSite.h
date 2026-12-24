@@ -160,8 +160,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_PROC_TRIGGER_SPELL_AURA_PROC_TRIGGERED = 75,
     /// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_HUNTER's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_HUNTER = 76,
-    /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_PALADIN's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_DUMMY_PALADIN = 78,
     /// `Aura::PeriodicDummyTick`, SPELLFAMILY_ROGUE's `switch (spell->ID)`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_ROGUE = 79,
     /// `Spell::GetSpellRangeAndRadius`, the custom target amounts, SPELLFAMILY_GENERIC's `switch (m_spellInfo->ID)`.

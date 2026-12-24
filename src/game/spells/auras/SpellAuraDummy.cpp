@@ -230,15 +230,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
             }
             break;
         }
-        case SPELLFAMILY_PALADIN:
-        {
-            AuraDummyApplyRemoveContext ctx(this, target, apply);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraDummyPaladinSite>(GetId(), ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         default:
             break;
     }

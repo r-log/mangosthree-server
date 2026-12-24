@@ -579,19 +579,20 @@ namespace Harness
          * put=<81782>/<70940 held on the Camel right after the put, 1 or 0>,settled=<81782>/<70940 at step 3>`. OK
          * when the barrier's field reads 34 (#953: retail's UnitFlags2 for the dome), the Camel held the ward before,
          * and the ward and Divine Guardian are both held right after the put and at step 3 (put=1/1,settled=1/1).
-         * The code says otherwise: the two spells share SpellIconID 3837 and no pair rule names them, so the generic
-         * equal-icon rule (`SpellMgr.cpp:2722`, IsNoStackSpellDueToSpell, then UnitAuras::RemoveNoStackAurasDueToAuraHolder,
-         * `UnitAuras.cpp`) makes the later holder remove the earlier: put=0/1, then the barrier's next 100 ms cast
-         * of 81782 removes Divine Guardian: settled=1/0; and the dome's template carries unit_flags2 0 of the
-         * database. Two parts, judged apart:
+         * The two spells share SpellIconID 3837. Where no pair rule names them, the generic equal-icon rule
+         * (SpellMgr::IsNoStackSpellDueToSpell, then UnitAuras::RemoveNoStackAurasDueToAuraHolder) makes the later
+         * holder remove the earlier: put=0/1, then the barrier's next 100 ms cast of 81782 removes Divine Guardian:
+         * settled=1/0. Spells::PaladinSpellsStack (StackingTables.cpp) names the pair, so both stand and the line
+         * reads put=1/1,settled=1/1; a tree without that row reads the removal. The dome's template carries
+         * unit_flags2 0 of the database below 22.16.030. Two parts, judged apart:
          *  - (a) the dome's field: the OK line stays 34, retail's per #953 (0x2 plus 0x20, "appears instantly"). It
          *    reads BUG at world 22.16.029 (the template's UnitFlags2 is 0, `Creature.cpp:527` and `:543`, the script
          *    sets none) and OK once the world database update 22.16.030 (UnitFlags2 = 34 on creature 33248) is
          *    applied.
-         *  - (b) the ward beside Divine Guardian: BUG expected on head and on master alike. #953 asks the question;
-         *    #942 lists the pair under "Known clashes left" (the barrier's ward and Divine Guardian 70940, icon 3837)
-         *    and calls the equal-icon rule a Wrath heuristic that 4.3.4's data does not follow (the retail answer
-         *    is not proven, #942 holds the engine item).
+         *  - (b) the ward beside Divine Guardian: #953 asks the question; #942 listed the pair under "Known clashes
+         *    left" (the barrier's ward and Divine Guardian 70940, icon 3837) and calls the equal-icon rule a Wrath
+         *    heuristic that 4.3.4's data does not follow. The pair is a row of Spells::PaladinSpellsStack, so it
+         *    reads OK; the generic rule still answers every other pair of that icon.
          */
         class PriestBarrierDome : public StagedCasterScenario
         {

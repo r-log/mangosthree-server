@@ -1388,20 +1388,6 @@ static SpellHandlerOutcome<void> AuraDummyHunter34477(AuraDummyApplyRemoveContex
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_PALADIN 20911: Blessing of Sanctuary
-static SpellHandlerOutcome<void> AuraDummyPaladin20911(AuraDummyApplyRemoveContext& ctx)
-{
-    if (ctx.apply)
-    {
-        ctx.target->CastSpell(ctx.target, 67480, true, NULL, ctx.aura);
-    }
-    else
-    {
-        ctx.target->Auras().RemoveAurasDueToSpell(67480);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 template <class Site>
 struct AuraDummyRow
 {
@@ -1598,11 +1584,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 34477, &AuraDummyHunter34477 },
     };
 
-    static AuraDummyRow<AuraDummyPaladinSite> const paladin[] =
-    {
-        { 20911, &AuraDummyPaladin20911 },
-    };
-
     uint32 rows = RegisterAuraDummyRows(registry, genericApply);
     rows += RegisterAuraDummyRows(registry, hunterApply);
     rows += RegisterAuraDummyRows(registry, questTame);
@@ -1611,6 +1592,5 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAuraDummyRows(registry, druid);
     rows += RegisterAuraDummyRows(registry, rogue);
     rows += RegisterAuraDummyRows(registry, hunter);
-    rows += RegisterAuraDummyRows(registry, paladin);
     return rows;
 }

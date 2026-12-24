@@ -1303,6 +1303,27 @@ TEST(SpellTables_AvengingWrathStandsBesideSanctifiedWrathsAura)
     CHECK(!Spells::PaladinSpellsStack(57318, 63531));
 }
 
+TEST(SpellTables_DivineGuardianStandsBesidePowerWordBarriersWard)
+{
+    // Divine Guardian (70940) and Power Word: Barrier's ward (81782) share icon 3837: they stand together, either order
+    CHECK(Spells::PaladinSpellsStack(70940, 81782));
+    CHECK(Spells::PaladinSpellsStack(81782, 70940));
+    // and so does the healing of the barrier's glyph (90785), which the barrier renews together with the ward
+    CHECK(Spells::PaladinSpellsStack(70940, 90785));
+    CHECK(Spells::PaladinSpellsStack(90785, 70940));
+    // the pairs name those spells alone: each beside itself, and any beside another spell of that icon (the barrier's
+    // area aura 81781, Divine Sacrifice 64205), is left to the generic rule; the ward and the glyph are the priest's
+    CHECK(!Spells::PaladinSpellsStack(70940, 70940));
+    CHECK(!Spells::PaladinSpellsStack(81782, 81782));
+    CHECK(!Spells::PaladinSpellsStack(81782, 90785));
+    CHECK(!Spells::PaladinSpellsStack(70940, 81781));
+    CHECK(!Spells::PaladinSpellsStack(70940, 64205));
+    CHECK(!Spells::PaladinSpellsStack(81782, 64205));
+    // the pairs the table held before are unchanged
+    CHECK(Spells::PaladinSpellsStack(7294, 63531));
+    CHECK(Spells::PaladinSpellsStack(31884, 57318));
+}
+
 TEST(SpellTables_DivinePurposesAuraStandsBesideEveryAuraThatSharesItsIcon)
 {
     // Divine Purpose's aura (90174) has icon 502, which dozens of item and creature auras share (Great Fortitude 92172

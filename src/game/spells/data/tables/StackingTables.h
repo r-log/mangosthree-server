@@ -141,7 +141,9 @@ namespace Spells
     /// paladin's Concentration Aura (19746) holds beside itself: Improved Concentration Aura (63510) and Aura Mastery's
     /// immunity aura (64364) with it and with each other. (The three passive item auras of that icon, 27733, 30515 and
     /// 30519, need no pair: a passive spell and an active one stand together, and a passive spell is removed only by a
-    /// rank of itself.) False for every other pair, a spell beside itself included.
+    /// rank of itself.) And Exorcism's damage over time (879) with Denounce (85509), icon 292; and Divine Guardian
+    /// (70940) with Power Word: Barrier's ward (81782) and with the healing of the barrier's glyph (90785), icon 3837.
+    /// False for every other pair, a spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two

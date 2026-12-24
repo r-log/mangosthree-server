@@ -726,6 +726,8 @@ namespace
         { 19746, 64364 },   // Concentration Aura and Aura Mastery's immunity aura, icon 1487
         { 63510, 64364 },   // Improved Concentration Aura and Aura Mastery's immunity aura, icon 1487
         { 879, 85509 },     // Exorcism's damage over time (its glyph) and Denounce: one icon (292), both stand
+        { 70940, 81782 },   // Divine Guardian and Power Word: Barrier's ward, icon 3837, both stand on one player
+        { 70940, 90785 },   // Divine Guardian and the healing of Barrier's glyph, icon 3837, renewed with the ward
     };
 
     /// The spells of Beacon of Light, which share icon 3032 and stand together as any two of the set: the talent's aura

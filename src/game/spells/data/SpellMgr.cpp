@@ -2175,12 +2175,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                         return false;
                     }
 
-                    // Blessing of Sanctuary (multi-family check, some from 16 spell icon spells)
-                    if (spellInfo_1->ID == 67480 && spellInfo_2->ID == 20911)
-                    {
-                        return false;
-                    }
-
                     break;
                 }
                 default:
@@ -2380,24 +2374,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                     return false;
                 }
 
-                // Divine Sacrifice and Divine Guardian
-                if (spellInfo_1->SpellIconID == 3837 && spellInfo_2->SpellIconID == 3837)
-                {
-                    return false;
-                }
-
                 // Blood Corruption, Holy Vengeance, Righteous Vengeance
                 if ((spellInfo_1->SpellIconID == 2292 && spellInfo_2->SpellIconID == 3025) ||
                         (spellInfo_2->SpellIconID == 2292 && spellInfo_1->SpellIconID == 3025))
                 {
                     return false;
                 }
-            }
-
-            // Blessing of Sanctuary (multi-family check, some from 16 spell icon spells)
-            if (spellInfo_2->ID == 67480 && spellInfo_1->ID == 20911)
-            {
-                return false;
             }
 
             // *Sanctity Aura -> Unstable Currents and other (multi-family check); a spell with no class row is of the

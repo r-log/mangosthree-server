@@ -43,13 +43,6 @@ static SpellHandlerOutcome<void> SpellDamageTakenCheatingDeath(SpellDamageTakenC
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 20911, 25899: Sanctuary: spell damage taken scales by the aura's amount
-static SpellHandlerOutcome<void> SpellDamageTakenSanctuary(SpellDamageTakenContext& ctx)
-{
-    ctx.TakenTotalMod *= ((*ctx.i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 34246: Increased Lifebloom Periodic, 60779: Idol of Lush Moss: Lifebloom's flat bonus gains a seventh of the
 /// aura's amount
 static SpellHandlerOutcome<void> SpellHealingDoneLifebloomIdols(SpellHealingDoneContext& ctx)
@@ -70,13 +63,6 @@ static SpellHandlerOutcome<void> MeleeDamageTakenCheatingDeath(MeleeDamageTakenC
 
         ctx.TakenPercent *= ((*ctx.i)->GetModifier()->m_amount + 100.0f) / 100.0f;
     }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// 20911, 25899: Sanctuary: melee damage taken scales by the aura's amount
-static SpellHandlerOutcome<void> MeleeDamageTakenSanctuary(MeleeDamageTakenContext& ctx)
-{
-    ctx.TakenPercent *= ((*ctx.i)->GetModifier()->m_amount + 100.0f) / 100.0f;
     return SpellHandlerOutcome<void>::Continue();
 }
 
@@ -103,8 +89,6 @@ uint32 RegisterUnitSpellBonusHandlers(SpellHandlerRegistry& registry)
     static UnitSpellBonusRow<SpellDamageTakenSite> const spellDamageTaken[] =
     {
         { 45182, &SpellDamageTakenCheatingDeath },
-        { 20911, &SpellDamageTakenSanctuary },
-        { 25899, &SpellDamageTakenSanctuary },
     };
 
     static UnitSpellBonusRow<SpellHealingDoneSite> const spellHealingDone[] =
@@ -116,8 +100,6 @@ uint32 RegisterUnitSpellBonusHandlers(SpellHandlerRegistry& registry)
     static UnitSpellBonusRow<MeleeDamageTakenSite> const meleeDamageTaken[] =
     {
         { 45182, &MeleeDamageTakenCheatingDeath },
-        { 20911, &MeleeDamageTakenSanctuary },
-        { 25899, &MeleeDamageTakenSanctuary },
     };
 
     uint32 rows = RegisterUnitSpellBonusRows(registry, spellDamageTaken);

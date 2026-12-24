@@ -33,6 +33,7 @@ that merely reads a site's key is rebuilt.
 | 71 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_SHAMAN site | Retired with the shaman's last case there. |
 | 73 | UnitAuras::HandleSpellCritChanceAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
 | 77 | Aura::HandleAuraDummy's AT APPLY shaman-family site | Retired with the shaman's last case there. |
+| 78 | Aura::HandleAuraDummy's AT APPLY & REMOVE SPELLFAMILY_PALADIN site | Retired with the paladin's last case there. |
 | 84 | Spell::EffectDummy's SPELLFAMILY_PRIEST site | Retired with the priest's last case there. |
 
 Live numbers are the enumerators of `SpellHandlerSite`.

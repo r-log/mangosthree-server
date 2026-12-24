@@ -454,3 +454,52 @@ TEST(PriestBarrier_TheWardAndTheGlyphsHealingStandTogetherInEitherOrder)
     CHECK(sSpellStore.LookupEntry(BARRIER_WARD) == NULL);
     CHECK(sSpellStore.LookupEntry(BARRIER_GLYPH_SPELL) == NULL);
 }
+
+// Divine Guardian (70940, a paladin spell of the barrier's icon 3837) stands beside the ward and beside the glyph's
+// healing in either order: the paladin's pair table names both. The rest of the icon is left to the generic rule: the
+// channel and the fourth aura take Divine Guardian off and are taken off by it. The row of Divine Guardian is the
+// client's shape built in the stores (class set 10, mask 0, icon 3837), taken out of the spell store again.
+namespace
+{
+    const uint32 kDivineGuardian = 70940;
+    const uint32 kOptionsGuardian = 94466;
+
+    SpellClassOptionsEntry s_optionsGuardian;
+    ServerSpell s_guardianRow;
+}
+
+TEST(PriestBarrier_TheWardAndTheGlyphsHealingStandBesideDivineGuardianInEitherOrder)
+{
+    StoreBarrierEffects();
+    StoreBarrierIconRows();
+    s_optionsGuardian.SpellClassSet = SPELLFAMILY_PALADIN;
+    s_optionsGuardian.SpellClassMask = ClassFamilyMask(UI64LIT(0));
+    sSpellClassOptionsStore.SetEntry(kOptionsGuardian, &s_optionsGuardian);
+    SpellEntry& guardian = s_guardianRow.Entry();
+    guardian.ID = kDivineGuardian;
+    guardian.SpellIconID = kBarrierIcon;
+    guardian.ClassOptionsID = kOptionsGuardian;
+    sSpellStore.SetEntry(kDivineGuardian, &guardian);
+
+    // Either aura of the barrier arriving beside Divine Guardian keeps it, and Divine Guardian arriving keeps them.
+    for (uint32 spellId : { BARRIER_WARD, BARRIER_GLYPH_SPELL })
+    {
+        CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(spellId, kDivineGuardian));
+        CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(kDivineGuardian, spellId));
+    }
+
+    // The generic rule stands for the icon's other pairs of Divine Guardian: the channel and the fourth aura, both
+    // ways.
+    for (uint32 spellId : { BARRIER_AURA, kOtherBarrierIconAura })
+    {
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kDivineGuardian, spellId));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(spellId, kDivineGuardian));
+    }
+
+    // Another paladin's Divine Guardian takes the place of the one a unit holds.
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(kDivineGuardian, kDivineGuardian));
+
+    sSpellStore.SetEntry(kDivineGuardian, NULL);
+    ForgetBarrierIconRows();
+    CHECK(sSpellStore.LookupEntry(kDivineGuardian) == NULL);
+}

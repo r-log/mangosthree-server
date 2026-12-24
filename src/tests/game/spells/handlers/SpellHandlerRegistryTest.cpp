@@ -875,11 +875,12 @@ namespace
 TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
 {
     // 47 generic apply labels (the six creature stances among them), 1 hunter apply label, 18 quest-tame labels, 34
-    // removal labels, 40 generic apply and remove labels, 2 druid labels, 1 rogue, 1 hunter and 1 paladin label: 145
-    // rows and 145 keys, none twice, and no default. (The shaman apply site went with the shaman's last case there.)
+    // removal labels, 40 generic apply and remove labels, 2 druid labels, 1 rogue and 1 hunter label: 144 rows and 144
+    // keys, none twice, and no default. (The shaman apply site went with the shaman's last case there, the paladin's
+    // with his.)
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(145));
-    CHECK_EQ(registry.Count(), std::size_t(145));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(144));
+    CHECK_EQ(registry.Count(), std::size_t(144));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraDummyApplyGenericSite::Key), std::size_t(47));
     CHECK_EQ(registry.CountAt(AuraDummyApplyHunterSite::Key), std::size_t(1));
@@ -889,11 +890,10 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraDummyDruidSite::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraDummyRogueSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraDummyHunterSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraDummyPaladinSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(145));
-    CHECK_EQ(registry.Count(), std::size_t(145));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(144));
+    CHECK_EQ(registry.Count(), std::size_t(144));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the rows of every other legacy file and of the class scripts
@@ -1478,28 +1478,21 @@ TEST(AuraDummyHandlers_TheFamilyApplyRemoveSitesHoldTheirLabelsAndNoDefault)
     CHECK(game.Find<AuraDummyHunterSite>(34477) == registry.Find<AuraDummyHunterSite>(34477));
 }
 
-TEST(AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault)
+TEST(AuraDummyHandlers_TheHunterApplySiteHoldsItsLabelAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterAuraDummyHandlers(registry);
     CHECK(registry.Find<AuraDummyApplyHunterSite>(34026) != NULL);
-    CHECK(registry.Find<AuraDummyPaladinSite>(20911) != NULL);
     CHECK_EQ(registry.CountAt(AuraDummyApplyHunterSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraDummyPaladinSite::Key), std::size_t(1));
 
     // No default: an id the family switch never held misses, and the code after the family switch runs.
     CHECK(registry.FindDefault<AuraDummyApplyHunterSite>() == NULL);
-    CHECK(registry.FindDefault<AuraDummyPaladinSite>() == NULL);
     Unit* target = NULL;
     AuraDummyApplyContext apply(NULL, target);
     CHECK(registry.Dispatch<AuraDummyApplyHunterSite>(12345, apply).IsMiss());
-    AuraDummyApplyRemoveContext applyRemove(NULL, target, true);
-    CHECK(registry.Dispatch<AuraDummyPaladinSite>(12345, applyRemove).IsMiss());
 
-    // Greater Blessing of Sanctuary (25899) is not a 4.3.4 spell and is a key at none of them.
-    CHECK(registry.Find<AuraDummyPaladinSite>(25899) == NULL);
-
-    // No id is a key at the other aura dummy sites.
+    // No id is a key at the other aura dummy sites; Sanctuary (20911) has no dummy aura in the 4.3.4 data, and its
+    // old label here (the paladin's case) is gone.
     static uint32 const ids[] = { 34026, 20911 };
     for (uint32 spellId : ids)
     {
@@ -1514,7 +1507,6 @@ TEST(AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault)
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<AuraDummyApplyHunterSite>(34026) == registry.Find<AuraDummyApplyHunterSite>(34026));
-    CHECK(game.Find<AuraDummyPaladinSite>(20911) == registry.Find<AuraDummyPaladinSite>(20911));
 }
 
 TEST(AuraDummyHandlers_TheThreatRedirectionBodiesReturnOnTheDefaultRemovalMode)
@@ -1917,7 +1909,6 @@ namespace
                (skips(SpellEffectDummyDruidSite::Key) && registry.Find<SpellEffectDummyDruidSite>(spellId) != NULL) ||
                (skips(AuraDummyRogueSite::Key) && registry.Find<AuraDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraDummyHunterSite::Key) && registry.Find<AuraDummyHunterSite>(spellId) != NULL) ||
-               (skips(AuraDummyPaladinSite::Key) && registry.Find<AuraDummyPaladinSite>(spellId) != NULL) ||
                (skips(AuraDummyApplyHunterSite::Key) && registry.Find<AuraDummyApplyHunterSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellGenericSite::Key) &&
                 registry.Find<AuraTriggerSpellGenericSite>(spellId) != NULL) ||
@@ -1983,8 +1974,7 @@ namespace
     // generic script-effect site; Pick Red Riding Hood, at the all-enemy-in-area targeting site and the generic
     // script-effect site; Signal Alliance and the portals to Orgrimmar and Stormwind, at the generic dummy-effect
     // site and the generic script-effect site; Clear Insane, at the generic aura dummy apply site and the generic
-    // script-effect site; Cheating Death, at the spell and melee damage-taken sites; Sanctuary, at those two and
-    // the paladin aura dummy site; 25899, at those two;
+    // script-effect site; Cheating Death, at the spell and melee damage-taken sites;
     // Kill Command, at the cast-check site and the hunter aura dummy apply site; Conflagration, at the generic
     // dummy-effect site and the max-targets site; Unstable Power and Restless Strength, at the generic dummy proc site and
     // the generic aura dummy apply-and-remove site; 58914, at the generic dummy proc site and the generic boost site;
@@ -2017,8 +2007,6 @@ namespace
         { 58420, { SpellEffectDummyGenericSite::Key, SpellEffectScriptGenericSite::Key } },
         { 63122, { AuraDummyApplyGenericSite::Key, SpellEffectScriptGenericSite::Key } },
         { 45182, { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key } },
-        { 20911, { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key, AuraDummyPaladinSite::Key } },
-        { 25899, { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key } },
         { 24658, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
         { 24661, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
         { 58914, { DummyAuraProcGenericSite::Key, AuraBoostGenericSite::Key } },
@@ -6419,9 +6407,9 @@ TEST(SpellMgrHandlers_TheLocationBodiesAnswerForNoPlayer)
 
 namespace
 {
-    uint32 const SPELL_DAMAGE_TAKEN_IDS[] = { 45182, 20911, 25899 };
+    uint32 const SPELL_DAMAGE_TAKEN_IDS[] = { 45182 };
     uint32 const SPELL_HEALING_DONE_IDS[] = { 34246, 60779 };
-    uint32 const MELEE_DAMAGE_TAKEN_IDS[] = { 45182, 20911, 25899 };
+    uint32 const MELEE_DAMAGE_TAKEN_IDS[] = { 45182 };
 
     // A dummy aura's storage with its modifier's misc value and amount set, standing in a list as a unit's auras do.
     struct BonusAura
@@ -6539,18 +6527,18 @@ namespace
 
 TEST(UnitSpellBonusHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 3, 2 and 3 labels at three sites and no default: 8 rows and 8 keys, none twice.
+    // 1, 2 and 1 labels at three sites and no default: 4 rows and 4 keys, none twice.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(8));
-    CHECK_EQ(registry.Count(), std::size_t(8));
+    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellDamageTakenSite::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(SpellDamageTakenSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(SpellHealingDoneSite::Key), std::size_t(2));
-    CHECK_EQ(registry.CountAt(MeleeDamageTakenSite::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(MeleeDamageTakenSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(8));
-    CHECK_EQ(registry.Count(), std::size_t(8));
+    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6569,22 +6557,25 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitSpellBonusHandlers(registry);
 
-    // The spell site's 3 labels in 2 bodies, the healing site's 2 in 1, the melee site's 3 in 2; no default.
-    CheckSiteLabels<SpellDamageTakenSite>(registry, SPELL_DAMAGE_TAKEN_IDS, 2);
+    // The spell site's 1 label in 1 body, the healing site's 2 in 1, the melee site's 1 in 1; no default.
+    CheckSiteLabels<SpellDamageTakenSite>(registry, SPELL_DAMAGE_TAKEN_IDS, 1);
     CheckSiteLabels<SpellHealingDoneSite>(registry, SPELL_HEALING_DONE_IDS, 1);
-    CheckSiteLabels<MeleeDamageTakenSite>(registry, MELEE_DAMAGE_TAKEN_IDS, 2);
+    CheckSiteLabels<MeleeDamageTakenSite>(registry, MELEE_DAMAGE_TAKEN_IDS, 1);
     CHECK(registry.FindDefault<SpellDamageTakenSite>() == NULL);
     CHECK(registry.FindDefault<SpellHealingDoneSite>() == NULL);
     CHECK(registry.FindDefault<MeleeDamageTakenSite>() == NULL);
 
     // Each run's labels have one body.
-    CHECK(registry.Find<SpellDamageTakenSite>(25899) == registry.Find<SpellDamageTakenSite>(20911));
     CHECK(registry.Find<SpellHealingDoneSite>(60779) == registry.Find<SpellHealingDoneSite>(34246));
-    CHECK(registry.Find<MeleeDamageTakenSite>(25899) == registry.Find<MeleeDamageTakenSite>(20911));
 
-    // The three ids both damage-taken sites hold are keys at those two and no other, Sanctuary and 25899 at the
-    // paladin dummy proc site too.
+    // Cheating Death, the one id both damage-taken sites hold, is a key at those two and no other. Sanctuary (20911)
+    // and 25899 are keys at neither: Sanctuary's own aura 87 reduces the damage, and 25899 is not in the client data.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
+    for (uint32 spellId : { 20911u, 25899u })
+    {
+        CHECK(game.Find<SpellDamageTakenSite>(spellId) == NULL);
+        CHECK(game.Find<MeleeDamageTakenSite>(spellId) == NULL);
+    }
     for (uint32 spellId : MELEE_DAMAGE_TAKEN_IDS)
     {
         CHECK(HeldByAnotherSite(game, SpellDamageTakenSite::Key, spellId));
@@ -6594,22 +6585,22 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
     }
 
     // Given any partner, every site the id's entry lists is skipped; a site the entry does not list still counts.
-    CHECK(!HeldByAnotherSite(game, SpellDamageTakenSite::Key, 20911, SpellHealingDoneSite::Key));
+    CHECK(!HeldByAnotherSite(game, SpellDamageTakenSite::Key, 45182, SpellHealingDoneSite::Key));
     SpellHandlerRegistry unlisted;
-    CHECK(unlisted.Register<SpellDamageTakenSite>(20911, [](SpellDamageTakenContext&)
+    CHECK(unlisted.Register<SpellDamageTakenSite>(45182, [](SpellDamageTakenContext&)
     {
         return SpellHandlerOutcome<void>::Continue();
     }));
-    CHECK(unlisted.Register<MeleeDamageTakenSite>(20911, [](MeleeDamageTakenContext&)
+    CHECK(unlisted.Register<MeleeDamageTakenSite>(45182, [](MeleeDamageTakenContext&)
     {
         return SpellHandlerOutcome<void>::Continue();
     }));
-    CHECK(!HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 20911, MeleeDamageTakenSite::Key));
-    CHECK(unlisted.Register<SpellHealingDoneSite>(20911, [](SpellHealingDoneContext&)
+    CHECK(!HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 45182, MeleeDamageTakenSite::Key));
+    CHECK(unlisted.Register<SpellHealingDoneSite>(45182, [](SpellHealingDoneContext&)
     {
         return SpellHandlerOutcome<void>::Continue();
     }));
-    CHECK(HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 20911, MeleeDamageTakenSite::Key));
+    CHECK(HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 45182, MeleeDamageTakenSite::Key));
 
     // An id the switch never held answers Miss and leaves the multiplier: 12345, Earth Shield's dummy aura, and the
     // labels of the other two sites.
@@ -6627,6 +6618,11 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
     for (uint32 spellId : { 12345u, 66063u, 45182u, 20911u, 47580u })
     {
         CHECK(game.Dispatch<SpellHealingDoneSite>(spellId, healCtx).IsMiss());
+    }
+    for (uint32 spellId : { 20911u, 25899u })
+    {
+        CHECK(game.Dispatch<SpellDamageTakenSite>(spellId, spellCtx).IsMiss());
+        CHECK(game.Dispatch<MeleeDamageTakenSite>(spellId, meleeCtx).IsMiss());
     }
     CHECK(game.Dispatch<MeleeDamageTakenSite>(47580, meleeCtx).IsMiss());
     CHECK_EQ(mod, 1.0f);
@@ -6689,15 +6685,13 @@ TEST(UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount)
     int32 const fire = SPELL_SCHOOL_MASK_FIRE;
 
     // Cheating Death scales a player's multiplier for a physical aura; a creature takes the loop's next aura, and a
-    // magic aura leaves it for either. Sanctuary scales for any unit.
+    // magic aura leaves it for either.
     DamageTakenCase const spellCases[] =
     {
         { 45182, &player, noOptions, physical, -50, false, 1.0f },
         { 45182, &player, noOptions, fire, -50, false, 2.0f },
         { 45182, &creature, noOptions, physical, -50, true, 2.0f },
         { 45182, &creature, noOptions, fire, -50, false, 2.0f },
-        { 20911, &creature, noOptions, 0, -75, false, 0.5f },
-        { 25899, &player, noOptions, 0, 100, false, 4.0f },
     };
     CheckSpellDamageTaken(spellCases);
 
@@ -6708,20 +6702,19 @@ TEST(UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount)
         { 45182, &player, NULL, fire, -50, false, 2.0f },
         { 45182, &creature, NULL, physical, -50, true, 2.0f },
         { 45182, &creature, NULL, fire, -50, false, 2.0f },
-        { 20911, &creature, NULL, 0, -75, false, 0.5f },
-        { 25899, &player, NULL, 0, 100, false, 4.0f },
     };
     CheckMeleeDamageTaken(meleeCases);
 
-    // Where the switch stood, a creature's Cheating Death goes on to the next aura, which still scales.
+    // Where the switch stood, a creature's Cheating Death goes on to the next aura, which a label of this site would
+    // still scale; Sanctuary (20911) is no label, so its aura leaves the multiplier as it was.
     BonusAura cheating(physical, -50);
     BonusAura sanctuary(0, -75);
     std::list<Aura*> auras;
     auras.push_back(*cheating.i);
     auras.push_back(*sanctuary.i);
     uint32 const ids[] = { 45182, 20911 };
-    CHECK_EQ(RunSpellDamageTakenSite(&creature, noOptions, ids, auras), 0.25f);
-    CHECK_EQ(RunSpellDamageTakenSite(&player, noOptions, ids, auras), 0.125f);
+    CHECK_EQ(RunSpellDamageTakenSite(&creature, noOptions, ids, auras), 1.0f);
+    CHECK_EQ(RunSpellDamageTakenSite(&player, noOptions, ids, auras), 0.5f);
 }
 
 TEST(UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount)
@@ -7132,33 +7125,32 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeFamilySitesHoldTheirLabelsAndNoDefault)
     CHECK(!HeldByAnotherSite(game, AuraDummyRogueSite::Key, 57934, DummyAuraProcRogueSite::Key));
     CHECK(game.Find<AuraDummyRogueSite>(57934) != NULL);
 
-    // Sanctuary and 25899 are keys at both damage-taken sites (Sanctuary also at the paladin aura dummy site), and at
-    // no other: given either damage-taken site as the partner, the other is skipped too.
-    uint32 const sanctuarySites[] = { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key };
+    // Sanctuary (20911) and 25899 are keys at no site: the client's own aura 87 of Sanctuary reduces the damage taken
+    // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death is the one id both
+    // damage-taken sites hold: given either site as the partner, the other is skipped too.
     for (uint32 spellId : { 20911u, 25899u })
     {
-        CHECK(SharedWith(spellId, SpellDamageTakenSite::Key) == MeleeDamageTakenSite::Key);
-        CHECK(SharedWith(spellId, MeleeDamageTakenSite::Key) == SpellDamageTakenSite::Key);
-        for (uint32 site : sanctuarySites)
+        CHECK(game.Find<DummyAuraProcPaladinSite>(spellId) == NULL);
+        CHECK(game.Find<SpellDamageTakenSite>(spellId) == NULL);
+        CHECK(game.Find<MeleeDamageTakenSite>(spellId) == NULL);
+        CHECK(!HeldByAnotherSite(game, SpellDamageTakenSite::Key, spellId));
+        CHECK(!HeldByAnotherSite(game, MeleeDamageTakenSite::Key, spellId));
+    }
+    uint32 const cheatingDeathSites[] = { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key };
+    CHECK(SharedWith(45182, SpellDamageTakenSite::Key) == MeleeDamageTakenSite::Key);
+    CHECK(SharedWith(45182, MeleeDamageTakenSite::Key) == SpellDamageTakenSite::Key);
+    for (uint32 site : cheatingDeathSites)
+    {
+        CHECK(HeldByAnotherSite(game, site, 45182));
+        for (uint32 partner : cheatingDeathSites)
         {
-            CHECK(HeldByAnotherSite(game, site, spellId));
-            for (uint32 partner : sanctuarySites)
+            CHECK(ListedWith(45182, site, partner));
+            if (partner != site)
             {
-                CHECK(ListedWith(spellId, site, partner));
-                if (partner != site)
-                {
-                    CHECK(!HeldByAnotherSite(game, site, spellId, partner));
-                }
+                CHECK(!HeldByAnotherSite(game, site, 45182, partner));
             }
         }
-        CHECK(game.Find<DummyAuraProcPaladinSite>(spellId) == NULL);
-        CHECK(game.Find<SpellDamageTakenSite>(spellId) != NULL);
-        CHECK(game.Find<MeleeDamageTakenSite>(spellId) != NULL);
     }
-    CHECK(!ListedWith(20911, SpellDamageTakenSite::Key, SpellHealingDoneSite::Key));
-    CHECK(ListedWith(20911, AuraDummyPaladinSite::Key, SpellDamageTakenSite::Key));
-    CHECK(!ListedWith(25899, SpellDamageTakenSite::Key, AuraDummyPaladinSite::Key));
-    CHECK(game.Find<AuraDummyPaladinSite>(20911) != NULL);
     CHECK(!ListedWith(45182, SpellDamageTakenSite::Key, DummyAuraProcPaladinSite::Key));
 
     // An id the switch never held answers Miss and leaves the locals: 12345 and labels of the other proc sites.
