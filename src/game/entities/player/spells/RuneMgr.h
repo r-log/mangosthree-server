@@ -166,6 +166,12 @@ class RuneMgr
         /// The slot of the pair `pair` (0 blood, 1 unholy, 2 frost) that waits behind the other: both spent, and it is
         /// not the one recharging; -1 for none.
         int32 QueuedSlot(uint8 pair) const;
+        /// What one haste aura makes of the speed, as Unit::ApplyAttackTimePercentMod does with the swing: a slow of
+        /// 50 makes everything last 1.5 times as long, so the speed is 100 / 150.
+        static float HasteFactor(int32 percent)
+        {
+            return percent > 0 ? (100.0f + percent) / 100.0f : 100.0f / (100.0f - percent);
+        }
         /// Writes `0.1 * speed` for all four rune types when `speed` differs from the last one written.
         void SetSpeed(float speed, RegenSink const& setRegen);
         bool IsBaseRuneSlotsOnCooldown(RuneType runeType) const;

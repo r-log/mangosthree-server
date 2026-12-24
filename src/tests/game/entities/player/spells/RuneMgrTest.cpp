@@ -303,6 +303,16 @@ TEST(RuneMgr_TheStateMaskFollowsSetRuneCooldown)
     CHECK(!runes.IsLastUsedRune(3));
 }
 
+TEST(RuneMgr_AHasteAuraAndASlowOfTheSameSizeCancel)
+{
+    CHECK_EQ(int(RuneMgr::HasteFactor(0) * 1000.0f + 0.5f), 1000);
+    CHECK_EQ(int(RuneMgr::HasteFactor(30) * 1000.0f + 0.5f), 1300);
+    CHECK_EQ(int(RuneMgr::HasteFactor(-20) * 1000.0f + 0.5f), 833);
+    CHECK_EQ(int(RuneMgr::HasteFactor(-50) * 1000.0f + 0.5f), 667);
+    CHECK_EQ(int(RuneMgr::HasteFactor(-100) * 1000.0f + 0.5f), 500);
+    CHECK_EQ(int(RuneMgr::HasteFactor(50) * RuneMgr::HasteFactor(-50) * 1000.0f + 0.5f), 1000);
+}
+
 TEST(RuneMgr_CooldownFractionEdges)
 {
     RuneMgr runes;

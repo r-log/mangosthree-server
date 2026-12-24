@@ -71,9 +71,13 @@ float Player::RuneSpeed() const
 {
     // Attack-speed-only auras (319, 342) speed the swing timer and not the runes, so they are not read here.
     float speed = 1.0f + GetRatingBonusValue(CR_HASTE_MELEE) / 100.0f;
-    speed *= Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_HASTE);
-    speed *= Auras().GetTotalAuraMultiplier(SPELL_AURA_MOD_MELEE_RANGED_HASTE);
-    speed *= Auras().GetTotalAuraMultiplier(SPELL_AURA_HASTE_ALL);
+    for (AuraType type : { SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_MELEE_RANGED_HASTE, SPELL_AURA_HASTE_ALL })
+    {
+        for (Aura const* aura : Auras().GetAurasByType(type))
+        {
+            speed *= RuneMgr::HasteFactor(aura->GetModifier()->m_amount);
+        }
+    }
     return std::max(speed, 0.1f);
 }
 
