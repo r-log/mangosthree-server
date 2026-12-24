@@ -305,6 +305,23 @@ void AuraHandle::Prolong(int32 ms)
     m_holder.SendAuraUpdate(false);
 }
 
+void AuraHandle::Lengthen(int32 ms)
+{
+    int32 const left = m_holder.GetAuraDuration();
+    int32 const whole = m_holder.GetAuraMaxDuration();
+    if (ms <= 0 || left < 0 || whole < 0 || m_holder.IsPermanent())
+    {
+        return;
+    }
+    m_holder.SetAuraMaxDuration(whole + ms);
+    m_holder.SetAuraDuration(left + ms);
+    Unit* const target = m_holder.GetTarget();
+    if (target && HeldBy(*target, m_holder))
+    {
+        m_holder.SendAuraUpdate(false);
+    }
+}
+
 void AuraHandle::ResetDuration()
 {
     m_holder.RefreshHolder();

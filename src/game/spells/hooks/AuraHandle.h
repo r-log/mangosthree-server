@@ -126,6 +126,7 @@ class AuraHandle
         /// RefreshHolder): the whole duration is not reckoned again, and the amounts, the periods and the tick counts
         /// stay.
         void ResetDuration();
+        void Lengthen(int32 ms);
 
     private:
         /// The holder's aura at `eff`; NULL when it has none there.
