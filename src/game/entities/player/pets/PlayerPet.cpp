@@ -41,11 +41,14 @@
 #include "entities/creature/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "PetMgr.h"
+#include "entities/player/pets/PlayerPetCache.h"
+#include "entities/player/pets/SummonedPets.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
 
 #include <cmath>
+#include <vector>
 
 /// Whether he may tame exotic beasts: a game master, or a hunter with the aura of Beast Mastery.
 bool Player::CanTameExoticPets() const
@@ -225,4 +228,34 @@ PlayerPetCache& Player::GetPetCache()
 PlayerPetCache const& Player::GetPetCache() const
 {
     return m_petMgr->GetPetCache();
+}
+
+void PlayerPets::ForgetSummonedPet(Unit& owner, uint32 entry)
+{
+    Player* player = owner.ToPlayer();
+    if (!player)
+    {
+        return;
+    }
+
+    Pet* out = player->IsInWorld() ? player->GetPet() : NULL;
+    if (out && out->GetEntry() == entry)
+    {
+        out->Unsummon(PET_SAVE_AS_DELETED, player);
+    }
+
+    std::vector<uint32> saved;
+    for (PlayerPetCache::RowMap::value_type const& row : player->GetPetCache().Rows())
+    {
+        if (row.second.entry == entry)
+        {
+            saved.push_back(row.first);
+        }
+    }
+    // a pet number still noted for a resummon finds no row and is dropped by that resummon
+    for (uint32 number : saved)
+    {
+        Pet::DeleteFromDB(number);
+        player->GetPetCache().ErasePet(number);
+    }
 }

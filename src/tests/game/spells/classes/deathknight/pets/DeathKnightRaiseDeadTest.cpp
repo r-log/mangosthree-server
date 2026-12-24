@@ -54,6 +54,16 @@ TEST(DeathKnightRaiseDead_TheFileHoldsItsThreeRowsInTheGame)
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(52143))));
 }
 
+TEST(DeathKnightRaiseDead_MasterOfGhoulsIsLostUnlessRecastOrTakenDownAtLogout)
+{
+    // Unlearnt at a change of specialization or a talent reset, or removed by its spell.
+    CHECK(DeathKnight::MasterOfGhoulsLost(AURA_REMOVE_BY_DEFAULT));
+    CHECK(DeathKnight::MasterOfGhoulsLost(AURA_REMOVE_BY_CANCEL));
+    // Its own recast, and the auras taken down as the player is deleted.
+    CHECK(!DeathKnight::MasterOfGhoulsLost(AURA_REMOVE_BY_STACK));
+    CHECK(!DeathKnight::MasterOfGhoulsLost(AURA_REMOVE_BY_DELETE));
+}
+
 TEST(DeathKnightRaiseDead_TheGuardianGhoulsAIIsRegisteredByName)
 {
     SpellHandlerRegistry registry;

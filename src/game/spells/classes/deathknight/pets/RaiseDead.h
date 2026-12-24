@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_RAISEDEAD_H
 
 #include "spells/classes/deathknight/pets/Ghoul.h"
+#include "spells/hooks/AuraRemoveHook.h"
 
 /**
  * @file RaiseDead.h
@@ -36,13 +37,18 @@
  * Risen Ghoul for a minute) and, with Master of Ghouls (52143), the pet (52150, the Risen Ghoul with no end). The
  * guardian takes the Defensive stance, attacks what its owner attacks and fights on until that unit dies, then takes
  * his next one (the shared guardian AI), and claws by itself; the pet keeps PetAI and its stances. Losing Master of
- * Ghouls ends the pet. A second Raise Dead while the pet stands is refused, so the cooldown is kept.
+ * Ghouls (a change of specialization, a talent reset) ends the pet for good, also while it is put away. A second Raise
+ * Dead while the pet stands, or one for the pet while he charms a unit, is refused, so the cooldown is kept.
  */
 
 namespace DeathKnight
 {
     /// Registers the guardian ghoul's AI (once), Raise Dead's two rows and Master of Ghouls'; answers 3, the rows.
     uint32 RegisterRaiseDead(SpellHandlerRegistry& registry);
+
+    /// Whether an end of Master of Ghouls' aura in `mode` loses the passive. It does not when the aura is replaced by
+    /// its own recast, nor when the units' auras are taken down with the player at logout.
+    bool MasterOfGhoulsLost(AuraRemoveMode mode);
 
     /// The name the guardian ghoul's AI is registered under.
     char const* const GHOUL_GUARDIAN_AI = "DeathKnightGhoulAI";

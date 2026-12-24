@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
+#include "entities/player/pets/SummonedPets.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
@@ -94,7 +95,7 @@ namespace
     SpellHandlerOutcome<void> RaiseDeadDummy(DummyEffectContext& ctx)
     {
         bool const master = ctx.caster.Auras().HasAura(DeathKnight::MASTER_OF_GHOULS);
-        if (ctx.effIndex == EFFECT_INDEX_0 && !master)
+        if (ctx.effIndex == (master ? EFFECT_INDEX_1 : EFFECT_INDEX_0))
         {
             while (Pet* standing = ctx.caster.FindGuardianWithEntry(DeathKnight::GHOUL_ENTRY))
             {
@@ -102,38 +103,42 @@ namespace
             }
             ctx.CastTriggeredKeepingCooldowns(ctx.caster, uint32(ctx.value));
         }
-        else if (ctx.effIndex == EFFECT_INDEX_1 && master)
-        {
-            ctx.CastTriggeredKeepingCooldowns(ctx.caster, uint32(ctx.value));
-        }
         return SpellHandlerOutcome<void>::Return();
     }
 
-    /// 46584 with the ghoul pet standing is refused: the summon would fail silently and the cooldown be lost.
+    /// 46584 for the pet is refused while the ghoul pet stands or he charms a unit: the summon would fail and the
+    /// cooldown be lost.
     SpellHandlerOutcome<SpellCastResult> RaiseDeadCheckCast(CheckCastContext& ctx)
     {
-        if (ctx.caster.Auras().HasAura(DeathKnight::MASTER_OF_GHOULS) && ctx.caster.GetPet())
+        if (ctx.caster.Auras().HasAura(DeathKnight::MASTER_OF_GHOULS))
         {
-            return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_ALREADY_HAVE_SUMMON);
+            if (ctx.caster.GetPet())
+            {
+                return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_ALREADY_HAVE_SUMMON);
+            }
+            if (ctx.caster.GetCharmGuid())
+            {
+                return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_ALREADY_HAVE_CHARM);
+            }
         }
         return SpellHandlerOutcome<SpellCastResult>::Continue();
     }
 
-    /// Master of Ghouls taken off a knight in the world ends the ghoul pet. A logout keeps it: the logout puts the pet
-    /// away before any passive goes, and the passives go once he is out of the world.
+    /// Master of Ghouls lost ends the ghoul pet, out or put away. A logout does not reach it: it takes the auras down
+    /// as the player is deleted.
     SpellHandlerOutcome<void> MasterOfGhoulsRemove(AuraRemoveContext& ctx)
     {
-        Unit& knight = ctx.target;
-        if (ctx.mode != AURA_REMOVE_BY_STACK && knight.IsInWorld())
+        if (DeathKnight::MasterOfGhoulsLost(ctx.mode))
         {
-            Pet* pet = knight.GetPet();
-            if (pet && pet->GetEntry() == DeathKnight::GHOUL_ENTRY)
-            {
-                pet->Unsummon(PET_SAVE_AS_DELETED, &knight);
-            }
+            PlayerPets::ForgetSummonedPet(ctx.target, DeathKnight::GHOUL_ENTRY);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+}
+
+bool DeathKnight::MasterOfGhoulsLost(AuraRemoveMode mode)
+{
+    return mode != AURA_REMOVE_BY_STACK && mode != AURA_REMOVE_BY_DELETE;
 }
 
 uint32 DeathKnight::RegisterRaiseDead(SpellHandlerRegistry& registry)
