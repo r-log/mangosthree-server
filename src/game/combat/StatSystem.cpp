@@ -550,7 +550,19 @@ void Player::UpdateBlockPercentage()
         // Base value
         value = 5.0f;
         // Increase from SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT aura
-        value += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT);
+        // (a mastery keeps its fraction: the aura's amount holds only the whole number)
+        for (Aura const* aura : Auras().GetAurasByType(SPELL_AURA_MOD_BLOCK_CHANCE_PERCENT))
+        {
+            Modifier const* mod = aura->GetModifier();
+            if (!mod->m_amount)
+            {
+                // a mastery of a tree that is not his primary one
+                continue;
+            }
+            float const coefficient = MasteryCoefficient(aura->GetSpellProto(), aura->GetSpellEffect());
+            value += coefficient ? Combat::MasteryAmount(coefficient, GetFloatValue(PLAYER_MASTERY))
+                                 : float(mod->m_amount);
+        }
         // Increase from rating (exists only on auras)
         value += GetRatingBonusValue(CR_BLOCK);
         value = value < 0.0f ? 0.0f : value;
@@ -883,6 +895,7 @@ void Player::UpdateMasteryAuras()
     if (!Auras().HasAuraType(SPELL_AURA_MASTERY))
     {
         SetFloatValue(PLAYER_MASTERY, 0.0f);
+        UpdateBlockPercentage();
         return;
     }
 
@@ -898,6 +911,7 @@ void Player::UpdateMasteryAuras()
     std::vector<uint32> const* masterySpells = GetTalentTreeMasterySpells(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()));
     if (!masterySpells)
     {
+        UpdateBlockPercentage();
         return;
     }
 

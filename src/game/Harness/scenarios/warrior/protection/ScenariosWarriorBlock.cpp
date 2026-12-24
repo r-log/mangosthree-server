@@ -398,7 +398,7 @@ namespace Harness
          * (AskedChance), at the mastery of the Mastery passive alone (8 points: 12) and with a mastery rating worth ten
          * points more put on him by call (the client's rating table at level 85, 179.28 a point, printed: 18 points,
          * 27). Both are the mastery's coefficient 1.5 a point (76857 effects 1 and 0), as the engine holds them (the
-         * aura's whole number).
+         * block chance with its fraction, the critical block chance as the aura's whole number).
          *
          * `criticalBlock`: `melee=<blocked>/<total>,special=<blocked>/<total>,mastery=<block>/<critical block>,
          * rated=<block>/<critical block>`, the percents of the mastery's part. OK at `melee=1312/2186,special=<twice
@@ -481,7 +481,8 @@ namespace Harness
                     ") and on a special attack (" + std::to_string(CriticalBlockOf(m_special.Total())) + " of " +
                     std::to_string(m_special.Total()) +
                     "); the mastery's 8 points are 12% block and 12% critical block, " +
-                    "10 points more 27 of each (1.5 a point, the whole number)";
+                    "10 points more 27 of each (1.5 a point; the block chance keeps its fraction, "
+                    "the critical block's is whole)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
