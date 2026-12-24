@@ -63,8 +63,8 @@ namespace Harness
          *  - (b) at the Camel: the health it loses;
          *  - (c) the same with the T8 relic (64962) on the knight.
          *
-         * `ratio`: a over b in tenths, `relic`: c less b. OK at `ratio=35,relic=380`, the client's heal text against its
-         * damage. At the base (BUG) the heal is 1.5 times the damage: `ratio=15,relic=380`.
+         * `ratio`: a over b in tenths, `relic`: c less b. OK at `ratio=35,relic=380`, the client's heal text against
+         * its damage. At the base (BUG) the heal is 1.5 times the damage: `ratio=15,relic=380`.
          */
         class DeathKnightDeathCoilHeal : public DeathKnightProofScenario
         {
@@ -77,7 +77,11 @@ namespace Harness
             std::vector<uint32> KitSpells() const override { return { kDeathCoil }; }
             bool Heals() const override { return true; }
 
-            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs), Wait(kActMs) }; }
+            /// Read late enough for the missile (47633, or 47632 at the Camel) to have landed.
+            std::vector<Step> Steps() const override
+            {
+                return std::vector<Step>(kSteps, WaitRead(kActMs, kReadAtMs));
+            }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
@@ -93,7 +97,12 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    if (k > 0)
+                    if (k == 0 && m_friend)
+                    {
+                        reads["amount"] = int64(m_friend->GetHealth()) - reads["before"];
+                        m_rec.Note("Death Coil gives the undead friend " + std::to_string(reads["amount"]));
+                    }
+                    else if (k > 0)
                     {
                         reads["amount"] = reads["before"] - int64(camel->GetHealth());
                         m_rec.Note("Death Coil " + U(k) + " takes " + std::to_string(reads["amount"]));
@@ -143,11 +152,6 @@ namespace Harness
                 size_t const from = m_rec.Packets().size();
                 p->CastSpell(target, kDeathCoil, false);
                 reads["went"] = CastsSince(m_rec, from, *p, kDeathCoil);
-                if (k == 0)
-                {
-                    reads["amount"] = int64(m_friend->GetHealth()) - reads["before"];
-                    m_rec.Note("Death Coil gives the undead friend " + std::to_string(reads["amount"]));
-                }
             }
 
             std::string Own(St const& st) const override
@@ -189,6 +193,7 @@ namespace Harness
             static constexpr uint32 kFriendHealth = 10000;
             static constexpr uint32 kPower = 1000;
             static constexpr uint32 kActMs = 2500;
+            static constexpr uint32 kReadAtMs = 1000;
             static constexpr size_t kSteps = 3;
 
             Player* m_friend = NULL;
