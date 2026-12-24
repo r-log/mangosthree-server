@@ -110,10 +110,11 @@ namespace Harness
                 return PaladinTalents(Appended(ProtPath(), { kGrandCrusader }));
             }
 
-            /// The spells he casts besides the weapon skills, and the tree's mastery.
+            /// The spells he casts besides the weapon skills and the path's Hammer of the Righteous, and the tree's
+            /// mastery.
             std::vector<uint32> KitSpells() const override
             {
-                return Appended({ kAvengersShield, kCrusaderStrike, kHammerOfTheRighteous }, ProtMasteryKit());
+                return Appended({ kAvengersShield, kCrusaderStrike }, ProtMasteryKit());
             }
 
             /// The two Camels after the first: a yard beyond it, at its two sides; all within 8 yards of him.

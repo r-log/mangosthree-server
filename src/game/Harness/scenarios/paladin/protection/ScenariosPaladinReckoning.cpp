@@ -96,6 +96,9 @@ namespace Harness
             PaladinReckoning() : PaladinSealScenario("paladin-reckoning", 2184, "reckoning") {}
 
         protected:
+            /// The blows the Camel lands on him are damage he takes.
+            bool TakesDamage() const override { return true; }
+
             /// The Protection tab's path, then Reckoning: ten points in the tree stand before its tier.
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {

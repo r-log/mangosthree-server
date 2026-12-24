@@ -145,6 +145,9 @@ namespace Harness
             PaladinArdentDefender() : ArdentDefenderBase("paladin-ardent-defender", 2190, "ardentDefender") {}
 
         protected:
+            /// The blows the Camel lands on him are damage he takes.
+            bool TakesDamage() const override { return true; }
+
             std::vector<Step> Steps() const override { return { Wait(kWaitMs) }; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -213,6 +216,9 @@ namespace Harness
                 : ArdentDefenderBase("paladin-ardent-defender-save", 2191, "ardentDefenderSave") {}
 
         protected:
+            /// The blows the Camel lands on him are damage he takes.
+            bool TakesDamage() const override { return true; }
+
             bool Heals() const override { return true; }
 
             std::vector<Step> Steps() const override { return { Wait(kWaitMs), Wait(kWaitMs) }; }
