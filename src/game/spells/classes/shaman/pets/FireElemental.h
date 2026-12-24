@@ -27,7 +27,7 @@
 #define MANGOSSERVER_SPELLS_CLASSES_SHAMAN_PETS_FIREELEMENTAL_H
 
 #include "spells/classes/shaman/Shaman.h"
-#include "ai/PetAI.h"
+#include "spells/classes/shared/GuardianAI.h"
 
 class Pet;
 class Unit;
@@ -37,14 +37,10 @@ class Unit;
  * @brief The Greater Fire Elemental (creature 15438, the guardian Fire Elemental Totem's summon spell 32982 makes) and
  * the AI base the shaman's guardians share: the leaves of FireElemental.cpp, which EarthElemental.cpp shares.
  *
- * A guardian (DoSummonGuardian) is made by the summon spell with nothing the creature's template holds that PetAI
- * casts (InitPetCreateSpells is never called for it), and its fields come from the creature's class level stats. The
- * AssistGuardianAI below is a PetAI that gives its guardian the numbers of its owner's snapshot once, at its first
- * update while alive (the guardian has no CanModifyStats, so a stat aura on it only stores its amount: the AI writes
- * the fields), attacks its owner's victim (else a unit that attacks him) when it has none, leaves with its owner's
- * totem (the totem of its slot is not its own totem's entry: Pet::Unsummon), and lets a derived AI act before PetAI's
- * update (Act), so that a guardian that casts holds still while it casts. FireElementalAI is registered under the name
- * creature_template 15438 holds (DB-SW1's world update).
+ * The shaman's AssistGuardianAI below is the shared guardian AI (spells/classes/shared/GuardianAI.h) for a shaman's
+ * guardian: it leaves with its owner's totem (the totem of its slot is not its own totem's entry: Pet::Unsummon), and a
+ * derived AI gives the numbers and what it casts. FireElementalAI is registered under the name creature_template 15438
+ * holds (DB-SW1's world update).
  *
  * The numbers and the cadences are rulings, the evidence medium to medium-low (the 4.3.0 patch notes: "Fire Elemental
  * now benefits from 55% of its master's spell power, up from 50%"; a snapshot of the owner's stats at the summon; the
@@ -100,26 +96,14 @@ namespace Shaman
     /// The name FireElementalAI is registered under: creature_template 15438's AIName.
     char const* const FIRE_ELEMENTAL_AI = "FireElementalAI";
 
-    /// The fields a guardian takes of its owner's snapshot (a Pet whose stats nothing modifies is given them directly).
-    struct GuardianNumbers
-    {
-        uint32 health;                                      ///< its maximum health, and its health
-        uint32 mana;                                        ///< its maximum mana, and its mana; 0 keeps the mana it was made with
-        float weaponMin;                                    ///< the weapon's damage, before the attack power's share of the swing
-        float weaponMax;
-        uint32 swingMs;                                     ///< the main-hand swing time
-        int32 bonusDamage;                                  ///< Pet::SetBonusDamage: the spell power its spells take
-        int32 attackPower;                                  ///< UNIT_FIELD_ATTACK_POWER; 0 for a guardian that has none
-    };
+    using Shared::GuardianNumbers;
+    using Shared::AssistGuardianPermit;
+    using Shared::SwingDamage;
+    using Shared::AssistTakesOwnersVictim;
 
     /// Registers the Fire Elemental's AI under FIRE_ELEMENTAL_AI in the creature AI registry (once; a second call adds
     /// nothing); answers 0, it registers no handler row.
     uint32 RegisterFireElemental(SpellHandlerRegistry& registry);
-
-    /// What a guardian AI of this file answers to the selector for a creature: PERMIT_BASE_SPECIAL when the creature is a
-    /// Pet (`isPet`) of the guardian's entry (`entry` is `guardianEntry`), else PERMIT_BASE_NO. PetAI's constructor needs
-    /// a Pet; a wild summon of the entry gets the selector's "does not fit" line and its factory AI.
-    int AssistGuardianPermit(bool isPet, uint32 entry, uint32 guardianEntry);
 
     /// The Fire Elemental's numbers for an owner with `ownerStamina`, `ownerIntellect` and `ownerFireSpellPower` (each as
     /// he has them at the summon; a negative one counts as 0): health 4,643 + 7.5 x stamina, mana 8,508 + 4.5 x
@@ -127,22 +111,11 @@ namespace Shaman
     /// (truncated), no attack power.
     GuardianNumbers FireElementalNumbers(int32 ownerStamina, int32 ownerIntellect, int32 ownerFireSpellPower);
 
-    /// The damage of a main-hand swing at the weapon's `weapon` with `attackPower` and the swing time `swingMs`: the
-    /// weapon and a fourteenth of the attack power for each second of the swing (Pet::UpdateDamagePhysical's rule, with
-    /// no damage modifier of the guardian's own).
-    float SwingDamage(float weapon, int32 attackPower, uint32 swingMs);
-
     /// Whether a guardian that lives with a totem stays: the totem in its owner's slot (`slotTotemEntry`, 0 for none) is
     /// its own totem's entry (`ownTotemEntry`). It leaves at its first update that this answers false: the totem is
     /// gone, replaced by another of the slot, or never stood; AssistGuardianAI also leaves when the totem of its first
     /// update was replaced by another of the same entry.
     bool ElementalStays(uint32 slotTotemEntry, uint32 ownTotemEntry);
-
-    /// Whether a guardian takes the unit its owner fights: it has no victim of its own (`hasVictim` false) and its owner
-    /// attacks a unit that can be attacked, or failing that is attacked by one (`ownerHasTarget`; Unit::getAttackerForHelper),
-    /// and the bar of a guardian he commands does not hold it off (`heldByBar`: Passive, Stay, or a Follow not yet ended at
-    /// his side).
-    bool AssistTakesOwnersVictim(bool hasVictim, bool ownerHasTarget, bool heldByBar = false);
 
     /// The milliseconds between two casts of a spell of a guardian: the time left to the next, counted down by the
     /// guardian's updates; ready from the start, restarted by a cast.
@@ -179,43 +152,25 @@ namespace Shaman
     /// Whether it starts Fire Shield now: it is casting nothing, is in combat (`inCombat`), and the spell is due.
     bool CastsFireShield(bool casting, bool inCombat, bool ready);
 
-    /// A PetAI for a guardian of a shaman: see the file comment. The AI acts for a guardian whose owner is a shaman
-    /// player; a guardian whose owner is anything else is plain PetAI. A derived AI gives the numbers (TakeSnapshot), the
-    /// totem it lives with (LivesWithTotem) and what it casts (Act).
-    class AssistGuardianAI : public PetAI
+    /// The shared guardian AI for a guardian whose owner is a shaman player: see the file comment. A derived AI gives the
+    /// numbers (TakeSnapshot), the totem it lives with (LivesWithTotem) and what it casts (Act).
+    class AssistGuardianAI : public Shared::AssistGuardianAI
     {
         public:
-            explicit AssistGuardianAI(Creature* guardian) : PetAI(guardian), m_started(false) {}
-
-            void UpdateAI(uint32 const diff) override;
+            explicit AssistGuardianAI(Creature* guardian) : Shared::AssistGuardianAI(guardian) {}
 
         protected:
-            /// At the guardian's first update while alive: takes the numbers of `owner`'s snapshot (a shaman player in the
-            /// world), writing the guardian's fields. Nothing by default.
-            virtual void TakeSnapshot(Unit& /*owner*/, Pet& /*guardian*/) {}
+            bool OwnerFits(Unit const& owner) const override;
+
+            /// The totem rule: the guardian ends when the owner's totem of its slot is not its own totem.
+            bool Leaves(Unit& owner, Pet& guardian) override;
 
             /// The slot of the owner's totem (TOTEM_SLOT_FIRE .. TOTEM_SLOT_AIR) and the entry of the totem the guardian
             /// lives with: it leaves when the owner's totem of that slot is not of that entry. false (the default) for a
             /// guardian that lives with no totem.
             virtual bool LivesWithTotem(uint32& /*slot*/, uint32& /*entry*/) const { return false; }
 
-            /// What the guardian does with its attack before PetAI's update, so that a guardian that casts holds still
-            /// between casts and PetAI's chase of a unit out of melee reach does not start in them. `victim` is the unit it
-            /// attacks, NULL for none; `diff` the milliseconds since the last update. Nothing by default.
-            virtual void Act(Unit* /*victim*/, uint32 /*diff*/) {}
-
-            /// Writes `numbers` into `guardian`: health and mana full, the weapon, the swing time, the bonus damage and the
-            /// attack power.
-            static void Apply(Pet& guardian, GuardianNumbers const& numbers);
-
         private:
-            /// The guardian as a Pet: the map's own, found by its guid; NULL when the map does not hold it.
-            Pet* Guardian() const;
-
-            /// Takes the unit `owner` attacks, else one that attacks him, when AssistTakesOwnersVictim says so.
-            void TakeOwnersVictim(Unit& owner);
-
-            bool m_started;                                 ///< the first update while alive has run
             ObjectGuid m_totem;                             ///< the totem of its slot at its first update
     };
 }

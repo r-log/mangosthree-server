@@ -787,46 +787,6 @@ SpellCastResult Spell::CheckCast(bool strict)
         // for effects of spells that have only one target
         switch(spellEffect->Effect)
         {
-            case SPELL_EFFECT_INSTAKILL:
-                // Death Pact
-                if (m_spellInfo->ID == 48743)
-                {
-                    if (!casterPlayer)
-                    {
-                        return SPELL_FAILED_ERROR;
-                    }
-
-                    if (!m_caster->GetSelectionGuid())
-                    {
-                        return SPELL_FAILED_BAD_IMPLICIT_TARGETS;
-                    }
-                    Pet* target = m_caster->GetMap()->GetPet(m_caster->GetSelectionGuid());
-
-                    // alive
-                    if (!target || target->IsDead())
-                    {
-                        return SPELL_FAILED_BAD_IMPLICIT_TARGETS;
-                    }
-                    // undead
-                    if (target->GetCreatureType() != CREATURE_TYPE_UNDEAD)
-                    {
-                        return SPELL_FAILED_BAD_IMPLICIT_TARGETS;
-                    }
-                    // owned
-                    if (target->GetOwnerGuid() != m_caster->GetObjectGuid())
-                    {
-                        return SPELL_FAILED_BAD_IMPLICIT_TARGETS;
-                    }
-
-                    float dist = GetSpellRadius(sSpellRadiusStore.LookupEntry(spellEffect->GetRadiusIndex()));
-                    if (!InReach(*target, *m_caster, dist))
-                    {
-                        return SPELL_FAILED_OUT_OF_RANGE;
-                    }
-
-                    // will set in target selection code
-                }
-                break;
             case SPELL_EFFECT_DUMMY:
             {
                 if (m_spellInfo->ID == 51582)               // Rocket Boots Engaged

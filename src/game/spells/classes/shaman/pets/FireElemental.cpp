@@ -32,7 +32,6 @@
 #include "maps/grid/GridNotifiers.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "maps/grid/CellImpl.h"
-#include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 
@@ -172,11 +171,6 @@ uint32 Shaman::RegisterFireElemental(SpellHandlerRegistry& /*registry*/)
     return 0;
 }
 
-int Shaman::AssistGuardianPermit(bool isPet, uint32 entry, uint32 guardianEntry)
-{
-    return isPet && entry == guardianEntry ? PERMIT_BASE_SPECIAL : PERMIT_BASE_NO;
-}
-
 Shaman::GuardianNumbers Shaman::FireElementalNumbers(int32 ownerStamina, int32 ownerIntellect, int32 ownerFireSpellPower)
 {
     int32 const stamina = ownerStamina > 0 ? ownerStamina : 0;
@@ -194,20 +188,9 @@ Shaman::GuardianNumbers Shaman::FireElementalNumbers(int32 ownerStamina, int32 o
     return numbers;
 }
 
-float Shaman::SwingDamage(float weapon, int32 attackPower, uint32 swingMs)
-{
-    float const power = attackPower > 0 ? float(attackPower) : 0.0f;
-    return weapon + power / 14.0f * (float(swingMs) / 1000.0f);
-}
-
 bool Shaman::ElementalStays(uint32 slotTotemEntry, uint32 ownTotemEntry)
 {
     return slotTotemEntry != 0 && slotTotemEntry == ownTotemEntry;
-}
-
-bool Shaman::AssistTakesOwnersVictim(bool hasVictim, bool ownerHasTarget, bool heldByBar)
-{
-    return !hasVictim && ownerHasTarget && !heldByBar;
 }
 
 bool Shaman::CastsFireBlast(bool casting, bool victimInRange, bool ready)
@@ -225,80 +208,26 @@ bool Shaman::CastsFireShield(bool casting, bool inCombat, bool ready)
     return !casting && inCombat && ready;
 }
 
-void Shaman::AssistGuardianAI::Apply(Pet& guardian, GuardianNumbers const& numbers)
+bool Shaman::AssistGuardianAI::OwnerFits(Unit const& owner) const
 {
-    guardian.SetCreateHealth(numbers.health);
-    guardian.SetMaxHealth(numbers.health);
-    guardian.SetHealth(numbers.health);
-
-    if (numbers.mana)
-    {
-        guardian.SetCreateMana(numbers.mana);
-        guardian.SetMaxPower(POWER_MANA, int32(numbers.mana));
-        guardian.SetPower(POWER_MANA, int32(numbers.mana));
-    }
-
-    // the swing: the weapon, the attack power and the damage fields a creature's melee reads, as Pet::UpdateDamagePhysical
-    // would write them for a Pet that modifies its stats
-    guardian.SetAttackTime(BASE_ATTACK, numbers.swingMs);
-    guardian.SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, numbers.weaponMin);
-    guardian.SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, numbers.weaponMax);
-    guardian.SetInt32Value(UNIT_FIELD_ATTACK_POWER, numbers.attackPower);
-    guardian.SetInt32Value(UNIT_FIELD_ATTACK_POWER_MOD_POS, 0);
-    guardian.SetFloatValue(UNIT_FIELD_ATTACK_POWER_MULTIPLIER, 0.0f);
-    guardian.SetStatFloatValue(UNIT_FIELD_MINDAMAGE, SwingDamage(numbers.weaponMin, numbers.attackPower, numbers.swingMs));
-    guardian.SetStatFloatValue(UNIT_FIELD_MAXDAMAGE, SwingDamage(numbers.weaponMax, numbers.attackPower, numbers.swingMs));
-
-    guardian.SetBonusDamage(numbers.bonusDamage);
+    return owner.getClass() == CLASS_SHAMAN;
 }
 
-Pet* Shaman::AssistGuardianAI::Guardian() const
+bool Shaman::AssistGuardianAI::Leaves(Unit& owner, Pet& guardian)
 {
-    return m_creature->GetMap()->GetPet(m_creature->GetObjectGuid());
-}
-
-void Shaman::AssistGuardianAI::TakeOwnersVictim(Unit& owner)
-{
-    // his victim; failing that, a unit that attacks him
-    Unit* target = owner.getAttackerForHelper();
-    bool const ownerHasTarget = target && target->IsTargetableForAttack() && !m_creature->IsFriendlyTo(target);
-    // a guardian he commands from a bar (Feral Spirit's wolves) keeps to it, as a pet does
-    Pet* guardian = Guardian();
-    CharmInfo* bar = guardian && guardian->IsCommanded() ? guardian->GetCharmInfo() : NULL;
-    bool const heldByBar = bar && (bar->HasReactState(REACT_PASSIVE) || bar->HasCommandState(COMMAND_STAY) ||
-                                   guardian->GetIsRetreating());
-    if (AssistTakesOwnersVictim(m_creature->getVictim() != NULL, ownerHasTarget, heldByBar))
+    uint32 slot = 0;
+    uint32 entry = 0;
+    if (!LivesWithTotem(slot, entry))
     {
-        AttackStart(target);
+        return false;
     }
-}
-
-void Shaman::AssistGuardianAI::UpdateAI(uint32 const diff)
-{
-    Unit* owner = m_creature->IsAlive() ? m_creature->GetOwner() : NULL;
-    if (owner && owner->IsInWorld() && owner->GetTypeId() == TYPEID_PLAYER && owner->getClass() == CLASS_SHAMAN)
+    Totem* totem = owner.GetTotem(TotemSlot(slot));
+    bool const ownTotem = totem && (m_totem.IsEmpty() || totem->GetObjectGuid() == m_totem);
+    if (!ElementalStays(totem ? totem->GetEntry() : 0, entry) || !ownTotem)
     {
-        Pet* guardian = Guardian();
-        uint32 slot = 0;
-        uint32 entry = 0;
-        if (guardian && LivesWithTotem(slot, entry))
-        {
-            Totem* totem = owner->GetTotem(TotemSlot(slot));
-            bool const ownTotem = totem && (m_totem.IsEmpty() || totem->GetObjectGuid() == m_totem);
-            if (!ElementalStays(totem ? totem->GetEntry() : 0, entry) || !ownTotem)
-            {
-                guardian->Unsummon(PET_SAVE_AS_DELETED, owner);
-                return;
-            }
-            m_totem = totem->GetObjectGuid();
-        }
-        if (guardian && !m_started)
-        {
-            m_started = true;
-            TakeSnapshot(*owner, *guardian);
-        }
-        TakeOwnersVictim(*owner);
-        Act(m_creature->getVictim(), diff);
+        guardian.Unsummon(PET_SAVE_AS_DELETED, &owner);
+        return true;
     }
-    PetAI::UpdateAI(diff);
+    m_totem = totem->GetObjectGuid();
+    return false;
 }
