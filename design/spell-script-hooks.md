@@ -50,7 +50,7 @@ The `Aura` constructor, after the effect's amount is calculated, before the stac
 
 Header: `spells/hooks/AuraApplyHook.h`.
 
-`UnitAuras::AddSpellAuraHolder`, twice. First before the stacking checks, with `real` false: the target does not hold the holder yet, and a body may only take an effect off it (AuraHandle::RemoveEffect, which never takes the last) or cap its stack (AuraHandle::CapStacks); the outcome is not read. Then where `SpellAuraHolder::HandleSpellSpecificBoosts(true)` runs, with `real` true: Return() skips the boosts. A body may cast, remove other auras, take an effect off its own holder and set the script words.
+`UnitAuras::AddSpellAuraHolder`, twice. First before the stacking checks, with `real` false: the target does not hold the holder yet, and a body may only take an effect off it (AuraHandle::RemoveEffect, which never takes the last), cap its stack (AuraHandle::CapStacks) or end the auras it replaces, with what replacing them costs the target (a death knight's presences); the outcome is not read. Then where `SpellAuraHolder::HandleSpellSpecificBoosts(true)` runs, with `real` true: Return() skips the boosts. A body may cast, remove other auras, take an effect off its own holder and set the script words.
 
 ### AuraRemove
 

@@ -106,9 +106,9 @@ namespace
         }
     }
 
-    /// 48263, 48265, 48266. Before the stacking checks: a presence he does not hold yet empties his runic power (the one
-    /// he holds, cast again, keeps it; the old holder is still on him here), and the other two presences end. Once it is
-    /// on him: the hidden auras are set for this presence.
+    /// 48263, 48265, 48266. Before the stacking checks: a presence he does not hold yet empties his runic power (the
+    /// one he holds, cast again, keeps it; the old holder is still on him here), and the other two presences end. Once
+    /// it is on him: the hidden auras are set for this presence.
     SpellHandlerOutcome<void> PresenceApplied(AuraApplyContext& ctx)
     {
         if (!ctx.real)

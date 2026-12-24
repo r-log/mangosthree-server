@@ -896,7 +896,7 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     // SpellHandlerRegistry_TheGameTableMatchesItsGolden counts them. Its defaults are the transform site's, the
     // transmitted-object site's, the periodic auras' four, the energize site's, the resurrect site's, the targeting
     // sites' two, the cast-check site's, the target-check site's, the four trigger-spell aura sites' three, the
-    // damage-tick site's, the four periodic dummy tick sites' four, the three boost sites' two and the script-effect
+    // damage-tick site's, the four periodic dummy tick sites' four, the two boost sites' two and the script-effect
     // family site's one: 23.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK_EQ(game.CountDefaults(), std::size_t(23));
@@ -4615,11 +4615,11 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 139 labels at thirteen sites and ten defaults: 149 rows, 139 keys and ten defaults, none twice. The
+    // 135 labels at twelve sites and ten defaults: 145 rows, 135 keys and ten defaults, none twice. The
     // generic, hunter, druid and custom trigger-spell switches hold 45, 3, 5 and 10; the damage tick's 8
     // and the mana leech's 3; the generic, druid, rogue and hunter periodic dummy tick switches 44, 2, 1 and 2; the
-    // generic, hunter and death knight boost switches 6, 6 and 4; the custom, mana-leech and death knight
-    // boost switches have no default. The mage and the priest have no site here: their rows are hook rows.
+    // generic and hunter boost switches 6 and 6; the custom trigger-spell and mana-leech switches have no default.
+    // The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterAurasHandlers(registry), uint32(145));
     CHECK_EQ(registry.Count(), std::size_t(135));
@@ -5205,8 +5205,8 @@ TEST(AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults)
     CHECK(SpellHandlerRegistry::Game().Find<AuraBoostGenericSite>(50720) == NULL);
 
     // The generic switch's `default: return;` answers Return for an id it never held and leaves
-    // the locals as they were. The hunter default reads the holder's spell entry, so it is checked as a body none of its
-    // site's labels holds.
+    // the locals as they were. The hunter default reads the holder's spell entry, so it is checked as a body none of
+    // its site's labels holds.
     BoostLocals locals;
     AuraBoostContext ctx = locals.Context(NULL);
     CHECK(registry.Dispatch<AuraBoostGenericSite>(12345, ctx).IsReturn());

@@ -68,7 +68,9 @@ struct AuraApplyContext
     Unit* caster;                                   ///< the aura's caster; NULL when it cannot be found
     SpellEntry const& spell;                        ///< the aura's spell
     AuraHandle aura;                                ///< the aura's holder
-    bool real;                                      ///< true at the call after the holder is added
+    /// True at the call after the holder is added. At the call before the stacking checks a body only takes an effect
+    /// off the holder, caps its stack or ends the auras it replaces, with what replacing them costs the target.
+    bool real;
 };
 
 /// `UnitAuras::AddSpellAuraHolder`, before the stacking checks (`real` false, the outcome not read) and at the holder's
