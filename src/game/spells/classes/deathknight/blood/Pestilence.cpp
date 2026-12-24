@@ -37,26 +37,33 @@ namespace
     uint32 const BLOOD_PLAGUE = 55078;
     uint32 const FROST_FEVER = 55095;
 
-    /// The knight's own disease `id` spread from the source to `to`. A holder of his already there is marked first
-    /// (script word 1) so that only a new holder (word 0) has its tick cut: a cast that misses leaves the old one as it
-    /// is.
+    /// The knight's own disease `id` spread from the source to `to`, its tick the source's share. A holder of his on
+    /// `to` with a higher tick than that stays as it is; any other is replaced by the copy. The old holder is marked
+    /// first (script word 1) so that only a new holder (word 0) takes the copy's tick: a cast that misses leaves the
+    /// old one as it is.
     void Spread(DummyEffectContext& ctx, Unit& to, uint32 id, int32 percent)
     {
         ObjectGuid const knight = ctx.caster.GetObjectGuid();
-        if (!ctx.castTarget->Auras().GetSpellAuraHolder(id, knight))
+        SpellAuraHolder* source = ctx.castTarget->Auras().GetSpellAuraHolder(id, knight);
+        if (!source)
         {
             return;
         }
+        int32 const copy = DeathKnight::PestilenceCopyAmount(AuraHandle(*source).Amount(EFFECT_INDEX_0), percent);
         if (SpellAuraHolder* old = to.Auras().GetSpellAuraHolder(id, knight))
         {
-            AuraHandle(*old).ScriptWord(EFFECT_INDEX_0) = 1;
+            AuraHandle handle(*old);
+            if (!DeathKnight::PestilenceReplaces(handle.Amount(EFFECT_INDEX_0), copy))
+            {
+                return;
+            }
+            handle.ScriptWord(EFFECT_INDEX_0) = 1;
         }
         ctx.CastTriggered(to, id);
         SpellAuraHolder* holder = to.Auras().GetSpellAuraHolder(id, knight);
         if (holder && AuraHandle(*holder).ScriptWord(EFFECT_INDEX_0) == 0)
         {
-            AuraHandle handle(*holder);
-            handle.SetAmount(EFFECT_INDEX_0, handle.Amount(EFFECT_INDEX_0) * percent / 100);
+            AuraHandle(*holder).SetAmount(EFFECT_INDEX_0, copy);
         }
     }
 
@@ -75,6 +82,16 @@ namespace
         }
         return SpellHandlerOutcome<void>::Return();
     }
+}
+
+int32 DeathKnight::PestilenceCopyAmount(int32 sourceAmount, int32 percent)
+{
+    return sourceAmount * percent / 100;
+}
+
+bool DeathKnight::PestilenceReplaces(int32 heldAmount, int32 copyAmount)
+{
+    return heldAmount <= copyAmount;
 }
 
 uint32 DeathKnight::RegisterPestilence(SpellHandlerRegistry& registry)

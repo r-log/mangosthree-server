@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/blood/Pestilence.cpp: its one dummy-effect row.
+/// Tests of deathknight/blood/Pestilence.cpp: its one dummy-effect row and the copy's tick.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -48,4 +48,18 @@ TEST(DeathKnightPestilence_TheFileHoldsItsRowsInTheGame)
         CHECK(game.Find<DummyEffectHook>(spellId) == registry.Find<DummyEffectHook>(spellId));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), spellId)));
     }
+}
+
+TEST(DeathKnightPestilence_TheCopyIsTheSourcesShare)
+{
+    CHECK_EQ(DeathKnight::PestilenceCopyAmount(550, 50), int32(275));
+    CHECK_EQ(DeathKnight::PestilenceCopyAmount(91, 50), int32(45));
+    CHECK_EQ(DeathKnight::PestilenceCopyAmount(550, 100), int32(550));
+}
+
+TEST(DeathKnightPestilence_OnlyAHigherTickStays)
+{
+    CHECK(!DeathKnight::PestilenceReplaces(550, 275));
+    CHECK(DeathKnight::PestilenceReplaces(275, 275));
+    CHECK(DeathKnight::PestilenceReplaces(200, 275));
 }

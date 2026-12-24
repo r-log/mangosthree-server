@@ -33,14 +33,21 @@
  * @brief Pestilence (50842): the knight's own Blood Plague and Frost Fever spread from the target.
  *
  * Its effect 2 (the area script effect) spreads the diseases of the knight's own that the cast's explicit target holds
- * to every other unit hit, by a triggered cast of each, and gives the new holder the share of the damage that the
- * spell's effect 1 holds (50 percent; Contagion raises it). Pestilence.cpp registers one dummy-effect row.
+ * to every other unit hit, by a triggered cast of each, and gives the new holder the share of the source's tick that
+ * the spell's effect 1 holds (50 percent; Contagion raises it). A unit that holds the knight's own disease with a
+ * higher tick than the copy keeps it, neither cut nor refreshed. Pestilence.cpp registers one dummy-effect row.
  */
 
 namespace DeathKnight
 {
     /// Registers Pestilence's dummy-effect row on `registry`; answers 1, the rows registered.
     uint32 RegisterPestilence(SpellHandlerRegistry& registry);
+
+    /// The tick of a spread disease: `percent` of the source's tick `sourceAmount`.
+    int32 PestilenceCopyAmount(int32 sourceAmount, int32 percent);
+
+    /// Whether a disease of the knight's own with tick `heldAmount` gives way to a copy with tick `copyAmount`.
+    bool PestilenceReplaces(int32 heldAmount, int32 copyAmount);
 }
 
 #endif
