@@ -39,6 +39,7 @@ namespace
     uint32 const OBLITERATE_OFF_HAND = 66198;
     uint32 const HEART_STRIKE = 55050;
     uint32 const BLOOD_CAKED_STRIKE = 50463;
+    uint32 const BLOOD_CAKED_STRIKE_OFF_HAND = 61895;
 
     /// The hit multiplied for each of the caster's own diseases on the victim. `Effect` is the strike's effect that
     /// holds the share; `Divisor` is what the share is divided by to give percent. A periodic amount is left alone.
@@ -97,5 +98,7 @@ uint32 DeathKnight::RegisterDiseases(SpellHandlerRegistry& registry)
                                            &StrikeForDiseases<EFFECT_INDEX_2, 2>) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, HEART_STRIKE, &StrikeForDiseases<EFFECT_INDEX_2, 1>) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE, &StrikeForDiseases<EFFECT_INDEX_0, 2>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE_OFF_HAND,
+                                           &StrikeForDiseases<EFFECT_INDEX_0, 2>) ? 1 : 0;
     return rows;
 }

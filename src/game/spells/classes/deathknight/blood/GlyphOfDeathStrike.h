@@ -33,8 +33,8 @@
  * @brief Glyph of Death Strike (59336): Death Strike hits harder for the runic power the knight holds.
  *
  * The glyph's effect 0 holds the percent gained for every 5 runic power (2), effect 1 the most it gives (40). Runic
- * power is read at the hit and is not spent. GlyphOfDeathStrike.cpp registers a done-damage row on Death Strike (49998)
- * and on its off-hand strike (66188).
+ * power is read at the hit, what the strike itself has gained by then included, and is not spent.
+ * GlyphOfDeathStrike.cpp registers a done-damage row on Death Strike (49998) and on its off-hand strike (66188).
  */
 
 namespace DeathKnight

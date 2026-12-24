@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/unholy/Diseases.cpp: the done-damage rows of the six strikes, the
+/// Tests of deathknight/unholy/Diseases.cpp: the done-damage rows of the seven strikes, the
 /// multiplier and the count on a target with no aura.
 
 #include "support/TestHarness.h"
@@ -39,12 +39,12 @@
 TEST(DeathKnightDiseases_TheFileHoldsItsRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterDiseases(registry), uint32(6));
-    CHECK_EQ(registry.Count(), std::size_t(6));
+    CHECK_EQ(DeathKnight::RegisterDiseases(registry), uint32(7));
+    CHECK_EQ(registry.Count(), std::size_t(7));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(6));
+    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(7));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 45902u, 66215u, 49020u, 66198u, 55050u, 50463u })
+    for (uint32 spellId : { 45902u, 66215u, 49020u, 66198u, 55050u, 50463u, 61895u })
     {
         CHECK(registry.Find<DamageDoneHook>(spellId) != NULL);
         CHECK(game.Find<DamageDoneHook>(spellId) == registry.Find<DamageDoneHook>(spellId));

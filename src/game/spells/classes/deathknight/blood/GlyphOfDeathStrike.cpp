@@ -47,6 +47,7 @@ namespace
         if (SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_DEATH_STRIKE))
         {
             AuraHandle const handle(*glyph);
+            // the runic power held at the hit, the strike's own gain included
             ctx.doneTotalMod *= DeathKnight::GlyphOfDeathStrikeMultiplier(ctx.caster.GetPower(POWER_RUNIC_POWER),
                                                                           handle.Amount(EFFECT_INDEX_0),
                                                                           handle.Amount(EFFECT_INDEX_1));

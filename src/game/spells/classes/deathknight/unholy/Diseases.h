@@ -35,15 +35,16 @@ class Unit;
  * @brief The death knight's own diseases on a target, and the strikes that hit harder for each of them.
  *
  * A disease of the knight's own is an aura holder of dispel type disease whose caster is the knight. Blood Strike
- * (45902, off hand 66215), Obliterate (49020, off hand 66198), Heart Strike (55050) and Blood-Caked Strike (50463) hit
- * harder for each of them: each carries the share in one of its effects, and Diseases.cpp registers a done-damage row
- * on each that multiplies the whole hit. Blood Strike's effect holds it in tenths of a percent (divisor 10),
- * Obliterate's and Blood-Caked Strike's twice the share (divisor 2), Heart Strike's the whole share (divisor 1).
+ * (45902, off hand 66215), Obliterate (49020, off hand 66198), Heart Strike (55050) and Blood-Caked Strike (50463,
+ * off hand 61895) hit harder for each of them: each carries the share in one of its effects, and Diseases.cpp registers
+ * a done-damage row on each that multiplies the whole hit. Blood Strike's effect holds it in tenths of a percent
+ * (divisor 10), Obliterate's and Blood-Caked Strike's twice the share (divisor 2), Heart Strike's the whole share
+ * (divisor 1).
  */
 
 namespace DeathKnight
 {
-    /// Registers the done-damage rows of the six strikes on `registry`; answers the rows registered.
+    /// Registers the done-damage rows of the seven strikes on `registry`; answers the rows registered.
     uint32 RegisterDiseases(SpellHandlerRegistry& registry);
 
     /// The diseases of `knight`'s own that `target` holds, each spell counted once.
