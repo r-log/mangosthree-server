@@ -59,6 +59,8 @@ namespace Harness
 { 77513, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1086849024 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 625 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 77535: 26 fields, fnv fdcdaf3e
 { 77535, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 17: 26 fields, fnv bff13de9
+{ 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
             return prints;
         }
@@ -110,7 +112,7 @@ namespace Harness
          *  - `lost`: after a blow of 50000;
          *  - `again`: at once, with no new damage;
          *  - `old`: after a blow of 50000 and 6 s;
-         *  - `absorbed`: after a blow of 50000 that a shield of 100000 takes whole;
+         *  - `absorbed`: after a blow of 50000 of which a shield takes 45000;
          *  - `dodge`: after a blow of 50000, the strike dodged.
          *
          * OK at `none=7000,lost=10000,again=10000,old=7000,absorbed=7000,dodge=10000`: 20 percent of the damage of the
@@ -125,7 +127,8 @@ namespace Harness
         protected:
             std::vector<Step> Steps() const override
             {
-                return { Wait(kActMs), Wait(kActMs), Wait(kActMs), Wait(kOldMs), Wait(kActMs), Wait(kActMs),
+                // the second long wait lets the 5000 of `absorbed` age out before `dodge`
+                return { Wait(kActMs), Wait(kActMs), Wait(kActMs), Wait(kOldMs), Wait(kActMs), Wait(kOldMs),
                          Wait(kActMs) };
             }
 
@@ -162,7 +165,7 @@ namespace Harness
                     {
                         if (Aura* aura = holder->GetAuraByEffectIndex(EFFECT_INDEX_0))
                         {
-                            aura->GetModifier()->m_amount = int32(kMaxHealth);
+                            aura->GetModifier()->m_amount = int32(kShieldTakes);
                         }
                     }
                     reads["lost"] = Hurt(*camel, *p);
@@ -193,7 +196,7 @@ namespace Harness
                     }
                 }
                 if (Kept(st, 1, "lost") != kBlow || Kept(st, kOldBlow, "lost") != kBlow ||
-                    Kept(st, kShielded, "lost") != 0 || Kept(st, kDodged, "lost") != kBlow)
+                    Kept(st, kShielded, "lost") != kBlow - kShieldTakes || Kept(st, kDodged, "lost") != kBlow)
                 {
                     return "INVALID(a blow did not take what it should)";
                 }
@@ -212,6 +215,7 @@ namespace Harness
             static constexpr uint32 kEnabler = 89832;
             static constexpr uint32 kShield = 17;       ///< Power Word: Shield
             static constexpr uint32 kBlow = 50000;
+            static constexpr uint32 kShieldTakes = 45000;
             static constexpr uint32 kActMs = 1500;
             static constexpr uint32 kOldMs = 6000;
             static constexpr uint32 kOldBlow = 3;
