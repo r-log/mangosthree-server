@@ -59,7 +59,7 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override { return { kDeathCoil, kFrostStrike, kRunicEmpowerment }; }
 
-            std::vector<Step> Steps() const override { return { Wait(kEveryMs) }; }
+            std::vector<Step> Steps() const override { return { WaitRead(kEveryMs, kReadMs) }; }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -112,7 +112,8 @@ namespace Harness
 
         private:
             static constexpr size_t kSteps = 1;
-            static constexpr uint32 kEveryMs = 1500;
+            static constexpr uint32 kEveryMs = 3000;
+            static constexpr uint32 kReadMs = 2500;     ///< past the flight of the Death Coil
 
             /// Slot 4 spent, and slot 5 too when `both`, then one Frost Strike with `hit`; the runes after it.
             std::string Strike(Player& p, Creature& camel, Combat::ForcedOutcome hit, bool both)
