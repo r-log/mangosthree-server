@@ -31,6 +31,7 @@
 #include "Utilities/Errors.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/SpellAuraDefines.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "data/world/ObjectMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -146,7 +147,7 @@ void SpellMgr::LoadPetLevelupSpellMap()
             }
 
             SpellEntry const* spell = sSpellStore.LookupEntry(skillLine->Spell);
-            if (!spell)                                     // not exist
+            if (!spell || Spells::GhoulStrike(spell->ID))   // not exist, or cast by an ability and never learnt
             {
                 continue;
             }

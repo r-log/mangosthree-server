@@ -87,6 +87,11 @@ namespace Spells
     /// stays off.
     bool PetSpellStartsOnAutocast(uint32 spellId);
 
+    /// Whether `spellId` is a strike spell of the ghoul's: one an ability's dummy casts (91776, 91800, 91809, 91838 and
+    /// the transformed ghoul's 91778, 91797, 91802, 91837). The client's skill line 782 lists them as learnt by level,
+    /// but a pet that knew them would cast them by itself and they would take the four places of its active spells.
+    bool GhoulStrike(uint32 spellId);
+
     /// Whether the creature a charm spell (a mind control aura, Aura::HandleModCharm) puts under a player's control
     /// takes the pet's AI, the one that obeys the pet bar's stance and command buttons (CreatureAISelector), instead of
     /// its own: Enslave Demon (1098). Its demon is a creature of the world, whose own AI ignores the bar, so that the

@@ -250,3 +250,16 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
         CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));
     }
 }
+
+TEST(SpellTables_TheGhoulsEightStrikesAreNotItsSpellsToLearn)
+{
+    for (uint32 spellId : { 91776u, 91778u, 91797u, 91800u, 91802u, 91809u, 91837u, 91838u })
+    {
+        CHECK(Spells::GhoulStrike(spellId));
+    }
+    // The abilities that cast them, the ghoul's scaling passive and the ids beside the rows.
+    for (uint32 spellId : { 47468u, 47481u, 47482u, 47484u, 54566u, 91775u, 91777u, 91839u, 0u })
+    {
+        CHECK(!Spells::GhoulStrike(spellId));
+    }
+}

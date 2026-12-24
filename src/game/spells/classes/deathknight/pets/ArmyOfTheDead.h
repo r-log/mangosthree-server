@@ -47,6 +47,10 @@ namespace DeathKnight
     /// The percent the damage a channelling knight takes changes by: -(`dodge` + `parry`), at least -100.
     int32 ArmyDamageTaken(float dodge, float parry);
 
+    /// Whether a creature of template rank `rank` and type flags `typeFlags` is one an Army ghoul may taunt: not a world
+    /// boss by its rank, nor one the client shows as a boss (a raid's bosses are rank 1 with that flag).
+    bool ArmyMayTaunt(uint32 rank, uint32 typeFlags);
+
     /// The name the Army ghoul's AI is registered under.
     char const* const ARMY_GHOUL_AI = "DeathKnightArmyAI";
 }

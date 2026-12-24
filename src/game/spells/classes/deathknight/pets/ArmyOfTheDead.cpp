@@ -26,6 +26,7 @@
 #include "spells/classes/deathknight/pets/ArmyOfTheDead.h"
 #include "spells/classes/deathknight/pets/GhoulScaling.h"
 #include "spells/classes/shared/GuardianAI.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
 #include "entities/unit/CharmInfo.h"
@@ -85,7 +86,7 @@ namespace
                     return;
                 }
                 Creature* creature = m_creature->GetMap()->GetAnyTypeCreature(victim->GetObjectGuid());
-                if (!creature || creature->IsWorldBoss() || AttacksOwnGhoul(*creature))
+                if (!creature || IsBoss(*creature) || AttacksOwnGhoul(*creature))
                 {
                     m_taunted = victim->GetObjectGuid();
                     return;
@@ -100,6 +101,12 @@ namespace
             }
 
         private:
+            static bool IsBoss(Creature const& creature)
+            {
+                CreatureInfo const* info = creature.GetCreatureInfo();
+                return !DeathKnight::ArmyMayTaunt(info->Rank, info->CreatureTypeFlags);
+            }
+
             /// Whether `creature` attacks a ghoul with this one's owner.
             bool AttacksOwnGhoul(Creature const& creature) const
             {
@@ -133,6 +140,11 @@ uint32 DeathKnight::RegisterArmyOfTheDead(SpellHandlerRegistry& registry)
         (new CreatureAIFactory<ArmyGhoulAI>(ARMY_GHOUL_AI))->RegisterSelf();
     }
     return RegisterScript<AuraAmountHook>(registry, ARMY_OF_THE_DEAD, &ArmyAmount) ? 1 : 0;
+}
+
+bool DeathKnight::ArmyMayTaunt(uint32 rank, uint32 typeFlags)
+{
+    return rank != CREATURE_ELITE_WORLDBOSS && !(typeFlags & CREATURE_TYPEFLAGS_UNK3);
 }
 
 int32 DeathKnight::ArmyDamageTaken(float dodge, float parry)

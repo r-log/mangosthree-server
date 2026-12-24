@@ -109,6 +109,22 @@ namespace
 
     static_assert(SortedBySpellId(PET_AUTOCASTS), "pet autocast ids are sorted, each once");
 
+    /// The strike spells of the ghoul's skill line (782): what the dummies of Claw, Gnaw, Leap and Huddle cast, in the
+    /// ghoul's own form and its transformed one. The line has them learnt by level as it has the four abilities.
+    constexpr uint32 GHOUL_STRIKES[] =
+    {
+        91776,  // Claw
+        91778,  // Sweeping Claws
+        91797,  // Monstrous Blow
+        91800,  // Gnaw
+        91802,  // Shambling Rush
+        91809,  // Leap
+        91837,  // Putrid Bulwark
+        91838,  // Huddle
+    };
+
+    static_assert(SortedBySpellId(GHOUL_STRIKES), "ghoul strike ids are sorted, each once");
+
     /// The charm spells whose creature obeys the pet bar as a pet does.
     constexpr uint32 PET_BAR_CHARMS[] =
     {
@@ -146,6 +162,11 @@ bool Spells::LearnedAsFamilyPassive(uint32 attributes, uint32 spellId)
 bool Spells::DemonMasteryPassive(uint32 spellId)
 {
     return Holds(DEMON_MASTERY_PASSIVES, spellId);
+}
+
+bool Spells::GhoulStrike(uint32 spellId)
+{
+    return Holds(GHOUL_STRIKES, spellId);
 }
 
 bool Spells::PetSpellStartsOnAutocast(uint32 spellId)

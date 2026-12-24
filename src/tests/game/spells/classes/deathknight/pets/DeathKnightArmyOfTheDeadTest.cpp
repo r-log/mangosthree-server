@@ -53,3 +53,13 @@ TEST(DeathKnightArmyOfTheDead_TheDamageTakenFallsByDodgePlusParry)
     CHECK_EQ(DeathKnight::ArmyDamageTaken(0.0f, 0.0f), int32(0));
     CHECK_EQ(DeathKnight::ArmyDamageTaken(80.0f, 60.0f), int32(-100));
 }
+
+TEST(DeathKnightArmyOfTheDead_NoBossIsTaunted)
+{
+    // A trash creature and an elite; a world boss by rank; a raid boss of rank 1 the client shows as a boss (47120's
+    // flags 108); flags 72 hold no boss flag.
+    CHECK(DeathKnight::ArmyMayTaunt(0, 0));
+    CHECK(DeathKnight::ArmyMayTaunt(1, 72));
+    CHECK(!DeathKnight::ArmyMayTaunt(3, 0));
+    CHECK(!DeathKnight::ArmyMayTaunt(1, 108));
+}
