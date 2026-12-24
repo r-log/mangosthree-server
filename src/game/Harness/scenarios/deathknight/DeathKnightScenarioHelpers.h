@@ -51,8 +51,8 @@ namespace Harness
      * The prints of what a level 85 death knight holds or can be taught and can proc: Death Strike Enabler 89832, the
      * Offensive State 45903 (its trigger spell 45904 is not in the client data), 56816 and 56817, Frost Fever 59921,
      * Blood Plague 59879, Runic Focus 61455, Forceful Deflection 49410, Parry 82246, Runic Empowerment 81229 and
-     * Runic Return 61257 and 61258, as prints.py writes them from the client data. `extras` are the scenario's own
-     * spells, put after them; one the list already holds is printed once.
+     * Runic Return 61257 and 61258 (the four piece bonus of his season sets), as prints.py writes them from the client
+     * data. `extras` are the scenario's own spells, put after them; one the list already holds is printed once.
      */
     inline std::vector<SpellPrint> DeathKnightPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
     {
