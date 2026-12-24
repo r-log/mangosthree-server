@@ -39,8 +39,8 @@ namespace Harness
     {
         /**
          * S2263 `deathknight-festering-strike`: Blood Plague and Frost Fever on the Camel at the start, Chains of Ice
-         * 5 s later (3 s left when struck), the strike 10 s after the start; then all three put on again and struck
-         * at once.
+         * 5 s later (3 s left when struck; it renews Frost Fever), the strike 10 s after the start; then all three
+         * taken off, Chains of Ice cast, its Frost Fever taken off, the diseases put on again and struck at once.
          * Each value is the change of the time left, in seconds.
          *
          * OK at `plague=6,fever=6,chains=5,fresh=3/3/0`: 6 s, up to the whole duration (8 s for Chains of Ice, so 5 of
@@ -92,7 +92,7 @@ namespace Harness
                 camel->SetHealth(kCamelHealth);
                 if (k == 0)
                 {
-                    PutForced(*p, *camel);
+                    PutDiseases(*p, *camel);
                 }
                 else if (k == 1)
                 {
@@ -108,8 +108,10 @@ namespace Harness
                     {
                         camel->Auras().RemoveAurasDueToSpell(spell);
                     }
-                    PutForced(*p, *camel);
                     Chains(*p, *camel);
+                    // the Frost Fever of Chains of Ice off, so that the one put here carries no tick timer
+                    camel->Auras().RemoveAurasDueToSpell(kFrostFever);
+                    PutDiseases(*p, *camel);
                     Struck(*p, *camel, m_fresh);
                     m_done = true;
                 }
@@ -138,20 +140,12 @@ namespace Harness
         private:
             static constexpr uint32 kFesteringStrike = 85948;
             static constexpr uint32 kChainsOfIce = 45524;
+            static constexpr uint32 kFrostFever = 55095;
             static constexpr uint32 kSpells[] = { 55078, 55095, 45524 };
             static constexpr uint32 kHalfMs = 5000;
             static constexpr uint32 kRestMs = 2000;
             static constexpr uint32 kCamelHealth = 50000000;
             static constexpr size_t kSteps = 4;
-
-            static void PutForced(Player& p, Unit& camel)
-            {
-                DropForced();
-                Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
-                Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
-                PutDiseases(p, camel);
-                DropForced();
-            }
 
             static void Chains(Player& p, Creature& camel)
             {

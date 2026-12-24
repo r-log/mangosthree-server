@@ -49,17 +49,22 @@ namespace Harness
             static constexpr uint32 kFrostFever = 55095;
             static constexpr uint32 kCamelHealth = 50000000;
 
-            /// The diseases off the Camel, then `count` of them put on by `owner` (0, 1 Blood Plague, 2 both). A forced
-            /// hit is armed for each.
+            /// The diseases off the Camel, then `count` of them put on by `owner` (0, 1 Blood Plague, 2 both), each
+            /// cast armed to hit.
             static void Diseased(Unit& camel, Unit& owner, uint32 count)
             {
                 camel.Auras().RemoveAurasDueToSpell(kBloodPlague);
                 camel.Auras().RemoveAurasDueToSpell(kFrostFever);
-                uint32 const diseases[] = { kBloodPlague, kFrostFever };
-                for (uint32 i = 0; i < count && i < 2; ++i)
+                if (count == 1)
                 {
-                    Force(owner, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
-                    owner.CastSpell(&camel, diseases[i], true);
+                    DropForced();
+                    Force(owner, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                    owner.CastSpell(&camel, kBloodPlague, true);
+                    DropForced();
+                }
+                else if (count == 2)
+                {
+                    PutDiseases(owner, camel);
                 }
             }
 
@@ -88,8 +93,8 @@ namespace Harness
 
         /**
          * S2260 `deathknight-disease-strikes`: Blood Strike, Obliterate and Heart Strike with 0, 1 and 2 diseases of
-         * the knight's own, then Blood Strike with two diseases of another knight, each over the strike with no disease.
-         * The diseases are put again before every strike (Obliterate takes them off on the old code).
+         * the knight's own, then Blood Strike with two diseases of another knight, each over the strike with no
+         * disease. The diseases are put again before every strike (Obliterate takes them off on the old code).
          *
          * OK at `blood=100/113/125,oblit=100/113/125,heart=100/115/130,other=100` (112 passes for 113).
          */

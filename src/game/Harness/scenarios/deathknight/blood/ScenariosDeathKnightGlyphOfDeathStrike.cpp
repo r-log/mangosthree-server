@@ -40,8 +40,8 @@ namespace Harness
         /**
          * S2265 `deathknight-glyph-of-death-strike`: Death Strike under the glyph 59336 at 0, 25, 100 and 130 runic
          * power (his maximum staged to 130), cast as triggered by the glyph's aura, so that it spends and
-         * gains nothing; then Plague Strike with 58657 and Blood Strike with 59332 on the Camel under Chains of Ice, each over the
-         * strike without the glyph. All in percent.
+         * gains nothing; then Plague Strike with 58657 and Blood Strike with 59332 on the Camel under Chains of Ice,
+         * each over the strike without the glyph. All in percent.
          *
          * OK at `rp=100/110/140/140,plague=100,blood=100`.
          */
@@ -83,6 +83,8 @@ namespace Harness
 { 45524, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -60 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 3 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 11 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 2 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
 // 55078: 49 fields, fnv 4d09f4ba
 { 55078, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 22 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRealPointsPerLevel", 1053407838 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 55095: 49 fields, fnv 2afaf84b
+{ 55095, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 22 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRealPointsPerLevel", 1050924810 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 342 }, { "eff1.EffectBasePoints", -20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 8 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 });
             }
 
@@ -123,6 +125,7 @@ namespace Harness
                 Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 p->CastSpell(camel, kChainsOfIce, true);
                 m_snared = camel->Auras().HasAura(kChainsOfIce);
+                camel->Auras().RemoveAurasDueToSpell(kFrostFever);
                 m_plague = Compared(*p, *camel, kPlagueStrike, kPestilenceGlyph);
                 m_blood = Compared(*p, *camel, kBloodStrike, kBloodBoilGlyph);
                 camel->Auras().RemoveAurasDueToSpell(kChainsOfIce);
@@ -160,6 +163,7 @@ namespace Harness
             static constexpr uint32 kBloodStrike = 45902;
             static constexpr uint32 kChainsOfIce = 45524;
             static constexpr uint32 kBloodPlague = 55078;
+            static constexpr uint32 kFrostFever = 55095;
             static constexpr uint32 kGlyph = 59336;
             static constexpr uint32 kPestilenceGlyph = 58657;
             static constexpr uint32 kBloodBoilGlyph = 59332;
@@ -178,8 +182,8 @@ namespace Harness
                 HoldWeaponDamage(p);
                 ReadyCast(p, spell);
                 ArmStrike(p, Combat::ForcedOutcome::Hit);
-                // Plague Strike's own disease takes a magic hit roll
-                Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                // Plague Strike's Blood Plague takes a second melee hit roll
+                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 p.CastSpell(&camel, spell, true, NULL, trigger);
                 DropForced();
                 p.Combat().AttackStop();

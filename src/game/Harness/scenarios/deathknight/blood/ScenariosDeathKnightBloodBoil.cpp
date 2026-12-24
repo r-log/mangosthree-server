@@ -87,8 +87,9 @@ namespace Harness
                     clean += Boil(*p, *camel);
                 }
                 DropForced();
-                Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 p->CastSpell(camel, kBloodPlague, true);
+                DropForced();
                 m_held = camel->Auras().GetSpellAuraHolder(kBloodPlague, p->GetObjectGuid()) != NULL;
                 int64 diseased = 0;
                 for (uint32 n = 0; n < kCasts; ++n)

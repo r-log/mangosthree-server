@@ -40,12 +40,13 @@ namespace Harness
     {
         /**
          * S2262 `deathknight-pestilence`: the Camel ahead is the source and a second one stands 4 yards aside. In one
-         * step Pestilence is cast four times: with diseases of his own on the source (`own`, the second Camel's count
-         * of his diseases; `share`, its Blood Plague tick over the source's in percent), again on the same two (`again`),
-         * with diseases of another knight on the source (`other`, the second Camel's count of any), and with his own
-         * diseases and Contagion 91319 (`contagion`, the share).
+         * step, his attack power staged to 10000, Pestilence is cast five times: with diseases of his own on the source
+         * (`own`, the second Camel's count of his diseases; `share`, its Blood Plague tick over the source's in
+         * percent), again on the same two (`again`), with full-strength diseases of his own on both (`kept`, the second
+         * Camel's tick over the source's), with diseases of another knight on the source (`other`, the second Camel's
+         * count of any), and with his own diseases and Contagion 91319 (`contagion`, the share).
          *
-         * OK at `own=2,share=50,again=50,other=0,contagion=100`.
+         * OK at `own=2,share=50,again=50,kept=100,other=0,contagion=100`.
          */
         class DeathKnightPestilence : public DeathKnightProofScenario
         {
@@ -99,9 +100,13 @@ namespace Harness
                     return;
                 }
 
+                p->HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE,
+                                      float(kAttackPower) - p->GetTotalAttackPowerValue(BASE_ATTACK), true);
+
                 Clear(*camel);
                 Clear(*second);
-                m_held = PutForced(*p, *camel);
+                m_held = PutDiseases(*p, *camel);
+                m_whole = AmountOf(*camel, kBloodPlague, EFFECT_INDEX_0, p->GetObjectGuid());
                 Spread(*p, *camel);
                 m_own = OwnCount(*p, *second);
                 m_share = Share(*p, *camel, *second);
@@ -110,7 +115,14 @@ namespace Harness
 
                 Clear(*camel);
                 Clear(*second);
-                m_held += PutForced(*other, *camel);
+                m_held += PutDiseases(*p, *camel);
+                m_held += PutDiseases(*p, *second);
+                Spread(*p, *camel);
+                m_kept = Share(*p, *camel, *second);
+
+                Clear(*camel);
+                Clear(*second);
+                m_held += PutDiseases(*other, *camel);
                 Spread(*p, *camel);
                 m_other = (second->Auras().HasAura(kBloodPlague) ? 1 : 0) +
                           (second->Auras().HasAura(kFrostFever) ? 1 : 0);
@@ -118,7 +130,7 @@ namespace Harness
                 Clear(*camel);
                 Clear(*second);
                 PutAura(p, kContagion, p);
-                m_held += PutForced(*p, *camel);
+                m_held += PutDiseases(*p, *camel);
                 Spread(*p, *camel);
                 m_contagion = Share(*p, *camel, *second);
                 p->Auras().RemoveAurasDueToSpell(kContagion);
@@ -135,16 +147,22 @@ namespace Harness
                 {
                     return "BUG(the step did not run)";
                 }
-                if (m_held != 6)
+                if (m_held != 10)
                 {
-                    return "INVALID(a disease did not stand on the source Camel before a spread)";
+                    return "INVALID(a disease did not stand before a spread)";
+                }
+                if (m_whole < 100)
+                {
+                    return "INVALID(his Blood Plague tick is too small to read the share)";
                 }
                 std::string const value = "own=" + std::to_string(m_own) + ",share=" + std::to_string(m_share) +
-                                          ",again=" + std::to_string(m_again) + ",other=" + std::to_string(m_other) +
+                                          ",again=" + std::to_string(m_again) + ",kept=" + std::to_string(m_kept) +
+                                          ",other=" + std::to_string(m_other) +
                                           ",contagion=" + std::to_string(m_contagion);
-                bool const ok = m_own == 2 && m_share == 50 && m_again == 50 && m_other == 0 && m_contagion == 100;
+                bool const ok = m_own == 2 && m_share == 50 && m_again == 50 && m_kept == 100 && m_other == 0 &&
+                                m_contagion == 100;
                 std::string const detail = "Pestilence spreads his own diseases at half the damage, Contagion at all "
-                                           "of it, another knight's not at all";
+                                           "of it, another knight's not at all, a stronger one of his stays";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -154,6 +172,7 @@ namespace Harness
             static constexpr uint32 kFrostFever = 55095;
             static constexpr uint32 kContagion = 91319;
             static constexpr uint32 kActMs = 1500;
+            static constexpr uint32 kAttackPower = 10000;
             static constexpr uint32 kArmedHits = 8;
             static constexpr size_t kSteps = 1;
 
@@ -168,16 +187,8 @@ namespace Harness
                 for (uint32 n = 0; n < kArmedHits; ++n)
                 {
                     Force(caster, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                    Force(caster, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 }
-            }
-
-            static uint32 PutForced(Unit& caster, Unit& camel)
-            {
-                DropForced();
-                ArmHits(caster);
-                uint32 const held = PutDiseases(caster, camel);
-                DropForced();
-                return held;
             }
 
             /// Pestilence cast at the source, triggered, every hit armed to land.
@@ -213,6 +224,8 @@ namespace Harness
             int64 m_own = -1;
             int64 m_share = -1;
             int64 m_again = -1;
+            int64 m_kept = -1;
+            int64 m_whole = -1;
             int64 m_other = -1;
             int64 m_contagion = -1;
             bool m_done = false;
