@@ -36,15 +36,15 @@ class Unit;
  *
  * A disease of the knight's own is an aura holder of dispel type disease whose caster is the knight. Burning Blood
  * (98957, the tier 12 two pieces bonus) is none, but a target that holds the knight's counts as having at least two for
- * his strikes (blood/BloodSetBonuses.h). Blood Strike
- * (45902, off hand 66215), Obliterate (49020, off hand 66198), Heart Strike (55050) and Blood-Caked Strike (50463,
- * off hand 61895) hit harder for each of them: each carries the share in one of its effects, and Diseases.cpp registers
- * a done-damage row on each that multiplies the whole hit. Blood Strike's effect holds it in tenths of a percent
- * (divisor 10), Obliterate's and Blood-Caked Strike's twice the share (divisor 2), Heart Strike's the whole share
- * (divisor 1). The death knight's tier 8 four pieces bonus (64736) raises each disease's share of Blood Strike,
- * Heart Strike, Obliterate and Scourge Strike by its own percent, not Blood-Caked Strike's. Scourge Strike's disease
- * part is a spell of its own (70890), whose value an effect-value row raises. Obliterate's two rows also take
- * Merciless Combat (frost/MercilessCombat.h), since a key holds one row.
+ * his strikes (blood/BloodSetBonuses.h). Blood Strike (45902, off hand 66215), Obliterate (49020, off hand 66198),
+ * Heart Strike (55050) and Blood-Caked Strike (50463, off hand 61895) hit harder for each of them, and Diseases.cpp
+ * registers a done-damage row on each that multiplies the whole hit. Blood Strike, Obliterate and Heart Strike carry
+ * the share in one of their effects: Blood Strike's in tenths of a percent (divisor 10), Obliterate's twice the share
+ * (divisor 2), Heart Strike's the whole share (divisor 1). Blood-Caked Strike's effect holds its weapon percent, to
+ * which each disease adds 12.5 points. The death knight's tier 8 four pieces bonus (64736) raises each disease's share
+ * of Blood Strike, Heart Strike, Obliterate and Scourge Strike by its own percent, not Blood-Caked Strike's. Scourge
+ * Strike's disease part is a spell of its own (70890), whose value an effect-value row raises. Obliterate's two rows
+ * also take Merciless Combat (frost/MercilessCombat.h), since a key holds one row.
  */
 
 namespace DeathKnight
@@ -63,6 +63,9 @@ namespace DeathKnight
     /// The multiplier of a strike for `count` diseases, each adding `value` / `divisor` percent, that share raised by
     /// `raise` percent.
     float DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor, int32 raise = 0);
+
+    /// The multiplier of Blood-Caked Strike's weapon percent `value` for `count` diseases, each adding 12.5 points.
+    float BloodCakedMultiplier(uint32 count, int32 value);
 }
 
 #endif

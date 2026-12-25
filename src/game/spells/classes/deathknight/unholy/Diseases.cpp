@@ -78,10 +78,13 @@ namespace
         return DeathKnight::HeldRankAmount(knight, { TIER_EIGHT_FOUR_PIECES }, EFFECT_INDEX_0);
     }
 
-    /// The hit multiplied for each of the caster's own diseases on the victim. `Effect` is the strike's effect that
-    /// holds the share; `Divisor` is what the share is divided by to give percent; `TierEight` says whether the set
-    /// bonus raises the share. A periodic amount is left alone.
-    template <SpellEffectIndex Effect, int Divisor, bool TierEight>
+    /// The percent of weapon damage each disease adds to Blood-Caked Strike's own, from its description.
+    float const BLOOD_CAKED_DISEASE_PERCENT = 12.5f;
+
+    /// The hit multiplied for each of the caster's own diseases on the victim, the share raised by the set bonus.
+    /// `Effect` is the strike's effect that holds the share; `Divisor` is what the share is divided by to give percent.
+    /// A periodic amount is left alone.
+    template <SpellEffectIndex Effect, int Divisor>
     SpellHandlerOutcome<void> StrikeForDiseases(DamageDoneContext& ctx)
     {
         if (ctx.damageType != SPELL_DIRECT_DAMAGE)
@@ -91,8 +94,8 @@ namespace
         if (uint32 const count = DeathKnight::OwnDiseases(ctx.caster, ctx.victim))
         {
             int32 const value = ctx.caster.Combat().CalculateSpellDamage(&ctx.victim, &ctx.spell, Effect);
-            int32 const raise = TierEight ? TierEightRaise(ctx.caster) : 0;
-            ctx.doneTotalMod *= DeathKnight::DiseaseStrikeMultiplier(count, value, float(Divisor), raise);
+            ctx.doneTotalMod *= DeathKnight::DiseaseStrikeMultiplier(count, value, float(Divisor),
+                                                                    TierEightRaise(ctx.caster));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -100,8 +103,24 @@ namespace
     /// Obliterate's two hands: the diseases, then Merciless Combat.
     SpellHandlerOutcome<void> ObliterateStrike(DamageDoneContext& ctx)
     {
-        StrikeForDiseases<EFFECT_INDEX_2, 2, true>(ctx);
+        StrikeForDiseases<EFFECT_INDEX_2, 2>(ctx);
         DeathKnight::ApplyMercilessCombat(ctx);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// Blood-Caked Strike's two hands: its weapon percent (effect 0) plus the text's points for each disease. The set
+    /// bonus does not raise it.
+    SpellHandlerOutcome<void> BloodCakedStrike(DamageDoneContext& ctx)
+    {
+        if (ctx.damageType != SPELL_DIRECT_DAMAGE)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        if (uint32 const count = DeathKnight::OwnDiseases(ctx.caster, ctx.victim))
+        {
+            int32 const value = ctx.caster.Combat().CalculateSpellDamage(&ctx.victim, &ctx.spell, EFFECT_INDEX_0);
+            ctx.doneTotalMod *= DeathKnight::BloodCakedMultiplier(count, value);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -136,21 +155,24 @@ float DeathKnight::DiseaseStrikeMultiplier(uint32 count, int32 value, float divi
     return 1.0f + float(count) * float(value) / divisor * float(100 + raise) / 100.0f / 100.0f;
 }
 
+float DeathKnight::BloodCakedMultiplier(uint32 count, int32 value)
+{
+    return value > 0 ? (float(value) + BLOOD_CAKED_DISEASE_PERCENT * float(count)) / float(value) : 1.0f;
+}
+
 uint32 DeathKnight::RegisterDiseases(SpellHandlerRegistry& registry)
 {
     uint32 rows = 0;
     rows += RegisterScript<DamageDoneHook>(registry, BLOOD_STRIKE,
-                                           &StrikeForDiseases<EFFECT_INDEX_2, 10, true>) ? 1 : 0;
+                                           &StrikeForDiseases<EFFECT_INDEX_2, 10>) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, BLOOD_STRIKE_OFF_HAND,
-                                           &StrikeForDiseases<EFFECT_INDEX_2, 10, true>) ? 1 : 0;
+                                           &StrikeForDiseases<EFFECT_INDEX_2, 10>) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, OBLITERATE, &ObliterateStrike) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, OBLITERATE_OFF_HAND, &ObliterateStrike) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, HEART_STRIKE,
-                                           &StrikeForDiseases<EFFECT_INDEX_2, 1, true>) ? 1 : 0;
-    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE,
-                                           &StrikeForDiseases<EFFECT_INDEX_0, 2, false>) ? 1 : 0;
-    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE_OFF_HAND,
-                                           &StrikeForDiseases<EFFECT_INDEX_0, 2, false>) ? 1 : 0;
+                                           &StrikeForDiseases<EFFECT_INDEX_2, 1>) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE, &BloodCakedStrike) ? 1 : 0;
+    rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE_OFF_HAND, &BloodCakedStrike) ? 1 : 0;
     rows += RegisterScript<EffectValueHook>(registry, SCOURGE_STRIKE_SHADOW, &ScourgeStrikeShadow) ? 1 : 0;
     return rows;
 }

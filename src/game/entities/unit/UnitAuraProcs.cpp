@@ -1027,42 +1027,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             }
             break;
         }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Butchery
-            if (dummySpell->SpellIconID == 2664)
-            {
-                basepoints[0] = triggerAmount;
-                triggered_spell_id = 50163;
-                target = &m_owner;
-                break;
-            }
-            // Dancing Rune Weapon
-            if (dummySpell->ID == 49028)
-            {
-                // 1 dummy aura for dismiss rune blade
-                if (effIndex != EFFECT_INDEX_2)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // TODO: wite script for this "fights on its own, doing the same attacks"
-                // NOTE: Trigger here on every attack and spell cast
-                return SPELL_AURA_PROC_FAILED;
-            }
-            // Blood-Caked Blade
-            if (dummySpell->SpellIconID == 138)
-            {
-                // only main hand melee auto attack affected and Rune Strike
-                if ((procFlag & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT) || (procSpell && procSpell->ID != 56815))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // triggered_spell_id in spell data
-                break;
-            }
-            break;
-        }
         default:
             break;
     }
