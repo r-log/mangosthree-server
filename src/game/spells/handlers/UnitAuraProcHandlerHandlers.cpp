@@ -1305,18 +1305,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Freezing Fog (Rime triggered)
-}
-
-/// 59052: Freezing Fog: ends a player's category 1248 cooldown
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered59052(ProcTriggerSpellAuraProcContext& ctx)
-{
-    // Howling Blast cooldown reset
-    if (ctx.unit->GetTypeId() == TYPEID_PLAYER)
-    {
-        ctx.unit->Casting().RemoveSpellCategoryCooldown(1248, true);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Druid - Savage Defense
 }
 
@@ -1451,7 +1439,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 52179, &ProcTriggerSpellAuraProcTriggered52179 },
         { 54748, &ProcTriggerSpellAuraProcTriggered54748 },
         { 56453, &ProcTriggerSpellAuraProcTriggered56453 },
-        { 59052, &ProcTriggerSpellAuraProcTriggered59052 },
         { 62606, &ProcTriggerSpellAuraProcTriggered62606 },
     };
 

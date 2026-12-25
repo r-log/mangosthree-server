@@ -48,9 +48,9 @@ class Item;
 struct PreHitContext
 {
     PreHitContext(Unit& casterUnit, Unit& hitUnit, SpellEntry const& spellEntry, Item* item, uint32* hitEffects = NULL,
-                  uint32 triggerSpellId = 0)
+                  uint32 triggerSpellId = 0, Unit* explicitTarget = NULL, float* hitMultiplier = NULL)
         : caster(casterUnit), target(hitUnit), spell(spellEntry), castItem(item), triggeredBySpell(triggerSpellId),
-          m_hitEffects(hitEffects)
+          castTarget(explicitTarget), m_hitEffects(hitEffects), m_hitMultiplier(hitMultiplier)
     {
         AssertSpellSeamOwner(caster);
     }
@@ -64,15 +64,24 @@ struct PreHitContext
     /// The school mask of the hit unit's current non-melee casts an interrupt effect of this cast would stop (the test
     /// of Spell::EffectInterruptCast, Spell::StopsOnInterrupt): 0 when it casts nothing an interrupt stops...
     uint32 InterruptibleSchools() const;
+    void ScaleHit(float share)                      ///< this unit's damage or heal times `share`; spells with no speed
+    {
+        if (m_hitMultiplier)
+        {
+            *m_hitMultiplier *= share;
+        }
+    }
 
     Unit& caster;                                   ///< the caster
     Unit& target;                                   ///< the unit hit
     SpellEntry const& spell;                        ///< the spell cast
     Item* castItem;                                 ///< the item the spell is cast from; NULL when none
     uint32 triggeredBySpell;                        ///< the id of the spell that triggered the hit's cast; 0 for none
+    Unit* castTarget;                               ///< the cast's explicit unit target; NULL when it has none
 
 private:
     uint32* m_hitEffects;                           ///< the hit's effect mask on this unit; NULL outside a hit
+    float* m_hitMultiplier;                         ///< Spell::m_hitMultiplier of this unit's hit; NULL outside a hit
 };
 
 /// `Spell::DoSpellHitOnUnit`, once per unit hit, after the precast spells and before the unit's aura holder and

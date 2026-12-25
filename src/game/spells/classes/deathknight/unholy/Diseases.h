@@ -39,19 +39,24 @@ class Unit;
  * off hand 61895) hit harder for each of them: each carries the share in one of its effects, and Diseases.cpp registers
  * a done-damage row on each that multiplies the whole hit. Blood Strike's effect holds it in tenths of a percent
  * (divisor 10), Obliterate's and Blood-Caked Strike's twice the share (divisor 2), Heart Strike's the whole share
- * (divisor 1).
+ * (divisor 1). The death knight's tier 8 four pieces bonus (64736) raises each disease's share of Blood Strike,
+ * Heart Strike, Obliterate and Scourge Strike by its own percent, not Blood-Caked Strike's. Scourge Strike's disease
+ * part is a spell of its own (70890), whose value an effect-value row raises. Obliterate's two rows also take
+ * Merciless Combat (frost/MercilessCombat.h), since a key holds one row.
  */
 
 namespace DeathKnight
 {
-    /// Registers the done-damage rows of the seven strikes on `registry`; answers the rows registered.
+    /// Registers the done-damage rows of the seven strikes and the value row of Scourge Strike's disease part on
+    /// `registry`; answers the rows registered.
     uint32 RegisterDiseases(SpellHandlerRegistry& registry);
 
     /// The diseases of `knight`'s own that `target` holds, each spell counted once.
     uint32 OwnDiseases(Unit const& knight, Unit const& target);
 
-    /// The multiplier of a strike for `count` diseases, each adding `value` / `divisor` percent.
-    float DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor);
+    /// The multiplier of a strike for `count` diseases, each adding `value` / `divisor` percent, that share raised by
+    /// `raise` percent.
+    float DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor, int32 raise = 0);
 }
 
 #endif

@@ -23,24 +23,26 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/unholy/Diseases.cpp: the done-damage rows of the seven strikes, the
-/// multiplier and the count on a target with no aura.
+/// Tests of deathknight/unholy/Diseases.cpp: the rows of the seven strikes and Scourge Strike,
+/// the multiplier and the count on a target with no aura.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/unholy/Diseases.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/EffectValueHook.h"
 #include "entities/creature/Creature.h"
 
+#include <cmath>
 #include <cstddef>
 #include <utility>
 
 TEST(DeathKnightDiseases_TheFileHoldsItsRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterDiseases(registry), uint32(7));
-    CHECK_EQ(registry.Count(), std::size_t(7));
+    CHECK_EQ(DeathKnight::RegisterDiseases(registry), uint32(8));
+    CHECK_EQ(registry.Count(), std::size_t(8));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(7));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -50,6 +52,9 @@ TEST(DeathKnightDiseases_TheFileHoldsItsRowsInTheGame)
         CHECK(game.Find<DamageDoneHook>(spellId) == registry.Find<DamageDoneHook>(spellId));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), spellId)));
     }
+    CHECK(registry.Find<EffectValueHook>(70890) != NULL);
+    CHECK(game.Find<EffectValueHook>(70890) == registry.Find<EffectValueHook>(70890));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), uint32(70890))));
 }
 
 namespace
@@ -78,6 +83,13 @@ TEST(DeathKnightDiseases_EachDiseaseAddsTheStrikesShare)
     CHECK(DeathKnight::DiseaseStrikeMultiplier(2, 125, 10.0f) == 1.25f);
     CHECK(DeathKnight::DiseaseStrikeMultiplier(2, 25, 2.0f) == 1.25f);
     CHECK(DeathKnight::DiseaseStrikeMultiplier(2, 15, 1.0f) == 1.3f);
+}
+
+TEST(DeathKnightDiseases_TheTierEightBonusRaisesEachShare)
+{
+    // 12.5% a disease becomes 15% with the set's 20, and stays 12.5% with none.
+    CHECK(std::fabs(DeathKnight::DiseaseStrikeMultiplier(2, 125, 10.0f, 20) - 1.3f) < 0.0001f);
+    CHECK(DeathKnight::DiseaseStrikeMultiplier(2, 125, 10.0f, 0) == 1.25f);
 }
 
 TEST(DeathKnightDiseases_ATargetWithNoAuraHoldsNone)

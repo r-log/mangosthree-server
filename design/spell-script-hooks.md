@@ -520,17 +520,20 @@ PetDeath's context: a summoned pet that has just died, before it is unsummoned. 
 
 Header: `spells/hooks/PreHitHook.h`.
 
-PreHit's context: a unit the cast hits, after the cast's precast spells and before the unit's aura holder and effects. Value: void. `hitEffects`, when given, is the hit's effect mask on this unit (Spell::DoSpellHitOnUnit's), which SkipEffect narrows; a context built without it (a unit test's) skips nothing.
+PreHit's context: a unit the cast hits, after the cast's precast spells and before the unit's aura holder and effects. Value: void. `hitEffects`, when given, is the hit's effect mask on this unit (Spell::DoSpellHitOnUnit's), which SkipEffect narrows; a context built without it (a unit test's) skips nothing. `explicitTarget` is the cast's explicit unit target and `hitMultiplier` the hit's share of the cast (Spell::m_hitMultiplier, reset for each unit hit), both NULL when not given.
 
 - `void CastTriggered(Unit& to, uint32 spellId);`: The caster casts `spellId` at `to`, triggered, from the cast's item, with no triggering aura and no trigger spell: as the cast's precast spells are cast. Its body sits in SpellScriptHooks.cpp.
 - `void SkipEffect(SpellEffectIndex effIndex);`: Takes the effect `effIndex` off this unit's hit: the engine handles the cast's other effects on it as before, and on the other units the cast hits as their own hits say. An effect that shares its target list with another (the engine fills such a list once, Spell::FillTargetMap) is skipped here, per unit, where a target row cannot reach it. Nothing for a context built without the hit's effect mask. Its body sits in SpellScriptHooks.cpp.
 - `uint32 InterruptibleSchools() const;`: The school mask of the hit unit's current non-melee casts an interrupt effect of this cast would stop (the test of Spell::EffectInterruptCast, Spell::StopsOnInterrupt): 0 when it casts nothing an interrupt stops, and 0 when the hit's effect mask holds no SPELL_EFFECT_INTERRUPT_CAST (an immunity took it off the unit, or a context built without the mask). Read before the hit's effects, while the cast still stands. Its body sits in SpellScriptHooks.cpp.
+- `void ScaleHit(float share);`: Multiplies this unit's school damage or heal by `share`, after the done bonuses, so the spell power and attack power parts and a critical strike are in it (Howling Blast's share for every unit but the chosen one). Only for a spell with no speed: a spell in flight reckons its damage at its launch. A chain's jump multiplier overwrites it. Nothing for a context built without the multiplier.
 - `Unit& caster;`: the caster
 - `Unit& target;`: the unit hit
 - `SpellEntry const& spell;`: the spell cast
 - `Item* castItem;`: the item the spell is cast from; NULL when none
 - `uint32 triggeredBySpell;`: the id of the spell that triggered the hit's cast; 0 for none
+- `Unit* castTarget;`: the cast's explicit unit target; NULL when it has none
 - `uint32* m_hitEffects;`: the hit's effect mask on this unit; NULL outside a hit
+- `float* m_hitMultiplier;`: Spell::m_hitMultiplier of this unit's hit; NULL outside a hit
 
 `PreHitHook`: `Spell::DoSpellHitOnUnit`, once per unit hit, after the precast spells and before the unit's aura holder and effects. The outcome is not read: Return() is the same as Continue().
 
