@@ -53,8 +53,9 @@ namespace Harness
 
         /**
          * S2311 `deathknight-vampiric-blood-stands`: five pairs of one icon, each put on him with the aura named first
-         * already held, and read in the same act: `yes` when he holds both. `tap`, `bleed` and `brood` start from
-         * Vampiric Blood 55233 and add 70654, the Camel's Hemorrhage bleed 89775 and a friend's 105588; `shield` is
+         * already held, and read in the same act: `yes` when he holds both. `tap` and `bleed` start from Vampiric
+         * Blood 55233 and add 70654 and the Camel's Hemorrhage bleed 89775; `brood` is a friend's 105588 and then his
+         * own 55233, in that order because the client's data keeps 105588 off a unit that holds 55233; `shield` is
          * 77535 then 101568; `weapon` is 49028 then 81256, and the rune weapon 49028 summons ends after it.
          */
         class DeathKnightVampiricBloodStands : public DeathKnightProofScenario
@@ -115,8 +116,11 @@ namespace Harness
 
                 uint32 first = kVampiricBlood;
                 uint32 second = 0;
-                Player* other = NULL;
-                if (k == 3)
+                if (k == 2)
+                {
+                    first = kVampiricBrood;
+                }
+                else if (k == 3)
                 {
                     first = kBloodShield;
                 }
@@ -125,7 +129,18 @@ namespace Harness
                     first = kRuneWeapon;
                 }
 
-                p->CastSpell(k == 4 ? static_cast<Unit*>(camel) : p, first, true);
+                ReadyAgain(*p, kVampiricBlood);         // its 60 s cooldown outlasts the steps
+                if (k == 2)
+                {
+                    if (Player* other = FriendCaster(CLASS_WARRIOR))
+                    {
+                        other->CastSpell(p, first, true);
+                    }
+                }
+                else
+                {
+                    p->CastSpell(k == 4 ? static_cast<Unit*>(camel) : p, first, true);
+                }
                 bool const staged = p->Auras().HasAura(first);
 
                 switch (k)
@@ -136,19 +151,11 @@ namespace Harness
                         break;
                     case 1:
                         second = kHemorrhageBleed;
-                        DropForced();
-                        Force(*camel, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
-                        Force(*camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
-                        camel->CastSpell(p, second, true);
-                        ForcedOutcomes::DropArmedOf(camel->GetObjectGuid());
+                        EnemyCastsAt(*camel, *p, second);
                         break;
                     case 2:
-                        second = kVampiricBrood;
-                        other = FriendCaster(CLASS_WARRIOR);
-                        if (other)
-                        {
-                            other->CastSpell(p, second, true);
-                        }
+                        second = kVampiricBlood;
+                        p->CastSpell(p, second, true);
                         break;
                     case 3:
                         second = kDarkSuccor;

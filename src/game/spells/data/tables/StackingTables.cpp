@@ -1081,6 +1081,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to one of them, nor take one
         // off by getting it
         76691,
+        // Vampiric Brood: a raid member's own Health Funnel (755) and the other auras of its icon (153) must not take
+        // it off, nor it them
+        105588,
     };
     static_assert(SortedBySpellId(SPELLS), "icon-mate spell ids are sorted, each once");
     return Holds(SPELLS, spellId);
@@ -1106,7 +1109,6 @@ bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)
         { 45524, 96294 },                           // Chains of Ice, the root of Chilblains rank 2
         { 77535, 101568 },                          // Blood Shield, Dark Succor
         { 49028, 81256 },                           // Dancing Rune Weapon, its parry
-        { 70654, 105588 },                          // tier 10's Blood Armor, Vampiric Brood
     };
     for (auto const& pair : PAIRS)
     {

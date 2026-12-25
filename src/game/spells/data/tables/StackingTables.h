@@ -151,8 +151,8 @@ namespace Spells
 
     /// Whether `spellId` is an aura that stands beside every other aura of its icon
     /// (SpellMgr::IsNoStackSpellDueToSpell):
-    /// Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing Rain (73920) and Vengeance
-    /// (76691).
+    /// Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing Rain (73920), Vengeance
+    /// (76691) and Vampiric Brood (105588).
     bool StandsBesideIconMates(uint32 spellId);
 
     /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells
@@ -160,8 +160,7 @@ namespace Spells
     /// adds (93061), Lichborne (49039) and 50397, Pillar of Frost (51271) and the glyph's 90259, Blood Presence
     /// (48263), 61261 and 63611 among themselves, Unholy Presence (48265) and 63622, Frost Presence (48266) and 63621,
     /// Chains of Ice (45524) and a Chilblains root (96293, 96294), Blood Shield (77535) and Dark Succor (101568),
-    /// Dancing Rune Weapon (49028) and its parry (81256), tier 10's Blood Armor (70654) and Vampiric Brood (105588).
-    /// False for every other pair, the two roots and a
+    /// Dancing Rune Weapon (49028) and its parry (81256). False for every other pair, the two roots and a
     /// spell beside itself included.
     bool DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2);
 

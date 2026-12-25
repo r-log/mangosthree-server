@@ -39,21 +39,25 @@
 #include <cstddef>
 #include <vector>
 
-TEST(SpellTables_TheShadowfiendsSummonAndTheRetributionGuardiansAreTheSummonsWhosePetAssists)
+TEST(SpellTables_TheShadowfiendTheRuneWeaponTheBloodwormAndTheRetributionGuardianAssist)
 {
-    CHECK(Spells::SummonedPetAssists(34433));
-    CHECK(Spells::SummonedPetAssists(86698));
+    // The Shadowfiend's summon, Dancing Rune Weapon, the bloodworm's summon and the Retribution form of Guardian of
+    // Ancient Kings.
+    for (uint32 spellId : { 34433u, 49028u, 50452u, 86698u })
+    {
+        CHECK(Spells::SummonedPetAssists(spellId));
+    }
 
     // The other pets' summons keep Defensive: the water elemental (31687), the warlock's imp (688), voidwalker (697),
     // succubus (712), felhunter (691) and felguard (30146), Inferno (1122), and the other two forms of Guardian of
-    // Ancient Kings (Protection's 86659, Holy's 86669), Guardian of Ancient Kings itself (86150), Dancing Rune Weapon
-    // (49028) and an id no table holds.
-    for (uint32 spellId : { 31687u, 688u, 697u, 712u, 691u, 30146u, 1122u, 86659u, 86669u, 86150u, 49028u, 12345u, 0u })
+    // Ancient Kings (Protection's 86659, Holy's 86669), Guardian of Ancient Kings itself (86150) and an id no table
+    // holds.
+    for (uint32 spellId : { 31687u, 688u, 697u, 712u, 691u, 30146u, 1122u, 86659u, 86669u, 86150u, 12345u, 0u })
     {
         CHECK(!Spells::SummonedPetAssists(spellId));
     }
 
-    // The table holds exactly its two rows.
+    // The table holds exactly its four rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -62,7 +66,7 @@ TEST(SpellTables_TheShadowfiendsSummonAndTheRetributionGuardiansAreTheSummonsWho
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(2));
+    CHECK_EQ(rows, uint32(4));
 }
 
 TEST(SpellTables_TheThreeFormsOfGuardianOfAncientKingsSummonInFrontOfTheirCaster)
