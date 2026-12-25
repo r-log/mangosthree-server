@@ -24,6 +24,10 @@
  */
 
 #include "spells/classes/deathknight/DeathKnight.h"
+#include "data/dbc/DBCStructure.h"
+#include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AuraHandle.h"
 
 namespace DeathKnight
 {
@@ -48,4 +52,28 @@ std::vector<DeathKnight::ScriptFile> const& DeathKnight::ScriptFiles()
 uint32 RegisterDeathKnightScripts(SpellHandlerRegistry& registry)
 {
     return DeathKnight::RegisterFiles(registry, DeathKnight::ScriptFiles());
+}
+
+bool DeathKnight::IsOffHandStrike(SpellEntry const& spell)
+{
+    return spell.HasAttribute(SPELL_ATTR_EX3_REQ_OFFHAND);
+}
+
+uint32 DeathKnight::HeldRank(Unit const& unit, std::initializer_list<uint32> ranks)
+{
+    for (uint32 rank : ranks)
+    {
+        if (unit.Auras().HasAura(rank))
+        {
+            return rank;
+        }
+    }
+    return 0;
+}
+
+int32 DeathKnight::HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff)
+{
+    uint32 const rank = HeldRank(unit, ranks);
+    SpellAuraHolder* holder = rank ? unit.Auras().GetSpellAuraHolder(rank) : NULL;
+    return holder ? AuraHandle(*holder).Amount(eff) : 0;
 }

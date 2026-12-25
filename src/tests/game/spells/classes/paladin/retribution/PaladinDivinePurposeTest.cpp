@@ -228,6 +228,30 @@ TEST(PaladinDivinePurpose_TheRollGivesNothingToACasterWithNoRankOrNoChance)
     }
 }
 
+TEST(PaladinDivinePurpose_TheLaunchContextHoldsTheCastsTargetAndCastsByAHeldAuraAlone)
+{
+    BareCreature paladin;
+    paladin.Be(50249, 2);
+    BareCreature camel;
+    camel.Be(50249, 3);
+    SpellRowStorage storage;
+    SpellEntry const& spell = SpellRow(storage, kTemplarsVerdict);
+
+    LaunchContext untargeted(paladin, spell, 0);
+    CHECK(untargeted.target == NULL);
+    LaunchContext ctx(paladin, spell, 0, &camel);
+    CHECK(ctx.target == &camel);
+
+    // no aura of that spell, or a holder with no effect at the index asked: nothing is cast
+    CHECK(!ctx.CastTriggeredByAura(camel, kExorcism, kRankOne, EFFECT_INDEX_0));
+    HolderStorage rankStorage;
+    HoldAura(paladin, kRankOne, rankStorage);
+    int32 const points[MAX_EFFECT_INDEX] = { 30, 0, 0 };
+    CHECK(!ctx.CastTriggeredByAura(camel, kExorcism, kRankOne, EFFECT_INDEX_0, points));
+    CHECK(camel.Auras().GetSpellAuraHolderMap().empty());
+    CHECK_EQ(paladin.Auras().GetSpellAuraHolderMap().size(), std::size_t(1));
+}
+
 TEST(PaladinDivinePurpose_TheSpendOfACasterWithNoAuraChangesNothing)
 {
     BareCreature paladin;

@@ -121,6 +121,20 @@ namespace
         }
     }
 
+    /// `caster` casts `spellId` at `to`, triggered by his own aura of `auraSpellId` at `auraEffect`; false, casting
+    /// nothing, when he holds none.
+    bool CastByHeldAura(Unit& caster, Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
+                        int32 const* basePoints)
+    {
+        Aura* aura = caster.Auras().GetAura(auraSpellId, auraEffect);
+        if (!aura)
+        {
+            return false;
+        }
+        CastTriggeredSpell(caster, to, spellId, basePoints, NULL, aura, ObjectGuid(), NULL);
+        return true;
+    }
+
     /// The dispel types the SPELL_EFFECT_DISPEL effects of `spell` name, as the bits of GetDispellMask; 0 for none.
     uint32 DispelMaskOf(SpellEntry const& spell)
     {
@@ -401,13 +415,7 @@ void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
 bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
                                           int32 const* basePoints)
 {
-    Aura* aura = caster.Auras().GetAura(auraSpellId, auraEffect);
-    if (!aura)
-    {
-        return false;
-    }
-    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, aura, ObjectGuid(), NULL);
-    return true;
+    return CastByHeldAura(caster, to, spellId, auraSpellId, auraEffect, basePoints);
 }
 
 void AfterHitContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
@@ -663,6 +671,12 @@ void PetDeathContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
 void LaunchContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
+}
+
+bool LaunchContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
+                                        int32 const* basePoints)
+{
+    return CastByHeldAura(caster, to, spellId, auraSpellId, auraEffect, basePoints);
 }
 
 void LaunchContext::RemoveSlowsOf(AuraType type)

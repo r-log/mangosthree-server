@@ -104,7 +104,7 @@ Header: `spells/hooks/AfterCastHook.h`.
 
 Header: `spells/hooks/LaunchHook.h`.
 
-`Spell::cast`, once per cast that goes off, only for a spell with a row: after its costs are taken and its go is sent, and, for a delayed spell, after the damage and crit of each target its hit roll let through are reckoned; before the caster's cast-end proc, and for an immediate spell before its effects. It runs whatever the cast's targets did with it: a miss, an immunity or a reflect at the launch, or none of them yet for a delayed spell. Its cast time is the one the cast's timer started at, 0 for a cast that went off as it started. Return() is the same as Continue(). A body may remove the caster's auras and stacks and end his cooldowns.
+`Spell::cast`, once per cast that goes off, only for a spell with a row: after its costs are taken and its go is sent, and, for a delayed spell, after the damage and crit of each target its hit roll let through are reckoned; before the caster's cast-end proc, and for an immediate spell before its effects. It runs whatever the cast's targets did with it: a miss, an immunity or a reflect at the launch, or none of them yet for a delayed spell. Its cast time is the one the cast's timer started at, 0 for a cast that went off as it started. Return() is the same as Continue(). A body may remove the caster's auras and stacks and end his cooldowns, and cast: at the caster, at the cast's explicit unit target (LaunchContext::target) or, by one of the caster's auras, at either (LaunchContext::CastTriggeredByAura).
 
 ### CastStart
 
@@ -481,9 +481,11 @@ Launch's context: the cast that goes off. Value: void.
 
 - `void RemoveSlowsOf(AuraType type);`: Removes from the caster every holder with an aura of `type` whose amount is below 0: the slows of that type, not its hastes. Its body sits in SpellScriptHooks.cpp.
 - `void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The caster casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura (as CastStartContext::CastTriggered casts): the cast goes off before the cast-end proc that drops a charge of a modifier this cast uses, so a holder the row puts on the caster is held by the cast's own hits. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value. Its body sits in SpellScriptHooks.cpp.
+- `bool CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect, int32 const* basePoints = NULL);`: The caster casts `spellId` at `to`, triggered by his own aura of `auraSpellId` at `auraEffect`, as AfterHitContext::CastTriggeredByAura casts: the aura's spell is the trigger and its caster the original caster, so the cast's hits start no procs, and it costs and gains no power; its cast-end procs still run. False, casting nothing, when he holds no such aura. `basePoints` as above. Its body sits in SpellScriptHooks.cpp.
 - `Unit& caster;`: the caster
 - `SpellEntry const& spell;`: the spell cast
 - `uint32 castTime;`: the cast time in ms the cast's timer started at, with the caster's modifiers; 0 for a cast that went off as it started
+- `Unit* target;`: the cast's explicit unit target; NULL when it has none
 
 `LaunchHook`: `Spell::cast`, once per cast that goes off, before the caster's cast-end proc. The outcome is not read: Return() is the same as Continue().
 

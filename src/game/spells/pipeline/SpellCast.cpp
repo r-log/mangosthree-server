@@ -79,12 +79,12 @@ namespace
 {
     /// The script of a cast as it goes off, when its spell has a row at the launch hook. `castTime` is the cast's
     /// Spell::GetCastTime; the context takes the time its timer started at, as Spell::ReSetTimer sets it: 0 when that
-    /// is not above 0.
-    void DispatchLaunch(Unit& caster, SpellEntry const& spell, int32 castTime)
+    /// is not above 0. `target` is the cast's explicit unit target.
+    void DispatchLaunch(Unit& caster, SpellEntry const& spell, int32 castTime, Unit* target)
     {
         if (SpellHandlerRegistry::Game().Find<LaunchHook>(spell.ID))
         {
-            LaunchContext launch(caster, spell, castTime > 0 ? uint32(castTime) : 0);
+            LaunchContext launch(caster, spell, castTime > 0 ? uint32(castTime) : 0, target);
             SpellHandlerRegistry::Game().Dispatch<LaunchHook>(spell.ID, launch);
         }
     }
@@ -555,7 +555,7 @@ void Spell::cast(bool skipCheck)
         m_spellState = SPELL_STATE_DELAYED;
         SetDelayStart(0);
 
-        DispatchLaunch(*m_caster, *m_spellInfo, m_casttime);
+        DispatchLaunch(*m_caster, *m_spellInfo, m_casttime, m_targets.getUnitTarget());
 
         // on spell cast end proc,
         // critical hit related part is currently done on hit so proc there,
@@ -567,7 +567,7 @@ void Spell::cast(bool skipCheck)
     }
     else
     {
-        DispatchLaunch(*m_caster, *m_spellInfo, m_casttime);
+        DispatchLaunch(*m_caster, *m_spellInfo, m_casttime, m_targets.getUnitTarget());
 
         {
             SpellModMgr::KeepScope keep(procOwner.GetSpellMods(), m_spellInfo->ID, m_keptSpellMods);

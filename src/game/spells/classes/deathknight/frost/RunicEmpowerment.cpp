@@ -39,7 +39,7 @@ namespace
     /// 81229: an off-hand strike rolls nothing of its own; the world row decides every other event.
     SpellHandlerOutcome<bool> RunicEmpowermentCheckProc(CheckProcContext& ctx)
     {
-        if (ctx.procSpell && ctx.procSpell->HasAttribute(SPELL_ATTR_EX3_REQ_OFFHAND))
+        if (ctx.procSpell && DeathKnight::IsOffHandStrike(*ctx.procSpell))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }

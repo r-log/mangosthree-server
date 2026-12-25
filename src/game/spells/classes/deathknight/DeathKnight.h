@@ -26,10 +26,15 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_DEATHKNIGHT_H
 #define MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_DEATHKNIGHT_H
 
+#include "data/dbc/DBCEnums.h"
 #include "spells/classes/ClassScripts.h"
 
 #include <cstddef>
+#include <initializer_list>
 #include <vector>
+
+struct SpellEntry;
+class Unit;
 
 /**
  * @file DeathKnight.h
@@ -63,6 +68,13 @@ namespace DeathKnight
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/deathknight but
     /// DeathKnight.cpp, as src/game/CMakeLists.txt found them at configure time.
     std::vector<ScriptFile> const& ScriptFiles();
+
+    /// Whether `spell` is a strike of the off hand (it asks for an off-hand weapon, AttributesEx3 0x01000000).
+    bool IsOffHandStrike(SpellEntry const& spell);
+    /// The first of `ranks` (the highest first) that `unit` holds; 0 when he holds none.
+    uint32 HeldRank(Unit const& unit, std::initializer_list<uint32> ranks);
+    /// The amount of effect `eff` of the first held rank; 0 when he holds none.
+    int32 HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff);
 }
 
 #endif

@@ -28,6 +28,7 @@
 
 #include "SeamOwner.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
 #include "spells/data/SpellAuraDefines.h"
 
 struct SpellEntry;
@@ -44,8 +45,8 @@ class Unit;
 /// Launch's context: the cast that goes off. Value: void.
 struct LaunchContext
 {
-    LaunchContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 castTimeMs)
-        : caster(casterUnit), spell(spellEntry), castTime(castTimeMs)
+    LaunchContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 castTimeMs, Unit* explicitTarget = NULL)
+        : caster(casterUnit), spell(spellEntry), castTime(castTimeMs), target(explicitTarget)
     {
         AssertSpellSeamOwner(caster);
     }
@@ -57,10 +58,13 @@ struct LaunchContext
     /// CastStartContext::CastTriggered casts): the cast goes off before the cast-end proc that drops a charge of a
     /// modifier this cast uses...
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    bool CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
+                             int32 const* basePoints = NULL);
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
     uint32 castTime;                                ///< the cast time in ms the cast's timer started at
+    Unit* target;                                   ///< the cast's explicit unit target; NULL when it has none
 };
 
 /// `Spell::cast`, once per cast that goes off, before the caster's cast-end proc. The outcome is not read: Return() is

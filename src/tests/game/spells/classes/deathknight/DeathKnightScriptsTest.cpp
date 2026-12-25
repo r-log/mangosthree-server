@@ -34,6 +34,10 @@
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/DeathKnight.h"
+#include "data/dbc/DBCStructure.h"
+#include "entities/creature/Creature.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/auras/SpellAuras.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -77,6 +81,84 @@ namespace
         uint32 const ids[] = { kSecondFileSpell, kSharedSpell };
         return RegisterRanks<OnProcHook>(registry, ids, &SecondFileProc);
     }
+
+    // A creature with its update fields allocated and no world, map, template or AI.
+    class BareCreature : public Creature
+    {
+        public:
+            BareCreature()
+            {
+                _InitValues();
+            }
+
+            ~BareCreature()
+            {
+                delete[] m_uint32Values;
+                m_uint32Values = NULL;
+            }
+    };
+
+    struct SpellRowStorage
+    {
+        alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
+    };
+
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
+    };
+
+    // A Spell.dbc row with only its AttributesEx3 set.
+    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 attributesExC)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
+        row->AttributesExC = attributesExC;
+        return *row;
+    }
+
+    // Puts a holder of `spellId` with no effect in `unit`'s holder map, the way an aura he holds stands there.
+    void HoldAura(Unit& unit, uint32 spellId, HolderStorage& storage)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        unit.Auras().GetSpellAuraHolderMap().insert(
+            std::make_pair(spellId, reinterpret_cast<SpellAuraHolder*>(storage.bytes)));
+    }
+}
+
+TEST(DeathKnightScripts_AnOffHandStrikeIsASpellThatAsksForAnOffHandWeapon)
+{
+    SpellRowStorage offStorage;
+    CHECK(DeathKnight::IsOffHandStrike(SpellRow(offStorage, SPELL_ATTR_EX3_REQ_OFFHAND)));
+    SpellRowStorage mainStorage;
+    CHECK(!DeathKnight::IsOffHandStrike(SpellRow(mainStorage, 0)));
+    SpellRowStorage otherStorage;
+    CHECK(!DeathKnight::IsOffHandStrike(SpellRow(otherStorage, ~uint32(SPELL_ATTR_EX3_REQ_OFFHAND))));
+}
+
+TEST(DeathKnightScripts_TheHeldRankIsTheFirstOfTheListThatTheUnitHolds)
+{
+    BareCreature unit;
+    CHECK_EQ(DeathKnight::HeldRank(unit, { kFirstFileSpell, kSecondFileSpell }), uint32(0));
+    CHECK_EQ(DeathKnight::HeldRankAmount(unit, { kFirstFileSpell, kSecondFileSpell }, EFFECT_INDEX_0), int32(0));
+
+    HolderStorage second;
+    HoldAura(unit, kSecondFileSpell, second);
+    CHECK_EQ(DeathKnight::HeldRank(unit, { kFirstFileSpell, kSecondFileSpell }), kSecondFileSpell);
+    CHECK_EQ(DeathKnight::HeldRank(unit, { kFirstFileSpell }), uint32(0));
+
+    HolderStorage first;
+    HoldAura(unit, kFirstFileSpell, first);
+    CHECK_EQ(DeathKnight::HeldRank(unit, { kFirstFileSpell, kSecondFileSpell }), kFirstFileSpell);
+    CHECK_EQ(DeathKnight::HeldRank(unit, { kSecondFileSpell, kFirstFileSpell }), kSecondFileSpell);
+    // a held rank with no effect at that index reads 0
+    CHECK_EQ(DeathKnight::HeldRankAmount(unit, { kFirstFileSpell }, EFFECT_INDEX_1), int32(0));
 }
 
 TEST(DeathKnightScripts_RegisterFilesRunsEachFileInTheListsOrder)
