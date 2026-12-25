@@ -45,12 +45,13 @@ namespace
         return weapon && weapon->IsFitToSpellRequirements(&requirement);
     }
 
-    /// The six strikes as they go off, at the launch step: with a rank, a living target and a fitting weapon in each hand,
-    /// the rank's chance casts the off-hand spell at the target by the talent's aura. The main hand's hit comes after.
+    /// The six strikes as they go off, at the launch step: with a rank, a living target other than himself (a strike
+    /// at his own selection reaches this step) and a fitting weapon in each hand, the rank's chance casts the
+    /// off-hand spell at the target by the talent's aura. The main hand's hit comes after.
     SpellHandlerOutcome<void> StrikeWithBothHands(LaunchContext& ctx)
     {
         uint32 const rank = DeathKnight::HeldRank(ctx.caster, { 66192, 66191, 65661 });
-        if (!rank || !ctx.target || !ctx.target->IsAlive())
+        if (!rank || !ctx.target || ctx.target == &ctx.caster || !ctx.target->IsAlive())
         {
             return SpellHandlerOutcome<void>::Continue();
         }

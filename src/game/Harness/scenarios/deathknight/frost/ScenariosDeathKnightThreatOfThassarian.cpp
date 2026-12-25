@@ -62,11 +62,13 @@ namespace Harness
         constexpr uint32 kBloodPlague = 55078;
         constexpr uint32 kFrostFever = 55095;
 
-        /// The prints of both scenarios: the twelve strikes, the talents, Rune of Razorice and the disease Plague
-        /// Strike puts.
+        /// The prints of both scenarios: the twelve strikes, the talents, Rune of Razorice, the disease Plague Strike
+        /// puts and Death Strike's heal.
         std::vector<SpellPrint> OffHandPrints()
         {
             return DeathKnightPrints({
+// 45470: 26 fields, fnv a24523ad
+{ 45470, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 630 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 45462: 72 fields, fnv abc4dd2e
 { 45462, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 125 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectTriggerSpell", 55078 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
 // 66216: 49 fields, fnv 11c0fd78
@@ -406,7 +408,8 @@ namespace Harness
                 for (WeaponAttackType hand : { BASE_ATTACK, OFF_ATTACK })
                 {
                     p.SetBaseWeaponDamage(hand, MINDAMAGE, 0.0f);
-                    p.SetBaseWeaponDamage(hand, MAXDAMAGE, 0.0f);
+                    // a maximum of exactly 0 is read as 5: 0.5 is cut to 0 when the damage is drawn
+                    p.SetBaseWeaponDamage(hand, MAXDAMAGE, 0.5f);
                     p.UpdateDamagePhysical(hand);
                     m_weapon += p.Combat().CalculateDamage(hand, true);
                 }
