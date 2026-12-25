@@ -28,6 +28,7 @@
 #include "entities/unit/UnitCombat.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <map>
 #include <string>
 #include <utility>
@@ -70,10 +71,14 @@ namespace Harness
          * Reach, which teaches Frozen Heart 77514: 2.0 percent Frost damage for every point of mastery) learns his
          * Mastery passive (86471: 8 points) and takes 174 mastery rating (0.97 points at level 85).
          *
-         * `points=<hundredths of a point>,shown=<the aura's amount>,spell=<n>,melee=<n>`: 10000 damage through the done
-         * step for Howling Blast (the magic path) and Frost Strike (the weapon path), each taken as the difference
-         * of the done step at 110000 and at 10000, over ten, so that flat bonuses drop out. OK where the two numbers
-         * are 10000 raised by the whole 2.0 percent a point; BUG where the fraction is cut to the shown whole percent.
+         * `points=<hundredths of a point>,shown=<the aura's amount>,spell=<n>,melee=<n>,field=<with>/<after>`: 10000
+         * damage through the done step for Howling Blast (the magic path) and Frost Strike (the weapon path), each
+         * taken as the difference of the done step at 110000 and at 10000, over ten, so that flat bonuses drop out.
+         * `field` is the client's Frost damage percent field (PLAYER_FIELD_MOD_DAMAGE_DONE_PCT) in ten thousandths:
+         * with the rating on, then after the rating has been taken off and put on 100 times and Frozen Heart taken off
+         * him. OK where spell, melee and the first field are 10000 raised by 2.0 percent a point with its fraction and
+         * the last field is back at 10000; BUG where the fraction is cut to the shown percent or a change left a
+         * remainder on the field.
          */
         class DeathKnightFrozenHeartFraction : public DeathKnightProofScenario
         {
@@ -122,9 +127,19 @@ namespace Harness
                                        combat.SpellDamageBonusDone(camel, blast, kHigh, SPELL_DIRECT_DAMAGE));
                 reads["melee"] = Raised(combat.MeleeDamageBonusDone(camel, kLow, hand, strike, SPELL_DIRECT_DAMAGE),
                                        combat.MeleeDamageBonusDone(camel, kHigh, hand, strike, SPELL_DIRECT_DAMAGE));
+                reads["field"] = FrostField(*p);
+                for (uint32 change = 0; change < kRatingChanges; ++change)
+                {
+                    p->ApplyRatingMod(CR_MASTERY, kMasteryRating, false);
+                    p->ApplyRatingMod(CR_MASTERY, kMasteryRating, true);
+                }
+                p->Auras().RemoveAurasDueToSpell(kFrozenHeart);
+                reads["after"] = FrostField(*p);
                 m_rec.Note("mastery " + std::to_string(reads["points"]) + " hundredths, Frozen Heart shows " +
                            std::to_string(reads["shown"]) + ", 10000 done reads " + std::to_string(reads["spell"]) +
-                           " and " + std::to_string(reads["melee"]));
+                           " and " + std::to_string(reads["melee"]) + "; his Frost percent field " +
+                           std::to_string(reads["field"]) + ", " + std::to_string(reads["after"]) + " after " +
+                           std::to_string(kRatingChanges) + " rating changes and the aura off");
             }
 
             std::string Own(St const& st) const override
@@ -145,14 +160,25 @@ namespace Harness
                 int64 const melee = Kept(st, 0, "melee");
                 std::string const value = "points=" + std::to_string(points) +
                                           ",shown=" + std::to_string(Kept(st, 0, "shown")) +
-                                          ",spell=" + std::to_string(spell) + ",melee=" + std::to_string(melee);
-                bool const ok = std::llabs(spell - want) <= 1 && std::llabs(melee - want) <= 1;
-                return value + (ok ? "(OK: " : "(BUG: ") + "Frost damage rises by 2.0 percent a point, fraction kept)";
+                                          ",spell=" + std::to_string(spell) + ",melee=" + std::to_string(melee) +
+                                          ",field=" + std::to_string(Kept(st, 0, "field")) + "/" +
+                                          std::to_string(Kept(st, 0, "after"));
+                bool const ok = std::llabs(spell - want) <= 1 && std::llabs(melee - want) <= 1 &&
+                                std::llabs(Kept(st, 0, "field") - want) <= 1 && Kept(st, 0, "after") == 10000;
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "Frost damage rises by 2.0 percent a point, fraction kept, and nothing is left on the field)";
             }
 
         private:
             /// The done step's rise for 100000 more damage, per 10000 of it.
             static int64 Raised(uint32 low, uint32 high) { return (int64(high) - int64(low) + 5) / 10; }
+
+            /// His client's Frost damage percent field, 1.0 with nothing on it, in ten thousandths.
+            static int64 FrostField(Player const& p)
+            {
+                float const percent = p.GetFloatValue(PLAYER_FIELD_MOD_DAMAGE_DONE_PCT + SPELL_SCHOOL_FROST);
+                return int64(std::lround(percent * 10000.0f));
+            }
 
             static constexpr uint32 kFrozenHeart = 77514;
             static constexpr uint32 kMasteryPassive = 86471;    ///< aura 318 MASTERY, 8 points; the stage teaches none
@@ -162,6 +188,7 @@ namespace Harness
             static constexpr int32 kMasteryRating = 174;        ///< 179.28 rating a point at level 85
             static constexpr uint32 kLow = 10000;
             static constexpr uint32 kHigh = 110000;
+            static constexpr uint32 kRatingChanges = 100;
             static constexpr uint32 kActMs = 1500;
         };
     }

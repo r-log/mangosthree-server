@@ -27,8 +27,6 @@
 /// it stands for the aura's whole amount. The coefficients are the 4.3.4 DBC's for the five masteries of this aura:
 /// Essence of the Viper 76658, Fiery Apocalypse 77220, Enhanced Elements 77223, Frozen Heart 77514, Dreadblade 77515.
 
-#include <cmath>
-
 #include "support/TestHarness.h"
 #include "combat/SpellBonus.h"
 #include "spells/auras/SpellAuras.h"
@@ -66,22 +64,17 @@ TEST(ExactDamageAmount_ANegativeValueKeepsItsFraction)
     CHECK(Exact(-3, -2.5f) == -3.0f);
 }
 
-/// An aura is put on and taken off with the same amount and value: UpdateMasteryAuras takes it off before it writes the
-/// new value. So both sides read one number, and the client's percent field loses what it got.
-TEST(ExactDamageAmount_PuttingOnAndTakingOffSeeOneNumber)
+/// The value with its fraction survives the whole amount the aura shows, for every coefficient and point.
+TEST(ExactDamageAmount_EveryCoefficientAndPointKeepsItsValue)
 {
-    bool same = true;
+    bool kept = true;
     for (float coefficient : { 1.0f, 1.35f, 2.0f, 2.5f })
     {
         for (int hundredths = 800; hundredths <= 4000; ++hundredths)
         {
             float const value = Combat::MasteryAmount(coefficient, float(hundredths) / 100.0f);
-            int32 const shown = int32(value);
-            float const on = Exact(shown, value);
-            float const off = Exact(shown, value);
-            same = same && on == value && off == on;
-            same = same && std::fabs((1.0f + on / 100.0f) - off / 100.0f - 1.0f) < 1e-6f;
+            kept = kept && Exact(int32(value), value) == value;
         }
     }
-    CHECK(same);
+    CHECK(kept);
 }

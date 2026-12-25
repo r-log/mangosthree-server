@@ -66,7 +66,7 @@ namespace Harness
 
         protected:
             static constexpr uint32 kBane = 10938;              ///< the Talent.dbc id of Bane (17788 at its first rank): Destruction's first talent
-            static constexpr uint32 kFieryApocalypse = 77220;   ///< Destruction's mastery: +1.35 percent a point to fire damage, 10 at 8 points
+            static constexpr uint32 kFieryApocalypse = 77220;   ///< mastery: 1.35% Fire a point, 10.8 at 8 (shown 10)
             static constexpr uint32 kCataclysm = 84739;         ///< the Destruction passive of 25 percent to fire damage
             static constexpr uint32 kPrecision = 13843;         ///< +6% spell hit, put on him by call so that a hit cannot miss
             static constexpr uint32 kImmolate = 348;

@@ -525,7 +525,7 @@ namespace Harness
 
         protected:
             static constexpr uint32 kBane = 10938;              ///< the Talent.dbc id of Bane (17788 at its first rank): Destruction's first talent
-            static constexpr uint32 kFieryApocalypse = 77220;   ///< Destruction's mastery: +1.35 percent a point to fire damage, 10 at 8 points
+            static constexpr uint32 kFieryApocalypse = 77220;   ///< mastery: 1.35% Fire a point, 10.8 at 8 (shown 10)
             static constexpr uint32 kCataclysm = 84739;         ///< the Destruction passive of 25 percent to fire damage
             static constexpr uint32 kPrecision = 13843;         ///< +6% spell hit, put on him by call so that a hit cannot miss
             static constexpr uint32 kImmolate = 348;
@@ -1070,7 +1070,7 @@ namespace Harness
          * the drain-talent scenarios do.
          *
          * The numbers a leaf of the head reckons are typed here as local constants quoting their source: the percent of
-         * Fire and Brimstone's third rank (47268 effect 0: 15), Fiery Apocalypse's 10 (a whole percent at 8 points) and
+         * Fire and Brimstone's third rank (47268 effect 0: 15), Fiery Apocalypse's 10.8 at 8 points (shown as 10) and
          * Cataclysm's 25 (84739 effect 0), Searing Pain's 100 under Soulburn (its text), Improved Searing Pain's 40 and 25
          * (17929 effect 0 and 17927 effect 1), the buff's +50 and 6000 ms (79440), the glyph's 20 and its 6 s (the text) and
          * Incinerate's sixth (its text, "$/6;s1").
@@ -1083,7 +1083,7 @@ namespace Harness
 
         protected:
             static constexpr uint32 kBane = 10938;              ///< the Talent.dbc id of Bane (17788 at its first rank): Destruction's first talent
-            static constexpr uint32 kFieryApocalypse = 77220;   ///< Destruction's mastery: +1.35 percent a point to fire damage, 10 at 8 points
+            static constexpr uint32 kFieryApocalypse = 77220;   ///< mastery: 1.35% Fire a point, 10.8 at 8 (shown 10)
             static constexpr uint32 kCataclysm = 84739;         ///< the Destruction passive of 25 percent to fire damage
             static constexpr uint32 kPrecision = 13843;         ///< +6% spell hit, put on him by call so that a hit cannot miss
             static constexpr uint32 kImmolate = 348;
@@ -1567,7 +1567,7 @@ namespace Harness
 
         protected:
             static constexpr uint32 kBane = 10938;              ///< the Talent.dbc id of Bane (17788 at its first rank): Destruction's first talent
-            static constexpr uint32 kFieryApocalypse = 77220;   ///< Destruction's mastery: +1.35 percent a point to fire damage, 10 at 8 points
+            static constexpr uint32 kFieryApocalypse = 77220;   ///< mastery: 1.35% Fire a point, 10.8 at 8 (shown 10)
             static constexpr uint32 kCataclysm = 84739;         ///< the Destruction passive of 25 percent to fire damage
             static constexpr uint32 kPrecision = 13843;         ///< +6% spell hit, put on him by call so that a hit cannot miss
             static constexpr uint32 kBaneOfHavoc = 80240;       ///< the bane: a dummy aura on the target, 300,000 ms, single-target (AttributesEx5 0x20)
@@ -1820,7 +1820,7 @@ namespace Harness
 
         protected:
             static constexpr uint32 kBane = 10938;              ///< the Talent.dbc id of Bane (17788 at its first rank): Destruction's first talent
-            static constexpr uint32 kFieryApocalypse = 77220;   ///< Destruction's mastery: +1.35 percent a point to fire damage, 10 at 8 points
+            static constexpr uint32 kFieryApocalypse = 77220;   ///< mastery: 1.35% Fire a point, 10.8 at 8 (shown 10)
             static constexpr uint32 kCataclysm = 84739;         ///< the Destruction passive of 25 percent to fire damage
             static constexpr uint32 kPrecision = 13843;         ///< +6% spell hit, put on a unit by call so that no hit can miss
             static constexpr uint32 kDenounce = 85509;          ///< aura 290 at -100 by the data: a unit that holds it causes no critical effect

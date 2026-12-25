@@ -59,9 +59,9 @@ namespace Harness
          * `fiery`: `fiery=amount=<before>/<after>,mastery=<before>/<after hundredths of a point>,tick=<first>/<second>/<second
          * over first in whole percent>`. OK at `amount=0/10`, a mastery of 0 before and 800 hundredths after, and a second tick
          * 110.8 percent of the first within 2 points of its amount: with 8 points of mastery Fiery Apocalypse adds
-         * 8 x 1.35 = 10.8 percent, shown as the whole 10 and kept whole in the damage, to all Fire damage the warlock
-         * deals (the text), which multiplies the tick of the Fire spell beside Cataclysm's 25. Where the fraction is
-         * cut the second tick is 110 percent of the first and the line reads BUG.
+         * 8 x 1.35 = 10.8 percent, shown as 10 and taken with its fraction in the damage, to all Fire damage the
+         * warlock deals (the text), which multiplies the tick of the Fire spell beside Cataclysm's 25. Where the
+         * fraction is cut the second tick is 110 percent of the first and the line reads BUG.
          */
         class WarlockFieryApocalypseMastery : public WarlockProofScenario
         {
@@ -151,14 +151,14 @@ namespace Harness
                     "Fiery Apocalypse (" + U(kFieryApocalypse) + ") holds 0 with no Mastery passive and shows 10 " +
                     "(8 points x 1.35 = 10.8) once he has " +
                     "learned it (" + U(kMasteryPassive) + "), and Immolate's tick (" + U(kImmolate) +
-                    ") rises by the whole 10.8 percent beside Cataclysm's 25";
+                    ") rises by 10.8 percent beside Cataclysm's 25";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kMasteryPassive = 86478;    ///< the warlock's Mastery: aura 318 MASTERY, 8 points; the stage teaches none
             static constexpr int64 kAmountAtEightPoints = 10;   ///< the aura shows 8 x 1.35 = 10.8 as a whole percent
-            static constexpr int64 kHundredthsAtEightPoints = 1080;     ///< the damage takes all of 10.8 percent
+            static constexpr int64 kHundredthsAtEightPoints = 1080;     ///< the damage takes 10.8 percent, fraction too
             static constexpr uint32 kImmolateMs = 6000;         ///< a cast of about 1.9 s, the first tick at about 5.2 s
             static constexpr uint32 kLearnMs = 1000;
             static constexpr uint32 kEndMs = 500;
