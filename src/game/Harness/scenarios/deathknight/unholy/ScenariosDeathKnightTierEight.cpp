@@ -46,6 +46,10 @@ namespace Harness
             {
 // 45902: 72 fields, fnv e4565b32
 { 45902, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 260 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 125 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 25 }, { "eff2.EffectIndex", 2 } } },
+// 66215: 72 fields, fnv 1a888652
+{ 66215, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 130 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 80 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 125 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 66198: 72 fields, fnv 051c2b31
+{ 66198, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 124 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 150 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 25 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
 // 55050: 72 fields, fnv 700d6d62
 { 55050, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 250 }, { "eff0.EffectChainAmplitude", 1061158912 }, { "eff0.EffectChainTargets", 3 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 175 }, { "eff1.EffectChainAmplitude", 1061158912 }, { "eff1.EffectChainTargets", 3 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 15 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 25 }, { "eff2.EffectIndex", 2 } } },
 // 49020: 72 fields, fnv 50e56a9c
@@ -86,12 +90,12 @@ namespace Harness
         }
 
         /**
-         * S2298 `deathknight-tier-eight-diseases`: a two-hander. Blood Strike, Heart Strike, Obliterate, Scourge Strike
-         * and Blood-Caked Strike (by call), normal hits forced: at a clean Camel, then with his two diseases on it
-         * without and with the set bonus 64736.
+         * S2298 `deathknight-tier-eight-diseases`: two one-handers. Blood Strike, Heart Strike, Obliterate, Scourge
+         * Strike, then by call Blood-Caked Strike and the off hands of Blood Strike and Obliterate, normal hits forced:
+         * at a clean Camel, then with his two diseases on it without and with the set bonus 64736.
          *
          * `bonus`: what the diseases add with the set in percent of what they add without it, in that order; for
-         * Scourge Strike the Shadow part (70890). OK at `bonus=120/120/120/120/100`; at the base (BUG) every one is 100.
+         * Scourge Strike the Shadow part (70890). OK at `bonus=120/120/120/120/100/120/120`; at the base (BUG) all 100.
          */
         class DeathKnightTierEightDiseases : public DeathKnightProofScenario
         {
@@ -120,10 +124,11 @@ namespace Harness
                     return;
                 }
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                reads["armed"] = GiveTwoHander(*p) != NULL ? 1 : 0;
+                reads["armed"] = GiveDualWield(*p) ? 1 : 0;
                 HoldWeaponDamage(*p, BASE_ATTACK);
+                HoldWeaponDamage(*p, OFF_ATTACK);
                 uint32 const strikes[kStrikes] = { kBloodStrike, kHeartStrike, kObliterate, kScourgeStrike,
-                                                   kBloodCakedStrike };
+                                                   kBloodCakedStrike, kBloodStrikeOffHand, kObliterateOffHand };
                 int64 clean[kStrikes] = {};
                 camel->Auras().RemoveAurasDueToSpell(55078);
                 camel->Auras().RemoveAurasDueToSpell(55095);
@@ -170,7 +175,7 @@ namespace Harness
                     }
                 }
                 std::string const value = "bonus=" + Slashed(bonus);
-                return value + (value == "bonus=120/120/120/120/100" ? "(OK: " : "(BUG: ") +
+                return value + (value == "bonus=120/120/120/120/100/120/120" ? "(OK: " : "(BUG: ") +
                        "the set raises each disease's share by a fifth, not Blood-Caked Strike's)";
             }
 
@@ -182,7 +187,9 @@ namespace Harness
             static constexpr uint32 kScourgeStrikeShadow = 70890;
             static constexpr uint32 kBloodCakedStrike = 50463;
             static constexpr uint32 kSetBonus = 64736;
-            static constexpr uint32 kStrikes = 5;
+            static constexpr uint32 kBloodStrikeOffHand = 66215;
+            static constexpr uint32 kObliterateOffHand = 66198;
+            static constexpr uint32 kStrikes = 7;
             static constexpr uint32 kCamelHealth = 50000000;
             static constexpr uint32 kActMs = 1500;
 
@@ -202,7 +209,9 @@ namespace Harness
                     Force(p, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
                 }
                 size_t const from = m_rec.Packets().size();
-                p.CastSpell(&camel, spell, spell == kBloodCakedStrike);
+                bool const byCall = spell == kBloodCakedStrike || spell == kBloodStrikeOffHand ||
+                                    spell == kObliterateOffHand;
+                p.CastSpell(&camel, spell, byCall);
                 DropForced();
                 uint32 const line = spell == kScourgeStrike ? kScourgeStrikeShadow : spell;
                 std::vector<HitLine> const hits = HitLinesSince(m_rec, from, { line });

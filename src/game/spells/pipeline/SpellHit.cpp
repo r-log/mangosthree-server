@@ -316,7 +316,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             OwnBlowArmorHold ownBlow(!heldBefore && real_caster && UnitHoldsHolder(hitUnit, m_spellInfo->ID, m_spellAuraHolder)
                                          ? m_spellAuraHolder : NULL);
             caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType, &m_scriptWord);
-            // a chain's jump cuts the whole hit, spell power share included
+            // a chain's jump or a script's share cuts the whole hit, spell power share included
             if (m_hitMultiplier != 1.0f)
             {
                 damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
