@@ -31,7 +31,9 @@
 #include "entities/unit/UnitAuras.h"
 #include "spells/RuneService.h"
 #include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
@@ -59,6 +61,40 @@ namespace
     {
         ctx.CastTriggeredByAura(ctx.target, DeathKnight::TIER_12_2P_POWER);
         return SpellHandlerOutcome<void>::Return();
+    }
+
+    /// 98970 taken off: Smoldering Rune goes with the set (the retail hotfix of 2011-08-04), at its holder's next
+    /// update. Swapping one set piece for another, or a stat reset, takes 98970 off and puts it back before that
+    /// update, so the time left is kept for the apply row below.
+    SpellHandlerOutcome<void> SmolderingRuneSetRemoved(AuraRemoveContext& ctx)
+    {
+        if (SpellAuraHolder* rune = ctx.target.Auras().GetSpellAuraHolder(DeathKnight::TIER_12_2P_TICK))
+        {
+            AuraHandle handle(*rune);
+            if (handle.Duration() > 0)
+            {
+                handle.ScriptWord(EFFECT_INDEX_0) = handle.Duration();
+                handle.Expire();
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 98970 put on: a Smoldering Rune that its removal has just ended gets its time back.
+    SpellHandlerOutcome<void> SmolderingRuneSetApplied(AuraApplyContext& ctx)
+    {
+        SpellAuraHolder* rune = ctx.real ? ctx.target.Auras().GetSpellAuraHolder(DeathKnight::TIER_12_2P_TICK) : NULL;
+        if (rune)
+        {
+            AuraHandle handle(*rune);
+            int32& left = handle.ScriptWord(EFFECT_INDEX_0);
+            if (left > 0 && handle.Duration() == 0)
+            {
+                handle.Prolong(left);
+            }
+            left = 0;
+        }
+        return SpellHandlerOutcome<void>::Continue();
     }
 
     /// 49020, 66198, 55090 with 98996: the damage the hit dealt already holds the death knight's bonuses, so the Fire
@@ -144,6 +180,8 @@ uint32 DeathKnight::RegisterItemSpells(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<CheckProcHook>(registry, TIER_10_MELEE_4P, &AllRunesSpentCheckProc) ? 1 : 0;
     rows += RegisterScript<PeriodicTickHook>(registry, TIER_12_2P_TICK, &SmolderingRuneTick) ? 1 : 0;
+    rows += RegisterScript<AuraRemoveHook>(registry, TIER_12_2P, &SmolderingRuneSetRemoved) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, TIER_12_2P, &SmolderingRuneSetApplied) ? 1 : 0;
     for (uint32 spell : { OBLITERATE, SCOURGE_STRIKE, OBLITERATE_OFF_HAND })
     {
         rows += RegisterScript<AfterHitHook>(registry, spell, &FlamingTormentAfterHit) ? 1 : 0;

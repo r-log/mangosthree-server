@@ -32,6 +32,8 @@
 #include "spells/classes/deathknight/ItemSpells.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
@@ -42,7 +44,7 @@
 TEST(DeathKnightSetBonuses_TheRowsAreInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterItemSpells(registry), uint32(8));
+    CHECK_EQ(DeathKnight::RegisterItemSpells(registry), uint32(10));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(3));
@@ -50,6 +52,13 @@ TEST(DeathKnightSetBonuses_TheRowsAreInTheGameAndTheGolden)
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<PeriodicTickHook>(98971) == registry.Find<PeriodicTickHook>(98971));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PeriodicTickHook::Key), uint32(98971))));
+    // 98970's two rows end Smoldering Rune with the set and give it back to a set put on again at once
+    CHECK(registry.Find<AuraApplyHook>(98970) != NULL);
+    CHECK(game.Find<AuraApplyHook>(98970) == registry.Find<AuraApplyHook>(98970));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(98970))));
+    CHECK(registry.Find<AuraRemoveHook>(98970) != NULL);
+    CHECK(game.Find<AuraRemoveHook>(98970) == registry.Find<AuraRemoveHook>(98970));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(98970))));
     for (uint32 spell : { 49020u, 55090u, 66198u })
     {
         CHECK(registry.Find<AfterHitHook>(spell) != NULL);

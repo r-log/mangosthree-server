@@ -418,6 +418,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(Spells::DamageTakesNoDoneBonus(17962));
     CHECK(Spells::DamageTakesNoDoneBonus(85421));
     CHECK(Spells::DamageTakesNoDoneBonus(85455));
+    CHECK(Spells::DamageTakesNoDoneBonus(99000));
 
     // The plague whose tick it is cast for, the talent's ranks, other shadow damage, the heals the heal table names,
     // Immolate whose tick Conflagrate's hit is a share of, Shadowflame's cone, Bane of Havoc's bane and tracker (the copy
@@ -433,7 +434,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(!Spells::DamageTakesNoDoneBonus(63544));
     CHECK(!Spells::DamageTakesNoDoneBonus(56160));
 
-    // The table holds exactly its five rows.
+    // The table holds exactly its six rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -442,7 +443,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(5));
+    CHECK_EQ(rows, uint32(6));
 }
 
 TEST(SpellTables_RagingBlowsTwoHitsAndHandOfLightRollNoAvoidanceOfTheirOwn)

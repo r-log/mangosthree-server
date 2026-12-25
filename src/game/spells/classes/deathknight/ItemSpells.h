@@ -39,6 +39,7 @@ struct OnProcContext;
  * effect's class mask is not asked; the client's chance stays.
  *
  * Tier 12, two pieces: Horn of Winter starts 98971 (the world row of 98970), whose tick casts 99055, the runic power.
+ * 98971 ends when 98970 comes off.
  * Tier 12, four pieces (98996): a share of each landed hand of Obliterate and of Scourge Strike's weapon hit again as
  * Fire (99000). Scourge Strike's separate Shadow hit gives no Fire (assumed).
  * Tier 13, two pieces (105609): Rime may give two charges of Freezing Fog. Four pieces (105646): Runic Empowerment and
@@ -47,7 +48,7 @@ struct OnProcContext;
 
 namespace DeathKnight
 {
-    /// Registers the rows of this file's set bonuses; answers 8, the rows registered.
+    /// Registers the rows of this file's set bonuses; answers 10, the rows registered.
     uint32 RegisterItemSpells(SpellHandlerRegistry& registry);
 
     /// The Fire damage of tier 12's four pieces for a hit of `damage`: `percent` of it, the fraction dropped.
@@ -65,6 +66,7 @@ namespace DeathKnight
     void GrantRunicMastery(OnProcContext& ctx, bool quickened, bool readied);
 
     uint32 const TIER_10_MELEE_4P = 70656;
+    uint32 const TIER_12_2P = 98970;
     uint32 const TIER_12_2P_TICK = 98971;           ///< Smoldering Rune, the periodic dummy
     uint32 const TIER_12_2P_POWER = 99055;          ///< Smoldering Rune, the runic power of one tick
     uint32 const TIER_12_DPS_4P = 98996;

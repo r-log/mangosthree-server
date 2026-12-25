@@ -176,9 +176,9 @@ namespace Harness
         // --- 2308 --------------------------------------------------------------------------------------------------
 
         /**
-         * S2308 `deathknight-tier-thirteen-four`: a two-hander, Runic Empowerment 81229, the set bonus 105646 put on him
-         * by a triggered cast. Three Frost Strikes that hit, Runic Empowerment and the set's roll forced to land; the
-         * word says whether Runic Mastery 105647 is held after each:
+         * S2308 `deathknight-tier-thirteen-four`: a two-hander, Runic Empowerment 81229, the set bonus 105646 put on
+         * him by a triggered cast. Three Frost Strikes that hit, Runic Empowerment and the set's roll forced to land;
+         * the word says whether Runic Mastery 105647 is held after each:
          *  - `empower`: both frost runes spent, so a rune is readied;
          *  - `none`: one frost rune spent, so no rune waits;
          *  - `corrupt`: with Runic Corruption 51462.
@@ -251,8 +251,8 @@ namespace Harness
             static constexpr size_t kSteps = 1;
             static constexpr uint32 kEveryMs = 1500;
 
-            /// Slot 4 spent, and slot 5 too when `both`, then one Frost Strike that hits; whether he holds Runic Mastery
-            /// after it. The set's rolls it asked go to m_asked.
+            /// Slot 4 spent, and slot 5 too when `both`, then one Frost Strike that hits; whether he holds Runic
+            /// Mastery after it. The set's rolls it asked go to m_asked.
             std::string Strike(Player& p, Creature& camel, bool both)
             {
                 p.Auras().RemoveAurasDueToSpell(kRunicMastery);

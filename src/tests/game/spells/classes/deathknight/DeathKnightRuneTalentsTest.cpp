@@ -124,8 +124,8 @@ TEST(DeathKnightRuneTalents_EachFileRegistersItsRows)
     CHECK_EQ(DeathKnight::RegisterReaping(registry), uint32(2));
     CHECK_EQ(DeathKnight::RegisterBloodRites(registry), uint32(2));
     CHECK_EQ(DeathKnight::RegisterDeathEater(registry), uint32(2));
-    CHECK_EQ(DeathKnight::RegisterItemSpells(registry), uint32(8));
-    CHECK_EQ(registry.Count(), std::size_t(16));
+    CHECK_EQ(DeathKnight::RegisterItemSpells(registry), uint32(10));
+    CHECK_EQ(registry.Count(), std::size_t(18));
     CHECK(registry.Find<CheckProcHook>(81229) != NULL);
     CHECK(registry.Find<OnProcHook>(81229) != NULL);
     CHECK(registry.Find<CheckProcHook>(56835) != NULL);

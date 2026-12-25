@@ -52,7 +52,9 @@ namespace Harness
         /**
          * S2305 `deathknight-tier-twelve-two`: the set bonus 98970 put on him by a triggered cast, then Horn of Winter
          * 57330. `aura` is the whole time in seconds of Smoldering Rune 98971 (0: not held); `ticks` the runic power of
-         * two of its ticks, made by call from an empty bar, in tenths.
+         * two of its ticks, made by call from an empty bar, in tenths. `swap` is the time in seconds Smoldering Rune
+         * has left after 98970 is taken off and put back at once, as a swap of set pieces does; `kept` whether he holds
+         * it at the read, after 98970 was taken off for good.
          */
         class DeathKnightTierTwelveTwo : public DeathKnightProofScenario
         {
@@ -63,7 +65,7 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override { return { kHornOfWinter }; }
 
-            std::vector<Step> Steps() const override { return { Wait(kEveryMs) }; }
+            std::vector<Step> Steps() const override { return { WaitRead(kEveryMs, kReadMs) }; }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -81,8 +83,13 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p || !camel)
+                if (k >= kSteps || !Mark(st, k, atRead) || !p || !camel)
                 {
+                    return;
+                }
+                if (atRead)
+                {
+                    m_kept = Word(p->Auras().HasAura(kSmolderingRune));
                     return;
                 }
 
@@ -96,6 +103,12 @@ namespace Harness
                 SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kSmolderingRune);
                 m_seconds = holder ? holder->GetAuraMaxDuration() / 1000 : 0;
                 m_ticks = { Tick(*p), Tick(*p) };
+
+                p->Auras().RemoveAurasDueToSpell(kTwoPieces);
+                p->CastSpell(p, kTwoPieces, true);
+                SpellAuraHolder* swapped = p->Auras().GetSpellAuraHolder(kSmolderingRune);
+                m_swap = swapped ? swapped->GetAuraDuration() / 1000 : 0;
+                p->Auras().RemoveAurasDueToSpell(kTwoPieces);
             }
 
             std::string Own(St const& st) const override
@@ -109,14 +122,17 @@ namespace Harness
                 {
                     return "INVALID(the set bonus did not hold or Horn of Winter was refused)";
                 }
-                std::string const value = "aura=" + std::to_string(m_seconds) + ",ticks=" + Slashed(m_ticks);
-                return value + (value == "aura=120,ticks=30/30" ? "(OK: " : "(BUG: ") +
-                       "Horn of Winter starts Smoldering Rune, whose ticks give 3 runic power)";
+                std::string const value = "aura=" + std::to_string(m_seconds) + ",ticks=" + Slashed(m_ticks) +
+                                          ",swap=" + std::to_string(m_swap) + ",kept=" + m_kept;
+                return value + (value == "aura=120,ticks=30/30,swap=120,kept=no" ? "(OK: " : "(BUG: ") +
+                       "Horn of Winter starts Smoldering Rune, whose ticks give 3 runic power and which goes with the "
+                       "set)";
             }
 
         private:
             static constexpr size_t kSteps = 1;
             static constexpr uint32 kEveryMs = 1500;
+            static constexpr uint32 kReadMs = 500;      ///< past his next update
             static constexpr uint32 kPeriodMs = 5000;
 
             /// His bar emptied, then one tick of Smoldering Rune by call; the runic power it left, 0 without the aura.
@@ -133,7 +149,9 @@ namespace Harness
             }
 
             std::vector<int64> m_ticks;
+            std::string m_kept;
             int32 m_seconds = 0;
+            int32 m_swap = 0;
             bool m_holds = false;
             bool m_cast = false;
         };
@@ -251,7 +269,7 @@ namespace Harness
                     }
                     int64 const off = line.amount - hit.amount * kPercent / 100;
                     int64 const share = off >= -1 && off <= 1 ? kPercent * 100 : line.amount * 10000 / hit.amount;
-                    (hit.spell == kObliterate ? shares.main : shares.off) = share;
+                    (hit.spell == kObliterate ? shares.main : shares.off) += share;
                 }
                 return shares;
             }
