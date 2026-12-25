@@ -105,8 +105,9 @@ void Aura::HandleAddModifier(bool apply, bool Real)
         m_modifierValue = float(m_modifier.m_amount);
     }
 
-    // a passive that asks for a weapon is listed only while the main hand fits it, and unlisted only when it is listed
-    if (apply ? WeaponFitsAura(*targetPlayer, *GetSpellProto(), BASE_ATTACK) : targetPlayer->GetSpellMods()->Holds(this))
+    // listed once, a passive that asks for a weapon only while the main hand fits it; unlisted only when it is listed
+    bool const listed = targetPlayer->GetSpellMods()->Holds(this);
+    if (apply ? !listed && WeaponFitsAura(*targetPlayer, *GetSpellProto(), BASE_ATTACK) : listed)
     {
         targetPlayer->AddSpellMod(this, apply);
     }

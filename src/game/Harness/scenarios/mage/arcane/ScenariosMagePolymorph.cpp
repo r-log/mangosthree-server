@@ -735,12 +735,17 @@ namespace Harness
             else if (k == kSwingStep)
             {
                 uint32 taken = 0;
+                // Precision's melee hit counts only with a weapon of its classes, and his staff is none: the swings are
+                // made with its 6 percent all the same, so that they roll and draw as with a fitting weapon
+                const float hitAsStaged = p->Combat().m_modMeleeHitChance;
+                p->Combat().m_modMeleeHitChance = kPrecisionMeleeHit + p->GetRatingBonusValue(CR_HIT_MELEE);
                 for (uint32 i = 0; i < kSwings; ++i)
                 {
                     const int64 before = ShieldLeft(target);
                     p->Combat().AttackerStateUpdate(target);
                     taken += ShieldLeft(target) < before ? 1 : 0;
                 }
+                p->Combat().m_modMeleeHitChance = hitAsStaged;
                 seen.reads["swingsTaken"] = taken;
                 seen.reads["healthAfterSwings"] = target->GetHealth();
                 m_rec.Note("his " + U(kSwings) + " swings at the Camel: the shield took " + U(taken) + ", " +
@@ -857,6 +862,7 @@ namespace Harness
         static constexpr int32 kShieldAmount = 100000;
         static constexpr int32 kAuraMs = 60000;
         static constexpr uint32 kSwings = 6;
+        static constexpr float kPrecisionMeleeHit = 6.0f;    ///< 13843 effect 0
         static constexpr uint32 kHexHits = 40;
         static constexpr int32 kAgeMs = 600;
         static constexpr uint32 kBombEveryMs = 2000;
