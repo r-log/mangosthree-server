@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/deathknight/frost/RunicEmpowerment.h"
+#include "spells/classes/deathknight/ItemSpells.h"
 #include "spells/classes/deathknight/unholy/RunicCorruption.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
@@ -47,13 +48,12 @@ namespace
     }
 
     /// 81229: Runic Corruption's haste for a death knight with that talent, else one rune that waits behind its pair
-    /// becomes ready; none waiting, nothing happens.
+    /// becomes ready; none waiting, nothing happens. Then tier 13's Runic Mastery, when the death knight has the set.
     ProcOutcome RunicEmpowermentProc(OnProcContext& ctx)
     {
-        if (!DeathKnight::QuickenRunes(ctx))
-        {
-            Runes::ReadyQueuedRune(ctx.caster);
-        }
+        bool const quickened = DeathKnight::QuickenRunes(ctx);
+        bool const readied = !quickened && Runes::ReadyQueuedRune(ctx.caster);
+        DeathKnight::GrantRunicMastery(ctx, quickened, readied);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }

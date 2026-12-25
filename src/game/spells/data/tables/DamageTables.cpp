@@ -94,6 +94,7 @@ namespace
         63675,  // Improved Devouring Plague's hit
         85421,  // Burning Embers' tick (a share of a hit that already holds the warlock's bonus)
         85455,  // Bane of Havoc's copy (a share of a hit that already holds the warlock's bonus)
+        99000,  // Flaming Torment (a share of a strike that already holds the death knight's bonus)
     };
 
     static_assert(SortedBySpellId(DAMAGE_WITHOUT_DONE_BONUS), "no-done-bonus damage ids are sorted, each once");

@@ -24,13 +24,77 @@
  */
 
 #include "spells/classes/deathknight/ItemSpells.h"
+#include "combat/ForcedProcRoll.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "spells/RuneService.h"
+#include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
+#include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
 {
+    typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
+
+    uint32 const OBLITERATE = 49020;
+    uint32 const OBLITERATE_OFF_HAND = 66198;
+    uint32 const SCOURGE_STRIKE = 55090;
+    uint32 const RIME_RANKS[] = { 49188, 56822, 59057 };
+    uint32 const FREEZING_FOG = 59052;
+
+    /// The plain (not aura) value of effect `eff` of the set aura `spellId`, from the client data.
+    int32 SetValue(uint32 spellId, SpellEffectIndex eff)
+    {
+        SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+        return spell ? spell->CalculateSimpleValue(eff) : 0;
+    }
+
+    /// 98971: the client's periodic dummy does nothing by itself; each tick casts 99055 on its holder.
+    SpellHandlerOutcome<void> SmolderingRuneTick(PeriodicTickContext& ctx)
+    {
+        ctx.CastTriggeredByAura(ctx.target, DeathKnight::TIER_12_2P_POWER);
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    /// 49020, 66198, 55090 with 98996: the damage the hit dealt already holds the death knight's bonuses, so the Fire
+    /// is a plain share of it (Spells::DamageTakesNoDoneBonus lists 99000, which the client keeps from critical
+    /// strikes).
+    SpellHandlerOutcome<void> FlamingTormentAfterHit(AfterHitContext& ctx)
+    {
+        int32 const percent = DeathKnight::HeldRankAmount(ctx.caster, { DeathKnight::TIER_12_DPS_4P }, EFFECT_INDEX_0);
+        int32 points[MAX_EFFECT_INDEX] = { DeathKnight::FlamingTormentPoints(ctx.amount, percent), 0, 0 };
+        if (points[0] > 0 && ctx.target.IsAlive())
+        {
+            ctx.CastTriggeredByAura(ctx.target, DeathKnight::FLAMING_TORMENT, DeathKnight::TIER_12_DPS_4P,
+                                    EFFECT_INDEX_0, points);
+        }
+        return SpellHandlerOutcome<void>::Return();
+    }
+
+    /// Rime with 105609: Freezing Fog holds two charges when the set's roll lands, else one, also over charges an
+    /// earlier proc left (assumed). Without the set aura the engine casts it as it does.
+    ProcOutcome RimeProc(OnProcContext& ctx)
+    {
+        if (!ctx.caster.Auras().HasAura(DeathKnight::TIER_13_DPS_2P))
+        {
+            return ProcOutcome::Continue();
+        }
+
+        ctx.CastTriggered(ctx.caster, FREEZING_FOG);
+        if (SpellAuraHolder* fog = ctx.caster.Auras().GetSpellAuraHolder(FREEZING_FOG))
+        {
+            bool const lands = Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), DeathKnight::TIER_13_DPS_2P,
+                                                       float(SetValue(DeathKnight::TIER_13_DPS_2P, EFFECT_INDEX_1)));
+            AuraHandle(*fog).SetCharges(DeathKnight::FreezingFogCharges(lands));
+        }
+        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+    }
+
     /// 70656 follows its text, "whenever all your runes are on cooldown": any ability the client's proc flags let
     /// through gives Advantage while no rune is ready. The answer is final, so the effect's class mask, which lacks
     /// Obliterate and others, is not asked. Which abilities trigger it in retail is an inference from that text.
@@ -40,7 +104,53 @@ namespace
     }
 }
 
+int32 DeathKnight::FlamingTormentPoints(uint32 damage, int32 percent)
+{
+    return percent > 0 ? int32(uint64(damage) * uint32(percent) / 100) : 0;
+}
+
+uint32 DeathKnight::FreezingFogCharges(bool lands)
+{
+    return lands ? 2 : 1;
+}
+
+int32 DeathKnight::RunicMasteryChance(bool quickened, bool readied, int32 readyChance, int32 corruptionChance)
+{
+    if (quickened)
+    {
+        return corruptionChance;
+    }
+    return readied ? readyChance : 0;
+}
+
+void DeathKnight::GrantRunicMastery(OnProcContext& ctx, bool quickened, bool readied)
+{
+    if (!ctx.caster.Auras().HasAura(TIER_13_DPS_4P))
+    {
+        return;
+    }
+
+    // 25% with a readied rune is assumed
+    int32 const chance = RunicMasteryChance(quickened, readied,
+                                            HeldRankAmount(ctx.caster, { TIER_13_DPS_4P }, EFFECT_INDEX_0),
+                                            SetValue(TIER_13_DPS_4P, EFFECT_INDEX_1));
+    if (chance > 0 && Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), TIER_13_DPS_4P, float(chance)))
+    {
+        ctx.CastTriggered(ctx.caster, RUNIC_MASTERY);
+    }
+}
+
 uint32 DeathKnight::RegisterItemSpells(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<CheckProcHook>(registry, TIER_10_MELEE_4P, &AllRunesSpentCheckProc) ? 1 : 0;
+    uint32 rows = RegisterScript<CheckProcHook>(registry, TIER_10_MELEE_4P, &AllRunesSpentCheckProc) ? 1 : 0;
+    rows += RegisterScript<PeriodicTickHook>(registry, TIER_12_2P_TICK, &SmolderingRuneTick) ? 1 : 0;
+    for (uint32 spell : { OBLITERATE, SCOURGE_STRIKE, OBLITERATE_OFF_HAND })
+    {
+        rows += RegisterScript<AfterHitHook>(registry, spell, &FlamingTormentAfterHit) ? 1 : 0;
+    }
+    for (uint32 rank : RIME_RANKS)
+    {
+        rows += RegisterScript<OnProcHook>(registry, rank, &RimeProc) ? 1 : 0;
+    }
+    return rows;
 }

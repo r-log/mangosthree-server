@@ -28,6 +28,8 @@
 
 #include "spells/classes/deathknight/DeathKnight.h"
 
+struct OnProcContext;
+
 /**
  * @file ItemSpells.h
  * @brief The death knight's item set bonuses with a script.
@@ -35,14 +37,41 @@
  * 70656, the melee four piece bonus of tier 10: "Whenever all your runes are on cooldown, you gain 3% increased damage"
  * (70657). The script follows that text: any ability the client's proc flags let through, with no rune ready. The
  * effect's class mask is not asked; the client's chance stays.
+ *
+ * Tier 12, two pieces: Horn of Winter starts 98971 (the world row of 98970), whose tick casts 99055, the runic power.
+ * Tier 12, four pieces (98996): a share of each landed hand of Obliterate and of Scourge Strike's weapon hit again as
+ * Fire (99000). Scourge Strike's separate Shadow hit gives no Fire (assumed).
+ * Tier 13, two pieces (105609): Rime may give two charges of Freezing Fog. Four pieces (105646): Runic Empowerment and
+ * Runic Corruption may give Runic Mastery. Sudden Doom's half of both is not scripted.
  */
 
 namespace DeathKnight
 {
-    /// Registers the check-proc row; answers 1, the rows registered.
+    /// Registers the rows of this file's set bonuses; answers 8, the rows registered.
     uint32 RegisterItemSpells(SpellHandlerRegistry& registry);
 
+    /// The Fire damage of tier 12's four pieces for a hit of `damage`: `percent` of it, the fraction dropped.
+    int32 FlamingTormentPoints(uint32 damage, int32 percent);
+
+    /// The charges a new Freezing Fog holds with tier 13's two pieces: two when the roll `lands`, else one.
+    uint32 FreezingFogCharges(bool lands);
+
+    /// The chance of Runic Mastery for one Runic Empowerment proc: `corruptionChance` when Runic Corruption answered it
+    /// (`quickened`), `readyChance` when it `readied` a rune, else 0, and then nothing is rolled.
+    int32 RunicMasteryChance(bool quickened, bool readied, int32 readyChance, int32 corruptionChance);
+
+    /// Tier 13's four pieces, at the end of a Runic Empowerment proc: rolls the chance above and casts Runic Mastery on
+    /// the death knight. Nothing without the set aura.
+    void GrantRunicMastery(OnProcContext& ctx, bool quickened, bool readied);
+
     uint32 const TIER_10_MELEE_4P = 70656;
+    uint32 const TIER_12_2P_TICK = 98971;           ///< Smoldering Rune, the periodic dummy
+    uint32 const TIER_12_2P_POWER = 99055;          ///< Smoldering Rune, the runic power of one tick
+    uint32 const TIER_12_DPS_4P = 98996;
+    uint32 const FLAMING_TORMENT = 99000;
+    uint32 const TIER_13_DPS_2P = 105609;
+    uint32 const TIER_13_DPS_4P = 105646;
+    uint32 const RUNIC_MASTERY = 105647;
 }
 
 #endif
