@@ -68,7 +68,7 @@ Header: `spells/hooks/PeriodicTickHook.h`.
 
 Header: `spells/hooks/CheckProcHook.h`.
 
-`UnitAuras::ProcDamageAndSpellFor`, after the proc event accepted a holder. Return(false) drops the holder from this proc. Return(true) keeps it, and for a holder with no spell_proc_event row its effects then skip Aura::CanProcFrom (their class mask and the hit's kind, which refuses a hit that dealt nothing), as the core's mastery procs do; a cast end still procs none of them. Continue() keeps it and leaves those checks to run. A body changes nothing: the owner's holders are being walked, so it must not cast, nor add or remove an aura. Its units are const.
+`UnitAuras::ProcDamageAndSpellFor`, after the proc event accepted a holder. Return(false) drops the holder from this proc. Return(true) keeps it, and for a holder with no spell_proc_event row its effects then skip Aura::CanProcFrom (their class mask and the hit's kind, which refuses a hit that dealt nothing), as the core's mastery procs do; a cast end still procs none of them. Continue() keeps it and leaves those checks to run. A body changes nothing but its own holder's script words (a gate in time between two procs): the owner's holders are being walked, so it must not cast, nor add or remove an aura. Its units are const.
 
 ### OnProc
 
