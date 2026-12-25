@@ -128,8 +128,8 @@ namespace Spells
     /// Whether a melee-class hit of `spellId` rolls no miss, dodge or parry (UnitCombat::MeleeSpellHitResult answers a
     /// hit before any forced outcome is asked; block and crit roll as for any hit): the blow that casts it rolled them
     /// once for all of its hits. Raging Blow's two weapon hits, 96103 and 85384, whose blow 85288 is the cast that
-    /// rolls, and Hand of Light's hit (96172), which follows a hit of its parent that landed and is never dodged or
-    /// parried.
+    /// rolls, Hand of Light's hit (96172), which follows a hit of its parent that landed and is never dodged or
+    /// parried, and Burning Blood (98957), which follows a landed attack.
     bool RollsNoAvoidance(uint32 spellId);
 
     /// Whether an aura of critical block chance (SPELL_AURA_MOD_BLOCK_CRIT_CHANCE) of `spellId` adds the excess of

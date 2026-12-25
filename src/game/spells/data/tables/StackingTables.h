@@ -152,7 +152,7 @@ namespace Spells
     /// Whether `spellId` is an aura that stands beside every other aura of its icon
     /// (SpellMgr::IsNoStackSpellDueToSpell):
     /// Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing Rain (73920), Vengeance
-    /// (76691) and Vampiric Brood (105588).
+    /// (76691), Burning Blood (98957) and Vampiric Brood (105588).
     bool StandsBesideIconMates(uint32 spellId);
 
     /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells

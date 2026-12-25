@@ -44,6 +44,33 @@ namespace
     uint32 const BLOOD_CAKED_STRIKE_OFF_HAND = 61895;
     uint32 const SCOURGE_STRIKE_SHADOW = 70890;
     uint32 const TIER_EIGHT_FOUR_PIECES = 64736;
+    uint32 const BURNING_BLOOD = 98957;
+    /// The diseases Burning Blood stands for (its text).
+    uint32 const BURNING_BLOOD_DISEASES = 2;
+
+    /// The diseases of `knight`'s own that `target` holds, each spell counted once.
+    uint32 HeldDiseases(Unit const& knight, Unit const& target)
+    {
+        UnitAuras::SpellAuraHolderMap const& holders = target.Auras().GetSpellAuraHolderMap();
+        uint32 count = 0;
+        uint32 last = 0;
+        // the holder map is keyed by spell id (a multimap, ascending): each key is read once with its spell's data
+        for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+        {
+            if (i->first == last)
+            {
+                continue;
+            }
+            last = i->first;
+            SpellEntry const* spell = sSpellStore.LookupEntry(i->first);
+            if (spell && spell->GetDispel() == DISPEL_DISEASE &&
+                target.Auras().GetSpellAuraHolder(i->first, knight.GetObjectGuid()))
+            {
+                ++count;
+            }
+        }
+        return count;
+    }
 
     /// The percent the tier 8 four pieces bonus raises each disease's share by; 0 without it.
     int32 TierEightRaise(Unit const& knight)
@@ -91,25 +118,17 @@ namespace
 
 uint32 DeathKnight::OwnDiseases(Unit const& knight, Unit const& target)
 {
-    UnitAuras::SpellAuraHolderMap const& holders = target.Auras().GetSpellAuraHolderMap();
-    uint32 count = 0;
-    uint32 last = 0;
-    // the holder map is keyed by spell id (a multimap, ascending): each key is read once with its spell's data
-    for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
+    uint32 const held = HeldDiseases(knight, target);
+    if (held < BURNING_BLOOD_DISEASES && target.Auras().GetSpellAuraHolder(BURNING_BLOOD, knight.GetObjectGuid()))
     {
-        if (i->first == last)
-        {
-            continue;
-        }
-        last = i->first;
-        SpellEntry const* spell = sSpellStore.LookupEntry(i->first);
-        if (spell && spell->GetDispel() == DISPEL_DISEASE &&
-            target.Auras().GetSpellAuraHolder(i->first, knight.GetObjectGuid()))
-        {
-            ++count;
-        }
+        return BURNING_BLOOD_DISEASES;
     }
-    return count;
+    return held;
+}
+
+bool DeathKnight::HasOwnDisease(Unit const& knight, Unit const& target)
+{
+    return HeldDiseases(knight, target) != 0;
 }
 
 float DeathKnight::DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor, int32 raise)

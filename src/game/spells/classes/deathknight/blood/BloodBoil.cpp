@@ -63,7 +63,7 @@ namespace
 
     SpellHandlerOutcome<void> BloodBoilValue(EffectValueContext& ctx)
     {
-        if (ctx.effIndex == EFFECT_INDEX_0 && ctx.target && DeathKnight::OwnDiseases(ctx.caster, *ctx.target))
+        if (ctx.effIndex == EFFECT_INDEX_0 && ctx.target && DeathKnight::HasOwnDisease(ctx.caster, *ctx.target))
         {
             ctx.value += DeathKnight::BloodBoilDiseaseBonus(ScaledValue(ctx.spell, ctx.caster.getLevel()),
                                                             ctx.caster.GetTotalAttackPowerValue(BASE_ATTACK));

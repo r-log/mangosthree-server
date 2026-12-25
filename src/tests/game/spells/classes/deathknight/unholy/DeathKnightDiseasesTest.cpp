@@ -97,4 +97,5 @@ TEST(DeathKnightDiseases_ATargetWithNoAuraHoldsNone)
     BareCreature knight;
     BareCreature target;
     CHECK_EQ(DeathKnight::OwnDiseases(knight, target), uint32(0));
+    CHECK(!DeathKnight::HasOwnDisease(knight, target));
 }

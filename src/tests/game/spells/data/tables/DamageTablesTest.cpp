@@ -446,13 +446,15 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK_EQ(rows, uint32(6));
 }
 
-TEST(SpellTables_RagingBlowsTwoHitsAndHandOfLightRollNoAvoidanceOfTheirOwn)
+TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
 {
     // The main-hand hit (96103) and the off-hand hit (85384): the blow (85288) rolled miss, dodge and parry for both.
     CHECK(Spells::RollsNoAvoidance(96103));
     CHECK(Spells::RollsNoAvoidance(85384));
     // Hand of Light's hit (96172): never dodged or parried, whatever its parent's hit rolled.
     CHECK(Spells::RollsNoAvoidance(96172));
+    // Burning Blood (98957): cast by a melee attack that landed.
+    CHECK(Spells::RollsNoAvoidance(98957));
 
     // The blow itself rolls, as do Slam's hits, Whirlwind's, Mutilate's and Stormstrike's hits (the data's same
     // pattern, not built), Bloodthirst, the parents of Hand of Light (Templar's Verdict, Crusader Strike, Divine
@@ -471,7 +473,7 @@ TEST(SpellTables_RagingBlowsTwoHitsAndHandOfLightRollNoAvoidanceOfTheirOwn)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(3));
+    CHECK_EQ(rows, uint32(4));
 }
 
 TEST(SpellTables_ShieldBlockAlonePutsTheExcessOfItsHoldersAvoidanceIntoCriticalBlock)

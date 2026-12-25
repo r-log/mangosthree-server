@@ -34,7 +34,9 @@ class Unit;
  * @file Diseases.h
  * @brief The death knight's own diseases on a target, and the strikes that hit harder for each of them.
  *
- * A disease of the knight's own is an aura holder of dispel type disease whose caster is the knight. Blood Strike
+ * A disease of the knight's own is an aura holder of dispel type disease whose caster is the knight. Burning Blood
+ * (98957, the tier 12 two pieces bonus) is none, but a target that holds the knight's counts as having at least two for
+ * his strikes (blood/BloodSetBonuses.h). Blood Strike
  * (45902, off hand 66215), Obliterate (49020, off hand 66198), Heart Strike (55050) and Blood-Caked Strike (50463,
  * off hand 61895) hit harder for each of them: each carries the share in one of its effects, and Diseases.cpp registers
  * a done-damage row on each that multiplies the whole hit. Blood Strike's effect holds it in tenths of a percent
@@ -51,8 +53,12 @@ namespace DeathKnight
     /// `registry`; answers the rows registered.
     uint32 RegisterDiseases(SpellHandlerRegistry& registry);
 
-    /// The diseases of `knight`'s own that `target` holds, each spell counted once.
+    /// The diseases of `knight`'s own that his strikes count on `target`: each spell once, and at least two while the
+    /// target holds his Burning Blood.
     uint32 OwnDiseases(Unit const& knight, Unit const& target);
+
+    /// Whether `target` holds a disease of `knight`'s own. Burning Blood is none.
+    bool HasOwnDisease(Unit const& knight, Unit const& target);
 
     /// The multiplier of a strike for `count` diseases, each adding `value` / `divisor` percent, that share raised by
     /// `raise` percent.

@@ -368,9 +368,9 @@ TEST(DeathKnight_OpensGate_OpensAgainAfterTheGapAndAcrossTheClocksWrap)
     CHECK_EQ(word, 1);                                                      // 0 would read as never
 }
 
-TEST(DeathKnight_StandsBesideIconMates_NamesTheSixAuras)
+TEST(DeathKnight_StandsBesideIconMates_NamesTheSevenAuras)
 {
-    for (uint32 spell : { 55233u, 55277u, 61882u, 73920u, 76691u, 105588u })
+    for (uint32 spell : { 55233u, 55277u, 61882u, 73920u, 76691u, 98957u, 105588u })
     {
         CHECK(Spells::StandsBesideIconMates(spell));
     }
@@ -381,10 +381,10 @@ TEST(DeathKnight_StandsBesideIconMates_NamesTheSixAuras)
 
 namespace
 {
-    // The no-stack test's rows: the six auras that stand beside their icon's others and two Hemorrhage spells (16511,
+    // The no-stack test's rows: the seven auras that stand beside their icon's others and two Hemorrhage spells (16511,
     // 89775), all of Vampiric Blood's icon, with no effects and no class options. The test puts back what the spell
     // store held.
-    uint32 const ICON_MATE_IDS[] = { 55233, 55277, 61882, 73920, 76691, 105588, 16511, 89775 };
+    uint32 const ICON_MATE_IDS[] = { 55233, 55277, 61882, 73920, 76691, 98957, 105588, 16511, 89775 };
     uint32 const ICON_MATE_ICON = 153;
     ServerSpell s_iconMateRows[sizeof(ICON_MATE_IDS) / sizeof(ICON_MATE_IDS[0])];
 }
@@ -401,11 +401,11 @@ TEST(DeathKnight_StandsBesideIconMates_IsAskedByTheNoStackRuleInBothOrders)
         sSpellStore.SetEntry(ICON_MATE_IDS[i], &row);
     }
 
-    // the generic same-icon rule stands between two others of the icon, and between one of the six and itself
+    // the generic same-icon rule stands between two others of the icon, and between one of the seven and itself
     CHECK(sSpellMgr.IsNoStackSpellDueToSpell(16511, 89775));
     CHECK(sSpellMgr.IsNoStackSpellDueToSpell(89775, 16511));
     CHECK(sSpellMgr.IsNoStackSpellDueToSpell(55233, 55233));
-    for (uint32 spell : { 55233u, 55277u, 61882u, 73920u, 76691u, 105588u })
+    for (uint32 spell : { 55233u, 55277u, 61882u, 73920u, 76691u, 98957u, 105588u })
     {
         CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(spell, 16511));
         CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(16511, spell));
