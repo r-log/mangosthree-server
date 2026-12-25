@@ -43,8 +43,8 @@
 TEST(DeathKnightPillarOfFrost_TheFileHoldsItsRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterPillarOfFrost(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(DeathKnight::RegisterPillarOfFrost(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AuraApplyHook>(51271) != NULL);
@@ -53,6 +53,9 @@ TEST(DeathKnightPillarOfFrost_TheFileHoldsItsRowsInTheGame)
     CHECK(registry.Find<AuraRemoveHook>(51271) != NULL);
     CHECK(game.Find<AuraRemoveHook>(51271) == registry.Find<AuraRemoveHook>(51271));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(51271))));
+    CHECK(registry.Find<AuraApplyHook>(58635) != NULL);
+    CHECK(game.Find<AuraApplyHook>(58635) == registry.Find<AuraApplyHook>(58635));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(58635))));
 }
 
 TEST(DeathKnightPillarOfFrost_PillarRefusesTheGripAndItsGlyphTheLossOfControl)

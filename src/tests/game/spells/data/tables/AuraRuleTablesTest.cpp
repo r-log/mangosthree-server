@@ -205,7 +205,7 @@ TEST(SpellTables_HamstringAndImprovedHamstringAreTheLimitOnlyGroup)
     }
 }
 
-TEST(SpellTables_BladestormsMechanicImmunityMaskLeavesOutTheDisarmAndNoOtherSpellsMaskChanges)
+TEST(SpellTables_BladestormsMechanicImmunityMaskLeavesOutTheDisarmAndUnlistedSpellsKeepTheirMask)
 {
     // Bladestorm (46924) holds the mask 1733 (mechanics 1, 3, 7, 8, 10 and 11 by bit 1 << (mechanic - 1)): the table
     // takes the disarm (mechanic 3, bit 4) out of it, "cannot be stopped unless killed or disarmed"

@@ -62,6 +62,17 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// 58635: the glyph applied while Pillar of Frost is on him. At login his saved auras come before his glyphs, so
+    /// Pillar of Frost's own apply did not see the glyph, and 90259 has aged by the time he was away.
+    SpellHandlerOutcome<void> GlyphApplied(AuraApplyContext& ctx)
+    {
+        if (ctx.real && ctx.target.Auras().HasAura(DeathKnight::PILLAR_OF_FROST))
+        {
+            ctx.CastTriggered(ctx.target, DeathKnight::PILLAR_OF_FROST_GLYPHED);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     SpellHandlerOutcome<void> PillarRemoved(AuraRemoveContext& ctx)
     {
         RefuseForcedMoves(ctx.target, false);
@@ -75,5 +86,6 @@ uint32 DeathKnight::RegisterPillarOfFrost(SpellHandlerRegistry& registry)
     uint32 rows = 0;
     rows += RegisterScript<AuraApplyHook>(registry, PILLAR_OF_FROST, &PillarApplied) ? 1 : 0;
     rows += RegisterScript<AuraRemoveHook>(registry, PILLAR_OF_FROST, &PillarRemoved) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, GLYPH_OF_PILLAR_OF_FROST, &GlyphApplied) ? 1 : 0;
     return rows;
 }

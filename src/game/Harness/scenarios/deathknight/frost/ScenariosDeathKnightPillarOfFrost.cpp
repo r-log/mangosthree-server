@@ -151,10 +151,13 @@ namespace Harness
         };
 
         /**
-         * S2300 `deathknight-glyph-of-pillar-of-frost`: the glyph (58635) held, Pillar of Frost cast, then cancelled.
+         * S2300 `deathknight-glyph-of-pillar-of-frost`: the glyph (58635) held, Pillar of Frost cast, then cancelled;
+         * cast twice over and cancelled once; cast again, its time cut to 500 ms and left to run out.
          *
          * `loss` counts charm, disorient, fear, sleep, stun, freeze, knockout, polymorph, banish, shackle, turn,
-         * horror and sap; `other` silence, disarm, snare and root. OK `rooted=yes,loss=13/13,other=0/4,cancelled=free`.
+         * horror and sap; `other` silence, disarm, snare and root. `again` and `expired` read the knock back, the grip
+         * pull and whether 90259 and every root are gone.
+         * OK `rooted=yes,loss=13/13,other=0/4,cancelled=free,again=moves/moves/free,expired=moves/moves/free`.
          */
         class DeathKnightGlyphOfPillarOfFrost : public DeathKnightPillar
         {
@@ -163,11 +166,22 @@ namespace Harness
                 : DeathKnightPillar("deathknight-glyph-of-pillar-of-frost", 2300, "glyphOfPillarOfFrost") {}
 
         protected:
+            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs) }; }
+
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
                 Mark(st, k, atRead);
-                if (k != 0 || atRead || !p)
+                if (atRead || !p)
                 {
+                    return;
+                }
+                if (k == 1)
+                {
+                    std::string const expired = Left(*p);
+                    p->Auras().RemoveAurasDueToSpell(kGlyph);
+                    m_value += ",expired=" + expired;
+                    m_ok = m_ok && expired == kLeftFree;
+                    m_rec.Note(m_value);
                     return;
                 }
                 PutAura(p, kGlyph, p);
@@ -180,25 +194,47 @@ namespace Harness
                 // Silence, Disarm, Concussive Shot, Entangling Roots
                 int64 const other = ImmuneTo(*p, { 15487, 676, 5116, 339 });
                 p->Auras().RemoveAurasDueToSpellByCancel(kPillar);
-                bool const free = !p->Auras().HasAura(kGlyphed) && !p->Auras().HasAuraType(SPELL_AURA_MOD_ROOT);
-                p->Auras().RemoveAurasDueToSpell(kGlyph);
+                bool const free = Free(*p);
+                CastPillar(*p);
+                CastPillar(*p);
+                p->Auras().RemoveAurasDueToSpellByCancel(kPillar);
+                std::string const again = Left(*p);
+                CastPillar(*p);
+                if (SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kPillar))
+                {
+                    holder->SetAuraDuration(kCutMs);
+                }
                 m_value = std::string("rooted=") + Word(rooted) + ",loss=" + std::to_string(loss) + "/13,other=" +
-                          std::to_string(other) + "/4,cancelled=" + (free ? "free" : "held");
-                m_ok = rooted && loss == 13 && other == 0 && free;
-                m_rec.Note(m_value);
+                          std::to_string(other) + "/4,cancelled=" + (free ? "free" : "held") + ",again=" + again;
+                m_ok = rooted && loss == 13 && other == 0 && free && again == kLeftFree;
             }
 
             std::string Own(St const& st) const override
             {
                 EndForced();
-                if (!AllStepsRan(st, 1))
+                if (!AllStepsRan(st, 2))
                 {
-                    return "BUG(the step did not run)";
+                    return "BUG(a step did not run)";
                 }
                 return m_value + (m_ok ? "(OK: " : "(BUG: ") + "rooted and in control while Pillar of Frost lasts)";
             }
 
         private:
+            static constexpr int32 kCutMs = 500;
+            static constexpr char const* kLeftFree = "moves/moves/free";
+
+            /// Whether neither 90259 nor any root is on him.
+            static bool Free(Player& p)
+            {
+                return !p.Auras().HasAura(kGlyphed) && !p.Auras().HasAuraType(SPELL_AURA_MOD_ROOT);
+            }
+
+            /// The knock back, the grip pull and the root, as an end of Pillar of Frost leaves them.
+            static std::string Left(Player& p)
+            {
+                return Moved(p, kKnockBack) + "/" + Moved(p, kGripPull) + "/" + (Free(p) ? "free" : "held");
+            }
+
             std::string m_value;
             bool m_ok = false;
         };

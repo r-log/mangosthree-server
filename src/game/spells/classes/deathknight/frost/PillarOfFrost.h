@@ -35,12 +35,13 @@
  * While Pillar of Frost (51271) lasts, the death knight is not knocked back, pulled or gripped: the grip bit of its
  * mechanic mask (Spells::ImmunityMaskOf) refuses Death Grip, and PillarOfFrost.cpp refuses the knock back and pull
  * effects. With Glyph of Pillar of Frost (58635) it also casts 90259, which roots him and makes him immune to loss of
- * control, and takes it off when Pillar of Frost ends.
+ * control, and takes it off when Pillar of Frost ends. The glyph applied while Pillar of Frost is on him, as at login,
+ * casts 90259 too.
  */
 
 namespace DeathKnight
 {
-    /// Registers Pillar of Frost's rows on `registry`; answers 2, the rows registered.
+    /// Registers Pillar of Frost's rows on `registry`; answers 3, the rows registered.
     uint32 RegisterPillarOfFrost(SpellHandlerRegistry& registry);
 
     uint32 const PILLAR_OF_FROST = 51271;
