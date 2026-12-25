@@ -35,7 +35,7 @@
  * Chains of Ice (45524, Frost skill line) slows its target (effect 0) and infects it with Frost Fever. Its damage
  * (effect 2, client base 0) is the Glyph of Chains of Ice's (58620): the glyph adds its value to the effect through a
  * flat modifier, the script adds 0.08 of the death knight's attack power (the client text of 45524), and without the
- * glyph the effect is taken off the hit.
+ * glyph the effect is taken off the hit. Chilblains (50040, 50041) also roots the target (96293, 96294).
  */
 
 namespace DeathKnight
@@ -46,6 +46,12 @@ namespace DeathKnight
     uint32 const CHAINS_OF_ICE = 45524;
     uint32 const GLYPH_OF_CHAINS_OF_ICE = 58620;
     uint32 const FROST_FEVER = 55095;
+
+    /// Chilblains' ranks and the root each rank adds to Chains of Ice.
+    uint32 const CHILBLAINS_RANK_1 = 50040;
+    uint32 const CHILBLAINS_RANK_2 = 50041;
+    uint32 const CHILBLAINS_ROOT_1 = 96293;
+    uint32 const CHILBLAINS_ROOT_2 = 96294;
 
     /// The attack power share of the glyphed damage: 0.08 of `attackPower`, the client text of 45524.
     int32 ChainsOfIceAttackPowerShare(float attackPower);

@@ -186,8 +186,21 @@ TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
             ++rows;
         }
     }
-    // the seven rows of the mage and the priest, and Hamstring's two
-    CHECK_EQ(rows, uint32(9));
+    // the seven rows of the mage and the priest, Hamstring's two and the death knight's four
+    CHECK_EQ(rows, uint32(13));
+}
+
+TEST(SpellTables_HungeringColdIsDisorientAndTheChilblainsRootsShareTheCastRootsGroup)
+{
+    // 49203 answered the same group before by its icon, which its glyph's passive shares
+    for (uint32 spellId : { 49203u, 63331u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_DISORIENT));
+    }
+    for (uint32 spellId : { 96293u, 96294u })
+    {
+        CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_CONTROL_ROOT));
+    }
 }
 
 TEST(SpellTables_HamstringAndImprovedHamstringAreTheLimitOnlyGroup)

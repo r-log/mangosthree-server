@@ -175,6 +175,8 @@ namespace
     /// and of its glyph's passive.
     /// Hamstring (1715) and Improved Hamstring (24428) are the limit-only group, the duration limit of a hit on a player
     /// (the default 8 s): the rows the warrior's case of that function answered by the family's mask 0x2.
+    /// Hungering Cold (49203) and its glyph's passive, the spells of icon 2797, are the disorient group; the roots of
+    /// Chilblains are the group of cast roots, which their triggered casts would not reach by their mechanic.
     // generated from the 4.3.4 client data (dragonsbreath)
     // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =
@@ -186,8 +188,12 @@ namespace
         { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 40135, DIMINISHING_DISORIENT },       // Shackle Undead [other]
+        { 49203, DIMINISHING_DISORIENT },       // Hungering Cold [class]
         { 56373, DIMINISHING_DISORIENT },       // Glyph of Dragon's Breath [class]
         { 57986, DIMINISHING_DISORIENT },       // Glyph of Shackle Undead [class]
+        { 63331, DIMINISHING_DISORIENT },       // Glyph of Hungering Cold [class]
+        { 96293, DIMINISHING_CONTROL_ROOT },    // Chains of Ice, Chilblains rank 1 [class]
+        { 96294, DIMINISHING_CONTROL_ROOT },    // Chains of Ice, Chilblains rank 2 [class]
     };
 
     static_assert(SortedBySpellId(DIMINISHING_GROUPS), "diminishing rows are sorted by spell id, each once");

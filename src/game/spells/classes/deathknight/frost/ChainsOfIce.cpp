@@ -33,10 +33,19 @@
 namespace
 {
     /// A unit that was hit takes Frost Fever, before the immunities of single effects, so a target immune to snares
-    /// takes it too. Without the glyph the damage effect does not hit.
+    /// takes it too. With Chilblains it is also rooted, for the rank's time. Without the glyph the damage effect does
+    /// not hit.
     SpellHandlerOutcome<void> ChainsOfIceHit(PreHitContext& ctx)
     {
         ctx.CastTriggered(ctx.target, DeathKnight::FROST_FEVER);
+        if (ctx.caster.Auras().HasAura(DeathKnight::CHILBLAINS_RANK_2))
+        {
+            ctx.CastTriggered(ctx.target, DeathKnight::CHILBLAINS_ROOT_2);
+        }
+        else if (ctx.caster.Auras().HasAura(DeathKnight::CHILBLAINS_RANK_1))
+        {
+            ctx.CastTriggered(ctx.target, DeathKnight::CHILBLAINS_ROOT_1);
+        }
         if (!ctx.caster.Auras().HasAura(DeathKnight::GLYPH_OF_CHAINS_OF_ICE))
         {
             ctx.SkipEffect(EFFECT_INDEX_2);

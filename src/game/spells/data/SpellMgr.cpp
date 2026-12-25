@@ -3151,7 +3151,8 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
     // Explicit Diminishing Groups
     SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
 
-    // the mage's, the priest's and the warrior's spells by id; every other spell reaches the rules below
+    // the mage's, the priest's, the warrior's and the death knight's spells by id; every other spell reaches the
+    // rules below
     if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))
     {
         return group;
@@ -3210,15 +3211,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             else if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000000400)))
             {
                 return DIMINISHING_LIMITONLY;
-            }
-            break;
-        }
-        case SPELLFAMILY_DEATHKNIGHT:
-        {
-            // Hungering Cold (no flags)
-            if (spellproto->SpellIconID == 2797)
-            {
-                return DIMINISHING_DISORIENT;
             }
             break;
         }
