@@ -81,10 +81,15 @@ void Spell::HandleEffects(Unit* pUnitTarget, Item* pItemTarget, GameObject* pGOT
 
     damage = CalculateDamage(i, unitTarget);
 
-    // A chain's jump multiplier cuts the whole done amount of a school damage or heal effect, spell power share
-    // included: those two effects keep it for the damage phase and the heal (m_hitMultiplier); any other effect
-    // takes it on its base value, as before.
-    if (spellEffect && (spellEffect->Effect == SPELL_EFFECT_SCHOOL_DAMAGE || spellEffect->Effect == SPELL_EFFECT_HEAL))
+    // A chain's jump multiplier cuts the whole done amount of a school damage, weapon damage or heal effect, spell
+    // power share included: those effects keep it for the damage phase and the heal (m_hitMultiplier); any other
+    // effect takes it on its base value, as before. A spell's weapon effects each set the same share, so it counts
+    // once.
+    if (spellEffect && (spellEffect->Effect == SPELL_EFFECT_SCHOOL_DAMAGE || spellEffect->Effect == SPELL_EFFECT_HEAL ||
+                        spellEffect->Effect == SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL ||
+                        spellEffect->Effect == SPELL_EFFECT_WEAPON_PERCENT_DAMAGE ||
+                        spellEffect->Effect == SPELL_EFFECT_WEAPON_DAMAGE ||
+                        spellEffect->Effect == SPELL_EFFECT_NORMALIZED_WEAPON_DMG))
     {
         if (m_applyMultiplierMask & (1 << i))
         {
