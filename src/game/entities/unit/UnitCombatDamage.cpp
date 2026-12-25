@@ -1211,7 +1211,9 @@ uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* c
     }
 
     // no xp,health if type 8 /critters/
-    if (victimCreature && pVictim->GetCreatureType() == CREATURE_TYPE_CRITTER)
+    // A pet or guardian whose template is a critter (a death knight's bloodworm) fights and has health of its own: it
+    // dies when that is gone, by the path below, not at the first point of damage.
+    if (victimCreature && pVictim->GetCreatureType() == CREATURE_TYPE_CRITTER && !victimCreature->IsPet())
     {
         // TODO: fix this part
         // Critter may not die of damage taken, instead expect it to run away (no fighting back)
