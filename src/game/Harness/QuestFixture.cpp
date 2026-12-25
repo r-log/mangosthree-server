@@ -291,6 +291,10 @@ namespace Harness
             { ACHIEVEMENT_CRITERIA_TYPE_KILLED_BY_CREATURE,         Judge::Dies },
             { ACHIEVEMENT_CRITERIA_TYPE_KILLED_BY_PLAYER,           Judge::Dies },
             { ACHIEVEMENT_CRITERIA_TYPE_DEATHS_FROM,                Judge::Dies },
+            // a duel (Player::DuelComplete, DUEL_WON): only damage takes its last point, so a win is read as reached
+            // by any damage dealt and a loss by any damage taken
+            { ACHIEVEMENT_CRITERIA_TYPE_WIN_DUEL,                   Judge::DamageDealt },
+            { ACHIEVEMENT_CRITERIA_TYPE_LOSE_DUEL,                  Judge::DamageTaken },
         };
 
         /// The row of `type`, or NULL for a type the closure does not model.
