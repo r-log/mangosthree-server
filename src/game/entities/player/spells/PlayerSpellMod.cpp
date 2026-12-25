@@ -26,6 +26,7 @@
 #include "entities/player/Player.h"
 #include "spells/SpellModMgr.h"
 #include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Applies or removes a spell modifier and notifies the client.
@@ -41,4 +42,27 @@ void Player::AddSpellMod(Aura* aura, bool apply)
                             aura->GetSpellProto()->HasAttribute(SPELL_ATTR_EX8_MASTERY), aura->GetId(),
                             uint8(aura->GetEffIndex()) };
     m_spellModMgr->Change(entry, apply, m_spellModSink);
+}
+
+void UpdateWeaponSpellMods(Player& player, Item const* leaving)
+{
+    SpellModMgr const& mods = *player.GetSpellMods();
+    for (AuraType type : { SPELL_AURA_ADD_FLAT_MODIFIER, SPELL_AURA_ADD_PCT_MODIFIER })
+    {
+        for (Aura* aura : player.Auras().GetAurasByType(type))
+        {
+            SpellEntry const& spell = *aura->GetSpellProto();
+            if (!IsWeaponConditionedPassive(spell) || aura->GetModifier()->m_miscvalue >= MAX_SPELLMOD)
+            {
+                continue;
+            }
+
+            // asked of the list itself, so that each change is made, and told to the client, once
+            bool const fits = WeaponFitsAura(player, spell, BASE_ATTACK, leaving);
+            if (fits != mods.Holds(aura))
+            {
+                player.AddSpellMod(aura, fits);
+            }
+        }
+    }
 }

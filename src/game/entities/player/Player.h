@@ -1674,10 +1674,10 @@ class Player : public Unit
         void UpdateDodgePercentage();
 
         // Update melee hit chances
-        void UpdateMeleeHitChances();
+        void UpdateMeleeHitChances(Item const* leaving = NULL);
 
         // Update ranged hit chances
-        void UpdateRangedHitChances();
+        void UpdateRangedHitChances(Item const* leaving = NULL);
 
         // Update spell hit chances
         void UpdateSpellHitChances();
@@ -3064,5 +3064,18 @@ void AddItemsSetItem(Player* player, Item* item);
  * Removes item set bonuses for an item template that is no longer active on the player.
  */
 void RemoveItemsSetItem(Player* player, ItemPrototype const* proto);
+
+/// Whether an aura of `spell` counts only with a weapon of its class: a passive that names the weapon item class.
+bool IsWeaponConditionedPassive(SpellEntry const& spell);
+
+/**
+ * Whether an aura of `spell` counts with what `player` holds for `attack`: true unless it is a weapon conditioned
+ * passive; else the weapon in that hand fits it, is not broken and is not `leaving` (the weapon whose bonuses are
+ * being taken off, which its slot still holds at that time).
+ */
+bool WeaponFitsAura(Player const& player, SpellEntry const& spell, WeaponAttackType attack, Item const* leaving = NULL);
+
+/// Lists or unlists each held weapon conditioned spell modifier to match the main hand; `leaving` as above.
+void UpdateWeaponSpellMods(Player& player, Item const* leaving = NULL);
 
 #endif

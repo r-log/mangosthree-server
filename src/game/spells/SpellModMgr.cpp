@@ -83,6 +83,21 @@ void SpellModMgr::Change(SpellModEntry const& entry, bool apply, SpellModChanged
     }
 }
 
+bool SpellModMgr::Holds(Aura const* aura) const
+{
+    for (std::list<SpellModEntry> const& listed : m_mods)
+    {
+        for (SpellModEntry const& entry : listed)
+        {
+            if (entry.aura == aura)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void SpellModMgr::KeepRemoved(Aura const* aura, int32 op)
 {
     SpellEntry const* spellInfo = sSpellStore.LookupEntry(m_keepSpell);

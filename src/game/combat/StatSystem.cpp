@@ -746,15 +746,32 @@ void Player::UpdateSpellCritChance(uint32 school)
     SetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + school, crit);
 }
 
-void Player::UpdateMeleeHitChances()
+namespace
 {
-    Combat().m_modMeleeHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
+    /// The hit chance of the held auras that count with the weapon `player` holds for `attack`.
+    int32 HitChanceFromAuras(Player const& player, WeaponAttackType attack, Item const* leaving)
+    {
+        int32 chance = 0;
+        for (Aura const* aura : player.Auras().GetAurasByType(SPELL_AURA_MOD_HIT_CHANCE))
+        {
+            if (WeaponFitsAura(player, *aura->GetSpellProto(), attack, leaving))
+            {
+                chance += aura->GetModifier()->m_amount;
+            }
+        }
+        return chance;
+    }
+}
+
+void Player::UpdateMeleeHitChances(Item const* leaving)
+{
+    Combat().m_modMeleeHitChance = HitChanceFromAuras(*this, BASE_ATTACK, leaving);
     Combat().m_modMeleeHitChance +=  GetRatingBonusValue(CR_HIT_MELEE);
 }
 
-void Player::UpdateRangedHitChances()
+void Player::UpdateRangedHitChances(Item const* leaving)
 {
-    Combat().m_modRangedHitChance = Auras().GetTotalAuraModifier(SPELL_AURA_MOD_HIT_CHANCE);
+    Combat().m_modRangedHitChance = HitChanceFromAuras(*this, RANGED_ATTACK, leaving);
     Combat().m_modRangedHitChance += GetRatingBonusValue(CR_HIT_RANGED);
 }
 

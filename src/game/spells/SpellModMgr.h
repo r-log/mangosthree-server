@@ -152,6 +152,8 @@ class SpellModMgr
 
         void Change(SpellModEntry const& entry, bool apply, SpellModChangedSink const& report);
         template <class T> T ApplySpellMod(uint32 spellId, SpellModOp op, T& basevalue, bool masteryOnly = false);
+        /// Whether a modifier of `aura` is listed.
+        bool Holds(Aura const* aura) const;
         /// Forgets every modifier without telling the client, for a unit whose auras were deleted.
         void Clear();
         /// Whether a spell reads operation `op` after its cast has ended: at its hits, on each target,

@@ -49,6 +49,22 @@
 
 //---------------------------------------------------------//
 
+bool IsWeaponConditionedPassive(SpellEntry const& spell)
+{
+    return spell.HasAttribute(SPELL_ATTR_PASSIVE) && spell.GetEquippedItemClass() == ITEM_CLASS_WEAPON;
+}
+
+bool WeaponFitsAura(Player const& player, SpellEntry const& spell, WeaponAttackType attack, Item const* leaving)
+{
+    if (!IsWeaponConditionedPassive(spell))
+    {
+        return true;
+    }
+
+    Item const* weapon = player.GetWeaponForAttack(attack, true, false);
+    return weapon && weapon != leaving && weapon->IsFitToSpellRequirements(&spell);
+}
+
 void Player::_ApplyItemMods(Item* item, uint8 slot, bool apply)
 {
     if (slot >= INVENTORY_SLOT_BAG_END || !item)
@@ -90,6 +106,15 @@ void Player::_ApplyItemMods(Item* item, uint8 slot, bool apply)
     if (proto->Socket[0].Color)                             // only (un)equipping of items with sockets can influence metagems, so no need to waste time with normal items
     {
         CorrectMetaGemEnchants(slot, apply);
+    }
+
+    // last: the bonuses above recount the hit chances while the slot still holds a weapon that is leaving
+    if (attacktype < MAX_ATTACK)
+    {
+        Item const* leaving = apply ? NULL : item;
+        UpdateMeleeHitChances(leaving);
+        UpdateRangedHitChances(leaving);
+        UpdateWeaponSpellMods(*this, leaving);
     }
 
     DEBUG_LOG("_ApplyItemMods complete.");
@@ -1065,6 +1090,10 @@ void Player::_RemoveAllItemMods()
         }
     }
 
+    UpdateMeleeHitChances();
+    UpdateRangedHitChances();
+    UpdateWeaponSpellMods(*this);
+
     DEBUG_LOG("_RemoveAllItemMods complete.");
 }
 
@@ -1130,6 +1159,10 @@ void Player::_ApplyAllItemMods()
             ApplyEnchantment(m_inventoryMgr->Slot(i), true);
         }
     }
+
+    UpdateMeleeHitChances();
+    UpdateRangedHitChances();
+    UpdateWeaponSpellMods(*this);
 
     DEBUG_LOG("_ApplyAllItemMods complete.");
 }

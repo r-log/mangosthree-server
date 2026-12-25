@@ -51,6 +51,7 @@
 #include "entities/player/Player.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/SpellModMgr.h"
 #include "Utilities/Singleton.h"
 #include "Utilities/Util.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -104,7 +105,11 @@ void Aura::HandleAddModifier(bool apply, bool Real)
         m_modifierValue = float(m_modifier.m_amount);
     }
 
-    targetPlayer->AddSpellMod(this, apply);
+    // a passive that asks for a weapon is listed only while the main hand fits it, and unlisted only when it is listed
+    if (apply ? WeaponFitsAura(*targetPlayer, *GetSpellProto(), BASE_ATTACK) : targetPlayer->GetSpellMods()->Holds(this))
+    {
+        targetPlayer->AddSpellMod(this, apply);
+    }
 
     ReapplyAffectedPassiveAuras();
 }
