@@ -23,12 +23,13 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/blood/ScentOfBlood.cpp: the one on-proc row it registers on the buff 50421 (in the game's
-/// table and the golden too) and the row's answer. The proc casts the energize 50422, which needs a map, and takes a
-/// stack off the buff; the spell store of these tests holds neither spell, so a proc on a bare creature ends at the
-/// store check of the cast and reaches the row's own answer, OK, with no holder to take a stack off. The stack-off is
-/// proven by no test here: a scenario of the death knight's campaign judges the energize and the stack; the row is the
-/// arm of UnitAuraProcs.cpp that Scent of Blood held, moved.
+/// Tests of deathknight/blood/ScentOfBlood.cpp: the check-proc rows of the talent's ranks and the on-proc row it
+/// registers on the buff 50421 (in the game's table and the golden too), the refusal of a hit without damage, the hit
+/// kinds the ranks' proc row lets through and the buff row's answer. The proc casts the energize 50422, which needs a
+/// map, and takes a stack off the buff; the spell store of these tests holds neither spell, so a proc on a bare
+/// creature ends at the store check of the cast and reaches the row's own answer, OK, with no holder to take a stack
+/// off. The stack-off is proven by no test here: a scenario of the death knight's campaign judges the energize and
+/// the stack; the row is the arm of UnitAuraProcs.cpp that Scent of Blood held, moved.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -37,6 +38,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "entities/creature/Creature.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
@@ -96,13 +98,14 @@ namespace
     }
 }
 
-TEST(DeathKnightScentOfBlood_TheFileHoldsOneOnProcRowForTheBuffInTheGame)
+TEST(DeathKnightScentOfBlood_TheFileHoldsItsRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterScentOfBlood(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(DeathKnight::RegisterScentOfBlood(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(3));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<OnProcHook>(50421) != NULL);
     CHECK(game.Find<OnProcHook>(50421) == registry.Find<OnProcHook>(50421));
@@ -110,7 +113,14 @@ TEST(DeathKnightScentOfBlood_TheFileHoldsOneOnProcRowForTheBuffInTheGame)
     CHECK_EQ(DeathKnight::SCENT_OF_BLOOD_BUFF, uint32(50421));
     CHECK_EQ(DeathKnight::SCENT_OF_BLOOD_POWER, uint32(50422));
 
-    // the talent's three ranks (49004, 49508, 49509) and the energize hold no row of this file
+    for (uint32 rank : { 49004u, 49508u, 49509u })
+    {
+        CHECK(registry.Find<CheckProcHook>(rank) != NULL);
+        CHECK(game.Find<CheckProcHook>(rank) == registry.Find<CheckProcHook>(rank));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), rank)));
+    }
+
+    // the talent's three ranks and the energize hold no on-proc row of this file
     for (uint32 spellId : { 49004u, 49508u, 49509u, 50422u })
     {
         CHECK(registry.Find<OnProcHook>(spellId) == NULL);
@@ -135,4 +145,54 @@ TEST(DeathKnightScentOfBlood_TheRowAnswersTheProcItself)
     CHECK(outcome.IsReturn());
     CHECK(outcome.GetValue() == SPELL_AURA_PROC_OK);
     CHECK(owner.Auras().GetSpellAuraHolderMap().empty());
+}
+
+TEST(DeathKnightScentOfBlood_AHitThatLeftNoDamageStartsNothing)
+{
+    SpellHandlerRegistry registry;
+    DeathKnight::RegisterScentOfBlood(registry);
+    BareCreature owner;
+    HolderStorage holderStorage;
+    SpellRowStorage auraRow;
+
+    // Refused before the holder's gate is touched: a hit taken whole by absorbs.
+    CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 49509), AuraHandle(EmptyHolder(holderStorage)), NULL,
+                         PROC_FLAG_TAKEN_MELEE_HIT, PROC_EX_NORMAL_HIT, 0, 500);
+    SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(49509, ctx);
+    CHECK(outcome.IsReturn());
+    CHECK(!outcome.GetValue());
+}
+
+TEST(DeathKnightScentOfBlood_ADodgeStartsItAndTheNextAtOnceNot)
+{
+    SpellHandlerRegistry registry;
+    DeathKnight::RegisterScentOfBlood(registry);
+    BareCreature owner;
+    HolderStorage holderStorage;
+    SpellRowStorage auraRow;
+
+    // Both dodges meet the same holder, whose word keeps the time of the last start.
+    CheckProcContext ctx(owner, NULL, SpellRow(auraRow, 49509), AuraHandle(EmptyHolder(holderStorage)), NULL,
+                         PROC_FLAG_TAKEN_MELEE_HIT, PROC_EX_DODGE, 0, 0);
+    SpellHandlerOutcome<bool> const first = registry.Dispatch<CheckProcHook>(49509, ctx);
+    CHECK(first.IsReturn());
+    CHECK(first.GetValue());
+    SpellHandlerOutcome<bool> const second = registry.Dispatch<CheckProcHook>(49509, ctx);
+    CHECK(second.IsReturn());
+    CHECK(!second.GetValue());
+}
+
+TEST(DeathKnightScentOfBlood_TheRanksRowLetsDodgesAndParriesThrough)
+{
+    // The world's row of the three ranks: procEx 51, a hit, a critical hit, a dodge or a parry.
+    SpellProcEventEntry row = SpellProcEventEntry();
+    row.procEx = PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT | PROC_EX_DODGE | PROC_EX_PARRY;
+    CHECK_EQ(row.procEx, uint32(51));
+    for (uint32 procEx : { uint32(PROC_EX_DODGE), uint32(PROC_EX_PARRY), uint32(PROC_EX_NORMAL_HIT) })
+    {
+        CHECK(SpellMgr::IsSpellProcEventCanTriggeredBy(&row, PROC_FLAG_TAKEN_MELEE_HIT, NULL,
+                                                       PROC_FLAG_TAKEN_MELEE_HIT, procEx));
+    }
+    CHECK(!SpellMgr::IsSpellProcEventCanTriggeredBy(&row, PROC_FLAG_TAKEN_MELEE_HIT, NULL, PROC_FLAG_TAKEN_MELEE_HIT,
+                                                    PROC_EX_MISS));
 }

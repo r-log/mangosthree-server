@@ -24,14 +24,34 @@
  */
 
 #include "spells/classes/deathknight/blood/ScentOfBlood.h"
+#include "Utilities/Timer.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
 {
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
+
+    uint32 const SCENT_OF_BLOOD_RANKS[] = { 49004, 49508, 49509 };
+
+    /// The time between two procs of the talent.
+    uint32 const SCENT_OF_BLOOD_GAP_MS = 500;
+
+    /// 49004, 49508, 49509: a dodge, a parry or a hit that left damage (a fully absorbed one is assumed not to count),
+    /// at most one every half second. One event gives all of the rank's stacks: its effects share this one answer.
+    SpellHandlerOutcome<bool> ScentOfBloodCheckProc(CheckProcContext& ctx)
+    {
+        if (!(ctx.procEx & (PROC_EX_DODGE | PROC_EX_PARRY)) && !ctx.damage)
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        return SpellHandlerOutcome<bool>::Return(DeathKnight::OpensGate(ctx.aura.ScriptWord(EFFECT_INDEX_0),
+                                                                       getMSTime(), SCENT_OF_BLOOD_GAP_MS));
+    }
 
     /// 50421, the proc of the buff's effect: Scent of Blood's energize (50422) is cast at the death knight and one
     /// stack comes off the buff (the proc loop holds the holder in use for the rest of the row, so it stays valid).
@@ -50,5 +70,7 @@ namespace
 
 uint32 DeathKnight::RegisterScentOfBlood(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<OnProcHook>(registry, SCENT_OF_BLOOD_BUFF, &ScentOfBloodProc) ? 1 : 0;
+    uint32 rows = RegisterRanks<CheckProcHook>(registry, SCENT_OF_BLOOD_RANKS, &ScentOfBloodCheckProc);
+    rows += RegisterScript<OnProcHook>(registry, SCENT_OF_BLOOD_BUFF, &ScentOfBloodProc) ? 1 : 0;
+    return rows;
 }

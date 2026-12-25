@@ -38,11 +38,15 @@
  * which the 4.3.4 client data does not hold, so the engine's trigger path has nothing to cast. ScentOfBlood.cpp
  * registers one on-proc row on the buff that does what the buff says: its next proc casts Scent of Blood's energize
  * (50422: 10 runic power) at the death knight and takes one stack off the buff, the last one the buff itself.
+ *
+ * The talent's ranks have a check-proc row each: the buff comes from a dodge, a parry or a hit that left damage, at
+ * most once every half second. The world's spell_proc_event rows let dodges and parries reach it.
  */
 
 namespace DeathKnight
 {
-    /// Registers the buff's on-proc row on `registry`; answers 1, the rows registered.
+    /// Registers the ranks' check-proc rows and the buff's on-proc row on `registry`; answers 4, the rows
+    /// registered.
     uint32 RegisterScentOfBlood(SpellHandlerRegistry& registry);
 
     /// The buff a rank of the talent casts, and the energize its proc casts at the death knight: 10 runic power.
