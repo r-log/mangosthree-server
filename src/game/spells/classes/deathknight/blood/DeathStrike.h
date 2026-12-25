@@ -35,8 +35,9 @@
  * Death Strike (49998) heals the death knight for 20 percent of the damage he sustained during the preceding 5 seconds
  * (the chain amplitude of its first effect), at least 7 percent of his maximum health (its third effect), whether or
  * not the strike lands. Dark Succor (101568) raises that minimum to its own amount outside Blood Presence and is used
- * up. Improved Death Strike's third effect raises the whole heal. The damage is recorded on the holder of Death Strike
- * Enabler (89832), which only death knights have.
+ * up, the talent not raising it (assumed). Improved Death Strike's third effect raises the share of the damage, not the
+ * minimum. The damage is recorded on the holder of Death Strike Enabler (89832), which only death knights have. The
+ * heal's exact number also makes the Blood Shield (BloodShield.cpp).
  */
 
 namespace DeathKnight
@@ -44,8 +45,9 @@ namespace DeathKnight
     /// Registers the enabler's damage-taken row and Death Strike's after-cast row; answers 2, the rows registered.
     uint32 RegisterDeathStrike(SpellHandlerRegistry& registry);
 
-    /// The larger of `percent` of what he lost and `floorPercent` of his maximum health, raised by `talentPercent`.
-    uint32 DeathStrikeHeal(uint32 lost, uint32 maxHealth, float percent, int32 floorPercent, int32 talentPercent);
+    /// The larger of `percent` of what he lost, raised by `talentPercent`, and `floorPercent` of his maximum health.
+    /// Exact, the fraction kept; never below 0 or above what a cast's base points hold.
+    double DeathStrikeHeal(uint32 lost, uint32 maxHealth, float percent, int32 floorPercent, int32 talentPercent);
 
     uint32 const DEATH_STRIKE = 49998;
     uint32 const DEATH_STRIKE_HEAL = 45470;

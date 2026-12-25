@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/deathknight/blood/DeathStrike.h"
+#include "spells/classes/deathknight/blood/BloodShield.h"
 #include "Utilities/Timer.h"
 #include "combat/DamageWindow.h"
 #include "data/dbc/DBCStores.h"
@@ -35,6 +36,7 @@
 #include "spells/hooks/Register.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace
@@ -56,10 +58,15 @@ namespace
         return Outcome::Continue();
     }
 
-    /// Every Death Strike that went off heals, a missed one too. The strike reads the record and leaves it as it is.
+    /// Every Death Strike of a player that went off heals, a missed one too, and leaves its Blood Shield. The strike
+    /// reads the record and leaves it as it is. A copy of the strike made by another unit heals and shields nothing.
     Outcome HealAfterStrike(AfterCastContext& ctx)
     {
         Unit& knight = ctx.caster;
+        if (knight.GetTypeId() != TYPEID_PLAYER)
+        {
+            return Outcome::Continue();
+        }
         uint32 lost = 0;
         if (SpellAuraHolder* record = knight.Auras().GetSpellAuraHolder(DeathKnight::DEATH_STRIKE_ENABLER))
         {
@@ -87,25 +94,26 @@ namespace
             }
         }
 
-        uint32 const heal = DeathKnight::DeathStrikeHeal(lost, knight.GetMaxHealth(), percent, floorPercent,
+        double const heal = DeathKnight::DeathStrikeHeal(lost, knight.GetMaxHealth(), percent, floorPercent,
                                                          talentPercent);
-        if (heal)
+        // the cast takes the nearest whole number; the shield is made from the exact one
+        int32 const points[MAX_EFFECT_INDEX] = { int32(std::lround(heal)), 0, 0 };
+        if (points[EFFECT_INDEX_0] > 0)
         {
-            int32 const points[MAX_EFFECT_INDEX] = { int32(heal), 0, 0 };
             ctx.CastTriggered(knight, DeathKnight::DEATH_STRIKE_HEAL, points);
         }
+        DeathKnight::PutBloodShield(ctx, heal);
         return Outcome::Continue();
     }
 }
 
-uint32 DeathKnight::DeathStrikeHeal(uint32 lost, uint32 maxHealth, float percent, int32 floorPercent,
+double DeathKnight::DeathStrikeHeal(uint32 lost, uint32 maxHealth, float percent, int32 floorPercent,
                                     int32 talentPercent)
 {
-    double const share = double(lost) * percent / 100.0;
+    double const share = double(lost) * percent / 100.0 * (100 + talentPercent) / 100.0;
     double const minimum = double(maxHealth) * floorPercent / 100.0;
-    double const heal = std::max(share, minimum) * (100 + talentPercent) / 100.0;
     // a cast's base points are an int32
-    return uint32(std::min(std::max(heal, 0.0), double(std::numeric_limits<int32>::max())));
+    return std::min(std::max(std::max(share, minimum), 0.0), double(std::numeric_limits<int32>::max()));
 }
 
 uint32 DeathKnight::RegisterDeathStrike(SpellHandlerRegistry& registry)

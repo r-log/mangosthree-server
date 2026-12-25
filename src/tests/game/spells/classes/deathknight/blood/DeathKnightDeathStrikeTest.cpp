@@ -34,6 +34,7 @@
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/DamageTakenHook.h"
 
+#include <cmath>
 #include <cstddef>
 #include <utility>
 
@@ -56,22 +57,29 @@ TEST(DeathKnightDeathStrike_TheFileHoldsTheRecordAndTheHealInTheGame)
 TEST(DeathKnightDeathStrike_HealsTheShareOfTheDamageOrTheMinimum)
 {
     // nothing lost, or little: 7 percent of the maximum
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(0, 100000, 20.0f, 7, 0), uint32(7000));
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(30000, 100000, 20.0f, 7, 0), uint32(7000));
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(0, 100000, 20.0f, 7, 0), 7000.0);
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(30000, 100000, 20.0f, 7, 0), 7000.0);
     // the share once it passes the minimum
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(50000, 100000, 20.0f, 7, 0), uint32(10000));
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(50000, 100000, 20.0f, 7, 0), 10000.0);
     // Dark Succor's minimum
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(50000, 100000, 20.0f, 20, 0), uint32(20000));
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(50000, 100000, 20.0f, 20, 0), 20000.0);
 }
 
-TEST(DeathKnightDeathStrike_TheTalentRaisesTheWholeHeal)
+TEST(DeathKnightDeathStrike_TheTalentRaisesTheShareAndNotTheMinimum)
 {
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(0, 100000, 20.0f, 7, 45), uint32(10150));
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(50000, 100000, 20.0f, 7, 15), uint32(11500));
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(0, 100000, 20.0f, 7, 45), 7000.0);
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(50000, 100000, 20.0f, 7, 15), 11500.0);
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(0, 100000, 20.0f, 20, 45), 20000.0);
+}
+
+TEST(DeathKnightDeathStrike_KeepsTheFraction)
+{
+    CHECK(std::fabs(DeathKnight::DeathStrikeHeal(0, 197683, 20.0f, 7, 45) - 13837.81) < 0.001);
+    CHECK(std::fabs(DeathKnight::DeathStrikeHeal(61407, 197683, 20.0f, 7, 45) - 17808.03) < 0.001);
 }
 
 TEST(DeathKnightDeathStrike_DoesNotOverflowOnLargeDamage)
 {
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(200000000u, 100000, 20.0f, 7, 45), uint32(58000000));
-    CHECK_EQ(DeathKnight::DeathStrikeHeal(4000000000u, 4000000000u, 100.0f, 7, 45), uint32(2147483647));
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(200000000u, 100000, 20.0f, 7, 45), 58000000.0);
+    CHECK_EQ(DeathKnight::DeathStrikeHeal(4000000000u, 4000000000u, 100.0f, 7, 45), 2147483647.0);
 }

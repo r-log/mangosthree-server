@@ -33,7 +33,7 @@
 /**
  * @file ScenariosDeathKnightDeathStrike.cpp
  * @brief The scenarios of Death Strike's heal (2266, 2267): the share of the damage of the last 5 seconds with its
- * minimum, and Dark Succor and Improved Death Strike on that minimum.
+ * minimum, and Dark Succor and Improved Death Strike beside that minimum.
  */
 
 namespace Harness
@@ -239,8 +239,8 @@ namespace Harness
          *  - `blood`: in Blood Presence with Dark Succor on him;
          *  - `improved`: in Frost Presence with Improved Death Strike 3/3 (81138) alone.
          *
-         * OK at `frost=20000,buff=gone,blood=7000,improved=10150`: Dark Succor's 20 percent outside Blood Presence,
-         * used up, and the talent's 45 percent on the 7000. At the base (BUG) `frost=0,buff=held,blood=0,improved=0`.
+         * OK at `frost=20000,buff=gone,blood=7000,improved=7000`: Dark Succor's 20 percent outside Blood Presence,
+         * used up, and the talent's 45 percent not on the minimum. At the base (BUG) `improved=10150`.
          */
         class DeathKnightDarkSuccor : public DeathStrikeBase
         {
@@ -298,10 +298,10 @@ namespace Harness
                                           ",buff=" + (Kept(st, 0, "buff") ? "held" : "gone") +
                                           ",blood=" + std::to_string(Kept(st, 1, "heal")) +
                                           ",improved=" + std::to_string(Kept(st, 2, "heal"));
-                bool const ok = value == "frost=20000,buff=gone,blood=7000,improved=10150";
+                bool const ok = value == "frost=20000,buff=gone,blood=7000,improved=7000";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Dark Succor raises the minimum to 20 percent outside Blood Presence and is used up; Improved "
-                       "Death Strike raises the heal by 45 percent)";
+                       "Death Strike does not raise the minimum)";
             }
 
         private:
