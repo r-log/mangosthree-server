@@ -417,7 +417,7 @@ namespace Harness
                 camel.Auras().RemoveAurasDueToSpell(kFrostFever);
                 camel.SetHealth(camel.GetMaxHealth());
                 NoArmor(camel);
-                ReadyAgain(p, spell);
+                ReadyCast(p, spell);                    // a triggered strike pays its runes too
                 ForceCleanHit(p);
                 size_t const from = m_rec.Packets().size();
                 p.CastSpell(&camel, spell, true);

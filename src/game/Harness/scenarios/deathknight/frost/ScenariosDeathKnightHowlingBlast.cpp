@@ -222,10 +222,10 @@ namespace Harness
          * S2296 `deathknight-rime-freezing-fog`: Rime (59057) and Chill of the Grave (50115), one Obliterate with a
          * two-hander and its proc roll forced to land, then one Howling Blast.
          *
-         * `rolls`: the chance rolls of Rime the Obliterate made; `rune`: the runes Howling Blast used; `gain`: its
-         * runic power in tenths; `left`: Freezing Fog (59052) held after it. OK at
-         * `rolls=1,rune=0,gain=100,left=no`: the free cast gives no base runic power but does give Chill of the
-         * Grave's.
+         * `fogs`: the casts of Freezing Fog (59052) the Obliterate brought, one although the chance is rolled at the
+         * cast's end and at the hit; `rune`: the runes Howling Blast used; `gain`: its runic power in tenths; `left`:
+         * Freezing Fog held after it. OK at `fogs=1,rune=0,gain=100,left=no`: the free cast gives no base runic
+         * power but does give Chill of the Grave's.
          */
         class DeathKnightRimeFreezingFog : public DeathKnightProofScenario
         {
@@ -260,15 +260,10 @@ namespace Harness
                 ArmStrike(*p, Combat::ForcedOutcome::Hit);
                 DropForcedProcs();
                 ForceProcs(*p, kRime, true);
-                size_t const asked = ForcedProcs::LogSize();
+                size_t const struck = m_rec.Packets().size();
                 p->CastSpell(camel, kObliterate, false);
                 DropForced();
-                int64 rolls = 0;
-                for (ForcedProcs::Asked const& ask : ForcedProcs::LogFrom(asked))
-                {
-                    rolls += ask.aura == kRime ? 1 : 0;
-                }
-                reads["rolls"] = rolls;
+                reads["fogs"] = CastsSince(m_rec, struck, *p, kFreezingFog);
                 reads["fog"] = Holds(p, kFreezingFog);
                 DropForcedProcs();
 
@@ -304,11 +299,11 @@ namespace Harness
                 {
                     return "INVALID(the weapon, the talents, Freezing Fog or Howling Blast did not hold)";
                 }
-                std::string const value = "rolls=" + std::to_string(Kept(st, 0, "rolls")) +
+                std::string const value = "fogs=" + std::to_string(Kept(st, 0, "fogs")) +
                                           ",rune=" + std::to_string(Kept(st, 0, "rune")) +
                                           ",gain=" + std::to_string(Kept(st, 0, "gain")) +
                                           ",left=" + Word(Kept(st, 0, "left") != 0);
-                return value + (value == "rolls=1,rune=0,gain=100,left=no" ? "(OK: " : "(BUG: ") +
+                return value + (value == "fogs=1,rune=0,gain=100,left=no" ? "(OK: " : "(BUG: ") +
                        "the free Howling Blast uses no rune and gives Chill of the Grave's runic power)";
             }
 
