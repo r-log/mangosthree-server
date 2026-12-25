@@ -78,8 +78,10 @@ namespace Spells
 
     /// The mechanics a spell's mechanic immunity mask effect (SPELL_AURA_MECHANIC_IMMUNITY_MASK) makes its holder immune
     /// to, given the mask `dataMask` the effect holds in the client data: Bladestorm's (46924) 1733 without the disarm
-    /// bit (mechanic 3), as its 4.3.4 text reads "cannot be stopped unless killed or disarmed"; the data's own mask for
-    /// every other spell. The aura's modifier and the cast check of a caster holding the spell both read it.
+    /// bit (mechanic 3), as its 4.3.4 text reads "cannot be stopped unless killed or disarmed"; Pillar of Frost's
+    /// (51271) the grip alone; the glyphed Pillar of Frost's (90259) the mechanics of loss of control (assumed: not
+    /// silence, disarm, snares or roots); the data's own mask for every other spell. The aura's modifier and the cast
+    /// check of a caster holding the spell both read it.
     uint32 ImmunityMaskOf(uint32 spellId, uint32 dataMask);
 
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,

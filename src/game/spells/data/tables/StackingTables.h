@@ -149,9 +149,11 @@ namespace Spells
     /// False for every other pair, any other spell beside itself included.
     bool PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
-    /// Whether two spells held on one unit are a death knight pair that stands together, in either order: Path of
-    /// Frost (3714) and the safe fall its glyph adds (93061), which share icon 3147 with no modifier aura, so the icon
-    /// rule would take one off the other. False for every other pair, either spell beside itself included.
+    /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells
+    /// of one icon that the icon rule would take one off the other. Path of Frost (3714) and the safe fall its glyph
+    /// adds (93061), Lichborne (49039) and 50397, Pillar of Frost (51271) and the glyph's 90259, Blood Presence
+    /// (48263), 61261 and 63611 among themselves, Unholy Presence (48265) and 63622, Frost Presence (48266) and 63621.
+    /// False for every other pair, either spell beside itself included.
     bool DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit exclude each other as warrior stances, in either order: true for two

@@ -1067,9 +1067,30 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
 
 bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
-    uint32 const pathOfFrost = 3714;
-    uint32 const safeFall = 93061;              // the Glyph of Path of Frost's aura, of Path of Frost's own icon
-    return (spellId_1 == pathOfFrost && spellId_2 == safeFall) || (spellId_1 == safeFall && spellId_2 == pathOfFrost);
+    static constexpr struct
+    {
+        uint32 first;
+        uint32 second;
+    } PAIRS[] =                                     // each pair shares an icon
+    {
+        { 3714, 93061 },                            // Path of Frost, the glyph's safe fall
+        { 49039, 50397 },                           // Lichborne, its undead aura
+        { 51271, 90259 },                           // Pillar of Frost, the glyph's root and immunity
+        { 48263, 61261 },                           // Blood Presence, its hidden damage reduction
+        { 48263, 63611 },                           // Blood Presence, the hidden aura of Improved Blood Presence
+        { 61261, 63611 },
+        { 48265, 63622 },                           // Unholy Presence, the hidden aura of its talent
+        { 48266, 63621 },                           // Frost Presence, the hidden aura of its talent
+    };
+    for (auto const& pair : PAIRS)
+    {
+        if ((spellId_1 == pair.first && spellId_2 == pair.second) ||
+            (spellId_1 == pair.second && spellId_2 == pair.first))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Spells::WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2)

@@ -249,6 +249,31 @@ bool Spells::SetsNoEnrageState(uint32 spellId)
 
 uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
 {
+    // Aura 147's number in the data is not a mask of mechanics for these two, which hold the mask their text gives
+    struct MaskRow
+    {
+        uint32 spellId;
+        uint32 mask;
+    };
+    static constexpr MaskRow MASKS[] =                  // sorted by spell id
+    {
+        // Pillar of Frost: the grip, which Death Grip carries (knock backs and pulls are refused by effect)
+        { 51271, 1u << (MECHANIC_GRIP - 1) },
+        // the glyphed Pillar of Frost's loss of control; not silence, disarm, snare or root
+        { 90259, (1u << (MECHANIC_CHARM - 1)) | (1u << (MECHANIC_DISORIENTED - 1)) | (1u << (MECHANIC_FEAR - 1)) |
+                 (1u << (MECHANIC_SLEEP - 1)) | (1u << (MECHANIC_STUN - 1)) | (1u << (MECHANIC_FREEZE - 1)) |
+                 (1u << (MECHANIC_KNOCKOUT - 1)) | (1u << (MECHANIC_POLYMORPH - 1)) | (1u << (MECHANIC_BANISH - 1)) |
+                 (1u << (MECHANIC_SHACKLE - 1)) | (1u << (MECHANIC_TURN - 1)) | (1u << (MECHANIC_HORROR - 1)) |
+                 (1u << (MECHANIC_SAPPED - 1)) },
+    };
+    for (MaskRow const& row : MASKS)
+    {
+        if (row.spellId == spellId)
+        {
+            return row.mask;
+        }
+    }
+
     // Bladestorm: the mask names the disarm (mechanic 3, bit 1 << 2), which the 15595 text leaves out of what it ignores
     uint32 const BLADESTORM = 46924;
     uint32 const DISARM_BIT = 1u << (MECHANIC_DISARM - 1);

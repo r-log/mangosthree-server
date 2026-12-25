@@ -1802,7 +1802,7 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return false;
     }
 
-    // The death knight's Path of Frost and its glyph's safe fall, which share an icon
+    // The death knight's pairs that stand together, which the table names by spell id
     if (Spells::DeathKnightSpellsStack(spellId_1, spellId_2))
     {
         return false;
@@ -2318,34 +2318,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
             if (spellInfo_2->ID == 19410 && spellInfo_1->ID == 5116)
             {
                 return false;
-            }
-            break;
-        case SPELLFAMILY_DEATHKNIGHT:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_DEATHKNIGHT)
-            {
-                // Lichborne  and Lichborne (triggered)
-                if (spellInfo_1->SpellIconID == 61 && spellInfo_2->SpellIconID == 61)
-                {
-                    return false;
-                }
-
-                // Frost Presence and Frost Presence (triggered)
-                if (spellInfo_1->SpellIconID == 2632 && spellInfo_2->SpellIconID == 2632)
-                {
-                    return false;
-                }
-
-                // Unholy Presence and Unholy Presence (triggered)
-                if (spellInfo_1->SpellIconID == 2633 && spellInfo_2->SpellIconID == 2633)
-                {
-                    return false;
-                }
-
-                // Blood Presence and Blood Presence (triggered)
-                if (spellInfo_1->SpellIconID == 2636 && spellInfo_2->SpellIconID == 2636)
-                {
-                    return false;
-                }
             }
             break;
         default:
