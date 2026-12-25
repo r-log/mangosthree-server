@@ -40,12 +40,12 @@ namespace Harness
     {
         /**
          * S2302 `deathknight-chilblains-root`: a level 85 human death knight and a Camel ahead. Chains of Ice 45524 is
-         * cast at it, triggered, with Chilblains rank 1 (50040) and then rank 2 (50041), each put as the GM aura command
-         * puts it. After each the whole duration of the rank's root (96293, 96294) is read, and the diminishing group of
-         * the second beside Frost Nova's (122).
+         * cast at it, triggered, with Chilblains rank 1 (50040) and then rank 2 (50041), each put as the GM aura
+         * command puts it. After each the whole duration of the rank's root (96293, 96294) is read, whether the slow of
+         * Chains of Ice stands beside it, and the diminishing group of the second beside Frost Nova's (122).
          *
-         * `rank1=<ms>,rank2=<ms>,group=<shared, separate or none>`, 0 for no root. OK at `rank1=1500,rank2=3000,
-         * group=shared`.
+         * `rank1=<ms>,rank2=<ms>,slow=<yes when both casts left it>,group=<shared, separate or none>`, 0 for no root.
+         * OK at `rank1=1500,rank2=3000,slow=yes,group=shared`.
          */
         class DeathKnightChilblainsRoot : public DeathKnightProofScenario
         {
@@ -96,11 +96,13 @@ namespace Harness
                 camel->SetMaxHealth(kCamelHealth);
                 camel->SetHealth(kCamelHealth);
                 m_rank1 = Chain(*p, *camel, kRank1, kRoot1);
+                bool const slowed = Holds(camel, kChains) == 1;
                 m_rank2 = Chain(*p, *camel, kRank2, kRoot2);
+                m_slow = slowed && Holds(camel, kChains) == 1;
                 if (SpellAuraHolder const* root = camel->Auras().GetSpellAuraHolder(kRoot2))
                 {
                     SpellEntry const* nova = sSpellStore.LookupEntry(kFrostNova);
-                    DiminishingGroup const group = GetDiminishingReturnsGroupForSpell(root->GetSpellProto(), true);
+                    DiminishingGroup const group = GetDiminishingReturnsGroupForSpell(root->GetSpellProto(), false);
                     if (nova && group != DIMINISHING_NONE)
                     {
                         m_group = group == GetDiminishingReturnsGroupForSpell(nova, false) ? "shared" : "separate";
@@ -117,10 +119,10 @@ namespace Harness
                     return "BUG(the step did not run)";
                 }
                 std::string const value = "rank1=" + std::to_string(m_rank1) + ",rank2=" + std::to_string(m_rank2) +
-                                          ",group=" + m_group;
-                bool const ok = m_rank1 == 1500 && m_rank2 == 3000 && m_group == "shared";
-                std::string const detail = "with Chilblains Chains of Ice roots for 1.5 or 3 sec, on the diminishing "
-                                           "returns of the other roots";
+                                          ",slow=" + Word(m_slow) + ",group=" + m_group;
+                bool const ok = m_rank1 == 1500 && m_rank2 == 3000 && m_slow && m_group == "shared";
+                std::string const detail = "with Chilblains Chains of Ice slows and roots for 1.5 or 3 sec, on the "
+                                           "diminishing returns of the other roots";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -165,6 +167,7 @@ namespace Harness
             int64 m_rank1 = 0;
             int64 m_rank2 = 0;
             std::string m_group = "none";
+            bool m_slow = false;
             bool m_done = false;
         };
     }

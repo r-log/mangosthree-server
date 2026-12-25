@@ -34,8 +34,8 @@
  *
  * The talent (81327, 81328) puts its debuff (81325, 81326) on a unit its knight's Frost Fever lands on, by its own
  * add-target-trigger aura. The debuff has no duration: BrittleBones.cpp ends it with that knight's Frost Fever, however
- * the fever ends, and passes it to another knight of the talent whose Frost Fever is still on the unit. A unit holds one
- * of the debuffs: a second knight's replaces the first's (both debuffs have one icon), so the two never add up.
+ * the fever ends, and passes it to another knight of the talent whose Frost Fever is still on the unit. A unit holds
+ * one of the debuffs: a second knight's replaces the first's (both debuffs have one icon), so the two never add up.
  */
 
 namespace DeathKnight

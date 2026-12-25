@@ -30,7 +30,7 @@
 
 /**
  * @file ScenariosDeathKnightBrittleBones.cpp
- * @brief Brittle Bones (2301): the debuff ends with its knight's Frost Fever and passes to another knight of the talent.
+ * @brief Brittle Bones (2301): the debuff ends with its knight's Frost Fever and passes to another talented knight.
  */
 
 namespace Harness
@@ -43,9 +43,12 @@ namespace Harness
          * amount of the debuff 81326 is read after: the first Frost Fever on (`on`); that fever removed as expired
          * (`expired`); a new one dispelled (`dispelled`); a new one renewed by a second Icy Touch (`renewed`). Then a
          * second death knight of his group, with the talent too, infects the Camel, he infects it after, so the debuff
-         * is his, and his fever ends (`handover`: whose debuff is left, `other`, `his` or `none`).
+         * is his, and his fever ends (`handover`: whose debuff is left, `other`, `his` or `none`). Last, that second
+         * knight is given rank 1 (81327) in place of rank 2 and infects the Camel first, he after him, and a third
+         * knight without the talent last, whose fever is then removed (`kept`: the two debuffs' amounts added,
+         * his 4 alone).
          *
-         * OK at `on=4,expired=0,dispelled=0,renewed=4,handover=other`. A missing debuff reads 0.
+         * OK at `on=4,expired=0,dispelled=0,renewed=4,handover=other,kept=4`. A missing debuff reads 0.
          */
         class DeathKnightBrittleBonesEnd : public DeathKnightProofScenario
         {
@@ -126,6 +129,25 @@ namespace Harness
                 }
                 camel->Auras().RemoveAurasDueToSpell(kFrostFever);
                 camel->Auras().RemoveAurasDueToSpell(kDebuff);
+
+                Player* third = FriendCaster(CLASS_DEATH_KNIGHT);
+                if (!third)
+                {
+                    GroupBreak(*p);
+                    return;
+                }
+                other->Auras().RemoveAurasDueToSpell(kTalent);
+                PutAura(other, kTalentRank1, other);
+                Fever(*other, *camel);
+                Fever(*p, *camel);
+                Fever(*third, *camel);
+                m_three = camel->Auras().GetSpellAuraHolder(kFrostFever, third->GetObjectGuid()) != NULL;
+                camel->Auras().RemoveAurasByCasterSpell(kFrostFever, third->GetObjectGuid());
+                int32 const rank1 = AmountOf(*camel, kDebuffRank1, EFFECT_INDEX_0);
+                m_kept = Debuff(*camel) + (rank1 < 0 ? 0 : rank1);
+                camel->Auras().RemoveAurasDueToSpell(kFrostFever);
+                camel->Auras().RemoveAurasDueToSpell(kDebuffRank1);
+                camel->Auras().RemoveAurasDueToSpell(kDebuff);
                 GroupBreak(*p);
                 m_done = true;
             }
@@ -137,15 +159,16 @@ namespace Harness
                 {
                     return "BUG(the step did not run)";
                 }
-                if (!m_both || m_again != m_on)
+                if (!m_both || !m_three || m_again != m_on)
                 {
                     return "INVALID(a Frost Fever did not stand)";
                 }
                 std::string const value = "on=" + std::to_string(m_on) + ",expired=" + std::to_string(m_expired) +
                                           ",dispelled=" + std::to_string(m_dispelled) +
-                                          ",renewed=" + std::to_string(m_renewed) + ",handover=" + m_handover;
+                                          ",renewed=" + std::to_string(m_renewed) + ",handover=" + m_handover +
+                                          ",kept=" + std::to_string(m_kept);
                 bool const ok = m_on == 4 && m_expired == 0 && m_dispelled == 0 && m_renewed == 4 &&
-                                m_handover == "other";
+                                m_handover == "other" && m_kept == 4;
                 std::string const detail = "Brittle Bones ends with its knight's Frost Fever, and another knight's "
                                            "Frost Fever keeps that knight's debuff on";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -156,6 +179,8 @@ namespace Harness
             static constexpr uint32 kFrostFever = 55095;
             static constexpr uint32 kTalent = 81328;
             static constexpr uint32 kDebuff = 81326;
+            static constexpr uint32 kTalentRank1 = 81327;
+            static constexpr uint32 kDebuffRank1 = 81325;
             static constexpr uint32 kActMs = 1500;
             static constexpr uint32 kCamelHealth = 1000000;
             static constexpr uint32 kRolls = 6;
@@ -198,6 +223,8 @@ namespace Harness
             int64 m_expired = 0;
             int64 m_dispelled = 0;
             int64 m_renewed = 0;
+            int64 m_kept = 0;
+            bool m_three = false;
             std::string m_handover;
             bool m_both = false;
             bool m_done = false;

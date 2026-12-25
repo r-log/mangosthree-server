@@ -176,7 +176,7 @@ namespace
     /// Hamstring (1715) and Improved Hamstring (24428) are the limit-only group, the duration limit of a hit on a player
     /// (the default 8 s): the rows the warrior's case of that function answered by the family's mask 0x2.
     /// Hungering Cold (49203) and its glyph's passive, the spells of icon 2797, are the disorient group; the roots of
-    /// Chilblains are the group of cast roots, which their triggered casts would not reach by their mechanic.
+    /// Chilblains (96293, 96294) are the group of cast roots.
     // generated from the 4.3.4 client data (dragonsbreath)
     // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =

@@ -30,6 +30,7 @@
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/frost/ChainsOfIce.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PreHitHook.h"
@@ -57,4 +58,17 @@ TEST(DeathKnightChainsOfIce_TheShareIsEightHundredthsOfAttackPower)
     CHECK_EQ(DeathKnight::ChainsOfIceAttackPowerShare(10000.0f), int32(800));
     CHECK_EQ(DeathKnight::ChainsOfIceAttackPowerShare(0.0f), int32(0));
     CHECK_EQ(DeathKnight::ChainsOfIceAttackPowerShare(999.0f), int32(79));
+}
+
+TEST(DeathKnightChainsOfIce_TheSlowAndAChilblainsRootStandTogether)
+{
+    for (uint32 root : { 96293u, 96294u })
+    {
+        CHECK(Spells::DeathKnightSpellsStack(45524, root));
+        CHECK(Spells::DeathKnightSpellsStack(root, 45524));
+        CHECK(!Spells::DeathKnightSpellsStack(root, root));
+    }
+    CHECK(!Spells::DeathKnightSpellsStack(96293, 96294));
+    CHECK(!Spells::DeathKnightSpellsStack(96294, 96293));
+    CHECK(!Spells::DeathKnightSpellsStack(45524, 45524));
 }

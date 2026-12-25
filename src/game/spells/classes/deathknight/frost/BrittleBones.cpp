@@ -33,30 +33,35 @@
 
 namespace
 {
-    /// The debuff of the talent rank `knight` holds; 0 without the talent.
-    uint32 DebuffOf(Unit const& knight)
+    /// The talent `knight` holds, as its own cast of the debuff needs it: the rank's debuff and aura. NULL without it.
+    Aura* TalentOf(Unit& knight, uint32& debuff)
     {
-        if (knight.Auras().HasAura(DeathKnight::BRITTLE_BONES_RANK_2))
+        debuff = DeathKnight::BRITTLE_BONES_DEBUFF_2;
+        if (Aura* talent = knight.Auras().GetAura(DeathKnight::BRITTLE_BONES_RANK_2, EFFECT_INDEX_0))
         {
-            return DeathKnight::BRITTLE_BONES_DEBUFF_2;
+            return talent;
         }
-        return knight.Auras().HasAura(DeathKnight::BRITTLE_BONES_RANK_1) ? DeathKnight::BRITTLE_BONES_DEBUFF_1 : 0;
+        debuff = DeathKnight::BRITTLE_BONES_DEBUFF_1;
+        return knight.Auras().GetAura(DeathKnight::BRITTLE_BONES_RANK_1, EFFECT_INDEX_0);
     }
 
-    /// 55095 removed: its knight's debuff goes with it. Then another knight's Frost Fever still on the unit, when he has
-    /// the talent, brings his debuff. A renewed fever is removed first and its cast puts the debuff back afterwards. A
-    /// dying unit takes no new debuff.
+    /// 55095 removed: its knight's debuff goes with it. When no debuff is left, another knight's Frost Fever still on
+    /// the unit, when he has the talent, brings his. A renewed fever brings none: its own cast puts the debuff back.
+    /// A dying unit takes no new debuff.
     SpellHandlerOutcome<void> FrostFeverRemoved(AuraRemoveContext& ctx)
     {
         ctx.RemoveAuraOfCaster(ctx.target, DeathKnight::BRITTLE_BONES_DEBUFF_1);
         ctx.RemoveAuraOfCaster(ctx.target, DeathKnight::BRITTLE_BONES_DEBUFF_2);
-        if (ctx.mode == AURA_REMOVE_BY_DEATH || !ctx.target.IsAlive() || !ctx.target.IsInWorld())
+        if (ctx.mode == AURA_REMOVE_BY_STACK || ctx.mode == AURA_REMOVE_BY_DEATH || !ctx.target.IsAlive() ||
+            !ctx.target.IsInWorld() || ctx.target.Auras().HasAura(DeathKnight::BRITTLE_BONES_DEBUFF_1) ||
+            ctx.target.Auras().HasAura(DeathKnight::BRITTLE_BONES_DEBUFF_2))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
 
         // the knight is found first and the cast comes after the walk: the cast changes the holder map
         Unit* other = NULL;
+        Aura* talent = NULL;
         uint32 debuff = 0;
         UnitAuras::SpellAuraHolderBounds const fevers =
             ctx.target.Auras().GetSpellAuraHolderBounds(DeathKnight::FROST_FEVER);
@@ -66,14 +71,15 @@ namespace
             if (knight && knight->GetObjectGuid() != ctx.aura.CasterGuid() && knight->IsInWorld() &&
                 knight->GetMap() == ctx.target.GetMap())
             {
-                debuff = DebuffOf(*knight);
-                other = debuff ? knight : NULL;
+                talent = TalentOf(*knight, debuff);
+                other = talent ? knight : NULL;
             }
         }
         if (other)
         {
-            // cast by the knight as his own: the context's casts would give the debuff to the fever that ended
-            other->CastSpell(&ctx.target, debuff, true);
+            // cast by the knight as his talent casts it (no hit procs are asked): the context's casts would give the
+            // debuff to the knight whose fever ended
+            other->CastSpell(&ctx.target, debuff, true, NULL, talent);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

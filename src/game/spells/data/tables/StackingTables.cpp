@@ -1081,6 +1081,8 @@ bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)
         { 61261, 63611 },
         { 48265, 63622 },                           // Unholy Presence, the hidden aura of its talent
         { 48266, 63621 },                           // Frost Presence, the hidden aura of its talent
+        { 45524, 96293 },                           // Chains of Ice, the root of Chilblains rank 1
+        { 45524, 96294 },                           // Chains of Ice, the root of Chilblains rank 2
     };
     for (auto const& pair : PAIRS)
     {
