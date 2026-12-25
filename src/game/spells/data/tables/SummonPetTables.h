@@ -46,8 +46,8 @@ namespace Spells
     /// place of Aggressive (Spell::DoSummonGuardian) and starts its attack on what its summoner attacks or has
     /// selected (Spell::EffectSummonType). The Shadowfiend's summon (34433), which the client's data gives a target
     /// to attack and patch 4.2.0 gives the Assist stance, and the Retribution form of Guardian of Ancient Kings
-    /// (86698), whose guardian patch 4.2.0 sets to Assist as well; the pet or guardian of any other summon keeps its
-    /// stance.
+    /// (86698), whose guardian patch 4.2.0 sets to Assist as well. A death knight's rune weapon (49028) and bloodworm
+    /// (50452) attack what he attacks too. The pet or guardian of any other summon keeps its stance.
     bool SummonedPetAssists(uint32 spellId);
 
     /// Whether the summon a spell of `spellId` makes stands in front of its caster when the spell is cast at the caster

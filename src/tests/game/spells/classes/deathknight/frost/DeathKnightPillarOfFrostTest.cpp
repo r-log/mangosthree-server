@@ -78,7 +78,7 @@ TEST(DeathKnightPillarOfFrost_TheDeathKnightPairsStandTogether)
     uint32 const pairs[][2] =
     {
         { 3714, 93061 }, { 49039, 50397 }, { 51271, 90259 }, { 48263, 61261 }, { 48263, 63611 }, { 61261, 63611 },
-        { 48265, 63622 }, { 48266, 63621 }
+        { 48265, 63622 }, { 48266, 63621 }, { 77535, 101568 }, { 49028, 81256 }, { 70654, 105588 }
     };
     for (auto const& pair : pairs)
     {

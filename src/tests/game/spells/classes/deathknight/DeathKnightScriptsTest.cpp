@@ -30,11 +30,15 @@
 /// files'. These tests name no file and no count of the folder: a mechanic file a PR adds is in them as it lands, and
 /// its own test file (a PR adds DeathKnight<Mechanic>Test.cpp under the spec folder, which src/tests' CMakeLists.txt
 /// finds by its name) tests its bodies. The folder holds Scent of Blood's file (blood/ScentOfBlood.cpp) so far. Also
-/// DeathKnight.cpp's own leaves: which spell is an off-hand strike, the held rank of a list and that rank's amount.
+/// DeathKnight.cpp's own leaves: which spell is an off-hand strike, the held rank of a list and that rank's amount, a
+/// landed melee attack, a hit that takes his health below a line and the gate in a script word. With them the table of
+/// the auras that stand beside every aura of their icon.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/DeathKnight.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/data/tables/StackingTables.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
@@ -316,4 +320,55 @@ TEST(DeathKnightScripts_EachFileRegistersItsRowsOnceAndTheGameHoldsThem)
     std::vector<std::pair<uint32, uint32> > const mine = registry.Keys();
     std::vector<std::pair<uint32, uint32> > const theirs = SpellHandlerGolden::ClassScripts().Keys();
     CHECK(std::includes(theirs.begin(), theirs.end(), mine.begin(), mine.end()));
+}
+
+TEST(DeathKnight_LandedMeleeAttack_TakesLandedSwingsAndStrikesOnly)
+{
+    uint32 const white = PROC_FLAG_SUCCESSFUL_MELEE_HIT;
+    uint32 const strike = PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT;
+
+    CHECK(DeathKnight::LandedMeleeAttack(white, PROC_EX_NORMAL_HIT, false, 100, 0));
+    CHECK(DeathKnight::LandedMeleeAttack(white, PROC_EX_CRITICAL_HIT | PROC_EX_ABSORB, false, 0, 100));
+    CHECK(!DeathKnight::LandedMeleeAttack(white, PROC_EX_DODGE, false, 0, 0));
+    CHECK(!DeathKnight::LandedMeleeAttack(strike, PROC_EX_CAST_END, true, 0, 0));
+    CHECK(DeathKnight::LandedMeleeAttack(strike, PROC_EX_NORMAL_HIT, true, 100, 0));
+    CHECK(!DeathKnight::LandedMeleeAttack(strike, PROC_EX_NORMAL_HIT, true, 0, 0));                  // a taunt
+    CHECK(!DeathKnight::LandedMeleeAttack(PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, true, 100, 0));
+}
+
+TEST(DeathKnight_FallsBelow_IsTrueOnlyForTheHitThatCrossesTheLine)
+{
+    CHECK(DeathKnight::FallsBelow(30000, 100000, 1, 30));
+    CHECK(!DeathKnight::FallsBelow(29999, 100000, 1, 30));
+    CHECK(!DeathKnight::FallsBelow(30000, 100000, 30000, 30));              // dead
+    CHECK(!DeathKnight::FallsBelow(100000, 100000, 70000, 30));             // exactly 30%
+    CHECK(DeathKnight::FallsBelow(100000, 100000, 70001, 30));
+}
+
+TEST(DeathKnight_OpensGate_OpensAgainAfterTheGapAndAcrossTheClocksWrap)
+{
+    int32 word = 0;
+    CHECK(DeathKnight::OpensGate(word, 1000, 2000));
+    CHECK(!DeathKnight::OpensGate(word, 2999, 2000));
+    CHECK(DeathKnight::OpensGate(word, 3000, 2000));
+
+    word = 0;
+    CHECK(DeathKnight::OpensGate(word, 0xFFFFFF00u, 2000));
+    CHECK(!DeathKnight::OpensGate(word, 0x00000100u, 2000));
+    CHECK(DeathKnight::OpensGate(word, 0x000006D1u, 2000));
+
+    word = 0;
+    CHECK(DeathKnight::OpensGate(word, 0, 2000));
+    CHECK_EQ(word, 1);                                                      // 0 would read as never
+}
+
+TEST(DeathKnight_StandsBesideIconMates_NamesTheFiveAuras)
+{
+    for (uint32 spell : { 55233u, 55277u, 61882u, 73920u, 76691u })
+    {
+        CHECK(Spells::StandsBesideIconMates(spell));
+    }
+    // Hemorrhage, which shares Vampiric Blood's icon, is none of them
+    CHECK(!Spells::StandsBesideIconMates(16511));
+    CHECK(!Spells::StandsBesideIconMates(89775));
 }

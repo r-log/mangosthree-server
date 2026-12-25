@@ -43,6 +43,8 @@ namespace
     constexpr uint32 SUMMONS_OF_ASSISTING_PETS[] =
     {
         34433,  // Shadowfiend
+        49028,  // Dancing Rune Weapon
+        50452,  // Bloodworm
         86698,  // Guardian of Ancient Kings, the Retribution form
     };
 

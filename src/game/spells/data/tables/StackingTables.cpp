@@ -1065,6 +1065,27 @@ bool Spells::PaladinSpellsStack(uint32 spellId_1, uint32 spellId_2)
     return false;
 }
 
+bool Spells::StandsBesideIconMates(uint32 spellId)
+{
+    static constexpr uint32 SPELLS[] =
+    {
+        // Vampiric Blood: Blood Tap's armor from tier 10 and a rogue's Hemorrhage share its icon
+        55233,
+        // Stoneclaw Totem's absorb: the scrolls' Armor and Defensive Stance share its icon
+        55277,
+        // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
+        61882,
+        // Healing Rain: Darkglow (75173) lands beside it
+        73920,
+        // Vengeance shares its icon (71) with 144 other client spells (the fears of Bellowing Roar, Fixated,
+        // Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to one of them, nor take one
+        // off by getting it
+        76691,
+    };
+    static_assert(SortedBySpellId(SPELLS), "icon-mate spell ids are sorted, each once");
+    return Holds(SPELLS, spellId);
+}
+
 bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)
 {
     static constexpr struct
@@ -1083,6 +1104,9 @@ bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)
         { 48266, 63621 },                           // Frost Presence, the hidden aura of its talent
         { 45524, 96293 },                           // Chains of Ice, the root of Chilblains rank 1
         { 45524, 96294 },                           // Chains of Ice, the root of Chilblains rank 2
+        { 77535, 101568 },                          // Blood Shield, Dark Succor
+        { 49028, 81256 },                           // Dancing Rune Weapon, its parry
+        { 70654, 105588 },                          // tier 10's Blood Armor, Vampiric Brood
     };
     for (auto const& pair : PAIRS)
     {

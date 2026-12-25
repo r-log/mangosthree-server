@@ -75,6 +75,16 @@ namespace DeathKnight
     uint32 HeldRank(Unit const& unit, std::initializer_list<uint32> ranks);
     /// The amount of effect `eff` of the first held rank; 0 when he holds none.
     int32 HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff);
+
+    /// Whether the event is a melee attack of the aura's holder that landed: a white swing or a melee strike that hit,
+    /// a fully absorbed one too. Not a cast's end, an avoided attack, a spell of another kind or a taunt.
+    bool LandedMeleeAttack(uint32 procFlag, uint32 procEx, bool isSpell, uint32 damage, uint32 absorbed);
+    /// Whether a hit that leaves `damage` for his health takes it from `percent` of `maxHealth` or more to below that,
+    /// and leaves him alive.
+    bool FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent);
+    /// Whether `gapMs` have passed since `word` was last set by this function (0: never). Then `word` takes `now`. A
+    /// word lives as long as its holder, so a talent's gate is open again after a login or a respec.
+    bool OpensGate(int32& word, uint32 now, uint32 gapMs);
 }
 
 #endif

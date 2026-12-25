@@ -27,7 +27,9 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraHandle.h"
+#include "Utilities/Timer.h"
 
 namespace DeathKnight
 {
@@ -76,4 +78,27 @@ int32 DeathKnight::HeldRankAmount(Unit const& unit, std::initializer_list<uint32
     uint32 const rank = HeldRank(unit, ranks);
     SpellAuraHolder* holder = rank ? unit.Auras().GetSpellAuraHolder(rank) : NULL;
     return holder ? AuraHandle(*holder).Amount(eff) : 0;
+}
+
+bool DeathKnight::LandedMeleeAttack(uint32 procFlag, uint32 procEx, bool isSpell, uint32 damage, uint32 absorbed)
+{
+    return (procFlag & (PROC_FLAG_SUCCESSFUL_MELEE_HIT | PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT)) != 0 &&
+           (procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) != 0 &&
+           (!isSpell || damage + absorbed > 0);
+}
+
+bool DeathKnight::FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent)
+{
+    uint64 const line = uint64(maxHealth) * percent;
+    return uint64(health) * 100 >= line && damage < health && uint64(health - damage) * 100 < line;
+}
+
+bool DeathKnight::OpensGate(int32& word, uint32 now, uint32 gapMs)
+{
+    if (word && getMSTimeDiff(uint32(word), now) < gapMs)
+    {
+        return false;
+    }
+    word = int32(now ? now : 1);
+    return true;
 }
