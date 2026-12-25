@@ -79,7 +79,8 @@ namespace
 {
     /// The script of a cast as it goes off, when its spell has a row at the launch hook. `castTime` is the cast's
     /// Spell::GetCastTime; the context takes the time its timer started at, as Spell::ReSetTimer sets it: 0 when that
-    /// is not above 0. `target` is the cast's explicit unit target.
+    /// is not above 0. `target` is the cast's unit target: the caster for a client's cast sent with no target, NULL for
+    /// one at the ground or an object; it may be dead.
     void DispatchLaunch(Unit& caster, SpellEntry const& spell, int32 castTime, Unit* target)
     {
         if (SpellHandlerRegistry::Game().Find<LaunchHook>(spell.ID))

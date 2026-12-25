@@ -530,7 +530,9 @@ namespace Harness
         }
 
         /// The next two-handed strike: `main` for the main hand's hit roll, then no block and `crit` for every critical
-        /// strike roll of the cast. What was armed is dropped first.
+        /// strike roll of the cast; the critical chance itself is not read under it. What was armed is dropped first.
+        /// Call DropForced after the cast: the off hand asks no block roll, and an avoided main hand asks no block or
+        /// critical roll, so those stay armed.
         static void ArmBothHands(Player& p, Combat::ForcedOutcome main,
                                  Combat::ForcedOutcome crit = Combat::ForcedOutcome::Hit)
         {

@@ -64,7 +64,7 @@ struct LaunchContext
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
     uint32 castTime;                                ///< the cast time in ms the cast's timer started at
-    Unit* target;                                   ///< the cast's explicit unit target; NULL when it has none
+    Unit* target;                                   ///< the cast's unit target, maybe dead or the caster; NULL if none
 };
 
 /// `Spell::cast`, once per cast that goes off, before the caster's cast-end proc. The outcome is not read: Return() is

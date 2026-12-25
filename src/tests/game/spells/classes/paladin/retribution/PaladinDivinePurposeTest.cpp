@@ -30,7 +30,8 @@
 /// it); what the roll and the spend do for a caster who holds neither rank or no aura; and that Zealotry, the aura and
 /// the talent's ranks hold no row, so Zealotry never uses the aura up and no proc table rolls it. The roll's chance (7
 /// and 15 percent, read from the rank's holder), the aura on the caster after each of the seven attacks, the spend by
-/// each spender and the aura beside an aura of its icon are scenario 2083's: a cast needs a map.
+/// each spender and the aura beside an aura of its icon are scenario 2083's: a cast needs a map. Also here, beside the
+/// spend's launch context: the target it holds, and its cast by a held aura, which casts nothing without one.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"

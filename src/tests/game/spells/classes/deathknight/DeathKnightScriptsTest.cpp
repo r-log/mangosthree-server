@@ -29,7 +29,8 @@
 /// file, each registered once, each a line of goldens/spell_handler_keys.txt and a key of the game's table, none two
 /// files'. These tests name no file and no count of the folder: a mechanic file a PR adds is in them as it lands, and
 /// its own test file (a PR adds DeathKnight<Mechanic>Test.cpp under the spec folder, which src/tests' CMakeLists.txt
-/// finds by its name) tests its bodies. The folder holds Scent of Blood's file (blood/ScentOfBlood.cpp) so far.
+/// finds by its name) tests its bodies. The folder holds Scent of Blood's file (blood/ScentOfBlood.cpp) so far. Also
+/// DeathKnight.cpp's own leaves: which spell is an off-hand strike, the held rank of a list and that rank's amount.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -38,6 +39,8 @@
 #include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
+#include "data/dbc/DBCStores.h"
+#include "data/stores/ServerSpellStore.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -130,6 +133,33 @@ namespace
         unit.Auras().GetSpellAuraHolderMap().insert(
             std::make_pair(spellId, reinterpret_cast<SpellAuraHolder*>(storage.bytes)));
     }
+
+    // A spell of the test's own (no client row) with two dummy auras, standing for a talent's rank.
+    uint32 const kTestRank = 94979;
+    ServerSpell s_testRank;
+    SpellEffectEntry s_testRankEffects[2];
+
+    void StoreTestRank()
+    {
+        static bool stored = false;
+        s_testRank.Entry().ID = kTestRank;
+        sSpellStore.SetEntry(kTestRank, &s_testRank.Entry());
+        if (stored)
+        {
+            return;
+        }
+        stored = true;
+        for (int i = 0; i < 2; ++i)
+        {
+            s_testRankEffects[i] = SpellEffectEntry();
+            s_testRankEffects[i].SpellID = kTestRank;
+            s_testRankEffects[i].EffectIndex = SpellEffectIndex(i);
+            s_testRankEffects[i].Effect = SPELL_EFFECT_APPLY_AURA;
+            s_testRankEffects[i].EffectAura = SPELL_AURA_DUMMY;
+            s_testRankEffects[i].ImplicitTarget_0 = TARGET_SELF;
+            AddSpellEffectEntry(&s_testRankEffects[i]);
+        }
+    }
 }
 
 TEST(DeathKnightScripts_AnOffHandStrikeIsASpellThatAsksForAnOffHandWeapon)
@@ -159,6 +189,28 @@ TEST(DeathKnightScripts_TheHeldRankIsTheFirstOfTheListThatTheUnitHolds)
     CHECK_EQ(DeathKnight::HeldRank(unit, { kSecondFileSpell, kFirstFileSpell }), kSecondFileSpell);
     // a held rank with no effect at that index reads 0
     CHECK_EQ(DeathKnight::HeldRankAmount(unit, { kFirstFileSpell }, EFFECT_INDEX_1), int32(0));
+}
+
+TEST(DeathKnightScripts_TheHeldRanksAmountIsThatOfTheEffectAsked)
+{
+    BareCreature unit;
+    StoreTestRank();
+    SpellAuraHolder* holder = new SpellAuraHolder(&s_testRank.Entry(), &unit, NULL, NULL, NULL);
+    int32 first = 30;
+    int32 second = 45;
+    holder->AddAura(CreateAura(&s_testRank.Entry(), EFFECT_INDEX_0, &first, holder, &unit), EFFECT_INDEX_0);
+    holder->AddAura(CreateAura(&s_testRank.Entry(), EFFECT_INDEX_1, &second, holder, &unit), EFFECT_INDEX_1);
+    unit.Auras().GetSpellAuraHolderMap().insert(std::make_pair(kTestRank, holder));
+
+    // the rank that is not held is passed over
+    CHECK_EQ(DeathKnight::HeldRankAmount(unit, { kFirstFileSpell, kTestRank }, EFFECT_INDEX_0), int32(30));
+    CHECK_EQ(DeathKnight::HeldRankAmount(unit, { kFirstFileSpell, kTestRank }, EFFECT_INDEX_1), int32(45));
+    CHECK_EQ(DeathKnight::HeldRankAmount(unit, { kTestRank }, EFFECT_INDEX_2), int32(0));
+
+    unit.Auras().GetSpellAuraHolderMap().erase(kTestRank);
+    delete holder;
+    s_testRank.Entry().ID = 0;
+    sSpellStore.SetEntry(kTestRank, NULL);
 }
 
 TEST(DeathKnightScripts_RegisterFilesRunsEachFileInTheListsOrder)
