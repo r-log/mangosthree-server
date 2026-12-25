@@ -104,17 +104,7 @@ namespace Harness
         /// His living guardian ghouls, the pet not counted.
         static std::vector<Pet*> Guardians(Player& p)
         {
-            std::vector<Pet*> found;
-            p.CallForAllControlledUnits([&found](Unit* unit)
-            {
-                Pet* pet = unit->GetEntry() == kGhoul && unit->IsAlive() ? unit->GetMap()->GetPet(unit->GetObjectGuid())
-                                                                        : NULL;
-                if (pet)
-                {
-                    found.push_back(pet);
-                }
-            }, CONTROLLED_GUARDIANS);
-            return found;
+            return GuardiansOf(p, kGhoul);
         }
 
         /// His living guardian ghoul; NULL for none.

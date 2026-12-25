@@ -27,8 +27,10 @@
 #define MANGOS_HARNESS_SCENARIOS_DEATHKNIGHT_DEATHKNIGHTSCENARIOHELPERS_H
 
 #include "Harness/StagedDeathKnightScenario.h"
+#include "Harness/StagedWarriorScenario.h"
 #include "Harness/Trace.h"
 #include "Opcodes.h"
+#include "entities/creature/Pet.h"
 #include "data/dbc/DBCEnums.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
@@ -356,6 +358,52 @@ namespace Harness
             }
             ForcedOutcomes::DropArmedOf(caster.GetObjectGuid());
             return held;
+        }
+
+        /// A blow of `amount` from `attacker` when he stands at `health`: what his health lost. Starts no procs.
+        static int64 BlowFrom(Unit& attacker, Player& p, uint32 health, uint32 amount,
+                              SpellSchoolMask school = SPELL_SCHOOL_MASK_NORMAL)
+        {
+            p.SetHealth(health);
+            return StagedWarriorScenario::BlowAt(attacker, p, amount, school, true).lost;
+        }
+
+        /// One landed white swing of the Camel at him when he stands at `health`, his procs run.
+        static StagedWarriorScenario::CamelSwing SwingFrom(Creature& camel, Player& p, uint32 health,
+                                                           Recorder const& log)
+        {
+            p.SetHealth(health);
+            return StagedWarriorScenario::CamelSwingsAt(camel, p, Combat::ForcedOutcome::Hit, log);
+        }
+
+        /// His living guardians of creature `entry`, oldest first.
+        static std::vector<Pet*> GuardiansOf(Player& p, uint32 entry)
+        {
+            std::vector<Pet*> found;
+            p.CallForAllControlledUnits([&found, entry](Unit* unit)
+            {
+                Pet* pet = unit->GetEntry() == entry && unit->IsAlive() ? unit->GetMap()->GetPet(unit->GetObjectGuid())
+                                                                       : NULL;
+                if (pet)
+                {
+                    found.push_back(pet);
+                }
+            }, CONTROLLED_GUARDIANS);
+            return found;
+        }
+
+        /// The amount and the seconds left of `spell` on `unit`, as "-25/8"; "none" without it.
+        static std::string AmountAndLeft(Unit const& unit, uint32 spell, SpellEffectIndex eff)
+        {
+            SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(spell);
+            Aura const* aura = holder ? holder->GetAuraByEffectIndex(eff) : NULL;
+            if (!aura)
+            {
+                return "none";
+            }
+            int32 const left = holder->GetAuraDuration();
+            return std::to_string(aura->GetModifier()->m_amount) + "/" +
+                   std::to_string(left < 0 ? left : (left + 500) / 1000);
         }
 
     private:
