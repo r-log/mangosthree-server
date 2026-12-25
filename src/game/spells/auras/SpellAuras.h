@@ -467,7 +467,8 @@ class  Aura
         void SetModifier(AuraType t, int32 a, uint32 pt, int32 miscValue);
         Modifier*       GetModifier()       { return &m_modifier; }
         Modifier const* GetModifier() const { return &m_modifier; }
-        /// The amount a spell modifier of this aura adds, with its fraction: a mastery effect's value, else the amount.
+        /// The amount a spell modifier of this aura adds, or a mastery's damage percent (ExactAmount), with its
+        /// fraction: a mastery effect's value, else the amount.
         float const& ModifierValue() const { return m_modifierValue; }
         /// Writes the amount a spell modifier of this aura adds, and the integer amount the aura shows.
         void SetModifierValue(float value)
@@ -475,6 +476,18 @@ class  Aura
             m_modifierValue = value;
             m_modifier.m_amount = int32(value);
         }
+        /// What a damage percent (aura 79) is read with: `modifierValue`, the mastery's value with its fraction, while
+        /// it still stands for `amount`; else `amount`, which a script may have written since. Other types: `amount`.
+        static float ExactAmountOf(AuraType type, int32 amount, float modifierValue)
+        {
+            if (type == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE && int32(modifierValue) == amount)
+            {
+                return modifierValue;
+            }
+            return float(amount);
+        }
+        /// The amount of this aura with the fraction a mastery's damage percent holds (ExactAmountOf).
+        float ExactAmount() const { return ExactAmountOf(m_modifier.m_auraname, m_modifier.m_amount, m_modifierValue); }
         int32 GetMiscValue() const { return m_spellEffect ? m_spellEffect->EffectMiscValue_0 : 0; }
         int32 GetMiscBValue() const { return m_spellEffect ? m_spellEffect->EffectMiscValue_1 : 0; }
 
@@ -586,7 +599,7 @@ class  Aura
         void ReapplyAffectedPassiveAuras();
 
         Modifier m_modifier;
-        float m_modifierValue;                              // what a spell modifier of this aura adds (ModifierValue)
+        float m_modifierValue;                              // the amount with its fraction (ModifierValue)
         int32 m_tickAmountBeforeDone;                       // the tick amount before the done-side step (GetTickAmountBeforeDone)
         float m_exactAmount;                                // the amount with the fraction its spell modifiers gave
                                                             // it, for a percent-of-maximum-mana tick; else the amount

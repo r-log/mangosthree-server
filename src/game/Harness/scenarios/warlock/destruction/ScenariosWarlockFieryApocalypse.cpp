@@ -58,11 +58,10 @@ namespace Harness
          *
          * `fiery`: `fiery=amount=<before>/<after>,mastery=<before>/<after hundredths of a point>,tick=<first>/<second>/<second
          * over first in whole percent>`. OK at `amount=0/10`, a mastery of 0 before and 800 hundredths after, and a second tick
-         * 110 percent of the first within 2 points of its amount: with 8 points of mastery Fiery Apocalypse adds
-         * 8 x 1.35 = 10.8 percent, cut to the whole 10 (the Warlock issue's wording: "+1.35% a point, a whole percent",
-         * "10 at 8 points"), to all Fire damage the warlock deals (the text), which multiplies the tick of the Fire spell
-         * beside Cataclysm's 25 (so that the ratio of the two ticks is 1.10). The master reads the same rows (this wave
-         * changes no engine code): the line proves the mastery's reach on both trees.
+         * 110.8 percent of the first within 2 points of its amount: with 8 points of mastery Fiery Apocalypse adds
+         * 8 x 1.35 = 10.8 percent, shown as the whole 10 and kept whole in the damage, to all Fire damage the warlock
+         * deals (the text), which multiplies the tick of the Fire spell beside Cataclysm's 25. Where the fraction is
+         * cut the second tick is 110 percent of the first and the line reads BUG.
          */
         class WarlockFieryApocalypseMastery : public WarlockProofScenario
         {
@@ -145,18 +144,21 @@ namespace Harness
                 int64 const masteryBefore = Kept(st, 0, "mastery");
                 int64 const masteryAfter = Kept(st, 2, "mastery");
                 bool const ok = ran && ticked && before == masteryBefore * 135 / 10000 && after == kAmountAtEightPoints && masteryAfter == masteryBefore + 800 &&
-                                Within(t1, t0 * (100 + after) / (100 + before), 2);
+                                Within(t1, t0 * (10000 + kHundredthsAtEightPoints) / 10000, 2);
                 std::string const value = "fiery=amount=" + std::to_string(before) + "/" + std::to_string(after) + ",mastery=" + std::to_string(masteryBefore) + "/" +
                                           std::to_string(masteryAfter) + ",tick=" + std::to_string(t0) + "/" + std::to_string(t1) + "/" + std::to_string(percent);
                 std::string const detail =
-                    "Fiery Apocalypse (" + U(kFieryApocalypse) + ") holds 0 with no Mastery passive and 10 (8 points x 1.35 = 10.8, cut) once he has learned it (" +
-                    U(kMasteryPassive) + "), and Immolate's tick (" + U(kImmolate) + ") rises by that 10 percent beside Cataclysm's 25";
+                    "Fiery Apocalypse (" + U(kFieryApocalypse) + ") holds 0 with no Mastery passive and shows 10 " +
+                    "(8 points x 1.35 = 10.8) once he has " +
+                    "learned it (" + U(kMasteryPassive) + "), and Immolate's tick (" + U(kImmolate) +
+                    ") rises by the whole 10.8 percent beside Cataclysm's 25";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kMasteryPassive = 86478;    ///< the warlock's Mastery: aura 318 MASTERY, 8 points; the stage teaches none
-            static constexpr int64 kAmountAtEightPoints = 10;   ///< 8 x 1.35 = 10.8, cut to a whole percent
+            static constexpr int64 kAmountAtEightPoints = 10;   ///< the aura shows 8 x 1.35 = 10.8 as a whole percent
+            static constexpr int64 kHundredthsAtEightPoints = 1080;     ///< the damage takes all of 10.8 percent
             static constexpr uint32 kImmolateMs = 6000;         ///< a cast of about 1.9 s, the first tick at about 5.2 s
             static constexpr uint32 kLearnMs = 1000;
             static constexpr uint32 kEndMs = 500;

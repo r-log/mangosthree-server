@@ -560,10 +560,13 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
 
     m_tickAmountBeforeDone = m_modifier.m_amount;
 
-    // A spell modifier of a player's mastery adds the mastery amount with its fraction; any other adds the amount.
+    // A player's mastery holds its amount with its fraction where it is a spell modifier or a damage percent; any
+    // other aura holds the amount.
     m_modifierValue = float(m_modifier.m_amount);
     if (caster && caster->GetTypeId() == TYPEID_PLAYER &&
-        (m_modifier.m_auraname == SPELL_AURA_ADD_FLAT_MODIFIER || m_modifier.m_auraname == SPELL_AURA_ADD_PCT_MODIFIER))
+        (m_modifier.m_auraname == SPELL_AURA_ADD_FLAT_MODIFIER ||
+         m_modifier.m_auraname == SPELL_AURA_ADD_PCT_MODIFIER ||
+         m_modifier.m_auraname == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
     {
         if (float const coefficient = MasteryCoefficient(spellproto, m_spellEffect))
         {

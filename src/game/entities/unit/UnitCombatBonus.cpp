@@ -256,7 +256,7 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
             spellEquip->EquippedItemInvTypes == 0)))
             // 0 == any inventory type (not wand then)
         {
-            DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
+            DoneTotalMod *= ((*i)->ExactAmount() + 100.0f) / 100.0f;
         }
     }
 
@@ -1215,7 +1215,7 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
                 (((*i)->GetSpellProto()->GetEquippedItemClass()) == -1 ||                 // general, weapon independent
                 (pWeapon && pWeapon->IsFitToSpellRequirements((*i)->GetSpellProto()))))  // OR used weapon fits aura requirements
             {
-                DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
+                DonePercent *= ((*i)->ExactAmount() + 100.0f) / 100.0f;
             }
         }
 
@@ -1237,7 +1237,7 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
                 (((*i)->GetSpellProto()->GetEquippedItemClass()) == -1 ||
                 (pWeapon && pWeapon->IsFitToSpellRequirements((*i)->GetSpellProto()))))
             {
-                DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
+                DonePercent *= ((*i)->ExactAmount() + 100.0f) / 100.0f;
             }
         }
     }

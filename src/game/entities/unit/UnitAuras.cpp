@@ -257,7 +257,7 @@ float UnitAuras::GetTotalAuraMultiplierByMiscMask(AuraType auratype, uint32 misc
         Modifier* mod = (*i)->GetModifier();
         if (mod->m_miscvalue & misc_mask)
         {
-            multiplier *= (100.0f + mod->m_amount) / 100.0f;
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
         }
     }
     return multiplier;
@@ -361,7 +361,7 @@ float UnitAuras::GetTotalAuraMultiplierByMiscValue(AuraType auratype, int32 misc
         Modifier* mod = (*i)->GetModifier();
         if (mod->m_miscvalue == misc_value)
         {
-            multiplier *= (100.0f + mod->m_amount) / 100.0f;
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
         }
     }
     return multiplier;
