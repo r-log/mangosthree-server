@@ -261,10 +261,10 @@ void Spell::TakePower()
         return;
     }
 
-    // runic power gets back the share rage does
+    // runic power gets back more of an avoided cost than rage does
     if (powerType == POWER_RUNIC_POWER && AvoidedByAll())
     {
-        m_powerCost = Combat::RageSpentOnAvoidedCost(m_powerCost);
+        m_powerCost = Combat::RunicPowerSpentOnAvoidedCost(m_powerCost);
     }
 
     m_caster->ModifyPower(powerType, -(int32)m_powerCost);

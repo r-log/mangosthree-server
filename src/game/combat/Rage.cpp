@@ -126,6 +126,11 @@ uint32 Combat::RageSpentOnAvoidedCost(uint32 cost)
     return cost - cost * 4 / 5;
 }
 
+uint32 Combat::RunicPowerSpentOnAvoidedCost(uint32 cost)
+{
+    return cost - cost * 9 / 10;
+}
+
 bool Combat::IsAvoidance(SpellMissInfo miss)
 {
     return miss == SPELL_MISS_MISS || miss == SPELL_MISS_DODGE || miss == SPELL_MISS_PARRY;

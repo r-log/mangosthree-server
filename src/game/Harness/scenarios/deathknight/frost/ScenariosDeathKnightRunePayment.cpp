@@ -107,9 +107,9 @@ namespace Harness
                 std::string const value = "obliterate=" + m_obliterate + ",deathStrike=" + m_deathStrike +
                                           ",frostStrike=" + m_frostStrike + ",goMasks=" + m_masks;
                 bool const ok = value == "obliterate=2:200/0:0/0:0/0:0,deathStrike=2:200/2:200/2:200/2:200,"
-                                         "frostStrike=400/80/80/80,goMasks=63>43/63>63/63>63/63>63";
+                                         "frostStrike=400/40/40/40,goMasks=63>43/63>63/63>63/63>63";
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "an avoided ability with the discount costs no rune and a fifth of its runic power)";
+                       "an avoided ability with the discount costs no rune and a tenth of its runic power)";
             }
 
         private:
