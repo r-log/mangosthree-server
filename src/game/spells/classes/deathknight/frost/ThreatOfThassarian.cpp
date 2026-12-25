@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/item/Item.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/Register.h"
@@ -35,7 +36,7 @@
 namespace
 {
     uint32 const STRIKES[] = { 45462, 45902, 49020, 49143, 49998, 56815 };  ///< the strikes with an off-hand spell
-    uint32 const FIXED_PART_STRIKES[] = { 66188, 66196, 66198, 66215, 66216 };  ///< Rune Strike's 66217 has no part
+    uint32 const OFF_HAND_STRIKES[] = { 66188, 66196, 66198, 66215, 66216, 66217 };
 
     /// Whether the weapon in `hand` of the caster is usable and fits `requirement`, the talent's own (one-handed
     /// weapons).
@@ -70,13 +71,16 @@ namespace
     }
 
     /// The off-hand spells' fixed part (effect 0), which the weapon damage rule multiplies by the off hand's percent:
-    /// the client's row is already half the main hand's, so it is doubled here (assumed). Nerves of Cold Steel's
-    /// percent still counts.
+    /// the client's row is already half the main hand's, so it is doubled here (assumed). The same for the attack power
+    /// part, which only Rune Strike's 66217 has (0.05 to the main hand's 0.1): the rule adds it once, and it is given
+    /// here once more. Nerves of Cold Steel's percent still counts.
     SpellHandlerOutcome<void> OffHandFixedPart(EffectValueContext& ctx)
     {
         if (ctx.effIndex == EFFECT_INDEX_0)
         {
-            ctx.value = DeathKnight::OffHandFixedValue(ctx.value);
+            ctx.value = DeathKnight::OffHandFixedValue(ctx.value) +
+                        ctx.caster.Combat().SpellBonusWithCoeffs(&ctx.spell, 0, 0, 0, SPELL_DIRECT_DAMAGE, true,
+                                                                 SPELL_BONUS_KIND_DAMAGE);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -85,7 +89,7 @@ namespace
 uint32 DeathKnight::RegisterThreatOfThassarian(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterRanks<LaunchHook>(registry, STRIKES, &StrikeWithBothHands);
-    rows += RegisterRanks<EffectValueHook>(registry, FIXED_PART_STRIKES, &OffHandFixedPart);
+    rows += RegisterRanks<EffectValueHook>(registry, OFF_HAND_STRIKES, &OffHandFixedPart);
     return rows;
 }
 

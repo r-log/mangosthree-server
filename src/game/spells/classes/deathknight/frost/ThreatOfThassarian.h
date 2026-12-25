@@ -35,13 +35,14 @@
  * With a one-handed weapon in each hand, the cast of Death Strike, Obliterate, Plague Strike, Rune Strike, Blood Strike
  * or Frost Strike has the talent's chance to cast that strike's off-hand spell, before the main hand's blow and
  * whatever becomes of it. The off-hand spell is cast by the talent's aura: it costs nothing and its hit starts no proc.
- * Its fixed damage is doubled here, so that the server's halving of the off hand leaves the client's own value.
+ * Its fixed damage and its attack power part are doubled here, so that the server's halving of the off hand leaves the
+ * client's own values.
  */
 
 namespace DeathKnight
 {
-    /// Registers the launch rows of the six strikes and the effect-value rows of the five off-hand spells with a fixed
-    /// part; answers 11, the rows registered.
+    /// Registers the launch rows of the six strikes and the effect-value rows of the six off-hand spells; answers 12,
+    /// the rows registered.
     uint32 RegisterThreatOfThassarian(SpellHandlerRegistry& registry);
 
     /// The off-hand spell of the strike `strike`; 0 for any other spell.

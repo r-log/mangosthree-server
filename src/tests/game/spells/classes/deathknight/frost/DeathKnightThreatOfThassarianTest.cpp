@@ -36,13 +36,13 @@
 #include <cstddef>
 #include <utility>
 
-TEST(DeathKnightThreatOfThassarian_TheFileHoldsElevenRowsInTheGame)
+TEST(DeathKnightThreatOfThassarian_TheFileHoldsTwelveRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterThreatOfThassarian(registry), uint32(11));
-    CHECK_EQ(registry.Count(), std::size_t(11));
+    CHECK_EQ(DeathKnight::RegisterThreatOfThassarian(registry), uint32(12));
+    CHECK_EQ(registry.Count(), std::size_t(12));
     CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(6));
-    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(5));
+    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(6));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spell : { 45462u, 45902u, 49020u, 49143u, 49998u, 56815u })
     {
@@ -50,7 +50,7 @@ TEST(DeathKnightThreatOfThassarian_TheFileHoldsElevenRowsInTheGame)
         CHECK(game.Find<LaunchHook>(spell) == registry.Find<LaunchHook>(spell));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(LaunchHook::Key), spell)));
     }
-    for (uint32 spell : { 66188u, 66196u, 66198u, 66215u, 66216u })
+    for (uint32 spell : { 66188u, 66196u, 66198u, 66215u, 66216u, 66217u })
     {
         CHECK(registry.Find<EffectValueHook>(spell) != NULL);
         CHECK(game.Find<EffectValueHook>(spell) == registry.Find<EffectValueHook>(spell));
