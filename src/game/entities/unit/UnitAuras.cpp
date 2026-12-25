@@ -494,19 +494,20 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
  * Unholy Blight (50536) the same: without the line the icon rule of SpellMgr::IsNoStackSpellDueToSpell, asked for the
  * spell and itself, would remove another knight's. Necrotic Strike (73975) the same: each
  * death knight's absorb of the target's healing is his own. Burning Blood (98957) the same: each death knight's counts
- * for himself. A caster's new holder still takes the place of his own.
+ * for himself. Dancing Rune Weapon (49028) the same: its cast puts an aura of the same spell on the enemy, and
+ * without the line one death knight's cast at another would take away the other's own. A caster's new holder still
+ * takes the place of his own.
  *
  * @param spellId The spell of the holders.
  * @return True for Divine Aegis, Echo of Light's heal over time, the Burning Ember, Illuminated Healing's absorb,
- *         Frost Vulnerability, Ebon Plague, Frost Fever, Blood Plague, Unholy Blight, Necrotic Strike and Burning
- *         Blood;
- *         otherwise, false.
+ *         Frost Vulnerability, Ebon Plague, Frost Fever, Blood Plague, Unholy Blight, Necrotic Strike, Burning
+ *         Blood and Dancing Rune Weapon; otherwise, false.
  */
 static bool StandsPerCaster(uint32 spellId)
 {
     return spellId == 47753 || spellId == 77489 || spellId == 85421 || spellId == 86273 || spellId == 51714 ||
            spellId == 65142 || spellId == 55095 || spellId == 55078 || spellId == 50536 || spellId == 73975 ||
-           spellId == 98957;
+           spellId == 98957 || spellId == 49028;
 }
 
 /**
