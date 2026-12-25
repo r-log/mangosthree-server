@@ -27,11 +27,13 @@
 #define MANGOS_HARNESS_SCENARIOS_DEATHKNIGHT_DEATHKNIGHTSCENARIOHELPERS_H
 
 #include "Harness/StagedDeathKnightScenario.h"
+#include "Harness/Trace.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCEnums.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -99,6 +101,15 @@ namespace Harness
         }
         return prints;
     }
+
+    /// One damage line of his: the spell, the amount shown, whether it was critical, the unit it hit.
+    struct HitLine
+    {
+        uint32 spell;
+        int64 amount;
+        bool crit;
+        uint64 target;
+    };
 
     /**
      * What the death knight proof scenarios share: a level 85 human death knight with no talents
@@ -495,6 +506,43 @@ namespace Harness
                 }
             }
             return found;
+        }
+
+    protected:
+        /// His damage lines of any of `spells` since packet `from`, in the order they were sent.
+        static std::vector<HitLine> HitLinesSince(Recorder const& log, size_t from, std::vector<uint32> const& spells)
+        {
+            std::vector<Recorder::Seen> const& packets = log.Packets();
+            std::vector<HitLine> lines;
+            for (size_t i = from; i < packets.size(); ++i)
+            {
+                Trace::SpellDamageLog hit;
+                if (packets[i].opcode == SMSG_SPELLNONMELEEDAMAGELOG && !packets[i].payload.empty() &&
+                    Trace::ReadSpellDamageLog(&packets[i].payload[0], packets[i].payload.size(), hit) &&
+                    hit.attacker == log.Roles().self &&
+                    std::find(spells.begin(), spells.end(), hit.spell) != spells.end())
+                {
+                    lines.push_back({ hit.spell, int64(hit.damage), (hit.hitInfo & SPELL_HIT_TYPE_CRIT) != 0,
+                                      hit.target });
+                }
+            }
+            return lines;
+        }
+
+        /// The next two-handed strike: `main` for the main hand's hit roll, then no block and `crit` for every critical
+        /// strike roll of the cast. What was armed is dropped first.
+        static void ArmBothHands(Player& p, Combat::ForcedOutcome main,
+                                 Combat::ForcedOutcome crit = Combat::ForcedOutcome::Hit)
+        {
+            DropForced();
+            // One of each roll per hand. The off hand takes `main` too: it cannot miss, be dodged or be parried, so
+            // its own flags turn such an outcome into a hit.
+            for (uint32 hand = 0; hand < 2; ++hand)
+            {
+                Force(p, Combat::ForcedRoll::SpecialHit, main);
+                Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                Force(p, Combat::ForcedRoll::SpecialCrit, crit);
+            }
         }
     };
 }
