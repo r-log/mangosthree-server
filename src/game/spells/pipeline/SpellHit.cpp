@@ -546,8 +546,10 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
         }
         else
         {
-            // for delayed spells ignore negative spells (after duel end) for friendly targets
-            if (speed > 0.0f && !IsPositiveSpell(m_spellInfo->ID))
+            // ignore negative spells (after duel end) for friendly targets: a delayed spell still on its way, and a
+            // cast the duel's end has already cancelled (an off-hand or repeated strike ended it) but whose own hit
+            // is still to come
+            if ((speed > 0.0f || m_spellState == SPELL_STATE_FINISHED) && !IsPositiveSpell(m_spellInfo->ID))
             {
                 realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
                 ResetEffectDamageAndHeal();
