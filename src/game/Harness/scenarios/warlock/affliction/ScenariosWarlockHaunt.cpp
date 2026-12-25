@@ -497,7 +497,8 @@ namespace Harness
          * cost Spell::TakePower takes; his mana was at its maximum before the cast).
          *
          * `hauntcast`: `hauntcast=cast=<the casttime of the SMSG_SPELL_START, ms>,cost=<Spell::CalculatePowerCost>/<his base
-         * mana x 12 / 100>/<paid>,cooldown=<seconds>,hit=<the damage log's amount>/<wanted>,logs=<damage logs>`, `wanted` the
+         * mana x 12 / 100>/<paid>,cooldown=<seconds, 7..8 for either>,hit=<the damage log's amount>/<wanted>,
+         * logs=<damage logs>`, `wanted` the
          * base int(0.9581 x 962.33563) plus int(share x his shadow spell power), which is 922 + 2091 = 3013 at 3000 spell power
          * (the print holds the power read). OK when the cast is 1500, the three costs are equal and not 0, the cooldown is 7 to 8
          * seconds (8 s less the part of a wall second the stepped run spends between the cast and the read), one hit log is within 2 of the wanted hit and neither crit, absorb nor resist. Units: milliseconds, points of
@@ -545,7 +546,7 @@ namespace Harness
                 if (k == kEnd)
                 {
                     reads["cooldown"] = int64(p->GetSpellCooldownDelay(kHaunt));
-                    m_rec.Note("Haunt's cooldown " + std::to_string(reads["cooldown"]) + " s");
+                    m_rec.Note("Haunt's cooldown " + SecondsWithin(reads["cooldown"], 7, 8) + " s");
                     return;
                 }
                 SpellEntry const* info = sSpellStore.LookupEntry(kHaunt);
@@ -604,7 +605,7 @@ namespace Harness
                 bool const ok = Kept(st, 0, "cast") == int64(kHaunt) && cast == 1500 && cost > 0 && cost == base && cost == paid && cooldown >= 7 && cooldown <= 8 &&
                                 clean && wanted > 0 && hit >= wanted - 2 && hit <= wanted + 2;
                 std::string const value = "hauntcast=cast=" + std::to_string(cast) + ",cost=" + std::to_string(cost) + "/" + std::to_string(base) + "/" + std::to_string(paid) +
-                                          ",cooldown=" + std::to_string(cooldown) + ",hit=" + std::to_string(hit) + "/" + std::to_string(wanted) +
+                                          ",cooldown=" + SecondsWithin(cooldown, 7, 8) + ",hit=" + std::to_string(hit) + "/" + std::to_string(wanted) +
                                           ",logs=" + U(uint32(hits.size())) + ",power=" + std::to_string(Kept(st, 0, "power"));
                 std::string const detail =
                     "Haunt (" + U(kHaunt) + ") casts in 1500 ms, costs 12 percent of his base mana, goes on a recovery of 8 s and hits for 0.9581 of the level scaling plus the world row's share of his spell power";

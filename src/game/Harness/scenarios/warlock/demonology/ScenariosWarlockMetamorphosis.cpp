@@ -185,7 +185,8 @@ namespace Harness
          *  4. at 7.8 s: `damage` read again; the step marks the end.
          *
          * `metamastery`: `metamastery=points=<mastery hundredths at the first cast>/<after the rating>,mod=<before>/<after>,damage=
-         * <holder amount after the first cast>/<after the rating>/<after the second cast>,cooldown=<seconds>,boosts=<54817 held>/
+         * <holder amount after the first cast>/<after the rating>/<after the second cast>,
+         * cooldown=<seconds, 179..180 for either>,boosts=<54817 held>/
          * <54879 held>,ignore=<1 when the aura is held>,bolt=<255 when the bolt's cast went: a SPELL_GO and no SMSG_CAST_FAILED>/<its
          * hit logs>,cleave=<50581 in the spell store>/<he knows it>`. OK at `points=800/1800,mod=38/61,damage=38/38/61,
          * cooldown=179..180,boosts=1/1,ignore=1,bolt=255/1,cleave=0/0` (the claims of #932: the amount follows the mastery at the
@@ -268,7 +269,7 @@ namespace Harness
                     reads["cleaveData"] = sSpellStore.LookupEntry(kShadowCleave) ? 1 : 0;
                     reads["cleaveKnown"] = p->HasSpell(kShadowCleave) ? 1 : 0;
                     m_rec.Note("his form " + std::to_string(reads["form"]) + "; Metamorphosis' effect 2 amount " + std::to_string(reads["damage"]) + ", its cooldown " +
-                               std::to_string(reads["cooldown"]) + " s; the boosts " + U(kBoostA) + "/" + U(kBoostB) + " held " + std::to_string(reads["boost1"]) + "/" +
+                               SecondsWithin(reads["cooldown"], 179, 180) + " s; the boosts " + U(kBoostA) + "/" + U(kBoostB) + " held " + std::to_string(reads["boost1"]) + "/" +
                                std::to_string(reads["boost2"]) + "; the aura that lets a spell pass the form's flags is " + (reads["ignore"] ? "held" : "not held") +
                                "; Shadow Cleave in the store " + std::to_string(reads["cleaveData"]) + ", known " + std::to_string(reads["cleaveKnown"]));
                     p->ApplyRatingMod(CR_MASTERY, kRating, true);
@@ -316,7 +317,7 @@ namespace Harness
                 std::string const value = "metamastery=points=" + std::to_string(Kept(st, kFirst, "points")) + "/" + std::to_string(Kept(st, kBolt, "points")) +
                                           ",mod=" + std::to_string(Kept(st, kFirst, "mod")) + "/" + std::to_string(Kept(st, kBolt, "mod")) +
                                           ",damage=" + std::to_string(Kept(st, kBolt, "damage")) + "/" + std::to_string(Kept(st, kBolt, "damageAfter")) + "/" +
-                                          std::to_string(Kept(st, kEnd, "damage")) + ",cooldown=" + std::to_string(cooldown) +
+                                          std::to_string(Kept(st, kEnd, "damage")) + ",cooldown=" + SecondsWithin(cooldown, 179, 180) +
                                           ",boosts=" + std::to_string(Kept(st, kBolt, "boost1")) + "/" + std::to_string(Kept(st, kBolt, "boost2")) +
                                           ",ignore=" + std::to_string(Kept(st, kBolt, "ignore")) + ",bolt=" + std::to_string(boltCast) + "/" + std::to_string(hits) +
                                           ",cleave=" + std::to_string(Kept(st, kBolt, "cleaveData")) + "/" + std::to_string(Kept(st, kBolt, "cleaveKnown"));

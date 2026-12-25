@@ -106,6 +106,13 @@ namespace Harness
                 return aura ? int64(aura->GetModifier()->m_amount) : -9999;
             }
 
+            /// A cooldown read in whole seconds on the wall clock: the range `low`..`high` when it lies inside, so that
+            /// two good runs print the same line, else the second it read.
+            static std::string SecondsWithin(int64 seconds, int64 low, int64 high)
+            {
+                return seconds >= low && seconds <= high ? std::to_string(low) + ".." + std::to_string(high) : std::to_string(seconds);
+            }
+
             /// `values` joined by `+`; `none` for no value.
             static std::string JoinedWith(std::vector<int64> const& values)
             {
