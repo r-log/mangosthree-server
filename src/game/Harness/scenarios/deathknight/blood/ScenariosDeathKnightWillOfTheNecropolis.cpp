@@ -47,6 +47,8 @@ namespace Harness
         constexpr uint32 kWillCut = 81162;
         constexpr uint32 kWillFreeRuneTap = 96171;
         constexpr uint32 kRuneTap = 48982;
+
+        /// The maximum health they give him, the health a swing crosses from and the swing's size.
         constexpr uint32 kWillMaxHealth = 100000;
         constexpr uint32 kCrossHealth = 30000;          ///< 30 percent of the maximum: any swing takes him below
         constexpr uint32 kWillSwing = 1000;             ///< the Camel's swing, on him with no armor
@@ -195,6 +197,7 @@ namespace Harness
          * cooldown runs; then, all blood runes spent, a swing finds him at 30000. `ready`: Rune Tap off cooldown.
          * Rune Tap is cast again at 25000: `went`, `heal`, `blood` (the blood runes ready after it) and `spent` (96171
          * held before the cast and gone after it). `rank1`: the cut's amount after a swing at 30000 with 52284 alone.
+         * `blood` is 0 on any code, the runes having been spent: `went` with no rune ready is what proves the free cost.
          *
          * OK at `ready=yes,went=1,heal=10000,blood=0,spent=yes,rank1=-8`. At the base (BUG) the cooldown stays and
          * nothing is free: `ready=no,went=0,heal=0,blood=0,spent=no,rank1=-8`.
