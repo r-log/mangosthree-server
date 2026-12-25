@@ -14,6 +14,6 @@ One header and one source per area; a lookup is a free function over a table sor
 | `StackingTables` | which auras stack: spell specifics and stacking rules of each class, warrior stances, raid stat buffs, banes and curses |
 | `PositivityTables` | which effects and auras count as positive or negative whatever their data says |
 | `MovementTables` | how a jump or a charge moves |
-| `ClassSpellTables` | one class spell or one item rule that fits no other area: Starfall, Disengage, Wyvern Sting, Blazing Speed, haste lockouts, Titan Grip, Threat of Thassarian, zero dispel |
+| `ClassSpellTables` | one class spell or one item rule that fits no other area: Starfall, Disengage, Wyvern Sting, Blazing Speed, haste lockouts, Titan Grip, zero dispel |
 
 The tests of each area are in `src/tests/game/spells/data/tables/<Area>TablesTest.cpp`; `SpellMgrTablesTest.cpp` holds the tests of the lookups `SpellMgr.h` owns.

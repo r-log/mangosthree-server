@@ -31,11 +31,8 @@
 /**
  * @file ClassSpellTables.h
  * @brief The lookups of one class spell or one item rule that fit no other area: Starfall, Disengage, Wyvern Sting,
- *        Blazing Speed, the haste spells' lockouts, Titan Grip, Threat of Thassarian and the zero dispel.
+ *        Blazing Speed, the haste spells' lockouts, Titan Grip and the zero dispel.
  */
-
-/// The off-hand strike Threat of Thassarian adds to a death knight strike; 0 for any other spell.
-uint32 GetThreatOfThassarianOffHandSpell(uint32 strikeSpellId);
 
 /// Whether a spell is a rank of Blazing Speed.
 bool IsBlazingSpeedRank(uint32 spellId);

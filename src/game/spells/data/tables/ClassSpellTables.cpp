@@ -31,16 +31,6 @@
 
 namespace
 {
-    constexpr SpellAnswer THREAT_OF_THASSARIAN[] =
-    {
-        { 45462, 66216 },   // Plague Strike
-        { 45902, 66215 },   // Blood Strike
-        { 49020, 66198 },   // Obliterate
-        { 49143, 66196 },   // Frost Strike
-        { 49998, 66188 },   // Death Strike
-        { 56815, 66217 },   // Rune Strike
-    };
-
     constexpr uint32 BLAZING_SPEED_RANKS[] =
     {
         31641,
@@ -62,8 +52,6 @@ namespace
     {
         { 19386, 24131 },
     };
-
-    static_assert(SortedBySpellId(THREAT_OF_THASSARIAN), "Threat of Thassarian rows are sorted, each once");
 
     static_assert(SortedBySpellId(BLAZING_SPEED_RANKS), "Blazing Speed ranks are sorted, each once");
 
@@ -88,11 +76,6 @@ namespace
     };
 
     static_assert(SortedBySpellId(LUST_LOCKOUTS), "lust lockout rows are sorted, each once");
-}
-
-uint32 GetThreatOfThassarianOffHandSpell(uint32 strikeSpellId)
-{
-    return AnswerOf(THREAT_OF_THASSARIAN, strikeSpellId);
 }
 
 bool IsBlazingSpeedRank(uint32 spellId)

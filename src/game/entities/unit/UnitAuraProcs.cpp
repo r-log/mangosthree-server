@@ -1049,28 +1049,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
                 // NOTE: Trigger here on every attack and spell cast
                 return SPELL_AURA_PROC_FAILED;
             }
-            // Threat of Thassarian
-            if (dummySpell->SpellIconID == 2023)
-            {
-                // Must Dual Wield
-                if (!procSpell || !m_owner.Combat().haveOffhandWeapon())
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                // Chance as basepoints for dummy aura
-                if (!roll_chance_i(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                uint32 offHand = GetThreatOfThassarianOffHandSpell(procSpell->ID);
-                if (!offHand)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                triggered_spell_id = offHand;
-                break;
-            }
             // Blood-Caked Blade
             if (dummySpell->SpellIconID == 138)
             {
