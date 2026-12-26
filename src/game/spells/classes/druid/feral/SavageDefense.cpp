@@ -53,7 +53,8 @@ namespace
                 return ProcOutcome::Return(SPELL_AURA_PROC_OK);
             }
         }
-        ctx.CastTriggeredFrom(ctx.caster, ctx.caster, SAVAGE_DEFENSE_SHIELD, &absorb);
+        int32 const basePoints[MAX_EFFECT_INDEX] = { absorb, 0, 0 };
+        ctx.CastTriggeredFrom(ctx.caster, ctx.caster, SAVAGE_DEFENSE_SHIELD, basePoints);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }

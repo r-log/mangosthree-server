@@ -84,7 +84,8 @@ namespace
         {
             int32 const heal =
                 Druid::FrenziedHeal(druid.GetMaxHealth(), rage, ctx.aura.Amount(EFFECT_INDEX_0));
-            ctx.CastTriggeredByAura(druid, FRENZIED_REGENERATION_HEAL, &heal);
+            int32 const basePoints[MAX_EFFECT_INDEX] = { heal, 0, 0 };
+            ctx.CastTriggeredByAura(druid, FRENZIED_REGENERATION_HEAL, basePoints);
             druid.ModifyPower(POWER_RAGE, -int32(rage));
         }
         return SpellHandlerOutcome<void>::Return();
