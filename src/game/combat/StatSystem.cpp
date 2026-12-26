@@ -982,9 +982,7 @@ void Player::UpdateMasteryAuras()
                 mod->m_miscvalue < MAX_SPELLMOD)
             {
                 // a spell modifier is listed again with the new value, so the sums and the client's packet carry it
-                AddSpellMod(aura, false);
-                aura->SetModifierValue(amount);
-                AddSpellMod(aura, true);
+                aura->RelistModifierValue(amount);
                 continue;
             }
 

@@ -1150,6 +1150,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // stronger slow counts
         81281,
         81288,
+        // Spirit that stands with Harmony (tier 11): it shares its icon (2886) with Efflorescence's area
+        90159,
         // Strength of the Panther shares its icon with Roar of Courage (93435), a hunter pet's raid buff: a druid
         // holds both
         90166,
@@ -1161,6 +1163,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Fiery Claws shares its icon (5400) with 105248 and 105244, which hold no modifier: a druid's burn must
         // not take them off, nor they it
         99002,
+        // Harmony over time: a warlock's Dark Intent (94318) has the same two modifier effects in the druid's class set
+        100977,
         // Vampiric Brood: a raid member's own Health Funnel (755) and the other auras of its icon (153) must not take
         // it off, nor it them
         105588,

@@ -144,6 +144,14 @@ void AuraHandle::SetAmount(SpellEffectIndex eff, int32 amount)
     }
 }
 
+void AuraHandle::SetExactAmount(SpellEffectIndex eff, float amount)
+{
+    if (Aura* aura = m_holder.GetAuraByEffectIndex(eff))
+    {
+        aura->RelistModifierValue(amount);
+    }
+}
+
 void AuraHandle::ChangeAmount(SpellEffectIndex eff, int32 amount)
 {
     Aura* aura = m_holder.GetAuraByEffectIndex(eff);

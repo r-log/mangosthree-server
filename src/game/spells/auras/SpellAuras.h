@@ -476,6 +476,9 @@ class  Aura
             m_modifierValue = value;
             m_modifier.m_amount = int32(value);
         }
+        /// SetModifierValue for an aura that may be listed already: a listed one is listed again, so that the sums
+        /// and the client's packet carry the value.
+        void RelistModifierValue(float value);
         /// The aura types a mastery writes with their fraction: a damage percent (79) and a damage percent by the
         /// spell's mechanic (276).
         static bool KeepsMasteryFraction(AuraType type)

@@ -60,6 +60,20 @@
 
 #define NULL_AURA_SLOT 0xFF
 
+void Aura::RelistModifierValue(float value)
+{
+    Unit* const target = GetTarget();
+    Player* const player = target ? target->ToPlayer() : NULL;
+    if (!player || !player->GetSpellMods()->Holds(this))
+    {
+        SetModifierValue(value);
+        return;
+    }
+    player->AddSpellMod(this, false);
+    SetModifierValue(value);
+    player->AddSpellMod(this, true);
+}
+
 void Aura::HandleAddModifier(bool apply, bool Real)
 {
     Player* targetPlayer = GetTarget()->ToPlayer();
