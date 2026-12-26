@@ -29,6 +29,8 @@
  */
 
 #include "spells/classes/druid/balance/Eclipse.h"
+#include "spells/classes/druid/balance/AstralAlignment.h"
+#include "spells/classes/druid/balance/NaturesGrace.h"
 #include "spells/classes/druid/balance/Sunfire.h"
 #include "combat/ForcedProcRoll.h"
 #include "data/dbc/DBCStructure.h"
@@ -68,6 +70,8 @@ namespace
     Druid::EclipseWatcher const WATCHERS[] =
     {
         { &Druid::SunfireBegins, &Druid::SunfireEnds },
+        { &Druid::NaturesGraceReady, NULL },
+        { &Druid::AstralAlignmentBegins, NULL },
     };
 
     /// `caster` casts an energy line of `amount`, signed: solar above 0, lunar below. The mastery's driver is named as

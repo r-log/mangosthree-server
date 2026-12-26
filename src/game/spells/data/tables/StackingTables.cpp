@@ -1107,6 +1107,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 {
     static constexpr uint32 SPELLS[] =
     {
+        // Nature's Grace shares its icon (10) with its minute's marker (93432), which it casts
+        16886,
         // Eclipse (Solar) shares its icon (3449) with its own visual (93430), which it casts, and stands beside it
         48517,
         // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
