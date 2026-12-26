@@ -136,6 +136,10 @@ namespace Spells
     /// parried, and Burning Blood (98957), which follows a landed attack.
     bool RollsNoAvoidance(uint32 spellId);
 
+    /// Whether a critical strike of `spellId` does double damage though the spell is of the magic class, whose
+    /// critical strikes otherwise do half as much again: Gargoyle Strike (51963).
+    bool CriticalDoubles(uint32 spellId);
+
     /// Whether an aura of critical block chance (SPELL_AURA_MOD_BLOCK_CRIT_CHANCE) of `spellId` adds the excess of
     /// its holder's miss, dodge, parry and block chances above 100% to that chance (Combat::CriticalBlockChance):
     /// Shield Block (2565), whose effect 2 is the aura with base points 0 and whose text reads "if your total chance

@@ -124,6 +124,14 @@ namespace
 
     static_assert(SortedBySpellId(ROLLS_NO_AVOIDANCE), "no-avoidance ids are sorted, each once");
 
+    /// The magic-class spells whose critical strikes do double damage.
+    constexpr uint32 CRITICAL_DOUBLES[] =
+    {
+        51963,  // Gargoyle Strike
+    };
+
+    static_assert(SortedBySpellId(CRITICAL_DOUBLES), "double-critical ids are sorted, each once");
+
     /// The spells whose aura of critical block chance takes the excess of its holder's avoidance as well.
     constexpr uint32 EXCESS_TO_CRITICAL_BLOCK[] =
     {
@@ -263,6 +271,11 @@ bool Spells::ShareTakesNoTakenStep(uint32 spellId)
 bool Spells::RollsNoAvoidance(uint32 spellId)
 {
     return Holds(ROLLS_NO_AVOIDANCE, spellId);
+}
+
+bool Spells::CriticalDoubles(uint32 spellId)
+{
+    return Holds(CRITICAL_DOUBLES, spellId);
 }
 
 bool Spells::ExcessToCriticalBlock(uint32 spellId)

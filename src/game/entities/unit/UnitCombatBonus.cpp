@@ -735,7 +735,9 @@ uint32 UnitCombat::SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32
     uint32 const dmgClass = spellProto->GetDmgClass(); // read once for both tests
     const int32 pctBonus = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, GetSpellSchoolMask(spellProto));
 
-    int32 crit_bonus = Combat::SpellCritDamageBonusBase(damage, dmgClass, pctBonus);
+    // a spell the table names doubles on a critical strike, as a melee-class one does
+    int32 crit_bonus = Combat::SpellCritDamageBonusBase(
+        damage, Spells::CriticalDoubles(spellProto->ID) ? uint32(SPELL_DAMAGE_CLASS_MELEE) : dmgClass, pctBonus);
 
     // adds additional damage to crit_bonus (from talents)
     if (SpellModMgr* modOwner = m_owner.GetSpellMods())
