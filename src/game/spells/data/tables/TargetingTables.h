@@ -75,6 +75,10 @@ bool AuraTargetsCounted(uint32 spellId);
 /// The aura that lifts the target limit of `spellId` while its caster holds it; 0 for none.
 uint32 AuraTargetLimitLiftedBy(uint32 spellId);
 
+/// The spell whose target limit `spellId` counts under, so that the targets of both count together: 94447, the Tree of
+/// Life's Lifebloom, under 33763; any other spell under its own id.
+uint32 AuraTargetLimitGroup(uint32 spellId);
+
 /// The area a spell's SPELL_FAILED_REQUIRES_AREA names; 0 for a spell the table does not hold.
 uint32 GetSpellRequiredAreaId(uint32 spellId);
 

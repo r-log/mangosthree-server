@@ -262,12 +262,14 @@ namespace
     {
         { 33763, 1 },       // Lifebloom: "Lifebloom can be active only on one target at a time."
         { 44457, 3 },       // Living Bomb: "Limit 3 targets."
+        { 94447, 1 },       // Tree of Life's Lifebloom: counted with 33763 (AuraTargetLimitGroup)
     };
 
     /// The spells of the table above whose limit an aura of their caster lifts, and that aura.
     constexpr SpellAnswer AURA_TARGET_LIMIT_LIFTS[] =
     {
         { 33763, 33891 },   // Lifebloom: not in Tree of Life
+        { 94447, 33891 },   // Tree of Life's Lifebloom: the same
     };
 
     /// The spells whose targets are listed with their caster, with no limit, so that they can be counted.
@@ -356,6 +358,11 @@ bool AuraTargetsCounted(uint32 spellId)
 uint32 AuraTargetLimitLiftedBy(uint32 spellId)
 {
     return AnswerOf(AURA_TARGET_LIMIT_LIFTS, spellId);
+}
+
+uint32 AuraTargetLimitGroup(uint32 spellId)
+{
+    return spellId == 94447 ? 33763 : spellId;
 }
 
 int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& candidates)

@@ -125,10 +125,11 @@ namespace Spells
     /// their reason is there.
     bool HolderIsNeverSaved(uint32 spellId);
 
-    /// Whether `spellId` is a hidden aura beside a death knight's presence that stays as long as the presence does,
-    /// though its client data would let a death or an arena entry take it: Improved Blood Presence's rune speed (63611)
-    /// and Improved Frost Presence's runic power (63621). IsDeathPersistentSpell and UnitAuras::RemoveArenaAuras read
-    /// it; the presence's removal still takes them off.
+    /// Whether `spellId` is a hidden aura beside a death knight's presence or a druid's form that stays as long as that
+    /// does, though its client data would let a death or an arena entry take it: Improved Blood Presence's rune speed
+    /// (63611), Improved Frost Presence's runic power (63621) and Tree of Life's passive (81098).
+    /// IsDeathPersistentSpell and UnitAuras::RemoveArenaAuras read it; the removal of the presence or form still takes
+    /// them off.
     bool StandsWithItsPresence(uint32 spellId);
 
     /// Whether `debuff` has no time of its own and stands only while its caster's `partner` is on the same unit:

@@ -211,6 +211,9 @@ namespace Spells
 
     /// The combo points `unit` holds when it is a player; 0 for any other unit.
     uint32 ComboPointsOf(Unit const& unit);
+
+    /// The stacks of the holder of `spellId` that `caster` has on `unit`; 0 when `unit` holds none of his.
+    uint32 AuraStacksOf(Unit const& unit, uint32 spellId, ObjectGuid const& caster);
 }
 
 /// The script word of effect `eff` of the first holder of `spellId` on `unit` that is not deleted, whoever cast it;

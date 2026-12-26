@@ -157,8 +157,9 @@ namespace Spells
     bool StandsBesideIconMates(uint32 spellId);
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
-    /// (93402). His own takes the other off and another caster's stays (UnitAuras::RemoveNoStackAurasDueToAuraHolder).
-    /// False for every other pair, a spell beside itself included.
+    /// (93402), Lifebloom (33763) and the Tree of Life's (94447). His own takes the other off and another caster's
+    /// stays (UnitAuras::RemoveNoStackAurasDueToAuraHolder). False for every other pair, a spell beside itself
+    /// included.
     bool SharesCastersSlot(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether each caster's auras of `spell` stand on a unit beside another caster's, whatever they do: the client's

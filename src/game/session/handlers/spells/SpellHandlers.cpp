@@ -549,14 +549,26 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
     {
         swaps.insert(swaps.end(), swaps2.begin(), swaps2.end());
     }
+    for (Aura* dummy : mover->Auras().GetAurasByType(SPELL_AURA_DUMMY))
+    {
+        if (Spells::DummyAuraSwapsSpell(dummy->GetId()))
+        {
+            swaps.push_back(dummy);
+        }
+    }
 
     bool freeAndInstant = false;
+    SpellEntry const* unmatched = nullptr;          // the spell he sent, when his client cannot match the one cast
     for (UnitAuras::AuraList::const_iterator itr = swaps.begin(); itr != swaps.end(); ++itr)
     {
         if ((*itr)->isAffectedOnSpell(spellInfo))
         {
             if (SpellEntry const* newInfo = sSpellStore.LookupEntry((*itr)->GetModifier()->m_amount))
             {
+                if (Spells::DummyAuraSwapsSpell((*itr)->GetId()))
+                {
+                    unmatched = spellInfo;
+                }
                 spellInfo = newInfo;
                 spellId = newInfo->ID;
                 freeAndInstant = Spells::OverrideCastsFreeAndInstant((*itr)->GetId());
@@ -586,6 +598,12 @@ void SpellHandlers::HandleCastSpell(WorldSession& session, WorldPacket& recvPack
     spell->m_cast_count = cast_count;                       // set count of casts
     spell->m_glyphIndex = glyphIndex;
     spell->m_freeAndInstant = freeAndInstant;
+    // A dummy aura's swap is unknown to the client, which waits for the spell it sent: that cast is answered here,
+    // before the start and go of the other spell, whose go carries the global cooldown.
+    if (unmatched && mover == session.GetPlayer())
+    {
+        Spell::SendCastResult(session.GetPlayer(), unmatched, cast_count, SPELL_FAILED_DONT_REPORT);
+    }
     spell->SpellStart(&targets, triggeredByAura);
 }
 

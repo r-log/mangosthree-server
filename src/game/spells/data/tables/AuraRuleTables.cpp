@@ -47,11 +47,12 @@ namespace
         64823,  // Elune's Wrath (Balance druid t8 set)
     };
 
-    /// The hidden auras that stay as long as the death knight's presence they stand beside.
+    /// The hidden auras that stay as long as the death knight's presence or the druid's form they stand beside.
     constexpr uint32 STANDS_WITH_ITS_PRESENCE[] =
     {
         63611,  // Improved Blood Presence: rune speed
         63621,  // Improved Frost Presence: runic power
+        81098,  // Tree of Life: the passive with Wrath's cast time and the Lifebloom swap
     };
 
     /// The auras that are never saved with their player.

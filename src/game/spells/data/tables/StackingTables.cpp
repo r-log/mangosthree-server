@@ -1178,7 +1178,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 
 bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
 {
-    return (spellId_1 == 8921 && spellId_2 == 93402) || (spellId_1 == 93402 && spellId_2 == 8921);
+    return (spellId_1 == 8921 && spellId_2 == 93402) || (spellId_1 == 93402 && spellId_2 == 8921) ||
+           (spellId_1 == 33763 && spellId_2 == 94447) || (spellId_1 == 94447 && spellId_2 == 33763);
 }
 
 bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)

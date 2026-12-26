@@ -26,7 +26,8 @@
 /**
  * @file ActionBarOverride.h
  * @brief Which action-bar override buffs a cast uses up: a pure choice over plain views of the caster's auras of type
- * SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS (332) and SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS_2 (333).
+ * SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS (332) and SPELL_AURA_OVERRIDE_ACTIONBAR_SPELLS_2 (333), and the dummy auras that
+ * swap a cast as those do.
  */
 
 #ifndef MANGOS_SPELLS_ACTIONBAROVERRIDE_H
@@ -69,6 +70,10 @@ namespace Spells
      * @param overrideSpellId The spell of the override aura's holder.
      */
     bool OverrideCastsFreeAndInstant(uint32 overrideSpellId);
+
+    /// Whether `spellId`'s dummy aura names, as its amount, the spell its class mask's spells are cast as: Tree of
+    /// Life's passive (81098), under which Lifebloom is cast as 94447.
+    bool DummyAuraSwapsSpell(uint32 spellId);
 }
 
 #endif

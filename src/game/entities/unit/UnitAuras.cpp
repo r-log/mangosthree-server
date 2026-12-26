@@ -525,11 +525,12 @@ static bool OtherCastersHolderStays(SpellAuraHolder const& holder, SpellAuraHold
  *
  * Nothing while the caster holds the aura that lifts the spell's limit (AuraTargetLimitLiftedBy).
  *
- * Reads each of the caster's entries of the spell, oldest first, as the target the holder is being added to, a unit
- * the map cannot find, a unit without the caster's aura of the spell, or one holding it, and applies
- * Spells::TargetLimitFates to them: an erased entry leaves the caster's list; a removed one's unit loses the caster's
- * aura of the spell with AURA_REMOVE_BY_TARGET_LIMIT, whose unregister erases the entry (one it leaves is erased
- * here).
+ * Reads each of the caster's entries of the spells that count under one limit with it (AuraTargetLimitGroup), those of
+ * one spell oldest first, as the target the holder is being added to, a unit the map cannot find, a unit without the
+ * caster's aura of the entry's spell, or one holding it, and applies Spells::TargetLimitFates to them: an erased entry
+ * leaves the caster's list; a removed one's unit loses the caster's aura of the entry's spell with
+ * AURA_REMOVE_BY_TARGET_LIMIT, whose unregister erases the entry (one it leaves is erased here). Entries of two spells
+ * are not in age order between them: a group of more than one spell has a limit of 1.
  *
  * @param caster The caster of the holder being added.
  * @param target The unit the holder is being added to.
@@ -549,20 +550,25 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
     }
 
     UnitAuras::TrackedAuraTargetMap& scTargets = caster.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT);
-    std::vector<ObjectGuid> guids;                          // a multimap keeps one key's entries in insertion order
+    uint32 const group = AuraTargetLimitGroup(spellInfo->ID);
+    // a multimap keeps one key's entries in insertion order
+    std::vector<std::pair<SpellEntry const*, ObjectGuid> > tracked;
     std::vector<Spells::TargetLimitEntry> entries;
-    std::pair<UnitAuras::TrackedAuraTargetMap::iterator, UnitAuras::TrackedAuraTargetMap::iterator> bounds = scTargets.equal_range(spellInfo);
-    for (UnitAuras::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
+    for (UnitAuras::TrackedAuraTargetMap::iterator itr = scTargets.begin(); itr != scTargets.end(); ++itr)
     {
-        guids.push_back(itr->second);
+        if (AuraTargetLimitGroup(itr->first->ID) != group)
+        {
+            continue;
+        }
+        tracked.push_back(std::make_pair(itr->first, itr->second));
         if (itr->second == target.GetObjectGuid())
         {
             entries.push_back(Spells::TargetLimitEntry::NewTarget);
         }
         else if (Unit* unit = target.GetMap()->GetUnit(itr->second))
         {
-            entries.push_back(unit->Auras().GetSpellAuraHolder(spellInfo->ID, caster.GetObjectGuid()) ? Spells::TargetLimitEntry::Holding
-                                                                                               : Spells::TargetLimitEntry::WithoutAura);
+            bool const holds = unit->Auras().GetSpellAuraHolder(itr->first->ID, caster.GetObjectGuid()) != NULL;
+            entries.push_back(holds ? Spells::TargetLimitEntry::Holding : Spells::TargetLimitEntry::WithoutAura);
         }
         else
         {
@@ -571,7 +577,7 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
     }
 
     const std::vector<Spells::TargetLimitFate> fates = Spells::TargetLimitFates(entries, limit);
-    for (size_t i = 0; i < guids.size(); ++i)
+    for (size_t i = 0; i < tracked.size(); ++i)
     {
         if (fates[i] == Spells::TargetLimitFate::Keep)
         {
@@ -580,17 +586,19 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
 
         if (fates[i] == Spells::TargetLimitFate::Remove)
         {
-            Unit* unit = target.GetMap()->GetUnit(guids[i]);
-            if (SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spellInfo->ID, caster.GetObjectGuid()) : NULL)
+            Unit* unit = target.GetMap()->GetUnit(tracked[i].second);
+            uint32 const spellId = tracked[i].first->ID;
+            if (SpellAuraHolder* holder = unit ? unit->Auras().GetSpellAuraHolder(spellId, caster.GetObjectGuid()) : NULL)
             {
                 unit->Auras().RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_TARGET_LIMIT);
             }
         }
 
-        bounds = scTargets.equal_range(spellInfo);
+        std::pair<UnitAuras::TrackedAuraTargetMap::iterator, UnitAuras::TrackedAuraTargetMap::iterator> bounds =
+            scTargets.equal_range(tracked[i].first);
         for (UnitAuras::TrackedAuraTargetMap::iterator itr = bounds.first; itr != bounds.second; ++itr)
         {
-            if (itr->second == guids[i])
+            if (itr->second == tracked[i].second)
             {
                 scTargets.erase(itr);
                 break;

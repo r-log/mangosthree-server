@@ -66,9 +66,9 @@ TEST(DruidLifebloom_OneTargetUnlessInTreeOfLife)
 {
     CHECK_EQ(AuraTargetLimit(33763), uint32(1));
     CHECK_EQ(AuraTargetLimitLiftedBy(33763), uint32(33891));
-    // Tree of Life's own Lifebloom has no limit, and no other limited spell has a lift
-    CHECK_EQ(AuraTargetLimit(94447), uint32(0));
-    CHECK_EQ(AuraTargetLimitLiftedBy(94447), uint32(0));
+    // Tree of Life's own Lifebloom counts with it, under the same lift; no other limited spell has a lift
+    CHECK_EQ(AuraTargetLimit(94447), uint32(1));
+    CHECK_EQ(AuraTargetLimitLiftedBy(94447), uint32(33891));
     CHECK_EQ(AuraTargetLimitLiftedBy(44457), uint32(0));
 }
 

@@ -34,6 +34,12 @@ bool Spells::OverrideCastsFreeAndInstant(uint32 overrideSpellId)
     return overrideSpellId == darkSimulacrumCopy;
 }
 
+bool Spells::DummyAuraSwapsSpell(uint32 spellId)
+{
+    uint32 const treeOfLifePassive = 81098;
+    return spellId == treeOfLifePassive;
+}
+
 std::vector<uint32> Spells::UsedUpOverrides(std::vector<OverrideAuraView> const& auras, uint32 castSpellId)
 {
     std::vector<uint32> usedUp;

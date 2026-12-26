@@ -486,6 +486,12 @@ Unit& Spells::CastEndProcOwner(Unit& caster, Unit* originalCaster)
     return caster;
 }
 
+uint32 Spells::AuraStacksOf(Unit const& unit, uint32 spellId, ObjectGuid const& caster)
+{
+    SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(spellId, caster);
+    return holder && !holder->IsDeleted() ? holder->GetStackAmount() : 0;
+}
+
 int32* ScriptWordOf(Unit& unit, uint32 spellId, SpellEffectIndex eff)
 {
     UnitAuras::SpellAuraHolderBounds const bounds = unit.Auras().GetSpellAuraHolderBounds(spellId);

@@ -32,6 +32,7 @@
 #include "spells/classes/druid/feral/Shifting.h"
 #include "spells/classes/druid/feral/ThickHide.h"
 #include "spells/classes/druid/restoration/MasterShapeshifter.h"
+#include "spells/classes/druid/restoration/TreeOfLife.h"
 #include "spells/classes/shared/Vengeance.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -63,6 +64,7 @@ namespace
         { NULL, &Druid::StarfallOnShift, NULL },
         { NULL, NULL, &Druid::NordrassilOnLeave },
         { NULL, &Druid::SavageRoarEntered, NULL },
+        { NULL, &Druid::TreeEntered, &Druid::TreeLeft },
     };
 
     /// The form spells, before the stacking checks (`real` false) and once the holder is added.
