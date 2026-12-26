@@ -47,13 +47,21 @@ namespace
         return effect ? GetSpellRadius(sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex())) : 0.0f;
     }
 
+    /// Whether `target` refuses the grip that moves it: 92833's effect 0, whose mechanic is the grip.
+    bool RefusesGrip(Unit const& target)
+    {
+        SpellEntry const* front = sSpellStore.LookupEntry(LEAP_OF_FAITH_FRONT);
+        return front && target.IsImmuneToSpellEffect(front, EFFECT_INDEX_0, false);
+    }
+
     /// 73325: Leap of Faith's effect 0, a dummy: the unit it lands on, when it is not the priest himself
     /// (Priest::LeapOfFaithPulls), casts, triggered by this spell, 92832 at the point LandingDistance() yards ahead of
     /// the priest along his facing, at his height (Priest::LeapOfFaithLanding). 92832's effect 0, a SPELL_EFFECT_JUMP2
     /// at the cast's destination (Spell::EffectJump), moves the unit there at the spell tables' speed
     /// (Spells::JumpSpeed, 50 yd/s) on the arc of natural gravity, facing along its path, and sends its spline. The
-    /// unit then casts, triggered, 92572, the 1.5 second dummy aura 73325's effect 1 names, at itself. Return(): the
-    /// effect is the script's; nothing is cast at the priest himself.
+    /// unit then casts, triggered, 92572, the 1.5 second dummy aura 73325's effect 1 names, at itself. A unit immune
+    /// to grips is not moved (RefusesGrip) and still casts 92572: that aura is effect 1's, which has no mechanic.
+    /// Return(): the effect is the script's; nothing is cast at the priest himself.
     SpellHandlerOutcome<void> LeapOfFaithEffect(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
@@ -63,9 +71,13 @@ namespace
         Unit& target = *ctx.target;
         if (Priest::LeapOfFaithPulls(&target == &ctx.caster))
         {
-            Geometry::Vector3 const landing = Priest::LeapOfFaithLanding(ctx.caster.Where(), LandingDistance());
-            target.CastSpell(landing.x, landing.y, landing.z, LEAP_OF_FAITH_JUMP, true, NULL, NULL, ObjectGuid(),
-                             &ctx.spell);
+            if (!RefusesGrip(target))
+            {
+                Geometry::Vector3 const landing =
+                    Priest::LeapOfFaithLanding(ctx.caster.Where(), LandingDistance());
+                target.CastSpell(landing.x, landing.y, landing.z, LEAP_OF_FAITH_JUMP, true, NULL, NULL, ObjectGuid(),
+                                 &ctx.spell);
+            }
             target.CastSpell(&target, LEAP_OF_FAITH_AURA, true, NULL, NULL, ObjectGuid(), &ctx.spell);
         }
         return SpellHandlerOutcome<void>::Return();

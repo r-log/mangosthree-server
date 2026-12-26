@@ -27,23 +27,18 @@
 #include "data/dbc/SharedDefines.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
 {
-    /// The effects that move a unit and carry no mechanic, which the mechanic mask cannot refuse.
-    uint32 const FORCED_MOVES[] =
-    {
-        SPELL_EFFECT_KNOCK_BACK, SPELL_EFFECT_PLAYER_PULL, SPELL_EFFECT_KNOCKBACK_FROM_POSITION,
-        SPELL_EFFECT_GRAVITY_PULL
-    };
-
     /// Each removal takes off one entry that Pillar of Frost added, so there is one call for each entry added.
     void RefuseForcedMoves(Unit& knight, bool apply)
     {
-        for (uint32 const effect : FORCED_MOVES)
+        // the forced moves carry no mechanic, so the mechanic mask cannot refuse them
+        for (uint32 const effect : Spells::FORCED_MOVES)
         {
             knight.Auras().ApplySpellImmune(DeathKnight::PILLAR_OF_FROST, IMMUNITY_EFFECT, effect, apply);
         }

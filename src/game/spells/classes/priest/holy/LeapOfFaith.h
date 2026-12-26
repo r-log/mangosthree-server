@@ -37,7 +37,7 @@
  * when it is not the priest himself (LeapOfFaithPulls), casts, triggered, the jump of the 4.3.4 client's data, 92832
  * (SPELL_EFFECT_JUMP2 at the cast's destination), at the point the radius of 92833's effect 0 (1 yard) ahead of the
  * priest along his facing, at his height (LeapOfFaithLanding); the engine's jump effect moves it there and tells the
- * clients by its spline. It then casts 92572, the dummy aura 73325's effect 1 names, at itself.
+ * clients by its spline. A friend immune to grips (Pillar of Frost) is not moved. It then casts 92572, the dummy aura 73325's effect 1 names, at itself.
  */
 
 namespace Priest

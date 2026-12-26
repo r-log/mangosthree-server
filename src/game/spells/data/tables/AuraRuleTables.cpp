@@ -206,6 +206,44 @@ namespace
 
     static_assert(SortedBySpellId(LASTS_PER_HOLY_POWER), "per-Holy-Power duration ids are sorted, each once");
 
+    /// A debuff without a time of its own and one of the auras it stands beside.
+    struct PartnerRow
+    {
+        uint32 debuff;
+        uint32 partner;
+    };
+
+    template <std::size_t N>
+    constexpr bool SortedByPair(PartnerRow const (&rows)[N])
+    {
+        for (std::size_t i = 1; i < N; ++i)
+        {
+            if (!(rows[i - 1].debuff < rows[i].debuff ||
+                  (rows[i - 1].debuff == rows[i].debuff && rows[i - 1].partner < rows[i].partner)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The debuffs that stand only beside another aura of their caster. Trauma and Shadowsnare run their own time.
+    constexpr PartnerRow PARTNERS[] =
+    {
+        { 30069, 12721 },   // Blood Frenzy, rank 1: Deep Wounds
+        { 30069, 94009 },   // Blood Frenzy, rank 1: Rend
+        { 30070, 12721 },   // Blood Frenzy, rank 2: Deep Wounds
+        { 30070, 94009 },   // Blood Frenzy, rank 2: Rend
+        { 81325, 55095 },   // Brittle Bones, rank 1: Frost Fever
+        { 81326, 55095 },   // Brittle Bones, rank 2: Frost Fever
+        { 85539, 702 },     // Jinx, rage costs: Curse of Weakness
+        { 85540, 702 },     // Jinx, energy costs
+        { 85541, 702 },     // Jinx, runic power costs
+        { 85542, 702 },     // Jinx, focus costs
+    };
+
+    static_assert(SortedByPair(PARTNERS), "partner rows are sorted by debuff, then partner, each once");
+
     /// The spells that hold a player for a limit of their own, and that limit in milliseconds.
     constexpr SpellAnswer PVP_DURATION_LIMITS[] =
     {
@@ -323,6 +361,31 @@ int32 Spells::ExclusiveChange(int32 const* others, std::size_t count, int32 amou
 bool Spells::StandsWithItsPresence(uint32 spellId)
 {
     return Holds(STANDS_WITH_ITS_PRESENCE, spellId);
+}
+
+bool Spells::StandsOnlyBeside(uint32 debuff, uint32 partner)
+{
+    return std::any_of(std::begin(PARTNERS), std::end(PARTNERS), [debuff, partner](PartnerRow const& row)
+    {
+        return row.debuff == debuff && row.partner == partner;
+    });
+}
+
+bool Spells::LostItsPartners(uint32 debuff, uint64 caster, LoadedAura const* held, std::size_t count)
+{
+    bool const bound = std::any_of(std::begin(PARTNERS), std::end(PARTNERS), [debuff](PartnerRow const& row)
+    {
+        return row.debuff == debuff;
+    });
+    return bound && std::none_of(held, held + count, [debuff, caster](LoadedAura const& aura)
+    {
+        return aura.casterGuid == caster && StandsOnlyBeside(debuff, aura.spellId);
+    });
+}
+
+bool Spells::IsForcedMove(uint32 effect)
+{
+    return std::find(std::begin(FORCED_MOVES), std::end(FORCED_MOVES), effect) != std::end(FORCED_MOVES);
 }
 
 int32 Spells::PvpDurationLimitMs(uint32 spellId)

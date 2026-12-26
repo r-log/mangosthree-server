@@ -40,6 +40,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <utility>
 #include <vector>
 
 TEST(SpellTables_TheFiveFlagSetsHoldTheirSwitchesLiveLabelsAndNoOthers)
@@ -337,4 +338,53 @@ TEST(SpellTables_ThePresencesHiddenAurasStandThroughADeath)
     ServerSpell other;
     other.Entry().ID = 12345;
     CHECK(!IsDeathPersistentSpell(&other.Entry()));
+}
+
+TEST(SpellTables_ADebuffWithoutATimeStandsBesideItsOwnPartnersAlone)
+{
+    std::pair<uint32, uint32> const pairs[] =
+    {
+        { 30069, 12721 }, { 30069, 94009 }, { 30070, 12721 }, { 30070, 94009 }, { 81325, 55095 },
+        { 81326, 55095 }, { 85539, 702 }, { 85540, 702 }, { 85541, 702 }, { 85542, 702 },
+    };
+    for (auto const& pair : pairs)
+    {
+        CHECK(Spells::StandsOnlyBeside(pair.first, pair.second));
+        CHECK(!Spells::StandsOnlyBeside(pair.second, pair.first));
+    }
+    CHECK(!Spells::StandsOnlyBeside(81325, 94009));
+    CHECK(!Spells::StandsOnlyBeside(30069, 55095));
+    CHECK(!Spells::StandsOnlyBeside(46857, 94009));
+    CHECK(!Spells::StandsOnlyBeside(63311, 702));
+}
+
+TEST(SpellTables_ALoadedDebuffGoesWhenItsCastersPartnerDidNotLoad)
+{
+    uint64 const first = 1;
+    uint64 const second = 2;
+    Spells::LoadedAura const held[] = { { 81325, first }, { 55095, first }, { 81325, second }, { 30070, second },
+                                        { 12721, second } };
+    std::size_t const count = sizeof(held) / sizeof(held[0]);
+
+    CHECK(!Spells::LostItsPartners(81325, first, held, count));
+    CHECK(Spells::LostItsPartners(81325, second, held, count));
+    CHECK(!Spells::LostItsPartners(30070, second, held, count));
+    CHECK(Spells::LostItsPartners(30070, first, held, count));
+    CHECK(Spells::LostItsPartners(81326, first, held, 1));
+    CHECK(Spells::LostItsPartners(81325, first, held, 0));
+    // a spell without partners stays, alone too
+    CHECK(!Spells::LostItsPartners(55095, first, held, 0));
+    CHECK(!Spells::LostItsPartners(46857, first, held, count));
+}
+
+TEST(SpellTables_TheForcedMovesAreTheFourEffectsWithoutAMechanic)
+{
+    for (uint32 effect : { 98u, 124u, 144u, 145u })
+    {
+        CHECK(Spells::IsForcedMove(effect));
+    }
+    for (uint32 effect : { 0u, 3u, 42u, 114u })
+    {
+        CHECK(!Spells::IsForcedMove(effect));
+    }
 }

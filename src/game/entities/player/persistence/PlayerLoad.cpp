@@ -33,11 +33,13 @@
 #include <string>
 #include <map>
 #include <list>
+#include <vector>
 #include "entities/player/Player.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "Time/GameTime.h"
 #include "entities/player/world/PlayerWorldNotices.h"
 #include "entities/object/UpdateMask.h"
@@ -300,6 +302,26 @@ void Player::_LoadActions(std::vector<LoginActionRow> const& rows)
     }
 }
 
+namespace
+{
+    /// Takes off `player` each loaded debuff whose caster has none of its partners on him (Spells::LostItsPartners).
+    void DropDebuffsWithoutPartner(Player& player)
+    {
+        std::vector<Spells::LoadedAura> held;
+        for (auto const& entry : player.Auras().GetSpellAuraHolderMap())
+        {
+            held.push_back({ entry.second->GetId(), entry.second->GetCasterGuid().GetRawValue() });
+        }
+        for (Spells::LoadedAura const& aura : held)
+        {
+            if (Spells::LostItsPartners(aura.spellId, aura.casterGuid, held.data(), held.size()))
+            {
+                player.Auras().RemoveAurasByCasterSpell(aura.spellId, ObjectGuid(aura.casterGuid));
+            }
+        }
+    }
+}
+
 /**
  * @brief Loads saved auras from the database and restores their remaining durations.
  *
@@ -388,11 +410,6 @@ void Player::_LoadAuras(std::vector<LoginAuraRow> const& rows, uint32 timediff)
                 }
 
                 Aura* aura = CreateAura(spellproto, SpellEffectIndex(i), NULL, holder, this);
-                if (!damage[i])
-                {
-                    damage[i] = aura->GetModifier()->m_amount;
-                }
-
                 aura->SetLoadedState(damage[i], periodicTime[i]);
                 holder->AddAura(aura, SpellEffectIndex(i));
             }
@@ -418,6 +435,9 @@ void Player::_LoadAuras(std::vector<LoginAuraRow> const& rows, uint32 timediff)
             }
         }
     }
+
+    // the rows come in the order of the table's key, not of the casts: a debuff's partner may load after it
+    DropDebuffsWithoutPartner(*this);
 
     if (getClass() == CLASS_WARRIOR && !Auras().HasAuraType(SPELL_AURA_MOD_SHAPESHIFT))
     {

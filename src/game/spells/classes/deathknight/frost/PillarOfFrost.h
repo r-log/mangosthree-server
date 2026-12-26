@@ -34,7 +34,7 @@
  *
  * While Pillar of Frost (51271) lasts, the death knight is not knocked back, pulled or gripped: the grip bit of its
  * mechanic mask (Spells::ImmunityMaskOf) refuses Death Grip, and PillarOfFrost.cpp refuses the knock back and pull
- * effects. With Glyph of Pillar of Frost (58635) it also casts 90259, which roots him and makes him immune to loss of
+ * effects. A move of those effects that he casts at himself (his own boots or launcher) still moves him. With Glyph of Pillar of Frost (58635) it also casts 90259, which roots him and makes him immune to loss of
  * control, and takes it off when Pillar of Frost ends. The glyph applied while Pillar of Frost is on him, as at login,
  * casts 90259 too.
  */

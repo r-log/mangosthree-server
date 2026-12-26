@@ -118,6 +118,35 @@ namespace Spells
     /// and Improved Frost Presence's runic power (63621). IsDeathPersistentSpell and UnitAuras::RemoveArenaAuras read
     /// it; the presence's removal still takes them off.
     bool StandsWithItsPresence(uint32 spellId);
+
+    /// Whether `debuff` has no time of its own and stands only while its caster's `partner` is on the same unit:
+    /// Blood Frenzy's debuffs (30069, 30070) beside Rend's bleed (94009) or Deep Wounds' (12721), Brittle Bones'
+    /// (81325, 81326) beside Frost Fever (55095) and Jinx's on a unit's costs (85539-85542) beside Curse of Weakness
+    /// (702). While the game runs, the partner's removal takes the debuff off.
+    bool StandsOnlyBeside(uint32 debuff, uint32 partner);
+
+    /// An aura a login loaded: its spell and its caster.
+    struct LoadedAura
+    {
+        uint32 spellId;
+        uint64 casterGuid;
+    };
+
+    /// Whether `debuff` of `caster` is to go after a login: a spell StandsOnlyBeside names, with none of its partners
+    /// from the same caster among the `count` auras of `held`. A debuff's partner ages while the player is away and
+    /// the debuff does not. False for every spell without partners.
+    bool LostItsPartners(uint32 debuff, uint64 caster, LoadedAura const* held, std::size_t count);
+
+    /// The effects that move a unit and carry no mechanic.
+    constexpr uint32 FORCED_MOVES[] =
+    {
+        SPELL_EFFECT_KNOCK_BACK, SPELL_EFFECT_PLAYER_PULL, SPELL_EFFECT_KNOCKBACK_FROM_POSITION,
+        SPELL_EFFECT_GRAVITY_PULL
+    };
+
+    /// Whether `effect` is one of FORCED_MOVES. An immunity to such an effect refuses what others do to a unit, not
+    /// what it casts at itself (UnitAuras::IsImmuneToSpellEffect).
+    bool IsForcedMove(uint32 effect);
 }
 
 #endif

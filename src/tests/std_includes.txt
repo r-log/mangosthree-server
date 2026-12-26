@@ -260,7 +260,6 @@ src/game/entities/player/inventory/PlayerItemStorage.cpp vector
 src/game/entities/player/persistence/PlayerLoad.cpp bitset
 src/game/entities/player/persistence/PlayerLoad.cpp memory
 src/game/entities/player/persistence/PlayerLoad.cpp optional
-src/game/entities/player/persistence/PlayerLoad.cpp vector
 src/game/entities/player/persistence/PlayerLoadFromDB.cpp optional
 src/game/entities/player/persistence/PlayerSave.cpp string
 src/game/entities/player/pets/PlayerPetCache.cpp map

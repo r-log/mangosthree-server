@@ -24,13 +24,16 @@
  */
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
+#include "entities/player/PlayerRegistry.h"
+#include "maps/GridMap.h"
+#include "maps/Map.h"
 
 #include <string>
 #include <vector>
 
 /**
  * @file ScenariosDeathKnightPillarOfFrost.cpp
- * @brief The scenarios of Pillar of Frost (2299) and of its glyph (2300): what he is immune to while it lasts.
+ * @brief The scenarios of Pillar of Frost (2299), of its glyph (2300) and of what still moves him under it (2360).
  *
  * Immunity is asked as the engine asks it: a mechanic through IsImmuneToSpell with one client spell of that mechanic, a
  * knock back (Typhoon, 61391) and Death Grip's pull (49560) through IsImmuneToSpellEffect.
@@ -238,11 +241,171 @@ namespace Harness
             std::string m_value;
             bool m_ok = false;
         };
+
+        /**
+         * S2360 `deathknight-pillar-of-frost-moves`: two friendly priests a few yards to his side. Under Pillar of
+         * Frost:
+         *  - `own`: whether Boom Boots (79161), cast by him at himself, knocks him back (a knock back sent to him);
+         *  - `other`: whether another's knock back (Typhoon, 61391) does, asked of his immunity;
+         *  - `leap`: whether a priest's Leap of Faith (73325) has moved him 1.5 s after it.
+         * `free` is the same three without Pillar of Frost, the leap being the second priest's.
+         *
+         * OK `own=moves,other=refused,leap=refused,free=moves/moves/moves`. BUG where the immunity also refuses what
+         * he casts at himself and Leap of Faith ignores it: `own=refused,other=refused,leap=moves,free=...`.
+         */
+        class DeathKnightPillarOfFrostMoves : public DeathKnightPillar
+        {
+        public:
+            DeathKnightPillarOfFrostMoves()
+                : DeathKnightPillar("deathknight-pillar-of-frost-moves", 2360, "pillarOfFrostMoves") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs), Wait(kActMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return DeathKnightPrints({
+// 73325: 49 fields, fnv c18f422e
+{ 73325, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 57 }, { "eff1.present", 1 }, { "eff1.Effect", 140 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 92572 }, { "eff1.ImplicitTarget_0", 57 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 92572: 26 fields, fnv 94682854
+{ 92572, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 36 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 92832: 26 fields, fnv e4528559
+{ 92832, { { "eff0.present", 1 }, { "eff0.Effect", 42 }, { "eff0.EffectAmplitude", 1077936128 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_1", 150 }, { "eff0.ImplicitTarget_0", 87 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 92833: 26 fields, fnv 644f4b9b
+{ 92833, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 92832 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 6 }, { "eff0.EffectRadiusIndex_1", 16 }, { "eff0.ImplicitTarget_0", 57 }, { "eff0.ImplicitTarget_1", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79161: 49 fields, fnv aaade06f
+{ 79161, { { "eff0.present", 1 }, { "eff0.Effect", 98 }, { "eff0.EffectBasePoints", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 16 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 51271: 49 fields, fnv 9dbb63b9
+// 61391: 72 fields, fnv 74ef31d4
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    Player* first = FriendCaster(CLASS_PRIEST);
+                    Player* second = FriendCaster(CLASS_PRIEST);
+                    m_first = first ? first->GetObjectGuid() : ObjectGuid();
+                    m_second = second ? second->GetObjectGuid() : ObjectGuid();
+                    CastPillar(*p);
+                    Leap(st, *p, m_first);
+                }
+                else if (k == 1)
+                {
+                    m_leap = Leapt(*p);
+                    p->Auras().RemoveAurasDueToSpell(kPillar);
+                    Leap(st, *p, m_second);
+                }
+                else
+                {
+                    // the knock backs come last: the client never answers them here
+                    std::string const freeLeap = Leapt(*p);
+                    std::string const freeOwn = Booted(*p);
+                    m_free = freeOwn + "/" + Moved(*p, kKnockBack) + "/" + freeLeap;
+                    CastPillar(*p);
+                    m_staged = m_staged && p->Auras().HasAura(kPillar);
+                    m_own = Booted(*p);
+                    m_other = Moved(*p, kKnockBack);
+                    GroupBreak(*p);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (!m_staged)
+                {
+                    return "INVALID(a priest, a Leap of Faith or Pillar of Frost did not hold)";
+                }
+                std::string const value = "own=" + m_own + ",other=" + m_other + ",leap=" + m_leap + ",free=" + m_free;
+                bool const ok = value == "own=moves,other=refused,leap=refused,free=moves/moves/moves";
+                return value + (ok ? "(OK: " : "(BUG: ") + "under Pillar of Frost only what he starts moves him)";
+            }
+
+        private:
+            static constexpr size_t kSteps = 3;
+            static constexpr uint32 kBoomBoots = 79161;
+            static constexpr uint32 kLeapOfFaith = 73325;
+            static constexpr uint32 kLeapHeld = 92572;
+
+            /// The area `unit` stands in, added to the areas his own movement explores (QuestPlan::exploredAreas).
+            static void PlanExploration(St& st, Unit const& unit)
+            {
+                float const x = unit.Where().X();
+                float const y = unit.Where().Y();
+                uint32 const area = unit.GetMap()->GetTerrain()->GetAreaId(x, y, unit.Where().Z());
+                if (area)
+                {
+                    st.plan.exploredAreas.insert(area);
+                }
+            }
+
+            /// The priest's Leap of Faith at him, which explores the ground from him to the priest; where he stood
+            /// before it is kept.
+            void Leap(St& st, Player& p, ObjectGuid priestGuid)
+            {
+                PlanExploration(st, p);
+                m_x = p.Where().X();
+                m_y = p.Where().Y();
+                Player* priest = priestGuid ? sPlayerRegistry.Find(priestGuid) : NULL;
+                p.Auras().RemoveAurasDueToSpell(kLeapHeld);
+                if (priest)
+                {
+                    PlanExploration(st, *priest);
+                    priest->CastSpell(&p, kLeapOfFaith, true);
+                }
+                m_staged = m_staged && p.Auras().HasAura(kLeapHeld);
+            }
+
+            /// `moves` when he stands more than a yard from where the last Leap of Faith found him, else `refused`.
+            std::string Leapt(Player& p) const
+            {
+                float const x = p.Where().X() - m_x;
+                float const y = p.Where().Y() - m_y;
+                return x * x + y * y > 1.0f ? "moves" : "refused";
+            }
+
+            /// `moves` when his Boom Boots at himself send him a knock back, else `refused`.
+            std::string Booted(Player& p)
+            {
+                size_t const from = m_rec.Packets().size();
+                p.CastSpell(&p, kBoomBoots, true);
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    if (packets[i].opcode == SMSG_MOVE_KNOCK_BACK)
+                    {
+                        return "moves";
+                    }
+                }
+                return "refused";
+            }
+
+            ObjectGuid m_first;
+            ObjectGuid m_second;
+            float m_x = 0.0f;
+            float m_y = 0.0f;
+            std::string m_own;
+            std::string m_other;
+            std::string m_leap;
+            std::string m_free;
+            bool m_staged = true;
+        };
     }
 
     void RegisterDeathKnightPillarOfFrostScenarios(Runner& r)
     {
         r.Register(new DeathKnightPillarOfFrost());
         r.Register(new DeathKnightGlyphOfPillarOfFrost());
+        r.Register(new DeathKnightPillarOfFrostMoves());
     }
 }
