@@ -45,6 +45,7 @@ namespace DeathKnight
 
     uint32 const DEATH_GRIP = 49576;
     uint32 const DEATH_GRIP_PULL = 49560;
+    uint32 const DEATH_GRIP_JUMP = 49575;
     uint32 const DEATH_GRIP_TAUNT = 51399;
     uint32 const GLYPH_OF_RESILIENT_GRIP = 59309;
 }

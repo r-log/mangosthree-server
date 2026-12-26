@@ -25,6 +25,7 @@
 
 #include "spells/classes/deathknight/frost/BrittleBones.h"
 #include "spells/classes/deathknight/frost/ChainsOfIce.h"
+#include "spells/classes/deathknight/unholy/ResilientInfection.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
@@ -47,9 +48,10 @@ namespace
 
     /// 55095 removed: its knight's debuff goes with it. When no debuff is left, another knight's Frost Fever still on
     /// the unit, when he has the talent, brings his. A renewed fever brings none: its own cast puts the debuff back.
-    /// A dying unit takes no new debuff.
+    /// A dying unit takes no new debuff. A hostile dispel is also answered by Resilient Infection.
     SpellHandlerOutcome<void> FrostFeverRemoved(AuraRemoveContext& ctx)
     {
+        DeathKnight::AnswerDispel(ctx, RUNE_FROST);
         ctx.RemoveAuraOfCaster(ctx.target, DeathKnight::BRITTLE_BONES_DEBUFF_1);
         ctx.RemoveAuraOfCaster(ctx.target, DeathKnight::BRITTLE_BONES_DEBUFF_2);
         if (ctx.mode == AURA_REMOVE_BY_STACK || ctx.mode == AURA_REMOVE_BY_DEATH || !ctx.target.IsAlive() ||

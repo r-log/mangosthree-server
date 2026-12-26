@@ -62,6 +62,24 @@ bool Runes::AllOnCooldown(Unit const& unit)
     return knight && !knight->GetRuneMgr().GetRunesState();
 }
 
+bool Runes::PlacesOnCooldown(RuneMgr const& runes, RuneType base)
+{
+    for (uint8 i = 0; i < MAX_RUNES; ++i)
+    {
+        if (runes.GetBaseRune(i) == base && !runes.GetRuneCooldown(i))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool Runes::PlacesOnCooldown(Unit const& unit, RuneType base)
+{
+    Player const* knight = DeathKnightOf(unit);
+    return knight && PlacesOnCooldown(knight->GetRuneMgr(), base);
+}
+
 uint32 Runes::ConvertSpent(Unit& unit, uint32 baseTypes)
 {
     Player* knight = KnightOf(unit);

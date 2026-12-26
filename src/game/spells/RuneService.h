@@ -27,8 +27,10 @@
 #define MANGOS_H_RUNESERVICE
 
 #include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
 
 class Player;
+class RuneMgr;
 class Unit;
 
 /// The runes of a unit, for code that holds no character: a death knight has them, every other unit has none.
@@ -47,6 +49,10 @@ namespace Runes
     bool AllOnCooldown(Unit const& unit);
     /// The death runes of `unit`, ready or not; 0 for a unit without runes.
     uint32 DeathRunes(Unit const& unit);
+    /// Whether every rune place of base type `base` is on cooldown, whatever rune stands there now.
+    bool PlacesOnCooldown(RuneMgr const& runes, RuneType base);
+    /// PlacesOnCooldown of the runes of `unit`. False for a unit that has no runes.
+    bool PlacesOnCooldown(Unit const& unit, RuneType base);
 }
 
 #endif
