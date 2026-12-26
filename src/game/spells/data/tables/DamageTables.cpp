@@ -100,14 +100,16 @@ namespace
 
     static_assert(SortedBySpellId(DAMAGE_WITHOUT_DONE_BONUS), "no-done-bonus damage ids are sorted, each once");
 
-    /// The shares of a hit that has already taken its target's damage-taken percents and resilience (that 70890 and
-    /// 99000 take no resilience again is assumed).
+    /// The shares of a hit that has already taken its target's damage-taken percents and resilience, and its block.
+    /// The retail 4.3.4 sniff (build 15595, 2012-05-28) shows it for 96172: its hit is the same part of its parent's on
+    /// every target, whatever that target's resilience and auras; the client marks the four alike.
     constexpr uint32 SHARES_WITHOUT_TAKEN_STEP[] =
     {
         50536,  // Unholy Blight: a share of the Death Coil that landed
-        70890,  // Scourge Strike's Shadow part: a share of the physical hit; no resilience again (assumed)
+        70890,  // Scourge Strike's Shadow part: a share of the physical hit
+        96172,  // Hand of Light's hit: a share of its parent's damage and absorbed part
         99000,  // Flaming Torment: a share of the damage a strike dealt (a retail log with the target's magic debuff up
-                // shows 6.0 percent of each part); no resilience again (assumed)
+                // shows 6.0 percent of each part)
     };
 
     static_assert(SortedBySpellId(SHARES_WITHOUT_TAKEN_STEP), "no-taken-step ids are sorted, each once");

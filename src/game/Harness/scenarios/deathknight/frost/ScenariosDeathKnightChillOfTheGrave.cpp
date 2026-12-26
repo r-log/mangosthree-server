@@ -31,7 +31,7 @@
 
 /**
  * @file ScenariosDeathKnightChillOfTheGrave.cpp
- * @brief Chill of the Grave's runic power (2294).
+ * @brief Chill of the Grave's runic power (2294), and in Frost Presence (2359).
  */
 
 namespace Harness
@@ -206,10 +206,111 @@ namespace Harness
             bool m_holds = false;
             bool m_armed = false;
         };
+
+        // --- 2359 --------------------------------------------------------------------------------------------------
+
+        /**
+         * S2359 `deathknight-chill-of-the-grave-presence`: rank 2 (50115), Frost Presence, a two-hander. The runic
+         * power held after an Icy Touch and after an Obliterate, each from none, in tenths. A guard, OK on both: the
+         * presence raises the runes' gain (aura 329) and, by its modifier on 50480, the talent's 10 to 11, each by 10
+         * percent.
+         */
+        class DeathKnightChillOfTheGravePresence : public DeathKnightProofScenario
+        {
+        public:
+            DeathKnightChillOfTheGravePresence()
+                : DeathKnightProofScenario("deathknight-chill-of-the-grave-presence", 2359, "chillOfTheGravePresence")
+            {
+            }
+
+        protected:
+            std::vector<uint32> KitSpells() const override
+            {
+                return { kChillOfTheGraveRank2, kObliterate, kIcyTouch, kFrostPresence };
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kStepMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return DeathKnightPrints({
+// 48266: 72 fields, fnv 175894d5
+{ 48266, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 329 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", 10 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 8 }, { "eff2.EffectSpellClassMask.Flags2", 32768 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 50115: 26 fields, fnv dc00af51
+{ 50115, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 231 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 3 }, { "eff0.EffectTriggerSpell", 50480 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 50480: 26 fields, fnv 3ed98dac
+{ 50480, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 6 }, { "eff0.EffectSpellClassMask.Flags", 3 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 49020: 72 fields, fnv 50e56a9c
+{ 49020, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectBasePoints", 248 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 150 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectBasePoints", 25 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+// 45477: 49 fields, fnv 9456ea33
+{ 45477, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 126 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 11 }, { "eff0.EffectSpellClassMask.Flags", 14684919 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 12589815 }, { "eff1.EffectTriggerSpell", 55095 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 55095: 49 fields, fnv 2afaf84b
+{ 55095, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 22 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectRealPointsPerLevel", 1050924810 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 342 }, { "eff1.EffectBasePoints", -20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 8 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 1 || !Mark(st, k, atRead) || atRead || !p || !camel)
+                {
+                    return;
+                }
+                m_staged = GiveTwoHander(*p) != NULL && p->Auras().HasAura(kChillOfTheGraveRank2) &&
+                           EnterPresence(*p, kFrostPresence);
+
+                ReadyCast(*p, kIcyTouch);
+                SetRunicPower(*p, 0);
+                DropForced();
+                Force(*p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                Force(*p, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
+                m_icy = Cast(*p, *camel, kIcyTouch);
+
+                ReadyCast(*p, kObliterate);
+                SetRunicPower(*p, 0);
+                ArmStrike(*p, Combat::ForcedOutcome::Hit);
+                m_oblit = Cast(*p, *camel, kObliterate);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(the step did not run)";
+                }
+                if (!m_staged || !m_cast)
+                {
+                    return "INVALID(the two-hander, Chill of the Grave or Frost Presence did not hold, or a cast was "
+                           "refused)";
+                }
+                std::string const value = "icy=" + std::to_string(m_icy) + ",oblit=" + std::to_string(m_oblit);
+                return value + (value == "icy=220,oblit=330" ? "(OK: " : "(BUG: ") +
+                       "Frost Presence raises the runes' runic power and Chill of the Grave's by 10 percent)";
+            }
+
+        private:
+            uint32 Cast(Player& p, Creature& camel, uint32 spell)
+            {
+                size_t const from = m_rec.Packets().size();
+                p.CastSpell(&camel, spell, false);
+                DropForced();
+                p.Combat().AttackStop();
+                m_cast = m_cast && CastsSince(m_rec, from, p, spell) == 1;
+                return RunicPower(p);
+            }
+
+            static constexpr uint32 kStepMs = 1500;
+
+            uint32 m_icy = 0;
+            uint32 m_oblit = 0;
+            bool m_cast = true;
+            bool m_staged = false;
+        };
     }
 
     void RegisterDeathKnightChillOfTheGraveScenarios(Runner& r)
     {
         r.Register(new DeathKnightChillOfTheGrave());
+        r.Register(new DeathKnightChillOfTheGravePresence());
     }
 }

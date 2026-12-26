@@ -44,7 +44,7 @@ struct OnProcContext;
  * 98971 ends when 98970 comes off.
  * Tier 12, four pieces (98996): a share of each landed hand of Obliterate and of both parts of Scourge Strike (the
  * weapon hit and the Shadow hit) again as Fire (99000), which the target's magic debuffs and resilience do not raise or
- * cut again (resilience: assumed).
+ * cut again.
  * Tier 13, two pieces (105609): Rime may give two charges of Freezing Fog, and Sudden Doom two of its buff
  * (unholy/SuddenDoom.cpp). Four pieces (105646): Runic Empowerment and Runic Corruption may give Runic Mastery.
  */

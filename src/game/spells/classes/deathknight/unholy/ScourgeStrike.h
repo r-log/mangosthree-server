@@ -35,8 +35,8 @@
  * The weapon hit of 55090 is followed by a hit of Shadow (70890) for a share of it for each of the death knight's
  * diseases on the target: the damage as dealt, the part absorbed included. The glyph, the tier 8 set, his Shadow-only
  * damage bonuses and the target's magic vulnerability raise it, each once; what the weapon hit has already taken is not
- * taken again (resilience: assumed). It rolls no miss, dodge or parry, its hit starts no procs, and its Fire of tier 12
- * is ItemSpells.h's.
+ * taken again, resilience included. It rolls no miss, dodge, parry or block, its hit starts no procs, and its Fire of
+ * tier 12 is ItemSpells.h's.
  */
 
 namespace DeathKnight

@@ -126,7 +126,7 @@ namespace Spells
     bool DamageTakesNoDoneBonus(uint32 spellId);
 
     /// Whether the damage of `spellId` is a share of a hit that has already taken its target's damage-taken percents
-    /// and resilience, and takes neither again.
+    /// and resilience, and takes neither again; a melee-class one is not blocked either (UnitCombat::IsSpellBlocked).
     bool ShareTakesNoTakenStep(uint32 spellId);
 
     /// Whether a melee-class hit of `spellId` rolls no miss, dodge or parry (UnitCombat::MeleeSpellHitResult answers a

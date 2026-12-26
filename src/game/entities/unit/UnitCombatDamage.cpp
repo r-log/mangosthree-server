@@ -986,7 +986,7 @@ void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 dam
         break;
     }
 
-    // only from players; a share of a hit has met its target's resilience with the hit (assumed for 70890)
+    // only from players; a share of a hit has met its target's resilience with the hit
     if (m_owner.GetTypeId() == TYPEID_PLAYER && !Spells::ShareTakesNoTakenStep(spellInfo->ID))
     {
         uint32 reduction_affected_damage = CalcNotIgnoreDamageReduction(damage, damageSchoolMask);

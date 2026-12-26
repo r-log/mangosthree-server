@@ -24,16 +24,25 @@
  */
 
 #include "spells/classes/deathknight/frost/Cinderglacier.h"
+#include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
 {
-    /// 53386: an event without damage takes no charge; any other goes on to the proc row's own checks.
+    /// 53386: an event without damage takes no charge. A hit of an area spell takes none yet: it is noted on the buff,
+    /// whose charge goes after the cast. Any other event goes on to the proc row's own checks.
     SpellHandlerOutcome<bool> CinderglacierCheckProc(CheckProcContext& ctx)
     {
         if (!DeathKnight::CinderglacierSpends(ctx.damage, ctx.absorbed))
         {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        if (ctx.procSpell && DeathKnight::CinderglacierSpendsAfterCast(ctx.procSpell->ID))
+        {
+            ctx.aura.ScriptWord(EFFECT_INDEX_0) = 1;
             return SpellHandlerOutcome<bool>::Return(false);
         }
         return SpellHandlerOutcome<bool>::Continue();
@@ -43,6 +52,32 @@ namespace
 bool DeathKnight::CinderglacierSpends(uint32 damage, uint32 absorbed)
 {
     return damage != 0 || absorbed != 0;
+}
+
+bool DeathKnight::CinderglacierSpendsAfterCast(uint32 spellId)
+{
+    // Howling Blast alone: the one spell of the proc row's class mask that damages several units in one cast
+    return spellId == 49184;
+}
+
+void DeathKnight::SpendCinderglacierAfterCast(AfterCastContext& ctx)
+{
+    SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(CINDERGLACIER_BUFF);
+    if (!holder)
+    {
+        return;
+    }
+    AuraHandle buff(*holder);
+    int32& struck = buff.ScriptWord(EFFECT_INDEX_0);
+    if (!struck)
+    {
+        return;
+    }
+    struck = 0;
+    if (buff.DropCharge())
+    {
+        ctx.caster.Auras().RemoveAurasDueToSpell(CINDERGLACIER_BUFF);
+    }
 }
 
 uint32 DeathKnight::RegisterCinderglacier(SpellHandlerRegistry& registry)

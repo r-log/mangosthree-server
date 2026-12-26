@@ -35,6 +35,9 @@
  * A Chains of Ice, Howling Blast, Icy Touch or Obliterate that landed on an enemy gives the talent's runic power once,
  * whatever the number of targets (50480, which Frost Presence raises by the client's own modifier). The talent's own
  * proc never starts: it would answer Plague Strike too, and once for each target hit.
+ *
+ * The after-cast row of Howling Blast is also where Cinderglacier takes its one charge for the whole cast
+ * (Cinderglacier.h): a spell holds one after-cast row.
  */
 
 namespace DeathKnight

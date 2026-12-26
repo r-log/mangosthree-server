@@ -672,6 +672,8 @@ static bool CannotBeAvoided(SpellEntry const* spell)
 /**
  * @brief Checks whether an incoming melee or ranged spell can be blocked.
  *
+ * A share of a hit (Spells::ShareTakesNoTakenStep) is never blocked: its parent's block is already in the amount.
+ *
  * @param pCaster The attacking caster.
  * @param spellEntry The spell entry being resolved.
  * @param attackType The related attack type.
@@ -687,7 +689,7 @@ bool UnitCombat::IsSpellBlocked(Unit* pCaster, SpellEntry const* spellEntry, Wea
     if (spellEntry)
     {
         // Some spells can not be blocked
-        if (CannotBeAvoided(spellEntry))
+        if (CannotBeAvoided(spellEntry) || Spells::ShareTakesNoTakenStep(spellEntry->ID))
         {
             return false;
         }

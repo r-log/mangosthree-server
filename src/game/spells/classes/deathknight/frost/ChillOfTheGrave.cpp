@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/deathknight/frost/ChillOfTheGrave.h"
+#include "spells/classes/deathknight/frost/Cinderglacier.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -44,9 +45,11 @@ namespace
         return SpellHandlerOutcome<bool>::Return(false);
     }
 
-    /// The four spells at their cast's end: one gain for a cast that landed on at least one enemy.
+    /// The four spells at their cast's end: one gain for a cast that landed on at least one enemy, and the charge of
+    /// Cinderglacier a Howling Blast owes (this row holds the after-cast key of the four).
     SpellHandlerOutcome<void> ChillOfTheGraveGain(AfterCastContext& ctx)
     {
+        DeathKnight::SpendCinderglacierAfterCast(ctx);
         if (ctx.enemiesHit != 0)
         {
             int32 const points = DeathKnight::HeldRankAmount(

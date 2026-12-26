@@ -581,6 +581,8 @@ TEST(SpellTables_OnlyTheListedSharesTakeNoTakenStep)
     CHECK(!Spells::ShareTakesNoTakenStep(70891));
     CHECK(!Spells::ShareTakesNoTakenStep(98999));
     CHECK(!Spells::ShareTakesNoTakenStep(99001));
-    // Hand of Light's hit keeps its steps
-    CHECK(!Spells::ShareTakesNoTakenStep(96172));
+    // Hand of Light's hit
+    CHECK(Spells::ShareTakesNoTakenStep(96172));
+    CHECK(!Spells::ShareTakesNoTakenStep(96171));
+    CHECK(!Spells::ShareTakesNoTakenStep(96173));
 }

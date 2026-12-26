@@ -36,8 +36,15 @@
  * deal such damage, so 2 charges. Which events may take a charge is the buff's `spell_proc_event` row (Frost and
  * Shadow, the client's class mask, no periodic event). Cinderglacier.cpp registers one check-proc row on the buff that
  * adds what the row cannot say: the event dealt damage. The mask also names Death Coil's cast, whose damage is a
- * second spell, and Chains of Ice, which deals damage only with its glyph.
+ * second spell, and Chains of Ice, which deals damage only with its glyph. It does not name Blood Boil, which takes the
+ * 20 percent and no charge.
+ *
+ * A cast that strikes several enemies is one attack: the hits of a Howling Blast leave the charges alone, so that every
+ * enemy takes the 20 percent, and one charge goes after the cast (ChillOfTheGrave.cpp holds the spell's after-cast row
+ * and calls SpendCinderglacierAfterCast).
  */
+
+struct AfterCastContext;
 
 namespace DeathKnight
 {
@@ -49,6 +56,13 @@ namespace DeathKnight
 
     /// Whether an event takes a charge: it dealt damage, `damage` landed or `absorbed` by the target.
     bool CinderglacierSpends(uint32 damage, uint32 absorbed);
+
+    /// Whether the charge of a hit of `spellId` goes after the cast that made it: Howling Blast.
+    bool CinderglacierSpendsAfterCast(uint32 spellId);
+
+    /// The end of a cast: takes the caster's one charge when a hit of the cast was noted on his buff, the buff with the
+    /// last one.
+    void SpendCinderglacierAfterCast(AfterCastContext& ctx);
 }
 
 #endif
