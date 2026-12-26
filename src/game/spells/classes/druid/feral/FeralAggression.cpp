@@ -36,6 +36,7 @@ namespace
 {
     uint32 const FAERIE_FIRE_FERAL = 16857;
     uint32 const FAERIE_FIRE = 91565;
+    uint32 const FAERIE_FIRE_FERAL_DAMAGE = 60089;
 
     /// 91565 stacks up to 3 times.
     uint32 const FAERIE_FIRE_MOST_STACKS = 3;
@@ -44,6 +45,11 @@ namespace
     /// cast gives in all. A stack added to a holder runs no AuraApply hook, and 16857 deals no damage, so no AfterHit.
     SpellHandlerOutcome<void> FaerieFireCast(AfterCastContext& ctx)
     {
+        // Outside Cat Form every cast deals its damage too, talent or not; the damage rolls its own hit.
+        if (ctx.caster.GetShapeshiftForm() != FORM_CAT)
+        {
+            ctx.CastTriggeredAtOwnTargets(FAERIE_FIRE_FERAL_DAMAGE);
+        }
         if (!ctx.enemiesHit || !ctx.target)
         {
             return SpellHandlerOutcome<void>::Continue();

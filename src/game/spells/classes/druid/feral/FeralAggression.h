@@ -32,6 +32,7 @@
  * @file FeralAggression.h
  * @brief Feral Aggression (16858, 16859): Faerie Fire (Feral) (16857) puts on 2 or 3 stacks of Faerie Fire (91565) in
  * one cast. The talent's class mask and text name that spell alone; its bonus to Ferocious Bite is a spell modifier.
+ * The same row casts the spell's damage (60089) for every druid outside Cat Form, talent or not.
  */
 
 namespace Druid

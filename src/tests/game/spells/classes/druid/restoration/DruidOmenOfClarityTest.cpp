@@ -31,6 +31,7 @@
 #include "support/TestHarness.h"
 #include "spells/classes/druid/restoration/OmenOfClarity.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "support/SpellHandlerGolden.h"
 
@@ -39,8 +40,8 @@
 TEST(DruidOmenOfClarity_TheFileHoldsItsRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterOmenOfClarity(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Druid::RegisterOmenOfClarity(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<CheckProcHook>(16864) != NULL);
@@ -49,4 +50,7 @@ TEST(DruidOmenOfClarity_TheFileHoldsItsRowsInTheGameAndTheGolden)
     CHECK(registry.Find<CheckProcHook>(16870) != NULL);
     CHECK(game.Find<CheckProcHook>(16870) == registry.Find<CheckProcHook>(16870));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), uint32(16870))));
+    CHECK(registry.Find<AuraApplyHook>(16870) != NULL);
+    CHECK(game.Find<AuraApplyHook>(16870) == registry.Find<AuraApplyHook>(16870));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(16870))));
 }

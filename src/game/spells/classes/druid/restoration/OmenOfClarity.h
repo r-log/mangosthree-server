@@ -34,11 +34,12 @@
  *
  * Auto-attacks start Clearcasting for a Feral druid only (one who knows Mangle). Clearcasting's charge is kept by a
  * spell that could not have been made free (a racial, an item's spell, a spell with no cost) and by Ravage! (81170).
+ * With the tier 10 Balance two-piece bonus (70718), gaining Clearcasting gives Omen of Doom (70721).
  */
 
 namespace Druid
 {
-    /// Registers the check-proc rows of the two spells on `registry`; answers 2, the rows registered.
+    /// Registers the check-proc rows of the two spells and Clearcasting's aura-apply row; answers 3, the rows.
     uint32 RegisterOmenOfClarity(SpellHandlerRegistry& registry);
 }
 

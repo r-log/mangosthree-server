@@ -434,28 +434,6 @@ void Spell::cast(bool skipCheck)
             }
             break;
         }
-        case SPELLFAMILY_DRUID:
-        {
-            // Faerie Fire (Feral)
-            if (m_spellInfo->ID == 16857 && m_caster->GetShapeshiftForm() != FORM_CAT)
-            {
-                AddTriggeredSpell(60089);
-            }
-            // Clearcasting
-            else if (m_spellInfo->ID == 16870)
-            {
-                if (m_caster->Auras().HasAura(70718))               // Item - Druid T10 Balance 2P Bonus
-                {
-                    AddPrecastSpell(70721);                 // Omen of Doom
-                }
-            }
-            // Berserk (Bear Mangle part)
-            else if (m_spellInfo->ID == 50334)
-            {
-                AddTriggeredSpell(58923);
-            }
-            break;
-        }
         case SPELLFAMILY_ROGUE:
             // Fan of Knives (main hand)
             if (m_spellInfo->ID == 51723 && m_caster->GetTypeId() == TYPEID_PLAYER &&

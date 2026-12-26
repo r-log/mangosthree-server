@@ -28,6 +28,8 @@
 #include "spells/classes/shared/FreeCast.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -37,6 +39,8 @@ namespace
     uint32 const CLEARCASTING = 16870;
     uint32 const MANGLE_CAT = 33876;                ///< what a Feral druid knows
     uint32 const RAVAGE_STAMPEDE = 81170;           ///< Ravage!, never spends Clearcasting (hotfix of November 2010)
+    uint32 const TIER_10_BALANCE_TWO = 70718;       ///< Item - Druid T10 Balance 2P Bonus
+    uint32 const OMEN_OF_DOOM = 70721;
 
     /// A melee event is an auto-attack. Any other goes on to the engine's own tests.
     SpellHandlerOutcome<bool> OmenFromSwings(CheckProcContext& ctx)
@@ -57,11 +61,22 @@ namespace
         }
         return SpellHandlerOutcome<bool>::Continue();
     }
+
+    /// Gaining Clearcasting with the tier 10 bonus gives Omen of Doom. A holder loaded at login is not a gain.
+    SpellHandlerOutcome<void> OmenOfDoom(AuraApplyContext& ctx)
+    {
+        if (ctx.real && !ctx.target.IsLoading() && ctx.target.Auras().HasAura(TIER_10_BALANCE_TWO))
+        {
+            ctx.CastTriggered(ctx.target, OMEN_OF_DOOM);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Druid::RegisterOmenOfClarity(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<CheckProcHook>(registry, OMEN_OF_CLARITY, &OmenFromSwings) ? 1 : 0;
     rows += RegisterScript<CheckProcHook>(registry, CLEARCASTING, &KeepClearcasting) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, CLEARCASTING, &OmenOfDoom) ? 1 : 0;
     return rows;
 }
