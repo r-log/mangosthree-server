@@ -52,9 +52,11 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/ProcTables.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "entities/object/ObjectLookup.h"
 #include "Utilities/Singleton.h"
 #include "data/dbc/SharedDefines.h"
@@ -589,7 +591,16 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     }
 
     // Check for effect immune skip if immuned
-    bool immuned = pVictim->IsImmuneToSpellEffect(m_spellInfo, effIndex, pVictim == m_caster);
+    bool const onSelf = pVictim == m_caster;
+    bool immuned = pVictim->IsImmuneToSpellEffect(m_spellInfo, effIndex, onSelf);
+
+    // another's aura or a game object makes its unit cast a forced move at itself: the original caster tells whose the
+    // move is. Asked of the unit's auras, which leaves what onSelf means to the Creature and Totem tests as it was.
+    if (!immuned && onSelf && m_originalCasterGUID != pVictim->GetObjectGuid() &&
+        Spells::IsForcedMove(spellEffect->Effect))
+    {
+        immuned = pVictim->Auras().IsImmuneToSpellEffect(m_spellInfo, effIndex, false);
+    }
 
     if (pVictim->IsTotem() && (m_spellFlags & SPELL_FLAG_REDIRECTED))
     {

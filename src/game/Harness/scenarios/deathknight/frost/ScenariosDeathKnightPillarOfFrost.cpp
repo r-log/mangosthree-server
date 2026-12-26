@@ -247,11 +247,13 @@ namespace Harness
          * Frost:
          *  - `own`: whether Boom Boots (79161), cast by him at himself, knocks him back (a knock back sent to him);
          *  - `other`: whether another's knock back (Typhoon, 61391) does, asked of his immunity;
-         *  - `leap`: whether a priest's Leap of Faith (73325) has moved him 1.5 s after it.
-         * `free` is the same three without Pillar of Frost, the leap being the second priest's.
+         *  - `leap`: whether a priest's Leap of Faith (73325) has moved him 1.5 s after it;
+         *  - `pushed`: whether a push he casts at himself for an enemy (20476, the Camel its original caster) does.
+         * `free` is the same four without Pillar of Frost, the leap being the second priest's.
          *
-         * OK `own=moves,other=refused,leap=refused,free=moves/moves/moves`. BUG where the immunity also refuses what
-         * he casts at himself and Leap of Faith ignores it: `own=refused,other=refused,leap=moves,free=...`.
+         * OK `own=moves,other=refused,leap=refused,pushed=refused,free=moves/moves/moves/moves`. BUG where the immunity
+         * also refuses what is his own and Leap of Faith ignores it:
+         * `own=refused,other=refused,leap=moves,pushed=refused,free=moves/moves/moves/moves`.
          */
         class DeathKnightPillarOfFrostMoves : public DeathKnightPillar
         {
@@ -277,12 +279,17 @@ namespace Harness
 { 79161, { { "eff0.present", 1 }, { "eff0.Effect", 98 }, { "eff0.EffectBasePoints", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 16 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 51271: 49 fields, fnv 9dbb63b9
 // 61391: 72 fields, fnv 74ef31d4
+// 20476: 49 fields, fnv 4ec75b2b
+{ 20476, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 3200 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 19 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 30 }, { "eff1.present", 1 }, { "eff1.Effect", 98 }, { "eff1.EffectBasePoints", 332 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 35 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 });
             }
 
-            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            /// The push's other effect is fire damage around its caster.
+            bool TakesDamage() const override { return true; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p)
+                if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p || !camel)
                 {
                     return;
                 }
@@ -306,11 +313,13 @@ namespace Harness
                     // the knock backs come last: the client never answers them here
                     std::string const freeLeap = Leapt(*p);
                     std::string const freeOwn = Booted(*p);
-                    m_free = freeOwn + "/" + Moved(*p, kKnockBack) + "/" + freeLeap;
+                    std::string const freePushed = Pushed(*p, *camel);
+                    m_free = freeOwn + "/" + Moved(*p, kKnockBack) + "/" + freeLeap + "/" + freePushed;
                     CastPillar(*p);
                     m_staged = m_staged && p->Auras().HasAura(kPillar);
                     m_own = Booted(*p);
                     m_other = Moved(*p, kKnockBack);
+                    m_pushed = Pushed(*p, *camel);
                     GroupBreak(*p);
                 }
             }
@@ -326,8 +335,10 @@ namespace Harness
                 {
                     return "INVALID(a priest, a Leap of Faith or Pillar of Frost did not hold)";
                 }
-                std::string const value = "own=" + m_own + ",other=" + m_other + ",leap=" + m_leap + ",free=" + m_free;
-                bool const ok = value == "own=moves,other=refused,leap=refused,free=moves/moves/moves";
+                std::string const value = "own=" + m_own + ",other=" + m_other + ",leap=" + m_leap + ",pushed=" +
+                                          m_pushed + ",free=" + m_free;
+                bool const ok =
+                    value == "own=moves,other=refused,leap=refused,pushed=refused,free=moves/moves/moves/moves";
                 return value + (ok ? "(OK: " : "(BUG: ") + "under Pillar of Frost only what he starts moves him)";
             }
 
@@ -336,6 +347,7 @@ namespace Harness
             static constexpr uint32 kBoomBoots = 79161;
             static constexpr uint32 kLeapOfFaith = 73325;
             static constexpr uint32 kLeapHeld = 92572;
+            static constexpr uint32 kAuraPush = 20476;              ///< Living Bomb's explosion
 
             /// The area `unit` stands in, added to the areas his own movement explores (QuestPlan::exploredAreas).
             static void PlanExploration(St& st, Unit const& unit)
@@ -379,6 +391,21 @@ namespace Harness
             {
                 size_t const from = m_rec.Packets().size();
                 p.CastSpell(&p, kBoomBoots, true);
+                return KnockedSince(from);
+            }
+
+            /// The same of 20476, which he casts at himself with `enemy` as its original caster, as an enemy's periodic
+            /// aura makes him.
+            std::string Pushed(Player& p, Creature& enemy)
+            {
+                size_t const from = m_rec.Packets().size();
+                p.CastSpell(&p, kAuraPush, true, NULL, NULL, enemy.GetObjectGuid());
+                return KnockedSince(from);
+            }
+
+            /// `moves` when a knock back was sent since packet `from`, else `refused`.
+            std::string KnockedSince(size_t from) const
+            {
                 std::vector<Recorder::Seen> const& packets = m_rec.Packets();
                 for (size_t i = from; i < packets.size(); ++i)
                 {
@@ -397,6 +424,7 @@ namespace Harness
             std::string m_own;
             std::string m_other;
             std::string m_leap;
+            std::string m_pushed;
             std::string m_free;
             bool m_staged = true;
         };

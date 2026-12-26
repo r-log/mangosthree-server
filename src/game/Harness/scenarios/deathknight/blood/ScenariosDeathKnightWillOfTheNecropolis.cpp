@@ -113,7 +113,8 @@ namespace Harness
          *  - `cross`: a swing at 30000, and whether 96171 is held;
          *  - `again`: a swing at 30000, 10 s later;
          *  - `below`: a swing at 20000, 46 s after `cross`;
-         *  - `later`: a swing at 30000 right after.
+         *  - `later`: a swing at 30000 right after, 81162's cooldown taken away (the 45 s run on the wall clock, which
+         *    the stepped waits do not move).
          *
          * OK at `high=none,fall=none,cross=-25/8/yes,again=none,below=none,later=-25/8`. At the base (BUG) the
          * client's proc starts the cut on every hit taken and nothing makes Rune Tap free.
@@ -141,6 +142,11 @@ namespace Harness
                 }
 
                 Clear(*p);
+                if (k == kLater)
+                {
+                    // `later` comes after the cut's cooldown was taken away: the steps' time is not the wall clock's
+                    p->Casting().RemoveSpellCooldown(kWillCut, true);
+                }
                 if (k == kFall)
                 {
                     bool const staged = StageMaxHealth(*p, kWillMaxHealth) == kWillMaxHealth;
@@ -186,6 +192,7 @@ namespace Harness
             static constexpr uint32 kFall = 1;
             static constexpr uint32 kCross = 2;
             static constexpr uint32 kBelow = 4;
+            static constexpr uint32 kLater = 5;
             static constexpr uint32 kFallDamage = 75000;
 
             std::string m_cut[kSteps];
@@ -196,8 +203,8 @@ namespace Harness
          * S2315 `deathknight-will-rune-tap`: rank 3 and Rune Tap 48982. Rune Tap is cast at 50000 health, so that its
          * cooldown runs; then, all blood runes spent, a swing finds him at 30000. `ready`: Rune Tap off cooldown.
          * Rune Tap is cast again at 25000: `went`, `heal`, `blood` (the blood runes ready after it) and `spent` (96171
-         * held before the cast and gone after it). `rank1`: the cut's amount after a swing at 30000 with 52284 alone, the
-         * cut's cooldown taken off.
+         * held before the cast and gone after it). `rank1`: the cut's amount after a swing at 30000 with 52284 alone,
+         * the cut's cooldown taken off.
          * `blood` is 0 on any code, the runes having been spent: `went` with no rune ready is what proves the free cost.
          *
          * OK at `ready=yes,went=1,heal=10000,blood=0,spent=yes,rank1=-8`. At the base (BUG) the cooldown stays and

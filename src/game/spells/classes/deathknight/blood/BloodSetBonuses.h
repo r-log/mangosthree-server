@@ -35,9 +35,10 @@
  * Tier 8 four pieces (64745): every Anti-Magic Shell also casts 64748. Tier 12 two pieces (98956): every landed melee
  * attack burns the target (98957, whose disease count unholy/Diseases.h reads); four pieces (98966): 101162 when
  * Dancing Rune Weapon's parry (81256) ends. Tier 13 two pieces (105552): 105582 when a hit takes him below the bonus's
- * health percent, once in 45 s (105582's cooldown, which a login or a change of armour keeps); four pieces (105587): Vampiric Blood also puts 105588 on his party and raid. A member under a
- * Vampiric Blood of his own gets none, as the client data says (105588 refuses a target that holds 55233), nor does
- * the knight himself (its attribute leaves its caster out).
+ * health percent, once in 45 s (105582's cooldown, which a login or a change of armour keeps); four pieces
+ * (105587): Vampiric Blood also puts 105588 on his party and raid. A member under a Vampiric Blood of his own gets
+ * none, as the client data says (105588 refuses a target that holds 55233), nor does the knight himself (its
+ * attribute leaves its caster out).
  */
 
 namespace DeathKnight
