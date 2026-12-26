@@ -1224,23 +1224,10 @@ void PersistentAreaAura::Update(uint32 diff)
 {
     bool remove = false;
 
-    // remove the aura if its caster or the dynamic object causing it was removed
-    // or if the target moves too far from the dynamic object
+    // remove the aura if its caster was removed, or if none of his dynamic objects of this effect reaches the target
     if (Unit* caster = GetCaster())
     {
-        DynamicObject* dynObj = caster->Casting().GetDynObject(GetId(), GetEffIndex());
-        if (dynObj)
-        {
-            if (!InReach(*(GetTarget()), *dynObj, dynObj->GetRadius()))
-            {
-                remove = true;
-                dynObj->RemoveAffected(GetTarget());        // let later reapply if target return to range
-            }
-        }
-        else
-        {
-            remove = true;
-        }
+        remove = !caster->Casting().GetDynObject(GetId(), GetEffIndex(), GetTarget());
     }
     else
     {
@@ -2979,10 +2966,9 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
     Unit* caster = GetCaster();
 
     if (caster && IsPersistent())
-        if (DynamicObject* dynObj = caster->Casting().GetDynObject(GetId()))
-        {
-            dynObj->RemoveAffected(m_target);
-        }
+    {
+        caster->Casting().GetDynObject(GetId(), m_target);
+    }
 
     // remove at-store spell cast items (for all remove modes?)
     Player* targetPlayer = m_target->ToPlayer();

@@ -158,8 +158,13 @@ class UnitCasting
          */
         void SetObjectSlotGuid(uint8 slot, ObjectGuid guid) { m_ObjectSlotGuid[slot] = guid; }
 
-        DynamicObject* GetDynObject(uint32 spellId, SpellEffectIndex effIndex);
-        DynamicObject* GetDynObject(uint32 spellId);
+        /// The first of the unit's grounds of `spellId` and `effIndex`; NULL when it has none. With `holder`, the first
+        /// that reaches it, NULL when none does, and each one that does not reach it forgets it, so that it can apply
+        /// the aura again when the holder comes back.
+        DynamicObject* GetDynObject(uint32 spellId, SpellEffectIndex effIndex, Unit* holder = NULL);
+        /// The first of the unit's grounds of `spellId`; NULL when it has none. With `forgotten`, every one of them
+        /// forgets that unit, so that any of them can apply its aura to it again.
+        DynamicObject* GetDynObject(uint32 spellId, Unit* forgotten = NULL);
         void AddDynObject(DynamicObject* dynObj);
         void RemoveDynObject(uint32 spellid);
         void RemoveDynObjectWithGUID(ObjectGuid guid) { m_dynObjGUIDs.remove(guid); }

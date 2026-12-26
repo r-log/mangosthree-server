@@ -254,10 +254,13 @@ void UnitCasting::RemoveAllDynObjects()
  *
  * @param spellId The spell identifier.
  * @param effIndex The effect index.
- * @return The matching dynamic object, or NULL if none exists.
+ * @param holder A unit that holds the aura: only a dynamic object that reaches it matches, and every one of the spell
+ *               effect that does not reach it forgets it.
+ * @return The first matching dynamic object, or NULL if none does.
  */
-DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effIndex)
+DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effIndex, Unit* holder)
 {
+    DynamicObject* reaching = NULL;
     for (GuidList::iterator i = m_dynObjGUIDs.begin(); i != m_dynObjGUIDs.end();)
     {
         DynamicObject* dynObj = m_owner.GetMap()->GetDynamicObject(*i);
@@ -269,21 +272,34 @@ DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effInd
 
         if (dynObj->GetSpellId() == spellId && dynObj->GetEffIndex() == effIndex)
         {
-            return dynObj;
+            if (!holder)
+            {
+                return dynObj;
+            }
+            if (!InReach(*holder, *dynObj, dynObj->GetRadius()))
+            {
+                dynObj->RemoveAffected(holder);
+            }
+            else if (!reaching)
+            {
+                reaching = dynObj;
+            }
         }
         ++i;
     }
-    return NULL;
+    return reaching;
 }
 
 /**
  * @brief Gets an owned dynamic object by spell id.
  *
  * @param spellId The spell identifier.
- * @return The matching dynamic object, or NULL if none exists.
+ * @param forgotten A unit that every dynamic object of the spell forgets.
+ * @return The first matching dynamic object, or NULL if none exists.
  */
-DynamicObject* UnitCasting::GetDynObject(uint32 spellId)
+DynamicObject* UnitCasting::GetDynObject(uint32 spellId, Unit* forgotten)
 {
+    DynamicObject* first = NULL;
     for (GuidList::iterator i = m_dynObjGUIDs.begin(); i != m_dynObjGUIDs.end();)
     {
         DynamicObject* dynObj = m_owner.GetMap()->GetDynamicObject(*i);
@@ -295,11 +311,19 @@ DynamicObject* UnitCasting::GetDynObject(uint32 spellId)
 
         if (dynObj->GetSpellId() == spellId)
         {
-            return dynObj;
+            if (!forgotten)
+            {
+                return dynObj;
+            }
+            dynObj->RemoveAffected(forgotten);
+            if (!first)
+            {
+                first = dynObj;
+            }
         }
         ++i;
     }
-    return NULL;
+    return first;
 }
 
 /**
