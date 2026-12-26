@@ -2620,8 +2620,9 @@ class Player : public Unit
         // Decoupling D4i: the rune getters and setters are called on the manager directly.
         RuneMgr& GetRuneMgr() { return *m_runeMgr; }
         RuneMgr const& GetRuneMgr() const { return *m_runeMgr; }
-        /// His true haste: rating, then the auras 138, 192 and 193, as the attack-time handlers multiply them.
-        float RuneSpeed() const;
+        /// His true melee haste: rating, then the auras 138, 192 and 193, as the attack-time handlers multiply them.
+        /// Runes recharge and energy comes back at this speed.
+        float MeleeHasteSpeed() const;
         /// One update of his runes: the speed, the client's rate fields, the recharge.
         void UpdateRunes(uint32 diff);
         /// The convert-rune aura takes its runes: the types from its effect, the count from its amount.
@@ -2933,6 +2934,8 @@ class Player : public Unit
 
         DeclinedName* m_declinedname;
         std::unique_ptr<RuneMgr> m_runeMgr;
+        float m_energyCarry = 0.0f;                         // the fraction of an energy point not paid yet
+        uint32 m_energyPaidMs = 0;                          // of the time since the regen tick, what energy was paid for
         EquipmentSets m_EquipmentSets;
         uint8 m_slot;
 

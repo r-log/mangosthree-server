@@ -2400,6 +2400,11 @@ SpellCastResult Spell::CheckPower()
         {
             casterPlayer->RegenerateAll(diff);
         }
+        else if (m_spellInfo->PowerType == POWER_ENERGY)
+        {
+            // the client's bar has run since the tick: energy alone is paid for it, the tick pays the rest
+            casterPlayer->Regenerate(POWER_ENERGY, diff);
+        }
     }
 
     // health as power used - need check health amount

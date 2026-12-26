@@ -55,9 +55,9 @@ namespace
     }
 }
 
-float Player::RuneSpeed() const
+float Player::MeleeHasteSpeed() const
 {
-    // Attack-speed-only auras (319, 342) speed the swing timer and not the runes, so they are not read here.
+    // Attack-speed-only auras (319, 342) speed the swing timer and neither the runes nor energy, so they are not read here.
     float speed = 1.0f + GetRatingBonusValue(CR_HASTE_MELEE) / 100.0f;
     for (AuraType type : { SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_MELEE_RANGED_HASTE, SPELL_AURA_HASTE_ALL })
     {
@@ -71,7 +71,7 @@ float Player::RuneSpeed() const
 
 void Player::UpdateRunes(uint32 diff)
 {
-    float const speed = RuneSpeed();
+    float const speed = MeleeHasteSpeed();
     m_runeMgr->SetSpeed(speed, RegenFields(this));
     m_runeMgr->Recharge(diff, speed);
 }

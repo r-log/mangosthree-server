@@ -102,6 +102,7 @@
 #include "ClientCallbacks.h"
 #include "PlayerSession.h"
 #include "entities/player/inventory/ItemCallbacks.h"
+#include "combat/Energy.h"
 #include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/player/world/PlayerTransfer.h"
@@ -1053,6 +1054,9 @@ void Player::Update(uint32 update_diff, uint32 p_time)
             m_timeSyncTimer -= update_diff;
         }
     }
+
+    // the haste his client's energy bar runs at; written only when it changes
+    Combat::WriteHasteRegen(*this);
 
     // Regenerate all if the player is alive
     if (IsAlive())

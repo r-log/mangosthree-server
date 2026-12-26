@@ -40,9 +40,37 @@
 #include "data/dbc/DB2Stores.h"
 #include "entities/creature/Vehicle.h"
 #include "data/world/DisableMgr.h"
+#include "combat/Energy.h"
 #include "combat/Rage.h"
 
+#include <algorithm>
 #include <cmath>
+
+void Combat::WriteHasteRegen(Player& player)
+{
+    if (player.GetPowerIndex(POWER_FOCUS) != INVALID_POWER_INDEX)
+    {
+        return;
+    }
+    float const regen = 1.0f / player.MeleeHasteSpeed();
+    if (player.GetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN) == regen)
+    {
+        return;
+    }
+    // his client's bar ran at the old speed until now: that time is paid before the new speed starts
+    if (player.IsAlive() && player.GetRegenTimer() < REGEN_TIME_FULL)
+    {
+        player.Regenerate(POWER_ENERGY, REGEN_TIME_FULL - player.GetRegenTimer());
+    }
+    player.SetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN, regen);
+}
+
+/// The speed `player`'s energy comes back at: the one his client was told, his haste itself before the first word of it.
+static float EnergySpeed(Player const& player)
+{
+    float const told = player.GetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN);
+    return told > 0.01f ? 1.0f / told : player.MeleeHasteSpeed();
+}
 
 /**
  * @brief Awards rage generated from receiving damage.
@@ -91,7 +119,9 @@ void Player::RegenerateAll(uint32 diff)
         }
     }
 
+    // energy pays only what a cast since the last tick has not (Spell::CheckPower)
     Regenerate(POWER_ENERGY, diff);
+    m_energyPaidMs = 0;
 
     Regenerate(POWER_MANA, diff);
 
@@ -130,7 +160,8 @@ void Player::RegenerateAll(uint32 diff)
  *
  * @param power The power type to update.
  */
-// diff contains the time in milliseconds since last regen.
+// diff contains the time in milliseconds since last regen. For energy it is the time since the last tick, of which
+// what was paid already (m_energyPaidMs) is not paid again.
 void Player::Regenerate(Powers power, uint32 diff)
 {
     uint32 powerIndex = GetPowerIndex(power);
@@ -193,7 +224,7 @@ void Player::Regenerate(Powers power, uint32 diff)
         case POWER_ENERGY:                                  // Regenerate energy (rogue)
         {
             float EnergyRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_ENERGY);
-            addvalue = 20 * EnergyRate;
+            addvalue = Combat::ENERGY_PER_SECOND * EnergyRate;      // a second's, unlike the others
             break;
         }
         case POWER_RUNIC_POWER:
@@ -218,6 +249,20 @@ void Player::Regenerate(Powers power, uint32 diff)
             {
                 addvalue *= ((*i)->GetModifier()->m_amount + 100) / 100.0f;
             }
+    }
+
+    if (power == POWER_ENERGY)
+    {
+        uint32 const unpaid = diff > m_energyPaidMs ? diff - m_energyPaidMs : 0;
+        m_energyPaidMs = std::max(m_energyPaidMs, diff);
+        curValue += Combat::EnergyGained(addvalue * EnergySpeed(*this), unpaid, m_energyCarry);
+        if (curValue >= maxValue)
+        {
+            curValue = maxValue;
+            m_energyCarry = 0.0f;
+        }
+        SetPower(power, curValue);
+        return;
     }
 
     // addvalue computed on a 2sec basis. => update to diff time
