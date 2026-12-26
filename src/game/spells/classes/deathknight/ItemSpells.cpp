@@ -45,7 +45,7 @@ namespace
 
     uint32 const OBLITERATE = 49020;
     uint32 const OBLITERATE_OFF_HAND = 66198;
-    uint32 const SCOURGE_STRIKE = 55090;
+    uint32 const SCOURGE_STRIKE_SHADOW = 70890;
     uint32 const RIME_RANKS[] = { 49188, 56822, 59057 };
     uint32 const FREEZING_FOG = 59052;
 
@@ -97,18 +97,11 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 49020, 66198, 55090 with 98996: the damage the hit dealt already holds the death knight's bonuses, so the Fire
-    /// is a plain share of it (Spells::DamageTakesNoDoneBonus lists 99000, which the client keeps from critical
-    /// strikes).
+    /// 49020, 66198, 70890: the hits tier 12's four pieces answers. Scourge Strike's weapon hit calls the same leaf
+    /// from its own file (unholy/ScourgeStrike.cpp).
     SpellHandlerOutcome<void> FlamingTormentAfterHit(AfterHitContext& ctx)
     {
-        int32 const percent = DeathKnight::HeldRankAmount(ctx.caster, { DeathKnight::TIER_12_DPS_4P }, EFFECT_INDEX_0);
-        int32 points[MAX_EFFECT_INDEX] = { DeathKnight::FlamingTormentPoints(ctx.amount, percent), 0, 0 };
-        if (points[0] > 0 && ctx.target.IsAlive())
-        {
-            ctx.CastTriggeredByAura(ctx.target, DeathKnight::FLAMING_TORMENT, DeathKnight::TIER_12_DPS_4P,
-                                    EFFECT_INDEX_0, points);
-        }
+        DeathKnight::CastFlamingTorment(ctx);
         return SpellHandlerOutcome<void>::Return();
     }
 
@@ -143,6 +136,18 @@ namespace
 int32 DeathKnight::FlamingTormentPoints(uint32 damage, int32 percent)
 {
     return percent > 0 ? int32(uint64(damage) * uint32(percent) / 100) : 0;
+}
+
+void DeathKnight::CastFlamingTorment(AfterHitContext& ctx)
+{
+    // the damage the hit dealt already holds the death knight's bonuses, so the Fire is a plain share of it
+    // (Spells::DamageTakesNoDoneBonus lists 99000, which the client keeps from critical strikes)
+    int32 const percent = HeldRankAmount(ctx.caster, { TIER_12_DPS_4P }, EFFECT_INDEX_0);
+    int32 points[MAX_EFFECT_INDEX] = { FlamingTormentPoints(ctx.amount, percent), 0, 0 };
+    if (points[0] > 0 && ctx.target.IsAlive())
+    {
+        ctx.CastTriggeredByAura(ctx.target, FLAMING_TORMENT, TIER_12_DPS_4P, EFFECT_INDEX_0, points);
+    }
 }
 
 uint32 DeathKnight::FreezingFogCharges(bool lands)
@@ -182,7 +187,7 @@ uint32 DeathKnight::RegisterItemSpells(SpellHandlerRegistry& registry)
     rows += RegisterScript<PeriodicTickHook>(registry, TIER_12_2P_TICK, &SmolderingRuneTick) ? 1 : 0;
     rows += RegisterScript<AuraRemoveHook>(registry, TIER_12_2P, &SmolderingRuneSetRemoved) ? 1 : 0;
     rows += RegisterScript<AuraApplyHook>(registry, TIER_12_2P, &SmolderingRuneSetApplied) ? 1 : 0;
-    for (uint32 spell : { OBLITERATE, SCOURGE_STRIKE, OBLITERATE_OFF_HAND })
+    for (uint32 spell : { OBLITERATE, SCOURGE_STRIKE_SHADOW, OBLITERATE_OFF_HAND })
     {
         rows += RegisterScript<AfterHitHook>(registry, spell, &FlamingTormentAfterHit) ? 1 : 0;
     }

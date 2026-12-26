@@ -455,6 +455,8 @@ TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
     CHECK(Spells::RollsNoAvoidance(96172));
     // Burning Blood (98957): cast by a melee attack that landed.
     CHECK(Spells::RollsNoAvoidance(98957));
+    // Scourge Strike's Shadow part (70890): the weapon hit it shares in landed.
+    CHECK(Spells::RollsNoAvoidance(70890));
 
     // The blow itself rolls, as do Slam's hits, Whirlwind's, Mutilate's and Stormstrike's hits (the data's same
     // pattern, not built), Bloodthirst, the parents of Hand of Light (Templar's Verdict, Crusader Strike, Divine
@@ -473,7 +475,7 @@ TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(4));
+    CHECK_EQ(rows, uint32(5));
 }
 
 TEST(SpellTables_ShieldBlockAlonePutsTheExcessOfItsHoldersAvoidanceIntoCriticalBlock)
@@ -568,14 +570,17 @@ TEST(SpellTables_ASplitDamageHolderReachesItsCapAtTheSharesOfTheCastersMaximumHe
     CHECK(!Spells::SplitDamageCapReached(50000, 70000, -10));
 }
 
-TEST(SpellTables_OnlyUnholyBlightAndTheShadowPartOfScourgeStrikeTakeNoTakenStep)
+TEST(SpellTables_OnlyTheListedSharesTakeNoTakenStep)
 {
     CHECK(Spells::ShareTakesNoTakenStep(50536));
     CHECK(Spells::ShareTakesNoTakenStep(70890));
+    CHECK(Spells::ShareTakesNoTakenStep(99000));
     CHECK(!Spells::ShareTakesNoTakenStep(50535));
     CHECK(!Spells::ShareTakesNoTakenStep(50537));
     CHECK(!Spells::ShareTakesNoTakenStep(70889));
     CHECK(!Spells::ShareTakesNoTakenStep(70891));
+    CHECK(!Spells::ShareTakesNoTakenStep(98999));
+    CHECK(!Spells::ShareTakesNoTakenStep(99001));
     // Hand of Light's hit keeps its steps
     CHECK(!Spells::ShareTakesNoTakenStep(96172));
 }

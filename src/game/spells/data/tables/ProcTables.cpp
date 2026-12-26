@@ -356,6 +356,14 @@ namespace
     };
 
     static_assert(SortedBySpellId(TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS), "triggered or item cast ids are sorted, each once");
+
+    /// The shares of a hit that started its own procs, cast with no aura as their trigger.
+    constexpr uint32 CASTS_STARTING_NO_PROCS[] =
+    {
+        70890,  // Scourge Strike's Shadow part
+    };
+
+    static_assert(SortedBySpellId(CASTS_STARTING_NO_PROCS), "no-proc cast ids are sorted, each once");
 }
 
 bool TriggeredCastStartsProcs(uint32 spellId)
@@ -392,4 +400,9 @@ uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId)
 bool Spells::TriggeredOrItemCastStartsProcs(uint32 spellId)
 {
     return Holds(TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS, spellId);
+}
+
+bool Spells::CastStartsNoProcs(uint32 spellId)
+{
+    return Holds(CASTS_STARTING_NO_PROCS, spellId);
 }

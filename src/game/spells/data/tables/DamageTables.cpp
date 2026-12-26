@@ -100,12 +100,14 @@ namespace
 
     static_assert(SortedBySpellId(DAMAGE_WITHOUT_DONE_BONUS), "no-done-bonus damage ids are sorted, each once");
 
-    /// The shares of a hit that has already taken its target's damage-taken percents and resilience (that 70890 takes
-    /// no resilience again is assumed).
+    /// The shares of a hit that has already taken its target's damage-taken percents and resilience (that 70890 and
+    /// 99000 take no resilience again is assumed).
     constexpr uint32 SHARES_WITHOUT_TAKEN_STEP[] =
     {
         50536,  // Unholy Blight: a share of the Death Coil that landed
         70890,  // Scourge Strike's Shadow part: a share of the physical hit; no resilience again (assumed)
+        99000,  // Flaming Torment: a share of the damage a strike dealt (a retail log with the target's magic debuff up
+                // shows 6.0 percent of each part); no resilience again (assumed)
     };
 
     static_assert(SortedBySpellId(SHARES_WITHOUT_TAKEN_STEP), "no-taken-step ids are sorted, each once");
@@ -113,6 +115,7 @@ namespace
     /// The melee-class hits that roll no miss, dodge or parry of their own.
     constexpr uint32 ROLLS_NO_AVOIDANCE[] =
     {
+        70890,  // Scourge Strike's Shadow part: the weapon hit it shares in landed
         85384,  // Raging Blow's off-hand hit: the blow 85288 rolled miss, dodge and parry for both of its hits
         96103,  // Raging Blow's main-hand hit
         96172,  // Hand of Light's hit: its parent's hit landed, and it is never dodged or parried

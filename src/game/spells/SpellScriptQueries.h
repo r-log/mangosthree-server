@@ -109,6 +109,10 @@ namespace Spells
     /// leaves out every aura that covers physical damage too.
     float DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool magicOnly = false);
 
+    /// What `unit`'s damage-done percents (aura 79) of `schoolMask` make of a hit, as a factor with its fraction,
+    /// leaving out every aura that covers physical damage too (a weapon hit has already taken those).
+    float NonPhysicalDamageDone(Unit const& unit, uint32 schoolMask);
+
     /**
      * @brief The sum of the amounts of the unit's timed stat auras for one stat.
      *

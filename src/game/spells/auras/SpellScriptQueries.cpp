@@ -245,6 +245,21 @@ float Spells::DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool mag
     return multiplier * ((100.0f + highest) / 100.0f);
 }
 
+float Spells::NonPhysicalDamageDone(Unit const& unit, uint32 schoolMask)
+{
+    float multiplier = 1.0f;
+    UnitAuras::AuraList const& doneAuras = unit.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
+    for (UnitAuras::AuraList::const_iterator i = doneAuras.begin(); i != doneAuras.end(); ++i)
+    {
+        uint32 const misc = uint32((*i)->GetModifier()->m_miscvalue);
+        if ((misc & schoolMask) && !(misc & SPELL_SCHOOL_MASK_NORMAL))
+        {
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
+        }
+    }
+    return multiplier;
+}
+
 float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell)
 {
     SpellEntry const* spellProto = &spell;

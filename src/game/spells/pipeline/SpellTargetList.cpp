@@ -394,7 +394,7 @@ void Spell::prepareDataForTriggerSystem()
     {
         m_canTrigger = true;                                // Normal cast - can trigger
     }
-    else if (!m_triggeredByAuraSpell)
+    else if (!m_triggeredByAuraSpell && !Spells::CastStartsNoProcs(m_spellInfo->ID))
     {
         m_canTrigger = true;                                // Triggered from SPELL_EFFECT_TRIGGER_SPELL - can trigger
     }

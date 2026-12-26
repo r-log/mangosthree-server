@@ -23,7 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/unholy/Diseases.cpp: the rows of the seven strikes and Scourge Strike,
+/// Tests of deathknight/unholy/Diseases.cpp: the rows of the seven strikes,
 /// the multiplier and the count on a target with no aura.
 
 #include "support/TestHarness.h"
@@ -31,7 +31,6 @@
 #include "spells/classes/deathknight/unholy/Diseases.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/DamageDoneHook.h"
-#include "spells/hooks/EffectValueHook.h"
 #include "entities/creature/Creature.h"
 
 #include <cmath>
@@ -41,8 +40,8 @@
 TEST(DeathKnightDiseases_TheFileHoldsItsRowsInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterDiseases(registry), uint32(8));
-    CHECK_EQ(registry.Count(), std::size_t(8));
+    CHECK_EQ(DeathKnight::RegisterDiseases(registry), uint32(7));
+    CHECK_EQ(registry.Count(), std::size_t(7));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(7));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -52,9 +51,6 @@ TEST(DeathKnightDiseases_TheFileHoldsItsRowsInTheGame)
         CHECK(game.Find<DamageDoneHook>(spellId) == registry.Find<DamageDoneHook>(spellId));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), spellId)));
     }
-    CHECK(registry.Find<EffectValueHook>(70890) != NULL);
-    CHECK(game.Find<EffectValueHook>(70890) == registry.Find<EffectValueHook>(70890));
-    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), uint32(70890))));
 }
 
 namespace

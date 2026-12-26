@@ -59,7 +59,7 @@ TEST(DeathKnightSetBonuses_TheRowsAreInTheGameAndTheGolden)
     CHECK(registry.Find<AuraRemoveHook>(98970) != NULL);
     CHECK(game.Find<AuraRemoveHook>(98970) == registry.Find<AuraRemoveHook>(98970));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(98970))));
-    for (uint32 spell : { 49020u, 55090u, 66198u })
+    for (uint32 spell : { 49020u, 70890u, 66198u })
     {
         CHECK(registry.Find<AfterHitHook>(spell) != NULL);
         CHECK(game.Find<AfterHitHook>(spell) == registry.Find<AfterHitHook>(spell));

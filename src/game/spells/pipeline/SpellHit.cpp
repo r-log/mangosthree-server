@@ -347,36 +347,12 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             casterPlayer->CastItemCombatSpell(unitTarget, m_attackType);
         }
 
-        SpellClassOptionsEntry const *classOpt = m_spellInfo->GetSpellClassOptions();
-
         caster->Combat().DealSpellDamage(&damageInfo, true);
 
         AfterHitContext afterDamageCtx(*caster, *unitTarget, *m_spellInfo, damageInfo.damage,
                                        (damageInfo.HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo.absorb,
                                        damageInfo.resist, false, &m_scriptWord);
         SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterDamageCtx);
-
-        // Scourge Strike, here because needs to use final damage in second part of the spell
-        if (classOpt && classOpt->SpellClassSet == SPELLFAMILY_DEATHKNIGHT && classOpt->SpellClassMask & UI64LIT(0x0800000000000000))
-        {
-            uint32 count = 0;
-            UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
-            for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-            {
-                if (itr->second->GetSpellProto()->GetDispel() == DISPEL_DISEASE &&
-                    itr->second->GetCasterGuid() == caster->GetObjectGuid())
-                    ++count;
-            }
-
-            if (count)
-            {
-                int32 bp = count * CalculateDamage(EFFECT_INDEX_2, unitTarget) * damageInfo.damage / 100;
-                if (bp)
-                {
-                    caster->CastCustomSpell(unitTarget, 70890, &bp, NULL, NULL, true);
-                }
-            }
-        }
     }
     // Passive spell hits/misses or active spells only misses (only triggers if proc flags set)
     else if (procAttacker || procVictim)

@@ -28,6 +28,7 @@
 
 #include "spells/classes/deathknight/DeathKnight.h"
 
+struct AfterHitContext;
 struct OnProcContext;
 
 /**
@@ -40,8 +41,9 @@ struct OnProcContext;
  *
  * Tier 12, two pieces: Horn of Winter starts 98971 (the world row of 98970), whose tick casts 99055, the runic power.
  * 98971 ends when 98970 comes off.
- * Tier 12, four pieces (98996): a share of each landed hand of Obliterate and of Scourge Strike's weapon hit again as
- * Fire (99000). Scourge Strike's separate Shadow hit gives no Fire (assumed).
+ * Tier 12, four pieces (98996): a share of each landed hand of Obliterate and of both parts of Scourge Strike (the
+ * weapon hit and the Shadow hit) again as Fire (99000), which the target's magic debuffs and resilience do not raise or
+ * cut again (resilience: assumed).
  * Tier 13, two pieces (105609): Rime may give two charges of Freezing Fog. Four pieces (105646): Runic Empowerment and
  * Runic Corruption may give Runic Mastery. Sudden Doom's half of both is not scripted.
  */
@@ -53,6 +55,10 @@ namespace DeathKnight
 
     /// The Fire damage of tier 12's four pieces for a hit of `damage`: `percent` of it, the fraction dropped.
     int32 FlamingTormentPoints(uint32 damage, int32 percent);
+
+    /// Casts Flaming Torment for the hit of `ctx` when its death knight holds tier 12's four pieces and the target
+    /// lives.
+    void CastFlamingTorment(AfterHitContext& ctx);
 
     /// The charges a new Freezing Fog holds with tier 13's two pieces: two when the roll `lands`, else one.
     uint32 FreezingFogCharges(bool lands);

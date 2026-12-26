@@ -30,7 +30,6 @@
 #include "entities/unit/UnitCombat.h"
 #include "spells/classes/deathknight/frost/MercilessCombat.h"
 #include "spells/hooks/DamageDoneHook.h"
-#include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
@@ -42,7 +41,6 @@ namespace
     uint32 const HEART_STRIKE = 55050;
     uint32 const BLOOD_CAKED_STRIKE = 50463;
     uint32 const BLOOD_CAKED_STRIKE_OFF_HAND = 61895;
-    uint32 const SCOURGE_STRIKE_SHADOW = 70890;
     uint32 const TIER_EIGHT_FOUR_PIECES = 64736;
     uint32 const BURNING_BLOOD = 98957;
     /// The diseases Burning Blood stands for (its text).
@@ -72,12 +70,6 @@ namespace
         return count;
     }
 
-    /// The percent the tier 8 four pieces bonus raises each disease's share by; 0 without it.
-    int32 TierEightRaise(Unit const& knight)
-    {
-        return DeathKnight::HeldRankAmount(knight, { TIER_EIGHT_FOUR_PIECES }, EFFECT_INDEX_0);
-    }
-
     /// The percent of weapon damage each disease adds to Blood-Caked Strike's own, from its description.
     float const BLOOD_CAKED_DISEASE_PERCENT = 12.5f;
 
@@ -95,7 +87,7 @@ namespace
         {
             int32 const value = ctx.caster.Combat().CalculateSpellDamage(&ctx.victim, &ctx.spell, Effect);
             ctx.doneTotalMod *= DeathKnight::DiseaseStrikeMultiplier(count, value, float(Divisor),
-                                                                    TierEightRaise(ctx.caster));
+                                                                    DeathKnight::TierEightRaise(ctx.caster));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -123,16 +115,11 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+}
 
-    /// Scourge Strike's disease part, whose value the engine has reckoned for each disease, raised by the set bonus.
-    SpellHandlerOutcome<void> ScourgeStrikeShadow(EffectValueContext& ctx)
-    {
-        if (ctx.effIndex == EFFECT_INDEX_0)
-        {
-            ctx.value = ctx.value * (100 + TierEightRaise(ctx.caster)) / 100;
-        }
-        return SpellHandlerOutcome<void>::Continue();
-    }
+int32 DeathKnight::TierEightRaise(Unit const& knight)
+{
+    return HeldRankAmount(knight, { TIER_EIGHT_FOUR_PIECES }, EFFECT_INDEX_0);
 }
 
 uint32 DeathKnight::OwnDiseases(Unit const& knight, Unit const& target)
@@ -173,6 +160,5 @@ uint32 DeathKnight::RegisterDiseases(SpellHandlerRegistry& registry)
                                            &StrikeForDiseases<EFFECT_INDEX_2, 1>) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE, &BloodCakedStrike) ? 1 : 0;
     rows += RegisterScript<DamageDoneHook>(registry, BLOOD_CAKED_STRIKE_OFF_HAND, &BloodCakedStrike) ? 1 : 0;
-    rows += RegisterScript<EffectValueHook>(registry, SCOURGE_STRIKE_SHADOW, &ScourgeStrikeShadow) ? 1 : 0;
     return rows;
 }

@@ -43,15 +43,17 @@ class Unit;
  * (divisor 2), Heart Strike's the whole share (divisor 1). Blood-Caked Strike's effect holds its weapon percent, to
  * which each disease adds 12.5 points. The death knight's tier 8 four pieces bonus (64736) raises each disease's share
  * of Blood Strike, Heart Strike, Obliterate and Scourge Strike by its own percent, not Blood-Caked Strike's. Scourge
- * Strike's disease part is a spell of its own (70890), whose value an effect-value row raises. Obliterate's two rows
- * also take Merciless Combat (frost/MercilessCombat.h), since a key holds one row.
+ * Strike's disease part is a spell of its own (ScourgeStrike.h). Obliterate's two rows also take Merciless Combat
+ * (frost/MercilessCombat.h), since a key holds one row.
  */
 
 namespace DeathKnight
 {
-    /// Registers the done-damage rows of the seven strikes and the value row of Scourge Strike's disease part on
-    /// `registry`; answers the rows registered.
+    /// Registers the done-damage rows of the seven strikes on `registry`; answers the rows registered.
     uint32 RegisterDiseases(SpellHandlerRegistry& registry);
+
+    /// The percent the tier 8 four pieces bonus raises each disease's share by; 0 without it.
+    int32 TierEightRaise(Unit const& knight);
 
     /// The diseases of `knight`'s own that his strikes count on `target`: each spell once, and at least two while the
     /// target holds his Burning Blood.
