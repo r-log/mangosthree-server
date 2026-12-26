@@ -75,6 +75,7 @@ namespace
     /// The heals that take none of their caster's healing-done bonus.
     constexpr uint32 HEALS_WITHOUT_DONE_BONUS[] =
     {
+        48503,  // Living Seed's bloom (the seed holds the share of a heal that had its bonuses)
         56160,  // Glyph of Power Word: Shield
         63544,  // Divine Touch
         64801,  // Rejuvenation's instant heal (its amount is a share of the ticks, which hold the done bonus)
@@ -100,6 +101,7 @@ namespace
     /// The heals that ignore the healed unit's healing-taken percent.
     constexpr uint32 HEALS_IGNORING_TAKEN_PERCENT[] =
     {
+        48503,  // Living Seed's bloom (the seed holds the taken percent of the heal that planted it)
         66235,  // Ardent Defender's heal: it brings the paladin to exactly 15% of his maximum health
         77489,  // Echo of Light's heal over time
         86678,  // Light of the Ancient Kings, the Holy guardian's copy of a heal (its amount holds the taken percent)

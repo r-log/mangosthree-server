@@ -134,9 +134,12 @@ namespace
     /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while
     /// any seal does. The death knight's Blood Presence gives the defense state Rune Strike asks for, beside the window
     /// a dodge or a parry opens (UnitCombat::StartReactiveTimer), and neither ends the other's.
+    /// The druid's Rejuvenations and Regrowth give the state Swiftmend's cast check asks for, whoever cast them.
     constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
     {
         { 348, AURA_STATE_CONFLAGRATE },            // Immolate
+        { 774, AURA_STATE_SWIFTMEND },              // Rejuvenation
+        { 8936, AURA_STATE_SWIFTMEND },             // Regrowth
         { 20154, AURA_STATE_JUDGEMENT },            // Seal of Righteousness
         { 20164, AURA_STATE_JUDGEMENT },            // Seal of Justice
         { 20165, AURA_STATE_JUDGEMENT },            // Seal of Insight
@@ -147,7 +150,10 @@ namespace
         { 38008, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
         { 41459, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
         { 48263, AURA_STATE_DEFENSE },              // Blood Presence
+        { 70691, AURA_STATE_SWIFTMEND },            // Rejuvenation, a jump of it
         { 82368, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious (Impending Victory's)
+        { 90801, AURA_STATE_SWIFTMEND },            // Rejuvenation, a second one of the client's
+        { 91565, AURA_STATE_FAERIE_FIRE },          // Faerie Fire
     };
 
     static_assert(SortedBySpellId(HOLDER_AURA_STATES), "holder aura state rows are sorted by spell id, each once");

@@ -91,15 +91,6 @@ struct DummyAuraProcGenericSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_DRUID's `switch (dummySpell->ID)`, before the checks by spell icon. A label
-/// sets what the proc casts or ends the proc with its result; a miss goes on to the checks by spell icon.
-struct DummyAuraProcDruidSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_DRUID;
-    typedef SpellAuraProcResult Value;
-    typedef DummyAuraProcContext Context;
-};
-
 /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`, before the checks by spell icon. A label
 /// sets what the proc casts or fails the proc; a miss goes on to the checks by spell icon.
 struct DummyAuraProcRogueSite

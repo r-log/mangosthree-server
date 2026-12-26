@@ -41,14 +41,13 @@
  * Fury Swipe starts.
  */
 
-TEST(DruidLeaderOfThePack_TheTalentHoldsItsTwoRowsAndTheCoreHoldsNoneOfTheAura)
+TEST(DruidLeaderOfThePack_TheTalentHoldsItsTwoRows)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(Druid::RegisterLeaderOfThePack(registry), uint32(2));
     CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), uint32(17007))));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), uint32(17007))));
-    CHECK(SpellHandlerRegistry::Game().Find<DummyAuraProcDruidSite>(24932) == NULL);
 }
 
 TEST(DruidLeaderOfThePack_CatAndBearFormAreTheFeralForms)

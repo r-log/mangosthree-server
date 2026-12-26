@@ -794,25 +794,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             }
             break;
         }
-        case SPELLFAMILY_DRUID:
-        {
-            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
-                                     cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
-                                     triggered_spell_id, target, basepoints);
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcDruidSite>(dummySpell->ID, ctx);
-            if (outcome.IsReturn())
-            {
-                return outcome.GetValue();
-            }
-            // Living Seed
-            if (dummySpell->SpellIconID == 2860)
-            {
-                triggered_spell_id = 48504;
-                basepoints[0] = triggerAmount * damage / 100;
-                break;
-            }
-            break;
-        }
         case SPELLFAMILY_ROGUE:
         {
             DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
@@ -1228,49 +1209,9 @@ SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, 
             triggered_spell_id = 24406;
             break;
         }
-        case 4533:                                          // Dreamwalker Raiment 2 pieces bonus
-        {
-            // Chance 50%
-            if (!roll_chance_i(50))
-            {
-                return SPELL_AURA_PROC_FAILED;
-            }
-
-            switch (pVictim->GetPowerType())
-            {
-                case POWER_MANA:   triggered_spell_id = 28722; break;
-                case POWER_RAGE:   triggered_spell_id = 28723; break;
-                case POWER_ENERGY: triggered_spell_id = 28724; break;
-                default:
-                    return SPELL_AURA_PROC_FAILED;
-            }
-            break;
-        }
-        case 4537:                                          // Dreamwalker Raiment 6 pieces bonus
-            triggered_spell_id = 28750;                     // Blessing of the Claw
-            break;
         case 5497:                                          // Improved Mana Gems (Serpent-Coil Braid)
             triggered_spell_id = 37445;                     // Mana Surge
             break;
-        case 7010:                                          // Revitalize (rank 1)
-        case 7011:                                          // Revitalize (rank 2)
-        case 7012:                                          // Revitalize (rank 3)
-        {
-            if (!roll_chance_i(triggerAmount))
-            {
-                return SPELL_AURA_PROC_FAILED;
-            }
-
-            switch (pVictim->GetPowerType())
-            {
-                case POWER_MANA:        triggered_spell_id = 48542; break;
-                case POWER_RAGE:        triggered_spell_id = 48541; break;
-                case POWER_ENERGY:      triggered_spell_id = 48540; break;
-                case POWER_RUNIC_POWER: triggered_spell_id = 48543; break;
-                default: return SPELL_AURA_PROC_FAILED;
-            }
-            break;
-        }
     }
 
     // not processed

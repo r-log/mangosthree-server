@@ -447,16 +447,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric45484(DummyA
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric46569(DummyAuraProcContext& /*ctx*/)
 {
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);          // old unused version
-// Living Seed
-}
-
-/// 48504: Living Seed: triggers 48503 on the unit for the aura's amount
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric48504(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 48503;
-    ctx.basepoints[0] = ctx.triggerAmount;
-    ctx.target = ctx.unit;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Vampiric Touch (generic, used by some boss)
 }
 
@@ -611,116 +601,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric71903(DummyA
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric72178(DummyAuraProcContext& ctx)
 {
     ctx.triggered_spell_id = 72195;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
-/// 28719: Healing Touch: triggers 28742 on the unit for 30 percent of the proc spell's mana cost
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid28719(DummyAuraProcContext& ctx)
-{
-    // mana back
-    ctx.basepoints[0] = int32(ctx.procSpell->GetManaCost() * 30 / 100);
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 28742;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Healing Touch Refund (Idol of Longevity trinket)
-}
-
-/// 28847: Healing Touch Refund: triggers 28848 on the unit
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid28847(DummyAuraProcContext& ctx)
-{
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 28848;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Mana Restore (Malorne Raiment set / Malorne Regalia set)
-}
-
-/// 37288, 37295: Mana Restore: triggers 37238 on the unit
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid37288(DummyAuraProcContext& ctx)
-{
-    ctx.target = ctx.unit;
-    ctx.triggered_spell_id = 37238;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Druid Tier 6 Trinket
-}
-
-/// 40442: Druid Tier 6 Trinket: triggers on the unit 40445 after Starfire or 40446 after Rejuvenation at 25 percent,
-/// 40452 after Mangle at 40 percent; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid40442(DummyAuraProcContext& ctx)
-{
-    float  chance;
-
-    // Starfire
-    if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000000000000004))
-    {
-        ctx.triggered_spell_id = 40445;
-        chance = 25.0f;
-    }
-    // Rejuvenation
-    else if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000000000000010))
-    {
-        ctx.triggered_spell_id = 40446;
-        chance = 25.0f;
-    }
-    // Mangle (Bear) and Mangle (Cat)
-    else if (ctx.procClassOptions && ctx.procClassOptions->SpellClassMask & UI64LIT(0x0000044000000000))
-    {
-        ctx.triggered_spell_id = 40452;
-        chance = 40.0f;
-    }
-    else
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    if (!roll_chance_f(chance))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.target = ctx.unit;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
-/// 70664: Item - Druid T10 Restoration 4P Bonus (Rejuvenation): for a player, the victim casts the proc spell on a
-/// random friendly unit in the spell's radius, with the unit's radius mods applied, and the proc ends; fails without a
-/// proc spell or such a unit
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid70664(DummyAuraProcContext& ctx)
-{
-    if (!ctx.procSpell || ctx.unit->GetTypeId() != TYPEID_PLAYER)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    float radius;
-    SpellEffectEntry const* spellEffect = ctx.procSpell->GetSpellEffect(EFFECT_INDEX_0);
-    if (spellEffect && spellEffect->GetRadiusIndex())
-    {
-        radius = GetSpellRadius(sSpellRadiusStore.LookupEntry(spellEffect->GetRadiusIndex()));
-    }
-    else
-    {
-        radius = GetSpellMaxRange(sSpellRangeStore.LookupEntry(ctx.procSpell->RangeIndex));
-    }
-
-    ctx.unit->GetSpellMods()->ApplySpellMod(ctx.procSpell->ID, SPELLMOD_RADIUS, radius);
-
-    Unit* second = ctx.pVictim->Combat().SelectRandomFriendlyTarget(ctx.pVictim, radius);
-
-    if (!second)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.pVictim->CastSpell(second, ctx.procSpell, true, NULL, ctx.triggeredByAura, ctx.unit->GetObjectGuid());
-    return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-// Item - Druid T10 Balance 4P Bonus
-}
-
-/// 70723: Item - Druid T10 Balance 4P Bonus: triggers 71023 for the aura's percent of the damage, split over its ticks
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid70723(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 71023;             // Languish
-    ctx.basepoints[0] = int32(ctx.triggerAmount * ctx.damage / 100) / GetSpellAuraMaxTicks(ctx.triggered_spell_id);
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
@@ -1235,7 +1115,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Druid - Savage Defense
 }
 
 /// One row of a site's table: a spell id and the handler registered for it.
@@ -1279,7 +1158,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 45483, &DummyAuraProcGeneric45483 },
         { 45484, &DummyAuraProcGeneric45484 },
         { 46569, &DummyAuraProcGeneric46569 },
-        { 48504, &DummyAuraProcGeneric48504 },
         { 52723, &DummyAuraProcGeneric52723 },
         { 60501, &DummyAuraProcGeneric52723 },
         { 57989, &DummyAuraProcGeneric57989 },
@@ -1295,17 +1173,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 69755, &DummyAuraProcGeneric69755 },
         { 71903, &DummyAuraProcGeneric71903 },
         { 72178, &DummyAuraProcGeneric72178 },
-    };
-
-    static ProcRow<DummyAuraProcDruidSite> const dummyAuraProcDruid[] =
-    {
-        { 28719, &DummyAuraProcDruid28719 },
-        { 28847, &DummyAuraProcDruid28847 },
-        { 37288, &DummyAuraProcDruid37288 },
-        { 37295, &DummyAuraProcDruid37288 },
-        { 40442, &DummyAuraProcDruid40442 },
-        { 70664, &DummyAuraProcDruid70664 },
-        { 70723, &DummyAuraProcDruid70723 },
     };
 
     static ProcRow<DummyAuraProcRogueSite> const dummyAuraProcRogue[] =
@@ -1361,7 +1228,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);
-    rows += RegisterProcRows(registry, dummyAuraProcDruid);
     rows += RegisterProcRows(registry, dummyAuraProcRogue);
     rows += RegisterProcRows(registry, hasteAuraProcRogue);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcGeneric);

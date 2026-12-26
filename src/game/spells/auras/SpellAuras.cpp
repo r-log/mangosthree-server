@@ -2882,18 +2882,6 @@ void SpellAuraHolder::_AddSpellAuraHolder()
             m_target->Auras().ModifyAuraState(state, true);
         }
 
-        // Faerie Fire (druid versions)
-        if (m_spellProto->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000400)))
-        {
-            m_target->Auras().ModifyAuraState(AURA_STATE_FAERIE_FIRE, true);
-        }
-
-        // Swiftmend state on Regrowth & Rejuvenation
-        if (m_spellProto->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000000000000050)))
-        {
-            m_target->Auras().ModifyAuraState(AURA_STATE_SWIFTMEND, true);
-        }
-
         // Deadly poison aura state
         if (m_spellProto->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000000010000)))
         {
@@ -3036,17 +3024,6 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         ClassFamilyMask removeFamilyFlag = classOptions ? classOptions->SpellClassMask : ClassFamilyMask();
         switch(m_spellProto->GetSpellFamilyName())
         {
-            case SPELLFAMILY_DRUID:
-                if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000400)))
-                {
-                    removeState = AURA_STATE_FAERIE_FIRE;   // Faerie Fire (druid versions)
-                }
-                else if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000050)))
-                {
-                    removeFamilyFlag = ClassFamilyMask(UI64LIT(0x00000000000050));
-                    removeState = AURA_STATE_SWIFTMEND;     // Swiftmend aura state
-                }
-                break;
             case SPELLFAMILY_ROGUE:
                 if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000010000)))
                 {

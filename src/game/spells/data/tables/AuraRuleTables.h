@@ -67,9 +67,10 @@ namespace Spells
     /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included; and
     /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368), and AURA_STATE_JUDGEMENT for
     /// every seal (the spells PaladinSpellSpecific answers SPELL_SEAL for: Judgement's cast check asks for it), and
-    /// AURA_STATE_DEFENSE for Blood Presence (48263: Rune Strike's cast check asks for it). A state a reactive window
-    /// also opens stays while either the window or a holder gives it. The state the other classes' holders set stays
-    /// with their family cases.
+    /// AURA_STATE_DEFENSE for Blood Presence (48263: Rune Strike's cast check asks for it); AURA_STATE_SWIFTMEND for
+    /// the druid's Rejuvenations (774, 70691, 90801) and Regrowth (8936), which Swiftmend's cast check asks for, and
+    /// AURA_STATE_FAERIE_FIRE for Faerie Fire (91565). A state a reactive window also opens stays while either the
+    /// window or a holder gives it. The state the other classes' holders set stays with their family cases.
     AuraState HolderAuraState(uint32 spellId);
 
     /// Whether a holder of `spellId` sets no Enrage aura state on its unit (AURA_STATE_ENRAGE, which a holder whose

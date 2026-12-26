@@ -1905,7 +1905,6 @@ namespace
                (skips(MeleeDamageTakenSite::Key) && registry.Find<MeleeDamageTakenSite>(spellId) != NULL) ||
                (skips(DummyAuraProcGenericSite::Key) &&
                 registry.Find<DummyAuraProcGenericSite>(spellId) != NULL) ||
-               (skips(DummyAuraProcDruidSite::Key) && registry.Find<DummyAuraProcDruidSite>(spellId) != NULL) ||
                (skips(DummyAuraProcRogueSite::Key) && registry.Find<DummyAuraProcRogueSite>(spellId) != NULL) ||
                (skips(HasteAuraProcRogueSite::Key) && registry.Find<HasteAuraProcRogueSite>(spellId) != NULL) ||
                (skips(ProcTriggerSpellAuraProcGenericSite::Key) &&
@@ -6511,9 +6510,8 @@ namespace
 {
     uint32 const DUMMY_PROC_GENERIC_IDS[] = { 18765, 35429, 21063, 24658, 24661, 28764, 27539, 28305,
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
-                                              48504, 52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
+                                              52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
-    uint32 const DUMMY_PROC_DRUID_IDS[] = { 28719, 28847, 37288, 37295, 40442, 70664, 70723 };
     uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -6601,18 +6599,14 @@ namespace
         {
             return game.Dispatch<DummyAuraProcGenericSite>(spellId, ctx);
         }
-        if (site == DummyAuraProcDruidSite::Key)
-        {
-            return game.Dispatch<DummyAuraProcDruidSite>(spellId, ctx);
-        }
         return game.Dispatch<DummyAuraProcRogueSite>(spellId, ctx);
     }
 }
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 34, 7 and 4 labels at the three dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger sites, and no
-    // default: 80 rows and 80 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
+    // 33 and 4 labels at the two dummy proc sites, 2, 16 and 14 at the haste and two proc-trigger sites, and no
+    // default: 69 rows and 69 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
     // warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's proc row casts
     // it. The shaman's dummy proc site is gone: its labels (Windfury Weapon's 33757, Totemic Power, the Tier 6
     // trinket and the three set bonuses) are hook rows of the shaman's files, and the dead Lesser Healing Wave label
@@ -6624,30 +6618,30 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // client's data; Seal of Truth (31801), Eye for an Eye's two ranks (9799, 25988, the generic site's), Beacon of
     // Light's area aura (53651) and Illuminated Healing (76669) are hook rows of the paladin's files, Communion
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
-    // cast-end row.
-    std::size_t const perSite[] = { 34, 7, 4, 2, 16, 14 };
-    uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
-                                DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
+    // cast-end row. The druid's dummy proc site is gone: its seven labels are hook rows of the druid's HealerSets and
+    // BalanceSets files, and Living Seed's seed (48504, the generic site's) is the LivingSeed file's.
+    std::size_t const perSite[] = { 33, 4, 2, 16, 14 };
+    uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcRogueSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(77));
-    CHECK_EQ(registry.Count(), std::size_t(77));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(69));
+    CHECK_EQ(registry.Count(), std::size_t(69));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    for (std::size_t k = 0; k < 6; ++k)
+    for (std::size_t k = 0; k < 5; ++k)
     {
         CHECK_EQ(registry.CountAt(siteKeys[k]), perSite[k]);
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(77));
-    CHECK_EQ(registry.Count(), std::size_t(77));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(69));
+    CHECK_EQ(registry.Count(), std::size_t(69));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (std::size_t k = 0; k < 6; ++k)
+    for (std::size_t k = 0; k < 5; ++k)
     {
         CHECK_EQ(game.CountAt(siteKeys[k]), SpellHandlerGolden::RowsWithClassScripts(registry, siteKeys[k]));
     }
@@ -6658,8 +6652,8 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The generic site's 34 labels in 29 bodies; no default.
-    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 29);
+    // The generic site's 33 labels in 28 bodies; no default.
+    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 28);
     CHECK(registry.FindDefault<DummyAuraProcGenericSite>() == NULL);
 
     // Each run's labels have one body.
@@ -6774,7 +6768,6 @@ TEST(UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts)
         { DummyAuraProcGenericSite::Key, 68160, 66809, false, 0 },
         { DummyAuraProcGenericSite::Key, 72178, 72195, false, 0 },
         { DummyAuraProcGenericSite::Key, 38196, 31285, true, 3000 },     // three times the damage
-        { DummyAuraProcGenericSite::Key, 48504, 48503, true, 15 },       // the aura's amount
         { DummyAuraProcGenericSite::Key, 52723, 52724, true, 500 },      // half the damage
         { DummyAuraProcGenericSite::Key, 60501, 52724, true, 500 },
     };
@@ -6847,26 +6840,18 @@ TEST(UnitAuraProcHandlerHandlers_TheGuardsEndTheProcBeforeTheUnitIsRead)
     CHECK(holy.target == NULL);
 }
 
-TEST(UnitAuraProcHandlerHandlers_TheDruidAndRogueSitesHoldTheirLabelsAndNoDefault)
+TEST(UnitAuraProcHandlerHandlers_TheRogueSiteHoldsItsLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 7 labels in 6 bodies and the rogue site's 4 in 4; no default.
-    CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 6);
+    // The rogue site's 4 labels in 4 bodies; no default.
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
-    CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
 
-    // Each run's labels have one body.
-    CHECK(registry.Find<DummyAuraProcDruidSite>(37295) == registry.Find<DummyAuraProcDruidSite>(37288));
-
-    // Seen from another site, a label of each of the two is held elsewhere.
+    // Seen from another site, a label of it is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 28719u, 23582u })
-    {
-        CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, spellId));
-    }
+    CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 23582));
 
     // Tricks of the Trade is a key at the rogue aura dummy site too, and at no other.
     CHECK(SharedWith(57934, DummyAuraProcRogueSite::Key) == AuraDummyRogueSite::Key);
@@ -6906,18 +6891,9 @@ TEST(UnitAuraProcHandlerHandlers_TheDruidAndRogueSitesHoldTheirLabelsAndNoDefaul
 
     // An id the switch never held answers Miss and leaves the locals: 12345 and labels of the other proc sites.
     DummyProcLocals locals(NULL);
-    uint32 const others[] = { 12345, 66063, 28719, 23582 };
-    uint32 const sites[] = { DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key };
-    std::size_t const owner[] = { 2, 3 };
-    for (std::size_t s = 0; s < 2; ++s)
+    for (uint32 spellId : { 12345u, 66063u, 28719u })
     {
-        for (std::size_t k = 0; k < 4; ++k)
-        {
-            if (k != owner[s])
-            {
-                CHECK(DispatchDummyProc(sites[s], others[k], locals.ctx).IsMiss());
-            }
-        }
+        CHECK(DispatchDummyProc(DummyAuraProcRogueSite::Key, spellId, locals.ctx).IsMiss());
     }
     CHECK_EQ(locals.triggered_spell_id, uint32(0));
     CHECK(locals.target == ProcVictim());
@@ -6931,9 +6907,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
     // writes the context's unit, here NULL, over the victim, and one with base points writes the first.
     TriggerCase const cases[] =
     {
-        { DummyAuraProcDruidSite::Key, 28847, 28848, true, 0 },
-        { DummyAuraProcDruidSite::Key, 37288, 37238, true, 0 },
-        { DummyAuraProcDruidSite::Key, 37295, 37238, true, 0 },
         { DummyAuraProcRogueSite::Key, 32748, 32747, false, 0 },         // the victim is not the unit
     };
     for (TriggerCase const& c : cases)
@@ -6962,8 +6935,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
     };
     GuardCase const cases[] =
     {
-        { DummyAuraProcDruidSite::Key, 40442, 0, true, EFFECT_INDEX_0, 1000, 15 },     // no class flag
-        { DummyAuraProcDruidSite::Key, 70664, 0, true, EFFECT_INDEX_0, 1000, 15 },     // no proc spell
         { DummyAuraProcRogueSite::Key, 23582, 0, true, EFFECT_INDEX_0, 1000, 15 },     // no proc spell
         { DummyAuraProcRogueSite::Key, 32748, 0, false, EFFECT_INDEX_0, 1000, 15 },    // the unit is the victim
         { DummyAuraProcRogueSite::Key, 76806, 0, true, EFFECT_INDEX_1, 1000, 15 },     // not the first effect
