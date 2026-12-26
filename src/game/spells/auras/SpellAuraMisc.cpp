@@ -69,8 +69,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
 {
     uint32 spellId1 = 0;
     uint32 spellId2 = 0;
-    uint32 HotWSpellId = 0;
-    uint32 MasterShaperSpellId = 0;
 
     ShapeshiftForm form = ShapeshiftForm(GetModifier()->m_miscvalue);
 
@@ -80,13 +78,9 @@ void Aura::HandleShapeshiftBoosts(bool apply)
     {
         case FORM_CAT:
             spellId1 = 3025;
-            HotWSpellId = 24900;
-            MasterShaperSpellId = 48420;
             break;
         case FORM_TREE:
             spellId1 = 5420;
-            spellId2 = 34123;
-            MasterShaperSpellId = 48422;
             break;
         case FORM_TRAVEL:
             spellId1 = 5419;
@@ -97,8 +91,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
         case FORM_BEAR:
             spellId1 = 1178;
             spellId2 = 21178;
-            HotWSpellId = 24899;
-            MasterShaperSpellId = 48418;
             break;
         case FORM_BATTLESTANCE:
             spellId1 = 21156;
@@ -111,8 +103,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             break;
         case FORM_MOONKIN:
             spellId1 = 24905;
-            spellId2 = 69366;
-            MasterShaperSpellId = 48421;
             break;
         case FORM_FLIGHT:
             spellId1 = 33948;
@@ -207,21 +197,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
                 }
             }
 
-            // Master Shapeshifter
-            if (MasterShaperSpellId)
-            {
-                UnitAuras::AuraList const& ShapeShifterAuras = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                for (UnitAuras::AuraList::const_iterator i = ShapeShifterAuras.begin(); i != ShapeShifterAuras.end(); ++i)
-                {
-                    if ((*i)->GetSpellProto()->SpellIconID == 2851)
-                    {
-                        int32 ShiftMod = (*i)->GetModifier()->m_amount;
-                        target->CastCustomSpell(target, MasterShaperSpellId, &ShiftMod, NULL, NULL, true);
-                        break;
-                    }
-                }
-            }
-
             // Leader of the Pack
             if (target->HasSpell(17007))
             {
@@ -237,45 +212,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
             {
                 target->CastSpell(target, 62071, true);
             }
-
-            // Survival of the Fittest (Armor part)
-            if (form == FORM_BEAR)
-            {
-                UnitAuras::AuraList const& modAuras = target->Auras().GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
-                for (UnitAuras::AuraList::const_iterator i = modAuras.begin(); i != modAuras.end(); ++i)
-                {
-                    if ((*i)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DRUID &&
-                        (*i)->GetSpellProto()->SpellIconID == 961)
-                    {
-                        int32 bp = (*i)->GetSpellProto()->CalculateSimpleValue(EFFECT_INDEX_2);
-                        if (bp)
-                        {
-                            target->CastCustomSpell(target, 62069, &bp, NULL, NULL, true, NULL, this);
-                        }
-                        break;
-                    }
-                }
-            }
-
-            // Heart of the Wild
-            if (HotWSpellId)
-            {
-                UnitAuras::AuraList const& mModTotalStatPct = target->Auras().GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE);
-                for (UnitAuras::AuraList::const_iterator i = mModTotalStatPct.begin(); i != mModTotalStatPct.end(); ++i)
-                {
-                    if ((*i)->GetSpellProto()->SpellIconID == 240 && (*i)->GetModifier()->m_miscvalue == 3)
-                    {
-                        int32 HotWMod = (*i)->GetModifier()->m_amount;
-                        if (GetModifier()->m_miscvalue == FORM_CAT)
-                        {
-                            HotWMod /= 2;
-                        }
-
-                        target->CastCustomSpell(target, HotWSpellId, &HotWMod, NULL, NULL, true, NULL, this);
-                        break;
-                    }
-                }
-            }
         }
     }
     else
@@ -287,10 +223,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
         if (spellId2)
         {
             target->Auras().RemoveAurasDueToSpell(spellId2);
-        }
-        if (MasterShaperSpellId)
-        {
-            target->Auras().RemoveAurasDueToSpell(MasterShaperSpellId);
         }
 
         if (Player* targetPlayer = target->ToPlayer())

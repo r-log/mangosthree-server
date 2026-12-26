@@ -24,8 +24,11 @@
  */
 
 #include "spells/classes/druid/feral/Forms.h"
+#include "spells/classes/druid/balance/MoonkinForm.h"
 #include "spells/classes/druid/feral/Furor.h"
 #include "spells/classes/druid/feral/Shifting.h"
+#include "spells/classes/druid/feral/ThickHide.h"
+#include "spells/classes/druid/restoration/MasterShapeshifter.h"
 #include "spells/classes/shared/Vengeance.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -51,6 +54,9 @@ namespace
         { NULL, &CatFormEndsVengeance, NULL },
         { NULL, &Druid::ShiftingEntered, &Druid::ShiftingLeft },
         { &Druid::FurorBefore, &Druid::FurorEntered, &Druid::FurorLeft },
+        { NULL, &Druid::EnterMoonkinForm, &Druid::LeaveMoonkinForm },
+        { NULL, &Druid::EnterFormAsMasterShapeshifter, &Druid::LeaveFormAsMasterShapeshifter },
+        { NULL, &Druid::EnterFormWithThickHide, &Druid::LeaveFormWithThickHide },
     };
 
     /// The form spells, before the stacking checks (`real` false) and once the holder is added.

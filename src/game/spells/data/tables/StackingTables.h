@@ -192,6 +192,11 @@ namespace Spells
     /// `partners`; their count, 0 for a spell that is none of the three sources.
     uint32 StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4]);
 
+    /// Whether `spellId` gives the raid its 5% spell haste: Wrath of Air (2895), Moonkin Aura (24907) or Mind
+    /// Quickening (49868). A unit that holds several takes the haste once (Aura::HandleModCastingSpeed): all three are
+    /// passive area auras, which the icon and family rules of two holders never compare.
+    bool IsRaidSpellHaste(uint32 spellId);
+
     /// Whether `spellId` is the raid aura of a raid stat buff, the aura a raid buff's dummy effect makes the caster
     /// cast on himself (RaidBuffTable's raidSpellId): Power Word: Fortitude 79105, Shadow Protection 79107, Mark of the
     /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings

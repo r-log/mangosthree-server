@@ -932,6 +932,17 @@ namespace
         90363,  // Embrace of the Shale Spider
     };
 
+    /// The raid's 5% spell haste from its three sources: the Wrath of Air Totem, Moonkin Aura and a Shadowform
+    /// priest's Mind Quickening. A unit's casts take one of them.
+    constexpr uint32 RAID_SPELL_HASTE_AURAS[] =
+    {
+        2895,   // Wrath of Air Totem
+        24907,  // Moonkin Aura
+        49868,  // Mind Quickening
+    };
+
+    static_assert(SortedBySpellId(RAID_SPELL_HASTE_AURAS), "raid spell haste aura ids are sorted, each once");
+
     /// The raid auras of the raid buffs of RaidBuffTable.
     constexpr uint32 RAID_STAT_BUFF_AURAS[] =
     {
@@ -1232,6 +1243,11 @@ uint32 Spells::StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4])
     take(MARK_OF_THE_WILD_AURAS, sizeof(MARK_OF_THE_WILD_AURAS) / sizeof(MARK_OF_THE_WILD_AURAS[0]));
     take(SHALE_SPIDER_AURAS, sizeof(SHALE_SPIDER_AURAS) / sizeof(SHALE_SPIDER_AURAS[0]));
     return count;
+}
+
+bool Spells::IsRaidSpellHaste(uint32 spellId)
+{
+    return Holds(RAID_SPELL_HASTE_AURAS, spellId);
 }
 
 bool Spells::IsRaidStatBuffAura(uint32 spellId)

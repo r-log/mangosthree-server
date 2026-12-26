@@ -50,6 +50,7 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Pet.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
@@ -1345,8 +1346,39 @@ static bool OtherCastersHolderCarries(Aura& aura, bool real)
     return false;
 }
 
+/**
+ * @brief Whether another holder on the aura's target already carries the raid's spell haste (Spells::IsRaidSpellHaste).
+ *
+ * The first such holder moves the target's cast time and the last one to leave moves it back; all of them hold 5.
+ * While all auras are taken off and put back without being added or removed (`real` false), the first one held does both.
+ */
+static bool OtherHolderCarriesRaidSpellHaste(Aura& aura, bool real)
+{
+    UnitAuras::AuraList const& auras = aura.GetTarget()->Auras().GetAurasByType(SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK);
+    for (Aura const* other : auras)
+    {
+        if (other->GetHolder() == aura.GetHolder())
+        {
+            if (!real)
+            {
+                return false;
+            }
+        }
+        else if (Spells::IsRaidSpellHaste(other->GetId()))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void Aura::HandleModCastingSpeed(bool apply, bool Real)
 {
+    // Moonkin Aura, Mind Quickening and Wrath of Air are one haste for a raid, whoever gives them
+    if (Spells::IsRaidSpellHaste(GetId()) && OtherHolderCarriesRaidSpellHaste(*this, Real))
+    {
+        return;
+    }
     // several knights' Necrotic Strikes slow their target's casts once
     if (GetId() == 73975 && OtherCastersHolderCarries(*this, Real))
     {

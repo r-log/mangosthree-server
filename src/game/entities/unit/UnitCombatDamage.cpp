@@ -380,16 +380,6 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
                     }
                     continue;
                 }
-                // Moonkin Form passive
-                if (spellProto->ID == 69366)
-                {
-                    // reduces all damage taken while Stunned
-                    if (unitflag & UNIT_FLAG_STUNNED)
-                    {
-                        RemainingDamage -= RemainingDamage * currentAbsorb / 100;
-                    }
-                    continue;
-                }
                 break;
             }
             default:
