@@ -392,38 +392,6 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
                 }
                 break;
             }
-            case SPELLFAMILY_DEATHKNIGHT:
-            {
-                // Anti-Magic Shell (on single party/raid member)
-                if (spellProto->ID == 50462)
-                {
-                    RemainingDamage -= RemainingDamage * currentAbsorb / 100;
-                    continue;
-                }
-                // Anti-Magic Zone
-                if (spellProto->ID == 50461)
-                {
-                    Unit* caster = (*i)->GetCaster();
-                    if (!caster)
-                    {
-                        continue;
-                    }
-                    int32 absorbed = RemainingDamage * currentAbsorb / 100;
-                    int32 canabsorb = caster->GetHealth();
-                    if (canabsorb < absorbed)
-                    {
-                        absorbed = canabsorb;
-                    }
-
-                    RemainingDamage -= absorbed;
-
-                    uint32 ab_damage = absorbed;
-                    pCaster->Combat().DealDamageMods(caster, ab_damage, NULL);
-                    pCaster->Combat().DealDamage(caster, ab_damage, NULL, damagetype, schoolMask, 0, false);
-                    continue;
-                }
-                break;
-            }
             default:
                 break;
         }
