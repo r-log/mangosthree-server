@@ -28,6 +28,7 @@
 #include "spells/classes/druid/balance/NordrassilSet.h"
 #include "spells/classes/druid/balance/Starfall.h"
 #include "spells/classes/druid/feral/Furor.h"
+#include "spells/classes/druid/feral/SavageRoar.h"
 #include "spells/classes/druid/feral/Shifting.h"
 #include "spells/classes/druid/feral/ThickHide.h"
 #include "spells/classes/druid/restoration/MasterShapeshifter.h"
@@ -61,6 +62,7 @@ namespace
         { NULL, &Druid::EnterFormWithThickHide, &Druid::LeaveFormWithThickHide },
         { NULL, &Druid::StarfallOnShift, NULL },
         { NULL, NULL, &Druid::NordrassilOnLeave },
+        { NULL, &Druid::SavageRoarEntered, NULL },
     };
 
     /// The form spells, before the stacking checks (`real` false) and once the holder is added.

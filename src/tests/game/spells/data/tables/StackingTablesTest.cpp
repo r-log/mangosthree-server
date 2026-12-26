@@ -37,6 +37,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <iterator>
 #include <vector>
 
 // Divine Aegis and Power Word: Shield stand together. The rows are the client's shapes, built in the stores: each a
@@ -1697,3 +1698,68 @@ TEST(SpellTables_TwoDifferentBleedDebuffsDoNotStandTogether)
     ForgetBleedShapes();
 }
 
+
+// Every ordered pair of the ids below, each beside itself included: true for the listed pairs in either order and for
+// no other. The ids beside the table's are druid auras a later rule parts from nothing here (Lifebloom, Wild Growth
+// and their glyphs, Frenzied Regeneration and Savage Defense, the ranks of Blood Frenzy's icon that are no Blood
+// Frenzy).
+TEST(DruidSpellsStack_TheListedPairsInBothOrdersAndNoOther)
+{
+    static const uint32 pairs[][2] =
+    {
+        { 24932, 8099 }, { 24932, 8100 }, { 24932, 8101 }, { 24932, 12178 }, { 24932, 33081 }, { 24932, 43198 },
+        { 24932, 48101 }, { 24932, 48102 }, { 24932, 89345 }, { 16864, 16952 }, { 16864, 16954 }, { 16864, 37306 },
+        { 16864, 37311 }, { 61336, 50322 }, { 52610, 52610 }, { 52610, 62071 }, { 62071, 62071 }, { 63055, 63055 },
+        { 29166, 29166 }, { 29166, 54833 }, { 54833, 54833 }, { 49307, 49307 }, { 49307, 54832 }, { 54832, 54832 },
+        { 40216, 42016 },
+    };
+    static const uint32 others[] =
+    {
+        740, 1079, 22842, 62606, 33763, 94447, 48438, 54826, 62970, 33891, 34123, 45282, 54818,
+    };
+    std::vector<uint32> ids(std::begin(others), std::end(others));
+    for (auto const& pair : pairs)
+    {
+        ids.push_back(pair[0]);
+        ids.push_back(pair[1]);
+    }
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    for (uint32 first : ids)
+    {
+        for (uint32 second : ids)
+        {
+            bool listed = false;
+            for (auto const& pair : pairs)
+            {
+                listed = listed || (first == pair[0] && second == pair[1]) || (first == pair[1] && second == pair[0]);
+            }
+            CHECK_EQ(Spells::DruidSpellsStack(first, second), listed);
+        }
+    }
+}
+
+// The no-stack rule asks the table: rows of Savage Roar's icon (2865) with no effects and no class options are taken
+// one off the other by the icon rule, except the listed pair. The test puts back what the spell store held.
+TEST(DruidSpellsStack_IsAskedByTheNoStackRuleInBothOrders)
+{
+    static ServerSpell s_roarRows[3];
+    uint32 const ids[3] = { 52610, 62071, 63055 };
+    SpellEntry const* held[3];
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        held[i] = sSpellStore.LookupEntry(ids[i]);
+        SpellEntry& row = s_roarRows[i].Entry();
+        row.ID = ids[i];
+        row.SpellIconID = 2865;
+        sSpellStore.SetEntry(ids[i], &row);
+    }
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(52610, 62071));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(62071, 52610));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(52610, 63055));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(63055, 52610));
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        sSpellStore.SetEntry(ids[i], const_cast<SpellEntry*>(held[i]));
+    }
+}

@@ -1237,16 +1237,13 @@ void Spell::GetSpellRangeAndRadius(SpellEffectEntry const* spellEffect, float& r
             }
             break;
         }
-        case SPELLFAMILY_DRUID:
-        {
-            // No default radius for these spells, so they take the contact distance
-            if (HasContactRadius(m_spellInfo->ID))
-            {
-                radius = CONTACT_DISTANCE;
-            }
-            break;
-        }
         default:
             break;
+    }
+
+    // No default radius for these spells, so they take the contact distance
+    if (HasContactRadius(m_spellInfo->ID))
+    {
+        radius = CONTACT_DISTANCE;
     }
 }

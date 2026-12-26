@@ -1313,25 +1313,6 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric43874(AuraDummyApply
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_DRUID 52610: Savage Roar
-static SpellHandlerOutcome<void> AuraDummyDruid52610(AuraDummyApplyRemoveContext& ctx)
-{
-    if (ctx.apply)
-    {
-        if (ctx.target->GetShapeshiftForm() != FORM_CAT)
-        {
-            return SpellHandlerOutcome<void>::Return();
-        }
-
-        ctx.target->CastSpell(ctx.target, 62071, true);
-    }
-    else
-    {
-        ctx.target->Auras().RemoveAurasDueToSpell(62071);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// SPELLFAMILY_DRUID 61336: Survival Instincts: 50322, which holds the client's -50 percent of all damage taken
 static SpellHandlerOutcome<void> AuraDummyDruid61336(AuraDummyApplyRemoveContext& ctx)
 {
@@ -1569,7 +1550,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
 
     static AuraDummyRow<AuraDummyDruidSite> const druid[] =
     {
-        { 52610, &AuraDummyDruid52610 },
         { 61336, &AuraDummyDruid61336 },
     };
 

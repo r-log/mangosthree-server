@@ -1689,34 +1689,14 @@ bool SpellMgr::canStackSpellRanksInSpellBook(SpellEntry const* spellInfo) const
         return false;
     }
 
-    // All stance spells. if any better way, change it.
+    // A spell with a shapeshift aura (a form, a stance, stealth) is kept in one rank
     for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
     {
         SpellEffectEntry const* spellEffect = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (!spellEffect)
+        if (spellEffect && spellEffect->Effect == SPELL_EFFECT_APPLY_AURA &&
+            spellEffect->EffectAura == SPELL_AURA_MOD_SHAPESHIFT)
         {
-            continue;
-        }
-        switch(spellInfo->GetSpellFamilyName())
-        {
-            case SPELLFAMILY_DRUID:
-                // Druid form Spell
-                if (spellEffect->Effect == SPELL_EFFECT_APPLY_AURA &&
-                    spellEffect->EffectAura == SPELL_AURA_MOD_SHAPESHIFT)
-                {
-                    return false;
-                }
-                break;
-            case SPELLFAMILY_ROGUE:
-                // Rogue Stealth
-                if (spellEffect->Effect == SPELL_EFFECT_APPLY_AURA &&
-                    spellEffect->EffectAura == SPELL_AURA_MOD_SHAPESHIFT)
-                {
-                    return false;
-                }
-                break;
-            default:
-                break;
+            return false;
         }
     }
     return true;
@@ -1811,6 +1791,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
 
     // The death knight's pairs that stand together, which the table names by spell id
     if (Spells::DeathKnightSpellsStack(spellId_1, spellId_2))
+    {
+        return false;
+    }
+
+    // The druid's pairs that stand together, which the table names by spell id
+    if (Spells::DruidSpellsStack(spellId_1, spellId_2))
     {
         return false;
     }
@@ -2111,22 +2097,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                     }
                     break;
                 }
-                case SPELLFAMILY_DRUID:
-                {
-                    // Scroll of Stamina and Leader of the Pack (multi-family check)
-                    if (spellInfo_1->SpellIconID == 312 && spellInfo_1->SpellVisualID[0] == 216 && spellInfo_2->ID == 24932)
-                    {
-                        return false;
-                    }
-
-                    // Dragonmaw Illusion (multi-family check)
-                    if (spellId_1 == 40216 && spellId_2 == 42016)
-                    {
-                        return false;
-                    }
-
-                    break;
-                }
                 case SPELLFAMILY_ROGUE:
                 {
                     // Garrote-Silence -> Garrote (multi-family check)
@@ -2160,84 +2130,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
             {
                 return false;
             }
-            break;
-        case SPELLFAMILY_DRUID:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_DRUID )
-            {
-                // Omen of Clarity and Blood Frenzy
-                if ((classOptions1 && (classOptions1->SpellClassMask == UI64LIT(0x0) && spellInfo_1->SpellIconID == 108) && (classOptions2->SpellClassMask & UI64LIT(0x20000000000000))) ||
-                    ((classOptions2->SpellClassMask == UI64LIT(0x0) && spellInfo_2->SpellIconID == 108) && (classOptions1->SpellClassMask & UI64LIT(0x20000000000000))))
-                {
-                    return false;
-                }
-
-                //  Tree of Life (Shapeshift) and 34123 Tree of Life (Passive)
-                if ((spellId_1 == 33891 && spellId_2 == 34123) ||
-                        (spellId_2 == 33891 && spellId_1 == 34123))
-                {
-                    return false;
-                }
-
-                // Lifebloom and Wild Growth
-                if ((spellInfo_1->SpellIconID == 2101 && spellInfo_2->SpellIconID == 2864) ||
-                        (spellInfo_2->SpellIconID == 2101 && spellInfo_1->SpellIconID == 2864))
-                {
-                    return false;
-                }
-
-                //  Innervate and Glyph of Innervate and some other spells
-                if (spellInfo_1->SpellIconID == 62 && spellInfo_2->SpellIconID == 62)
-                {
-                    return false;
-                }
-
-                // Bear Rage (Feral T4 (2)) and Omen of Clarity
-                if ((spellInfo_1->ID == 16864 && spellInfo_2->ID == 37306) ||
-                    (spellInfo_2->ID == 16864 && spellInfo_1->ID == 37306))
-                {
-                    return false;
-                }
-
-                // Cat Energy (Feral T4 (2)) and Omen of Clarity
-                if ((spellInfo_1->ID == 16864 && spellInfo_2->ID == 37311) ||
-                    (spellInfo_2->ID == 16864 && spellInfo_1->ID == 37311))
-                {
-                    return false;
-                }
-
-                // Survival Instincts and Survival Instincts
-                if ((spellInfo_1->ID == 61336 && spellInfo_2->ID == 50322) ||
-                        (spellInfo_2->ID == 61336 && spellInfo_1->ID == 50322))
-                {
-                    return false;
-                }
-
-                // Savage Roar and Savage Roar (triggered)
-                if (spellInfo_1->SpellIconID == 2865 && spellInfo_2->SpellIconID == 2865)
-                {
-                    return false;
-                }
-
-                // Frenzied Regeneration and Savage Defense
-                if ((spellInfo_1->ID == 22842 && spellInfo_2->ID == 62606) ||
-                        (spellInfo_2->ID == 22842 && spellInfo_1->ID == 62606))
-                {
-                    return false;
-                }
-            }
-
-            // Leader of the Pack and Scroll of Stamina (multi-family check)
-            if (spellInfo_1->ID == 24932 && spellInfo_2->SpellIconID == 312 && spellInfo_2->SpellVisualID[0] == 216)
-            {
-                return false;
-            }
-
-            // Dragonmaw Illusion (multi-family check)
-            if (spellId_1 == 42016 && spellId_2 == 40216)
-            {
-                return false;
-            }
-
             break;
         case SPELLFAMILY_ROGUE:
             if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_ROGUE )

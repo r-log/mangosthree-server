@@ -804,28 +804,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             {
                 return outcome.GetValue();
             }
-            // King of the Jungle
-            if (dummySpell->SpellIconID == 2850)
-            {
-                switch (effIndex)
-                {
-                    case EFFECT_INDEX_0:    // Enrage (bear)
-                    {
-                        // note : aura removal is done in SpellAuraHolder::HandleSpellSpecificBoosts
-                        basepoints[0] = triggerAmount;
-                        triggered_spell_id = 51185;
-                        break;
-                    }
-                    case EFFECT_INDEX_1:    // Tiger's Fury (cat)
-                    {
-                        basepoints[0] = triggerAmount;
-                        triggered_spell_id = 51178;
-                        break;
-                    }
-                    default:
-                        return SPELL_AURA_PROC_FAILED;
-                }
-            }
             // Living Seed
             if (dummySpell->SpellIconID == 2860)
             {
@@ -1081,35 +1059,6 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
             if (outcome.IsReturn())
             {
                 return outcome.GetValue();
-            }
-            break;
-        }
-        case SPELLFAMILY_DRUID:
-        {
-            // Druid Forms Trinket
-            if (auraSpellInfo->ID == 37336)
-            {
-                switch (m_owner.GetShapeshiftForm())
-                {
-                    case FORM_NONE:     trigger_spell_id = 37344; break;
-                    case FORM_CAT:      trigger_spell_id = 37341; break;
-                    case FORM_BEAR:     trigger_spell_id = 37340; break;
-                    case FORM_TREE:     trigger_spell_id = 37342; break;
-                    case FORM_MOONKIN:  trigger_spell_id = 37343; break;
-                    default:
-                        return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            // Druid T9 Feral Relic (Lacerate, Swipe, Mangle, and Shred)
-            else if (auraSpellInfo->ID == 67353)
-            {
-                switch (m_owner.GetShapeshiftForm())
-                {
-                    case FORM_CAT:      trigger_spell_id = 67355; break;
-                    case FORM_BEAR:     trigger_spell_id = 67354; break;
-                    default:
-                        return SPELL_AURA_PROC_FAILED;
-                }
             }
             break;
         }

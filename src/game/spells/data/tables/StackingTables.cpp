@@ -1322,3 +1322,36 @@ int32 Spells::BleedVulnerability(SpellEntry const& spell)
     }
     return 0;
 }
+
+bool Spells::DruidSpellsStack(uint32 spellId_1, uint32 spellId_2)
+{
+    // Only pairs a later rule of SpellMgr::IsNoStackSpellDueToSpell would part: one icon, or two auras of one shape
+    // in the druid's family. A spell with itself is such a pair.
+    static constexpr struct
+    {
+        uint32 first;
+        uint32 second;
+    } PAIRS[] =
+    {
+        // Leader of the Pack (24932) and the Scrolls of Stamina's auras
+        { 24932, 8099 }, { 24932, 8100 }, { 24932, 8101 }, { 24932, 12178 }, { 24932, 33081 }, { 24932, 43198 },
+        { 24932, 48101 }, { 24932, 48102 }, { 24932, 89345 },
+        { 16864, 16952 }, { 16864, 16954 },         // Omen of Clarity, Blood Frenzy's ranks
+        { 16864, 37306 }, { 16864, 37311 },         // Omen of Clarity, the tier 4 set's Bear Rage and Cat Energy
+        { 61336, 50322 },                           // Survival Instincts, its damage reduction
+        { 52610, 52610 }, { 52610, 62071 }, { 62071, 62071 },  // Savage Roar, the Cat Form buff it casts
+        { 63055, 63055 },                           // Glyph of Savage Roar
+        { 29166, 29166 }, { 29166, 54833 }, { 54833, 54833 },  // Innervate, the glyph's mana
+        { 49307, 49307 }, { 49307, 54832 }, { 54832, 54832 },  // Full Mana Regen, Glyph of Innervate
+        { 40216, 42016 },                           // Dragonmaw Illusion, both
+    };
+    for (auto const& pair : PAIRS)
+    {
+        if ((spellId_1 == pair.first && spellId_2 == pair.second) ||
+            (spellId_1 == pair.second && spellId_2 == pair.first))
+        {
+            return true;
+        }
+    }
+    return false;
+}

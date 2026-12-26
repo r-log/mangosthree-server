@@ -221,6 +221,14 @@ namespace Spells
     /// Of two different spells that give one, a target holds one (SpellMgr::IsNoStackSpellDueToSpell), and a weaker
     /// one does not replace a stronger (UnitAuras::RemoveNoStackAurasDueToAuraHolder).
     int32 BleedVulnerability(SpellEntry const& spell);
+
+    /// Whether two spells held on one unit are a druid's pair that stands together, in either order, though a later
+    /// no-stack rule would part them: Leader of the Pack (24932) beside a Scroll of Stamina's aura, Omen of Clarity
+    /// (16864) beside Blood Frenzy (16952, 16954) or the tier 4 set's 37306 and 37311, Survival Instincts (61336) and
+    /// 50322, Savage Roar (52610, 62071) with each other and itself, its glyph (63055) with itself, Innervate (29166,
+    /// 54833) with each other and itself, 49307 and Glyph of Innervate (54832) with each other and itself, and the two
+    /// Dragonmaw Illusions (40216, 42016). False for every other pair.
+    bool DruidSpellsStack(uint32 spellId_1, uint32 spellId_2);
 }
 
 #endif

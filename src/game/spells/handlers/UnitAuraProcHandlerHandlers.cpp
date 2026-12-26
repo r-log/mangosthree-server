@@ -679,16 +679,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid40442(DummyAur
 
     ctx.target = ctx.unit;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Maim Interrupt
-}
-
-/// 44835: Maim Interrupt: triggers 32747
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid44835(DummyAuraProcContext& ctx)
-{
-    // Deadly Interrupt Effect
-    ctx.triggered_spell_id = 32747;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Item - Druid T10 Restoration 4P Bonus (Rejuvenation)
 }
 
 /// 70664: Item - Druid T10 Restoration 4P Bonus (Rejuvenation): for a player, the victim casts the proc spell on a
@@ -1314,7 +1304,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 37288, &DummyAuraProcDruid37288 },
         { 37295, &DummyAuraProcDruid37288 },
         { 40442, &DummyAuraProcDruid40442 },
-        { 44835, &DummyAuraProcDruid44835 },
         { 70664, &DummyAuraProcDruid70664 },
         { 70723, &DummyAuraProcDruid70723 },
     };

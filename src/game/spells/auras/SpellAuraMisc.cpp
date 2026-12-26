@@ -206,12 +206,6 @@ void Aura::HandleShapeshiftBoosts(bool apply)
                     target->CastSpell(target, 24932, true, NULL, this);
                 }
             }
-
-            // Savage Roar
-            if (form == FORM_CAT && target->Auras().HasAura(52610))
-            {
-                target->CastSpell(target, 62071, true);
-            }
         }
     }
     else

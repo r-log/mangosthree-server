@@ -62,7 +62,7 @@ source src/game/entities/player/Player.cpp 6185
 source src/game/entities/unit/Unit.cpp 3439
 source src/game/maps/Map.cpp 3630
 source src/game/spells/auras/SpellAuras.cpp 3911
-source src/game/spells/data/SpellMgr.cpp 3367
+source src/game/spells/data/SpellMgr.cpp 3265
 source src/game/spells/handlers/SpellEffectDummyHandlers.cpp 3975
 source src/game/spells/handlers/SpellEffectScriptHandlers.cpp 3957
 source src/tests/game/session/OpcodeDispatchTest.cpp 3315
