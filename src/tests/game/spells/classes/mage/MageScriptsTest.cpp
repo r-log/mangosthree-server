@@ -554,6 +554,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(82));
+    CHECK_EQ(registered.size(), std::size_t(83));
     CHECK(registered == listed);
 }
