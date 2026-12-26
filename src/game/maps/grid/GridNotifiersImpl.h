@@ -78,9 +78,16 @@ inline void PlayerCreatureRelocationWorker(Player* pl, Creature* c)
     }
 }
 
+/// Whether creatures leave `unit` alone: a player's unit that carries UNIT_FLAG_PASSIVE (a druid's mushroom) is not
+/// shown to their AI. Players and area damage still reach it.
+inline bool CreaturesLeaveAlone(Unit const& unit)
+{
+    return unit.isPassiveToHostile() && unit.GetOwnerGuid().IsPlayer();
+}
+
 inline void CreatureCreatureRelocationWorker(Creature* c1, Creature* c2)
 {
-    if (!c1->LostControl())
+    if (!CreaturesLeaveAlone(*c2) && !c1->LostControl())
     {
         if (c1->AI() && !c1->IsInEvadeMode() && !c1->AI()->CanIgnoreForRelocationNotify(c2) && c1->AI()->IsVisible(c2))
         {
@@ -88,7 +95,7 @@ inline void CreatureCreatureRelocationWorker(Creature* c1, Creature* c2)
         }
     }
 
-    if (!c2->LostControl())
+    if (!CreaturesLeaveAlone(*c1) && !c2->LostControl())
     {
         if (c2->AI() && !c2->IsInEvadeMode() && !c2->AI()->CanIgnoreForRelocationNotify(c1) && c2->AI()->IsVisible(c1))
         {
