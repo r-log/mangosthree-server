@@ -43,8 +43,8 @@ namespace Harness
          * meet) and a tick of its Corruption (172), then a swing in caster form. Each answer is whether he holds the
          * Frenzy (48391) after it; it is taken off between them.
          *
-         * OK at `swing=yes,spell=yes,tick=no,caster=no`. BUG with the talent's mask and no form asked:
-         * `swing=yes,spell=no,tick=no,caster=yes`.
+         * OK at `swing=yes,spell=yes,tick=no,caster=no`. BUG with the talent's own class mask asked of the hit:
+         * `swing=yes,spell=no,tick=no,caster=no`.
          */
         class DruidOwlkinFrenzy : public DruidProofScenario
         {

@@ -45,6 +45,31 @@
 
 namespace Harness
 {
+    namespace
+    {
+        /// Whether Player::LearnTalent takes `talent` once `learned` (talent id, rank index) are known: five points a
+        /// row spent in its tree, the talent it depends on known at its rank, and the points of the primary tree, that
+        /// of the first one learned, before a talent of another tree.
+        bool TakesTalent(TalentEntry const& talent, std::vector<std::pair<uint32, uint32> > const& learned)
+        {
+            uint32 tree = talent.TabID;
+            uint32 inTree = 0;
+            uint32 spent = 0;
+            bool depends = talent.PrereqTalent_0 == 0;
+            for (size_t i = 0; i < learned.size(); ++i)
+            {
+                TalentEntry const* other = sTalentStore.LookupEntry(learned[i].first);
+                uint32 const points = learned[i].second + 1;
+                tree = i ? tree : other->TabID;
+                inTree += other->TabID == tree ? points : 0;
+                spent += other->TabID == talent.TabID ? points : 0;
+                depends = depends || (other->ID == talent.PrereqTalent_0 && learned[i].second >= talent.PrereqRank_0);
+            }
+            return depends && spent >= talent.TierID * MAX_TALENT_RANK &&
+                   (tree == talent.TabID || inTree >= REQ_PRIMARY_TREE_TALENTS);
+        }
+    }
+
     void StagedCasterScenario::Prepare()
     {
         const uint32 level = 85;
@@ -195,12 +220,24 @@ namespace Harness
         m_rec.Open("stage", false);           // a setup window: logged, never digested
         StagePlan stage;
         stage.level = level;
-        stage.talents = talents;
+        // a rank that LearnTalent would refuse is taught as its spell, which takes the rank's points all the same
+        for (std::pair<uint32, uint32> const& wanted : talents)
+        {
+            TalentEntry const* talent = sTalentStore.LookupEntry(wanted.first);
+            if (TakesTalent(*talent, stage.talents))
+            {
+                stage.talents.push_back(wanted);
+            }
+            else
+            {
+                stage.spells.push_back(talent->SpellRank[wanted.second]);
+            }
+        }
         stage.glyphs = Glyphs();
         stage.hasteRating = HasteRating();
         stage.masteryRating = MasteryRating();
         stage.spellPower = SpellPower();
-        stage.spells = spells;
+        stage.spells.insert(stage.spells.end(), spells.begin(), spells.end());
         st->staged = StagePlayer(*p, stage);
         if (st->staged)
         {

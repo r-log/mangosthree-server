@@ -118,7 +118,7 @@ namespace Harness
          * `mine=<stars>,group=<stars>,idle=<stars>,held=<stars>,critter=<stars>,pair=<stars>/<stars>`. OK at
          * `mine=3,group=3,idle=0,held=0,critter=0,pair=3/3`: a star a wave on each of up to two enemies that fight him
          * or his group, none on an idle creature, a held one or a critter. BUG on a tree whose stars fall on any enemy
-         * around: `mine=3,group=3,idle=3,held=3,critter=3,pair=3/3`.
+         * around: `mine=3,group=3,idle=3,held=3,critter=1,pair=3/3` (the Rabbit runs after the first star).
          */
         class DruidStarfallTargets : public DruidStarfallScenario
         {
@@ -271,7 +271,7 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 return { WaitRead(kShortEveryMs, kShortReadMs), WaitRead(kShortEveryMs, kShortReadMs),
-                         WaitRead(kShortEveryMs, kShortReadMs), WaitRead(kEveryMs, kReadMs) };
+                         WaitRead(kMountEveryMs, kMountReadMs), WaitRead(kEveryMs, kReadMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -318,6 +318,10 @@ namespace Harness
                     if (k < 3)
                     {
                         st.seen[k].reads["held"] = Holds(p, kStarfall);
+                        if (k == 2 && !p->IsMounted())
+                        {
+                            st.seen[k].reads["staged"] = 0;
+                        }
                     }
                     else
                     {
@@ -347,7 +351,6 @@ namespace Harness
                     CastStarfall(*p);
                     staged = Holds(p, kStarfall) != 0;
                     p->CastSpell(p, kHorse, true);
-                    staged = staged && p->IsMounted();
                 }
                 else
                 {
@@ -392,6 +395,8 @@ namespace Harness
             static constexpr uint32 kHammer = 853;                  ///< a 6 s stun
             static constexpr uint32 kShortEveryMs = 600;
             static constexpr uint32 kShortReadMs = 100;             ///< before the first wave
+            static constexpr uint32 kMountEveryMs = 2400;
+            static constexpr uint32 kMountReadMs = 1900;            ///< the horse is a cast of 1.5 s, triggered or not
             static constexpr uint32 kEveryMs = 4000;
             static constexpr uint32 kReadMs = 3500;                 ///< after the third wave, the stun still on him
             static constexpr size_t kSteps = 4;
