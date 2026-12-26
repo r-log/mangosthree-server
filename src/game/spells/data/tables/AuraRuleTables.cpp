@@ -54,6 +54,13 @@ namespace
         63621,  // Improved Frost Presence: runic power
     };
 
+    /// The auras that are never saved with their player.
+    constexpr uint32 NEVER_SAVED[] =
+    {
+        81098,  // Tree of Life: the button swap
+        96206,  // Nature's Bounty: Nourish's cast time
+    };
+
     /// The max-health percent auras that set their target's health to the new maximum.
     constexpr uint32 HEALTH_TO_MAX_AURAS[] =
     {
@@ -396,6 +403,11 @@ bool Spells::LostItsPartners(uint32 debuff, uint64 caster, LoadedAura const* hel
     {
         return aura.casterGuid == caster && StandsOnlyBeside(debuff, aura.spellId);
     });
+}
+
+bool Spells::HolderIsNeverSaved(uint32 spellId)
+{
+    return Holds(NEVER_SAVED, spellId);
 }
 
 bool Spells::IsForcedMove(uint32 effect)

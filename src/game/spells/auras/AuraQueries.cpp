@@ -28,6 +28,9 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
+#include "maps/Map.h"
+
+#include <set>
 
 bool HasArgentDawnCommissionAura(Unit const& unit)
 {
@@ -40,4 +43,27 @@ bool HasArgentDawnCommissionAura(Unit const& unit)
         }
     }
     return false;
+}
+
+uint32 LivingTargetsOf(Unit& caster, uint32 spellId)
+{
+    if (!caster.IsInWorld())
+    {
+        return 0;
+    }
+    std::set<ObjectGuid> living;
+    UnitAuras::TrackedAuraTargetMap const& listed = caster.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_COUNTED);
+    for (UnitAuras::TrackedAuraTargetMap::const_iterator itr = listed.begin(); itr != listed.end(); ++itr)
+    {
+        if (itr->first->ID != spellId)
+        {
+            continue;
+        }
+        Unit* target = caster.GetMap()->GetUnit(itr->second);
+        if (target && target->IsAlive() && target->Auras().GetSpellAuraHolder(spellId, caster.GetObjectGuid()))
+        {
+            living.insert(itr->second);
+        }
+    }
+    return uint32(living.size());
 }

@@ -33,6 +33,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "Time/GameTime.h"
 #include "data/hooks/GameConfig.h"
 #include "entities/object/UpdateMask.h"
@@ -383,7 +384,9 @@ void Player::_SaveAuras()
         bool selfCastHolder = holder->GetCasterGuid() == GetObjectGuid();
         TrackedAuraType trackedType = holder->GetTrackedAuraType();
         if (!holder->IsPassive() && !IsChanneledSpell(holder->GetSpellProto()) &&
-           (trackedType == TRACK_AURA_TYPE_NOT_TRACKED || (trackedType == TRACK_AURA_TYPE_SINGLE_TARGET && selfCastHolder)))
+           !Spells::HolderIsNeverSaved(holder->GetId()) &&
+           (trackedType == TRACK_AURA_TYPE_NOT_TRACKED || trackedType == TRACK_AURA_TYPE_COUNTED ||
+            (trackedType == TRACK_AURA_TYPE_SINGLE_TARGET && selfCastHolder)))
         {
             CharacterAuraSaveRow row;
 

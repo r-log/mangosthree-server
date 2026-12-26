@@ -26,10 +26,16 @@
 #ifndef MANGOS_H_AURAQUERIES
 #define MANGOS_H_AURAQUERIES
 
+#include "Platform/Define.h"
+
 class Unit;
 
 /// Whether the unit holds an Argent Dawn commission: an aura whose spell shows visual 3580 and is
 /// castable while mounted or an ability.
 bool HasArgentDawnCommissionAura(Unit const& unit);
+
+/// The living units of `caster`'s map that are listed for `spellId` (a spell AuraTargetsCounted names) and hold his
+/// aura of it, each counted once. Only on the thread that owns `caster`, whose list it reads.
+uint32 LivingTargetsOf(Unit& caster, uint32 spellId);
 
 #endif

@@ -372,7 +372,7 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
         // a spell with a target limit stays out, as his untracked holders do
         const TrackedAuraType trackedType = holder->GetTrackedAuraType();
         if (save && !holder->IsPassive() && !IsChanneledSpell(holder->GetSpellProto()) &&
-            (holder->GetCasterGuid() == GetObjectGuid() || (trackedType != TRACK_AURA_TYPE_NOT_TRACKED && trackedType != TRACK_AURA_TYPE_TARGET_LIMIT)))
+            (holder->GetCasterGuid() == GetObjectGuid() || (trackedType != TRACK_AURA_TYPE_NOT_TRACKED && trackedType != TRACK_AURA_TYPE_TARGET_LIMIT && trackedType != TRACK_AURA_TYPE_COUNTED)))
         {
             int32  damage[MAX_EFFECT_INDEX];
             uint32 periodicTime[MAX_EFFECT_INDEX];

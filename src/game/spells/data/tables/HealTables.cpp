@@ -77,6 +77,7 @@ namespace
     {
         56160,  // Glyph of Power Word: Shield
         63544,  // Divine Touch
+        64801,  // Rejuvenation's instant heal (its amount is a share of the ticks, which hold the done bonus)
         86678,  // Light of the Ancient Kings, the Holy guardian's copy of a heal (its amount holds the done bonus)
     };
 

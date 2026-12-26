@@ -270,6 +270,12 @@ namespace
         { 33763, 33891 },   // Lifebloom: not in Tree of Life
     };
 
+    /// The spells whose targets are listed with their caster, with no limit, so that they can be counted.
+    constexpr uint32 COUNTED_AURA_TARGETS[] =
+    {
+        774,    // Rejuvenation: Nature's Bounty counts them
+    };
+
     /// The creatures spells summon that show the viewers friendly to their summoner another display, by creature
     /// entry (the row's key), and that display.
     constexpr SpellAnswer FRIENDLY_VIEWER_DISPLAYS[] =
@@ -340,6 +346,11 @@ uint32 ViewerDisplayId(uint32 creatureEntry, uint32 display, bool friendlyToSumm
 uint32 AuraTargetLimit(uint32 spellId)
 {
     return AnswerOf(AURA_TARGET_LIMITS, spellId);
+}
+
+bool AuraTargetsCounted(uint32 spellId)
+{
+    return Holds(COUNTED_AURA_TARGETS, spellId);
 }
 
 uint32 AuraTargetLimitLiftedBy(uint32 spellId)

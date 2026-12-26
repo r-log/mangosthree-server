@@ -765,7 +765,9 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
     // most that many targets, the oldest giving way to the newest.
     if (TrackedAuraType trackedType = holder->GetTrackedAuraType())
     {
-        if (Unit* caster = holder->GetCaster())             // caster not in world
+        Unit* caster = holder->GetCaster();                 // caster not in world
+        // a counted aura may land on another map than its caster, whose list only his own thread reads and writes
+        if (caster && (trackedType != TRACK_AURA_TYPE_COUNTED || !caster->IsInWorld() || caster->IsOwnedByThisThread()))
         {
             if (trackedType == TRACK_AURA_TYPE_TARGET_LIMIT)
             {
@@ -832,6 +834,7 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
                         }
                         break;
                     }
+                    case TRACK_AURA_TYPE_COUNTED:           // no limit: nobody gives way
                     case TRACK_AURA_TYPE_TARGET_LIMIT:      // RemoveTargetsOverLimit made room above
                         break;
                     case TRACK_AURA_TYPE_NOT_TRACKED:       // These two can never happen
@@ -861,6 +864,19 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
                     scTargets.erase(aurSpellInfo);
                     scTargets.insert(TrackedAuraTargetMap::value_type(aurSpellInfo, m_owner.GetObjectGuid()));
                     break;
+                case TRACK_AURA_TYPE_COUNTED:               // an entry left by a removal on another map is replaced
+                {
+                    auto const listed = scTargets.equal_range(aurSpellInfo);
+                    for (auto itr = listed.first; itr != listed.second; ++itr)
+                    {
+                        if (itr->second == m_owner.GetObjectGuid())
+                        {
+                            scTargets.erase(itr);
+                            break;
+                        }
+                    }
+                    [[fallthrough]];
+                }
                 case TRACK_AURA_TYPE_TARGET_LIMIT:          // Register the spell holder's target as the caster's newest
                     scTargets.insert(TrackedAuraTargetMap::value_type(aurSpellInfo, m_owner.GetObjectGuid()));
                     break;
@@ -1577,7 +1593,7 @@ void UnitAuras::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
     for (SpellAuraHolderMap::iterator iter = GetSpellAuraHolderMap().begin(); iter != GetSpellAuraHolderMap().end();)
     {
         TrackedAuraType trackedType = iter->second->GetTrackedAuraType();
-        if (!trackedType)
+        if (!trackedType || trackedType == TRACK_AURA_TYPE_COUNTED)
         {
             ++iter;
             continue;
@@ -1607,7 +1623,9 @@ void UnitAuras::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
     }
 
     // tracked aura targets at other targets
-    for (uint8 type = TRACK_AURA_TYPE_SINGLE_TARGET; type < MAX_TRACKED_AURA_TYPES; ++type)
+    static_assert(TRACK_AURA_TYPE_COUNTED + 1 == MAX_TRACKED_AURA_TYPES,
+                  "the loop stops before the counted type, which stays across a map change, so that type is the last");
+    for (uint8 type = TRACK_AURA_TYPE_SINGLE_TARGET; type < TRACK_AURA_TYPE_COUNTED; ++type)
     {
         TrackedAuraTargetMap& scTargets = GetTrackedAuraTargets(TrackedAuraType(type));
         for (TrackedAuraTargetMap::iterator itr = scTargets.begin(); itr != scTargets.end();)
