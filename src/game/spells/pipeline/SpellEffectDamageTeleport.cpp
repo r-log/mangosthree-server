@@ -162,22 +162,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 }
                 break;
             }
-            case SPELLFAMILY_DRUID:
-            {
-                // Ferocious Bite
-                if (casterPlayer && (classOptions && classOptions->SpellClassMask & UI64LIT(0x000800000)) && m_spellInfo->SpellVisualID[0]==6587)
-                {
-                    // converts up to 30 points of energy into ($f1+$AP/410) additional damage
-                    float ap = m_caster->GetTotalAttackPowerValue(BASE_ATTACK);
-                    float multiple = ap / 410 + effect->EffectChainAmplitude;
-                    damage += int32(casterPlayer->GetComboPoints() * ap * 7 / 100);
-                    uint32 energy = m_caster->GetPower(POWER_ENERGY);
-                    uint32 used_energy = energy > 30 ? 30 : energy;
-                    damage += int32(used_energy * multiple);
-                    m_caster->SetPower(POWER_ENERGY, energy - used_energy);
-                }
-                break;
-            }
             case SPELLFAMILY_ROGUE:
             {
                 // Envenom

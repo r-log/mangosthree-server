@@ -315,34 +315,6 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
 
         switch (classOptions->SpellClassSet)
         {
-            case SPELLFAMILY_DRUID:
-            {
-                // Rip
-                if (classOptions->SpellClassMask & UI64LIT(0x000000000000800000))
-                {
-                    Player* casterPlayer = caster->ToPlayer();
-                    if (!casterPlayer)
-                    {
-                        break;
-                    }
-
-                    // 0.01*$AP*cp
-                    uint8 cp = casterPlayer->GetComboPoints();
-
-                    // Idol of Feral Shadows. Cant be handled as SpellMod in SpellAura:Dummy due its dependency from CPs
-                    UnitAuras::AuraList const& dummyAuras = caster->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                    for (UnitAuras::AuraList::const_iterator itr = dummyAuras.begin(); itr != dummyAuras.end(); ++itr)
-                    {
-                        if ((*itr)->GetId() == 34241)
-                        {
-                            m_modifier.m_amount += cp * (*itr)->GetModifier()->m_amount;
-                            break;
-                        }
-                    }
-                    m_modifier.m_amount += int32(caster->GetTotalAttackPowerValue(BASE_ATTACK) * cp / 100);
-                }
-                break;
-            }
             case SPELLFAMILY_ROGUE:
             {
                 // Rupture

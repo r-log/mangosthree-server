@@ -622,6 +622,11 @@ uint32 AfterCastContext::UsedHolyPower() const
     return m_cast ? m_cast->GetUsedHolyPower() : 0;
 }
 
+int32 AfterCastContext::CastWord() const
+{
+    return m_castWord ? *m_castWord : 0;
+}
+
 uint32 EffectValueContext::UsedHolyPower() const
 {
     return m_cast ? m_cast->GetUsedHolyPower() : 0;

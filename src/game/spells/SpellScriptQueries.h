@@ -208,6 +208,9 @@ namespace Spells
     /// The primary talent tree and the glyph slots of `unit`'s active specialization when `unit` is a player; all 0 for
     /// any other unit.
     SpecializationView ActiveSpecialization(Unit const& unit);
+
+    /// The combo points `unit` holds when it is a player; 0 for any other unit.
+    uint32 ComboPointsOf(Unit const& unit);
 }
 
 /// The script word of effect `eff` of the first holder of `spellId` on `unit` that is not deleted, whoever cast it;

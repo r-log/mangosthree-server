@@ -50,10 +50,10 @@ struct AfterCastContext
     /// CastTriggeredAtOwnTargets casts nothing.
     AfterCastContext(Unit& casterUnit, SpellEntry const& spellEntry, uint32 enemies, Unit* explicitTarget,
                      bool destinationSet, float x, float y, float z, uint32 itemEntry, Spell* cast = NULL,
-                     bool triggeredCast = false)
+                     bool triggeredCast = false, int32* castWord = NULL)
         : caster(casterUnit), spell(spellEntry), enemiesHit(enemies), target(explicitTarget),
           hasDestination(destinationSet), destX(x), destY(y), destZ(z), castItemEntry(itemEntry),
-          triggered(triggeredCast), m_cast(cast)
+          triggered(triggeredCast), m_cast(cast), m_castWord(castWord)
     {
         AssertSpellSeamOwner(caster);
     }
@@ -82,6 +82,7 @@ struct AfterCastContext
     /// The Holy Power the finished cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under
     /// Divine Purpose, and 0 for a spell that spends none and for a context built outside a cast.
     uint32 UsedHolyPower() const;
+    int32 CastWord() const;
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast
@@ -94,6 +95,7 @@ struct AfterCastContext
 
 private:
     Spell* m_cast;                                  ///< the cast that finished; NULL outside a cast
+    int32* m_castWord;
 };
 
 /// `Spell::finish`, once per cast that finished successfully, before the add-target-trigger auras. The outcome is not

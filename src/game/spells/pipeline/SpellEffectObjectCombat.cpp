@@ -629,6 +629,18 @@ Spells::SpecializationView Spells::ActiveSpecialization(Unit const& unit)
 }
 
 /**
+ * @brief Reads the combo points a player holds.
+ *
+ * @param unit The unit read; any unit but a player reads 0.
+ * @return The combo points.
+ */
+uint32 Spells::ComboPointsOf(Unit const& unit)
+{
+    Player const* player = unit.ToPlayer();
+    return player ? player->GetComboPoints() : 0;
+}
+
+/**
  * @brief Applies a temporary enchantment to the main-hand item of the player target.
  *
  * @param effect The enchant effect index.
