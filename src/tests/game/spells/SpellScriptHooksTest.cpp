@@ -1919,6 +1919,12 @@ TEST(SpellScriptHooks_TheAuraHandleRefreshesAtTheHasteAndTheSpellPowerOfTheCaste
     CHECK_EQ(fresh.GetAuraMaxDuration(), Spells::HastedDuration(18000, Spells::HastedPeriod(3000, 0.8f)));
     CHECK_EQ(fresh.GetAuraMaxDuration(), int32(19200));
 
+    holder->SetAuraMaxDuration(24000);
+    handle.RestartDuration();       // the duration alone: a longer maximum goes, the period and the amount stay
+    CHECK_EQ(holder->GetAuraMaxDuration(), int32(21200));
+    CHECK_EQ(holder->GetAuraDuration(), int32(21200));
+    CHECK_EQ(handle.Period(EFFECT_INDEX_0), 3000);
+    CHECK_EQ(handle.Amount(EFFECT_INDEX_0), 600);
     handle.Refresh();
     CHECK_EQ(holder->GetAuraMaxDuration(), fresh.GetAuraMaxDuration() + 2000);
     CHECK_EQ(holder->GetAuraDuration(), holder->GetAuraMaxDuration());

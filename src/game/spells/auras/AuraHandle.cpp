@@ -47,6 +47,53 @@ namespace
         }
         return false;
     }
+
+    /// Makes `holder`'s time left and maximum the whole duration a new holder of its spell gets for its caster now,
+    /// plus the time to the due tick, which stays. True when the clients are still to be told; false for a holder that
+    /// does not run out, and for one with no caster or no such duration, which is refreshed to its maximum and sent.
+    bool SetWholeDuration(SpellAuraHolder& holder)
+    {
+        int32 const left = holder.GetAuraDuration();
+        int32 const kept = holder.GetAuraMaxDuration();
+        if (left < 0 || kept < 0 || holder.IsPermanent())
+        {
+            return false;
+        }
+
+        // the whole duration a new holder of the spell gets for its caster now, as the holder's constructor makes it
+        Unit* const caster = holder.GetCaster();
+        int32 const whole = caster ? CalculateSpellDuration(holder.GetSpellProto(), caster) : 0;
+        if (!caster || !holder.GetTarget() || whole <= 0)
+        {
+            holder.RefreshHolder();
+            return false;
+        }
+
+        // the time to the next tick of each periodic aura, and the first of them as the time the whole duration is
+        // lengthened by (CarryPeriodicTimers: only a due tick within the aura's own period is carried)
+        int32 carry = 0;
+        for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            Aura* aura = holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+            if (!aura || !aura->GetModifier()->periodictime || !aura->IsPeriodic())
+            {
+                continue;
+            }
+            int32 const timeToNextTick = aura->GetPeriodicTimer();
+            if (timeToNextTick <= 0 || timeToNextTick > int32(aura->GetModifier()->periodictime))
+            {
+                continue;
+            }
+            aura->CarryTickTimer(timeToNextTick);
+            if (!carry)
+            {
+                carry = timeToNextTick;
+            }
+        }
+        holder.SetAuraMaxDuration(whole + carry);
+        holder.SetAuraDuration(whole + carry);
+        return true;
+    }
 }
 
 uint32 AuraHandle::Charges() const
@@ -327,11 +374,17 @@ void AuraHandle::ResetDuration()
     m_holder.RefreshHolder();
 }
 
+void AuraHandle::RestartDuration()
+{
+    if (SetWholeDuration(m_holder))
+    {
+        m_holder.SendAuraUpdate(false);
+    }
+}
+
 void AuraHandle::Refresh()
 {
-    int32 const left = m_holder.GetAuraDuration();
-    int32 const kept = m_holder.GetAuraMaxDuration();
-    if (left < 0 || kept < 0 || m_holder.IsPermanent())
+    if (!SetWholeDuration(m_holder))
     {
         return;
     }
@@ -339,39 +392,6 @@ void AuraHandle::Refresh()
     SpellEntry const* const spell = m_holder.GetSpellProto();
     Unit* const caster = m_holder.GetCaster();
     Unit* const target = m_holder.GetTarget();
-
-    // the whole duration a new holder of the spell gets for its caster now, as the holder's constructor makes it
-    int32 const whole = caster ? CalculateSpellDuration(spell, caster) : 0;
-    if (!caster || !target || whole <= 0)
-    {
-        m_holder.RefreshHolder();
-        return;
-    }
-
-    // the time to the next tick of each periodic aura, and the first of them as the time the whole duration is
-    // lengthened by (CarryPeriodicTimers: only a due tick within the aura's own period is carried)
-    int32 carry = 0;
-    int32 due[MAX_EFFECT_INDEX] = { 0, 0, 0 };
-    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-    {
-        Aura const* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
-        if (!aura || !aura->GetModifier()->periodictime || !aura->IsPeriodic())
-        {
-            continue;
-        }
-        int32 const timeToNextTick = aura->GetPeriodicTimer();
-        if (timeToNextTick <= 0 || timeToNextTick > int32(aura->GetModifier()->periodictime))
-        {
-            continue;
-        }
-        due[i] = timeToNextTick;
-        if (!carry)
-        {
-            carry = timeToNextTick;
-        }
-    }
-    m_holder.SetAuraMaxDuration(whole + carry);
-    m_holder.SetAuraDuration(whole + carry);
 
     // the holder a new one of the spell would be, never added to a unit: its auras are made as a re-application makes
     // them (the effect's value with the caster's modifiers, the aura amount hook, the caster's haste on the period)
@@ -383,11 +403,6 @@ void AuraHandle::Refresh()
         {
             continue;
         }
-        if (due[i])
-        {
-            aura->CarryTickTimer(due[i]);
-        }
-
         int32 basePoints = aura->GetBasePoints();
         Aura* fresh = CreateAura(spell, SpellEffectIndex(i), &basePoints, made, target, caster);
         made->AddAura(fresh, SpellEffectIndex(i));

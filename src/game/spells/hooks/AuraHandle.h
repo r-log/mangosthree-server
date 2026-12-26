@@ -123,9 +123,10 @@ class AuraHandle
         /// the holder's caster does (UnitAuras::AddSpellAuraHolder)...
         void Refresh();
         /// Makes the holder's time left its current maximum duration and tells the clients (SpellAuraHolder::
-        /// RefreshHolder): the whole duration is not reckoned again, and the amounts, the periods and the tick counts
-        /// stay.
+        /// RefreshHolder): the whole duration is not reckoned again; the amounts, periods and tick counts stay.
         void ResetDuration();
+        /// Refresh's duration and due tick alone: amounts and periods are not reckoned again.
+        void RestartDuration();
         void Lengthen(int32 ms);
 
     private:

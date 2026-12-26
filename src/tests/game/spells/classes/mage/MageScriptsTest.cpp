@@ -491,7 +491,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // Fury's (86704, the stacks over the units) on a plain damage
     // spell. The death knight's strikes that count his diseases and Death Strike's two (45902, 49020, 49998, 50463,
     // 55050, 61895, 66188, 66198 and 66215) apply no aura, and neither do Merciless Combat's Icy Touch, Howling
-    // Blast and Frost Strike (45477, 49184, 49143 and 66196). A new key fails here until its auras are listed.
+    // Blast and Frost Strike (45477, 49184, 49143 and 66196), and Rend and Tear's Shred and Maul (5221 and
+    // 6807). A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -525,6 +526,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },
         { 92315, { 3, 0 } },
         { 45477, { 0, 0 } },    { 49143, { 0, 0 } },    { 49184, { 0, 0 } },    { 66196, { 0, 0 } },
+        { 5221, { 0, 0 } },     { 6807, { 0, 0 } },
     };
     uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181, 47266, 47267, 47268 };
     std::set<uint32> listed;
@@ -552,6 +554,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(81));
+    CHECK_EQ(registered.size(), std::size_t(82));
     CHECK(registered == listed);
 }
