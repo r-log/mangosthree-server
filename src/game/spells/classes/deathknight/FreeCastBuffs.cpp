@@ -30,8 +30,8 @@
 
 namespace
 {
-    /// Freezing Fog, Crimson Scourge and Will of the Necropolis' free Rune Tap.
-    uint32 const FREE_CAST_BUFFS[] = { 59052, 81141, 96171 };
+    /// Freezing Fog, Sudden Doom, Crimson Scourge and Will of the Necropolis' free Rune Tap.
+    uint32 const FREE_CAST_BUFFS[] = { 59052, 81340, 81141, 96171 };
 
     /// A refused event spends nothing. Every other goes on to the engine's own tests, its class mask among them; an
     /// answer of true would skip them and lose the cast-end event.
@@ -47,7 +47,13 @@ namespace
 
 bool DeathKnight::FreeCastSpendsOn(SpellEntry const* procSpell)
 {
-    return !procSpell || procSpell->GetSpellClassOptions() != NULL;
+    if (!procSpell)
+    {
+        return true;
+    }
+    // A spell with no power and no rune cost was not the one the buff made free: Death Coil's own bolts 47632 and 47633
+    // have the Death Coil's class mask and would take a second charge.
+    return procSpell->GetSpellClassOptions() != NULL && (procSpell->PowerDisplayID != 0 || procSpell->RuneCostID != 0);
 }
 
 uint32 DeathKnight::RegisterFreeCastBuffs(SpellHandlerRegistry& registry)

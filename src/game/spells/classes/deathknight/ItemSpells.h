@@ -26,6 +26,7 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_ITEMSPELLS_H
 #define MANGOSSERVER_SPELLS_CLASSES_DEATHKNIGHT_ITEMSPELLS_H
 
+#include "entities/unit/UnitDefines.h"
 #include "spells/classes/deathknight/DeathKnight.h"
 
 struct AfterHitContext;
@@ -44,8 +45,8 @@ struct OnProcContext;
  * Tier 12, four pieces (98996): a share of each landed hand of Obliterate and of both parts of Scourge Strike (the
  * weapon hit and the Shadow hit) again as Fire (99000), which the target's magic debuffs and resilience do not raise or
  * cut again (resilience: assumed).
- * Tier 13, two pieces (105609): Rime may give two charges of Freezing Fog. Four pieces (105646): Runic Empowerment and
- * Runic Corruption may give Runic Mastery. Sudden Doom's half of both is not scripted.
+ * Tier 13, two pieces (105609): Rime may give two charges of Freezing Fog, and Sudden Doom two of its buff
+ * (unholy/SuddenDoom.cpp). Four pieces (105646): Runic Empowerment and Runic Corruption may give Runic Mastery.
  */
 
 namespace DeathKnight
@@ -60,8 +61,13 @@ namespace DeathKnight
     /// lives.
     void CastFlamingTorment(AfterHitContext& ctx);
 
-    /// The charges a new Freezing Fog holds with tier 13's two pieces: two when the roll `lands`, else one.
-    uint32 FreezingFogCharges(bool lands);
+    /// The charges a new Freezing Fog or Sudden Doom holds with tier 13's two pieces: two when the roll `lands`, else
+    /// one.
+    uint32 FreeCastCharges(bool lands);
+
+    /// Tier 13's two pieces: casts `buff` on the holder, then sets its charges by the roll of 105609's value at effect
+    /// `chance`, also over charges an earlier proc left (assumed). Answers SPELL_AURA_PROC_OK.
+    SpellAuraProcResult GiveFreeCast(OnProcContext& ctx, uint32 buff, SpellEffectIndex chance);
 
     /// The chance of Runic Mastery for one Runic Empowerment proc: `corruptionChance` when Runic Corruption answered it
     /// (`quickened`), `readyChance` when it `readied` a rune, else 0, and then nothing is rolled.

@@ -84,8 +84,8 @@ TEST(DeathKnightSetBonuses_FlamingTormentIsSixPercentOfTheHit)
 
 TEST(DeathKnightSetBonuses_FreezingFogHoldsTwoChargesWhenTheRollLands)
 {
-    CHECK_EQ(DeathKnight::FreezingFogCharges(true), uint32(2));
-    CHECK_EQ(DeathKnight::FreezingFogCharges(false), uint32(1));
+    CHECK_EQ(DeathKnight::FreeCastCharges(true), uint32(2));
+    CHECK_EQ(DeathKnight::FreeCastCharges(false), uint32(1));
 }
 
 TEST(DeathKnightSetBonuses_RunicMasteryTakesTheChanceOfWhatRunicEmpowermentDid)

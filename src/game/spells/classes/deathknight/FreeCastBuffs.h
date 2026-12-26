@@ -32,19 +32,21 @@
  * @file FreeCastBuffs.h
  * @brief The buffs of one charge that make a spell free: what FreeCastBuffs.cpp registers and its leaf.
  *
- * Freezing Fog (59052: Howling Blast), Crimson Scourge (81141: Blood Boil) and Will of the Necropolis (96171: Rune
- * Tap) each hold a cost modifier with one charge, which the end of a cast spends. Their class masks name the spell
- * they free, but the engine's mask test lets every spell with no class options through (a racial, an enchant's or an
- * item's buff), so such a cast's end would spend the charge. A check-proc row on each refuses those casts.
+ * Freezing Fog (59052: Howling Blast), Sudden Doom (81340: Death Coil), Crimson Scourge (81141: Blood Boil) and Will
+ * of the Necropolis (96171: Rune Tap) each hold a cost modifier with a charge, which the end of a cast spends. Their
+ * class masks name the spell they free, but the engine's mask test lets every spell with no class options through (a
+ * racial, an enchant's or an item's buff), and Death Coil's bolts 47632 and 47633 have the mask of Death Coil, so such
+ * a cast's end would spend a charge. A check-proc row on each refuses a spell with no class options and a spell with no
+ * cost.
  */
 
 namespace DeathKnight
 {
-    /// Registers the three buffs' check-proc rows on `registry`; answers 3, the rows registered.
+    /// Registers the four buffs' check-proc rows on `registry`; answers 4, the rows registered.
     uint32 RegisterFreeCastBuffs(SpellHandlerRegistry& registry);
 
     /// Whether an event of `procSpell` (NULL: a melee event) may spend a free cast's charge: false for a spell with no
-    /// class options.
+    /// class options and for one with neither a power row nor a rune cost.
     bool FreeCastSpendsOn(SpellEntry const* procSpell);
 }
 

@@ -105,8 +105,7 @@ namespace
         return SpellHandlerOutcome<void>::Return();
     }
 
-    /// Rime with 105609: Freezing Fog holds two charges when the set's roll lands, else one, also over charges an
-    /// earlier proc left (assumed). Without the set aura the engine casts it as it does.
+    /// Rime with 105609: Freezing Fog through GiveFreeCast. Without the set aura the engine casts it as it does.
     ProcOutcome RimeProc(OnProcContext& ctx)
     {
         if (!ctx.caster.Auras().HasAura(DeathKnight::TIER_13_DPS_2P))
@@ -114,14 +113,7 @@ namespace
             return ProcOutcome::Continue();
         }
 
-        ctx.CastTriggered(ctx.caster, FREEZING_FOG);
-        if (SpellAuraHolder* fog = ctx.caster.Auras().GetSpellAuraHolder(FREEZING_FOG))
-        {
-            bool const lands = Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), DeathKnight::TIER_13_DPS_2P,
-                                                       float(SetValue(DeathKnight::TIER_13_DPS_2P, EFFECT_INDEX_1)));
-            AuraHandle(*fog).SetCharges(DeathKnight::FreezingFogCharges(lands));
-        }
-        return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+        return ProcOutcome::Return(DeathKnight::GiveFreeCast(ctx, FREEZING_FOG, EFFECT_INDEX_1));
     }
 
     /// 70656 follows its text, "whenever all your runes are on cooldown": any ability the client's proc flags let
@@ -150,9 +142,21 @@ void DeathKnight::CastFlamingTorment(AfterHitContext& ctx)
     }
 }
 
-uint32 DeathKnight::FreezingFogCharges(bool lands)
+uint32 DeathKnight::FreeCastCharges(bool lands)
 {
     return lands ? 2 : 1;
+}
+
+SpellAuraProcResult DeathKnight::GiveFreeCast(OnProcContext& ctx, uint32 buff, SpellEffectIndex chance)
+{
+    ctx.CastTriggered(ctx.caster, buff);
+    if (SpellAuraHolder* held = ctx.caster.Auras().GetSpellAuraHolder(buff))
+    {
+        bool const lands = Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), TIER_13_DPS_2P,
+                                                   float(SetValue(TIER_13_DPS_2P, chance)));
+        AuraHandle(*held).SetCharges(FreeCastCharges(lands));
+    }
+    return SPELL_AURA_PROC_OK;
 }
 
 int32 DeathKnight::RunicMasteryChance(bool quickened, bool readied, int32 readyChance, int32 corruptionChance)

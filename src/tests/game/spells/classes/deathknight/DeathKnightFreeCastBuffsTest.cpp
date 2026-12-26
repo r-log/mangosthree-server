@@ -23,9 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of deathknight/FreeCastBuffs.cpp: the three check-proc rows it registers (in the game's table and the golden
-/// too), the leaf and the rows' answer: a spell with no class options is refused, a spell with them and a melee event
-/// go on to the engine.
+/// Tests of deathknight/FreeCastBuffs.cpp: the four check-proc rows it registers (in the game's table and the golden
+/// too), the leaf and the rows' answer: a spell with no class options and one with no cost are refused, a spell that
+/// has both and a melee event go on to the engine.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -43,8 +43,8 @@
 
 namespace
 {
-    // Freezing Fog, Crimson Scourge and Will of the Necropolis' free Rune Tap.
-    uint32 const kBuffs[3] = { 59052, 81141, 96171 };
+    // Freezing Fog, Sudden Doom, Crimson Scourge and Will of the Necropolis' free Rune Tap.
+    uint32 const kBuffs[4] = { 59052, 81340, 81141, 96171 };
 
     // Rune Tap, whose class options row the test gives it (the death knight family, mask word 0 0x08000000), and
     // Arcane Torrent, the death knight's blood elf racial, which has none.
@@ -79,8 +79,10 @@ namespace
         alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
     };
 
-    // A bare Spell.dbc row of `spellId` whose class options are the row `optionsId` (0: none); it is not in the store.
-    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId, uint32 optionsId = 0)
+    // A bare Spell.dbc row of `spellId` whose class options are the row `optionsId`, whose power row is `powerId` and
+    // whose rune cost row is `runeCostId` (0: none); it is not in the store.
+    SpellEntry const& SpellRow(SpellRowStorage& storage, uint32 spellId, uint32 optionsId = 0, uint32 powerId = 0,
+                               uint32 runeCostId = 0)
     {
         for (unsigned char& byte : storage.bytes)
         {
@@ -89,6 +91,8 @@ namespace
         SpellEntry* row = reinterpret_cast<SpellEntry*>(storage.bytes);
         row->ID = spellId;
         row->ClassOptionsID = optionsId;
+        row->PowerDisplayID = powerId;
+        row->RuneCostID = runeCostId;
         return *row;
     }
 
@@ -120,9 +124,9 @@ namespace
 TEST(DeathKnightFreeCastBuffs_TheFileHoldsOneCheckProcRowForEachBuffInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterFreeCastBuffs(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
-    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(3));
+    CHECK_EQ(DeathKnight::RegisterFreeCastBuffs(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(4));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 buff : kBuffs)
     {
@@ -142,7 +146,7 @@ TEST(DeathKnightFreeCastBuffs_ACastWithNoClassOptionsSpendsNoCharge)
     SpellRowStorage auraStorage;
     SpellRowStorage tapStorage;
     SpellRowStorage racialStorage;
-    SpellEntry const& tap = SpellRow(tapStorage, kRuneTap, kRuneTapOptions);
+    SpellEntry const& tap = SpellRow(tapStorage, kRuneTap, kRuneTapOptions, 0, 581);
     SpellEntry const& racial = SpellRow(racialStorage, kArcaneTorrent);
 
     CHECK(DeathKnight::FreeCastSpendsOn(&tap));
@@ -168,4 +172,21 @@ TEST(DeathKnightFreeCastBuffs_ACastWithNoClassOptionsSpendsNoCharge)
             }
         }
     }
+}
+
+TEST(DeathKnightFreeCastBuffs_ASpellWithNoCostSpendsNoCharge)
+{
+    StoreRuneTapOptions();
+    SpellRowStorage storage;
+    // Death Coil, which has a power row, and its bolts 47632 and 47633, which have Death Coil's class mask and no
+    // cost.
+    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 47541, kRuneTapOptions, 2194)));
+    CHECK(!DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 47632, kRuneTapOptions)));
+    CHECK(!DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 47633, kRuneTapOptions)));
+    CHECK(!DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 53365)));
+    // Howling Blast, Icy Touch, Blood Boil and Rune Tap, which the other buffs serve, each have a rune cost.
+    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 49184, kRuneTapOptions, 0, 647)));
+    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 45477, kRuneTapOptions, 0, 241)));
+    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 48721, kRuneTapOptions, 0, 523)));
+    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, kRuneTap, kRuneTapOptions, 0, 581)));
 }
