@@ -86,15 +86,6 @@ struct AuraTriggerSpellHunterSite
     typedef AuraTriggerSpellContext Context;
 };
 
-/// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_DRUID's `switch (auraId)`: each label
-/// returns from the member; the `default:` does nothing.
-struct AuraTriggerSpellDruidSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_DRUID;
-    typedef void Value;
-    typedef AuraTriggerSpellContext Context;
-};
-
 /// `Aura::TriggerSpell`, a trigger spell that needs custom code, its `switch (auraId)`: no `default:`; a label that
 /// breaks goes on to the default cast.
 struct AuraTriggerSpellCustomSite
@@ -167,15 +158,6 @@ struct AuraPeriodicDummyTickContext
 struct AuraPeriodicDummyTickGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_GENERIC;
-    typedef void Value;
-    typedef AuraPeriodicDummyTickContext Context;
-};
-
-/// `Aura::PeriodicDummyTick`, SPELLFAMILY_DRUID's `switch (spell->ID)`: each label returns from the member; the
-/// `default:` does nothing.
-struct AuraPeriodicDummyTickDruidSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_DRUID;
     typedef void Value;
     typedef AuraPeriodicDummyTickContext Context;
 };

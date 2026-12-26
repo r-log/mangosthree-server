@@ -1308,13 +1308,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
 // Druid - Savage Defense
 }
 
-/// 62606: Savage Defense: base points of the aura's percent of the unit's attack power
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered62606(ProcTriggerSpellAuraProcContext& ctx)
-{
-    ctx.basepoints[0] = int32(ctx.unit->GetTotalAttackPowerValue(BASE_ATTACK) * ctx.triggerAmount / 100);
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 /// One row of a site's table: a spell id and the handler registered for it.
 template <class Site>
 struct ProcRow
@@ -1439,7 +1432,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 52179, &ProcTriggerSpellAuraProcTriggered52179 },
         { 54748, &ProcTriggerSpellAuraProcTriggered54748 },
         { 56453, &ProcTriggerSpellAuraProcTriggered56453 },
-        { 62606, &ProcTriggerSpellAuraProcTriggered62606 },
     };
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);

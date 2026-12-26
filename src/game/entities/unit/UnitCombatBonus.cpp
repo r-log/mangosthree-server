@@ -34,6 +34,7 @@
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/ClassSpellTables.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/HealTables.h"
 #include "data/world/QuestDef.h"
@@ -1423,11 +1424,9 @@ uint32 UnitCombat::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAt
     uint32 schoolMask       = spellProto ? spellProto->SchoolMask : uint32(m_owner.GetMeleeDamageSchoolMask());
     uint32 mechanicMask     = spellProto ? GetAllSpellMechanicMask(spellProto) : 0;
 
-    // Shred also have bonus as MECHANIC_BLEED damages
-    SpellClassOptionsEntry const* classOptions = spellProto ? spellProto->GetSpellClassOptions() : NULL;
-    if (classOptions && classOptions->SpellClassSet==SPELLFAMILY_DRUID && classOptions->SpellClassMask & UI64LIT(0x00008000))
+    if (spellProto)
     {
-        mechanicMask |= (1 << (MECHANIC_BLEED - 1));
+        mechanicMask |= Spells::AddedMechanicMask(spellProto->ID);
     }
 
     // The melee/ranged aggregators, gathered under the original guard: the body reads

@@ -952,35 +952,6 @@ static SpellHandlerOutcome<void> AuraTriggerSpellHunterDefault(AuraTriggerSpellC
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 768: Cat Form
-static SpellHandlerOutcome<void> AuraTriggerSpellDruid768(AuraTriggerSpellContext& /*ctx*/)
-{
-    // trigger_spell_id not set and unknown effect triggered in this case, ignoring for while
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// one body for 4 labels: 22842: Frenzied Regeneration; 22895, 22896, 26999: absent from the client's spell data
-static SpellHandlerOutcome<void> AuraTriggerSpellDruidFrenziedRegeneration(AuraTriggerSpellContext& ctx)
-{
-    int32 LifePerRage = ctx.aura->GetModifier()->m_amount;
-
-    int32 lRage = ctx.target->GetPower(POWER_RAGE);
-    if (lRage > 100)                    // rage stored as rage*10
-    {
-        lRage = 100;
-    }
-    ctx.target->ModifyPower(POWER_RAGE, -lRage);
-    int32 FRTriggerBasePoints = int32(lRage * LifePerRage / 10);
-    ctx.target->CastCustomSpell(ctx.target, 22845, &FRTriggerBasePoints, NULL, NULL, true, NULL, ctx.aura);
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraTriggerSpellDruidDefault(AuraTriggerSpellContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 9347: Mortal Strike
 static SpellHandlerOutcome<void> AuraTriggerSpellCustom9347(AuraTriggerSpellContext& ctx)
 {
@@ -1745,43 +1716,6 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGenericDefault(AuraPeriodi
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 22842: Frenzied Regeneration
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickDruid22842(AuraPeriodicDummyTickContext& ctx)
-{
-    // Frenzied Regeneration
-    // Converts up to 10 rage per second into health for $d.  Each point of rage is converted into ${$m2/10}.1% of max health.
-    // Should be manauser
-    if (ctx.target->GetPowerType() != POWER_RAGE)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    uint32 rage = ctx.target->GetPower(POWER_RAGE);
-    // Nothing todo
-    if (rage == 0)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    int32 mod = (rage < 100) ? rage : 100;
-    int32 points = ctx.target->Combat().CalculateSpellDamage(ctx.target, ctx.spell, EFFECT_INDEX_1);
-    int32 regen = ctx.target->GetMaxHealth() * (mod * points / 10) / 1000;
-    ctx.target->CastCustomSpell(ctx.target, 22845, &regen, NULL, NULL, true, NULL, ctx.aura);
-    ctx.target->SetPower(POWER_RAGE, rage - mod);
-    return SpellHandlerOutcome<void>::Return();
-// Force of Nature
-}
-
-/// 33831: Force of Nature
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickDruid33831(AuraPeriodicDummyTickContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickDruidDefault(AuraPeriodicDummyTickContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 51690: Killing Spree
 static SpellHandlerOutcome<void> AuraPeriodicDummyTickRogue51690(AuraPeriodicDummyTickContext& ctx)
 {
@@ -2124,15 +2058,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 53304, &AuraTriggerSpellHunterSniperTraining },
     };
 
-    static AurasRow<AuraTriggerSpellDruidSite> const triggerSpellDruid[] =
-    {
-        { 768, &AuraTriggerSpellDruid768 },
-        { 22842, &AuraTriggerSpellDruidFrenziedRegeneration },
-        { 22895, &AuraTriggerSpellDruidFrenziedRegeneration },
-        { 22896, &AuraTriggerSpellDruidFrenziedRegeneration },
-        { 26999, &AuraTriggerSpellDruidFrenziedRegeneration },
-    };
-
     static AurasRow<AuraTriggerSpellCustomSite> const triggerSpellCustom[] =
     {
         { 9347, &AuraTriggerSpellCustom9347 },
@@ -2214,12 +2139,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 68876, &AuraPeriodicDummyTickGenericWailingSouls },
     };
 
-    static AurasRow<AuraPeriodicDummyTickDruidSite> const periodicDummyTickDruid[] =
-    {
-        { 22842, &AuraPeriodicDummyTickDruid22842 },
-        { 33831, &AuraPeriodicDummyTickDruid33831 },
-    };
-
     static AurasRow<AuraPeriodicDummyTickRogueSite> const periodicDummyTickRogue[] =
     {
         { 51690, &AuraPeriodicDummyTickRogue51690 },
@@ -2253,25 +2172,21 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
 
     uint32 rows = RegisterAurasRows(registry, triggerSpellGeneric);
     rows += RegisterAurasRows(registry, triggerSpellHunter);
-    rows += RegisterAurasRows(registry, triggerSpellDruid);
     rows += RegisterAurasRows(registry, triggerSpellCustom);
     rows += RegisterAurasRows(registry, periodicDamageTick);
     rows += RegisterAurasRows(registry, periodicManaLeechTick);
     rows += RegisterAurasRows(registry, periodicDummyTickGeneric);
-    rows += RegisterAurasRows(registry, periodicDummyTickDruid);
     rows += RegisterAurasRows(registry, periodicDummyTickRogue);
     rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
     rows += RegisterAurasRows(registry, boostHunter);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
     registry.RegisterDefault<AuraTriggerSpellHunterSite>(&AuraTriggerSpellHunterDefault);
-    registry.RegisterDefault<AuraTriggerSpellDruidSite>(&AuraTriggerSpellDruidDefault);
     registry.RegisterDefault<AuraPeriodicDamageTickSite>(&AuraPeriodicDamageTickDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickGenericSite>(&AuraPeriodicDummyTickGenericDefault);
-    registry.RegisterDefault<AuraPeriodicDummyTickDruidSite>(&AuraPeriodicDummyTickDruidDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickRogueSite>(&AuraPeriodicDummyTickRogueDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickHunterSite>(&AuraPeriodicDummyTickHunterDefault);
     registry.RegisterDefault<AuraBoostGenericSite>(&AuraBoostGenericDefault);
     registry.RegisterDefault<AuraBoostHunterSite>(&AuraBoostHunterDefault);
-    return rows + 10;
+    return rows + 8;
 }

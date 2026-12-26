@@ -105,8 +105,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_GENERIC = 37,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_HUNTER's `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_HUNTER = 39,
-    /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_DRUID's `switch (auraId)`.
-    SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_DRUID = 40,
     /// `Aura::TriggerSpell`, a trigger spell that needs custom code: its `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_CUSTOM = 42,
     /// `Aura::PeriodicTick`, a periodic damage tick, the health-level removals: its `switch (GetId())`.
@@ -115,8 +113,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_PERIODIC_MANA_LEECH_TICK = 44,
     /// `Aura::PeriodicDummyTick`, SPELLFAMILY_GENERIC's `switch (spell->ID)`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_GENERIC = 45,
-    /// `Aura::PeriodicDummyTick`, SPELLFAMILY_DRUID's `switch (spell->ID)`.
-    SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_DRUID = 47,
     /// `Aura::PeriodicDummyTick`, SPELLFAMILY_HUNTER's `switch (spell->ID)`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_HUNTER = 48,
     /// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_GENERIC's `switch (GetId())`.

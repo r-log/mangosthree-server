@@ -1595,16 +1595,6 @@ void Aura::TriggerSpell()
                 }
                 break;
             }
-            case SPELLFAMILY_DRUID:
-            {
-                AuraTriggerSpellContext ctx(this, casterGUID, triggerTarget, trigger_spell_id, triggeredSpellInfo,
-                                            auraSpellInfo, auraId, target, triggerCaster);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraTriggerSpellDruidSite>(auraId, ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
 
 //            case SPELLFAMILY_HUNTER:
 //            {
@@ -2592,15 +2582,6 @@ void Aura::PeriodicDummyTick()
                 {
                     target->Auras().RemoveAurasDueToSpell(58670);
                 }
-            }
-            break;
-        }
-        case SPELLFAMILY_DRUID:
-        {
-            AuraPeriodicDummyTickContext ctx(this, spell, target);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyTickDruidSite>(spell->ID, ctx).IsReturn())
-            {
-                return;
             }
             break;
         }

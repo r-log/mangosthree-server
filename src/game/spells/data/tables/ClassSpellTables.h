@@ -72,6 +72,11 @@ namespace Spells
     /// fist weapons and the daggers. A polearm and a staff are two-handed weapons it does not hold; they take both
     /// hands as without it (Player::CanEquipItem).
     bool TitanGripHolds(uint32 itemSubclass);
+
+    /// The mechanic mask `spellId` counts as beside its client data, for the bonuses its target's mechanic auras give:
+    /// Shred (5221) and Maul (6807) count as bleeds, as their texts say ("Effects which increase Bleed damage also
+    /// increase" them); 0 for any other spell.
+    uint32 AddedMechanicMask(uint32 spellId);
 }
 
 #endif

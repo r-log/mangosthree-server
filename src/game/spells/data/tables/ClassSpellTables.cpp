@@ -134,3 +134,8 @@ uint32 GetWyvernStingDotSpell(uint32 spellId)
 {
     return AnswerOf(WYVERN_STING_DOT, spellId);
 }
+
+uint32 Spells::AddedMechanicMask(uint32 spellId)
+{
+    return spellId == 5221 || spellId == 6807 ? 1u << (MECHANIC_BLEED - 1) : 0u;
+}

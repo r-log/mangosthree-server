@@ -134,3 +134,13 @@ TEST(SpellTables_ZeroDispelTakesNone_NamesCleanseSpiritShamanisticRageAndCleanse
         CHECK(!Spells::ZeroDispelTakesNone(spellId));
     }
 }
+
+TEST(SpellTables_ShredAndMaulCountAsBleedsAndNoOtherSpellDoes)
+{
+    CHECK_EQ(Spells::AddedMechanicMask(5221), uint32(1) << (MECHANIC_BLEED - 1));
+    CHECK_EQ(Spells::AddedMechanicMask(6807), uint32(1) << (MECHANIC_BLEED - 1));
+    for (uint32 spellId : { 0u, 116u, 33876u, 33878u, 54811u })
+    {
+        CHECK_EQ(Spells::AddedMechanicMask(spellId), uint32(0));
+    }
+}
