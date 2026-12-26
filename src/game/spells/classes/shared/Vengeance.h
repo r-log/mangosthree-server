@@ -30,6 +30,7 @@
 #include "data/dbc/DBCEnums.h"
 
 class Unit;
+struct AuraApplyContext;
 struct DamageTakenContext;
 
 /**
@@ -52,7 +53,8 @@ struct DamageTakenContext;
  * next 2 second tick, where the buff is set to at least 33% of the window, never above the cap (the tank's Stamina and
  * a tenth of his base health). A tick with an empty window takes the step off, and the buff ends at 0 or below, so one
  * hit's Vengeance is gone in about 18 seconds. A dispel of Enrage that takes the buff off casts Tranquilized (84958,
- * 20 seconds) at the tank, which gives no Vengeance while it stands. Entering Cat Form takes the druid's buff off.
+ * 20 seconds) at the tank, which gives no Vengeance while it stands. Entering Cat Form takes the druid's buff off
+ * (EndVengeance, which the druid's form rows call).
  *
  * Each rule of the ruling is one named leaf, so that a change of the ruling is a few lines: VengeanceFirst,
  * VengeanceLater, VengeanceStep, VengeanceCap and VengeanceShown, with VengeanceTicked for the update itself.
@@ -61,7 +63,7 @@ struct DamageTakenContext;
 namespace Shared
 {
     /// Registers the rows of Vengeance on `registry`: a DamageTaken row on each of the four passives, a PeriodicTick
-    /// row and an AuraRemove row on the buff and an AuraApply row on Cat Form; answers 7, the rows registered.
+    /// row and an AuraRemove row on the buff; answers 6, the rows registered.
     uint32 RegisterVengeance(SpellHandlerRegistry& registry);
 
     /// The four tanks' passives: the warrior's, the paladin's, the death knight's and the druid's.
@@ -75,9 +77,6 @@ namespace Shared
 
     /// What a dispel of the buff casts at the tank: it cannot be regained for 20 seconds.
     uint32 const TRANQUILIZED = 84958;
-
-    /// Cat Form, which takes the druid's buff off.
-    uint32 const CAT_FORM = 768;
 
     /// The effect of the buff that ticks (the periodic dummy); the other two are its attack power auras.
     SpellEffectIndex const VENGEANCE_TICK_EFFECT = EFFECT_INDEX_2;
@@ -132,6 +131,9 @@ namespace Shared
     /// step and an empty window; with the buff up, the value gains VengeanceLater of the hit and the window the hit,
     /// both shown at the next update.
     void VengeanceGain(DamageTakenContext& ctx, Unit& tank, uint32 hit);
+
+    /// Takes the buff off the target of `ctx` (the passive's text: "Entering Cat Form will cancel this effect").
+    void EndVengeance(AuraApplyContext& ctx);
 }
 
 #endif

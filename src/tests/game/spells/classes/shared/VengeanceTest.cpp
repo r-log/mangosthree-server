@@ -215,16 +215,16 @@ TEST(Vengeance_TheUpdateSetsTheValueFromTheWindowAndNeverAboveTheCap)
     CHECK_EQ(huge.value, int64(447800));
 }
 
-TEST(Vengeance_TheRowsAreTheFourPassivesTheBuffsTickAndRemovalAndCatForm)
+TEST(Vengeance_TheRowsAreTheFourPassivesAndTheBuffsTickAndRemoval)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shared::RegisterVengeance(registry), uint32(7));
-    CHECK_EQ(registry.Count(), std::size_t(7));
+    CHECK_EQ(Shared::RegisterVengeance(registry), uint32(6));
+    CHECK_EQ(registry.Count(), std::size_t(6));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(DamageTakenHook::Key), std::size_t(4));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(0));
 
     // the four passives, each by its own id (the death knight's carries the warrior's class set: no family is read)
     uint32 const passives[] = { 93098, 84839, 93099, 84840 };
@@ -238,13 +238,11 @@ TEST(Vengeance_TheRowsAreTheFourPassivesTheBuffsTickAndRemovalAndCatForm)
         CHECK(registry.Find<DamageTakenHook>(passive) == registry.Find<DamageTakenHook>(93098));
     }
 
-    // the buff's tick and removal, and Cat Form's apply
+    // the buff's tick and removal
     CHECK_EQ(Shared::VENGEANCE_BUFF, uint32(76691));
     CHECK_EQ(Shared::TRANQUILIZED, uint32(84958));
-    CHECK_EQ(Shared::CAT_FORM, uint32(768));
     CHECK(registry.Find<PeriodicTickHook>(76691) != NULL);
     CHECK(registry.Find<AuraRemoveHook>(76691) != NULL);
-    CHECK(registry.Find<AuraApplyHook>(768) != NULL);
 
     // every key is a script hook's (no legacy site's table has a row of Vengeance's), and the keys are exactly these
     std::set<std::pair<uint32, uint32> > keys;
@@ -257,7 +255,6 @@ TEST(Vengeance_TheRowsAreTheFourPassivesTheBuffsTickAndRemovalAndCatForm)
     {
         { DamageTakenHook::Key, 93098 }, { DamageTakenHook::Key, 84839 }, { DamageTakenHook::Key, 93099 },
         { DamageTakenHook::Key, 84840 }, { PeriodicTickHook::Key, 76691 }, { AuraRemoveHook::Key, 76691 },
-        { AuraApplyHook::Key, 768 },
     };
     CHECK(keys == want);
 
@@ -271,7 +268,7 @@ TEST(Vengeance_TheRowsAreTheFourPassivesTheBuffsTickAndRemovalAndCatForm)
 TEST(Vengeance_TheGamesTableHoldsEachRowOnce)
 {
     // each of the four passives holds a DamageTaken row in the game's table, the buff its tick and removal, Cat Form
-    // its apply; each is a line of the golden
+    // its apply (the druid's form rows take the buff off); each is a line of the golden
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 passive : { 93098u, 84839u, 93099u, 84840u })
     {
@@ -291,7 +288,7 @@ TEST(Vengeance_TheGamesTableHoldsEachRowOnce)
     CHECK(game.Find<DamageTakenHook>(84958) == NULL);
 
     // the folder's files register their rows once, each a key of the game's table, none two files' (the folder's rows:
-    // ResistanceBuffs 10, Vengeance 7, LustLockout 8)
+    // ResistanceBuffs 10, Vengeance 6, LustLockout 8)
     std::vector<std::pair<uint32, uint32> > const all = game.Keys();
     uint32 answered = 0;
     std::size_t keys = 0;
@@ -310,7 +307,7 @@ TEST(Vengeance_TheGamesTableHoldsEachRowOnce)
         answered += rows;
         keys += own.Count();
     }
-    CHECK_EQ(answered, uint32(25));
+    CHECK_EQ(answered, uint32(24));
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSharedScripts(registry), answered);
     CHECK_EQ(registry.Count(), keys);

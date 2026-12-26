@@ -169,17 +169,6 @@ namespace
         }
         return Outcome::Continue();
     }
-
-    /// 768: Cat Form, at the holder's real apply, takes the druid's buff off (the passive's text: "Entering Cat Form
-    /// will cancel this effect").
-    Outcome CatFormEntered(AuraApplyContext& ctx)
-    {
-        if (ctx.real)
-        {
-            ctx.RemoveAura(ctx.target, Shared::VENGEANCE_BUFF);
-        }
-        return Outcome::Continue();
-    }
 }
 
 uint32 Shared::RegisterVengeance(SpellHandlerRegistry& registry)
@@ -187,8 +176,12 @@ uint32 Shared::RegisterVengeance(SpellHandlerRegistry& registry)
     uint32 rows = RegisterRanks<DamageTakenHook>(registry, VENGEANCE_PASSIVES, &VengeanceTaken);
     rows += RegisterScript<PeriodicTickHook>(registry, VENGEANCE_BUFF, &VengeanceTick) ? 1 : 0;
     rows += RegisterScript<AuraRemoveHook>(registry, VENGEANCE_BUFF, &VengeanceRemoved) ? 1 : 0;
-    rows += RegisterScript<AuraApplyHook>(registry, CAT_FORM, &CatFormEntered) ? 1 : 0;
     return rows;
+}
+
+void Shared::EndVengeance(AuraApplyContext& ctx)
+{
+    ctx.RemoveAura(ctx.target, VENGEANCE_BUFF);
 }
 
 int64 Shared::VengeanceCap(uint32 stamina, uint32 baseHealth)
