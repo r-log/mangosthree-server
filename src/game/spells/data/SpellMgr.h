@@ -427,6 +427,10 @@ uint32 GetAllSpellMechanicMask(SpellEntry const* spellInfo);
 
 Mechanics GetEffectMechanic(SpellEntry const* spellInfo, SpellEffectIndex effect);
 
+/// Whether the spell's direct hit is a bleed: a school damage effect whose mechanic, or else the spell's, is bleed.
+/// Armor takes nothing off it, as it takes nothing off a bleed's ticks.
+bool IsBleedingHit(SpellEntry const* spellInfo);
+
 uint32 GetDispellMask(DispelType dispel);
 
 // Diminishing Returns interaction with spells

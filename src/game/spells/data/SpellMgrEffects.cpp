@@ -303,6 +303,20 @@ Mechanics GetEffectMechanic(SpellEntry const* spellInfo, SpellEffectIndex effect
     return MECHANIC_NONE;
 }
 
+bool IsBleedingHit(SpellEntry const* spellInfo)
+{
+    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effectEntry = spellInfo->GetSpellEffect(SpellEffectIndex(i));
+        if (effectEntry && effectEntry->Effect == SPELL_EFFECT_SCHOOL_DAMAGE &&
+            GetEffectMechanic(spellInfo, SpellEffectIndex(i)) == MECHANIC_BLEED)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 uint32 GetDispellMask(DispelType dispel)
 {
     // If dispell all

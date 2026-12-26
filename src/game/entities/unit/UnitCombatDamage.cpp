@@ -973,8 +973,8 @@ void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 dam
     // damage mitigation
     if (damage > 0)
     {
-        // physical damage => armor
-        if (damageSchoolMask & SPELL_SCHOOL_MASK_NORMAL)
+        // physical damage => armor, which takes nothing off a bleed's direct hit
+        if ((damageSchoolMask & SPELL_SCHOOL_MASK_NORMAL) && !IsBleedingHit(spellInfo))
         {
             uint32 armor_affected_damage = CalcNotIgnoreDamageReduction(damage, damageSchoolMask);
             damage = damage - armor_affected_damage + CalcArmorReducedDamage(pVictim, armor_affected_damage);
