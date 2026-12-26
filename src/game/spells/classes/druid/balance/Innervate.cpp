@@ -31,6 +31,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/Register.h"
 
 namespace
@@ -38,6 +39,19 @@ namespace
     uint32 const INNERVATE = 29166;
     uint32 const GLYPH_OF_INNERVATE = 54832;
     uint32 const GLYPH_MANA = 54833;                ///< what the glyph gives the druid
+    uint32 const DREAMSTATE_RANKS[] = { 33597, 33599 };     ///< effect 0: the percent more on himself
+
+    int32 DreamstatePercent(Unit const& druid)
+    {
+        for (uint32 rank : DREAMSTATE_RANKS)
+        {
+            if (SpellAuraHolder* held = druid.Auras().GetSpellAuraHolder(rank))
+            {
+                return AuraHandle(*held).Amount(EFFECT_INDEX_0);
+            }
+        }
+        return 0;
+    }
 
     /// The client's amount is the percent of the whole duration; the tick's amount is mana.
     SpellHandlerOutcome<void> InnervateAmount(AuraAmountContext& ctx)
@@ -46,9 +60,9 @@ namespace
         if (ctx.effIndex == EFFECT_INDEX_0 && effect && effect->EffectAuraPeriod)
         {
             uint32 const ticks = uint32(GetSpellDuration(&ctx.spell)) / effect->EffectAuraPeriod;
-            // Dreamstate (33597) adds its percent here when the druid is the target; not built yet.
-            ctx.amount = Druid::InnervateTick(ctx.target.GetMaxPower(POWER_MANA), ctx.amount,
-                                              ctx.caster == &ctx.target, ticks);
+            bool const onSelf = ctx.caster == &ctx.target;
+            int32 const percent = ctx.amount + (onSelf ? DreamstatePercent(ctx.target) : 0);
+            ctx.amount = Druid::InnervateTick(ctx.target.GetMaxPower(POWER_MANA), percent, onSelf, ticks);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

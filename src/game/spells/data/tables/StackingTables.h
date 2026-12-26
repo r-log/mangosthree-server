@@ -152,7 +152,8 @@ namespace Spells
     /// Whether `spellId` is an aura that stands beside every other aura of its icon
     /// (SpellMgr::IsNoStackSpellDueToSpell):
     /// Unholy Frenzy (49016), Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing
-    /// Rain (73920), Vengeance (76691), Burning Blood (98957) and Vampiric Brood (105588).
+    /// Rain (73920), Vengeance (76691), Solar Beam's silence (81261), Burning Blood (98957) and
+    /// Vampiric Brood (105588).
     bool StandsBesideIconMates(uint32 spellId);
 
     /// Whether each caster's auras of `spell` stand on a unit beside another caster's, whatever they do: the client's

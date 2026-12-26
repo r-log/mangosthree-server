@@ -1128,6 +1128,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to one of them, nor take one
         // off by getting it
         76691,
+        // Solar Beam's silence: a creature's Shockwave (75343) and Sonar Bomb share its icon (3769)
+        81261,
         // Burning Blood: an arms warrior's Trauma (46856, 46857) and creatures' Gushing Wounds share its icon
         98957,
         // Vampiric Brood: a raid member's own Health Funnel (755) and the other auras of its icon (153) must not take

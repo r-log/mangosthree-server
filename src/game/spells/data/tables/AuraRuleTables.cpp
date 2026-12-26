@@ -334,6 +334,11 @@ DiminishingGroup Spells::DiminishingGroupOf(uint32 spellId)
     return row != end && row->spellId == spellId ? row->group : DIMINISHING_NONE;
 }
 
+bool Spells::HasNoDiminishing(uint32 spellId)
+{
+    return spellId == 81261;
+}
+
 bool Spells::LastsPerHolyPower(uint32 spellId)
 {
     return Holds(LASTS_PER_HOLY_POWER, spellId);

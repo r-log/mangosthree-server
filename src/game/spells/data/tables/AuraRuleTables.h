@@ -91,6 +91,10 @@ namespace Spells
     /// (57986) are the disorient group.
     DiminishingGroup DiminishingGroupOf(uint32 spellId);
 
+    /// Whether a spell knows no diminishing returns although its mechanic has a group: Solar Beam's silence (81261),
+    /// which the beam renews each half second on whoever stands in it.
+    bool HasNoDiminishing(uint32 spellId);
+
     /// Whether the duration of `spellId` is a duration for each Holy Power the cast spent (UnitAuras::CalculateAuraDuration
     /// multiplies it by Spell::GetUsedHolyPower): Inquisition (84963), 4 s for each of the 1 to 3 Holy Power spent. The
     /// duration of every other spell is its own.

@@ -3138,6 +3138,11 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
     // Explicit Diminishing Groups
     SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
 
+    if (Spells::HasNoDiminishing(spellproto->ID))
+    {
+        return DIMINISHING_NONE;
+    }
+
     // the mage's, the priest's, the warrior's and the death knight's spells by id; every other spell reaches the
     // rules below
     if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))

@@ -34,6 +34,7 @@
  *
  * Innervate restores a percent of the target's maximum mana over its duration (patch 4.2.0): the whole percent on the
  * druid himself, a quarter of it on another. With the glyph, innervating another also gives the druid 54833.
+ * Dreamstate (33597, 33599) adds its percent to the druid's own.
  */
 
 namespace Druid
