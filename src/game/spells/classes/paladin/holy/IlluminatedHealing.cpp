@@ -47,7 +47,7 @@ namespace
     /// its second the dummy of the old percent (150).
     uint32 const ILLUMINATED_HEALING = 76669;
 
-    /// The absorb a heal leaves, which stands once for each paladin that healed the unit (StandsPerCaster).
+    /// The absorb a heal leaves, which stands once for each paladin that healed the unit (Spells::StandsPerCaster).
     uint32 const ILLUMINATED_SHIELD = 86273;
 
     /// Holy Radiance's pulse: the heal the aura of 82327 casts each second, which starts no proc of its own.

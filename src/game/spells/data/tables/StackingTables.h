@@ -155,6 +155,18 @@ namespace Spells
     /// Rain (73920), Vengeance (76691), Burning Blood (98957) and Vampiric Brood (105588).
     bool StandsBesideIconMates(uint32 spellId);
 
+    /// Whether each caster's auras of `spell` stand on a unit beside another caster's, whatever they do: the client's
+    /// data says so (SPELL_ATTR_EX3_STACK_PER_CASTER, on 136 spells: Renew, Rejuvenation, Serpent Sting, Haunt and
+    /// Colossus Smash among them), or the spell is one of three without that attribute: Divine Aegis (47753), Frost
+    /// Fever (55095), whose slow counts once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp), and Necrotic Strike
+    /// (73975).
+    bool StandsPerCaster(SpellEntry const& spell);
+
+    /// Whether an aura of `auraType` stands on a unit beside the same spell's aura from another caster: damage, healing
+    /// and drains over time, the auras that only mark a unit, vehicle control and linked auras. A spell all of whose
+    /// auras are of these types stands per caster without the attribute (Rend, Deep Wounds, Death and Decay).
+    bool AuraStandsPerCaster(uint32 auraType);
+
     /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells
     /// of one icon that the icon rule would take one off the other. Path of Frost (3714) and the safe fall its glyph
     /// adds (93061), Lichborne (49039) and 50397, Pillar of Frost (51271) and the glyph's 90259, Blood Presence

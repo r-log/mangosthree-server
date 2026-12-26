@@ -39,8 +39,8 @@
  * 12 percent at the 8 points the passive gives, 14.04 percent in the retail 4.3.4 sniff's packets 41460 and 98832).
  * A new heal adds to the shield the paladin's earlier heals left and starts its 15 seconds again, and the shield
  * never holds more than a third of the paladin's maximum health. Another paladin's shield on the same unit stands
- * beside his (StandsPerCaster). The pulses of Holy Radiance start no proc of their own, so the after-hit row stands in
- * for the proc on them.
+ * beside his (Spells::StandsPerCaster). The pulses of Holy Radiance start no proc of their own, so the after-hit row
+ * stands in for the proc on them.
  *
  * The mastery shields every direct heal of the paladin's, on himself too, except the five heals his talents cast on him
  * (Protector of the Innocent's 94286, 94288 and 94289, Enlightened Judgements' 87188 and 87189; retail 4.3.4 sniff: none

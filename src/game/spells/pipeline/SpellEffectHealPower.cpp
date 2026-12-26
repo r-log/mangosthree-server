@@ -354,10 +354,10 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
             int32 tickheal = targetAura->GetModifier()->m_amount;
             int32 tickcount = GetSpellDuration(targetAura->GetSpellProto()) / (targetSpellEffect ? targetSpellEffect->EffectAuraPeriod : 1) - 1;
 
-            // Glyph of Swiftmend
+            // Glyph of Swiftmend; without it the one aura it read goes, not another druid's of the same spell
             if (!caster->Auras().HasAura(54824))
             {
-                unitTarget->Auras().RemoveAurasDueToSpell(targetAura->GetId());
+                unitTarget->Auras().RemoveAurasByCasterSpell(targetAura->GetId(), targetAura->GetCasterGuid());
             }
 
             addhealth += tickheal * tickcount;

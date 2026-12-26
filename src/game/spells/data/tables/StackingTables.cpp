@@ -1181,6 +1181,40 @@ bool Spells::SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2)
     return source_1 && source_2 && source_1 != source_2;
 }
 
+bool Spells::StandsPerCaster(SpellEntry const& spell)
+{
+    static constexpr uint32 SPELLS[] =
+    {
+        47753,  // Divine Aegis
+        55095,  // Frost Fever
+        73975,  // Necrotic Strike
+    };
+    static_assert(SortedBySpellId(SPELLS), "per-caster spell ids are sorted, each once");
+    return spell.HasAttribute(SPELL_ATTR_EX3_STACK_PER_CASTER) || Holds(SPELLS, spell.ID);
+}
+
+bool Spells::AuraStandsPerCaster(uint32 auraType)
+{
+    switch (auraType)
+    {
+        case SPELL_AURA_DUMMY:
+        case SPELL_AURA_PERIODIC_DAMAGE:
+        case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
+        case SPELL_AURA_PERIODIC_LEECH:
+        case SPELL_AURA_PERIODIC_HEAL:
+        case SPELL_AURA_OBS_MOD_HEALTH:
+        case SPELL_AURA_PERIODIC_MANA_LEECH:
+        case SPELL_AURA_OBS_MOD_MANA:
+        case SPELL_AURA_POWER_BURN_MANA:
+        case SPELL_AURA_CONTROL_VEHICLE:
+        case SPELL_AURA_TRIGGER_LINKED_AURA:
+        case SPELL_AURA_PERIODIC_DUMMY:
+            return true;
+        default:
+            return false;
+    }
+}
+
 uint32 Spells::StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4])
 {
     uint32 count = 0;

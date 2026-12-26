@@ -263,7 +263,7 @@ namespace Harness
          *
          * `embers2`: `embers2=a=<amount before>/<amount after the curse>,b=<amount before>/<after>,curse=<1 when held>,
          * tick=<the first tick of A's ember in step 3's windows>`. OK when the Camel holds an ember of each warlock (a holder
-         * per caster: the ember stands per caster, `Burning Embers` in `StandsPerCaster`, W7 #942), each ember's amount is the same
+         * per caster, as damage over time does: Spells::AuraStandsPerCaster), each ember's amount is the same
          * before the curse and after it, the curse stands beside both, and A's tick under the curse is the ember's amount
          * raised by the curse's 8 percent of magic damage taken, within 1 (1490 effect 0, MOD_DAMAGE_PERCENT_TAKEN 8): the
          * ember skips its caster's done percent modifiers (85421's SPELL_ATTR_EX6 0x20000000), not the target's taken ones

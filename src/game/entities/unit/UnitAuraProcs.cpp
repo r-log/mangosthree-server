@@ -29,6 +29,7 @@
 #include <ctime>
 #include <list>
 #include <vector>
+#include <utility>
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Pet.h"
@@ -1665,7 +1666,8 @@ struct ProcTriggeredData
 };
 
 typedef std::list< ProcTriggeredData > ProcTriggeredList;
-typedef std::list< uint32> RemoveSpellList;
+/// The holders a proc event takes off the unit, each by its spell and its caster.
+typedef std::list<std::pair<uint32, ObjectGuid> > RemoveSpellList;
 
 /**
  * @brief Builds an extended proc result mask from spell damage or miss data.
@@ -1820,7 +1822,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                 (!procSpell || (procSpell->ID != se->ID && DamageBreaksAuras(procSpell->AttributesExD))))
             {
                 DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "ProcDamageAndSpell: Added Spell %u to 'remove aura due to spell' list! Reason: Damage received.", se->ID);
-                removedSpells.push_back(se->ID);
+                removedSpells.push_back(std::make_pair(se->ID, itr->second->GetCasterGuid()));
             }
             continue;
         }
@@ -2007,7 +2009,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                 // If last charge dropped add spell to remove list
                 if (triggeredByHolder->DropAuraCharge())
                 {
-                    removedSpells.push_back(triggeredByHolder->GetId());
+                    removedSpells.push_back(std::make_pair(triggeredByHolder->GetId(), triggeredByHolder->GetCasterGuid()));
                 }
             }
 
@@ -2023,7 +2025,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
         // Remove auras from removedAuras
         for (RemoveSpellList::const_iterator i = removedSpells.begin(); i != removedSpells.end(); ++i)
         {
-            RemoveAurasDueToSpell(*i);
+            RemoveAurasByCasterSpell(i->first, i->second);
         }
     }
 }

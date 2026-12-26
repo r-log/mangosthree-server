@@ -1528,6 +1528,48 @@ TEST(SpellTables_ThePaladinsAurasOfOneIconStandTogether)
     CHECK(sSpellStore.LookupEntry(465) == NULL);
 }
 
+TEST(SpellTables_ASpellStandsPerCasterByTheClientsAttributeOrAsOneOfThree)
+{
+    ServerSpell row;
+    SpellEntry& spell = row.Entry();
+
+    // Divine Aegis, Frost Fever and Necrotic Strike lack the attribute
+    for (uint32 id : { 47753u, 55095u, 73975u })
+    {
+        spell.ID = id;
+        CHECK(Spells::StandsPerCaster(spell));
+    }
+
+    // Any other spell stands per caster by the attribute alone: Serpent Sting, a Trauma
+    for (uint32 id : { 1978u, 46857u, 47752u, 55096u })
+    {
+        spell.ID = id;
+        spell.AttributesExC = 0xFFFFFFFF & ~uint32(SPELL_ATTR_EX3_STACK_PER_CASTER);
+        CHECK(!Spells::StandsPerCaster(spell));
+        spell.AttributesExC = SPELL_ATTR_EX3_STACK_PER_CASTER;
+        CHECK(Spells::StandsPerCaster(spell));
+    }
+}
+
+TEST(SpellTables_DamageAndHealingOverTimeStandPerCaster)
+{
+    for (uint32 aura : { SPELL_AURA_DUMMY, SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
+                         SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_PERIODIC_HEAL, SPELL_AURA_OBS_MOD_HEALTH,
+                         SPELL_AURA_PERIODIC_MANA_LEECH, SPELL_AURA_OBS_MOD_MANA, SPELL_AURA_POWER_BURN_MANA,
+                         SPELL_AURA_CONTROL_VEHICLE, SPELL_AURA_TRIGGER_LINKED_AURA, SPELL_AURA_PERIODIC_DUMMY })
+    {
+        CHECK(Spells::AuraStandsPerCaster(aura));
+    }
+
+    // Buffs, slows, stuns, absorbs and energy over time do not
+    for (uint32 aura : { SPELL_AURA_NONE, SPELL_AURA_PERIODIC_ENERGIZE, SPELL_AURA_MOD_STAT,
+                         SPELL_AURA_MOD_DECREASE_SPEED, SPELL_AURA_MOD_STUN, SPELL_AURA_SCHOOL_ABSORB,
+                         SPELL_AURA_MOD_DAMAGE_FROM_CASTER, SPELL_AURA_PERIODIC_TRIGGER_SPELL })
+    {
+        CHECK(!Spells::AuraStandsPerCaster(aura));
+    }
+}
+
 TEST(SpellTables_TheSevenMagicVulnerabilitiesAreTheDebuffsWhoseHighestCounts)
 {
     uint32 const ids[] = { 1490, 24844, 34889, 60433, 85547, 86105, 93068 };

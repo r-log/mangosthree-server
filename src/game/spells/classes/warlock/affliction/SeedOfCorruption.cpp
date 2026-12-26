@@ -116,9 +116,9 @@ namespace
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 
-    /// The creatures' Seeds: counted as the player's, with no death clause. At the threshold every holder of the spell
-    /// on the unit goes (the engine's removal, AURA_REMOVE_BY_DEFAULT, before the cast), as the old rule took them, and
-    /// the seeded unit casts the creatures' detonation (32865) for the Seed's caster.
+    /// The creatures' Seeds: counted as the player's, with no death clause. At the threshold the Seed goes (the engine's
+    /// removal, AURA_REMOVE_BY_DEFAULT, before the cast), another creature's staying with its own count, and the seeded
+    /// unit casts the creatures' detonation (32865) for the Seed's caster.
     ProcOutcome CreatureSeedProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_1)
@@ -134,7 +134,7 @@ namespace
 
         ObjectGuid const seedCaster = ctx.aura.CasterGuid();
         Item* const item = ctx.CastItem();
-        ctx.caster.Auras().RemoveAurasDueToSpell(ctx.spell.ID);
+        ctx.aura.Remove(AURA_REMOVE_BY_DEFAULT);
         ctx.caster.CastSpell(&ctx.caster, CREATURE_SEED_DETONATION, true, item, NULL, seedCaster);
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }

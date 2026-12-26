@@ -50,6 +50,7 @@
 #include <utility>
 #include <vector>
 #include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
@@ -480,34 +481,42 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
 }
 
 /**
- * @brief Whether the holders of a spell from different casters stand side by side on one unit, each its own.
+ * @brief Whether another caster's holder of the incoming holder's spell stays on the unit beside it.
  *
- * Divine Aegis (47753): each caster's shield on a unit is his own holder; another caster's shield neither replaces it
- * nor is replaced by it. Echo of Light's heal over time (77489) the same: each Holy priest's Echo on a unit is his own.
- * Burning Embers' ember (85421) the same: each warlock's ember on a unit is his own (one aura per warlock, its tick fed
- * by his own hits). Illuminated Healing's absorb (86273) the same: each Holy paladin's shield on a unit is his own (its
- * client data carries the attribute that stacks it for different casters). Frost Vulnerability (51714), Razorice's
- * debuff, the same: each death knight's stacks on a unit are his own (the same attribute). Ebon Plague (65142) the
- * same (the same attribute). Frost Fever (55095) the same: each death knight's disease on a unit is his own, and its
- * attack speed slow changes the unit's speed once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp). Its client data
- * lacks the attribute; without the line its slow effect would remove another knight's disease. Blood Plague (55078) and
- * Unholy Blight (50536) the same: without the line the icon rule of SpellMgr::IsNoStackSpellDueToSpell, asked for the
- * spell and itself, would remove another knight's. Necrotic Strike (73975) the same: each
- * death knight's absorb of the target's healing is his own. Burning Blood (98957) the same: each death knight's counts
- * for himself. Dancing Rune Weapon (49028) the same: its cast puts an aura of the same spell on the enemy, and
- * without the line one death knight's cast at another would take away the other's own. A caster's new holder still
- * takes the place of his own.
+ * It stays when the spell stands per caster (Spells::StandsPerCaster), or when every aura both holders have is of a
+ * kind that does (Spells::AuraStandsPerCaster), as damage and healing over time are. Any other aura makes the later
+ * caster's holder take the earlier one's place. A ground aura's holder gets its auras one by one, so every aura the
+ * other holder has counts for it. A caster's new holder still takes the place of his own.
  *
- * @param spellId The spell of the holders.
- * @return True for Divine Aegis, Echo of Light's heal over time, the Burning Ember, Illuminated Healing's absorb,
- *         Frost Vulnerability, Ebon Plague, Frost Fever, Blood Plague, Unholy Blight, Necrotic Strike, Burning
- *         Blood and Dancing Rune Weapon; otherwise, false.
+ * @param holder The incoming aura holder.
+ * @param other Another caster's holder of the same spell on the unit.
+ * @return True if both stand on the unit; false if the incoming one replaces the other.
  */
-static bool StandsPerCaster(uint32 spellId)
+static bool OtherCastersHolderStays(SpellAuraHolder const& holder, SpellAuraHolder const& other)
 {
-    return spellId == 47753 || spellId == 77489 || spellId == 85421 || spellId == 86273 || spellId == 51714 ||
-           spellId == 65142 || spellId == 55095 || spellId == 55078 || spellId == 50536 || spellId == 73975 ||
-           spellId == 98957 || spellId == 49028;
+    SpellEntry const* spellInfo = holder.GetSpellProto();
+    if (Spells::StandsPerCaster(*spellInfo))
+    {
+        return true;
+    }
+
+    bool const joinsOneByOne = holder.IsPersistent();
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        // an aura that was not or will not be applied on this unit decides nothing
+        if (!other.m_auras[i] || (!holder.m_auras[i] && !joinsOneByOne))
+        {
+            continue;
+        }
+
+        // the name an area aura holds can be SPELL_AURA_NONE: the spell's data names it
+        SpellEffectEntry const* spellEffect = spellInfo->GetSpellEffect(SpellEffectIndex(i));
+        if (!Spells::AuraStandsPerCaster(spellEffect ? spellEffect->EffectAura : uint32(SPELL_AURA_NONE)))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
@@ -590,8 +599,8 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
  * A periodic effect its caster applies again, of a spell that does not stack, keeps the time its old aura had to the
  * next tick and lasts its full duration after it (CarryPeriodicTimers); a damage-over-time effect that carries its
  * remaining damage spreads the old and the new totals over the new tick count. A holder whose script capped its stack
- * (SpellAuraHolder::SetStackCap) and that is at its cap is refreshed by its caster's re-application. A holder of a
- * spell whose casters' holders stand side by side (StandsPerCaster) leaves another caster's holder of it on the unit.
+ * (SpellAuraHolder::SetStackCap) and that is at its cap is refreshed by its caster's re-application. Another caster's
+ * holder of the same spell stays or goes as OtherCastersHolderStays says.
  *
  * @param holder The aura holder to add.
  * @return True if the holder remained applied; otherwise, false.
@@ -697,53 +706,10 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
                 break;
             }
 
-            // another caster's holder of a spell whose casters' holders stand side by side stays
-            if (StandsPerCaster(aurSpellInfo->ID))
+            if (!OtherCastersHolderStays(*holder, *foundHolder))
             {
-                continue;
-            }
-
-            bool stop = false;
-
-            for (int32 i = 0; i < MAX_EFFECT_INDEX && !stop; ++i)
-            {
-                // no need to check non stacking auras that weren't/won't be applied on this target
-                if (!foundHolder->m_auras[i] || !holder->m_auras[i])
-                {
-                    continue;
-                }
-
-                // m_auraname can be modified to SPELL_AURA_NONE for area auras, use original
-                SpellEffectEntry const* spellEffect = aurSpellInfo->GetSpellEffect(SpellEffectIndex(i));
-                AuraType aurNameReal = AuraType(spellEffect ? spellEffect->EffectAura : uint32(SPELL_AURA_NONE));
-
-                switch (aurNameReal)
-                {
-                    // DoT/HoT/etc
-                    case SPELL_AURA_DUMMY:                  // allow stack (HoTs checked later)
-                    case SPELL_AURA_PERIODIC_DAMAGE:
-                    case SPELL_AURA_PERIODIC_DAMAGE_PERCENT:
-                    case SPELL_AURA_PERIODIC_LEECH:
-                    case SPELL_AURA_PERIODIC_HEAL:
-                    case SPELL_AURA_OBS_MOD_HEALTH:
-                    case SPELL_AURA_PERIODIC_MANA_LEECH:
-                    case SPELL_AURA_OBS_MOD_MANA:
-                    case SPELL_AURA_POWER_BURN_MANA:
-                    case SPELL_AURA_CONTROL_VEHICLE:
-                    case SPELL_AURA_TRIGGER_LINKED_AURA:
-                    case SPELL_AURA_PERIODIC_DUMMY:
-                        break;
-                    case SPELL_AURA_PERIODIC_ENERGIZE:      // all or self or clear non-stackable
-                    default:                                // not allow
-                        // can be only single (this check done at _each_ aura add
-                        RemoveSpellAuraHolder(foundHolder, AURA_REMOVE_BY_STACK);
-                        stop = true;
-                        break;
-                }
-            }
-
-            if (stop)
-            {
+                // can be only single (this check done at _each_ aura add)
+                RemoveSpellAuraHolder(foundHolder, AURA_REMOVE_BY_STACK);
                 break;
             }
         }
@@ -796,7 +762,9 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
                             // remove from target if target found
                             if (Unit* itr_target = m_owner.GetMap()->GetUnit(itr_targetGuid))
                             {
-                                itr_target->Auras().RemoveAurasDueToSpell(itr_spellEntry->ID);  // TODO AURA_REMOVE_BY_TRACKING (might require additional work elsewhere)
+                                // his own: another caster's holder of the spell stays on the unit
+                                // TODO AURA_REMOVE_BY_TRACKING (might require additional work elsewhere)
+                                itr_target->Auras().RemoveAurasByCasterSpell(itr_spellEntry->ID, caster->GetObjectGuid());
                             }
                             else                            // Normally the tracking will be removed by the AuraRemoval
                             {
@@ -953,8 +921,8 @@ void UnitAuras::RemoveRankAurasDueToSpell(uint32 spellId)
 /**
  * @brief Removes non-stacking auras that conflict with an incoming aura holder.
  *
- * Another caster's holder of the incoming holder's own spell stays when that spell's casters' holders stand side by
- * side (StandsPerCaster).
+ * Another caster's holder of the incoming holder's own spell stays when OtherCastersHolderStays says so, unless the
+ * spell is of a kind a unit holds once from any caster (IsSingleFromSpellSpecificPerTarget).
  *
  * @param holder The incoming aura holder.
  * @return True if conflicts were resolved and the holder may proceed; otherwise, false.
@@ -1004,12 +972,6 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
 
         uint32 i_spellId = i_spellProto->ID;
 
-        // another caster's holder of a spell whose casters' holders stand side by side stays
-        if (i_spellId == spellId && StandsPerCaster(spellId) && holder->GetCasterGuid() != i->second->GetCasterGuid())
-        {
-            continue;
-        }
-
         // early checks that spellId is passive non stackable spell
         if (IsPassiveSpell(i_spellProto))
         {
@@ -1054,7 +1016,15 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                 continue;
             }
-            RemoveAurasDueToSpell(i_spellId);
+
+            if (is_spellSpecPerTarget)
+            {
+                RemoveAurasDueToSpell(i_spellId);
+            }
+            else                                            // one for each caster: another caster's stays
+            {
+                RemoveAurasByCasterSpell(i_spellId, holder->GetCasterGuid());
+            }
 
             if (GetSpellAuraHolderMap().empty())
             {
@@ -1065,6 +1035,13 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 next =  GetSpellAuraHolderMap().begin();
             }
 
+            continue;
+        }
+
+        // the rules below compare two spells: another caster's holder of the same spell is not theirs to remove
+        if (i_spellId == spellId && holder->GetCasterGuid() != i->second->GetCasterGuid() &&
+            OtherCastersHolderStays(*holder, *i->second))
+        {
             continue;
         }
 
