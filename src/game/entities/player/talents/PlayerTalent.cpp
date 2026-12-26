@@ -571,6 +571,7 @@ void Player::ActivateSpec(uint8 specNum)
     }
 
     SetPower(powerType, 0);
+    SetPower(POWER_ECLIPSE, 0);                             // a change of specialization empties the bar (4.3.0)
 
     if (m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()) && !sTalentTabStore.LookupEntry(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec())))
     {

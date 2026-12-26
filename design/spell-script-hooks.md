@@ -141,6 +141,11 @@ Header: `spells/hooks/DamageTakenHook.h`.
 Header: `spells/hooks/AttackPowerHook.h`.
 
 `Player::UpdateAttackPowerAndDamage`, for the melee attack power, keyed by the spell of the shapeshift aura the player wears (a form or a stance); a player in no shapeshift aura runs no row, and the ranged attack power runs none. A body multiplies AttackPowerContext::factor, by which the whole melee attack power is multiplied beside the percent auras: the client is told the product in the multiplier field. It is asked at every reckoning, so nothing has to be taken back at a level-up, a stat reset or a shift. A body changes no unit: what makes its number change (a talent learned or lost) calls Unit::UpdateAttackPowerAndDamage itself.
+### PowerAmount
+
+Header: `spells/hooks/PowerAmountHook.h`.
+
+`PowerAmountReached` (`spells/auras/PowerAmountReached.cpp`), for each aura 328 (SPELL_AURA_PROC_ON_POWER_AMOUNT) of a unit that names the power in its misc value, keyed by the aura's spell, after `Unit::SetPowerByIndex` wrote a new value and sent its packet, for a unit in the world. `EmptyPower` asks it too for a bar that stood at 0 already (a login restores the saved auras over an empty bar), with `before` and `now` both 0. After the row the engine casts the aura's trigger spell at the unit when the power has reached the aura's amount: from below for an amount above 0, from above for one below 0. Return() skips that cast. The auras are listed before the first row and cast, so a body may change the unit's auras.
 
 ## What the hooks share
 
@@ -594,6 +599,18 @@ AttackPower's context: the reckoning of a unit's melee attack power. Value: void
 - `float& factor;`: what its whole attack power is multiplied by beside the percent auras; 1 at the call
 
 `AttackPowerHook`: `Player::UpdateAttackPowerAndDamage`, melee, for the spell of the shapeshift aura he wears. The outcome is not read.
+### PowerAmountContext
+
+Header: `spells/hooks/PowerAmountHook.h`.
+
+PowerAmount's context: a change of a power of a unit that holds an aura 328 naming that power. Value: void.
+
+- `Unit& unit;`: the unit whose power changed, which holds the aura
+- `Powers power;`: the power
+- `int32 before;`: its signed value before the change
+- `int32 now;`: its signed value now
+
+`PowerAmountHook`: `PowerAmountReached`, once for each aura 328 naming the power, before the aura's trigger spell. Return() skips that cast.
 
 ## AuraHandle
 

@@ -756,7 +756,8 @@ void Spell::EffectEnergize(SpellEffectEntry const* effect)
         damage -= level_multiplier * level_diff;
     }
 
-    if (damage < 0)
+    // an amount below 0 moves the signed Eclipse bar towards lunar
+    if (damage < 0 && power != POWER_ECLIPSE)
     {
         return;
     }

@@ -662,6 +662,11 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     SetHealth(savedhealth > GetMaxHealth() ? GetMaxHealth() : savedhealth);
     for (uint32 i = 0; i < MAX_STORED_POWERS; ++i)
     {
+        // the Eclipse bar is empty at login, and its saved field is signed
+        if (getPowerType(i) == POWER_ECLIPSE)
+        {
+            continue;
+        }
         uint32 savedpower = character->power[i];
         SetPowerByIndex(i, std::min(savedpower, GetMaxPowerByIndex(i)));
     }

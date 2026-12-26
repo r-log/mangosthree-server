@@ -29,6 +29,7 @@
 #include <string>
 #include <list>
 #include "Player.h"
+#include "entities/unit/PowerAmount.h"
 #include "entities/object/WorldObjectNotices.h"
 #include "entities/player/spells/PlayerSpellNotices.h"
 #include "entities/player/spells/SkillLevelSpells.h"
@@ -1224,6 +1225,7 @@ void Player::SetDeathState(DeathState s)
         // Holy Power empties at death (the retail 4.3.4 sniff, build 15595: the bar drops to 0 in the update that ends
         // the paladin's combat); a unit without the power is left alone by SetPower
         SetPower(POWER_HOLY_POWER, 0);
+        SetPower(POWER_ECLIPSE, 0);                         // the Eclipse bar empties too (4.1.0)
 
         clearResurrectRequestData();
 
@@ -4282,6 +4284,8 @@ void Player::SendInitialPacketsAfterAddToMap()
     GetSession()->SendLoadCUFProfiles();
 
     CastSpell(this, 836, true);                             // LOGINEFFECT
+
+    EmptyPower(*this, POWER_ECLIPSE);                       // empty at login and after a change of map (4.3.0)
 
     // set some aura effects that send packet to player client after add player to map
     // SendMessageToSet not send it to player not it map, only for aura that not changed anything at re-apply

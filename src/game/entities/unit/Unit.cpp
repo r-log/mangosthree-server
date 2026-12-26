@@ -29,6 +29,7 @@
 #include <list>
 #include "Utilities/MathDefines.h"
 #include "Unit.h"
+#include "PowerAmount.h"
 #include "combat/MeleeChances.h"
 #include "combat/SpellBonus.h"
 #include "entities/motion/MotionMaster.h"
@@ -1798,10 +1799,11 @@ int32 Unit::ModifyPower(Powers power, int32 dVal)
     int32 curPower = (int32)GetPower(power);
 
     int32 val = dVal + curPower;
-    if (val <= 0)
+    int32 const least = LeastPower(*this, power);
+    if (val <= least)
     {
-        SetPower(power, 0);
-        return -curPower;
+        SetPower(power, least);
+        return least - curPower;
     }
 
     int32 maxPower = (int32)GetMaxPower(power);

@@ -891,6 +891,8 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
         iter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).begin();
     }
 
+    SetPower(POWER_ECLIPSE, 0);                             // as ActivateSpec: a new specialization starts at 0
+
     // Remove spec specific spells
     for (uint32 i = 0; i < MAX_TALENT_TABS; ++i)
     {

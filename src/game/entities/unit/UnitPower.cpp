@@ -30,12 +30,15 @@
 
 #include "Utilities/Errors.h"
 #include "Unit.h"
+#include "PowerAmount.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
 #include "social/groups/Group.h"
 #include "entities/unit/GroupUpdateFacts.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/object/WorldObjectNotices.h"
+
+#include <algorithm>
 
 /**
  * @brief Looks up the power-array index used by a given class for a power type.
@@ -130,12 +133,14 @@ void Unit::SetPowerByIndex(uint32 powerIndex, int32 val)
         val = maxPower;
     }
 
+    // only the Eclipse bar goes below 0
     if (val < 0)
     {
-        val = 0;
+        val = std::max(val, LeastPower(*this, getPowerType(powerIndex)));
     }
 
-    if (GetPowerByIndex(powerIndex) == uint32(val))
+    int32 const before = int32(GetPowerByIndex(powerIndex));
+    if (before == val)
     {
         return;
     }
@@ -172,6 +177,11 @@ void Unit::SetPowerByIndex(uint32 powerIndex, int32 val)
     if (power == POWER_HOLY_POWER)
     {
         ResetHolyPowerRegenTimer();
+    }
+
+    if (IsInWorld())
+    {
+        PowerAmountReached(*this, power, before, val);
     }
 }
 
@@ -280,7 +290,7 @@ uint32 Unit::GetCreatePowers(Powers power) const
         case POWER_RUNE:        return (GetTypeId() == TYPEID_PLAYER && getClass() == CLASS_DEATH_KNIGHT ? POWER_RUNE_DEFAULT : 0);
         case POWER_RUNIC_POWER: return (GetTypeId() == TYPEID_PLAYER && getClass() == CLASS_DEATH_KNIGHT ? POWER_RUNIC_POWER_DEFAULT : 0);
         case POWER_SOUL_SHARDS: return 0;
-        case POWER_ECLIPSE:     return 0;                   // TODO: fix me
+        case POWER_ECLIPSE:     return 0;                   // the bar starts empty
         case POWER_HOLY_POWER:  return 0;
         default:                break;
     }
@@ -294,6 +304,8 @@ uint32 Unit::GetCreateMaxPowers(Powers power) const
     {
         case POWER_HOLY_POWER:
             return GetTypeId() == TYPEID_PLAYER && getClass() == CLASS_PALADIN ? POWER_HOLY_POWER_DEFAULT : 0;
+        case POWER_ECLIPSE:
+            return GetTypeId() == TYPEID_PLAYER && getClass() == CLASS_DRUID ? POWER_ECLIPSE_DEFAULT : 0;
         case POWER_SOUL_SHARDS:
             return GetTypeId() == TYPEID_PLAYER && getClass() == CLASS_WARLOCK ? POWER_SOUL_SHARDS_DEFAULT : 0;
         default:

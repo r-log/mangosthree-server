@@ -545,6 +545,7 @@ enum PowerDefaults
     POWER_RUNIC_POWER_DEFAULT       = 1000,
     POWER_HOLY_POWER_DEFAULT        = 3,
     POWER_SOUL_SHARDS_DEFAULT       = 3,
+    POWER_ECLIPSE_DEFAULT           = 100,                  // each way from 0
 };
 
 #define MAX_OBJECT_SLOT 5

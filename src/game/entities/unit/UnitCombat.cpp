@@ -2344,9 +2344,10 @@ void UnitCombat::SendEnergizeSpellLog(Unit* pVictim, uint32 SpellID, uint32 Dama
  * @param Damage The gained power amount.
  * @param powertype The power type being restored.
  */
-void UnitCombat::EnergizeBySpell(Unit* pVictim, uint32 SpellID, uint32 Damage, Powers powertype)
+void UnitCombat::EnergizeBySpell(Unit* pVictim, uint32 SpellID, int32 Damage, Powers powertype)
 {
-    SendEnergizeSpellLog(pVictim, SpellID, Damage, powertype);
+    // the packet carries the same 32 bits, so an amount below 0 (Eclipse, lunar) reaches the client signed
+    SendEnergizeSpellLog(pVictim, SpellID, uint32(Damage), powertype);
     // needs to be called after sending spell log
     pVictim->ModifyPower(powertype, Damage);
 }

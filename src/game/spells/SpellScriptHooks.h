@@ -53,6 +53,7 @@
 #include "spells/hooks/AbsorbHook.h"
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/AttackPowerHook.h"
+#include "spells/hooks/PowerAmountHook.h"
 
 /**
  * @file SpellScriptHooks.h

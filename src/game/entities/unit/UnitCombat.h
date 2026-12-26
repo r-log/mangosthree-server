@@ -526,7 +526,7 @@ class UnitCombat
          * @param powertype the power that was increased/decreased
          * \see Unit::ModifyPower
          */
-        void EnergizeBySpell(Unit* pVictim, uint32 SpellID, uint32 Damage, Powers powertype);
+        void EnergizeBySpell(Unit* pVictim, uint32 SpellID, int32 Damage, Powers powertype);
         /**
          * Will do damage to the victim calculating how much should be done with the help of
          * \ref SpellNonMeleeDamage, \ref UnitCombat::CalculateSpellDamage, \ref UnitCombat::DealDamageMods and

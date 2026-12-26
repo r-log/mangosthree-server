@@ -50,6 +50,7 @@ comment src/game/spells/hooks/LaunchHook.h 39
 comment src/game/spells/hooks/OnProcHook.h 51
 comment src/game/spells/hooks/PeriodicTickHook.h 39
 comment src/game/spells/hooks/PetDeathHook.h 36
+comment src/game/spells/hooks/PowerAmountHook.h 33
 comment src/game/spells/hooks/PreHitHook.h 41
 comment src/game/spells/hooks/Register.h 34
 comment src/game/spells/hooks/SeamOwner.h 29
