@@ -2166,6 +2166,10 @@ float UnitCombat::GetAPMultiplier(WeaponAttackType attType, bool normalized)
     uint32 const attackTime = m_owner.GetAttackTime(attType);
     bool const isPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
 
+    // in Cat and Bear Form a blow is struck with the form, so a normalized one takes the form's speed, not the
+    // weapon's kind
+    normalized = normalized && !m_owner.IsInFeralForm();
+
     bool hasWeapon = false;
     uint32 weaponInventoryType = 0;
     uint32 weaponSubClass = 0;

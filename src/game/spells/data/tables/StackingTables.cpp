@@ -1133,6 +1133,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Primal Madness' energy buffs share their icon with Tiger's Fury, which they stand under
         80879,
         80886,
+        // Pulverize's critical strike buff shares its icon (102) with creature auras such as Stomp, Crush and
+        // Shockwave, and a bear keeps it under them
+        80951,
         // Stampede's two haste and two Ravage buffs share their icon (3930) with the old relics' agility (67355,
         // 71175)
         81016,
