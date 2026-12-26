@@ -952,6 +952,33 @@ namespace
 
     static_assert(SortedBySpellId(RAID_STAT_BUFF_AURAS), "raid stat buff aura ids are sorted, each once");
 
+    /// The debuffs whose aura 87 raises magic damage taken (mask 126) by 8%; of all on one target only the highest
+    /// counts.
+    constexpr uint32 MAGIC_VULNERABILITIES[] =
+    {
+        1490,   // Curse of the Elements
+        24844,  // Lightning Breath (hunter pet)
+        34889,  // Fire Breath (hunter pet)
+        60433,  // Earth and Moon
+        85547,  // Jinx: Curse of the Elements
+        86105,  // Jinx: Curse of the Elements
+        93068,  // Master Poisoner
+    };
+
+    static_assert(SortedBySpellId(MAGIC_VULNERABILITIES), "magic vulnerability ids are sorted, each once");
+
+    /// A debuff of that group that has no aura for its percent, and the effect whose value holds it.
+    struct ValueWithoutAuraRow
+    {
+        uint32 spellId;
+        SpellEffectIndex effect;
+    };
+
+    constexpr ValueWithoutAuraRow VULNERABILITIES_WITHOUT_AURA[] =
+    {
+        { 65142, EFFECT_INDEX_1 },   // Ebon Plague: the second effect triggers 40515, which the client's data lacks
+    };
+
     /// Which of the one stat buff's three sources an aura is: 1 Kings, 2 Mark of the Wild, 3 Embrace of the Shale
     /// Spider; 0 for any other spell.
     uint32 StatRaidBuffSource(uint32 spellId)
@@ -1173,4 +1200,21 @@ uint32 Spells::StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4])
 bool Spells::IsRaidStatBuffAura(uint32 spellId)
 {
     return Holds(RAID_STAT_BUFF_AURAS, spellId);
+}
+
+bool Spells::IsMagicVulnerability(uint32 spellId)
+{
+    return Holds(MAGIC_VULNERABILITIES, spellId);
+}
+
+int32 Spells::MagicVulnerabilityWithoutAura(SpellEntry const& spell)
+{
+    for (ValueWithoutAuraRow const& row : VULNERABILITIES_WITHOUT_AURA)
+    {
+        if (row.spellId == spell.ID)
+        {
+            return spell.CalculateSimpleValue(row.effect);
+        }
+    }
+    return 0;
 }

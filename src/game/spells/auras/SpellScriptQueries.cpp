@@ -28,10 +28,13 @@
 #include "combat/SpellBonus.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/DamageTables.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/SummonPetTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/handlers/UnitSpellBonusHandlers.h"
 #include "entities/unit/UnitAuras.h"
+
+#include <algorithm>
 
 size_t FindPeriodicDamage(Unit const& target, ObjectGuid const& caster, uint32 const* spellIds, size_t count,
                           std::vector<PeriodicDamageView>& out)
@@ -209,12 +212,45 @@ bool Spells::ClassScriptTakesSpell(Unit const& unit, int32 scriptId, SpellEntry 
     return false;
 }
 
+float Spells::DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool magicOnly)
+{
+    float multiplier = 1.0f;
+    float highest = 0.0f;                           // of the magic vulnerabilities, which do not add up
+    UnitAuras::AuraList const& takenAuras = victim.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
+    for (UnitAuras::AuraList::const_iterator i = takenAuras.begin(); i != takenAuras.end(); ++i)
+    {
+        uint32 const misc = uint32((*i)->GetModifier()->m_miscvalue);
+        if (!(misc & schoolMask) || (magicOnly && (misc & SPELL_SCHOOL_MASK_NORMAL)))
+        {
+            continue;
+        }
+        if (IsMagicVulnerability((*i)->GetId()))
+        {
+            highest = std::max(highest, (*i)->ExactAmount());
+        }
+        else
+        {
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
+        }
+    }
+
+    if (schoolMask & SPELL_SCHOOL_MASK_MAGIC)
+    {
+        UnitAuras::AuraList const& fromCaster = victim.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_FROM_CASTER);
+        for (UnitAuras::AuraList::const_iterator i = fromCaster.begin(); i != fromCaster.end(); ++i)
+        {
+            highest = std::max(highest, float(MagicVulnerabilityWithoutAura(*(*i)->GetSpellProto())));
+        }
+    }
+    return multiplier * ((100.0f + highest) / 100.0f);
+}
+
 float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell)
 {
     SpellEntry const* spellProto = &spell;
     uint32 const schoolMask = spell.SchoolMask;
 
-    float takenTotalMod = victim.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask);
+    float takenTotalMod = DamagePercentTaken(victim, schoolMask);
 
     UnitAuras::AuraList const& dummyAuras = victim.Auras().GetAurasByType(SPELL_AURA_DUMMY);
     for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)

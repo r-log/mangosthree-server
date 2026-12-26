@@ -1527,3 +1527,43 @@ TEST(SpellTables_ThePaladinsAurasOfOneIconStandTogether)
     ForgetPaladinPairSpells();
     CHECK(sSpellStore.LookupEntry(465) == NULL);
 }
+
+TEST(SpellTables_TheSevenMagicVulnerabilitiesAreTheDebuffsWhoseHighestCounts)
+{
+    uint32 const ids[] = { 1490, 24844, 34889, 60433, 85547, 86105, 93068 };
+    for (uint32 id : ids)
+    {
+        CHECK(Spells::IsMagicVulnerability(id));
+        CHECK(!Spells::IsMagicVulnerability(id - 1));
+        CHECK(!Spells::IsMagicVulnerability(id + 1));
+    }
+    // Ebon Plague has no aura for its percent, and the three other auras of the same number are not of the group
+    CHECK(!Spells::IsMagicVulnerability(65142));
+    CHECK(!Spells::IsMagicVulnerability(30423));
+    CHECK(!Spells::IsMagicVulnerability(61729));
+    CHECK(!Spells::IsMagicVulnerability(79956));
+}
+
+TEST(SpellTables_OnlyEbonPlagueGivesAVulnerabilityWithoutAnAura)
+{
+    // Ebon Plague's second effect (index 1) holds 8; the effect stays in the store for the rest of the run
+    static SpellEffectEntry effect = {};
+    effect.SpellID = 65142;
+    effect.EffectIndex = EFFECT_INDEX_1;
+    effect.Effect = SPELL_EFFECT_TRIGGER_SPELL;
+    effect.EffectBasePoints = 8;
+    AddSpellEffectEntry(&effect);
+
+    ServerSpell row;
+    SpellEntry& spell = row.Entry();
+    spell.ID = 65142;
+    CHECK_EQ(Spells::MagicVulnerabilityWithoutAura(spell), int32(8));
+
+    // another spell gives nothing
+    uint32 const others[] = { 1490, 65141, 65143 };
+    for (uint32 id : others)
+    {
+        spell.ID = id;
+        CHECK_EQ(Spells::MagicVulnerabilityWithoutAura(spell), int32(0));
+    }
+}

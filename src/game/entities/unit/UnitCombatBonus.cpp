@@ -1446,7 +1446,7 @@ uint32 UnitCombat::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAt
     }
 
     int32 const damageTakenSchoolMod = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_TAKEN, schoolMask);
-    float const damagePercentTakenMultiplier = m_owner.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask);
+    float const damagePercentTakenMultiplier = Spells::DamagePercentTaken(m_owner, schoolMask);
     float const mechanicDamageTakenMultiplier = m_owner.Auras().GetTotalAuraMultiplierByMiscValueForMask(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, mechanicMask);
 
     // ..taken pct (aoe avoidance)

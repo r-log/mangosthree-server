@@ -125,6 +125,10 @@ namespace Spells
     /// reads, which holds it as well.
     bool DamageTakesNoDoneBonus(uint32 spellId);
 
+    /// Whether the damage of `spellId` is a share of a hit that has already taken its target's damage-taken percents
+    /// and resilience, and takes neither again.
+    bool ShareTakesNoTakenStep(uint32 spellId);
+
     /// Whether a melee-class hit of `spellId` rolls no miss, dodge or parry (UnitCombat::MeleeSpellHitResult answers a
     /// hit before any forced outcome is asked; block and crit roll as for any hit): the blow that casts it rolled them
     /// once for all of its hits. Raging Blow's two weapon hits, 96103 and 85384, whose blow 85288 is the cast that

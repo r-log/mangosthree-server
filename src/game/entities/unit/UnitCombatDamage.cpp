@@ -979,7 +979,11 @@ void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 dam
         {
             // Calculate damage bonus
             damage = MeleeDamageBonusDone(pVictim, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE, 1, castWord);
-            damage = pVictim->Combat().MeleeDamageBonusTaken(&m_owner, damage, attackType, spellInfo, SPELL_DIRECT_DAMAGE);
+            if (!Spells::ShareTakesNoTakenStep(spellInfo->ID))
+            {
+                damage = pVictim->Combat().MeleeDamageBonusTaken(&m_owner, damage, attackType, spellInfo,
+                                                                 SPELL_DIRECT_DAMAGE);
+            }
 
             // if crit add critical bonus
             if (crit)
@@ -997,7 +1001,10 @@ void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 dam
         {
             // Calculate damage bonus
             damage = SpellDamageBonusDone(pVictim, spellInfo, damage, SPELL_DIRECT_DAMAGE);
-            damage = pVictim->Combat().SpellDamageBonusTaken(&m_owner, spellInfo, damage, SPELL_DIRECT_DAMAGE);
+            if (!Spells::ShareTakesNoTakenStep(spellInfo->ID))
+            {
+                damage = pVictim->Combat().SpellDamageBonusTaken(&m_owner, spellInfo, damage, SPELL_DIRECT_DAMAGE);
+            }
 
             // If crit add critical bonus
             if (crit)
@@ -1011,8 +1018,8 @@ void UnitCombat::CalculateSpellDamage(SpellNonMeleeDamage* damageInfo, int32 dam
         break;
     }
 
-    // only from players
-    if (m_owner.GetTypeId() == TYPEID_PLAYER)
+    // only from players; a share of a hit has met its target's resilience with the hit (assumed for 70890)
+    if (m_owner.GetTypeId() == TYPEID_PLAYER && !Spells::ShareTakesNoTakenStep(spellInfo->ID))
     {
         uint32 reduction_affected_damage = CalcNotIgnoreDamageReduction(damage, damageSchoolMask);
         damage -= pVictim->Combat().GetDamageReduction(reduction_affected_damage);

@@ -576,3 +576,9 @@ TEST(PeriodicTiming_ABumpLeavesAnAuraWhoseTimerIsNotWithinOnePeriodAlone)
     CHECK(!Spells::RebasedTicks(14820, 0, 1000).rebased);       // no period
     CHECK_EQ(Spells::RebasedTicks(14820, 2964, 0).ticks, uint32(0));
 }
+
+TEST(PeriodicTiming_ASecondShareIsAddedToWhatIsLeftOfTheFirstOverTheNewTicks)
+{
+    // the capture of patch 4.0.6: a share of 42 a tick over 10 ticks, rolled onto 42 a tick with 9 of them left
+    CHECK_EQ(Spells::RolledOverTick(42, 10, 42, 9, 11), int32(72));
+}

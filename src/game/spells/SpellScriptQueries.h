@@ -104,6 +104,11 @@ namespace Spells
      */
     float DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell);
 
+    /// What `victim`'s damage-taken percents (aura 87) make of damage of `schoolMask`, as a factor. Of the magic
+    /// vulnerabilities (IsMagicVulnerability, MagicVulnerabilityWithoutAura) only the highest counts. `magicOnly`
+    /// leaves out every aura that covers physical damage too.
+    float DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool magicOnly = false);
+
     /**
      * @brief The sum of the amounts of the unit's timed stat auras for one stat.
      *

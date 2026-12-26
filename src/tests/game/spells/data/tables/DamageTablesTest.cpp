@@ -567,3 +567,15 @@ TEST(SpellTables_ASplitDamageHolderReachesItsCapAtTheSharesOfTheCastersMaximumHe
     CHECK(!Spells::SplitDamageCapReached(50000, 70000, 0));
     CHECK(!Spells::SplitDamageCapReached(50000, 70000, -10));
 }
+
+TEST(SpellTables_OnlyUnholyBlightAndTheShadowPartOfScourgeStrikeTakeNoTakenStep)
+{
+    CHECK(Spells::ShareTakesNoTakenStep(50536));
+    CHECK(Spells::ShareTakesNoTakenStep(70890));
+    CHECK(!Spells::ShareTakesNoTakenStep(50535));
+    CHECK(!Spells::ShareTakesNoTakenStep(50537));
+    CHECK(!Spells::ShareTakesNoTakenStep(70889));
+    CHECK(!Spells::ShareTakesNoTakenStep(70891));
+    // Hand of Light's hit keeps its steps
+    CHECK(!Spells::ShareTakesNoTakenStep(96172));
+}

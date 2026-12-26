@@ -82,6 +82,7 @@
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/CastRuleTables.h"
+#include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
@@ -1878,6 +1879,8 @@ void Aura::PeriodicTick()
 
             // SpellDamageBonus for magic spells
             uint32 dmgClass = spellProto->GetDmgClass();
+            // a share of a hit met its target's damage-taken percents and resilience with the hit
+            bool const takenWithTheHit = Spells::ShareTakesNoTakenStep(spellProto->ID);
             if (dmgClass == SPELL_DAMAGE_CLASS_NONE || dmgClass == SPELL_DAMAGE_CLASS_MAGIC)
             {
                 // the caster's class scripts that follow the target's health, read at this tick
@@ -1885,10 +1888,14 @@ void Aura::PeriodicTick()
                 {
                     pdamage = uint32(pdamage * Spells::LowHealthDamageMultiplier(*pCaster, *target, *spellProto));
                 }
-                pdamage = target->Combat().SpellDamageBonusTaken(pCaster, spellProto, pdamage, DOT, GetStackAmount());
+                if (!takenWithTheHit)
+                {
+                    pdamage = target->Combat().SpellDamageBonusTaken(pCaster, spellProto, pdamage, DOT,
+                                                                     GetStackAmount());
+                }
             }
             // MeleeDamagebonus for weapon based spells
-            else
+            else if (!takenWithTheHit)
             {
                 WeaponAttackType attackType = GetWeaponAttackType(spellProto);
                 pdamage = target->Combat().MeleeDamageBonusTaken(pCaster, pdamage, attackType, spellProto, DOT, GetStackAmount());
@@ -1917,7 +1924,7 @@ void Aura::PeriodicTick()
 
             // only from players
             // FIXME: need use SpellDamageBonus instead?
-            if (pCaster->GetTypeId() == TYPEID_PLAYER)
+            if (pCaster->GetTypeId() == TYPEID_PLAYER && !takenWithTheHit)
             {
                 pdamage -= target->Combat().GetDamageReduction(pdamage);
             }

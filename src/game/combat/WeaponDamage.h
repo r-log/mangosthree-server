@@ -90,8 +90,7 @@ namespace Combat
      * @param meleeDamageTakenMod GetTotalAuraModifier(SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN),
      *        0 off the melee arm.
      * @param damageTakenSchoolMod GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_TAKEN, schoolMask).
-     * @param damagePercentTakenMultiplier GetTotalAuraMultiplierByMiscMask(
-     *        SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, schoolMask).
+     * @param damagePercentTakenMultiplier Spells::DamagePercentTaken(victim, schoolMask).
      * @param mechanicDamageTakenMultiplier GetTotalAuraMultiplierByMiscValueForMask(
      *        SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, mechanicMask).
      * @param rangedDamageTakenPct GetTotalAuraMultiplier(SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT),

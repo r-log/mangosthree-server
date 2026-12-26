@@ -100,6 +100,16 @@ namespace
 
     static_assert(SortedBySpellId(DAMAGE_WITHOUT_DONE_BONUS), "no-done-bonus damage ids are sorted, each once");
 
+    /// The shares of a hit that has already taken its target's damage-taken percents and resilience (that 70890 takes
+    /// no resilience again is assumed).
+    constexpr uint32 SHARES_WITHOUT_TAKEN_STEP[] =
+    {
+        50536,  // Unholy Blight: a share of the Death Coil that landed
+        70890,  // Scourge Strike's Shadow part: a share of the physical hit; no resilience again (assumed)
+    };
+
+    static_assert(SortedBySpellId(SHARES_WITHOUT_TAKEN_STEP), "no-taken-step ids are sorted, each once");
+
     /// The melee-class hits that roll no miss, dodge or parry of their own.
     constexpr uint32 ROLLS_NO_AVOIDANCE[] =
     {
@@ -240,6 +250,11 @@ uint32 Spells::AbsorbSpendOrder(uint32 spellId)
 bool Spells::DamageTakesNoDoneBonus(uint32 spellId)
 {
     return Holds(DAMAGE_WITHOUT_DONE_BONUS, spellId);
+}
+
+bool Spells::ShareTakesNoTakenStep(uint32 spellId)
+{
+    return Holds(SHARES_WITHOUT_TAKEN_STEP, spellId);
 }
 
 bool Spells::RollsNoAvoidance(uint32 spellId)

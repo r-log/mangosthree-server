@@ -185,6 +185,14 @@ namespace Spells
     /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings
     /// 79063. Its target fill (UNIT_CASTER_AREA_RAID) takes the raid's players and no pets.
     bool IsRaidStatBuffAura(uint32 spellId);
+
+    /// Whether `spellId` is one of the debuffs whose aura raises the magic damage its target takes by 8%; of all on one
+    /// target only the highest counts.
+    bool IsMagicVulnerability(uint32 spellId);
+
+    /// The percent a debuff of that group gives though it has no aura for it: Ebon Plague's second effect holds the
+    /// number and triggers a spell the client's data lacks. 0 for any other spell.
+    int32 MagicVulnerabilityWithoutAura(SpellEntry const& spell);
 }
 
 #endif
