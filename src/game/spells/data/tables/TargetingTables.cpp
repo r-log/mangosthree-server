@@ -260,7 +260,14 @@ namespace
     /// The spells one caster may keep on only so many targets at a time, and that number.
     constexpr SpellAnswer AURA_TARGET_LIMITS[] =
     {
+        { 33763, 1 },       // Lifebloom: "Lifebloom can be active only on one target at a time."
         { 44457, 3 },       // Living Bomb: "Limit 3 targets."
+    };
+
+    /// The spells of the table above whose limit an aura of their caster lifts, and that aura.
+    constexpr SpellAnswer AURA_TARGET_LIMIT_LIFTS[] =
+    {
+        { 33763, 33891 },   // Lifebloom: not in Tree of Life
     };
 
     /// The creatures spells summon that show the viewers friendly to their summoner another display, by creature
@@ -288,6 +295,8 @@ namespace
     static_assert(SortedBySpellId(TAXI_FLYER_TARGETS), "taxi flyer ids are sorted, each once");
 
     static_assert(SortedBySpellId(AURA_TARGET_LIMITS), "aura target limit rows are sorted, each once");
+
+    static_assert(SortedBySpellId(AURA_TARGET_LIMIT_LIFTS), "target limit lift rows are sorted, each once");
 
     static_assert(SortedBySpellId(FRIENDLY_VIEWER_DISPLAYS), "friendly viewer display rows are sorted, each once");
 
@@ -331,6 +340,11 @@ uint32 ViewerDisplayId(uint32 creatureEntry, uint32 display, bool friendlyToSumm
 uint32 AuraTargetLimit(uint32 spellId)
 {
     return AnswerOf(AURA_TARGET_LIMITS, spellId);
+}
+
+uint32 AuraTargetLimitLiftedBy(uint32 spellId)
+{
+    return AnswerOf(AURA_TARGET_LIMIT_LIFTS, spellId);
 }
 
 int Spells::ChainHealNextJump(std::vector<Spells::ChainHealCandidate> const& candidates)

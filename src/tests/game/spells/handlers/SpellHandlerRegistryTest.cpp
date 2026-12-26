@@ -915,8 +915,8 @@ TEST(AuraDummyHandlers_TheDruidSiteHoldsItsTwoLabelsAndNoDefault)
     CHECK(savageRoar != survivalInstincts);
     CHECK(registry.FindDefault<AuraDummyDruidSite>() == NULL);
 
-    // An unmatched druid id is a Miss: HandleAuraDummy goes on to the Lifebloom and Predatory Strikes
-    // blocks after the switch (Lifebloom 33763, Predatory Strikes 16972).
+    // An unmatched druid id is a Miss: HandleAuraDummy goes on to the Predatory Strikes block after
+    // the switch (16972); Lifebloom (33763) has its own DummyAura row, which runs before the switch.
     Unit* target = NULL;
     AuraDummyApplyRemoveContext ctx(NULL, target, true);
     CHECK(registry.Dispatch<AuraDummyDruidSite>(33763, ctx).IsMiss());

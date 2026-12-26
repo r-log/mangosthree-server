@@ -76,6 +76,15 @@ namespace
     };
 
     static_assert(SortedBySpellId(LUST_LOCKOUTS), "lust lockout rows are sorted, each once");
+
+    /// The spells a dispel makes bloom, and the bloom.
+    constexpr SpellAnswer DISPEL_BLOOMS[] =
+    {
+        { 33763, 33778 },   // Lifebloom
+        { 94447, 33778 },   // Lifebloom, the Tree of Life's
+    };
+
+    static_assert(SortedBySpellId(DISPEL_BLOOMS), "dispel bloom rows are sorted, each once");
 }
 
 bool IsBlazingSpeedRank(uint32 spellId)
@@ -85,7 +94,7 @@ bool IsBlazingSpeedRank(uint32 spellId)
 
 bool Spells::ZeroDispelTakesNone(uint32 spellId)
 {
-    return spellId == 51886 || spellId == 30823 || spellId == 4987;
+    return spellId == 51886 || spellId == 30823 || spellId == 4987 || spellId == 2782;
 }
 
 bool Spells::ItemSubclassInMask(int32 mask, uint32 itemSubclass)
@@ -138,4 +147,9 @@ uint32 GetWyvernStingDotSpell(uint32 spellId)
 uint32 Spells::AddedMechanicMask(uint32 spellId)
 {
     return spellId == 5221 || spellId == 6807 ? 1u << (MECHANIC_BLEED - 1) : 0u;
+}
+
+uint32 Spells::DispelBloomOf(uint32 spellId)
+{
+    return AnswerOf(DISPEL_BLOOMS, spellId);
 }

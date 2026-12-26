@@ -78,8 +78,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
 
     Unit* target = GetTarget();
 
-    SpellClassOptionsEntry const* classOptions = GetSpellProto()->GetSpellClassOptions();
-
     DummyAuraContext scriptCtx(*target, GetCaster(), *GetSpellProto(), GetEffIndex(), AuraHandle(*GetHolder()), apply,
                                m_removeMode, m_modifier.m_amount, this);
     if (SpellHandlerRegistry::Game().Dispatch<DummyAuraHook>(GetId(), scriptCtx).IsReturn())
@@ -162,45 +160,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
             AuraDummyApplyRemoveContext ctx(this, target, apply);
             if (SpellHandlerRegistry::Game().Dispatch<AuraDummyDruidSite>(GetId(), ctx).IsReturn())
             {
-                return;
-            }
-
-            // Lifebloom
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x1000000000))
-            {
-                if (apply)
-                {
-                    if (Unit* caster = GetCaster())
-                    {
-                        // prevent double apply bonuses
-                        if (!target->IsLoading())
-                        {
-                            m_modifier.m_amount = caster->Combat().SpellHealingBonusDone(target, GetSpellProto(), m_modifier.m_amount, SPELL_DIRECT_DAMAGE);
-                            m_modifier.m_amount = target->Combat().SpellHealingBonusTaken(caster, GetSpellProto(), m_modifier.m_amount, SPELL_DIRECT_DAMAGE);
-                        }
-                    }
-                }
-                else
-                {
-                    // Final heal on duration end
-                    if (m_removeMode != AURA_REMOVE_BY_EXPIRE)
-                    {
-                        return;
-                    }
-
-                    // final heal
-                    if (target->IsInWorld() && GetStackAmount() > 0)
-                    {
-                        int32 amount = m_modifier.m_amount;
-                        target->CastCustomSpell(target, 33778, &amount, NULL, NULL, true, NULL, this, GetCasterGuid());
-
-                        if (Unit* caster = GetCaster())
-                        {
-                            int32 returnmana = (GetSpellProto()->GetManaCostPercentage() * caster->GetCreateMana() / 100) * GetStackAmount() / 2;
-                            caster->CastCustomSpell(caster, 64372, &returnmana, NULL, NULL, true, NULL, this, GetCasterGuid());
-                        }
-                    }
-                }
                 return;
             }
             break;

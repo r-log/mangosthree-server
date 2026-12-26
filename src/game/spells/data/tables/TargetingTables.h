@@ -68,6 +68,9 @@ uint32 ViewerDisplayId(uint32 creatureEntry, uint32 display, bool friendlyToSumm
 /// How many targets may carry `spellId` from one caster at a time; 0 when the spell has no such limit.
 uint32 AuraTargetLimit(uint32 spellId);
 
+/// The aura that lifts the target limit of `spellId` while its caster holds it; 0 for none.
+uint32 AuraTargetLimitLiftedBy(uint32 spellId);
+
 /// The area a spell's SPELL_FAILED_REQUIRES_AREA names; 0 for a spell the table does not hold.
 uint32 GetSpellRequiredAreaId(uint32 spellId);
 

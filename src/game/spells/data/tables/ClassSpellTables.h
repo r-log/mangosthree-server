@@ -56,11 +56,12 @@ uint32 GetWyvernStingDotSpell(uint32 spellId);
 namespace Spells
 {
     /// Whether a dispel of `spellId` whose effect value is 0 takes nothing (Spell::EffectDispel reads a 0 as 1 for every
-    /// other spell). Three spells are named:
+    /// other spell). Four spells are named:
     ///  - Cleanse Spirit (51886): its second effect, the Magic dispel, holds 0 until Improved Cleanse Spirit (77130)
     ///    adds one;
     ///  - Shamanistic Rage (30823): its third effect holds 0 until Glyph of Shamanistic Rage (63280) adds 100;
-    ///  - Cleanse (4987): its third effect, the Magic dispel, holds 0 until Sacred Cleansing (53551) adds 1.
+    ///  - Cleanse (4987): its third effect, the Magic dispel, holds 0 until Sacred Cleansing (53551) adds 1;
+    ///  - Remove Corruption (2782): its first effect, the Magic dispel, holds 0 until Nature's Cure (88423) adds 1.
     bool ZeroDispelTakesNone(uint32 spellId);
 
     /// Whether the weapon subclass `itemSubclass` (ITEM_SUBCLASS_WEAPON_*) is one of the item subclasses of the mask
@@ -77,6 +78,10 @@ namespace Spells
     /// Shred (5221) and Maul (6807) count as bleeds, as their texts say ("Effects which increase Bleed damage also
     /// increase" them); 0 for any other spell.
     uint32 AddedMechanicMask(uint32 spellId);
+
+    /// The spell a dispel of `spellId` casts for the stacks it takes, with their share of the amount of the holder's
+    /// effect 1: Lifebloom's bloom; 0 for none.
+    uint32 DispelBloomOf(uint32 spellId);
 }
 
 #endif

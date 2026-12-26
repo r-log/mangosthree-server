@@ -288,7 +288,7 @@ void AuraHandle::Extend(int32 ms)
     m_holder.SendAuraUpdate(false);
 }
 
-void SelectTargetsContext::RaidOrPartyByHealthWithPets(uint32 count)
+void SelectTargetsContext::RaidOrPartyByHealthWithPets(uint32 count, float radius)
 {
     targets.clear();
     if (!m_cast)
@@ -296,7 +296,8 @@ void SelectTargetsContext::RaidOrPartyByHealthWithPets(uint32 count)
         return;
     }
     Unit* center = castTarget ? castTarget : &caster;
-    m_cast->FillRaidOrPartyHealthPriorityTargets(targets, &caster, center, m_radius, count, true, true, true);
+    m_cast->FillRaidOrPartyHealthPriorityTargets(targets, &caster, center, radius > 0.0f ? radius : m_radius, count,
+                                                 true, true, true);
 }
 
 void SelectTargetsContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const

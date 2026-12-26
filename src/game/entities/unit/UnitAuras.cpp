@@ -50,6 +50,7 @@
 #include <utility>
 #include <vector>
 #include "spells/data/tables/AuraRuleTables.h"
+#include "spells/data/tables/ClassSpellTables.h"
 #include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -522,6 +523,8 @@ static bool OtherCastersHolderStays(SpellAuraHolder const& holder, SpellAuraHold
 /**
  * @brief Makes room for one more target of a spell its caster may keep on only so many targets at a time.
  *
+ * Nothing while the caster holds the aura that lifts the spell's limit (AuraTargetLimitLiftedBy).
+ *
  * Reads each of the caster's entries of the spell, oldest first, as the target the holder is being added to, a unit
  * the map cannot find, a unit without the caster's aura of the spell, or one holding it, and applies
  * Spells::TargetLimitFates to them: an erased entry leaves the caster's list; a removed one's unit loses the caster's
@@ -536,6 +539,11 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
 {
     const uint32 limit = AuraTargetLimit(spellInfo->ID);
     if (!limit)
+    {
+        return;
+    }
+    uint32 const lift = AuraTargetLimitLiftedBy(spellInfo->ID);
+    if (lift && caster.Auras().HasAura(lift))
     {
         return;
     }
@@ -592,10 +600,34 @@ static void RemoveTargetsOverLimit(Unit& caster, Unit& target, SpellEntry const*
 }
 
 /**
+ * @brief Applies a spell's target limit again when its caster adds a stack to a holder he already has.
+ *
+ * The limit may have been lifted when the caster's holders were put on. The holder's own entry leaves the caster's
+ * list, RemoveTargetsOverLimit makes room for its target, and the target enters again as the newest.
+ *
+ * @param holder The holder being stacked on; nothing for a spell with no target limit or a caster not in world.
+ * @param target The unit that holds it.
+ */
+static void RetakeTargetLimit(SpellAuraHolder& holder, Unit& target)
+{
+    Unit* caster = holder.GetCaster();
+    if (holder.GetTrackedAuraType() != TRACK_AURA_TYPE_TARGET_LIMIT || !caster)
+    {
+        return;
+    }
+    holder.UnregisterAndCleanupTrackedAuras();             // it also marks the holder as not tracked
+    holder.SetTrackedAuraType(TRACK_AURA_TYPE_TARGET_LIMIT);
+    RemoveTargetsOverLimit(*caster, target, holder.GetSpellProto());
+    caster->Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_TARGET_LIMIT).insert(
+        UnitAuras::TrackedAuraTargetMap::value_type(holder.GetSpellProto(), target.GetObjectGuid()));
+}
+
+/**
  * @brief Adds an aura holder to the unit after stacking and conflict checks.
  *
  * The spell's aura-apply hook runs twice: before the stacking checks, with the holder not yet added (`real` false),
  * where a script may take an effect off the holder or cap its stack, and after the holder's auras are applied.
+ * A stack added to a caster's holder applies the spell's target limit again (RetakeTargetLimit).
  * A periodic effect its caster applies again, of a spell that does not stack, keeps the time its old aura had to the
  * next tick and lasts its full duration after it (CarryPeriodicTimers); a damage-over-time effect that carries its
  * remaining damage spreads the old and the new totals over the new tick count. A holder whose script capped its stack
@@ -646,6 +678,7 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
                 // Aura can stack on self -> Stack it;
                 if (aurSpellInfo->GetStackAmount())
                 {
+                    RetakeTargetLimit(*foundHolder, m_owner);
                     // can be created with >1 stack by some spell mods
                     foundHolder->ModStackAmount(holder->GetStackAmount());
                     delete holder;
@@ -1229,23 +1262,14 @@ void UnitAuras::RemoveSingleAuraFromSpellAuraHolder(uint32 spellId, SpellEffectI
 void UnitAuras::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackAmount, ObjectGuid casterGuid, Unit* dispeller)
 {
     DispelScope const dispelling(dispeller, spellId, casterGuid);
-    SpellEntry const* spellEntry = sSpellStore.LookupEntry(spellId);
-    SpellClassOptionsEntry const* classOptions = spellEntry->GetSpellClassOptions();
-
-    // Custom dispel case
-    // Lifebloom
-    if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_DRUID && (classOptions->SpellClassMask & UI64LIT(0x0000001000000000)))
+    // a spell that blooms when a dispel takes it (Spells::DispelBloomOf): the bloom of the stacks taken
+    if (uint32 const bloom = Spells::DispelBloomOf(spellId))
     {
-        if (Aura* dotAura = GetAura(SPELL_AURA_DUMMY, SPELLFAMILY_DRUID, UI64LIT(0x0000001000000000), 0x00000000, casterGuid))
+        SpellAuraHolder* holder = GetSpellAuraHolder(spellId, casterGuid);
+        if (Aura* dummy = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL)
         {
-            int32 amount = (dotAura->GetModifier()->m_amount / dotAura->GetStackAmount()) * stackAmount;
-            m_owner.CastCustomSpell(&m_owner, 33778, &amount, NULL, NULL, true, NULL, dotAura, casterGuid);
-
-            if (Unit* caster = dotAura->GetCaster())
-            {
-                int32 returnmana = (spellEntry->GetManaCostPercentage() * caster->GetCreateMana() / 100) * stackAmount / 2;
-                caster->CastCustomSpell(caster, 64372, &returnmana, NULL, NULL, true, NULL, dotAura, casterGuid);
-            }
+            int32 amount = (dummy->GetModifier()->m_amount / dummy->GetStackAmount()) * stackAmount;
+            m_owner.CastCustomSpell(&m_owner, bloom, &amount, NULL, NULL, true, NULL, dummy, casterGuid);
         }
     }
     RemoveAuraHolderFromStack(spellId, stackAmount, casterGuid, AURA_REMOVE_BY_DISPEL);
