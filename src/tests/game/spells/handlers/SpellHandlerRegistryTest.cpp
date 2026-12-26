@@ -2012,9 +2012,9 @@ namespace
         return false;
     }
 
-    // 1 proc-trigger label, 4 periodic-trigger labels, 3 energize labels, 1 rogue label and 13 health labels: 22
+    // 1 proc-trigger label, 4 periodic-trigger labels, 2 energize labels, 1 rogue label and 13 health labels: 21
     // rows; four of the five sites have a `default:`.
-    uint32 const PERIODIC_ROWS = 22;
+    uint32 const PERIODIC_ROWS = 21;
     uint32 const PERIODIC_DEFAULTS = 4;
 
     // Registers the file's handlers on an empty `registry`, checks the counts, and that a second registration
