@@ -179,6 +179,8 @@ namespace
     /// (the default 8 s): the rows the warrior's case of that function answered by the family's mask 0x2.
     /// Hungering Cold (49203) and its glyph's passive, the spells of icon 2797, are the disorient group; the roots of
     /// Chilblains (96293, 96294) are the group of cast roots.
+    /// The druid's Cyclone (33786) and the creatures' (88010) are the cyclone group; Infected Wounds' slow of both
+    /// ranks (58179, 58180) and Faerie Fire's debuff (91565) are limit-only.
     // generated from the 4.3.4 client data (dragonsbreath)
     // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =
@@ -187,13 +189,18 @@ namespace
         { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
         { 24428, DIMINISHING_LIMITONLY },       // Improved Hamstring [other]
         { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
+        { 33786, DIMINISHING_CYCLONE },         // Cyclone [class]
         { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 40135, DIMINISHING_DISORIENT },       // Shackle Undead [other]
         { 49203, DIMINISHING_DISORIENT },       // Hungering Cold [class]
         { 56373, DIMINISHING_DISORIENT },       // Glyph of Dragon's Breath [class]
         { 57986, DIMINISHING_DISORIENT },       // Glyph of Shackle Undead [class]
+        { 58179, DIMINISHING_LIMITONLY },       // Infected Wounds, rank 1's slow [other]
+        { 58180, DIMINISHING_LIMITONLY },       // Infected Wounds, rank 2's slow [other]
         { 63331, DIMINISHING_DISORIENT },       // Glyph of Hungering Cold [class]
+        { 88010, DIMINISHING_CYCLONE },         // Cyclone, the creatures' [other]
+        { 91565, DIMINISHING_LIMITONLY },       // Faerie Fire's debuff [other]
         { 96293, DIMINISHING_CONTROL_ROOT },    // Chains of Ice, Chilblains rank 1 [class]
         { 96294, DIMINISHING_CONTROL_ROOT },    // Chains of Ice, Chilblains rank 2 [class]
     };
@@ -250,6 +257,7 @@ namespace
     constexpr SpellAnswer PVP_DURATION_LIMITS[] =
     {
         { 20066, 6000 },    // Repentance
+        { 91565, 40000 },   // Faerie Fire's debuff
     };
 
     static_assert(SortedBySpellId(PVP_DURATION_LIMITS), "PvP duration limit rows are sorted by spell id, each once");

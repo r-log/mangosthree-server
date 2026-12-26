@@ -49,6 +49,7 @@ namespace
         63675,  // Improved Devouring Plague's hit, cast by the talent's aura at the target of the priest's Devouring Plague
         76858,  // Opportunity Strike, Strikes of Opportunity's strike, a melee attack of his own; the retail 4.3.4
                 // sniff shows Sudden Death after it
+        80861,  // Fury Swipes' strike, cast by the talent's aura at the unit the druid's white hit struck
         83154,  // Piercing Chill's chill, cast by the talent's aura at the target of a Frostbolt crit
         87188,  // Enlightened Judgements' heal, first rank, cast by the talent's aura for the paladin
         87189,  // Enlightened Judgements' heal, second rank, cast by the talent's aura for the paladin
@@ -63,6 +64,7 @@ namespace
         12484,  // Ice Shards' Chilled, first rank
         12485,  // Ice Shards' Chilled, second rank
         34913,  // Molten Armor's hit
+        80861,  // Fury Swipes' strike
         83154,  // Piercing Chill's chill
         87188,  // Enlightened Judgements' heal, first rank
         87189,  // Enlightened Judgements' heal, second rank

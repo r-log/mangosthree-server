@@ -88,7 +88,8 @@ namespace Spells
 
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
     /// 35250, 37289) and Glyph of Dragon's Breath (56373), Shackle Undead (9484, 40135) and Glyph of Shackle Undead
-    /// (57986) are the disorient group.
+    /// (57986) are the disorient group. The table also holds the warrior's, the death knight's and the druid's rows;
+    /// the druid's are Cyclone (33786, 88010), Infected Wounds' slow (58179, 58180) and Faerie Fire's debuff (91565).
     DiminishingGroup DiminishingGroupOf(uint32 spellId);
 
     /// Whether a spell knows no diminishing returns although its mechanic has a group: Solar Beam's silence (81261),
@@ -115,8 +116,8 @@ namespace Spells
 
     /// The longest `spellId` holds a player, in milliseconds, in place of the 8 s limit a duration-limited diminishing
     /// returns group gives by default (GetDiminishingReturnsLimitDuration reads it first): Repentance (20066) 6000, as
-    /// the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it on players, 9 of 9 casts at 6,000 ms. 0 for every
-    /// other spell, which has no limit of its own in this table.
+    /// the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it on players, 9 of 9 casts at 6,000 ms, and Faerie
+    /// Fire's debuff (91565) 40000. 0 for every other spell, which has no limit of its own in this table.
     int32 PvpDurationLimitMs(uint32 spellId);
 
     /// Whether `spellId` is a hidden aura beside a death knight's presence that stays as long as the presence does,

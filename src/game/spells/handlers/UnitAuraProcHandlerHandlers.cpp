@@ -614,43 +614,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric72178(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// 24932: Leader of the Pack: with a percent on the aura, and no 34299 cooldown on a proc with a cooldown, triggers
-/// 34299 on the unit for that percent of its maximum health; when the unit cast the aura, it also casts 60889 on
-/// itself; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid24932(DummyAuraProcContext& ctx)
-{
-    // Leader of the Pack
-    // dummy m_amount store health percent (!=0 if Improved Leader of the Pack applied)
-    int32 heal_percent = ctx.triggeredByAura->GetModifier()->m_amount;
-    if (!heal_percent)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // check explicitly only to prevent mana cast when halth cast cooldown
-    if (ctx.cooldown && (ctx.m_spellCooldownMgr.HasSpellCooldown(34299, time(NULL)) || ctx.m_spellCooldownMgr.HasProcCooldown(34299, getMSTime())))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    // health
-    ctx.triggered_spell_id = 34299;
-    ctx.basepoints[0] = ctx.unit->GetMaxHealth() * heal_percent / 100;
-    ctx.target = ctx.unit;
-
-    // mana to caster
-    if (ctx.triggeredByAura->GetCasterGuid() == ctx.unit->GetObjectGuid())
-    {
-        if (SpellEntry const* manaCastEntry = sSpellStore.LookupEntry(60889))
-        {
-            int32 mana_percent = manaCastEntry->CalculateSimpleValue(EFFECT_INDEX_0) * heal_percent;
-            ctx.unit->CastCustomSpell(ctx.unit, manaCastEntry, &mana_percent, NULL, NULL, true, ctx.castItem, ctx.triggeredByAura);
-        }
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Healing Touch (Dreamwalker Raiment set)
-}
-
 /// 28719: Healing Touch: triggers 28742 on the unit for 30 percent of the proc spell's mana cost
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid28719(DummyAuraProcContext& ctx)
 {
@@ -1346,7 +1309,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
 
     static ProcRow<DummyAuraProcDruidSite> const dummyAuraProcDruid[] =
     {
-        { 24932, &DummyAuraProcDruid24932 },
         { 28719, &DummyAuraProcDruid28719 },
         { 28847, &DummyAuraProcDruid28847 },
         { 37288, &DummyAuraProcDruid37288 },

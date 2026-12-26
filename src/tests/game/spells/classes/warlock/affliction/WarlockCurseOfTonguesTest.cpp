@@ -40,7 +40,7 @@ using namespace WarlockTests;
 
 namespace
 {
-    uint32 const FAERIE_FIRE = 770;
+    uint32 const FAERIE_FIRE = 91565;    // the debuff Faerie Fire puts on
 }
 
 TEST(WarlockLifeTapCurses_CurseOfTonguesIsOutOfTheLimitOnlyGroupAndTheOtherFamilyRulesStand)

@@ -3142,8 +3142,8 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
         return DIMINISHING_NONE;
     }
 
-    // the mage's, the priest's, the warrior's and the death knight's spells by id; every other spell reaches the
-    // rules below
+    // the mage's, the priest's, the warrior's, the death knight's and the druid's spells by id; every other spell
+    // reaches the rules below
     if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))
     {
         return group;
@@ -3183,25 +3183,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             if (spellproto->SpellIconID == 180 || spellproto->SpellIconID == 1721)
             {
                 return DIMINISHING_DISORIENT;
-            }
-            break;
-        }
-        case SPELLFAMILY_DRUID:
-        {
-            // Cyclone
-            if (spellproto->IsFitToFamilyMask(UI64LIT(0x02000000000)))
-            {
-                return DIMINISHING_CYCLONE;
-            }
-            // Pounce
-            else if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000020000)))
-            {
-                return DIMINISHING_CHEAPSHOT_POUNCE;
-            }
-            // Faerie Fire
-            else if (spellproto->IsFitToFamilyMask(UI64LIT(0x00000000400)))
-            {
-                return DIMINISHING_LIMITONLY;
             }
             break;
         }
@@ -3280,15 +3261,6 @@ int32 GetDiminishingReturnsLimitDuration(DiminishingGroup group, SpellEntry cons
             if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000100000000000))
             {
                 return 6000;
-            }
-            break;
-        }
-        case SPELLFAMILY_DRUID:
-        {
-            // Faerie Fire - limit to 40 seconds in PvP (3.1)
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00000000400))
-            {
-                return 40000;
             }
             break;
         }
