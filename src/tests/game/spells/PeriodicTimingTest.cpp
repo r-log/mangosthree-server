@@ -449,6 +449,26 @@ TEST(PeriodicTiming_ABumpLeavesAnAuraWhoseTimerIsNotWithinOnePeriodAlone)
     CHECK_EQ(Spells::RebasedTicks(14820, 2964, 0).ticks, uint32(0));
 }
 
+TEST(PeriodicTiming_ARenewedStackLastsItsWholeDurationAndTheRestOfTheRunningTick)
+{
+    // the capture's Lifebloom: 9530 ms whole and 487 ms of the running tick make 10017
+    CHECK_EQ(Spells::RenewedDuration(9530, 866, 487), int32(10017));
+    // Censure renewed 892 ms before its tick: six ticks fit it, the last at its end
+    CHECK_EQ(Spells::RenewedDuration(14820, 2964, 892), int32(15712));
+    CHECK_EQ(Spells::RebasedTicks(15712, 2964, 892).ticks, uint32(6));
+    // the next renewal is reckoned from the whole duration again, so it does not grow
+    CHECK_EQ(Spells::RenewedDuration(14820, 2964, 2963), int32(17783));
+}
+
+TEST(PeriodicTiming_ARenewedStackWithNoTickUnderWayLastsItsWholeDuration)
+{
+    CHECK_EQ(Spells::RenewedDuration(10000, 1000, 1000), int32(10000));    // as at the apply: a whole period ahead
+    CHECK_EQ(Spells::RenewedDuration(10000, 1000, 0), int32(10000));       // a tick due at once
+    CHECK_EQ(Spells::RenewedDuration(10000, 1000, -1), int32(10000));
+    CHECK_EQ(Spells::RenewedDuration(10000, 1000, 1001), int32(10000));    // a timer past the period
+    CHECK_EQ(Spells::RenewedDuration(10000, 0, 500), int32(10000));        // no period
+}
+
 TEST(PeriodicTiming_ASecondShareIsAddedToWhatIsLeftOfTheFirstOverTheNewTicks)
 {
     // the capture of patch 4.0.6: a share of 42 a tick over 10 ticks, rolled onto 42 a tick with 9 of them left
@@ -464,4 +484,18 @@ TEST(PeriodicTiming_DamageLeechAndHealingTickForHisPower)
     CHECK(!Spells::TicksForHisPower(4));
     CHECK(!Spells::TicksForHisPower(23));
     CHECK(!Spells::TicksForHisPower(226));
+}
+
+TEST(PeriodicTiming_ARenewalUnderMoreHasteKeepsTheRunningTickAndTicksAtTheNewPeriodAfterIt)
+{
+    // Censure in the retail 4.3.4 sniff (build 15595): 5 ticks of 2788 ms first, then renewals of 6 ticks of 2558 ms
+    int32 const whole = Spells::HastedDuration(15000, 2558);
+    CHECK_EQ(whole, 15348);
+    // renewed 900 ms before a tick set at the old period: that tick stays where it was
+    int32 const held = Spells::RenewedDuration(whole, 2788, 900);
+    CHECK_EQ(held, 16248);
+    CHECK_EQ(Spells::RebasedTicks(held, 2788, 900).firstTickDelay, 900);
+    // and the ticks after it come at the new period: the rest, then six
+    CHECK_EQ(Spells::TimeToNextTick(1, 2558, 900, 0, 0), 2558);
+    CHECK_EQ(Spells::TickCount(held, 2558, 900), uint32(7));
 }

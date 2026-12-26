@@ -127,6 +127,11 @@ namespace Spells
         return uint32((duration - firstTickDelay) / period + 1);
     }
 
+    int32 RenewedDuration(int32 whole, int32 period, int32 timeToNextTick)
+    {
+        return timeToNextTick > 0 && timeToNextTick < period ? whole + timeToNextTick : whole;
+    }
+
     RebasedTickState RebasedTicks(int32 duration, int32 period, int32 timeToNextTick)
     {
         RebasedTickState state = { false, 0, 0 };

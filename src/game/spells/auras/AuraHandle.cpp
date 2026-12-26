@@ -28,6 +28,8 @@
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/auras/StackRenewal.h"
+#include "spells/PeriodicTiming.h"
 #include "spells/pipeline/SpellRules.h"
 
 #include <memory>
@@ -93,6 +95,45 @@ namespace
         holder.SetAuraMaxDuration(whole + carry);
         holder.SetAuraDuration(whole + carry);
         return true;
+    }
+}
+
+void Spells::SetRenewedMaxDuration(SpellAuraHolder& holder, Unit const& caster)
+{
+    SpellEntry const* const spell = holder.GetSpellProto();
+    if (!spell->GetStackAmount() || holder.IsPermanent() || holder.GetAuraMaxDuration() <= 0)
+    {
+        return;
+    }
+
+    uint32 effectMask = 0;
+    Aura const* periodic = NULL;
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura const* aura = holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aura)
+        {
+            continue;
+        }
+        effectMask |= 1 << i;
+        if (!periodic && aura->IsPeriodic() && aura->GetModifier()->periodictime)
+        {
+            periodic = aura;
+        }
+    }
+    if (!periodic)
+    {
+        return;
+    }
+
+    int32 const whole = holder.GetTarget()->Auras().CalculateAuraDuration(
+        spell, effectMask, CalculateSpellDuration(spell, &caster), &caster);
+    if (whole > 0)
+    {
+        // a tick still due from a longer period, left running by a renewal under more haste, is kept too
+        int32 const timer = periodic->GetPeriodicTimer();
+        int32 const period = int32(periodic->GetModifier()->periodictime);
+        holder.SetAuraMaxDuration(Spells::RenewedDuration(whole, timer > period ? timer + 1 : period, timer));
     }
 }
 

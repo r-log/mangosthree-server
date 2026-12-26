@@ -32,7 +32,8 @@
 /**
  * @file ScenariosStackRefresh.cpp
  * @brief The scenario of a stacking periodic aura its caster applies again (2006): Censure cast five times 2 s apart
- * keeps its tick schedule, and each application starts the holder's tick count again.
+ * keeps its tick schedule, lasts its whole duration and the rest of the running tick after each application, and each
+ * application starts the holder's tick count again.
  */
 
 namespace Harness
@@ -53,7 +54,7 @@ namespace Harness
          * S2006 `aura-stack-refresh`: a level 85 human paladin with no talents and 155 haste rating (155 / 128.057 at
          * level 85 is 1.2104 percent: Censure's 3000 ms period reads 2964 ms, as the retail 4.3.4 sniff (build 15595,
          * 2012-05-28) shows between its ticks, and its 15000 ms duration is cut to five of them, 14820 ms), and a Camel
-         * three yards ahead. Forty-eight steps 500 ms apart; at steps 0, 4, 8, 12 and 16 (0, 2, 4, 6 and 8 s) he casts
+         * three yards ahead. Fifty-two steps 500 ms apart; at steps 0, 4, 8, 12 and 16 (0, 2, 4, 6 and 8 s) he casts
          * Censure (31803: a periodic Holy damage aura, five stacks) at the Camel by call as a triggered cast, its hit
          * made certain by the fixture's forced clean hit (Censure's damage class is melee, DefenseType 2, so its hit is
          * the special-attack roll, UnitCombat::MeleeSpellHitResult, not the magic one). Each act reads the Camel's
@@ -66,13 +67,11 @@ namespace Harness
          * `stack`: `gaps=<the milliseconds between each two ticks>,count=<the ticks the holder reports over its
          * duration at the last application>,remainingAtBump=<the ticks it reports left at the last application: its
          * count less the ticks dealt>,endsAt=<the milliseconds from the last application to the last tick>`. OK at
-         * `gaps=2964/2964/2964/2964/2964/2964,count=5,remainingAtBump=5,endsAt=12748`: the ticks keep their phase
-         * through every application (the next one still falls one period after the last), and each application starts
-         * the count again, so the ticks left at the bump are the ticks the refreshed duration holds from the running
-         * timer, five of 2964 ms in 14820 ms; the last tick falls at 12748 ms, inside the refreshed duration. The line
-         * of the tree before the fix, from its code: the gaps, the count and the end are the same, and the ticks dealt
-         * run on from the first application, so the ticks left at the fifth are the 5 less the 2 dealt,
-         * `remainingAtBump=3` (BUG).
+         * `gaps=2964/2964/2964/2964/2964/2964/2964,count=6,remainingAtBump=6,endsAt=15712`: the ticks keep their phase
+         * through every application (the next one still falls one period after the last), each application makes the
+         * holder last its 14820 ms and the time to that tick (892 ms at the fifth), and starts the count again, so six
+         * ticks are left at the bump and the sixth falls at the holder's end. A holder refreshed to 14820 ms alone
+         * reads `gaps=2964/2964/2964/2964/2964/2964,count=5,remainingAtBump=5,endsAt=12748` (BUG).
          */
         class AuraStackRefresh : public PaladinProofScenario
         {
@@ -172,6 +171,16 @@ namespace Harness
                         ticks.push_back(was);
                     }
                 }
+                // the tick the holder's end deals shows no later timer: it is the one due within the time left at the
+                // last act that found the holder
+                for (uint32 k = 0; k + 1 < kSteps; ++k)
+                {
+                    if (clock[k] >= 0 && Kept(st, k, "postHas") == 1 && Kept(st, k + 1, "preHas") == 0 &&
+                        Kept(st, k, "postTimer") <= Kept(st, k, "postDur"))
+                    {
+                        ticks.push_back(clock[k] + Kept(st, k, "postTimer"));
+                    }
+                }
                 std::vector<int64> gaps;
                 for (size_t i = 1; i < ticks.size(); ++i)
                 {
@@ -182,6 +191,8 @@ namespace Harness
                 std::vector<int64> left;
                 bool phase = true;
                 bool held = true;
+                bool carried = true;
+                int64 const plain = Kept(st, 0, "postWhole");
                 for (uint32 n = 1; n < kCasts; ++n)
                 {
                     uint32 const k = n * kCastEvery;
@@ -189,6 +200,8 @@ namespace Harness
                     int64 const dealt = Kept(st, k, "postTicks");
                     left.push_back(reported > dealt ? reported - dealt : 0);
                     phase = phase && Kept(st, k, "postTimer") == Kept(st, k, "preTimer");
+                    // the whole duration of the first application and the time to the next tick, never more
+                    carried = carried && Kept(st, k, "postWhole") == plain + Kept(st, k, "postTimer");
                     // the ticks the refreshed duration holds from the running timer
                     held = held && left.back() == HoldsFrom(Kept(st, k, "postWhole"), kPeriod, Kept(st, k, "postTimer"));
                 }
@@ -206,14 +219,17 @@ namespace Harness
 
                 std::string const value = "gaps=" + Slashed(gaps) + ",count=" + std::to_string(count) + ",remainingAtBump=" +
                                           std::to_string(remaining) + ",endsAt=" + std::to_string(endsAt);
-                bool const ok = allEqual && gaps.size() + 1 == ticks.size() && count == HoldsFrom(whole, kPeriod, kPeriod) &&
-                                held && phase && endsAt > whole - kPeriod && endsAt <= whole && goneAtEnd;
+                bool const ok = allEqual && gaps.size() + 1 == ticks.size() &&
+                                count == HoldsFrom(plain, kPeriod, kPeriod) + 1 && held && carried && phase &&
+                                endsAt == whole && goneAtEnd;
                 std::string const detail =
                     std::to_string(ticks.size()) + " ticks fell, each " + std::to_string(kPeriod) + " ms after the one before "
                     "when the line is OK; the running timer was kept through each of the four bumps: " + Word(phase) +
                     "; the ticks reported left at the four bumps: " + Slashed(left) + ", each the ticks the refreshed duration of " +
-                    std::to_string(whole) + " ms holds from the running timer: " + Word(held) + "; the holder was gone at the end: " +
-                    Word(goneAtEnd);
+                    std::to_string(whole) + " ms holds from the running timer: " + Word(held) +
+                    "; each bump made it last " +
+                    std::to_string(plain) + " ms and the time to the next tick: " + Word(carried) +
+                    "; the holder was gone at the end: " + Word(goneAtEnd);
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -275,7 +291,7 @@ namespace Harness
             static constexpr uint32 kStepMs = 500;
             static constexpr uint32 kCastEvery = 4;         ///< a cast each 2000 ms: every fourth step
             static constexpr uint32 kCasts = 5;
-            static constexpr size_t kSteps = 48;
+            static constexpr size_t kSteps = 52;
         };
     }
 

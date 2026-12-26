@@ -99,8 +99,9 @@ namespace
     /// 44614: Frostfire Bolt: after its hit lands, on the caster's own holder of it on the target. With Glyph of
     /// Frostfire (61205) the holder's periodic damage becomes the glyph's share of the hit: its effect 2, in percent,
     /// of the damage dealt and absorbed, taken before the caster's bonus at the target's low health, Molten Fury, and
-    /// the target's damage-taken effects, which each tick takes again (Mage::ShareBase); spread over the ticks the
-    /// holder's time left holds at its period, times the holder's stacks, with the caster's mastery on the spell
+    /// the target's damage-taken effects, which each tick takes again (Mage::ShareBase). A tick is a quarter of the
+    /// share: it is spread over the ticks of the holder's whole duration at its period, and the running tick a renewal
+    /// keeps is dealt besides. Times the holder's stacks, with the caster's mastery on the spell
     /// (Mage::FrostfireGlyphTick). Without the glyph a holder that stacked is set back to one stack, so the slow keeps
     /// its own value, and one with no slow runs out (ExpireWithoutSlow).
     SpellHandlerOutcome<void> FrostfireBoltAfterHit(AfterHitContext& ctx)
@@ -135,6 +136,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         PeriodicDamageView const& dot = found[0];
+        // the ticks of the whole duration at the period the renewed holder has; the rest of a running tick adds none
         uint32 const ticks = Spells::TickCount(dot.remainingMs, int32(dot.periodMs), int32(dot.periodMs));
 
         // the caster's mastery on the DoT: the step SpellDamageBonusDone takes for a spell in the mastery's mask

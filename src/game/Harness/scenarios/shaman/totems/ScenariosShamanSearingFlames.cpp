@@ -84,14 +84,16 @@ namespace Harness
          *
          * `flames`: `r3=<applied>/<landed>,ticks=<ok|bad|none>,r1=<applied>/<landed>`. `landed` is the Searing Bolts (3606)
          * whose damage log the step's windows hold; `applied` for rank 3 is the steps whose act finds the holder refreshed (its
-         * time left above what the step before it left less the step's length, 0.7 s over) or newly there, and for rank 1 the
+         * maximum duration changed, or its time left above what the step before it left less the step's length, 0.7 s
+         * over) or newly there, and for rank 1 the
          * steps whose act finds the holder there. OK at `r3` equal at five or more with the stacks reaching 5 and never above,
-         * the holder's whole duration 15 s (the DoT's data), every non-crit tick (the amount with what was absorbed and
-         * resisted) equal to the stacks x a fifth of the latest bolt before it within 1 a stack (a tick whose step holds a bolt
-         * may belong to the bolt before it or the one in it, and to the stacks at the step's start or its end: either is
-         * accepted), at least three of them, 3 s apart (2 to 4 steps), and rank 1 at 1 application or more of at most
-         * `landed` (33 percent a bolt; none in 24 bolts has a chance of 0.006 percent). The master has no Searing Flames:
-         * BUG at `r3=0/<n>,ticks=none,r1=0/<m>`.
+         * the holder's whole duration 15 s (the DoT's data) and at a renewal the rest of the running tick, every
+         * non-crit tick (the amount with what was absorbed and resisted) equal to the stacks x a fifth of the latest
+         * bolt before it within 1 a stack (a tick whose step holds a bolt may belong to the bolt before it or the one
+         * in it, and to the stacks at the step's start or its end: either is accepted), at least three of them, 3 s
+         * apart (2 to 4 steps), and rank 1 at 1 application or more of at most `landed` (33 percent a bolt; none in 24
+         * bolts has a chance of 0.006 percent). The master has no Searing Flames: BUG at
+         * `r3=0/<n>,ticks=none,r1=0/<m>`.
          */
         class ShamanSearingFlames : public EnhancementProofScenario
         {
@@ -208,7 +210,9 @@ namespace Harness
                 {
                     bool const has = Kept(st, k, "has") == 1;
                     bool const hadBefore = Kept(st, k - 1, "has") == 1;
-                    bool const refreshed = has && (!hadBefore || Kept(st, k, "left") - (Kept(st, k - 1, "left") - int64(kStepMs)) > kRefreshMs);
+                    // a renewal ends the holder 15 s after its next tick: a new maximum duration, or time gained
+                    bool const refreshed = has && (!hadBefore || Kept(st, k, "whole") != Kept(st, k - 1, "whole") ||
+                        Kept(st, k, "left") - (Kept(st, k - 1, "left") - int64(kStepMs)) > kRefreshMs);
                     applied3 += refreshed ? 1 : 0;
                     maxStacks = std::max(maxStacks, Kept(st, k, "stacks"));
                     maxWhole = std::max(maxWhole, Kept(st, k, "whole"));
@@ -280,7 +284,7 @@ namespace Harness
                 }
 
                 bool const r3Ok = landed3 >= 5 && applied3 == landed3 && maxStacks == 5;
-                bool const wholeOk = maxWhole >= 14000 && maxWhole <= 15000;
+                bool const wholeOk = maxWhole >= 14000 && maxWhole < 18000;
                 bool const r1Ok = applied1 >= 1 && applied1 <= landed1;
                 std::string const value = "r3=" + U(applied3) + "/" + U(landed3) + ",ticks=" + tickWord + ",r1=" + U(applied1) + "/" + U(landed1);
                 bool const ok = staged && r3Ok && wholeOk && ticksOk && r1Ok;

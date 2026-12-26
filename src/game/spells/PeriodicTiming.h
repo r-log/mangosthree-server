@@ -161,6 +161,19 @@ namespace Spells
      */
     uint32 TickCount(int32 duration, int32 period, int32 firstTickDelay);
 
+    /**
+     * @brief The duration of a stacking periodic aura its caster renews: its whole duration and the rest of the running
+     *        tick.
+     *
+     * @param whole The whole duration of a new aura of the spell, in milliseconds, never the one an earlier renewal
+     *        set.
+     * @param period The aura's period, in milliseconds.
+     * @param timeToNextTick The aura's running timer, the time to its next tick.
+     * @return `whole + timeToNextTick` for a tick under way (a timer above 0 and below the period); `whole` otherwise:
+     *         a timer of a whole period is a tick not yet begun, as at the apply.
+     */
+    int32 RenewedDuration(int32 whole, int32 period, int32 timeToNextTick);
+
     /// The tick state of a periodic aura whose holder was refreshed to its whole duration while its timer runs, from
     /// RebasedTicks.
     struct RebasedTickState

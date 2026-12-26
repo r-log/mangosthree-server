@@ -94,7 +94,8 @@ namespace Harness
      * Camel, and each cast puts Increased Critical Spell on him at -100, so no hit or tick crits. Steps: four bolts,
      * kBoltEveryMs apart, each read kBoltReadMs after its cast (its 2.5 s cast and its flight land it about 2.8 s after
      * the step, before its read and before the next cast); the fourth has kLastStepMs to the end, past the holder's
-     * 12 s. Each read notes the holder's slow (effect 0) and periodic damage (effect 2).
+     * 12 s and the rest of the running tick. Each read notes the holder's slow (effect 0)
+     * and periodic damage (effect 2).
      *
      * `frostfire`: `stacks=<s1>,<s2>,<s3>,<s4>,eff=<m1>/<m2>/<m3>/<m4>,slow=<the slow's amounts at the reads, or
      * absent>,hits=<h1>+<h2>+<h3>+<h4>,ticks=<after the first hit>/<after the second>/<after the third>/<after the
@@ -103,7 +104,8 @@ namespace Harness
      * damage and without its slow (0x4) and no slow, each hit is no crit and lies in (782..996 + int(1197 x 0.977) =
      * 1169) x 1.2875 x 1.15 = 2888..3205, no tick crits, and the ticks after hit n are each min(n, 3) x int(h_n x
      * <61205's effect 2> / 100) / <ticks>, where <ticks> is the holder's full duration over its period at the fourth
-     * read (12000 / 3000 = 4): one after each of the first three hits and <ticks> after the fourth. BUG with the value
+     * read (12000 / 3000 = 4): one after each of the first three hits and <ticks> + 1 after the fourth (the holder the
+     * bolt renews lasts its 12 s and the rest of the running tick). BUG with the value
      * in the detail otherwise.
      */
     class MageFireGlyphOfFrostfire : public MageProcScenario
@@ -265,7 +267,8 @@ namespace Harness
             {
                 const uint32 expected = percent > 0 && fullTicks ? std::min(uint32(n), kMaxStacks) *
                                                                        (hits[n - 1] * uint32(percent) / 100 / fullTicks) : 0;
-                const size_t wanted = n < kBolts ? 1 : fullTicks;
+                // the holder renewed at a bolt lasts the rest of the running tick longer, which holds one tick more
+                const size_t wanted = n < kBolts ? 1 : fullTicks + 1;
                 tickText += (n > 1 ? "/" : "") + TickGroup(ticks[n]);
                 expectedText += (n > 1 ? "/" : "") + U(expected) + "x" + U(wanted);
                 ok = ok && ticks[n].size() == wanted;
@@ -296,7 +299,7 @@ namespace Harness
         static constexpr int32 kSpellPower = 1000;
         static constexpr uint32 kBoltEveryMs = 3300;
         static constexpr uint32 kBoltReadMs = 3100;
-        static constexpr uint32 kLastStepMs = 15500;
+        static constexpr uint32 kLastStepMs = 18000;
         static constexpr uint32 kBolts = 4;
         static constexpr uint32 kMaxStacks = 3;
         static constexpr uint32 kHitLow = 2888;

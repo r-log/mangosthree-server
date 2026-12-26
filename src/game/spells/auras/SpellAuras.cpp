@@ -43,6 +43,7 @@
  * @see Spell for spell casting
  */
 
+#include <algorithm>
 #include <iterator>
 #include "Utilities/Errors.h"
 #include "Platform/Define.h"
@@ -65,7 +66,9 @@
 #include "entities/unit/Unit.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/auras/AuraNotices.h"
+#include "spells/auras/AuraPeriod.h"
 #include "spells/PeriodicTiming.h"
+#include "spells/auras/StackRenewal.h"
 #include "spells/pipeline/Spell.h"
 #include "entities/unit/DynamicObject.h"
 #include "social/groups/Group.h"
@@ -575,35 +578,11 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
         }
     }
 
-    SpellModMgr* modOwner = caster ? caster->GetSpellMods() : NULL;
-
-    // Apply periodic time mod
-    if (modOwner && m_modifier.periodictime)
-    {
-        modOwner->ApplySpellMod(spellproto->ID, SPELLMOD_ACTIVATION_TIME, m_modifier.periodictime);
-    }
-
-    // the caster's cast haste shortens the period after the spell modifiers, as the client's Spell_C_GetAuraPeriod does;
-    // a spell whose duration the haste shortens too keeps the ticks it deals without haste, its last one at the latest
-    // at the end of its hasted duration
-    if (m_modifier.periodictime && spellproto->HasAttribute(SPELL_ATTR_EX5_HASTE_AFFECTS_PERIODIC) &&
-        !spellproto->HasAttribute(SPELL_ATTR_EX3_NO_DONE_BONUS))
-    {
-        const float castHaste = caster ? caster->GetFloatValue(UNIT_MOD_CAST_HASTE) : 1.0f;
-        if (caster && spellproto->HasAttribute(SPELL_ATTR_EX8_HASTE_AFFECTS_DURATION))
-        {
-            const Spells::HastedTicks timing = Spells::HastedPeriodAndDuration(int32(m_modifier.periodictime),
-                UnhastedSpellDuration(spellproto, caster), spellproto->HasAttribute(SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY),
-                castHaste);
-            m_modifier.periodictime = uint32(timing.period);
-            m_heldTicks = timing.ticks;
-            m_lastTick = timing.lastTick;
-        }
-        else
-        {
-            m_modifier.periodictime = uint32(Spells::HastedPeriod(int32(m_modifier.periodictime), castHaste));
-        }
-    }
+    // the period after the caster's spell modifiers and cast haste
+    Spells::HastedTicks const timing = Spells::NewAuraTiming(*spellproto, m_modifier.periodictime, caster);
+    m_modifier.periodictime = uint32(timing.period);
+    m_heldTicks = timing.ticks;
+    m_lastTick = timing.lastTick;
 
     // Start periodic on next tick or at aura apply
     if (!spellproto->HasAttribute(SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY))
@@ -3197,7 +3176,7 @@ static void RebasePeriodicTicks(SpellAuraHolder& holder)
         }
 
         Spells::RebasedTickState const state = Spells::RebasedTicks(holder.GetAuraMaxDuration(),
-            int32(aur->GetModifier()->periodictime), aur->GetPeriodicTimer());
+            std::max(int32(aur->GetModifier()->periodictime), aur->GetPeriodicTimer()), aur->GetPeriodicTimer());
         if (!state.rebased)
         {
             continue;
@@ -3213,10 +3192,11 @@ static void RebasePeriodicTicks(SpellAuraHolder& holder)
 /**
  * @brief Sets the holder stack amount and refreshes dependent aura values.
  *
- * A stack that does not fall refreshes the holder, and its periodic auras count their ticks again from the refresh
- * with their timers running on (RebasePeriodicTicks). The effects are reckoned again from the caster when the stacks
- * change, and also when they stay as they are on a holder that ticks for his power (Spells::TicksForHisPower): a
- * renewed stack at its limit takes the power he has now.
+ * A stack that does not fall refreshes the holder, for the duration Spells::SetRenewedMaxDuration gives a periodic
+ * one. Its periodic auras count their ticks again from the refresh with their timers running on (RebasePeriodicTicks)
+ * and then take the period of the caster's haste now (Spells::SetRenewedPeriods). The effects are reckoned again from
+ * the caster when the stacks change, and also when they stay as they are on a holder that ticks for his power
+ * (Spells::TicksForHisPower): a renewed stack at its limit takes the power he has now.
  *
  * @param stackAmount The new stack amount.
  */
@@ -3263,8 +3243,10 @@ void SpellAuraHolder::SetStackAmount(uint32 stackAmount)
     if (refresh)
         // Stack increased refresh duration
     {
+        Spells::SetRenewedMaxDuration(*this, *caster);
         RefreshHolder();
         RebasePeriodicTicks(*this);
+        Spells::SetRenewedPeriods(*this, *caster);
     }
     else
         // Stack decreased only send update

@@ -52,27 +52,27 @@ namespace Harness
          *  - steps 2 to 4 (4.0, 6.0 and 8.0 s after the setup): the second to fourth swings; a tick lands in step 3's
          *    windows (6.5 s, 3 stacks) and in step 4's (9.5 s, 4 stacks);
          *  - step 5 (10.0 s): the fifth swing; the next tick (12.5 s) lands in its windows, at 5 stacks, and the
-         *    holder's whole duration is read in the act;
+         *    holder's whole duration and the time to its next tick (about 2.5 s) are read in the act;
          *  - step 6 (14.0 s): nothing; step 7 (22.0 s, 12 s after the last swing): the holder's time left, 3 s of its
-         *    15; step 8 (26.0 s, 16 s after the last swing): the Camel's holder is gone.
+         *    15 and the tick's 2.5 s; step 8 (29.0 s, 19 s after the last swing): the Camel's holder is gone.
          * The stacks are read at the next step's act, before it swings. Every tick amount is the first tick of its
          * step's windows (the harness's log of Censure's ticks, the amount the Camel took).
          *
          * `censure`: `stacks=<after each swing>,tick=<the tick at 1 stack>/<the tick at 5 stacks>,x5=<yes or no>,
-         * duration=<ms>,end=<gone or held>`. OK at `stacks=1/2/3/4/5,tick=<A>/<B>,x5=yes,duration=15000,end=gone` (one
-         * line), B within the stack count (4) of 5 x A: five stacks tick five times the amount of one, from the same
-         * attack power and spell power, each application keeps the tick phase (every tick falls where the first one
-         * put it: the ticks of steps 3 to 5 land inside their steps) and the holder ends 15 s after the last swing.
-         * A is above 0 (A and B are the attack power's share of the spell: 0.027 of the larger attack power for each
-         * stack, the spell power's share 0.014 added, all cut to integers, then the done percents once: at the
-         * stage's attack power 1395 and Holy spell power 96 (2026's stage on the record) 37 + 1 = 38 a stack, so A is
-         * about 38 and B about 190 with no done percent on him).
-         * Before the done step took a periodic damage aura's coefficient terms on an amount of 0 (Censure's base
-         * points are 0: UnitCombat::MeleeDamageBonusDone returned it at once), every tick was 0, so the record (the W1a
-         * top, world 22.16.045) reads BUG `censure=stacks=1/2/3/4/5,tick=0/0,x5=no,duration=15000,end=gone` (one line;
-         * the stacks, the 15000 ms and the end hold, a tick read as 0 is the engine's bug and not a stage that did not
-         * hold), and the head reads the OK line above. INVALID only when no tick of Censure is logged in the windows
-         * of swing 1 or swing 5.
+         * duration=<ms, or 15000+rest when it is 15000 and the time to the next tick>,end=<gone or held>`. OK at
+         * `stacks=1/2/3/4/5,tick=<A>/<B>,x5=yes,duration=15000+rest,end=gone` (one line), B within the stack count (4)
+         * of 5 x A: five stacks tick five times the amount of one, from the same attack power and spell power, each
+         * application keeps the tick phase (every tick falls where the first one put it: the ticks of steps 3 to 5 land
+         * inside their steps) and the holder ends 15 s and the rest of the running tick after the last swing. A is
+         * above 0 (A and B are the attack power's share of the spell: 0.027 of the larger attack power for each stack,
+         * the spell power's share 0.014 added, all cut to integers, then the done percents once: at the stage's attack
+         * power 1395 and Holy spell power 96 (2026's stage on the record) 37 + 1 = 38 a stack, so A is about 38 and B
+         * about 190 with no done percent on him). Before the done step took a periodic damage aura's coefficient terms
+         * on an amount of 0 (Censure's base points are 0: UnitCombat::MeleeDamageBonusDone returned it at once), every
+         * tick was 0, so the record (the W1a top, world 22.16.045) reads BUG
+         * `censure=stacks=1/2/3/4/5,tick=0/0,x5=no,duration=15000,end=gone` (one line; the stacks, the 15000 ms and the
+         * end hold, a tick read as 0 is the engine's bug and not a stage that did not hold), and the head reads the OK
+         * line above. INVALID only when no tick of Censure is logged in the windows of swing 1 or swing 5.
          */
         class PaladinCensure : public PaladinSealScenario
         {
@@ -127,6 +127,8 @@ namespace Harness
                     WhiteHit(*p, *camel);
                     SpellAuraHolder const* fresh = camel->Auras().GetSpellAuraHolder(kCensure, p->GetObjectGuid());
                     reads["max"] = fresh ? int64(fresh->GetAuraMaxDuration()) : -1;
+                    Aura const* dot = fresh ? fresh->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+                    reads["rest"] = dot ? int64(dot->GetPeriodicTimer()) : 0;
                     m_rec.Note("swing " + U(k) + ": Censure held " + U(uint32(reads["prev"])) +
                                " stacks before it and " + U(StacksOf(*p, *camel, kCensure)) + " after it");
                 }
@@ -164,11 +166,14 @@ namespace Harness
                 int64 const duration = Kept(st, kLastSwing, "max");
                 int64 const left = Kept(st, kLeftStep, "left");
                 bool const gone = Kept(st, kEndStep, "held") == 0;
-                bool const timed = left >= 2500 && left <= 3500;
+                int64 const rest = Kept(st, kLastSwing, "rest");
+                bool const carried = rest > 0 && rest < 3000 && duration == 15000 + rest;
+                bool const timed = left >= rest + 2500 && left <= rest + 3500;
                 std::string const value = "stacks=" + stacks + ",tick=" + std::to_string(tick1) + "/" +
                                           std::to_string(tick5) + ",x5=" + Word(x5) + ",duration=" +
-                                          std::to_string(duration) + ",end=" + (gone ? "gone" : "held");
-                bool const ok = stacks == "1/2/3/4/5" && x5 && duration == 15000 && timed && gone;
+                                          (carried ? std::string("15000+rest") : std::to_string(duration)) +
+                                          ",end=" + (gone ? "gone" : "held");
+                bool const ok = stacks == "1/2/3/4/5" && x5 && carried && timed && gone;
                 std::string const detail =
                     std::string(dealt ? "" : "Censure ticks for 0 (its amount is its coefficient terms, the done step "
                                             "returned the 0 base at once); ") +
@@ -176,7 +181,8 @@ namespace Harness
                     std::to_string(tick5) + " against " + std::to_string(tick1) + ", the 3 and 4 stack ticks " +
                     std::to_string(tick3) + " and " + std::to_string(tick4) + "); the holder's whole duration " +
                     std::to_string(duration) + " ms and its time left 12 s after the last swing " +
-                    std::to_string(left) + " ms (3000 wanted, a tenth either side), and it is gone 16 s after";
+                    std::to_string(left) + " ms (3000 and the " + std::to_string(rest) +
+                    " ms to the tick at the swing wanted, a tenth of 5000 either side), and it is gone 19 s after";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -198,11 +204,11 @@ namespace Harness
             static constexpr size_t kSteps = 9;
             /// The time from each step to the next: the setup, the five swings (the first waits for its tick), the
             /// wait to the end of the duration.
-            static constexpr uint32 kStepMs[kSteps] = { 500, 3500, 2000, 2000, 2000, 4000, 8000, 4000, 1000 };
+            static constexpr uint32 kStepMs[kSteps] = { 500, 3500, 2000, 2000, 2000, 4000, 8000, 7000, 1000 };
             static constexpr uint32 kSetupStep = 0;
             static constexpr uint32 kFirstSwing = 1;
             static constexpr uint32 kLastSwing = 5;
-            /// The step 12 s after the last swing, and the step 16 s after it.
+            /// The step 12 s after the last swing, and the step 19 s after it.
             static constexpr uint32 kLeftStep = 7;
             static constexpr uint32 kEndStep = 8;
 
