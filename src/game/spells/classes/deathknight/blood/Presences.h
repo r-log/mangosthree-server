@@ -43,7 +43,7 @@
  *  - 63621, more runic power gained: Improved Frost Presence in Blood and Unholy;
  *  - 63622, movement speed: Improved Unholy Presence in Blood and Frost.
  * The other half of Improved Frost and Improved Unholy Presence (damage in Frost, haste in Unholy) is a client modifier
- * on the presence itself.
+ * on the presence itself; a rank learned or lost while he wears that presence gives it the new amount at once.
  */
 
 namespace DeathKnight

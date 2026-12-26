@@ -27,7 +27,9 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/hooks/AuraApplyHook.h"
+#include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 
@@ -140,22 +142,41 @@ namespace
         return SpellHandlerOutcome<void>::Return();
     }
 
-    /// A rank of an Improved Presence talent learned: the hidden auras of the presence held follow it.
+    /// The first effect of the presence held, reckoned again with the modifiers his talents put on him now: the one a
+    /// rank of Improved Frost or Improved Unholy Presence changes (48266's damage, 48265's haste). A presence is
+    /// neither passive nor an area aura, so the engine does not renew it when such a modifier comes or goes. Its holder
+    /// stays.
+    void ReckonPresence(Unit& knight, uint32 presence)
+    {
+        SpellAuraHolder* holder = knight.Auras().GetSpellAuraHolder(presence);
+        SpellEntry const* spell = sSpellStore.LookupEntry(presence);
+        if (holder && spell)
+        {
+            AuraHandle(*holder).ChangeAmount(EFFECT_INDEX_0,
+                                             knight.Combat().CalculateSpellDamage(&knight, spell, EFFECT_INDEX_0));
+        }
+    }
+
+    /// A rank of an Improved Presence talent learned, its modifier already on him: the presence held and its hidden
+    /// auras follow it.
     SpellHandlerOutcome<void> TalentApplied(AuraApplyContext& ctx)
     {
         uint32 const presence = ctx.real ? HeldPresence(ctx.target) : 0;
         if (presence)
         {
+            ReckonPresence(ctx.target, presence);
             SyncCompanions(ctx, presence);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// A rank lost: its holder is already off him, so the hidden auras are set without it.
+    /// A rank lost: its holder and its modifier are already off him, so the presence and the hidden auras are set
+    /// without it.
     SpellHandlerOutcome<void> TalentRemoved(AuraRemoveContext& ctx)
     {
         if (uint32 const presence = HeldPresence(ctx.target))
         {
+            ReckonPresence(ctx.target, presence);
             SyncCompanions(ctx, presence);
         }
         return SpellHandlerOutcome<void>::Continue();
