@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "spells/data/tables/DamageTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -233,7 +234,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         if (real_caster && real_caster != unit)
         {
             // can cause back attack (if detected)
-            if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsPositiveSpell(m_spellInfo->ID) &&
+            if (Spells::DrawsIntoCombat(*m_spellInfo) && !IsPositiveSpell(m_spellInfo->ID) &&
                     m_caster->IsVisibleForOrDetect(unit, unit, false))
             {
                 if (!unit->IsInCombat() && unit->GetTypeId() != TYPEID_PLAYER && unit->AI())
@@ -478,13 +479,13 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             }
 
             // not break stealth by cast targeting
-            if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH))
+            if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH) && !Spells::IsGroundSlowUnnoticed(m_spellInfo->ID))
             {
                 unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             }
 
             // can cause back attack (if detected), stealth removed at Spell::cast if spell break it
-            if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsPositiveSpell(m_spellInfo->ID) &&
+            if (Spells::DrawsIntoCombat(*m_spellInfo) && !IsPositiveSpell(m_spellInfo->ID) &&
                     m_caster->IsVisibleForOrDetect(unit, unit, false))
             {
                 // use speedup check to avoid re-remove after above lines
@@ -538,7 +539,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 realCaster->SetContestedPvP();
             }
 
-            if (unit->IsInCombat() && !m_spellInfo->HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO))
+            if (unit->IsInCombat() && Spells::DrawsIntoCombat(*m_spellInfo))
             {
                 realCaster->Combat().SetInCombatState(unit->Combat().GetCombatTimer() > 0);
                 unit->Combat().GetHostileRefManager().threatAssist(realCaster, 0.0f, m_spellInfo);

@@ -28,6 +28,8 @@
 
 #include "Platform/Define.h"
 
+struct SpellEntry;
+
 /**
  * @file DamageTables.h
  * @brief How damage lands: what breaks an aura, the damage a threshold effect counts, the split damage cap, the
@@ -124,6 +126,13 @@ namespace Spells
     /// caster's done bonus, and Conflagrate's hit (17962), cast for a share of the Immolate tick its caster's script
     /// reads, which holds it as well.
     bool DamageTakesNoDoneBonus(uint32 spellId);
+
+    /// Whether `spellId` is the slow of a Fungal Growth (81281, 81288): it starts no combat and shows no stealth.
+    bool IsGroundSlowUnnoticed(uint32 spellId);
+
+    /// Whether a harmful hit of the spell draws its caster and its target into combat: not with the client's own
+    /// attribute (SPELL_ATTR_EX3_NO_INITIAL_AGGRO), and not a ground's slow that goes unnoticed.
+    bool DrawsIntoCombat(SpellEntry const& spell);
 
     /// Whether the damage of `spellId` is a share of a hit that has already taken its target's damage-taken percents
     /// and resilience, and takes neither again; a melee-class one is not blocked either (UnitCombat::IsSpellBlocked).

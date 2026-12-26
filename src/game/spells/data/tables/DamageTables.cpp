@@ -260,6 +260,16 @@ uint32 Spells::AbsorbSpendOrder(uint32 spellId)
     return count;
 }
 
+bool Spells::IsGroundSlowUnnoticed(uint32 spellId)
+{
+    return spellId == 81281 || spellId == 81288;            // the two ranks of Fungal Growth
+}
+
+bool Spells::DrawsIntoCombat(SpellEntry const& spell)
+{
+    return !spell.HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsGroundSlowUnnoticed(spell.ID);
+}
+
 bool Spells::DamageTakesNoDoneBonus(uint32 spellId)
 {
     return Holds(DAMAGE_WITHOUT_DONE_BONUS, spellId);

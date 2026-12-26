@@ -620,6 +620,7 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
                 case UNITNAME_SUMMON_TITLE_MOUNT:
                 case UNITNAME_SUMMON_TITLE_LIGHTWELL:
                 case UNITNAME_SUMMON_TITLE_BUTLER:
+                case UNITNAME_SUMMON_TITLE_ABSENT:
                     summonResult = DoSummonWild(summonPositions, summon_prop, effect, level);
                     break;
                 default:

@@ -323,6 +323,11 @@ void DummyEffectContext::CastTriggeredFromAt(Unit& from, float x, float y, float
     from.CastSpell(x, y, z, spellId, true, NULL, NULL, caster.GetObjectGuid(), &spell);
 }
 
+void DummyEffectContext::CastTriggeredAtKeepingCooldowns(float x, float y, float z, uint32 spellId)
+{
+    CastKeepingCooldowns(caster, spellId, [&]() { CastTriggeredFromAt(caster, x, y, z, spellId); });
+}
+
 void DummyEffectContext::FinishCast()
 {
     if (m_cast)
@@ -690,6 +695,17 @@ void PetDeathContext::CastTriggered(Unit& to, uint32 spellId, int32 const* baseP
     if (owner)
     {
         CastTriggeredSpell(*owner, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
+    }
+}
+
+void PetDeathContext::CastTriggeredAt(float x, float y, float z, uint32 spellId)
+{
+    if (owner)
+    {
+        CastKeepingCooldowns(*owner, spellId, [&]()
+        {
+            owner->CastSpell(x, y, z, spellId, true, NULL, NULL, ObjectGuid(), &summonSpell);
+        });
     }
 }
 

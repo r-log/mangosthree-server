@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/druid/pets/WildMushroom.h"
+#include "spells/classes/druid/pets/FungalGrowth.h"
 #include "ai/CreatureAI.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
@@ -238,8 +239,9 @@ namespace
 
     /// 88751: the limit first (mushrooms planted out of one another's search may be more), then the druid casts the
     /// blast (78777) at each standing mushroom within the range of 88751, so that his spell power, hit and critical
-    /// chance count; the mushroom is seen again for its explosion (92853) and goes. One out of range stays. Fungal
-    /// Growth (78788, 78789) is not built: it would cast 81283 at each mushroom here.
+    /// chance count; with Fungal Growth a growth is left at its place; the mushroom is seen again for its explosion
+    /// (92853) and goes. One out of range stays. A growth's summon has a cooldown of 60 s, which holds back no other
+    /// mushroom's.
     SpellHandlerOutcome<void> WildMushroomDetonate(DummyEffectContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -247,6 +249,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         float const reach = GetSpellMaxRange(sSpellRangeStore.LookupEntry(ctx.spell.RangeIndex));
+        uint32 const growth = Druid::FungalGrowthOf(ctx.caster);
         for (Creature* mushroom : LimitMushrooms(ctx.caster))
         {
             if (!ctx.caster.Where().WithinDist(mushroom->Where(), reach))
@@ -255,6 +258,11 @@ namespace
             }
             ctx.CastTriggeredFromAt(ctx.caster, mushroom->Where().X(), mushroom->Where().Y(), mushroom->Where().Z(),
                                     DETONATION_DAMAGE);
+            if (growth)
+            {
+                ctx.CastTriggeredAtKeepingCooldowns(mushroom->Where().X(), mushroom->Where().Y(),
+                                                    mushroom->Where().Z(), growth);
+            }
             mushroom->SetVisibility(VISIBILITY_ON);
             mushroom->CastSpell(mushroom, DETONATE_SUICIDE, true);
             mushroom->ForcedDespawn(EXPLOSION_MS);

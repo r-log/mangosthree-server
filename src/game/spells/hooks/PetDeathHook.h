@@ -57,6 +57,8 @@ struct PetDeathContext
     /// nothing, so the cast is the owner's.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
 
+    void CastTriggeredAt(float x, float y, float z, uint32 spellId);
+
     Unit& pet;                                      ///< the pet that died
     Unit* owner;                                    ///< its owner; NULL when none is found
     SpellEntry const& summonSpell;                  ///< the spell that summoned it (its UNIT_CREATED_BY_SPELL)
