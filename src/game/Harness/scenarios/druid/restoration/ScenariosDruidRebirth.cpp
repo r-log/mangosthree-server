@@ -40,8 +40,8 @@ namespace Harness
     {
         /**
          * S2433 `druid-glyph-of-rebirth`: a level 85 night elf druid and two friends, level 85 warriors of his group,
-         * whom the Camel strikes dead. He casts Rebirth (20484, through the cast handler) on the first without Glyph of
-         * Rebirth (54733) and on the second with it; each accepts.
+         * whom the Camel strikes dead. He holds two Maple Seeds (17034), the reagent, and casts Rebirth (20484, through
+         * the cast handler) on the first without Glyph of Rebirth (54733) and on the second with it; each accepts.
          *
          * `bare=<the first one's health in percent>,glyph=<the second one's>`. OK at `bare=20,glyph=100`: Rebirth's 20
          * percent, and the glyph's 100. A guard: the glyph is a plain modifier of the effect the resurrection reads, so
@@ -113,9 +113,10 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 EndForced();
-                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "dead") != 1 || Kept(st, 2, "glyph") != 1)
+                if (!AllStepsRan(st, kSteps) || Kept(st, 0, "dead") != 1 || Kept(st, 0, "seeds") != 1 ||
+                    Kept(st, 2, "glyph") != 1)
                 {
-                    return "BUG(staging: the steps did not all run, or the friends did not die)";
+                    return "BUG(staging: the steps did not all run, the friends did not die or he has no seed)";
                 }
                 std::string const value = "bare=" + std::to_string(Kept(st, 2, "health")) +
                                           ",glyph=" + std::to_string(Kept(st, 4, "health"));
@@ -127,6 +128,7 @@ namespace Harness
         private:
             static constexpr uint32 kRebirth = 20484;
             static constexpr uint32 kGlyph = 54733;
+            static constexpr uint32 kMapleSeed = 17034;     ///< the reagent of Rebirth
             static constexpr uint32 kShortMs = 1000;
             static constexpr uint32 kCastMs = 3000;         ///< past Rebirth's cast of 2 s
             static constexpr size_t kSteps = 5;
@@ -151,6 +153,7 @@ namespace Harness
                     camel.Combat().DealDamage(friendPlayer, friendPlayer->GetHealth(), NULL, DIRECT_DAMAGE,
                                               SPELL_SCHOOL_MASK_NORMAL, NULL, false);
                 }
+                st.seen[0].reads["seeds"] = GiveItem(&p, kMapleSeed) && GiveItem(&p, kMapleSeed) ? 1 : 0;
                 st.seen[0].reads["dead"] = !first->IsAlive() && !second->IsAlive() && p.IsAlive() ? 1 : 0;
             }
 

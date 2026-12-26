@@ -119,6 +119,9 @@ namespace Harness
                 {
                     return;
                 }
+                // each charge carries him to the Camel
+                PlanExploration(st, *camel);
+                PlanExploration(st, *p);
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 bool const bash = k == kCatStep || k == kBearStep;
                 if (bash && atRead)
