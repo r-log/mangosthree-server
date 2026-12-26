@@ -2146,6 +2146,19 @@ bool UnitAuras::HasAuraStateForCaster(AuraState flag, ObjectGuid casterGuid) con
     return true;
 }
 
+bool HasHolderGivingAuraState(UnitAuras const& auras, AuraState flag)
+{
+    // the holders are keyed by their spell's id
+    for (UnitAuras::SpellAuraHolderMap::value_type const& held : auras.GetSpellAuraHolderMap())
+    {
+        if (Spells::HolderAuraState(held.first) == flag)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 /**
  * @brief Applies or removes an aura state flag and updates dependent passive auras.
  *

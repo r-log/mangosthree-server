@@ -33,8 +33,10 @@
  * @brief The three presences and the talents that improve them: the ids and leaves of Presences.cpp.
  *
  * A death knight has one presence at a time: entering one takes the other two off before the stacking checks see it,
- * and empties his runic power unless it is the one he holds. Beside the presence stand up to four hidden auras, which
- * Presences.cpp puts on him again whenever the presence or an Improved Presence talent changes:
+ * and empties his runic power unless it is the one he holds. Blood Presence also gives him the defense aura state for
+ * as long as it stands (Spells::HolderAuraState), so Rune Strike is usable in it without a dodge or a parry.
+ * Beside the presence stand up to four hidden auras, which Presences.cpp puts on him again whenever the presence or
+ * an Improved Presence talent changes:
  *  - 61261, damage and critical strike taken: Blood's own (-8 percent) and, with Improved Blood Presence, its crit
  *    reduction in Blood and its damage reduction in Frost and Unholy;
  *  - 63611, rune speed: Improved Blood Presence in Blood;

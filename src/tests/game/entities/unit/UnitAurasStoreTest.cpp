@@ -40,6 +40,7 @@
 #include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <vector>
 
@@ -279,4 +280,29 @@ TEST(UnitAurasStore_ByTypeHoldsWhatWasAddedAndDropsWhatWasRemoved)
     // per-type lists and the holder map are separate stores
     CHECK(c.GetSpellAuraHolderMap().empty());
     CHECK(c.DeferredEmpty());
+}
+
+TEST(UnitAurasStore_AHolderGivingAnAuraStateIsFoundByItsSpell)
+{
+    BareCreature unit;
+    UnitAuras& auras = unit.Auras();
+    CHECK(!HasHolderGivingAuraState(auras, AURA_STATE_DEFENSE));
+    auras.AddHolder(48266, Holder(0));    // Frost Presence gives none
+    auras.AddHolder(348, Holder(1));      // Immolate gives another state
+    CHECK(!HasHolderGivingAuraState(auras, AURA_STATE_DEFENSE));
+    CHECK(HasHolderGivingAuraState(auras, AURA_STATE_CONFLAGRATE));
+    auras.AddHolder(48263, Holder(2));    // Blood Presence
+    CHECK(HasHolderGivingAuraState(auras, AURA_STATE_DEFENSE));
+}
+
+TEST(UnitAurasStore_ADeathKnightsDefenseWindowLastsTenSeconds)
+{
+    CHECK_EQ(ReactiveWindowMs(REACTIVE_DEFENSE, CLASS_DEATH_KNIGHT), uint32(10000));
+    for (uint8 unitClass : { CLASS_WARRIOR, CLASS_PALADIN, CLASS_ROGUE, CLASS_MAGE })
+    {
+        CHECK_EQ(ReactiveWindowMs(REACTIVE_DEFENSE, unitClass), uint32(REACTIVE_TIMER_START));
+    }
+    CHECK_EQ(ReactiveWindowMs(REACTIVE_HUNTER_PARRY, CLASS_HUNTER), uint32(REACTIVE_TIMER_START));
+    CHECK_EQ(ReactiveWindowMs(REACTIVE_OVERPOWER, CLASS_WARRIOR), uint32(REACTIVE_TIMER_START));
+    CHECK_EQ(ReactiveWindowMs(REACTIVE_OVERPOWER, CLASS_DEATH_KNIGHT), uint32(REACTIVE_TIMER_START));
 }

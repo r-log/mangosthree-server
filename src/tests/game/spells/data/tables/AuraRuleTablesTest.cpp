@@ -119,7 +119,8 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
     }
     CHECK_EQ(int(Spells::NoAuraState), 0);
 
-    // The table holds exactly its eleven rows (Immolate, the two Victorious holders and the eight seals).
+    // The table holds exactly its twelve rows (Immolate, Blood Presence, the two Victorious holders and the eight
+    // seals).
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -128,7 +129,18 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(11));
+    CHECK_EQ(rows, uint32(12));
+}
+
+TEST(SpellTables_BloodPresenceSetsTheDefenseStateRuneStrikeAsksFor)
+{
+    CHECK_EQ(int(Spells::HolderAuraState(48263)), int(AURA_STATE_DEFENSE));
+
+    // The other presences, the window's spells (56816, 56817) and Rune Strike itself set none.
+    for (uint32 spellId : { 48265u, 48266u, 56815u, 56816u, 56817u, 61261u })
+    {
+        CHECK_EQ(int(Spells::HolderAuraState(spellId)), int(Spells::NoAuraState));
+    }
 }
 
 TEST(SpellTables_BothVictoriousHoldersSetVictoryRushsState)

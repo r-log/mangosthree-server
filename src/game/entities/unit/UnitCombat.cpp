@@ -2062,6 +2062,20 @@ void UnitCombat::ClearComboPointHolders()
     }
 }
 
+uint32 ReactiveWindowMs(ReactiveType reactive, uint8 unitClass)
+{
+    // the duration of 56817, the window Rune Strike's text names
+    // ("for 10 sec after the Death Knight dodges or parries")
+    uint32 const deathKnightDefenseMs = 10000;
+    return reactive == REACTIVE_DEFENSE && unitClass == CLASS_DEATH_KNIGHT ? deathKnightDefenseMs
+                                                                           : REACTIVE_TIMER_START;
+}
+
+void UnitCombat::StartReactiveTimer(ReactiveType reactive)
+{
+    m_reactiveTimer[reactive] = ReactiveWindowMs(reactive, m_owner.getClass());
+}
+
 /**
  * @brief Clears all reactive timers and related aura states.
  */
@@ -2072,7 +2086,8 @@ void UnitCombat::ClearAllReactives()
         m_reactiveTimer[i] = 0;
     }
 
-    if (m_owner.Auras().HasAuraState(AURA_STATE_DEFENSE))
+    if (m_owner.Auras().HasAuraState(AURA_STATE_DEFENSE) &&
+        !HasHolderGivingAuraState(m_owner.Auras(), AURA_STATE_DEFENSE))
     {
         m_owner.Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
     }
@@ -2110,7 +2125,8 @@ void UnitCombat::UpdateReactives(uint32 p_time)
             switch (reactive)
             {
                 case REACTIVE_DEFENSE:
-                    if (m_owner.Auras().HasAuraState(AURA_STATE_DEFENSE))
+                    if (m_owner.Auras().HasAuraState(AURA_STATE_DEFENSE) &&
+                        !HasHolderGivingAuraState(m_owner.Auras(), AURA_STATE_DEFENSE))
                     {
                         m_owner.Auras().ModifyAuraState(AURA_STATE_DEFENSE, false);
                     }

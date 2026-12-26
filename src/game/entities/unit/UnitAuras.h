@@ -738,4 +738,7 @@ typedef SpellAuraProcResult(UnitAuras::*pAuraProcHandler)(Unit* pVictim, uint32 
                                                           uint32 cooldown);
 extern pAuraProcHandler AuraProcHandler[TOTAL_AURAS];
 
+/// Whether the unit of `auras` holds a spell that gives it `flag` for as long as it stands (Spells::HolderAuraState).
+bool HasHolderGivingAuraState(UnitAuras const& auras, AuraState flag);
+
 #endif

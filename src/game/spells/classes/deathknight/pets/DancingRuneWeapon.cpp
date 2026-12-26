@@ -137,7 +137,8 @@ namespace
     }
 
     /// The weapon casts `spellId` at `target`, triggered. A spell that asks for a state of its caster (Rune Strike's,
-    /// which a dodge or a parry gives the knight) is cast with the weapon holding that state for the cast.
+    /// which his Blood Presence, a dodge or a parry gives the knight) is cast with the weapon holding that state for
+    /// the cast.
     void Repeat(Unit& weapon, Unit& target, uint32 spellId)
     {
         SpellEntry const* spell = sSpellStore.LookupEntry(spellId);

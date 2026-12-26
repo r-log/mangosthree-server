@@ -3120,6 +3120,12 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
                 }
             }
 
+            // the defense state is also the reactive window's: an open one keeps it
+            if (removeState == AURA_STATE_DEFENSE && m_target->Combat().GetReactiveTimer(REACTIVE_DEFENSE))
+            {
+                found = true;
+            }
+
             // this has been last aura
             if (!found)
             {

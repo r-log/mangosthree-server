@@ -66,8 +66,10 @@ namespace Spells
     /// cast check reads on its target for the warlock's own holder (UnitAuras::HasAuraStateForCaster); NoAuraState for every
     /// other spell, the Shadowflame damage over time (47960) and the NPC ranks of Immolate included; and
     /// AURA_STATE_WARRIOR_VICTORY_RUSH for the two Victorious holders (32216, 82368), and AURA_STATE_JUDGEMENT for
-    /// every seal (the spells PaladinSpellSpecific answers SPELL_SEAL for: Judgement's cast check asks for it). The
-    /// state the other classes' holders set stays with their family cases.
+    /// every seal (the spells PaladinSpellSpecific answers SPELL_SEAL for: Judgement's cast check asks for it), and
+    /// AURA_STATE_DEFENSE for Blood Presence (48263: Rune Strike's cast check asks for it). A state a reactive window
+    /// also opens stays while either the window or a holder gives it. The state the other classes' holders set stays
+    /// with their family cases.
     AuraState HolderAuraState(uint32 spellId);
 
     /// Whether a holder of `spellId` sets no Enrage aura state on its unit (AURA_STATE_ENRAGE, which a holder whose

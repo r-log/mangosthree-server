@@ -124,7 +124,8 @@ namespace
     /// (UnitAuras::HasAuraStateForCaster): its cast check asks for the warlock's own Immolate. The warrior's Victorious
     /// states are the unit's: Victory Rush's usable state stands while either holder does. The paladin's seals are the
     /// spells PALADIN_SPELL_SPECIFICS answers SPELL_SEAL for: the state Judgement's cast check asks for stands while
-    /// any seal does.
+    /// any seal does. The death knight's Blood Presence gives the defense state Rune Strike asks for, beside the window
+    /// a dodge or a parry opens (UnitCombat::StartReactiveTimer), and neither ends the other's.
     constexpr HolderAuraStateRow HOLDER_AURA_STATES[] =
     {
         { 348, AURA_STATE_CONFLAGRATE },            // Immolate
@@ -137,6 +138,7 @@ namespace
         { 37555, AURA_STATE_JUDGEMENT },            // Mark of Light, a creature's seal
         { 38008, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
         { 41459, AURA_STATE_JUDGEMENT },            // Seal of Blood, a creature's
+        { 48263, AURA_STATE_DEFENSE },              // Blood Presence
         { 82368, AURA_STATE_WARRIOR_VICTORY_RUSH }, // Victorious (Impending Victory's)
     };
 
