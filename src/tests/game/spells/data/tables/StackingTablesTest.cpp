@@ -1609,3 +1609,91 @@ TEST(SpellTables_OnlyEbonPlagueGivesAVulnerabilityWithoutAnAura)
         CHECK_EQ(Spells::MagicVulnerabilityWithoutAura(spell), int32(0));
     }
 }
+
+// The bleed debuffs, in the client's shapes under ids no other test uses: aura 255 of mechanic 15 at the effect index
+// the client holds it (Mangle 1, Trauma and Gore 0, Hemorrhage 2), with 30 percent or Trauma's first rank's 15; beside
+// them a periodic effect of the bleed mechanic (Rip's shape), the same aura of another mechanic and a negative one. The
+// effects stay in the store for the rest of the run; the spell rows are taken out again.
+namespace
+{
+    struct BleedShape
+    {
+        uint32 spellId;
+        SpellEffectIndex effIndex;
+        uint32 aura;
+        int32 misc;
+        int32 amount;
+        int32 answer;
+    };
+
+    const BleedShape BLEED_SHAPES[] =
+    {
+        { 94650, EFFECT_INDEX_1, SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, MECHANIC_BLEED, 30, 30 },
+        { 94651, EFFECT_INDEX_0, SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, MECHANIC_BLEED, 30, 30 },
+        { 94652, EFFECT_INDEX_2, SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, MECHANIC_BLEED, 30, 30 },
+        { 94653, EFFECT_INDEX_0, SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, MECHANIC_BLEED, 15, 15 },
+        { 94654, EFFECT_INDEX_0, SPELL_AURA_PERIODIC_DAMAGE, 0, 3, 0 },
+        { 94655, EFFECT_INDEX_0, SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, MECHANIC_KNOCKOUT, 30, 0 },
+        { 94656, EFFECT_INDEX_0, SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, MECHANIC_BLEED, -30, 0 },
+    };
+    const std::size_t BLEED_SHAPE_COUNT = sizeof(BLEED_SHAPES) / sizeof(BLEED_SHAPES[0]);
+
+    ServerSpell s_bleedRows[BLEED_SHAPE_COUNT];
+
+    /// Puts the shapes' spell rows into the spell store and, once, their effects beside them.
+    void StoreBleedShapes()
+    {
+        static bool stored = false;
+        for (std::size_t i = 0; i < BLEED_SHAPE_COUNT; ++i)
+        {
+            BleedShape const& shape = BLEED_SHAPES[i];
+            SpellEntry& row = s_bleedRows[i].Entry();
+            row.ID = shape.spellId;
+            sSpellStore.SetEntry(shape.spellId, &row);
+            if (stored)
+            {
+                continue;
+            }
+            SpellEffectEntry& effect = s_bleedRows[i].effect;
+            effect.SpellID = shape.spellId;
+            effect.EffectIndex = shape.effIndex;
+            effect.Effect = SPELL_EFFECT_APPLY_AURA;
+            effect.EffectAura = shape.aura;
+            effect.EffectMiscValue_0 = shape.misc;
+            effect.EffectBasePoints = shape.amount;
+            AddSpellEffectEntry(&effect);
+        }
+        stored = true;
+    }
+
+    /// Takes the shapes' spell rows out of the spell store.
+    void ForgetBleedShapes()
+    {
+        for (BleedShape const& shape : BLEED_SHAPES)
+        {
+            sSpellStore.SetEntry(shape.spellId, NULL);
+        }
+    }
+}
+
+TEST(SpellTables_TheBleedVulnerabilityIsTheAmountOfTheBleedAuraAlone)
+{
+    StoreBleedShapes();
+    for (std::size_t i = 0; i < BLEED_SHAPE_COUNT; ++i)
+    {
+        CHECK_EQ(Spells::BleedVulnerability(s_bleedRows[i].Entry()), BLEED_SHAPES[i].answer);
+    }
+    ForgetBleedShapes();
+}
+
+TEST(SpellTables_TwoDifferentBleedDebuffsDoNotStandTogether)
+{
+    StoreBleedShapes();
+    for (uint32 other : { 94651u, 94652u, 94653u })
+    {
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(94650, other));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(other, 94650));
+    }
+    ForgetBleedShapes();
+}
+

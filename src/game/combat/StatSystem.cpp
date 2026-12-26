@@ -990,7 +990,7 @@ void Player::UpdateMasteryAuras()
 
             // taken off with the old value and put on with the new one, so that both sides of each see one number
             aura->ApplyModifier(false, false);
-            if (mod->m_auraname == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE)
+            if (Aura::KeepsMasteryFraction(mod->m_auraname))
             {
                 aura->SetModifierValue(amount);
             }

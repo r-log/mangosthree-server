@@ -267,6 +267,10 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
     // Add pct bonus from spell damage versus
     DoneTotalMod *= m_owner.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, creatureTypeMask);
 
+    // the done percent by the spell's mechanics (a mastery's bleed damage): a bleed takes it when it is put on
+    DoneTotalMod *= m_owner.Auras().GetTotalAuraMultiplierByMiscValueForMask(SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC,
+                                                                             GetAllSpellMechanicMask(spellProto));
+
     // Add flat bonus from spell damage creature
     DoneTotal += m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, creatureTypeMask);
 
@@ -1176,6 +1180,9 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     // SpellDamageBonusDone
     if (spellProto)
     {
+        // as SpellDamageBonusDone takes it
+        DonePercent *= m_owner.Auras().GetTotalAuraMultiplierByMiscValueForMask(SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC,
+                                                                                GetAllSpellMechanicMask(spellProto));
         DamageDoneContext damageDoneCtx(m_owner, *pVictim, *spellProto, damagetype, DonePercent, castWord);
         SpellHandlerRegistry::Game().Dispatch<DamageDoneHook>(spellProto->ID, damageDoneCtx);
     }

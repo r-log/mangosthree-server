@@ -381,7 +381,7 @@ pAuraHandler AuraHandler[TOTAL_AURAS] =
     &Aura::HandleNoImmediateEffect,                         //273 SPELL_AURA_X_RAY (client side implementation)
     &Aura::HandleNULL,                                      //274 proc free shot?
     &Aura::HandleNoImmediateEffect,                         //275 SPELL_AURA_MOD_IGNORE_SHAPESHIFT Use SpellClassMask for spell select
-    &Aura::HandleNULL,                                      //276 SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC
+    &Aura::HandleNoImmediateEffect,                         //276 SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC
     &Aura::HandleUnused,                                    //277 old SPELL_AURA_MOD_MAX_AFFECTED_TARGETS
     &Aura::HandleAuraModDisarm,                             //278 SPELL_AURA_MOD_DISARM_RANGED disarm ranged weapon
     &Aura::HandleMirrorName,                                //279 SPELL_AURA_MIRROR_NAME                target receives the casters name
@@ -561,13 +561,13 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
 
     m_tickAmountBeforeDone = m_modifier.m_amount;
 
-    // A player's mastery holds its amount with its fraction where it is a spell modifier or a damage percent; any
-    // other aura holds the amount.
+    // A player's mastery holds its amount with its fraction where it is a spell modifier or a damage percent
+    // (KeepsMasteryFraction); any other aura holds the amount.
     m_modifierValue = float(m_modifier.m_amount);
     if (caster && caster->GetTypeId() == TYPEID_PLAYER &&
         (m_modifier.m_auraname == SPELL_AURA_ADD_FLAT_MODIFIER ||
          m_modifier.m_auraname == SPELL_AURA_ADD_PCT_MODIFIER ||
-         m_modifier.m_auraname == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
+         KeepsMasteryFraction(m_modifier.m_auraname)))
     {
         if (float const coefficient = MasteryCoefficient(spellproto, m_spellEffect))
         {

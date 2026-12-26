@@ -216,6 +216,11 @@ namespace Spells
     /// The percent a debuff of that group gives though it has no aura for it: Ebon Plague's second effect holds the
     /// number and triggers a spell the client's data lacks. 0 for any other spell.
     int32 MagicVulnerabilityWithoutAura(SpellEntry const& spell);
+
+    /// The percent by which the spell raises the bleed damage its target takes (aura 255 of mechanic 15); 0 for none.
+    /// Of two different spells that give one, a target holds one (SpellMgr::IsNoStackSpellDueToSpell), and a weaker
+    /// one does not replace a stronger (UnitAuras::RemoveNoStackAurasDueToAuraHolder).
+    int32 BleedVulnerability(SpellEntry const& spell);
 }
 
 #endif

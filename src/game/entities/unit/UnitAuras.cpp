@@ -432,7 +432,7 @@ float UnitAuras::GetTotalAuraMultiplierByMiscValueForMask(AuraType auratype, uin
         Modifier* mod = (*i)->GetModifier();
         if (mask & (1 << (mod->m_miscvalue - 1)))
         {
-            multiplier *= (100.0f + mod->m_amount) / 100.0f;
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
         }
     }
     return multiplier;
@@ -1134,14 +1134,24 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
         // non single (per caster) per target spell specific (possible single spell per target at caster)
         if (!is_spellSpecPerTargetPerCaster && !is_spellSpecPerTarget)
         {
+            // a talent that can trigger the standing spell keeps it, but not beside a second bleed debuff: the
+            // class mask is read without its family
+            int32 const bleed = Spells::BleedVulnerability(*spellProto);
+            int32 const standing = bleed ? Spells::BleedVulnerability(*i_spellProto) : 0;
             SpellEntry const* triggeredBy = holder->GetTriggeredBy();
-            if (triggeredBy && sSpellMgr.IsSpellCanAffectSpell(triggeredBy, i_spellProto)) // check if this spell can be triggered by any talent aura
+            if (!standing && triggeredBy && sSpellMgr.IsSpellCanAffectSpell(triggeredBy, i_spellProto))
             {
                 continue;
             }
 
             if (sSpellMgr.IsNoStackSpellDueToSpell(spellProto->ID, i_spellProto->ID))
             {
+                // a weaker bleed debuff is not put on over a stronger one
+                if (standing && bleed < standing)
+                {
+                    return false;
+                }
+
                 // Its a parent aura (create this aura in ApplyModifier)
                 if ((*i).second->IsInUse())
                 {

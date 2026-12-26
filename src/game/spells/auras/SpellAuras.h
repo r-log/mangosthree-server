@@ -476,11 +476,18 @@ class  Aura
             m_modifierValue = value;
             m_modifier.m_amount = int32(value);
         }
-        /// What a damage percent (aura 79) is read with: `modifierValue`, the mastery's value with its fraction, while
-        /// it still stands for `amount`; else `amount`, which a script may have written since. Other types: `amount`.
+        /// The aura types a mastery writes with their fraction: a damage percent (79) and a damage percent by the
+        /// spell's mechanic (276).
+        static bool KeepsMasteryFraction(AuraType type)
+        {
+            return type == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE || type == SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC;
+        }
+        /// What those types (KeepsMasteryFraction) are read with: `modifierValue`, the mastery's value with its
+        /// fraction, while it still stands for `amount`; else `amount`, which a script may have written since. Other
+        /// types: `amount`.
         static float ExactAmountOf(AuraType type, int32 amount, float modifierValue)
         {
-            if (type == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE && int32(modifierValue) == amount)
+            if (KeepsMasteryFraction(type) && int32(modifierValue) == amount)
             {
                 return modifierValue;
             }

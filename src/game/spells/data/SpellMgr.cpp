@@ -1761,6 +1761,12 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         return true;
     }
 
+    // One bleed debuff a target: two different spells that raise the bleed damage it takes replace one another
+    if (spellId_1 != spellId_2 && Spells::BleedVulnerability(*spellInfo_1) && Spells::BleedVulnerability(*spellInfo_2))
+    {
+        return true;
+    }
+
     // The warlock's pairs, which the table names by spell id; every other pair of the family reaches the rules below
     switch (Spells::WarlockStackingAnswer(spellId_1, spellId_2))
     {

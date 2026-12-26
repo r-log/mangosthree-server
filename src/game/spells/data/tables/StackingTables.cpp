@@ -1293,3 +1293,17 @@ int32 Spells::MagicVulnerabilityWithoutAura(SpellEntry const& spell)
     }
     return 0;
 }
+
+int32 Spells::BleedVulnerability(SpellEntry const& spell)
+{
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+        if (effect && effect->EffectAura == SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT &&
+            effect->EffectMiscValue_0 == MECHANIC_BLEED)
+        {
+            return std::max(spell.CalculateSimpleValue(SpellEffectIndex(i)), 0);
+        }
+    }
+    return 0;
+}

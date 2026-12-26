@@ -23,8 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// The amount a damage percent (aura 79) is read with (Aura::ExactAmountOf): a mastery's value with its fraction while
-/// it stands for the aura's whole amount. The coefficients are the 4.3.4 DBC's for the five masteries of this aura:
+/// The amount a damage percent (aura 79, or 276 by mechanic) is read with (Aura::ExactAmountOf): a mastery's value with
+/// its fraction while it stands for the aura's whole amount. The coefficients are the 4.3.4 DBC's for the five
+/// masteries of aura 79:
 /// Essence of the Viper 76658, Fiery Apocalypse 77220, Enhanced Elements 77223, Frozen Heart 77514, Dreadblade 77515.
 
 #include "support/TestHarness.h"
@@ -50,6 +51,21 @@ TEST(ExactDamageAmount_AnAmountWrittenSinceIsReadAsItStands)
 {
     CHECK(Exact(25, 17.94f) == 25.0f);
     CHECK(Exact(0, 17.94f) == 0.0f);
+}
+
+TEST(ExactDamageAmount_AMasteryByMechanicKeepsItsFractionToo)
+{
+    // Razor Claws 77493, 3.125 a point at 8 points and a rating's share
+    CHECK(Aura::ExactAmountOf(SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC, 26, 26.743f) == 26.743f);
+    CHECK(Aura::ExactAmountOf(SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC, 8, 26.743f) == 8.0f);
+}
+
+TEST(ExactDamageAmount_OnlyTheTwoDamagePercentsKeepAMasterysFraction)
+{
+    CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE));
+    CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC));
+    CHECK(!Aura::KeepsMasteryFraction(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT));
+    CHECK(!Aura::KeepsMasteryFraction(SPELL_AURA_ADD_PCT_MODIFIER));
 }
 
 TEST(ExactDamageAmount_AnotherAuraTypeReadsItsAmount)
