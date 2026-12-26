@@ -51,7 +51,8 @@ namespace Spells
     /// (56160), whose retail heals are a fifth of the shield and twice that on a crit, and Divine Touch's heal (63544),
     /// cast for a share of a Renew tick that already holds the done bonus, and Light of the Ancient Kings (86678), the
     /// Holy guardian's copy of a heal: its amount holds the paladin's healing-done percents (Avenging Wrath, Divinity,
-    /// Conviction) already, and the guardian, whose heal it is, adds nothing of its own.
+    /// Conviction) already, and the guardian, whose heal it is, adds nothing of its own. Lifebloom's bloom (33778): the
+    /// amount it is cast with holds the druid's spell power and bonuses (Lifebloom.cpp).
     bool HealTakesNoDoneBonus(uint32 spellId);
 
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
@@ -68,7 +69,8 @@ namespace Spells
     /// in the client's data, a crit named by Ancestral Healing's mask), Light of Dawn (85222, coefficient 0.132 in the
     /// client's data, a heal that takes Glyph of Light of Dawn's percent), Enlightened Judgements' two heals (87188,
     /// 87189, coefficients 0.101 and 0.202) and Protector of the Innocent's three (94286, 94288, 94289, coefficients
-    /// 0.0182, 0.0357 and 0.0539), none with a "cannot crit" attribute, alone; every other heal of damage class none
+    /// 0.0182, 0.0357 and 0.0539) and Lifebloom's bloom (33778), none with a "cannot crit" attribute, alone; every
+    /// other heal of damage class none
     /// does none of these.
     bool HealActsAsSpellHeal(uint32 spellId);
 

@@ -162,8 +162,8 @@ namespace Harness
          * raised healing power added to the bloom for each stack, in percent of the rise. OK at
          * `ratio=300,refresh=0,dispel=1,mana=no,power=28/28`: the bloom grows with the stacks, takes effect 1's 0.284
          * of his spell power for each, comes at the end and on a dispel but not at a refresh, and returns no mana (the
-         * 4.3.4 text holds none). At the base (BUG) `ratio=300,refresh=0,dispel=1,mana=yes,power=0/0`. A bloom takes
-         * no critical roll: the client gives 33778 no damage class.
+         * 4.3.4 text holds none). At the base (BUG) `ratio=300,refresh=0,dispel=1,mana=yes,power=0/0`. A bloom can be
+         * a critical strike, so every critical roll of his is forced to fail.
          */
         class DruidLifebloomBloom : public DruidProofScenario
         {
@@ -200,6 +200,13 @@ namespace Harness
                 if (!m_friend)
                 {
                     return;
+                }
+
+                // a bloom can be a critical strike: the rolls of this step's ticks and blooms are forced to fail
+                DropForced();
+                for (uint32 n = 0; n < kForcedRolls; ++n)
+                {
+                    Force(*p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
                 }
 
                 switch (k)
@@ -292,6 +299,7 @@ namespace Harness
         private:
             static constexpr size_t kSteps = 5;
             static constexpr uint32 kStacks = 3;
+            static constexpr uint32 kForcedRolls = 16;     ///< more than one step's ticks and blooms
             static constexpr int32 kRaise = 10000;         ///< the spell power added for the last two blooms
             static constexpr uint32 kEveryMs = 11500;      ///< past Lifebloom's 10 s
 

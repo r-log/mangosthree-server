@@ -30,16 +30,27 @@
 
 /**
  * @file Lifebloom.h
- * @brief Lifebloom: the bloom its dummy effect gives when the heal over time runs out.
+ * @brief Lifebloom: the bloom its dummy effect gives when the heal over time runs out or is dispelled.
  */
 
 namespace Druid
 {
-    /// The DummyAura rows of Lifebloom (33763, and 94447, the Tree of Life's); answers 2.
+    /// The DummyAura rows of Lifebloom (33763, and 94447, the Tree of Life's) and the crit chance row of the bloom
+    /// (33778); answers 3.
     uint32 RegisterLifebloom(SpellHandlerRegistry& registry);
 
     /// What `healingPower` adds to the bloom of one stack at `coefficient`; 0 for a power of 0 or less.
     int32 LifebloomShare(int32 healingPower, float coefficient);
+
+    /// The amount a Lifebloom of `stacks` holds for its bloom, to the nearest whole: `base` and the spell power share
+    /// (LifebloomShare) for each stack, with Gift of Nature's `giftOfNature` percent.
+    int32 HeldBloom(int32 base, int32 power, float coefficient, uint32 stacks, int32 giftOfNature);
+
+    /// The bloom of `held`, to the nearest whole: `percents` of it more, times `multiplier`.
+    int32 BloomHeal(int32 held, float percents, float multiplier);
+
+    /// The percent `druid`'s spell modifiers put on Lifebloom's periodic healing now, summed.
+    float LifebloomPeriodicPercent(Unit& druid);
 }
 
 #endif

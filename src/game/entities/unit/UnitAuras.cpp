@@ -35,6 +35,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/auras/AuraNotices.h"
 #include "spells/PeriodicTiming.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/TargetLimit.h"
 #include "Utilities/Util.h"
 #include "entities/creature/Pet.h"
@@ -1325,6 +1326,10 @@ void UnitAuras::RemoveAuraHolderDueToSpellByDispel(uint32 spellId, uint32 stackA
         if (Aura* dummy = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL)
         {
             int32 amount = (dummy->GetModifier()->m_amount / dummy->GetStackAmount()) * stackAmount;
+            if (Unit* caster = holder->GetCaster())
+            {
+                amount = Spells::BloomAmount(*caster, spellId, amount);
+            }
             m_owner.CastCustomSpell(&m_owner, bloom, &amount, NULL, NULL, true, NULL, dummy, casterGuid);
         }
     }

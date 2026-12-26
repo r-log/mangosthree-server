@@ -75,6 +75,7 @@ namespace
     /// The heals that take none of their caster's healing-done bonus.
     constexpr uint32 HEALS_WITHOUT_DONE_BONUS[] =
     {
+        33778,  // Lifebloom's bloom (its amount holds the druid's bonuses)
         48503,  // Living Seed's bloom (the seed holds the share of a heal that had its bonuses)
         56160,  // Glyph of Power Word: Shield
         63544,  // Divine Touch
@@ -86,6 +87,7 @@ namespace
     constexpr uint32 CLASS_NONE_SPELL_HEALS[] =
     {
         7001,   // Lightwell's Renew
+        33778,  // Lifebloom's bloom (it carries no "cannot crit" flag)
         64844,  // Divine Hymn's heal
         73685,  // Unleash Life's heal
         85222,  // Light of Dawn (coefficient 0.132 in the client's data)

@@ -26,8 +26,10 @@
 #include "support/TestHarness.h"
 #include "spells/classes/druid/restoration/Lifebloom.h"
 #include "spells/data/tables/ClassSpellTables.h"
+#include "spells/data/tables/HealTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/DummyAuraHook.h"
 #include "support/SpellHandlerGolden.h"
 
@@ -35,14 +37,17 @@
 
 /**
  * @file DruidLifebloomTest.cpp
- * @brief Lifebloom (spells/classes/druid/restoration/Lifebloom.cpp): its rows, one target, dispel bloom and share.
+ * @brief Lifebloom (spells/classes/druid/restoration/Lifebloom.cpp): its rows, one target, dispel bloom, share
+ * and the bloom's sums.
  */
 
-TEST(DruidLifebloom_BothSpellsHaveTheDummyAuraRow)
+TEST(DruidLifebloom_BothSpellsHaveTheDummyAuraRowAndTheBloomItsCritRow)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterLifebloom(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Druid::RegisterLifebloom(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK(registry.Find<CritChanceHook>(33778) != NULL);
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CritChanceHook::Key), uint32(33778))));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spell : { 33763u, 94447u })
@@ -78,4 +83,30 @@ TEST(DruidLifebloom_ADispelBloomsIt)
     CHECK_EQ(Spells::DispelBloomOf(94447), uint32(33778));
     CHECK_EQ(Spells::DispelBloomOf(33778), uint32(0));
     CHECK_EQ(Spells::DispelBloomOf(774), uint32(0));
+}
+
+TEST(DruidLifebloom_TheAuraHoldsBaseAndShareForEachStackWithGiftOfNature)
+{
+    // three stacks of 1847 and 2840 of spell power share, with 25 percent and without
+    CHECK_EQ(Druid::HeldBloom(1847, 10000, 0.284f, 3, 25), int32(17576));
+    CHECK_EQ(Druid::HeldBloom(1847, 10000, 0.284f, 3, 0), int32(14061));
+    // to the nearest whole: 3618 x 1.25 = 4522.5
+    CHECK_EQ(Druid::HeldBloom(3618, 0, 0.284f, 1, 25), int32(4523));
+    CHECK_EQ(Druid::HeldBloom(1847, 10000, 0.284f, 0, 25), int32(0));
+}
+
+TEST(DruidLifebloom_TheBloomTakesTheSummedPercentsAndTheMultiplier)
+{
+    // the two blooms of the retail 4.3.4 sniff (build 15595, 2012-05-28): 17 and 6 percent over the held amounts
+    CHECK_EQ(Druid::BloomHeal(13881, 17.0f, 1.0f), int32(16241));
+    CHECK_EQ(Druid::BloomHeal(4523, 6.0f, 1.0f), int32(4794));
+    CHECK_EQ(Druid::BloomHeal(17576, 15.0f, 1.0f), int32(20212));
+    CHECK_EQ(Druid::BloomHeal(1000, 0.0f, 1.15f), int32(1150));
+    CHECK_EQ(Druid::BloomHeal(0, 15.0f, 1.15f), int32(0));
+}
+
+TEST(DruidLifebloom_TheBloomIsASpellHealThatTakesNoDoneBonusAgain)
+{
+    CHECK(Spells::HealActsAsSpellHeal(33778));
+    CHECK(Spells::HealTakesNoDoneBonus(33778));
 }
