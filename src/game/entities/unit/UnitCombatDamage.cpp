@@ -369,20 +369,6 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
                 }
                 break;
             }
-            case SPELLFAMILY_DRUID:
-            {
-                // Primal Tenacity
-                if (spellProto->SpellIconID == 2253)
-                {
-                    // reduces all damage taken while Stunned and in Cat Form
-                    if (m_owner.GetShapeshiftForm() == FORM_CAT && (unitflag & UNIT_FLAG_STUNNED))
-                    {
-                        RemainingDamage -= RemainingDamage * currentAbsorb / 100;
-                    }
-                    continue;
-                }
-                break;
-            }
             default:
                 break;
         }

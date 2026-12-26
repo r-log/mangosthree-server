@@ -106,32 +106,6 @@ static SpellHandlerOutcome<void> AuraPeriodicTriggerDefault(AuraPeriodicTriggerC
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 54833: Glyph of Innervate: the amount from the caster's base mana
-static SpellHandlerOutcome<void> AuraEnergizeGlyphOfInnervate(AuraPeriodicEnergizeContext& ctx)
-{
-    if (Unit* caster = ctx.aura->GetCaster())
-    {
-        ctx.aura->GetModifier()->m_amount = int32(caster->GetCreateMana() * ctx.aura->GetBasePoints() / (200 * ctx.aura->GetAuraMaxTicks()));
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// 29166: Innervate: the glyph's spell, and the amount from the caster's base mana
-static SpellHandlerOutcome<void> AuraEnergizeInnervate(AuraPeriodicEnergizeContext& ctx)
-{
-    if (Unit* caster = ctx.aura->GetCaster())
-    {
-        // Glyph of Innervate
-        if (caster->Auras().HasAura(54832))
-        {
-            caster->CastSpell(caster, 54833, true, NULL, ctx.aura);
-        }
-
-        ctx.aura->GetModifier()->m_amount = int32(caster->GetCreateMana() * ctx.aura->GetBasePoints() / (100 * ctx.aura->GetAuraMaxTicks()));
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 48391: Owlkin Frenzy: two percent of the target's base mana
 static SpellHandlerOutcome<void> AuraEnergizeOwlkinFrenzy(AuraPeriodicEnergizeContext& ctx)
 {
@@ -273,8 +247,6 @@ uint32 RegisterAuraPeriodicHandlers(SpellHandlerRegistry& registry)
 
     static AuraPeriodicRow<AuraPeriodicEnergizeSite> const energize[] =
     {
-        { 54833, &AuraEnergizeGlyphOfInnervate },
-        { 29166, &AuraEnergizeInnervate },
         { 48391, &AuraEnergizeOwlkinFrenzy },
         { 57669, &AuraEnergizeReplenishment },
         { 61782, &AuraEnergizeReplenishment },

@@ -24,7 +24,7 @@
  */
 
 #include "spells/classes/deathknight/FreeCastBuffs.h"
-#include "data/dbc/DBCStructure.h"
+#include "spells/classes/shared/FreeCast.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -37,23 +37,12 @@ namespace
     /// answer of true would skip them and lose the cast-end event.
     SpellHandlerOutcome<bool> KeepTheCharge(CheckProcContext& ctx)
     {
-        if (!DeathKnight::FreeCastSpendsOn(ctx.procSpell))
+        if (!Shared::FreeCastSpendsOn(ctx.procSpell))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }
         return SpellHandlerOutcome<bool>::Continue();
     }
-}
-
-bool DeathKnight::FreeCastSpendsOn(SpellEntry const* procSpell)
-{
-    if (!procSpell)
-    {
-        return true;
-    }
-    // A spell with no power and no rune cost was not the one the buff made free: Death Coil's own bolts 47632 and 47633
-    // have the Death Coil's class mask and would take a second charge.
-    return procSpell->GetSpellClassOptions() != NULL && (procSpell->PowerDisplayID != 0 || procSpell->RuneCostID != 0);
 }
 
 uint32 DeathKnight::RegisterFreeCastBuffs(SpellHandlerRegistry& registry)

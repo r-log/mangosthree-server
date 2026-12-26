@@ -361,7 +361,7 @@ src/game/spells/auras/SpellAuras.cpp -> src/game/entities/player/inventory/Inven
 src/game/spells/handlers/AuraDummyHandlers.cpp -> src/game/entities/player/Player.h
 # The handlers read the aura and its holder through their public methods; some set the holder's duration or charges, or the aura's period and periodic flag.
 src/game/spells/handlers/AuraDummyHandlers.cpp -> src/game/spells/auras/SpellAuras.h
-# The handlers pass the aura to CastSpell (66, 29166, 51912) and read it: GetRemoveMode(), GetSpellEffect(), GetModifier()->m_amount, GetCaster(), GetHolder(), GetEffIndex(), GetSpellProto(), GetBasePoints(), GetAuraMaxTicks().
+# The handlers pass the aura to CastSpell (66, 51912) and read it: GetRemoveMode(), GetSpellEffect(), GetModifier()->m_amount, GetCaster(), GetHolder(), GetEffIndex(), GetSpellProto(), GetBasePoints(), GetAuraMaxTicks().
 src/game/spells/handlers/AuraPeriodicHandlers.cpp -> src/game/spells/auras/SpellAuras.h
 # The bodies cast a unit to a player for calls on the player (loot storage, exploration credit, the player's movement state, the player's spell cooldown); retires with the Unit page's row 13 successor.
 src/game/spells/handlers/AurasHandlers.cpp -> src/game/entities/player/Player.h

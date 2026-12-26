@@ -78,7 +78,7 @@
 ///                            SpellEffectTailHandlers_TheTransmittedSiteHoldsItsLabelAndTheDefault,
 ///                            AuraPeriodicHandlers_TheProcTriggerSiteHoldsItsLabelAndTheDefault,
 ///                            AuraPeriodicHandlers_ThePeriodicTriggerSiteHoldsItsFourLabelsAndTheDefault,
-///                            AuraPeriodicHandlers_TheEnergizeSiteHoldsItsFiveLabelsAndTheDefault,
+///                            AuraPeriodicHandlers_TheEnergizeSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            AuraPeriodicHandlers_TheRogueSiteHoldsItsOneLabelAndNoDefault,
 ///                            AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsFourteenLabelsAndTheDefault,
 ///                            SpellEffectHealPowerHandlers_TheEnergizeSiteHoldsItsNineLabelsAndTheDefault,
@@ -2042,9 +2042,9 @@ namespace
         return false;
     }
 
-    // 1 proc-trigger label, 4 periodic-trigger labels, 5 energize labels, 1 rogue label and 14 health labels: 25
+    // 1 proc-trigger label, 4 periodic-trigger labels, 3 energize labels, 1 rogue label and 14 health labels: 23
     // rows; four of the five sites have a `default:`.
-    uint32 const PERIODIC_ROWS = 25;
+    uint32 const PERIODIC_ROWS = 23;
     uint32 const PERIODIC_DEFAULTS = 4;
 
     // Registers the file's handlers on an empty `registry`, checks the counts, and that a second registration
@@ -2175,22 +2175,19 @@ TEST(AuraPeriodicHandlers_ThePeriodicTriggerContextAliasesTheTarget)
     CHECK(ctx.target == NULL);
 }
 
-TEST(AuraPeriodicHandlers_TheEnergizeSiteHoldsItsFiveLabelsAndTheDefault)
+TEST(AuraPeriodicHandlers_TheEnergizeSiteHoldsItsThreeLabelsAndTheDefault)
 {
     SpellHandlerRegistry registry;
     RegisterPeriodicTwice(registry);
-    CHECK_EQ(registry.CountAt(AuraPeriodicEnergizeSite::Key), std::size_t(5));
+    CHECK_EQ(registry.CountAt(AuraPeriodicEnergizeSite::Key), std::size_t(3));
 
-    // Five labels, four bodies (the two Replenishment labels share one), and a default that is none of them.
-    SpellHandler<AuraPeriodicEnergizeSite>::Function glyph = registry.Find<AuraPeriodicEnergizeSite>(54833);
-    SpellHandler<AuraPeriodicEnergizeSite>::Function innervate = registry.Find<AuraPeriodicEnergizeSite>(29166);
+    // Three labels, two bodies (the two Replenishment labels share one), and a default that is none of them.
     SpellHandler<AuraPeriodicEnergizeSite>::Function owlkin = registry.Find<AuraPeriodicEnergizeSite>(48391);
     SpellHandler<AuraPeriodicEnergizeSite>::Function replenishment = registry.Find<AuraPeriodicEnergizeSite>(57669);
     SpellHandler<AuraPeriodicEnergizeSite>::Function onMiss = registry.FindDefault<AuraPeriodicEnergizeSite>();
-    std::set<SpellHandler<AuraPeriodicEnergizeSite>::Function> bodies = { glyph, innervate, owlkin, replenishment,
-                                                                          onMiss };
+    std::set<SpellHandler<AuraPeriodicEnergizeSite>::Function> bodies = { owlkin, replenishment, onMiss };
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(5));
+    CHECK_EQ(bodies.size(), std::size_t(3));
     CHECK(registry.Find<AuraPeriodicEnergizeSite>(61782) == replenishment);
     CHECK(registry.Find<AuraPeriodicEnergizeSite>(12345) == NULL);
 
@@ -2202,7 +2199,7 @@ TEST(AuraPeriodicHandlers_TheEnergizeSiteHoldsItsFiveLabelsAndTheDefault)
     CHECK(!miss.IsReturn());
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 54833u, 29166u, 48391u, 57669u, 61782u })
+    for (uint32 spellId : { 48391u, 57669u, 61782u })
     {
         CHECK(!HeldByAnotherSite(game, AuraPeriodicEnergizeSite::Key, spellId));
         CHECK(game.Find<AuraPeriodicEnergizeSite>(spellId) == registry.Find<AuraPeriodicEnergizeSite>(spellId));
@@ -6557,8 +6554,7 @@ namespace
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
                                               48504, 52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
-    uint32 const DUMMY_PROC_DRUID_IDS[] = { 24932, 28719, 28847, 37288, 37295, 40442, 44835, 54754, 54821, 70664,
-                                            70723 };
+    uint32 const DUMMY_PROC_DRUID_IDS[] = { 24932, 28719, 28847, 37288, 37295, 40442, 44835, 70664, 70723 };
     uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
@@ -6656,8 +6652,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 34, 11 and 4 labels at the three dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger sites, and no
-    // default: 83 rows and 83 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
+    // 34, 9 and 4 labels at the three dummy proc sites, 2, 16 and 16 at the haste and two proc-trigger sites, and no
+    // default: 80 rows and 80 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
     // warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's proc row casts
     // it. The shaman's dummy proc site is gone: its labels (Windfury Weapon's 33757, Totemic Power, the Tier 6
     // trinket and the three set bonuses) are hook rows of the shaman's files, and the dead Lesser Healing Wave label
@@ -6670,14 +6666,14 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // Light's area aura (53651) and Illuminated Healing (76669) are hook rows of the paladin's files, Communion
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
     // cast-end row.
-    std::size_t const perSite[] = { 34, 11, 4, 2, 16, 14 };
+    std::size_t const perSite[] = { 34, 9, 4, 2, 16, 14 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key,
                                 DummyAuraProcDruidSite::Key, DummyAuraProcRogueSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(81));
-    CHECK_EQ(registry.Count(), std::size_t(81));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(79));
+    CHECK_EQ(registry.Count(), std::size_t(79));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 6; ++k)
     {
@@ -6685,8 +6681,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(81));
-    CHECK_EQ(registry.Count(), std::size_t(81));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(79));
+    CHECK_EQ(registry.Count(), std::size_t(79));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6897,8 +6893,8 @@ TEST(UnitAuraProcHandlerHandlers_TheDruidAndRogueSitesHoldTheirLabelsAndNoDefaul
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The druid site's 11 labels in 10 bodies and the rogue site's 4 in 4; no default.
-    CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 10);
+    // The druid site's 9 labels in 8 bodies and the rogue site's 4 in 4; no default.
+    CheckSiteLabels<DummyAuraProcDruidSite>(registry, DUMMY_PROC_DRUID_IDS, 8);
     CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
     CHECK(registry.FindDefault<DummyAuraProcDruidSite>() == NULL);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
@@ -6980,7 +6976,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
         { DummyAuraProcDruidSite::Key, 37288, 37238, true, 0 },
         { DummyAuraProcDruidSite::Key, 37295, 37238, true, 0 },
         { DummyAuraProcDruidSite::Key, 44835, 32747, false, 0 },
-        { DummyAuraProcDruidSite::Key, 54821, 54820, false, 0 },
         { DummyAuraProcRogueSite::Key, 32748, 32747, false, 0 },         // the victim is not the unit
     };
     for (TriggerCase const& c : cases)

@@ -2308,23 +2308,6 @@ int32 UnitAuras::CalculateAuraDuration(SpellEntry const* spellProto, uint32 effe
 
     if (caster == &m_owner)
     {
-        switch(spellProto->GetSpellFamilyName())
-        {
-            case SPELLFAMILY_DRUID:
-                // Thorns
-                if (spellProto->SpellIconID == 53 && spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000100)))
-                {
-                    // Glyph of Thorns
-                    if (Aura* aur = GetAura(57862, EFFECT_INDEX_0))
-                    {
-                        duration += aur->GetModifier()->m_amount * MINUTE * IN_MILLISECONDS;
-                    }
-                }
-                break;
-            default:
-                break;
-        }
-
         // A spell that lasts its duration for each Holy Power its cast spent (Inquisition)
         if (spell && Spells::LastsPerHolyPower(spellProto->ID) &&
             m_owner.GetPowerIndex(POWER_HOLY_POWER) != INVALID_POWER_INDEX)

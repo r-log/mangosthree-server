@@ -725,29 +725,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid44835(DummyAur
     // Deadly Interrupt Effect
     ctx.triggered_spell_id = 32747;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Rejuvenation
-}
-
-/// 54754: Glyph of Rejuvenation: on a victim at or below half health, triggers 54755 for the aura's percent of the
-/// damage; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid54754(DummyAuraProcContext& ctx)
-{
-    // less 50% health
-    if (ctx.pVictim->GetMaxHealth() < 2 * ctx.pVictim->GetHealth())
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    ctx.basepoints[0] = ctx.triggerAmount * ctx.damage / 100;
-    ctx.triggered_spell_id = 54755;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Glyph of Rake
-}
-
-/// 54821: Glyph of Pounce: triggers 54820
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcDruid54821(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 54820;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Item - Druid T10 Restoration 4P Bonus (Rejuvenation)
 }
 
@@ -1376,8 +1353,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 37295, &DummyAuraProcDruid37288 },
         { 40442, &DummyAuraProcDruid40442 },
         { 44835, &DummyAuraProcDruid44835 },
-        { 54754, &DummyAuraProcDruid54754 },
-        { 54821, &DummyAuraProcDruid54821 },
         { 70664, &DummyAuraProcDruid70664 },
         { 70723, &DummyAuraProcDruid70723 },
     };

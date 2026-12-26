@@ -377,36 +377,6 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
         }
     }
 
-    SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
-
-    // Custom scripted damage
-    switch(spellProto->GetSpellFamilyName())
-    {
-        case SPELLFAMILY_DRUID:
-        {
-            // Improved Insect Swarm (Wrath part)
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000001))
-            {
-                // if Insect Swarm on target
-                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x000000000200000), 0, m_owner.GetObjectGuid()))
-                {
-                    UnitAuras::AuraList const& improvedSwarm = m_owner.Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                    for (UnitAuras::AuraList::const_iterator iter = improvedSwarm.begin(); iter != improvedSwarm.end(); ++iter)
-                    {
-                        if ((*iter)->GetSpellProto()->SpellIconID == 1771)
-                        {
-                            DoneTotalMod *= ((*iter)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                            break;
-                        }
-                    }
-                }
-            }
-            break;
-        }
-        default:
-            break;
-    }
-
     // Done fixed damage bonus auras; a player's is his spell power by the spell's school
     int32 DoneAdvertisedBenefit = m_owner.GetTypeId() == TYPEID_PLAYER
                                   ? PlayerSpellPowerBenefit(m_owner, spellProto, m_owner.GetWeaponForAttack(BASE_ATTACK, true, false))
@@ -658,32 +628,6 @@ bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellS
 
                 CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance, periodicTick);
                 SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
-
-                // Custom crit by class
-                switch(spellProto->GetSpellFamilyName())
-                {
-                    case SPELLFAMILY_DRUID:
-                        // Improved Insect Swarm (Starfire part)
-                        if (spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000000004)))
-                        {
-                            // search for Moonfire on target
-                            if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_DRUID, UI64LIT(0x000000000000002), 0, m_owner.GetObjectGuid()))
-                            {
-                                UnitAuras::AuraList const& improvedSwarm = m_owner.Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                                for (UnitAuras::AuraList::const_iterator iter = improvedSwarm.begin(); iter != improvedSwarm.end(); ++iter)
-                                {
-                                    if ((*iter)->GetSpellProto()->SpellIconID == 1771)
-                                    {
-                                        crit_chance += (*iter)->GetModifier()->m_amount;
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                        break;
-                    default:
-                        break;
-                }
             }
             break;
         }
@@ -904,14 +848,6 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
                 break;
-            case 7798: // Glyph of Regrowth
-            {
-                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_HEAL, SPELLFAMILY_DRUID, UI64LIT(0x0000000000000040)))
-                {
-                    DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                }
-                break;
-            }
             case 8477: // Nourish Heal Boost
             {
                 int32 stepPercent = (*i)->GetModifier()->m_amount;
@@ -949,24 +885,6 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
         if (ownHotCount)
         {
             DoneTotalMod *= 1.2f;                       // base bonus at HoTs
-
-            if (Aura* glyph = m_owner.Auras().GetAura(62971, EFFECT_INDEX_0))// Glyph of Nourish
-            {
-                DoneTotalMod *= (glyph->GetModifier()->m_amount * ownHotCount + 100.0f) / 100.0f;
-            }
-        }
-        // Lifebloom
-        else if (spellProto->IsFitToFamilyMask(UI64LIT(0x0000001000000000)))
-        {
-            UnitAuras::AuraList const& dummyList = owner->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-            for (UnitAuras::AuraList::const_iterator i = dummyList.begin(); i != dummyList.end(); ++i)
-            {
-                SpellHealingDoneContext ctx(&m_owner, DoneTotal, i);
-                if (SpellHandlerRegistry::Game().Dispatch<SpellHealingDoneSite>((*i)->GetId(), ctx).IsLoopContinue())
-                {
-                    continue;
-                }
-            }
         }
     }
 

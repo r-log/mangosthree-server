@@ -24,7 +24,7 @@
  */
 
 /// Tests of deathknight/FreeCastBuffs.cpp: the four check-proc rows it registers (in the game's table and the golden
-/// too), the leaf and the rows' answer: a spell with no class options and one with no cost are refused, a spell that
+/// too) and the rows' answer: a spell with no class options and one with no cost are refused, a spell that
 /// has both and a melee event go on to the engine.
 
 #include "support/TestHarness.h"
@@ -149,10 +149,6 @@ TEST(DeathKnightFreeCastBuffs_ACastWithNoClassOptionsSpendsNoCharge)
     SpellEntry const& tap = SpellRow(tapStorage, kRuneTap, kRuneTapOptions, 0, 581);
     SpellEntry const& racial = SpellRow(racialStorage, kArcaneTorrent);
 
-    CHECK(DeathKnight::FreeCastSpendsOn(&tap));
-    CHECK(DeathKnight::FreeCastSpendsOn(NULL));
-    CHECK(!DeathKnight::FreeCastSpendsOn(&racial));
-
     for (uint32 buff : kBuffs)
     {
         SpellEntry const& held = SpellRow(auraStorage, buff);
@@ -172,21 +168,4 @@ TEST(DeathKnightFreeCastBuffs_ACastWithNoClassOptionsSpendsNoCharge)
             }
         }
     }
-}
-
-TEST(DeathKnightFreeCastBuffs_ASpellWithNoCostSpendsNoCharge)
-{
-    StoreRuneTapOptions();
-    SpellRowStorage storage;
-    // Death Coil, which has a power row, and its bolts 47632 and 47633, which have Death Coil's class mask and no
-    // cost.
-    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 47541, kRuneTapOptions, 2194)));
-    CHECK(!DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 47632, kRuneTapOptions)));
-    CHECK(!DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 47633, kRuneTapOptions)));
-    CHECK(!DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 53365)));
-    // Howling Blast, Icy Touch, Blood Boil and Rune Tap, which the other buffs serve, each have a rune cost.
-    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 49184, kRuneTapOptions, 0, 647)));
-    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 45477, kRuneTapOptions, 0, 241)));
-    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, 48721, kRuneTapOptions, 0, 523)));
-    CHECK(DeathKnight::FreeCastSpendsOn(&SpellRow(storage, kRuneTap, kRuneTapOptions, 0, 581)));
 }
