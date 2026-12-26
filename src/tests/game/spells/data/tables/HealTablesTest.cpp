@@ -41,7 +41,7 @@
 #include <cstddef>
 #include <vector>
 
-TEST(SpellTables_TheClassNoneHealsThatActAsSpellHealsAreEleven)
+TEST(SpellTables_TheClassNoneHealsThatActAsSpellHealsAreTwelve)
 {
     // Divine Hymn's heal (64844), Lightwell's Renew (7001), Unleash Life's heal (73685), the two heals of Cleansing
     // Waters (86958, 86961), Light of Dawn (85222), the two ranks of Enlightened Judgements' heal (87188, 87189)
@@ -65,14 +65,20 @@ TEST(SpellTables_TheClassNoneHealsThatActAsSpellHealsAreEleven)
         CHECK(!Spells::HealActsAsSpellHeal(spellId));
     }
 
-    // No heal is both made a spell heal and kept from the done bonus
+    // Lifebloom's bloom alone is both made a spell heal and kept from the done bonus
+    CHECK(Spells::HealActsAsSpellHeal(33778) && Spells::HealTakesNoDoneBonus(33778));
     for (uint32 spellId : { 64844u, 7001u, 73685u, 86958u, 86961u, 85222u, 87188u, 87189u, 94286u, 94288u, 94289u,
                             56160u })
     {
         CHECK(!(Spells::HealActsAsSpellHeal(spellId) && Spells::HealTakesNoDoneBonus(spellId)));
     }
 
-    // The table holds exactly its eleven rows
+    // Lifebloom's bloom (33778) does; the two Lifeblooms (33763, 94447) do not
+    CHECK(Spells::HealActsAsSpellHeal(33778));
+    CHECK(!Spells::HealActsAsSpellHeal(33763));
+    CHECK(!Spells::HealActsAsSpellHeal(94447));
+
+    // The table holds exactly its twelve rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -81,14 +87,15 @@ TEST(SpellTables_TheClassNoneHealsThatActAsSpellHealsAreEleven)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(11));
+    CHECK_EQ(rows, uint32(12));
 }
 
-TEST(SpellTables_TheGuardiansCopyTakesNoDoneBonusBesideTheTwoHealsThatTakeNone)
+TEST(SpellTables_TheGuardiansCopyTakesNoDoneBonusBesideTheFiveHealsThatTakeNone)
 {
     // Glyph of Power Word: Shield's heal (56160), Divine Touch's heal (63544) and Light of the Ancient Kings (86678),
-    // whose amount holds the paladin's healing-done percents already
-    for (uint32 spellId : { 56160u, 63544u, 86678u })
+    // whose amount holds the paladin's healing-done percents already; so do the druid's blooms of Lifebloom (33778) and
+    // Living Seed (48503) and his instant heal of Rejuvenation (64801)
+    for (uint32 spellId : { 33778u, 48503u, 56160u, 63544u, 64801u, 86678u })
     {
         CHECK(Spells::HealTakesNoDoneBonus(spellId));
     }
@@ -105,7 +112,7 @@ TEST(SpellTables_TheGuardiansCopyTakesNoDoneBonusBesideTheTwoHealsThatTakeNone)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(3));
+    CHECK_EQ(rows, uint32(6));
 }
 
 TEST(SpellTables_TheHealRulesTakeTheElevenSpellHealsAsMagicAndEveryOtherSpellAsItsOwnClass)
@@ -377,7 +384,11 @@ TEST(SpellTables_ArdentDefendersHealEchoOfLightsHealAndTheGuardiansCopyAreTheHea
         CHECK(!Spells::HealIgnoresTakenPercent(spellId));
     }
 
-    // The table holds exactly its three rows
+    // Living Seed's bloom (48503) does, Lifebloom's (33778) does not
+    CHECK(Spells::HealIgnoresTakenPercent(48503));
+    CHECK(!Spells::HealIgnoresTakenPercent(33778));
+
+    // The table holds exactly its four rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -386,5 +397,5 @@ TEST(SpellTables_ArdentDefendersHealEchoOfLightsHealAndTheGuardiansCopyAreTheHea
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(3));
+    CHECK_EQ(rows, uint32(4));
 }
