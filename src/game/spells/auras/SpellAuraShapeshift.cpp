@@ -298,30 +298,7 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
         case FORM_FLIGHT:
         case FORM_MOONKIN:
         {
-            // remove movement affects
-            target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT, GetHolder());
-            UnitAuras::AuraList const& slowingAuras = target->Auras().GetAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
-            for (UnitAuras::AuraList::const_iterator iter = slowingAuras.begin(); iter != slowingAuras.end();)
-            {
-                SpellEntry const* aurSpellInfo = (*iter)->GetSpellProto();
-                uint32 aurMechMask = GetAllSpellMechanicMask(aurSpellInfo);
-
-                // If spell that caused this aura has Croud Control or Daze effect
-                if ((aurMechMask & MECHANIC_NOT_REMOVED_BY_SHAPESHIFT) ||
-                    // some Daze spells have these parameters instead of MECHANIC_DAZE (skip snare spells)
-                    (aurSpellInfo->SpellIconID == 15 && aurSpellInfo->GetDispel() == 0 &&
-                    (aurMechMask & (1 << (MECHANIC_SNARE-1))) == 0))
-                {
-                    ++iter;
-                    continue;
-                }
-
-                // All OK, remove aura now
-                target->Auras().RemoveAurasDueToSpellByCancel(aurSpellInfo->ID);
-                iter = slowingAuras.begin();
-            }
-
-            // and polymorphic affects
+            // remove polymorphic affects
             if (target->Auras().IsPolymorphed())
             {
                 target->Auras().RemoveAurasDueToSpell(target->getTransForm());
@@ -369,51 +346,7 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
                 target->SetPowerType(PowerType);
             }
 
-            switch (form)
-            {
-                case FORM_CAT:
-                case FORM_BEAR:
-                {
-                    // get furor proc chance
-                    int32 furorChance = 0;
-                    UnitAuras::AuraList const& mDummy = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                    for (UnitAuras::AuraList::const_iterator i = mDummy.begin(); i != mDummy.end(); ++i)
-                    {
-                        if ((*i)->GetSpellProto()->SpellIconID == 238)
-                        {
-                            furorChance = (*i)->GetModifier()->m_amount;
-                            break;
-                        }
-                    }
-
-                    if (m_modifier.m_miscvalue == FORM_CAT)
-                    {
-                        // Furor chance is now amount allowed to save energy for cat form
-                        // without talent it reset to 0
-                        if ((int32)target->GetPower(POWER_ENERGY) > furorChance)
-                        {
-                            target->SetPower(POWER_ENERGY, 0);
-                            target->CastCustomSpell(target, 17099, &furorChance, NULL, NULL, true, NULL, this);
-                        }
-                    }
-                    else if (furorChance)                   // only if talent known
-                    {
-                        target->SetPower(POWER_RAGE, 0);
-                        if (irand(1, 100) <= furorChance)
-                        {
-                            target->CastSpell(target, 17057, true, NULL, this);
-                        }
-                    }
-                    break;
-                }
-                case FORM_BATTLESTANCE:
-                case FORM_DEFENSIVESTANCE:
-                case FORM_BERSERKERSTANCE:
-                    // The rage a stance change keeps is Warrior::StanceRageCap's, at the stances' aura-apply rows
-                    break;
-                default:
-                    break;
-            }
+            // The rage a stance change keeps is Warrior::StanceRageCap's, at the stances' aura-apply rows
         }
 
         target->SetShapeshiftForm(form);
