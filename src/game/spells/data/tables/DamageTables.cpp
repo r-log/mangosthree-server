@@ -118,6 +118,8 @@ namespace
     constexpr uint32 ROLLS_NO_AVOIDANCE[] =
     {
         70890,  // Scourge Strike's Shadow part: the weapon hit it shares in landed
+        82364,  // Brutal Impact's first rank: the Skull Bash that casts it landed (never dodged, parried or blocked)
+        82365,  // Brutal Impact's second rank: the same
         85384,  // Raging Blow's off-hand hit: the blow 85288 rolled miss, dodge and parry for both of its hits
         96103,  // Raging Blow's main-hand hit
         96172,  // Hand of Light's hit: its parent's hit landed, and it is never dodged or parried

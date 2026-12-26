@@ -38,6 +38,10 @@ namespace Druid
 {
     /// The CheckCast and DummyEffect rows of both Skull Bash spells; answers 4.
     uint32 RegisterSkullBash(SpellHandlerRegistry& registry);
+
+    /// The mana cost increase that Brutal Impact's rank puts on a bashed target: 82364 for 16940, 82365 for 16941,
+    /// 0 for any other spell.
+    uint32 BrutalImpactCost(uint32 rank);
 }
 
 #endif

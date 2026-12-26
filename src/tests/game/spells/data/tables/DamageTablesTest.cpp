@@ -457,6 +457,9 @@ TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
     CHECK(Spells::RollsNoAvoidance(98957));
     // Scourge Strike's Shadow part (70890): the weapon hit it shares in landed.
     CHECK(Spells::RollsNoAvoidance(70890));
+    // Brutal Impact's debuffs (82364, 82365): cast by a Skull Bash that landed.
+    CHECK(Spells::RollsNoAvoidance(82364));
+    CHECK(Spells::RollsNoAvoidance(82365));
 
     // The blow itself rolls, as do Slam's hits, Whirlwind's, Mutilate's and Stormstrike's hits (the data's same
     // pattern, not built), Bloodthirst, the parents of Hand of Light (Templar's Verdict, Crusader Strike, Divine
@@ -475,7 +478,7 @@ TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(5));
+    CHECK_EQ(rows, uint32(7));
 }
 
 TEST(SpellTables_ShieldBlockAlonePutsTheExcessOfItsHoldersAvoidanceIntoCriticalBlock)

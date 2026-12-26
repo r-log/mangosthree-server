@@ -34,6 +34,8 @@ namespace
     uint32 const SKULL_BASH_SPELLS[] = { 80964, 80965 };
     uint32 const SKULL_BASH_CHARGE = 93983;
     uint32 const SKULL_BASH_INTERRUPT = 93985;
+    uint32 const BRUTAL_IMPACT_RANK_1 = 16940;
+    uint32 const BRUTAL_IMPACT_RANK_2 = 16941;
 
     /// A root refuses the whole bash, as it refuses a charge, so nothing is spent and no cooldown starts: the client
     /// marks both bashes with AttributesEx7 0x40000, as it marks Charge, and since a hotfix of January 2011 a bash
@@ -56,7 +58,12 @@ namespace
         {
             ctx.CastTriggered(*ctx.target, SKULL_BASH_CHARGE);
             ctx.CastTriggered(*ctx.target, SKULL_BASH_INTERRUPT);
-            // Brutal Impact's mana cost increase (82364 / 82365) is cast here.
+            uint32 const cost = Druid::BrutalImpactCost(
+                Druid::HeldRank(ctx.caster, { BRUTAL_IMPACT_RANK_2, BRUTAL_IMPACT_RANK_1 }));
+            if (cost)
+            {
+                ctx.CastTriggered(*ctx.target, cost);
+            }
         }
         return SpellHandlerOutcome<void>::Return();
     }
@@ -67,4 +74,13 @@ uint32 Druid::RegisterSkullBash(SpellHandlerRegistry& registry)
     uint32 rows = RegisterRanks<CheckCastHook>(registry, SKULL_BASH_SPELLS, &SkullBashCheck);
     rows += RegisterRanks<DummyEffectHook>(registry, SKULL_BASH_SPELLS, &SkullBashEffect);
     return rows;
+}
+
+uint32 Druid::BrutalImpactCost(uint32 rank)
+{
+    if (rank == BRUTAL_IMPACT_RANK_1)
+    {
+        return 82364;
+    }
+    return rank == BRUTAL_IMPACT_RANK_2 ? 82365 : 0;
 }
