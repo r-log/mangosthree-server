@@ -33,8 +33,8 @@
 namespace
 {
     uint32 const FESTERING_STRIKE = 85948;
-    /// Blood Plague, Frost Fever and Chains of Ice.
-    uint32 const LENGTHENED[] = { 55078, 55095, 45524 };
+    /// Blood Plague, Frost Fever, Chains of Ice and Ebon Plague.
+    uint32 const LENGTHENED[] = { 55078, 55095, 45524, 65142 };
 
     SpellHandlerOutcome<void> FesteringStrikeEffect(DummyEffectContext& ctx)
     {

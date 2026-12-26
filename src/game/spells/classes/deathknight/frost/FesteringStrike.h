@@ -30,9 +30,10 @@
 
 /**
  * @file FesteringStrike.h
- * @brief Festering Strike (85948): the knight's Blood Plague, Frost Fever and Chains of Ice on the target last longer.
+ * @brief Festering Strike (85948): the knight's Blood Plague, Frost Fever, Chains of Ice and Ebon Plague on the target
+ * last longer.
  *
- * Its effect 2 holds the seconds (6). Each of the three holders of the knight's own is lengthened by them
+ * Its effect 2 holds the seconds (6). Each of the four holders of the knight's own is lengthened by them
  * (AuraHandle::Prolong, up to its whole duration plus the time to the next tick). FesteringStrike.cpp registers one
  * dummy-effect row.
  */
