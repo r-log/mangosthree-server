@@ -1332,7 +1332,7 @@ static SpellHandlerOutcome<void> AuraDummyDruid52610(AuraDummyApplyRemoveContext
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_DRUID 61336: Survival Instincts
+/// SPELLFAMILY_DRUID 61336: Survival Instincts: 50322, which holds the client's -50 percent of all damage taken
 static SpellHandlerOutcome<void> AuraDummyDruid61336(AuraDummyApplyRemoveContext& ctx)
 {
     if (ctx.apply)
@@ -1342,8 +1342,7 @@ static SpellHandlerOutcome<void> AuraDummyDruid61336(AuraDummyApplyRemoveContext
             return SpellHandlerOutcome<void>::Return();
         }
 
-        int32 bp0 = int32(ctx.target->GetMaxHealth() * ctx.aura->GetModifier()->m_amount / 100);
-        ctx.target->CastCustomSpell(ctx.target, 50322, &bp0, NULL, NULL, true);
+        ctx.target->CastSpell(ctx.target, 50322, true);
     }
     else
     {
