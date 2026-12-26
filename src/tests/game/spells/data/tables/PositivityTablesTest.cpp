@@ -87,6 +87,10 @@ TEST(SpellTables_IsPositiveEffectsSetsHoldTheirSwitchesLabelsAndNoOthers)
     {
         CHECK(HasPositiveMeleeHasteAura(spellId));
     }
+    for (uint32 spellId : { 49016u })
+    {
+        CHECK(HasPositivePercentDamageAura(spellId));
+    }
     for (uint32 spellId : { 42792u, 46221u })
     {
         CHECK(HasNegativeForceReactionAura(spellId));
@@ -107,6 +111,7 @@ TEST(SpellTables_IsPositiveEffectsSetsHoldTheirSwitchesLabelsAndNoOthers)
         CHECK(!HasPositiveScaleAura(spellId));
         CHECK(!HasNegativeScaleAura(spellId));
         CHECK(!HasPositiveMeleeHasteAura(spellId));
+        CHECK(!HasPositivePercentDamageAura(spellId));
         CHECK(!HasNegativeForceReactionAura(spellId));
         CHECK(!HasNegativePhaseAura(spellId));
     }

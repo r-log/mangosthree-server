@@ -1096,6 +1096,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 {
     static constexpr uint32 SPELLS[] =
     {
+        // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
+        // beside them
+        49016,
         // Vampiric Blood: Blood Tap's armor from tier 10 and a rogue's Hemorrhage share its icon
         55233,
         // Stoneclaw Totem's absorb: the scrolls' Armor and Defensive Stance share its icon

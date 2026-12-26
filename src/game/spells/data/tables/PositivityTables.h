@@ -45,6 +45,7 @@ bool HasNegativeTransformAura(uint32 spellId);
 bool HasPositiveScaleAura(uint32 spellId);
 bool HasNegativeScaleAura(uint32 spellId);
 bool HasPositiveMeleeHasteAura(uint32 spellId);
+bool HasPositivePercentDamageAura(uint32 spellId);
 bool HasNegativeForceReactionAura(uint32 spellId);
 bool HasNegativePhaseAura(uint32 spellId);
 

@@ -328,6 +328,7 @@ PeriodicTick's context. Value: void.
 
 - `void CastTriggeredAt(float x, float y, float z, uint32 spellId);`: The aura's caster casts `spellId` at the point, triggered, with the ticking aura's spell as the trigger and no triggering aura, as AfterCastContext::CastTriggeredAt casts: a cast of the caster's own, so its hits start his procs. Nothing when the aura has no caster.
 - `void CastTriggeredByAura(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The aura's caster casts `spellId` at `to`, triggered by the ticking aura, as `caster->CastSpell(to, spellId, true, NULL, aura)` casts: with no item, and the original caster and the triggering spell taken from the aura. Nothing when the aura has no caster, and nothing when the context was built with no aura. `basePoints`, when given, holds MAX_EFFECT_INDEX values; a zero keeps that effect's own value.
+- `void LoseHealth(uint32 loss);`: The target loses `loss` health as the tick itself: the periodic log is sent and the health comes off with no damage event, so nothing procs, no combat starts, no threat is made and neither armor, absorbs nor resilience touch it. The loss is cut to the health less 1, so it never kills. A context built with no aura sends no log; the health comes off all the same.
 - `Unit& target;`: the unit the aura ticks on
 - `Unit* caster;`: the aura's caster; NULL when it cannot be found
 - `SpellEntry const& spell;`: the aura's spell
@@ -335,7 +336,7 @@ PeriodicTick's context. Value: void.
 - `AuraHandle aura;`: the aura's holder
 - `uint32& amount;`: the tick's damage or heal, which a body may change
 - `bool dummy;`: true for the tick of a dummy aura or of a periodic trigger, which deal nothing
-- `Aura* m_aura;`: the ticking aura effect, the trigger of CastTriggeredByAura; NULL for a context built with none
+- `Aura* m_aura;`: the ticking aura effect, the trigger of CastTriggeredByAura and the aura of LoseHealth's log; NULL for a context built with none
 
 `PeriodicTickHook`: `Aura::PeriodicTick`, before the target's steps (its taken bonus, the crit, its absorb), `Aura::PeriodicDummyTick`, and `Aura::TriggerSpell`, before the trigger spell is looked up. Return() ends the tick.
 

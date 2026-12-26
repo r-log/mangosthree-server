@@ -124,6 +124,11 @@ namespace
         38449,  // Blessing of the Tides
     };
 
+    constexpr uint32 POSITIVE_PERCENT_DAMAGE_AURAS[] =
+    {
+        49016,  // Unholy Frenzy
+    };
+
     constexpr uint32 NEGATIVE_FORCE_REACTION_AURAS[] =
     {
         42792,  // Recently Dropped Flag (prevent cancel)
@@ -212,6 +217,11 @@ bool HasNegativeScaleAura(uint32 spellId)
 bool HasPositiveMeleeHasteAura(uint32 spellId)
 {
     return Holds(POSITIVE_MELEE_HASTE_AURAS, spellId);
+}
+
+bool HasPositivePercentDamageAura(uint32 spellId)
+{
+    return Holds(POSITIVE_PERCENT_DAMAGE_AURAS, spellId);
 }
 
 bool HasNegativeForceReactionAura(uint32 spellId)

@@ -36,7 +36,9 @@
 #include "SpellCooldownMgr.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
+#include "combat/DamageInfo.h"
 
+#include <algorithm>
 #include <ctime>
 #include <functional>
 #include <vector>
@@ -543,6 +545,18 @@ void PeriodicTickContext::CastTriggeredByAura(Unit& to, uint32 spellId, int32 co
     {
         CastTriggeredSpell(*caster, to, spellId, basePoints, NULL, m_aura, ObjectGuid(), NULL);
     }
+}
+
+void PeriodicTickContext::LoseHealth(uint32 loss)
+{
+    uint32 const health = target.GetHealth();
+    loss = std::min(loss, health > 1 ? health - 1 : 0);
+    if (m_aura)
+    {
+        SpellPeriodicAuraLogInfo log(m_aura, loss, 0, 0, 0, 0.0f);
+        target.Combat().SendPeriodicAuraLog(&log);
+    }
+    target.ModifyHealth(-int32(loss));
 }
 
 void AfterCastContext::CastTriggeredAt(float x, float y, float z, uint32 spellId)

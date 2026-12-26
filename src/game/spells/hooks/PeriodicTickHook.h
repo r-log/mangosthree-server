@@ -62,6 +62,7 @@ struct PeriodicTickContext
     /// The aura's caster casts `spellId` at `to`, triggered by the ticking aura, as `caster->CastSpell(to, spellId,
     /// true, NULL, aura)` casts: with no item, and the original caster and the triggering spell taken from the aura.
     void CastTriggeredByAura(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    void LoseHealth(uint32 loss);                   ///< `loss` health off as the tick, never the last 1; no log with no aura
 
     Unit& target;                                   ///< the unit the aura ticks on
     Unit* caster;                                   ///< the aura's caster; NULL when it cannot be found
@@ -72,7 +73,7 @@ struct PeriodicTickContext
     bool dummy;                                     ///< true for the tick of a dummy aura or of a periodic trigger
 
     private:
-        Aura* m_aura;                               ///< the ticking aura effect, the trigger of CastTriggeredByAura
+        Aura* m_aura;                               ///< ticking effect: CastTriggeredByAura's trigger, LoseHealth's log
 };
 
 /// `Aura::PeriodicTick`, before the target's steps (its taken bonus, the crit, its absorb), `Aura::PeriodicDummyTick`,
