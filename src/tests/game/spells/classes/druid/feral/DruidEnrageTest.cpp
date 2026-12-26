@@ -25,12 +25,14 @@
 
 /**
  * @file DruidEnrageTest.cpp
- * @brief Enrage (spells/classes/druid/feral/Enrage.cpp): its row.
+ * @brief Enrage (spells/classes/druid/feral/Enrage.cpp): its rows.
  */
 
 #include "support/TestHarness.h"
 #include "spells/classes/druid/feral/Enrage.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "support/SpellHandlerGolden.h"
 
@@ -39,11 +41,19 @@
 TEST(DruidEnrage_TheFileHoldsItsRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterEnrage(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Druid::RegisterEnrage(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AuraRemoveHook>(5229) != NULL);
     CHECK(game.Find<AuraRemoveHook>(5229) == registry.Find<AuraRemoveHook>(5229));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(5229))));
+    CHECK(registry.Find<AuraApplyHook>(5229) != NULL);
+    CHECK(game.Find<AuraApplyHook>(5229) == registry.Find<AuraApplyHook>(5229));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(5229))));
+}
+
+TEST(DruidEnrage_EnragedDefenseStandsBesideItsIconMates)
+{
+    CHECK(Spells::StandsBesideIconMates(70725));
 }

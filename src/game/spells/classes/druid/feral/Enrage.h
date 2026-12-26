@@ -32,12 +32,13 @@
  * @file Enrage.h
  * @brief Enrage (5229): what Enrage.cpp registers.
  *
- * The damage buff 51185 that King of the Jungle puts on an enraged bear ends with Enrage.
+ * With four pieces of the tier 10 Feral set (70726) Enrage puts on 70725, less damage taken. That buff, and the damage
+ * buff 51185 that King of the Jungle puts on an enraged bear, end with Enrage.
  */
 
 namespace Druid
 {
-    /// Registers Enrage's aura-remove row on `registry`; answers 1, the rows registered.
+    /// Registers Enrage's aura rows on `registry`; answers 2, the rows registered.
     uint32 RegisterEnrage(SpellHandlerRegistry& registry);
 }
 

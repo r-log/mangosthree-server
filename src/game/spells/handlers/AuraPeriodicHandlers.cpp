@@ -262,7 +262,6 @@ uint32 RegisterAuraPeriodicHandlers(SpellHandlerRegistry& registry)
         { 55915, &AuraIncreaseHealthStat },
         { 55917, &AuraIncreaseHealthStat },
         { 67596, &AuraIncreaseHealthStat },
-        { 50322, &AuraIncreaseHealthStat },
         { 53479, &AuraIncreaseHealthStat },
         { 59465, &AuraIncreaseHealthStat },
     };

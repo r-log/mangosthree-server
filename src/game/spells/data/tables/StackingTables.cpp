@@ -1124,6 +1124,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // beside it; the bar's own end takes the other marker off
         67483,
         67484,
+        // Enraged Defense, the bear's tier 10 reduction at Enrage: a creature's Maul (27553) shares its icon
+        70725,
         // Healing Rain: Darkglow (75173) lands beside it
         73920,
         // Vengeance shares its icon (71) with 144 other client spells (the fears of Bellowing Roar, Fixated,

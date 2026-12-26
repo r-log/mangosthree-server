@@ -1313,25 +1313,6 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric43874(AuraDummyApply
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_DRUID 61336: Survival Instincts: 50322, which holds the client's -50 percent of all damage taken
-static SpellHandlerOutcome<void> AuraDummyDruid61336(AuraDummyApplyRemoveContext& ctx)
-{
-    if (ctx.apply)
-    {
-        if (!ctx.target->IsInFeralForm())
-        {
-            return SpellHandlerOutcome<void>::Return();
-        }
-
-        ctx.target->CastSpell(ctx.target, 50322, true);
-    }
-    else
-    {
-        ctx.target->Auras().RemoveAurasDueToSpell(50322);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// SPELLFAMILY_ROGUE 57934: Tricks of the Trade
 static SpellHandlerOutcome<void> AuraDummyRogue57934(AuraDummyApplyRemoveContext& ctx)
 {
@@ -1548,11 +1529,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 43874, &AuraDummyApplyRemoveGeneric43874 },
     };
 
-    static AuraDummyRow<AuraDummyDruidSite> const druid[] =
-    {
-        { 61336, &AuraDummyDruid61336 },
-    };
-
     static AuraDummyRow<AuraDummyRogueSite> const rogue[] =
     {
         { 57934, &AuraDummyRogue57934 },
@@ -1568,7 +1544,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAuraDummyRows(registry, questTame);
     rows += RegisterAuraDummyRows(registry, removal);
     rows += RegisterAuraDummyRows(registry, genericApplyRemove);
-    rows += RegisterAuraDummyRows(registry, druid);
     rows += RegisterAuraDummyRows(registry, rogue);
     rows += RegisterAuraDummyRows(registry, hunter);
     return rows;

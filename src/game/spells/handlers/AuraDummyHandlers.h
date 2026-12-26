@@ -134,15 +134,6 @@ struct AuraDummyApplyRemoveGenericSite
     typedef AuraDummyApplyRemoveContext Context;
 };
 
-/// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_DRUID's `switch (GetId())`: no
-/// `default:`, so a miss continues at the Lifebloom and Predatory Strikes blocks after it.
-struct AuraDummyDruidSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_DUMMY_DRUID;
-    typedef void Value;
-    typedef AuraDummyApplyRemoveContext Context;
-};
-
 /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_ROGUE's `switch (GetId())`: no `default:`, so a
 /// miss goes on to the pet aura, area and script code after the family switch.
 struct AuraDummyRogueSite

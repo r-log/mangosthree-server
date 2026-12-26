@@ -80,7 +80,7 @@
 ///                            AuraPeriodicHandlers_ThePeriodicTriggerSiteHoldsItsFourLabelsAndTheDefault,
 ///                            AuraPeriodicHandlers_TheEnergizeSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            AuraPeriodicHandlers_TheRogueSiteHoldsItsOneLabelAndNoDefault,
-///                            AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsFourteenLabelsAndTheDefault,
+///                            AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsThirteenLabelsAndTheDefault,
 ///                            SpellEffectHealPowerHandlers_TheEnergizeSiteHoldsItsNineLabelsAndTheDefault,
 ///                            SpellEffectObjectCombatHandlers_TheActivateObjectSiteHoldsItsThirtyThreeLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
@@ -89,7 +89,7 @@
 ///                            SpellTargetingHandlers_TheFriendlyAroundCasterSiteHoldsTheTwoHymnsAndNoDefault,
 ///                            SpellTargetingHandlers_TheMaxTargetsAndRadiusSitesHoldTheirLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheQuestCompleteSiteHoldsItsLabelAndNoDefault,
-///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
+///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
@@ -134,7 +134,7 @@
 ///                            SpellTargetingHandlers_TheFriendlyAroundCasterSiteHoldsTheTwoHymnsAndNoDefault,
 ///                            SpellTargetingHandlers_TheMaxTargetsAndRadiusSitesHoldTheirLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheQuestCompleteSiteHoldsItsLabelAndNoDefault,
-///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
+///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
@@ -165,7 +165,7 @@
 ///                            SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellTargetingHandlers_TheAllEnemyInAreaSiteHoldsItsTenLabelsAndTheDefault,
 ///                            SpellTargetingHandlers_TheEffectDummySiteHoldsCannibalizeAndTheDefault,
-///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
+///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
@@ -206,7 +206,7 @@
 ///                            SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellTargetingHandlers_TheAllEnemyInAreaSiteHoldsItsTenLabelsAndTheDefault,
 ///                            SpellTargetingHandlers_TheEffectDummySiteHoldsCannibalizeAndTheDefault,
-///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
+///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
@@ -230,7 +230,7 @@
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerLabelsSetTheSpellOrTheTarget,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerGuardsEndTheProcBeforeTheUnitIsRead
 ///   Return taken as Continue SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
-///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
+///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
@@ -308,7 +308,7 @@
 ///                            UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerContextsAliasTheFunctionsLocals,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerLabelsSetTheSpellOrTheTarget
 ///   a rank's value changed   AuraDummyHandlers_TheQuestTameLabelsSetTheSpellTheTailCasts (all 18 id -> value pairs)
-///   a returned value changed SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault,
+///   a returned value changed SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellMgrHandlers_TheLocationBodiesAnswerForAPlayerOutsideABattleground,
 ///                            SpellMgrHandlers_TheLocationBodiesAnswerForNoPlayer,
@@ -870,25 +870,24 @@ namespace
 TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
 {
     // 47 generic apply labels (the six creature stances among them), 1 hunter apply label, 18 quest-tame labels, 34
-    // removal labels, 40 generic apply and remove labels, 1 druid label, 1 rogue and 1 hunter label: 143 rows and 143
-    // keys, none twice, and no default. (The shaman apply site went with the shaman's last case there, the paladin's
-    // with his.)
+    // removal labels, 40 generic apply and remove labels, 1 rogue and 1 hunter label: 142 rows and 142 keys, none
+    // twice, and no default. (The shaman apply site went with the shaman's last case there, the paladin's with his,
+    // the druid's with his.)
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(143));
-    CHECK_EQ(registry.Count(), std::size_t(143));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(142));
+    CHECK_EQ(registry.Count(), std::size_t(142));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraDummyApplyGenericSite::Key), std::size_t(47));
     CHECK_EQ(registry.CountAt(AuraDummyApplyHunterSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraDummyRemoveSite::Key), std::size_t(34));
     CHECK_EQ(registry.CountAt(AuraDummyQuestTameSite::Key), std::size_t(18));
     CHECK_EQ(registry.CountAt(AuraDummyApplyRemoveGenericSite::Key), std::size_t(40));
-    CHECK_EQ(registry.CountAt(AuraDummyDruidSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraDummyRogueSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraDummyHunterSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(143));
-    CHECK_EQ(registry.Count(), std::size_t(143));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(142));
+    CHECK_EQ(registry.Count(), std::size_t(142));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the rows of every other legacy file and of the class scripts
@@ -902,26 +901,6 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(game.CountDefaults(), std::size_t(21));
     CHECK_EQ(game.CountAt(AuraDummyRemoveSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, AuraDummyRemoveSite::Key));
-}
-
-TEST(AuraDummyHandlers_TheDruidSiteHoldsItsOneLabelAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    RegisterAuraDummyHandlers(registry);
-    SpellHandler<AuraDummyDruidSite>::Function survivalInstincts = registry.Find<AuraDummyDruidSite>(61336);
-    CHECK(survivalInstincts != NULL);
-    CHECK(registry.FindDefault<AuraDummyDruidSite>() == NULL);
-
-    // An unmatched druid id is a Miss: HandleAuraDummy goes on to the Predatory Strikes block after
-    // the switch (16972); Lifebloom (33763) has its own DummyAura row, which runs before the switch, and Savage Roar
-    // (52610) follows its aura by the druid's script.
-    Unit* target = NULL;
-    AuraDummyApplyRemoveContext ctx(NULL, target, true);
-    CHECK(registry.Dispatch<AuraDummyDruidSite>(33763, ctx).IsMiss());
-    CHECK(registry.Dispatch<AuraDummyDruidSite>(16972, ctx).IsMiss());
-    CHECK(registry.Dispatch<AuraDummyDruidSite>(52610, ctx).IsMiss());
-
-    CHECK(SpellHandlerRegistry::Game().Find<AuraDummyDruidSite>(61336) == survivalInstincts);
 }
 
 TEST(AuraDummyHandlers_TheApplyRemoveContextAliasesTheTargetLocal)
@@ -1344,7 +1323,6 @@ TEST(AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsTheSixteenFeignDeathLabels)
 
     // Keyed on the generic switch only: the druid labels are not its keys, and its labels are no other site's.
     CHECK(registry.Find<AuraDummyApplyRemoveGenericSite>(52610) == NULL);
-    CHECK(registry.Find<AuraDummyDruidSite>(29266) == NULL);
     CHECK(registry.Find<AuraDummyRemoveSite>(29266) == NULL);
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -1417,7 +1395,6 @@ TEST(AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsItsTwentyFourOtherLabels)
         CHECK(registry.Find<AuraDummyApplyGenericSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyQuestTameSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyRemoveSite>(spellId) == NULL);
-        CHECK(registry.Find<AuraDummyDruidSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyRogueSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyHunterSite>(spellId) == NULL);
     }
@@ -1456,7 +1433,6 @@ TEST(AuraDummyHandlers_TheFamilyApplyRemoveSitesHoldTheirLabelsAndNoDefault)
         CHECK(registry.Find<AuraDummyQuestTameSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyRemoveSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyApplyRemoveGenericSite>(spellId) == NULL);
-        CHECK(registry.Find<AuraDummyDruidSite>(spellId) == NULL);
     }
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -1492,7 +1468,6 @@ TEST(AuraDummyHandlers_TheHunterApplySiteHoldsItsLabelAndNoDefault)
         CHECK(registry.Find<AuraDummyQuestTameSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyRemoveSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyApplyRemoveGenericSite>(spellId) == NULL);
-        CHECK(registry.Find<AuraDummyDruidSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyRogueSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyHunterSite>(spellId) == NULL);
     }
@@ -1575,7 +1550,6 @@ TEST(AuraDummyHandlers_TheGenericApplySiteHoldsItsFortySevenLabelsAndNoDefault)
         }
         CHECK(registry.Find<AuraDummyQuestTameSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyApplyRemoveGenericSite>(spellId) == NULL);
-        CHECK(registry.Find<AuraDummyDruidSite>(spellId) == NULL);
     }
     CHECK_EQ(removalKeys, std::size_t(7));
 
@@ -2038,7 +2012,7 @@ namespace
         return false;
     }
 
-    // 1 proc-trigger label, 4 periodic-trigger labels, 2 energize labels, 1 rogue label and 14 health labels: 22
+    // 1 proc-trigger label, 4 periodic-trigger labels, 3 energize labels, 1 rogue label and 13 health labels: 22
     // rows; four of the five sites have a `default:`.
     uint32 const PERIODIC_ROWS = 22;
     uint32 const PERIODIC_DEFAULTS = 4;
@@ -2259,16 +2233,16 @@ TEST(AuraPeriodicHandlers_TheRogueContextAliasesTheTargetAndApply)
     CHECK(ctx.apply);
 }
 
-TEST(AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsFourteenLabelsAndTheDefault)
+TEST(AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsThirteenLabelsAndTheDefault)
 {
     SpellHandlerRegistry registry;
     RegisterPeriodicTwice(registry);
-    CHECK_EQ(registry.CountAt(AuraIncreaseHealthSite::Key), std::size_t(14));
+    CHECK_EQ(registry.CountAt(AuraIncreaseHealthSite::Key), std::size_t(13));
 
-    // Fourteen labels, two bodies and a default: the three percentage labels share one body, the eleven flat
+    // Thirteen labels, two bodies and a default: the three percentage labels share one body, the ten flat
     // labels the other.
     static uint32 const percent[] = { 54443, 55233, 61254 };
-    static uint32 const flat[] = { 12976, 28726, 31616, 34511, 44055, 55915, 55917, 67596, 50322, 53479, 59465 };
+    static uint32 const flat[] = { 12976, 28726, 31616, 34511, 44055, 55915, 55917, 67596, 53479, 59465 };
     SpellHandler<AuraIncreaseHealthSite>::Function percentBody = registry.Find<AuraIncreaseHealthSite>(54443);
     SpellHandler<AuraIncreaseHealthSite>::Function flatBody = registry.Find<AuraIncreaseHealthSite>(12976);
     SpellHandler<AuraIncreaseHealthSite>::Function onMiss = registry.FindDefault<AuraIncreaseHealthSite>();
@@ -3067,22 +3041,21 @@ TEST(SpellTargetingHandlers_TheEffectDummyContextAliasesTheSpell)
     CHECK(ctx.targetUnitMap.empty());
 }
 
-TEST(SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault)
+TEST(SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(3)); // 2 rows and the default
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(2)); // 1 row and the default
+    CHECK_EQ(registry.Count(), std::size_t(1));
     CHECK_EQ(registry.CountDefaults(), std::size_t(1));
-    CHECK_EQ(registry.CountAt(SpellCheckCastAuraDummySite::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(SpellCheckCastAuraDummySite::Key), std::size_t(1));
 
-    // Two labels, two bodies; the default is neither.
+    // One label, one body; the default is not it.
     typedef SpellHandler<SpellCheckCastAuraDummySite>::Function CastBody;
     CastBody killCommand = registry.Find<SpellCheckCastAuraDummySite>(34026);
-    CastBody survivalInstincts = registry.Find<SpellCheckCastAuraDummySite>(61336);
     CastBody onMiss = registry.FindDefault<SpellCheckCastAuraDummySite>();
-    std::set<CastBody> bodies = { killCommand, survivalInstincts, onMiss };
+    std::set<CastBody> bodies = { killCommand, onMiss };
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(3));
+    CHECK_EQ(bodies.size(), std::size_t(2));
     CHECK(registry.Find<SpellCheckCastAuraDummySite>(12345) == NULL);
 
     // A creature caster with no pet, in no world.
@@ -3101,29 +3074,21 @@ TEST(SpellChecksHandlers_TheCastAuraDummySiteHoldsItsTwoLabelsAndTheDefault)
     REQUIRE(noPet.IsReturn());
     CHECK(noPet.GetValue() == SPELL_FAILED_NO_PET);
 
-    // Survival Instincts on a caster that is not a player fails the cast with its result.
-    SpellHandlerOutcome<SpellCastResult> notFeral = registry.Dispatch<SpellCheckCastAuraDummySite>(61336, ctx);
-    REQUIRE(notFeral.IsReturn());
-    CHECK(notFeral.GetValue() == SPELL_FAILED_ONLY_SHAPESHIFT);
     CHECK(casterMember == &caster);
 
-    // Registering again on the same table changes nothing: both keys and the default are taken.
-    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    // Registering again on the same table changes nothing: the key and the default are taken.
+    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(1));
     CHECK_EQ(registry.CountDefaults(), std::size_t(1));
     CHECK(registry.Find<SpellCheckCastAuraDummySite>(34026) == killCommand);
     CHECK(registry.FindDefault<SpellCheckCastAuraDummySite>() == onMiss);
 
-    // Survival Instincts is keyed on the cast-check site only; Kill Command also on the hunter aura dummy apply site,
-    // as the shared list's entry says. The game's table holds the same rows and the same default.
+    // Kill Command is also keyed on the hunter aura dummy apply site, as the shared list's entry says. The game's table
+    // holds the same row and the same default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(!HeldByAnotherSite(game, SpellCheckCastAuraDummySite::Key, 61336));
     CHECK(HeldByAnotherSite(game, SpellCheckCastAuraDummySite::Key, 34026));
     CHECK(!HeldByAnotherSite(game, SpellCheckCastAuraDummySite::Key, 34026, AuraDummyApplyHunterSite::Key));
-    for (uint32 spellId : { 34026u, 61336u })
-    {
-        CHECK(game.Find<SpellCheckCastAuraDummySite>(spellId) == registry.Find<SpellCheckCastAuraDummySite>(spellId));
-    }
+    CHECK(game.Find<SpellCheckCastAuraDummySite>(34026) == killCommand);
     for (uint32 spellId : { 37433u, 68921u, 69049u, 20577u, 30769u, 24734u, 8342u, 9512u, 41099u })
     {
         CHECK(game.Find<SpellCheckCastAuraDummySite>(spellId) == NULL);
@@ -4691,7 +4656,6 @@ TEST(AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault)
         CHECK(!HeldByAnotherSite(game, AuraTriggerSpellGenericSite::Key, spellId, other));
         CHECK((other != AuraTriggerSpellGenericSite::Key) == (spellId == 31347));
         CHECK(game.Find<AuraDummyQuestTameSite>(spellId) == NULL);
-        CHECK(game.Find<AuraDummyDruidSite>(spellId) == NULL);
         CHECK(game.Find<AuraTriggerSpellGenericSite>(spellId) ==
               registry.Find<AuraTriggerSpellGenericSite>(spellId));
     }

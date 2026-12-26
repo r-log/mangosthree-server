@@ -37,16 +37,6 @@ static SpellHandlerOutcome<SpellCastResult> CheckCastKillCommand(SpellCheckCastA
     return SpellHandlerOutcome<SpellCastResult>::Continue();
 }
 
-/// 61336: Survival Instincts: the caster must be a player in a feral form
-static SpellHandlerOutcome<SpellCastResult> CheckCastSurvivalInstincts(SpellCheckCastAuraDummyContext& ctx)
-{
-    if (ctx.m_caster->GetTypeId() != TYPEID_PLAYER || !ctx.m_caster->IsInFeralForm())
-    {
-        return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_ONLY_SHAPESHIFT);
-    }
-    return SpellHandlerOutcome<SpellCastResult>::Continue();
-}
-
 /// Any other id: no check of its own
 static SpellHandlerOutcome<SpellCastResult> CheckCastAuraDummyDefault(SpellCheckCastAuraDummyContext& /*ctx*/)
 {
@@ -76,7 +66,6 @@ uint32 RegisterSpellChecksHandlers(SpellHandlerRegistry& registry)
     static SpellChecksRow<SpellCheckCastAuraDummySite> const castAuraDummy[] =
     {
         { 34026, &CheckCastKillCommand },
-        { 61336, &CheckCastSurvivalInstincts },
     };
 
     uint32 rows = RegisterSpellChecksRows(registry, castAuraDummy);

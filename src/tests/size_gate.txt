@@ -67,5 +67,5 @@ source src/game/spells/handlers/SpellEffectDummyHandlers.cpp 3975
 source src/game/spells/handlers/SpellEffectScriptHandlers.cpp 3957
 source src/tests/game/session/OpcodeDispatchTest.cpp 3315
 source src/tests/game/spells/SpellScriptHooksTest.cpp 3322
-source src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp 7589
+source src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp 7549
 source src/tests/motion/MotionBehaviourTest.cpp 3212

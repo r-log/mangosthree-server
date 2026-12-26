@@ -155,15 +155,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
             }
             break;
         }
-        case SPELLFAMILY_DRUID:
-        {
-            AuraDummyApplyRemoveContext ctx(this, target, apply);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraDummyDruidSite>(GetId(), ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_ROGUE:
         {
             AuraDummyApplyRemoveContext ctx(this, target, apply);

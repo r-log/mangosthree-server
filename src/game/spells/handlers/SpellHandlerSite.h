@@ -41,8 +41,6 @@
  */
 enum SpellHandlerSite
 {
-    /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_DRUID's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_DUMMY_DRUID = 3,
     /// `Aura::HandleAuraDummy`, AT REMOVE: the family-independent `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_REMOVE = 5,
     /// `Aura::HandleAuraDummy`, AT REMOVE, the hunter quest-tame block: its `switch (GetId())`.

@@ -18,6 +18,7 @@ that merely reads a site's key is rebuilt.
 | Number | Site | Why retired |
 | ---: | --- | --- |
 | 1 | Aura::HandleAuraDummy's AT APPLY SPELLFAMILY_WARRIOR site | Retired with the warrior's last case there. |
+| 3 | Aura::HandleAuraDummy's AT APPLY & REMOVE SPELLFAMILY_DRUID site | Retired with the druid's last case there. |
 | 28 | Spell::EffectDummy's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
 | 29 | Spell::EffectDummy's SPELLFAMILY_WARRIOR site | Retired with the warrior's last case there. |
 | 32 | Spell::EffectDummy's SPELLFAMILY_PALADIN site | Retired with the paladin's last case there. |

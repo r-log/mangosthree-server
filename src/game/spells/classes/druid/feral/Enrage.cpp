@@ -25,6 +25,9 @@
 
 
 #include "spells/classes/druid/feral/Enrage.h"
+#include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 
@@ -32,15 +35,29 @@ namespace
 {
     uint32 const ENRAGE = 5229;
     uint32 const KING_OF_THE_JUNGLE_DAMAGE = 51185;
+    uint32 const SET_TIER_10_FOUR = 70726;
+    uint32 const ENRAGED_DEFENSE = 70725;               ///< the set's less damage taken, for Enrage's time
+
+    SpellHandlerOutcome<void> EnrageApplied(AuraApplyContext& ctx)
+    {
+        if (ctx.real && !ctx.target.IsLoading() && ctx.target.Auras().HasAura(SET_TIER_10_FOUR))
+        {
+            ctx.CastTriggeredFrom(ctx.target, ctx.target, ENRAGED_DEFENSE);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 
     SpellHandlerOutcome<void> EnrageRemoved(AuraRemoveContext& ctx)
     {
         ctx.RemoveAura(ctx.target, KING_OF_THE_JUNGLE_DAMAGE);
+        ctx.RemoveAura(ctx.target, ENRAGED_DEFENSE);
         return SpellHandlerOutcome<void>::Continue();
     }
 }
 
 uint32 Druid::RegisterEnrage(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraRemoveHook>(registry, ENRAGE, &EnrageRemoved) ? 1 : 0;
+    uint32 rows = RegisterScript<AuraApplyHook>(registry, ENRAGE, &EnrageApplied) ? 1 : 0;
+    rows += RegisterScript<AuraRemoveHook>(registry, ENRAGE, &EnrageRemoved) ? 1 : 0;
+    return rows;
 }
