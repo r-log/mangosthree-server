@@ -1130,6 +1130,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to one of them, nor take one
         // off by getting it
         76691,
+        // Primal Madness' energy buffs share their icon with Tiger's Fury, which they stand under
+        80879,
+        80886,
         // Stampede's two haste and two Ravage buffs share their icon (3930) with the old relics' agility (67355,
         // 71175)
         81016,

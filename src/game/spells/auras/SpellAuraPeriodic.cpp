@@ -43,6 +43,7 @@
  * @see Spell for spell casting
  */
 
+#include <algorithm>
 #include <cmath>
 #include <vector>
 #include "Platform/Define.h"
@@ -996,7 +997,21 @@ void  Aura::HandleAuraModIncreaseMaxHealth(bool apply, bool /*Real*/)
 }
 
 /**
- * @brief Applies or removes a flat increase to the current power type's maximum value.
+ * @brief Whether an aura that raises the maximum of `power` reaches `target`.
+ *
+ * On a player it is any power his class has, whichever he uses now: an aura put on in one form and taken off in another
+ * leaves no trace, and one loaded in a form counts. A creature takes it for the power it uses alone.
+ */
+static bool TakesMaxPowerAura(Unit const& target, Powers power)
+{
+    return target.GetTypeId() == TYPEID_PLAYER ? target.GetPowerIndex(power) != INVALID_POWER_INDEX
+                                               : target.GetPowerType() == power;
+}
+
+/**
+ * @brief Applies or removes a flat increase to a power's maximum value (TakesMaxPowerAura).
+ *
+ * Energy lent by an aura the player cancels goes with it, not below none.
  *
  * @param apply True to apply the modifier; false to remove it.
  * @param Real Unused.
@@ -1004,8 +1019,8 @@ void  Aura::HandleAuraModIncreaseMaxHealth(bool apply, bool /*Real*/)
 void Aura::HandleAuraModIncreaseEnergy(bool apply, bool Real)
 {
     Unit* target = GetTarget();
-    Powers powerType = target->GetPowerType();
-    if (int32(powerType) != m_modifier.m_miscvalue)
+    Powers const powerType = Powers(m_modifier.m_miscvalue);
+    if (!TakesMaxPowerAura(*target, powerType))
     {
         return;
     }
@@ -1025,19 +1040,25 @@ void Aura::HandleAuraModIncreaseEnergy(bool apply, bool Real)
     }
 
     // generic flat case
+    uint32 const before = target->GetPower(powerType);      // the lower maximum cuts the power
     target->HandleStatModifier(unitMod, TOTAL_VALUE, float(m_modifier.m_amount), apply);
+    if (!apply && powerType == POWER_ENERGY && m_removeMode == AURA_REMOVE_BY_CANCEL)
+    {
+        uint32 const lent = uint32(std::max(m_modifier.m_amount, 0));
+        target->SetPower(powerType, before - std::min(before, lent));
+    }
 }
 
 /**
- * @brief Applies or removes a percentage increase to the current power type.
+ * @brief Applies or removes a percentage increase to a power's maximum value (TakesMaxPowerAura).
  *
  * @param apply True to apply the modifier; false to remove it.
  * @param Real Unused.
  */
 void Aura::HandleAuraModIncreaseEnergyPercent(bool apply, bool /*Real*/)
 {
-    Powers powerType = GetTarget()->GetPowerType();
-    if (int32(powerType) != m_modifier.m_miscvalue)
+    Powers const powerType = Powers(m_modifier.m_miscvalue);
+    if (!TakesMaxPowerAura(*GetTarget(), powerType))
     {
         return;
     }

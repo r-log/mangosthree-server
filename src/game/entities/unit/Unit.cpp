@@ -958,6 +958,10 @@ void Unit::SetPowerType(Powers new_powertype)
         if (new_powertype != POWER_MANA)
         {
             SetMaxPower(new_powertype, maxValue);
+            if (GetTypeId() == TYPEID_PLAYER)
+            {
+                UpdateMaxPower(new_powertype);      // a maximum an aura still raises stays raised
+            }
             SetPower(new_powertype, curValue);
         }
 
