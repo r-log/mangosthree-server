@@ -314,54 +314,6 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
         {
             addhealth = addhealth * unitTarget->GetMaxHealth() / 100;
         }
-        // Swiftmend - consumes Regrowth or Rejuvenation
-        else if (m_spellInfo->GetTargetAuraState() == AURA_STATE_SWIFTMEND && unitTarget->Auras().HasAuraState(AURA_STATE_SWIFTMEND))
-        {
-            UnitAuras::AuraList const& RejorRegr = unitTarget->Auras().GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
-            // find most short by duration
-            Aura* targetAura = NULL;
-            for (UnitAuras::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
-            {
-                SpellClassOptionsEntry const* smClassOptions = (*i)->GetSpellProto()->GetSpellClassOptions();
-                if (smClassOptions && smClassOptions->SpellClassSet == SPELLFAMILY_DRUID &&
-                    // Regrowth or Rejuvenation 0x40 | 0x10
-                    (smClassOptions->SpellClassMask & UI64LIT(0x0000000000000050)))
-                {
-                    if (!targetAura || (*i)->GetAuraDuration() < targetAura->GetAuraDuration())
-                    {
-                        targetAura = *i;
-                    }
-                }
-            }
-
-            if (!targetAura)
-            {
-                sLog.outError("Target (GUID: %u TypeId: %u) has aurastate AURA_STATE_SWIFTMEND but no matching aura.", unitTarget->GetGUIDLow(), unitTarget->GetTypeId());
-                return;
-            }
-            int idx = 0;
-            SpellEffectEntry const* targetSpellEffect = NULL;
-            while(idx < 3)
-            {
-                targetSpellEffect = targetAura->GetSpellProto()->GetSpellEffect(SpellEffectIndex(idx));
-                if (targetSpellEffect && targetSpellEffect->EffectAura == SPELL_AURA_PERIODIC_HEAL)
-                {
-                    break;
-                }
-                ++idx;
-            }
-
-            int32 tickheal = targetAura->GetModifier()->m_amount;
-            int32 tickcount = GetSpellDuration(targetAura->GetSpellProto()) / (targetSpellEffect ? targetSpellEffect->EffectAuraPeriod : 1) - 1;
-
-            // Glyph of Swiftmend; without it the one aura it read goes, not another druid's of the same spell
-            if (!caster->Auras().HasAura(54824))
-            {
-                unitTarget->Auras().RemoveAurasByCasterSpell(targetAura->GetId(), targetAura->GetCasterGuid());
-            }
-
-            addhealth += tickheal * tickcount;
-        }
         // Runic Healing Injector & Healing Potion Injector effect increase for engineers
         else if ((m_spellInfo->ID == 67486 || m_spellInfo->ID == 67489) && targetPlayer)
         {

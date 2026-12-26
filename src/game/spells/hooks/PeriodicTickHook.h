@@ -58,7 +58,7 @@ struct PeriodicTickContext
     /// The aura's caster casts `spellId` at the point, triggered, with the ticking aura's spell as the trigger and no
     /// triggering aura, as AfterCastContext::CastTriggeredAt casts: a cast of the caster's own, so its hits start his
     /// procs.
-    void CastTriggeredAt(float x, float y, float z, uint32 spellId);
+    void CastTriggeredAt(float x, float y, float z, uint32 spellId, int32 const* basePoints = NULL);
     /// The aura's caster casts `spellId` at `to`, triggered by the ticking aura, as `caster->CastSpell(to, spellId,
     /// true, NULL, aura)` casts: with no item, and the original caster and the triggering spell taken from the aura.
     void CastTriggeredByAura(Unit& to, uint32 spellId, int32 const* basePoints = NULL);

@@ -29,6 +29,7 @@
 #include "spells/pipeline/Spell.h"
 #include "entities/object/WorldObjectNotices.h"
 #include "data/dbc/DBCStores.h"
+#include "social/groups/Group.h"
 #include "maps/grid/GridNotifiers.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "maps/grid/CellImpl.h"
@@ -300,6 +301,25 @@ void SelectTargetsContext::RaidOrPartyByHealthWithPets(uint32 count, float radiu
                                                  true, true, true);
 }
 
+void SelectTargetsContext::GroupByHealthNear(Unit& center, uint32 count)
+{
+    targets.clear();
+    if (!m_cast)
+    {
+        return;
+    }
+    // the whole raid first: Spell::CheckTarget drops whom the caster cannot see after the hook, so they go before the cut
+    m_cast->FillRaidOrPartyHealthPriorityTargets(targets, &caster, &center, m_radius, MAX_RAID_SIZE, true, false, true);
+    if (!spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS))
+    {
+        targets.remove_if([this](Unit const* unit) { return unit != &caster && !HasLineOfSight(*unit, caster); });
+    }
+    if (targets.size() > count)
+    {
+        targets.resize(count);
+    }
+}
+
 void SelectTargetsContext::EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const
 {
     FillEnemiesAround(caster, center, radius, out);
@@ -542,12 +562,34 @@ void DummyAuraContext::RemoveAura(Unit& from, uint32 spellId)
     from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
-void PeriodicTickContext::CastTriggeredAt(float x, float y, float z, uint32 spellId)
+void PeriodicTickContext::CastTriggeredAt(float x, float y, float z, uint32 spellId, int32 const* basePoints)
 {
-    if (caster)
+    if (!caster)
+    {
+        return;
+    }
+    if (!basePoints)
     {
         caster->CastSpell(x, y, z, spellId, true, NULL, NULL, ObjectGuid(), &spell);
+        return;
     }
+    // no Unit cast takes both a point and its own values, so the cast is made here as Unit::CastCustomSpell makes it
+    SpellEntry const* info = sSpellStore.LookupEntry(spellId);
+    if (!info)
+    {
+        return;
+    }
+    Spell* cast = new Spell(caster, info, true, ObjectGuid(), &spell);
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        if (basePoints[i])
+        {
+            cast->m_currentBasePoints[i] = basePoints[i];
+        }
+    }
+    SpellCastTargets targets;
+    targets.setDestination(x, y, z);
+    cast->SpellStart(&targets);
 }
 
 void PeriodicTickContext::CastTriggeredByAura(Unit& to, uint32 spellId, int32 const* basePoints)

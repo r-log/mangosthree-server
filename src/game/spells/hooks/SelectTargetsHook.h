@@ -64,6 +64,7 @@ struct SelectTargetsContext
     /// Puts in the list, in place of the units it holds, the `count` living units of the lowest health percent among
     /// the members of the caster's raid or party and their pets, him and his pet included...
     void RaidOrPartyByHealthWithPets(uint32 count, float radius = 0.0f);
+    void GroupByHealthNear(Unit& center, uint32 count);
     /// Fills `out`, cleared first, with the units an area spell of the caster that strikes enemies takes within
     /// `radius` yards of `center`, as AfterHitContext::EnemiesAround takes them...
     void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;
