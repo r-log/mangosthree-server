@@ -216,6 +216,9 @@ namespace Harness
                 {
                     return;
                 }
+                // a charge carries him to the Camel
+                PlanExploration(st, *camel);
+                PlanExploration(st, *p);
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 uint32 const round = k / 2;
                 if (k % 2 == 0)
@@ -390,6 +393,9 @@ namespace Harness
                 {
                     return;
                 }
+                // a charge carries him to the Camel
+                PlanExploration(st, *camel);
+                PlanExploration(st, *p);
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 uint32 const buff = k == 0 ? kHaste2 : kHaste1;
                 if (!atRead)
@@ -466,6 +472,9 @@ namespace Harness
                 {
                     return;
                 }
+                // a charge carries him to the Camel
+                PlanExploration(st, *camel);
+                PlanExploration(st, *p);
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 p->Auras().RemoveAurasDueToSpell(kStrike1);
                 p->Auras().RemoveAurasDueToSpell(kStrike2);

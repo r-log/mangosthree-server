@@ -107,7 +107,14 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (!p || !camel || !Mark(st, k, atRead) || atRead)
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                // a Skull Bash carries him to the Camel
+                PlanExploration(st, *camel);
+                PlanExploration(st, *p);
+                if (atRead)
                 {
                     return;
                 }
