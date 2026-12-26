@@ -41,10 +41,10 @@ namespace
     /// The bloom: the heal the target casts on itself, the caster's in the logs.
     uint32 const BLOOM = 33778;
 
-    /// Effect 1. Applied (and applied again at each change of the stacks, with the stacks times the base), the amount
-    /// takes the caster's spell power at the effect's own coefficient for each stack (the engine reads none from a
-    /// dummy effect) and then his done bonus, so the bloom grows with the stacks. The target's healing taken is not
-    /// in it: the heal 33778 takes that when it lands. It blooms when it runs out: a refresh and a change of the
+    /// Effect 1. Applied (and applied again at each change of the stacks or refresh, with the stacks times the base),
+    /// the amount takes the caster's spell power at the effect's own coefficient for each stack (the engine reads none
+    /// from a dummy effect) and then his done bonus, so the bloom grows with the stacks. The target's healing taken is
+    /// not in it: the heal 33778 takes that when it lands. It blooms when it runs out: a refresh and a change of the
     /// stacks take it off with another mode. A dispel's bloom is the dispel's own (Spells::DispelBloomOf). No mana
     /// comes back (the 4.3.4 text).
     Outcome LifebloomBloom(DummyAuraContext& ctx)

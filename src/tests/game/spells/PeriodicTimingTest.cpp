@@ -582,3 +582,14 @@ TEST(PeriodicTiming_ASecondShareIsAddedToWhatIsLeftOfTheFirstOverTheNewTicks)
     // the capture of patch 4.0.6: a share of 42 a tick over 10 ticks, rolled onto 42 a tick with 9 of them left
     CHECK_EQ(Spells::RolledOverTick(42, 10, 42, 9, 11), int32(72));
 }
+
+TEST(PeriodicTiming_DamageLeechAndHealingTickForHisPower)
+{
+    CHECK(Spells::TicksForHisPower(3));
+    CHECK(Spells::TicksForHisPower(8));
+    CHECK(Spells::TicksForHisPower(53));
+    // a dummy, a periodic trigger and a periodic dummy do not
+    CHECK(!Spells::TicksForHisPower(4));
+    CHECK(!Spells::TicksForHisPower(23));
+    CHECK(!Spells::TicksForHisPower(226));
+}

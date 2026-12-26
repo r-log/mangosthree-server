@@ -3254,7 +3254,9 @@ static void RebasePeriodicTicks(SpellAuraHolder& holder)
  * @brief Sets the holder stack amount and refreshes dependent aura values.
  *
  * A stack that does not fall refreshes the holder, and its periodic auras count their ticks again from the refresh
- * with their timers running on (RebasePeriodicTicks).
+ * with their timers running on (RebasePeriodicTicks). The effects are reckoned again from the caster when the stacks
+ * change, and also when they stay as they are on a holder that ticks for his power (Spells::TicksForHisPower): a
+ * renewed stack at its limit takes the power he has now.
  *
  * @param stackAmount The new stack amount.
  */
@@ -3268,24 +3270,33 @@ void SpellAuraHolder::SetStackAmount(uint32 stackAmount)
     }
 
     bool refresh = stackAmount >= m_stackAmount;
-    if (stackAmount != m_stackAmount)
+    bool reckon = stackAmount != m_stackAmount;
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        reckon = reckon || (m_auras[i] && Spells::TicksForHisPower(m_auras[i]->GetModifier()->m_auraname));
+    }
+
+    if (reckon)
     {
         m_stackAmount = stackAmount;
 
         for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
         {
-            if (Aura* aur = m_auras[i])
+            Aura* aur = m_auras[i];
+            if (!aur)
             {
-                int32 bp = aur->GetBasePoints();
-                int32 amount = m_stackAmount * caster->Combat().CalculateSpellDamage(target, m_spellProto, SpellEffectIndex(i), &bp);
-                // Reapply if amount change
-                if (amount != aur->GetModifier()->m_amount)
-                {
-                    aur->ApplyModifier(false, true);
-                    aur->GetModifier()->m_amount = amount;
-                    aur->ApplyModifier(true, true);
-                }
+                continue;
             }
+            int32 bp = aur->GetBasePoints();
+            int32 amount = m_stackAmount * caster->Combat().CalculateSpellDamage(target, m_spellProto, SpellEffectIndex(i), &bp);
+            // a ticking amount holds the caster's bonus, which this one does not: an equal number can hide a change
+            if (amount == aur->GetModifier()->m_amount && !Spells::TicksForHisPower(aur->GetModifier()->m_auraname))
+            {
+                continue;
+            }
+            aur->ApplyModifier(false, true);
+            aur->GetModifier()->m_amount = amount;
+            aur->ApplyModifier(true, true);
         }
     }
 

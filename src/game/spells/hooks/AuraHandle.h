@@ -78,8 +78,8 @@ class AuraHandle
         Combat::DamageWindow& DamageRecord(uint32 keepMs);
         /// The holder's stack count.
         uint32 Stacks() const;
-        /// Sets the holder's stack count to `stacks`, recomputing and re-applying every aura's amount as a stack change
-        /// does: a count at or above the holder's refreshes its duration, and the clients are told.
+        /// Sets the holder's stack count to `stacks`; a change, or any count on a holder that ticks for its caster's
+        /// power, recomputes and re-applies the amounts. A count not below the holder's refreshes its duration.
         void SetStacks(uint32 stacks);
         /// Takes the holder's aura at `eff` off its target and out of the holder, then tells the clients the effects
         /// the holder keeps.

@@ -78,8 +78,8 @@ namespace Priest
     uint32 ChakraState(Unit const& priest);
 
     /// Puts `priest`'s Renew (139) on `unit` back to its whole duration and tells the clients, as a stack change to the
-    /// stack it holds does (AuraHandle::SetStacks), its amount unchanged. Answers whether `unit` holds a Renew of his;
-    /// one whose caster cannot be found is left as it is.
+    /// stack it holds does (AuraHandle::SetStacks), its amount reckoned again with the priest's power now. Answers
+    /// whether `unit` holds a Renew of his; one whose caster cannot be found is left as it is.
     bool SerenityRefreshesRenew(Unit const& priest, Unit& unit);
 }
 

@@ -25,6 +25,8 @@
 
 #include "spells/PeriodicTiming.h"
 
+#include "spells/data/SpellAuraDefines.h"
+
 #include <cmath>
 
 namespace Spells
@@ -36,6 +38,12 @@ namespace Spells
         {
             return int32(std::nearbyint(value));
         }
+    }
+
+    bool TicksForHisPower(uint32 auraType)
+    {
+        return auraType == SPELL_AURA_PERIODIC_DAMAGE || auraType == SPELL_AURA_PERIODIC_LEECH ||
+            auraType == SPELL_AURA_PERIODIC_HEAL;
     }
 
     int32 HastedPeriod(int32 period, float castHaste)

@@ -44,6 +44,14 @@ namespace Spells
     constexpr float kMinCastHaste = 0.001f;
 
     /**
+     * @brief Whether an aura of this type ticks for an amount its caster's power makes: damage, leech or healing.
+     *
+     * @param auraType The aura type (AuraType).
+     * @return True for SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH and SPELL_AURA_PERIODIC_HEAL.
+     */
+    bool TicksForHisPower(uint32 auraType);
+
+    /**
      * @brief The period of a hasted periodic effect.
      *
      * @param period The period after the spell modifiers, in milliseconds.
