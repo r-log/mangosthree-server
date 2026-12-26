@@ -166,11 +166,34 @@ TEST(CombatLeaf_MinMaxDamage)
                                       v.modifierBaseValue, v.modifierBasePct,
                                       v.modifierTotalValue, v.modifierTotalPct,
                                       v.totalAttackPower, v.weaponMinDamage, v.weaponMaxDamage,
-                                      v.isInFeralForm, ShapeshiftForm(v.shapeshiftForm),
+                                      v.isInFeralForm, v.weaponDelay,
                                       v.canUseEquippedWeapon, v.attackTime, v.ammoDPS,
                                       v.baseMinDamage, v.baseMaxDamage, minDamage, maxDamage);
         CHECK(NearF(minDamage, v.expectedMin));
         CHECK(NearF(maxDamage, v.expectedMax));
+    }
+}
+
+TEST(CombatLeaf_MinMaxDamageInAFeralFormIsTheWeaponsDamagePerSecondTimesTheFormsSpeed)
+{
+    // a 100 to 200 weapon of 3.6 s and of 2.0 s, in Cat Form (1.0 s) and in Bear Form (2.5 s), no attack power
+    struct Case { uint32 weaponDelay; uint32 attackTime; float min; float max; };
+    Case const cases[] =
+    {
+        { 3600, 1000, 100.0f / 3.6f, 200.0f / 3.6f },
+        { 3600, 2500, 250.0f / 3.6f, 500.0f / 3.6f },
+        { 2000, 1000, 50.0f, 100.0f },
+        { 2000, 2500, 125.0f, 250.0f },
+    };
+    for (Case const& c : cases)
+    {
+        float minDamage = 0.0f;
+        float maxDamage = 0.0f;
+        Combat::CalculateMinMaxDamage(BASE_ATTACK, c.attackTime / 1000.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 100.0f,
+                                      200.0f, true, c.weaponDelay, false, c.attackTime, 0.0f, 1.0f, 2.0f,
+                                      minDamage, maxDamage);
+        CHECK(NearF(minDamage, c.min));
+        CHECK(NearF(maxDamage, c.max));
     }
 }
 

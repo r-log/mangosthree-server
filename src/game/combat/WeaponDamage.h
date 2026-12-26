@@ -50,7 +50,8 @@ namespace Combat
      * @param weaponMinDamage GetWeaponDamageRange(attType, MINDAMAGE).
      * @param weaponMaxDamage GetWeaponDamageRange(attType, MAXDAMAGE).
      * @param isInFeralForm IsInFeralForm().
-     * @param shapeshiftForm GetShapeshiftForm(), FORM_NONE outside a feral form.
+     * @param weaponDelay The delay of the weapon of attType in milliseconds, BASE_ATTACK_TIME for bare hands; 0
+     * outside a feral form. A feral form deals the weapon's damage per second times its own attack time.
      * @param canUseEquippedWeapon CanUseEquippedWeapon(attType), false where the feral arm wins.
      * @param attackTime GetAttackTime(attType), 0 outside the feral arm that reads it.
      * @param ammoDPS GetAmmoDPS(), 0 outside the ranged arm that reads it.
@@ -64,7 +65,7 @@ namespace Combat
                                float modifierTotalValue, float modifierTotalPct,
                                float totalAttackPower, float weaponMinDamage,
                                float weaponMaxDamage, bool isInFeralForm,
-                               ShapeshiftForm shapeshiftForm, bool canUseEquippedWeapon,
+                               uint32 weaponDelay, bool canUseEquippedWeapon,
                                uint32 attackTime, float ammoDPS, float baseMinDamage,
                                float baseMaxDamage, float& min_damage, float& max_damage);
 

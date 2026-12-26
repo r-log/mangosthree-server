@@ -34,7 +34,7 @@ namespace Combat
                                float modifierTotalValue, float modifierTotalPct,
                                float totalAttackPower, float weaponMinDamage,
                                float weaponMaxDamage, bool isInFeralForm,
-                               ShapeshiftForm shapeshiftForm, bool canUseEquippedWeapon,
+                               uint32 weaponDelay, bool canUseEquippedWeapon,
                                uint32 attackTime, float ammoDPS, float baseMinDamage,
                                float baseMaxDamage, float& min_damage, float& max_damage)
     {
@@ -50,21 +50,9 @@ namespace Combat
 
         if (isInFeralForm)                                      // check if player is druid and in cat or bear forms, non main hand attacks not allowed for this mode so not check attack type
         {
-            float weaponSpeed = attackTime / 1000.0f;
-
-            switch (shapeshiftForm)
-            {
-                case FORM_CAT:
-                    weapon_mindamage = weapon_mindamage / weaponSpeed;
-                    weapon_maxdamage = weapon_maxdamage / weaponSpeed;
-                    break;
-                case FORM_BEAR:
-                    weapon_mindamage = weapon_mindamage / weaponSpeed + weapon_mindamage / 2.5f;
-                    weapon_maxdamage = weapon_maxdamage / weaponSpeed + weapon_maxdamage / 2.5f;
-                    break;
-                default:
-                    break;
-            }
+            // the weapon's damage per second times the form's speed (attackTime is the form's own, without haste)
+            weapon_mindamage = weapon_mindamage * attackTime / weaponDelay;
+            weapon_maxdamage = weapon_maxdamage * attackTime / weaponDelay;
         }
         else if (!canUseEquippedWeapon)                         // check if player not in form but still can't use weapon (broken/etc)
         {

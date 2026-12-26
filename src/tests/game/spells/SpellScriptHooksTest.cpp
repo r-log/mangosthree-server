@@ -559,7 +559,7 @@ namespace
     }
 }
 
-TEST(SpellScriptHooks_TheTwentyOneKeysAre100To120AboveEveryLegacySite)
+TEST(SpellScriptHooks_TheTwentyTwoKeysAre100To121AboveEveryLegacySite)
 {
     uint32 const keys[] =
     {
@@ -567,23 +567,16 @@ TEST(SpellScriptHooks_TheTwentyOneKeysAre100To120AboveEveryLegacySite)
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
         LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key, DamageTakenHook::Key,
+        AttackPowerHook::Key,
     };
-    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(21));
+    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(22));
     for (std::size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
     {
         CHECK_EQ(keys[i], uint32(100 + i));
         // SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID is the last and highest legacy site.
         CHECK(keys[i] > uint32(SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID));
     }
-    CHECK(AfterCastHook::Key > DummyAuraHook::Key);
-    CHECK(LaunchHook::Key > AfterCastHook::Key);
-    CHECK(CastStartHook::Key > LaunchHook::Key);
-    CHECK(PetDeathHook::Key > CastStartHook::Key);
-    CHECK(PreHitHook::Key > PetDeathHook::Key);
-    CHECK(AbsorbHook::Key > PreHitHook::Key);
-    CHECK(DamageTakenHook::Key > AbsorbHook::Key);
-
-    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty-one hooks,
+    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty-two hooks,
     // where the class scripts' rows are (SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow).
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     std::size_t belowHooks = 0;
@@ -2473,16 +2466,17 @@ TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
 TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
 {
     // Every row at a hook is a class script's (RegisterClassScripts: the mage's, the shared folder's (the haste
-    // lockout and Vengeance), the priest's, shaman's, warlock's, warrior's and death knight's; the class tests under
-    // spells/ name their ids and bodies): at each hook the class scripts hold as many rows as
-    // goldens/spell_handler_keys.txt lists there, and the game's table no other; every key of theirs is a line of the
-    // golden and a key of the game's table.
+    // lockout and Vengeance), the priest's, shaman's, warlock's, warrior's, death knight's and druid's; the class
+    // tests under spells/ name their ids and bodies): at each hook the class scripts hold as many rows as
+    // goldens/spell_handler_keys.txt lists there, and the game's table no other; every key of theirs is a line of
+    // the golden and a key of the game's table.
     uint32 const hooks[] =
     {
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
         LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key, DamageTakenHook::Key,
+        AttackPowerHook::Key,
     };
     SpellHandlerRegistry const& classes = SpellHandlerGolden::ClassScripts();
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();

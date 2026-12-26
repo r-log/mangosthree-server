@@ -365,6 +365,11 @@ void Player::_ApplyItemBonuses(ItemPrototype const* proto, uint8 slot, bool appl
 
     if (!Combat().CanUseEquippedWeapon(attType))
     {
+        // a feral form keeps its own swing time but hits by the weapon he holds, so a swap in form counts at once
+        if (IsInFeralForm() && CanModifyStats())
+        {
+            UpdateDamagePhysical(attType);
+        }
         return;
     }
 

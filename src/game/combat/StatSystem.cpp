@@ -35,7 +35,9 @@
 #include "entities/player/Player.h"
 #include "entities/creature/Pet.h"
 #include "entities/creature/Creature.h"
+#include "entities/item/Item.h"
 #include "data/dbc/SharedDefines.h"
+#include "spells/hooks/AttackPowerHook.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
@@ -390,13 +392,17 @@ void Player::UpdateAttackPowerAndDamage(bool ranged)
 
         val2 = level * levelmod + apPerAgi + apPerStr;
 
-        // extracted from client
+        // A feral form (form flag 0x20) gives a druid 2 attack power for each Agility above 10. The client's tooltip
+        // function multiplies his Agility by the class's attack power per Strength, so it reads 1 since patch 4.2.0
+        // halved that number; the patch left the Agility of Cat and Bear Form at 2.
         if (getClass() == CLASS_DRUID && GetShapeshiftForm())
         {
             if (SpellShapeshiftFormEntry const * entry = sSpellShapeshiftFormStore.LookupEntry(uint32(GetShapeshiftForm())))
                 if (entry->Flags & 0x20)
                 {
-                    val2 += std::max(GetStat(STAT_AGILITY) - 10.0f, 0.0f) * chrEntry->AttackPowerPerStrength;
+                    float const feralAttackPowerPerAgility = 2.0f;
+                    val2 += std::max(GetStat(STAT_AGILITY) - 10.0f, 0.0f) * chrEntry->AttackPowerPerStrength *
+                            feralAttackPowerPerAgility;
                 }
         }
     }
@@ -415,7 +421,19 @@ void Player::UpdateAttackPowerAndDamage(bool ranged)
             attPowerMod += int32(GetArmor() / (*iter)->GetModifier()->m_amount);
     }
 
-    float attPowerMultiplier = GetModifierValue(unitMod, TOTAL_PCT) - 1.0f;
+    // what the script of his shapeshift spell multiplies his whole melee attack power by
+    float formFactor = 1.0f;
+    if (!ranged)
+    {
+        UnitAuras::AuraList const& forms = Auras().GetAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+        if (!forms.empty())
+        {
+            AttackPowerContext context(*this, formFactor);
+            SpellHandlerRegistry::Game().Dispatch<AttackPowerHook>(forms.front()->GetId(), context);
+        }
+    }
+
+    float attPowerMultiplier = GetModifierValue(unitMod, TOTAL_PCT) * formFactor - 1.0f;
 
     SetInt32Value(index, (uint32)base_attPower);            // UNIT_FIELD_(RANGED)_ATTACK_POWER field
     SetInt32Value(index_mod, (uint32)attPowerMod);          // UNIT_FIELD_(RANGED)_ATTACK_POWER_MODS field
@@ -483,14 +501,16 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, fl
     float const weaponMaxDamage = GetWeaponDamageRange(attType, MAXDAMAGE);
     bool const isInFeralForm = IsInFeralForm();
 
-    ShapeshiftForm shapeshiftForm = FORM_NONE;
+    uint32 weaponDelay = 0;
     uint32 attackTime = 0;
     bool canUseEquippedWeapon = false;
     float ammoDPS = 0.0f;
     if (isInFeralForm)
     {
         attackTime = GetAttackTime(attType);
-        shapeshiftForm = GetShapeshiftForm();
+        // bare hands, and a broken weapon, swing at the base attack time
+        Item const* weapon = GetWeaponForAttack(attType, true, false);
+        weaponDelay = weapon && weapon->GetProto()->Delay ? weapon->GetProto()->Delay : BASE_ATTACK_TIME;
     }
     else
     {
@@ -504,7 +524,7 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, fl
     Combat::CalculateMinMaxDamage(attType, att_speed, modifierBaseValue, modifierBasePct,
                                   modifierTotalValue, modifierTotalPct, totalAttackPower,
                                   weaponMinDamage, weaponMaxDamage, isInFeralForm,
-                                  shapeshiftForm, canUseEquippedWeapon, attackTime, ammoDPS,
+                                  weaponDelay, canUseEquippedWeapon, attackTime, ammoDPS,
                                   BASE_MINDAMAGE, BASE_MAXDAMAGE, min_damage, max_damage);
 }
 

@@ -610,7 +610,7 @@ namespace golden
         float weaponMinDamage;
         float weaponMaxDamage;
         bool isInFeralForm;
-        uint32 shapeshiftForm;
+        uint32 weaponDelay;
         bool canUseEquippedWeapon;
         uint32 attackTime;
         float ammoDPS;
@@ -646,15 +646,12 @@ namespace golden
         { 0, 2.4f, 0.0f, 0.9f, 0.0f, 1.2f, 2200.0f, 120.0f, 180.0f, false, 0, true, 2600, 0.0f, 1.0f, 2.0f, 536.9143f, 601.71423f },
         { 0, 2.4f, 12.0f, 0.9f, 37.0f, 1.2f, 2200.0f, 120.0f, 180.0f, false, 0, true, 2600, 0.0f, 1.0f, 2.0f, 594.2743f, 659.0742f },
         { 0, 2.4f, 250.0f, 0.9f, -15.0f, 1.2f, 2200.0f, 120.0f, 180.0f, false, 0, true, 2600, 0.0f, 1.0f, 2.0f, 788.91425f, 853.7143f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 1, true, 1000, 0.0f, 1.0f, 2.0f, 408.57144f, 458.57144f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 1, true, 2000, 0.0f, 1.0f, 2.0f, 378.57144f, 403.57144f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 1, true, 2600, 0.0f, 1.0f, 2.0f, 371.64838f, 390.87915f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 5, true, 1000, 0.0f, 1.0f, 2.0f, 432.57144f, 502.57144f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 5, true, 2000, 0.0f, 1.0f, 2.0f, 402.57144f, 447.57144f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 5, true, 2600, 0.0f, 1.0f, 2.0f, 395.64838f, 434.87915f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2, true, 1000, 0.0f, 1.0f, 2.0f, 408.57144f, 458.57144f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2, true, 2000, 0.0f, 1.0f, 2.0f, 408.57144f, 458.57144f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2, true, 2600, 0.0f, 1.0f, 2.0f, 408.57144f, 458.57144f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2000, true, 1000, 0.0f, 1.0f, 2.0f, 378.57144f, 403.57144f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2000, true, 2500, 0.0f, 1.0f, 2.0f, 423.57144f, 486.07144f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2600, true, 1000, 0.0f, 1.0f, 2.0f, 371.64838f, 390.87915f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2600, true, 2500, 0.0f, 1.0f, 2.0f, 406.26373f, 454.34067f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 3600, true, 1000, 0.0f, 1.0f, 2.0f, 365.2381f, 379.12698f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 3600, true, 2500, 0.0f, 1.0f, 2.0f, 390.2381f, 424.96033f },
         { 0, 2.4f, 12.0f, 1.0f, 0.0f, 1.0f, 1400.0f, 55.0f, 93.0f, false, 0, false, 2600, 14.0f, 1.0f, 2.0f, 253.00002f, 254.00002f },
         { 1, 2.4f, 12.0f, 1.0f, 0.0f, 1.0f, 1400.0f, 55.0f, 93.0f, false, 0, false, 2600, 14.0f, 1.0f, 2.0f, 253.00002f, 254.00002f },
         { 2, 2.4f, 12.0f, 1.0f, 0.0f, 1.0f, 1400.0f, 55.0f, 93.0f, false, 0, false, 2600, 14.0f, 1.0f, 2.0f, 253.00002f, 254.00002f },
@@ -664,7 +661,7 @@ namespace golden
         { 0, 2.4f, 12.0f, 1.0f, 0.0f, 1.0f, 1400.0f, 90.0f, 140.0f, false, 0, true, 2800, 14.5f, 1.0f, 2.0f, 342.0f, 392.0f },
         { 2, 2.8f, 12.0f, 1.0f, 0.0f, 1.0f, 1400.0f, 90.0f, 140.0f, false, 0, true, 2800, 91.5f, 1.0f, 2.0f, 638.19995f, 688.19995f },
         { 0, 2.4f, 12.0f, 1.0f, 0.0f, 1.0f, 1400.0f, 90.0f, 140.0f, false, 0, true, 2800, 91.5f, 1.0f, 2.0f, 342.0f, 392.0f },
-        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 1, false, 2000, 0.0f, 1.0f, 2.0f, 378.57144f, 403.57144f },
+        { 0, 2.4f, 40.0f, 1.0f, 0.0f, 1.0f, 1800.0f, 60.0f, 110.0f, true, 2000, false, 1000, 0.0f, 1.0f, 2.0f, 378.57144f, 403.57144f },
     };
     static const size_t kMinMaxDamageVectorCount = sizeof(kMinMaxDamageVectors) / sizeof(kMinMaxDamageVectors[0]);
 
@@ -1596,8 +1593,8 @@ namespace golden
     };
     static const size_t kSelectWeaponDamageRangeVectorCount = sizeof(kSelectWeaponDamageRangeVectors) / sizeof(kSelectWeaponDamageRangeVectors[0]);
 
-    /// 1218 vectors over 18 leaves.
-    static const size_t kCombatVectorTotal = 1218;
+    /// 1215 vectors over 18 leaves.
+    static const size_t kCombatVectorTotal = 1215;
 }
 
 #endif // MANGOS_H_TESTS_COMBAT_GOLDEN_VECTORS

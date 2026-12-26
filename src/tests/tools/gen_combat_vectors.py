@@ -545,7 +545,7 @@ def unit_block_chance(is_casting_non_melee_spell, is_stunned, is_player, can_blo
 def calculate_min_max_damage(att_type, attack_speed_multiplier, modifier_base_value,
                              modifier_base_pct, modifier_total_value, modifier_total_pct,
                              total_attack_power, weapon_min_damage, weapon_max_damage,
-                             is_in_feral_form, shapeshift_form, can_use_equipped_weapon,
+                             is_in_feral_form, weapon_delay, can_use_equipped_weapon,
                              attack_time, ammo_dps, base_min_damage, base_max_damage):
     """Player::CalculateMinMaxDamage -- src/game/combat/StatSystem.cpp:448-509 at ce20c27db.
 
@@ -553,7 +553,7 @@ def calculate_min_max_damage(att_type, attack_speed_multiplier, modifier_base_va
     GetModifierValue(unitMod, ...) reads -> modifier_*, GetTotalAttackPowerValue(attType)
     -> total_attack_power, the two GetWeaponDamageRange(attType, ...) reads ->
     weapon_min_damage / weapon_max_damage, IsInFeralForm() -> is_in_feral_form,
-    GetShapeshiftForm() -> shapeshift_form, CanUseEquippedWeapon(attType) ->
+    the delay of the weapon of attType (0 outside a feral form) -> weapon_delay, CanUseEquippedWeapon(attType) ->
     can_use_equipped_weapon, GetAttackTime(attType) -> attack_time, GetAmmoDPS() ->
     ammo_dps. BASE_MINDAMAGE / BASE_MAXDAMAGE (Unit.h:219-220) are passed rather than
     copied so the constants keep one definition. The `attPower` local of the original
@@ -573,16 +573,10 @@ def calculate_min_max_damage(att_type, attack_speed_multiplier, modifier_base_va
     weapon_maxdamage = weapon_max_damage
 
     if is_in_feral_form:
-        # float weaponSpeed = GetAttackTime(attType) / 1000.0f;
-        weapon_speed = f32(f32(attack_time) / f32(1000.0))
-        if shapeshift_form == FORM_CAT:
-            weapon_mindamage = f32(weapon_mindamage / weapon_speed)
-            weapon_maxdamage = f32(weapon_maxdamage / weapon_speed)
-        elif shapeshift_form == FORM_BEAR:
-            weapon_mindamage = f32(f32(weapon_mindamage / weapon_speed)
-                                   + f32(weapon_mindamage / f32(2.5)))
-            weapon_maxdamage = f32(f32(weapon_maxdamage / weapon_speed)
-                                   + f32(weapon_maxdamage / f32(2.5)))
+        # the weapon's damage per second times the form's speed, the same for both forms
+        # (this arm replaced the two per-form arms of the original switch)
+        weapon_mindamage = f32(f32(weapon_mindamage * f32(attack_time)) / f32(weapon_delay))
+        weapon_maxdamage = f32(f32(weapon_maxdamage * f32(attack_time)) / f32(weapon_delay))
     elif not can_use_equipped_weapon:
         weapon_mindamage = base_min_damage
         weapon_maxdamage = base_max_damage
@@ -1152,30 +1146,30 @@ def l9_candidates():
     for att in (BASE_ATTACK, OFF_ATTACK, RANGED_ATTACK):
         for speed in (1.7, 2.4, 2.6, 3.3):
             out.append((att, speed, 12.0, 1.0, 0.0, 1.0, 1400.0, 55.0, 93.0,
-                        False, FORM_NONE, True, 2600, 0.0, 1.0, 2.0))
+                        False, 0, True, 2600, 0.0, 1.0, 2.0))
     # the modifier quartet away from the identities
     for base_pct, total_pct in ((1.0, 1.0), (1.15, 1.0), (1.0, 1.05), (0.9, 1.2)):
         for base_value, total_value in ((0.0, 0.0), (12.0, 37.0), (250.0, -15.0)):
             out.append((BASE_ATTACK, 2.4, base_value, base_pct, total_value, total_pct,
-                        2200.0, 120.0, 180.0, False, FORM_NONE, True, 2600, 0.0, 1.0, 2.0))
-    # the feral branch: cat and bear, and a form the switch does not name
-    for form in (FORM_CAT, FORM_BEAR, FORM_TREE):
-        for attack_time in (1000, 2000, 2600):
+                        2200.0, 120.0, 180.0, False, 0, True, 2600, 0.0, 1.0, 2.0))
+    # the feral branch: the form's attack time (Cat 1000, Bear 2500) over weapons of several delays
+    for weapon_delay in (2000, 2600, 3600):
+        for attack_time in (1000, 2500):
             out.append((BASE_ATTACK, 2.4, 40.0, 1.0, 0.0, 1.0, 1800.0, 60.0, 110.0,
-                        True, form, True, attack_time, 0.0, 1.0, 2.0))
+                        True, weapon_delay, True, attack_time, 0.0, 1.0, 2.0))
     # the broken/unusable weapon branch (BASE_MINDAMAGE / BASE_MAXDAMAGE)
     for att in (BASE_ATTACK, OFF_ATTACK, RANGED_ATTACK):
         out.append((att, 2.4, 12.0, 1.0, 0.0, 1.0, 1400.0, 55.0, 93.0,
-                    False, FORM_NONE, False, 2600, 14.0, 1.0, 2.0))
+                    False, 0, False, 2600, 14.0, 1.0, 2.0))
     # the ranged ammo branch, and the same ammo on a non-ranged attack (ignored)
     for ammo in (0.0, 14.5, 91.5):
         out.append((RANGED_ATTACK, 2.8, 12.0, 1.0, 0.0, 1.0, 1400.0, 90.0, 140.0,
-                    False, FORM_NONE, True, 2800, ammo, 1.0, 2.0))
+                    False, 0, True, 2800, ammo, 1.0, 2.0))
         out.append((BASE_ATTACK, 2.4, 12.0, 1.0, 0.0, 1.0, 1400.0, 90.0, 140.0,
-                    False, FORM_NONE, True, 2800, ammo, 1.0, 2.0))
+                    False, 0, True, 2800, ammo, 1.0, 2.0))
     # a feral form that also cannot use the weapon: the feral arm still wins
     out.append((BASE_ATTACK, 2.4, 40.0, 1.0, 0.0, 1.0, 1800.0, 60.0, 110.0,
-                True, FORM_CAT, False, 2000, 0.0, 1.0, 2.0))
+                True, 2000, False, 1000, 0.0, 1.0, 2.0))
     return out
 
 
@@ -1428,7 +1422,7 @@ LEAVES = [
                    ("modifierTotalValue", F), ("modifierTotalPct", F),
                    ("totalAttackPower", F), ("weaponMinDamage", F),
                    ("weaponMaxDamage", F), ("isInFeralForm", B),
-                   ("shapeshiftForm", U32), ("canUseEquippedWeapon", B),
+                   ("weaponDelay", U32), ("canUseEquippedWeapon", B),
                    ("attackTime", U32), ("ammoDPS", F), ("baseMinDamage", F),
                    ("baseMaxDamage", F)],
         "results": [("expectedMin", F), ("expectedMax", F)],

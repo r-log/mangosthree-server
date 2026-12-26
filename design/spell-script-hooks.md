@@ -136,11 +136,17 @@ Header: `spells/hooks/DamageTakenHook.h`.
 
 `UnitCombat::DealDamageMods`, at its end, for a hit on the victim that left damage or an absorbed part (`damage + absorbed` above 0), keyed by the spell of an aura the victim holds: once for each holder of each spell with a row (Spells::DispatchDamageTaken), each held in use through its row. Every path that deals damage passes there with the hit's absorbed part, after armor and block: the white swing, the spell hit, the periodic ticks, a proc's damage, the environmental hit and the `.damage` command. The attacker is the victim himself for an environmental hit and for damage he does himself. It runs before `UnitCombat::DealDamage`, so a body neither deals damage nor removes the victim: it may cast (DamageTakenContext::CastTriggeredFrom) and write the amounts of the holder's auras (AuraHandle::ChangeAmount, SetAmount).
 
+### AttackPower
+
+Header: `spells/hooks/AttackPowerHook.h`.
+
+`Player::UpdateAttackPowerAndDamage`, for the melee attack power, keyed by the spell of the shapeshift aura the player wears (a form or a stance); a player in no shapeshift aura runs no row, and the ranged attack power runs none. A body multiplies AttackPowerContext::factor, by which the whole melee attack power is multiplied beside the percent auras: the client is told the product in the multiplier field. It is asked at every reckoning, so nothing has to be taken back at a level-up, a stat reset or a shift. A body changes no unit: what makes its number change (a talent learned or lost) calls Unit::UpdateAttackPowerAndDamage itself.
+
 ## What the hooks share
 
 
-EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath, PreHit and
-DamageTaken read no outcome: a body changes the context's values or casts, and answers Continue(). On a Continue()
+EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath, PreHit,
+DamageTaken and AttackPower read no outcome: a body changes the context's values or casts, and answers Continue(). On a Continue()
 or a Miss() every hook leaves the steps after it as they are.
 
 A context holds references to the live objects and to the values a script may change. Built, it checks that this
@@ -577,6 +583,17 @@ DamageTaken's context: a hit on the victim that left damage or an absorbed part,
 - `uint32 absorbed;`: what the victim's absorbs took of it
 
 `DamageTakenHook`: `UnitCombat::DealDamageMods`, at its end, for a hit that left damage or an absorbed part: once for each holder of a spell with a row that the victim holds. The outcome is not read: Return() is the same as Continue().
+
+### AttackPowerContext
+
+Header: `spells/hooks/AttackPowerHook.h`.
+
+AttackPower's context: the reckoning of a unit's melee attack power. Value: void.
+
+- `Unit& unit;`: the unit whose melee attack power is reckoned
+- `float& factor;`: what its whole attack power is multiplied by beside the percent auras; 1 at the call
+
+`AttackPowerHook`: `Player::UpdateAttackPowerAndDamage`, melee, for the spell of the shapeshift aura he wears. The outcome is not read.
 
 ## AuraHandle
 
