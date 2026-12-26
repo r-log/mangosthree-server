@@ -26,15 +26,19 @@
 #ifndef MANGOSSERVER_SPELLS_CLASSES_CLASSSCRIPTS_H
 #define MANGOSSERVER_SPELLS_CLASSES_CLASSSCRIPTS_H
 
+#include "data/dbc/DBCEnums.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 
 #include <cstddef>
+#include <initializer_list>
 #include <vector>
+
+class Unit;
 
 /**
  * @file ClassScripts.h
- * @brief What every class's scripts share: the row tables of the legacy sites and the list of a class's mechanic
- * files.
+ * @brief What every class's scripts share: the row tables of the legacy sites, the list of a class's mechanic files
+ * and the held rank of a talent.
  *
  * A class folder spells/classes/<class>/ holds <Class>.cpp and <Class>.h, and one mechanic file per talent or baseline
  * spell in the spec folder the client data names. Each mechanic file <Mechanic>.cpp defines
@@ -73,6 +77,11 @@ namespace ClassScripts
 
     /// Runs the registration of each of `files` on `registry`, in their order; answers the sum of what they answer.
     uint32 RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files);
+
+    /// The first of `ranks` (the highest first) that `unit` holds; 0 when he holds none.
+    uint32 HeldRank(Unit const& unit, std::initializer_list<uint32> ranks);
+    /// The amount of effect `eff` of the first held rank; 0 when he holds none.
+    int32 HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff);
 }
 
 #endif

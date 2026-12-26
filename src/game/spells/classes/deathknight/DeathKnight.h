@@ -32,7 +32,6 @@
 #include <cstddef>
 #include <ctime>
 #include <functional>
-#include <initializer_list>
 #include <vector>
 
 struct SpellEntry;
@@ -67,6 +66,8 @@ namespace DeathKnight
     using ClassScripts::RegisterRows;
     using ClassScripts::ScriptFile;
     using ClassScripts::RegisterFiles;
+    using ClassScripts::HeldRank;
+    using ClassScripts::HeldRankAmount;
 
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/deathknight but
     /// DeathKnight.cpp, as src/game/CMakeLists.txt found them at configure time.
@@ -74,10 +75,6 @@ namespace DeathKnight
 
     /// Whether `spell` is a strike of the off hand (it asks for an off-hand weapon, AttributesEx3 0x01000000).
     bool IsOffHandStrike(SpellEntry const& spell);
-    /// The first of `ranks` (the highest first) that `unit` holds; 0 when he holds none.
-    uint32 HeldRank(Unit const& unit, std::initializer_list<uint32> ranks);
-    /// The amount of effect `eff` of the first held rank; 0 when he holds none.
-    int32 HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff);
 
     /// Whether the event is a melee attack of the aura's holder that landed: a white swing or a melee strike that hit,
     /// a fully absorbed one too. Not a cast's end, an avoided attack, a spell of another kind or a taunt.

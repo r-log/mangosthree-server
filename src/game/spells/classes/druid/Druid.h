@@ -50,6 +50,8 @@ namespace Druid
     using ClassScripts::RegisterRows;
     using ClassScripts::ScriptFile;
     using ClassScripts::RegisterFiles;
+    using ClassScripts::HeldRank;
+    using ClassScripts::HeldRankAmount;
 
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/druid but Druid.cpp, as
     /// src/game/CMakeLists.txt found them at configure time.

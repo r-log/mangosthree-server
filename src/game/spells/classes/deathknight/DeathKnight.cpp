@@ -29,7 +29,6 @@
 #include "entities/unit/UnitAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/hooks/AuraHandle.h"
 #include "Utilities/Timer.h"
 
 #include <functional>
@@ -62,25 +61,6 @@ uint32 RegisterDeathKnightScripts(SpellHandlerRegistry& registry)
 bool DeathKnight::IsOffHandStrike(SpellEntry const& spell)
 {
     return spell.HasAttribute(SPELL_ATTR_EX3_REQ_OFFHAND);
-}
-
-uint32 DeathKnight::HeldRank(Unit const& unit, std::initializer_list<uint32> ranks)
-{
-    for (uint32 rank : ranks)
-    {
-        if (unit.Auras().HasAura(rank))
-        {
-            return rank;
-        }
-    }
-    return 0;
-}
-
-int32 DeathKnight::HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff)
-{
-    uint32 const rank = HeldRank(unit, ranks);
-    SpellAuraHolder* holder = rank ? unit.Auras().GetSpellAuraHolder(rank) : NULL;
-    return holder ? AuraHandle(*holder).Amount(eff) : 0;
 }
 
 bool DeathKnight::LandedMeleeAttack(uint32 procFlag, uint32 procEx, bool isSpell, uint32 damage, uint32 absorbed)
