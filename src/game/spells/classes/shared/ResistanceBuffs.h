@@ -43,15 +43,17 @@
  * Aura and Shadow Protection a coefficient of the level 85 value, 461 and 145 at 85), which the rows replace; an aura
  * with no caster keeps the amount its data gives.
  *
- * ResistanceBuffs.cpp registers one aura-amount row on the effect each text names. Only the highest resistance aura of
+ * ResistanceBuffs.cpp registers one aura-amount row on the effect each text names, and the dummy-effect row of Mark
+ * of the Wild's cast spell (1126). Only the highest resistance aura of
  * a school counts on a unit (Aura::HandleAuraModResistanceExclusive), so the buffs and the racial resistances never
  * add up.
  */
 
 namespace Shared
 {
-    /// Registers the aura-amount rows of ResistanceBuffs.cpp: one on each spell of the table, 19891, 20043, 79060,
-    /// 79061, 79062, 79063, 79106, 79107, 8185 and 90363; answers 10, the rows registered.
+    /// Registers the rows of ResistanceBuffs.cpp: the aura-amount row on each spell of the table, 19891, 20043, 79060,
+    /// 79061, 79062, 79063, 79106, 79107, 8185 and 90363, and the dummy-effect row of 1126; answers 11, the rows
+    /// registered.
     uint32 RegisterResistanceBuffs(SpellHandlerRegistry& registry);
 
     /// A spell whose resistance effect the level formula gives its amount: the effect that holds it and whether the

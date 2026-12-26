@@ -30,7 +30,7 @@
 
 /**
  * @file ClassSpellTables.h
- * @brief The lookups of one class spell or one item rule that fit no other area: Starfall, Disengage, Wyvern Sting,
+ * @brief The lookups of one class spell or one item rule that fit no other area: Disengage, Wyvern Sting,
  *        Blazing Speed, the haste spells' lockouts, Titan Grip and the zero dispel.
  */
 
@@ -49,7 +49,6 @@ uint32 LustSpellAt(uint32 index);
 bool IsLustLockout(uint32 spellId);
 
 /// The spell a spell casts for its effect; 0 for a spell the table does not hold.
-uint32 GetStarfallStarSpell(uint32 spellId);
 uint32 GetDisengageSpell(uint32 spellId);
 uint32 GetWyvernStingDotSpell(uint32 spellId);
 

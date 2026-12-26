@@ -106,13 +106,6 @@ static SpellHandlerOutcome<void> AuraPeriodicTriggerDefault(AuraPeriodicTriggerC
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 48391: Owlkin Frenzy: two percent of the target's base mana
-static SpellHandlerOutcome<void> AuraEnergizeOwlkinFrenzy(AuraPeriodicEnergizeContext& ctx)
-{
-    ctx.aura->GetModifier()->m_amount = ctx.target->GetCreateMana() * 2 / 100;
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// The mana one tick of Replenishment gives: `basePoints` percent of `maxMana` for each 10 seconds of the aura's
 /// period, which is what the client's text says ("$s1% of maximum mana per 10 sec"): maxMana x basePoints / 100 x
 /// periodMs / 10000, rounded to the nearest whole mana. Replenishment's effect holds 1 and 1000 ms, so a tick is 0.1
@@ -247,7 +240,6 @@ uint32 RegisterAuraPeriodicHandlers(SpellHandlerRegistry& registry)
 
     static AuraPeriodicRow<AuraPeriodicEnergizeSite> const energize[] =
     {
-        { 48391, &AuraEnergizeOwlkinFrenzy },
         { 57669, &AuraEnergizeReplenishment },
         { 61782, &AuraEnergizeReplenishment },
     };

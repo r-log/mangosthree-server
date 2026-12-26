@@ -51,7 +51,6 @@
 #include "maps/grid/GridNotifiersImpl.h"
 #include "maps/grid/CellImpl.h"
 #include "Geometry/Vector3.h"
-#include "entities/motion/MotionMaster.h"
 #include <random>
 #include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/data/tables/ClassSpellTables.h"
@@ -82,47 +81,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
     // selection by spell family
     switch(m_spellInfo->GetSpellFamilyName())
     {
-        case SPELLFAMILY_DRUID:
-        {
-            // Starfall
-            if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0000000000000000), 0x00000100))
-            {
-                // Shapeshifting into an animal form or mounting cancels the effect.
-                if (m_caster->GetCreatureType() == CREATURE_TYPE_BEAST || m_caster->IsMounted())
-                {
-                    if (m_triggeredByAuraSpell)
-                    {
-                        m_caster->Auras().RemoveAurasDueToSpell(m_triggeredByAuraSpell->ID);
-                    }
-                    return;
-                }
-
-                // Any effect which causes you to lose control of your character will supress the starfall effect.
-                // The same two-part test CanFreeMove() runs (Unit.h): kNoFreeMoveReasons plus the
-                // published feign (IsFeigningDeath); CanFreeMove() itself does not apply here, as its
-                // extra owner-guid check has no place in this caster-state test.
-                if ((m_caster->GetMotionMaster()->Mobility().reasons & Motion::kNoFreeMoveReasons) ||
-                    m_caster->IsFeigningDeath())
-                {
-                    return;
-                }
-
-                if (uint32 star = GetStarfallStarSpell(m_spellInfo->ID))
-                {
-                    m_caster->CastSpell(unitTarget, star, true);
-                    return;
-                }
-                sLog.outError("Spell::EffectDummy: Unhandeled Starfall spell rank %u", m_spellInfo->ID);
-                return;
-            }
-
-            SpellEffectDummyDruidContext ctx(this, m_caster, unitTarget);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyDruidSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         case SPELLFAMILY_ROGUE:
         {
             SpellEffectDummyRogueContext ctx(m_caster, unitTarget);

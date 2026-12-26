@@ -40,7 +40,7 @@
 /**
  * @file
  * @brief The raid buffs whose dummy effect casts a single-target or a raid-wide aura: the table of the seven
- * buffs, the dummy-effect site or hook row of each buff that reaches the shared handler, and the rule that picks the
+ * buffs, the dummy-effect hook row of each buff that reaches the shared handler, and the rule that picks the
  * raid-wide aura for a caster in a group.
  */
 
@@ -74,13 +74,6 @@ namespace
         { 20217, 79062, 79063, 22 },    // Blessing of Kings
     };
 
-    /// The number of the two raid buff sites holding `spellId`: the druid's site and the dummy-effect hook, which the
-    /// mage's, the priest's and the paladin's rows are on.
-    uint32 RaidBuffSitesHolding(SpellHandlerRegistry const& registry, uint32 spellId)
-    {
-        return uint32(registry.Find<SpellEffectDummyDruidSite>(spellId) != NULL) +
-               uint32(registry.Find<DummyEffectHook>(spellId) != NULL);
-    }
 }
 
 TEST(RaidBuff_TheTableHoldsEachBuffsSingleAndRaidAuraAndLevel)
@@ -122,42 +115,28 @@ TEST(RaidBuff_TheTableHoldsEachBuffsSingleAndRaidAuraAndLevel)
     }
 }
 
-TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
+TEST(RaidBuff_EachClassBuffsDummyHookReachesTheRaidBuffHandler)
 {
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
 
-    // Each buff is a key at the druid's site, or the dummy-effect hook for the others, and at no other raid buff site
-    // or the generic site. The priest's two rows are one body, RaidBuffEffect, as the mage's and the paladin's.
+    // Each buff is a key of the dummy-effect hook and not of the generic site. The druid's, the priest's, the mage's
+    // and the paladin's rows are one body, RaidBuffEffect.
     typedef SpellHandler<DummyEffectHook>::Function HookBody;
     HookBody fortitude = game.Find<DummyEffectHook>(21562);
     CHECK(fortitude != NULL);
     CHECK(game.Find<DummyEffectHook>(27683) == fortitude);
     CHECK(fortitude == &RaidBuffEffect);
-    CHECK(game.Find<SpellEffectDummyDruidSite>(1126) != NULL);
+    CHECK(game.Find<DummyEffectHook>(1126) == fortitude);
     CHECK(game.Find<DummyEffectHook>(1459) != NULL);
     CHECK(game.Find<DummyEffectHook>(61316) == game.Find<DummyEffectHook>(1459));
-    CHECK(game.Find<DummyEffectHook>(1126) == NULL);
     CHECK(game.Find<DummyEffectHook>(19740) == fortitude);
     CHECK(game.Find<DummyEffectHook>(20217) == fortitude);
     for (RaidBuffSpells const& buff : RaidBuffTable())
     {
-        CHECK_EQ(RaidBuffSitesHolding(game, buff.castSpellId), uint32(1));
+        CHECK(game.Find<DummyEffectHook>(buff.castSpellId) != NULL);
         CHECK(game.Find<SpellEffectDummyGenericSite>(buff.castSpellId) == NULL);
     }
-    CHECK(game.FindDefault<SpellEffectDummyDruidSite>() == NULL);
-
-    // With no unit target each site's handler ends the effect with nothing changed; an id with no row (Starfall at
-    // the druid site) is a miss, so the family's case goes on.
-    alignas(16) static unsigned char objects[1][16];
-    Spell* spell = reinterpret_cast<Spell*>(objects[0]);
-    Unit* caster = NULL;
-    Unit* target = NULL;
-
-    SpellEffectDummyDruidContext druid(spell, caster, target);
-    CHECK(game.Dispatch<SpellEffectDummyDruidSite>(1126, druid).IsReturn());
-    CHECK(game.Dispatch<SpellEffectDummyDruidSite>(48505, druid).IsMiss());
-
-    // The mage's two raid buffs and the priest's two are hook rows over a DummyEffectContext whose target is NULL: they
+    // The druid's, the mage's two and the priest's two are hook rows: over a context with a NULL target they
     // end the effect and change nothing.
     Creature mageUnit(CREATURE_SUBTYPE_GENERIC);
     alignas(SpellEntry) unsigned char spellBytes[sizeof(SpellEntry)] = {};
@@ -167,6 +146,9 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     spellRow.ID = 1459;
     DummyEffectContext arcane(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
     CHECK(game.Dispatch<DummyEffectHook>(1459, arcane).IsReturn());
+    spellRow.ID = 1126;
+    DummyEffectContext markCtx(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
+    CHECK(game.Dispatch<DummyEffectHook>(1126, markCtx).IsReturn());
     spellRow.ID = 61316;
     DummyEffectContext dalaran(mageUnit, NULL, NULL, NULL, spellRow, EFFECT_INDEX_0, damage, ObjectGuid(), NULL, word);
     CHECK(game.Dispatch<DummyEffectHook>(61316, dalaran).IsReturn());
@@ -190,8 +172,6 @@ TEST(RaidBuff_EachClassFamilysDummySiteReachesTheRaidBuffHandler)
     CHECK(game.Find<DummyEffectHook>(47540) != fortitude);
     CHECK_EQ(word, int32(5));
 
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
     CHECK_EQ(damage, int32(79057));
     CHECK(mageUnit.Auras().GetSpellAuraHolderMap().empty());
 }

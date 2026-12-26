@@ -3968,14 +3968,8 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 53271, &EffectDummyHunterMastersCall },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyDruidSite> const druid[] =
-    {
-        { 1126, &EffectDummyRaidBuff<SpellEffectDummyDruidContext> },
-    };
-
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
     rows += RegisterSpellEffectDummyRows(registry, rogue);
     rows += RegisterSpellEffectDummyRows(registry, hunter);
-    rows += RegisterSpellEffectDummyRows(registry, druid);
     return rows;
 }

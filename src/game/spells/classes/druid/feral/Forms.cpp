@@ -25,6 +25,8 @@
 
 #include "spells/classes/druid/feral/Forms.h"
 #include "spells/classes/druid/balance/MoonkinForm.h"
+#include "spells/classes/druid/balance/NordrassilSet.h"
+#include "spells/classes/druid/balance/Starfall.h"
 #include "spells/classes/druid/feral/Furor.h"
 #include "spells/classes/druid/feral/Shifting.h"
 #include "spells/classes/druid/feral/ThickHide.h"
@@ -57,6 +59,8 @@ namespace
         { NULL, &Druid::EnterMoonkinForm, &Druid::LeaveMoonkinForm },
         { NULL, &Druid::EnterFormAsMasterShapeshifter, &Druid::LeaveFormAsMasterShapeshifter },
         { NULL, &Druid::EnterFormWithThickHide, &Druid::LeaveFormWithThickHide },
+        { NULL, &Druid::StarfallOnShift, NULL },
+        { NULL, NULL, &Druid::NordrassilOnLeave },
     };
 
     /// The form spells, before the stacking checks (`real` false) and once the holder is added.

@@ -573,8 +573,8 @@ TEST(SpellScriptHooks_TheTwentyThreeKeysAre100To122AboveEveryLegacySite)
     for (std::size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
     {
         CHECK_EQ(keys[i], uint32(100 + i));
-        // SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID is the last and highest legacy site.
-        CHECK(keys[i] > uint32(SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID));
+        // SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE is the last and highest legacy site.
+        CHECK(keys[i] > uint32(SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE));
     }
     // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty-three hooks,
     // where the class scripts' rows are (SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow).

@@ -118,11 +118,11 @@ namespace
     }
 }
 
-TEST(ResistanceBuffs_TheFileHoldsTenAuraAmountRowsInTheGame)
+TEST(ResistanceBuffs_TheFileHoldsTenAuraAmountRowsAndTheMarksDummyRow)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shared::RegisterResistanceBuffs(registry), uint32(10));
-    CHECK_EQ(registry.Count(), std::size_t(10));
+    CHECK_EQ(Shared::RegisterResistanceBuffs(registry), uint32(11));
+    CHECK_EQ(registry.Count(), std::size_t(11));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(10));
 

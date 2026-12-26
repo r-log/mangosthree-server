@@ -1899,7 +1899,6 @@ namespace
                (skips(SpellEffectDummyRogueSite::Key) && registry.Find<SpellEffectDummyRogueSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyHunterSite::Key) &&
                 registry.Find<SpellEffectDummyHunterSite>(spellId) != NULL) ||
-               (skips(SpellEffectDummyDruidSite::Key) && registry.Find<SpellEffectDummyDruidSite>(spellId) != NULL) ||
                (skips(AuraDummyRogueSite::Key) && registry.Find<AuraDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraDummyHunterSite::Key) && registry.Find<AuraDummyHunterSite>(spellId) != NULL) ||
                (skips(AuraDummyApplyHunterSite::Key) && registry.Find<AuraDummyApplyHunterSite>(spellId) != NULL) ||
@@ -2175,19 +2174,18 @@ TEST(AuraPeriodicHandlers_ThePeriodicTriggerContextAliasesTheTarget)
     CHECK(ctx.target == NULL);
 }
 
-TEST(AuraPeriodicHandlers_TheEnergizeSiteHoldsItsThreeLabelsAndTheDefault)
+TEST(AuraPeriodicHandlers_TheEnergizeSiteHoldsItsTwoLabelsAndTheDefault)
 {
     SpellHandlerRegistry registry;
     RegisterPeriodicTwice(registry);
-    CHECK_EQ(registry.CountAt(AuraPeriodicEnergizeSite::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(AuraPeriodicEnergizeSite::Key), std::size_t(2));
 
-    // Three labels, two bodies (the two Replenishment labels share one), and a default that is none of them.
-    SpellHandler<AuraPeriodicEnergizeSite>::Function owlkin = registry.Find<AuraPeriodicEnergizeSite>(48391);
+    // Two labels, one body (the two Replenishment labels share it), and a default that is not it.
     SpellHandler<AuraPeriodicEnergizeSite>::Function replenishment = registry.Find<AuraPeriodicEnergizeSite>(57669);
     SpellHandler<AuraPeriodicEnergizeSite>::Function onMiss = registry.FindDefault<AuraPeriodicEnergizeSite>();
-    std::set<SpellHandler<AuraPeriodicEnergizeSite>::Function> bodies = { owlkin, replenishment, onMiss };
+    std::set<SpellHandler<AuraPeriodicEnergizeSite>::Function> bodies = { replenishment, onMiss };
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(3));
+    CHECK_EQ(bodies.size(), std::size_t(2));
     CHECK(registry.Find<AuraPeriodicEnergizeSite>(61782) == replenishment);
     CHECK(registry.Find<AuraPeriodicEnergizeSite>(12345) == NULL);
 
@@ -2199,7 +2197,7 @@ TEST(AuraPeriodicHandlers_TheEnergizeSiteHoldsItsThreeLabelsAndTheDefault)
     CHECK(!miss.IsReturn());
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 48391u, 57669u, 61782u })
+    for (uint32 spellId : { 57669u, 61782u })
     {
         CHECK(!HeldByAnotherSite(game, AuraPeriodicEnergizeSite::Key, spellId));
         CHECK(game.Find<AuraPeriodicEnergizeSite>(spellId) == registry.Find<AuraPeriodicEnergizeSite>(spellId));

@@ -37,11 +37,6 @@ namespace
         31642,
     };
 
-    constexpr SpellAnswer STARFALL_STAR[] =
-    {
-        { 50286, 50288 },
-    };
-
     constexpr SpellAnswer DISENGAGE[] =
     {
         { 57635, 57636 },
@@ -54,8 +49,6 @@ namespace
     };
 
     static_assert(SortedBySpellId(BLAZING_SPEED_RANKS), "Blazing Speed ranks are sorted, each once");
-
-    static_assert(SortedBySpellId(STARFALL_STAR), "Starfall rows are sorted, each once");
 
     static_assert(SortedBySpellId(DISENGAGE), "Disengage rows are sorted, each once");
 
@@ -127,11 +120,6 @@ bool IsLustLockout(uint32 spellId)
         }
     }
     return false;
-}
-
-uint32 GetStarfallStarSpell(uint32 spellId)
-{
-    return AnswerOf(STARFALL_STAR, spellId);
 }
 
 uint32 GetDisengageSpell(uint32 spellId)

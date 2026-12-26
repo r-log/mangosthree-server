@@ -129,27 +129,6 @@ struct SpellEffectDummyHunterSite
     typedef SpellEffectDummyHunterContext Context;
 };
 
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_DRUID switch read: the spell, its caster and its unit target.
-struct SpellEffectDummyDruidContext
-{
-    SpellEffectDummyDruidContext(Spell* thisSpell, Unit*& casterMember, Unit*& targetMember)
-        : spell(thisSpell), m_caster(casterMember), unitTarget(targetMember) {}
-
-    Spell* const spell;  ///< the spell itself
-    Unit*& m_caster;     ///< the spell's member `Unit* m_caster;`
-    Unit*& unitTarget;   ///< the spell's member `Unit* unitTarget;`
-};
-
-/// `Spell::EffectDummy`, SPELLFAMILY_DRUID, after the Starfall check: its `switch (m_spellInfo->ID)`. Every label ends
-/// the effect; there is no `default:`, so a miss leaves the family case for the pet aura, script and database script
-/// steps.
-struct SpellEffectDummyDruidSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID;
-    typedef void Value;
-    typedef SpellEffectDummyDruidContext Context;
-};
-
 /// A raid buff: the spell a player casts, the single-target aura and the raid-wide aura its dummy effect casts, and
 /// the level the spell is learned at.
 struct RaidBuffSpells
@@ -171,37 +150,10 @@ RaidBuffSpells const* FindRaidBuff(uint32 spellId);
 bool CastsRaidWideBuff(Player const* caster, Player const* targetPlayer);
 
 /// The raid buffs of RaidBuffTable (priest 21562 and 27683, druid 1126, mage 1459 and 61316, paladin 19740 and
-/// 20217): with a unit target, the caster casts the raid-wide aura on itself when CastsRaidWideBuff holds for the
-/// target's player, otherwise the single-target aura on the target; the effect ends
-template <class Context>
-inline SpellHandlerOutcome<void> EffectDummyRaidBuff(Context& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    RaidBuffSpells const* buff = FindRaidBuff(ctx.spell->m_spellInfo->ID);
-    if (!buff)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    if (CastsRaidWideBuff(ctx.m_caster->ToPlayer(), ctx.unitTarget->GetCharmerOrOwnerPlayerOrPlayerItself()))
-    {
-        ctx.m_caster->CastSpell(ctx.m_caster, buff->raidSpellId, true);
-    }
-    else
-    {
-        ctx.m_caster->CastSpell(ctx.unitTarget, buff->singleSpellId, true);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// The same raid-buff body over a DummyEffectHook's context, for the classes whose rows are hook rows: with a target,
-/// the caster casts the raid-wide aura of the buff `ctx.spell` names on itself when CastsRaidWideBuff holds for the
-/// target's player, otherwise the single-target aura on the target; no target, or a spell no RaidBuffTable row names,
-/// does nothing; the effect ends. Defined in SpellEffectDummyHandlers.cpp.
+/// 20217), over a DummyEffectHook's context: with a target, the caster casts the raid-wide aura of the buff
+/// `ctx.spell` names on itself when CastsRaidWideBuff holds for the target's player, otherwise the single-target aura
+/// on the target; no target, or a spell no RaidBuffTable row names, does nothing; the effect ends. Defined in
+/// SpellEffectDummyHandlers.cpp.
 SpellHandlerOutcome<void> RaidBuffEffect(DummyEffectContext& ctx);
 
 /// Registers every `Spell::EffectDummy` handler on `registry` (defined in SpellEffectDummyHandlers.cpp).

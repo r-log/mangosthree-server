@@ -157,9 +157,7 @@ enum SpellHandlerSite
     /// `Spell::SetTargetMap`, TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER: its `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER = 82,
     /// `Spell::EffectQuestComplete`'s `switch (m_spellInfo->ID)`.
-    SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE = 83,
-    /// `Spell::EffectDummy`, SPELLFAMILY_DRUID: its `switch (m_spellInfo->ID)`.
-    SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_DRUID = 85
+    SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE = 83
 };
 
 #endif

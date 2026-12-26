@@ -377,27 +377,6 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
 
         target->SetShapeshiftForm(FORM_NONE);
 
-        switch (form)
-        {
-            // Nordrassil Harness - bonus
-            case FORM_BEAR:
-            case FORM_CAT:
-                if (Aura* dummy = target->Auras().GetDummyAura(37315))
-                {
-                    target->CastSpell(target, 37316, true, NULL, dummy);
-                }
-                break;
-            // Nordrassil Regalia - bonus
-            case FORM_MOONKIN:
-                if (Aura* dummy = target->Auras().GetDummyAura(37324))
-                {
-                    target->CastSpell(target, 37325, true, NULL, dummy);
-                }
-                break;
-            default:
-                break;
-        }
-
         // look at the comment in apply-part
         if (targetPlayer)
         {

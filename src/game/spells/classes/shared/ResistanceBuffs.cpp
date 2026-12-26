@@ -25,7 +25,9 @@
 
 #include "spells/classes/shared/ResistanceBuffs.h"
 #include "entities/unit/Unit.h"
+#include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 
 #include <algorithm>
@@ -39,6 +41,9 @@ namespace
     uint32 const SECOND_STEP_LEVEL = 80;
     int32 const FIRST_STEP = 5;
     int32 const SECOND_STEP = 7;
+
+    /// Mark of the Wild as cast: its dummy effect casts the single-target or the raid-wide aura (RaidBuffEffect).
+    uint32 const MARK_OF_THE_WILD_CAST = 1126;
 
     /// The spells whose resistance effect the formula sets, by spell id: Elemental Resistance (8185), Resistance Aura
     /// (19891), Aspect of the Wild (20043), Mark of the Wild (79060 the single, 79061 the raid), Blessing of Kings
@@ -75,7 +80,7 @@ namespace
 
 uint32 Shared::RegisterResistanceBuffs(SpellHandlerRegistry& registry)
 {
-    uint32 rows = 0;
+    uint32 rows = RegisterScript<DummyEffectHook>(registry, MARK_OF_THE_WILD_CAST, &RaidBuffEffect) ? 1 : 0;
     for (ResistanceBuffRow const& row : ROWS)
     {
         rows += RegisterScript<AuraAmountHook>(registry, row.spellId, &ResistanceBuffValue) ? 1 : 0;
