@@ -156,6 +156,11 @@ namespace Spells
     /// Vampiric Brood (105588).
     bool StandsBesideIconMates(uint32 spellId);
 
+    /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
+    /// (93402). His own takes the other off and another caster's stays (UnitAuras::RemoveNoStackAurasDueToAuraHolder).
+    /// False for every other pair, a spell beside itself included.
+    bool SharesCastersSlot(uint32 spellId_1, uint32 spellId_2);
+
     /// Whether each caster's auras of `spell` stand on a unit beside another caster's, whatever they do: the client's
     /// data says so (SPELL_ATTR_EX3_STACK_PER_CASTER, on 136 spells: Renew, Rejuvenation, Serpent Sting, Haunt and
     /// Colossus Smash among them), or the spell is one of three without that attribute: Divine Aegis (47753), Frost

@@ -112,6 +112,7 @@ TEST(DruidEclipse_TheRowsAreTheNukesTheEclipsesAndTheWildhideBonus)
 TEST(DruidEclipse_EclipseSolarStandsBesideItsVisual)
 {
     CHECK(Spells::StandsBesideIconMates(48517));
+    CHECK(Spells::StandsBesideIconMates(93430));
 }
 
 TEST(DruidEclipse_TheDirectionMarkersStandBesideASpeedBuffsMarker)

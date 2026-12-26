@@ -29,6 +29,7 @@
  */
 
 #include "spells/classes/druid/balance/Eclipse.h"
+#include "spells/classes/druid/balance/Sunfire.h"
 #include "combat/ForcedProcRoll.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/PowerAmount.h"
@@ -66,7 +67,7 @@ namespace
     /// The mechanics that follow the Eclipses, called in this order: append a line, never register an Eclipse again.
     Druid::EclipseWatcher const WATCHERS[] =
     {
-        { NULL, NULL },
+        { &Druid::SunfireBegins, &Druid::SunfireEnds },
     };
 
     /// `caster` casts an energy line of `amount`, signed: solar above 0, lunar below. The mastery's driver is named as

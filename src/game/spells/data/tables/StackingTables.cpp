@@ -1134,6 +1134,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // stronger slow counts
         81281,
         81288,
+        // Eclipse (Solar)'s visual shares its icon with the aura that puts Sunfire on Moonfire's button (94338), which
+        // comes right after it
+        93430,
         // Burning Blood: an arms warrior's Trauma (46856, 46857) and creatures' Gushing Wounds share its icon
         98957,
         // Vampiric Brood: a raid member's own Health Funnel (755) and the other auras of its icon (153) must not take
@@ -1142,6 +1145,11 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
     };
     static_assert(SortedBySpellId(SPELLS), "icon-mate spell ids are sorted, each once");
     return Holds(SPELLS, spellId);
+}
+
+bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
+{
+    return (spellId_1 == 8921 && spellId_2 == 93402) || (spellId_1 == 93402 && spellId_2 == 8921);
 }
 
 bool Spells::DeathKnightSpellsStack(uint32 spellId_1, uint32 spellId_2)

@@ -1071,6 +1071,28 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             continue;
         }
 
+        // two spells of one slot a caster: his own takes the other off, another caster's stays
+        if (Spells::SharesCastersSlot(spellId, i_spellId))
+        {
+            if (holder->GetCasterGuid() != i->second->GetCasterGuid())
+            {
+                continue;
+            }
+            // Its a parent aura (create this aura in ApplyModifier)
+            if ((*i).second->IsInUse())
+            {
+                sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
+                continue;
+            }
+            RemoveAurasByCasterSpell(i_spellId, holder->GetCasterGuid());
+            if (GetSpellAuraHolderMap().empty())
+            {
+                break;
+            }
+            next = GetSpellAuraHolderMap().begin();
+            continue;
+        }
+
         // the rules below compare two spells: another caster's holder of the same spell is not theirs to remove
         if (i_spellId == spellId && holder->GetCasterGuid() != i->second->GetCasterGuid() &&
             OtherCastersHolderStays(*holder, *i->second))
