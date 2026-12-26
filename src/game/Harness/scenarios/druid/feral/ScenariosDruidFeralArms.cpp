@@ -45,7 +45,8 @@ namespace Harness
          * casts Tiger's Fury; in Bear Form he casts Enrage and then loses it.
          *
          * OK at `energy=70,damage=15,after=0`: the rank's 60 energy, its 15 percent damage (51185) while Enrage is
-         * held, and none of it after. The proc comes from the world database's row.
+         * held, and none of it after. BUG at `energy=10,damage=-1,after=0`, where the world database's row leaves the
+         * proc's chance at the client's, which is none.
          */
         class DruidKingOfTheJungle : public DruidProofScenario
         {
@@ -142,7 +143,7 @@ namespace Harness
          * Druid Forms Trinket (37336) put on him and its proc forced by a positive spell of his in Cat, Bear and caster
          * form, and the tier 9 Feral relic (67353) by a Shred in Cat and Bear Form: the buff each gave. Then Maim
          * Interrupt (44835) procs on a Maim at the Camel as it casts Shadow Bolt: whether the cast is broken. The
-         * client gives 44835 no chance and the world database's row none, so the row's chance is 100 for that one proc.
+         * client gives 44835 no chance, so the world database's row does. BUG at `maim=running` where it does not.
          *
          * OK at `roar=1/0/1/0,trinket=37341/37340/37344,relic=67355/67354,maim=broken`.
          */
@@ -252,17 +253,12 @@ namespace Harness
 
                 p->CastSpell(p, kMaimInterrupt, true);
                 reads["maim"] = Holds(p, kMaimInterrupt);
-                SpellProcEventEntry* const row =
-                    const_cast<SpellProcEventEntry*>(sSpellMgr.GetSpellProcEvent(kMaimInterrupt));
-                reads["casting"] = row && EnemyStartsCast(*camel, *p, kShadowBolt) ? 1 : 0;
+                reads["casting"] = EnemyStartsCast(*camel, *p, kShadowBolt) ? 1 : 0;
                 if (reads["casting"] == 1)
                 {
-                    float const chance = row->customChance;
-                    row->customChance = 100.0f;
                     p->Auras().ProcDamageAndSpell(camel, PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, PROC_FLAG_NONE,
                                                   PROC_EX_NORMAL_HIT, kDamage, BASE_ATTACK,
                                                   sSpellStore.LookupEntry(kMaim));
-                    row->customChance = chance;
                     Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
                     reads["broken"] = cast && cast->m_spellInfo->ID == kShadowBolt ? 0 : 1;
                     camel->Casting().InterruptNonMeleeSpells(false);

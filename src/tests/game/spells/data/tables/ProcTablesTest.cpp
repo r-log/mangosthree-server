@@ -94,7 +94,14 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
         CHECK(!TriggeredCastStartsProcs(spellId));
     }
 
-    // The table holds exactly its nineteen rows
+    // Fury Swipes' strike (80861) does, its talent's ranks do not
+    CHECK(TriggeredCastStartsProcs(80861));
+    for (uint32 spellId : { 48532u, 80552u, 80553u })
+    {
+        CHECK(!TriggeredCastStartsProcs(spellId));
+    }
+
+    // The table holds exactly its twenty rows
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -103,7 +110,7 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(19));
+    CHECK_EQ(rows, uint32(20));
 }
 
 TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrAnItemCastsThem)
