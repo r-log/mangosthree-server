@@ -55,7 +55,6 @@ namespace
     uint32 const CIRCLE_OF_HEALING = 34861;
     uint32 const CIRCLE_OF_HEALING_OLD_RANK = 49306;
     uint32 const GLYPH_OF_CIRCLE_OF_HEALING = 55675;
-    uint32 const WILD_GROWTH = 48438;
     uint32 const ECHO_OF_LIGHT_HEAL = 77489;
     uint32 const DIVINE_HYMN_HEAL = 64844;
 
@@ -207,9 +206,8 @@ TEST(PriestCircleOfHealing_TheFileHoldsItsTwoSelectTargetsRowsInTheGame)
         CHECK(game.Find<SelectTargetsHook>(spellId) == registry.Find<SelectTargetsHook>(CIRCLE_OF_HEALING));
     }
 
-    // Wild Growth, which picks its units the same way in the engine, the glyph, Echo of Light's heal and Divine
-    // Hymn's heal hold no select-targets row.
-    for (uint32 spellId : { WILD_GROWTH, GLYPH_OF_CIRCLE_OF_HEALING, ECHO_OF_LIGHT_HEAL, DIVINE_HYMN_HEAL })
+    // the glyph, Echo of Light's heal and Divine Hymn's heal hold no select-targets row
+    for (uint32 spellId : { GLYPH_OF_CIRCLE_OF_HEALING, ECHO_OF_LIGHT_HEAL, DIVINE_HYMN_HEAL })
     {
         CHECK(game.Find<SelectTargetsHook>(spellId) == NULL);
     }

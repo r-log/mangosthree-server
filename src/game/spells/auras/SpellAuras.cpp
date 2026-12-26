@@ -1780,7 +1780,6 @@ void Aura::PeriodicTick()
 {
     Unit* target = GetTarget();
     SpellEntry const* spellProto = GetSpellProto();
-    SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
 
     // the tick reads and writes its caster: another player must be owned by this thread
     if (GetCasterGuid().IsPlayer() && GetCasterGuid() != target->GetObjectGuid())
@@ -2100,22 +2099,6 @@ void Aura::PeriodicTick()
                 else
                 {
                     pdamage = amount;
-
-                    // Wild Growth: the ticks fall from the first to the last and sum to the amount times the tick count
-                    if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_DRUID && spellProto->SpellIconID == 2864)
-                    {
-                        int32 ticks = GetAuraMaxTicks();
-                        int32 addition = Spells::DecliningTickOffset(int32(amount), ticks, int32(GetAuraTicks()));
-
-                        if (GetAuraTicks() != 1)
-                            // Item - Druid T10 Restoration 2P Bonus
-                            if (Aura* aura = pCaster->Auras().GetAura(70658, EFFECT_INDEX_0))
-                            {
-                                addition += abs(int32((addition * aura->GetModifier()->m_amount) / ((ticks - 1) * 100)));
-                            }
-
-                        pdamage = int32(pdamage) + addition;
-                    }
                 }
 
                 PeriodicTickContext tickCtx(*target, pCaster, *spellProto, m_effIndex, AuraHandle(*GetHolder()), pdamage, false, this);
