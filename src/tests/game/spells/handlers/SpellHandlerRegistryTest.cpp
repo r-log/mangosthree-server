@@ -2041,9 +2041,9 @@ namespace
         return false;
     }
 
-    // 1 proc-trigger label, 4 periodic-trigger labels, 3 energize labels, 1 rogue label and 14 health labels: 23
+    // 1 proc-trigger label, 4 periodic-trigger labels, 2 energize labels, 1 rogue label and 14 health labels: 22
     // rows; four of the five sites have a `default:`.
-    uint32 const PERIODIC_ROWS = 23;
+    uint32 const PERIODIC_ROWS = 22;
     uint32 const PERIODIC_DEFAULTS = 4;
 
     // Registers the file's handlers on an empty `registry`, checks the counts, and that a second registration
@@ -3903,9 +3903,9 @@ namespace
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 4 + 4 + 1 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 + 4 + 4 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 233;
+    uint32 const DUMMY_ROWS = 232;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
