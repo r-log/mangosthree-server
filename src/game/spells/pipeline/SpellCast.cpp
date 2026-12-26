@@ -517,6 +517,8 @@ void Spell::cast(bool skipCheck)
     SendSpellCooldown();
 
     TakePower();
+    // noted before the hits: a target the cast kills takes the combo points with it before the cast is over
+    m_usedComboPoints = NeedsComboPoints(m_spellInfo) ? Spells::ComboPointsOf(*m_caster) : 0;
     ConsumeActionBarOverrides(*m_caster, *m_spellInfo);
     TakeReagents();                                         // we must remove reagents before HandleEffects to allow place crafted item in same slot
     TakeAmmo();

@@ -25,6 +25,7 @@
 
 
 #include "spells/classes/druid/balance/Barkskin.h"
+#include "spells/classes/druid/feral/FeralSets.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -49,6 +50,7 @@ namespace
     SpellHandlerOutcome<void> BarkskinRemoved(AuraRemoveContext& ctx)
     {
         ctx.RemoveAura(ctx.target, GLYPH_PROTECTION);
+        Druid::BarkskinRanOut(ctx);
         return SpellHandlerOutcome<void>::Continue();
     }
 }

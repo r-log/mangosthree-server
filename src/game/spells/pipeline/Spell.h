@@ -533,6 +533,7 @@ class Spell
         /// The stacks this cast's dispel effects removed from its targets, summed; 0 before any and for a cast that dispels nothing.
         uint32 GetDispelledStacks() const { return m_dispelledStacks; }
         uint32 GetUsedHolyPower() const { return m_usedHolyPower; }
+        uint32 GetUsedComboPoints() const { return m_usedComboPoints; }
         /// Whether the enemy the cast names avoided it (any result but a plain hit)
         bool NamedTargetAvoided() const;
         /// The cast failed for its cost: it has SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS and every other unit it took
@@ -592,6 +593,7 @@ class Spell
         uint32 m_dispelledStacks;                           // the stacks the cast's dispel effects removed, summed (Spell::EffectDispel)
         uint32 m_castItemEntry;                             // the entry of the item the cast started from; 0 for none
         uint32 m_usedHolyPower;
+        uint32 m_usedComboPoints;                           // a finisher's, noted before its hits
         int32 m_casttime;                                   // Calculated spell cast time initialized only in Spell::prepare
         int32 m_duration;
         bool m_canReflect;                                  // can reflect this spell?

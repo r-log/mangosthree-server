@@ -82,6 +82,7 @@ struct AfterCastContext
     /// The Holy Power the finished cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under
     /// Divine Purpose, and 0 for a spell that spends none and for a context built outside a cast.
     uint32 UsedHolyPower() const;
+    uint32 UsedComboPoints() const;                 ///< the combo points a finisher was cast with; else 0
     int32 CastWord() const;
 
     Unit& caster;                                   ///< the caster

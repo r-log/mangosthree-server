@@ -475,6 +475,7 @@ AfterCast's context: the cast that just finished, what it hit, where it was aime
 - `uint32 Dispelled() const;`: The stacks the finished cast's dispel effects removed from their targets, summed over every effect and target (a dispel that failed its roll removes none); 0 for a cast that dispelled nothing and for a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
 - `int32 CastWord() const;`: The word the cast's hits shared (Spell::m_scriptWord), as its target and effect-value rows left it (Ferocious Bite's extra energy): 0 until a row sets it, and 0 for a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
 - `uint32 UsedHolyPower() const;`: The Holy Power the finished cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under Divine Purpose, and 0 for a spell that spends none and for a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
+- `uint32 UsedComboPoints() const;`: The combo points the caster held when the finished cast was made, noted before its hits (Spell::GetUsedComboPoints), so that a finisher whose hit kills its target still reports them; 0 for a spell that spends none and for a context built outside a cast. An avoided finisher reports them too, though he keeps them. Its body sits in SpellScriptHooks.cpp.
 - `Unit& caster;`: the caster
 - `SpellEntry const& spell;`: the spell cast
 - `uint32 enemiesHit;`: the cast's unit targets it hit (miss condition none), other than the caster, that the caster is not friendly to

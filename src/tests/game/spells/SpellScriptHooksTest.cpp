@@ -3174,8 +3174,10 @@ TEST(SpellScriptHooks_TheContextsBuiltOutsideACastReportNoUsedHolyPower)
 
     AfterCastContext plain(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0);
     CHECK_EQ(plain.UsedHolyPower(), uint32(0));
+    CHECK_EQ(plain.UsedComboPoints(), uint32(0));
     AfterCastContext triggered(caster, spell, 1, NULL, false, 0.0f, 0.0f, 0.0f, 0, NULL, true);
     CHECK_EQ(triggered.UsedHolyPower(), uint32(0));
+    CHECK_EQ(triggered.UsedComboPoints(), uint32(0));
     CHECK_EQ(value, int32(0));
 }
 

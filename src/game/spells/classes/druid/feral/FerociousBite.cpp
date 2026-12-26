@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/druid/feral/FerociousBite.h"
+#include "spells/classes/druid/feral/FeralSets.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
@@ -73,6 +74,7 @@ namespace
     /// counts only the extra energy). The glyph's two effects hold the percent and the energy it takes.
     SpellHandlerOutcome<void> BiteGlyphHeal(AfterCastContext& ctx)
     {
+        Druid::FinisherLanded(ctx);     // the bite's one after-cast row: tier 12 counts the finisher here
         if (!ctx.enemiesHit)
         {
             return SpellHandlerOutcome<void>::Continue();
