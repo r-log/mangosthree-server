@@ -51,10 +51,20 @@ TEST(DeathKnightGhoulAbilities_TheFileHoldsADummyRowForEachAbility)
 
 TEST(DeathKnightGhoulAbilities_EachDummyNamesItsSecondSpell)
 {
-    CHECK_EQ(DeathKnight::GhoulStrikeOf(47468), uint32(91776));
-    CHECK_EQ(DeathKnight::GhoulStrikeOf(47481), uint32(91800));
-    CHECK_EQ(DeathKnight::GhoulStrikeOf(47482), uint32(91809));
-    CHECK_EQ(DeathKnight::GhoulStrikeOf(47484), uint32(91838));
-    CHECK_EQ(DeathKnight::GhoulStrikeOf(91776), uint32(0));
-    CHECK_EQ(DeathKnight::GhoulStrikeOf(0), uint32(0));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47468, false), uint32(91776));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47481, false), uint32(91800));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47482, false), uint32(91809));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47484, false), uint32(91838));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(91776, false), uint32(0));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(0, false), uint32(0));
+}
+
+TEST(DeathKnightGhoulAbilities_ATransformedGhoulNamesTheStrongerSpell)
+{
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47468, true), uint32(91778));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47481, true), uint32(91797));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47482, true), uint32(91802));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(47484, true), uint32(91837));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(91778, true), uint32(0));
+    CHECK_EQ(DeathKnight::GhoulStrikeOf(0, true), uint32(0));
 }

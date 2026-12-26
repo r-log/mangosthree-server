@@ -34,7 +34,8 @@
  *
  * Claw (47468), Gnaw (47481), Leap (47482) and Huddle (47484) each hold a dummy effect. The ghoul casts the second
  * spell (91776, 91800, 91809, 91838) at the dummy's target (itself for Huddle), triggered, so the energy is paid by the
- * first spell alone.
+ * first spell alone. A ghoul transformed by Dark Transformation casts the stronger follow-up (91778, 91797, 91802,
+ * 91837) in its place.
  */
 
 namespace DeathKnight
@@ -42,8 +43,9 @@ namespace DeathKnight
     /// Registers the four dummy rows; answers 4, the rows.
     uint32 RegisterGhoulAbilities(SpellHandlerRegistry& registry);
 
-    /// The spell the dummy of the ability `ability` casts; 0 for a spell that is no ghoul ability.
-    uint32 GhoulStrikeOf(uint32 ability);
+    /// The spell the dummy of the ability `ability` casts, the stronger one when the ghoul is `transformed`; 0 for a
+    /// spell that is no ghoul ability.
+    uint32 GhoulStrikeOf(uint32 ability, bool transformed);
 }
 
 #endif

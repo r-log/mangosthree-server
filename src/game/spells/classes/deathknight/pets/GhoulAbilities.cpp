@@ -26,6 +26,8 @@
 #include "spells/classes/deathknight/pets/GhoulAbilities.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/classes/deathknight/unholy/DarkTransformation.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 
@@ -35,32 +37,34 @@ namespace
     {
         uint32 ability;                                     ///< the dummy the ghoul casts
         uint32 strike;                                      ///< the spell its dummy casts
+        uint32 transformed;                                 ///< the same under Dark Transformation
     };
 
     GhoulAbility const GHOUL_ABILITIES[] =
     {
-        { DeathKnight::GHOUL_CLAW, DeathKnight::GHOUL_CLAW_STRIKE },
-        { DeathKnight::GHOUL_GNAW, DeathKnight::GHOUL_GNAW_STRIKE },
-        { DeathKnight::GHOUL_LEAP, DeathKnight::GHOUL_LEAP_JUMP },
-        { DeathKnight::GHOUL_HUDDLE, DeathKnight::GHOUL_HUDDLE_CROUCH },
+        { DeathKnight::GHOUL_CLAW, DeathKnight::GHOUL_CLAW_STRIKE, DeathKnight::GHOUL_SWEEPING_CLAWS },
+        { DeathKnight::GHOUL_GNAW, DeathKnight::GHOUL_GNAW_STRIKE, DeathKnight::GHOUL_MONSTROUS_BLOW },
+        { DeathKnight::GHOUL_LEAP, DeathKnight::GHOUL_LEAP_JUMP, DeathKnight::GHOUL_SHAMBLING_RUSH },
+        { DeathKnight::GHOUL_HUDDLE, DeathKnight::GHOUL_HUDDLE_CROUCH, DeathKnight::GHOUL_PUTRID_BULWARK },
     };
 
     /// The second spell at the dummy's target, the ghoul itself when it has none.
     SpellHandlerOutcome<void> GhoulAbilityDummy(DummyEffectContext& ctx)
     {
-        uint32 const strike = DeathKnight::GhoulStrikeOf(ctx.spell.ID);
+        bool const transformed = ctx.caster.Auras().HasAura(DeathKnight::DARK_TRANSFORMATION);
+        uint32 const strike = DeathKnight::GhoulStrikeOf(ctx.spell.ID, transformed);
         ctx.CastTriggered(ctx.target ? *ctx.target : ctx.caster, strike);
         return SpellHandlerOutcome<void>::Return();
     }
 }
 
-uint32 DeathKnight::GhoulStrikeOf(uint32 ability)
+uint32 DeathKnight::GhoulStrikeOf(uint32 ability, bool transformed)
 {
     for (GhoulAbility const& row : GHOUL_ABILITIES)
     {
         if (row.ability == ability)
         {
-            return row.strike;
+            return transformed ? row.transformed : row.strike;
         }
     }
     return 0;

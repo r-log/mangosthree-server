@@ -56,6 +56,12 @@ namespace DeathKnight
     uint32 const GHOUL_HUDDLE = 47484;
     uint32 const GHOUL_HUDDLE_CROUCH = 91838;
 
+    /// What each dummy casts while the ghoul is transformed by Dark Transformation.
+    uint32 const GHOUL_SWEEPING_CLAWS = 91778;
+    uint32 const GHOUL_MONSTROUS_BLOW = 91797;
+    uint32 const GHOUL_SHAMBLING_RUSH = 91802;
+    uint32 const GHOUL_PUTRID_BULWARK = 91837;
+
     /// The ghoul's scaling passives that hold an amount: its stamina and strength, and its crit.
     uint32 const GHOUL_SCALING_STATS = 54566;
     uint32 const GHOUL_SCALING_CRIT = 110474;
