@@ -27,9 +27,12 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraHandle.h"
 #include "Utilities/Timer.h"
+
+#include <functional>
 
 namespace DeathKnight
 {
@@ -100,5 +103,17 @@ bool DeathKnight::OpensGate(int32& word, uint32 now, uint32 gapMs)
         return false;
     }
     word = int32(now ? now : 1);
+    return true;
+}
+
+bool DeathKnight::StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, time_t now, uint32 seconds,
+                                  std::function<void()> const& start)
+{
+    if (store.HasSpellCooldown(spell, now))
+    {
+        return false;
+    }
+    start();
+    store.AddSpellCooldown(spell, 0, now + time_t(seconds));
     return true;
 }

@@ -38,10 +38,10 @@
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/Register.h"
-#include "Utilities/Timer.h"
 
 #include <algorithm>
 #include <cstdint>
+#include <ctime>
 
 namespace
 {
@@ -102,11 +102,12 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         int32 const seconds = ctx.victim.Combat().CalculateSpellDamage(&ctx.victim, &ctx.spell, EFFECT_INDEX_1);
-        // asked last, so that a hit that does not cross leaves the gate alone
-        if (DeathKnight::OpensGate(ctx.aura.ScriptWord(EFFECT_INDEX_0), getMSTime(), uint32(seconds) * 1000))
+        // the gate is 105582's cooldown, asked last, so that a hit that does not cross leaves it alone
+        DeathKnight::StartsOnceEvery(ctx.victim.Casting().GetSpellCooldownMgr(), KISS_OF_DEATH, time(NULL),
+                                     uint32(seconds), [&ctx]()
         {
             ctx.CastTriggeredFrom(ctx.victim, ctx.victim, KISS_OF_DEATH);
-        }
+        });
         return SpellHandlerOutcome<void>::Continue();
     }
 

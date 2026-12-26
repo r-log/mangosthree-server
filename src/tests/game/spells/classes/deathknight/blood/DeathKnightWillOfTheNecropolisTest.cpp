@@ -30,6 +30,7 @@
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/deathknight/blood/WillOfTheNecropolis.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
@@ -39,6 +40,8 @@
 #include "spells/hooks/DamageTakenHook.h"
 
 #include <cstddef>
+#include <ctime>
+#include <functional>
 #include <utility>
 
 namespace
@@ -127,4 +130,36 @@ TEST(DeathKnightWillOfTheNecropolis_TheClientsOwnProcIsRefused)
         CHECK(outcome.IsReturn());
         CHECK(!outcome.GetValue());
     }
+}
+
+TEST(DeathKnight_StartsOnceEvery_TheCooldownStoreHoldsTheGate)
+{
+    SpellCooldownMgr store;
+    uint32 started = 0;
+    std::function<void()> const start = [&started]()
+    {
+        ++started;
+    };
+    time_t const now = 1000;
+
+    CHECK(DeathKnight::StartsOnceEvery(store, 81162, now, 45, start));
+    CHECK(store.HasSpellCooldown(81162, now));
+    CHECK(!DeathKnight::StartsOnceEvery(store, 81162, now + 44, 45, start));
+    CHECK_EQ(started, 1u);
+    // another spell's gate is its own
+    CHECK(DeathKnight::StartsOnceEvery(store, 105582, now + 44, 45, start));
+    CHECK(DeathKnight::StartsOnceEvery(store, 81162, now + 45, 45, start));
+    CHECK_EQ(started, 3u);
+}
+
+TEST(DeathKnight_StartsOnceEvery_WritesTheCooldownAfterTheStart)
+{
+    // a triggered cast is refused under its own cooldown, so the start must find none
+    SpellCooldownMgr store;
+    bool cooling = true;
+    DeathKnight::StartsOnceEvery(store, 81162, 1000, 45, [&store, &cooling]()
+    {
+        cooling = store.HasSpellCooldown(81162, 1000);
+    });
+    CHECK(!cooling);
 }

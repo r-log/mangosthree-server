@@ -34,7 +34,8 @@
  *
  * Will of the Necropolis is a talent of the Blood tree (52284, 81163 and 81164: 8, 16 and 25 percent). When an enemy's
  * damage takes the death knight from 30 percent of his maximum health or more to below that, Rune Tap is ready again,
- * the next one costs nothing (96171, 8 s) and all damage taken is cut by the rank's amount (81162, 8 s), once in 45 s.
+ * the next one costs nothing (96171, 8 s) and all damage taken is cut by the rank's amount (81162, 8 s), once in 45 s:
+ * the 45 s are 81162's cooldown, which a login or a respec keeps.
  * The client's own aura would start 81162 from every hit taken, so its proc is refused and a damage-taken row does
  * what the text says.
  */

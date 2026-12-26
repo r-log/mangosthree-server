@@ -196,7 +196,8 @@ namespace Harness
          * S2315 `deathknight-will-rune-tap`: rank 3 and Rune Tap 48982. Rune Tap is cast at 50000 health, so that its
          * cooldown runs; then, all blood runes spent, a swing finds him at 30000. `ready`: Rune Tap off cooldown.
          * Rune Tap is cast again at 25000: `went`, `heal`, `blood` (the blood runes ready after it) and `spent` (96171
-         * held before the cast and gone after it). `rank1`: the cut's amount after a swing at 30000 with 52284 alone.
+         * held before the cast and gone after it). `rank1`: the cut's amount after a swing at 30000 with 52284 alone, the
+         * cut's cooldown taken off.
          * `blood` is 0 on any code, the runes having been spent: `went` with no rune ready is what proves the free cost.
          *
          * OK at `ready=yes,went=1,heal=10000,blood=0,spent=yes,rank1=-8`. At the base (BUG) the cooldown stays and
@@ -255,6 +256,8 @@ namespace Harness
                 {
                     p->Auras().RemoveAurasDueToSpell(kWillRank3);
                     p->CastSpell(p, kWillRank1, true);
+                    // the 45 s outlast a change of rank: this step reads rank 1's amount, not the gate
+                    p->Casting().RemoveSpellCooldown(kWillCut, true);
                     bool const swung = Swung(*p, *camel, kCrossHealth);
                     m_staged = m_staged && swung && Holds(p, kWillRank1) == 1;
                     reads["rank1"] = AmountOf(*p, kWillCut, EFFECT_INDEX_0);

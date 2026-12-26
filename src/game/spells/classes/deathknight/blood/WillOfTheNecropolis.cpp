@@ -24,13 +24,14 @@
  */
 
 #include "spells/classes/deathknight/blood/WillOfTheNecropolis.h"
-#include "Utilities/Timer.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/Register.h"
+
+#include <ctime>
 
 namespace
 {
@@ -40,7 +41,7 @@ namespace
     uint32 const RUNE_TAP = 48982;
     /// The share of his maximum health and the time between two starts, from the talent's text; no effect holds them.
     uint32 const HEALTH_PERCENT = 30;
-    uint32 const GAP_MS = 45000;
+    uint32 const GAP_SECONDS = 45;
 
     /// The client's proc (any damage taken starts 81162) never runs.
     SpellHandlerOutcome<bool> NoOwnProc(CheckProcContext& /*ctx*/)
@@ -49,21 +50,25 @@ namespace
     }
 
     /// Runs before the health falls, on what the absorbs left, so the hit that crosses is not cut. His own damage, a
-    /// fall or lava does not count (assumed). The gate is asked last: a hit that does not cross leaves it alone.
+    /// fall or lava does not count (assumed). The gate is 81162's cooldown, asked last: a hit that does not cross
+    /// leaves it alone.
     SpellHandlerOutcome<void> StartOnCrossing(DamageTakenContext& ctx)
     {
         Unit& knight = ctx.victim;
         if (&ctx.attacker == &knight ||
-            !DeathKnight::FallsBelow(knight.GetHealth(), knight.GetMaxHealth(), ctx.damage, HEALTH_PERCENT) ||
-            !DeathKnight::OpensGate(ctx.aura.ScriptWord(EFFECT_INDEX_0), getMSTime(), GAP_MS))
+            !DeathKnight::FallsBelow(knight.GetHealth(), knight.GetMaxHealth(), ctx.damage, HEALTH_PERCENT))
         {
             return SpellHandlerOutcome<void>::Continue();
         }
 
-        ctx.CastTriggeredFrom(knight, knight, FREE_RUNE_TAP);
-        knight.Casting().RemoveSpellCooldown(RUNE_TAP, true);
-        int32 const points[MAX_EFFECT_INDEX] = { ctx.aura.Amount(EFFECT_INDEX_0), 0, 0 };
-        ctx.CastTriggeredFrom(knight, knight, DAMAGE_CUT, points);
+        DeathKnight::StartsOnceEvery(knight.Casting().GetSpellCooldownMgr(), DAMAGE_CUT, time(NULL), GAP_SECONDS,
+                                     [&ctx, &knight]()
+        {
+            ctx.CastTriggeredFrom(knight, knight, FREE_RUNE_TAP);
+            knight.Casting().RemoveSpellCooldown(RUNE_TAP, true);
+            int32 const points[MAX_EFFECT_INDEX] = { ctx.aura.Amount(EFFECT_INDEX_0), 0, 0 };
+            ctx.CastTriggeredFrom(knight, knight, DAMAGE_CUT, points);
+        });
         return SpellHandlerOutcome<void>::Continue();
     }
 }

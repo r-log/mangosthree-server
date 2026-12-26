@@ -30,10 +30,13 @@
 #include "spells/classes/ClassScripts.h"
 
 #include <cstddef>
+#include <ctime>
+#include <functional>
 #include <initializer_list>
 #include <vector>
 
 struct SpellEntry;
+class SpellCooldownMgr;
 class Unit;
 
 /**
@@ -85,6 +88,12 @@ namespace DeathKnight
     /// Whether `gapMs` have passed since `word` was last set by this function (0: never). Then `word` takes `now`. A
     /// word lives as long as its holder, so a talent's gate is open again after a login or a respec.
     bool OpensGate(int32& word, uint32 now, uint32 gapMs);
+    /// A talent's or set bonus's "once every `seconds`", held in the cooldown store of `spell`, the spell it starts,
+    /// which is saved: unlike a script word it holds over a login, a respec and a change of armour. While `spell` is on
+    /// no cooldown in `store` at `now`, `start` runs and then the cooldown is written (a triggered cast is refused under
+    /// its own cooldown, so not before). Answers whether `start` ran.
+    bool StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, time_t now, uint32 seconds,
+                         std::function<void()> const& start);
 }
 
 #endif
