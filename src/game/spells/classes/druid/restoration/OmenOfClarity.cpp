@@ -26,6 +26,7 @@
 
 #include "spells/classes/druid/restoration/OmenOfClarity.h"
 #include "spells/classes/shared/FreeCast.h"
+#include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
@@ -35,6 +36,7 @@ namespace
     uint32 const OMEN_OF_CLARITY = 16864;
     uint32 const CLEARCASTING = 16870;
     uint32 const MANGLE_CAT = 33876;                ///< what a Feral druid knows
+    uint32 const RAVAGE_STAMPEDE = 81170;           ///< Ravage!, never spends Clearcasting (hotfix of November 2010)
 
     /// A melee event is an auto-attack. Any other goes on to the engine's own tests.
     SpellHandlerOutcome<bool> OmenFromSwings(CheckProcContext& ctx)
@@ -49,7 +51,7 @@ namespace
     /// A refused event spends nothing; the engine's class mask test follows for every other.
     SpellHandlerOutcome<bool> KeepClearcasting(CheckProcContext& ctx)
     {
-        if (!Shared::FreeCastSpendsOn(ctx.procSpell))
+        if (!Shared::FreeCastSpendsOn(ctx.procSpell) || (ctx.procSpell && ctx.procSpell->ID == RAVAGE_STAMPEDE))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }

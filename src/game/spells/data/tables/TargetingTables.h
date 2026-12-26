@@ -95,6 +95,10 @@ namespace Spells
     /// The yards a jump of the chain spell `spellId` reaches from the unit before it: 12.5 for Chain Heal (1064),
     /// CHAIN_SPELL_JUMP_RADIUS (10) for every other spell.
     float ChainJumpRadius(uint32 spellId);
+
+    /// Whether a spell holds the client's "from behind" attributes and may strike from any side all the same: Mutilate
+    /// (1329), Throw (2764), Pounce (9005) and Ravage! (81170).
+    bool StrikesFromAnySide(uint32 spellId);
 }
 
 #endif

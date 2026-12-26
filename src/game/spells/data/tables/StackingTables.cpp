@@ -1130,6 +1130,12 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to one of them, nor take one
         // off by getting it
         76691,
+        // Stampede's two haste and two Ravage buffs share their icon (3930) with the old relics' agility (67355,
+        // 71175)
+        81016,
+        81017,
+        81021,
+        81022,
         // Solar Beam's silence: a creature's Shockwave (75343) and Sonar Bomb share its icon (3769)
         81261,
         // Fungal Growth's two ranks share their icon (2681): an enemy in the growths of two druids holds both, and the

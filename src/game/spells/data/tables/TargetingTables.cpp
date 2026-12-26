@@ -379,6 +379,14 @@ float Spells::ChainJumpRadius(uint32 spellId)
     return spellId == 1064 ? 12.5f : float(CHAIN_SPELL_JUMP_RADIUS);
 }
 
+bool Spells::StrikesFromAnySide(uint32 spellId)
+{
+    // Of the client's ten rogue and druid spells with the "from behind" attributes, these four are not held to them:
+    // the limit left Pounce and Mutilate in patches 2.0.1 and 3.0.3, the client's facing attribute is not followed
+    // for Throw, and Ravage! asks for no position (its Stampede buff's text).
+    return spellId == 1329 || spellId == 2764 || spellId == 9005 || spellId == 81170;
+}
+
 uint32 GetSpellRequiredAreaId(uint32 spellId)
 {
     return AnswerOf(REQUIRED_AREA, spellId);

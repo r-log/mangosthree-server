@@ -33,7 +33,7 @@
  * @brief Omen of Clarity (16864) and Clearcasting (16870): what OmenOfClarity.cpp registers.
  *
  * Auto-attacks start Clearcasting for a Feral druid only (one who knows Mangle). Clearcasting's charge is kept by a
- * spell that could not have been made free: a racial, an item's spell, a spell with no cost.
+ * spell that could not have been made free (a racial, an item's spell, a spell with no cost) and by Ravage! (81170).
  */
 
 namespace Druid
