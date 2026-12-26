@@ -33,7 +33,8 @@
 
 /**
  * @file DruidSavageDefenseTest.cpp
- * @brief Savage Defense (spells/classes/druid/feral/SavageDefense.cpp): its rows and when a shield replaces another.
+ * @brief Savage Defense (spells/classes/druid/feral/SavageDefense.cpp): its rows, its amount and
+ * chance, and when a shield replaces another.
  */
 
 TEST(DruidSavageDefense_OneRowOfThePassive)
@@ -50,4 +51,19 @@ TEST(DruidSavageDefense_AShieldReplacesARestNoLargerThanItself)
     CHECK(Druid::ReplacesShield(3500, 3500));
     CHECK(Druid::ReplacesShield(3500, 1750));
     CHECK(!Druid::ReplacesShield(1750, 3500));
+}
+
+TEST(DruidSavageDefense_TheShieldIsAShareOfAttackPowerRaisedByTheMastery)
+{
+    CHECK_EQ(Druid::SavageDefenseAbsorb(10000.0f, 35, 32.0f), int32(4620));
+    CHECK_EQ(Druid::SavageDefenseAbsorb(10000.0f, 35, 0.0f), int32(3500));
+    CHECK_EQ(Druid::SavageDefenseAbsorb(-100.0f, 35, 32.0f), int32(0));
+}
+
+TEST(DruidSavageDefense_TheSetsChanceIsForAMangleWhilePulverizeIsUp)
+{
+    CHECK_EQ(Druid::SavageDefenseChance(50, true, true, 100), int32(100));
+    CHECK_EQ(Druid::SavageDefenseChance(50, false, true, 100), int32(50));
+    CHECK_EQ(Druid::SavageDefenseChance(50, true, false, 100), int32(50));
+    CHECK_EQ(Druid::SavageDefenseChance(50, true, true, 0), int32(50));
 }

@@ -49,8 +49,9 @@ namespace Harness
          * shield of one forced proc; `smaller`: the shield left after a forced proc at attack power 5000.
          *
          * OK at `rate=half,cat=none,absorb=3500,smaller=3500`: half of the critical strikes, Bear Form only, 35% of
-         * attack power, and a smaller shield never replaces a larger rest. The rate comes from the world database's row
-         * and `cat` from the client data, on every tree; BUG on the old one by `smaller=1750`.
+         * attack power, and a smaller shield never replaces a larger rest. The script rolls the client's chance (an
+         * older tree takes it from the world database's row) and `cat` comes from the client data; BUG on the old one
+         * by `smaller=1750`.
          */
         class DruidSavageDefense : public DruidProofScenario
         {

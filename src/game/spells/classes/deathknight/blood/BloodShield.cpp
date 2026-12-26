@@ -24,11 +24,9 @@
  */
 
 #include "spells/classes/deathknight/blood/BloodShield.h"
-#include "combat/SpellBonus.h"
-#include "data/dbc/DBCStores.h"
+#include "spells/classes/shared/Mastery.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
-#include "spells/data/SpellMgr.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
 
@@ -40,19 +38,6 @@ namespace
     uint32 const BLOOD_PRESENCE = 48263;
     uint32 const MASTERY_BLOOD_SHIELD = 77513;
     uint32 const BLOOD_SHIELD = 77535;
-
-    /// The mastery's percent for `knight`, a player: the coefficient of the mastery's first effect times his mastery
-    /// points, exact.
-    float MasteryPercent(Unit const& knight)
-    {
-        SpellEntry const* mastery = sSpellStore.LookupEntry(MASTERY_BLOOD_SHIELD);
-        if (!mastery)
-        {
-            return 0.0f;
-        }
-        float const coefficient = MasteryCoefficient(mastery, mastery->GetSpellEffect(EFFECT_INDEX_0));
-        return Combat::MasteryAmount(coefficient, knight.GetFloatValue(PLAYER_MASTERY));
-    }
 }
 
 int32 DeathKnight::BloodShieldPoints(float percent, double heal)
@@ -75,7 +60,7 @@ void DeathKnight::PutBloodShield(AfterCastContext& ctx, double heal)
         return;
     }
 
-    int32 const added = BloodShieldPoints(MasteryPercent(knight), heal);
+    int32 const added = BloodShieldPoints(Shared::MasteryPercent(knight, MASTERY_BLOOD_SHIELD, EFFECT_INDEX_0), heal);
     // a base point of 0 would keep the spell's own value
     if (added <= 0)
     {
