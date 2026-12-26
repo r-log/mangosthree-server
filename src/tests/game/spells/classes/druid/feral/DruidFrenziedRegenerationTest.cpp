@@ -38,15 +38,17 @@
  * @brief Frenzied Regeneration (spells/classes/druid/feral/FrenziedRegeneration.cpp): its rows and its two numbers.
  */
 
-TEST(DruidFrenziedRegeneration_ThreeRowsOfOneSpell)
+TEST(DruidFrenziedRegeneration_FiveRowsOfItAndTheRaidsShare)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterFrenziedRegeneration(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Druid::RegisterFrenziedRegeneration(registry), uint32(5));
+    CHECK_EQ(registry.Count(), std::size_t(5));
     for (uint32 hook : { uint32(AuraAmountHook::Key), uint32(AuraApplyHook::Key), uint32(PeriodicTickHook::Key) })
     {
         CHECK(SpellHandlerGolden::Holds(std::make_pair(hook, uint32(22842))));
     }
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraAmountHook::Key), uint32(105737))));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(105737))));
 }
 
 TEST(DruidFrenziedRegeneration_APercentOfHealthHeHoldsDoesNotRaiseTheShareAgain)

@@ -31,7 +31,8 @@
 /**
  * @file FrenziedRegeneration.h
  * @brief Frenzied Regeneration (22842): more maximum health, health lifted to it, and rage turned into health once a
- * second unless Glyph of Frenzied Regeneration (54810) is held.
+ * second unless Glyph of Frenzied Regeneration (54810) is held. Mass Regeneration (105737), the raid's share of the
+ * tier 13 set, adds and lifts health by the same rows.
  */
 
 namespace Druid

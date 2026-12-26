@@ -1162,6 +1162,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Vampiric Brood: a raid member's own Health Funnel (755) and the other auras of its icon (153) must not take
         // it off, nor it them
         105588,
+        // Mass Regeneration shares its icon (50) with every War Stomp, Challenging Shout and another druid's Frenzied
+        // Regeneration
+        105737,
     };
     static_assert(SortedBySpellId(SPELLS), "icon-mate spell ids are sorted, each once");
     return Holds(SPELLS, spellId);

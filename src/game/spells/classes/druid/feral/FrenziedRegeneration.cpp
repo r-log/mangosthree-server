@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/druid/feral/FrenziedRegeneration.h"
+#include "spells/classes/druid/feral/MassRegeneration.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/unit/Unit.h"
@@ -41,6 +42,9 @@ namespace
     constexpr uint32 FRENZIED_REGENERATION = 22842;
     constexpr uint32 FRENZIED_REGENERATION_HEAL = 22845;
     constexpr uint32 GLYPH_OF_FRENZIED_REGENERATION = 54810;
+    /// Mass Regeneration: the raid's share of the tier 13 set, and its heal.
+    constexpr uint32 MASS_REGENERATION = 105737;
+    constexpr uint32 MASS_REGENERATION_HEAL = 105739;
     /// 10 rage, in tenths: the most one tick takes.
     constexpr uint32 RAGE_A_TICK = 100;
 
@@ -71,6 +75,21 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// Frenzied Regeneration as it goes on the druid: his health lifted, then the raid's share when he has it.
+    SpellHandlerOutcome<void> LiftAndShare(AuraApplyContext& ctx)
+    {
+        LiftHealth(ctx);
+        if (ctx.real)
+        {
+            Druid::StampAuraStart(ctx.aura);
+            if (!ctx.target.IsLoading() && Druid::SharesRegeneration(ctx.target))
+            {
+                ctx.CastTriggered(ctx.target, MASS_REGENERATION);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// Each second: up to 10 rage becomes health. With the glyph the rage stays and nothing heals.
     SpellHandlerOutcome<void> RageToHealth(PeriodicTickContext& ctx)
     {
@@ -87,6 +106,12 @@ namespace
             int32 const basePoints[MAX_EFFECT_INDEX] = { heal, 0, 0 };
             ctx.CastTriggeredByAura(druid, FRENZIED_REGENERATION_HEAL, basePoints);
             druid.ModifyPower(POWER_RAGE, -int32(rage));
+            if (Druid::SharesRegeneration(druid))
+            {
+                // the raid's heal reckons each member's amount from the rage taken
+                int32 const ragePoints[MAX_EFFECT_INDEX] = { int32(rage), 0, 0 };
+                ctx.CastTriggeredByAura(druid, MASS_REGENERATION_HEAL, ragePoints);
+            }
         }
         return SpellHandlerOutcome<void>::Return();
     }
@@ -95,8 +120,12 @@ namespace
 uint32 Druid::RegisterFrenziedRegeneration(SpellHandlerRegistry& registry)
 {
     uint32 const ids[] = { FRENZIED_REGENERATION };
-    return RegisterRanks<AuraAmountHook>(registry, ids, &MaximumHealthAmount) +
-           RegisterRanks<AuraApplyHook>(registry, ids, &LiftHealth) +
+    // the raid's share adds maximum health and lifts health as the druid's own does, each for its own target
+    uint32 const healthIds[] = { FRENZIED_REGENERATION, MASS_REGENERATION };
+    uint32 const shareIds[] = { MASS_REGENERATION };
+    return RegisterRanks<AuraAmountHook>(registry, healthIds, &MaximumHealthAmount) +
+           RegisterRanks<AuraApplyHook>(registry, ids, &LiftAndShare) +
+           RegisterRanks<AuraApplyHook>(registry, shareIds, &LiftHealth) +
            RegisterRanks<PeriodicTickHook>(registry, ids, &RageToHealth);
 }
 
