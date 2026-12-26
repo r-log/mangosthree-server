@@ -265,17 +265,16 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
         }
         else
         {
-            // players are a bit different since the dbc has seldomly an horde modelid
+            // the form's Horde model, where the client data names one
             if (TeamForRace(target->getRace()) == HORDE)
             {
-                if (ssEntry->CreatureDisplayID_1)
-                {
-                    modelid = ssEntry->CreatureDisplayID_1;           // 3.2.3 only the moonkin form has this information
-                }
-                else                                        // get model for race
-                {
-                    modelid = sObjectMgr.GetModelForRace(ssEntry->CreatureDisplayID_0, target->getRaceMask());
-                }
+                modelid = ssEntry->CreatureDisplayID_1;
+            }
+
+            // else the model of his race (`creature_model_race`): races of both factions have their own
+            if (!modelid)
+            {
+                modelid = sObjectMgr.GetModelForRace(ssEntry->CreatureDisplayID_0, target->getRaceMask());
             }
 
             // nothing found in above, so use default

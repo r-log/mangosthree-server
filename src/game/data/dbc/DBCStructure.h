@@ -2142,7 +2142,7 @@ struct SpellShapeshiftFormEntry
     //uint32 unk3;                                          // 9 unused always 0
     //uint32 unk4;                                          // 10 unused always 0
     uint32 PresetSpellID[8];                                      // 11-18    m_presetSpellID[8]
-    //uint32 unk5;                                          // 19 unused, !=0 for flight forms
+    uint32 MountTypeID;                                     // 19       m_mountTypeID, 0 unless the form flies
     //uint32 unk6;                                          // 20
 };
 

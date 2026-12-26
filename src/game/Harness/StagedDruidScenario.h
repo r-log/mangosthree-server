@@ -439,6 +439,18 @@ namespace Harness
             }
         }
 
+        /// FriendCaster of another race: the friend is built as a night elf and his race byte set to `race` before
+        /// anything is cast, so that what reads his race reads it; his stats and body stay the night elf's.
+        Player* FriendCaster(uint8 classId, uint32 level, uint8 race)
+        {
+            Player* mate = FriendCaster(classId, level);
+            if (mate)
+            {
+                mate->SetByteValue(UNIT_FIELD_BYTES_0, 0, race);
+            }
+            return mate;
+        }
+
     private:
         std::unique_ptr<Group> m_party;                 ///< the group he and his friends are linked to; never stored
         std::vector<ObjectGuid> m_friends;              ///< the friends FriendCaster spawned, by guid

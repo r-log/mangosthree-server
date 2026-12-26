@@ -38,6 +38,7 @@
 #include "combat/MagicResistance.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "maps/GridMap.h"
 #include "Utilities/ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
@@ -1803,6 +1804,21 @@ int32 UnitCombat::CalculateSpellDamage(Unit const* target, SpellEntry const* spe
                 return int32(mountCapability->ID);
             }
             break;
+        case SPELL_AURA_MOD_SHAPESHIFT:
+        {
+            // a form that flies names a mount type: its aura holds the capability, as a mount's does
+            SpellShapeshiftFormEntry const* form =
+                sSpellShapeshiftFormStore.LookupEntry(uint32(spellEffect->EffectMiscValue_0));
+            if (form && form->MountTypeID)
+            {
+                if (MountCapabilityEntry const* capability = m_owner.GetMountCapability(form->MountTypeID))
+                {
+                    exact = float(capability->ID);
+                    return int32(capability->ID);
+                }
+            }
+            break;
+        }
         default:
             break;
     }
