@@ -186,7 +186,7 @@ namespace Harness
 
         /**
          * S2451 `druid-treants-serve`: Force of Nature at a spot behind him, away from both Camels; he attacks the
-         * first; it dies and he attacks the second; then the second Camel kills him.
+         * first; it dies, a second later he attacks the second; then the second Camel kills him.
          *
          * `idle=<n>,assist=<n>,next=<n>,death=<n>`: the treants with a victim before he attacks, those on the first
          * Camel 2 s after he does, those on the second 2 s after the change, and those living 1 s after his death.
@@ -236,8 +236,6 @@ namespace Harness
                     }
                     else if (k == 2)
                     {
-                        camel->SetHealth(0);
-                        camel->SetDeathState(JUST_DIED);
                         p->Combat().Attack(second, true);
                     }
                     else
@@ -260,6 +258,11 @@ namespace Harness
                 {
                     m_fighting[k] = fighting;
                     m_summoned = m_summoned || !treants.empty();
+                    if (k == 1)
+                    {
+                        camel->SetHealth(0);
+                        camel->SetDeathState(JUST_DIED);
+                    }
                 }
                 else
                 {

@@ -110,6 +110,10 @@ namespace Harness
                         uint32 const spell = k == 3 ? kStarfire : kWrath;
                         ReadyAgain(*p, spell);
                         p->CastSpell(camel, spell, false);
+                        for (Pet* treant : Treants(*p))
+                        {
+                            ForceSeeds(*treant);
+                        }
                     }
                     return;
                 }
@@ -130,11 +134,7 @@ namespace Harness
                     ++called;
                     if (k == 0)
                     {
-                        for (uint32 n = 0; n < 10; ++n)
-                        {
-                            Force(*treant, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
-                            Force(*treant, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
-                        }
+                        ForceSeeds(*treant);
                     }
                 }
                 m_called[k == 3 ? 2 : k] = called;
@@ -156,6 +156,16 @@ namespace Harness
             }
 
         private:
+            /// Its next ten Fireseeds hit and are no critical strikes.
+            static void ForceSeeds(Pet const& treant)
+            {
+                for (uint32 n = 0; n < 10; ++n)
+                {
+                    Force(treant, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                    Force(treant, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                }
+            }
+
             static std::vector<Pet*> Treants(Player& p)
             {
                 std::vector<Pet*> found;
