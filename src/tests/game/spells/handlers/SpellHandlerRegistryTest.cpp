@@ -895,11 +895,11 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     // (RegisterClassScripts); goldens/spell_handler_keys.txt lists each of its keys and
     // SpellHandlerRegistry_TheGameTableMatchesItsGolden counts them. Its defaults are the transform site's, the
     // transmitted-object site's, the periodic auras' four, the energize site's, the resurrect site's, the targeting
-    // sites' two, the cast-check site's, the target-check site's, the four trigger-spell aura sites' three, the
-    // damage-tick site's, the four periodic dummy tick sites' four, the two boost sites' two and the script-effect
-    // family site's one: 23.
+    // sites' two, the cast-check site's, the target-check site's, two trigger-spell aura sites' two (generic and
+    // hunter), the damage-tick site's, three periodic dummy tick sites' three (generic, rogue and hunter), the two boost
+    // sites' two and the script-effect family site's one: 21.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(game.CountDefaults(), std::size_t(23));
+    CHECK_EQ(game.CountDefaults(), std::size_t(21));
     CHECK_EQ(game.CountAt(AuraDummyRemoveSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, AuraDummyRemoveSite::Key));
 }
