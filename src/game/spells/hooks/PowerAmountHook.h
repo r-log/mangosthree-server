@@ -43,16 +43,20 @@ class Unit;
 /// PowerAmount's context: a change of a power of a unit that holds an aura 328 naming that power. Value: void.
 struct PowerAmountContext
 {
-    PowerAmountContext(Unit& holderUnit, Powers changed, int32 was, int32 is)
-        : unit(holderUnit), power(changed), before(was), now(is)
+    PowerAmountContext(Unit& holderUnit, Powers changed, int32 was, int32 is, int32 named, bool wasEmptied)
+        : unit(holderUnit), power(changed), before(was), now(is), amount(named), emptied(wasEmptied)
     {
         AssertSpellSeamOwner(unit);
     }
+
+    void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
 
     Unit& unit;                                     ///< the unit whose power changed, which holds the aura
     Powers power;                                   ///< the power
     int32 before;                                   ///< its signed value before the change
     int32 now;                                      ///< its signed value now
+    int32 amount;
+    bool emptied;
 };
 
 /// `PowerAmountReached`, once for each aura 328 naming the power, before its trigger spell. Return() skips that cast.

@@ -1107,6 +1107,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 {
     static constexpr uint32 SPELLS[] =
     {
+        // Eclipse (Solar) shares its icon (3449) with its own visual (93430), which it casts, and stands beside it
+        48517,
         // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
         // beside them
         49016,
@@ -1116,6 +1118,10 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         55277,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
         61882,
+        // Eclipse's direction markers share their icon (114) with the marker of every speed buff (96223), and stand
+        // beside it; the bar's own end takes the other marker off
+        67483,
+        67484,
         // Healing Rain: Darkglow (75173) lands beside it
         73920,
         // Vengeance shares its icon (71) with 144 other client spells (the fears of Bellowing Roar, Fixated,

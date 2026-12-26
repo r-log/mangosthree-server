@@ -2346,7 +2346,14 @@ void UnitCombat::SendEnergizeSpellLog(Unit* pVictim, uint32 SpellID, uint32 Dama
  */
 void UnitCombat::EnergizeBySpell(Unit* pVictim, uint32 SpellID, int32 Damage, Powers powertype)
 {
-    // the packet carries the same 32 bits, so an amount below 0 (Eclipse, lunar) reaches the client signed
+    // the retail 4.3.4 order for the Eclipse bar: it moves first, so that what it starts is sent before the energy line
+    if (powertype == POWER_ECLIPSE)
+    {
+        pVictim->ModifyPower(powertype, Damage);
+        SendEnergizeSpellLog(pVictim, SpellID, uint32(Damage), powertype);
+        return;
+    }
+    // the packet carries the same 32 bits, so an amount below 0 reaches the client signed
     SendEnergizeSpellLog(pVictim, SpellID, uint32(Damage), powertype);
     // needs to be called after sending spell log
     pVictim->ModifyPower(powertype, Damage);

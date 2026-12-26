@@ -35,6 +35,7 @@
  *
  * The client's text of Eclipse (Solar) 48517 and Eclipse (Lunar) 48518: "Cancelled when Balance Energy reaches 0."
  * The Eclipse mastery driver 79577 starts them (aura 328, at 100 and at -100).
+ * Its row also keeps the direction markers, pays Euphoria and forgets them on an emptied bar.
  */
 
 namespace Druid

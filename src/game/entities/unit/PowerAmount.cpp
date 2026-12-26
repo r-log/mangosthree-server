@@ -52,10 +52,6 @@ bool ReachesPowerAmount(int32 before, int32 now, int32 amount)
 
 void EmptyPower(Unit& unit, Powers power)
 {
-    int32 const before = SignedPower(unit, power);
     unit.SetPower(power, 0);
-    if (!before)
-    {
-        PowerAmountReached(unit, power, 0, 0);
-    }
+    PowerAmountReached(unit, power, 0, 0, true);
 }

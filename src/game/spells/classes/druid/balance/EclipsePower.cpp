@@ -25,12 +25,16 @@
 
 /**
  * @file EclipsePower.cpp
- * @brief An Eclipse ends when the bar is back at 0.
+ * @brief The Eclipse mastery driver's row: an Eclipse ends when the bar is back at 0, an end of the bar puts its marker
+ * on and pays Euphoria's mana, and an emptied bar forgets both.
  */
 
 #include "spells/classes/druid/balance/EclipsePower.h"
+#include "spells/classes/druid/balance/Eclipse.h"
+#include "entities/unit/PowerAmount.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/PowerAmountHook.h"
 #include "spells/hooks/Register.h"
 
@@ -38,20 +42,44 @@ namespace
 {
     typedef SpellHandlerOutcome<void> Outcome;
 
-    uint32 const ECLIPSE_MASTERY_DRIVER = 79577;
-    uint32 const ECLIPSE_SOLAR = 48517;
-    uint32 const ECLIPSE_LUNAR = 48518;
+    uint32 const EUPHORIA_MANA = 81070;
 
-    /// Eclipse Mastery Driver: the Eclipse the bar has left ends. The driver's trigger is the engine's.
-    Outcome EclipseEnds(PowerAmountContext& ctx)
+    /// Eclipse Mastery Driver, asked once for each of its two ends. The Eclipse of an end reached is the engine's
+    /// cast after this row, so the marker and the mana come first (the retail 4.3.4 order).
+    Outcome EclipseBarMoved(PowerAmountContext& ctx)
     {
+        Unit& druid = ctx.unit;
         if (Druid::EndsSolarEclipse(ctx.now))
         {
-            ctx.unit.Auras().RemoveAurasDueToSpell(ECLIPSE_SOLAR);
+            druid.Auras().RemoveAurasDueToSpell(Druid::ECLIPSE_SOLAR);
         }
         if (Druid::EndsLunarEclipse(ctx.now))
         {
-            ctx.unit.Auras().RemoveAurasDueToSpell(ECLIPSE_LUNAR);
+            druid.Auras().RemoveAurasDueToSpell(Druid::ECLIPSE_LUNAR);
+        }
+        if (ctx.emptied)
+        {
+            druid.Auras().RemoveAurasDueToSpell(Druid::LUNAR_REACHED);
+            druid.Auras().RemoveAurasDueToSpell(Druid::SOLAR_REACHED);
+            if (int32* counter = Druid::WrathCounter(druid))
+            {
+                *counter = 0;
+            }
+            return Outcome::Continue();
+        }
+        if (!ReachesPowerAmount(ctx.before, ctx.now, ctx.amount))
+        {
+            return Outcome::Continue();
+        }
+
+        bool const solar = ctx.amount > 0;
+        ctx.CastTriggered(druid, solar ? Druid::SOLAR_REACHED : Druid::LUNAR_REACHED);
+        druid.Auras().RemoveAurasDueToSpell(solar ? Druid::LUNAR_REACHED : Druid::SOLAR_REACHED);
+        if (uint32 const euphoria = Druid::EuphoriaOf(druid))
+        {
+            SpellAuraHolder* talent = druid.Auras().GetSpellAuraHolder(euphoria);
+            int32 basePoints[MAX_EFFECT_INDEX] = { AuraHandle(*talent).Amount(EFFECT_INDEX_2), 0, 0 };
+            ctx.CastTriggered(druid, EUPHORIA_MANA, basePoints);
         }
         return Outcome::Continue();
     }
@@ -59,6 +87,6 @@ namespace
 
 uint32 Druid::RegisterEclipsePower(SpellHandlerRegistry& registry)
 {
-    RegisterScript<PowerAmountHook>(registry, ECLIPSE_MASTERY_DRIVER, &EclipseEnds);
+    RegisterScript<PowerAmountHook>(registry, ECLIPSE_MASTERY_DRIVER, &EclipseBarMoved);
     return 1;
 }

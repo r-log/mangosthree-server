@@ -145,7 +145,7 @@ Header: `spells/hooks/AttackPowerHook.h`.
 
 Header: `spells/hooks/PowerAmountHook.h`.
 
-`PowerAmountReached` (`spells/auras/PowerAmountReached.cpp`), for each aura 328 (SPELL_AURA_PROC_ON_POWER_AMOUNT) of a unit that names the power in its misc value, keyed by the aura's spell, after `Unit::SetPowerByIndex` wrote a new value and sent its packet, for a unit in the world. `EmptyPower` asks it too for a bar that stood at 0 already (a login restores the saved auras over an empty bar), with `before` and `now` both 0. After the row the engine casts the aura's trigger spell at the unit when the power has reached the aura's amount: from below for an amount above 0, from above for one below 0. Return() skips that cast. The auras are listed before the first row and cast, so a body may change the unit's auras.
+`PowerAmountReached` (`spells/auras/PowerAmountReached.cpp`), for each aura 328 (SPELL_AURA_PROC_ON_POWER_AMOUNT) of a unit that names the power in its misc value, keyed by the aura's spell, after `Unit::SetPowerByIndex` wrote a new value and sent its packet, for a unit in the world. `EmptyPower` (death, a change of map or specialization, a login) asks it after it has set the bar to 0, with `emptied` true and `before` and `now` both 0, also for a bar that stood at 0 already (a login restores the saved auras over an empty bar). After the row the engine casts the aura's trigger spell at the unit when the power has reached the aura's amount: from below for an amount above 0, from above for one below 0. Return() skips that cast. The auras are listed before the first row and cast, so a body may change the unit's auras.
 
 ## What the hooks share
 
@@ -610,6 +610,9 @@ PowerAmount's context: a change of a power of a unit that holds an aura 328 nami
 - `Powers power;`: the power
 - `int32 before;`: its signed value before the change
 - `int32 now;`: its signed value now
+- `int32 amount;`: the amount of the aura 328 the row is asked for (it is asked once for each such aura)
+- `bool emptied;`: the bar was emptied, not moved
+- `void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The unit casts `spellId` at `to`, triggered, as its own cast.
 
 `PowerAmountHook`: `PowerAmountReached`, once for each aura 328 naming the power, before the aura's trigger spell. Return() skips that cast.
 

@@ -456,6 +456,11 @@ void AfterHitContext::RemoveAura(Unit& from, uint32 spellId)
     from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
+void PowerAmountContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
+{
+    CastTriggeredSpell(unit, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
+}
+
 void AuraApplyContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(target, to, spellId, basePoints, NULL, NULL, aura.CasterGuid(), NULL);

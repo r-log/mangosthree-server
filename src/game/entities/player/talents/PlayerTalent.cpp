@@ -25,6 +25,7 @@
 
 #include <vector>
 #include "entities/player/Player.h"
+#include "entities/unit/PowerAmount.h"
 #include "entities/player/talents/PrimaryTalentTree.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
@@ -571,7 +572,7 @@ void Player::ActivateSpec(uint8 specNum)
     }
 
     SetPower(powerType, 0);
-    SetPower(POWER_ECLIPSE, 0);                             // a change of specialization empties the bar (4.3.0)
+    EmptyPower(*this, POWER_ECLIPSE);                       // a change of specialization empties the bar (4.3.0)
 
     if (m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec()) && !sTalentTabStore.LookupEntry(m_talentMgr->PrimaryTree(m_talentMgr->ActiveSpec())))
     {

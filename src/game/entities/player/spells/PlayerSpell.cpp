@@ -25,6 +25,7 @@
 
 #include <vector>
 #include "entities/player/Player.h"
+#include "entities/unit/PowerAmount.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -891,7 +892,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
         iter = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).begin();
     }
 
-    SetPower(POWER_ECLIPSE, 0);                             // as ActivateSpec: a new specialization starts at 0
+    EmptyPower(*this, POWER_ECLIPSE);                       // as ActivateSpec: a new specialization starts at 0
 
     // Remove spec specific spells
     for (uint32 i = 0; i < MAX_TALENT_TABS; ++i)

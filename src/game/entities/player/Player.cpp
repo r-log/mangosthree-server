@@ -1225,7 +1225,7 @@ void Player::SetDeathState(DeathState s)
         // Holy Power empties at death (the retail 4.3.4 sniff, build 15595: the bar drops to 0 in the update that ends
         // the paladin's combat); a unit without the power is left alone by SetPower
         SetPower(POWER_HOLY_POWER, 0);
-        SetPower(POWER_ECLIPSE, 0);                         // the Eclipse bar empties too (4.1.0)
+        EmptyPower(*this, POWER_ECLIPSE);                   // the Eclipse bar empties too (4.1.0)
 
         clearResurrectRequestData();
 

@@ -38,7 +38,7 @@
 
 #include <vector>
 
-void PowerAmountReached(Unit& unit, Powers power, int32 before, int32 now)
+void PowerAmountReached(Unit& unit, Powers power, int32 before, int32 now, bool emptied)
 {
     UnitAuras::AuraList const& auras = unit.Auras().GetAurasByType(SPELL_AURA_PROC_ON_POWER_AMOUNT);
     if (auras.empty())
@@ -66,7 +66,7 @@ void PowerAmountReached(Unit& unit, Powers power, int32 before, int32 now)
 
     for (Held const& aura : held)
     {
-        PowerAmountContext context(unit, power, before, now);
+        PowerAmountContext context(unit, power, before, now, aura.amount, emptied);
         if (SpellHandlerRegistry::Game().Dispatch<PowerAmountHook>(aura.spell, context).IsReturn())
         {
             continue;

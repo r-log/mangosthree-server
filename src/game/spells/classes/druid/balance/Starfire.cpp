@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/druid/balance/Starfire.h"
+#include "spells/classes/druid/balance/Eclipse.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
@@ -62,9 +63,10 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// Glyph of Starfire.
+    /// Starfire's energy toward solar, then Glyph of Starfire.
     SpellHandlerOutcome<void> StarfireHit(AfterHitContext& ctx)
     {
+        Druid::NukeEnergy(ctx, 1);
         SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_STARFIRE);
         SpellEntry const* glyphSpell = sSpellStore.LookupEntry(GLYPH_OF_STARFIRE);
         if (!glyph || !glyphSpell)

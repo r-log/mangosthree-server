@@ -50,11 +50,12 @@ bool ReachesPowerAmount(int32 before, int32 now, int32 amount);
 
 /// Every aura 328 of `unit` that names `power` (its misc value): the holder's script is asked (PowerAmountHook), then
 /// the aura's trigger spell is cast at the unit when the amount is reached. Called by Unit::SetPowerByIndex after the
-/// field and its packet, for a unit in the world.
-void PowerAmountReached(Unit& unit, Powers power, int32 before, int32 now);
+/// field and its packet, for a unit in the world. `emptied` says the bar was emptied (death, a change of map, of
+/// specialization, a login), not moved.
+void PowerAmountReached(Unit& unit, Powers power, int32 before, int32 now, bool emptied = false);
 
-/// Sets `power` to 0. When it stood at 0 already, the aura 328 holders are asked all the same: a login restores the
-/// saved auras over a bar that was not restored.
+/// Sets `power` to 0, then asks the aura 328 holders with `emptied` true, a bar that stood at 0 already too: a login
+/// restores the saved auras over a bar that was not restored.
 void EmptyPower(Unit& unit, Powers power);
 
 #endif
