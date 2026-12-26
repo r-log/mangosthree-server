@@ -52,11 +52,14 @@ namespace
         DeathKnight::SpendCinderglacierAfterCast(ctx);
         if (ctx.enemiesHit != 0)
         {
-            int32 const points = DeathKnight::HeldRankAmount(
-                ctx.caster, { CHILL_OF_THE_GRAVE_RANKS[0], CHILL_OF_THE_GRAVE_RANKS[1] }, EFFECT_INDEX_0);
-            if (points > 0)
+            int32 const points[MAX_EFFECT_INDEX] =
             {
-                ctx.CastTriggered(ctx.caster, CHILL_OF_THE_GRAVE_GAIN, &points);
+                DeathKnight::HeldRankAmount(ctx.caster, { CHILL_OF_THE_GRAVE_RANKS[0], CHILL_OF_THE_GRAVE_RANKS[1] },
+                                            EFFECT_INDEX_0), 0, 0
+            };
+            if (points[EFFECT_INDEX_0] > 0)
+            {
+                ctx.CastTriggered(ctx.caster, CHILL_OF_THE_GRAVE_GAIN, points);
             }
         }
         return SpellHandlerOutcome<void>::Continue();
