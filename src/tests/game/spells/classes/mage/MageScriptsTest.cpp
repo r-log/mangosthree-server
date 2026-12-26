@@ -492,7 +492,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // spell. The death knight's strikes that count his diseases and Death Strike's two (45902, 49020, 49998, 50463,
     // 55050, 61895, 66188, 66198 and 66215) apply no aura, and neither do Merciless Combat's Icy Touch, Howling
     // Blast and Frost Strike (45477, 49184, 49143 and 66196), and Rend and Tear's Shred and Maul (5221 and
-    // 6807). A new key fails here until its auras are listed.
+    // 6807). Nourish's heal row (50464) is a plain heal too. A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -515,7 +515,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 33371, { 4, 231 } },  { 34913, { 0, 0 } },    { 42208, { 0, 0 } },    { 44425, { 0, 0 } },
         { 44461, { 0, 0 } },    { 44614, { 33, 3 } },   { 47266, { 4, 107 } },  { 47267, { 4, 107 } },
         { 47268, { 4, 107 } },  { 47897, { 0, 0 } },    { 45902, { 0, 0 } },    { 49020, { 0, 0 } },
-        { 49998, { 0, 0 } },    { 50463, { 0, 0 } },    { 55050, { 0, 0 } },    { 61895, { 0, 0 } },
+        { 49998, { 0, 0 } },    { 50463, { 0, 0 } },    { 50464, { 0, 0 } },    { 55050, { 0, 0 } },
+        { 61895, { 0, 0 } },
         { 66188, { 0, 0 } },    { 66198, { 0, 0 } },    { 66215, { 0, 0 } },
         { 48181, { 4, 271 } },  { 53600, { 0, 0 } },
         { 54049, { 0, 0 } },    { 55339, { 4, 0 } },    { 55340, { 4, 0 } },    { 60103, { 0, 0 } },

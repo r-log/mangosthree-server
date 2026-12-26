@@ -844,43 +844,8 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
                     DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
                 break;
-            case 8477: // Nourish Heal Boost
-            {
-                int32 stepPercent = (*i)->GetModifier()->m_amount;
-
-                int ownHotCount = 0;                        // counted HoT types amount, not stacks
-
-                UnitAuras::AuraList const& RejorRegr = pVictim->Auras().GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
-                for (UnitAuras::AuraList::const_iterator itr = RejorRegr.begin(); itr != RejorRegr.end(); ++itr)
-                    if ((*itr)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DRUID &&
-                            (*itr)->GetCasterGuid() == m_owner.GetObjectGuid())
-                        ++ownHotCount;
-
-                if (ownHotCount)
-                {
-                    DoneTotalMod *= (stepPercent * ownHotCount + 100.0f) / 100.0f;
-                }
-                break;
-            }
             default:
                 break;
-        }
-    }
-
-    // Nourish 20% of heal increase if target is affected by Druids HOTs
-    SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
-    if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_DRUID && (classOptions->SpellClassMask & UI64LIT(0x0200000000000000)))
-    {
-        int ownHotCount = 0;                        // counted HoT types amount, not stacks
-        UnitAuras::AuraList const& RejorRegr = pVictim->Auras().GetAurasByType(SPELL_AURA_PERIODIC_HEAL);
-        for(UnitAuras::AuraList::const_iterator i = RejorRegr.begin(); i != RejorRegr.end(); ++i)
-            if ((*i)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_DRUID &&
-                (*i)->GetCasterGuid() == m_owner.GetObjectGuid())
-                ++ownHotCount;
-
-        if (ownHotCount)
-        {
-            DoneTotalMod *= 1.2f;                       // base bonus at HoTs
         }
     }
 
