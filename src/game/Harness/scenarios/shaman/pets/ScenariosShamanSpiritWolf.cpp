@@ -286,9 +286,10 @@ namespace Harness
          * S1635 `shaman-feral-spirit`: a level 85 dwarf shaman who has learnt Feral Spirit (51533) and a Camel 10 yards ahead of
          * him, which he attacks by call (UnitCombat::Attack: his victim; no swing). He casts Feral Spirit as the client's handler
          * does; the effect's summon properties (1161) are of the pets group, which Spell::EffectSummonType sends to
-         * DoSummonGuardian beside Force of Nature's (1562), so that its value of 2 gives two Spirit Wolves (creature 29264)
-         * that are guardians of his, made with no pet slot and no `character_pet` row. The wolves' AI (SpiritWolfAI, the
-         * AIName DB-SW1 gives 29264) takes the unit he fights at its first update. Steps, each a wait whose act is named:
+         * DoSummonGuardian beside Force of Nature's (3097), so that its value of 2 gives two Spirit Wolves (creature
+         * 29264) that are guardians of his, made with no pet slot and no `character_pet` row. The wolves' AI
+         * (SpiritWolfAI, the AIName DB-SW1 gives 29264) takes the unit he fights at its first update. Steps, each a
+         * wait whose act is named:
          *  1. at 0.3 s: the rows of the owner's pet cache read, the Camel made his victim, Feral Spirit cast; the step lasts
          *     3.0 s;
          *  2. at 3.3 s: the wolves read (how many, his, guardians, attacking the Camel, whether he has a pet, the rows the

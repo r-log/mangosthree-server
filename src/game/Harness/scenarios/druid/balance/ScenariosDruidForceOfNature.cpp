@@ -1,0 +1,306 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "Harness/scenarios/druid/DruidScenarioHelpers.h"
+#include "entities/creature/Pet.h"
+
+#include <string>
+#include <utility>
+#include <vector>
+
+/**
+ * @file ScenariosDruidForceOfNature.cpp
+ * @brief Force of Nature's treants: how many, their numbers and the spell power they follow (2450); whom they fight and
+ * when they go (2451).
+ */
+
+namespace Harness
+{
+    namespace
+    {
+        /// What the two scenarios share: the cast at a spot and the treants it made, guardians or a pet.
+        class DruidTreantScenario : public DruidProofScenario
+        {
+        public:
+            DruidTreantScenario(char const* name, int order, char const* ownCategory)
+                : DruidProofScenario(name, order, ownCategory) {}
+
+        protected:
+            static constexpr uint32 kForceOfNature = 33831;
+            static constexpr uint32 kTreant = 1964;
+            static constexpr uint32 kCamelHealth = 50000000;
+
+            bool TakesDamage() const override { return true; }      // he fights a creature
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return DruidPrints({
+// 33831: 49 fields, fnv 01451981
+{ 33831, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1964 }, { "eff0.EffectMiscValue_1", 3097 }, { "eff0.ImplicitTarget_0", 8 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 7 }, { "eff1.ImplicitTarget_0", 16 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void Summon(Player& p, float x, float y)
+            {
+                p.CastSpell(x, y, Ground(x, y, P0.z), kForceOfNature, true);
+            }
+
+            /// His living treants, whether guardians or the pet of his pet slot.
+            static std::vector<Pet*> Treants(Player& p)
+            {
+                std::vector<Pet*> found;
+                p.CallForAllControlledUnits([&found](Unit* unit)
+                {
+                    Pet* pet = unit->GetEntry() == kTreant && unit->IsAlive()
+                                   ? unit->GetMap()->GetPet(unit->GetObjectGuid()) : NULL;
+                    if (pet)
+                    {
+                        found.push_back(pet);
+                    }
+                }, CONTROLLED_PET | CONTROLLED_GUARDIANS);
+                return found;
+            }
+
+            static void Sturdy(Creature& camel)
+            {
+                camel.SetMaxHealth(kCamelHealth);
+                camel.SetHealth(kCamelHealth);
+            }
+        };
+
+        /**
+         * S2450 `druid-force-of-nature`: his nature spell power staged to 8000, Force of Nature (33831, triggered) at
+         * the Camel; then his spell power raised to 10000.
+         *
+         * `treants=<n>,slot=<yes|no>,numbers=<yes|no>,live=<yes|no>`: the treants 1.5 s after the cast, whether his pet
+         * slot is used, whether each is level 85 with 23416 health, a swing of 1724 ms and 5492 attack power (932 and
+         * 0.57 of 8000), and whether each then has 6632 (932 and 0.57 of 10000). OK at
+         * `treants=3,slot=no,numbers=yes,live=yes`. BUG where one treant is his pet: `treants=1,slot=yes,numbers=no,
+         * live=no`.
+         */
+        class DruidForceOfNature : public DruidTreantScenario
+        {
+        public:
+            DruidForceOfNature() : DruidTreantScenario("druid-force-of-nature", 2450, "druidForceOfNature") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { WaitRead(2500, 1500), WaitRead(2000, 1500) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    if (k == 0)
+                    {
+                        Sturdy(*camel);
+                        m_staged = StageSpellPower(*p, 8000);
+                        Summon(*p, camel->Where().X(), camel->Where().Y());
+                    }
+                    else
+                    {
+                        m_raised = StageSpellPower(*p, 10000);
+                    }
+                    return;
+                }
+                std::vector<Pet*> const treants = Treants(*p);
+                if (k == 0)
+                {
+                    m_count = treants.size();
+                    m_slot = p->GetPet() != NULL;
+                    m_numbers = !treants.empty();
+                    for (Pet* treant : treants)
+                    {
+                        uint32 const swing = uint32(treant->GetFloatValue(UNIT_FIELD_BASEATTACKTIME));
+                        int32 const power = treant->GetInt32Value(UNIT_FIELD_ATTACK_POWER);
+                        m_numbers = m_numbers && treant->getLevel() == 85 && treant->GetMaxHealth() == 23416 &&
+                                    swing == 1724 && power == 5492;
+                        m_rec.Note("treant: level " + std::to_string(treant->getLevel()) + ", health " +
+                                   std::to_string(treant->GetMaxHealth()) + ", swing " + std::to_string(swing) +
+                                   ", attack power " + std::to_string(power));
+                    }
+                }
+                else
+                {
+                    m_live = !treants.empty();
+                    for (Pet* treant : treants)
+                    {
+                        int32 const power = treant->GetInt32Value(UNIT_FIELD_ATTACK_POWER);
+                        m_live = m_live && power == 6632;
+                        m_rec.Note("treant: attack power " + std::to_string(power) + " at 10000 spell power");
+                    }
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 2))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (!m_staged || !m_raised)
+                {
+                    return "INVALID(his spell power could not be staged)";
+                }
+                std::string const value = "treants=" + std::to_string(m_count) + ",slot=" + Word(m_slot) +
+                                          ",numbers=" + Word(m_numbers) + ",live=" + Word(m_live);
+                bool const ok = value == "treants=3,slot=no,numbers=yes,live=yes";
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "three guardians with no pet slot, their attack power following his spell power)";
+            }
+
+        private:
+            bool m_staged = false;
+            bool m_raised = false;
+            bool m_slot = false;
+            bool m_numbers = false;
+            bool m_live = false;
+            size_t m_count = 0;
+        };
+
+        /**
+         * S2451 `druid-treants-serve`: Force of Nature at a spot behind him, away from both Camels; he attacks the
+         * first; it dies and he attacks the second; then the second Camel kills him.
+         *
+         * `idle=<n>,assist=<n>,next=<n>,death=<n>`: the treants with a victim before he attacks, those on the first
+         * Camel 2 s after he does, those on the second 2 s after the change, and those living 1 s after his death.
+         * OK at `idle=0,assist=3,next=3,death=0`. BUG where the one treant is a defensive pet, which takes only a unit
+         * that attacks him: `idle=0,assist=0,next=0,death=0`.
+         */
+        class DruidTreantsServe : public DruidTreantScenario
+        {
+        public:
+            DruidTreantsServe() : DruidTreantScenario("druid-treants-serve", 2451, "druidTreantsServe") {}
+
+        protected:
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                return { std::make_pair(0.0f, 2.0f) };
+            }
+
+            bool Dies() const override { return true; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { WaitRead(3000, 2000), WaitRead(3000, 2000), WaitRead(3000, 2000), WaitRead(2000, 1000) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || st.targets.size() < 2 || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                Creature* second = Get(st.targets[1]);
+                if (!second)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    if (k == 0)
+                    {
+                        Sturdy(*camel);
+                        Sturdy(*second);
+                        Summon(*p, P0.x - kBehindYards, P0.y);
+                    }
+                    else if (k == 1)
+                    {
+                        p->Combat().Attack(camel, true);
+                    }
+                    else if (k == 2)
+                    {
+                        camel->SetHealth(0);
+                        camel->SetDeathState(JUST_DIED);
+                        p->Combat().Attack(second, true);
+                    }
+                    else
+                    {
+                        second->Combat().DealDamage(p, p->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL,
+                                                    NULL, false);
+                        m_died = !p->IsAlive();
+                    }
+                    return;
+                }
+                std::vector<Pet*> const treants = Treants(*p);
+                uint32 fighting = 0;
+                for (Pet* treant : treants)
+                {
+                    Unit const* victim = treant->getVictim();
+                    Unit const* wanted = k == 0 ? victim : k == 1 ? camel : second;
+                    fighting += victim && victim == wanted ? 1u : 0u;
+                }
+                if (k < 3)
+                {
+                    m_fighting[k] = fighting;
+                    m_summoned = m_summoned || !treants.empty();
+                }
+                else
+                {
+                    m_living = treants.size();
+                    p->ResurrectPlayer(1.0f);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 4))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (!m_summoned || !m_died)
+                {
+                    return "INVALID(no treant, or he did not die)";
+                }
+                std::string const value = "idle=" + std::to_string(m_fighting[0]) +
+                                          ",assist=" + std::to_string(m_fighting[1]) +
+                                          ",next=" + std::to_string(m_fighting[2]) +
+                                          ",death=" + std::to_string(m_living);
+                bool const ok = value == "idle=0,assist=3,next=3,death=0";
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "they fight what he fights, nothing before that, and go when he dies)";
+            }
+
+        private:
+            static constexpr float kBehindYards = 8.0f;
+
+            bool m_summoned = false;
+            bool m_died = false;
+            uint32 m_fighting[3] = { 0, 0, 0 };
+            size_t m_living = 0;
+        };
+    }
+
+    void RegisterDruidForceOfNatureScenarios(Runner& r)
+    {
+        r.Register(new DruidForceOfNature());
+        r.Register(new DruidTreantsServe());
+    }
+}

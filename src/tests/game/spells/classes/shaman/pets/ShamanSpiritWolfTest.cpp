@@ -27,10 +27,10 @@
 /// Walk (58875) and the on-proc row of Spirit Hunt (58877), in the game's table and the golden too, and their bodies; the
 /// AI the file registers by name and the permit it answers the selector; the two wolves Feral Spirit's effect value lays
 /// out as positions (Spells::SummonPositionCount); the commanded guardian's properties (1161, never Force of Nature's
-/// 1562); and the leaves: the wolves' share of their master's attack power with and without the glyph, Spirit Hunt's heal
-/// and the leap's rule. The AI itself, the route of prop 1161 to DoSummonGuardian (a pair of guardians, no pet slot, no
-/// `character_pet` row) and the bar need a world: scenario 1635 records the summon, 1636 Spirit Walk's immunity at the
-/// wolf and its master, 1711 the bar and the commands, 1712 Spirit Hunt and the share.
+/// 3097); and the leaves: the wolves' share of their master's attack power with and without the glyph, Spirit Hunt's
+/// heal and the leap's rule. The AI itself, the route of prop 1161 to DoSummonGuardian (a pair of guardians, no pet
+/// slot, no `character_pet` row) and the bar need a world: scenario 1635 records the summon, 1636 Spirit Walk's
+/// immunity at the wolf and its master, 1711 the bar and the commands, 1712 Spirit Hunt and the share.
 
 #include "support/TestHarness.h"
 #include "ai/CreatureAI.h"
@@ -58,10 +58,10 @@ namespace
     uint32 const SPIRIT_WALK_IMMUNITY = 58876;
     uint32 const SPIRIT_WOLF = 29264;
 
-    /// The summon properties of Feral Spirit (1161) and of Force of Nature (1562): both are of the pets group and of the pet
-    /// title in the client's data.
+    /// The summon properties of Feral Spirit (1161) and of Force of Nature (3097): both are of the pets group and of
+    /// the pet title in the client's data.
     uint32 const FERAL_SPIRIT_PROPERTIES = 1161;
-    uint32 const FORCE_OF_NATURE_PROPERTIES = 1562;
+    uint32 const FORCE_OF_NATURE_PROPERTIES = 3097;
 
     uint32 const SPIRIT_HUNT = 58877;
     uint32 const SPIRIT_HUNT_HEAL = 58879;
@@ -188,11 +188,11 @@ TEST(ShamanSpiritWolf_AWolfLeapsOnlyWhenTheLeapIsReadyAndTheVictimIsBeyondReachA
 
 TEST(ShamanSpiritWolf_OnlyFeralSpiritsPropertiesMakeCommandedGuardians)
 {
-    // 51533's text puts the wolves "under the command of the Shaman"; Force of Nature's treants (1562) are sent "to
+    // 51533's text puts the wolves "under the command of the Shaman"; Force of Nature's treants (3097) are sent "to
     // attack enemy targets" and keep no bar (the user's ruling 4).
     CHECK(Spells::CommandedPetsGroup(FERAL_SPIRIT_PROPERTIES));
     CHECK(!Spells::CommandedPetsGroup(FORCE_OF_NATURE_PROPERTIES));
-    for (uint32 other : { 0u, 1u, 61u, 121u, 647u, 1021u, 1160u, 1162u })
+    for (uint32 other : { 0u, 1u, 61u, 121u, 647u, 1021u, 1160u, 1162u, 1562u })
     {
         CHECK(!Spells::CommandedPetsGroup(other));
     }

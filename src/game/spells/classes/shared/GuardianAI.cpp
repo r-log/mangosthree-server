@@ -64,6 +64,13 @@ void Shared::AssistGuardianAI::Apply(Pet& guardian, GuardianNumbers const& numbe
         guardian.SetPower(POWER_MANA, int32(numbers.mana));
     }
 
+    ApplySwing(guardian, numbers);
+
+    guardian.SetBonusDamage(numbers.bonusDamage);
+}
+
+void Shared::AssistGuardianAI::ApplySwing(Pet& guardian, GuardianNumbers const& numbers)
+{
     // the swing: the weapon, the attack power and the damage fields a creature's melee reads, as Pet::UpdateDamagePhysical
     // would write them for a Pet that modifies its stats
     guardian.SetAttackTime(BASE_ATTACK, numbers.swingMs);
@@ -76,8 +83,6 @@ void Shared::AssistGuardianAI::Apply(Pet& guardian, GuardianNumbers const& numbe
                                SwingDamage(numbers.weaponMin, numbers.attackPower, numbers.PowerSwingMs()));
     guardian.SetStatFloatValue(UNIT_FIELD_MAXDAMAGE,
                                SwingDamage(numbers.weaponMax, numbers.attackPower, numbers.PowerSwingMs()));
-
-    guardian.SetBonusDamage(numbers.bonusDamage);
 }
 
 Pet* Shared::AssistGuardianAI::Guardian() const

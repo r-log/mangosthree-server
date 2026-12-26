@@ -61,17 +61,24 @@ namespace
     /// data gives them to four other copies too (Hallucination, Voodoo Illusion and two Doppelgangers).
     uint32 const MIRROR_IMAGE_SUMMON_PROPERTIES = 1021;
 
-    /// The summon properties of the two spells of the pets group that make guardians of the caster, not the pet he saves:
-    /// Force of Nature's three treants (1562) and Feral Spirit's two Spirit Wolves (1161).
-    uint32 const FORCE_OF_NATURE_SUMMON_PROPERTIES = 1562;
+    /// The summon properties of the spells of the pets group that make guardians of the caster, not the pet he saves:
+    /// Force of Nature's three treants (3097), the three of the other Force of Nature, 65861
+    /// (1562), and Feral Spirit's two Spirit Wolves (1161).
+    uint32 const FORCE_OF_NATURE_SUMMON_PROPERTIES = 3097;
+    uint32 const OTHER_TREANTS_SUMMON_PROPERTIES = 1562;
     uint32 const FERAL_SPIRIT_SUMMON_PROPERTIES = 1161;
+
+    /// The yards Force of Nature's treants are spread around its spot, as far as the spell's own dummy reaches and
+    /// Feral Spirit's wolves are spread: the summon effect has no radius, and all three would stand in one spot.
+    float const FORCE_OF_NATURE_SPREAD = 2.0f;
 
     /// Whether a summon of the pets group (SUMMON_PROP_GROUP_PETS) with these properties makes guardians (DoSummonGuardian:
     /// no pet slot, no `character_pet` row, one guardian for each of its positions) rather than the caster's pet
     /// (DoSummonPet).
     bool PetsGroupMakesGuardians(uint32 propertiesId)
     {
-        return propertiesId == FORCE_OF_NATURE_SUMMON_PROPERTIES || propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
+        return propertiesId == FORCE_OF_NATURE_SUMMON_PROPERTIES ||
+               propertiesId == OTHER_TREANTS_SUMMON_PROPERTIES || propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
     }
 
     /**
@@ -110,7 +117,7 @@ namespace
 }
 
 /// Whether the guardians a summon of the pets group makes are commanded by their summoner from a pet bar: Feral Spirit's
-/// wolves (1161: 51533's text puts them "under the command of the Shaman") and not Force of Nature's treants (1562:
+/// wolves (1161: 51533's text puts them "under the command of the Shaman") and not Force of Nature's treants (3097:
 /// "to attack enemy targets"), which no capture shows with a bar.
 namespace Spells
 {
@@ -480,6 +487,10 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
 
     // Set summon positions
     float radius = GetSpellRadius(sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex()));
+    if (prop_id == FORCE_OF_NATURE_SUMMON_PROPERTIES)
+    {
+        radius = std::max(radius, FORCE_OF_NATURE_SPREAD);
+    }
     CreatureSummonPositions::iterator itr = summonPositions.begin();
     for (++itr; itr != summonPositions.end(); ++itr)        // In case of multiple summons around position for not-fist positions
     {
@@ -620,7 +631,7 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
         case SUMMON_PROP_GROUP_PETS:
         {
             // FIXME : multiple summons -  not yet supported as pet
-            // 1562 - force of nature  - sid 33831
+            // 3097 - force of nature  - sid 33831; 1562 - the other one, sid 65861
             // 1161 - feral spirit - sid 51533
             if (PetsGroupMakesGuardians(prop_id))           // 3 or 2 uncontrolable instead of one controllable :/
             {

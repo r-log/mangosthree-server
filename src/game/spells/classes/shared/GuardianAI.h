@@ -113,6 +113,10 @@ namespace Shared
             /// attack power.
             static void Apply(Pet& guardian, GuardianNumbers const& numbers);
 
+            /// The swing part of Apply: the swing time, the weapon, the attack power and the two damage fields; health
+            /// and mana stay.
+            static void ApplySwing(Pet& guardian, GuardianNumbers const& numbers);
+
         private:
             /// The guardian as a Pet: the map's own, found by its guid; NULL when the map does not hold it.
             Pet* Guardian() const;
