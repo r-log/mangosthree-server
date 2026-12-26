@@ -132,9 +132,12 @@ uint32 DeathKnight::OwnDiseases(Unit const& knight, Unit const& target)
     return held;
 }
 
-bool DeathKnight::HasOwnDisease(Unit const& knight, Unit const& target)
+bool DeathKnight::HasOwnPlagueOrFever(Unit const& knight, Unit const& target)
 {
-    return HeldDiseases(knight, target) != 0;
+    uint32 const bloodPlague = 55078;
+    uint32 const frostFever = 55095;
+    return target.Auras().GetSpellAuraHolder(bloodPlague, knight.GetObjectGuid()) ||
+           target.Auras().GetSpellAuraHolder(frostFever, knight.GetObjectGuid());
 }
 
 float DeathKnight::DiseaseStrikeMultiplier(uint32 count, int32 value, float divisor, int32 raise)

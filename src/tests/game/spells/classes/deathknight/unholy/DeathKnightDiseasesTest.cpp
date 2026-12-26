@@ -24,7 +24,7 @@
  */
 
 /// Tests of deathknight/unholy/Diseases.cpp: the rows of the seven strikes,
-/// the multiplier and the count on a target with no aura.
+/// the multiplier, the count on a target with no aura and the two diseases Blood Boil asks for.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -32,6 +32,8 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "entities/creature/Creature.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/auras/SpellAuras.h"
 
 #include <cmath>
 #include <cstddef>
@@ -70,6 +72,23 @@ namespace
                 m_uint32Values = NULL;
             }
     };
+
+    struct HolderStorage
+    {
+        alignas(SpellAuraHolder) unsigned char bytes[sizeof(SpellAuraHolder)];
+    };
+
+    // Puts a holder of `spellId` with no effect and no caster in `unit`'s holder map; a bare creature's guid is empty,
+    // so the holder is that creature's own.
+    void HoldAura(Unit& unit, uint32 spellId, HolderStorage& storage)
+    {
+        for (unsigned char& byte : storage.bytes)
+        {
+            byte = 0;
+        }
+        unit.Auras().GetSpellAuraHolderMap().insert(
+            std::make_pair(spellId, reinterpret_cast<SpellAuraHolder*>(storage.bytes)));
+    }
 }
 
 TEST(DeathKnightDiseases_EachDiseaseAddsTheStrikesShare)
@@ -93,5 +112,26 @@ TEST(DeathKnightDiseases_ATargetWithNoAuraHoldsNone)
     BareCreature knight;
     BareCreature target;
     CHECK_EQ(DeathKnight::OwnDiseases(knight, target), uint32(0));
-    CHECK(!DeathKnight::HasOwnDisease(knight, target));
+    CHECK(!DeathKnight::HasOwnPlagueOrFever(knight, target));
+}
+
+TEST(DeathKnightDiseases_OnlyHisBloodPlagueOrFrostFeverIsAPlagueOrFever)
+{
+    BareCreature knight;
+    // Ebon Plague alone is neither
+    BareCreature plagued;
+    HolderStorage ebon;
+    HoldAura(plagued, 65142, ebon);
+    CHECK(!DeathKnight::HasOwnPlagueOrFever(knight, plagued));
+    for (uint32 disease : { 55078u, 55095u })
+    {
+        BareCreature target;
+        HolderStorage storage;
+        HoldAura(target, disease, storage);
+        CHECK(DeathKnight::HasOwnPlagueOrFever(knight, target));
+        // another knight's is not his
+        BareCreature other;
+        other.SetGuidValue(OBJECT_FIELD_GUID, ObjectGuid(HIGHGUID_PLAYER, uint32(2)));
+        CHECK(!DeathKnight::HasOwnPlagueOrFever(other, target));
+    }
 }

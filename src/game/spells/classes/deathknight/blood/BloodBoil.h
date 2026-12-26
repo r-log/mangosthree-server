@@ -30,7 +30,7 @@
 
 /**
  * @file BloodBoil.h
- * @brief Blood Boil (48721): more damage on a target that holds a disease of the knight's own.
+ * @brief Blood Boil (48721): more damage on a target that holds the knight's own Blood Plague or Frost Fever.
  *
  * On such a target the hit gains 95 at level 85, scaled by level as the spell's own value is, and 0.035 of the knight's
  * attack power; both numbers are SimulationCraft's. BloodBoil.cpp registers one effect-value row on effect 0.

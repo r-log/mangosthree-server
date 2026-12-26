@@ -59,8 +59,8 @@ namespace DeathKnight
     /// target holds his Burning Blood.
     uint32 OwnDiseases(Unit const& knight, Unit const& target);
 
-    /// Whether `target` holds a disease of `knight`'s own. Burning Blood is none.
-    bool HasOwnDisease(Unit const& knight, Unit const& target);
+    /// Whether `target` holds `knight`'s own Blood Plague or Frost Fever; no other disease counts.
+    bool HasOwnPlagueOrFever(Unit const& knight, Unit const& target);
 
     /// The multiplier of a strike for `count` diseases, each adding `value` / `divisor` percent, that share raised by
     /// `raise` percent.
