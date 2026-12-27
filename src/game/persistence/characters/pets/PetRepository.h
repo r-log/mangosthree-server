@@ -155,7 +155,8 @@ namespace PetRepository
     /// forms first, then sets the name and marks the pet renamed.
     void Rename(uint32 ownerId, uint32 petNumber, std::string const& name, PetDeclinedNameRow const* declined);
 
-    /// Writes a new character's starter pet row under a pet number.
+    /// Writes a new character's starter pet row under a pet number. Its action bar shows the basic attack (Firebolt, Claw,
+    /// Bite or Smack) with its autocast on (type 193), as PetSpellAutocastDefault starts the spell itself.
     void ReplaceStarterPet(StarterPet pet, uint32 petNumber, uint32 ownerId);
 
     /// Selects the highest pet number, at start-up.

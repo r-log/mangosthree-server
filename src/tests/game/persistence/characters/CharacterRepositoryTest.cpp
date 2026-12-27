@@ -306,9 +306,9 @@ TEST(CharacterRepository_StarterPets)
     PetRepository::ReplaceStarterPet(STARTER_PET_DOG, 6, 43);
     CheckLines(db.Take(), {
         "REPLACE INTO character_pet (`id`, `entry`, `owner`, `modelid`, `CreatedBySpell`, `PetType`, `level`, `exp`, `Reactstate`, `name`, `renamed`, `slot`, `curhealth`, `curmana`, `savetime`, `resettalents_cost`, `resettalents_time`, `abdata`) "
-        "VALUES (5, 416, 42, 4449, 0, 0, 1, 0, 0, ' ', 1, 100, 282, 72, 1295721046, 0, 0, '7 2 7 1 7 0 129 3110 1 0 1 0 1 0 6 2 6 1 6 0 ')",
+        "VALUES (5, 416, 42, 4449, 0, 0, 1, 0, 0, ' ', 1, 100, 282, 72, 1295721046, 0, 0, '7 2 7 1 7 0 193 3110 1 0 1 0 1 0 6 2 6 1 6 0 ')",
         "REPLACE INTO character_pet (`id`, `entry`, `owner`, `modelid`, `CreatedBySpell`, `PetType`, `level`, `exp`, `Reactstate`, `name`, `renamed`, `slot`, `curhealth`, `curmana`, `savetime`, `resettalents_cost`, `resettalents_time`, `abdata`) "
-        "VALUES (6, 42722, 43, 30221, 13481, 1, 1, 0, 3, ' ', 0, 0, 192, 0, 1295728219, 0, 0, '7 2 7 1 7 0 129 2649 129 17253 1 0 1 0 6 2 6 1 6 0 ')",
+        "VALUES (6, 42722, 43, 30221, 13481, 1, 1, 0, 3, ' ', 0, 0, 192, 0, 1295728219, 0, 0, '7 2 7 1 7 0 129 2649 193 17253 1 0 1 0 6 2 6 1 6 0 ')",
     }, __LINE__);
 }
 
