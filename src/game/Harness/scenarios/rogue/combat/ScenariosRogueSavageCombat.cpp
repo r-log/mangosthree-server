@@ -386,8 +386,9 @@ namespace Harness
          * S3004 `rogue-savage-mates`: a death knight's Scarlet Fever (81130) on the Camel, then Deadly Poison by the
          * rogue: `fever` still there and `savage` the amount of 58683. `weak`: the amount of 58684 after a second rogue
          * with rank 1 (51682) poisons it too. `after`: the amount of 58683 once the first rogue's poison is off.
+         * `over`: the amounts of 58683 / 58684 after the first rogue's Wound Poison gave way to the second's.
          *
-         * OK `fever=yes,savage=4,weak=0,after=0`.
+         * OK `fever=yes,savage=4,weak=0,after=0,over=0/2`.
          */
         class RogueSavageMates : public RogueSavageScenario
         {
@@ -441,8 +442,16 @@ namespace Harness
                            Doses(*camel, kDeadlyAura, mate->GetObjectGuid()) == 1;
                 camel->Auras().RemoveAurasByCasterSpell(kDeadlyAura, p->GetObjectGuid());
                 int64 const after = Amount(*camel, kSavage);
+                Clean(*camel);
+                PoisonFrom(*p, *camel, kWound, kWoundAura);
+                m_staged = m_staged && Doses(*camel, kWoundAura, p->GetObjectGuid()) == 1;
+                PoisonFrom(*mate, *camel, kWound, kWoundAura);
+                m_staged = m_staged && Doses(*camel, kWoundAura, mate->GetObjectGuid()) == 1 &&
+                           Doses(*camel, kWoundAura, p->GetObjectGuid()) == 0;
+                std::string const over = Slashed({ Amount(*camel, kSavage), Amount(*camel, kSavageWeak) });
                 m_value = std::string("fever=") + Word(Holds(camel, kFever) == 1) + ",savage=" +
-                          std::to_string(savage) + ",weak=" + std::to_string(weak) + ",after=" + std::to_string(after);
+                          std::to_string(savage) + ",weak=" + std::to_string(weak) + ",after=" + std::to_string(after) +
+                          ",over=" + over;
                 m_rec.Note(m_value);
             }
 
@@ -457,7 +466,7 @@ namespace Harness
                 {
                     return "INVALID(a friend, Scarlet Fever or a poison did not do what the step needs)";
                 }
-                bool const ok = m_value == "fever=yes,savage=4,weak=0,after=0";
+                bool const ok = m_value == "fever=yes,savage=4,weak=0,after=0,over=0/2";
                 return m_value + (ok ? "(OK: " : "(BUG: ") +
                        "the debuff stands beside Scarlet Fever, the weaker rank adds none, and it goes with the "
                        "rogue's poison)";

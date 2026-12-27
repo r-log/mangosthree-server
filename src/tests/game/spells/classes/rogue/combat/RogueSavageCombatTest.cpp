@@ -42,8 +42,8 @@
 TEST(RogueSavageCombat_HasItsRows)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Rogue::RegisterSavageCombat(registry), uint32(7));
-    CHECK_EQ(registry.Count(), std::size_t(7));
+    CHECK_EQ(Rogue::RegisterSavageCombat(registry), uint32(10));
+    CHECK_EQ(registry.Count(), std::size_t(10));
     for (uint32 rank : { 51682u, 58413u })
     {
         CHECK(SpellHandlerRegistry::Game().Find<CheckProcHook>(rank) != NULL);
@@ -55,6 +55,8 @@ TEST(RogueSavageCombat_HasItsRows)
     {
         CHECK(SpellHandlerRegistry::Game().Find<AuraRemoveHook>(poison) != NULL);
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), poison)));
+        // Deadly Poison stands per rogue, so none takes another's place
+        CHECK((SpellHandlerRegistry::Game().Find<AuraApplyHook>(poison) != NULL) == (poison != 2818u));
     }
 }
 

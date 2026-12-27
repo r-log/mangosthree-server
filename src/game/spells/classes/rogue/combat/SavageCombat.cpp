@@ -74,6 +74,21 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// Only Deadly Poison stands per rogue: another rogue's Crippling, Mind-numbing or Wound Poison takes this one's
+    /// place, and the debuff of a rogue left with no poison there goes with it.
+    SpellHandlerOutcome<void> PoisonApplied(AuraApplyContext& ctx)
+    {
+        for (uint32 debuff : { Rogue::SAVAGE_COMBAT_WEAK, Rogue::SAVAGE_COMBAT_STRONG })
+        {
+            SpellAuraHolder* holder = ctx.real ? ctx.target.Auras().GetSpellAuraHolder(debuff) : NULL;
+            if (holder && !HoldsLastingPoison(ctx.target, AuraHandle(*holder).CasterGuid()))
+            {
+                ctx.RemoveAura(ctx.target, debuff);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// The rogue's last lasting poison gone, his debuff goes too. A poison put on again is removed before the new one
     /// is added, and takes nothing with it.
     SpellHandlerOutcome<void> PoisonRemoved(AuraRemoveContext& ctx)
@@ -110,6 +125,10 @@ uint32 Rogue::RegisterSavageCombat(SpellHandlerRegistry& registry)
     for (uint32 poison : LASTING_POISONS)
     {
         rows += RegisterScript<AuraRemoveHook>(registry, poison, &PoisonRemoved) ? 1 : 0;
+        if (poison != DEADLY_POISON)
+        {
+            rows += RegisterScript<AuraApplyHook>(registry, poison, &PoisonApplied) ? 1 : 0;
+        }
     }
     return rows;
 }

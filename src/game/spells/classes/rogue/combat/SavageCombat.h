@@ -42,8 +42,8 @@ namespace Rogue
     /// Whether `spellId` is a poison that stays on its target: 2818, 3409, 5760, 13218.
     bool IsLastingPoison(uint32 spellId);
 
-    /// Registers the talent ranks' proc check (51682, 58413), the stronger debuff's apply (58683) and the four lasting
-    /// poisons' removal; answers 7.
+    /// Registers the talent ranks' proc check (51682, 58413), the stronger debuff's apply (58683), the four lasting
+    /// poisons' removal and the apply of the three that one rogue takes from another; answers 10.
     uint32 RegisterSavageCombat(SpellHandlerRegistry& registry);
 }
 
