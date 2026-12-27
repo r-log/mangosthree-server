@@ -31,7 +31,8 @@
 #include "spells/classes/hunter/survival/Disengage.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
-#include "spells/handlers/SpellEffectDummyHandlers.h"
+#include "spells/hooks/DummyEffectHook.h"
+#include "spells/hooks/Register.h"
 
 namespace
 {
@@ -39,14 +40,14 @@ namespace
     uint32 const DISENGAGE_61507 = 61507;
 
     /// The caster casts the leap on a living unit target; the family's later steps still run.
-    SpellHandlerOutcome<void> Leap(SpellEffectDummyHunterContext& ctx)
+    SpellHandlerOutcome<void> Leap(DummyEffectContext& ctx)
     {
-        if (!ctx.unitTarget || !ctx.unitTarget->IsAlive())
+        if (!ctx.target || !ctx.target->IsAlive())
         {
             return SpellHandlerOutcome<void>::Return();
         }
         // The row is keyed by the two ids alone, so the dummy effect's spell is one of them.
-        ctx.m_caster->CastSpell(ctx.unitTarget, Hunter::DisengageLeapOf(ctx.effect->SpellID), true);
+        ctx.CastTriggered(*ctx.target, Hunter::DisengageLeapOf(ctx.spell.ID));
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -58,10 +59,6 @@ uint32 Hunter::DisengageLeapOf(uint32 spellId)
 
 uint32 Hunter::RegisterDisengage(SpellHandlerRegistry& registry)
 {
-    static Row<SpellEffectDummyHunterSite> const rows[] =
-    {
-        { DISENGAGE_57635, &Leap },
-        { DISENGAGE_61507, &Leap },
-    };
-    return RegisterRows(registry, rows);
+    static uint32 const spells[] = { DISENGAGE_57635, DISENGAGE_61507 };
+    return RegisterRanks<DummyEffectHook>(registry, spells, &Leap);
 }

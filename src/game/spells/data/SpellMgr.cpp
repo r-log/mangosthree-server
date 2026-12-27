@@ -2137,16 +2137,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                 return false;
             }
             break;
-        case SPELLFAMILY_HUNTER:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_HUNTER )
-            {
-                // Bestial Wrath
-                if (spellInfo_1->SpellIconID == 1680 && spellInfo_2->SpellIconID == 1680)
-                {
-                    return false;
-                }
-            }
-            break;
         default:
             break;
     }

@@ -106,29 +106,6 @@ struct SpellEffectDummyRogueSite
     typedef SpellEffectDummyRogueContext Context;
 };
 
-/// What the bodies of `Spell::EffectDummy`'s SPELLFAMILY_HUNTER switch read: the spell's caster, its unit target and
-/// the dummy effect.
-struct SpellEffectDummyHunterContext
-{
-    SpellEffectDummyHunterContext(Unit*& casterMember, Unit*& targetMember,
-                                  SpellEffectEntry const* const& effectParameter)
-        : m_caster(casterMember), unitTarget(targetMember), effect(effectParameter) {}
-
-    Unit*& m_caster;                        ///< the spell's member `Unit* m_caster;`
-    Unit*& unitTarget;                      ///< the spell's member `Unit* unitTarget;`
-    SpellEffectEntry const* const& effect;  ///< the function's parameter `SpellEffectEntry const* effect`
-};
-
-/// `Spell::EffectDummy`, SPELLFAMILY_HUNTER, after the class-mask checks: its `switch (m_spellInfo->ID)`. Every label
-/// ends the effect; there is no `default:`, so a miss leaves the family case for the pet aura, script and database
-/// script steps.
-struct SpellEffectDummyHunterSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_HUNTER;
-    typedef void Value;
-    typedef SpellEffectDummyHunterContext Context;
-};
-
 /// A raid buff: the spell a player casts, the single-target aura and the raid-wide aura its dummy effect casts, and
 /// the level the spell is learned at.
 struct RaidBuffSpells

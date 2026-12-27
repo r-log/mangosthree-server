@@ -29,7 +29,6 @@
 #include "entities/unit/UnitAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "Utilities/Timer.h"
 
 #include <functional>
 
@@ -74,16 +73,6 @@ bool DeathKnight::FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uin
 {
     uint64 const line = uint64(maxHealth) * percent;
     return uint64(health) * 100 >= line && damage < health && uint64(health - damage) * 100 < line;
-}
-
-bool DeathKnight::OpensGate(int32& word, uint32 now, uint32 gapMs)
-{
-    if (word && getMSTimeDiff(uint32(word), now) < gapMs)
-    {
-        return false;
-    }
-    word = int32(now ? now : 1);
-    return true;
 }
 
 bool DeathKnight::StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, time_t now, uint32 seconds,

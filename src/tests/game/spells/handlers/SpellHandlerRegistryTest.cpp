@@ -99,7 +99,6 @@
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_TheTableRegistersEveryRowOnce,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
@@ -144,7 +143,6 @@
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
@@ -186,7 +184,6 @@
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
@@ -236,7 +233,6 @@
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
-///                            SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault,
 ///                            AurasHandlers_SniperTrainingCountsDownTheModifierThroughTheAura,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_ThePeriodicDummyTickBodiesReturnWhenThereIsNothingToDo,
@@ -283,7 +279,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostContextAliasesTheCaster,
 ///                            SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell,
 ///                            SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell,
-///                            SpellEffectDummyHandlers_TheHunterContextAliasesTheSpell,
 ///                            AurasHandlers_TheTriggerSpellContextAliasesItsLocals,
 ///                            AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell,
 ///                            AurasHandlers_TheTickContextsAliasTheirLocals,
@@ -1803,8 +1798,6 @@ namespace
                (skips(SpellEffectDummyGenericSite::Key) &&
                 registry.Find<SpellEffectDummyGenericSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyRogueSite::Key) && registry.Find<SpellEffectDummyRogueSite>(spellId) != NULL) ||
-               (skips(SpellEffectDummyHunterSite::Key) &&
-                registry.Find<SpellEffectDummyHunterSite>(spellId) != NULL) ||
                (skips(AuraDummyRogueSite::Key) && registry.Find<AuraDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellGenericSite::Key) &&
                 registry.Find<AuraTriggerSpellGenericSite>(spellId) != NULL) ||
@@ -1818,12 +1811,9 @@ namespace
                 registry.Find<AuraPeriodicDummyTickGenericSite>(spellId) != NULL) ||
                (skips(AuraPeriodicDummyTickRogueSite::Key) &&
                 registry.Find<AuraPeriodicDummyTickRogueSite>(spellId) != NULL) ||
-               (skips(AuraPeriodicDummyTickHunterSite::Key) &&
-                registry.Find<AuraPeriodicDummyTickHunterSite>(spellId) != NULL) ||
                (skips(AuraDummyApplyGenericSite::Key) &&
                 registry.Find<AuraDummyApplyGenericSite>(spellId) != NULL) ||
                (skips(AuraBoostGenericSite::Key) && registry.Find<AuraBoostGenericSite>(spellId) != NULL) ||
-               (skips(AuraBoostHunterSite::Key) && registry.Find<AuraBoostHunterSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptGenericSite::Key) &&
                 registry.Find<SpellEffectScriptGenericSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptPotionSite::Key) &&
@@ -3764,14 +3754,13 @@ namespace
         21977, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153
     };
     uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
-    uint32 const DUMMY_HUNTER_IDS[] = { 53478 };
 
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 4 + 1 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 + 4 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 229;
+    uint32 const DUMMY_ROWS = 228;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4179,7 +4168,7 @@ TEST(SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows)
 TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMovedIds)
 {
     // The two generic sites now run for every family without a case of its own (the dummy-effect site for all but the
-    // druid, rogue, hunter, paladin and death knight; the apply site for every family). That is safe because
+    // druid, rogue, paladin and death knight; the apply site for every family). That is safe because
     // every key of the two tables is a spell of the generic family in the 15595 client data (the data scan of the plan:
     // 215 dummy-effect and 41 apply keys), except the fifteen creature and event spells that moved here from the
     // warrior's family and 64673, which the data does not hold. The unit tests load no spell store, so this test pins
@@ -4304,92 +4293,6 @@ TEST(SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell)
     CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(units[1]));
 }
 
-TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsOneLabelAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyHunterSite::Key), std::size_t(1));
-
-    // One label, one body.
-    typedef SpellHandler<SpellEffectDummyHunterSite>::Function HunterBody;
-    std::set<HunterBody> bodies;
-    for (uint32 spellId : DUMMY_HUNTER_IDS)
-    {
-        bodies.insert(registry.Find<SpellEffectDummyHunterSite>(spellId));
-    }
-    CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(1));
-
-    // No default: an id with no row (the warrior's Last Stand) finds nothing, and its dispatch is a miss, so the
-    // family's case reaches its `break;` with nothing changed.
-    Unit* caster = NULL;
-    Unit* target = NULL;
-    SpellEffectEntry const* effect = WeaponDamageEffect(0, 1);
-    SpellEffectDummyHunterContext ctx(caster, target, effect);
-    CHECK(registry.FindDefault<SpellEffectDummyHunterSite>() == NULL);
-    CHECK(registry.Find<SpellEffectDummyHunterSite>(12975) == NULL);
-    SpellHandlerOutcome<void> miss = registry.Dispatch<SpellEffectDummyHunterSite>(12975, ctx);
-    CHECK(miss.IsMiss());
-    CHECK(!miss.IsReturn());
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-    CHECK_EQ(effect->EffectIndex, uint32(1));
-
-    // Last Stand with no unit target ends the effect.
-    SpellHandlerOutcome<void> lastStand = registry.Dispatch<SpellEffectDummyHunterSite>(53478, ctx);
-    CHECK(lastStand.IsReturn());
-    CHECK(!lastStand.IsContinue());
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-
-    // Registering again on the same table changes nothing.
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyHunterSite::Key), std::size_t(1));
-
-    // Keyed on the hunter site only; the game's table holds the same rows and no default.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : DUMMY_HUNTER_IDS)
-    {
-        uint32 other = SharedWith(spellId, SpellEffectDummyHunterSite::Key);
-        CHECK(!HeldByAnotherSite(game, SpellEffectDummyHunterSite::Key, spellId, other));
-        CHECK(game.Find<SpellEffectDummyHunterSite>(spellId) == registry.Find<SpellEffectDummyHunterSite>(spellId));
-    }
-    CHECK(SharedWith(53478, SpellEffectDummyHunterSite::Key) == SpellEffectDummyHunterSite::Key);
-    for (uint32 spellId : { 23989u, 11958u, 12975u, 5938u, 19740u, 24340u, 66765u })
-    {
-        CHECK(game.Find<SpellEffectDummyHunterSite>(spellId) == NULL);
-    }
-    CHECK_EQ(game.CountAt(SpellEffectDummyHunterSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectDummyHunterSite::Key));
-    CHECK(game.FindDefault<SpellEffectDummyHunterSite>() == NULL);
-}
-
-TEST(SpellEffectDummyHandlers_TheHunterContextAliasesTheSpell)
-{
-    alignas(16) static unsigned char units[4][16];
-    Unit* caster = reinterpret_cast<Unit*>(units[0]);
-    Unit* target = reinterpret_cast<Unit*>(units[1]);
-    SpellEffectEntry const* effect = WeaponDamageEffect(0, 0);
-    SpellEffectDummyHunterContext ctx(caster, target, effect);
-    CHECK(&ctx.m_caster == &caster);
-    CHECK(&ctx.unitTarget == &target);
-    CHECK(&ctx.effect == &effect);
-
-    ctx.m_caster = reinterpret_cast<Unit*>(units[2]);           // the caster is the spell's member, not a copy
-    CHECK(caster == reinterpret_cast<Unit*>(units[2]));
-    caster = reinterpret_cast<Unit*>(units[0]);
-    CHECK(ctx.m_caster == reinterpret_cast<Unit*>(units[0]));
-    ctx.unitTarget = reinterpret_cast<Unit*>(units[3]);         // so is the unit target
-    CHECK(target == reinterpret_cast<Unit*>(units[3]));
-    target = reinterpret_cast<Unit*>(units[1]);
-    CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(units[1]));
-    effect = WeaponDamageEffect(1, 2);                          // the effect is the member's parameter, read
-    CHECK(ctx.effect == effect);
-    CHECK_EQ(ctx.effect->EffectIndex, uint32(2));
-}
-
 TEST(SpellEffectDummyHandlers_TheKickNassBodiesEndTheEffectWithNoUnitTarget)
 {
     // Kick Nass and Hair Sample Collected end the effect before they read anything else when there is no unit target.
@@ -4458,29 +4361,27 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 118 labels at eight sites and seven defaults: 125 rows, 118 keys and seven defaults, none twice. The
+    // 116 labels at six sites and five defaults: 121 rows, 116 keys and five defaults, none twice. The
     // generic and custom trigger-spell switches hold 45 and 10; the damage tick's 8 and the mana leech's 3;
-    // the generic, rogue and hunter periodic dummy tick switches 44, 1 and 2; the generic boost switch 5 (the hunter's
-    // holds its default alone); the custom trigger-spell and mana-leech switches have no default.
+    // the generic and rogue periodic dummy tick switches 44 and 1; the generic boost switch 5; the custom
+    // trigger-spell and mana-leech switches have no default.
     // The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(125));
-    CHECK_EQ(registry.Count(), std::size_t(118));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(7));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(121));
+    CHECK_EQ(registry.Count(), std::size_t(116));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(5));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraPeriodicDamageTickSite::Key), std::size_t(8));
     CHECK_EQ(registry.CountAt(AuraPeriodicManaLeechTickSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickGenericSite::Key), std::size_t(44));
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickRogueSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickHunterSite::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraBoostGenericSite::Key), std::size_t(5));
-    CHECK_EQ(registry.CountAt(AuraBoostHunterSite::Key), std::size_t(0));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(125));
-    CHECK_EQ(registry.Count(), std::size_t(118));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(7));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(121));
+    CHECK_EQ(registry.Count(), std::size_t(116));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(5));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
@@ -4811,7 +4712,6 @@ namespace
         63382, 64101, 64217, 64412, 65272, 66118, 67630, 68646, 68647, 66798, 68875, 68876
     };
     uint32 const PERIODIC_DUMMY_TICK_ROGUE_IDS[] = { 51690 };
-    uint32 const PERIODIC_DUMMY_TICK_HUNTER_IDS[] = { 53511, 53512 };
 }
 
 TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
@@ -4819,13 +4719,12 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The generic, rogue and hunter switches: 44, 1 and 2 labels in 33, 1 and 1 bodies.
+    // The generic and rogue switches: 44 and 1 labels in 33 and 1 bodies.
     CheckSiteLabels<AuraPeriodicDummyTickGenericSite>(registry, PERIODIC_DUMMY_TICK_GENERIC_IDS, 33);
     CheckSiteLabels<AuraPeriodicDummyTickRogueSite>(registry, PERIODIC_DUMMY_TICK_ROGUE_IDS, 1);
-    CheckSiteLabels<AuraPeriodicDummyTickHunterSite>(registry, PERIODIC_DUMMY_TICK_HUNTER_IDS, 1);
 
-    // The shared bodies: each normal and heroic pair, the three Anub'ar summons, the four Leeching Swarms, the two
-    // Wailing Souls and the two Feeding Frenzy ranks; the iron dwarf, iron trogg and ooze summons each have their own.
+    // The shared bodies: each normal and heroic pair, the three Anub'ar summons, the four Leeching Swarms and the two
+    // Wailing Souls; the iron dwarf, iron trogg and ooze summons each have their own.
     typedef SpellHandler<AuraPeriodicDummyTickGenericSite>::Function Body;
     static uint32 const pairs[][2] =
     {
@@ -4842,8 +4741,6 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
     CHECK(registry.Find<AuraPeriodicDummyTickGenericSite>(50801) != dwarf);
     CHECK(registry.Find<AuraPeriodicDummyTickGenericSite>(50801)
           != registry.Find<AuraPeriodicDummyTickGenericSite>(50792));
-    CHECK(registry.Find<AuraPeriodicDummyTickHunterSite>(53512)
-          == registry.Find<AuraPeriodicDummyTickHunterSite>(53511));
 
     // Haunting Spirits is a key here and at the generic aura dummy apply site, at no third site.
     CHECK(SharedWith(7057, AuraPeriodicDummyTickGenericSite::Key) == AuraDummyApplyGenericSite::Key);
@@ -4856,7 +4753,6 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
     AuraPeriodicDummyTickContext ctx(NULL, spell, target);
     CHECK(registry.Dispatch<AuraPeriodicDummyTickGenericSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<AuraPeriodicDummyTickRogueSite>(12345, ctx).IsContinue());
-    CHECK(registry.Dispatch<AuraPeriodicDummyTickHunterSite>(12345, ctx).IsContinue());
     CHECK(spell == NULL);
     CHECK(target == NULL);
     std::set<Body> generic;
@@ -4867,8 +4763,6 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
     CHECK_EQ(generic.count(registry.FindDefault<AuraPeriodicDummyTickGenericSite>()), std::size_t(0));
     CHECK(registry.FindDefault<AuraPeriodicDummyTickRogueSite>()
           != registry.Find<AuraPeriodicDummyTickRogueSite>(51690));
-    CHECK(registry.FindDefault<AuraPeriodicDummyTickHunterSite>()
-          != registry.Find<AuraPeriodicDummyTickHunterSite>(53511));
 }
 
 TEST(AurasHandlers_ThePeriodicDummyTickContextAliasesItsLocals)
@@ -4932,12 +4826,8 @@ TEST(AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The generic switch: 5 labels in 5 bodies; the hunter switch holds its default and no label.
+    // The generic switch: 5 labels in 5 bodies.
     CheckSiteLabels<AuraBoostGenericSite>(registry, BOOST_GENERIC_IDS, 5);
-    CHECK_EQ(registry.CountAt(AuraBoostHunterSite::Key), std::size_t(0));
-    CHECK(registry.FindDefault<AuraBoostHunterSite>() != NULL);
-    CHECK(SpellHandlerRegistry::Game().FindDefault<AuraBoostHunterSite>() ==
-          registry.FindDefault<AuraBoostHunterSite>());
 
     // Vigilance's rows are class script rows: 50720 is a key at neither of the two legacy sites it had.
     CHECK(registry.Find<AuraBoostGenericSite>(50720) == NULL);

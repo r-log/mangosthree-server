@@ -351,23 +351,6 @@ TEST(DeathKnight_FallsBelow_IsTrueOnlyForTheHitThatCrossesTheLine)
     CHECK(DeathKnight::FallsBelow(100000, 100000, 70001, 30));
 }
 
-TEST(DeathKnight_OpensGate_OpensAgainAfterTheGapAndAcrossTheClocksWrap)
-{
-    int32 word = 0;
-    CHECK(DeathKnight::OpensGate(word, 1000, 2000));
-    CHECK(!DeathKnight::OpensGate(word, 2999, 2000));
-    CHECK(DeathKnight::OpensGate(word, 3000, 2000));
-
-    word = 0;
-    CHECK(DeathKnight::OpensGate(word, 0xFFFFFF00u, 2000));
-    CHECK(!DeathKnight::OpensGate(word, 0x00000100u, 2000));
-    CHECK(DeathKnight::OpensGate(word, 0x000006D1u, 2000));
-
-    word = 0;
-    CHECK(DeathKnight::OpensGate(word, 0, 2000));
-    CHECK_EQ(word, 1);                                                      // 0 would read as never
-}
-
 TEST(DeathKnight_StandsBesideIconMates_NamesTheEightAuras)
 {
     for (uint32 spell : { 49016u, 55233u, 55277u, 61882u, 73920u, 76691u, 98957u, 105588u })

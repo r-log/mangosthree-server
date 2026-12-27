@@ -27,6 +27,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraHandle.h"
+#include "Utilities/Timer.h"
 
 uint32 ClassScripts::RegisterFiles(SpellHandlerRegistry& registry, std::vector<ScriptFile> const& files)
 {
@@ -55,4 +56,14 @@ int32 ClassScripts::HeldRankAmount(Unit const& unit, std::initializer_list<uint3
     uint32 const rank = HeldRank(unit, ranks);
     SpellAuraHolder* holder = rank ? unit.Auras().GetSpellAuraHolder(rank) : NULL;
     return holder ? AuraHandle(*holder).Amount(eff) : 0;
+}
+
+bool ClassScripts::OpensGate(int32& word, uint32 now, uint32 gapMs)
+{
+    if (word && getMSTimeDiff(uint32(word), now) < gapMs)
+    {
+        return false;
+    }
+    word = int32(now ? now : 1);
+    return true;
 }

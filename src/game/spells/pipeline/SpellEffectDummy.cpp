@@ -89,15 +89,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
             }
             break;
         }
-        case SPELLFAMILY_HUNTER:
-        {
-            SpellEffectDummyHunterContext ctx(m_caster, unitTarget, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyHunterSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         default:
         {
             SpellEffectDummyGenericContext ctx(this, m_spellInfo, m_currentBasePoints, m_CastItem, m_caster,

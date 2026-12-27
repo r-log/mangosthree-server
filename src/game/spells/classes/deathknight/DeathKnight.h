@@ -68,6 +68,7 @@ namespace DeathKnight
     using ClassScripts::RegisterFiles;
     using ClassScripts::HeldRank;
     using ClassScripts::HeldRankAmount;
+    using ClassScripts::OpensGate;
 
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/deathknight but
     /// DeathKnight.cpp, as src/game/CMakeLists.txt found them at configure time.
@@ -82,9 +83,6 @@ namespace DeathKnight
     /// Whether a hit that leaves `damage` for his health takes it from `percent` of `maxHealth` or more to below that,
     /// and leaves him alive.
     bool FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent);
-    /// Whether `gapMs` have passed since `word` was last set by this function (0: never). Then `word` takes `now`. A
-    /// word lives as long as its holder, so a talent's gate is open again after a login or a respec.
-    bool OpensGate(int32& word, uint32 now, uint32 gapMs);
     /// A talent's or set bonus's "once every `seconds`", held in the cooldown store of `spell`, the spell it starts,
     /// which is saved: unlike a script word it holds over a login, a respec and a change of armour. While `spell` is
     /// on no cooldown in `store` at `now`, `start` runs and then the cooldown is written (a triggered cast is refused

@@ -25,8 +25,8 @@
 
 #include "support/TestHarness.h"
 #include "spells/classes/hunter/survival/Disengage.h"
-#include "spells/handlers/SpellEffectDummyHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/DummyEffectHook.h"
 #include "support/SpellHandlerGolden.h"
 
 #include <utility>
@@ -51,7 +51,7 @@ TEST(HunterDisengage_TheRowsAreTheTwoDummies)
     CHECK_EQ(registry.Count(), std::size_t(2));
     for (uint32 spellId : { 57635u, 61507u })
     {
-        CHECK(registry.Find<SpellEffectDummyHunterSite>(spellId) != NULL);
-        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SpellEffectDummyHunterSite::Key), spellId)));
+        CHECK(registry.Find<DummyEffectHook>(spellId) != NULL);
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DummyEffectHook::Key), spellId)));
     }
 }

@@ -37,8 +37,8 @@ class Unit;
 
 /**
  * @file ClassScripts.h
- * @brief What every class's scripts share: the row tables of the legacy sites, the list of a class's mechanic files
- * and the held rank of a talent.
+ * @brief What every class's scripts share: the row tables of the legacy sites, the list of a class's mechanic files,
+ * the held rank of a talent and the gate of a talent that works once in a while.
  *
  * A class folder spells/classes/<class>/ holds <Class>.cpp and <Class>.h, and one mechanic file per talent or baseline
  * spell in the spec folder the client data names. Each mechanic file <Mechanic>.cpp defines
@@ -82,6 +82,10 @@ namespace ClassScripts
     uint32 HeldRank(Unit const& unit, std::initializer_list<uint32> ranks);
     /// The amount of effect `eff` of the first held rank; 0 when he holds none.
     int32 HeldRankAmount(Unit const& unit, std::initializer_list<uint32> ranks, SpellEffectIndex eff);
+
+    /// Whether `gapMs` have passed since `word` was last set by this function (0: never). Then `word` takes `now`. A
+    /// word lives as long as its holder, so a talent's gate is open again after a login or a respec.
+    bool OpensGate(int32& word, uint32 now, uint32 gapMs);
 }
 
 #endif

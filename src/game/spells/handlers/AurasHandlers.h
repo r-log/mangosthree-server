@@ -162,15 +162,6 @@ struct AuraPeriodicDummyTickRogueSite
     typedef AuraPeriodicDummyTickContext Context;
 };
 
-/// `Aura::PeriodicDummyTick`, SPELLFAMILY_HUNTER's `switch (spell->ID)` after the Explosive Shot test: each label
-/// returns from the member; the `default:` does nothing.
-struct AuraPeriodicDummyTickHunterSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_HUNTER;
-    typedef void Value;
-    typedef AuraPeriodicDummyTickContext Context;
-};
-
 /// What the bodies of `SpellAuraHolder::HandleSpellSpecificBoosts`'s switches read and write: the holder, the
 /// function's parameter and its locals, which bodies set.
 struct AuraBoostContext
@@ -194,15 +185,6 @@ struct AuraBoostContext
 struct AuraBoostGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_BOOST_GENERIC;
-    typedef void Value;
-    typedef AuraBoostContext Context;
-};
-
-/// `SpellAuraHolder::HandleSpellSpecificBoosts`, SPELLFAMILY_HUNTER's `switch (GetId())`: a label that continues goes
-/// on to the boost casts; the `default:` handles the Freezing Trap and Aspect of the Dragonhawk auras, else returns.
-struct AuraBoostHunterSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_BOOST_HUNTER;
     typedef void Value;
     typedef AuraBoostContext Context;
 };

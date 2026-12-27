@@ -1708,27 +1708,6 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickRogueDefault(AuraPeriodicD
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// one body for 2 labels: 53511: Feeding Frenzy, 53512: Feeding Frenzy
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickHunterFeedingFrenzy(AuraPeriodicDummyTickContext& ctx)
-{
-    // Harpooner's Mark
-    // case 40084:
-    //    return;
-    // Feeding Frenzy Rank 1 & 2
-    Unit* victim = ctx.target->getVictim();
-    if (victim && victim->GetHealth() * 100 < victim->GetMaxHealth() * 35)
-    {
-        ctx.target->CastSpell(ctx.target, ctx.spell->ID == 53511 ? 60096 : 60097, true, NULL, ctx.aura);
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickHunterDefault(AuraPeriodicDummyTickContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 29865: Deathbloom
 static SpellHandlerOutcome<void> AuraBoostGeneric29865(AuraBoostContext& ctx)
 {
@@ -1800,49 +1779,6 @@ static SpellHandlerOutcome<void> AuraBoostGeneric71905(AuraBoostContext& ctx)
 static SpellHandlerOutcome<void> AuraBoostGenericDefault(AuraBoostContext& /*ctx*/)
 {
     return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: as the switch had it
-static SpellHandlerOutcome<void> AuraBoostHunterDefault(AuraBoostContext& ctx)
-{
-    // Freezing Trap Effect
-    if (ctx.holder->GetSpellProto()->IsFitToFamilyMask(UI64LIT(0x0000000000000008)))
-    {
-        if (!ctx.apply)
-        {
-            Unit* caster = ctx.holder->GetCaster();
-            // Glyph of Freezing Trap
-            if (caster && caster->Auras().HasAura(56845))
-            {
-                ctx.cast_at_remove = true;
-                ctx.spellId1 = 61394;
-            }
-            else
-            {
-                return SpellHandlerOutcome<void>::Return();
-            }
-        }
-        else
-        {
-            return SpellHandlerOutcome<void>::Return();
-        }
-    }
-    // Aspect of the Dragonhawk dodge
-    else if (ctx.holder->GetSpellProto()->IsFitToFamilyMask(UI64LIT(0x0000000000000000), 0x00001000))
-    {
-        ctx.spellId1 = 61848;
-
-        // triggered spell have same category as main spell and cooldown
-        if (ctx.apply && ctx.holder->GetTarget()->GetTypeId() == TYPEID_PLAYER)
-        {
-            ctx.holder->GetTarget()->Casting().RemoveSpellCooldown(61848);
-        }
-    }
-    else
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    return SpellHandlerOutcome<void>::Continue();
 }
 
 template <class Site>
@@ -2000,12 +1936,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 51690, &AuraPeriodicDummyTickRogue51690 },
     };
 
-    static AurasRow<AuraPeriodicDummyTickHunterSite> const periodicDummyTickHunter[] =
-    {
-        { 53511, &AuraPeriodicDummyTickHunterFeedingFrenzy },
-        { 53512, &AuraPeriodicDummyTickHunterFeedingFrenzy },
-    };
-
     static AurasRow<AuraBoostGenericSite> const boostGeneric[] =
     {
         { 29865, &AuraBoostGeneric29865 },
@@ -2021,14 +1951,11 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicManaLeechTick);
     rows += RegisterAurasRows(registry, periodicDummyTickGeneric);
     rows += RegisterAurasRows(registry, periodicDummyTickRogue);
-    rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
     registry.RegisterDefault<AuraPeriodicDamageTickSite>(&AuraPeriodicDamageTickDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickGenericSite>(&AuraPeriodicDummyTickGenericDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickRogueSite>(&AuraPeriodicDummyTickRogueDefault);
-    registry.RegisterDefault<AuraPeriodicDummyTickHunterSite>(&AuraPeriodicDummyTickHunterDefault);
     registry.RegisterDefault<AuraBoostGenericSite>(&AuraBoostGenericDefault);
-    registry.RegisterDefault<AuraBoostHunterSite>(&AuraBoostHunterDefault);
-    return rows + 7;
+    return rows + 5;
 }

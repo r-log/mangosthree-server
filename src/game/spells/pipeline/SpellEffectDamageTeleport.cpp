@@ -247,18 +247,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 }
                 break;
             }
-            case SPELLFAMILY_HUNTER:
-            {
-                // Gore
-                if (m_spellInfo->SpellIconID == 1578)
-                {
-                    if (m_caster->Auras().HasAura(57627))           // Charge 6 sec post-affect
-                    {
-                        damage *= 2;
-                    }
-                }
-                break;
-            }
             default:
                 break;
         }

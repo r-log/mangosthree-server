@@ -2512,15 +2512,6 @@ void Aura::PeriodicDummyTick()
             }
             break;
         }
-        case SPELLFAMILY_HUNTER:
-        {
-            AuraPeriodicDummyTickContext ctx(this, spell, target);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyTickHunterSite>(spell->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         default:
             break;
     }
@@ -3427,15 +3418,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
                 return;
             }
             break;
-        case SPELLFAMILY_HUNTER:
-        {
-            AuraBoostContext ctx(this, apply, cast_at_remove, spellId1, spellId2, spellId3, spellId4);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraBoostHunterSite>(GetId(), ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         default:
             return;
     }

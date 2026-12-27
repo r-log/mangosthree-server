@@ -3576,19 +3576,6 @@ static SpellHandlerOutcome<void> EffectDummyRogueHungerForBlood(SpellEffectDummy
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 53478: Last Stand: the unit target, if any, casts Last Stand (53479) on itself for 30% of its maximum health; the
-/// effect ends
-static SpellHandlerOutcome<void> EffectDummyHunterLastStand(SpellEffectDummyHunterContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    int32 healthModSpellBasePoints0 = int32(ctx.unitTarget->GetMaxHealth() * 0.3);
-    ctx.unitTarget->CastCustomSpell(ctx.unitTarget, 53479, &healthModSpellBasePoints0, NULL, NULL, true, NULL);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 std::array<RaidBuffSpells, 7> const& RaidBuffTable()
 {
     static std::array<RaidBuffSpells, 7> const table =
@@ -3901,13 +3888,7 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 51662, &EffectDummyRogueHungerForBlood },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyHunterSite> const hunter[] =
-    {
-        { 53478, &EffectDummyHunterLastStand },
-    };
-
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
     rows += RegisterSpellEffectDummyRows(registry, rogue);
-    rows += RegisterSpellEffectDummyRows(registry, hunter);
     return rows;
 }
