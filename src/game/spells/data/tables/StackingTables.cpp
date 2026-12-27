@@ -1285,6 +1285,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Fiery Claws shares its icon (5400) with 105248 and 105244, which hold no modifier: a druid's burn must
         // not take them off, nor they it
         99002,
+        // Tier 12's haste for Tricks of the Trade shares its icon (2127) with Nitro Boosts (54861) and other speed
+        // effects
+        99186,
         // Harmony over time: a warlock's Dark Intent (94318) has the same two modifier effects in the druid's class set
         100977,
         // Vampiric Brood: a raid member's own Health Funnel (755) and the other auras of its icon (153) must not take

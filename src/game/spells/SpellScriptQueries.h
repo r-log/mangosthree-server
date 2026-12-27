@@ -217,6 +217,10 @@ namespace Spells
     /// any other unit.
     SpecializationView ActiveSpecialization(Unit const& unit);
 
+    /// The points of combat rating `rating` (a CombatRating) a player holds, gear and auras together; 0 for any other
+    /// unit.
+    uint32 RatingOf(Unit const& unit, uint32 rating);
+
     /// The combo points `unit` holds when it is a player; 0 for any other unit.
     uint32 ComboPointsOf(Unit const& unit);
 

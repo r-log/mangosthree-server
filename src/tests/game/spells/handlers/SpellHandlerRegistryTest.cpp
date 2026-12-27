@@ -68,7 +68,7 @@
 ///   lost key                 SpellHandlerRegistry_FindReturnsTheRegisteredFunction,
 ///                            SpellHandlerRegistry_TheGameTableMatchesItsGolden,
 ///                            AuraDummyHandlers_TheSixCreatureStancesAreGenericApplyRows,
-///                            AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyThreeLabelsAndNoDefault,
+///                            AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyTwoLabelsAndNoDefault,
 ///                            AuraDummyHandlers_TheQuestTameSiteHoldsEighteenLabelsAndNoDefault,
 ///                            AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsTheSixteenFeignDeathLabels,
 ///                            AuraDummyHandlers_TheTableRegistersEveryRowOnce,
@@ -117,7 +117,7 @@
 ///                            UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNoDefault
 ///   wrong site               SpellHandlerRegistry_OneIdUnderTwoSitesIsTwoKeys,
 ///                            AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsTheSixteenFeignDeathLabels,
-///                            AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyThreeLabelsAndNoDefault,
+///                            AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyTwoLabelsAndNoDefault,
 ///                            AuraDummyHandlers_TheQuestTameSiteHoldsEighteenLabelsAndNoDefault,
 ///                            AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault,
 ///                            AuraShapeshiftHandlers_TheTransformSiteHoldsItsNineLabelsAndTheDefault,
@@ -851,23 +851,22 @@ namespace
 
 TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 47 generic apply labels (the six creature stances among them), 18 quest-tame labels, 33 removal labels, 40
-    // generic apply and remove labels and 1 rogue label: 139 rows and 139 keys, none twice, and no default. (The
-    // shaman apply site went with the shaman's last case there, the paladin's with his, the druid's with his, the
-    // hunter's two with his.)
+    // 47 generic apply labels (the six creature stances among them), 18 quest-tame labels, 32 removal labels and 40
+    // generic apply and remove labels: 137 rows and 137 keys, none twice, and no default. (The shaman apply site went
+    // with the shaman's last case there, the paladin's with his, the druid's with his, the hunter's two with his, the
+    // rogue's with Tricks of the Trade.)
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(139));
-    CHECK_EQ(registry.Count(), std::size_t(139));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(137));
+    CHECK_EQ(registry.Count(), std::size_t(137));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraDummyApplyGenericSite::Key), std::size_t(47));
-    CHECK_EQ(registry.CountAt(AuraDummyRemoveSite::Key), std::size_t(33));
+    CHECK_EQ(registry.CountAt(AuraDummyRemoveSite::Key), std::size_t(32));
     CHECK_EQ(registry.CountAt(AuraDummyQuestTameSite::Key), std::size_t(18));
     CHECK_EQ(registry.CountAt(AuraDummyApplyRemoveGenericSite::Key), std::size_t(40));
-    CHECK_EQ(registry.CountAt(AuraDummyRogueSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(139));
-    CHECK_EQ(registry.Count(), std::size_t(139));
+    CHECK_EQ(RegisterAuraDummyHandlers(registry), uint32(137));
+    CHECK_EQ(registry.Count(), std::size_t(137));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the rows of every other legacy file and of the class scripts
@@ -897,17 +896,17 @@ TEST(AuraDummyHandlers_TheApplyRemoveContextAliasesTheTargetLocal)
     CHECK(target == reinterpret_cast<Unit*>(units[1]));
 }
 
-TEST(AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyThreeLabelsAndNoDefault)
+TEST(AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyTwoLabelsAndNoDefault)
 {
     static uint32 const stances[] = { 41099, 41100, 41101, 53790, 53791, 53792 };
     static uint32 const byMode[] = { 12774, 32045, 32051, 32052, 32286, 42454,
                                      43969, 45934, 50141, 51870, 52098, 56511, 61900 };
     static uint32 const byBody[] = { 10255, 12479, 28169, 36730, 42517, 44191, 45963, 46308, 46637, 48385, 51405,
-                                     53039, 59628, 68839 };
+                                     53039, 68839 };
 
     SpellHandlerRegistry registry;
     RegisterAuraDummyHandlers(registry);
-    CHECK_EQ(registry.CountAt(AuraDummyRemoveSite::Key), std::size_t(33));
+    CHECK_EQ(registry.CountAt(AuraDummyRemoveSite::Key), std::size_t(32));
     for (uint32 spellId : stances)
     {
         SpellHandler<AuraDummyRemoveSite>::Function function = registry.Find<AuraDummyRemoveSite>(spellId);
@@ -933,7 +932,7 @@ TEST(AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyThreeLabelsAndNoDefault)
         CHECK(distinct.count(registry.Find<AuraDummyRemoveSite>(spellId)) == 0);
     }
 
-    // The fourteen labels whose bodies read no mode: fourteen bodies, none a stance's or a mode reader's.
+    // The thirteen labels whose bodies read no mode: thirteen bodies, none a stance's or a mode reader's.
     std::set<SpellHandler<AuraDummyRemoveSite>::Function> others;
     for (uint32 spellId : byBody)
     {
@@ -942,7 +941,7 @@ TEST(AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyThreeLabelsAndNoDefault)
         CHECK(distinct.count(function) == 0);
         others.insert(function);
     }
-    CHECK_EQ(others.size(), std::size_t(14));
+    CHECK_EQ(others.size(), std::size_t(13));
     for (uint32 spellId : stances)
     {
         CHECK(others.count(registry.Find<AuraDummyRemoveSite>(spellId)) == 0);
@@ -1370,7 +1369,6 @@ TEST(AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsItsTwentyFourOtherLabels)
         CHECK(registry.Find<AuraDummyApplyGenericSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyQuestTameSite>(spellId) == NULL);
         CHECK(registry.Find<AuraDummyRemoveSite>(spellId) == NULL);
-        CHECK(registry.Find<AuraDummyRogueSite>(spellId) == NULL);
     }
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -1379,47 +1377,6 @@ TEST(AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsItsTwentyFourOtherLabels)
         CHECK(game.Find<AuraDummyApplyRemoveGenericSite>(spellId)
               == registry.Find<AuraDummyApplyRemoveGenericSite>(spellId));
     }
-}
-
-TEST(AuraDummyHandlers_TheRogueApplyRemoveSiteHoldsItsLabelAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    RegisterAuraDummyHandlers(registry);
-    CHECK(registry.Find<AuraDummyRogueSite>(57934) != NULL);
-    CHECK_EQ(registry.CountAt(AuraDummyRogueSite::Key), std::size_t(1));
-
-    // No default: an id the family switch never held misses, and the code after the family switch runs.
-    CHECK(registry.FindDefault<AuraDummyRogueSite>() == NULL);
-    Unit* target = NULL;
-    AuraDummyApplyRemoveContext ctx(NULL, target, true);
-    CHECK(registry.Dispatch<AuraDummyRogueSite>(12345, ctx).IsMiss());
-
-    // Its id is a key at no other aura dummy site.
-    CHECK(registry.Find<AuraDummyApplyGenericSite>(57934) == NULL);
-    CHECK(registry.Find<AuraDummyQuestTameSite>(57934) == NULL);
-    CHECK(registry.Find<AuraDummyRemoveSite>(57934) == NULL);
-    CHECK(registry.Find<AuraDummyApplyRemoveGenericSite>(57934) == NULL);
-
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(game.CountAt(AuraDummyRogueSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, AuraDummyRogueSite::Key));
-    CHECK(game.FindDefault<AuraDummyRogueSite>() == NULL);
-    CHECK(game.Find<AuraDummyRogueSite>(57934) == registry.Find<AuraDummyRogueSite>(57934));
-}
-
-TEST(AuraDummyHandlers_TheThreatRedirectionBodyReturnsOnTheDefaultRemovalMode)
-{
-    // At the default removal mode the Tricks of the Trade body touches neither aura nor target.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    AuraStorage storage = {};
-    Aura* aura = reinterpret_cast<Aura*>(storage.bytes);
-    aura->SetRemoveMode(AURA_REMOVE_BY_DEFAULT);
-    AuraStorage const before = storage;
-    Unit* target = NULL;
-    AuraDummyApplyRemoveContext ctx(aura, target, false);
-    CHECK(game.Dispatch<AuraDummyRogueSite>(57934, ctx).IsReturn());
-    CHECK_EQ(BitsThatDiffer(storage, before), 0);
-    CHECK(target == NULL);
 }
 
 TEST(AuraDummyHandlers_TheGenericApplySiteHoldsItsFortySevenLabelsAndNoDefault)
@@ -1795,7 +1752,6 @@ namespace
                (skips(SpellEffectDummyGenericSite::Key) &&
                 registry.Find<SpellEffectDummyGenericSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyRogueSite::Key) && registry.Find<SpellEffectDummyRogueSite>(spellId) != NULL) ||
-               (skips(AuraDummyRogueSite::Key) && registry.Find<AuraDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellGenericSite::Key) &&
                 registry.Find<AuraTriggerSpellGenericSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellCustomSite::Key) &&
@@ -1874,7 +1830,6 @@ namespace
         { 45182, { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key } },
         { 24658, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
         { 24661, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
-        { 57934, { DummyAuraProcRogueSite::Key, AuraDummyRogueSite::Key } },
         { 74452, { SpellEffectDummyGenericSite::Key, SpellMaxTargetsGenericSite::Key } },
     };
 
@@ -6147,7 +6102,7 @@ namespace
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
                                               52723, 60501, 57989, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
-    uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
+    uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 76806 };
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
 
@@ -6240,8 +6195,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 32 and 4 labels at the two dummy proc sites, 2, 16 and 13 at the haste and two proc-trigger sites, and no
-    // default: 67 rows and 67 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
+    // 32 and 3 labels at the two dummy proc sites, 2, 16 and 13 at the haste and two proc-trigger sites, and no
+    // default: 66 rows and 66 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
     // warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's proc row casts
     // it. The shaman's dummy proc site is gone: its labels (Windfury Weapon's 33757, Totemic Power, the Tier 6
     // trinket and the three set bonuses) are hook rows of the shaman's files, and the dead Lesser Healing Wave label
@@ -6255,13 +6210,13 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
     // cast-end row. The druid's dummy proc site is gone: its seven labels are hook rows of the druid's HealerSets and
     // BalanceSets files, and Living Seed's seed (48504, the generic site's) is the LivingSeed file's.
-    std::size_t const perSite[] = { 32, 4, 2, 16, 13 };
+    std::size_t const perSite[] = { 32, 3, 2, 16, 13 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcRogueSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(67));
-    CHECK_EQ(registry.Count(), std::size_t(67));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(66));
+    CHECK_EQ(registry.Count(), std::size_t(66));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 5; ++k)
     {
@@ -6269,8 +6224,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(67));
-    CHECK_EQ(registry.Count(), std::size_t(67));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(66));
+    CHECK_EQ(registry.Count(), std::size_t(66));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6477,22 +6432,13 @@ TEST(UnitAuraProcHandlerHandlers_TheRogueSiteHoldsItsLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The rogue site's 4 labels in 4 bodies; no default.
-    CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 4);
+    // The rogue site's 3 labels in 3 bodies; no default.
+    CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 3);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
 
     // Seen from another site, a label of it is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 23582));
-
-    // Tricks of the Trade is a key at the rogue aura dummy site too, and at no other.
-    CHECK(SharedWith(57934, DummyAuraProcRogueSite::Key) == AuraDummyRogueSite::Key);
-    CHECK(SharedWith(57934, AuraDummyRogueSite::Key) == DummyAuraProcRogueSite::Key);
-    CHECK(HeldByAnotherSite(game, DummyAuraProcRogueSite::Key, 57934));
-    CHECK(!HeldByAnotherSite(game, DummyAuraProcRogueSite::Key, 57934, AuraDummyRogueSite::Key));
-    CHECK(HeldByAnotherSite(game, AuraDummyRogueSite::Key, 57934));
-    CHECK(!HeldByAnotherSite(game, AuraDummyRogueSite::Key, 57934, DummyAuraProcRogueSite::Key));
-    CHECK(game.Find<AuraDummyRogueSite>(57934) != NULL);
 
     // Sanctuary (20911) and 25899 are keys at no site: the client's own aura 87 of Sanctuary reduces the damage taken
     // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death is the one id both

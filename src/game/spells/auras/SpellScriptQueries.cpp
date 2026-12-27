@@ -518,6 +518,13 @@ Unit& Spells::CastEndProcOwner(Unit& caster, Unit* originalCaster)
     return caster;
 }
 
+uint32 Spells::RatingOf(Unit const& unit, uint32 rating)
+{
+    return unit.GetTypeId() == TYPEID_PLAYER && rating < MAX_COMBAT_RATING
+               ? unit.GetUInt32Value(PLAYER_FIELD_COMBAT_RATING_1 + rating)
+               : 0;
+}
+
 uint32 Spells::AuraStacksOf(Unit const& unit, uint32 spellId, ObjectGuid const& caster)
 {
     SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(spellId, caster);

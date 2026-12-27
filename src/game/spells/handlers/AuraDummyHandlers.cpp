@@ -32,7 +32,6 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/player/Player.h"
-#include "combat/HostileRefManager.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 
@@ -722,16 +721,6 @@ static SpellHandlerOutcome<void> AuraDummyRemove32286(AuraDummyRemoveContext& ct
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// AT REMOVE 59628: Tricks of the Trade, triggered buff
-static SpellHandlerOutcome<void> AuraDummyRemoveThreatRedirection(AuraDummyRemoveContext& ctx)
-{
-    if (Unit* pCaster = ctx.aura->GetCaster())
-    {
-        pCaster->Combat().GetHostileRefManager().ResetThreatRedirection();
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// AT REMOVE 36730: Flame Strike
 static SpellHandlerOutcome<void> AuraDummyRemove36730(AuraDummyRemoveContext& ctx)
 {
@@ -1306,24 +1295,6 @@ static SpellHandlerOutcome<void> AuraDummyApplyRemoveGeneric43874(AuraDummyApply
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_ROGUE 57934: Tricks of the Trade
-static SpellHandlerOutcome<void> AuraDummyRogue57934(AuraDummyApplyRemoveContext& ctx)
-{
-    if (ctx.apply)
-    {
-        ctx.aura->GetHolder()->SetAuraCharges(1);     // not have proper charges set in spell data
-    }
-    else
-    {
-        // used for direct in code aura removes and spell proc event charges expire
-        if (ctx.aura->GetRemoveMode() != AURA_REMOVE_BY_DEFAULT)
-        {
-            ctx.target->Combat().GetHostileRefManager().ResetThreatRedirection();
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 template <class Site>
 struct AuraDummyRow
 {
@@ -1427,7 +1398,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 32051, &AuraDummyRemove32051 },
         { 32052, &AuraDummyRemove32052 },
         { 32286, &AuraDummyRemove32286 },
-        { 59628, &AuraDummyRemoveThreatRedirection },
         { 36730, &AuraDummyRemove36730 },
         { 41099, &AuraDummyRemove41099 },
         { 41100, &AuraDummyRemove41100 },
@@ -1498,15 +1468,9 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 43874, &AuraDummyApplyRemoveGeneric43874 },
     };
 
-    static AuraDummyRow<AuraDummyRogueSite> const rogue[] =
-    {
-        { 57934, &AuraDummyRogue57934 },
-    };
-
     uint32 rows = RegisterAuraDummyRows(registry, genericApply);
     rows += RegisterAuraDummyRows(registry, questTame);
     rows += RegisterAuraDummyRows(registry, removal);
     rows += RegisterAuraDummyRows(registry, genericApplyRemove);
-    rows += RegisterAuraDummyRows(registry, rogue);
     return rows;
 }

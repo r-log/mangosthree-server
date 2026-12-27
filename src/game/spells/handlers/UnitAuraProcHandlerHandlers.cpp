@@ -37,7 +37,6 @@
 #include "entities/creature/Totem.h"
 #include "spells/SpellModMgr.h"
 #include "spells/pipeline/Spell.h"
-#include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
@@ -610,23 +609,8 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue32748(DummyAur
 
     ctx.triggered_spell_id = 32747;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Tricks of the trade
 }
 
-/// 57934: Tricks of the Trade: triggers 57933 on the unit's threat redirection target and casts 59628 on itself; fails
-/// without that target
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue57934(DummyAuraProcContext& ctx)
-{
-    ctx.triggered_spell_id = 57933;             // Tricks of the Trade, increased damage buff
-    ctx.target = ctx.unit->Combat().GetHostileRefManager().GetThreatRedirectionTarget();
-    if (!ctx.target)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.unit->Combat().GetHostileRefManager().StartThreatRedirection();    // the attack it waited for has landed
-    ctx.unit->CastSpell(ctx.unit, 59628, true);           // Tricks of the Trade (caster timer)
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Main Gauche (Combat Rogue mastery — spell 76806).
 // Procs on main-hand auto-attack only; triggered spell
 // 86392 is an off-hand weapon-percent damage hit. The
@@ -644,8 +628,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue57934(DummyAur
 // bypass needed in UnitAuras::ProcDamageAndSpellFor because
 // auto-attack procs pass procSpell=NULL and skip the
 // bypass site entirely.
-}
-
 /// 76806: Main Gauche: on the first effect, a player's main-hand melee hit at the aura's chance triggers 86392 on the
 /// victim; fails otherwise
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue76806(DummyAuraProcContext& ctx)
@@ -1148,7 +1130,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     {
         { 23582, &DummyAuraProcRogue23582 },
         { 32748, &DummyAuraProcRogue32748 },
-        { 57934, &DummyAuraProcRogue57934 },
         { 76806, &DummyAuraProcRogue76806 },
     };
 
