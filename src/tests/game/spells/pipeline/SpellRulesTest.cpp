@@ -122,3 +122,30 @@ TEST(SpellRules_ACastTimeRowIsHeldToItsMinimumAndNeverBelowZero)
     CHECK_EQ(Spells::LevelledCastTime({ 18, -1000000, 0.0f, -1000000 }, 0), uint32(0));
     CHECK_EQ(Spells::LevelledCastTime({ 194, -1000000, 0.0f, 1500 }, 0), uint32(1500));
 }
+
+TEST(SpellRules_TheFirstWeaponEffectWithTargetsReckonsTheHit)
+{
+    auto const effectOf = [](uint32 effect, uint32 targetA, uint32 targetB)
+    {
+        SpellEffectEntry e = {};
+        e.Effect = effect;
+        e.ImplicitTarget_0 = targetA;
+        e.ImplicitTarget_1 = targetB;
+        return e;
+    };
+    // Sinister Strike's kind: both effects at the enemy, the first reckons.
+    CHECK(Spells::EarlierWeaponEffectReckons(effectOf(SPELL_EFFECT_NORMALIZED_WEAPON_DMG, 6, 0),
+                                             effectOf(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, 6, 0)));
+    // Whirlwind (1680): both at the enemies around him.
+    CHECK(Spells::EarlierWeaponEffectReckons(effectOf(SPELL_EFFECT_NORMALIZED_WEAPON_DMG, 22, 15),
+                                             effectOf(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, 22, 15)));
+    // Multi-Shot (2643): the first names no target and never runs, so the second reckons.
+    CHECK(!Spells::EarlierWeaponEffectReckons(effectOf(SPELL_EFFECT_NORMALIZED_WEAPON_DMG, 0, 0),
+                                              effectOf(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, 53, 16)));
+    // Neither names a target: both go to the default one, and the first reckons.
+    CHECK(Spells::EarlierWeaponEffectReckons(effectOf(SPELL_EFFECT_WEAPON_DAMAGE, 0, 0),
+                                             effectOf(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, 0, 0)));
+    // An effect that deals no weapon damage reckons nothing.
+    CHECK(!Spells::EarlierWeaponEffectReckons(effectOf(SPELL_EFFECT_APPLY_AURA, 6, 0),
+                                              effectOf(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, 6, 0)));
+}

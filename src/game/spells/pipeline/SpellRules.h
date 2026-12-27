@@ -92,6 +92,10 @@ namespace Spells
     /// The cast time in ms of a SpellCastTimes row at `level` levels above the spell's base level: the row's time with
     /// its per-level part, no less than its minimum and never below 0 (rows 18 and 194 hold -1000000).
     uint32 LevelledCastTime(SpellCastTimesEntry const& row, uint32 level);
+
+    /// Whether `earlier`, an effect before the weapon damage effect `effect` of the same spell, reckons the hit for both:
+    /// the first weapon damage effect takes them all. One without targets never runs, so the next takes its place.
+    bool EarlierWeaponEffectReckons(SpellEffectEntry const& earlier, SpellEffectEntry const& effect);
 }
 
 #endif

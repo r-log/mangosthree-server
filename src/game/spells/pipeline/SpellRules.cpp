@@ -513,3 +513,19 @@ uint32 Spells::LevelledCastTime(SpellCastTimesEntry const& row, uint32 level)
     int32 const levelled = int32(row.CastTime + row.CastTimePerLevel * level);
     return uint32(std::max(std::max(levelled, row.MinCastTime), int32(0)));
 }
+
+bool Spells::EarlierWeaponEffectReckons(SpellEffectEntry const& earlier, SpellEffectEntry const& effect)
+{
+    auto const hasTargets = [](SpellEffectEntry const& e) { return e.ImplicitTarget_0 != 0 || e.ImplicitTarget_1 != 0; };
+    switch (earlier.Effect)
+    {
+        case SPELL_EFFECT_WEAPON_DAMAGE:
+        case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+        case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+        case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+            // Multi-Shot (2643): its normalized effect names no target, its percent effect the area
+            return hasTargets(earlier) || !hasTargets(effect);
+        default:
+            return false;
+    }
+}

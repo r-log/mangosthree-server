@@ -42,6 +42,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellRules.h"
 #include "entities/unit/DynamicObject.h"
 #include "spells/auras/SpellAuras.h"
 #include "social/groups/Group.h"
@@ -1026,22 +1027,13 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
         return;
     }
 
-    // multiple weapon dmg effect workaround
-    // execute only the last weapon damage
-    // and handle all effects at once
-    for (int j = 0; j < MAX_EFFECT_INDEX; ++j)
+    // several weapon damage effects are one hit: the first of them reckons all, the later ones do nothing
+    for (uint32 j = 0; j < effect->EffectIndex; ++j)
     {
-        switch(m_spellInfo->GetSpellEffectIdByIndex(SpellEffectIndex(j)))
+        SpellEffectEntry const* earlier = m_spellInfo->GetSpellEffect(SpellEffectIndex(j));
+        if (earlier && Spells::EarlierWeaponEffectReckons(*earlier, *effect))
         {
-            case SPELL_EFFECT_WEAPON_DAMAGE:
-            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
-            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
-            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
-                if (j < int(effect->EffectIndex))           // we must calculate only at last weapon effect
-                {
-                    return;
-                }
-                break;
+            return;
         }
     }
 
