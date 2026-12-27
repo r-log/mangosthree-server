@@ -3604,23 +3604,6 @@ static SpellHandlerOutcome<void> EffectDummyHunterReadiness(SpellEffectDummyHunt
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 37506: Scatter Shot: a player caster stops its auto-repeat spell and its attack and is sent the swing's cancel; the
-/// effect ends
-static SpellHandlerOutcome<void> EffectDummyHunterScatterShot(SpellEffectDummyHunterContext& ctx)
-{
-    if (ctx.m_caster->GetTypeId() != TYPEID_PLAYER)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // break Auto Shot and autohit
-    ctx.m_caster->Casting().InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
-    ctx.m_caster->Combat().AttackStop();
-    ctx.m_caster->Combat().SendAttackSwingCancelAttack();
-    return SpellHandlerOutcome<void>::Return();
-// Last Stand
-}
-
 /// 53478: Last Stand: the unit target, if any, casts Last Stand (53479) on itself for 30% of its maximum health; the
 /// effect ends
 static SpellHandlerOutcome<void> EffectDummyHunterLastStand(SpellEffectDummyHunterContext& ctx)
@@ -3631,20 +3614,6 @@ static SpellHandlerOutcome<void> EffectDummyHunterLastStand(SpellEffectDummyHunt
     }
     int32 healthModSpellBasePoints0 = int32(ctx.unitTarget->GetMaxHealth() * 0.3);
     ctx.unitTarget->CastCustomSpell(ctx.unitTarget, 53479, &healthModSpellBasePoints0, NULL, NULL, true, NULL);
-    return SpellHandlerOutcome<void>::Return();
-// Master's Call
-}
-
-/// 53271: Master's Call: the caster's pet casts the spell the effect's value names on the unit target; the effect ends
-static SpellHandlerOutcome<void> EffectDummyHunterMastersCall(SpellEffectDummyHunterContext& ctx)
-{
-    Pet* pet = ctx.m_caster->GetPet();
-    if (!pet || !ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    pet->CastSpell(ctx.unitTarget, ctx.effect->CalculateSimpleValue(), true);
     return SpellHandlerOutcome<void>::Return();
 }
 
@@ -3963,9 +3932,7 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     static SpellEffectDummyRow<SpellEffectDummyHunterSite> const hunter[] =
     {
         { 23989, &EffectDummyHunterReadiness },
-        { 37506, &EffectDummyHunterScatterShot },
         { 53478, &EffectDummyHunterLastStand },
-        { 53271, &EffectDummyHunterMastersCall },
     };
 
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);

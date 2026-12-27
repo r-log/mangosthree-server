@@ -2451,7 +2451,6 @@ void Aura::PeriodicTick()
 void Aura::PeriodicDummyTick()
 {
     SpellEntry const* spell = GetSpellProto();
-    SpellClassOptionsEntry const* classOptions = spell->GetSpellClassOptions();
 
     Unit *target = GetTarget();
 
@@ -2523,12 +2522,6 @@ void Aura::PeriodicDummyTick()
         }
         case SPELLFAMILY_HUNTER:
         {
-            // Explosive Shot
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x8000000000000000))
-            {
-                target->CastCustomSpell(target, 53352, &m_modifier.m_amount, 0, 0, true, 0, this, GetCasterGuid());
-                return;
-            }
             AuraPeriodicDummyTickContext ctx(this, spell, target);
             if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyTickHunterSite>(spell->ID, ctx).IsReturn())
             {
@@ -2972,12 +2965,6 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
                 if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000010000)))
                 {
                     removeState = AURA_STATE_DEADLY_POISON; // Deadly poison aura state
-                }
-                break;
-            case SPELLFAMILY_HUNTER:
-                if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x1000000000000000)))
-                {
-                    removeState = AURA_STATE_FAERIE_FIRE;   // Sting (hunter versions)
                 }
                 break;
             default:

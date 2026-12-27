@@ -501,13 +501,6 @@ static SpellHandlerOutcome<void> AuraDummyApplyGeneric53792(AuraDummyApplyGeneri
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_HUNTER, AT APPLY 34026: Kill Command
-static SpellHandlerOutcome<void> AuraDummyApplyHunter34026(AuraDummyApplyContext& ctx)
-{
-    ctx.target->CastSpell(ctx.target, 34027, true, NULL, ctx.aura);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// AT REMOVE, quest tame 19548: Tame Ice Claw Bear
 static SpellHandlerOutcome<void> AuraDummyQuestTame19548(AuraDummyQuestTameContext& ctx)
 {
@@ -1402,11 +1395,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 71563, &AuraDummyApplyGeneric71563 },
     };
 
-    static AuraDummyRow<AuraDummyApplyHunterSite> const hunterApply[] =
-    {
-        { 34026, &AuraDummyApplyHunter34026 },
-    };
-
     static AuraDummyRow<AuraDummyQuestTameSite> const questTame[] =
     {
         { 19548, &AuraDummyQuestTame19548 },
@@ -1516,7 +1504,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterAuraDummyRows(registry, genericApply);
-    rows += RegisterAuraDummyRows(registry, hunterApply);
     rows += RegisterAuraDummyRows(registry, questTame);
     rows += RegisterAuraDummyRows(registry, removal);
     rows += RegisterAuraDummyRows(registry, genericApplyRemove);

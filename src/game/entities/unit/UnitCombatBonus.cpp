@@ -329,19 +329,6 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
                 }
                 break;
             }
-            // Marked for Death
-            case 7598:
-            case 7599:
-            case 7600:
-            case 7601:
-            case 7602:
-            {
-                if (pVictim->Auras().GetAura(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000000400)))
-                {
-                    DoneTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                }
-                break;
-            }
         }
     }
 
@@ -1154,42 +1141,6 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
 
     // special dummys/class scripts and other effects
     // =============================================
-    Unit* owner = m_owner.GetOwner();
-    if (!owner)
-    {
-        owner = &m_owner;
-    }
-
-    // ..done (class scripts)
-    if (spellProto)
-    {
-        UnitAuras::AuraList const& mOverrideClassScript = owner->Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
-        for (UnitAuras::AuraList::const_iterator i = mOverrideClassScript.begin(); i != mOverrideClassScript.end(); ++i)
-        {
-            if (!(*i)->isAffectedOnSpell(spellProto))
-            {
-                continue;
-            }
-
-            switch ((*i)->GetModifier()->m_miscvalue)
-            {
-                // Marked for Death
-                case 7598:
-                case 7599:
-                case 7600:
-                case 7601:
-                case 7602:
-                {
-                    if (pVictim->Auras().GetAura(SPELL_AURA_MOD_STALKED, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000000400)))
-                    {
-                        DonePercent *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
-                    }
-                    break;
-                }
-            }
-        }
-    }
-
     // .. done (class scripts)
     UnitAuras::AuraList const& mclassScritAuras = m_owner.Auras().GetAurasByType(SPELL_AURA_OVERRIDE_CLASS_SCRIPTS);
     for (UnitAuras::AuraList::const_iterator i = mclassScritAuras.begin(); i != mclassScritAuras.end(); ++i)
@@ -1212,23 +1163,6 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
                     DonePercent *= (-eff0->GetModifier()->m_amount + 100.0f) / 100.0f;
                 }
                 break;
-        }
-    }
-
-    if (spellProto)
-    {
-        SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
-
-        // Glyph of Steady Shot (Steady Shot check)
-        if (classOptions && classOptions->IsFitToFamily(SPELLFAMILY_HUNTER, UI64LIT(0x0000000100000000)))
-        {
-            // search for glyph dummy aura
-            if (Aura* aur = m_owner.Auras().GetDummyAura(56826))
-                // check for Serpent Sting at target
-                if (pVictim->Auras().GetAura(SPELL_AURA_PERIODIC_DAMAGE, SPELLFAMILY_HUNTER, UI64LIT(0x0000000000004000)))
-                {
-                    DonePercent *= (aur->GetModifier()->m_amount + 100.0f) / 100.0f;
-                }
         }
     }
 

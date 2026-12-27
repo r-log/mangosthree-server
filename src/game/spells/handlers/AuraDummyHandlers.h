@@ -39,17 +39,6 @@ class Unit;
  * The handlers are file-static functions in AuraDummyHandlers.cpp; this header holds what the registry and tests see.
  */
 
-/// The live-out locals of `Aura::HandleAuraDummy` at an AT APPLY family switch. Every name a
-/// registered body reads or writes that is declared outside the case body is here, by reference
-/// where the function could write it.
-struct AuraDummyApplyContext
-{
-    AuraDummyApplyContext(Aura* thisAura, Unit*& targetLocal) : aura(thisAura), target(targetLocal) {}
-
-    Aura* const aura;   ///< `this` in the case bodies
-    Unit*& target;      ///< the function's local `Unit* target = GetTarget();`
-};
-
 /// The live-out locals of `Aura::HandleAuraDummy` at the AT APPLY generic switch: the aura, `target` and the timer.
 struct AuraDummyApplyGenericContext
 {
@@ -61,22 +50,12 @@ struct AuraDummyApplyGenericContext
     int32& m_periodicTimer;    ///< the aura's own `m_periodicTimer`
 };
 
-/// `Aura::HandleAuraDummy`, AT APPLY, every family without an apply case of its own (the hunter's is the one left): a
-/// miss goes on to the AT APPLY & REMOVE family switch.
+/// `Aura::HandleAuraDummy`, AT APPLY, every family: a miss goes on to the AT APPLY & REMOVE family switch.
 struct AuraDummyApplyGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_GENERIC;
     typedef void Value;
     typedef AuraDummyApplyGenericContext Context;
-};
-
-/// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_HUNTER's `switch (GetId())`: no `default:`, so a miss goes
-/// on to the AT APPLY & REMOVE family switch.
-struct AuraDummyApplyHunterSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_HUNTER;
-    typedef void Value;
-    typedef AuraDummyApplyContext Context;
 };
 
 /// The live-out local of the quest-tame switch: each label sets `finalSpellId`, which the code after it casts.

@@ -872,13 +872,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
                 triggered_spell_id = 34720;
                 break;
             }
-            // Hunting Party
-            if (dummySpell->SpellIconID == 3406)
-            {
-                triggered_spell_id = 57669;
-                target = &m_owner;
-                break;
-            }
             // Lock and Load
             if (dummySpell->SpellIconID == 3579)
             {
@@ -1300,26 +1293,8 @@ SpellAuraProcResult UnitAuras::HandleAddPctModifierAuraProc(Unit* /*pVictim*/, u
     return SPELL_AURA_PROC_OK;
 }
 
-SpellAuraProcResult UnitAuras::HandleModDamagePercentDoneAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 cooldown)
+SpellAuraProcResult UnitAuras::HandleModDamagePercentDoneAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
-    SpellEntry const* spellInfo = triggeredByAura->GetSpellProto();
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
-
-    // Aspect of the Viper
-    SpellClassOptionsEntry const* classOptions = spellInfo->GetSpellClassOptions();
-    if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_HUNTER && classOptions->SpellClassMask & UI64LIT(0x4000000000000))
-    {
-        uint32 maxmana = m_owner.GetMaxPower(POWER_MANA);
-        int32 bp = int32(maxmana * m_owner.GetAttackTime(RANGED_ATTACK) / 1000.0f / 100.0f);
-
-        if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(34075, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(34075, getMSTime())))
-        {
-            return SPELL_AURA_PROC_FAILED;
-        }
-
-        m_owner.CastCustomSpell(&m_owner, 34075, &bp, NULL, NULL, true, castItem, triggeredByAura);
-    }
-
     return SPELL_AURA_PROC_OK;
 }
 

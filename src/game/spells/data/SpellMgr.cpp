@@ -2107,21 +2107,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
 
                     break;
                 }
-                case SPELLFAMILY_HUNTER:
-                {
-                    // Concussive Shot and Imp. Concussive Shot (multi-family check)
-                    if (spellInfo_1->ID == 19410 && spellInfo_2->ID == 5116)
-                    {
-                        return false;
-                    }
-
-                    // Improved Wing Clip -> Wing Clip (multi-family check)
-                    if (classOptions2 && (classOptions2->SpellClassMask & UI64LIT(0x40)) && spellInfo_1->ID == 19229 )
-                    {
-                        return false;
-                    }
-                    break;
-                }
                 default:
                     break;
             }
@@ -2165,14 +2150,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         case SPELLFAMILY_HUNTER:
             if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_HUNTER )
             {
-                // Rapid Fire & Quick Shots
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x20)) && (classOptions2->SpellClassMask & UI64LIT(0x20000000000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x20)) && (classOptions1->SpellClassMask & UI64LIT(0x20000000000)))))
-                {
-                    return false;
-                }
-
                 // Serpent Sting & (Immolation/Explosive Trap Effect)
                 if (classOptions1 &&
                     (((classOptions1->SpellClassMask & UI64LIT(0x4)) && (classOptions2->SpellClassMask & UI64LIT(0x00000004000))) ||
@@ -2192,24 +2169,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                 {
                     return false;
                 }
-
-                // Aspect of the Viper & Vicious Viper
-                if (spellInfo_1->SpellIconID == 2227 && spellInfo_2->SpellIconID == 2227)
-                {
-                    return false;
-                }
-            }
-
-            // Wing Clip -> Improved Wing Clip (multi-family check)
-            if (classOptions1 && (classOptions1->SpellClassMask & UI64LIT(0x40)) && spellInfo_2->ID == 19229 )
-            {
-                return false;
-            }
-
-            // Concussive Shot and Imp. Concussive Shot (multi-family check)
-            if (spellInfo_2->ID == 19410 && spellInfo_1->ID == 5116)
-            {
-                return false;
             }
             break;
         default:

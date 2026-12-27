@@ -1860,85 +1860,6 @@ static SpellHandlerOutcome<void> AuraBoostGenericDefault(AuraBoostContext& /*ctx
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 34074: absent from the client's spell data
-static SpellHandlerOutcome<void> AuraBoostHunter34074(AuraBoostContext& ctx)
-{
-    if (!ctx.apply || ctx.holder->GetTarget()->Auras().HasAura(60144)) // Viper Attack Speed
-    {
-        ctx.spellId1 = 61609;                   // Vicious Viper
-    }
-    else
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// one body for 2 labels: 19574: Bestial Wrath, 34471: The Beast Within
-static SpellHandlerOutcome<void> AuraBoostHunterBestialWrathImmunity(AuraBoostContext& ctx)
-{
-    ctx.spellId1 = 24395;
-    ctx.spellId2 = 24396;
-    ctx.spellId3 = 24397;
-    ctx.spellId4 = 26592;
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// 34027: absent from the client's spell data
-static SpellHandlerOutcome<void> AuraBoostHunter34027(AuraBoostContext& ctx)
-{
-    if (ctx.apply)
-    {
-        if (ctx.holder->GetTarget()->Auras().HasAura(35029))       // Focused Fire, rank 1
-        {
-            ctx.spellId1 = 60110;               // Kill Command, Focused Fire rank 1 bonus
-        }
-        else if (ctx.holder->GetTarget()->Auras().HasAura(35030))  // Focused Fire, rank 2
-        {
-            ctx.spellId1 = 60113;               // Kill Command, Focused Fire rank 2 bonus
-        }
-        else
-        {
-            return SpellHandlerOutcome<void>::Return();
-        }
-    }
-    else
-    {
-        ctx.spellId1 = 34026;                   // Kill Command, owner casting aura
-        ctx.spellId2 = 60110;                   // Kill Command, Focused Fire rank 1 bonus
-        ctx.spellId3 = 60113;                   // Kill Command, Focused Fire rank 2 bonus
-        if (Unit* pet = ctx.holder->GetTarget()->GetPet())
-        {
-            pet->Auras().RemoveAurasDueToSpell(58914); // Kill Command, pet aura
-        }
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// 35029: Improved Kill Command
-static SpellHandlerOutcome<void> AuraBoostHunter35029(AuraBoostContext& ctx)
-{
-    if (ctx.apply && !ctx.holder->GetTarget()->Auras().HasAura(34027)) // Kill Command, owner casting aura
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    ctx.spellId1 = 60110;                       // Kill Command, Focused Fire rank 1 bonus
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// 35030: Improved Kill Command
-static SpellHandlerOutcome<void> AuraBoostHunter35030(AuraBoostContext& ctx)
-{
-    if (ctx.apply && !ctx.holder->GetTarget()->Auras().HasAura(34027)) // Kill Command, owner casting aura
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    ctx.spellId1 = 60113;                       // Kill Command, Focused Fire rank 2 bonus
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// every other id: as the switch had it
 static SpellHandlerOutcome<void> AuraBoostHunterDefault(AuraBoostContext& ctx)
 {
@@ -2160,16 +2081,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 71905, &AuraBoostGeneric71905 },
     };
 
-    static AurasRow<AuraBoostHunterSite> const boostHunter[] =
-    {
-        { 34074, &AuraBoostHunter34074 },
-        { 19574, &AuraBoostHunterBestialWrathImmunity },
-        { 34471, &AuraBoostHunterBestialWrathImmunity },
-        { 34027, &AuraBoostHunter34027 },
-        { 35029, &AuraBoostHunter35029 },
-        { 35030, &AuraBoostHunter35030 },
-    };
-
     uint32 rows = RegisterAurasRows(registry, triggerSpellGeneric);
     rows += RegisterAurasRows(registry, triggerSpellHunter);
     rows += RegisterAurasRows(registry, triggerSpellCustom);
@@ -2179,7 +2090,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicDummyTickRogue);
     rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
-    rows += RegisterAurasRows(registry, boostHunter);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
     registry.RegisterDefault<AuraTriggerSpellHunterSite>(&AuraTriggerSpellHunterDefault);
     registry.RegisterDefault<AuraPeriodicDamageTickSite>(&AuraPeriodicDamageTickDefault);

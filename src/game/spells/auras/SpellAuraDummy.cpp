@@ -90,15 +90,6 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
     {
         switch(GetSpellProto()->GetSpellFamilyName())
         {
-            case SPELLFAMILY_HUNTER:
-            {
-                AuraDummyApplyContext ctx(this, target);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraDummyApplyHunterSite>(GetId(), ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
             default:
             {
                 AuraDummyApplyGenericContext ctx(this, target, m_periodicTimer);

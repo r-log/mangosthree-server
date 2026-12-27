@@ -3513,19 +3513,6 @@ static SpellHandlerOutcome<void> EffectScriptHunter53412(SpellEffectScriptContex
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 53271: Master's Call
-static SpellHandlerOutcome<void> EffectScriptHunter53271(SpellEffectScriptContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // script effect have in value, but this outdated removed part
-    ctx.unitTarget->CastSpell(ctx.unitTarget, 62305, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// every other id: nothing
 static SpellHandlerOutcome<void> EffectScriptHunterDefault(SpellEffectScriptContext& /*ctx*/)
 {
@@ -3902,7 +3889,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
     {
         { 53209, &EffectScriptHunter53209 },
         { 53412, &EffectScriptHunter53412 },
-        { 53271, &EffectScriptHunter53271 },
     };
 
     static SpellEffectScriptRow<SpellEffectScriptPotionSite> const potion[] =
