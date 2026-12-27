@@ -319,7 +319,7 @@ each is applied to the code a PR touches, never as a sweep of its own.
   file needs no line anywhere else (a mechanic's file name is unique within its class). `RegisterClassScripts`
   (`spells/handlers/SpellHandlerRegistry.cpp`) calls each class's registration after the generic handlers, when
   `SpellHandlerRegistry::Game()` is built at boot. A script is a free function in an anonymous namespace, registered
-  by spell id on one of the 23 hooks of `spells/hooks/` (`design/spell-script-hooks.md`); it includes neither
+  by spell id on one of the 24 hooks of `spells/hooks/` (`design/spell-script-hooks.md`); it includes neither
   `entities/player/` nor `spells/auras/`, asks the holder through `AuraHandle` and the player through `Unit`'s
   virtuals, and keeps per-aura state in the holder's script word. A behaviour is placed by one rule, in this order: client data, an engine
   mechanic, a shared engine helper beside its mechanic (`combat/`, `spells/`), a class script; code is never copied
@@ -481,7 +481,7 @@ section 1's directory table as code. Today's values are in parentheses.
 - The singletons (section 9):
   `grep -rhoE '#define\s+s[A-Z]\w+' --include=*.h src/game src/shared src/scripts src/proto src/motion | sort -u | wc -l` (78).
   The class layout: `git ls-files src/game/spells/classes src/tests/game/spells/classes src/game/Harness/scenarios`, read by folder;
-  the hooks: `grep -hE '^struct \w+Hook\b' src/game/spells/hooks/*Hook.h | wc -l` (22).
+  the hooks: `grep -hE '^struct \w+Hook\b' src/game/spells/hooks/*Hook.h | wc -l` (24).
 - The gates: every `src/tests/Check*.cmake` runs as `cmake -DSOURCE_ROOT=<root> [-D<GATE>_PYTHON=<python>] -P <gate>`
   (the `-D` names are in `src/tests/CMakeLists.txt`); the Python gates as their ctest lines say.
 

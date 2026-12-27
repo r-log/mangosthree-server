@@ -75,6 +75,7 @@
 #include "spells/pipeline/SpellRules.h"
 #include "spells/pipeline/TargetingRules.h"
 #include "spells/hooks/CheckCastHook.h"
+#include "spells/hooks/PowerCostHook.h"
 #include "spells/SpellScriptQueries.h"
 #include "maps/GridMap.h"
 #include "data/stores/InstanceTemplateStore.h"
@@ -2382,7 +2383,15 @@ uint32 Spell::CalculatePowerCost(SpellEntry const* spellInfo, Unit* caster, Spel
     {
         powerCost = 0;
     }
-    return powerCost;
+
+    // a cost that depends on the caster's state
+    uint32 cost = powerCost;
+    if (SpellHandlerRegistry::Game().Find<PowerCostHook>(spellInfo->ID))
+    {
+        PowerCostContext context(*caster, *spellInfo, cost);
+        SpellHandlerRegistry::Game().Dispatch<PowerCostHook>(spellInfo->ID, context);
+    }
+    return cost;
 }
 
 /**

@@ -54,6 +54,7 @@
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/AttackPowerHook.h"
 #include "spells/hooks/PowerAmountHook.h"
+#include "spells/hooks/PowerCostHook.h"
 
 /**
  * @file SpellScriptHooks.h

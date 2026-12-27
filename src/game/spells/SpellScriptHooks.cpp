@@ -685,6 +685,11 @@ int32 AfterCastContext::CastWord() const
     return m_castWord ? *m_castWord : 0;
 }
 
+uint32 EffectValueContext::PowerCost() const
+{
+    return m_cast ? m_cast->GetPowerCost() : 0;
+}
+
 uint32 EffectValueContext::UsedHolyPower() const
 {
     return m_cast ? m_cast->GetUsedHolyPower() : 0;

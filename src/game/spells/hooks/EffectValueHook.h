@@ -67,6 +67,7 @@ struct EffectValueContext
     /// Sets the word the cast's hits share, which the heal's done row of the same hit reads (DamageDoneContext::
     /// CastWord): the effect value is reckoned before the heal's done step.
     void SetCastWord(int32 value);
+    uint32 PowerCost() const;                       ///< as AfterCastContext::PowerCost
 
     Unit& caster;                                   ///< the caster
     Unit* target;                                   ///< the effect's unit target; NULL when it has none

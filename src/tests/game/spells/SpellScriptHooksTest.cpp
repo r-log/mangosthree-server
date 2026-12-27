@@ -559,7 +559,7 @@ namespace
     }
 }
 
-TEST(SpellScriptHooks_TheTwentyThreeKeysAre100To122AboveEveryLegacySite)
+TEST(SpellScriptHooks_TheTwentyFourKeysAre100To123AboveEveryLegacySite)
 {
     uint32 const keys[] =
     {
@@ -567,16 +567,16 @@ TEST(SpellScriptHooks_TheTwentyThreeKeysAre100To122AboveEveryLegacySite)
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
         LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key, DamageTakenHook::Key,
-        AttackPowerHook::Key, PowerAmountHook::Key,
+        AttackPowerHook::Key, PowerAmountHook::Key, PowerCostHook::Key,
     };
-    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(23));
+    CHECK_EQ(sizeof(keys) / sizeof(keys[0]), std::size_t(24));
     for (std::size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
     {
         CHECK_EQ(keys[i], uint32(100 + i));
         // SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE is the last and highest legacy site.
         CHECK(keys[i] > uint32(SPELL_HANDLER_SITE_SPELL_EFFECT_QUEST_COMPLETE));
     }
-    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty-three hooks,
+    // Every key the game registers sits at a legacy site, below the first hook, or at one of the twenty-four hooks,
     // where the class scripts' rows are (SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow).
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     std::size_t belowHooks = 0;
@@ -2481,7 +2481,7 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
         AuraAmountHook::Key, AuraApplyHook::Key, AuraRemoveHook::Key, PeriodicTickHook::Key, CheckProcHook::Key,
         OnProcHook::Key, DamageDoneHook::Key, CritChanceHook::Key, DummyAuraHook::Key, AfterCastHook::Key,
         LaunchHook::Key, CastStartHook::Key, PetDeathHook::Key, PreHitHook::Key, AbsorbHook::Key, DamageTakenHook::Key,
-        AttackPowerHook::Key, PowerAmountHook::Key,
+        AttackPowerHook::Key, PowerAmountHook::Key, PowerCostHook::Key,
     };
     SpellHandlerRegistry const& classes = SpellHandlerGolden::ClassScripts();
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();

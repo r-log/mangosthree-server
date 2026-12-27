@@ -125,14 +125,17 @@ namespace
 
     static_assert(SortedBySpellId(HUNTER_MODIFIED_PASSIVES), "hunter modified passive ids are sorted, each once");
 
-    /// The pet spells (demons' and the ghoul's) that start with their autocast on.
+    /// The pet spells (demons', the ghoul's and a hunter pet's Basic Attacks) that start with their autocast on.
     constexpr uint32 PET_AUTOCASTS[] =
     {
         3716,   // Torment
         6307,   // Blood Pact
+        16827,  // Claw
+        17253,  // Bite
         19647,  // Spell Lock
         30213,  // Legion Strike
         47468,  // Claw (the death knight's ghoul)
+        49966,  // Smack
         54049,  // Shadow Bite
         54424,  // Fel Intelligence
     };

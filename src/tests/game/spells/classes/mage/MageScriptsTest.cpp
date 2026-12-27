@@ -528,6 +528,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 92315, { 3, 0 } },
         { 45477, { 0, 0 } },    { 49143, { 0, 0 } },    { 49184, { 0, 0 } },    { 66196, { 0, 0 } },
         { 5221, { 0, 0 } },     { 6807, { 0, 0 } },
+        { 16827, { 0, 0 } },    { 17253, { 0, 0 } },    { 49966, { 0, 0 } },
     };
     uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181, 47266, 47267, 47268 };
     std::set<uint32> listed;
@@ -555,6 +556,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(84));
+    CHECK_EQ(registered.size(), std::size_t(87));
     CHECK(registered == listed);
 }

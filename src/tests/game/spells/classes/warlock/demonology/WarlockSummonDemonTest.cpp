@@ -51,9 +51,9 @@ TEST(WarlockDemonAbilities_TheFiveDemonSpellsStartOnAutocastAndEveryOtherStartsA
         CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(SpellRow(storage, spellId))), uint32(ACT_ENABLED));
     }
 
-    // Devour Magic and its heal, Sacrifice, Seduction and a hunter pet's Bite (17253): rows with no effect, so no harm
-    // and no damage, which the rule leaves off; the table does not name them.
-    for (uint32 spellId : { DEVOUR_MAGIC, DEVOUR_MAGIC_HEAL, SACRIFICE, SEDUCTION, 17253u })
+    // Devour Magic and its heal, Sacrifice and Seduction: rows with no effect, so no harm and no damage, which the rule
+    // leaves off; the table does not name them.
+    for (uint32 spellId : { DEVOUR_MAGIC, DEVOUR_MAGIC_HEAL, SACRIFICE, SEDUCTION })
     {
         CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(SpellRow(storage, spellId))), uint32(ACT_DISABLED));
     }

@@ -26,7 +26,7 @@ Header: `spells/hooks/SelectTargetsHook.h`.
 
 Header: `spells/hooks/EffectValueHook.h`.
 
-`Spell::HandleEffects`, after the effect's value for this target is calculated. A body changes only the value; it may read the Holy Power the cast spent (EffectValueContext::UsedHolyPower), read the cast's script word (EffectValueContext::CastWord) and set it (EffectValueContext::SetCastWord), which the done rows of the cast's heals and the after-hit row read. An APPLY_AURA effect's aura ignores the value set here: the aura is built from the effect's base points and its amount is recomputed in the `Aura` constructor, so the seams of an aura's amount are AuraAmount and a write to the holder's amount once the hit has added it (AuraHandle::SetAmount at the after-hit hook).
+`Spell::HandleEffects`, after the effect's value for this target is calculated. A body changes only the value; it may read the Holy Power the cast spent (EffectValueContext::UsedHolyPower) and the power it cost (EffectValueContext::PowerCost), read the cast's script word (EffectValueContext::CastWord) and set it (EffectValueContext::SetCastWord), which the done rows of the cast's heals and the after-hit row read. An APPLY_AURA effect's aura ignores the value set here: the aura is built from the effect's base points and its amount is recomputed in the `Aura` constructor, so the seams of an aura's amount are AuraAmount and a write to the holder's amount once the hit has added it (AuraHandle::SetAmount at the after-hit hook).
 
 ### DummyEffect
 
@@ -147,11 +147,17 @@ Header: `spells/hooks/PowerAmountHook.h`.
 
 `PowerAmountReached` (`spells/auras/PowerAmountReached.cpp`), for each aura 328 (SPELL_AURA_PROC_ON_POWER_AMOUNT) of a unit that names the power in its misc value, keyed by the aura's spell, after `Unit::SetPowerByIndex` wrote a new value and sent its packet, for a unit in the world. `EmptyPower` (death, a change of map or specialization, a login) asks it after it has set the bar to 0, with `emptied` true and `before` and `now` both 0, also for a bar that stood at 0 already (a login restores the saved auras over an empty bar). After the row the engine casts the aura's trigger spell at the unit when the power has reached the aura's amount: from below for an amount above 0, from above for one below 0. Return() skips that cast. The auras are listed before the first row and cast, so a body may change the unit's auras.
 
+### PowerCost
+
+Header: `spells/hooks/PowerCostHook.h`.
+
+`Spell::CalculatePowerCost`, at its end, keyed by the spell, for a cost that depends on the caster's state (Wild Hunt on a hunter pet's Basic Attacks). The cost a body finds holds the spell's modifiers and the caster's cost auras; a body changes only it. It runs at every reckoning: a cast's, and any read of a spell's cost (a creature AI choosing a spell), so a body is a pure reckoning that changes no unit. It does not run for an item's cast, a free cast or a spell that drains all power, and a triggered cast reckons no cost.
+
 ## What the hooks share
 
 
 EffectValue, AfterHit, AuraAmount, DamageDone, CritChance, AfterCast, Launch, CastStart, PetDeath, PreHit,
-DamageTaken and AttackPower read no outcome: a body changes the context's values or casts, and answers Continue(). On a Continue()
+DamageTaken, AttackPower and PowerCost read no outcome: a body changes the context's values or casts, and answers Continue(). On a Continue()
 or a Miss() every hook leaves the steps after it as they are.
 
 A context holds references to the live objects and to the values a script may change. Built, it checks that this
@@ -204,6 +210,7 @@ Header: `spells/hooks/EffectValueHook.h`.
 EffectValue's context. Value: void.
 
 - `EffectValueContext(Unit& casterUnit, Unit* targetUnit, SpellEntry const& spellEntry, SpellEffectIndex effectIndex, int32& effectValue, Spell* cast = NULL, int32* castWord = NULL)`: `cast` is the cast the effect belongs to (Spell::HandleEffects and the weapon-damage effects pass theirs); a context built outside a cast has none, and UsedHolyPower answers 0. `castWord`, when given, is the word the cast's hits share (Spell::m_scriptWord), which the same two callers pass; CastWord answers 0 without it.
+- `uint32 PowerCost() const;`: The mana (or other power) the cast cost its caster, as AfterCastContext::PowerCost gives it: 0 for a triggered cast and for a context built outside a cast. The cost is taken before the effects, so the caster's power now and this make his power before the cast. Its body sits in SpellScriptHooks.cpp.
 - `uint32 UsedHolyPower() const;`: The Holy Power the cast spent, as Spell::GetUsedHolyPower holds it: the power the cost took, 3 under Divine Purpose (Spell::TakePower sets it so), and 0 for a spell that spends none and for a context built outside a cast. The spend comes before the effects, so the value is read here as the cast made it. Its body sits in SpellScriptHooks.cpp.
 - `int32 CastWord() const;`: The word the cast's hits share (Spell::m_scriptWord), as the cast's target rows left it (SelectTargetsContext::SetCastWord) or an effect-value row of an earlier hit: 0 until a row sets it, and 0 for a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
 - `void SetCastWord(int32 value);`: Sets the word the cast's hits share, which the heal's done row of the same hit reads (DamageDoneContext:: CastWord): the effect value is reckoned before the heal's done step. Nothing for a context built outside a cast. Its body sits in SpellScriptHooks.cpp.
@@ -619,6 +626,18 @@ PowerAmount's context: a change of a power of a unit that holds an aura 328 nami
 - `void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The unit casts `spellId` at `to`, triggered, as its own cast.
 
 `PowerAmountHook`: `PowerAmountReached`, once for each aura 328 naming the power, before the aura's trigger spell. Return() skips that cast.
+
+### PowerCostContext
+
+Header: `spells/hooks/PowerCostHook.h`.
+
+PowerCost's context: the cost of a spell for its caster. Value: void.
+
+- `Unit& caster;`: the caster
+- `SpellEntry const& spell;`: the spell
+- `uint32& cost;`: the cost, which a body may change
+
+`PowerCostHook`: `Spell::CalculatePowerCost`, at its end. The outcome is not read.
 
 ## AuraHandle
 
