@@ -259,6 +259,8 @@ namespace Harness
 
             bool TakesDamage() const override { return true; }
 
+            bool Dies() const override { return true; }
+
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
                 if (k >= kSteps || !Mark(st, k, atRead) || atRead || !p || !camel)
