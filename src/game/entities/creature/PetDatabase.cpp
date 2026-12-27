@@ -416,9 +416,8 @@ void Pet::SavePetToDB(PetSaveMode mode)
     // the same order, so the next LoadPetFromDB reads what this save wrote.
     PlayerPetCache& petCache = pOwner->GetPetCache();
 
-    // what the caller asked for: the slot replaces it below, and a pet that stays out must not be taken for one that
-    // is put away
-    PetSaveMode const asked = mode;
+    // the slot of a hunter's pet replaces the mode below, and slots 1 to 4 have the numbers of the stable's
+    bool const stabled = mode >= PET_SAVE_FIRST_STABLE_SLOT && mode <= PET_SAVE_LAST_STABLE_SLOT;
 
     // Cata multi-pet allocator. Resolves PET_SAVE_NEW_PET (== 102) into
     // a concrete active-roster slot 0..PET_SLOT_LAST_ACTIVE_SLOT by
@@ -522,12 +521,8 @@ void Pet::SavePetToDB(PetSaveMode mode)
                 mode = PET_SAVE_NOT_IN_SLOT;
             }
         }
-        // not save pet as current if another pet temporary unsummoned; a hunter pet's save as current, or not in a
-        // slot, is such a save whatever slot it keeps
-        else if ((mode == PET_SAVE_AS_CURRENT ||
-                  (getPetType() == HUNTER_PET && (asked == PET_SAVE_AS_CURRENT || asked == PET_SAVE_NOT_IN_SLOT) &&
-                   mode <= PetSaveMode(PET_SLOT_LAST_ACTIVE_SLOT))) &&
-                 pOwner->GetPetMgr().GetTemporaryUnsummonedPetNumber() &&
+        // not save pet as current if another pet temporary unsummoned
+        else if (mode == PET_SAVE_AS_CURRENT && pOwner->GetPetMgr().GetTemporaryUnsummonedPetNumber() &&
                  pOwner->GetPetMgr().GetTemporaryUnsummonedPetNumber() != m_charmInfo->GetPetNumber())
         {
             // pet will lost anyway at restore temporary unsummoned
@@ -543,10 +538,8 @@ void Pet::SavePetToDB(PetSaveMode mode)
         uint32 curhealth = GetHealth();
         uint32 curpower = GetPower(GetPowerType());
 
-        // stable and not in slot saves: a pet saved as current, or newly tamed, stays out and keeps its auras
-        bool const putAway = (asked > PET_SAVE_AS_CURRENT && asked <= PET_SAVE_NOT_IN_SLOT) ||
-                             (getPetType() != HUNTER_PET && mode == PET_SAVE_NOT_IN_SLOT);
-        if (putAway)
+        // stable and not in slot saves: a hunter's pet in any of his five slots keeps its auras, out or dismissed
+        if (stabled || mode == PET_SAVE_NOT_IN_SLOT)
         {
             Auras().RemoveAllAuras();
         }
