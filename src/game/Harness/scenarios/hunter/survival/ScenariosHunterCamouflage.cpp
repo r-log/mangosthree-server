@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
+#include "Geometry/Placement.h"
 #include "entities/creature/Pet.h"
 #include "entities/player/PlayerRegistry.h"
 
@@ -291,7 +292,8 @@ namespace Harness
                 float const facing = p.Where().Facing();
                 float const x = p.Where().X() + yards * std::cos(facing);
                 float const y = p.Where().Y() + yards * std::sin(facing);
-                float const towards = yards > 0.0f ? std::fmod(facing + 3.14159265f, 6.28318531f) : facing;
+                float const towards =
+                    yards > 0.0f ? Geometry::Placement::NormalizeOrientation(facing + 3.14159265f) : facing;
                 Player* other = SpawnPlayer(x, y, Ground(x, y, p.Where().Z()), towards, classId);
                 if (!other)
                 {

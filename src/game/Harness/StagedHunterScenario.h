@@ -28,6 +28,7 @@
 
 #include "StagedCasterScenario.h"
 #include "ForcedSeams.h"
+#include "Geometry/Placement.h"
 #include "social/groups/Group.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
@@ -420,7 +421,7 @@ namespace Harness
             float const facing = p.Where().Facing();
             float const x = p.Where().X() + yards * std::cos(facing);
             float const y = p.Where().Y() + yards * std::sin(facing);
-            float const back = std::fmod(facing + 3.14159265f, 6.28318531f);
+            float const back = Geometry::Placement::NormalizeOrientation(facing + 3.14159265f);
             target.NearTeleportTo(x, y, Ground(x, y, p.Where().Z()), back);
         }
 
