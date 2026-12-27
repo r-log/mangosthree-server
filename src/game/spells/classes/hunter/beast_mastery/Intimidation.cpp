@@ -29,6 +29,7 @@
  */
 
 #include "spells/classes/hunter/beast_mastery/Intimidation.h"
+#include "spells/classes/hunter/beast_mastery/KillCommand.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/creature/Pet.h"
 #include "entities/unit/Unit.h"
@@ -42,12 +43,12 @@ namespace
     uint32 const INTIMIDATION_STUN = 24394;
 
     /// A pet in melee reach of its victim stuns at once, and the aura that would stun with its next blow goes first:
-    /// one stun a cast. Out of reach the client's own proc aura does it.
+    /// one stun a cast. Out of reach, or when the pet cannot act, the client's own proc aura does it.
     SpellHandlerOutcome<void> StunAtOnce(AfterCastContext& ctx)
     {
         Pet* pet = ctx.caster.GetPet();
         Unit* victim = pet && pet->IsAlive() ? pet->getVictim() : NULL;
-        if (victim && InMeleeReach(*pet, *victim))
+        if (victim && Hunter::PetCanAct(*pet) && InMeleeReach(*pet, *victim))
         {
             pet->Auras().RemoveAurasDueToSpell(INTIMIDATION);
             pet->CastSpell(victim, INTIMIDATION_STUN, true);

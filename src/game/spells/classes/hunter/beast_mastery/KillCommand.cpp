@@ -51,7 +51,7 @@ namespace
     uint32 const KILL_COMMAND_HIT = 83381;              ///< the pet's blow
     uint32 const EXPLOITED_WEAKNESS_BONUS = 37483;      ///< the set bonus that gives Exploited Weakness
     uint32 const EXPLOITED_WEAKNESS = 37482;
-    float const KILL_COMMAND_REACH = 5.0f;              ///< yards from the pet to its victim, edge to edge
+    float const KILL_COMMAND_REACH = 5.0f;              ///< yards from the pet to its victim, combat reaches apart
 
     /// The share of the hunter's ranged attack power in the blow, from the damage formula of the spell's own text
     /// (SpellDescriptionVariables.dbc, row 219).
@@ -64,9 +64,9 @@ namespace
         bool const hasPet = pet && pet->IsAlive();
         Unit const* victim = hasPet ? pet->getVictim() : NULL;
         bool const hasVictim = victim && victim->IsAlive();
-        bool const inReach = hasVictim && pet->Where().WithinDist(victim->Where(), KILL_COMMAND_REACH);
-        bool const canAct = hasPet && !pet->CannotReact() && !pet->LostControl() && !pet->IsCharmed() &&
-                            !pet->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED);
+        // the combat reach, as melee takes it: a large boss holds the pet far outside its bounding radius
+        bool const inReach = hasVictim && CombatDistanceBetween(*pet, *victim, false) <= KILL_COMMAND_REACH;
+        bool const canAct = hasPet && Hunter::PetCanAct(*pet);
         return SpellHandlerOutcome<SpellCastResult>::Return(
                    Hunter::KillCommandRefusal(hasPet, hasVictim, inReach, canAct));
     }
@@ -116,6 +116,12 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+}
+
+bool Hunter::PetCanAct(Pet const& pet)
+{
+    return !pet.CannotReact() && !pet.LostControl() && !pet.IsCharmed() &&
+           !pet.HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED);
 }
 
 SpellCastResult Hunter::KillCommandRefusal(bool hasPet, bool hasVictim, bool inReach, bool canAct)

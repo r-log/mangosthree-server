@@ -45,11 +45,13 @@ namespace Harness
         /**
          * S2836 `hunter-intimidation`: a Beast Mastery hunter with Intimidation (19577) and a wolf on the Camel. Each
          * read is `<the Camel stunned>:<19577 on the wolf>`. `near`: the wolf 4 yd from the Camel, he casts it.
+         * `held`: he casts it there while the wolf itself is stunned.
          * `far`: the wolf 20 yd further off, he casts it, then the wolf is back and a Bite hits. `twice`: the stun
          * taken off and the diminishing returns cleared, a second Bite: stunned. `threat`: the wolf casts the stun
          * (24394) itself, the change of its threat on the Camel. Rows: the world's `spell_threat` row of 24394
          * (threat alone).
-         * BUG `near=0:1,far=0:1/1:0,twice=0,threat=2105`; OK `near=1:0,far=0:1/1:0,twice=0,threat=1525`.
+         * BUG `near=0:1,held=0:1,far=0:1/1:0,twice=0,threat=2105`;
+         * OK `near=1:0,held=0:1,far=0:1/1:0,twice=0,threat=1525`.
          */
         class HunterIntimidation : public BeastScenario
         {
@@ -80,6 +82,11 @@ namespace Harness
                 {
                     Intimidate(*him, pet);
                     m_value = "near=" + Held(pet, camel);
+                    Clear(pet, camel);
+                    bool const stunned = StunPet(pet, camel);
+                    Intimidate(*him, pet);
+                    m_value += ",held=" + (stunned ? Held(pet, camel) : std::string("unstaged"));
+                    pet.Auras().RemoveAurasDueToSpell(kHammerOfJustice);
                     return;
                 }
                 if (k == 2)
@@ -111,8 +118,9 @@ namespace Harness
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                return Judged(m_value, "near=1:0,far=0:1/1:0,twice=0,threat=1525",
-                              "a pet on its target stuns at once, once a cast, and the stun's threat counts once");
+                return Judged(m_value, "near=1:0,held=0:1,far=0:1/1:0,twice=0,threat=1525",
+                              "a pet on its target stuns at once, once a cast and not while it is stunned itself, and "
+                              "the stun's threat counts once");
             }
 
         private:

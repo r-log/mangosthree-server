@@ -56,6 +56,7 @@ namespace Harness
 
         static constexpr uint32 kKillCommand = 34026;
         static constexpr uint32 kKillCommandHit = 83381;
+        static constexpr uint32 kHammerOfJustice = 853;
 
         /// The rank spells of the tree he has, over the tree's own passives (76657, 87325).
         virtual std::vector<uint32> BeastTalents() const = 0;
@@ -146,6 +147,8 @@ namespace Harness
 { 37483, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 8796093022208 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 37482: 26 fields, fnv f99259a1
 { 37482, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 189 }, { "eff0.EffectBasePoints", 85 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1792 }, { "eff0.EffectSpellClassMask.Flags", 38658768896 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 853: 26 fields, fnv 67da24d9
+{ 853, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             std::vector<SpellPrint> prints = ProcPrints(family);
             AppendOnce(prints, tree);
@@ -164,6 +167,20 @@ namespace Harness
             {
                 pet.Combat().AttackStop();
             }
+        }
+
+        /// The Camel's Hammer of Justice (853) on the pet, its hit forced; whether it holds. The pet's victim is set
+        /// anew.
+        static bool StunPet(Pet& pet, Creature& camel)
+        {
+            pet.Auras().ClearDiminishings();
+            DropForced();
+            Force(camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+            Force(camel, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
+            camel.CastSpell(&pet, kHammerOfJustice, true);
+            DropForced();
+            SetVictim(pet, &camel);
+            return pet.Auras().HasAura(kHammerOfJustice);
         }
 
         /// The product of the pet's damage percents (aura 79, physical), but for the auras of `except`.

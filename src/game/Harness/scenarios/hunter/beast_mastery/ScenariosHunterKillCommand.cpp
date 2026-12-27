@@ -40,7 +40,6 @@ namespace Harness
     namespace
     {
         constexpr uint32 kImprovedKillCommand = 35030;
-        constexpr uint32 kStun = 853;                               ///< Hammer of Justice
 
         /// What the three share: the reads of the packets of the pet's blow (83381).
         class KillCommandScenario : public BeastScenario
@@ -76,8 +75,6 @@ namespace Harness
 { 35029, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 7 }, { "eff0.EffectSpellClassMask.Flags", 8796093022208 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 35030: 26 fields, fnv 7becc6e4
 { 35030, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 11 }, { "eff0.EffectSpellClassMask.Flags", 8796093022208 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 853: 26 fields, fnv 67da24d9
-{ 853, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 });
             }
         };
@@ -155,11 +152,13 @@ namespace Harness
 
         /**
          * S2833 `hunter-kill-command-refused`: Kill Command from 100 focus with a wolf on nobody, then 14 yards from
-         * its victim, then stunned by the Camel's Hammer of Justice, then well, then dead, then gone. Each the cast's
+         * its victim, then 20 yards from it while the victim's combat reach is a large boss's 20 (where a chasing pet
+         * stops), then stunned by the Camel's Hammer of Justice, then well, then dead, then gone. Each the cast's
          * answer, and the focus all of them took.
-         * `none=<answer>,dead=<answer>,idle=<answer>,far=<answer>,stunned=<answer>,well=<answer>,spent=<focus>`.
-         * BUG `none=no-pet,dead=dead,idle=ok,far=ok,stunned=ok,well=ok,spent=160`;
-         * OK `none=no-pet,dead=dead,idle=no-target,far=out-of-range,stunned=not-now,well=ok,spent=40`.
+         * `none=<answer>,dead=<answer>,idle=<answer>,far=<answer>,large=<answer>,stunned=<answer>,well=<answer>,
+         * spent=<focus>`.
+         * BUG `none=no-pet,dead=dead,idle=ok,far=ok,large=ok,stunned=ok,well=ok,spent=200`;
+         * OK `none=no-pet,dead=dead,idle=no-target,far=out-of-range,large=ok,stunned=not-now,well=ok,spent=80`.
          */
         class HunterKillCommandRefused : public KillCommandScenario
         {
@@ -188,22 +187,26 @@ namespace Harness
                 float const x = pet.Where().X();
                 float const y = pet.Where().Y();
                 float const z = pet.Where().Z();
-                float const farX = him->Where().X() - 6.0f * std::cos(facing);
-                float const farY = him->Where().Y() - 6.0f * std::sin(facing);
-                pet.NearTeleportTo(farX, farY, Ground(farX, farY, z), facing);
+                // the Camel stands 8 yards before him
+                auto const behindHim = [&](float yards)
+                {
+                    float const backX = him->Where().X() - yards * std::cos(facing);
+                    float const backY = him->Where().Y() - yards * std::sin(facing);
+                    pet.NearTeleportTo(backX, backY, Ground(backX, backY, z), facing);
+                };
+                behindHim(6.0f);
                 std::string const farOff = Command(*him, spent);
+
+                float const reach = camel.GetFloatValue(UNIT_FIELD_COMBATREACH);
+                camel.SetFloatValue(UNIT_FIELD_COMBATREACH, 20.0f);
+                behindHim(12.0f);
+                std::string const large = Command(*him, spent);
+                camel.SetFloatValue(UNIT_FIELD_COMBATREACH, reach);
                 pet.NearTeleportTo(x, y, z, facing);
 
-                pet.Auras().ClearDiminishings();
-                DropForced();
-                Force(camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
-                Force(camel, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
-                camel.CastSpell(&pet, kStun, true);
-                DropForced();
-                m_staged = pet.Auras().HasAura(kStun);
-                SetVictim(pet, &camel);
+                m_staged = StunPet(pet, camel);
                 std::string const stunned = Command(*him, spent);
-                pet.Auras().RemoveAurasDueToSpell(kStun);
+                pet.Auras().RemoveAurasDueToSpell(kHammerOfJustice);
 
                 SetVictim(pet, &camel);
                 std::string const well = Command(*him, spent);
@@ -214,7 +217,7 @@ namespace Harness
                 EndPet(*him);
                 std::string const none = Command(*him, spent);
 
-                m_value = "none=" + none + ",dead=" + dead + ",idle=" + idle + ",far=" + farOff +
+                m_value = "none=" + none + ",dead=" + dead + ",idle=" + idle + ",far=" + farOff + ",large=" + large +
                           ",stunned=" + stunned + ",well=" + well + ",spent=" + std::to_string(spent);
             }
 
@@ -226,7 +229,8 @@ namespace Harness
                     return m_value + "(BUG: the stun was not staged)";
                 }
                 return Judged(m_value,
-                              "none=no-pet,dead=dead,idle=no-target,far=out-of-range,stunned=not-now,well=ok,spent=40",
+                              "none=no-pet,dead=dead,idle=no-target,far=out-of-range,large=ok,stunned=not-now,well=ok,"
+                              "spent=80",
                               "a pet that cannot strike refuses Kill Command, which then costs nothing");
             }
 

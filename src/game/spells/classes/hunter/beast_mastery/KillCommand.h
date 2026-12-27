@@ -34,12 +34,16 @@
  * @brief The registration and the leaves of Kill Command's script.
  */
 
+class Pet;
 class SpellHandlerRegistry;
 
 namespace Hunter
 {
     /// Why the pet cannot strike; SPELL_CAST_OK when it can. `inReach`: 5 yards, edge to edge.
     SpellCastResult KillCommandRefusal(bool hasPet, bool hasVictim, bool inReach, bool canAct);
+
+    /// Whether the pet has itself in hand: it is not stunned, feared, confused, charmed or pacified.
+    bool PetCanAct(Pet const& pet);
 
     /// The blow before the pet's percents: its own roll and 0.516 of the hunter's ranged attack power, truncated.
     int32 KillCommandValue(int32 roll, float rangedPower);
