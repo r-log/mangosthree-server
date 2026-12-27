@@ -3481,42 +3481,6 @@ static SpellHandlerOutcome<void> EffectDummyGenericConflagration(SpellEffectDumm
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 14185: Preparation: for a player caster, the rogue spells of class mask 0x0000024000000860 on cooldown are made
-/// ready; the effect ends
-static SpellHandlerOutcome<void> EffectDummyRoguePreparation(SpellEffectDummyRogueContext& ctx)
-{
-    Player* casterPlayer = ctx.m_caster->ToPlayer();
-    if (!casterPlayer)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // immediately finishes the cooldown on certain Rogue abilities
-    const SpellCooldowns& cm = casterPlayer->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
-    for (SpellCooldowns::const_iterator itr = cm.begin(); itr != cm.end();)
-    {
-        SpellEntry const *spellInfo = sSpellStore.LookupEntry(itr->first);
-        SpellClassOptionsEntry const* prepClassOptions = spellInfo->GetSpellClassOptions();
-        if (prepClassOptions && prepClassOptions->SpellClassSet == SPELLFAMILY_ROGUE && (prepClassOptions->SpellClassMask & UI64LIT(0x0000024000000860)))
-        {
-            ctx.m_caster->Casting().RemoveSpellCooldown((itr++)->first,true);
-        }
-        else
-        {
-            ++itr;
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// 31231: Cheat Death: the caster casts Cheating Death (45182) on itself; the effect ends
-static SpellHandlerOutcome<void> EffectDummyRogueCheatDeath(SpellEffectDummyRogueContext& ctx)
-{
-    // Cheating Death
-    ctx.m_caster->CastSpell(ctx.m_caster, 45182, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 std::array<RaidBuffSpells, 7> const& RaidBuffTable()
 {
     static std::array<RaidBuffSpells, 7> const table =
@@ -3821,13 +3785,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
         { 74452, &EffectDummyGenericConflagration },
     };
 
-    static SpellEffectDummyRow<SpellEffectDummyRogueSite> const rogue[] =
-    {
-        { 14185, &EffectDummyRoguePreparation },
-        { 31231, &EffectDummyRogueCheatDeath },
-    };
-
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
-    rows += RegisterSpellEffectDummyRows(registry, rogue);
     return rows;
 }

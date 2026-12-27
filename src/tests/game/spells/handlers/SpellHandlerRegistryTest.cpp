@@ -97,7 +97,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_TheTableRegistersEveryRowOnce,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
@@ -141,7 +140,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
@@ -182,7 +180,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
@@ -230,7 +227,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_SniperTrainingCountsDownTheModifierThroughTheAura,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_ThePeriodicDummyTickBodiesReturnWhenThereIsNothingToDo,
@@ -1748,7 +1744,6 @@ namespace
                 registry.Find<SpellEffectTeleportPostSite>(spellId) != NULL) ||
                (skips(SpellEffectDummyGenericSite::Key) &&
                 registry.Find<SpellEffectDummyGenericSite>(spellId) != NULL) ||
-               (skips(SpellEffectDummyRogueSite::Key) && registry.Find<SpellEffectDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellGenericSite::Key) &&
                 registry.Find<AuraTriggerSpellGenericSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellCustomSite::Key) &&
@@ -3655,14 +3650,12 @@ namespace
         // the nine event spells that left the warrior's site: Warrior's Wrath, Move, Change Facing, the six chess moves
         21977, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153
     };
-    uint32 const DUMMY_ROGUE_IDS[] = { 14185, 31231 };
-
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 2 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 226;
+    uint32 const DUMMY_ROWS = 224;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4110,88 +4103,6 @@ TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMove
     CHECK_EQ(movedEffect, std::size_t(9));
     CHECK_EQ(registry.CountAt(SpellEffectDummyGenericSite::Key) - movedEffect, std::size_t(215));
     CHECK(registry.Find<SpellEffectDummyGenericSite>(64673) != NULL);
-}
-
-TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(2));
-
-    // Two labels, two bodies.
-    typedef SpellHandler<SpellEffectDummyRogueSite>::Function RogueBody;
-    std::set<RogueBody> bodies;
-    for (uint32 spellId : DUMMY_ROGUE_IDS)
-    {
-        bodies.insert(registry.Find<SpellEffectDummyRogueSite>(spellId));
-    }
-    CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(2));
-
-    // No default: an id with no row (Readiness) finds nothing, and its dispatch is a miss, so the family's case
-    // reaches its `break;` with nothing changed.
-    Unit* caster = NULL;
-    Unit* target = NULL;
-    SpellEffectDummyRogueContext ctx(caster, target);
-    CHECK(registry.FindDefault<SpellEffectDummyRogueSite>() == NULL);
-    CHECK(registry.Find<SpellEffectDummyRogueSite>(23989) == NULL);
-    SpellHandlerOutcome<void> miss = registry.Dispatch<SpellEffectDummyRogueSite>(23989, ctx);
-    CHECK(miss.IsMiss());
-    CHECK(!miss.IsReturn());
-    CHECK(caster == NULL);
-    CHECK(target == NULL);
-
-    // For a caster that is not a player, Preparation ends the effect. Cheat Death casts and needs a live unit.
-    Creature casterUnit(CREATURE_SUBTYPE_GENERIC);
-    caster = &casterUnit;
-    for (uint32 spellId : { 14185u })
-    {
-        SpellHandlerOutcome<void> notPlayer = registry.Dispatch<SpellEffectDummyRogueSite>(spellId, ctx);
-        CHECK(notPlayer.IsReturn());
-        CHECK(!notPlayer.IsContinue());
-    }
-    CHECK(caster == &casterUnit);
-    CHECK(target == NULL);
-
-    // Registering again on the same table changes nothing.
-    CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
-    CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(2));
-
-    // Keyed on the rogue site only; the game's table holds the same rows and no default.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : DUMMY_ROGUE_IDS)
-    {
-        CHECK(!HeldByAnotherSite(game, SpellEffectDummyRogueSite::Key, spellId));
-        CHECK(game.Find<SpellEffectDummyRogueSite>(spellId) == registry.Find<SpellEffectDummyRogueSite>(spellId));
-    }
-    for (uint32 spellId : { 11958u, 21977u, 23989u, 19740u, 18461u, 35729u, 24340u, 66765u })
-    {
-        CHECK(game.Find<SpellEffectDummyRogueSite>(spellId) == NULL);
-    }
-    CHECK_EQ(game.CountAt(SpellEffectDummyRogueSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectDummyRogueSite::Key));
-    CHECK(game.FindDefault<SpellEffectDummyRogueSite>() == NULL);
-}
-
-TEST(SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell)
-{
-    alignas(16) static unsigned char units[4][16];
-    Unit* caster = reinterpret_cast<Unit*>(units[0]);
-    Unit* target = reinterpret_cast<Unit*>(units[1]);
-    SpellEffectDummyRogueContext ctx(caster, target);
-    CHECK(&ctx.m_caster == &caster);
-    CHECK(&ctx.unitTarget == &target);
-
-    ctx.m_caster = reinterpret_cast<Unit*>(units[2]);           // the caster is the spell's member, not a copy
-    CHECK(caster == reinterpret_cast<Unit*>(units[2]));
-    caster = reinterpret_cast<Unit*>(units[0]);
-    CHECK(ctx.m_caster == reinterpret_cast<Unit*>(units[0]));
-    ctx.unitTarget = reinterpret_cast<Unit*>(units[3]);         // so is the unit target
-    CHECK(target == reinterpret_cast<Unit*>(units[3]));
-    target = reinterpret_cast<Unit*>(units[1]);
-    CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(units[1]));
 }
 
 TEST(SpellEffectDummyHandlers_TheKickNassBodiesEndTheEffectWithNoUnitTarget)

@@ -489,10 +489,18 @@ void Aura::HandleAuraRetainComboPoints(bool apply, bool Real)
     // combo points was added in SPELL_EFFECT_ADD_COMBO_POINTS handler
     // remove only if aura expire by time (in case combo points amount change aura removed without combo points lost)
     if (!apply && m_removeMode == AURA_REMOVE_BY_EXPIRE && target->GetComboTargetGuid())
+    {
         if (Unit* unit = ObjectLookup::GetUnit(*GetTarget(), target->GetComboTargetGuid()))
         {
             target->AddComboPoints(unit, -m_modifier.m_amount);
         }
+        // the unit is gone, so only all of them can be taken: no more than the aura gave are its own (a gain after it
+        // would have ended it)
+        else if (int32(target->GetComboPoints()) <= m_modifier.m_amount)
+        {
+            target->ClearComboPoints();
+        }
+    }
 }
 
 /**

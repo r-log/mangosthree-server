@@ -85,9 +85,7 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_SPELL_EFFECT_TELEPORT_RECALL = 26,
     /// `Spell::EffectTeleportUnits`, after a table-coordinates teleport: its second `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_TELEPORT_POST = 27,
-    /// `Spell::EffectDummy`, SPELLFAMILY_ROGUE: its `switch (m_spellInfo->ID)`.
-    SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_ROGUE = 30,
-    /// `Spell::EffectDummy`, SPELLFAMILY_GENERIC: its `switch (m_spellInfo->ID)`.
+    /// `Spell::EffectDummy`: its `switch (m_spellInfo->ID)`.
     SPELL_HANDLER_SITE_SPELL_EFFECT_DUMMY_GENERIC = 33,
     /// `Aura::HandleAuraDummy`, AT APPLY, SPELLFAMILY_GENERIC's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_GENERIC = 34,

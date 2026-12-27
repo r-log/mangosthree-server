@@ -77,28 +77,14 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
         return;
     }
 
-    // selection by spell family
-    switch(m_spellInfo->GetSpellFamilyName())
+    // the cases of the spell's own id
     {
-        case SPELLFAMILY_ROGUE:
+        SpellEffectDummyGenericContext ctx(this, m_spellInfo, m_currentBasePoints, m_CastItem, m_caster,
+                                           m_originalCasterGUID, m_originalCaster, m_duration, unitTarget,
+                                           itemTarget, damage, m_UniqueTargetInfo, m_triggeredByAuraSpell, effect);
+        if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyGenericSite>(m_spellInfo->ID, ctx).IsReturn())
         {
-            SpellEffectDummyRogueContext ctx(m_caster, unitTarget);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyRogueSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
-        default:
-        {
-            SpellEffectDummyGenericContext ctx(this, m_spellInfo, m_currentBasePoints, m_CastItem, m_caster,
-                                               m_originalCasterGUID, m_originalCaster, m_duration, unitTarget,
-                                               itemTarget, damage, m_UniqueTargetInfo, m_triggeredByAuraSpell, effect);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyGenericSite>(m_spellInfo->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
+            return;
         }
     }
 
