@@ -852,38 +852,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
         }
         case SPELLFAMILY_HUNTER:
         {
-            // Thrill of the Hunt
-            if (dummySpell->SpellIconID == 2236)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // mana cost save
-                int32 mana = procSpell->GetManaCost() + procSpell->GetManaCostPercentage() * m_owner.GetCreateMana() / 100;
-                basepoints[0] = mana * 40/100;
-                if (basepoints[0] <= 0)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                target = &m_owner;
-                triggered_spell_id = 34720;
-                break;
-            }
-            // Lock and Load
-            if (dummySpell->SpellIconID == 3579)
-            {
-                // Proc only from periodic (from trap activation proc another aura of this spell)
-                if (!(procFlag & PROC_FLAG_ON_DO_PERIODIC) || !roll_chance_i(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                triggered_spell_id = 56453;
-                target = &m_owner;
-                break;
-            }
             // Glyph of Mend Pet
             if (dummySpell->ID == 57870)
             {
