@@ -38,9 +38,10 @@ namespace
     SpellHandlerOutcome<void> PoisonTheTarget(AfterHitContext& ctx)
     {
         int32 const percent = Rogue::HeldRankAmount(ctx.caster, { 16515, 16514, 16513 }, EFFECT_INDEX_2);
-        if (percent > 0 && ctx.target.IsAlive())
+        for (WeaponAttackType hand : { BASE_ATTACK, OFF_ATTACK })
         {
-            for (WeaponAttackType hand : { BASE_ATTACK, OFF_ATTACK })
+            // the first hand's poison may kill
+            if (percent > 0 && ctx.target.IsAlive())
             {
                 Combat::RollWeaponPoison(ctx.caster, ctx.target, hand, Rogue::PoisonShare(percent));
             }

@@ -77,22 +77,23 @@ namespace
                                                                                           : SPELL_AURA_PROC_FAILED);
     }
 
-    /// Tier 6, four pieces: a finisher's point has to come after the finisher has spent its own; any other
-    /// ability's comes at once.
+    /// The set bonus 37168: a finisher's point has to come after the finisher has spent its own; any other ability's
+    /// comes at once. Slice and Dice is cast on the rogue: its point goes to the enemy that holds the others.
     SpellHandlerOutcome<SpellAuraProcResult> FinisherComboProc(OnProcContext& ctx)
     {
         typedef SpellHandlerOutcome<SpellAuraProcResult> Outcome;
-        if (!ctx.victim)
+        Unit* target = ctx.victim == &ctx.caster ? ctx.ComboTarget() : ctx.victim;
+        if (!target)
         {
             return Outcome::Return(SPELL_AURA_PROC_FAILED);
         }
         if (ctx.procSpell && NeedsComboPoints(ctx.procSpell))
         {
-            ctx.CastAfterFinish(*ctx.victim, FINISHER_COMBO_POINT);
+            ctx.CastAfterFinish(*target, FINISHER_COMBO_POINT);
             return Outcome::Return(SPELL_AURA_PROC_OK);
         }
-        return Outcome::Return(ctx.CastTriggered(*ctx.victim, FINISHER_COMBO_POINT) ? SPELL_AURA_PROC_OK
-                                                                                  : SPELL_AURA_PROC_FAILED);
+        return Outcome::Return(ctx.CastTriggered(*target, FINISHER_COMBO_POINT) ? SPELL_AURA_PROC_OK
+                                                                              : SPELL_AURA_PROC_FAILED);
     }
 
     /// Clean Escape: Vanish itself, not the stealth it casts, which the same class mask names.
