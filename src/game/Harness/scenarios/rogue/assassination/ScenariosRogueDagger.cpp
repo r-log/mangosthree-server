@@ -186,7 +186,8 @@ namespace Harness
                 return Strike(p, camel, kAmbush);
             }
 
-            /// Mutilate, its one roll and no critical strike of either hand; `n` is the slot of the main hand's damage line.
+            /// Mutilate, its one roll and no critical strike of either hand; `n` is the slot of the main hand's damage
+            /// line.
             SpellCastResult Cut(Player& p, Creature& camel, uint32 n)
             {
                 Ready(p, camel, kMutilate);

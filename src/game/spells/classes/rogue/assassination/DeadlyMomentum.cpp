@@ -35,8 +35,8 @@ namespace
     uint32 const SLICE_AND_DICE = 5171;
     uint32 const RECUPERATE = 73651;
 
-    /// The rank's chance is rolled before the hook, once for all the talent does. Each of the two buffs he runs gets its
-    /// whole time again; the engine then casts the critical strike buff (84590).
+    /// The rank's chance is rolled before the hook, once for all the talent does. Each of the two buffs he runs gets
+    /// its whole time again; the engine then casts the critical strike buff (84590).
     SpellHandlerOutcome<SpellAuraProcResult> DeadlyMomentumProc(OnProcContext& ctx)
     {
         for (uint32 buff : { SLICE_AND_DICE, RECUPERATE })

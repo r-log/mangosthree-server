@@ -42,9 +42,10 @@ namespace Harness
         /**
          * S2897 `rogue-legendary`: a level 85 orc Subtlety rogue and a Camel 3 yards ahead. One step, all of it in one
          * act: with 109939, 400 forced plain swings of the main hand, the stacks counted by the aura updates of 109941
-         * (110 expected at 27.5%, ok from 65 to 155: neither every hit nor Combat's 9.5%); then 48 stacks by hand and swings until one more
-         * (49 stacks start Fury for certain): its buff up with no stacks left, and the points; within its 6 s
-         * Eviscerate and Slice and Dice, the points after each; then 109956 alone, 220 swings (60 expected, ok from 27 to 94, never Fury).
+         * (110 expected at 27.5%, ok from 65 to 155: neither every hit nor Combat's 9.5%); then 48 stacks by hand and
+         * swings until one more (49 stacks start Fury for certain): its buff up with no stacks left, and the points;
+         * within its 6 s Eviscerate and Slice and Dice, the points after each; then 109956 alone, 220 swings (60
+         * expected, ok from 27 to 94, never Fury).
          *
          * `rate=<ok|low|high>,fury=<0|1>,points=<n>,evis=<n>,slice=<n>,first=<ok|low|high|fury>`
          */

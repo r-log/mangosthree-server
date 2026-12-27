@@ -86,6 +86,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return RoguePrints(kSubtlety, {
+// 31211: 49 fields, fnv 1ac895a9
+{ 31211, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 229 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 1000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.EffectSpellClassMask.Flags", 134217728 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 91023: 26 fields, fnv 66b5bc1f
 { 91023, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 231 }, { "eff0.EffectBasePoints", 70 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 22 }, { "eff0.EffectSpellClassMask.Flags", 1048832 }, { "eff0.EffectTriggerSpell", 91021 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 91021: 26 fields, fnv 2909eee2
@@ -244,6 +246,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return RoguePrints(kSubtlety, {
+// 31211: 49 fields, fnv 1ac895a9
+{ 31211, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 229 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 1000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.EffectSpellClassMask.Flags", 134217728 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 79146: 49 fields, fnv 59bd3973
 { 79146, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 303 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 18 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 50 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 79147: 49 fields, fnv 616372e0
@@ -311,7 +315,12 @@ namespace Harness
                     SetCombo(caster, *camel, 5);
                     ArmStrikes(caster, Combat::ForcedOutcome::Hit, Combat::ForcedOutcome::Hit);
                 }
+                if (bleed == kGarrote)
+                {
+                    PlaceBehind(*p, *camel, TargetDistance());      // and the Gouge after it wants its face
+                }
                 caster.CastSpell(camel, bleed, true);
+                PlaceTarget(*p, *camel, TargetDistance());
                 ReadyAgain(*p, kGouge);
                 ArmStrike(*p, Combat::ForcedOutcome::Hit);
                 p->CastSpell(camel, kGouge, true);
@@ -403,6 +412,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return RoguePrints(kSubtlety, {
+// 31211: 49 fields, fnv 1ac895a9
+{ 31211, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 229 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 1000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.EffectSpellClassMask.Flags", 134217728 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 31665: 26 fields, fnv 4e01b340
 { 31665, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 51713: 49 fields, fnv cab65f78

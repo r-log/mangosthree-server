@@ -42,7 +42,8 @@ namespace
     /// Adrenaline Rush, Killing Spree, Redirect and Sprint.
     uint32 const SHORTENED[] = { 13750, 51690, 73981, 2983 };
 
-    /// Rupture's ticks carry the periodic flags, which the talent's proc flags lack, so only its application comes here.
+    /// Rupture's ticks carry the periodic flags, which the talent's proc flags lack, so only its application comes
+    /// here.
     SpellHandlerOutcome<bool> RestlessCheck(CheckProcContext& ctx)
     {
         return SpellHandlerOutcome<bool>::Return(ctx.procSpell && Rogue::IsDamagingFinisher(ctx.procSpell->ID));

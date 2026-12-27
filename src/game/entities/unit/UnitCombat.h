@@ -192,7 +192,8 @@ class UnitCombat
          * (Spells::HeldByControlDamageBreaks)
          * \see Cell::VisitAllObjects
          */
-        Unit* SelectRandomUnfriendlyTarget(Unit* except = NULL, float radius = ATTACK_DISTANCE, bool sparesControlled = false) const;
+        Unit* SelectRandomUnfriendlyTarget(Unit* except = NULL, float radius = ATTACK_DISTANCE,
+                                           bool sparesControlled = false) const;
         /**
          * Same as UnitCombat::SelectRandomUnfriendlyTarget except it selects a friendly target
          * @param except select any target but this one, usually your current target

@@ -331,8 +331,9 @@ namespace Harness
 
         /**
          * S3001 `rogue-revealed-once`: whether a new Revealing Strike is still on the Camel after his Sinister Strike,
-         * another rogue's Eviscerate, his Instant Poison, his dodged Eviscerate, his Slice and Dice, his Kidney Shot and
-         * his Eviscerate; last, with the glyph, an Eviscerate as thousandths of 48541, the middle of its unraised range.
+         * another rogue's Eviscerate, his Instant Poison, his dodged Eviscerate, his Slice and Dice, his Kidney Shot
+         * and his Eviscerate; last, with the glyph, an Eviscerate as thousandths of 48541, the middle of its unraised
+         * range.
          *
          * OK at `strike=yes,other=yes,poison=yes,dodged=yes,slice=yes,kidney=no,evis=no,glyph=1450`; BUG at
          * `strike=no,other=no,poison=no,dodged=yes,slice=yes,kidney=yes,evis=no,glyph=1000`.

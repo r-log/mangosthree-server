@@ -88,8 +88,12 @@ namespace Harness
 { 2983, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 31 }, { "eff0.EffectBasePoints", 70 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 1856: 72 fields, fnv 715488a6
 { 1856, { { "eff0.present", 1 }, { "eff0.Effect", 176 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 12 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 18461 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 64 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectTriggerSpell", 11327 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 18461: not in Spell.dbc
+{ 18461, { { "absent", 1 } } },
 // 36554: 49 fields, fnv be3c56fc
 { 36554, { { "eff0.present", 1 }, { "eff0.Effect", 64 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 36563 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 31 }, { "eff1.EffectBasePoints", 70 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 8589935364 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 36563: 72 fields, fnv e8e40191
+{ 36563, { { "eff0.present", 1 }, { "eff0.Effect", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 7 }, { "eff0.ImplicitTarget_0", 1 }, { "eff0.ImplicitTarget_1", 65 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 512 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", 30 }, { "eff2.EffectBonusCoefficient", 1065353216 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 22 }, { "eff2.EffectSpellClassMask.Flags", 256 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
 // 1766: 26 fields, fnv 4daf6710
 { 1766, { { "eff0.present", 1 }, { "eff0.Effect", 68 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 26 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 51722: 72 fields, fnv d1906b0b
@@ -351,11 +355,11 @@ namespace Harness
 
         /**
          * S2938 `rogue-cheat-death` (a guard): a level 85 orc rogue of the Subtlety tree with Cheat Death rank 3, his
-         * maximum health 100000, and a Camel whose blows are dealt by call, without armour or resilience. At half health
-         * a blow of twice his health (`floor`: his health in percent; `shield`: the duration of 45182 in ms) and a blow
-         * of 1000 less what Cheating Death takes off a melee blow (`taken`). After 45182 has ended, whether a second
-         * deadly blow at half health would kill him (`again`: asked of the absorbs, not dealt). Then, the wait between
-         * two saves cleared, the first deadly blow at 5% health (`low`: his health after it, in percent).
+         * maximum health 100000, and a Camel whose blows are dealt by call, without armour or resilience. At half
+         * health a blow of twice his health (`floor`: his health in percent; `shield`: the duration of 45182 in ms) and
+         * a blow of 1000 less what Cheating Death takes off a melee blow (`taken`). After 45182 has ended, whether a
+         * second deadly blow at half health would kill him (`again`: asked of the absorbs, not dealt). Then, the wait
+         * between two saves cleared, the first deadly blow at 5% health (`low`: his health after it, in percent).
          *
          * OK at `floor=10,shield=3000,taken=200,again=dead,low=5` on both trees.
          */

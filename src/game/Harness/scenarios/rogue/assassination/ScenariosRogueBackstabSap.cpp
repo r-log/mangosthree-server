@@ -48,8 +48,9 @@ namespace Harness
          * the Camel, whose maximum health is 100000. A Backstab with 100 energy at 34% health, one at exactly 35%, and
          * one at 34% that is dodged.
          *
-         * `below=<energy>,edge=<energy>,dodged=<energy>`: his energy right after each. BUG `below=40,edge=40,dodged=88`;
-         * OK `below=70,edge=40,dodged=88` (100 - 60 + 30; a dodged one gets 48 of its 60 back).
+         * `below=<energy>,edge=<energy>,dodged=<energy>`: his energy right after each.
+         * BUG `below=40,edge=40,dodged=88`; OK `below=70,edge=40,dodged=88` (100 - 60 + 30; a dodged one gets 48 of its
+         * 60 back).
          */
         class RogueMurderousIntent : public RogueProofScenario
         {
@@ -134,10 +135,10 @@ namespace Harness
         };
 
         /**
-         * S2974 `rogue-blackjack`: a level 85 orc rogue with Blackjack (79125) taught as a spell and a second one in his
-         * group, two Camels, both with their backs to him while he saps (a Camel that sees him is another matter). He
-         * saps from Stealth, the Camels out of combat. Step 1: the other rogue's swing breaks a Sap; a second Camel is
-         * sapped while the first one is; the same Camel is sapped twice; a Sap set to end after 0.1 s runs out, read
+         * S2974 `rogue-blackjack`: a level 85 orc rogue with Blackjack (79125) taught as a spell and a second one in
+         * his group, two Camels, both with their backs to him while he saps (a Camel that sees him is another matter).
+         * He saps from Stealth, the Camels out of combat. Step 1: the other rogue's swing breaks a Sap; a second Camel
+         * is sapped while the first one is; the same Camel is sapped twice; a Sap set to end after 0.1 s runs out, read
          * then, with whether he is in combat, and the Camel's swing at him while Groggy. Step 2: the sapped second
          * Camel is killed.
          *
@@ -171,6 +172,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return RoguePrints(0, {
+// 98877: 26 fields, fnv fcb99c41
+{ 98877, { { "eff0.present", 1 }, { "eff0.Effect", 176 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 1784: 72 fields, fnv 675dbb43
 { 1784, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 30 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 16 }, { "eff1.EffectBasePoints", 40 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1084227584 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 129 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
 // 6770: 26 fields, fnv 67da24d9

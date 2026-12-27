@@ -270,7 +270,6 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallContextAliasesTheSpell,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostContextAliasesTheCaster,
 ///                            SpellEffectDummyHandlers_TheGenericContextAliasesTheSpell,
-///                            SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell,
 ///                            AurasHandlers_TheTriggerSpellContextAliasesItsLocals,
 ///                            AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell,
 ///                            AurasHandlers_TheTickContextsAliasTheirLocals,
@@ -4057,8 +4056,7 @@ TEST(SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows)
 
 TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMovedIds)
 {
-    // The two generic sites now run for every family without a case of its own (the dummy-effect site for all but the
-    // rogue; the apply site for every family). That is safe because
+    // The two generic sites now run for every family. That is safe because
     // every key of the two tables is a spell of the generic family in the 15595 client data (the data scan of the plan:
     // 215 dummy-effect and 41 apply keys), except the fifteen creature and event spells that moved here from the
     // warrior's family and 64673, which the data does not hold. The unit tests load no spell store, so this test pins
