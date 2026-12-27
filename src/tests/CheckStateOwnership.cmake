@@ -316,6 +316,9 @@ state_allow(cooldown src/game/Harness/scenarios/priest/discipline/ScenariosPries
 state_allow(cooldown src/game/Harness/scenarios/shaman/elemental/ScenariosShamanLavaSurge.cpp
     WHY "harness shaman scenario 1689: counts Lava Surge's cuts of Lava Burst's cooldown from the recorded packets by opcode for its category, builds nothing"
     NAMES SMSG_MODIFY_COOLDOWN)
+state_allow(cooldown src/game/Harness/scenarios/rogue/combat/ScenariosRogueRestlessBlades.cpp
+    WHY "harness rogue scenario 3002: counts Restless Blades' cooldown cuts from the recorded packets by opcode for its category, builds nothing"
+    NAMES SMSG_MODIFY_COOLDOWN)
 state_allow(cooldown src/tests/game/Harness/HarnessTest.cpp
     WHY "unit test of the harness decoders: hand-builds the packets' bytes as their writers lay them out and checks the decoded record, sends nothing"
     NAMES SMSG_COOLDOWN_EVENT SMSG_CLEAR_COOLDOWNS SMSG_MODIFY_COOLDOWN)
