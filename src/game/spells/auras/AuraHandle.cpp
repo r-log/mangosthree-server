@@ -423,6 +423,12 @@ void AuraHandle::ResetDuration()
     m_holder.RefreshHolder();
 }
 
+void AuraHandle::SetDuration(int32 ms)
+{
+    m_holder.SetAuraMaxDuration(ms);
+    m_holder.RefreshHolder();
+}
+
 void AuraHandle::RestartDuration()
 {
     if (SetWholeDuration(m_holder))

@@ -29,7 +29,7 @@
 /// sites (HandleAuraDummy's, HandleAuraTransform's, HandleModThreat's, EffectTransmitted's, EffectEnergize's,
 /// EffectActivateObject's, EffectResurrect's, the two of SetTargetMap, CheckCast's, CheckTarget's, EffectWeaponDmg's,
 /// EffectSchoolDMG's, EffectTriggerSpell's, the two of EffectTeleportUnits, the generic and five family switches of
-/// EffectDummy, the five of SpellAuraPeriodic.cpp, the fourteen of SpellAuras.cpp and the generic and five family
+/// EffectDummy, the four of SpellAuraPeriodic.cpp, the fourteen of SpellAuras.cpp and the generic and five family
 /// switches of EffectScriptEffect, GetSpellAllowedInLocationError's, and the dummy-aura switches of
 /// SpellDamageBonusTaken, SpellHealingBonusDone and MeleeDamageBonusTaken, the generic and four family
 /// switches of HandleDummyAuraProc, HandleHasteAuraProc's and the two of
@@ -79,7 +79,6 @@
 ///                            AuraPeriodicHandlers_TheProcTriggerSiteHoldsItsLabelAndTheDefault,
 ///                            AuraPeriodicHandlers_ThePeriodicTriggerSiteHoldsItsFourLabelsAndTheDefault,
 ///                            AuraPeriodicHandlers_TheEnergizeSiteHoldsItsThreeLabelsAndTheDefault,
-///                            AuraPeriodicHandlers_TheRogueSiteHoldsItsOneLabelAndNoDefault,
 ///                            AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsThirteenLabelsAndTheDefault,
 ///                            SpellEffectHealPowerHandlers_TheEnergizeSiteHoldsItsNineLabelsAndTheDefault,
 ///                            SpellEffectObjectCombatHandlers_TheActivateObjectSiteHoldsItsThirtyThreeLabelsAndNoDefault,
@@ -93,7 +92,7 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
@@ -124,7 +123,7 @@
 ///                            AuraShapeshiftHandlers_TheTransformSiteHoldsItsNineLabelsAndTheDefault,
 ///                            AuraControlHandlers_TheThreatSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            SpellEffectTailHandlers_TheTransmittedSiteHoldsItsLabelAndTheDefault,
-///                            the five AuraPeriodicHandlers_The...SiteHolds... tests (no id at another site),
+///                            the four AuraPeriodicHandlers_The...SiteHolds... tests (no id at another site),
 ///                            SpellEffectHealPowerHandlers_TheEnergizeSiteHoldsItsNineLabelsAndTheDefault,
 ///                            SpellEffectObjectCombatHandlers_TheActivateObjectSiteHoldsItsThirtyThreeLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
@@ -137,7 +136,7 @@
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
@@ -178,7 +177,7 @@
 ///                            SpellEffectObjectCombatHandlers_TheQuestCompleteSiteHoldsItsLabelAndNoDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
@@ -208,7 +207,7 @@
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageBodiesSetTheDamageFromTheUnits,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
@@ -229,7 +228,7 @@
 ///   Return taken as Continue SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
-///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
 ///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
@@ -258,7 +257,7 @@
 ///                            AuraShapeshiftHandlers_TheTransformContextAliasesTheTargetLocal,
 ///                            AuraControlHandlers_TheThreatContextAliasesTheThreeLocals,
 ///                            SpellEffectTailHandlers_TheTransmittedContextAliasesTheCasterAndTheEntry,
-///                            the five AuraPeriodicHandlers_The...ContextAliases... tests,
+///                            the four AuraPeriodicHandlers_The...ContextAliases... tests,
 ///                            SpellEffectHealPowerHandlers_TheEnergizeContextAliasesTheSpellAndTheLevelLocals,
 ///                            SpellEffectObjectCombatHandlers_TheActivateObjectContextAliasesTheSpell,
 ///                            SpellEffectObjectCombatHandlers_TheResurrectContextAliasesTheSpell,
@@ -1744,7 +1743,7 @@ TEST(SpellEffectTailHandlers_TheTransmittedContextAliasesTheCasterAndTheEntry)
 
 namespace
 {
-    // Whether `spellId` is a key at a site other than `site`: the periodic auras' five, the energize, activate-object,
+    // Whether `spellId` is a key at a site other than `site`: the periodic auras' four, the energize, activate-object,
     // resurrect, quest-complete, three targeting, max-targets, radius, cast-check, target-check, weapon-damage,
     // school-damage, trigger-spell, two teleport and
     // eight dummy-effect sites, the rogue, hunter and paladin aura dummy sites, the generic, hunter and shaman aura
@@ -1767,8 +1766,6 @@ namespace
         return (skips(AuraProcTriggerSite::Key) && registry.Find<AuraProcTriggerSite>(spellId) != NULL) ||
                (skips(AuraPeriodicTriggerSite::Key) && registry.Find<AuraPeriodicTriggerSite>(spellId) != NULL) ||
                (skips(AuraPeriodicEnergizeSite::Key) && registry.Find<AuraPeriodicEnergizeSite>(spellId) != NULL) ||
-               (skips(AuraPeriodicDummyRogueSite::Key) &&
-                registry.Find<AuraPeriodicDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraIncreaseHealthSite::Key) && registry.Find<AuraIncreaseHealthSite>(spellId) != NULL) ||
                (skips(SpellEffectEnergizeSite::Key) && registry.Find<SpellEffectEnergizeSite>(spellId) != NULL) ||
                (skips(SpellEffectActivateObjectSite::Key) &&
@@ -1928,7 +1925,7 @@ namespace
 
     // 1 proc-trigger label, 4 periodic-trigger labels, 2 energize labels, 1 rogue label and 13 health labels: 21
     // rows; four of the five sites have a `default:`.
-    uint32 const PERIODIC_ROWS = 21;
+    uint32 const PERIODIC_ROWS = 20;
     uint32 const PERIODIC_DEFAULTS = 4;
 
     // Registers the file's handlers on an empty `registry`, checks the counts, and that a second registration
@@ -2103,48 +2100,6 @@ TEST(AuraPeriodicHandlers_TheEnergizeContextAliasesTheTarget)
     CHECK(target == reinterpret_cast<Unit*>(units[1]));
     target = NULL;
     CHECK(ctx.target == NULL);
-}
-
-TEST(AuraPeriodicHandlers_TheRogueSiteHoldsItsOneLabelAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    RegisterPeriodicTwice(registry);
-    CHECK_EQ(registry.CountAt(AuraPeriodicDummyRogueSite::Key), std::size_t(1));
-    SpellHandler<AuraPeriodicDummyRogueSite>::Function masterOfSubtlety =
-        registry.Find<AuraPeriodicDummyRogueSite>(31666);
-    CHECK(masterOfSubtlety != NULL);
-
-    // No default: an id with no row finds nothing, and its dispatch is a miss, so the family case goes on.
-    CHECK(registry.FindDefault<AuraPeriodicDummyRogueSite>() == NULL);
-    CHECK(registry.Find<AuraPeriodicDummyRogueSite>(31665) == NULL);
-    Unit* target = NULL;
-    bool apply = true;
-    AuraPeriodicDummyRogueContext ctx(ModeAura(), target, apply);
-    SpellHandlerOutcome<void> miss = registry.Dispatch<AuraPeriodicDummyRogueSite>(31665, ctx);
-    CHECK(miss.IsMiss());
-    CHECK(!miss.IsReturn());
-
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(!HeldByAnotherSite(game, AuraPeriodicDummyRogueSite::Key, 31666));
-    CHECK_EQ(game.CountAt(AuraPeriodicDummyRogueSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, AuraPeriodicDummyRogueSite::Key));
-    CHECK(game.Find<AuraPeriodicDummyRogueSite>(31666) == masterOfSubtlety);
-    CHECK(game.FindDefault<AuraPeriodicDummyRogueSite>() == NULL);
-}
-
-TEST(AuraPeriodicHandlers_TheRogueContextAliasesTheTargetAndApply)
-{
-    alignas(16) static unsigned char units[2][16];
-    Unit* target = reinterpret_cast<Unit*>(units[0]);
-    bool apply = false;
-    AuraPeriodicDummyRogueContext ctx(ModeAura(), target, apply);
-    CHECK(ctx.aura == ModeAura());
-    CHECK(ctx.target == target);
-    CHECK(!ctx.apply);
-    ctx.target = reinterpret_cast<Unit*>(units[1]);
-    CHECK(target == reinterpret_cast<Unit*>(units[1]));
-    apply = true;
-    CHECK(ctx.apply);
 }
 
 TEST(AuraPeriodicHandlers_TheIncreaseHealthSiteHoldsItsThirteenLabelsAndTheDefault)
@@ -3252,12 +3207,12 @@ namespace
     };
 
     // The trigger-spell, recall and post-teleport labels, in the switches' order.
-    uint32 const TRIGGER_SPELL_IDS[] = { 18461, 29284, 29286, 35729, 41967 };
+    uint32 const TRIGGER_SPELL_IDS[] = { 29284, 29286, 35729, 41967 };
     uint32 const TELEPORT_RECALL_IDS[] = { 48129, 60320, 60321 };
     uint32 const TELEPORT_POST_IDS[] = { 23442, 36941, 36890 };
 
-    // The file registers 73 + 5 + 3 + 3 rows and no default.
-    uint32 const DAMAGE_TELEPORT_ROWS = 84;
+    // The file registers 73 + 4 + 3 + 3 rows and no default.
+    uint32 const DAMAGE_TELEPORT_ROWS = 83;
 }
 
 TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault)
@@ -3482,14 +3437,14 @@ TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageContextAliasesTheSpell)
     CHECK_EQ(ctx.effect->EffectIndex, uint32(1));
 }
 
-TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndNoDefault)
+TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDamageTeleportHandlers(registry), DAMAGE_TELEPORT_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(5));
+    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(4));
 
-    // Five labels, five bodies.
+    // Four labels, four bodies.
     typedef SpellHandler<SpellEffectTriggerSpellSite>::Function TriggerBody;
     std::set<TriggerBody> bodies;
     for (uint32 spellId : TRIGGER_SPELL_IDS)
@@ -3497,7 +3452,7 @@ TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndN
         bodies.insert(registry.Find<SpellEffectTriggerSpellSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(5));
+    CHECK_EQ(bodies.size(), std::size_t(4));
 
     // No default: a trigger id with no row (Web's 11920) finds nothing, and its dispatch is a miss, so the triggered
     // spell is looked up and cast as usual, with nothing changed.
@@ -3518,16 +3473,13 @@ TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndN
     CHECK(castItem == NULL);
     CHECK(originalCaster.IsEmpty());
 
-    // The bodies that need no live unit: Vanish ends the effect for a target that is not a player; Cloak of Shadows
-    // with no aura on the target and Shadowfiend with no pet end it too. The other two cast a spell and need a live
-    // unit.
+    // The bodies that need no live unit: Cloak of Shadows with no aura on the target and Shadowfiend with no pet end
+    // the effect. The other two cast a spell and need a live unit.
     target = &targetUnit;
     caster = &casterUnit;
-    SpellHandlerOutcome<void> vanish = registry.Dispatch<SpellEffectTriggerSpellSite>(18461, ctx);
-    CHECK(vanish.IsReturn());
-    CHECK(!vanish.IsContinue());
     SpellHandlerOutcome<void> cloak = registry.Dispatch<SpellEffectTriggerSpellSite>(35729, ctx);
     CHECK(cloak.IsReturn());
+    CHECK(!cloak.IsContinue());
     SpellHandlerOutcome<void> shadowfiend = registry.Dispatch<SpellEffectTriggerSpellSite>(41967, ctx);
     CHECK(shadowfiend.IsReturn());
     CHECK(target == &targetUnit);
@@ -3536,7 +3488,7 @@ TEST(SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFiveLabelsAndN
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDamageTeleportHandlers(registry), DAMAGE_TELEPORT_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DAMAGE_TELEPORT_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(5));
+    CHECK_EQ(registry.CountAt(SpellEffectTriggerSpellSite::Key), std::size_t(4));
 
     // Keyed on the trigger-spell site only; the game's table holds the same rows and no default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();

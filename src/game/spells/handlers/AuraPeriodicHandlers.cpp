@@ -134,26 +134,6 @@ static SpellHandlerOutcome<void> AuraEnergizeDefault(AuraPeriodicEnergizeContext
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 31666: Master of Subtlety: the visible duration at apply, the buff removed at remove
-static SpellHandlerOutcome<void> AuraPeriodicDummyMasterOfSubtlety(AuraPeriodicDummyRogueContext& ctx)
-{
-    // Master of Subtlety
-    if (ctx.apply)
-    {
-        // for make duration visible
-        if (SpellAuraHolder* holder = ctx.target->Auras().GetSpellAuraHolder(31665))
-        {
-            holder->SetAuraMaxDuration(ctx.aura->GetHolder()->GetAuraDuration());
-            holder->RefreshHolder();
-        }
-    }
-    else
-    {
-        ctx.target->Auras().RemoveAurasDueToSpell(31665);
-    }
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 12976 ... 59465: the amount as a flat bonus to maximum and current health
 static SpellHandlerOutcome<void> AuraIncreaseHealthStat(AuraIncreaseHealthContext& ctx)
 {
@@ -244,11 +224,6 @@ uint32 RegisterAuraPeriodicHandlers(SpellHandlerRegistry& registry)
         { 61782, &AuraEnergizeReplenishment },
     };
 
-    static AuraPeriodicRow<AuraPeriodicDummyRogueSite> const rogue[] =
-    {
-        { 31666, &AuraPeriodicDummyMasterOfSubtlety },
-    };
-
     static AuraPeriodicRow<AuraIncreaseHealthSite> const increaseHealth[] =
     {
         { 54443, &AuraIncreaseHealthPercent },
@@ -269,7 +244,6 @@ uint32 RegisterAuraPeriodicHandlers(SpellHandlerRegistry& registry)
     uint32 rows = RegisterAuraPeriodicRows(registry, procTrigger);
     rows += RegisterAuraPeriodicRows(registry, triggerRemove);
     rows += RegisterAuraPeriodicRows(registry, energize);
-    rows += RegisterAuraPeriodicRows(registry, rogue);
     rows += RegisterAuraPeriodicRows(registry, increaseHealth);
     registry.RegisterDefault<AuraProcTriggerSite>(&AuraProcTriggerDefault);
     registry.RegisterDefault<AuraPeriodicTriggerSite>(&AuraPeriodicTriggerDefault);

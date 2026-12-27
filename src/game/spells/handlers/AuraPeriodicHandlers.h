@@ -99,27 +99,6 @@ struct AuraPeriodicEnergizeSite
     typedef AuraPeriodicEnergizeContext Context;
 };
 
-/// What the body of `Aura::HandleAuraPeriodicDummy`'s rogue switch reads: the aura, the target and
-/// `apply`.
-struct AuraPeriodicDummyRogueContext
-{
-    AuraPeriodicDummyRogueContext(Aura* thisAura, Unit*& targetLocal, bool const& applyParameter)
-        : aura(thisAura), target(targetLocal), apply(applyParameter) {}
-
-    Aura* const aura;  ///< `this` in the case bodies
-    Unit*& target;     ///< the function's local `Unit* target = GetTarget();`
-    bool const& apply; ///< the function's parameter `apply`, which no body writes
-};
-
-/// `Aura::HandleAuraPeriodicDummy`, at a real apply or remove, SPELLFAMILY_ROGUE's
-/// `switch(GetSpellProto()->ID)`: no `default:`; every label continues after the switch.
-struct AuraPeriodicDummyRogueSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_ROGUE;
-    typedef void Value;
-    typedef AuraPeriodicDummyRogueContext Context;
-};
-
 /// What the bodies of `Aura::HandleAuraModIncreaseHealth`'s switch read and write: the aura (its
 /// modifier's amount is written through it), the target, `apply` and `Real`.
 struct AuraIncreaseHealthContext

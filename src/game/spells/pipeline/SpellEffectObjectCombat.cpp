@@ -282,12 +282,6 @@ void Spell::EffectSanctuary(SpellEffectEntry const* /*effect*/)
 
     unitTarget->Combat().CombatStop();
     unitTarget->Combat().GetHostileRefManager().deleteReferences();  // stop all fighting
-
-    // Vanish allows to remove all threat and cast regular stealth so other spells can be used
-    if (m_spellInfo->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000000000800)))
-    {
-        m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
-    }
 }
 
 /**

@@ -126,6 +126,7 @@ class AuraHandle
         /// Makes the holder's time left its current maximum duration and tells the clients (SpellAuraHolder::
         /// RefreshHolder): the whole duration is not reckoned again; the amounts, periods and tick counts stay.
         void ResetDuration();
+        void SetDuration(int32 ms);                 ///< whole and left become `ms`, clients told; an endless too
         /// Refresh's duration and due tick alone: amounts and periods are not reckoned again.
         void RestartDuration();
         void Lengthen(int32 ms);

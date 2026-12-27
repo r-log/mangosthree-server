@@ -608,8 +608,6 @@ void Aura::HandleModStealth(bool apply, bool Real)
 {
     Unit* target = GetTarget();
 
-    SpellClassOptionsEntry const* classOptions = GetSpellProto()->GetSpellClassOptions();
-
     if (apply)
     {
         // drop flag at stealth in bg
@@ -630,27 +628,6 @@ void Aura::HandleModStealth(bool apply, bool Real)
             {
                 target->SetVisibility(VISIBILITY_GROUP_NO_DETECT);
                 target->SetVisibility(VISIBILITY_GROUP_STEALTH);
-            }
-
-            // apply full stealth period bonuses only at first stealth aura in stack
-            if (target->Auras().GetAurasByType(SPELL_AURA_MOD_STEALTH).size() <= 1)
-            {
-                UnitAuras::AuraList const& mDummyAuras = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-                for (UnitAuras::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
-                {
-                    // Master of Subtlety
-                    if ((*i)->GetSpellProto()->SpellIconID == 2114)
-                    {
-                        target->Auras().RemoveAurasDueToSpell(31666);
-                        int32 bp = (*i)->GetModifier()->m_amount;
-                        target->CastCustomSpell(target, 31665, &bp, NULL, NULL, true);
-                    }
-                    // Overkill
-                    else if ((*i)->GetId() == 58426 && classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000400000))
-                    {
-                        target->CastSpell(target, 58427, true);
-                    }
-                }
             }
         }
     }
@@ -678,26 +655,6 @@ void Aura::HandleModStealth(bool apply, bool Real)
                 else
                 {
                     target->SetVisibility(VISIBILITY_ON);
-                }
-            }
-
-            // apply delayed talent bonus remover at last stealth aura remove
-            UnitAuras::AuraList const& mDummyAuras = target->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-            for (UnitAuras::AuraList::const_iterator i = mDummyAuras.begin(); i != mDummyAuras.end(); ++i)
-            {
-                // Master of Subtlety
-                if ((*i)->GetSpellProto()->SpellIconID == 2114)
-                {
-                    target->CastSpell(target, 31666, true);
-                }
-                // Overkill
-                else if ((*i)->GetId() == 58426 && classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000400000))
-                {
-                    if (SpellAuraHolder* holder = target->Auras().GetSpellAuraHolder(58427))
-                    {
-                        holder->SetAuraMaxDuration(20 * IN_MILLISECONDS);
-                        holder->RefreshHolder();
-                    }
                 }
             }
         }

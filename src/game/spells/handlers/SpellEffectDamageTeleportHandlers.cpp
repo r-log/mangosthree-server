@@ -150,32 +150,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgMagicBaneHeroic(SpellEffectSchoo
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 18461, triggered by Vanish (1856, 27617, 44290): the target sheds roots, slows and stalking; a player target
-/// has Stealth's (1784) cooldown reset and is given Stealth by the caster; the effect ends
-static SpellHandlerOutcome<void> EffectTriggerSpellVanish(SpellEffectTriggerSpellContext& ctx)
-{
-    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_ROOT);
-    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_DECREASE_SPEED);
-    ctx.unitTarget->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STALKED);
-
-    // if this spell is given to NPC it must handle rest by it's own AI
-    Player* unitTargetPlayer = ctx.unitTarget->ToPlayer();
-    if (!unitTargetPlayer)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    uint32 spellId = 1784;
-    // reset cooldown on it if needed
-    if (unitTargetPlayer->HasSpellCooldown(spellId))
-    {
-        ctx.unitTarget->Casting().RemoveSpellCooldown(spellId);
-    }
-
-    ctx.m_caster->CastSpell(ctx.unitTarget, spellId, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 29284, triggered by Brittle Armor (24574): the caster casts Brittle Armor (24575) on the target; the effect
 /// ends
 static SpellHandlerOutcome<void> EffectTriggerSpellBrittleArmor(SpellEffectTriggerSpellContext& ctx)
@@ -469,7 +443,6 @@ uint32 RegisterSpellEffectDamageTeleportHandlers(SpellHandlerRegistry& registry)
 
     static SpellEffectDamageTeleportRow<SpellEffectTriggerSpellSite> const triggerSpell[] =
     {
-        { 18461, &EffectTriggerSpellVanish },
         { 29284, &EffectTriggerSpellBrittleArmor },
         { 29286, &EffectTriggerSpellMercurialShield },
         { 35729, &EffectTriggerSpellCloakOfShadows },

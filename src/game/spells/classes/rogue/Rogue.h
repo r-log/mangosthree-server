@@ -53,6 +53,10 @@ namespace Rogue
     using ClassScripts::HeldRank;
     using ClassScripts::HeldRankAmount;
 
+    constexpr uint32 STEALTH = 1784;
+    constexpr uint32 VANISH_HIDDEN = 11327;         ///< the 3 s of better stealth Vanish (1856) gives
+    constexpr uint32 SANCTUARY = 98877;             ///< whoever fights the caster loses him
+
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/rogue but Rogue.cpp, as
     /// src/game/CMakeLists.txt found them at configure time.
     std::vector<ScriptFile> const& ScriptFiles();

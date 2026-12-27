@@ -188,23 +188,6 @@ void Aura::HandleAuraPeriodicDummy(bool apply, bool Real)
         return;
     }
 
-    Unit* target = GetTarget();
-
-    switch(GetSpellProto()->GetSpellFamilyName())
-    {
-        case SPELLFAMILY_ROGUE:
-        {
-            AuraPeriodicDummyRogueContext ctx(this, target, apply);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyRogueSite>(GetSpellProto()->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
-        default:
-            break;
-    }
-
     m_isPeriodic = apply;
 }
 

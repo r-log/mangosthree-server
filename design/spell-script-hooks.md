@@ -58,6 +58,12 @@ Header: `spells/hooks/AuraRemoveHook.h`.
 
 `UnitAuras::RemoveSpellAuraHolder`, where `SpellAuraHolder::HandleSpellSpecificBoosts(false)` runs, so never for AURA_REMOVE_BY_DELETE. Return() skips the boosts. A body may cast and remove other auras, and list the enemies of the aura's caster around a unit (AuraRemoveContext::EnemiesAround). It is the boosts' moment; a dummy effect's own body runs on DummyAura. The holder a dispel takes names the unit whose dispel it was (AuraRemoveContext::dispeller; UnitAuras::RemoveAuraHolderDueToSpellByDispel); every other removal names none.
 
+### AuraExpire
+
+Header: `spells/hooks/AuraExpireHook.h`.
+
+`UnitAuras::UpdateHolders`, for a holder whose time has run out, before it is taken off: every effect of it still stands. A body may cast, also a spell that takes the holder off itself (a shapeshift that replaces the holder's), so that what it puts on takes the holder's place with no moment between them. The holder is removed as expired afterwards unless the body took it off. The outcome is not read. A holder removed for any other reason does not reach it, and neither does another player's holder whose update waits for the world thread.
+
 ### PeriodicTick
 
 Header: `spells/hooks/PeriodicTickHook.h`.
@@ -318,6 +324,20 @@ AuraApply's context. Value: void.
 - `bool real;`: true at the call after the holder is added and its auras applied; false at the call before the stacking checks, when the target does not hold the holder yet and none of its auras is applied: a body may then take an effect off the holder (AuraHandle::RemoveEffect) or cap its stack (AuraHandle::CapStacks)
 
 `AuraApplyHook`: `UnitAuras::AddSpellAuraHolder`, before the stacking checks (`real` false, the outcome not read) and at the holder's boosts (`real` true, Return() skips the boosts).
+
+### AuraExpireContext
+
+Header: `spells/hooks/AuraExpireHook.h`.
+
+AuraExpire's context: a holder whose time has run out, still on its unit with every effect. Value: void.
+
+- `void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);`: The target casts `spellId` at `to`, triggered, as AuraRemoveContext::CastTriggered.
+- `Unit& target;`: the unit that holds the aura
+- `Unit* caster;`: the aura's caster; NULL when it cannot be found
+- `SpellEntry const& spell;`: the aura's spell
+- `AuraHandle aura;`: the aura's holder
+
+`AuraExpireHook`: `UnitAuras::UpdateHolders`, before an expired holder is taken off. The outcome is not read.
 
 ### AuraRemoveContext
 
@@ -675,6 +695,7 @@ What a script may ask of the aura holder it runs for, without the aura headers.
 - `void Prolong(int32 ms);`: Adds `ms` to the time the holder has left, at most up to its whole duration (the one a new holder of the spell gets for its caster now) plus the time to the next tick of its first periodic aura, so the tick that falls past the whole duration is kept; the holder's maximum becomes the larger of its old one and the new time left, then the clients are told. Amounts, periods and tick counts are kept. Nothing is added, and nothing sent, for a holder that does not run out, for `ms` of 0 or less and for a holder whose time left already reaches that limit. Its body sits in AuraHandle.cpp.
 - `void Refresh();`: Makes the holder's time left its whole duration again and keeps the tick that is due, as a re-application by the holder's caster does (UnitAuras::AddSpellAuraHolder): the whole duration is the one a new holder of the spell gets for its caster now (CalculateSpellDuration: the spell's duration with the caster's modifiers, a periodic spell's cut to whole hasted periods), not the holder's current maximum, which a carry may have lengthened, plus the time the holder's first periodic aura has to its next tick; the time left and the maximum both become that sum, and the due tick stays where it was. Each periodic aura takes the period, and a periodic damage aura the amount, that a new aura of the spell would get from the caster's stats now (his haste, and his spell power through the done-side step); no stat modifier is applied again, and the tick counts are left as they are. The holder's other auras stay as they were. A holder whose caster is not found, or whose spell gives its caster no duration, is refreshed to its current maximum alone (SpellAuraHolder::RefreshHolder). Tells the clients. Nothing for a holder that does not run out. Its body sits in AuraHandle.cpp.
 - `void RestartDuration();`: Makes the holder's time left and its maximum duration the whole duration a new holder of the spell gets for its caster now plus the time the holder's first periodic aura has to its next tick, as Refresh does, so what a Lengthen or a carry had added to the maximum is gone; the due tick stays where it was. Amounts, periods and tick counts are kept. Tells the clients. A holder whose caster is not found, or whose spell gives its caster no duration, is refreshed to its current maximum alone. Nothing for a holder that does not run out. Its body sits in AuraHandle.cpp.
+- `void SetDuration(int32 ms);`: Gives the holder `ms` as its whole duration and as its time left, and tells the clients; also a holder that did not run out.
 - `void ResetDuration();`: Makes the holder's time left its current maximum duration and tells the clients (SpellAuraHolder:: RefreshHolder): the whole duration is not reckoned again, and the amounts, the periods and the tick counts stay. Not Refresh, which reckons them for the caster as a re-application does. Its body sits in AuraHandle.cpp.
 - `void Lengthen(int32 ms);`: Adds `ms` to the holder's time left and to its maximum duration, past the whole duration too (Prolong stops there), and sends the aura update when the holder is applied. Nothing for a permanent holder, one that does not run out or an `ms` of 0 or less. Its body sits in AuraHandle.cpp.
 - `void SetExactAmount(SpellEffectIndex eff, float amount);`: Writes the amount of the holder's aura at `eff` with its fraction, as its spell modifier adds it (Aura::SetModifierValue); the amount the aura holds and shows becomes the whole part. A modifier listed for a player is listed again, so his client is told the value (Aura::RelistModifierValue). An apply of the aura writes the whole number again, so it comes after the apply. Nothing when the holder has no aura there. Its body sits in AuraHandle.cpp.

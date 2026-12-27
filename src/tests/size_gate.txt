@@ -33,6 +33,7 @@ comment src/game/spells/hooks/AfterHitHook.h 56
 comment src/game/spells/hooks/AttackPowerHook.h 34
 comment src/game/spells/hooks/AuraAmountHook.h 34
 comment src/game/spells/hooks/AuraApplyHook.h 41
+comment src/game/spells/hooks/AuraExpireHook.h 34
 comment src/game/spells/hooks/AuraHandle.h 79
 comment src/game/spells/hooks/AuraRemoveHook.h 43
 comment src/game/spells/hooks/CastStartHook.h 37

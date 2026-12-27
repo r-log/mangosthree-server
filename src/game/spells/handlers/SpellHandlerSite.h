@@ -59,8 +59,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_PERIODIC_TRIGGER = 12,
     /// `Aura::HandlePeriodicEnergize`, at an apply that is not a load: its `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_PERIODIC_ENERGIZE = 13,
-    /// `Aura::HandleAuraPeriodicDummy`, SPELLFAMILY_ROGUE's `switch(GetSpellProto()->ID)`.
-    SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_ROGUE = 14,
     /// `Aura::HandleAuraModIncreaseHealth`: its `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_INCREASE_HEALTH = 15,
     /// `Spell::EffectEnergize`, before the amount is shrunk by level: its `switch (m_spellInfo->ID)`.

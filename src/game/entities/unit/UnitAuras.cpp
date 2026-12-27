@@ -58,6 +58,7 @@
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/AuraExpireHook.h"
 #include "maps/Map.h"
 #include "maps/MapPhase.h"
 #include "maps/Transports.h"
@@ -2929,7 +2930,19 @@ void UnitAuras::UpdateHolders(uint32 time)
 
         if (!(holder->IsPermanent() || holder->IsPassive()) && holder->GetAuraDuration() == 0)
         {
-            RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
+            // a script may put another aura in the expired one's place before it goes, so that there is no gap
+            if (SpellHandlerRegistry::Game().Find<AuraExpireHook>(holder->GetId()))
+            {
+                AuraExpireContext expireCtx(m_owner, holder->GetCaster(), *holder->GetSpellProto(),
+                                            AuraHandle(*holder));
+                holder->SetInUse(true);
+                SpellHandlerRegistry::Game().Dispatch<AuraExpireHook>(holder->GetId(), expireCtx);
+                holder->SetInUse(false);
+            }
+            if (!holder->IsDeleted())
+            {
+                RemoveSpellAuraHolder(holder, AURA_REMOVE_BY_EXPIRE);
+            }
             iter = GetSpellAuraHolderMap().begin();
         }
         else
