@@ -65,7 +65,6 @@
 #include "data/records/Language.h"
 #include "entities/motion/MotionMaster.h"
 #include "spells/handlers/AuraControlHandlers.h"
-#include "spells/data/tables/ClassSpellTables.h"
 #include "combat/HostileRefManager.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
@@ -584,8 +583,8 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
         target->GetMotionMaster()->Uninhibit(Motion::Inhibition::Stunned, source);
 
         // I1: master returned here while another MOD_STUN aura remained, skipping the victim
-        // restore and the Wyvern Sting follow-up below; the per-source Uninhibit above must run
-        // on every removal, but this tail stays gated exactly as master gated it.
+        // restore below; the per-source Uninhibit above must run on every removal, but this tail
+        // stays gated exactly as master gated it.
         if (!target->Auras().HasAuraType(SPELL_AURA_MOD_STUN))
         {
             if (!target->GetMotionMaster()->Inhibited(Motion::Inhibition::Rooted))        // prevent allow move if have also root effect
@@ -594,34 +593,6 @@ void Aura::HandleAuraModStun(bool apply, bool Real)
                 {
                     target->SetTargetGuid(target->getVictim()->GetObjectGuid());
                 }
-            }
-
-            // Wyvern Sting
-            SpellClassOptionsEntry const* classOptions = GetSpellProto()->GetSpellClassOptions();
-            if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_HUNTER && classOptions->SpellClassMask & UI64LIT(0x0000100000000000))
-            {
-                Unit* caster = GetCaster();
-                if (!caster || caster->GetTypeId() != TYPEID_PLAYER)
-                {
-                    return;
-                }
-
-                uint32 spell_id = GetWyvernStingDotSpell(GetId());
-                if (!spell_id)
-                {
-                    sLog.outError("Spell selection called for unexpected original spell %u, new spell for this spell family?", GetId());
-                    return;
-                }
-
-                SpellEntry const* spellInfo = sSpellStore.LookupEntry(spell_id);
-
-                if (!spellInfo)
-                {
-                    return;
-                }
-
-                caster->CastSpell(target, spellInfo, true, NULL, this);
-                return;
             }
         }
     }

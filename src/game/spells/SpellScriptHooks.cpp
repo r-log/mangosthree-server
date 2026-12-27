@@ -547,6 +547,46 @@ void AuraRemoveContext::RemoveAuraOfCaster(Unit& from, uint32 spellId)
     from.Auras().RemoveAurasByCasterSpell(spellId, aura.CasterGuid());
 }
 
+bool AuraRemoveContext::GiveAuraFor(Unit& to, int32 durationMs, int32 scriptWord)
+{
+    if (!caster || durationMs <= 0 || !to.IsAlive() || to.IsImmuneToSpell(&spell, false))
+    {
+        return false;
+    }
+
+    SpellAuraHolder* holder = CreateSpellAuraHolder(&spell, &to, caster);
+    bool made = false;
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectIndex const eff = SpellEffectIndex(i);
+        SpellEffectEntry const* effect = spell.GetSpellEffect(eff);
+        if (effect && effect->Effect == SPELL_EFFECT_APPLY_AURA && !to.IsImmuneToSpellEffect(&spell, eff, false))
+        {
+            holder->AddAura(CreateAura(&spell, eff, NULL, holder, &to, caster), eff);
+            made = true;
+        }
+    }
+    if (!made)
+    {
+        delete holder;
+        return false;
+    }
+
+    holder->SetAuraMaxDuration(durationMs);
+    holder->SetAuraDuration(durationMs);
+    holder->ScriptWord(EFFECT_INDEX_0) = scriptWord;
+    ObjectGuid const casterGuid = caster->GetObjectGuid();
+    if (!to.Auras().AddSpellAuraHolder(holder))
+    {
+        return false;
+    }
+    if (SpellAuraHolder* added = to.Auras().GetSpellAuraHolder(spell.ID, casterGuid))
+    {
+        added->SetState(SPELLAURAHOLDER_STATE_READY);
+    }
+    return true;
+}
+
 void DummyAuraContext::CastTriggeredByAura(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_aura, ObjectGuid(), NULL);

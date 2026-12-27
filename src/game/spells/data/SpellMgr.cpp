@@ -3004,15 +3004,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
             }
             break;
         }
-        case SPELLFAMILY_HUNTER:
-        {
-            // Freezing Trap & Freezing Arrow & Wyvern Sting
-            if (spellproto->SpellIconID == 180 || spellproto->SpellIconID == 1721)
-            {
-                return DIMINISHING_DISORIENT;
-            }
-            break;
-        }
         default:
             break;
     }
@@ -3075,24 +3066,6 @@ int32 GetDiminishingReturnsLimitDuration(DiminishingGroup group, SpellEntry cons
     if (int32 const limit = Spells::PvpDurationLimitMs(spellproto->ID))
     {
         return limit;
-    }
-
-    SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
-
-    // Explicit diminishing duration
-    switch(spellproto->GetSpellFamilyName())
-    {
-        case SPELLFAMILY_HUNTER:
-        {
-            // Wyvern Sting
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000100000000000))
-            {
-                return 6000;
-            }
-            break;
-        }
-        default:
-            break;
     }
 
     return 8000;

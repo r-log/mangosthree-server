@@ -196,20 +196,31 @@ namespace
     /// The druid's Cyclone (33786) and the creatures' (88010) are the cyclone group; Infected Wounds' slow of both
     /// ranks (58179, 58180) and Faerie Fire's debuff (91565) are limit-only.
     /// Hunter's Mark (1130) is limit-only: a hit on a player has a limit and no diminishing returns.
+    /// Freezing Trap (3355), Wyvern Sting (19386) and the creatures' auras of their two icons are the disorient group;
+    /// Wyvern Sting's damage (24131) shares the icon but is a damage over time and has none.
     // generated from the 4.3.4 client data (dragonsbreath)
     // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =
     {
         { 1130, DIMINISHING_LIMITONLY },        // Hunter's Mark [class]
         { 1715, DIMINISHING_LIMITONLY },        // Hamstring [class]
+        { 3355, DIMINISHING_DISORIENT },        // Freezing Trap [class]
         { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
+        { 19386, DIMINISHING_DISORIENT },       // Wyvern Sting [class]
         { 24428, DIMINISHING_LIMITONLY },       // Improved Hamstring [other]
+        { 26180, DIMINISHING_DISORIENT },       // Wyvern Sting, a creature's [other]
+        { 26233, DIMINISHING_DISORIENT },       // Wyvern Sting, a creature's [other]
+        { 26748, DIMINISHING_DISORIENT },       // Wyvern Sting, a creature's [other]
         { 31661, DIMINISHING_DISORIENT },       // Dragon's Breath [class]
+        { 31932, DIMINISHING_DISORIENT },       // Freezing Trap, a creature's [other]
         { 33786, DIMINISHING_CYCLONE },         // Cyclone [class]
         { 35250, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 37289, DIMINISHING_DISORIENT },       // Dragon's Breath [other]
         { 40135, DIMINISHING_DISORIENT },       // Shackle Undead [other]
+        { 41186, DIMINISHING_DISORIENT },       // Wyvern Sting, a creature's [other]
+        { 43415, DIMINISHING_DISORIENT },       // Freezing Trap, a creature's [other]
         { 49203, DIMINISHING_DISORIENT },       // Hungering Cold [class]
+        { 55041, DIMINISHING_DISORIENT },       // Freezing Trap, a creature's [other]
         { 56373, DIMINISHING_DISORIENT },       // Glyph of Dragon's Breath [class]
         { 57986, DIMINISHING_DISORIENT },       // Glyph of Shackle Undead [class]
         { 58179, DIMINISHING_LIMITONLY },       // Infected Wounds, rank 1's slow [other]
@@ -273,6 +284,7 @@ namespace
     constexpr SpellAnswer PVP_DURATION_LIMITS[] =
     {
         { 1130, 30000 },    // Hunter's Mark
+        { 19386, 6000 },    // Wyvern Sting
         { 20066, 6000 },    // Repentance
         { 91565, 40000 },   // Faerie Fire's debuff
     };

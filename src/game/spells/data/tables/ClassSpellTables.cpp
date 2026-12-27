@@ -37,15 +37,7 @@ namespace
         31642,
     };
 
-    constexpr SpellAnswer WYVERN_STING_DOT[] =
-    {
-        { 19386, 24131 },
-    };
-
     static_assert(SortedBySpellId(BLAZING_SPEED_RANKS), "Blazing Speed ranks are sorted, each once");
-
-
-    static_assert(SortedBySpellId(WYVERN_STING_DOT), "Wyvern Sting rows are sorted, each once");
 
     /// Titan's Grip's weapon mask: the equipped item subclass of 46917 in the client data (the item subclasses 0, 1, 4,
     /// 5, 7, 8, 13 and 15: axes, maces and swords of one and of two hands, fist weapons and daggers).
@@ -113,11 +105,6 @@ bool IsLustLockout(uint32 spellId)
         }
     }
     return false;
-}
-
-uint32 GetWyvernStingDotSpell(uint32 spellId)
-{
-    return AnswerOf(WYVERN_STING_DOT, spellId);
 }
 
 uint32 Spells::AddedMechanicMask(uint32 spellId)

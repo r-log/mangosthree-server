@@ -142,6 +142,40 @@ namespace Harness
         prints.insert(prints.end(), stings.begin(), stings.end());
         return prints;
     }
+
+    /// HunterStingPrints with Noxious Stings' first rank 53295 and Cleanse (4987), for Wyvern Sting.
+    inline std::vector<SpellPrint> HunterWyvernPrints()
+    {
+        std::vector<SpellPrint> prints = HunterStingPrints();
+        std::vector<SpellPrint> const own =
+        {
+// 53295: 49 fields, fnv d6254b14
+{ 53295, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 16384 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 112 }, { "eff1.EffectBasePoints", 25 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 7991 }, { "eff1.EffectSpellClassMask.Flags", 17592186044416 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 4987: 72 fields, fnv 77a04fe8
+{ 4987, { { "eff0.present", 1 }, { "eff0.Effect", 38 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 4 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 38 }, { "eff1.EffectBasePoints", 1 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 3 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 38 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 1 }, { "eff2.ImplicitTarget_0", 21 }, { "eff2.EffectIndex", 2 } } },
+        };
+        prints.insert(prints.end(), own.begin(), own.end());
+        return prints;
+    }
+
+    /// HunterSurvivalPrints with Entrapment (19387, its root 64803) and Snake Trap (34600, its snakes 57879).
+    inline std::vector<SpellPrint> HunterEntrapmentPrints()
+    {
+        std::vector<SpellPrint> prints = HunterSurvivalPrints();
+        std::vector<SpellPrint> const own =
+        {
+// 19387: 26 fields, fnv 0d192a04
+{ 19387, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 64803 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 64803: 26 fields, fnv c77f2001
+{ 64803, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 26 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.ImplicitTarget_0", 53 }, { "eff0.ImplicitTarget_1", 16 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 34600: 26 fields, fnv 2a8f1516
+{ 34600, { { "eff0.present", 1 }, { "eff0.Effect", 104 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 183957 }, { "eff0.EffectMiscValue_1", 2 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 57879: 49 fields, fnv 1aba4bfe
+{ 57879, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 19921 }, { "eff0.EffectMiscValue_1", 2301 }, { "eff0.EffectRadiusIndex_0", 8 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 1 }, { "eff1.Effect", 28 }, { "eff1.EffectBasePoints", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 19833 }, { "eff1.EffectMiscValue_1", 2301 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+        };
+        prints.insert(prints.end(), own.begin(), own.end());
+        return prints;
+    }
 }
 
 #endif

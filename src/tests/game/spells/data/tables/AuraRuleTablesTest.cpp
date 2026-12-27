@@ -199,9 +199,9 @@ TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
             ++rows;
         }
     }
-    // the seven rows of the mage and the priest, Hamstring's two, the death knight's four, the druid's five and Hunter's
-    // Mark
-    CHECK_EQ(rows, uint32(19));
+    // the seven rows of the mage and the priest, Hamstring's two, the death knight's four, the druid's five, Hunter's
+    // Mark, and the hunter's two sleeps with the creatures' seven
+    CHECK_EQ(rows, uint32(28));
 }
 
 TEST(SpellTables_HungeringColdIsDisorientAndTheChilblainsRootsShareTheCastRootsGroup)
@@ -318,8 +318,8 @@ TEST(SpellTables_RepentanceHoldsAPlayerForSixSecondsAtMost)
     CHECK_EQ(Spells::PvpDurationLimitMs(20066), int32(6000));
 
     // The spells next to it, a paladin stun (Hammer of Justice 853), the other spells whose limit the engine keeps
-    // elsewhere (Wyvern Sting 19386), Faerie Fire's cast (770) and the spell 0 hold none in this table
-    for (uint32 spellId : { 20065u, 20067u, 853u, 19386u, 770u, 12345u, 0u })
+    // elsewhere (Freezing Trap 3355), Faerie Fire's cast (770) and the spell 0 hold none in this table
+    for (uint32 spellId : { 20065u, 20067u, 853u, 3355u, 770u, 12345u, 0u })
     {
         CHECK_EQ(Spells::PvpDurationLimitMs(spellId), int32(0));
     }

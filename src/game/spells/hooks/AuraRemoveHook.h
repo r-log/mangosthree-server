@@ -71,6 +71,7 @@ struct AuraRemoveContext
     /// (UnitAuras::RemoveAurasByCasterSpell, which takes its removal as AURA_REMOVE_BY_DEFAULT whatever the mode of this
     /// removal)...
     void RemoveAuraOfCaster(Unit& from, uint32 spellId);
+    bool GiveAuraFor(Unit& to, int32 durationMs, int32 scriptWord = 0);
 
     Unit& target;                                   ///< the unit the aura is removed from
     Unit* caster;                                   ///< the aura's caster; NULL when it cannot be found

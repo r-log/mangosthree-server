@@ -30,8 +30,8 @@
 
 /**
  * @file ClassSpellTables.h
- * @brief The lookups of one class spell or one item rule that fit no other area: Wyvern Sting,
- *        Blazing Speed, the haste spells' lockouts, Titan Grip and the zero dispel.
+ * @brief The lookups of one class spell or one item rule that fit no other area: Blazing Speed,
+ *        the haste spells' lockouts, Titan Grip and the zero dispel.
  */
 
 /// Whether a spell is a rank of Blazing Speed.
@@ -47,9 +47,6 @@ uint32 LustSpellAt(uint32 index);
 
 /// Whether `spellId` is the lockout of a haste spell of LustLockoutOf's table: 57724, 57723, 80354 or 95809.
 bool IsLustLockout(uint32 spellId);
-
-/// The spell a spell casts for its effect; 0 for a spell the table does not hold.
-uint32 GetWyvernStingDotSpell(uint32 spellId);
 
 namespace Spells
 {
