@@ -813,7 +813,10 @@ float ThreatManager::getThreat(Unit* pVictim, bool pAlsoSearchOfflineList)
     }
     else if (pAlsoSearchOfflineList)
     {
-        threat = iThreatOfflineContainer.getReferenceByTarget(pVictim)->getThreat();
+        if (HostileReference* offline = iThreatOfflineContainer.getReferenceByTarget(pVictim))
+        {
+            threat = offline->getThreat();
+        }
     }
 
     return threat;

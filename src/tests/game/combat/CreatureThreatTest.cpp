@@ -238,6 +238,14 @@ TEST(CreatureThreat_TwoAsksAreWithdrawnOneAtATime)
     CHECK_EQ(Shown(camel, mage), 5000.0f);
 }
 
+TEST(CreatureThreat_AUnitOnNeitherListHasNoThreat)
+{
+    ThreatTestCreature mage;
+    ThreatTestCreature camel;
+    CHECK_EQ(camel.Combat().GetThreatManager().getThreat(&mage), 0.0f);
+    CHECK_EQ(camel.Combat().GetThreatManager().getThreat(&mage, true), 0.0f);
+}
+
 TEST(CreatureThreat_AnAskOnNoThreatChangesNothing)
 {
     ThreatTestCreature mage;
