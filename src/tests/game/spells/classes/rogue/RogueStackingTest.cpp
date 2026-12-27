@@ -240,3 +240,11 @@ TEST(RogueStacking_EveryStunIsOneGroupAndBlindIsAFear)
         sSpellClassOptionsStore.SetEntry(kFirstRow + uint32(i), NULL);
     }
 }
+
+TEST(RogueStacking_EachRoguesVendettaStandsBesideAnothers)
+{
+    ServerSpell row;
+    SpellEntry& spell = row.Entry();
+    spell.ID = 79140;
+    CHECK(Spells::StandsPerCaster(spell));
+}

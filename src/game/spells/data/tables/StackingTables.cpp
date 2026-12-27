@@ -1392,6 +1392,7 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
         47753,  // Divine Aegis
         55095,  // Frost Fever
         73975,  // Necrotic Strike
+        79140,  // Vendetta: each rogue's own mark, it raises his damage alone
         83676,  // Resistance is Futile: each hunter's watch on his own mark
         88453,  // Serpent Spread's stings: another hunter's stands beside his, and the client marks 1978 alone
         88466,
