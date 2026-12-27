@@ -433,6 +433,8 @@ class Pet : public Creature
         PetModeFlags m_petModeFlags;
         bool m_commanded;                                   ///< a guardian commanded from the owner's pet bar
         uint32 m_energyRegenTimer;                          ///< ms to the next second of energy
+        uint32 m_focusRegenMs;                              ///< ms of focus regeneration not yet paid
+        float m_focusCarry;                                 ///< the fraction of a focus point not yet paid
 
         static constexpr uint32 kEnergyRegenMs = 1000;
         static constexpr float kEnergyPerSecond = 10.0f;    ///< a pet's energy regained each second, before the rate

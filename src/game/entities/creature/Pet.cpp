@@ -29,6 +29,8 @@
 #include "Pet.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
+#include "combat/Energy.h"
+#include "combat/PetFocus.h"
 #include "combat/PetOwnerShare.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
@@ -69,6 +71,8 @@ Pet::Pet(PetType type) :
     m_name = "Pet";
     m_regenTimer = 4000;
     m_energyRegenTimer = kEnergyRegenMs;
+    m_focusRegenMs = 0;
+    m_focusCarry = 0.0f;
     m_holyPowerRegenTimer = REGEN_TIME_HOLY_POWER;
 
     // pets always have a charminfo, even if they are not actually charmed
@@ -271,7 +275,27 @@ void Pet::RegenerateAll(uint32 update_diff)
         }
     }
 
-    // regenerate health, and focus for hunter pets
+    // a pet with focus regains it in small steps, in and out of combat; haste does not speed it
+    bool const focus = GetPowerType() == POWER_FOCUS;
+    if (focus)
+    {
+        m_focusRegenMs += update_diff;
+        uint32 const due = m_focusRegenMs - m_focusRegenMs % Combat::PET_FOCUS_STEP_MS;
+        m_focusRegenMs -= due;
+        if (GetPower(POWER_FOCUS) >= GetMaxPower(POWER_FOCUS))
+        {
+            m_focusCarry = 0.0f;
+        }
+        else if (due)
+        {
+            float const flat = Combat::PetFocusFlat(Combat::PetFocusPercent(*this));
+            float const perSecond =
+                (Combat::PET_FOCUS_PER_SECOND + flat) * sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_FOCUS);
+            ModifyPower(POWER_FOCUS, int32(Combat::EnergyGained(perSecond, due, m_focusCarry)));
+        }
+    }
+
+    // regenerate health, and power for the other pets
     if (m_regenTimer <= update_diff)
     {
         if (!IsInCombat() || Auras().IsPolymorphed())
@@ -279,7 +303,7 @@ void Pet::RegenerateAll(uint32 update_diff)
             RegenerateHealth();
         }
 
-        if (!energy)
+        if (!energy && !focus)
         {
             RegeneratePower();
         }

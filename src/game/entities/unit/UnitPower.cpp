@@ -55,6 +55,23 @@ uint32 Unit::GetPowerIndexByClass(Powers powerId, uint32 classId)
     return sChrClassXPowerTypesStore[classId][uint32(powerId)];
 };
 
+// The class whose powers `unit` holds. A hunter's pet is made a warrior, who has no focus: the client keeps its focus
+// where a hunter's is, and so does the server.
+static uint32 PowerClass(Unit const& unit)
+{
+    return unit.IsPet() && unit.GetPowerType() == POWER_FOCUS ? uint32(CLASS_HUNTER) : uint32(unit.getClass());
+}
+
+uint32 Unit::GetPowerIndex(Powers power) const
+{
+    return GetPowerIndexByClass(power, PowerClass(*this));
+}
+
+Powers Unit::getPowerType(uint32 index) const
+{
+    return GetPowerTypeByIndex(index, PowerClass(*this));
+}
+
 Powers Unit::GetPowerTypeByIndex(uint32 index, uint32 classId)
 {
     MANGOS_ASSERT(index < MAX_STORED_POWERS);

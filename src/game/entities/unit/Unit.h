@@ -518,8 +518,9 @@ class Unit : public WorldObject
 
         static uint32 GetPowerIndexByClass(Powers power, uint32 classId);
         static Powers GetPowerTypeByIndex(uint32 index, uint32 classId);
-        uint32 GetPowerIndex(Powers power) const { return GetPowerIndexByClass(power, getClass()); }
-        Powers getPowerType(uint32 index) const { return GetPowerTypeByIndex(index, getClass()); }
+        /// Where the unit keeps `power` and what it keeps at `index`: by its class, a pet with focus as a hunter.
+        uint32 GetPowerIndex(Powers power) const;
+        Powers getPowerType(uint32 index) const;
 
         /**
          * Gets the attack time until next attack for the given weapon type

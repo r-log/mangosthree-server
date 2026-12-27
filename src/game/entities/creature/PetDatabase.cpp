@@ -333,10 +333,11 @@ bool Pet::LoadPetFromDB(Player* owner, uint32 petentry, uint32 petnumber, bool c
     InitLevelupSpellsForLevel();
 
     // a hunter pet's talents raise its maximum health, and they are learnt only now: the health it was saved with is
-    // put on again
+    // put on again; it is called with full focus, what its passives add to the maximum included
     if (getPetType() == HUNTER_PET && savedhealth > 0)
     {
         SetHealth(savedhealth > GetMaxHealth() ? GetMaxHealth() : savedhealth);
+        SetPower(POWER_FOCUS, GetMaxPower(POWER_FOCUS));
     }
 
     CleanupActionBar();                                     // remove unknown spells from action bar after load
