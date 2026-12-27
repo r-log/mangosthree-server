@@ -1262,6 +1262,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         81288,
         // Bad Attitude shares its icon (1581) with another crocolisk's Ankle Crack (50433)
         82604,
+        // Bandit's Guile's debuff shares its icon (2283) with Scent of Blood (50421) and quest and creature auras
+        84748,
         // Smoke Bomb's aura: the bomb's own cast (76577) and creatures' bombs share its icon (4884)
         88611,
         // Marked for Death, as Hunter's Mark (1130)
@@ -1398,6 +1400,7 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
         73975,  // Necrotic Strike
         79140,  // Vendetta: each rogue's own mark, it raises his damage alone
         83676,  // Resistance is Futile: each hunter's watch on his own mark
+        84748,  // Bandit's Guile: each rogue's insight raises his own damage alone
         88453,  // Serpent Spread's stings: another hunter's stands beside his, and the client marks 1978 alone
         88466,
         91021,  // Find Weakness: its bypass serves the rogue who put it on
