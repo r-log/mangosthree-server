@@ -56,7 +56,8 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// The next attack that deals damage or is absorbed: the redirect starts before its threat is counted.
+    /// The next attack that deals damage, or white swing absorbed whole (a special attack absorbed whole never gets
+    /// here: the proc rules want damage of it): the redirect starts before its threat is counted.
     SpellHandlerOutcome<SpellAuraProcResult> TricksAttack(OnProcContext& ctx)
     {
         // a miss or an interrupt keeps the charge
@@ -132,7 +133,11 @@ namespace
         ctx.caster.Auras().RemoveAurasDueToSpell(buff);
         int32 const points[MAX_EFFECT_INDEX] =
             { int32(Spells::RatingOf(ctx.caster, rating)) * percent / 100, 0, 0 };
-        ctx.CastTriggered(ctx.caster, buff, points);
+        // a base point of 0 would keep the spell's own value, 25: a share of no rating is no buff
+        if (points[0] > 0)
+        {
+            ctx.CastTriggered(ctx.caster, buff, points);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 }
