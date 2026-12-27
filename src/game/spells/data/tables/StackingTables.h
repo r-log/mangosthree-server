@@ -91,6 +91,11 @@ namespace Spells
     /// Intellect with Insight (18820). False for every other pair, a spell beside itself and two of one kind included.
     bool MageSpellsStack(uint32 spellId_1, uint32 spellId_2);
 
+    /// What GetSpellSpecific answers for a spell of the hunter's family: SPELL_STING for the poisons (Serpent Sting,
+    /// Wyvern Sting and the creatures' copies), SPELL_ASPECT for the five aspects; SPELL_NORMAL for any other spell,
+    /// which the generic rules of GetSpellSpecific then classify.
+    SpellSpecific HunterSpellSpecific(uint32 spellId);
+
     /// What GetSpellSpecific answers for a spell of the priest's family: SPELL_WELL_FED for the foods' buff (Blessed
     /// Sunfruit 18125, Blessed Sunfruit Juice 18141, Alterac Spring Water 23697); SPELL_NORMAL for any other spell, which
     /// the generic rules of GetSpellSpecific then classify.
@@ -158,16 +163,16 @@ namespace Spells
     bool StandsBesideIconMates(uint32 spellId);
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
-    /// (93402), Lifebloom (33763) and the Tree of Life's (94447). His own takes the other off and another caster's
-    /// stays (UnitAuras::RemoveNoStackAurasDueToAuraHolder). False for every other pair, a spell beside itself
-    /// included.
+    /// (93402), Lifebloom (33763) and the Tree of Life's (94447), and every two of Serpent Sting (1978) and Serpent
+    /// Spread's stings (88453, 88466). His own takes the other off and another caster's stays
+    /// (UnitAuras::RemoveNoStackAurasDueToAuraHolder). False for every other pair, a spell beside itself included.
     bool SharesCastersSlot(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether each caster's auras of `spell` stand on a unit beside another caster's, whatever they do: the client's
     /// data says so (SPELL_ATTR_EX3_STACK_PER_CASTER, on 136 spells: Renew, Rejuvenation, Serpent Sting, Haunt and
-    /// Colossus Smash among them), or the spell is one of three without that attribute: Divine Aegis (47753), Frost
-    /// Fever (55095), whose slow counts once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp), and Necrotic Strike
-    /// (73975).
+    /// Colossus Smash among them), or the spell is one of five without that attribute: Divine Aegis (47753), Frost
+    /// Fever (55095), whose slow counts once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp), Necrotic Strike
+    /// (73975) and Serpent Spread's two stings (88453, 88466).
     bool StandsPerCaster(SpellEntry const& spell);
 
     /// Whether an aura of `auraType` stands on a unit beside the same spell's aura from another caster: damage, healing

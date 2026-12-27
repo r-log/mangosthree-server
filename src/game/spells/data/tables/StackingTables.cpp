@@ -537,6 +537,41 @@ namespace
                pair(MAGE_KIND_FIREBALL, MAGE_KIND_PYROBLAST) || pair(MAGE_KIND_ARCANE_BRILLIANCE, MAGE_KIND_INSIGHT);
     }
 
+    /// The spells of the hunter's family that the client's data gives a SpellSpecific: the five aspects (category 47)
+    /// and the spells of the poison dispel type, the stings, one a hunter on a target.
+    // generated from the 4.3.4 client data (stings and aspects)
+    constexpr SpecificRow HUNTER_SPELL_SPECIFICS[] =
+    {
+        { 1978, SPELL_STING },
+        { 5118, SPELL_ASPECT },
+        { 13159, SPELL_ASPECT },
+        { 13165, SPELL_ASPECT },
+        { 19386, SPELL_STING },
+        { 20043, SPELL_ASPECT },
+        { 24131, SPELL_STING },
+        { 24640, SPELL_STING },
+        { 26180, SPELL_STING },
+        { 31407, SPELL_STING },
+        { 31975, SPELL_STING },
+        { 35511, SPELL_STING },
+        { 36984, SPELL_STING },
+        { 37551, SPELL_STING },
+        { 38859, SPELL_STING },
+        { 38914, SPELL_STING },
+        { 39182, SPELL_STING },
+        { 39413, SPELL_STING },
+        { 40411, SPELL_STING },
+        { 41186, SPELL_STING },
+        { 82661, SPELL_ASPECT },
+        { 82844, SPELL_STING },
+        { 88453, SPELL_STING },
+        { 88466, SPELL_STING },
+        { 95466, SPELL_STING },
+        { 97153, SPELL_STING },
+    };
+
+    static_assert(SortedBySpellId(HUNTER_SPELL_SPECIFICS), "hunter spell specific rows are sorted by spell id, each once");
+
     /// The spells of the priest's family that the client's data gives a SpellSpecific by the old test of the family's case
     /// of GetSpellSpecific: the foods' Well Fed (castable while sitting, broken by an auto attack, icon 52 or 79).
     // generated from the 4.3.4 client data (wellfed)
@@ -1061,6 +1096,14 @@ bool Spells::PriestSpellsStack(uint32 spellId_1, uint32 spellId_2)
     return PriestKindsStandTogether(PriestKindsOf(spellId_1), PriestKindsOf(spellId_2));
 }
 
+SpellSpecific Spells::HunterSpellSpecific(uint32 spellId)
+{
+    SpecificRow const* end = std::end(HUNTER_SPELL_SPECIFICS);
+    SpecificRow const* row = std::lower_bound(std::begin(HUNTER_SPELL_SPECIFICS), end, spellId,
+                                              [](SpecificRow const& r, uint32 id) { return r.spellId < id; });
+    return row != end && row->spellId == spellId ? row->specific : SPELL_NORMAL;
+}
+
 SpellSpecific Spells::PriestSpellSpecific(uint32 spellId)
 {
     SpecificRow const* end = std::end(PRIEST_SPELL_SPECIFICS);
@@ -1158,6 +1201,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         67484,
         // Lock and Load's marker shares its icon (3579) with Lock and Load (56453), which stands beside it
         67544,
+        // Deterrence's second aura shares its icon (83) with Deterrence, and stands beside it
+        67801,
         // Enraged Defense, the bear's tier 10 reduction at Enrage: a creature's Maul (27553) shares its icon
         70725,
         // Healing Rain: Darkglow (75173) lands beside it
@@ -1226,6 +1271,12 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 
 bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
 {
+    // Serpent Sting and Serpent Spread's two
+    static constexpr uint32 STINGS[] = { 1978, 88453, 88466 };
+    if (spellId_1 != spellId_2 && Holds(STINGS, spellId_1) && Holds(STINGS, spellId_2))
+    {
+        return true;
+    }
     return (spellId_1 == 8921 && spellId_2 == 93402) || (spellId_1 == 93402 && spellId_2 == 8921) ||
            (spellId_1 == 33763 && spellId_2 == 94447) || (spellId_1 == 94447 && spellId_2 == 33763);
 }
@@ -1298,6 +1349,8 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
         55095,  // Frost Fever
         73975,  // Necrotic Strike
         83676,  // Resistance is Futile: each hunter's watch on his own mark
+        88453,  // Serpent Spread's stings: another hunter's stands beside his, and the client marks 1978 alone
+        88466,
     };
     static_assert(SortedBySpellId(SPELLS), "per-caster spell ids are sorted, each once");
     return spell.HasAttribute(SPELL_ATTR_EX3_STACK_PER_CASTER) || Holds(SPELLS, spell.ID);

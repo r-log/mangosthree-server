@@ -822,6 +822,12 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
         return specific;
     }
 
+    // the hunter's spells by id; every other spell of the family reaches the rules below
+    if (SpellSpecific const specific = Spells::HunterSpellSpecific(spellId))
+    {
+        return specific;
+    }
+
     // the priest's spells by id; every other spell of the family reaches the rules below
     if (SpellSpecific const specific = Spells::PriestSpellSpecific(spellId))
     {
@@ -896,22 +902,6 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
                     return SPELL_WELL_FED;
                 }
             }
-            break;
-        }
-        case SPELLFAMILY_HUNTER:
-        {
-            // only hunter stings have this
-            if (spellInfo->GetDispel() == DISPEL_POISON)
-            {
-                return SPELL_STING;
-            }
-
-            // warrior stances share the aspects' category, so it is asked of the hunter family alone
-            if (spellInfo->GetCategory() == SPELLCATEGORY_HUNTER_ASPECT)
-            {
-                return SPELL_ASPECT;
-            }
-
             break;
         }
         case SPELLFAMILY_POTION:
@@ -2150,20 +2140,6 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
         case SPELLFAMILY_HUNTER:
             if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_HUNTER )
             {
-                // Serpent Sting & (Immolation/Explosive Trap Effect)
-                if (classOptions1 &&
-                    (((classOptions1->SpellClassMask & UI64LIT(0x4)) && (classOptions2->SpellClassMask & UI64LIT(0x00000004000))) ||
-                     ((classOptions2->SpellClassMask & UI64LIT(0x4)) && (classOptions1->SpellClassMask & UI64LIT(0x00000004000)))))
-                {
-                    return false;
-                }
-
-                // Deterrence
-                if (spellInfo_1->SpellIconID == 83 && spellInfo_2->SpellIconID == 83)
-                {
-                    return false;
-                }
-
                 // Bestial Wrath
                 if (spellInfo_1->SpellIconID == 1680 && spellInfo_2->SpellIconID == 1680)
                 {

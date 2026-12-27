@@ -33,7 +33,8 @@
 namespace
 {
     uint32 const COBRA_SHOT = 77767;
-    uint32 const SERPENT_STING = 1978;
+    /// Serpent Sting and Serpent Spread's two short ones; a hunter has one of the three on a unit.
+    uint32 const SERPENT_STINGS[] = { 1978, 88453, 88466 };
 
     SpellHandlerOutcome<void> CobraShotEffect(DummyEffectContext& ctx)
     {
@@ -44,10 +45,14 @@ namespace
         if (ctx.target)
         {
             // another hunter's sting on the target is his own holder
-            if (SpellAuraHolder* holder =
-                    ctx.target->Auras().GetSpellAuraHolder(SERPENT_STING, ctx.caster.GetObjectGuid()))
+            for (uint32 sting : SERPENT_STINGS)
             {
-                AuraHandle(*holder).Prolong(ctx.value * IN_MILLISECONDS);
+                if (SpellAuraHolder* holder =
+                        ctx.target->Auras().GetSpellAuraHolder(sting, ctx.caster.GetObjectGuid()))
+                {
+                    AuraHandle(*holder).Prolong(ctx.value * IN_MILLISECONDS);
+                    break;
+                }
             }
         }
         return SpellHandlerOutcome<void>::Return();

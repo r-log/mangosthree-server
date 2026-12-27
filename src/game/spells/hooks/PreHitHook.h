@@ -56,8 +56,8 @@ struct PreHitContext
     }
 
     /// The caster casts `spellId` at `to`, triggered, from the cast's item, with no triggering aura and no trigger
-    /// spell: as the cast's precast spells are cast.
-    void CastTriggered(Unit& to, uint32 spellId);
+    /// spell: as the cast's precast spells are cast. A non-zero entry of `basePoints` replaces that effect's value.
+    void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     /// Takes the effect `effIndex` off this unit's hit: the engine handles the cast's other effects on it as before,
     /// and on the other units the cast hits as their own hits say.
     void SkipEffect(SpellEffectIndex effIndex);

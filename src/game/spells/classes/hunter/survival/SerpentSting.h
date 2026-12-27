@@ -30,7 +30,7 @@
 
 /**
  * @file SerpentSting.h
- * @brief Cobra Shot (77767) on the hunter's Serpent Sting (1978): the sting on the target lasts longer.
+ * @brief Cobra Shot (77767) on the hunter's Serpent Sting (1978, 88453, 88466): the sting on the target lasts longer.
  *
  * Effect 1 of Cobra Shot holds the seconds (6). The hunter's own sting is lengthened by them (AuraHandle::Prolong, up
  * to its whole duration plus the time to the next tick); its amount, period and running tick are kept. A shot that

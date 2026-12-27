@@ -92,6 +92,7 @@ namespace
                 // class is none, so the done step would run in full)
         17962,  // Conflagrate's hit (a share of the Immolate tick, which holds the done bonus)
         63675,  // Improved Devouring Plague's hit
+        83077,  // Improved Serpent Sting's hit (a share of a full sting, whose tick holds the done bonus)
         85421,  // Burning Embers' tick (a share of a hit that already holds the warlock's bonus)
         85455,  // Bane of Havoc's copy (a share of a hit that already holds the warlock's bonus)
         99000,  // Flaming Torment (a share of a strike that already holds the death knight's bonus; a guard, as the

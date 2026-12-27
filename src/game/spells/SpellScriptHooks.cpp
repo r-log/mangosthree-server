@@ -789,9 +789,9 @@ void LaunchContext::RemoveSlowsOf(AuraType type)
     }
 }
 
-void PreHitContext::CastTriggered(Unit& to, uint32 spellId)
+void PreHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
-    CastTriggeredSpell(caster, to, spellId, NULL, castItem, NULL, ObjectGuid(), NULL);
+    CastTriggeredSpell(caster, to, spellId, basePoints, castItem, NULL, ObjectGuid(), NULL);
 }
 
 void PreHitContext::SkipEffect(SpellEffectIndex effIndex)
