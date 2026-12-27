@@ -1154,6 +1154,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         1130,
         // Freezing Trap shares its icon (180) with a death knight's Chains of Ice
         3355,
+        // Black Arrow: Explosive Shot, Wyvern Sting's damage and Piercing Shots (53301, 24131, 63468) are, as it is,
+        // one periodic damage effect of the hunter's family; all of them run on one target together
+        3674,
         // Web, a spider's root: Venom Web Spray and Web Wrap (54706, 96201) share its icon (272)
         4167,
         // Concussive Shot: Concussive Barrage (35101) and other classes' stuns and slows share its icon (15)
@@ -1166,6 +1169,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         13812,
         // Nature's Grace shares its icon (10) with its minute's marker (93432), which it casts
         16886,
+        // Wyvern Sting's damage, as Black Arrow (3674)
+        24131,
         // Lightning Breath shares its icon (62) with Frost Breath (54644) and a druid's Innervate
         24844,
         // Shell Shield shares its icon (1588) with a pet's Intervene (53476) and a Polymorph
@@ -1177,6 +1182,10 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
         // beside them
         49016,
+        // A creature's Immolation Trap: the creatures' Serpent Stings are one periodic damage effect too
+        51740,
+        // Explosive Shot, as Black Arrow (3674)
+        53301,
         // Rabid Power shares its icon (2852) with Rabid (53401), which casts it, and stands beside it
         53403,
         // Lick Your Wounds shares its icon (267) with Mend Pet, and both heal one pet
@@ -1193,6 +1202,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         55277,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
         61882,
+        // Piercing Shots, as Black Arrow (3674)
+        63468,
         // Bullheaded's damage reduction stands beside its immunity (53490), of the same icon (2769)
         63896,
         // Eclipse's direction markers share their icon (114) with the marker of every speed buff (96223), and stand
@@ -1201,7 +1212,7 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         67484,
         // Lock and Load's marker shares its icon (3579) with Lock and Load (56453), which stands beside it
         67544,
-        // Deterrence's second aura shares its icon (83) with Deterrence, and stands beside it
+        // Deterrence's other two auras (this and 114406) share its icon (83), and stand beside it and one another
         67801,
         // Enraged Defense, the bear's tier 10 reduction at Enrage: a creature's Maul (27553) shares its icon
         70725,
@@ -1264,6 +1275,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Mass Regeneration shares its icon (50) with every War Stomp, Challenging Shout and another druid's Frenzied
         // Regeneration
         105737,
+        // Deterrence's damage reduction, as 67801
+        114406,
     };
     static_assert(SortedBySpellId(SPELLS), "icon-mate spell ids are sorted, each once");
     return Holds(SPELLS, spellId);

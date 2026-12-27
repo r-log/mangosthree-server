@@ -1765,15 +1765,17 @@ TEST(DruidSpellsStack_IsAskedByTheNoStackRuleInBothOrders)
 }
 
 // A hunter's and his pets' auras that stand beside the others of their icon. Not named: the hiding of Camouflage (51755),
-// Rabid (53401), Mend Pet (136) and Bullheaded's immunity (53490), each the mate of one that is.
+// Rabid (53401), Mend Pet (136) and Bullheaded's immunity (53490), each the mate of one that is; nor Deterrence
+// (19263), the mate of its other two auras.
 TEST(StandsBesideIconMates_NamesTheHuntersAndHisPetsAuras)
 {
-    for (uint32 spell : { 3355u, 4167u, 5116u, 13797u, 13810u, 13812u, 24844u, 26064u, 35101u, 53403u, 53426u,
-                          53476u, 54644u, 54706u, 63896u, 80326u, 82604u, 90327u, 91644u, 95711u, 96201u })
+    for (uint32 spell : { 3355u, 3674u, 4167u, 5116u, 13797u, 13810u, 13812u, 24131u, 24844u, 26064u, 35101u, 51740u,
+                          53301u, 53403u, 53426u, 53476u, 54644u, 54706u, 63468u, 63896u, 67801u, 80326u, 82604u,
+                          90327u, 91644u, 95711u, 96201u, 114406u })
     {
         CHECK(Spells::StandsBesideIconMates(spell));
     }
-    for (uint32 spell : { 136u, 51755u, 53401u, 53490u })
+    for (uint32 spell : { 136u, 19263u, 51755u, 53401u, 53490u })
     {
         CHECK(!Spells::StandsBesideIconMates(spell));
     }
