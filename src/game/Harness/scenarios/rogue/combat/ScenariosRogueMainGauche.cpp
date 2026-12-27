@@ -152,6 +152,11 @@ namespace Harness
                                Combat::ForcedOutcome::Hit);
                     SpellCastResult const result = Strike(p, camel, spell);
                     m_rec.Note(std::string(names[k]) + " cast: " + RefusalName(int32(result)));
+                    if (result != SPELL_CAST_OK)
+                    {
+                        p.Combat().AttackStop();
+                        return std::string(names[k]) + "=refused";
+                    }
                 }
                 p.Combat().AttackStop();
                 return Part(names[k], HitsSince(m_rec, from, kStrike));
@@ -342,6 +347,11 @@ namespace Harness
                     ArmStrike(p, k == 4 ? Combat::ForcedOutcome::Dodge : Combat::ForcedOutcome::Hit);
                     SpellCastResult const result = Strike(p, camel, spell);
                     m_rec.Note(std::string(names[k]) + " cast: " + RefusalName(int32(result)));
+                    if (result != SPELL_CAST_OK)
+                    {
+                        p.Combat().AttackStop();
+                        return std::string(names[k]) + "=refused";
+                    }
                 }
                 p.Combat().AttackStop();
                 if (k == 5)

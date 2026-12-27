@@ -139,6 +139,9 @@ namespace Harness
                 }
                 if (k == kKill)
                 {
+                    p->Auras().RemoveAurasDueToSpell(kRank1);
+                    p->CastSpell(p, kRank2, true);
+                    m_staged = m_staged && p->Auras().HasAura(kRank2);
                     camel->SetHealth(1);
                 }
                 uint32 const spell = k == kBleed ? kRupture : k == kKidney ? kKidneyShot : kEviscerate;

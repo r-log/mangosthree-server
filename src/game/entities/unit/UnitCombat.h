@@ -187,9 +187,9 @@ class UnitCombat
          * Selects a random unfriendly target, takes care of LOS and such aswell
          * @param except select any target but this one, usually your current target
          * @param radius how big the radius for our search should be
-         * @return The random unfriendly target found, NULL if no targets were found
          * @param sparesControlled leaves out a unit held by a control that any damage breaks
          * (Spells::HeldByControlDamageBreaks)
+         * @return The random unfriendly target found, NULL if no targets were found
          * \see Cell::VisitAllObjects
          */
         Unit* SelectRandomUnfriendlyTarget(Unit* except = NULL, float radius = ATTACK_DISTANCE,

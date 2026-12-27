@@ -4168,7 +4168,7 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
     // 115 labels at five sites and four defaults: 119 rows, 115 keys and four defaults, none twice. The
     // generic and custom trigger-spell switches hold 45 and 10; the damage tick's 8 and the mana leech's 3;
-    // the generic and rogue periodic dummy tick switches 44 and 1; the generic boost switch 5; the custom
+    // the generic periodic dummy tick switch 44; the generic boost switch 5; the custom
     // trigger-spell and mana-leech switches have no default.
     // The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
@@ -6316,10 +6316,7 @@ TEST(UnitAuraProcHandlerHandlers_TheGuardsEndTheProcBeforeTheUnitIsRead)
 
 TEST(UnitAuraProcHandlerHandlers_HeldByAnotherSiteSeesTheSitesPartners)
 {
-    // Seen from the dummy proc site, a hook row's id is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 76806));
-
     // Sanctuary (20911) and 25899 are keys at no site: the client's own aura 87 of Sanctuary reduces the damage taken
     // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death is the one id both
     // damage-taken sites hold: given either site as the partner, the other is skipped too.

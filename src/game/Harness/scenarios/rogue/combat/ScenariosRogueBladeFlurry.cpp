@@ -267,6 +267,7 @@ namespace Harness
                 p.CastSpell(&camel, kInstantHit, true);
                 p.Combat().AttackStop();
                 st.seen[0].reads["poison"] = Copies(from);
+                m_refused += HitsSince(m_rec, from, kInstantHit) ? 0 : 1;
                 m_rec.Note("Instant Poison lines: " + std::to_string(HitsSince(m_rec, from, kInstantHit)));
             }
 
