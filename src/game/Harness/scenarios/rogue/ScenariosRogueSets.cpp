@@ -40,7 +40,8 @@ namespace Harness
         /**
          * S2895 `rogue-sets`: a level 85 orc rogue holding Mayhem (70803, tier 10, four pieces), tier 12's two pieces
          * (99174) and Clean Escape (23582), 20000 attack power, on a Camel without armor. Mayhem's roll is forced to
-         * land. The combo points after Eviscerate, Rupture, Envenom and Slice and Dice from five points and after a
+         * land, and a dose of his Deadly Poison (2818) is on the Camel before Envenom, which asks for one. The combo
+         * points after Eviscerate, Rupture, Envenom and Slice and Dice from five points and after a
          * Sinister Strike from none; the ticks of Burning Wounds (99173) after a critical white swing and after a plain
          * one, in thousandths of the swing's damage (100 when they are within 2 damage a tick of a tenth); the health
          * Vanish gives.
@@ -57,8 +58,8 @@ namespace Harness
         protected:
             std::vector<Step> Steps() const override
             {
-                return { Wait(2500), Wait(2500), Wait(2500), Wait(2500), Wait(2500), WaitRead(6000, 5500), WaitRead(6000, 5500),
-                         Wait(1500) };
+                return { Wait(2500), Wait(2500), Wait(2500), Wait(2500), Wait(2500), WaitRead(6000, 5500),
+                         WaitRead(6000, 5500), Wait(1500) };
             }
 
             std::vector<uint32> KitSpells() const override
@@ -71,6 +72,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return RoguePrints(0, {
+// 2818: 26 fields, fnv e625c1c4
+{ 2818, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 3 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 2098: 26 fields, fnv 5d7c86de
 { 2098, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectPointsPerResource", 1084227584 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 1943: 26 fields, fnv 512a350a
@@ -173,6 +176,10 @@ namespace Harness
                 {
                     return "BUG(a step did not run)";
                 }
+                if (!m_refused.empty())
+                {
+                    return "INVALID(" + m_refused + ")";
+                }
                 if (!m_swung || m_vanish != SPELL_CAST_OK)
                 {
                     return "INVALID(a swing or Vanish did not happen: Vanish " + RefusalName(m_vanish) + ")";
@@ -193,6 +200,7 @@ namespace Harness
             static constexpr uint32 kEviscerate = 2098;
             static constexpr uint32 kRupture = 1943;
             static constexpr uint32 kEnvenom = 32645;
+            static constexpr uint32 kDeadlyPoison = 2818;
             static constexpr uint32 kSlice = 5171;
             static constexpr uint32 kSinister = 1752;
             static constexpr uint32 kMayhem = 70803;
@@ -217,6 +225,10 @@ namespace Harness
                 }
                 else
                 {
+                    if (spell == kEnvenom)
+                    {
+                        Poison(p, camel);
+                    }
                     SetCombo(p, camel, 5);
                 }
                 DropForcedProcs();
@@ -227,7 +239,19 @@ namespace Harness
                 DropForced();
                 if (result != SPELL_CAST_OK)
                 {
-                    m_rec.Note("cast " + std::to_string(spell) + " refused: " + RefusalName(result));
+                    m_refused = "cast " + std::to_string(spell) + " was refused: " + RefusalName(result);
+                }
+            }
+
+            /// One dose of his Deadly Poison on the Camel, its hit forced.
+            void Poison(Player& p, Creature& camel)
+            {
+                DropForced();
+                ArmPoison(p, Combat::ForcedOutcome::Hit);
+                p.CastSpell(&camel, kDeadlyPoison, true);
+                if (Doses(camel, kDeadlyPoison, p.GetObjectGuid()) != 1)
+                {
+                    m_refused = "Deadly Poison did not land";
                 }
             }
 
@@ -263,6 +287,7 @@ namespace Harness
             }
 
             int64 m_points[5] = { -1, -1, -1, -1, -1 };
+            std::string m_refused;
             std::string m_burn = "unread";
             std::string m_plain = "unread";
             int64 m_escape = -1;

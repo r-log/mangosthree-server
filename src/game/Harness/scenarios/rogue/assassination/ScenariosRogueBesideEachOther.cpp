@@ -26,6 +26,7 @@
 #include "Harness/scenarios/rogue/RogueScenarioHelpers.h"
 #include "entities/player/PlayerRegistry.h"
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -63,9 +64,12 @@ namespace Harness
          * S2885 `rogue-bleeds-together`: two level 85 orc rogues at the Camel. Step 1: two doses of Deadly Poison of
          * his and one of the other's, then his Rupture. Step 2: all cleared, his Rupture, then his and the other's
          * first dose. Step 3: all cleared, his Garrote, then the other's. Step 4: all cleared, his Rupture, his dose
-         * and Glyph of Hemorrhage's bleed, cast by itself. Every strike and poison lands.
+         * and Glyph of Hemorrhage's bleed, cast by itself. Every strike and poison lands, and the Camel turns its back
+         * on each rogue before his Garrote.
          *
-         * `doses=<his>/<other's>,rupture=<0|1>,garrote=<bleed>/<silence>,both=<his bleed>/<other's>,three=<n>`.
+         * `doses=<his>/<other's>,rupture=<0|1>,garrote=<bleed>/<silence>,both=<his bleed>/<other's>,three=<n>`. BUG
+         * on the base: `doses=0/0,rupture=0,garrote=1/1,both=1/1,three=1` (the Rupture takes both rogues' doses off,
+         * a dose the Rupture, the bleed the dose). OK: `doses=2/1,rupture=1,garrote=1/1,both=1/1,three=3`.
          */
         class RogueBleedsTogether : public RogueProofScenario
         {
@@ -141,12 +145,16 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    Garrote(*p, *camel);
+                    SpellCastResult const first = Garrote(*p, *camel);
                     m_garrote =
                         std::to_string(By(*camel, kGarrote, his)) + "/" + std::to_string(Holds(camel, kSilence));
-                    Garrote(*mate, *camel);
+                    SpellCastResult const second = Garrote(*mate, *camel);
                     m_both = std::to_string(By(*camel, kGarrote, his)) + "/" +
                              std::to_string(By(*camel, kGarrote, mate->GetObjectGuid()));
+                    if (first != SPELL_CAST_OK || second != SPELL_CAST_OK)
+                    {
+                        m_refused = RefusalName(int32(first)) + "/" + RefusalName(int32(second));
+                    }
                 }
                 else
                 {
@@ -169,6 +177,10 @@ namespace Harness
                 if (!m_staged)
                 {
                     return "INVALID(the doses or the Rupture did not land)";
+                }
+                if (!m_refused.empty())
+                {
+                    return "INVALID(a Garrote was refused: " + m_refused + ")";
                 }
                 std::string const value = "doses=" + m_doses + ",rupture=" + std::to_string(m_rupture) + ",garrote=" +
                                           m_garrote + ",both=" + m_both + ",three=" + std::to_string(m_three);
@@ -200,11 +212,22 @@ namespace Harness
                 p.CastSpell(&target, kRupture, true);
             }
 
-            /// Garrote and the silence it triggers, both landing.
-            static void Garrote(Player& p, Unit& target)
+            /// Garrote and the silence it triggers, both landing, from behind: the spell is refused from the front, a
+            /// triggered cast too. The answer is what CheckCast gives that cast.
+            SpellCastResult Garrote(Player& p, Creature& camel)
             {
+                PlaceBehind(p, camel, 3.0f);
                 ArmStrikes(p, Combat::ForcedOutcome::Hit, Combat::ForcedOutcome::Hit);
-                p.CastSpell(&target, kGarrote, true);
+                SpellEntry const* info = sSpellStore.LookupEntry(kGarrote);
+                if (!info)
+                {
+                    return SPELL_FAILED_UNKNOWN;
+                }
+                std::unique_ptr<Spell> probe(new Spell(&p, info, true));
+                probe->m_targets.setUnitTarget(&camel);
+                SpellCastResult const result = probe->CheckCast(true);
+                p.CastSpell(&camel, kGarrote, true);
+                return result;
             }
 
             static int64 By(Unit const& unit, uint32 spell, ObjectGuid caster)
@@ -218,6 +241,7 @@ namespace Harness
             bool m_staged = true;
             int64 m_rupture = -1;
             int64 m_three = -1;
+            std::string m_refused;
             std::string m_doses;
             std::string m_garrote;
             std::string m_both;
