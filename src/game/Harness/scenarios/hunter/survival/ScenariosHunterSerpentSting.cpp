@@ -112,8 +112,8 @@ namespace Harness
         /**
          * S2612 `hunter-cobra-renews-serpent-sting`: hunters A and B each put their Serpent Sting on the Camel (ranged
          * attack power 10000, no critical strikes). A's Cobra Shot lands in the sting's first tick period; then both
-         * stings are taken off and put on anew, and A's Cobra Shot lands in the second tick period. A's attack power
-         * then goes to 20000, the ticks of that sting are read, and A casts the sting again.
+         * stings are taken off and put on anew, A's attack power goes to 20000 and A's Cobra Shot lands in the second
+         * tick period. The ticks of that sting are read, and A casts the sting again.
          *
          * `added=<ms>/<ms>,other=<ms>,over18=<yes|no>,ticks=<n>:<amount>,recast=<amount>`: the time each Cobra Shot
          * added to A's sting (against B's, rounded to 100 ms), the most B's sting grew past 15 s, whether A's ever
@@ -131,8 +131,8 @@ namespace Harness
         protected:
             std::vector<Step> Steps() const override
             {
-                return { Wait(kPeriodMs / 2), WaitRead(kPeriodMs / 2, kLandMs), Wait(kSecondMs),
-                         WaitRead(kRunOutMs, kLandMs), WaitRead(kRecastMs, kRecastReadMs) };
+                return { Wait(kCobraCastMs), WaitRead(kPeriodMs / 2, kLandMs), Wait(kSecondMs - kCobraCastMs),
+                         Wait(kCobraCastMs), WaitRead(kRunOutMs, kLandMs), WaitRead(kRecastMs, kRecastReadMs) };
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -168,22 +168,24 @@ namespace Harness
                 if (k == 0 && !atRead)
                 {
                     Stings(*p, *mate, *camel);
+                    BeginCobraShot(*p, *camel);
                 }
-                else if (k == 1 || k == 3)
+                else if (k == 3 && !atRead)
                 {
-                    uint32 const shot = k == 1 ? 0 : 1;
+                    HoldRangedPower(*p, 2 * kPower);             // a sting worked out again would tick higher
+                    BeginCobraShot(*p, *camel);
+                }
+                else if (k == 1 || k == 4)
+                {
+                    // the shot is off now and lands within the second
                     if (!atRead)
                     {
                         m_before = Left(*camel, *p) - Left(*camel, *mate);
-                        Shot(*p, *camel, kCobraShot);
                     }
                     else
                     {
-                        Measure(*p, *mate, *camel, shot);
-                        if (k == 3)
-                        {
-                            HoldRangedPower(*p, 2 * kPower);
-                        }
+                        DropForced();
+                        Measure(*p, *mate, *camel, k == 1 ? 0 : 1);
                     }
                 }
                 else if (k == 2 && !atRead)
@@ -192,7 +194,7 @@ namespace Harness
                     m_from = m_rec.Packets().size();
                     Stings(*p, *mate, *camel);
                 }
-                else if (k == 4 && !atRead)
+                else if (k == 5 && !atRead)
                 {
                     std::vector<std::pair<int64, bool> > const ticks = StingTicks(m_from, *p);
                     std::vector<int64> amounts;
@@ -207,7 +209,7 @@ namespace Harness
                     m_from = m_rec.Packets().size();
                     Shot(*p, *camel, kSerpentSting);
                 }
-                else if (k == 4)
+                else if (k == 5)
                 {
                     std::vector<std::pair<int64, bool> > const ticks = StingTicks(m_from, *p);
                     m_recast = ticks.empty() ? -1 : ticks.front().first;
@@ -235,13 +237,14 @@ namespace Harness
         private:
             static constexpr uint32 kBows = 264;
             static constexpr int32 kWholeMs = 15000;
-            static constexpr uint32 kPeriodMs = 3000;       ///< the sting's tick period; a shot waits half of it
+            static constexpr uint32 kPeriodMs = 3000;       ///< the sting's tick period
+            static constexpr uint32 kCobraCastMs = 1500;    ///< Cobra Shot's cast, triggered too
             static constexpr uint32 kLandMs = 1000;         ///< a shot has landed this long after its cast
             static constexpr uint32 kSecondMs = 4500;       ///< a new sting's age at the second Cobra Shot
             static constexpr uint32 kRunOutMs = 18000;      ///< the lengthened sting has run out
             static constexpr uint32 kRecastMs = 5000;
             static constexpr uint32 kRecastReadMs = 4500;   ///< past the recast sting's first tick
-            static constexpr size_t kSteps = 5;
+            static constexpr size_t kSteps = 6;
 
             ObjectGuid m_mateGuid;
             bool m_armed = false;
@@ -267,6 +270,14 @@ namespace Harness
                 SpellAuraHolder const* holder =
                     camel.Auras().GetSpellAuraHolder(kSerpentSting, caster.GetObjectGuid());
                 return holder ? holder->GetAuraDuration() : 0;
+            }
+
+            /// Cobra Shot begun: its forced hit stays armed until the read.
+            static void BeginCobraShot(Player& p, Creature& camel)
+            {
+                ReadyCast(p, kCobraShot);
+                ArmShot(p, Combat::ForcedOutcome::Hit);
+                p.CastSpell(&camel, kCobraShot, true);
             }
 
             static void Stings(Player& p, Player& mate, Creature& camel)
