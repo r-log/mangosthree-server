@@ -296,18 +296,12 @@ void Spell::EffectAddComboPoints(SpellEffectEntry const* /*effect*/)
         return;
     }
 
-    Player* casterPlayer = m_caster->ToPlayer();
-    if (!casterPlayer)
-    {
-        return;
-    }
-
     if (damage <= 0)
     {
         return;
     }
 
-    casterPlayer->AddComboPoints(unitTarget, damage);
+    Spells::GiveComboPoints(*m_caster, *unitTarget, int8(damage));
 }
 
 /**
@@ -632,6 +626,21 @@ uint32 Spells::ComboPointsOf(Unit const& unit)
 {
     Player const* player = unit.ToPlayer();
     return player ? player->GetComboPoints() : 0;
+}
+
+/**
+ * @brief Gives a player combo points on a target.
+ *
+ * @param unit The unit given them; nothing happens for any unit but a player.
+ * @param target The unit the points stand on.
+ * @param count The points added.
+ */
+void Spells::GiveComboPoints(Unit& unit, Unit& target, int8 count)
+{
+    if (Player* player = unit.ToPlayer())
+    {
+        player->AddComboPoints(&target, count);
+    }
 }
 
 /**

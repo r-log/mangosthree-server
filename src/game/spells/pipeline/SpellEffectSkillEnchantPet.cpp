@@ -1047,8 +1047,6 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
 
     int32 spell_bonus = 0;                                  // bonus specific for spell
 
-    SpellClassOptionsEntry const* classOptions = m_spellInfo->GetSpellClassOptions();
-
     // the site's rows, keyed by the spell whatever its family: the NPC spells that divide the final damage among their
     // targets (generic) and the warlock's Legion Strike, which divides its added part
     {
@@ -1058,71 +1056,6 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
             return;
         }
         addedPartDivisor = ctx.addedPartDivisor;
-    }
-
-    switch(m_spellInfo->GetSpellFamilyName())
-    {
-        case SPELLFAMILY_ROGUE:
-        {
-            // Mutilate (for each hand)
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x600000000))
-            {
-                bool found = false;
-                // fast check
-                if (unitTarget->Auras().HasAuraState(AURA_STATE_DEADLY_POISON))
-                {
-                    found = true;
-                }
-                // full aura scan
-                else
-                {
-                    UnitAuras::SpellAuraHolderMap const& auras = unitTarget->Auras().GetSpellAuraHolderMap();
-                    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
-                    {
-                        if (itr->second->GetSpellProto()->GetDispel() == DISPEL_POISON)
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (found)
-                {
-                    totalDamagePercentMod *= 1.2f;          // 120% if poisoned
-                }
-            }
-            // Fan of Knives
-            else if (m_caster->GetTypeId()==TYPEID_PLAYER && classOptions && (classOptions->SpellClassMask & UI64LIT(0x0004000000000000)))
-            {
-                Item* weapon = casterPlayer->GetWeaponForAttack(m_attackType, true, true);
-                if (weapon && weapon->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER)
-                {
-                    totalDamagePercentMod *= 1.5f;          // 150% to daggers
-                }
-            }
-            // Ghostly Strike
-            else if (casterPlayer && m_spellInfo->ID == 14278)
-            {
-                Item* weapon = casterPlayer->GetWeaponForAttack(m_attackType, true, true);
-                if (weapon && weapon->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER)
-                {
-                    totalDamagePercentMod *= 1.44f;         // 144% to daggers
-                }
-            }
-            // Hemorrhage
-            else if (casterPlayer && classOptions && (classOptions->SpellClassMask & UI64LIT(0x2000000)))
-            {
-                Item* weapon = casterPlayer->GetWeaponForAttack(m_attackType, true, true);
-                if (weapon && weapon->GetProto()->SubClass == ITEM_SUBCLASS_WEAPON_DAGGER)
-                {
-                    totalDamagePercentMod *= 1.45f;         // 145% to daggers
-                }
-            }
-            break;
-        }
-        default:
-            break;
     }
 
     // the spell's attack power share: the weapon damage percent multiplies it as it does the fixed bonus
@@ -1214,16 +1147,8 @@ void Spell::EffectWeaponDmg(SpellEffectEntry const* effect)
     // prevent negative damage
     m_damage += uint32(bonus > 0 ? bonus : 0);
 
-    // Hemorrhage
-    if (m_spellInfo->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000002000000)))
-    {
-        if (casterPlayer)
-        {
-            casterPlayer->AddComboPoints(unitTarget, 1);
-        }
-    }
     // Mangle (Cat): CP
-    else if (m_spellInfo->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000040000000000)))
+    if (m_spellInfo->IsFitToFamily(SPELLFAMILY_DRUID, UI64LIT(0x0000040000000000)))
     {
         if (casterPlayer)
         {

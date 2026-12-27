@@ -438,14 +438,6 @@ void Spell::cast(bool skipCheck)
             }
             break;
         }
-        case SPELLFAMILY_ROGUE:
-            // Fan of Knives (main hand)
-            if (m_spellInfo->ID == 51723 && m_caster->GetTypeId() == TYPEID_PLAYER &&
-                    m_caster->Combat().haveOffhandWeapon())
-            {
-                AddTriggeredSpell(52874);                   // Fan of Knives (offhand)
-            }
-            break;
         default:
             break;
     }

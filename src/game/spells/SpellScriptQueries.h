@@ -212,6 +212,9 @@ namespace Spells
     /// The combo points `unit` holds when it is a player; 0 for any other unit.
     uint32 ComboPointsOf(Unit const& unit);
 
+    /// `count` combo points on `target` for `unit` when it is a player; nothing for any other unit.
+    void GiveComboPoints(Unit& unit, Unit& target, int8 count);
+
     /// The stacks of the holder of `spellId` that `caster` has on `unit`; 0 when `unit` holds none of his.
     uint32 AuraStacksOf(Unit const& unit, uint32 spellId, ObjectGuid const& caster);
 
