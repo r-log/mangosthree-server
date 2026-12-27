@@ -1221,8 +1221,8 @@ bool Pet::UpdateStats(Stats stat)
     float value  = GetTotalStatValue(stat);
 
     Unit* owner = GetOwner();
-    // a warlock's demon and a death knight's ghoul take their numbers from their owner through their scaling passives
-    // (UpdateOwnerScaling), not through a share of his stamina and intellect
+    // a hunter's pet, a warlock's demon and a death knight's ghoul take their numbers from their owner through their
+    // scaling passives (UpdateOwnerScaling), not through a share of his stamina and intellect
     // (nor does a pet with a share of its owner's maximums: UpdateMaxHealth and UpdateMaxPower take them whole)
     bool const ownerShare = Combat::PetOwnerShareOf(GetEntry()) != nullptr;
     if (stat == STAT_STAMINA)
@@ -1294,8 +1294,8 @@ void Pet::UpdateResistances(uint32 school)
         float value  = GetTotalAuraModValue(UnitMods(UNIT_MOD_RESISTANCE_START + school));
 
         Unit* owner = GetOwner();
-        // hunter and warlock pets gain 40% of owner's resistance
-        if (owner && (getPetType() == HUNTER_PET || (getPetType() == SUMMON_PET && owner->getClass() == CLASS_WARLOCK)))
+        // warlock pets gain 40% of owner's resistance (a hunter's pet through its scaling passives)
+        if (owner && getPetType() == SUMMON_PET && owner->getClass() == CLASS_WARLOCK)
         {
             value += float(owner->GetResistance(SpellSchools(school))) * 0.4f;
         }
@@ -1318,8 +1318,8 @@ void Pet::UpdateArmor()
     UnitMods unitMod = UNIT_MOD_ARMOR;
 
     Unit* owner = GetOwner();
-    // hunter and warlock pets gain 35% of owner's armor value
-    if (owner && (getPetType() == HUNTER_PET || (getPetType() == SUMMON_PET && owner->getClass() == CLASS_WARLOCK)))
+    // warlock pets gain 35% of owner's armor value (a hunter's pet through its scaling passives)
+    if (owner && getPetType() == SUMMON_PET && owner->getClass() == CLASS_WARLOCK)
     {
         bonus_armor = 0.35f * float(owner->GetArmor());
     }
@@ -1450,7 +1450,6 @@ void Pet::UpdateAttackPowerAndDamage(bool ranged)
     }
 
     float val = 0.0f;
-    float bonusAP = 0.0f;
     UnitMods unitMod = UNIT_MOD_ATTACK_POWER;
 
     if (GetEntry() == 416)                                  // imp's attack power
@@ -1465,15 +1464,10 @@ void Pet::UpdateAttackPowerAndDamage(bool ranged)
     Unit* owner = GetOwner();
     if (owner && owner->GetTypeId() == TYPEID_PLAYER)
     {
-        if (getPetType() == HUNTER_PET)                     // hunter pets benefit from owner's attack power
-        {
-            bonusAP = owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.22f;
-            SetBonusDamage(int32(owner->GetTotalAttackPowerValue(RANGED_ATTACK) * 0.1287f));
-        }
-        // a warlock's demon adds nothing here: its owner's spell power reaches it through the attack power and spell
-        // damage auras of its scaling passive (Pet::UpdateOwnerScaling)
+        // a hunter's pet and a warlock's demon add nothing here: their owner's attack or spell power reaches them
+        // through the attack power and spell damage auras of their scaling passives (Pet::UpdateOwnerScaling)
         // water elementals benefit from mage's frost damage
-        else if (getPetType() == SUMMON_PET && owner->getClass() == CLASS_MAGE)
+        if (getPetType() == SUMMON_PET && owner->getClass() == CLASS_MAGE)
         {
             int32 frost = int32(owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_POS + SPELL_SCHOOL_FROST)) - owner->GetUInt32Value(PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + SPELL_SCHOOL_FROST);
             if (frost < 0)
@@ -1484,7 +1478,7 @@ void Pet::UpdateAttackPowerAndDamage(bool ranged)
         }
     }
 
-    SetModifierValue(UNIT_MOD_ATTACK_POWER, BASE_VALUE, val + bonusAP);
+    SetModifierValue(UNIT_MOD_ATTACK_POWER, BASE_VALUE, val);
 
     // in BASE_VALUE of UNIT_MOD_ATTACK_POWER for creatures we store data of meleeattackpower field in DB
     float base_attPower  = GetModifierValue(unitMod, BASE_VALUE) * GetModifierValue(unitMod, BASE_PCT);
@@ -1516,9 +1510,11 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
 
     UnitMods unitMod = UNIT_MOD_DAMAGE_MAINHAND;
 
-    // a ghoul's share of its attack power goes by its template's swing, so that haste never weakens its Claw
-    uint32 const swing = FollowsOwnerByPassives() && !IsWarlockDemon() ? GetCreatureInfo()->MeleeBaseAttackTime
-                                                                       : GetAttackTime(BASE_ATTACK);
+    // a ghoul's share of its attack power goes by its template's swing, a hunter pet's by the swing every hunter pet has,
+    // so that haste never weakens its damage
+    uint32 const swing = getPetType() == HUNTER_PET ? BASE_ATTACK_TIME
+                         : FollowsOwnerByPassives() && !IsWarlockDemon() ? GetCreatureInfo()->MeleeBaseAttackTime
+                                                                          : GetAttackTime(BASE_ATTACK);
     float att_speed = float(swing) / 1000.0f;
 
     float base_value  = GetModifierValue(unitMod, BASE_VALUE) + GetTotalAttackPowerValue(attType) / 14.0f * att_speed;
@@ -1536,12 +1532,58 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
     SetStatFloatValue(UNIT_FIELD_MAXDAMAGE, maxdamage);
 }
 
+namespace
+{
+    /// The auras that speed a unit's main-hand swing.
+    AuraType const SWING_HASTE_AURAS[] = { SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_MELEE_RANGED_HASTE,
+                                           SPELL_AURA_HASTE_ALL, SPELL_AURA_MOD_MELEE_ATTACK_SPEED,
+                                           SPELL_AURA_MOD_ATTACKSPEED_2 };
+
+    /// The auras that haste a unit's casts, which its cast haste field holds.
+    AuraType const CAST_HASTE_AURAS[] = { SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, SPELL_AURA_HASTE_ALL,
+                                          SPELL_AURA_HASTE_SPELLS };
+
+    /// Whether `unit` holds an aura of `spellId` that hastes its casts.
+    bool HastesCasts(Unit const& unit, uint32 spellId)
+    {
+        for (AuraType type : CAST_HASTE_AURAS)
+        {
+            for (Aura const* aura : unit.Auras().GetAurasByType(type))
+            {
+                if (aura->GetId() == spellId && aura->GetModifier()->m_amount > 0)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+float Combat::HasteHeldByBoth(Unit const& pet, Unit const& owner)
+{
+    float factor = 1.0f;
+    for (AuraType type : SWING_HASTE_AURAS)
+    {
+        for (Aura const* aura : pet.Auras().GetAurasByType(type))
+        {
+            int32 const amount = aura->GetModifier()->m_amount;
+            if (amount > 0 && HastesCasts(owner, aura->GetId()))
+            {
+                factor *= (100.0f + float(amount)) / 100.0f;
+            }
+        }
+    }
+    return factor;
+}
+
 /**
- * @brief Follows the owner of a warlock's demon or of a death knight's ghoul: its scaling passives' amounts, a
- * demon's mastery passive's and its haste.
+ * @brief Follows the owner of a hunter's pet, of a warlock's demon or of a death knight's ghoul: its scaling passives'
+ * amounts, those of the passives its owner's modifiers fill and its haste.
  *
- * Each scaling passive the pet knows and holds (Spells::PetScalingPassive) that has an AuraAmount row, and its Tamed Pet
- * Passive (Spells::DemonMasteryPassive), has the amount of each of its auras reckoned again as at the cast, base points
+ * Each scaling passive the pet knows and holds (Spells::PetScalingPassive) that has an AuraAmount row, a demon's Tamed
+ * Pet Passive (Spells::DemonMasteryPassive) and a hunter pet's passives that only modifiers fill
+ * (Spells::HunterModifiedPassive), has the amount of each of its auras reckoned again as at the cast, base points
  * then rows, and an aura that holds another amount is applied again in place, one aura update sent for the passive. The
  * reckoning reads the owner's spell modifiers (Unit::GetSpellMods answers a pet's owner's), so that the owner's mastery
  * (Master Demonologist's modifier on the Tamed Pet Passives' class mask) reaches the demon at its next update after it
@@ -1550,8 +1592,11 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
  * already holds, so that nothing is applied or sent for it. The pet's cast haste is then its owner's (a ghoul's is
  * its owner's melee haste), and its main-hand swing time its template's by that haste (an integer haste aura could not
  * carry the sniffed demons' five digits), the cast speed following the haste's change and the swing damage reckoned
- * again. A ghoul keeps its health full across the re-apply, or moves it by the change of the maximum. Nothing for any
- * other pet; a guardian (the Infernal, the Doomguard) keeps the amounts it was cast with.
+ * again. A hunter's pet takes its owner's cast haste as a demon does, and its main-hand swing time is every hunter
+ * pet's 2000 ms by that haste times the haste both hold from one spell (Combat::HasteHeldByBoth), its own percents on
+ * top. A ghoul and a hunter's pet keep their health full across the re-apply, or move it by the change of the maximum,
+ * and a hunter's pet keeps its focus. Nothing for any other pet; a guardian (the Infernal, the Doomguard) keeps the
+ * amounts it was cast with.
  */
 void Pet::UpdateOwnerScaling()
 {
@@ -1566,17 +1611,20 @@ void Pet::UpdateOwnerScaling()
     // for a moment and the mana with it: the demon keeps the mana it had, all of it when it was full
     uint32 const manaBefore = GetPower(POWER_MANA);
     bool const manaFull = manaBefore == GetMaxPower(POWER_MANA);
-    // a ghoul's maximum health sits in a stamina aura, so the re-apply would cut its health to the base
+    // a ghoul's maximum health sits in a stamina aura, so the re-apply would cut its health to the base; a hunter pet's
+    // maximum focus sits in a passive (Kindred Spirits), so the re-apply would cut its focus
+    uint32 const focusBefore = GetPower(POWER_FOCUS);
     uint32 const healthBefore = GetHealth();
     uint32 const healthTop = GetMaxHealth();
     bool reapplied = false;
 
     for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
     {
-        // a scaling passive with an AuraAmount row, or one of the Tamed Pet Passives that follow the owner's mastery (no
-        // row: the AuraAmount dispatch below answers a miss for them)
+        // a scaling passive with an AuraAmount row, or a passive that follows the owner's mastery or talents (no row:
+        // the AuraAmount dispatch below answers a miss for those)
         bool const scalingRow = Spells::PetScalingPassive(itr->first) && registry.Find<AuraAmountHook>(itr->first) != NULL;
-        if (itr->second.state == PETSPELL_REMOVED || (!scalingRow && !Spells::DemonMasteryPassive(itr->first)))
+        bool const modified = Spells::DemonMasteryPassive(itr->first) || Spells::HunterModifiedPassive(itr->first);
+        if (itr->second.state == PETSPELL_REMOVED || (!scalingRow && !modified))
         {
             continue;
         }
@@ -1619,6 +1667,10 @@ void Pet::UpdateOwnerScaling()
     {
         uint32 const manaTop = GetMaxPower(POWER_MANA);
         SetPower(POWER_MANA, (manaFull || manaBefore > manaTop) ? manaTop : manaBefore);
+        if (getPetType() == HUNTER_PET)
+        {
+            SetPower(POWER_FOCUS, std::min(focusBefore, GetMaxPower(POWER_FOCUS)));
+        }
         if (!IsWarlockDemon())
         {
             int64 const moved = int64(healthBefore) + int64(GetMaxHealth()) - int64(healthTop);
@@ -1646,15 +1698,26 @@ void Pet::UpdateOwnerScaling()
             }
         }
     }
-    float const ownerHaste = IsWarlockDemon() ? owner->GetFloatValue(UNIT_MOD_CAST_HASTE)
-                                              : Combat::MeleeHasteFactor(*owner);
+    bool const hunterPet = getPetType() == HUNTER_PET;
+    float const ownerHaste = hunterPet || IsWarlockDemon() ? owner->GetFloatValue(UNIT_MOD_CAST_HASTE)
+                                                           : Combat::MeleeHasteFactor(*owner);
     float const haste = ownerHaste * slowed;
     float const had = GetFloatValue(UNIT_MOD_CAST_HASTE);
     if (haste != had && haste > 0.0f && had > 0.0f)
     {
         SetFloatValue(UNIT_MOD_CAST_SPEED, GetFloatValue(UNIT_MOD_CAST_SPEED) * haste / had);
         SetFloatValue(UNIT_MOD_CAST_HASTE, haste);
-        SetAttackTime(BASE_ATTACK, DemonSwingTime(GetCreatureInfo()->MeleeBaseAttackTime, ownerHaste));
-        UpdateDamagePhysical(BASE_ATTACK);
+        if (!hunterPet)
+        {
+            SetAttackTime(BASE_ATTACK, DemonSwingTime(GetCreatureInfo()->MeleeBaseAttackTime, ownerHaste));
+            UpdateDamagePhysical(BASE_ATTACK);
+        }
+    }
+    // a hunter pet's swing is set at every update, not at a change of its cast haste alone: an aura that lands on the
+    // pet alone changes the haste both hold. Its damage goes by the plain swing, so it is not reckoned again.
+    if (hunterPet && ownerHaste > 0.0f)
+    {
+        SetAttackTime(BASE_ATTACK,
+                      DemonSwingTime(BASE_ATTACK_TIME, ownerHaste * Combat::HasteHeldByBoth(*this, *owner)));
     }
 }

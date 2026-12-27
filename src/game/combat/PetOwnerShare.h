@@ -68,6 +68,12 @@ namespace Combat
     /// The factor `unit`'s melee haste puts on a swing time (below 1 for haste): the swing its field holds over the
     /// swing without haste (Unit::GetAttackTime divides the haste out again); 1 for a unit with no swing time.
     float MeleeHasteFactor(Unit const& unit);
+
+    /// The haste `pet` holds from auras that speed its swing and that `owner` holds from the same spell in his cast
+    /// haste, as a factor above 1 (1 when there is none): Bloodlust on both is in the owner's cast haste already, so a
+    /// pet whose swing takes that haste multiplies this in, and its own aura speeds it once. Defined beside its caller,
+    /// Pet::UpdateOwnerScaling, in StatSystem.cpp, which reads auras.
+    float HasteHeldByBoth(Unit const& pet, Unit const& owner);
 }
 
 #endif

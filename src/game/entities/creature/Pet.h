@@ -300,18 +300,20 @@ class Pet : public Creature
             return getPetType() == SUMMON_PET && owner && owner->GetTypeId() == TYPEID_PLAYER &&
                    owner->getClass() == CLASS_WARLOCK;
         }
-        /// Whether the pet takes its numbers from its owner through the scaling passives its family learns: a
-        /// warlock's demon, or a death knight player's summoned ghoul (Combat::PetFollowsOwnerByPassives).
+        /// Whether the pet takes its numbers from its owner through the scaling passives its family learns: a hunter
+        /// player's pet, a warlock's demon, or a death knight player's summoned ghoul
+        /// (Combat::PetFollowsOwnerByPassives).
         bool FollowsOwnerByPassives() const;
         /// Such a pet follows its owner: each scaling passive's aura amounts are reckoned again as at its cast
         /// (the AuraAmount rows of the passive) and the aura that holds a different amount is applied again in place,
         /// one aura update sent for each such passive; and the demon's cast haste is its owner's, its swing time its
-        /// template's by that haste, as the sniffed demons' are (a ghoul's haste is its owner's melee haste). Nothing
-        /// for any other pet. Called from Update.
+        /// template's by that haste, as the sniffed demons' are (a ghoul's haste is its owner's melee haste; a
+        /// hunter's pet swings its 2000 ms by his cast haste, Combat::HasteHeldByBoth multiplied in). Nothing for any
+        /// other pet. Called from Update.
         void UpdateOwnerScaling();
-        /// The main-hand swing time of a demon whose template swings every `templateTime` ms and whose cast haste is
-        /// `castHaste` (UNIT_MOD_CAST_HASTE, below 1 for haste): the product rounded to the millisecond, as the sniffed
-        /// demons' swing times are (2000 ms at 0.88276 swings every 1766).
+        /// The main-hand swing time of a demon (or hunter's pet) whose template swings every `templateTime` ms and
+        /// whose cast haste is `castHaste` (UNIT_MOD_CAST_HASTE, below 1 for haste): the product rounded to the
+        /// millisecond, as the sniffed demons' swing times are (2000 ms at 0.88276 swings every 1766).
         static uint32 DemonSwingTime(uint32 templateTime, float castHaste)
         {
             return uint32(float(templateTime) * castHaste + 0.5f);

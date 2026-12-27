@@ -299,8 +299,16 @@ bool Pet::FollowsOwnerByPassives() const
         return true;
     }
     Unit const* owner = GetOwner();
-    return getPetType() == SUMMON_PET && owner && owner->GetTypeId() == TYPEID_PLAYER &&
-           owner->getClass() == CLASS_DEATH_KNIGHT && Combat::PetFollowsOwnerByPassives(GetEntry());
+    if (!owner || owner->GetTypeId() != TYPEID_PLAYER)
+    {
+        return false;
+    }
+    if (getPetType() == HUNTER_PET)
+    {
+        return owner->getClass() == CLASS_HUNTER;
+    }
+    return getPetType() == SUMMON_PET && owner->getClass() == CLASS_DEATH_KNIGHT &&
+           Combat::PetFollowsOwnerByPassives(GetEntry());
 }
 
 /**

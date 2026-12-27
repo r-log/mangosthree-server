@@ -60,10 +60,13 @@ namespace
 
     static_assert(SortedBySpellId(SUMMONS_BEFORE_THEIR_CASTER), "summon-before-caster ids are sorted, each once");
 
-    /// The scaling passives of the pets that follow their owner: "Warlock Pet Scaling 01" to "06" and "Death Knight
-    /// Pet Scaling 01" to "03" and "05" in the client's data.
+    /// The scaling passives of the pets that follow their owner: "Hunter Pet Scaling 01" to "05", "Warlock Pet Scaling
+    /// 01" to "06" and "Death Knight Pet Scaling 01" to "03" and "05" in the client's data.
     constexpr uint32 PET_SCALING_PASSIVES[] =
     {
+        34902,  // hunter 01: maximum health, attack power, spell damage
+        34903,  // hunter 02: fire, frost and nature resistance
+        34904,  // hunter 03: shadow and arcane resistance, armor
         34947,  // 01: maximum health, attack power, spell damage
         34956,  // 02: maximum mana, armor and fire resistance
         34957,  // 03: frost, arcane and nature resistance
@@ -71,7 +74,9 @@ namespace
         51996,  // death knight 02: damage percent, melee haste
         54566,  // death knight 01: stamina, strength, spell damage
         61013,  // 05: hit, spell hit, expertise
+        61017,  // hunter 04: hit, spell hit, expertise
         61697,  // death knight 03: hit, spell hit
+        89446,  // hunter 05: crit, haste, spell penetration
         89953,  // 06: crit, haste, spell penetration
         110474, // death knight 05: crit, spell penetration
     };
@@ -96,6 +101,29 @@ namespace
     };
 
     static_assert(SortedBySpellId(DEMON_MASTERY_PASSIVES), "demon mastery passive ids are sorted, each once");
+
+    /// The passives of a hunter's pet whose amounts its owner's modifiers fill: the Tamed Pet Passives (01 to 14, but
+    /// 00) and Kindred Spirits' passive.
+    constexpr uint32 HUNTER_MODIFIED_PASSIVES[] =
+    {
+        8875,   // 01
+        19580,  // 02
+        19581,  // 03
+        19582,  // 04
+        19589,  // 05
+        19591,  // 06
+        20784,  // 07
+        34666,  // 08
+        34667,  // 09
+        34675,  // 10
+        55566,  // 11
+        83408,  // 12
+        83727,  // 13
+        88680,  // Kindred Spirits
+        94003,  // 14
+    };
+
+    static_assert(SortedBySpellId(HUNTER_MODIFIED_PASSIVES), "hunter modified passive ids are sorted, each once");
 
     /// The pet spells (demons' and the ghoul's) that start with their autocast on.
     constexpr uint32 PET_AUTOCASTS[] =
@@ -164,6 +192,11 @@ bool Spells::LearnedAsFamilyPassive(uint32 attributes, uint32 spellId)
 bool Spells::DemonMasteryPassive(uint32 spellId)
 {
     return Holds(DEMON_MASTERY_PASSIVES, spellId);
+}
+
+bool Spells::HunterModifiedPassive(uint32 spellId)
+{
+    return Holds(HUNTER_MODIFIED_PASSIVES, spellId);
 }
 
 bool Spells::GhoulStrike(uint32 spellId)

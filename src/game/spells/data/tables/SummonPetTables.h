@@ -60,10 +60,11 @@ namespace Spells
     bool SummonsBeforeCaster(uint32 spellId);
 
     /// Whether `spellId` is one of the scaling passives of a pet that follows its owner: the warlock's demons' six
-    /// (Warlock Pet Scaling 01 to 06 in the client's data: 34947, 34956, 34957, 34958, 61013 and 89953) and the death
-    /// knight's ghoul's four (51996, 54566, 61697 and 110474). The client's data lists them in the skill lines of the
-    /// six demon families (188, 189, 204, 205, 207 and 761) and of the ghoul (782) and nowhere else, but their
-    /// attributes lack the ability bit the family passives hold, so a family learns them by this table.
+    /// (Warlock Pet Scaling 01 to 06 in the client's data: 34947, 34956, 34957, 34958, 61013 and 89953), the death
+    /// knight's ghoul's four (51996, 54566, 61697 and 110474) and the hunter's pet's five (34902, 34903, 34904, 61017
+    /// and 89446). The client's data lists them in the skill lines of the six demon families (188, 189, 204, 205, 207
+    /// and 761), of the ghoul (782) and of the hunter's pets (270) and nowhere else, but their attributes lack the
+    /// ability bit the family passives hold, so a family learns them by this table.
     bool PetScalingPassive(uint32 spellId);
 
     /// Whether a spell of `spellId` whose attributes are `attributes`, listed in the skill line of a creature family,
@@ -76,6 +77,12 @@ namespace Spells
     /// that the owner's Master Demonologist (a spell modifier) adds to its done percent, and the demon, which reckons the
     /// amount of each such passive again as its owner's mastery changes (Pet::UpdateOwnerScaling), follows it.
     bool DemonMasteryPassive(uint32 spellId);
+
+    /// Whether `spellId` is one of the passives of a hunter's pet that carry no amount of their own and are filled by
+    /// its owner's modifiers (the Tamed Pet Passives 01 to 14 but 00, and Kindred Spirits' 88680): talents and the
+    /// Beast Mastery mastery add to their class masks, so a pet that follows its owner reckons their amounts again as
+    /// he changes (Pet::UpdateOwnerScaling). 20782 has amounts of its own and is not one.
+    bool HunterModifiedPassive(uint32 spellId);
 
     /// Whether a pet's `spellId` starts with its autocast on when no saved state names one: Shadow Bite (54049), Spell
     /// Lock (19647), Torment (3716), Blood Pact (6307), Fel Intelligence (54424), Legion Strike (30213) and the death

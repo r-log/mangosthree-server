@@ -97,23 +97,25 @@ TEST(SpellTables_TheThreeFormsOfGuardianOfAncientKingsSummonInFrontOfTheirCaster
     CHECK_EQ(rows, uint32(3));
 }
 
-TEST(SpellTables_TheWarlockAndGhoulScalingPassivesAreTheOnlyPetScalingPassives)
+TEST(SpellTables_TheHunterWarlockAndGhoulScalingPassivesAreTheOnlyPetScalingPassives)
 {
-    for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u, 51996u, 54566u, 61697u, 110474u })
+    for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u, 51996u, 54566u, 61697u, 110474u,
+                            34902u, 34903u, 34904u, 61017u, 89446u })
     {
         CHECK(Spells::PetScalingPassive(spellId));
     }
 
-    // The scaling passives of the hunter's pet (34902) and the mage's elemental (89764), Kindred Spirits (88680), the
+    // The scaling passive of the mage's elemental (89764), Kindred Spirits (88680), the
     // demons' two shared passives (35695, 35697), Glyph of Voidwalker (56247), the ids beside the ten and an id no
     // table holds are none.
-    for (uint32 spellId : { 34902u, 89764u, 88680u, 35695u, 35697u, 56247u, 34946u, 34948u, 34955u, 34959u,
-                            61012u, 61014u, 89952u, 89954u, 51995u, 54567u, 61696u, 110473u, 12345u, 0u })
+    for (uint32 spellId : { 89764u, 88680u, 35695u, 35697u, 56247u, 34901u, 34905u, 34946u, 34948u, 34955u, 34959u,
+                            61012u, 61014u, 61018u, 89445u, 89952u, 89954u, 51995u, 54567u, 61696u, 110473u, 12345u,
+                            0u })
     {
         CHECK(!Spells::PetScalingPassive(spellId));
     }
 
-    // The table holds exactly its ten rows.
+    // The table holds exactly its fifteen rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -122,7 +124,34 @@ TEST(SpellTables_TheWarlockAndGhoulScalingPassivesAreTheOnlyPetScalingPassives)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(10));
+    CHECK_EQ(rows, uint32(15));
+}
+
+TEST(SpellTables_TheFifteenPassivesAHuntersModifiersFillAreTheOnlyOnesTheTableNames)
+{
+    // The Tamed Pet Passives 01 to 14 but 00, and Kindred Spirits' passive.
+    for (uint32 spellId : { 8875u, 19580u, 19581u, 19582u, 19589u, 19591u, 20784u, 34666u, 34667u, 34675u, 55566u,
+                            83408u, 83727u, 88680u, 94003u })
+    {
+        CHECK(Spells::HunterModifiedPassive(spellId));
+    }
+
+    // 20782 has amounts of its own, 17208 is a family's passive, the demons' Tamed Pet Passives and the scaling
+    // passives are other tables'.
+    for (uint32 spellId : { 20782u, 17208u, 18727u, 34902u, 88679u, 12345u, 0u })
+    {
+        CHECK(!Spells::HunterModifiedPassive(spellId));
+    }
+
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        if (Spells::HunterModifiedPassive(spellId))
+        {
+            ++rows;
+        }
+    }
+    CHECK_EQ(rows, uint32(15));
 }
 
 TEST(SpellTables_TheFiveTamedPetPassivesOfTheDemonsAreTheOnlyDemonMasteryPassives)
@@ -231,13 +260,12 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
     CHECK(Spells::LearnedAsFamilyPassive(all, 34902));
 
     // A spell short of any one bit is no passive of a family: a family's own actives (no passive bit), a spell with
-    // three of the four, and the hunter and mage scaling passives and Kindred Spirits, which no table names.
+    // three of the four, and the mage's scaling passive and Kindred Spirits, which the scaling table does not name.
     CHECK(!Spells::LearnedAsFamilyPassive(0, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~ability, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~passive, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk7, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk8, 12345));
-    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 34902));
     CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 89764));
     CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 88680));
 
@@ -250,6 +278,12 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
 
     // The death knight ghoul's four, by the same table.
     for (uint32 spellId : { 51996u, 54566u, 61697u, 110474u })
+    {
+        CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));
+    }
+
+    // The hunter pet's five.
+    for (uint32 spellId : { 34902u, 34903u, 34904u, 61017u, 89446u })
     {
         CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));
     }

@@ -332,6 +332,13 @@ bool Pet::LoadPetFromDB(Player* owner, uint32 petentry, uint32 petnumber, bool c
     _LoadSpells(petCache);
     InitLevelupSpellsForLevel();
 
+    // a hunter pet's talents raise its maximum health, and they are learnt only now: the health it was saved with is
+    // put on again
+    if (getPetType() == HUNTER_PET && savedhealth > 0)
+    {
+        SetHealth(savedhealth > GetMaxHealth() ? GetMaxHealth() : savedhealth);
+    }
+
     CleanupActionBar();                                     // remove unknown spells from action bar after load
 
     _LoadSpellCooldowns(petCache);
