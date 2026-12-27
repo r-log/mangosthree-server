@@ -25,6 +25,7 @@
 
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/Polymorph.h"
+#include "spells/classes/shared/DamageOverTime.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "entities/unit/Unit.h"
@@ -45,13 +46,6 @@ namespace
     uint32 const IMPROVED_POLYMORPH_STUN_RANK_ONE = 83046;
     uint32 const IMPROVED_POLYMORPH_STUN_RANK_TWO = 83047;
     uint32 const IMPROVED_POLYMORPH_MARKER = 87515;
-
-    /// The aura types of a damage over time effect: periodic damage, a periodic health leech, and periodic damage of a
-    /// percent of the target's maximum health.
-    AuraType const DAMAGE_OVER_TIME_AURA_TYPES[] =
-    {
-        SPELL_AURA_PERIODIC_DAMAGE, SPELL_AURA_PERIODIC_LEECH, SPELL_AURA_PERIODIC_DAMAGE_PERCENT
-    };
 
     /// 118, 28271, 28272, 61025, 61305, 61721, 61780: Polymorph, each form a mage casts: when damage broke it and its
     /// caster knows Improved Polymorph, the target casts the rank's stun and Improved Polymorph Marker (87515) at
@@ -84,7 +78,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         bool const holdsGlyph = ctx.caster && ctx.caster->Auras().HasAura(GLYPH_OF_POLYMORPH);
-        for (AuraType type : DAMAGE_OVER_TIME_AURA_TYPES)
+        for (AuraType type : Shared::DAMAGE_OVER_TIME_AURA_TYPES)
         {
             if (Mage::GlyphOfPolymorphRemoves(type, holdsGlyph))
             {
@@ -116,7 +110,7 @@ bool Mage::GlyphOfPolymorphRemoves(uint32 auraType, bool casterHoldsGlyph)
     {
         return false;
     }
-    for (AuraType type : DAMAGE_OVER_TIME_AURA_TYPES)
+    for (AuraType type : Shared::DAMAGE_OVER_TIME_AURA_TYPES)
     {
         if (auraType == uint32(type))
         {
