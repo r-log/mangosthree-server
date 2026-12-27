@@ -2551,7 +2551,7 @@ void Aura::PeriodicDummyTick()
 
 bool Aura::IsCritFromAbilityAura(Unit* caster, uint32& damage)
 {
-    if (caster->Combat().IsSpellCrit(GetTarget(), GetSpellProto(), GetSpellSchoolMask(GetSpellProto()), BASE_ATTACK, DOT))
+    if (caster->Combat().IsSpellCrit(GetTarget(), GetSpellProto(), GetSpellSchoolMask(GetSpellProto()), GetSpellProto()->GetDmgClass() == SPELL_DAMAGE_CLASS_RANGED ? RANGED_ATTACK : BASE_ATTACK, DOT))
     {
         damage = caster->Combat().SpellCriticalDamageBonus(GetSpellProto(), damage, GetTarget());
         return true;
