@@ -27,6 +27,7 @@
 
 #include <cmath>
 #include <map>
+#include <numeric>
 #include <string>
 #include <utility>
 #include <vector>
@@ -41,14 +42,15 @@ namespace Harness
     namespace
     {
         /**
-         * S2562 `druid-nourish`: a level 85 night elf druid of the Restoration tree with 100000 spell power and
+         * S2562 `druid-nourish`: a level 85 night elf druid of the Restoration tree with 60000 spell power and
          * Harmony's 10 percent casts Nourish (50464, triggered) on himself with no heal over time on him, with a second
          * druid's Rejuvenation (774), with his own, with his Lifebloom (33763) too, and with his two and the idol's
          * 60137 (`n` percent a heal).
          *
-         * `others=,own=,two=,idol=`: each heal as a whole percent of the plain one. The rolled base moves a heal by
-         * less than 0.7 percent, so a ratio within 2 of its value prints that value. OK on every tree at
-         * `others=100,own=120,two=120` and `idol` = 1.2 x (100 + 2n), 132 for the client's n of 5.
+         * `others=,own=,two=,idol=`: each heal, the sum of twenty casts, as a whole percent of the plain one. The
+         * rolled base moves such a sum by a few tenths of a percent, so a ratio within 2 of its value prints that
+         * value. OK on every tree at `others=100,own=120,two=120` and `idol` = 1.2 x (100 + 2n), 132 for the client's
+         * n of 5.
          */
         class DruidNourish : public DruidProofScenario
         {
@@ -146,6 +148,7 @@ namespace Harness
             static constexpr uint32 kLifebloom = 33763;
             static constexpr uint32 kIdol = 60137;
             static constexpr uint32 kActMs = 1500;
+            static constexpr uint32 kCasts = 20;
 
             /// The heal kept under `name` as a percent of the plain one: `expected` when within 2 of it, which the
             /// rolled base cannot leave, else the measured whole percent.
@@ -155,26 +158,30 @@ namespace Harness
                 return std::to_string(std::fabs(ratio - double(expected)) <= 2.0 ? expected : std::llround(ratio));
             }
 
-            /// One Nourish on himself, from a tenth of his health, with no critical strike; its heal, 0 when none.
+            /// Twenty times Nourish on himself, from a tenth of his health, with no critical strike; the sum of the
+            /// heals, 0 when one is missing.
             int64 Heal(Player& p)
             {
-                p.SetHealth(p.GetMaxHealth() / 10);
-                DropForced();
-                Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
                 size_t const from = m_rec.Packets().size();
-                p.CastSpell(&p, kNourish, true);
+                for (uint32 n = 0; n < kCasts; ++n)
+                {
+                    p.SetHealth(p.GetMaxHealth() / 10);
+                    DropForced();
+                    Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                    p.CastSpell(&p, kNourish, true);
+                }
                 DropForced();
                 std::vector<int64> const heals = HealsSince(m_rec, from, p, kNourish);
-                return heals.size() == 1 ? heals.front() : 0;
+                return heals.size() == kCasts ? std::accumulate(heals.begin(), heals.end(), int64(0)) : 0;
             }
 
-            /// His spell power held to 100000 and Harmony's direct half (77495) held to 10 percent; false when either
+            /// His spell power held to 60000 and Harmony's direct half (77495) held to 10 percent; false when either
             /// does not hold.
             static bool StageNumbers(Player& p)
             {
                 SpellAuraHolder* harmony = p.Auras().GetSpellAuraHolder(77495);
                 Aura* direct = harmony ? harmony->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
-                if (!direct || !StageSpellPower(p, 100000))
+                if (!direct || !StageSpellPower(p, 60000))
                 {
                     return false;
                 }

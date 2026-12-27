@@ -52,7 +52,7 @@ namespace Harness
 
         /**
          * S2548 `druid-tree-spells`: in caster form his Wrath strikes the Camel (no critical strike, his spell power
-         * raised to 100000 so that the roll of the base does not show in the percent). In Tree of Life he starts
+         * raised to 60000 so that the roll of the base does not show in the percent). In Tree of Life he starts
          * Regrowth, Entangling Roots and Wrath as his client does, each cancelled at once, and Wrath strikes again.
          * The form is cancelled and he starts the three again; then he enters it once more and Cat Form ends it.
          *
@@ -151,7 +151,7 @@ namespace Harness
         private:
             static constexpr size_t kSteps = 3;
             static constexpr uint32 kEveryMs = 2500;
-            static constexpr int32 kSpellPower = 100000;
+            static constexpr int32 kSpellPower = 60000;
             static constexpr uint32 kCamelHealth = 50000000;
 
             /// A triggered Wrath at the Camel that hits, is not resisted and does not crit.

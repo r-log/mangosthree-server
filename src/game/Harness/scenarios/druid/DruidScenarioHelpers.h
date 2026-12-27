@@ -377,7 +377,7 @@ namespace Harness
         }
 
         /// His spell power brought to `total` by a flat bonus; true when he then reads it. False, with nothing changed,
-        /// when `total` asks to take off more than his flat bonus holds.
+        /// when `total` asks to take off more than his flat bonus holds. The bonus is a 16 bit number: 65535 at most.
         static bool StageSpellPower(Player& p, int32 total)
         {
             int32 const delta = total - p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_NATURE);

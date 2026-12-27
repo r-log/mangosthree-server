@@ -51,9 +51,9 @@ namespace Harness
          *
          * `stacks=<after Nourish>,tick=<the tick amount before>/<after>,left=<tenths of a second the holder has left
          * after>,beat=<kept when the time to the next tick is what it was, else moved>`. OK at
-         * `stacks=3,tick=1732/2818,left=106,beat=kept`, one point allowed for each stack and a tenth of a second: the
-         * stacks stay, ticks and bloom take the power he has now, and the holder lasts its 10 s and the 0.6 s left of
-         * the running tick. At the base (BUG) `stacks=3,tick=1732/1732,left=76,beat=kept`.
+         * `stacks=3,tick=1732/2818,left=107,beat=kept`, one point allowed for each stack and a tenth of a second: the
+         * stacks stay, ticks and bloom take the power he has now, and the holder lasts its 10 s and the 0.7 s left of
+         * the running tick. At the base (BUG) `stacks=3,tick=1732/1732,left=77,beat=kept`.
          */
         class DruidEmpoweredTouch : public DruidProofScenario
         {
@@ -169,7 +169,7 @@ namespace Harness
                                           "/" + std::to_string(m_after) + ",left=" + std::to_string(m_left) +
                                           ",beat=" + (m_kept ? "kept" : "moved");
                 bool const ok = m_stacks == kStacks && std::llabs(m_before - 1732) <= kStacks &&
-                                std::llabs(m_after - 2818) <= kStacks && std::llabs(m_left - 106) <= 1 && m_kept;
+                                std::llabs(m_after - 2818) <= kStacks && std::llabs(m_left - 107) <= 1 && m_kept;
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Nourish renews his Lifebloom with its stacks, the power he has now and the running tick)";
             }

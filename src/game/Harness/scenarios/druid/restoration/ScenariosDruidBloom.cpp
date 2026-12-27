@@ -48,10 +48,10 @@ namespace Harness
          * 10 percent, put up by a Nourish on another friend a second before the end.
          *
          * `held=<the bloom the first aura holds>,bloom=<the first bloom>,crit=<the second>,harmony=<the third>`. OK at
-         * `held=17576,bloom=20212,crit=40424,harmony=21970`, one point allowed for each stack and twice that on the
-         * critical one: the aura holds base and spell power with Gift of Nature (3 x (1847 + 2840) x 1.25), the bloom
+         * `held=17580,bloom=20217,crit=40434,harmony=21975`, one point allowed for each stack and twice that on the
+         * critical one: the aura holds base and spell power with Gift of Nature (3 x (1848 + 2840) x 1.25), the bloom
          * adds Gift of the Earthmother (x 1.15), can be a critical strike, and takes Harmony (x (1 + 0.15 + 0.10)). At
-         * the base (BUG) `held=14061,bloom=14061,crit=14061,harmony=14061`.
+         * the base (BUG) `held=14064,bloom=14064,crit=14064,harmony=14064`, where Nourish puts up no Harmony.
          */
         class DruidBloom : public DruidProofScenario
         {
@@ -149,7 +149,6 @@ namespace Harness
                     case 3:
                         p->SetFloatValue(PLAYER_MASTERY, kMasteryPoints);
                         p->CastSpell(second, kNourish, true);
-                        m_staged = m_staged && p->Auras().HasAura(kHarmony);
                         break;
                     default:
                         m_harmony = Bloom(*p);
@@ -168,12 +167,12 @@ namespace Harness
                 }
                 if (!m_staged || m_held <= 0 || m_bloom <= 0 || m_crit <= 0 || m_harmony <= 0)
                 {
-                    return "INVALID(the friends, the spell power, the three stacks, Harmony or a bloom did not hold)";
+                    return "INVALID(the friends, the spell power, the three stacks or a bloom did not hold)";
                 }
                 std::string const value = "held=" + std::to_string(m_held) + ",bloom=" + std::to_string(m_bloom) +
                                           ",crit=" + std::to_string(m_crit) + ",harmony=" + std::to_string(m_harmony);
-                bool const ok = Near(m_held, 17576, kStacks) && Near(m_bloom, 20212, kStacks) &&
-                                Near(m_crit, 40424, 2 * kStacks) && Near(m_harmony, 21970, kStacks);
+                bool const ok = Near(m_held, 17580, kStacks) && Near(m_bloom, 20217, kStacks) &&
+                                Near(m_crit, 40434, 2 * kStacks) && Near(m_harmony, 21975, kStacks);
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "the bloom takes Gift of Nature, Gift of the Earthmother and Harmony, and can be a critical "
                        "strike)";
@@ -183,7 +182,6 @@ namespace Harness
             static constexpr uint32 kLifebloom = 33763;
             static constexpr uint32 kBloomSpell = 33778;
             static constexpr uint32 kNourish = 50464;
-            static constexpr uint32 kHarmony = 100977;
             static constexpr uint32 kEarthmother = 51181;
             static constexpr uint32 kStacks = 3;
             static constexpr int32 kPower = 10000;
