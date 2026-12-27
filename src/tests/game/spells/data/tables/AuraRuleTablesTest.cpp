@@ -199,8 +199,9 @@ TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
             ++rows;
         }
     }
-    // the seven rows of the mage and the priest, Hamstring's two, the death knight's four and the druid's five
-    CHECK_EQ(rows, uint32(18));
+    // the seven rows of the mage and the priest, Hamstring's two, the death knight's four, the druid's five and Hunter's
+    // Mark
+    CHECK_EQ(rows, uint32(19));
 }
 
 TEST(SpellTables_HungeringColdIsDisorientAndTheChilblainsRootsShareTheCastRootsGroup)
@@ -229,6 +230,16 @@ TEST(SpellTables_HamstringAndImprovedHamstringAreTheLimitOnlyGroup)
     {
         CHECK_EQ(int(Spells::DiminishingGroupOf(spellId)), int(DIMINISHING_NONE));
     }
+}
+
+TEST(SpellTables_HuntersMarkIsLimitOnlyAndHoldsAPlayerForThirtySeconds)
+{
+    CHECK_EQ(int(Spells::DiminishingGroupOf(1130)), int(DIMINISHING_LIMITONLY));
+    CHECK_EQ(Spells::PvpDurationLimitMs(1130), int32(30000));
+
+    // Marked for Death's copy of the mark (88691) lasts 15 s of its own and holds no row
+    CHECK_EQ(int(Spells::DiminishingGroupOf(88691)), int(DIMINISHING_NONE));
+    CHECK_EQ(Spells::PvpDurationLimitMs(88691), int32(0));
 }
 
 TEST(SpellTables_BladestormsMechanicImmunityMaskLeavesOutTheDisarmAndUnlistedSpellsKeepTheirMask)

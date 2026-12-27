@@ -195,10 +195,12 @@ namespace
     /// Chilblains (96293, 96294) are the group of cast roots.
     /// The druid's Cyclone (33786) and the creatures' (88010) are the cyclone group; Infected Wounds' slow of both
     /// ranks (58179, 58180) and Faerie Fire's debuff (91565) are limit-only.
+    /// Hunter's Mark (1130) is limit-only: a hit on a player has a limit and no diminishing returns.
     // generated from the 4.3.4 client data (dragonsbreath)
     // generated from the 4.3.4 client data (shackle)
     constexpr DiminishingRow DIMINISHING_GROUPS[] =
     {
+        { 1130, DIMINISHING_LIMITONLY },        // Hunter's Mark [class]
         { 1715, DIMINISHING_LIMITONLY },        // Hamstring [class]
         { 9484, DIMINISHING_DISORIENT },        // Shackle Undead [class]
         { 24428, DIMINISHING_LIMITONLY },       // Improved Hamstring [other]
@@ -270,6 +272,7 @@ namespace
     /// The spells that hold a player for a limit of their own, and that limit in milliseconds.
     constexpr SpellAnswer PVP_DURATION_LIMITS[] =
     {
+        { 1130, 30000 },    // Hunter's Mark
         { 20066, 6000 },    // Repentance
         { 91565, 40000 },   // Faerie Fire's debuff
     };

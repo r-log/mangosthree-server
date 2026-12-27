@@ -906,8 +906,8 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
                 return SPELL_STING;
             }
 
-            // only hunter aspects have this
-            if (spellInfo->IsFitToFamilyMask(UI64LIT(0x0044000000380000), 0x00001010))
+            // warrior stances share the aspects' category, so it is asked of the hunter family alone
+            if (spellInfo->GetCategory() == SPELLCATEGORY_HUNTER_ASPECT)
             {
                 return SPELL_ASPECT;
             }

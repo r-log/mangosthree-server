@@ -118,7 +118,8 @@ namespace Spells
     /// The longest `spellId` holds a player, in milliseconds, in place of the 8 s limit a duration-limited diminishing
     /// returns group gives by default (GetDiminishingReturnsLimitDuration reads it first): Repentance (20066) 6000, as
     /// the retail 4.3.4 sniff (build 15595, 2012-05-28) shows it on players, 9 of 9 casts at 6,000 ms, and Faerie
-    /// Fire's debuff (91565) 40000. 0 for every other spell, which has no limit of its own in this table.
+    /// Fire's debuff (91565) 40000. Hunter's Mark (1130) 30000: the same sniff shows 30 s on players in 47 of 47 captured
+    /// auras, a time no client table holds. 0 for every other spell, which has no limit of its own in this table.
     int32 PvpDurationLimitMs(uint32 spellId);
 
     /// Whether a holder of `spellId` is never saved with its player, though it is not passive and has no duration:
