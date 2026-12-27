@@ -54,6 +54,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/ProcTables.h"
+#include "spells/data/tables/TargetingTables.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
@@ -623,7 +624,9 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     target.processed  = false;                              // Effects not applied on target
 
     // Calculate hit result
-    target.missCondition = m_caster->Combat().SpellHitResult(pVictim, m_spellInfo, m_canReflect, SpellHitFor::Cast);
+    target.missCondition = m_triggeredBySpellInfo && Spells::FollowsItsTrigger(m_spellInfo->ID)
+                           ? SPELL_MISS_NONE
+                           : m_caster->Combat().SpellHitResult(pVictim, m_spellInfo, m_canReflect, SpellHitFor::Cast);
 
     // spell fly from visual cast object
     WorldObject* affectiveObject = GetAffectiveCasterObject();

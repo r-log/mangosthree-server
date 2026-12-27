@@ -405,6 +405,12 @@ bool Spells::StrikesFromAnySide(uint32 spellId)
     return spellId == 1329 || spellId == 2764 || spellId == 9005 || spellId == 81170;
 }
 
+bool Spells::FollowsItsTrigger(uint32 spellId)
+{
+    // Shiv: 5938 cannot miss and gives the energy back when it is avoided, 5940 has neither: 5938 is the roll
+    return spellId == 5940;
+}
+
 uint32 GetSpellRequiredAreaId(uint32 spellId)
 {
     return AnswerOf(REQUIRED_AREA, spellId);

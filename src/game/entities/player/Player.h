@@ -2963,7 +2963,6 @@ class Player : public Unit
         // criteria, which Unit's DealDamage asks for; private, so only a call through Unit reaches it
         void CreditDamageDealt(Unit* pVictim, uint32 damage) override;
 
-        void _HandleDeadlyPoison(Unit* Target, WeaponAttackType attType, SpellEntry const* spellInfo);
         // internal common parts for CanStore/StoreItem functions
         uint32 m_created_date = 0;
 

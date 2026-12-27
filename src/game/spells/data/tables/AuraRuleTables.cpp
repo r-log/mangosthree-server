@@ -141,6 +141,7 @@ namespace
     {
         { 348, AURA_STATE_CONFLAGRATE },            // Immolate
         { 774, AURA_STATE_SWIFTMEND },              // Rejuvenation
+        { 2818, AURA_STATE_DEADLY_POISON },         // Deadly Poison
         { 8936, AURA_STATE_SWIFTMEND },             // Regrowth
         { 20154, AURA_STATE_JUDGEMENT },            // Seal of Righteousness
         { 20164, AURA_STATE_JUDGEMENT },            // Seal of Justice

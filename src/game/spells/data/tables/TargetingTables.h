@@ -107,6 +107,10 @@ namespace Spells
     /// Whether a spell holds the client's "from behind" attributes and may strike from any side all the same: Mutilate
     /// (1329), Throw (2764), Pounce (9005) and Ravage! (81170).
     bool StrikesFromAnySide(uint32 spellId);
+
+    /// Whether a spell that another spell triggered rolls no hit result of its own, because its trigger was the one
+    /// roll: Shiv's strike (5940), which follows 5938. Its immunities are reckoned as for any spell.
+    bool FollowsItsTrigger(uint32 spellId);
 }
 
 #endif

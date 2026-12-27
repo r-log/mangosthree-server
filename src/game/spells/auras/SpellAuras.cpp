@@ -2806,12 +2806,6 @@ void SpellAuraHolder::_AddSpellAuraHolder()
             m_target->Auras().ModifyAuraState(state, true);
         }
 
-        // Deadly poison aura state
-        if (m_spellProto->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000000010000)))
-        {
-            m_target->Auras().ModifyAuraState(AURA_STATE_DEADLY_POISON, true);
-        }
-
         // Enrage aura state (not for a holder the table names: Vengeance's buff is an Enrage to dispel and no Enrage to
         // regenerate from)
         if (m_spellProto->GetDispel() == DISPEL_ENRAGE && !Spells::SetsNoEnrageState(GetId()))
@@ -2937,26 +2931,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
         }
 
         // The aura state the holder table gives the spell: kept by any holder of a spell the table gives the same state
-        AuraState const tableState = Spells::HolderAuraState(GetId());
-        uint32 removeState = tableState;
-        SpellClassOptionsEntry const* classOptions = m_spellProto->GetSpellClassOptions();
-        ClassFamilyMask removeFamilyFlag = classOptions ? classOptions->SpellClassMask : ClassFamilyMask();
-        switch(m_spellProto->GetSpellFamilyName())
-        {
-            case SPELLFAMILY_ROGUE:
-                if (m_spellProto->IsFitToFamilyMask(UI64LIT(0x0000000000010000)))
-                {
-                    removeState = AURA_STATE_DEADLY_POISON; // Deadly poison aura state
-                }
-                break;
-            default:
-                break;
-        }
-        // The table's state wins over a family case: the scan below reads the table for it
-        if (tableState)
-        {
-            removeState = tableState;
-        }
+        AuraState const removeState = Spells::HolderAuraState(GetId());
 
         // Remove state (but need check other auras for it)
         if (removeState)
@@ -2965,9 +2940,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             UnitAuras::SpellAuraHolderMap const& holders = m_target->Auras().GetSpellAuraHolderMap();
             for (UnitAuras::SpellAuraHolderMap::const_iterator i = holders.begin(); i != holders.end(); ++i)
             {
-                SpellEntry const* auraSpellInfo = (*i).second->GetSpellProto();
-                if (tableState ? Spells::HolderAuraState(auraSpellInfo->ID) == tableState
-                               : auraSpellInfo->IsFitToFamily(SpellFamily(m_spellProto->GetSpellFamilyName()), removeFamilyFlag))
+                if (Spells::HolderAuraState((*i).second->GetSpellProto()->ID) == removeState)
                 {
                     found = true;
                     break;
@@ -2983,7 +2956,7 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
             // this has been last aura
             if (!found)
             {
-                m_target->Auras().ModifyAuraState(AuraState(removeState), false);
+                m_target->Auras().ModifyAuraState(removeState, false);
             }
         }
 

@@ -58,6 +58,16 @@ namespace Rogue
     constexpr uint32 SANCTUARY = 98877;             ///< whoever fights the caster loses him
     constexpr uint32 AMBUSH = 8676;
     constexpr uint32 HEMORRHAGE = 16511;
+    constexpr uint32 KIDNEY_SHOT = 408;
+    constexpr uint32 GARROTE = 703;
+    constexpr uint32 CHEAP_SHOT = 1833;
+    constexpr uint32 RUPTURE = 1943;
+    constexpr uint32 DEADLY_POISON = 2818;
+    constexpr uint32 SHIV = 5938;
+    constexpr uint32 SHIV_STRIKE = 5940;
+    constexpr uint32 EXPOSE_ARMOR = 8647;
+    constexpr uint32 INSTANT_POISON = 8680;
+    constexpr uint32 WOUND_POISON = 13218;
 
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/rogue but Rogue.cpp, as
     /// src/game/CMakeLists.txt found them at configure time.

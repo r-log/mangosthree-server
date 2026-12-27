@@ -3481,57 +3481,6 @@ static SpellHandlerOutcome<void> EffectDummyGenericConflagration(SpellEffectDumm
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 5938: Shiv: a player caster casts each poison spell of its off-hand weapon's temporary enchantment on the unit
-/// target, then Shiv (5940); the effect ends
-static SpellHandlerOutcome<void> EffectDummyRogueShiv(SpellEffectDummyRogueContext& ctx)
-{
-    Player* casterPlayer = ctx.m_caster->ToPlayer();
-    if (!casterPlayer)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    Player* pCaster = (casterPlayer);
-
-    Item* item = pCaster->GetWeaponForAttack(OFF_ATTACK);
-    if (!item)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // all poison enchantments is temporary
-    uint32 enchant_id = item->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
-    if (!enchant_id)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    SpellItemEnchantmentEntry const* pEnchant = sSpellItemEnchantmentStore.LookupEntry(enchant_id);
-    if (!pEnchant)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    for (int s = 0; s < 3; ++s)
-    {
-        if (pEnchant->Effect[s] != ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL)
-        {
-            continue;
-        }
-
-        SpellEntry const* combatEntry = sSpellStore.LookupEntry(pEnchant->EffectArg[s]);
-        if (!combatEntry || combatEntry->GetDispel() != DISPEL_POISON)
-        {
-            continue;
-        }
-
-        ctx.m_caster->CastSpell(ctx.unitTarget, combatEntry, true, item);
-    }
-
-    ctx.m_caster->CastSpell(ctx.unitTarget, 5940, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 14185: Preparation: for a player caster, the rogue spells of class mask 0x0000024000000860 on cooldown are made
 /// ready; the effect ends
 static SpellHandlerOutcome<void> EffectDummyRoguePreparation(SpellEffectDummyRogueContext& ctx)
@@ -3882,7 +3831,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
 
     static SpellEffectDummyRow<SpellEffectDummyRogueSite> const rogue[] =
     {
-        { 5938, &EffectDummyRogueShiv },
         { 14185, &EffectDummyRoguePreparation },
         { 31231, &EffectDummyRogueCheatDeath },
         { 51662, &EffectDummyRogueHungerForBlood },

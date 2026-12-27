@@ -44,6 +44,7 @@
 #include "InventoryMgr.h"
 #include "entities/unit/UnitCombat.h"
 #include "combat/ForcedProcRoll.h"
+#include "combat/WeaponPoison.h"
 
 #include <cmath>
 
@@ -743,56 +744,6 @@ void Player::DestroyItemWithOnStoreSpell(Item* item, uint32 spellId)
     }
 }
 
-/// handles unique effect of Deadly Poison: apply poison of the other weapon when already at max. stack
-void Player::_HandleDeadlyPoison(Unit* Target, WeaponAttackType attType, SpellEntry const* spellInfo)
-{
-    SpellAuraHolder const* dPoison = NULL;
-    UnitAuras::SpellAuraHolderConstBounds holders = Target->Auras().GetSpellAuraHolderBounds(spellInfo->ID);
-    for (UnitAuras::SpellAuraHolderMap::const_iterator iter = holders.first; iter != holders.second; ++iter)
-    {
-        if (iter->second->GetCaster() == this)
-        {
-            dPoison = iter->second;
-            break;
-        }
-    }
-    if (dPoison && dPoison->GetStackAmount() == spellInfo->GetStackAmount())
-    {
-        Item* otherWeapon = GetWeaponForAttack(attType == BASE_ATTACK ? OFF_ATTACK : BASE_ATTACK);
-        if (!otherWeapon)
-        {
-            return;
-        }
-
-        // all poison enchantments are temporary
-        uint32 enchant_id = otherWeapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
-        if (!enchant_id)
-        {
-            return;
-        }
-
-        SpellItemEnchantmentEntry const* pSecondEnchant = sSpellItemEnchantmentStore.LookupEntry(enchant_id);
-        if (!pSecondEnchant)
-        {
-            return;
-        }
-
-        for (int s = 0; s < 3; ++s)
-        {
-            if (pSecondEnchant->Effect[s] != ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL)
-            {
-                continue;
-            }
-
-            SpellEntry const* combatEntry = sSpellStore.LookupEntry(pSecondEnchant->EffectArg[s]);
-            if (combatEntry && combatEntry->GetDispel() == DISPEL_POISON)
-            {
-                CastSpell(Target, combatEntry, true, otherWeapon);
-            }
-        }
-    }
-}
-
 /**
  * @brief Triggers item and enchantment combat procs for an attack.
  *
@@ -894,15 +845,7 @@ void Player::CastItemCombatSpell(Unit* Target, WeaponAttackType attType)
                 continue;
             }
 
-            // Use first rank to access spell item enchant procs
-            float ppmRate = sSpellMgr.GetItemEnchantProcChance(spellInfo->ID);
-
-            float chance = ppmRate
-                           ? Auras().GetPPMProcChance(proto->Delay, ppmRate)
-                           : pEnchant->EffectPointsMin[s] != 0 ? float(pEnchant->EffectPointsMin[s]) : Auras().GetWeaponProcChance();
-
-            m_spellModMgr->ApplySpellMod(spellInfo->ID, SPELLMOD_CHANCE_OF_SUCCESS, chance);
-            m_spellModMgr->ApplySpellMod(spellInfo->ID, SPELLMOD_FREQUENCY_OF_SUCCESS, chance);
+            float const chance = Combat::EnchantProcChance(*this, *item, *pEnchant, s);
 
             // through the proc roll seam: no source in the running server, so this is the draw itself
             if (Combat::ProcChanceLands(GetObjectGuid(), spellInfo->ID, chance))
@@ -913,12 +856,6 @@ void Player::CastItemCombatSpell(Unit* Target, WeaponAttackType attType)
                 }
                 else
                 {
-                    // Deadly Poison, unique effect needs to be handled before casting triggered spell
-                    if (spellInfo->IsFitToFamily(SPELLFAMILY_ROGUE, UI64LIT(0x0000000000010000)))
-                    {
-                        _HandleDeadlyPoison(Target, attType, spellInfo);
-                    }
-
                     CastSpell(Target, spellInfo->ID, true, item);
                 }
             }

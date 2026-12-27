@@ -48,6 +48,7 @@
 #include "Time/GameTime.h"
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "combat/DamageInfo.h"
+#include "combat/WeaponPoison.h"
 
 /**
  * @file UnitCombatMelee.cpp
@@ -440,7 +441,7 @@ void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss
     if (!(damageInfo->HitInfo & HITINFO_MISS))
     {
         // on weapon hit casts
-        if (m_owner.m_itemCallbacks && pVictim->IsAlive())
+        if (m_owner.m_itemCallbacks && pVictim->IsAlive() && Combat::SwingStartsEnchants(damageInfo->hitOutCome))
         {
             m_owner.m_itemCallbacks->castItemCombatSpells(*pVictim, damageInfo->attackType);
         }

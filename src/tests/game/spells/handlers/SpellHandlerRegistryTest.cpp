@@ -3705,14 +3705,14 @@ namespace
         // the nine event spells that left the warrior's site: Warrior's Wrath, Move, Change Facing, the six chess moves
         21977, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153
     };
-    uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
+    uint32 const DUMMY_ROGUE_IDS[] = { 14185, 31231, 51662 };
 
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 4 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 + 3 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 228;
+    uint32 const DUMMY_ROWS = 227;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4162,14 +4162,14 @@ TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMove
     CHECK(registry.Find<SpellEffectDummyGenericSite>(64673) != NULL);
 }
 
-TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault)
+TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsThreeLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(4));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(3));
 
-    // Four labels, four bodies.
+    // Three labels, three bodies.
     typedef SpellHandler<SpellEffectDummyRogueSite>::Function RogueBody;
     std::set<RogueBody> bodies;
     for (uint32 spellId : DUMMY_ROGUE_IDS)
@@ -4177,7 +4177,7 @@ TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault)
         bodies.insert(registry.Find<SpellEffectDummyRogueSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(4));
+    CHECK_EQ(bodies.size(), std::size_t(3));
 
     // No default: an id with no row (Readiness) finds nothing, and its dispatch is a miss, so the family's case
     // reaches its `break;` with nothing changed.
@@ -4192,11 +4192,11 @@ TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault)
     CHECK(caster == NULL);
     CHECK(target == NULL);
 
-    // For a caster that is not a player, Shiv and Preparation end the effect. Cheat Death and Hunger for Blood cast
+    // For a caster that is not a player, Preparation ends the effect. Cheat Death and Hunger for Blood cast
     // and need a live unit.
     Creature casterUnit(CREATURE_SUBTYPE_GENERIC);
     caster = &casterUnit;
-    for (uint32 spellId : { 5938u, 14185u })
+    for (uint32 spellId : { 14185u })
     {
         SpellHandlerOutcome<void> notPlayer = registry.Dispatch<SpellEffectDummyRogueSite>(spellId, ctx);
         CHECK(notPlayer.IsReturn());
@@ -4208,7 +4208,7 @@ TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault)
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(4));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(3));
 
     // Keyed on the rogue site only; the game's table holds the same rows and no default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
