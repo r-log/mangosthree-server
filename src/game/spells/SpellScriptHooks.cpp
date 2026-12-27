@@ -994,12 +994,39 @@ void OnProcContext::CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 s
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_triggeredByAura, giver.GetObjectGuid(), NULL);
 }
 
+namespace
+{
+    /// The generic cast `caster` runs and has not finished; NULL for none.
+    Spell* RunningCast(Unit& caster)
+    {
+        // an instant cast is running while it executes, a missile's while it is in flight
+        Spell* running = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        bool const runs = running && running->getState() != SPELL_STATE_FINISHED &&
+                          (running->IsExecutedCurrently() || running->getState() == SPELL_STATE_DELAYED);
+        return runs ? running : NULL;
+    }
+}
+
+bool OnProcContext::WaitsForFinish(uint32 spellId) const
+{
+    Spell const* running = RunningCast(caster);
+    return running && running->WaitsForFinish(spellId);
+}
+
+bool OnProcContext::KeepComboPoints(uint32 finisher)
+{
+    Spell* running = RunningCast(caster);
+    if (!running || running->m_spellInfo->ID != finisher)
+    {
+        return false;
+    }
+    running->KeepComboPoints();
+    return true;
+}
+
 void OnProcContext::CastAfterFinish(Unit& to, uint32 spellId)
 {
-    // an instant cast is running while it executes, a missile's while it is in flight
-    Spell* running = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
-    if (running && running->getState() != SPELL_STATE_FINISHED &&
-        (running->IsExecutedCurrently() || running->getState() == SPELL_STATE_DELAYED))
+    if (Spell* running = RunningCast(caster))
     {
         running->CastAfterFinish(spellId, to.GetObjectGuid());
         return;

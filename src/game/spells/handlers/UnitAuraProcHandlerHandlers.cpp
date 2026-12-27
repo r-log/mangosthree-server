@@ -923,9 +923,10 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
 // Finishing moves that add combo points
 }
 
-/// one body for 3 labels: 14189: Seal Fate; 14157: Ruthlessness; 70802: Mayhem: adds the spell to the unit's current
-/// spell as a triggered spell, and the proc ends; fails without a current spell
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered14189(ProcTriggerSpellAuraProcContext& ctx)
+/// 70802: Mayhem: adds the spell to the unit's current spell as a triggered spell, and the proc ends; fails without a
+/// current spell
+static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered70802(
+    ProcTriggerSpellAuraProcContext& ctx)
 {
     // Need add combopoint AFTER finishing move (or they get dropped in finish phase)
     if (Spell* spell = ctx.unit->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL))
@@ -1116,9 +1117,7 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 29494, &ProcTriggerSpellAuraProcTriggered7099 },
         { 20233, &ProcTriggerSpellAuraProcTriggered7099 },
         { 15250, &ProcTriggerSpellAuraProcTriggered15250 },
-        { 14189, &ProcTriggerSpellAuraProcTriggered14189 },
-        { 14157, &ProcTriggerSpellAuraProcTriggered14189 },
-        { 70802, &ProcTriggerSpellAuraProcTriggered14189 },
+        { 70802, &ProcTriggerSpellAuraProcTriggered70802 },
         { 30824, &ProcTriggerSpellAuraProcTriggered30824 },
         { 35095, &ProcTriggerSpellAuraProcTriggered35095 },
         { 48090, &ProcTriggerSpellAuraProcTriggered48090 },

@@ -1012,6 +1012,23 @@ void Spell::CastAfterFinish(uint32 spellId, ObjectGuid const& target)
     m_castAfterFinish.push_back(std::make_pair(spellId, target));
 }
 
+bool Spell::WaitsForFinish(uint32 spellId) const
+{
+    for (std::pair<uint32, ObjectGuid> const& cast : m_castAfterFinish)
+    {
+        if (cast.first == spellId)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Spell::KeepComboPoints()
+{
+    m_keepsComboPoints = true;
+}
+
 /**
  * @brief Finalizes the spell and performs successful-completion side effects.
  *
@@ -1134,7 +1151,7 @@ void Spell::finish(bool ok)
                 }
             }
         }
-        if (needDrop)
+        if (needDrop && !m_keepsComboPoints)
         {
             casterPlayer->ClearComboPoints();
         }

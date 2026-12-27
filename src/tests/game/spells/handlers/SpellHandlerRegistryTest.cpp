@@ -6115,12 +6115,12 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
     // cast-end row. The druid's dummy proc site is gone: its seven labels are hook rows of the druid's HealerSets and
     // BalanceSets files, and Living Seed's seed (48504, the generic site's) is the LivingSeed file's.
-    std::size_t const perSite[] = { 32, 1, 16, 13 };
+    std::size_t const perSite[] = { 32, 1, 16, 11 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(62));
-    CHECK_EQ(registry.Count(), std::size_t(62));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(60));
+    CHECK_EQ(registry.Count(), std::size_t(60));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < std::size(siteKeys); ++k)
     {
@@ -6128,8 +6128,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(62));
-    CHECK_EQ(registry.Count(), std::size_t(62));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(60));
+    CHECK_EQ(registry.Count(), std::size_t(60));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6428,7 +6428,7 @@ namespace
 {
     uint32 const PROC_TRIGGER_GENERIC_IDS[] = { 23780, 27522, 40336, 46939, 31255, 33896, 45057, 43820, 57345, 64148,
                                                 64415, 64440, 64568, 67702, 67771, 69023 };
-    uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 30824,
+    uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 70802, 30824,
                                                   35095, 48090, 52179, 54748 };
 
     // `UnitAuras::HandleProcTriggerSpellAuraProc`'s parameters and locals as its two dispatches bind them, with the context
@@ -6482,7 +6482,7 @@ TEST(UnitAuraProcHandlerHandlers_TheTriggerSitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The generic proc-trigger site's 16 labels in 14 bodies and the triggered-spell site's 13 in 8; no default.
+    // The generic proc-trigger site's 16 labels in 14 bodies and the triggered-spell site's 11 in 8; no default.
     CheckSiteLabels<ProcTriggerSpellAuraProcGenericSite>(registry, PROC_TRIGGER_GENERIC_IDS, 14);
     CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 8);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcGenericSite>() == NULL);
@@ -6498,11 +6498,6 @@ TEST(UnitAuraProcHandlerHandlers_TheTriggerSitesHoldTheirLabelsAndNoDefault)
     {
         CHECK(registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(spellId) ==
               registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(7099));
-    }
-    for (uint32 spellId : { 14157u, 70802u })
-    {
-        CHECK(registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(spellId) ==
-              registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(14189));
     }
 
     // Seen from another site, a label of each of the two is held elsewhere.

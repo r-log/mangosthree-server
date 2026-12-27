@@ -41,6 +41,8 @@ namespace
     uint32 const CLEAN_ESCAPE_HEAL = 23583;
     uint32 const TIER_12_TWO = 99174;
     uint32 const BURNING_WOUNDS = 99173;
+    uint32 const FINISHER_COMBO = 37168;
+    uint32 const FINISHER_COMBO_POINT = 14189;
 
     /// Tier 12, two pieces: a critical hit with damage, by a white swing or a melee ability.
     SpellHandlerOutcome<bool> BurningWoundsCheck(CheckProcContext& ctx)
@@ -75,6 +77,24 @@ namespace
                                                                                           : SPELL_AURA_PROC_FAILED);
     }
 
+    /// Tier 6, four pieces: a finisher's point has to come after the finisher has spent its own; any other
+    /// ability's comes at once.
+    SpellHandlerOutcome<SpellAuraProcResult> FinisherComboProc(OnProcContext& ctx)
+    {
+        typedef SpellHandlerOutcome<SpellAuraProcResult> Outcome;
+        if (!ctx.victim)
+        {
+            return Outcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        if (ctx.procSpell && NeedsComboPoints(ctx.procSpell))
+        {
+            ctx.CastAfterFinish(*ctx.victim, FINISHER_COMBO_POINT);
+            return Outcome::Return(SPELL_AURA_PROC_OK);
+        }
+        return Outcome::Return(ctx.CastTriggered(*ctx.victim, FINISHER_COMBO_POINT) ? SPELL_AURA_PROC_OK
+                                                                                  : SPELL_AURA_PROC_FAILED);
+    }
+
     /// Clean Escape: Vanish itself, not the stealth it casts, which the same class mask names.
     SpellHandlerOutcome<bool> CleanEscapeCheck(CheckProcContext& ctx)
     {
@@ -94,5 +114,6 @@ uint32 Rogue::RegisterRogueSets(SpellHandlerRegistry& registry)
     rows += RegisterScript<OnProcHook>(registry, TIER_12_TWO, &BurningWoundsProc) ? 1 : 0;
     rows += RegisterScript<CheckProcHook>(registry, CLEAN_ESCAPE, &CleanEscapeCheck) ? 1 : 0;
     rows += RegisterScript<OnProcHook>(registry, CLEAN_ESCAPE, &CleanEscapeProc) ? 1 : 0;
+    rows += RegisterScript<OnProcHook>(registry, FINISHER_COMBO, &FinisherComboProc) ? 1 : 0;
     return rows;
 }

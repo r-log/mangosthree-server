@@ -58,14 +58,15 @@ TEST(RogueSets_BurningWoundsStandsBesideItsIconMates)
 TEST(RogueSets_HasItsRows)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Rogue::RegisterRogueSets(registry), uint32(4));
+    CHECK_EQ(Rogue::RegisterRogueSets(registry), uint32(5));
     CHECK_EQ(Rogue::RegisterSprint(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(6));
+    CHECK_EQ(registry.Count(), std::size_t(7));
 
     std::pair<uint32, uint32> const keys[] =
     {
         { CheckProcHook::Key, 23582 }, { CheckProcHook::Key, 99174 }, { OnProcHook::Key, 23582 },
         { OnProcHook::Key, 99174 }, { AuraApplyHook::Key, 2983 }, { AuraRemoveHook::Key, 2983 },
+        { OnProcHook::Key, 37168 },
     };
     for (std::pair<uint32, uint32> const& key : keys)
     {

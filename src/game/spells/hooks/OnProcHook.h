@@ -80,6 +80,8 @@ struct OnProcContext
     void CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 spellId, int32 const* basePoints);
     void CastAfterFinish(Unit& to, uint32 spellId); ///< triggered, once the running cast has spent its points; else now
     Unit* ComboTarget() const;          ///< the unit the caster's combo points stand on; NULL for none and no player
+    bool WaitsForFinish(uint32 spellId) const; ///< whether the running cast already holds `spellId` for its finish
+    bool KeepComboPoints(uint32 finisher); ///< the running `finisher` spends no points; false when another runs
     /// Whether the cooldown store of the unit that holds the aura holds `spellId` on cooldown now: a player's spell and
     /// category cooldowns; a unit that is not a player keeps none there.
     bool OnCooldown(uint32 spellId) const;

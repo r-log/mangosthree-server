@@ -554,8 +554,9 @@ class Spell
         void AddPrecastSpell(uint32 spellId);
         void CastPreCastSpells(Unit* target);
         void CastTriggerSpells();
-        /// `spellId` cast at the unit `target`, triggered, when this cast has finished and spent its combo points.
-        void CastAfterFinish(uint32 spellId, ObjectGuid const& target);
+        void CastAfterFinish(uint32 spellId, ObjectGuid const& target); ///< triggered, once finished and points spent
+        bool WaitsForFinish(uint32 spellId) const;          ///< whether CastAfterFinish holds `spellId` already
+        void KeepComboPoints();                             ///< this cast does not spend its caster's combo points
 
         void CleanupTargetList();
         void AddUnitTarget(Unit* target, SpellEffectIndex effIndex);
@@ -732,9 +733,7 @@ class Spell
         void DoAllEffectOnTarget(ItemTargetInfo* target);
         bool IsAliveUnitPresentInTargetList();
         SpellCastResult CanOpenLock(SpellEffectIndex effIndex, uint32 lockid, SkillType& skillid, int32& reqSkillValue, int32& skillValue);
-        // -------------------------------------------
 
-        // List For Triggered Spells
         typedef std::list<SpellEntry const*> SpellInfoList;
         SpellInfoList m_TriggerSpells;                      // casted by caster to same targets settings in m_targets at success finish of current spell
         SpellInfoList m_preCastSpells;                      // casted by caster to each target at spell hit before spell effects apply
@@ -749,6 +748,7 @@ class Spell
         float m_castOrientation;
         bool m_IsTriggeredSpell;
         bool m_keepsSwingTimers = false;                    // the caster held an aura that keeps his swing timers for this spell when its cast ended
+        bool m_keepsComboPoints = false;                    // Spell::finish leaves the combo points (KeepComboPoints)
 
         // if need this can be replaced by Aura copy
         // we can't store original aura link to prevent access to deleted auras
