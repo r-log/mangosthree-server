@@ -335,3 +335,15 @@ DeathPreventionRow const* DeathPreventionFor(uint32 spellId)
                                                      [](DeathPreventionRow const& r, uint32 id) { return r.spellId < id; });
     return row != end && row->spellId == spellId ? row : NULL;
 }
+
+bool Spells::HitTakesStealth(uint32 stealthId, uint32 hitId)
+{
+    return stealthId != 11327 ||                            // Vanish, the 3 s
+           hitId == 91565;                                  // Faerie Fire's debuff
+}
+
+bool Spells::FormsStandTogether(ShapeshiftForm one, ShapeshiftForm other)
+{
+    return (one == FORM_STEALTH && other == FORM_SHADOW_DANCE) ||
+           (one == FORM_SHADOW_DANCE && other == FORM_STEALTH);
+}

@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_DATA_TABLES_DAMAGETABLES_H
 
 #include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
 
 struct SpellEntry;
 
@@ -178,6 +179,15 @@ namespace Spells
     /// maximum health `casterMaxHealth` times `percent` over 100 (the cap effect's base points). A word of 0 and a
     /// percent of 0 or less reach nothing.
     bool SplitDamageCapReached(int32 word, uint32 casterMaxHealth, int32 percent);
+
+    /// Whether a unit hit of `hitId` takes off the stealth aura `stealthId`. Vanish's 3 s of better stealth (11327)
+    /// outlast every hit but Faerie Fire's debuff (91565): in the retail 4.3.4 sniff (build 15595) damage and harmful
+    /// effects do not break it. Every other stealth aura answers true.
+    bool HitTakesStealth(uint32 stealthId, uint32 hitId);
+
+    /// Whether two shapeshift forms stay on a unit together: Stealth and Shadow Dance, either way round. Every other
+    /// pair answers false, so that a new form takes the old one off.
+    bool FormsStandTogether(ShapeshiftForm one, ShapeshiftForm other);
 }
 
 #endif

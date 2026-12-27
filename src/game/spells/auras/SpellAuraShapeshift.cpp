@@ -62,8 +62,47 @@
 #include "spells/handlers/AuraShapeshiftHandlers.h"
 #include "entities/player/social/ReputationMgr.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitAuras.h"
+#include "spells/data/tables/DamageTables.h"
 
 #define NULL_AURA_SLOT 0xFF
+
+namespace
+{
+    /// Every shapeshift aura of `target` taken off for the new form `form` of the holder `keep`, but those whose form
+    /// stands beside it (Spells::FormsStandTogether).
+    void RemoveOtherForms(Unit& target, SpellAuraHolder* keep, ShapeshiftForm form)
+    {
+        UnitAuras::AuraList const& forms = target.Auras().GetAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+        for (UnitAuras::AuraList::const_iterator iter = forms.begin(); iter != forms.end();)
+        {
+            Aura* aura = *iter;
+            ShapeshiftForm const other = ShapeshiftForm(aura->GetModifier()->m_miscvalue);
+            if (aura->GetHolder() == keep || Spells::FormsStandTogether(form, other))
+            {
+                ++iter;
+                continue;
+            }
+
+            target.Auras().RemoveAurasDueToSpell(aura->GetId(), keep);
+            iter = forms.begin();
+        }
+    }
+
+    /// The form `target` shows once `ended` is off him: one that stood beside it, else none.
+    ShapeshiftForm FormLeft(Unit const& target, ShapeshiftForm ended)
+    {
+        for (Aura const* aura : target.Auras().GetAurasByType(SPELL_AURA_MOD_SHAPESHIFT))
+        {
+            ShapeshiftForm const other = ShapeshiftForm(aura->GetModifier()->m_miscvalue);
+            if (Spells::FormsStandTogether(ended, other))
+            {
+                return other;
+            }
+        }
+        return FORM_NONE;
+    }
+}
 
 /**
  * @brief Applies or removes a mounted display from the target.
@@ -313,8 +352,8 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
     {
         Powers PowerType = POWER_MANA;
 
-        // remove other shapeshift before applying a new one
-        target->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_SHAPESHIFT, GetHolder());
+        // remove other shapeshift before applying a new one, but for a form that stands beside this one
+        RemoveOtherForms(*target, GetHolder(), form);
 
         if (modelid > 0)
         {
@@ -375,7 +414,8 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
             target->SetPowerType(POWER_MANA);
         }
 
-        target->SetShapeshiftForm(FORM_NONE);
+        // a form that stood beside this one is shown again
+        target->SetShapeshiftForm(FormLeft(*target, form));
 
         // look at the comment in apply-part
         if (targetPlayer)

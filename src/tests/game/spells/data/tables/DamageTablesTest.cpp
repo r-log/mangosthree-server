@@ -594,3 +594,43 @@ TEST(SpellTables_OnlyTheListedSharesTakeNoTakenStep)
     CHECK(!Spells::ShareTakesNoTakenStep(63467));
     CHECK(!Spells::ShareTakesNoTakenStep(63469));
 }
+
+TEST(SpellTables_VanishOutlastsEveryHitButFaerieFire)
+{
+    // 11327, Vanish's 3 s: Faerie Fire's debuff (91565) alone takes it off
+    CHECK(Spells::HitTakesStealth(11327, 91565));
+    for (uint32 hitId : { 8921u, 770u, 1784u, 2098u, 11327u, 0u })
+    {
+        CHECK(!Spells::HitTakesStealth(11327, hitId));
+    }
+
+    // Stealth, Prowl, Shadowmeld and an id no table holds are taken off by any hit
+    for (uint32 stealthId : { 1784u, 5215u, 58984u, 0u })
+    {
+        for (uint32 hitId : { 8921u, 91565u, 0u })
+        {
+            CHECK(Spells::HitTakesStealth(stealthId, hitId));
+        }
+    }
+}
+
+TEST(SpellTables_StealthAndShadowDanceAreTheOnlyFormsThatStandTogether)
+{
+    CHECK(Spells::FormsStandTogether(FORM_STEALTH, FORM_SHADOW_DANCE));
+    CHECK(Spells::FormsStandTogether(FORM_SHADOW_DANCE, FORM_STEALTH));
+    CHECK(!Spells::FormsStandTogether(FORM_STEALTH, FORM_STEALTH));
+    CHECK(!Spells::FormsStandTogether(FORM_SHADOW_DANCE, FORM_SHADOW_DANCE));
+
+    uint32 pairs = 0;
+    for (uint32 one = 0; one < 64; ++one)
+    {
+        for (uint32 other = 0; other < 64; ++other)
+        {
+            if (Spells::FormsStandTogether(ShapeshiftForm(one), ShapeshiftForm(other)))
+            {
+                ++pairs;
+            }
+        }
+    }
+    CHECK_EQ(pairs, uint32(2));
+}

@@ -136,6 +136,20 @@ namespace
         }
         return false;
     }
+
+    /// The holder of a stealth aura of `unit` that a hit of `hitId` leaves on (Spells::HitTakesStealth); NULL when the
+    /// hit takes every one.
+    SpellAuraHolder* StealthThatStays(Unit& unit, uint32 hitId)
+    {
+        for (Aura* aura : unit.Auras().GetAurasByType(SPELL_AURA_MOD_STEALTH))
+        {
+            if (!Spells::HitTakesStealth(aura->GetId(), hitId))
+            {
+                return aura->GetHolder();
+            }
+        }
+        return NULL;
+    }
 }
 
 /**
@@ -478,10 +492,13 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 return;
             }
 
+            // a stealth that this hit does not take off stays through both removals below
+            SpellAuraHolder* const stays = StealthThatStays(*unit, m_spellInfo->ID);
+
             // not break stealth by cast targeting
             if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH) && !Spells::IsUnnoticed(m_spellInfo->ID))
             {
-                unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH, stays);
             }
 
             // can cause back attack (if detected), stealth removed at Spell::cast if spell break it
@@ -491,7 +508,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 // use speedup check to avoid re-remove after above lines
                 if (m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH))
                 {
-                    unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+                    unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH, stays);
                 }
 
                 // caster can be detected but have stealth aura

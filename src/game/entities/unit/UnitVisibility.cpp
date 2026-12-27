@@ -312,7 +312,9 @@ bool Unit::IsVisibleForOrDetect(Unit const* u, WorldObject const* viewPoint, boo
 
         //-Stealth Mod(positive like Master of Deception) and Stealth Detection(negative like paranoia)
         // based on wowwiki every 5 mod we have 1 more level diff in calculation
-        visibleDistance += (int32(u->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_STEALTH_DETECT)) - stealthMod) / 5.0f;
+        // of the detection auras only the general kind (misc value 0) sees a unit; Detect Traps (misc value 1) does not
+        int32 const detection = u->Auras().GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_STEALTH_DETECT, 0);
+        visibleDistance += (detection - stealthMod) / 5.0f;
         visibleDistance = visibleDistance > MAX_PLAYER_STEALTH_DETECT_RANGE ? MAX_PLAYER_STEALTH_DETECT_RANGE : visibleDistance;
 
         // recheck new distance
