@@ -270,6 +270,7 @@ bool Spells::IsUnnoticed(uint32 spellId)
     return spellId == 81281 || spellId == 81288 ||          // the two ranks of Fungal Growth
            spellId == 83676 ||                              // Resistance is Futile's watch on a mark
            spellId == 88611 ||                              // Smoke Bomb's cloud: no fight, no stealth broken
+           spellId == 79124 || spellId == 79126 ||          // Groggy, which a Sap leaves: the rogue stays hidden
            spellId == 51699;                                // Honor Among Thieves' point: the enemy stays hidden
 }
 

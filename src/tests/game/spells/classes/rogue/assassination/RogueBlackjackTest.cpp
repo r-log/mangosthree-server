@@ -30,6 +30,7 @@
 
 #include "support/TestHarness.h"
 #include "spells/classes/rogue/assassination/Blackjack.h"
+#include "spells/data/tables/DamageTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "support/SpellHandlerGolden.h"
@@ -61,4 +62,11 @@ TEST(RogueBlackjack_GroggyFollowsEveryEndButDeathReapplicationAndRemovalFromTheW
     CHECK(!Rogue::GroggyFollows(AURA_REMOVE_BY_STACK));
     CHECK(!Rogue::GroggyFollows(AURA_REMOVE_BY_DEATH));
     CHECK(!Rogue::GroggyFollows(AURA_REMOVE_BY_DELETE));
+}
+
+TEST(RogueBlackjack_GroggyLeavesTheRogueHidden)
+{
+    CHECK(Spells::IsUnnoticed(79124));
+    CHECK(Spells::IsUnnoticed(79126));
+    CHECK(!Spells::IsUnnoticed(6770));
 }
