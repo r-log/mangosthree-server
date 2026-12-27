@@ -77,6 +77,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 
+#include <utility>
 #include <vector>
 
 namespace
@@ -1006,6 +1007,11 @@ void Spell::update(uint32 difftime)
     }
 }
 
+void Spell::CastAfterFinish(uint32 spellId, ObjectGuid const& target)
+{
+    m_castAfterFinish.push_back(std::make_pair(spellId, target));
+}
+
 /**
  * @brief Finalizes the spell and performs successful-completion side effects.
  *
@@ -1144,6 +1150,19 @@ void Spell::finish(bool ok)
     if (!m_TriggerSpells.empty())
     {
         CastTriggerSpells();
+    }
+
+    // taken over first: nothing the casts below proc may grow the list being walked
+    std::vector<std::pair<uint32, ObjectGuid> > later;
+    later.swap(m_castAfterFinish);
+    for (std::pair<uint32, ObjectGuid> const& cast : later)
+    {
+        Unit* target = cast.second == m_caster->GetObjectGuid() ? m_caster
+                                                                 : ObjectLookup::GetUnit(*m_caster, cast.second);
+        if (target)
+        {
+            m_caster->CastSpell(target, cast.first, true);
+        }
     }
 
     // Stop Attack for some spells

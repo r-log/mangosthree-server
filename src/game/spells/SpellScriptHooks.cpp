@@ -27,6 +27,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "entities/object/ObjectLookup.h"
 #include "entities/object/WorldObjectNotices.h"
 #include "data/dbc/DBCStores.h"
 #include "social/groups/Group.h"
@@ -991,6 +992,25 @@ void OnProcContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int3
 void OnProcContext::CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 spellId, int32 const* basePoints)
 {
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, m_triggeredByAura, giver.GetObjectGuid(), NULL);
+}
+
+void OnProcContext::CastAfterFinish(Unit& to, uint32 spellId)
+{
+    // an instant cast is running while it executes, a missile's while it is in flight
+    Spell* running = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    if (running && running->getState() != SPELL_STATE_FINISHED &&
+        (running->IsExecutedCurrently() || running->getState() == SPELL_STATE_DELAYED))
+    {
+        running->CastAfterFinish(spellId, to.GetObjectGuid());
+        return;
+    }
+    CastTriggered(to, spellId);
+}
+
+Unit* OnProcContext::ComboTarget() const
+{
+    Player const* player = caster.ToPlayer();
+    return player ? ObjectLookup::GetUnit(caster, player->GetComboTargetGuid()) : NULL;
 }
 
 bool OnProcContext::OnCooldown(uint32 spellId) const

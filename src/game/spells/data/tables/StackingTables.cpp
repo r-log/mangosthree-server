@@ -1293,6 +1293,10 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Mass Regeneration shares its icon (50) with every War Stomp, Challenging Shout and another druid's Frenzied
         // Regeneration
         105737,
+        // Shadows of the Destroyer shares its icon (5492) with Void Diffusion (104031) of the daggers' own raid
+        109941,
+        // Fury of the Destroyer shares its icon (1988) with a warlock's Shadowfury (30283), which would end it
+        109949,
         // Deterrence's damage reduction, as 67801
         114406,
     };

@@ -78,6 +78,8 @@ struct OnProcContext
     /// aura)` casts: with no item, no cooldown bookkeeping and no check of `to` (the caller's own).
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     void CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 spellId, int32 const* basePoints);
+    void CastAfterFinish(Unit& to, uint32 spellId); ///< triggered, once the running cast has spent its points; else now
+    Unit* ComboTarget() const;          ///< the unit the caster's combo points stand on; NULL for none and no player
     /// Whether the cooldown store of the unit that holds the aura holds `spellId` on cooldown now: a player's spell and
     /// category cooldowns; a unit that is not a player keeps none there.
     bool OnCooldown(uint32 spellId) const;

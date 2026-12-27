@@ -55,6 +55,7 @@
 #include <vector>
 #include <map>
 #include <list>
+#include <utility>
 #include "data/dbc/SharedDefines.h"
 #include "data/dbc/DBCEnums.h"
 #include "Utilities/ObjectGuid.h"
@@ -553,6 +554,8 @@ class Spell
         void AddPrecastSpell(uint32 spellId);
         void CastPreCastSpells(Unit* target);
         void CastTriggerSpells();
+        /// `spellId` cast at the unit `target`, triggered, when this cast has finished and spent its combo points.
+        void CastAfterFinish(uint32 spellId, ObjectGuid const& target);
 
         void CleanupTargetList();
         void AddUnitTarget(Unit* target, SpellEffectIndex effIndex);
@@ -735,6 +738,7 @@ class Spell
         typedef std::list<SpellEntry const*> SpellInfoList;
         SpellInfoList m_TriggerSpells;                      // casted by caster to same targets settings in m_targets at success finish of current spell
         SpellInfoList m_preCastSpells;                      // casted by caster to each target at spell hit before spell effects apply
+        std::vector<std::pair<uint32, ObjectGuid> > m_castAfterFinish; // (spell, target) of CastAfterFinish
 
         uint32 m_spellState;
         uint32 m_timer;
