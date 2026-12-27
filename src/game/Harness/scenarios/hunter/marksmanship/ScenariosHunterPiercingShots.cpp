@@ -238,6 +238,10 @@ namespace Harness
                 }
                 Ready(*p, *camel, spell, spell == kKillShot);
                 camel->Auras().RemoveAurasDueToSpell(kBleed);
+                if (spell == kAimedShotFire)
+                {
+                    p->CastSpell(p, kFire, true);               // Aimed Shot! is cast under it alone
+                }
                 if (k >= kHalf)
                 {
                     camel->Auras().RemoveAurasDueToSpell(kShield);
@@ -290,6 +294,7 @@ namespace Harness
         private:
             static constexpr uint32 kSteps = 8;
             static constexpr uint32 kHalf = 6;
+            static constexpr uint32 kFire = 82926;
 
             static uint32 Spell(uint32 k)
             {

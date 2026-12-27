@@ -109,7 +109,8 @@ namespace Harness
                     return;
                 }
                 float const before = camel.Combat().GetThreatManager().getThreat(&pet);
-                ArmPet(pet, false);
+                DropForced();
+                ArmStun(pet);
                 pet.CastSpell(&camel, kIntimidationStun, true);
                 DropForced();
                 float const added = camel.Combat().GetThreatManager().getThreat(&pet) - before;
@@ -138,12 +139,20 @@ namespace Harness
                        (pet.Auras().HasAura(kIntimidation) ? "1" : "0");
             }
 
+            /// The wolf's next stun armed to hit: the client's 24394 is of the magic class, so it rolls as a spell does.
+            static void ArmStun(Pet& pet)
+            {
+                Force(pet, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                Force(pet, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
+            }
+
             /// He casts Intimidation, the wolf's stun armed to hit.
             static void Intimidate(Player& him, Pet& pet)
             {
                 ReadyAgain(him, kIntimidation);
                 SetFocus(him, 100);
-                ArmPet(pet, false);
+                DropForced();
+                ArmStun(pet);
                 him.CastSpell(&him, kIntimidation, false);
                 DropForced();
             }
@@ -152,12 +161,10 @@ namespace Harness
             static void Bite(Pet& pet, Creature& camel)
             {
                 DropForced();
-                for (uint32 n = 0; n < 2; ++n)
-                {
-                    Force(pet, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
-                    Force(pet, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
-                    Force(pet, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
-                }
+                Force(pet, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                Force(pet, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                Force(pet, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                ArmStun(pet);
                 pet.CastSpell(&camel, kStrikeBite, true);
                 DropForced();
             }

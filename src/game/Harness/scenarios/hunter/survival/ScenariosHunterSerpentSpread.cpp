@@ -87,7 +87,7 @@ namespace Harness
                          WaitRead(kStepMs, kReadMs),           // k6: 1978 put on again
                          WaitRead(kStepMs, kReadMs),           // k7: from 12 s
                          WaitRead(kStepMs, kReadMs),           // k8: a short sting
-                         WaitRead(kStepMs, kReadMs),           // k9: Cobra Shot on it
+                         WaitRead(kCobraMs, kCobraReadMs),     // k9: Cobra Shot on it
                          WaitRead(kStepMs, kReadMs) };         // k10: rank 1
             }
 
@@ -148,6 +148,8 @@ namespace Harness
             static constexpr int32 kPower = 10000;
             static constexpr uint32 kStepMs = 2000;
             static constexpr uint32 kReadMs = 1800;         ///< Multi-Shot and the stings it casts have landed
+            static constexpr uint32 kCobraMs = 3500;
+            static constexpr uint32 kCobraReadMs = 3200;    ///< Cobra Shot's 2 s and its flight are over
             static constexpr uint32 kRunOutMs = 12000;      ///< a 9 s sting has run out
             static constexpr uint32 kSecondMs = 5000;       ///< the second Multi-Shot meets the stings between ticks
             static constexpr uint32 kCamels = 3;

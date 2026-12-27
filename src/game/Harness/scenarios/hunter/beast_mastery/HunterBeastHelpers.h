@@ -183,14 +183,14 @@ namespace Harness
             return pet.Auras().HasAura(kHammerOfJustice);
         }
 
-        /// The product of the pet's damage percents (aura 79, physical), but for the auras of `except`.
-        static float PetPercent(Pet const& pet, uint32 except = 0)
+        /// The product of the pet's damage percents (aura 79) of `schools`, but for the auras of `except`.
+        static float PetPercent(Pet const& pet, uint32 except = 0, uint32 schools = SPELL_SCHOOL_MASK_NORMAL)
         {
             float product = 1.0f;
             for (Aura const* aura : pet.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE))
             {
                 SpellEquippedItemsEntry const* worn = aura->GetSpellProto()->GetSpellEquippedItems();
-                if (aura->GetId() != except && (aura->GetModifier()->m_miscvalue & SPELL_SCHOOL_MASK_NORMAL) &&
+                if (aura->GetId() != except && (uint32(aura->GetModifier()->m_miscvalue) & schools) &&
                     (!worn || (worn->EquippedItemClass == -1 && worn->EquippedItemInvTypes == 0)))
                 {
                     product *= (aura->ExactAmount() + 100.0f) / 100.0f;
