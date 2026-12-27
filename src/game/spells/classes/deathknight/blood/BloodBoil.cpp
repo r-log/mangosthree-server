@@ -37,8 +37,8 @@ namespace
 {
     uint32 const BLOOD_BOIL = 48721;
 
-    /// SimulationCraft's: the flat part at level 85, the share of attack power, and the effect's value at level 85 the
-    /// flat part is proportioned against (the client's 0.317 x 1125.2274).
+    /// The flat part at level 85 and the share of attack power, neither of them in the client's data, and the effect's
+    /// value at level 85, which the flat part is proportioned against (the client's 0.317 x 1125.2274).
     float const DISEASE_FLAT = 95.0f;
     float const DISEASE_ATTACK_POWER = 0.035f;
     float const VALUE_AT_85 = 356.7f;
