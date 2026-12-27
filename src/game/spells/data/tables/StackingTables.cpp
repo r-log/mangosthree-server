@@ -1152,6 +1152,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
     {
         // The two marks of one icon (538): Hunter's Mark and Marked for Death stand together
         1130,
+        // Rupture: it, Deadly Poison (2818) and Glyph of Hemorrhage's bleed (89775) are one periodic damage effect of
+        // the rogue's family, and all of them run on one target together, any number of rogues'
+        1943,
         // Freezing Trap shares its icon (180) with a death knight's Chains of Ice
         3355,
         // Black Arrow: Explosive Shot, Wyvern Sting's damage and Piercing Shots (53301, 24131, 63468) are, as it is,
@@ -1175,6 +1178,10 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         24844,
         // Shell Shield shares its icon (1588) with a pet's Intervene (53476) and a Polymorph
         26064,
+        // Master of Subtlety shares its icon (2114) with Combat Insight (74002), and Tricks' friend buff (57933) has
+        // its effect
+        31665,
+        31666,
         // Concussive Barrage, as Concussive Shot (5116)
         35101,
         // Eclipse (Solar) shares its icon (3449) with its own visual (93430), which it casts, and stands beside it
@@ -1200,8 +1207,15 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         55233,
         // Stoneclaw Totem's absorb: the scrolls' Armor and Defensive Stance share its icon
         55277,
+        // Tricks of the Trade's friend buff: it shares its icon (3413) with the rogue's own running Tricks (59628) and
+        // has Master of Subtlety's effect
+        57933,
+        // Overkill: the passive of its icon (58426) and Blade Flurry's equal effect stand beside it
+        58427,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
         61882,
+        // Sprint on water shares its icon (516) with Sprint, which casts it
+        61922,
         // Piercing Shots, as Black Arrow (3674)
         63468,
         // Bullheaded's damage reduction stands beside its immunity (53490), of the same icon (2769)
@@ -1244,8 +1258,12 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         81288,
         // Bad Attitude shares its icon (1581) with another crocolisk's Ankle Crack (50433)
         82604,
+        // Smoke Bomb's aura: the bomb's own cast (76577) and creatures' bombs share its icon (4884)
+        88611,
         // Marked for Death, as Hunter's Mark (1130)
         88691,
+        // Glyph of Hemorrhage's bleed, as Rupture (1943); Vampiric Blood and many more share its icon (153)
+        89775,
         // Spirit that stands with Harmony (tier 11): it shares its icon (2886) with Efflorescence's area
         90159,
         // Strength of the Panther shares its icon with Roar of Courage (93435), a hunter pet's raid buff: a druid

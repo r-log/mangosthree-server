@@ -3681,7 +3681,6 @@ enum DiminishingGroup
     DIMINISHING_HORROR,
     // Druid Specific
     DIMINISHING_CYCLONE,
-    DIMINISHING_CHEAPSHOT_POUNCE,
     DIMINISHING_DISARM,                                     // From 2.3.0
     DIMINISHING_SILENCE,                                    // From 2.3.0
     DIMINISHING_FREEZE_SLEEP,                               // Hunter's Freezing Trap

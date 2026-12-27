@@ -357,17 +357,17 @@ TEST(DeathKnight_StandsBesideIconMates_NamesTheEightAuras)
     {
         CHECK(Spells::StandsBesideIconMates(spell));
     }
-    // Hemorrhage, which shares Vampiric Blood's icon, is none of them
+    // Hemorrhage, which shares Vampiric Blood's icon, is none of them; its glyph's bleed is one, for the rogue's
     CHECK(!Spells::StandsBesideIconMates(16511));
-    CHECK(!Spells::StandsBesideIconMates(89775));
+    CHECK(Spells::StandsBesideIconMates(89775));
 }
 
 namespace
 {
-    // The no-stack test's rows: the eight auras that stand beside their icon's others and two Hemorrhage spells (16511,
-    // 89775), all of Vampiric Blood's icon, with no effects and no class options. The test puts back what the spell
-    // store held.
-    uint32 const ICON_MATE_IDS[] = { 49016, 55233, 55277, 61882, 73920, 76691, 98957, 105588, 16511, 89775 };
+    // The no-stack test's rows: the eight auras that stand beside their icon's others and two more spells of Vampiric
+    // Blood's icon (Hemorrhage 16511 and 30478), with no effects and no class options. The test puts back what the
+    // spell store held.
+    uint32 const ICON_MATE_IDS[] = { 49016, 55233, 55277, 61882, 73920, 76691, 98957, 105588, 16511, 30478 };
     uint32 const ICON_MATE_ICON = 153;
     ServerSpell s_iconMateRows[sizeof(ICON_MATE_IDS) / sizeof(ICON_MATE_IDS[0])];
 }
@@ -385,8 +385,8 @@ TEST(DeathKnight_StandsBesideIconMates_IsAskedByTheNoStackRuleInBothOrders)
     }
 
     // the generic same-icon rule stands between two others of the icon, and between one of the eight and itself
-    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(16511, 89775));
-    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(89775, 16511));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(16511, 30478));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(30478, 16511));
     CHECK(sSpellMgr.IsNoStackSpellDueToSpell(55233, 55233));
     for (uint32 spell : { 49016u, 55233u, 55277u, 61882u, 73920u, 76691u, 98957u, 105588u })
     {

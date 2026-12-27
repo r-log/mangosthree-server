@@ -123,6 +123,7 @@ namespace
         82364,  // Brutal Impact's first rank: the Skull Bash that casts it landed (never dodged, parried or blocked)
         82365,  // Brutal Impact's second rank: the same
         85384,  // Raging Blow's off-hand hit: the blow 85288 rolled miss, dodge and parry for both of its hits
+        89775,  // Glyph of Hemorrhage's bleed: the Hemorrhage that casts it landed
         96103,  // Raging Blow's main-hand hit
         96172,  // Hand of Light's hit: its parent's hit landed, and it is never dodged or parried
         98957,  // Burning Blood: the melee attack that casts it landed

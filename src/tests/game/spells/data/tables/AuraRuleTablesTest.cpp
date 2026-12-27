@@ -200,8 +200,9 @@ TEST(SpellTables_DragonsBreathShackleUndeadAndTheirGlyphsAreTheDisorientGroup)
         }
     }
     // the seven rows of the mage and the priest, Hamstring's two, the death knight's four, the druid's five, Hunter's
-    // Mark, and the hunter's two sleeps with the creatures' seven
-    CHECK_EQ(rows, uint32(28));
+    // Mark, the hunter's two sleeps with the creatures' seven, the rogue's Blind and Crippling Poison's two, and the
+    // creatures' fifteen of those two kinds
+    CHECK_EQ(rows, uint32(46));
 }
 
 TEST(SpellTables_HungeringColdIsDisorientAndTheChilblainsRootsShareTheCastRootsGroup)

@@ -2087,52 +2087,11 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
                     }
                     break;
                 }
-                case SPELLFAMILY_ROGUE:
-                {
-                    // Garrote-Silence -> Garrote (multi-family check)
-                    if (spellInfo_1->SpellIconID == 498 && spellInfo_1->SpellVisualID[0] == 0 && spellInfo_2->SpellIconID == 498)
-                    {
-                        return false;
-                    }
-
-                    break;
-                }
                 default:
                     break;
             }
             // Dragonmaw Illusion, Blood Elf Illusion, Human Illusion, Illidari Agent Illusion, Scarlet Crusade Disguise
             if (spellInfo_1->SpellIconID == 1691 && spellInfo_2->SpellIconID == 1691)
-            {
-                return false;
-            }
-            break;
-        case SPELLFAMILY_ROGUE:
-            if (classOptions2 && classOptions2->SpellClassSet == SPELLFAMILY_ROGUE )
-            {
-                // Master of Subtlety
-                if ((spellId_1 == 31665 && spellId_2 == 31666) ||
-                        (spellId_1 == 31666 && spellId_2 == 31665))
-                {
-                    return false;
-                }
-
-                // Sprint & Sprint (waterwalk)
-                if (spellInfo_1->SpellIconID == 516 && spellInfo_2->SpellIconID == 516 &&
-                    ((spellInfo_1->GetCategory() == 44 && spellInfo_2->GetCategory() == 0) ||
-                    (spellInfo_2->GetCategory() == 44 && spellInfo_1->GetCategory() == 0)))
-                {
-                    return false;
-                }
-            }
-
-            // Overkill
-            if (spellInfo_1->SpellIconID == 2285 && spellInfo_2->SpellIconID == 2285)
-            {
-                return false;
-            }
-
-            // Garrote -> Garrote-Silence (multi-family check)
-            if (spellInfo_1->SpellIconID == 498 && spellInfo_2->SpellIconID == 498 && spellInfo_2->SpellVisualID[0] == 0)
             {
                 return false;
             }
@@ -2952,15 +2911,13 @@ void SpellMgr::CheckUsedSpells(char const* table)
 DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto, bool triggered)
 {
     // Explicit Diminishing Groups
-    SpellClassOptionsEntry const* classOptions = spellproto->GetSpellClassOptions();
-
     if (Spells::HasNoDiminishing(spellproto->ID))
     {
         return DIMINISHING_NONE;
     }
 
-    // the mage's, the priest's, the warrior's, the death knight's and the druid's spells by id; every other spell
-    // reaches the rules below
+    // the mage's, the priest's, the warrior's, the death knight's, the druid's and the rogue's spells by id; every
+    // other spell reaches the rules below
     if (DiminishingGroup const group = Spells::DiminishingGroupOf(spellproto->ID))
     {
         return group;
@@ -2975,25 +2932,6 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellEntry const* spellproto
                 return DIMINISHING_NONE;
             }
             break;
-        case SPELLFAMILY_ROGUE:
-        {
-            // Blind
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00001000000))
-            {
-                return DIMINISHING_FEAR_CHARM_BLIND;
-            }
-            // Cheap Shot
-            else if (classOptions && classOptions->SpellClassMask & UI64LIT(0x00000000400))
-            {
-                return DIMINISHING_CHEAPSHOT_POUNCE;
-            }
-            // Crippling poison - Limit to 10 seconds in PvP (No SpellFamilyFlags)
-            else if (spellproto->SpellIconID == 163)
-            {
-                return DIMINISHING_LIMITONLY;
-            }
-            break;
-        }
         default:
             break;
     }
@@ -3077,7 +3015,6 @@ bool IsDiminishingReturnsGroupDurationLimited(DiminishingGroup group)
         case DIMINISHING_TRIGGER_ROOT:
         case DIMINISHING_FEAR_CHARM_BLIND:
         case DIMINISHING_DISORIENT:
-        case DIMINISHING_CHEAPSHOT_POUNCE:
         case DIMINISHING_FREEZE_SLEEP:
         case DIMINISHING_CYCLONE:
         case DIMINISHING_BANISH:
@@ -3112,7 +3049,6 @@ DiminishingReturnsType GetDiminishingReturnsGroupType(DiminishingGroup group)
         case DIMINISHING_HORROR:
         case DIMINISHING_FREEZE_SLEEP:
         case DIMINISHING_BANISH:
-        case DIMINISHING_CHEAPSHOT_POUNCE:
         case DIMINISHING_SHARED:
             return DRTYPE_PLAYER;
         default:

@@ -454,6 +454,8 @@ TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
     CHECK(Spells::RollsNoAvoidance(85384));
     // Hand of Light's hit (96172): never dodged or parried, whatever its parent's hit rolled.
     CHECK(Spells::RollsNoAvoidance(96172));
+    // Glyph of Hemorrhage's bleed (89775): cast by a Hemorrhage that landed.
+    CHECK(Spells::RollsNoAvoidance(89775));
     // Burning Blood (98957): cast by a melee attack that landed.
     CHECK(Spells::RollsNoAvoidance(98957));
     // Scourge Strike's Shadow part (70890): the weapon hit it shares in landed.
@@ -479,7 +481,7 @@ TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(7));
+    CHECK_EQ(rows, uint32(8));
 }
 
 TEST(SpellTables_ShieldBlockAlonePutsTheExcessOfItsHoldersAvoidanceIntoCriticalBlock)
