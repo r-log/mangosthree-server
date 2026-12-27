@@ -49,9 +49,10 @@
 namespace Harness
 {
     /**
-     * The prints of what every level 85 hunter holds: 34082, 77442, 87324, 87816. `extras` are the scenario's own
-     * spells, put after them; one the list already holds is printed once. A scenario adds its tree's passives (87325,
-     * 87326, 84729, masteries 76657, 76659, 76658), its aspect and its talents.
+     * The prints of what every level 85 hunter holds: 34082, 77442, 87324, 87816 and the two Defensive States (13358 and
+     * 24949, whose triggers 5302 and 24948 are not in the client's data). `extras` are the scenario's own spells, put after
+     * them; one the list already holds is printed once. A scenario adds its tree's passives (87325, 87326, 84729, masteries
+     * 76657, 76659, 76658), its aspect and its talents.
      */
     inline std::vector<SpellPrint> HunterPrints(std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
     {
@@ -65,6 +66,12 @@ namespace Harness
 { 87324, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 70 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 9 }, { "eff0.EffectSpellClassMask.Flags", 4295098368 }, { "eff0.EffectSpellClassMask.Flags2", 4194304 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 87816: 49 fields, fnv c1d8862b
 { 87816, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 15 }, { "eff0.EffectRadiusIndex_0", 12 }, { "eff0.EffectSpellClassMask.Flags", -9223372036854775807 - 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 16 }, { "eff1.EffectSpellClassMask.Flags", 35184372088860 }, { "eff1.EffectSpellClassMask.Flags2", 134348800 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 13358: 26 fields, fnv dca114fb
+{ 13358, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+{ 5302, { { "absent", 1 } } },
+// 24949: 26 fields, fnv 85c26802
+{ 24949, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 24948 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+{ 24948, { { "absent", 1 } } },
         };
         for (SpellPrint const& extra : extras)
         {
