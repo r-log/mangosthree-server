@@ -145,13 +145,17 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
 
                     break;
                 }
-                case COMMAND_ABANDON:                       // abandon (hunter pet) or dismiss (summoned pet)
+                case COMMAND_DISMISS:
                 {
                     if (asPet)
                     {
                         if (asPet->getPetType() == HUNTER_PET)
                         {
-                            asPet->Unsummon(PET_SAVE_AS_DELETED, session.GetPlayer());
+                            // as Dismiss Pet: a living pet goes and can be called again
+                            if (asPet->IsAlive())
+                            {
+                                asPet->Unsummon(PET_SAVE_NOT_IN_SLOT, session.GetPlayer());
+                            }
                             return;
                         }
                         else
