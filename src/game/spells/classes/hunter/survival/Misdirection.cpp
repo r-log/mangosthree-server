@@ -49,11 +49,11 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// The next attack that deals damage: the redirect starts before its threat is counted.
+    /// The next attack that deals damage or is absorbed: the redirect starts before its threat is counted.
     SpellHandlerOutcome<SpellAuraProcResult> MisdirectedAttack(OnProcContext& ctx)
     {
         // a miss, a taunt or a sting's application keeps the charge
-        if (!ctx.damage)
+        if (!ctx.damage && !ctx.absorbed)
         {
             return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
         }

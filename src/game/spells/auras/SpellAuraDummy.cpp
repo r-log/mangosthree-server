@@ -88,17 +88,10 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
     // AT APPLY
     if (apply)
     {
-        switch(GetSpellProto()->GetSpellFamilyName())
+        AuraDummyApplyGenericContext ctx(this, target, m_periodicTimer);
+        if (SpellHandlerRegistry::Game().Dispatch<AuraDummyApplyGenericSite>(GetId(), ctx).IsReturn())
         {
-            default:
-            {
-                AuraDummyApplyGenericContext ctx(this, target, m_periodicTimer);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraDummyApplyGenericSite>(GetId(), ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
+            return;
         }
     }
     // AT REMOVE

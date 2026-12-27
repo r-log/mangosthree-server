@@ -34,8 +34,8 @@
  * @brief Misdirection (34477), its buff (35079) and its glyph (56829): what Misdirection.cpp registers.
  *
  * The cast names the friend and the fade time (Spell::EffectRedirectThreat); nothing is moved until the hunter's next
- * attack that deals damage, which starts the redirect and the 4 s buff. The redirect ends with the buff. With the
- * glyph, on his pet, Misdirection is ready again once that attack has landed.
+ * attack that deals damage or is absorbed, which starts the redirect and the 4 s buff. The redirect ends with the
+ * buff. With the glyph, on his pet, Misdirection is ready again once that attack has landed.
  */
 
 namespace Hunter
