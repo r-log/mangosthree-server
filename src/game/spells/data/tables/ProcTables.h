@@ -39,7 +39,8 @@
 /// Living Bomb's explosion (44461), Divine Touch's heal (63544), Piercing Chill's chill (83154) and the shaman's
 /// overload copies of Lightning Bolt (45284) and Chain Lightning (45297), and the warrior's Bladestorm whirlwind
 /// (50622), which Bladestorm's aura casts each second, and the paladin's five self heals the talents Enlightened
-/// Judgements (87188, 87189) and Protector of the Innocent (94286, 94288, 94289) cast, and Fury Swipes' strike (80861).
+/// Judgements (87188, 87189) and Protector of the Innocent (94286, 94288, 94289) cast, and Fury Swipes' strike (80861)
+/// and the rogue's Main Gauche strike (86392).
 bool TriggeredCastStartsProcs(uint32 spellId);
 
 /// Whether a cast of `castSpellId` that an aura triggered starts the procs of an aura whose Ex3 attributes are

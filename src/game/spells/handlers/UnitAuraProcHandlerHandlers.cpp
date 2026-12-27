@@ -584,51 +584,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric72178(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-// Main Gauche (Combat Rogue mastery — spell 76806).
-// Procs on main-hand auto-attack only; triggered spell
-// 86392 is an off-hand weapon-percent damage hit. The
-// proc chance is the mastery-scaled aura amount written
-// by Player::UpdateMasteryAuras on
-// EFFECT_0, matching TC-Preservation's spell_rog_main_-
-// gauche at scripts/Spells/spell_rogue.cpp:784 which
-// hooks EFFECT_0 only. The DBC has a second SPELL_AURA_-
-// DUMMY effect with a non-zero placeholder base value
-// (200) that UpdateMasteryAuras skips, since
-// MasteryCoefficient is 0 for an effect with base
-// points; without this gate the
-// handler would fire twice per hit and a 200%-clamped
-// roll would proc 100% of the time. No CanProcFrom
-// bypass needed in UnitAuras::ProcDamageAndSpellFor because
-// auto-attack procs pass procSpell=NULL and skip the
-// bypass site entirely.
-/// 76806: Main Gauche: on the first effect, a player's main-hand melee hit at the aura's chance triggers 86392 on the
-/// victim; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue76806(DummyAuraProcContext& ctx)
-{
-    if (ctx.effIndex != EFFECT_INDEX_0)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    if (ctx.unit->GetTypeId() != TYPEID_PLAYER)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    // main-hand auto-attack only (exclude off-hand)
-    if (!(ctx.procFlag & PROC_FLAG_SUCCESSFUL_MELEE_HIT)
-        || (ctx.procFlag & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    // Roll the mastery-scaled proc chance
-    if (!roll_chance_i(ctx.triggerAmount))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    ctx.triggered_spell_id = 86392;
-    ctx.target = ctx.pVictim;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 /// 23780: Aegis of Preservation: triggers 23781
 static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric23780(ProcTriggerSpellAuraProcContext& ctx)
 {
@@ -1085,11 +1040,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 72178, &DummyAuraProcGeneric72178 },
     };
 
-    static ProcRow<DummyAuraProcRogueSite> const dummyAuraProcRogue[] =
-    {
-        { 76806, &DummyAuraProcRogue76806 },
-    };
-
     static ProcRow<ProcTriggerSpellAuraProcGenericSite> const procTriggerSpellAuraProcGeneric[] =
     {
         { 23780, &ProcTriggerSpellAuraProcGeneric23780 },
@@ -1126,7 +1076,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);
-    rows += RegisterProcRows(registry, dummyAuraProcRogue);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcGeneric);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcTriggered);
     return rows;

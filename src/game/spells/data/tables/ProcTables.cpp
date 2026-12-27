@@ -51,6 +51,7 @@ namespace
                 // sniff shows Sudden Death after it
         80861,  // Fury Swipes' strike, cast by the talent's aura at the unit the druid's white hit struck
         83154,  // Piercing Chill's chill, cast by the talent's aura at the target of a Frostbolt crit
+        86392,  // Main Gauche's strike, the rogue's mastery, a melee attack of his own
         87188,  // Enlightened Judgements' heal, first rank, cast by the talent's aura for the paladin
         87189,  // Enlightened Judgements' heal, second rank, cast by the talent's aura for the paladin
         94286,  // Protector of the Innocent's heal, first rank, cast by the talent's aura for the paladin

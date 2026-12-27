@@ -91,15 +91,6 @@ struct DummyAuraProcGenericSite
     typedef DummyAuraProcContext Context;
 };
 
-/// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`, before the checks by spell icon. A label
-/// sets what the proc casts or fails the proc; a miss goes on to the checks by spell icon.
-struct DummyAuraProcRogueSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_ROGUE;
-    typedef SpellAuraProcResult Value;
-    typedef DummyAuraProcContext Context;
-};
-
 /// What the bodies of `UnitAuras::HandleProcTriggerSpellAuraProc`'s two per-spell switches read and set: the unit, the
 /// function's parameters and locals. The bodies set the spell to trigger, its target and its base points; the second
 /// switch is keyed by that spell, and its bodies never set it. Built, it checks that this thread owns the

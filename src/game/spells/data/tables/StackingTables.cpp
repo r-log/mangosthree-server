@@ -1178,6 +1178,9 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         24844,
         // Shell Shield shares its icon (1588) with a pet's Intervene (53476) and a Polymorph
         26064,
+        // Blade Twisting's daze, first rank: it shares its icon (15) with other classes' stuns and slows, as
+        // Concussive Shot (5116), and stands beside them
+        31125,
         // Master of Subtlety shares its icon (2114) with Combat Insight (74002), and Tricks' friend buff (57933) has
         // its effect
         31665,
@@ -1189,6 +1192,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
         // beside them
         49016,
+        // Blade Twisting's daze, second rank, as the first (31125)
+        51585,
         // Killing Spree and its bonus (61851) share one icon (2907) and are up together on the rogue
         51690,
         // A creature's Immolation Trap: the creatures' Serpent Stings are one periodic damage effect too

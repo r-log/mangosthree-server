@@ -721,18 +721,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             }
             break;
         }
-        case SPELLFAMILY_ROGUE:
-        {
-            DummyAuraProcContext ctx(&m_owner, m_owner.Casting().GetSpellCooldownMgr(), pVictim, damage, triggeredByAura, procSpell, procFlag,
-                                     cooldown, dummySpell, effIndex, procClassOptions, triggerAmount, castItem,
-                                     triggered_spell_id, target, basepoints);
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<DummyAuraProcRogueSite>(dummySpell->ID, ctx);
-            if (outcome.IsReturn())
-            {
-                return outcome.GetValue();
-            }
-            break;
-        }
         default:
             break;
     }
@@ -823,18 +811,6 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
             {
                 return outcome.GetValue();
             }
-            break;
-        }
-        case SPELLFAMILY_ROGUE:
-        {
-            if (auraSpellInfo->SpellIconID == 2260)         // Combat Potency
-            {
-                if (!(procFlags & PROC_FLAG_SUCCESSFUL_OFFHAND_HIT))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-
             break;
         }
         default:

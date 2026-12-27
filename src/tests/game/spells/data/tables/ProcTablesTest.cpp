@@ -51,9 +51,9 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
     // (27285), and the shaman's Lightning Bolt and Chain Lightning overload copies (45284, 45297), which the Mastery
     // aura casts, the warrior's Bladestorm whirlwind (50622), which Bladestorm's aura casts each second at his own
     // place, and his Opportunity Strike (76858), which Strikes of Opportunity's aura casts and the retail sniff shows
-    // starting Sudden Death
+    // starting Sudden Death, and the rogue's Main Gauche strike (86392), a melee attack of his own
     for (uint32 spellId : { 12484u, 12485u, 83154u, 44461u, 34913u, 63544u, 63675u, 5857u, 42223u, 27285u, 45284u, 45297u,
-                            50622u, 76858u })
+                            50622u, 76858u, 86392u })
     {
         CHECK(TriggeredCastStartsProcs(spellId));
     }
