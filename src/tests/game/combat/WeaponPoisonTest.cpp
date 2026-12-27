@@ -66,7 +66,7 @@ TEST(WeaponPoison_DeadlyStartsTheOtherWeaponsPoison)
     CHECK_EQ(int(Rogue::OtherWeapon(RANGED_ATTACK)), int(BASE_ATTACK));
 }
 
-TEST(WeaponPoison_OnlyShivsStrikeFollowsItsTrigger)
+TEST(WeaponPoison_ShivsStrikeFollowsItsTrigger)
 {
     CHECK(Spells::FollowsItsTrigger(5940));
     CHECK(!Spells::FollowsItsTrigger(5938));
