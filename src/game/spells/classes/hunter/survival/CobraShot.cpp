@@ -29,6 +29,7 @@
  */
 
 #include "spells/classes/hunter/survival/CobraShot.h"
+#include "spells/classes/hunter/marksmanship/ShotFocus.h"
 #include "spells/classes/hunter/marksmanship/SteadyShot.h"
 #include "data/dbc/DBCEnums.h"
 #include "spells/hooks/LaunchHook.h"
@@ -41,7 +42,8 @@ namespace
     /// The focus comes when the cast goes off, before the arrow lands (the retail 4.3.4 order), so a miss pays too.
     SpellHandlerOutcome<void> Launched(LaunchContext& ctx)
     {
-        int32 const focus = Hunter::ShotFocusOf(ctx.caster, Hunter::COBRA_SHOT_FOCUS, ctx.target);
+        int32 const own = Hunter::ShotFocusOf(ctx.caster, Hunter::COBRA_SHOT_FOCUS, ctx.target);
+        int32 const focus = Hunter::ShotFocusFor(ctx.caster, ctx.target, own);
         int32 basePoints[MAX_EFFECT_INDEX] = { focus, 0, 0 };
         ctx.CastTriggered(ctx.caster, Hunter::COBRA_SHOT_FOCUS, basePoints);
         return SpellHandlerOutcome<void>::Continue();

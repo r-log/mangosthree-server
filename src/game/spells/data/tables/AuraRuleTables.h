@@ -162,6 +162,10 @@ namespace Spells
     /// Whether `effect` is one of FORCED_MOVES. An immunity to such an effect refuses what others do to a unit, not
     /// what it casts at itself (UnitAuras::IsImmuneToSpellEffect).
     bool IsForcedMove(uint32 effect);
+
+    /// Whether `spellId` is one of the slows the client calls a daze (Dazed, Concussive Shot, Piercing Howl and so
+    /// on), which Glyph of Dazzled Prey asks its target for. Wing Clip and the traps' slows are none.
+    bool IsDaze(uint32 spellId);
 }
 
 #endif

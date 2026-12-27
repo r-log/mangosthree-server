@@ -24,8 +24,10 @@
  */
 
 #include "support/TestHarness.h"
+#include "spells/classes/hunter/marksmanship/ShotFocus.h"
 #include "spells/classes/hunter/marksmanship/SteadyShot.h"
 #include "spells/classes/hunter/survival/CobraShot.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/HookKeys.h"
 #include "spells/hooks/LaunchHook.h"
@@ -36,7 +38,8 @@
 /**
  * @file HunterShotFocusTest.cpp
  * @brief The focus of Steady Shot and Cobra Shot (spells/classes/hunter/marksmanship/SteadyShot.cpp and
- * survival/CobraShot.cpp): the Termination rule and the two launch rows.
+ * survival/CobraShot.cpp): the Termination rule and the two launch rows; the bonuses of marksmanship/ShotFocus.cpp
+ * and the daze list they read.
  */
 
 TEST(HunterShotFocus_TerminationAddsAtOrBelowItsHealthPercent)
@@ -58,4 +61,30 @@ TEST(HunterShotFocus_TheRowsAreTheTwoShotsLaunches)
         CHECK(registry.Find<LaunchHook>(spellId) != NULL);
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(LaunchHook::Key), spellId)));
     }
+}
+
+TEST(HunterShotFocus_GlyphAddsOnADazedTargetAndTierThirteenDoubles)
+{
+    CHECK_EQ(Hunter::ShotFocus(9, 0, false), 9);
+    CHECK_EQ(Hunter::ShotFocus(9, 2, false), 11);
+    CHECK_EQ(Hunter::ShotFocus(9, 0, true), 18);
+    CHECK_EQ(Hunter::ShotFocus(9, 2, true), 22);
+    CHECK_EQ(Hunter::ShotFocus(15, 2, true), 34);
+}
+
+TEST(HunterShotFocus_TheBonusFileAddsNoRow)
+{
+    SpellHandlerRegistry registry;
+    CHECK_EQ(Hunter::RegisterShotFocus(registry), uint32(0));
+    CHECK_EQ(registry.Count(), std::size_t(0));
+}
+
+TEST(HunterShotFocus_DazesAreTheSlowsTheClientCallsDazes)
+{
+    CHECK(Spells::IsDaze(5116u));
+    CHECK(Spells::IsDaze(35101u));
+    CHECK(Spells::IsDaze(15571u));
+    CHECK(!Spells::IsDaze(2974u));
+    CHECK(!Spells::IsDaze(13810u));
+    CHECK(!Spells::IsDaze(0u));
 }

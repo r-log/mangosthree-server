@@ -278,6 +278,63 @@ namespace
     };
 
     static_assert(SortedBySpellId(PVP_DURATION_LIMITS), "PvP duration limit rows are sorted by spell id, each once");
+
+    /// The slows the client calls a daze: each spell with a MOD_DECREASE_SPEED effect (aura 33) whose Name,
+    /// Description or AuraDescription in the 4.3.4 client data says "daze". The client has no single mark for it:
+    /// some carry mechanic 11, some 27, some none.
+    constexpr uint32 DAZES[] =
+    {
+        1604,  // Dazed
+        5116,  // Concussive Shot
+        11113, // Blast Wave
+        12323, // Piercing Howl
+        12705, // Long Daze
+        13496, // Dazed
+        15571, // Dazed
+        17174, // Concussive Shot
+        18118, // Aftermath
+        22914, // Concussive Shot
+        23600, // Piercing Howl
+        26379, // Piercing Shriek
+        27634, // Concussive Shot
+        29703, // Dazed
+        31125, // Blade Twisting
+        32674, // Avenger's Shield
+        32774, // Avenger's Shield
+        35101, // Concussive Barrage
+        35955, // Dazed
+        37554, // Avenger's Shield
+        38256, // Piercing Howl
+        38631, // Avenger's Shield
+        38767, // Daze
+        43530, // Piercing Howl
+        50259, // Dazed
+        50411, // Dazed
+        51372, // Dazed
+        51585, // Blade Twisting
+        51681, // Rearing Stomp
+        52744, // Piercing Howl
+        52807, // Avenger's Shield
+        52889, // Envenomed Shot
+        57799, // Avenger's Shield
+        59999, // Avenger's Shield
+        61391, // Typhoon
+        63529, // Dazed - Avenger's Shield
+        68551, // Avenger's Shield
+        69927, // Avenger's Shield
+        71117, // Avenger's Shield
+        75413, // Flame Wave
+        77993, // Concussive Strike
+        78755, // Avenger's Shield
+        79965, // Avenger's Shield
+        85691, // Piercing Howl
+        88075, // Typhoon
+        92784, // Typhoon
+        93824, // Stormhammer
+        97071, // Blast Wave TEST
+        97154, // Concussive Shot
+    };
+    static_assert(SortedBySpellId(DAZES), "daze ids are sorted, each once");
 }
 
 bool IsOneChargeModifierAura(uint32 spellId)
@@ -428,4 +485,9 @@ bool Spells::IsForcedMove(uint32 effect)
 int32 Spells::PvpDurationLimitMs(uint32 spellId)
 {
     return int32(AnswerOf(PVP_DURATION_LIMITS, spellId));
+}
+
+bool Spells::IsDaze(uint32 spellId)
+{
+    return Holds(DAZES, spellId);
 }
