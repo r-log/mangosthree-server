@@ -404,9 +404,7 @@ namespace Harness
                     {
                         Ready(*p, *camel, kChimeraShot, false);
                         Crit(st, k, *p, *camel, kChimeraShot);
-                        return;
                     }
-                    reads["ticks"] = int64(TicksSince(m_rec, size_t(Kept(st, 0, "from")), *p, kBleed).size());
                     return;
                 }
                 if (k == 1)
@@ -424,13 +422,16 @@ namespace Harness
                     reads["new"] = Bleed(*p, *camel);
                     reads["total"] = total;
                     reads["hit"] = hit && critical && total > 0 ? 1 : 0;
+                    // the third tick comes between the second cast and its hit, the new bleed's first after this read
+                    reads["before"] = int64(TicksSince(m_rec, size_t(Kept(st, 0, "from")), *p, kBleed).size());
                     m_rec.Note("old tick " + std::to_string(Kept(st, 1, "old")) + ", second hit " +
                                std::to_string(total) + ", new tick " + std::to_string(reads["new"]));
                     return;
                 }
                 if (atRead)
                 {
-                    reads["ticks"] = int64(TicksSince(m_rec, size_t(Kept(st, 1, "from")), *p, kBleed).size());
+                    reads["ticks"] = int64(TicksSince(m_rec, size_t(Kept(st, 0, "from")), *p, kBleed).size()) -
+                                     Kept(st, 1, "before");
                 }
             }
 
@@ -441,7 +442,7 @@ namespace Harness
                 {
                     return "BUG(the steps did not all run)";
                 }
-                if (Kept(st, 0, "ticks") != 3 || Kept(st, 1, "old") <= 0 || Kept(st, 1, "hit") != 1)
+                if (Kept(st, 1, "before") != 3 || Kept(st, 1, "old") <= 0 || Kept(st, 1, "hit") != 1)
                 {
                     return "INVALID(the first bleed did not tick three times or the second shot did not crit once; the "
                            "note names the numbers)";

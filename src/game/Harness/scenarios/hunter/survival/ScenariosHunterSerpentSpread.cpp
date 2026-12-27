@@ -435,7 +435,7 @@ namespace Harness
          *
          * `two=<of the two hunters' stings held>,own=<A's stings held>,wyvern=<A's stings held>`.
          *
-         * BUG `two=1,own=1978,wyvern=19386`, OK `two=2,own=1978,wyvern=19386`: two hunters' stings stand together, one
+         * A guard, the same before and after: `two=2,own=1978,wyvern=19386`: two hunters' stings stand together, one
          * hunter has one.
          */
         class HunterStingsBeside : public HunterProofScenario

@@ -28,6 +28,7 @@
 #include <cmath>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
@@ -281,6 +282,9 @@ namespace Harness
 
         protected:
             std::vector<uint32> BeastTalents() const override { return { kImprovedKillCommand }; }
+
+            /// The second rank alone: it takes the place of the first, which TreeTalents would put before it.
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return HunterTalents(BeastTalents()); }
 
             uint32 StepCount() const override { return 2; }
 

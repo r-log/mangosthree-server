@@ -59,7 +59,8 @@ namespace Harness
             HunterIntimidation() : BeastScenario("hunter-intimidation", 2836, "hunterIntimidation") {}
 
         protected:
-            std::vector<uint32> BeastTalents() const override { return { kIntimidation }; }
+            /// None: Intimidation comes with the tree itself.
+            std::vector<uint32> BeastTalents() const override { return std::vector<uint32>(); }
 
             std::vector<SpellPrint> Prints() const override
             {

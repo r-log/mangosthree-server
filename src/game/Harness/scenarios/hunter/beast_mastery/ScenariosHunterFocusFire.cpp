@@ -46,20 +46,20 @@ namespace Harness
         constexpr uint32 kBite = 17253;
         constexpr uint32 kOneWithNature = 82684;
 
-        /// The count of casts of a hunter's scenarios.
-        struct HunterCasts : HunterProofScenario
+        /// The hunter's scenarios' count of the auras put on.
+        struct HunterAuras : HunterProofScenario
         {
-            using HunterProofScenario::CastsSince;
+            using HunterProofScenario::AurasSince;
         };
 
         /**
          * S2842 `hunter-focus-fire`: a Beast Mastery hunter with Frenzy (19623) and Focus Fire (82692) and a wolf,
          * whose Bites stack Frenzy Effect. Read: whether the button's light (88843) is on him after four Bites and
-         * after five; how often it was cast after two more; then Focus Fire: its ranged haste, the pet's focus gained
-         * from 10, the stacks left, the light; then two fresh stacks and Focus Fire again; then the cast's answer with
-         * no stack; then with five stacks again Frenzy Effect taken off: the light; with five stacks again the wolf
-         * dismissed: the light, and the cast's answer with no pet. Last a second wolf with five stacks, abandoned: the
-         * light before and after.
+         * after five; how often it was put on him, two more Bites included; then Focus Fire: its ranged haste, the
+         * pet's focus gained from 10, the stacks left, the light; then two fresh stacks and Focus Fire again; then
+         * the cast's answer with no stack; then with five stacks again Frenzy Effect taken off: the light; with five
+         * stacks again the wolf dismissed: the light, and the cast's answer with no pet. Last a second wolf with five
+         * stacks, abandoned: the light before and after.
          * BUG `four=no,five=no,lit=0,haste=3/3,focus=0/0,left=5/2,light=no,bare=ok,alone=ok,ends=no,dismissed=no,
          * abandoned=no/no`;
          * OK `four=no,five=yes,lit=1,haste=15/6,focus=20/8,left=0/0,light=no,bare=not-now,alone=no-pet,ends=no,
@@ -101,7 +101,7 @@ namespace Harness
                 Bite(pet, camel, 1);
                 m_value += std::string(",five=") + Lit(*him);
                 Bite(pet, camel, 2);
-                m_value += ",lit=" + std::to_string(HunterCasts::CastsSince(m_rec, from, *him, kFocusFireReady));
+                m_value += ",lit=" + std::to_string(HunterAuras::AurasSince(m_rec, from, kFocusFireReady));
 
                 Fired const first = Fire(*him, pet);
                 std::string const light = Lit(*him);

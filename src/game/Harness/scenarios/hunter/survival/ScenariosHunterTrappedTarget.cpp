@@ -334,7 +334,7 @@ namespace Harness
          * S2772 `hunter-counterattack-power`: a polearm, melee attack power brought to 5000, ranged attack power held at
          * 20000, the parry state set, a forced hit without a critical strike.
          *
-         * `hit=<damage>`. BUG `hit=4321`, OK `hit=1321`: 321 and 0.2 of the melee attack power, `$AP` in its text.
+         * `hit=<damage>`. BUG `hit=4320`, OK `hit=1320`: 320 and 0.2 of the melee attack power, `$AP` in its text.
          */
         class HunterCounterattackPower : public HunterProofScenario
         {
@@ -400,7 +400,7 @@ namespace Harness
                     return "INVALID(the polearm, an attack power or the strike did not hold)";
                 }
                 std::string const value = "hit=" + std::to_string(m_damage);
-                bool const ok = value == "hit=1321";
+                bool const ok = value == "hit=1320";
                 return value + (ok ? "(OK: " : "(BUG: ") + "Counterattack takes 0.2 of melee attack power)";
             }
 

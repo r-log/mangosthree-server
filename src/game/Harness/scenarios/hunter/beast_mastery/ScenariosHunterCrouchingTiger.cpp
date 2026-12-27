@@ -85,12 +85,13 @@ namespace Harness
 
             uint32 StepCount() const override { return 8; }
 
-            /// Three seconds a step, so that the talent's two have passed since the step before; four for the step that
-            /// puts Corruption on him, whose second tick then falls inside the last step.
+            /// Three seconds a step, so that the talent's two have passed since the step before, and read at its end, when
+            /// the bolt has flown; four for the step that puts Corruption on him, whose second tick then falls inside the
+            /// last step.
             std::vector<Step> Steps() const override
             {
-                std::vector<Step> steps(StepCount(), Wait(3000));
-                steps[6] = Wait(4000);
+                std::vector<Step> steps(StepCount(), WaitRead(3000, 2700));
+                steps[6] = WaitRead(4000, 3700);
                 return steps;
             }
 

@@ -95,8 +95,8 @@ namespace Harness
 
             uint32 StepCount() const override { return 5; }
 
-            /// Three seconds a step: a tick of Feeding Frenzy comes every two.
-            std::vector<Step> Steps() const override { return std::vector<Step>(StepCount(), Wait(3000)); }
+            /// Three seconds a step, read at its end: a tick of Feeding Frenzy comes every two.
+            std::vector<Step> Steps() const override { return std::vector<Step>(StepCount(), WaitRead(3000, 2700)); }
 
             void Act(Pet& pet, Creature& camel, uint32 k) override
             {
@@ -109,6 +109,9 @@ namespace Harness
                 {
                     camel.SetHealth(camel.GetMaxHealth() / 5);
                     SetVictim(pet, &camel);
+                    // in combat it regains no health
+                    camel.Combat().SetInCombatWith(&pet);
+                    pet.Combat().SetInCombatWith(&camel);
                     return;
                 }
                 SetVictim(pet, NULL);
