@@ -1214,6 +1214,10 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         57933,
         // Overkill: the passive of its icon (58426) and Blade Flurry's equal effect stand beside it
         58427,
+        // Savage Combat's two debuffs stand beside both ranks of Scarlet Fever, of their icon (1959); 81130 and 96265
+        // are not listed, so that one Scarlet Fever still replaces the other
+        58683,
+        58684,
         // Killing Spree's bonus, as Killing Spree (51690)
         61851,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
