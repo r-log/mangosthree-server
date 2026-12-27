@@ -1754,8 +1754,6 @@ namespace
                 registry.Find<AuraPeriodicManaLeechTickSite>(spellId) != NULL) ||
                (skips(AuraPeriodicDummyTickGenericSite::Key) &&
                 registry.Find<AuraPeriodicDummyTickGenericSite>(spellId) != NULL) ||
-               (skips(AuraPeriodicDummyTickRogueSite::Key) &&
-                registry.Find<AuraPeriodicDummyTickRogueSite>(spellId) != NULL) ||
                (skips(AuraDummyApplyGenericSite::Key) &&
                 registry.Find<AuraDummyApplyGenericSite>(spellId) != NULL) ||
                (skips(AuraBoostGenericSite::Key) && registry.Find<AuraBoostGenericSite>(spellId) != NULL) ||
@@ -4173,27 +4171,26 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 116 labels at six sites and five defaults: 121 rows, 116 keys and five defaults, none twice. The
+    // 115 labels at five sites and four defaults: 119 rows, 115 keys and four defaults, none twice. The
     // generic and custom trigger-spell switches hold 45 and 10; the damage tick's 8 and the mana leech's 3;
     // the generic and rogue periodic dummy tick switches 44 and 1; the generic boost switch 5; the custom
     // trigger-spell and mana-leech switches have no default.
     // The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(121));
-    CHECK_EQ(registry.Count(), std::size_t(116));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(5));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(119));
+    CHECK_EQ(registry.Count(), std::size_t(115));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(4));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraPeriodicDamageTickSite::Key), std::size_t(8));
     CHECK_EQ(registry.CountAt(AuraPeriodicManaLeechTickSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickGenericSite::Key), std::size_t(44));
-    CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickRogueSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraBoostGenericSite::Key), std::size_t(5));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(121));
-    CHECK_EQ(registry.Count(), std::size_t(116));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(5));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(119));
+    CHECK_EQ(registry.Count(), std::size_t(115));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(4));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
@@ -4523,7 +4520,6 @@ namespace
         59858, 50824, 52441, 53035, 53036, 53037, 53520, 55592, 61968, 62018, 62019, 62038, 62039, 62566, 62717, 63050,
         63382, 64101, 64217, 64412, 65272, 66118, 67630, 68646, 68647, 66798, 68875, 68876
     };
-    uint32 const PERIODIC_DUMMY_TICK_ROGUE_IDS[] = { 51690 };
 }
 
 TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
@@ -4531,9 +4527,8 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The generic and rogue switches: 44 and 1 labels in 33 and 1 bodies.
+    // The generic switch: 44 labels in 33 bodies.
     CheckSiteLabels<AuraPeriodicDummyTickGenericSite>(registry, PERIODIC_DUMMY_TICK_GENERIC_IDS, 33);
-    CheckSiteLabels<AuraPeriodicDummyTickRogueSite>(registry, PERIODIC_DUMMY_TICK_ROGUE_IDS, 1);
 
     // The shared bodies: each normal and heroic pair, the three Anub'ar summons, the four Leeching Swarms and the two
     // Wailing Souls; the iron dwarf, iron trogg and ooze summons each have their own.
@@ -4564,7 +4559,6 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
     Unit* target = NULL;
     AuraPeriodicDummyTickContext ctx(NULL, spell, target);
     CHECK(registry.Dispatch<AuraPeriodicDummyTickGenericSite>(12345, ctx).IsContinue());
-    CHECK(registry.Dispatch<AuraPeriodicDummyTickRogueSite>(12345, ctx).IsContinue());
     CHECK(spell == NULL);
     CHECK(target == NULL);
     std::set<Body> generic;
@@ -4573,8 +4567,6 @@ TEST(AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults)
         generic.insert(registry.Find<AuraPeriodicDummyTickGenericSite>(spellId));
     }
     CHECK_EQ(generic.count(registry.FindDefault<AuraPeriodicDummyTickGenericSite>()), std::size_t(0));
-    CHECK(registry.FindDefault<AuraPeriodicDummyTickRogueSite>()
-          != registry.Find<AuraPeriodicDummyTickRogueSite>(51690));
 }
 
 TEST(AurasHandlers_ThePeriodicDummyTickContextAliasesItsLocals)

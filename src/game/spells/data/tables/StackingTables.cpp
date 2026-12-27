@@ -1189,6 +1189,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
         // beside them
         49016,
+        // Killing Spree and its bonus (61851) share one icon (2907) and are up together on the rogue
+        51690,
         // A creature's Immolation Trap: the creatures' Serpent Stings are one periodic damage effect too
         51740,
         // Explosive Shot, as Black Arrow (3674)
@@ -1212,6 +1214,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         57933,
         // Overkill: the passive of its icon (58426) and Blade Flurry's equal effect stand beside it
         58427,
+        // Killing Spree's bonus, as Killing Spree (51690)
+        61851,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
         61882,
         // Sprint on water shares its icon (516) with Sprint, which casts it

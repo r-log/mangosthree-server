@@ -1670,44 +1670,6 @@ static SpellHandlerOutcome<void> AuraPeriodicDummyTickGenericDefault(AuraPeriodi
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 51690: Killing Spree
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickRogue51690(AuraPeriodicDummyTickContext& ctx)
-{
-    if (ctx.target->Blocked(Motion::ReasonStunned) || ctx.target->Auras().isFeared())
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    Spell::UnitList targets;
-    {
-        // eff_radius ==0
-        float radius = GetSpellMaxRange(sSpellRangeStore.LookupEntry(ctx.spell->RangeIndex));
-
-        MaNGOS::AnyUnfriendlyVisibleUnitInObjectRangeCheck u_check(ctx.target, ctx.target, radius);
-        MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyVisibleUnitInObjectRangeCheck> checker(targets, u_check);
-        Cell::VisitAllObjects(ctx.target, checker, radius);
-    }
-
-    if (targets.empty())
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    Spell::UnitList::const_iterator itr = targets.begin();
-    std::advance(itr, urand(0, targets.size() - 1));
-    Unit* victim = *itr;
-
-    ctx.target->CastSpell(victim, 57840, true);
-    ctx.target->CastSpell(victim, 57841, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraPeriodicDummyTickRogueDefault(AuraPeriodicDummyTickContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 29865: Deathbloom
 static SpellHandlerOutcome<void> AuraBoostGeneric29865(AuraBoostContext& ctx)
 {
@@ -1931,11 +1893,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 68876, &AuraPeriodicDummyTickGenericWailingSouls },
     };
 
-    static AurasRow<AuraPeriodicDummyTickRogueSite> const periodicDummyTickRogue[] =
-    {
-        { 51690, &AuraPeriodicDummyTickRogue51690 },
-    };
-
     static AurasRow<AuraBoostGenericSite> const boostGeneric[] =
     {
         { 29865, &AuraBoostGeneric29865 },
@@ -1950,12 +1907,10 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicDamageTick);
     rows += RegisterAurasRows(registry, periodicManaLeechTick);
     rows += RegisterAurasRows(registry, periodicDummyTickGeneric);
-    rows += RegisterAurasRows(registry, periodicDummyTickRogue);
     rows += RegisterAurasRows(registry, boostGeneric);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
     registry.RegisterDefault<AuraPeriodicDamageTickSite>(&AuraPeriodicDamageTickDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickGenericSite>(&AuraPeriodicDummyTickGenericDefault);
-    registry.RegisterDefault<AuraPeriodicDummyTickRogueSite>(&AuraPeriodicDummyTickRogueDefault);
     registry.RegisterDefault<AuraBoostGenericSite>(&AuraBoostGenericDefault);
-    return rows + 5;
+    return rows + 4;
 }

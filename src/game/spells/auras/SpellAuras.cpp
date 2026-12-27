@@ -2509,15 +2509,6 @@ void Aura::PeriodicDummyTick()
             }
             break;
         }
-        case SPELLFAMILY_ROGUE:
-        {
-            AuraPeriodicDummyTickContext ctx(this, spell, target);
-            if (SpellHandlerRegistry::Game().Dispatch<AuraPeriodicDummyTickRogueSite>(spell->ID, ctx).IsReturn())
-            {
-                return;
-            }
-            break;
-        }
         default:
             break;
     }

@@ -48,6 +48,7 @@ that merely reads a site's key is rebuilt.
 | 76 | Aura::HandleAuraDummy's AT APPLY SPELLFAMILY_HUNTER site | Retired with the hunter's last case there. |
 | 77 | Aura::HandleAuraDummy's AT APPLY shaman-family site | Retired with the shaman's last case there. |
 | 78 | Aura::HandleAuraDummy's AT APPLY & REMOVE SPELLFAMILY_PALADIN site | Retired with the paladin's last case there. |
+| 79 | Aura::PeriodicDummyTick's SPELLFAMILY_ROGUE site | Retired with the rogue's last case there. |
 | 84 | Spell::EffectDummy's SPELLFAMILY_PRIEST site | Retired with the priest's last case there. |
 | 85 | Spell::EffectDummy's SPELLFAMILY_DRUID site | Retired with the druid's last case there. |
 

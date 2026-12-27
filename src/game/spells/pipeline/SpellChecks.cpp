@@ -803,21 +803,6 @@ SpellCastResult Spell::CheckCast(bool strict)
                         return SPELL_FAILED_ONLY_ABOVEWATER;
                     }
                 }
-                else if (m_spellInfo->ID == 51690)          // Killing Spree
-                {
-                    UnitList targets;
-
-                    float radius = GetSpellMaxRange(sSpellRangeStore.LookupEntry(m_spellInfo->RangeIndex));
-
-                    MaNGOS::AnyUnfriendlyVisibleUnitInObjectRangeCheck unitCheck(m_caster, m_caster, radius);
-                    MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyVisibleUnitInObjectRangeCheck> checker(targets, unitCheck);
-                    Cell::VisitAllObjects(m_caster, checker, radius);
-
-                    if (targets.empty())
-                    {
-                        return SPELL_FAILED_OUT_OF_RANGE;
-                    }
-                }
                 else if (m_spellInfo->ID == 68996)          // Two forms
                 {
                     if (m_caster->IsInCombat())

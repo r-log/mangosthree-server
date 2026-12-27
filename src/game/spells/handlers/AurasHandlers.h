@@ -133,7 +133,7 @@ struct AuraPeriodicManaLeechTickSite
     typedef AuraPeriodicManaLeechTickContext Context;
 };
 
-/// What the bodies of `Aura::PeriodicDummyTick`'s switches read: the aura and the function's locals.
+/// What the bodies of `Aura::PeriodicDummyTick`'s switch read: the aura and the function's locals.
 struct AuraPeriodicDummyTickContext
 {
     AuraPeriodicDummyTickContext(Aura* thisAura, SpellEntry const* const& spellLocal, Unit*& targetLocal)
@@ -149,15 +149,6 @@ struct AuraPeriodicDummyTickContext
 struct AuraPeriodicDummyTickGenericSite
 {
     static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_GENERIC;
-    typedef void Value;
-    typedef AuraPeriodicDummyTickContext Context;
-};
-
-/// `Aura::PeriodicDummyTick`, SPELLFAMILY_ROGUE's `switch (spell->ID)`: the label returns from the member; the
-/// `default:` does nothing.
-struct AuraPeriodicDummyTickRogueSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_PERIODIC_DUMMY_TICK_ROGUE;
     typedef void Value;
     typedef AuraPeriodicDummyTickContext Context;
 };

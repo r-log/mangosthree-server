@@ -565,7 +565,6 @@ src/game/spells/data/SpellMgrChains.cpp vector
 src/game/spells/data/SpellMgrData.cpp vector
 src/game/spells/data/SpellMgrPet.cpp vector
 src/game/spells/data/SpellMgrProc.cpp vector
-src/game/spells/handlers/AurasHandlers.cpp iterator
 src/game/spells/handlers/AurasHandlers.cpp list
 src/game/spells/handlers/SpellEffectDummyHandlers.cpp array
 src/game/spells/handlers/SpellHandlerRegistry.cpp map

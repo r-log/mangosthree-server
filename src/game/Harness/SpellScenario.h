@@ -143,7 +143,7 @@ namespace Harness
         /// The spell-ID labels whose bodies pick at random; the guard refuses them. Righteous Defense (31789) is
         /// not one: its body draws only when the friend has more than three attackers, and then only picks which
         /// three, so a scenario that stages more than three attackers judges how many were taken, never which ones.
-        inline constexpr uint32 kRawRandLabels[] = { 51690, 45449, 46203, 66741 };
+        inline constexpr uint32 kRawRandLabels[] = { 45449, 46203, 66741 };
 
         /// True for the three targets of SpellTargeting.cpp:322-324's random chain fill.
         bool RandomChain(uint32 target);

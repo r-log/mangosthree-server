@@ -412,7 +412,7 @@ bool Spells::SetsNoEnrageState(uint32 spellId)
 
 uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
 {
-    // Aura 147's number in the data is not a mask of mechanics for these two, which hold the mask their text gives
+    // Aura 147's number in the data is not a mask of mechanics for these three, which hold the mask their text gives
     struct MaskRow
     {
         uint32 spellId;
@@ -422,6 +422,8 @@ uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
     {
         // Pillar of Frost: the grip, which Death Grip carries (knock backs and pulls are refused by effect)
         { 51271, 1u << (MECHANIC_GRIP - 1) },
+        // Killing Spree's freedom from loss of control and from what hinders movement; not silence or disarm
+        { 61851, uint32(IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK) },
         // the glyphed Pillar of Frost's loss of control; not silence, disarm, snare or root
         { 90259, (1u << (MECHANIC_CHARM - 1)) | (1u << (MECHANIC_DISORIENTED - 1)) | (1u << (MECHANIC_FEAR - 1)) |
                  (1u << (MECHANIC_SLEEP - 1)) | (1u << (MECHANIC_STUN - 1)) | (1u << (MECHANIC_FREEZE - 1)) |
