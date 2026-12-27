@@ -46,6 +46,7 @@
 
 #include <cmath>
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "combat/Rage.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -280,8 +281,9 @@ void Spell::FillTargetMap()
                             SetTargetMap(SpellEffectIndex(i), spellEffect->ImplicitTarget_0, tmpUnitLists[i /*==effToIndex[i]*/]);
                             break;
                         case TARGET_AREAEFFECT_CUSTOM:
-                            // triggered spells get dest point from default target set, ignore it
-                            if (!(m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) || m_IsTriggeredSpell)
+                            // triggered spells get dest point from default target set, ignore it unless kept
+                            if (!(m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) ||
+                                (m_IsTriggeredSpell && !Spells::KeepsGivenPoint(m_spellInfo->ID)))
                                 if (WorldObject* castObject = GetCastingObject())
                                 {
                                     m_targets.setDestination(castObject->Where().X(), castObject->Where().Y(), castObject->Where().Z());

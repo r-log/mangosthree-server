@@ -41,3 +41,22 @@ TEST(TargetingRules_WithoutTheAuraInReachAFriendOrTheSameCloudAimsFreely)
     CHECK(!Spells::TargetingInterfered(true, true, true, false));
     CHECK(!Spells::TargetingInterfered(true, true, false, true));
 }
+
+TEST(TargetingRules_AHostileCloudKeepsACasterFromAimingOut)
+{
+    CHECK(Spells::AimingOutInterfered(true, false, false));
+    CHECK(!Spells::AimingOutInterfered(true, false, true));
+    CHECK(!Spells::AimingOutInterfered(true, true, false));
+    CHECK(!Spells::AimingOutInterfered(true, true, true));
+    CHECK(!Spells::AimingOutInterfered(false, false, false));
+    CHECK(!Spells::AimingOutInterfered(false, false, true));
+    CHECK(!Spells::AimingOutInterfered(false, true, false));
+    CHECK(!Spells::AimingOutInterfered(false, true, true));
+}
+
+TEST(TargetingRules_OnlyTheSmokeCloudsPulseKeepsItsPoint)
+{
+    CHECK(Spells::KeepsGivenPoint(88611));
+    CHECK(!Spells::KeepsGivenPoint(76577));
+    CHECK(!Spells::KeepsGivenPoint(81269));
+}

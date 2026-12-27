@@ -29,3 +29,13 @@ bool Spells::TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bo
 {
     return holds && hostile && !inMeleeReach && !sharesSpell;
 }
+
+bool Spells::AimingOutInterfered(bool cloudIsHostile, bool inMeleeReach, bool sharesSpell)
+{
+    return cloudIsHostile && !inMeleeReach && !sharesSpell;
+}
+
+bool Spells::KeepsGivenPoint(uint32 spellId)
+{
+    return spellId == 88611;                                // the pulse of Smoke Bomb's cloud
+}

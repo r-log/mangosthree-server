@@ -26,11 +26,14 @@
 #ifndef MANGOSSERVER_SPELLS_PIPELINE_TARGETINGRULES_H
 #define MANGOSSERVER_SPELLS_PIPELINE_TARGETINGRULES_H
 
+#include "Platform/Define.h"
+
 class Unit;
 
 /**
  * @file TargetingRules.h
- * @brief Who may not be aimed at: the units under SPELL_AURA_INTERFERE_TARGETING (Camouflage).
+ * @brief Who may not be aimed at: the units under SPELL_AURA_INTERFERE_TARGETING (Camouflage, Smoke Bomb), and who
+ * may not aim out of such a cloud.
  */
 
 namespace Spells
@@ -39,7 +42,16 @@ namespace Spells
     /// target, and does not stand under that spell of the same aura caster (the same cloud of smoke).
     bool TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bool sharesSpell);
 
-    /// The same over `target`'s holders: whether `caster` may not aim a spell or a ranged attack at it.
+    /// Whether a cloud around the caster keeps him from aiming out of it: the one who made it is hostile to him, the
+    /// target is out of his melee reach and does not stand in the same cloud.
+    bool AimingOutInterfered(bool cloudIsHostile, bool inMeleeReach, bool sharesSpell);
+
+    /// Whether a triggered cast of `spellId` keeps the point it was given, where the engine would move it to its
+    /// caster: Smoke Bomb's pulse stays where the bomb fell.
+    bool KeepsGivenPoint(uint32 spellId);
+
+    /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
+    /// `target`.
     bool TargetingInterfered(Unit const& caster, Unit const& target);
 }
 

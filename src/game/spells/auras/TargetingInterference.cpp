@@ -31,14 +31,15 @@
 
 /**
  * @file TargetingInterference.cpp
- * @brief Spells::TargetingInterfered over two units (spells/pipeline/TargetingRules.h): it reads the target's holders,
- * which the cast's own files may not.
+ * @brief Spells::TargetingInterfered over two units (spells/pipeline/TargetingRules.h): it reads the holders of the
+ * target and of the caster, which the cast's own files may not.
  */
 
 bool Spells::TargetingInterfered(Unit const& caster, Unit const& target)
 {
     UnitAuras::AuraList const& holds = target.Auras().GetAurasByType(SPELL_AURA_INTERFERE_TARGETING);
-    if (holds.empty())
+    UnitAuras::AuraList const& around = caster.Auras().GetAurasByType(SPELL_AURA_INTERFERE_TARGETING);
+    if (holds.empty() && around.empty())
     {
         return false;
     }
@@ -49,6 +50,15 @@ bool Spells::TargetingInterfered(Unit const& caster, Unit const& target)
     {
         bool const shares = caster.Auras().GetSpellAuraHolder(aura->GetId(), aura->GetCasterGuid()) != NULL;
         if (TargetingInterfered(true, hostile, inReach, shares))
+        {
+            return true;
+        }
+    }
+    for (Aura const* aura : around)
+    {
+        Unit const* maker = aura->GetCaster();
+        bool const shares = target.Auras().GetSpellAuraHolder(aura->GetId(), aura->GetCasterGuid()) != NULL;
+        if (maker && AimingOutInterfered(maker->IsHostileTo(&caster), inReach, shares))
         {
             return true;
         }

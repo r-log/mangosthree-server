@@ -267,7 +267,8 @@ uint32 Spells::AbsorbSpendOrder(uint32 spellId)
 bool Spells::IsUnnoticed(uint32 spellId)
 {
     return spellId == 81281 || spellId == 81288 ||          // the two ranks of Fungal Growth
-           spellId == 83676;                                // Resistance is Futile's watch on a mark
+           spellId == 83676 ||                              // Resistance is Futile's watch on a mark
+           spellId == 88611;                                // Smoke Bomb's cloud: no fight, no stealth broken
 }
 
 bool Spells::DrawsIntoCombat(SpellEntry const& spell)
