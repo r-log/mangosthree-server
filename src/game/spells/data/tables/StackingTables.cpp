@@ -1395,6 +1395,7 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
         83676,  // Resistance is Futile: each hunter's watch on his own mark
         88453,  // Serpent Spread's stings: another hunter's stands beside his, and the client marks 1978 alone
         88466,
+        91021,  // Find Weakness: its bypass serves the rogue who put it on
     };
     static_assert(SortedBySpellId(SPELLS), "per-caster spell ids are sorted, each once");
     return spell.HasAttribute(SPELL_ATTR_EX3_STACK_PER_CASTER) || Holds(SPELLS, spell.ID);
