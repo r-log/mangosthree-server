@@ -3168,6 +3168,6 @@ float MasteryCoefficient(SpellEntry const* spellProto, SpellEffectEntry const* e
         return 0.0f;
     }
 
-    return MasteryEffectIsText(spellProto->ID, effect->EffectIndex) ? 0.0f : effect->EffectBonusCoefficient;
+    return effect->EffectBonusCoefficient;
 }
 

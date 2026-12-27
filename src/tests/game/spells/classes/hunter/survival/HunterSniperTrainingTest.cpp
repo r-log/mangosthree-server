@@ -57,10 +57,3 @@ TEST(HunterSniperTraining_TheRowsAreTheThreeRanks)
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PeriodicTickHook::Key), spellId)));
     }
 }
-
-TEST(HunterSniperTraining_EssenceOfTheVipersTrapModifierIsForTheTextsAlone)
-{
-    CHECK(MasteryEffectIsText(76658, 2));
-    CHECK(!MasteryEffectIsText(76658, 0));
-    CHECK(!MasteryEffectIsText(76657, 2));
-}

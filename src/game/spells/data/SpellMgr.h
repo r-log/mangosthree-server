@@ -453,7 +453,7 @@ DiminishingGroup GetSharedDiminishingGroup(SpellEntry const* spellproto, Diminis
 SpellEntry const* GetSpellEntryByDifficulty(uint32 id, Difficulty difficulty, bool isRaid);
 
 /// The mastery coefficient of one effect of a mastery spell: its EffectBonusCoefficient when the spell carries
-/// SPELL_ATTR_EX8_MASTERY and the effect's base points are 0 and MasteryEffectIsText does not name it; 0 otherwise.
+/// SPELL_ATTR_EX8_MASTERY and the effect's base points are 0; 0 otherwise.
 float MasteryCoefficient(SpellEntry const* spellProto, SpellEffectEntry const* effect);
 /**
  * Spell proc event related declarations (accessed using SpellMgr functions) (Taken from comments)
