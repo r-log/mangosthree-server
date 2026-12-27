@@ -73,7 +73,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                     Unit* owner = GetOwner();
                     if (owner && owner->IsInCombat())
                     {
-                        m_cooldownTime = time(NULL) + GetGOInfo()->trap.startDelay;
+                        m_armingMs = GetGOInfo()->trap.startDelay * IN_MILLISECONDS;
                     }
                     m_lootState = GO_READY;
                     break;
@@ -170,6 +170,13 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                 GameObjectInfo const* goInfo = GetGOInfo();
                 if (goInfo->type == GAMEOBJECT_TYPE_TRAP)   // traps
                 {
+                    if (m_armingMs > update_diff)
+                    {
+                        m_armingMs -= update_diff;
+                        return;
+                    }
+                    m_armingMs = 0;
+
                     if (m_cooldownTime >= time(NULL))
                     {
                         return;

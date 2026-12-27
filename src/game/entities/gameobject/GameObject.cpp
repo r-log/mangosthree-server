@@ -92,6 +92,7 @@ GameObject::GameObject() : WorldObject(),
     m_useTimes = 0;
     m_spellId = 0;
     m_cooldownTime = 0;
+    m_armingMs = 0;
 
     m_captureTimer = 0;
 
