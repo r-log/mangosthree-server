@@ -2239,6 +2239,11 @@ SpellCastResult Spell::CheckRange(bool strict)
         {
             return SPELL_FAILED_TOO_CLOSE;
         }
+        if (srange && Spells::ShotTooClose(srange->Flags, m_caster->GetTypeId() == TYPEID_PLAYER, strict,
+                                           InMeleeReach(*m_caster, *target)))
+        {
+            return SPELL_FAILED_TOO_CLOSE;
+        }
         if ( m_caster->GetTypeId() == TYPEID_PLAYER &&
             (m_spellInfo->GetFacingCasterFlags() & SPELL_FACING_FLAG_INFRONT) && !m_caster->Where().HasInArc(target->Where(), M_PI_F) )
             return SPELL_FAILED_UNIT_NOT_INFRONT;

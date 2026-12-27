@@ -654,6 +654,13 @@ enum VehicleSeatFlags
     SEAT_FLAG_UNK26                 = 0x80000000,           // "AllowsInteraction"
 };
 
+// SpellRange.dbc Flags
+enum SpellRangeFlag
+{
+    SPELL_RANGE_FLAG_MELEE          = 1,                    // the melee row, Combat Range
+    SPELL_RANGE_FLAG_RANGED         = 2                     // a ranged row: no shot at a target in melee reach
+};
+
 enum VehicleSeatFlagsB
 {
     SEAT_FLAG_B_USABLE_FORCED       = 0x00000002,

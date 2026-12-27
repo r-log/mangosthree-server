@@ -82,6 +82,12 @@ namespace Spells
     /// (`executingNow`: its checks passed, its cast packet is out and its effects are being handled) is not
     /// interrupted by the combat its own effects cause, such as a Charge that begins the attack.
     bool CombatEntryInterrupts(bool nonCombatSpell, bool executingNow);
+
+    /// Whether a cast is refused because its target is too close to shoot at, as the 4.3.4 client refuses its own
+    /// player: the spell's range row holds SPELL_RANGE_FLAG_RANGED (`rangeFlags`), the caster is a `player`, the check
+    /// is the `strict` one of the cast's start and the target stands `inMeleeReach`. The landing check is not strict: a
+    /// target that runs in during the cast is still hit.
+    bool ShotTooClose(uint32 rangeFlags, bool player, bool strict, bool inMeleeReach);
 }
 
 #endif

@@ -236,11 +236,6 @@ uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell)
         }
     }
 
-    if (spellInfo->HasAttribute(SPELL_ATTR_RANGED) && !spell->IsAutoRepeat())
-    {
-        castTime += 500;
-    }
-
     return (castTime > 0) ? uint32(castTime) : 0;
 }
 
@@ -508,4 +503,9 @@ int32 Spells::GlobalCooldown(int32 modified, bool hasteApplies, float castHaste)
 bool Spells::CombatEntryInterrupts(bool nonCombatSpell, bool executingNow)
 {
     return nonCombatSpell && !executingNow;
+}
+
+bool Spells::ShotTooClose(uint32 rangeFlags, bool player, bool strict, bool inMeleeReach)
+{
+    return player && strict && inMeleeReach && (rangeFlags & SPELL_RANGE_FLAG_RANGED) != 0;
 }
