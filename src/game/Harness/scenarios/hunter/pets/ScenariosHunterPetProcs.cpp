@@ -50,6 +50,7 @@ namespace Harness
         constexpr uint32 kRabid = 53401;
         constexpr uint32 kRabidPower = 53403;
         constexpr uint32 kOwlsFocus = 53515;
+        constexpr uint32 kOwlsFocusTalent = 53516;
         constexpr uint32 kCornered = 52234;
 
         /**
@@ -94,6 +95,8 @@ namespace Harness
 { 53403, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 166 }, { "eff0.EffectBasePoints", 5 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 53515: 49 fields, fnv 7780481d
 { 53515, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 72 }, { "eff0.EffectBasePoints", -100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.EffectMiscValue_1", 4 }, { "eff0.EffectSpellClassMask.Flags", 721555055319799 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 57 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 53516: 26 fields, fnv f5beb70e
+{ 53516, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 53515 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 52234: 49 fields, fnv 7ff9e0df
 { 52234, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 197 }, { "eff1.EffectBasePoints", -30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 });
@@ -171,11 +174,11 @@ namespace Harness
                 return holder ? holder->GetStackAmount() : 0;
             }
 
-            /// The amount of effect 0 of `spell` on `unit`; 0 when it holds none.
-            static int32 PercentOf(Unit const& unit, uint32 spell)
+            /// The amount of effect `index` of `spell` on `unit`; 0 when it holds none.
+            static int32 PercentOf(Unit const& unit, uint32 spell, SpellEffectIndex index = EFFECT_INDEX_0)
             {
                 SpellAuraHolder const* holder = unit.Auras().GetSpellAuraHolder(spell);
-                Aura const* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+                Aura const* aura = holder ? holder->GetAuraByEffectIndex(index) : NULL;
                 return aura ? aura->GetModifier()->m_amount : 0;
             }
 
@@ -188,9 +191,10 @@ namespace Harness
 
         /**
          * S2690 `hunter-pet-frenzy`: a Beast Mastery hunter with Frenzy rank 3 (19623) and a wolf, which Bites the
-         * Camel five times, no Bite a crit. Read after the fifth: the stacks of Frenzy Effect (19615) on the wolf and
-         * its swing time, 2000 ms without them; five stacks of 6% swing every 2000 / 1.3 = 1538 ms.
-         * `stacks=<n>,swing=<ms>`.
+         * Camel five times, no Bite a crit. Read after the first and the second: the stacks of Frenzy Effect (19615) on
+         * the wolf; after the fifth: the stacks and its swing time, 2000 ms without them; five stacks of 6% swing every
+         * 2000 / 1.3 = 1538 ms. `one=<n>,two=<n>,stacks=<n>,swing=<ms>`.
+         * BUG `one=0,two=0,stacks=0,swing=2000`; OK `one=1,two=2,stacks=5,swing=1538`.
          */
         class HunterPetFrenzy : public HunterPetProcScenario
         {
@@ -210,9 +214,14 @@ namespace Harness
             void Act(Pet& pet, Creature& camel, uint32 k) override
             {
                 m_landed += Strike(pet, camel, kBite, false) ? 1u : 0u;
+                if (k <= 2)
+                {
+                    m_first += std::string(k == 1 ? "one=" : "two=") +
+                               std::to_string(StacksOf(pet, kFrenzyEffect)) + ",";
+                }
                 if (k + 1 == StepCount())
                 {
-                    m_value = "stacks=" + std::to_string(StacksOf(pet, kFrenzyEffect)) + ",swing=" +
+                    m_value = m_first + "stacks=" + std::to_string(StacksOf(pet, kFrenzyEffect)) + ",swing=" +
                               std::to_string(uint32(pet.GetFloatValue(UNIT_FIELD_BASEATTACKTIME) + 0.5f));
                 }
             }
@@ -224,11 +233,13 @@ namespace Harness
                 {
                     return "BUG(five Bites did not land: " + std::to_string(m_landed) + ")";
                 }
-                return Judged(m_value, "stacks=5,swing=1538", "five Basic Attacks give five stacks of 6% attack speed");
+                return Judged(m_value, "one=1,two=2,stacks=5,swing=1538",
+                              "each Basic Attack gives one stack of 6% attack speed, up to five");
             }
 
         private:
             uint32 m_landed = 0;
+            std::string m_first;
             std::string m_value;
         };
 
@@ -274,7 +285,8 @@ namespace Harness
 
         /**
          * S2692 `hunter-pet-rabid`: a cat with Rabid (53401), which casts it, and Rabid Power (53403) five times;
-         * then Rabid is taken off it. `held=<stacks of Rabid Power after Rabid>`.
+         * then Rabid is taken off it. `held=<stacks of Rabid Power after Rabid>`, OK at 0: a guard, the engine ends what
+         * an aura started without a duration.
          */
         class HunterPetRabid : public HunterPetProcScenario
         {
@@ -322,9 +334,13 @@ namespace Harness
         };
 
         /**
-         * S2693 `hunter-pet-owls-focus`: a wolf with Owl's Focus (53515) put on it. It Growls (no Basic Attack), then
-         * Bites with 100 focus, both cast as a player's order casts them. `special=held|used,bite=<focus after>`:
-         * a pet that holds no focus has its Bite refused once the buff is gone and reads 0.
+         * S2693 `hunter-pet-owls-focus`: a wolf with the talent Owl's Focus (53516) and its buff (53515) put on it. It
+         * Growls (no Basic Attack), then Bites with 100 focus, both cast as a player's order casts them; then it Bites
+         * once more, the talent's chance forced to land. The talent's chance is forced to fail on the first two casts.
+         * `special=held|used,bite=<focus after>,after=held|used,grant=held|none`: the buff after the Growl, the focus
+         * and the buff after the first Bite, the buff after the second.
+         * BUG `special=held,bite=0,after=used,grant=none` (a pet that holds no focus has its Bite refused once the buff
+         * is gone); OK `special=held,bite=100,after=used,grant=held`.
          */
         class HunterPetOwl : public HunterPetProcScenario
         {
@@ -334,10 +350,14 @@ namespace Harness
         protected:
             std::vector<SpellPrint> Prints() const override { return ProcPrints(FAMILY_WOLF); }
 
-            uint32 StepCount() const override { return 3; }
+            std::vector<uint32> PetTalents() const override { return { kOwlsFocusTalent }; }
+
+            uint32 StepCount() const override { return 4; }
 
             void Act(Pet& pet, Creature& camel, uint32 k) override
             {
+                DropForcedProcs();
+                ForceProc(pet, kOwlsFocusTalent, k == 3);
                 if (k == 1)
                 {
                     pet.CastSpell(&pet, kOwlsFocus, true);
@@ -352,20 +372,42 @@ namespace Harness
                     return;
                 }
                 SetPetFocus(pet, 100);
+                pet.m_CreatureSpellCooldowns.clear();
+                pet.m_CreatureCategoryCooldowns.clear();
+                if (SpellEntry const* bite = sSpellStore.LookupEntry(kBite))
+                {
+                    pet.GetCharmInfo()->GetGlobalCooldownMgr().CancelGlobalCooldown(bite);
+                }
                 bool const landed = Strike(pet, camel, kBite, false, false);
-                uint32 const focus = PetFocus(pet);
-                m_bite = !landed && focus == 100 ? std::string("uncast") : std::to_string(focus);
+                if (k == 2)
+                {
+                    uint32 const focus = PetFocus(pet);
+                    m_bite = !landed && focus == 100 ? std::string("uncast") : std::to_string(focus);
+                }
+            }
+
+            void Read(Pet& pet, Creature& /*camel*/, uint32 k) override
+            {
+                if (k == 2)
+                {
+                    m_after = pet.Auras().HasAura(kOwlsFocus) ? "held" : "used";
+                }
+                else if (k == 3)
+                {
+                    m_grant = pet.Auras().HasAura(kOwlsFocus) ? "held" : "none";
+                }
             }
 
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                if (!m_staged || !m_growled || m_bite.empty())
+                if (!m_staged || !m_growled || m_bite.empty() || m_after.empty() || m_grant.empty())
                 {
-                    return "BUG(Owl's Focus, the Growl or the Bite was not staged)";
+                    return "BUG(Owl's Focus, the Growl or a Bite was not staged)";
                 }
-                return Judged("special=" + m_special + ",bite=" + m_bite, "special=held,bite=100",
-                              "only the next Basic Attack takes the charge, and costs no focus");
+                return Judged("special=" + m_special + ",bite=" + m_bite + ",after=" + m_after + ",grant=" + m_grant,
+                              "special=held,bite=100,after=used,grant=held",
+                              "the talent grants a charge that only the next Basic Attack takes, at no focus");
             }
 
         private:
@@ -373,11 +415,15 @@ namespace Harness
             bool m_growled = false;
             std::string m_special;
             std::string m_bite;
+            std::string m_after;
+            std::string m_grant;
         };
 
         /**
          * S2694 `hunter-pet-cornered`: a cat with Cornered rank 1 (52234), in combat, its health set to 100%, to 30%
-         * and to 50% of its maximum; 300 ms after each, the percent of damage Cornered adds. `<p>,<p>,<p>`.
+         * and to 50% of its maximum; 300 ms after each, the percent of damage Cornered adds and the percent it takes
+         * off the chance to be critically hit. `<damage>/<crit>,<damage>/<crit>,<damage>/<crit>`.
+         * BUG `0/0,0/0,0/0`; OK `0/0,25/-30,0/0`.
          */
         class HunterPetCornered : public HunterPetProcScenario
         {
@@ -402,14 +448,16 @@ namespace Harness
 
             void Read(Pet& pet, Creature& /*camel*/, uint32 k) override
             {
-                m_value += (k > 1 ? "," : "") + std::to_string(PercentOf(pet, kCornered));
+                m_value += (k > 1 ? "," : "") + std::to_string(PercentOf(pet, kCornered, EFFECT_INDEX_0)) + "/" +
+                           std::to_string(PercentOf(pet, kCornered, EFFECT_INDEX_1));
                 m_rec.Note("health " + U(pet.GetHealth()) + " of " + U(pet.GetMaxHealth()));
             }
 
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                return Judged(m_value, "0,25,0", "25% more damage below 35% health and at no other");
+                return Judged(m_value, "0/0,25/-30,0/0",
+                              "below 35% health and at no other, 25% more damage and 30% less to be critically hit");
             }
 
         private:

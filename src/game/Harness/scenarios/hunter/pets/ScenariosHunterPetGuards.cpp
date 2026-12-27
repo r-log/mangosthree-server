@@ -38,6 +38,12 @@ namespace Harness
 {
     namespace
     {
+        /// The packet reader of the hunter proof scenarios, for the share's log.
+        struct GuardLog : HunterProofScenario
+        {
+            using HunterProofScenario::DamagesSince;
+        };
+
         /**
          * What the scenarios of the pet's aid to others share: the prints.
          */
@@ -72,9 +78,13 @@ namespace Harness
 
         /**
          * S2684 `hunter-pet-sacrifice`: a cat casts Roar of Sacrifice (53480) on the hunter, then the Camel hits him
-         * for 1000 by call; what the pet and the hunter lose.
+         * for 1000 by call; what the pet and the hunter lose, and the source of the share's damage log. Then a new cat
+         * with its own AI casts it, and the hunter falls for 1000, damage with no enemy; what the pet loses and whom it
+         * attacks after.
          *
-         * BUG `pet=0,hunter=1000`; OK `pet=200,hunter=1000`.
+         * `pet=<n>,hunter=<n>,log=<hunter|other|none>,fall=<n>,victim=<none|hunter|other>`.
+         * BUG `pet=0,hunter=1000,log=none,fall=0,victim=none`;
+         * OK `pet=200,hunter=1000,log=hunter,fall=200,victim=none`.
          */
         class HunterPetSacrifice : public HunterPetGuardScenario
         {
@@ -83,11 +93,11 @@ namespace Harness
 
         protected:
             bool TakesDamage() const override { return true; }
-            std::vector<Step> Steps() const override { return { Wait(kActMs) }; }
+            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs) }; }
 
             void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (k != 0 || !p || !camel)
+                if (k > 1 || !p || !camel)
                 {
                     return;
                 }
@@ -98,11 +108,13 @@ namespace Harness
                 }
                 PetPlan plan;
                 plan.talents = { kRoar };
+                plan.keepAI = k == 1;                       // the pet's own AI answers an attack on it
                 Pet* pet = BuildHunterPet(*p, plan);
                 if (!pet)
                 {
                     return;
                 }
+                p->Auras().RemoveAurasDueToSpell(kRoar);
                 pet->CastSpell(p, kRoar, true);
                 if (!p->Auras().HasAura(kRoar))
                 {
@@ -112,32 +124,49 @@ namespace Harness
                 p->SetHealth(p->GetMaxHealth());
                 uint32 const held = p->GetHealth();
                 uint32 const petHeld = pet->GetHealth();
-                uint32 damage = kHit;
-                uint32 absorb = 0;
-                camel->Combat().DealDamageMods(p, damage, &absorb);
-                camel->Combat().DealDamage(p, damage, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
-                m_value = "pet=" + std::to_string(petHeld - pet->GetHealth()) +
-                          ",hunter=" + std::to_string(held - p->GetHealth());
-                m_rec.Note(m_value);
+                size_t const from = m_rec.Packets().size();
+                if (k == 0)
+                {
+                    uint32 damage = kHit;
+                    uint32 absorb = 0;
+                    camel->Combat().DealDamageMods(p, damage, &absorb);
+                    camel->Combat().DealDamage(p, damage, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    char const* log = !GuardLog::DamagesSince(m_rec, from, *p, kShare).empty() ? "hunter"
+                                      : !GuardLog::DamagesSince(m_rec, from, *camel, kShare).empty() ? "other"
+                                                                                                    : "none";
+                    m_hit = "pet=" + std::to_string(petHeld - pet->GetHealth()) +
+                            ",hunter=" + std::to_string(held - p->GetHealth()) + ",log=" + log;
+                    m_rec.Note(m_hit);
+                    return;
+                }
+                p->EnvironmentalDamage(DAMAGE_FALL, kHit);
+                Unit const* victim = pet->getVictim();
+                m_fall = "fall=" + std::to_string(petHeld - pet->GetHealth()) +
+                         ",victim=" + (!victim ? "none" : victim == p ? "hunter" : "other");
+                m_rec.Note(m_fall);
             }
 
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                if (m_value.empty())
+                if (m_hit.empty() || m_fall.empty())
                 {
-                    return "BUG(no hit under Roar of Sacrifice was made)";
+                    return "BUG(no hit or no fall under Roar of Sacrifice was made)";
                 }
-                bool const ok = m_value == "pet=200,hunter=1000";
-                return m_value + (ok ? "(OK: " : "(BUG: ") + "the pet takes 20% of the hit too)";
+                std::string const value = m_hit + "," + m_fall;
+                bool const ok = value == "pet=200,hunter=1000,log=hunter,fall=200,victim=none";
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "the pet takes 20% of the damage too, from the hunter, and does not turn on him)";
             }
 
         private:
             static constexpr uint32 kActMs = 1500;
             static constexpr uint32 kRoar = 53480;
             static constexpr uint32 kHit = 1000;
+            static constexpr uint32 kShare = 67481;
 
-            std::string m_value;
+            std::string m_hit;
+            std::string m_fall;
         };
 
         /**

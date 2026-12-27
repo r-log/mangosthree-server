@@ -107,8 +107,9 @@ namespace Harness
          * S2670 `hunter-pet-basic-share`: the hunter's ranged attack power held at 60000. A cat's Claw, a wolf's Bite, a
          * gorilla's Smack and the Claw of a cat with Spiked Collar's third rank (53184), each on a Camel without armor,
          * a plain hit forced. The texts read "$M1 + ($RAP x 0.40) x 0.20": 4800 of the 60000, so each hit is `held`
-         * above 4800. Spiked Collar adds 9% to the Basic Attacks: `collar` is held when the fourth hit is more than
-         * 1.05 times the first (their base rolls differ by about 1%).
+         * above 4800 and below 6500 (the base roll of 132 to 186 and the pet's damage percent stay under that; a share
+         * taken twice does not). Spiked Collar adds 9% to the Basic Attacks: `collar` is held when the fourth hit is
+         * more than 1.05 and less than 1.13 times the first (their base rolls differ by about 1%).
          *
          * `bite=<w>,claw=<w>,smack=<w>,collar=<w>`. BUG without the shares at
          * `bite=none,claw=none,smack=none,collar=none`
@@ -185,9 +186,11 @@ namespace Harness
                         return "BUG(not every pet was built and cast)";
                     }
                 }
-                std::string const value = std::string("bite=") + Held(m_hits[1] > 4800) +
-                                          ",claw=" + Held(m_hits[0] > 4800) + ",smack=" + Held(m_hits[2] > 4800) +
-                                          ",collar=" + Held(m_hits[0] > 0 && m_hits[3] * 100 > m_hits[0] * 105);
+                auto const shared = [](int64 hit) { return hit > 4800 && hit < 6500; };
+                std::string const value = std::string("bite=") + Held(shared(m_hits[1])) +
+                                          ",claw=" + Held(shared(m_hits[0])) + ",smack=" + Held(shared(m_hits[2])) +
+                                          ",collar=" + Held(m_hits[0] > 0 && m_hits[3] * 100 > m_hits[0] * 105 &&
+                                                            m_hits[3] * 100 < m_hits[0] * 113);
                 bool const ok = value == "bite=held,claw=held,smack=held,collar=held";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "the Basic Attacks take 8% of the hunter's ranged attack power, Spiked Collar 9% more)";
@@ -309,8 +312,9 @@ namespace Harness
          * and its bonus damage) is taken off it first: the server adds a part of it to these spells, which the shares
          * are not to be hidden in.
          *
-         * `stomp=<w>,burrow=<w>,frost=<w>,mend=<w>`, `held` above the share (Spirit Mend: heal and first tick). BUG at
-         * all `none`, OK at all `held`.
+         * `stomp=<w>,burrow=<w>,frost=<w>,mend=<w>`, `held` above the share and below a bound over share and base that
+         * a share taken twice passes (Spirit Mend: heal and first tick, neither a crit). BUG at all `none`, OK at all
+         * `held`.
          */
         class HunterPetSpecialShare : public HunterPetAttackScenario
         {
@@ -379,6 +383,7 @@ namespace Harness
                 pet->SetHealth(1);
                 ArmPetMagic(*pet);
                 pet->CastSpell(pet, 90361, true);
+                Force(*pet, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);    // the first tick's
                 m_heal = int64(pet->GetHealth()) - 1;
                 m_built = true;
                 m_rec.Note("Spirit Mend healed " + std::to_string(m_heal));
@@ -391,9 +396,14 @@ namespace Harness
                 {
                     return "BUG(the pet was not built)";
                 }
-                std::string const value = std::string("stomp=") + Held(m_hits[0] > 588) +
-                                          ",burrow=" + Held(m_hits[1] > 6912) + ",frost=" + Held(m_hits[2] > 6912) +
-                                          ",mend=" + Held(m_heal > 10500 && m_tick > 7035);
+                auto const within = [](int64 amount, int64 share, int64 bound)
+                {
+                    return amount > share && amount < bound;
+                };
+                std::string const value = std::string("stomp=") + Held(within(m_hits[0], 588, 1000)) +
+                                          ",burrow=" + Held(within(m_hits[1], 6912, 8500)) +
+                                          ",frost=" + Held(within(m_hits[2], 6912, 8500)) +
+                                          ",mend=" + Held(within(m_heal, 10500, 13500) && within(m_tick, 7035, 9000));
                 bool const ok = value == "stomp=held,burrow=held,frost=held,mend=held";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "the special abilities take their share of the hunter's ranged attack power)";
