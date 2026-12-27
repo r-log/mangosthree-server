@@ -204,7 +204,8 @@ namespace Harness
 
         /**
          * S2654 `hunter-pet-crit`: the pet's all-crit aura against its owner's ranged crit, and its own hit auras right
-         * after it is built and after it has followed him: a pet's rolls take his hit already, so they stay 0.
+         * after it is built and after it has followed him: a pet's rolls take his hit already, so they stay 0. His ranged
+         * crit is held at 12%, as he has less than 1% without gear.
          *
          * `crit=<owner|n>,hit=<once|n>`. OK at `crit=owner,hit=once`; the old code at `crit=0,hit=once`.
          */
@@ -216,7 +217,11 @@ namespace Harness
         protected:
             uint32 StepCount() const override { return 1; }
 
-            void Act(uint32 /*k*/, Player& /*p*/, Pet& pet) override { m_hitBefore = HitAuras(pet); }
+            void Act(uint32 /*k*/, Player& p, Pet& pet) override
+            {
+                p.SetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE, 12.0f);
+                m_hitBefore = HitAuras(pet);
+            }
 
             void Read(uint32 /*k*/, Player& p, Pet& pet) override
             {
@@ -375,8 +380,8 @@ namespace Harness
          * S2658 `hunter-pet-talent-late`: Bestial Discipline's third rank (82687) learnt and unlearnt with the pet out;
          * the amount of its Tamed Pet Passive 19589, which the talent's modifier fills, before, after and after that.
          *
-         * `before=<n>,after=<n>,off=<n>`. OK at `before=0,after=30,off=0`; when an unlearnt talent leaves its part
-         * behind: `before=0,after=30,off=20`.
+         * `before=<n>,after=<n>,off=<n>`. OK at `before=0,after=30,off=0`. It is unlearnt without its lower ranks, as a
+         * reset of the talents does it.
          */
         class HunterPetTalentLate : public CatScenario
         {
@@ -404,7 +409,7 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p.removeSpell(kBestialDiscipline);
+                    p.removeSpell(kBestialDiscipline, false, false);
                 }
             }
 

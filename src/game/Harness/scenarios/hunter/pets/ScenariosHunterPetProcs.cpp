@@ -357,6 +357,8 @@ namespace Harness
             void Act(Pet& pet, Creature& camel, uint32 k) override
             {
                 DropForcedProcs();
+                // twice: the end of a cast rolls it before the hit does, and only the hit's roll can grant the buff
+                ForceProc(pet, kOwlsFocusTalent, k == 3);
                 ForceProc(pet, kOwlsFocusTalent, k == 3);
                 if (k == 1)
                 {

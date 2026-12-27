@@ -133,7 +133,8 @@ namespace Harness
         /**
          * S2675 `hunter-pet-autocast-live`: a wolf with its own AI, 100 focus, 3 yards from a Camel, told to attack, its
          * Bites counted over 20 s. A Bite costs 25 and waits 3 s; focus comes back at 5 a second: 100 + 100 focus pay
-         * for 8, the 3 s cooldown allows 7.
+         * for 8, the 3 s cooldown allows 7. That cooldown runs on the system clock, which the stepped world does not
+         * move, so each step of 3 s begins by taking it off.
          *
          * `bites=<n>`. BUG at `bites=0` (Bite is not on autocast); OK at 6 or 7.
          */
@@ -144,7 +145,12 @@ namespace Harness
                 : StagedHunterPetScenario("hunter-pet-autocast-live", 2675, "hunterPetAutocastLive") {}
 
         protected:
-            std::vector<Step> Steps() const override { return { WaitRead(21000, 20000) }; }
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps(kBiteSteps - 1, Wait(kCooldownMs));
+                steps.push_back(WaitRead(kCooldownMs, 2000));
+                return steps;
+            }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -155,13 +161,19 @@ namespace Harness
 
             void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
-                if (k || !p || !camel)
+                Pet* const out = p ? PetOf(*p) : NULL;
+                if (k && !atRead && out)
+                {
+                    out->m_CreatureSpellCooldowns.clear();
+                    return;
+                }
+                if (k != (atRead ? kBiteSteps - 1 : 0) || !p || !camel)
                 {
                     return;
                 }
                 if (atRead)
                 {
-                    if (Pet* pet = PetOf(*p))
+                    if (Pet* pet = out)
                     {
                         m_bites = int64(PetCasts::CastsSince(m_rec, m_from, *pet, 17253));
                         m_rec.Note("Bites in 20 s: " + std::to_string(m_bites));
@@ -195,6 +207,9 @@ namespace Harness
             }
 
         private:
+            static constexpr uint32 kBiteSteps = 7;
+            static constexpr uint32 kCooldownMs = 3000;
+
             size_t m_from = 0;
             int64 m_bites = -1;
         };

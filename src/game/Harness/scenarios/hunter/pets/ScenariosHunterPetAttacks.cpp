@@ -25,6 +25,7 @@
 
 #include "Harness/StagedHunterPet.h"
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
+#include "spells/data/SpellMgr.h"
 
 #include <string>
 #include <vector>
@@ -100,15 +101,24 @@ namespace Harness
                 return hits.size() == 1 ? hits.front() : -1;
             }
 
+            /// `hit` without the pet's damage percents of `school`: the 25% of its type's marker, the 5% physical of its
+            /// family's passive and an orc owner's 5%, which stand on the share as on the base.
+            static int64 Plain(int64 hit, Pet const& pet, uint32 school)
+            {
+                float const percents =
+                    pet.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, school);
+                return hit < 0 || percents <= 0.0f ? hit : int64(float(hit) / percents);
+            }
+
             static char const* Held(bool value) { return value ? "held" : "none"; }
         };
 
         /**
          * S2670 `hunter-pet-basic-share`: the hunter's ranged attack power held at 60000. A cat's Claw, a wolf's Bite, a
          * gorilla's Smack and the Claw of a cat with Spiked Collar's third rank (53184), each on a Camel without armor,
-         * a plain hit forced. The texts read "$M1 + ($RAP x 0.40) x 0.20": 4800 of the 60000, so each hit is `held`
-         * above 4800 and below 6500 (the base roll of 132 to 186 and the pet's damage percent stay under that; a share
-         * taken twice does not). Spiked Collar adds 9% to the Basic Attacks: `collar` is held when the fourth hit is
+         * a plain hit forced, read without the pet's damage percents. The texts read "$M1 + ($RAP x 0.40) x 0.20": 4800
+         * of the 60000, so each hit is `held` above 4800 and below 6500 (the base roll of 132 to 186 stays under that; a
+         * share taken twice does not). Spiked Collar adds 9% to the Basic Attacks: `collar` is held when the fourth hit is
          * more than 1.05 and less than 1.13 times the first (their base rolls differ by about 1%).
          *
          * `bite=<w>,claw=<w>,smack=<w>,collar=<w>`. BUG without the shares at
@@ -172,7 +182,7 @@ namespace Harness
                 ForceCleanHit(*pet);
                 size_t const from = m_rec.Packets().size();
                 pet->CastSpell(camel, spells[k], true);
-                m_hits[k] = Damage(from, *pet, spells[k]);
+                m_hits[k] = Plain(Damage(from, *pet, spells[k]), *pet, SPELL_SCHOOL_MASK_NORMAL);
                 m_built[k] = true;
             }
 
@@ -307,7 +317,8 @@ namespace Harness
         /**
          * S2672 `hunter-pet-special-share`: the ranged attack power held at 60000. A cat casts, triggered, Thunderstomp
          * 63900, Burrow Attack's hit 95714 and Froststorm Breath's 95725 at the Camel and Spirit Mend 90361 at itself,
-         * its health at 1 of 200000, magic hits forced and no crit. The shares of the texts: 588, 6912, 6912 and, for
+         * its health at 1 of 200000, magic hits forced and no crit; the hits are read without the pet's damage percents.
+         * The shares of the texts: 588, 6912, 6912 and, for
          * Spirit Mend, 10500 on the heal and 7035 on each tick. The pet's spell damage (Hunter Pet Scaling 01, 34902,
          * and its bonus damage) is taken off it first: the server adds a part of it to these spells, which the shares
          * are not to be hidden in.
@@ -376,7 +387,8 @@ namespace Harness
                 {
                     ArmPetMagic(*pet);
                     pet->CastSpell(camel, spells[n], true);
-                    m_hits[n] = Damage(m_from, *pet, spells[n]);
+                    m_hits[n] = Plain(Damage(m_from, *pet, spells[n]), *pet,
+                                      GetSpellSchoolMask(sSpellStore.LookupEntry(spells[n])));
                     m_rec.Note("spell " + std::to_string(spells[n]) + " hit for " + std::to_string(m_hits[n]));
                 }
                 pet->SetMaxHealth(200000);

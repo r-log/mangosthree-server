@@ -148,7 +148,7 @@ namespace Harness
                     if (k == 4)
                     {
                         EndPet(*p);
-                        p->removeSpell(kBestialDiscipline);
+                        p->removeSpell(kBestialDiscipline, false, false);
                     }
                     return;
                 }
@@ -200,7 +200,7 @@ namespace Harness
 
         /**
          * S2661 `hunter-pet-focus-field`: the flat modifier of focus of a cat and its interrupted one (at focus's
-         * index, the first), read 1.5 s after it is made: without talent, then a new one of a hunter with Bestial
+         * index, the first), read 1 s after it is made: without talent, then a new one of a hunter with Bestial
          * Discipline (82687); and whether the second holds UNIT_FLAG2_REGENERATE_POWER, without which its client does
          * not count with those fields. OK at `none=0.0,regen=1,talent=1.5`; a pair that differs is printed as both.
          */
@@ -210,7 +210,10 @@ namespace Harness
             HunterPetFocusField() : HunterPetFocusScenario("hunter-pet-focus-field", 2661, "hunterPetFocusField") {}
 
         protected:
-            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs) }; }
+            std::vector<Step> Steps() const override
+            {
+                return { WaitRead(kActMs, kReadMs), WaitRead(kActMs, kReadMs) };
+            }
 
             void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
@@ -241,7 +244,7 @@ namespace Harness
                 EndPet(*p);
                 if (k == 1)
                 {
-                    p->removeSpell(kBestialDiscipline);
+                    p->removeSpell(kBestialDiscipline, false, false);
                 }
             }
 
@@ -253,6 +256,7 @@ namespace Harness
 
         private:
             static constexpr uint32 kActMs = 1500;
+            static constexpr uint32 kReadMs = 1000;         ///< the first payment, at 400 ms, writes the field
 
             static std::string Tenth(float value)
             {
@@ -293,7 +297,7 @@ namespace Harness
                     else if (k == 1)
                     {
                         EndPet(*p);
-                        p->removeSpell(kKindredSpirits);
+                        p->removeSpell(kKindredSpirits, false, false);
                         if (NewCat(*p))
                         {
                             p->learnSpell(kKindredSpirits, false);
@@ -301,7 +305,7 @@ namespace Harness
                     }
                     else
                     {
-                        p->removeSpell(kKindredSpirits);
+                        p->removeSpell(kKindredSpirits, false, false);
                     }
                     return;
                 }
