@@ -1573,6 +1573,14 @@ bool Player::TeleportTo(uint32 mapid, float x, float y, float z, float orientati
             // remove auras before removing from map...
             Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_CHANGE_MAP | AURA_INTERRUPT_FLAG_MOVE | AURA_INTERRUPT_FLAG_TURNING);
 
+            // His combo points end with the map, here: on its thread and while their target can still be looked up. So
+            // no respawn there reaches a player of another map, and no new copy of it, whose creatures carry the same
+            // guids, finds points on itself. A far teleport on the same map (on a transport) keeps them.
+            if (mapid != GetMapId())
+            {
+                ClearComboPoints();
+            }
+
             if (!GetSession()->PlayerLogout())
             {
                 // send transfer packet to display load screen
