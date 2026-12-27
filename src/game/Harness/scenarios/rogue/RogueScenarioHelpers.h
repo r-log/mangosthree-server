@@ -50,10 +50,11 @@
 namespace Harness
 {
     /**
-     * The prints of what every level 85 rogue holds, 79327 (Sinister Strike's point), and of the passives the primary
-     * tree `tab` teaches: Assassination (182) 84601 and 14117, Combat (181) 61329 and 13852, Subtlety (183) 31223 and
-     * 31220; tab 0 none. `extras` are the scenario's own spells, put after them; one the list already holds is printed
-     * once. A scenario adds its talents and whatever those trigger.
+     * The prints of what every level 85 rogue holds, 79327 (Sinister Strike's point) and Defensive State (16092, which
+     * can proc and whose trigger 5302 is not in the client's data), and of the passives the primary tree `tab` teaches:
+     * Assassination (182) 84601 and 14117, Combat (181) 61329 and 13852, Subtlety (183) 31223 and 31220; tab 0 none.
+     * `extras` are the scenario's own spells, put after them; one the list already holds is printed once. A scenario
+     * adds its talents and whatever those trigger.
      */
     inline std::vector<SpellPrint> RoguePrints(
         uint32 tab, std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
@@ -62,6 +63,10 @@ namespace Harness
         {
 // 79327: 26 fields, fnv 8af3f349
 { 79327, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 12 }, { "eff0.EffectSpellClassMask.Flags", 2 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 16092: 26 fields, fnv dca114fb
+{ 16092, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 5302 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 5302: not in Spell.dbc
+{ 5302, { { "absent", 1 } } },
         };
         std::vector<SpellPrint> more;
         if (tab == 182)
