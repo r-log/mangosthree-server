@@ -48,8 +48,9 @@ namespace Harness
 {
     /// The race the harness stages a class as: a human, a dwarf for the shaman and a night elf for the druid, whom the
     /// human race cannot be (the world has no playercreateinfo row for a human shaman or a human druid), and an orc for
-    /// the hunter. The first three are Alliance, so a human friend stands beside them as a friend; the hunter's
-    /// fixture puts his friends on the orc's side.
+    /// the hunter and the rogue (a human's weapon racials would move a sword's numbers). The first three are Alliance,
+    /// so a human friend stands beside them as a friend; the hunter's and the rogue's fixtures put their friends on the
+    /// orc's side.
     inline uint8 StagedRace(uint8 classId)
     {
         switch (classId)
@@ -57,6 +58,7 @@ namespace Harness
             case CLASS_SHAMAN:  return uint8(RACE_DWARF);
             case CLASS_DRUID:   return uint8(RACE_NIGHTELF);
             case CLASS_HUNTER:  return uint8(RACE_ORC);
+            case CLASS_ROGUE:   return uint8(RACE_ORC);
             default:            return uint8(RACE_HUMAN);
         }
     }

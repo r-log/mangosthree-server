@@ -48,6 +48,7 @@
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/paladin/Paladin.h"
 #include "spells/classes/priest/Priest.h"
+#include "spells/classes/rogue/Rogue.h"
 #include "spells/classes/shaman/Shaman.h"
 #include "spells/classes/shared/Shared.h"
 #include "spells/classes/warlock/Warlock.h"
@@ -66,6 +67,7 @@ uint32 RegisterClassScripts(SpellHandlerRegistry& registry)
     rows += RegisterDeathKnightScripts(registry);
     rows += RegisterDruidScripts(registry);
     rows += RegisterHunterScripts(registry);
+    rows += RegisterRogueScripts(registry);
     return rows;
 }
 
