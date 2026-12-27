@@ -107,7 +107,7 @@
 ///                            AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
 ///                            SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce,
-///                            SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults,
+///                            SpellEffectScriptHandlers_ThePotionSiteHoldsItsLabelsAndNoDefault,
 ///                            SpellEffectScriptHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellMgrHandlers_TheTableRegistersEveryRowOnce,
 ///                            SpellMgrHandlers_TheLocationSiteHoldsItsTwentyLabelsAndNoDefault,
@@ -150,7 +150,7 @@
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
-///                            SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults,
+///                            SpellEffectScriptHandlers_ThePotionSiteHoldsItsLabelsAndNoDefault,
 ///                            SpellEffectScriptHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellMgrHandlers_TheLocationSiteHoldsItsTwentyLabelsAndNoDefault,
 ///                            UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault,
@@ -172,7 +172,7 @@
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
-///                            SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults
+///                            SpellEffectScriptHandlers_ThePotionSiteHoldsItsLabelsAndNoDefault
 ///   a default added          AuraDummyHandlers_TheHunterAndPaladinSitesHoldTheirLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheActivateObjectSiteHoldsItsThirtyThreeLabelsAndNoDefault,
 ///                            SpellTargetingHandlers_TheFriendlyAroundCasterSiteHoldsTheTwoHymnsAndNoDefault,
@@ -190,7 +190,7 @@
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
-///                            SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults,
+///                            SpellEffectScriptHandlers_ThePotionSiteHoldsItsLabelsAndNoDefault,
 ///                            SpellEffectScriptHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellMgrHandlers_TheLocationSiteHoldsItsTwentyLabelsAndNoDefault,
 ///                            UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault,
@@ -221,7 +221,7 @@
 ///                            AurasHandlers_ThePeriodicDummyTickSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheBoostBodiesReadTheRemoveModeThroughTheHolder,
-///                            SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults,
+///                            SpellEffectScriptHandlers_ThePotionSiteHoldsItsLabelsAndNoDefault,
 ///                            UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount,
 ///                            UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount,
 ///                            UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts,
@@ -1826,8 +1826,6 @@ namespace
                (skips(AuraBoostHunterSite::Key) && registry.Find<AuraBoostHunterSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptGenericSite::Key) &&
                 registry.Find<SpellEffectScriptGenericSite>(spellId) != NULL) ||
-               (skips(SpellEffectScriptHunterSite::Key) &&
-                registry.Find<SpellEffectScriptHunterSite>(spellId) != NULL) ||
                (skips(SpellEffectScriptPotionSite::Key) &&
                 registry.Find<SpellEffectScriptPotionSite>(spellId) != NULL) ||
                (skips(SpellAllowedInLocationSite::Key) && registry.Find<SpellAllowedInLocationSite>(spellId) != NULL) ||
@@ -5138,8 +5136,7 @@ namespace
                                                          69147, 69195, 69298, 69377, 69378, 69381, 69828, 71806, 72195,
                                                          72219, 72257, 72409, 72705, 72900, 73142, 74455 };
 
-    // The labels of the two script-effect family sites, each in its switch's order.
-    uint32 const SCRIPT_HUNTER_IDS[] = { 53412 };
+    // The labels of the potion script-effect site, in its switch's order.
     uint32 const SCRIPT_POTION_IDS[] = { 28698, 28702, 28720 };
 
     // The spell's members and the effect, all empty: no spell, no entry, no caster and no targets.
@@ -5174,61 +5171,44 @@ namespace
 
 TEST(SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 286 labels at three sites and one default: 287 rows, 286 keys and one default, none twice. The generic, hunter
-    // and potion switches hold 282, 1 and 3; the hunter switch has a default. The priest's switch is
-    // gone: its one label, Pain and Suffering's 47948, is a hook row, and its default did nothing.
+    // 285 labels at two sites: 285 rows and keys, none twice. The generic and potion switches hold 282 and 3. The
+    // priest's and the hunter's switches are gone: Pain and Suffering's 47948 and Invigoration's 53412 are hook rows,
+    // and their defaults did nothing.
     // The warlock's switch is gone: its ten labels were Create Healthstone's eight (seven of them absent from the client's
     // data), Demonic Empowerment and 63521 (absent); the warlock files hold the two that exist, 6201 and 47193.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(287));
-    CHECK_EQ(registry.Count(), std::size_t(286));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(1));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(285));
+    CHECK_EQ(registry.Count(), std::size_t(285));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SpellEffectScriptGenericSite::Key), std::size_t(282));
-    CHECK_EQ(registry.CountAt(SpellEffectScriptHunterSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPotionSite::Key), std::size_t(3));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(287));
-    CHECK_EQ(registry.Count(), std::size_t(286));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(1));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(285));
+    CHECK_EQ(registry.Count(), std::size_t(285));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK_EQ(game.CountAt(SpellEffectScriptGenericSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectScriptGenericSite::Key));
-    CHECK_EQ(game.CountAt(SpellEffectScriptHunterSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellEffectScriptHunterSite::Key));
 }
 
-TEST(SpellEffectScriptHandlers_TheFamilySitesHoldTheirLabelsAndDefaults)
+TEST(SpellEffectScriptHandlers_ThePotionSiteHoldsItsLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterSpellEffectScriptHandlers(registry);
 
-    // The hunter and potion switches: 1 and 3 labels in 1 and 3 bodies.
-    CheckSiteLabels<SpellEffectScriptHunterSite>(registry, SCRIPT_HUNTER_IDS, 1);
+    // The potion switch: 3 labels in 3 bodies.
     CheckSiteLabels<SpellEffectScriptPotionSite>(registry, SCRIPT_POTION_IDS, 3);
 
-    for (uint32 spellId : { 53412u })
-    {
-        CHECK(SharedWith(spellId, SpellEffectScriptHunterSite::Key) == SpellEffectScriptHunterSite::Key);
-    }
-
-    // The hunter switch's `default: break;` answers Continue for an id it never held and leaves the
-    // members as they were; the potion switch has none, so there a miss is a miss.
+    // It has no `default:`, so there a miss is a miss and the members stay as they were.
     ScriptMembers members;
     SpellEffectScriptContext ctx = members.Context();
-    CHECK(registry.FindDefault<SpellEffectScriptHunterSite>() != NULL);
     CHECK(registry.FindDefault<SpellEffectScriptPotionSite>() == NULL);
-    CHECK(registry.Dispatch<SpellEffectScriptHunterSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<SpellEffectScriptPotionSite>(12345, ctx).IsMiss());
     CHECK(members.Untouched());
-    for (uint32 spellId : SCRIPT_HUNTER_IDS)
-    {
-        CHECK(registry.FindDefault<SpellEffectScriptHunterSite>() !=
-              registry.Find<SpellEffectScriptHunterSite>(spellId));
-    }
 }
 
 TEST(SpellEffectScriptHandlers_TheContextAliasesTheSpellsMembers)
@@ -5319,10 +5299,6 @@ TEST(SpellEffectScriptHandlers_ANullTargetEndsTheEffect)
     CHECK(game.Dispatch<DummyEffectHook>(47948, pain).IsReturn());
     CHECK_EQ(painValue, int32(0));
     CHECK_EQ(painWord, int32(0));
-    for (uint32 spellId : SCRIPT_HUNTER_IDS)
-    {
-        CHECK(game.Dispatch<SpellEffectScriptHunterSite>(spellId, ctx).IsReturn());
-    }
     for (uint32 spellId : SCRIPT_POTION_IDS)
     {
         CHECK(game.Dispatch<SpellEffectScriptPotionSite>(spellId, ctx).IsReturn());

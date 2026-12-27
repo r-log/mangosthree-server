@@ -79,15 +79,6 @@ struct SpellEffectScriptGenericSite
     typedef SpellEffectScriptContext Context;
 };
 
-/// `Spell::EffectScriptEffect`, SPELLFAMILY_HUNTER's `switch (m_spellInfo->ID)`: every label ends the effect; the
-/// `default:` does nothing, so the effect goes on to the database script.
-struct SpellEffectScriptHunterSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_SPELL_EFFECT_SCRIPT_HUNTER;
-    typedef void Value;
-    typedef SpellEffectScriptContext Context;
-};
-
 /// `Spell::EffectScriptEffect`, SPELLFAMILY_POTION's `switch (m_spellInfo->ID)`: a label that returns ends the effect;
 /// one that breaks goes on to the database script; there is no `default:`.
 struct SpellEffectScriptPotionSite

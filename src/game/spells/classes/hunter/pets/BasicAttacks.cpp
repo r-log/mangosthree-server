@@ -27,6 +27,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
 #include "spells/classes/hunter/Hunter.h"
+#include "spells/classes/hunter/beast_mastery/CobraStrikes.h"
 #include "spells/classes/hunter/marksmanship/SicEm.h"
 #include "spells/classes/hunter/pets/OwnerPowerShare.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -105,6 +106,7 @@ namespace
         if (Unit* hunter = Hunter::HunterOfPet(ctx.caster))
         {
             Hunter::SpendSicEm(*hunter);
+            Hunter::SpendCobraStrike(*hunter);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

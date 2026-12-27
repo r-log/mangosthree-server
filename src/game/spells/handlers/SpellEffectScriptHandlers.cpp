@@ -3396,36 +3396,6 @@ static SpellHandlerOutcome<void> EffectScriptGeneric74455(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 53412: Invigoration
-static SpellHandlerOutcome<void> EffectScriptHunter53412(SpellEffectScriptContext& ctx)
-{
-    if (!ctx.unitTarget)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    UnitAuras::AuraList const& auras = ctx.unitTarget->Auras().GetAurasByType(SPELL_AURA_DUMMY);
-    for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
-    {
-        // Invigoration (master talent)
-        if ((*i)->GetModifier()->m_miscvalue == 8 && (*i)->GetSpellProto()->SpellIconID == 3487)
-        {
-            if (roll_chance_i((*i)->GetModifier()->m_amount))
-            {
-                ctx.unitTarget->CastSpell(ctx.unitTarget, 53398, true, NULL, (*i), ctx.m_caster->GetObjectGuid());
-                break;
-            }
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> EffectScriptHunterDefault(SpellEffectScriptContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 28698: Dreaming Glory
 static SpellHandlerOutcome<void> EffectScriptPotion28698(SpellEffectScriptContext& ctx)
 {
@@ -3792,11 +3762,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
         { 74455, &EffectScriptGeneric74455 },
     };
 
-    static SpellEffectScriptRow<SpellEffectScriptHunterSite> const hunter[] =
-    {
-        { 53412, &EffectScriptHunter53412 },
-    };
-
     static SpellEffectScriptRow<SpellEffectScriptPotionSite> const potion[] =
     {
         { 28698, &EffectScriptPotion28698 },
@@ -3805,8 +3770,6 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterSpellEffectScriptRows(registry, generic);
-    rows += RegisterSpellEffectScriptRows(registry, hunter);
     rows += RegisterSpellEffectScriptRows(registry, potion);
-    registry.RegisterDefault<SpellEffectScriptHunterSite>(&EffectScriptHunterDefault);
-    return rows + 1;
+    return rows;
 }
