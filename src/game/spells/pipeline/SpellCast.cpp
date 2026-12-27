@@ -454,11 +454,6 @@ void Spell::cast(bool skipCheck)
                     m_caster->CastSpell(m_caster, 37482, true);// Exploited Weakness
                 }
             }
-            // Lock and Load
-            else if (m_spellInfo->ID == 56453)
-            {
-                AddPrecastSpell(67544);                     // Lock and Load Marker
-            }
             break;
         }
         default:

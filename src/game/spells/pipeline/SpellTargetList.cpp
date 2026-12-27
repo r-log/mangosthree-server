@@ -428,13 +428,6 @@ void Spell::prepareDataForTriggerSystem()
                     m_canTrigger = true;
                 }
                 break;
-            case SPELLFAMILY_HUNTER:
-                // Hunter Rapid Killing/Explosive Trap Effect/Immolation Trap Effect/Frost Trap Aura/Snake Trap Effect/Explosive Shot
-                if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x0100200000000214), 0x200))
-                {
-                    m_canTrigger = true;
-                }
-                break;
             default:
                 break;
         }
@@ -492,9 +485,8 @@ void Spell::prepareDataForTriggerSystem()
             m_negativeEffectMask |= (1 << i);
         }
 
-    // Hunter traps spells (for Entrapment trigger)
-    // Gives your Immolation Trap, Frost Trap, Explosive Trap, and Snake Trap ....
-    if (m_spellInfo->IsFitToFamily(SPELLFAMILY_HUNTER, UI64LIT(0x000020000000001C)))
+    // Hunter traps as they go off (for Entrapment and Lock and Load)
+    if (Spells::IsTrapActivation(m_spellInfo->ID))
     {
         m_procAttacker |= PROC_FLAG_ON_TRAP_ACTIVATION;
     }

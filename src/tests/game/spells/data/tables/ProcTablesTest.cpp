@@ -184,8 +184,35 @@ TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrA
             ++rows;
         }
     }
-    // 208 mage, priest and creature rows and the 18 paladin ids (PaladinJudgementTest names them)
-    CHECK_EQ(rows, uint32(226));
+    // 208 mage, priest and creature rows, the 18 paladin ids (PaladinJudgementTest names them) and the 14 of the hunter
+    CHECK_EQ(rows, uint32(240));
+}
+
+TEST(SpellTables_TheHuntersTrapsSetTheTrapActivationFlagAndImmolationTrapDoesNot)
+{
+    for (uint32 spellId : { 3355u, 13810u, 13812u, 57879u, 71647u })
+    {
+        CHECK(Spells::IsTrapActivation(spellId));
+    }
+    for (uint32 spellId : { 13797u, 3674u, 1499u, 13809u, 0u })
+    {
+        CHECK(!Spells::IsTrapActivation(spellId));
+    }
+    uint32 rows = 0;
+    for (uint32 spellId = 0; spellId < 1000000; ++spellId)
+    {
+        rows += Spells::IsTrapActivation(spellId) ? 1u : 0u;
+    }
+    CHECK_EQ(rows, uint32(15));
+}
+
+TEST(SpellTables_TheHuntersTriggeredTrapsAndShotsStartProcs)
+{
+    for (uint32 spellId : { 5116u, 13810u, 13812u, 35098u, 35099u, 39900u, 41086u, 45145u, 47784u, 51740u, 52606u,
+                            57879u, 71647u, 77769u })
+    {
+        CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
 }
 
 TEST(SpellTables_MoltenArmorsHitAndTheChillsStartOnlyTheProcsOfAurasThatCanProcFromProcs)

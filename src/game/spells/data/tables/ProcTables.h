@@ -61,13 +61,19 @@ namespace Spells
     /// Whether a cast of `spellId` that an aura triggered, or that an item cast, starts procs as a cast of the unit does
     /// though its own flags say it cannot: Arcane Missiles' ticks and Blizzard's, Clearcasting's triggers and Replenish
     /// Mana from a mana gem, and the priest's Mind Flay (15407), Pain and Suffering (47581), Penance's bolts and Holy
-    /// Word: Serenity, with the creatures' Mind Flays, Mind Sears and beams (not the player's Mind Sear tick, 49821).
+    /// Word: Serenity, with the creatures' Mind Flays, Mind Sears and beams (not the player's Mind Sear tick, 49821),
+    /// and the hunter's Concussive Shot, Ice Trap, Explosive Trap, Rapid Killing, Snake Trap and Trap Launcher, with the
+    /// creatures' traps.
     /// Not TriggeredCastStartsProcs, which is read only for casts that carry no item.
     bool TriggeredOrItemCastStartsProcs(uint32 spellId);
 
     /// Whether `spellId` is a share of a hit that started its own procs, cast with no aura as its trigger: its hit
     /// starts none.
     bool CastStartsNoProcs(uint32 spellId);
+
+    /// Whether `spellId` is what a hunter's trap does when it goes off (PROC_FLAG_ON_TRAP_ACTIVATION): Freezing, Ice,
+    /// Explosive and Snake Trap's, with the creatures' copies. Not Immolation Trap's (13797).
+    bool IsTrapActivation(uint32 spellId);
 }
 
 #endif

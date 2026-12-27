@@ -6516,13 +6516,13 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
     // cast-end row. The druid's dummy proc site is gone: its seven labels are hook rows of the druid's HealerSets and
     // BalanceSets files, and Living Seed's seed (48504, the generic site's) is the LivingSeed file's.
-    std::size_t const perSite[] = { 33, 4, 2, 16, 14 };
+    std::size_t const perSite[] = { 33, 4, 2, 16, 13 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcRogueSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(69));
-    CHECK_EQ(registry.Count(), std::size_t(69));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(68));
+    CHECK_EQ(registry.Count(), std::size_t(68));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 5; ++k)
     {
@@ -6530,8 +6530,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(69));
-    CHECK_EQ(registry.Count(), std::size_t(69));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(68));
+    CHECK_EQ(registry.Count(), std::size_t(68));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6865,7 +6865,7 @@ namespace
     uint32 const PROC_TRIGGER_GENERIC_IDS[] = { 23780, 27522, 40336, 46939, 31255, 33896, 45057, 43820, 57345, 64148,
                                                 64415, 64440, 64568, 67702, 67771, 69023 };
     uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 30824,
-                                                  35095, 48090, 52179, 54748, 56453 };
+                                                  35095, 48090, 52179, 54748 };
 
     // `UnitAuras::HandleHasteAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
     // `unit`: the damage is 1000, the target the victim and nothing triggered yet.
@@ -7108,8 +7108,6 @@ TEST(UnitAuraProcHandlerHandlers_TheProcTriggerGuardsEndTheProcBeforeTheUnitIsRe
         { 52179, true, true, PROC_EX_NORMAL_HIT, 0, 15, true },                         // the unit hit itself
         { 52179, true, true, PROC_EX_CRITICAL_HIT, 0, 15, true },
         { 54748, true, false, 0, 0, 15, false },                                        // no proc spell
-        { 56453, true, false, 0, 0, 100, false },                                       // no trap
-        { 56453, true, false, 0, PROC_FLAG_ON_TRAP_ACTIVATION, 0, false },              // a roll at 0 percent
     };
     ValuedCreature self;
     for (GuardCase const& c : cases)
@@ -7127,14 +7125,6 @@ TEST(UnitAuraProcHandlerHandlers_TheProcTriggerGuardsEndTheProcBeforeTheUnitIsRe
         CHECK(locals.target == NULL);
         CHECK(locals.BasePointsAre(0));
     }
-
-    // Lock and Load from a trap at 100 percent goes on.
-    ProcTriggerLocals trap(NULL);
-    trap.procFlags = PROC_FLAG_ON_TRAP_ACTIVATION;
-    trap.triggerAmount = 100;
-    CHECK(DispatchTriggered(56453, trap).IsContinue());
-    CHECK(trap.target == NULL);
-    CHECK(trap.BasePointsAre(0));
 }
 
 namespace

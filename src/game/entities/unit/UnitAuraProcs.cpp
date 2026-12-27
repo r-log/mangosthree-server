@@ -996,19 +996,6 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
 
             break;
         }
-        case SPELLFAMILY_HUNTER:
-        {
-            // Lock and Load
-            if (auraSpellInfo->SpellIconID == 3579)
-            {
-                // Check for Lock and Load Marker
-                if (HasAura(67544))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
-            break;
-        }
         default:
             break;
     }

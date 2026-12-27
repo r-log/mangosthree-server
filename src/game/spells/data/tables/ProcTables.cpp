@@ -116,7 +116,9 @@ namespace
     /// 85064), Holy Shock with its damage and heal (20473, 25912, 25914) and the creatures' (32771, 36340, 38921),
     /// Consecration's tick (81297) and a set bonus (26135): 18 of the 19 spells of the paladin family the mask
     /// 0x0001000900B80400 matches. The 19th, Judgements of the Just's slow (68055), is left out: its talent casts it
-    /// for a Judgement that landed, and that cast starts no procs.
+    /// for a Judgement that landed, and that cast starts no procs. The hunter's are Concussive Shot (5116), Ice Trap
+    /// (13810), Explosive Trap (13812), Rapid Killing (35098, 35099), Snake Trap (57879), Trap Launcher (77769) and
+    /// Ice Trap's 71647, with the creatures' traps.
     // generated from the 4.3.4 client data (trigger-a, trigger-b and replenish: the union, each id once)
     // generated from the 4.3.4 client data (trigger)
     constexpr uint32 TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS[] =
@@ -127,6 +129,7 @@ namespace
         543,    // Mage Ward [class]
         1459,   // Arcane Brilliance [class]
         1463,   // Mana Shield [class]
+        5116,   // Concussive Shot [class]
         5405,   // Replenish Mana Rank 1 [other]
         7268,   // Arcane Missiles [other]
         10052,  // Replenish Mana Rank 2 [other]
@@ -141,6 +144,8 @@ namespace
         12472,  // Icy Veins [class]
         12536,  // Clearcasting [other]
         12654,  // Ignite [class]
+        13810,  // Ice Trap [class]
+        13812,  // Explosive Trap [class]
         15407,  // Mind Flay [class]
         16568,  // Mind Flay [other]
         17165,  // Mind Flay [other]
@@ -211,6 +216,8 @@ namespace
         34403,  // Holy Energy [other]
         34404,  // Frost Energy [other]
         34430,  // Purple Beam [other]
+        35098,  // Rapid Killing [class]
+        35099,  // Rapid Killing [class]
         35424,  // Soul Shadows [other]
         35427,  // Blade's Edge Purple Beam [other]
         35460,  // Fury of the Dreghood Elders [other]
@@ -271,9 +278,11 @@ namespace
         39021,  // Mind Rend [other]
         39538,  // ZapTemp [other]
         39893,  // Ron's Test Spell #3 [other]
+        39900,  // Rizzle's Frost Trap [other]
         40225,  // Blue Beam [other]
         40842,  // Mind Flay [other]
         40954,  // TEST - LAB - Shade of Akama Rank 7 [other]
+        41086,  // Ice Trap [other]
         41264,  // Energy Surge [other]
         41461,  // Judgement of Blood [other]
         41467,  // Judgement [other]
@@ -287,6 +296,7 @@ namespace
         44457,  // Living Bomb [class]
         44544,  // Fingers of Frost [other]
         44614,  // Frostfire Bolt [class]
+        45145,  // Snake Trap [other]
         45438,  // Ice Block [class]
         46195,  // Blizzard [other]
         46989,  // Improved Blink [other]
@@ -295,7 +305,10 @@ namespace
         47666,  // Penance [other]
         47750,  // Penance [other]
         47757,  // Penance [other]
+        47784,  // Immolation Trap [other]
+        51740,  // Immolation Trap Effect [other]
         52292,  // Pestilience Test [other]
+        52606,  // Immolation Trap [other]
         52778,  // Welding Beam [other]
         53638,  // Holy Wrath [other]
         53733,  // Judgement of Corruption [other]
@@ -307,6 +320,7 @@ namespace
         57531,  // Arcane Potency [other]
         57761,  // Brain Freeze [other]
         57774,  // Judgement of Light [other]
+        57879,  // Snake Trap [class]
         57941,  // Mind Flay [other]
         59166,  // Welding Beam [other]
         59367,  // Mind Flay [other]
@@ -317,9 +331,11 @@ namespace
         61998,  // Welding Beam [other]
         69608,  // Fireball Rank 1 [other]
         71023,  // Languish [other]
+        71647,  // Ice Trap [other]
         73910,  // Ron's Test Fireball [other]
         74402,  // Drain Soul [other]
         76027,  // Invisibility (DND) [other]
+        77769,  // Trap Launcher [class]
         78751,  // Mind Flay [other]
         79057,  // Arcane Brilliance [other]
         79058,  // Arcane Brilliance [other]
@@ -358,6 +374,29 @@ namespace
     };
 
     static_assert(SortedBySpellId(CASTS_STARTING_NO_PROCS), "no-proc cast ids are sorted, each once");
+
+    /// What a hunter's trap does when it goes off: Freezing Trap's hit, Ice Trap's area, Explosive Trap's explosion and
+    /// Snake Trap's summon, with the creatures' copies.
+    constexpr uint32 TRAP_ACTIVATIONS[] =
+    {
+        3355,   // Freezing Trap
+        13810,  // Ice Trap
+        13812,  // Explosive Trap
+        31932,  // Freezing Trap Effect
+        39900,  // Rizzle's Frost Trap
+        41086,  // Ice Trap
+        42161,  // Ram Slowdown Trap Effect
+        43415,  // Freezing Trap
+        45145,  // Snake Trap
+        47784,  // Immolation Trap
+        51740,  // Immolation Trap Effect
+        52606,  // Immolation Trap
+        55041,  // Freezing Trap Effect
+        57879,  // Snake Trap
+        71647,  // Ice Trap
+    };
+
+    static_assert(SortedBySpellId(TRAP_ACTIVATIONS), "trap activation ids are sorted, each once");
 }
 
 bool TriggeredCastStartsProcs(uint32 spellId)
@@ -394,4 +433,9 @@ bool Spells::TriggeredOrItemCastStartsProcs(uint32 spellId)
 bool Spells::CastStartsNoProcs(uint32 spellId)
 {
     return Holds(CASTS_STARTING_NO_PROCS, spellId);
+}
+
+bool Spells::IsTrapActivation(uint32 spellId)
+{
+    return Holds(TRAP_ACTIVATIONS, spellId);
 }

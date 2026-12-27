@@ -1156,6 +1156,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // beside it; the bar's own end takes the other marker off
         67483,
         67484,
+        // Lock and Load's marker shares its icon (3579) with Lock and Load (56453), which stands beside it
+        67544,
         // Enraged Defense, the bear's tier 10 reduction at Enrage: a creature's Maul (27553) shares its icon
         70725,
         // Healing Rain: Darkglow (75173) lands beside it

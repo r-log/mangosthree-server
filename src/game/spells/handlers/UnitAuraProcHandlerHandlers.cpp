@@ -1104,18 +1104,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Lock and Load
-}
-
-/// 56453: Lock and Load: fails unless the proc is a trap's activation and a roll at the aura's chance passes
-static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggered56453(ProcTriggerSpellAuraProcContext& ctx)
-{
-    // Proc only from trap activation (from periodic proc another aura of this spell)
-    if (!(ctx.procFlags & PROC_FLAG_ON_TRAP_ACTIVATION) || !roll_chance_i(ctx.triggerAmount))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
 /// One row of a site's table: a spell id and the handler registered for it.
@@ -1225,7 +1213,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 48090, &ProcTriggerSpellAuraProcTriggered48090 },
         { 52179, &ProcTriggerSpellAuraProcTriggered52179 },
         { 54748, &ProcTriggerSpellAuraProcTriggered54748 },
-        { 56453, &ProcTriggerSpellAuraProcTriggered56453 },
     };
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);
