@@ -190,11 +190,12 @@ namespace Harness
 
         /**
          * S2743 `hunter-go-for-the-throat`: a Marksmanship hunter with the second rank of Go for the Throat (34954), a
-         * cat at 0 focus and a Camel. He shoots Auto Shot (critical), Auto Shot (normal hit), Arcane Shot (critical) and
-         * Steady Shot (critical). Each value is the focus the energize lines of 34953 name for that shot.
+         * cat at 0 focus and a Camel. He shoots Auto Shot (critical), Auto Shot (normal hit), Arcane Shot (critical),
+         * Steady Shot (critical) and Auto Shot (critical, all of it absorbed). Each value is the focus the energize
+         * lines of 34953 name for that shot.
          *
-         * OK at `auto=10,normal=0,arcane=0,steady=0`; BUG when every ranged critical pays:
-         * `auto=10,normal=0,arcane=10,steady=10`.
+         * OK at `auto=10,normal=0,arcane=0,steady=0,absorbed=10`; BUG when every ranged critical that deals damage
+         * pays: `auto=10,normal=0,arcane=10,steady=10,absorbed=0`.
          */
         class HunterGoForTheThroat : public StagedHunterPetScenario
         {
@@ -240,6 +241,8 @@ namespace Harness
 { 3044, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 61 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1056763281 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 56641: 72 fields, fnv 88fc46be
 { 56641, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 62 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRealPointsPerLevel", 1056763281 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 3 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
+// 17: 26 fields, fnv bff13de9
+{ 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 77443: 26 fields, fnv af1a61d7
 { 77443, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 9 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 });
@@ -264,7 +267,7 @@ namespace Harness
                 {
                     return;
                 }
-                uint32 const spell = k < 2 ? kAutoShot : k == 2 ? kArcaneShot : kSteadyShot;
+                uint32 const spell = k == 2 ? kArcaneShot : k == 3 ? kSteadyShot : kAutoShot;
                 if (atRead)
                 {
                     StopAutoShot(*p);
@@ -280,6 +283,17 @@ namespace Harness
                 StopAutoShot(*p);
                 HoldInCombat(*p, *camel);
                 QuietWildQuiver(*p);
+                if (k == kAbsorbedStep)
+                {
+                    camel->CastSpell(camel, kShield, true);
+                    SpellAuraHolder* shield = camel->Auras().GetSpellAuraHolder(kShield);
+                    Aura* absorb = shield ? shield->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+                    if (absorb)
+                    {
+                        absorb->GetModifier()->m_amount = kWholeShield;
+                    }
+                    m_shielded = absorb != NULL;
+                }
                 DropForced();
                 Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
                 Force(*p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
@@ -311,11 +325,16 @@ namespace Harness
                         return "INVALID(a shot did not hit)";
                     }
                 }
+                if (!m_shielded)
+                {
+                    return "INVALID(the Camel held no shield)";
+                }
                 std::string const line = "auto=" + std::to_string(m_focus[0]) +
                                          ",normal=" + std::to_string(m_focus[1]) +
                                          ",arcane=" + std::to_string(m_focus[2]) +
-                                         ",steady=" + std::to_string(m_focus[3]);
-                bool const ok = line == "auto=10,normal=0,arcane=0,steady=0";
+                                         ",steady=" + std::to_string(m_focus[3]) +
+                                         ",absorbed=" + std::to_string(m_focus[kAbsorbedStep]);
+                bool const ok = line == "auto=10,normal=0,arcane=0,steady=0,absorbed=10";
                 return line + (ok ? "(OK: " : "(BUG: ") + "only a critical Auto Shot gives the pet focus)";
             }
 
@@ -326,7 +345,11 @@ namespace Harness
             static constexpr uint32 kSteadyShot = 56641;
             static constexpr uint32 kCastMs = 3500;
             static constexpr uint32 kCastReadAtMs = 3200;
-            static constexpr uint32 kSteps = 4;
+            static constexpr uint32 kShield = 17;               ///< Power Word: Shield
+            static constexpr int32 kWholeShield = 10000000;     ///< more than a shot deals
+            static constexpr uint32 kAbsorbedStep = 4;
+            static constexpr uint32 kSteps = 5;
+            bool m_shielded = false;
             size_t m_from = 0;
             uint32 m_read = 0;
             int64 m_focus[kSteps] = {};
