@@ -30,6 +30,7 @@
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/hunter/beast_mastery/FocusFire.h"
 #include "spells/classes/hunter/beast_mastery/ImprovedMendPet.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraAmountHook.h"
@@ -46,6 +47,13 @@ TEST(HunterFocusFire_ItNeedsALivingPetAndThenItsFrenzy)
     CHECK_EQ(Hunter::FocusFireRefusal(false, 5), SPELL_FAILED_NO_PET);
     CHECK_EQ(Hunter::FocusFireRefusal(true, 0), SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW);
     CHECK_EQ(Hunter::FocusFireRefusal(true, 1), SPELL_CAST_OK);
+}
+
+TEST(HunterFocusFire_TheLightIsNeverSaved)
+{
+    CHECK(Spells::HolderIsNeverSaved(88843));
+    CHECK(!Spells::HolderIsNeverSaved(82692));
+    CHECK(!Spells::HolderIsNeverSaved(19615));
 }
 
 TEST(HunterImprovedMendPet_OnlyTheTalentAsksForARoll)

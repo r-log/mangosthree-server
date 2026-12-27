@@ -59,6 +59,7 @@ namespace
     constexpr uint32 NEVER_SAVED[] =
     {
         81098,  // Tree of Life: the button swap
+        88843,  // Focus Fire: the light on its button
         96206,  // Nature's Bounty: Nourish's cast time
     };
 
