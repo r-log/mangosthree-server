@@ -145,12 +145,8 @@ void Spell::EffectEnvironmentalDMG(SpellEffectEntry const* effect)
  */
 void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
 {
-    Player* const casterPlayer = m_caster->ToPlayer();
-
     if (unitTarget && unitTarget->IsAlive())
     {
-        SpellClassOptionsEntry const* classOptions = m_spellInfo->GetSpellClassOptions();
-
         switch(m_spellInfo->GetSpellFamilyName())
         {
             case SPELLFAMILY_GENERIC:
@@ -159,91 +155,6 @@ void Spell::EffectSchoolDMG(SpellEffectEntry const* effect)
                 if (SpellHandlerRegistry::Game().Dispatch<SpellEffectSchoolDmgSite>(m_spellInfo->ID, ctx).IsReturn())
                 {
                     return;
-                }
-                break;
-            }
-            case SPELLFAMILY_ROGUE:
-            {
-                // Envenom
-                if (m_caster->GetTypeId()==TYPEID_PLAYER && (classOptions && classOptions->SpellClassMask & UI64LIT(0x800000000)))
-                {
-                    // consume from stack dozes not more that have combo-points
-                    if (uint32 combo = casterPlayer->GetComboPoints())
-                    {
-                        Aura* poison = 0;
-                        // Lookup for Deadly poison (only attacker applied)
-                        UnitAuras::AuraList const& auras = unitTarget->Auras().GetAurasByType(SPELL_AURA_PERIODIC_DAMAGE);
-                        for(UnitAuras::AuraList::const_iterator itr = auras.begin(); itr!=auras.end(); ++itr)
-                        {
-                            SpellClassOptionsEntry const* poisonClassOptions = (*itr)->GetSpellProto()->GetSpellClassOptions();
-                            if (!poisonClassOptions)
-                            {
-                                continue;
-                            }
-                            if ( poisonClassOptions->SpellClassSet==SPELLFAMILY_ROGUE &&
-                                (poisonClassOptions->SpellClassMask & UI64LIT(0x10000)) &&
-                                (*itr)->GetCasterGuid() == m_caster->GetObjectGuid())
-                            {
-                                poison = *itr;
-                                break;
-                            }
-                        }
-                        // count consumed deadly poison doses at target
-                        if (poison)
-                        {
-                            bool needConsume = true;
-                            uint32 spellId = poison->GetId();
-                            uint32 doses = poison->GetStackAmount();
-                            if (doses > combo)
-                            {
-                                doses = combo;
-                            }
-
-                            // Master Poisoner
-                            UnitAuras::AuraList const& auraList = m_caster->Auras().GetAurasByType(SPELL_AURA_MOD_DURATION_OF_EFFECTS_BY_DISPEL);
-                            for (UnitAuras::AuraList::const_iterator iter = auraList.begin(); iter != auraList.end(); ++iter)
-                            {
-                                if ((*iter)->GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_ROGUE && (*iter)->GetSpellProto()->SpellIconID == 1960)
-                                {
-                                    if (int32 chance = (*iter)->GetSpellProto()->CalculateSimpleValue(EFFECT_INDEX_2))
-                                        if (roll_chance_i(chance))
-                                        {
-                                            needConsume = false;
-                                        }
-
-                                    break;
-                                }
-                            }
-
-                            if (needConsume)
-                            {
-                                unitTarget->Auras().RemoveAuraHolderFromStack(spellId, doses, m_caster->GetObjectGuid());
-                            }
-
-                            damage *= doses;
-                            damage += int32(m_caster->GetTotalAttackPowerValue(BASE_ATTACK) * 0.09f * doses);
-                        }
-                        // Eviscerate and Envenom Bonus Damage (item set effect)
-                        if (m_caster->Auras().GetDummyAura(37169))
-                        {
-                            damage += casterPlayer->GetComboPoints() * 40;
-                        }
-                    }
-                }
-                // Eviscerate
-                else if ((classOptions && classOptions->SpellClassMask & UI64LIT(0x00020000)) && m_caster->GetTypeId()==TYPEID_PLAYER)
-                {
-                    if (uint32 combo = casterPlayer->GetComboPoints())
-                    {
-                        float ap = m_caster->GetTotalAttackPowerValue(BASE_ATTACK);
-                        damage += irand(int32(ap * combo * 0.03f), int32(ap * combo * 0.07f));
-
-                        // Eviscerate and Envenom Bonus Damage (item set effect)
-                        if (m_caster->Auras().GetDummyAura(37169))
-                        {
-                            damage += combo * 40;
-                        }
-                    }
                 }
                 break;
             }

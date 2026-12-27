@@ -266,8 +266,6 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
 
     Unit* target = GetTarget();
     SpellEntry const* spellProto = GetSpellProto();
-    SpellClassOptionsEntry const* classOptions = spellProto->GetSpellClassOptions();
-
     // For prevent double apply bonuses
     bool loading = target->IsLoading();
 
@@ -285,39 +283,9 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
             return;
         }
 
-        if (!classOptions)
+        if (!spellProto->GetSpellClassOptions())
         {
             return;
-        }
-
-        switch (classOptions->SpellClassSet)
-        {
-            case SPELLFAMILY_ROGUE:
-            {
-                // Rupture
-                if (classOptions->SpellClassMask & UI64LIT(0x000000000000100000))
-                {
-                    Player* casterPlayer = caster->ToPlayer();
-                    if (!casterPlayer)
-                    {
-                        break;
-                    }
-                    // 1 point : ${($m1+$b1*1+0.015*$AP)*4} damage over 8 secs
-                    // 2 points: ${($m1+$b1*2+0.024*$AP)*5} damage over 10 secs
-                    // 3 points: ${($m1+$b1*3+0.03*$AP)*6} damage over 12 secs
-                    // 4 points: ${($m1+$b1*4+0.03428571*$AP)*7} damage over 14 secs
-                    // 5 points: ${($m1+$b1*5+0.0375*$AP)*8} damage over 16 secs
-                    float AP_per_combo[6] = {0.0f, 0.015f, 0.024f, 0.03f, 0.03428571f, 0.0375f};
-                    uint8 cp = casterPlayer->GetComboPoints();
-                    if (cp > 5) cp = 5;
-                    {
-                        m_modifier.m_amount += int32(caster->GetTotalAttackPowerValue(BASE_ATTACK) * AP_per_combo[cp]);
-                    }
-                }
-                break;
-            }
-            default:
-                break;
         }
 
         if (m_modifier.m_auraname == SPELL_AURA_PERIODIC_DAMAGE)
