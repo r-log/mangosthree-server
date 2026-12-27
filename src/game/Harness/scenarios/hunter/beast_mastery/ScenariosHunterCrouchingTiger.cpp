@@ -48,15 +48,18 @@ namespace Harness
         constexpr uint32 kDeterrence = 19263;
         constexpr uint32 kShadowBolt = 686;
         constexpr uint32 kCorruption = 172;
+        constexpr uint32 kShield = 17;                      ///< Power Word: Shield, an absorb
 
         /**
          * S2845 `hunter-crouching-tiger`: a Beast Mastery hunter with Crouching Tiger, Hidden Chimera rank 2 (82899),
          * Disengage and Deterrence cooling down, before a Camel. Each step puts both cooldowns anew and reads the
          * seconds taken off Disengage and Deterrence: a swing that hits; a Shadow Bolt; two swings at once; a swing he
-         * dodges; then, with Corruption on him, a step in which only its tick strikes him.
-         * `melee=<s>/<s>,spell=...,pair=...,dodge=...,tick=...`.
-         * BUG `melee=0/0,spell=0/0,pair=0/0,dodge=0/0,tick=0/0`;
-         * OK `melee=4/0,spell=0/8,pair=4/0,dodge=0/0,tick=0/0`. The OK value needs the talent's spell_proc_event row.
+         * dodges; a Shadow Bolt that his Power Word: Shield absorbs whole; then, with Corruption on him, a step in
+         * which only its tick strikes him.
+         * `melee=<s>/<s>,spell=...,pair=...,dodge=...,shield=...,tick=...`.
+         * BUG `melee=0/0,spell=0/0,pair=0/0,dodge=0/0,shield=0/0,tick=0/0`;
+         * OK `melee=4/0,spell=0/8,pair=4/0,dodge=0/0,shield=0/8,tick=0/0`. The OK value needs the talent's
+         * spell_proc_event row.
          */
         class HunterCrouchingTiger : public BeastScenario
         {
@@ -71,6 +74,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return BeastPrints(FAMILY_WOLF, {
+// 17: 26 fields, fnv bff13de9
+{ 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 686: 26 fields, fnv 6ec63164
 { 686, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1061226021 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 172: 49 fields, fnv d737c349
@@ -78,14 +83,14 @@ namespace Harness
                 });
             }
 
-            uint32 StepCount() const override { return 7; }
+            uint32 StepCount() const override { return 8; }
 
             /// Three seconds a step, so that the talent's two have passed since the step before; four for the step that
             /// puts Corruption on him, whose second tick then falls inside the last step.
             std::vector<Step> Steps() const override
             {
                 std::vector<Step> steps(StepCount(), Wait(3000));
-                steps[5] = Wait(4000);
+                steps[6] = Wait(4000);
                 return steps;
             }
 
@@ -118,6 +123,15 @@ namespace Harness
                         Swing(*him, camel, Combat::ForcedOutcome::Dodge);
                         break;
                     case 5:
+                        PutAura(him, kShield);
+                        if (SpellAuraHolder* shield = him->Auras().GetSpellAuraHolder(kShield))
+                        {
+                            shield->GetAuraByEffectIndex(EFFECT_INDEX_0)->GetModifier()->m_amount = 10000000;
+                        }
+                        EnemyCastsAt(camel, *him, kShadowBolt);
+                        break;
+                    case 6:
+                        him->Auras().RemoveAurasDueToSpell(kShield);
                         EnemyCastsAt(camel, *him, kCorruption);
                         break;
                     default:
@@ -143,7 +157,11 @@ namespace Harness
                         break;
                     case 3: m_pair = taken; break;
                     case 4: m_dodge = taken; break;
-                    case 6:
+                    case 5:
+                        m_shield = taken;
+                        m_absorbed = Hurt(camel, kShadowBolt) && him->GetHealth() == him->GetMaxHealth();
+                        break;
+                    case 7:
                         m_tick = taken;
                         m_ticked = Hurt(camel, kCorruption);
                         break;
@@ -154,15 +172,17 @@ namespace Harness
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                if (m_landed != 3 || !m_struck || !m_ticked)
+                if (m_landed != 3 || !m_struck || !m_absorbed || !m_ticked)
                 {
                     return "INVALID(swings landed " + std::to_string(m_landed) + " of 3, bolt " +
-                           std::to_string(int32(m_struck)) + ", tick " + std::to_string(int32(m_ticked)) + ")";
+                           std::to_string(int32(m_struck)) + ", absorbed " + std::to_string(int32(m_absorbed)) +
+                           ", tick " + std::to_string(int32(m_ticked)) + ")";
                 }
                 return Judged("melee=" + m_melee + ",spell=" + m_spell + ",pair=" + m_pair + ",dodge=" + m_dodge +
-                              ",tick=" + m_tick,
-                              "melee=4/0,spell=0/8,pair=4/0,dodge=0/0,tick=0/0",
-                              "a melee hit shortens Disengage and a spell Deterrence, once in 2 seconds; a dodged "
+                              ",shield=" + m_shield + ",tick=" + m_tick,
+                              "melee=4/0,spell=0/8,pair=4/0,dodge=0/0,shield=0/8,tick=0/0",
+                              "a melee hit shortens Disengage and a spell, absorbed too, Deterrence, once in 2 "
+                              "seconds; a dodged "
                               "swing and a tick shorten neither");
             }
 
@@ -229,11 +249,13 @@ namespace Harness
             size_t m_from = 0;
             uint32 m_landed = 0;
             bool m_struck = false;
+            bool m_absorbed = false;
             bool m_ticked = false;
             std::string m_melee = "unread";
             std::string m_spell = "unread";
             std::string m_pair = "unread";
             std::string m_dodge = "unread";
+            std::string m_shield = "unread";
             std::string m_tick = "unread";
         };
     }
