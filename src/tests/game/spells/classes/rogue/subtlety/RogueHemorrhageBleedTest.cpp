@@ -29,6 +29,7 @@
 #include "spells/classes/rogue/subtlety/HemorrhageBleed.h"
 #include "spells/data/tables/ProcTables.h"
 #include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 
 /**
@@ -52,6 +53,13 @@ TEST(RogueHemorrhageBleed_ATickIsTheShareOfTheHitOverTheTicksToTheNearest)
 TEST(RogueHemorrhageBleed_HemorrhageHasTheAfterHitRow)
 {
     CHECK(SpellHandlerRegistry::Game().Find<AfterHitHook>(16511) != NULL);
+}
+
+TEST(RogueHemorrhageBleed_TheGlyphHasTheRowThatKeepsItsOwnTriggerFromCastingTheBleed)
+{
+    SpellHandlerRegistry registry;
+    CHECK_EQ(Rogue::RegisterHemorrhageBleed(registry), uint32(2));
+    CHECK(registry.Find<CheckProcHook>(56807) != NULL);
 }
 
 TEST(RogueHemorrhageBleed_TheBleedsCastStartsNoProcs)

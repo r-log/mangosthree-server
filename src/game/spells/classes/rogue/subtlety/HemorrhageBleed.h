@@ -40,7 +40,7 @@ namespace Rogue
     /// A tick of the glyph's bleed: `percent` of the hit's damage shared over `ticks`, to the nearest.
     int32 HemorrhageBleedTick(uint32 damage, int32 percent, uint32 ticks);
 
-    /// The AfterHit row of 16511; answers 1.
+    /// The AfterHit row of 16511 and the CheckProc row of the glyph; answers 2.
     uint32 RegisterHemorrhageBleed(SpellHandlerRegistry& registry);
 }
 

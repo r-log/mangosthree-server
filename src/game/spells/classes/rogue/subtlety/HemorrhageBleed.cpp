@@ -30,6 +30,7 @@
 #include "entities/unit/Unit.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AfterHitHook.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
@@ -58,11 +59,20 @@ namespace
         }
         return SpellHandlerOutcome<void>::Return();
     }
+
+    /// The glyph names the bleed as its trigger in the client data, which would cast it at its own points, also for a
+    /// hit absorbed whole; the bleed comes with the hit instead.
+    SpellHandlerOutcome<bool> GlyphNeverProcs(CheckProcContext& /*ctx*/)
+    {
+        return SpellHandlerOutcome<bool>::Return(false);
+    }
 }
 
 uint32 Rogue::RegisterHemorrhageBleed(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AfterHitHook>(registry, HEMORRHAGE, &HemorrhageAfterHit) ? 1 : 0;
+    uint32 rows = RegisterScript<AfterHitHook>(registry, HEMORRHAGE, &HemorrhageAfterHit) ? 1 : 0;
+    rows += RegisterScript<CheckProcHook>(registry, GLYPH_OF_HEMORRHAGE, &GlyphNeverProcs) ? 1 : 0;
+    return rows;
 }
 
 int32 Rogue::HemorrhageBleedTick(uint32 damage, int32 percent, uint32 ticks)
