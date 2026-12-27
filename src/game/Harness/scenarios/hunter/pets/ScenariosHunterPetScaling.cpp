@@ -99,11 +99,11 @@ namespace Harness
 
         /**
          * S2652 `hunter-pet-health-moves`: a full pet while its owner goes from 100000 to 120000 maximum health, then
-         * one 2000 below full while he goes back. Each change is followed by the call Pet::Update makes, at the step's
-         * act, so that no regeneration tick falls between.
+         * one 2000 below full (84831 of 86831) while he goes back. Each change is followed by the call
+         * Pet::Update makes, at the step's act, so that no regeneration tick falls between.
          *
-         * `moved=<health gained>,full=<0|1>,below=<missing>`. OK at `moved=13397,full=1,below=2000`; the old code at
-         * `moved=0,full=1,below=2000`.
+         * `moved=<health gained>,full=<0|1>,below=<missing>`. OK at `moved=13397,full=1,below=1692`: the hurt pet
+         * keeps its percentage. The old code at `moved=0,full=1,below=2000`.
          */
         class HunterPetHealthMoves : public CatScenario
         {
@@ -132,8 +132,8 @@ namespace Harness
             {
                 std::string const line = "moved=" + std::to_string(m_moved) + ",full=" + std::to_string(m_full) +
                                          ",below=" + std::to_string(m_below);
-                return Judge(line, "moved=13397,full=1,below=2000",
-                             "a full pet stays full and a hurt one moves by the change of its maximum");
+                return Judge(line, "moved=13397,full=1,below=1692",
+                             "a full pet stays full and a hurt one keeps its percentage");
             }
 
         private:
@@ -375,8 +375,8 @@ namespace Harness
          * S2658 `hunter-pet-talent-late`: Bestial Discipline's third rank (82687) learnt and unlearnt with the pet out;
          * the amount of its Tamed Pet Passive 19589, which the talent's modifier fills, before, after and after that.
          *
-         * `before=<n>,after=<n>,off=<n>`. OK at `before=0,after=30,off=0`; the old code reckons the amount once, when
-         * the pet learns the passive: `before=0,after=0,off=0`.
+         * `before=<n>,after=<n>,off=<n>`. OK at `before=0,after=30,off=0`; when an unlearnt talent leaves its part
+         * behind: `before=0,after=30,off=20`.
          */
         class HunterPetTalentLate : public CatScenario
         {

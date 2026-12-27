@@ -255,9 +255,10 @@ namespace Harness
 
         /**
          * S2667 `hunter-pet-cooldown-bar`: a cat's Growl is put on cooldown and the pet's bar is sent again
-         * (SMSG_PET_SPELLS). One read: the category cooldown of the packet's entry for Growl's category (82).
+         * (SMSG_PET_SPELLS). One read: the category cooldown of the packet's entry the client takes, Growl's spell id
+         * with its category (82).
          *
-         * BUG `growl=0` (the category's start is sent as its end); OK `growl=5000`.
+         * BUG `growl=none` (the category is sent as a spell id, which the client drops); OK `growl=5000`.
          */
         class HunterPetCooldownBar : public HunterPetCooldownScenario
         {
@@ -288,7 +289,7 @@ namespace Harness
                     {
                         if (m_rec.Packets()[i].opcode == SMSG_PET_SPELLS)
                         {
-                            int64 const left = CategoryEntry(m_rec.Packets()[i].payload, kGrowlCategory);
+                            int64 const left = CategoryEntry(m_rec.Packets()[i].payload, kGrowl, kGrowlCategory);
                             m_value = left < 0 ? "none" : std::to_string(Shown(left, { 5000 }));
                         }
                     }
@@ -319,10 +320,10 @@ namespace Harness
                 return value;
             }
 
-            /// The category cooldown of the entry of `id` in an SMSG_PET_SPELLS payload: the pet's guid, its family,
-            /// two words, ten action buttons, a count of spells of four bytes each, then a count of cooldowns of
-            /// fourteen bytes each (id, category, cooldown, category cooldown). -1 when it has no such entry.
-            static int64 CategoryEntry(std::vector<uint8> const& payload, uint32 id)
+            /// The category cooldown of the entry of spell `id` and `category` in an SMSG_PET_SPELLS payload: the
+            /// pet's guid, its family, two words, ten action buttons, a count of spells of four bytes each, then a count of
+            /// cooldowns of fourteen bytes each (id, category, cooldown, category cooldown). -1 when it has no such entry.
+            static int64 CategoryEntry(std::vector<uint8> const& payload, uint32 id, uint32 category)
             {
                 size_t pos = 8 + 2 + 4 + 4 + 4 * 10;
                 if (pos >= payload.size())
@@ -337,7 +338,8 @@ namespace Harness
                 uint32 const entries = payload[pos++];
                 for (uint32 n = 0; n < entries && pos + 14 <= payload.size(); ++n, pos += 14)
                 {
-                    if (ValueAt(payload, pos, 4) == id && ValueAt(payload, pos + 6, 4) == 0)
+                    if (ValueAt(payload, pos, 4) == id && ValueAt(payload, pos + 4, 2) == category &&
+                        ValueAt(payload, pos + 6, 4) == 0)
                     {
                         return int64(ValueAt(payload, pos + 10, 4));
                     }

@@ -201,7 +201,8 @@ namespace Harness
         /**
          * S2661 `hunter-pet-focus-field`: the flat modifier of focus of a cat and its interrupted one (at focus's
          * index, the first), read 1.5 s after it is made: without talent, then a new one of a hunter with Bestial
-         * Discipline (82687). OK at `none=0.0,talent=1.5`; a pair that differs is printed as both.
+         * Discipline (82687); and whether the second holds UNIT_FLAG2_REGENERATE_POWER, without which its client does
+         * not count with those fields. OK at `none=0.0,regen=1,talent=1.5`; a pair that differs is printed as both.
          */
         class HunterPetFocusField : public HunterPetFocusScenario
         {
@@ -235,6 +236,7 @@ namespace Harness
                     std::string const held =
                         Tenth(pet->GetFloatValue(UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER));
                     Keep(k ? "talent" : "none", flat == held ? flat : flat + "/" + held);
+                    Keep("regen", pet->HasFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_REGENERATE_POWER) ? "1" : "0");
                 }
                 EndPet(*p);
                 if (k == 1)
@@ -245,8 +247,8 @@ namespace Harness
 
             std::string Own(St const& /*st*/) const override
             {
-                return Line({ "none", "talent" }, "none=0.0,talent=1.5",
-                            "the client's flat field holds what Bestial Discipline adds a second");
+                return Line({ "none", "regen", "talent" }, "none=0.0,regen=1,talent=1.5",
+                            "the client counts with the flat field, which holds what Bestial Discipline adds");
             }
 
         private:
