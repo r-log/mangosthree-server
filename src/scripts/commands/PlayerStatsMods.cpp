@@ -184,10 +184,10 @@ bool ChatHandler::HandleModifyEnergyCommand(char* args)
         return false;
     }
 
-    int32 energy = atoi(args) * 10;
-    int32 energym = atoi(args) * 10;
+    // energy is stored as it is shown, unlike rage and runic power, which are stored in tenths
+    int32 const energy = atoi(args);
 
-    if (energy <= 0 || energym <= 0 || energym < energy)
+    if (energy <= 0)
     {
         SendSysMessage(LANG_BAD_VALUE);
         SetSentErrorMessage(true);
@@ -208,13 +208,13 @@ bool ChatHandler::HandleModifyEnergyCommand(char* args)
         return false;
     }
 
-    PSendSysMessage(LANG_YOU_CHANGE_ENERGY, GetNameLink(chr).c_str(), energy / 10, energym / 10);
+    PSendSysMessage(LANG_YOU_CHANGE_ENERGY, GetNameLink(chr).c_str(), energy, energy);
     if (needReportToTarget(chr))
     {
-        ChatHandler(chr).PSendSysMessage(LANG_YOURS_ENERGY_CHANGED, GetNameLink().c_str(), energy / 10, energym / 10);
+        ChatHandler(chr).PSendSysMessage(LANG_YOURS_ENERGY_CHANGED, GetNameLink().c_str(), energy, energy);
     }
 
-    chr->SetMaxPower(POWER_ENERGY, energym);
+    chr->SetMaxPower(POWER_ENERGY, energy);
     chr->SetPower(POWER_ENERGY, energy);
 
     DETAIL_LOG(GetMangosString(LANG_CURRENT_ENERGY), chr->GetMaxPower(POWER_ENERGY));
