@@ -109,7 +109,7 @@ namespace Spells
     bool StrikesFromAnySide(uint32 spellId);
 
     /// Whether a spell that another spell triggered rolls no hit result of its own, because its trigger was the one
-    /// roll: Shiv's strike (5940), which follows 5938. Its immunities are reckoned as for any spell.
+    /// roll: Shiv's strike (5940), which follows 5938. Only its effects' immunities are asked: 5938 was asked for the rest.
     bool FollowsItsTrigger(uint32 spellId);
 }
 

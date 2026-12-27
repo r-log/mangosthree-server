@@ -23,8 +23,9 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of rogue/subtlety/StealthWindows.cpp, Stealth.cpp and Vanish.cpp: what a window does at a stealth aura's coming
-/// and going, and the rows the three files register. What a rogue sees of it is the harness scenarios' to prove.
+/// Tests of rogue/subtlety/StealthWindows.cpp, Stealth.cpp and Vanish.cpp: what a window does at a stealth aura's
+/// coming and going, and the rows the three files register. What a rogue sees of it is the harness scenarios' to
+/// prove.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"

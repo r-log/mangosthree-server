@@ -203,9 +203,9 @@ void Spell::TakePower()
                                 m_powerCost = Combat::RageSpentOnAvoidedCost(m_powerCost);
                             }
                             // an energy ability gives back the same share, against an immune target too, when the
-                            // client data says so (Shred and
-                            // Sinister Strike do, Swipe (Cat) and Fan of Knives do not); a talent's lower cost on
-                            // a failure is not taken on top, the smaller of the two is spent
+                            // client data says so (Shred and Sinister Strike do, Swipe (Cat) and Fan of Knives do
+                            // not); a talent's lower cost on a failure is not taken on top, the smaller of the two is
+                            // spent
                             if (m_spellInfo->PowerType == POWER_ENERGY &&
                                 m_spellInfo->HasAttribute(SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS) &&
                                 Combat::EnergyAbilityFailed(SpellMissInfo(ihit->missCondition)))

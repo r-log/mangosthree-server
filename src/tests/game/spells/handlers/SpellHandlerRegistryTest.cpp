@@ -1873,8 +1873,8 @@ namespace
         return false;
     }
 
-    // 1 proc-trigger label, 4 periodic-trigger labels, 2 energize labels, 1 rogue label and 13 health labels: 21
-    // rows; four of the five sites have a `default:`.
+    // 1 proc-trigger label, 4 periodic-trigger labels, 2 energize labels and 13 health labels: 20 rows; each of the
+    // four sites has a `default:`.
     uint32 const PERIODIC_ROWS = 20;
     uint32 const PERIODIC_DEFAULTS = 4;
 
