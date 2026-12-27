@@ -358,9 +358,9 @@ namespace Harness
         /**
          * S2893 `rogue-tricks-who`: the refusal Tricks gives at himself, at a dead friend, at a rogue outside his group
          * and at the Camel; then Tricks on a friend who dies before the attack: where the threat of the next Sinister
-         * Strike goes and whether it lands. A guard: OK on both trees when the dead friend and the Camel are refused,
-         * the threat stays with him and nothing stops. The names for himself and for the rogue outside the group are
-         * part of the line, the same on both trees.
+         * Strike goes and whether it lands. A guard: OK on both trees when the Camel is refused, the threat stays with
+         * him and nothing stops. The other names are part of the line, the same on both trees: the client itself
+         * offers no dead target to a spell without the attribute for it (Ex2 0x1), and the server does not ask.
          */
         class RogueTricksWho : public RogueTricksBase
         {
@@ -425,9 +425,9 @@ namespace Harness
                                           ",outsider=" + RefusalName(m_outsider) + ",enemy=" +
                                           RefusalName(m_enemy) + ",after=" + (m_after ? "rogue" : "moved") +
                                           ",stops=" + Word(stops);
-                bool const ok = m_dead != SPELL_CAST_OK && m_enemy != SPELL_CAST_OK && m_after && !stops;
+                bool const ok = m_enemy != SPELL_CAST_OK && m_after && !stops;
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "Tricks refuses the dead and the enemy, and a friend who dies takes no threat)";
+                       "Tricks refuses the enemy, and a friend who dies takes no threat)";
             }
 
         private:

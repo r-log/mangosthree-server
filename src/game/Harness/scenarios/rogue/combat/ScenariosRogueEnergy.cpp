@@ -201,9 +201,11 @@ namespace Harness
                 camel->CastSpell(camel, kDivineShield, true);
                 m_shielded = camel->Auras().HasAura(kDivineShield);
                 ReadyAgain(*p, kSinisterStrike);
+                RestartRegen(*p);       // a cast first pays the energy of the time since the last tick
                 SpellCastResult const first = Strike(*p, *camel, kSinisterStrike);
                 std::string const strike = std::to_string(p->GetPower(POWER_ENERGY));
                 ReadyAgain(*p, kEviscerate);
+                RestartRegen(*p);
                 SetCombo(*p, *camel, 3);
                 SpellCastResult const second = Strike(*p, *camel, kEviscerate);
                 m_value = "strike=" + strike + ",finisher=" + std::to_string(p->GetPower(POWER_ENERGY)) + "+" +

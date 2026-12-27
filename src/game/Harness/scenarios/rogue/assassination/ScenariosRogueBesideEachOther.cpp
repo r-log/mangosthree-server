@@ -51,7 +51,7 @@ namespace Harness
         constexpr uint32 kTricks = 57934;           ///< the waiting Tricks of the Trade
         constexpr uint32 kTricksBuff = 57933;       ///< what the friend gets
         constexpr uint32 kTricksRunning = 59628;    ///< the rogue's own running Tricks
-        constexpr uint32 kSubtlety = 31665;
+        constexpr uint32 kSubtletyBuff = 31665;
         constexpr uint32 kSubtletyLeft = 31666;
         constexpr uint32 kInsight = 74002;
         constexpr uint32 kCheapShot = 1833;
@@ -348,10 +348,10 @@ namespace Harness
                 }
                 else if (k == 2)
                 {
-                    p->CastSpell(p, kSubtlety, true);
-                    m_staged = m_staged && Holds(p, kSubtlety) == 1;
+                    p->CastSpell(p, kSubtletyBuff, true);
+                    m_staged = m_staged && Holds(p, kSubtletyBuff) == 1;
                     Tricks(*mate, *p, *camel);
-                    m_subtle = Holds(p, kSubtlety);
+                    m_subtle = Holds(p, kSubtletyBuff);
                     m_staged = m_staged && Holds(p, kTricksBuff) == 1;
                 }
                 else if (k == 3)
@@ -409,7 +409,7 @@ namespace Harness
         private:
             static void Clear(Player& p)
             {
-                for (uint32 spell : { kTricks, kTricksBuff, kTricksRunning, kSubtlety, kSubtletyLeft, kInsight })
+                for (uint32 spell : { kTricks, kTricksBuff, kTricksRunning, kSubtletyBuff, kSubtletyLeft, kInsight })
                 {
                     p.Auras().RemoveAurasDueToSpell(spell);
                 }

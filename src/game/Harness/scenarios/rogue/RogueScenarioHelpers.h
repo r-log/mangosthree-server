@@ -30,6 +30,8 @@
 #include "Harness/Trace.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCEnums.h"
+#include "maps/GridMap.h"
+#include "maps/Map.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
 
@@ -284,6 +286,18 @@ namespace Harness
 
         /// Every armed outcome that no roll took dropped.
         static void DropForced() { StagedMeleeServices::DropForced(); }
+
+        /// The area `unit` stands in, added to the areas his own movement explores (QuestPlan::exploredAreas): for a
+        /// scenario that moves him.
+        static void PlanExploration(St& st, Unit const& unit)
+        {
+            uint32 const area = unit.GetMap()->GetTerrain()->GetAreaId(unit.Where().X(), unit.Where().Y(),
+                                                                       unit.Where().Z());
+            if (area)
+            {
+                st.plan.exploredAreas.insert(area);
+            }
+        }
 
         /// The cooldown of `spell`, its category and the global cooldown off, his energy at `energy`.
         static void ReadyAgain(Player& p, uint32 spell, uint32 energy = 100)

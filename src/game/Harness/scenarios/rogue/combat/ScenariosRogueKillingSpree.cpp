@@ -177,6 +177,7 @@ namespace Harness
                 {
                     return;
                 }
+                PlanExploration(st, *p);        // the spree moves him
                 if (!atRead)
                 {
                     Act(k, *p, *camel);
@@ -295,8 +296,9 @@ namespace Harness
         /**
          * S2993 `rogue-spree-control`: Killing Spree; 700 ms in, the Camel casts Kidney Shot (408) and Crippling Poison
          * (3409) at him, read at 900 ms; after the spree its main hand's lines are counted and 57841 is cast by hand
-         * with its roll forced to a dodge. The line is `stun=<yes|no>,slow=<yes|no>,hits=<57841's lines of the
-         * spree>,dodge=<57841's>+<57842's lines of the dodged strike>`.
+         * with its roll forced to a miss (the client's data lets nothing dodge, parry or block it). The line is
+         * `stun=<yes|no>,slow=<yes|no>,hits=<57841's lines of the spree>,miss=<57841's>+<57842's lines of the missed
+         * strike>`.
          */
         class RogueSpreeControl : public RogueSpreeScenario
         {
@@ -315,6 +317,7 @@ namespace Harness
                 {
                     return;
                 }
+                PlanExploration(st, *p);
                 if (atRead)
                 {
                     if (k == 1)
@@ -343,12 +346,12 @@ namespace Harness
                     p->Auras().RemoveAurasDueToSpell(kCrippling);
                     Ready(*p, *camel);
                     DropForced();
-                    Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Dodge);
+                    Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Miss);
                     size_t const from = LogSize();
                     p->CastSpell(camel, kStrike, true);
                     p->Combat().AttackStop();
-                    m_dodge = std::to_string(HitsSince(m_rec, from, kStrike)) + "+" +
-                              std::to_string(HitsSince(m_rec, from, kOffStrike));
+                    m_missed = std::to_string(HitsSince(m_rec, from, kStrike)) + "+" +
+                               std::to_string(HitsSince(m_rec, from, kOffStrike));
                     DropForced();
                     LandTeleport(*p);
                 }
@@ -362,8 +365,8 @@ namespace Harness
                     return "BUG(a step did not run)";
                 }
                 std::string const value = std::string("stun=") + Word(m_stun) + ",slow=" + Word(m_slow) +
-                    ",hits=" + std::to_string(m_hits) + ",dodge=" + m_dodge;
-                bool const ok = value == "stun=no,slow=no,hits=5,dodge=0+0";
+                    ",hits=" + std::to_string(m_hits) + ",miss=" + m_missed;
+                bool const ok = value == "stun=no,slow=no,hits=5,miss=0+0";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "nothing stuns or slows the rogue during Killing Spree, and the off hand strikes only when "
                        "the main hand lands)";
@@ -374,7 +377,7 @@ namespace Harness
 
             size_t m_from = 0;
             int64 m_hits = -1;
-            std::string m_dodge = "none";
+            std::string m_missed = "none";
             bool m_stun = false;
             bool m_slow = false;
         };

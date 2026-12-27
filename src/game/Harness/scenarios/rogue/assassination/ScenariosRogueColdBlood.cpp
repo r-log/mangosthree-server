@@ -82,6 +82,7 @@ namespace Harness
                 p.SetFloatValue(PLAYER_OFFHAND_CRIT_PERCENTAGE, 0.0f);
                 SetCombo(p, camel, 0);
                 ReadyAgain(p, kMutilate);
+                RestartRegen(p);        // a cast first pays the energy of the time since the last tick
                 DropForced();
                 if (k == 0)
                 {

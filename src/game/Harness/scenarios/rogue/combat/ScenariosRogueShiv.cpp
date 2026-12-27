@@ -42,7 +42,8 @@ namespace Harness
          * S2863 `rogue-shiv`: Shiv (5938) at the Camel, its own roll forced. (plain) no poison on the off hand: the
          * strike's (5940) damage lines. (fifth) Deadly on the off hand, Instant on the main, five doses: Instant's
          * lines. (second) a second avoidance armed behind the hit: the strike's lines and the doses. (dodged) a
-         * dodged Shiv: energy left of 100, doses and the strike's lines. (crit) Instant on the off hand with his
+         * dodge armed, which a spell that cannot be avoided (attribute 0x00200000) does not ask for: energy left of
+         * 100, doses and the strike's lines. (crit) Instant on the off hand with his
          * spell critical chance raised by 100: whether Instant's line is a critical strike. (bare) the off hand
          * emptied: whether the cast is refused for it.
          */
@@ -51,9 +52,10 @@ namespace Harness
         public:
             RogueShiv()
                 : RoguePartsScenario("rogue-shiv", 2863, "rogueShiv", 6,
-                                     "plain=1,fifth=1,second=1+1,dodged=93+0+0,crit=0,bare=1",
-                                     "Shiv is one roll: it strikes without a poison, a landed one brings strike and "
-                                     "poison, its poison is no critical strike, and it needs an off-hand weapon") {}
+                                     "plain=1,fifth=1,second=1+1,dodged=66+1+1,crit=0,bare=1",
+                                     "Shiv cannot be avoided: it strikes without a poison and brings a fifth dose's "
+                                     "main-hand poison, its poison is no critical strike, and it needs an off-hand "
+                                     "weapon") {}
 
         protected:
             static constexpr uint32 kShiv = 5938;

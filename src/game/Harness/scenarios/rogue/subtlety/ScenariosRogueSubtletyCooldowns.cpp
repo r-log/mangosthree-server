@@ -292,6 +292,7 @@ namespace Harness
                 {
                     return;
                 }
+                PlaceTarget(*p, *target, 3.0f);
                 p->ClearComboPoints();
                 if (k == 2)
                 {

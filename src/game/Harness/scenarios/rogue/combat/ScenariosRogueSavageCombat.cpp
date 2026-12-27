@@ -43,6 +43,7 @@ namespace Harness
 {
     namespace
     {
+        constexpr uint32 kTalent = 58413;           ///< rank 2
         constexpr uint32 kSavage = 58683;           ///< 4%, of 58413
         constexpr uint32 kSavageWeak = 58684;       ///< 2%, of 51682
         constexpr uint32 kDeadlyAura = 2818;
@@ -64,7 +65,7 @@ namespace Harness
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {
-                return TreeTalents(kCombat, { 58413 });
+                return TreeTalents(kCombat, { kTalent });
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -153,9 +154,10 @@ namespace Harness
          * beside it and Deadly taken off. `none`: Crippling off too. `wound`: with Wound Poison, and after its time was
          * set to 500 ms. `envenom`: with five Deadly doses, and after an Envenom with 5 points. `instant`: Instant
          * alone. `phys`: another rogue's white swing at the poisoned Camel, in thousandths of the same swing without a
-         * poison. `renew`: the times 58683 goes off while Crippling is put on again.
+         * poison. `renew`: Crippling put on again with the talent off him, so that nothing gives the debuff anew: the
+         * times 58683 goes off, and its amount after.
          *
-         * OK `deadly=4,left=4,none=0,wound=4/0,envenom=4/0,instant=0,phys=1040,renew=0`.
+         * OK `deadly=4,left=4,none=0,wound=4/0,envenom=4/0,instant=0,phys=1040,renew=0/4`.
          */
         class RogueSavageCombat : public RogueSavageScenario
         {
@@ -255,7 +257,7 @@ namespace Harness
                 {
                     return "INVALID(a poison, the friend or Envenom did not do what the step needs)";
                 }
-                bool const ok = m_value == "deadly=4,left=4,none=0,wound=4/0,envenom=4/0,instant=0,phys=1040,renew=0";
+                bool const ok = m_value == "deadly=4,left=4,none=0,wound=4/0,envenom=4/0,instant=0,phys=1040,renew=0/4";
                 return m_value + (ok ? "(OK: " : "(BUG: ") +
                        "a target takes 4% more physical damage from everybody while a lasting poison of the rogue is "
                        "on it)";
@@ -336,8 +338,9 @@ namespace Harness
                 SpellAuraHolder const* holder = camel.Auras().GetSpellAuraHolder(kSavage);
                 int32 const slot = holder ? int32(holder->GetAuraSlot()) : -1;
                 size_t const from = m_rec.Packets().size();
+                p.Auras().RemoveAurasDueToSpell(kTalent);
                 PoisonFrom(p, camel, kCrippling, kCripplingAura);
-                Add("renew", std::to_string(SlotRemovals(from, camel, slot)));
+                Add("renew", Slashed({ int64(SlotRemovals(from, camel, slot)), Amount(camel, kSavage) }));
             }
 
             /// SMSG_AURA_UPDATE removals of `slot` of `unit` since packet `from`: the packed guid, the slot and a zero

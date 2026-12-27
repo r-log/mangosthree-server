@@ -186,10 +186,19 @@ namespace Harness
             static constexpr uint32 kLeadMs = 800;          ///< from the Camel's cast to Kick, inside Spark's 2000 ms
             static constexpr uint32 kLongMs = 3000;
 
+            /// `glyph` on him once: a passive aura put on again would stand beside itself.
+            static void HoldGlyph(Player& p, uint32 glyph)
+            {
+                if (!Holds(&p, glyph))
+                {
+                    PutAura(&p, glyph, &p);
+                }
+            }
+
             /// A forced-hit Backstab from behind, critical or not; read: the energy 89765 gave at it.
             void Stab(Player& p, Creature& camel, bool crit, std::map<std::string, int64>& reads)
             {
-                PutAura(&p, kGlyphOfBackstab, &p);
+                HoldGlyph(p, kGlyphOfBackstab);
                 PlaceBehind(p, camel, 3.0f);
                 ReadyAgain(p, kBackstab);
                 if (crit)
@@ -218,7 +227,7 @@ namespace Harness
             void Sinister(Player& p, Creature& camel, bool crit, std::map<std::string, int64>& reads)
             {
                 p.Auras().RemoveAurasDueToSpell(kGlyphOfBackstab);
-                PutAura(&p, kGlyphOfSinisterStrike, &p);
+                HoldGlyph(p, kGlyphOfSinisterStrike);
                 PlaceTarget(p, camel, 3.0f);
                 p.ClearComboPoints();
                 ReadyAgain(p, kSinisterStrike);
@@ -266,12 +275,12 @@ namespace Harness
         };
 
         /**
-         * S2891 `rogue-gouge-blind`: a level 85 orc rogue with no talents and a Camel 3 yards ahead.
+         * S2891 `rogue-gouge-blind`: a level 85 orc rogue with no talents and two Camels, each moved before him.
          *  1. a forced-hit Gouge (1776) at the Camel facing him; 2. the same with its back to him;
          *  3. the same with Glyph of Gouge (56809);
          *  4. with Glyph of Blind (91299): his Rupture (1943, 5 points) and a friend's Rend (94009) on the Camel, then
          *     Blind (2094); read 6 s later: the two bleeds left and whether Blind holds;
-         *  5. the same without the glyph.
+         *  5. the same without the glyph at a second Camel: the first one goes home when its Blind ends.
          * The friend is a second rogue, so that the stage gives no holder of another class.
          *
          * `front=<cast result>,behind=<cast result>,glyph=<cast result>,dots=<n>,blind=<holds|broken>,
@@ -284,6 +293,8 @@ namespace Harness
 
         protected:
             std::vector<uint32> KitSpells() const override { return { kGouge, kRupture, kBlind }; }
+
+            uint32 TargetCount() const override { return 2; }
 
             std::vector<Step> Steps() const override
             {
@@ -311,6 +322,10 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
+                if (k == kBareBlind && st.targets.size() == TargetCount())
+                {
+                    camel = Get(st.targets[1]);
+                }
                 if (k >= kSteps || !p || !camel)
                 {
                     return;

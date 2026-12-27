@@ -48,7 +48,7 @@ namespace Harness
         constexpr uint32 kDeadlyDose = 2818;
         constexpr uint32 kCripplingDose = 3409;
         constexpr uint32 kWounds = 79134;
-        constexpr uint32 kWound = 79136;
+        constexpr uint32 kVenomousWound = 79136;
         constexpr uint32 kVim = 51637;
 
         /// `amounts` added up.
@@ -132,7 +132,7 @@ namespace Harness
                     DropForcedProcs();
                     m_staged = m_staged && !TicksSince(m_rec, m_from, *p, bleed).empty();
                     int64 const energy = SumOf(EnergizesSince(m_rec, m_from, *p, kVim));
-                    int64 const damage = SumOf(DamagesSince(m_rec, m_from, *p, kWound));
+                    int64 const damage = SumOf(DamagesSince(m_rec, m_from, *p, kVenomousWound));
                     std::string const part = std::string(kNames[k]) + "=" + std::to_string(energy) + "+" +
                                              std::to_string(damage);
                     m_value += (m_value.empty() ? "" : ",") + part;
