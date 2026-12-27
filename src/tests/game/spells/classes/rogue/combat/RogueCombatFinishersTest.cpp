@@ -52,6 +52,15 @@ TEST(RogueCombatFinishers_RevealingStrikeHelpsSixFinishers)
     }
 }
 
+TEST(RogueCombatFinishers_RevealingStrikeKeepsTheLimitOfAStunBetweenPlayers)
+{
+    CHECK_EQ(Rogue::RevealedExtraMs(6000, 35, 0), 2100);
+    CHECK_EQ(Rogue::RevealedExtraMs(6000, 35, 8000), 2000);
+    CHECK_EQ(Rogue::RevealedExtraMs(3000, 35, 8000), 1050);     // after one diminishing step
+    CHECK_EQ(Rogue::RevealedExtraMs(8000, 45, 8000), 0);
+    CHECK_EQ(Rogue::RevealedExtraMs(6000, 0, 8000), 0);
+}
+
 TEST(RogueCombatFinishers_RestlessBladesCountsTheDamagingFour)
 {
     for (uint32 spell : { 1943u, 2098u, 26679u, 32645u })

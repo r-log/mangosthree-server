@@ -75,12 +75,17 @@ namespace
     }
 
     /// Only Deadly Poison stands per rogue: another rogue's Crippling, Mind-numbing or Wound Poison takes this one's
-    /// place, and the debuff of a rogue left with no poison there goes with it.
+    /// place, and the debuff of a rogue left with no poison there goes with it. A login adds the auras one by one, and
+    /// drops such a debuff itself once all are there.
     SpellHandlerOutcome<void> PoisonApplied(AuraApplyContext& ctx)
     {
+        if (!ctx.real || ctx.target.IsLoading())
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
         for (uint32 debuff : { Rogue::SAVAGE_COMBAT_WEAK, Rogue::SAVAGE_COMBAT_STRONG })
         {
-            SpellAuraHolder* holder = ctx.real ? ctx.target.Auras().GetSpellAuraHolder(debuff) : NULL;
+            SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(debuff);
             if (holder && !HoldsLastingPoison(ctx.target, AuraHandle(*holder).CasterGuid()))
             {
                 ctx.RemoveAura(ctx.target, debuff);

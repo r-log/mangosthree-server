@@ -293,6 +293,14 @@ namespace
         { 30069, 94009 },   // Blood Frenzy, rank 1: Rend
         { 30070, 12721 },   // Blood Frenzy, rank 2: Deep Wounds
         { 30070, 94009 },   // Blood Frenzy, rank 2: Rend
+        { 58683, 2818 },    // Savage Combat, rank 2: Deadly Poison
+        { 58683, 3409 },    // Savage Combat, rank 2: Crippling Poison
+        { 58683, 5760 },    // Savage Combat, rank 2: Mind-numbing Poison
+        { 58683, 13218 },   // Savage Combat, rank 2: Wound Poison
+        { 58684, 2818 },    // Savage Combat, rank 1: Deadly Poison
+        { 58684, 3409 },    // Savage Combat, rank 1: Crippling Poison
+        { 58684, 5760 },    // Savage Combat, rank 1: Mind-numbing Poison
+        { 58684, 13218 },   // Savage Combat, rank 1: Wound Poison
         { 81325, 55095 },   // Brittle Bones, rank 1: Frost Fever
         { 81326, 55095 },   // Brittle Bones, rank 2: Frost Fever
         { 85539, 702 },     // Jinx, rage costs: Curse of Weakness

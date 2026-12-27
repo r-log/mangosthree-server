@@ -67,10 +67,11 @@ namespace
                                        ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED);
     }
 
-    /// 86392: a strike that hits, a fully absorbed one included, rolls the main hand's poison as a swing does.
+    /// 86392: a strike that hits, a fully absorbed one included, rolls the main hand's poison as a swing does; one that
+    /// killed has nothing left to poison.
     SpellHandlerOutcome<void> PoisonOnTheStrike(AfterHitContext& ctx)
     {
-        if (ctx.amount || ctx.absorbed)
+        if (ctx.target.IsAlive() && (ctx.amount || ctx.absorbed))
         {
             Combat::RollWeaponPoison(ctx.caster, ctx.target, BASE_ATTACK);
         }

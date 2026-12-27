@@ -33,6 +33,8 @@
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/Register.h"
 
+#include <algorithm>
+
 namespace
 {
     uint32 const EVISCERATE = 2098;
@@ -47,13 +49,18 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// Kidney Shot and Expose Armor do no damage: their time is what grows. Diminishing returns are already in it.
+    /// The longest a stun holds a player who is stunned by a player (GetDiminishingReturnsLimitDuration).
+    int32 const STUN_LIMIT_MS = 8000;
+
+    /// Kidney Shot and Expose Armor do no damage: their time is what grows. Diminishing returns are already in it, and
+    /// the limit of a stun between players holds for the longer one too.
     SpellHandlerOutcome<void> RevealedDuration(AuraApplyContext& ctx)
     {
         if (ctx.real && ctx.caster && !ctx.target.IsLoading())
         {
             int32 const percent = Rogue::RevealedPercent(*ctx.caster, ctx.target);
-            ctx.aura.Lengthen(ctx.aura.MaxDuration() * percent / 100);
+            bool const limited = ctx.spell.ID == Rogue::KIDNEY_SHOT && ctx.target.GetTypeId() == TYPEID_PLAYER;
+            ctx.aura.Lengthen(Rogue::RevealedExtraMs(ctx.aura.MaxDuration(), percent, limited ? STUN_LIMIT_MS : 0));
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -87,6 +94,12 @@ int32 Rogue::RevealedPercent(Unit const& rogue, Unit const& target)
 {
     SpellAuraHolder* mark = target.Auras().GetSpellAuraHolder(REVEALING_STRIKE, rogue.GetObjectGuid());
     return mark ? AuraHandle(*mark).Amount(EFFECT_INDEX_2) : 0;
+}
+
+int32 Rogue::RevealedExtraMs(int32 whole, int32 percent, int32 limit)
+{
+    int32 const extra = whole * percent / 100;
+    return limit > 0 ? std::max(0, std::min(extra, limit - whole)) : extra;
 }
 
 uint32 Rogue::RegisterRevealingStrike(SpellHandlerRegistry& registry)

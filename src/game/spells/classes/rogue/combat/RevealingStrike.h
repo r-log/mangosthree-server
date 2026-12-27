@@ -46,6 +46,9 @@ namespace Rogue
     /// one.
     int32 RevealedPercent(Unit const& rogue, Unit const& target);
 
+    /// What `percent` adds to a finisher's time of `whole` ms; with a `limit` above 0 the two together stay within it.
+    int32 RevealedExtraMs(int32 whole, int32 percent, int32 limit);
+
     /// Registers the finishers' damage and duration rows and the row that keeps the charge; answers 7.
     uint32 RegisterRevealingStrike(SpellHandlerRegistry& registry);
 }

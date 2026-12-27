@@ -137,9 +137,10 @@ namespace Spells
     bool StandsWithItsPresence(uint32 spellId);
 
     /// Whether `debuff` has no time of its own and stands only while its caster's `partner` is on the same unit:
-    /// Blood Frenzy's debuffs (30069, 30070) beside Rend's bleed (94009) or Deep Wounds' (12721), Brittle Bones'
-    /// (81325, 81326) beside Frost Fever (55095) and Jinx's on a unit's costs (85539-85542) beside Curse of Weakness
-    /// (702). While the game runs, the partner's removal takes the debuff off.
+    /// Blood Frenzy's debuffs (30069, 30070) beside Rend's bleed (94009) or Deep Wounds' (12721), Savage Combat's
+    /// (58683, 58684) beside a lasting poison (2818, 3409, 5760, 13218), Brittle Bones' (81325, 81326) beside Frost
+    /// Fever (55095) and Jinx's on a unit's costs (85539-85542) beside Curse of Weakness (702). While the game runs,
+    /// the partner's removal takes the debuff off.
     bool StandsOnlyBeside(uint32 debuff, uint32 partner);
 
     /// An aura a login loaded: its spell and its caster.
