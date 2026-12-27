@@ -1687,6 +1687,7 @@ void Player::ProcessDelayedOperations()
 
         SetPower(POWER_RAGE, 0);
         SetPower(POWER_ENERGY, GetMaxPower(POWER_ENERGY));
+        SetPower(POWER_FOCUS, GetMaxPower(POWER_FOCUS));
 
         SpawnCorpseBones();
     }
@@ -2224,11 +2225,11 @@ void Player::GiveLevel(uint32 level)
     }
     SetPower(POWER_MANA, GetMaxPower(POWER_MANA));
     SetPower(POWER_ENERGY, GetMaxPower(POWER_ENERGY));
+    SetPower(POWER_FOCUS, GetMaxPower(POWER_FOCUS));
     if (GetPower(POWER_RAGE) > GetMaxPower(POWER_RAGE))
     {
         SetPower(POWER_RAGE, GetMaxPower(POWER_RAGE));
     }
-    SetPower(POWER_FOCUS, 0);
 
     _ApplyAllLevelScaleItemMods(true);
 
@@ -2489,11 +2490,11 @@ void Player::InitStatsForLevel(bool reapplyMods)
     SetHealth(GetMaxHealth());
     SetPower(POWER_MANA, GetMaxPower(POWER_MANA));
     SetPower(POWER_ENERGY, GetMaxPower(POWER_ENERGY));
+    SetPower(POWER_FOCUS, GetMaxPower(POWER_FOCUS));
     if (GetPower(POWER_RAGE) > GetMaxPower(POWER_RAGE))
     {
         SetPower(POWER_RAGE, GetMaxPower(POWER_RAGE));
     }
-    SetPower(POWER_FOCUS, 0);
     SetPower(POWER_RUNIC_POWER, 0);
 
     // update level to hunter/summon pet
@@ -4784,6 +4785,7 @@ void Player::ResurectUsingRequestData()
     SetPower(POWER_RAGE, 0);
 
     SetPower(POWER_ENERGY, GetMaxPower(POWER_ENERGY));
+    SetPower(POWER_FOCUS, GetMaxPower(POWER_FOCUS));
 
     SpawnCorpseBones();
 }

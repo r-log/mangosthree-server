@@ -24,6 +24,10 @@
  */
 
 #include "combat/Energy.h"
+#include "data/dbc/SharedDefines.h"
+#include "entities/object/UpdateFields.h"
+#include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
 
@@ -34,6 +38,37 @@ uint32 Combat::EnergyGained(float perSecond, uint32 ms, float& carry)
     uint32 const whole = uint32(due + 0.001f);
     carry = std::max(due - float(whole), 0.0f);
     return whole;
+}
+
+float Combat::FocusRegenModifier(float rate, float product)
+{
+    return FOCUS_PER_SECOND * rate * product - FOCUS_PER_SECOND;
+}
+
+float Combat::FocusRegenModifier(Unit const& unit, float rate)
+{
+    return FocusRegenModifier(rate, unit.Auras().GetTotalAuraMultiplierByMiscValue(SPELL_AURA_MOD_POWER_REGEN_PERCENT,
+                                                                                   POWER_FOCUS));
+}
+
+bool Combat::WriteFocusRegen(Unit& unit, float modifier)
+{
+    uint32 const index = unit.GetPowerIndex(POWER_FOCUS);
+    if (index == INVALID_POWER_INDEX)
+    {
+        return false;
+    }
+    bool wrote = false;
+    for (uint16 field : { uint16(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER),
+                          uint16(UNIT_FIELD_POWER_REGEN_INTERRUPTED_FLAT_MODIFIER) })
+    {
+        if (unit.GetFloatValue(field + index) != modifier)
+        {
+            unit.SetFloatValue(field + index, modifier);
+            wrote = true;
+        }
+    }
+    return wrote;
 }
 
 uint32 Combat::EnergySpentOnAvoidedCost(uint32 cost)

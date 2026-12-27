@@ -29,10 +29,11 @@
 #include "Platform/Define.h"
 
 class Player;
+class Unit;
 
 /**
  * @file Energy.h
- * @brief Energy: how fast it comes back, and what an avoided ability costs.
+ * @brief Energy and focus: how fast they come back, and what an avoided energy ability costs.
  *
  * Energy comes back at 10 a second times melee haste (patch 4.0.1; Player::MeleeHasteSpeed, so attack-speed-only auras
  * do not count). The server pays it at its 2 s tick; an energy ability cast within 500 ms of a tick is paid the time
@@ -40,13 +41,31 @@ class Player;
  *
  * The client runs that bar itself: it reckons (10 + the flat regeneration modifier) / PLAYER_FIELD_MOD_HASTE_REGEN
  * (Wow.exe 15595, CGUnit_C::GetPowerRegen), and the retail 4.3.4 captures hold 1 / haste speed in that field. The
- * server writes the field and nothing into the flat modifier.
+ * server writes the field and nothing into the flat modifier of energy.
+ *
+ * Focus comes back at 5 a second times ranged haste, in and out of combat, and is paid
+ * like energy. The client reckons its bar the same way, from a base of 5, and applies no aura to it: the server writes
+ * what the focus auras change (the passive 77442 takes a fifth) into the flat modifiers of focus.
  */
 
 namespace Combat
 {
     /// The energy a second of energy regeneration gives without haste, the client's own base.
     float const ENERGY_PER_SECOND = 10.0f;
+
+    /// The focus a second of regeneration gives without haste, the client's own base.
+    float const FOCUS_PER_SECOND = 5.0f;
+
+    /// What the client must add to its base: FOCUS_PER_SECOND x `rate` x `product`, the product of the focus auras,
+    /// less FOCUS_PER_SECOND.
+    float FocusRegenModifier(float rate, float product);
+
+    /// The same with the product of `unit`'s focus auras of type SPELL_AURA_MOD_POWER_REGEN_PERCENT. -1 for a hunter
+    /// (77442) at rate 1.
+    float FocusRegenModifier(Unit const& unit, float rate);
+
+    /// Writes `modifier` into both regeneration fields at focus's index, when it changed. True when it wrote.
+    bool WriteFocusRegen(Unit& unit, float modifier);
 
     /// The whole energy `ms` milliseconds give at `perSecond`; the fraction stays in `carry` for the next payment.
     uint32 EnergyGained(float perSecond, uint32 ms, float& carry);
@@ -56,10 +75,10 @@ namespace Combat
     /// SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS.
     uint32 EnergySpentOnAvoidedCost(uint32 cost);
 
-    /// Writes `player`'s PLAYER_FIELD_MOD_HASTE_REGEN, 1 / his melee haste speed, when it changed, and pays the energy
-    /// of the time since the tick at the old speed first. Nothing for a player with focus: the
-    /// server's focus does not follow haste, so his client must not either. It is defined with his regeneration
-    /// (PlayerRegen.cpp).
+    /// Writes `player`'s PLAYER_FIELD_MOD_HASTE_REGEN, 1 / the haste speed of his bar, and for a player with focus
+    /// his focus modifier (Rate.Focus in it), when one changed, and pays the power of the time since the tick at the old
+    /// values first. The bar is focus with ranged haste for a player who has focus, else energy with melee haste. It is
+    /// defined with his regeneration (PlayerRegen.cpp).
     void WriteHasteRegen(Player& player);
 }
 

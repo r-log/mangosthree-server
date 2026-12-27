@@ -2393,10 +2393,10 @@ SpellCastResult Spell::CheckPower()
         {
             casterPlayer->RegenerateAll(diff);
         }
-        else if (m_spellInfo->PowerType == POWER_ENERGY)
+        else if (m_spellInfo->PowerType == POWER_ENERGY || m_spellInfo->PowerType == POWER_FOCUS)
         {
-            // the client's bar has run since the tick: energy alone is paid for it, the tick pays the rest
-            casterPlayer->Regenerate(POWER_ENERGY, diff);
+            // the client's bar has run since the tick: that power alone is paid for it, the tick pays the rest
+            casterPlayer->Regenerate(Powers(m_spellInfo->PowerType), diff);
         }
     }
 

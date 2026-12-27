@@ -2934,8 +2934,8 @@ class Player : public Unit
 
         DeclinedName* m_declinedname;
         std::unique_ptr<RuneMgr> m_runeMgr;
-        float m_energyCarry = 0.0f;                         // the fraction of an energy point not paid yet
-        uint32 m_energyPaidMs = 0;                          // of the time since the regen tick, what energy was paid for
+        float m_energyCarry = 0.0f;                         // the fraction of an energy or focus point not paid yet
+        uint32 m_energyPaidMs = 0;                          // of the time since the regen tick, what energy or focus was paid for
         EquipmentSets m_EquipmentSets;
         uint8 m_slot;
 

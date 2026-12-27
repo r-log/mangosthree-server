@@ -46,30 +46,58 @@
 #include <algorithm>
 #include <cmath>
 
+/// `player`'s ranged haste as a ranged cast time takes it (Steady Shot's), so that focus and casts follow one haste; at
+/// least 0.1.
+static float RangedHasteSpeed(Player const& player)
+{
+    return std::max(1.0f / player.m_modAttackSpeedPct[RANGED_ATTACK], 0.1f);
+}
+
+/// The power whose bar `player`'s haste drives: focus for a player who has it, else energy.
+static Powers HasteBar(Player const& player)
+{
+    return player.GetPowerIndex(POWER_FOCUS) != INVALID_POWER_INDEX ? POWER_FOCUS : POWER_ENERGY;
+}
+
+/// The haste speed `bar` follows: ranged haste for focus, melee haste for energy.
+static float BarHasteSpeed(Player const& player, Powers bar)
+{
+    return bar == POWER_FOCUS ? RangedHasteSpeed(player) : player.MeleeHasteSpeed();
+}
+
 void Combat::WriteHasteRegen(Player& player)
 {
-    if (player.GetPowerIndex(POWER_FOCUS) != INVALID_POWER_INDEX)
+    Powers const bar = HasteBar(player);
+    float const regen = 1.0f / BarHasteSpeed(player, bar);
+    bool changed = player.GetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN) != regen;
+    float modifier = 0.0f;
+    if (bar == POWER_FOCUS)
     {
-        return;
+        modifier = FocusRegenModifier(player, sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_FOCUS));
+        uint32 const index = player.GetPowerIndex(POWER_FOCUS);
+        changed = changed || player.GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER + index) != modifier;
     }
-    float const regen = 1.0f / player.MeleeHasteSpeed();
-    if (player.GetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN) == regen)
+    if (!changed)
     {
         return;
     }
     // his client's bar ran at the old speed until now: that time is paid before the new speed starts
     if (player.IsAlive() && player.GetRegenTimer() < REGEN_TIME_FULL)
     {
-        player.Regenerate(POWER_ENERGY, REGEN_TIME_FULL - player.GetRegenTimer());
+        player.Regenerate(bar, REGEN_TIME_FULL - player.GetRegenTimer());
+    }
+    if (bar == POWER_FOCUS)
+    {
+        WriteFocusRegen(player, modifier);
     }
     player.SetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN, regen);
 }
 
-/// The speed `player`'s energy comes back at: the one his client was told, his haste itself before the first word of it.
-static float EnergySpeed(Player const& player)
+/// The speed `player`'s `bar` comes back at: the one his client was told, his haste itself before the first word of it.
+static float BarSpeed(Player const& player, Powers bar)
 {
     float const told = player.GetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN);
-    return told > 0.01f ? 1.0f / told : player.MeleeHasteSpeed();
+    return told > 0.01f ? 1.0f / told : BarHasteSpeed(player, bar);
 }
 
 /**
@@ -119,16 +147,12 @@ void Player::RegenerateAll(uint32 diff)
         }
     }
 
-    // energy pays only what a cast since the last tick has not (Spell::CheckPower)
+    // energy and focus pay only what a cast since the last tick has not (Spell::CheckPower)
     Regenerate(POWER_ENERGY, diff);
+    Regenerate(POWER_FOCUS, diff);
     m_energyPaidMs = 0;
 
     Regenerate(POWER_MANA, diff);
-
-    if (getClass() == CLASS_HUNTER)
-    {
-        Regenerate(POWER_FOCUS, diff);
-    }
 
     if (getClass() == CLASS_PALADIN)
     {
@@ -160,8 +184,8 @@ void Player::RegenerateAll(uint32 diff)
  *
  * @param power The power type to update.
  */
-// diff contains the time in milliseconds since last regen. For energy it is the time since the last tick, of which
-// what was paid already (m_energyPaidMs) is not paid again.
+// diff contains the time in milliseconds since last regen. For energy and focus it is the time since the last tick,
+// of which what was paid already (m_energyPaidMs) is not paid again.
 void Player::Regenerate(Powers power, uint32 diff)
 {
     uint32 powerIndex = GetPowerIndex(power);
@@ -209,7 +233,8 @@ void Player::Regenerate(Powers power, uint32 diff)
             break;
         }
         case POWER_FOCUS:
-            addvalue = 12;
+            // a second's; the flat modifier holds Rate.Focus and the focus auras, as the client reckons it
+            addvalue = Combat::FOCUS_PER_SECOND + GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER + powerIndex);
             break;
         case POWER_HOLY_POWER:
             if (!m_holyPowerRegenTimer)
@@ -240,8 +265,8 @@ void Player::Regenerate(Powers power, uint32 diff)
     }
 
     // Mana regen calculated in Player::UpdateManaRegen()
-    // Exist only for POWER_MANA, POWER_ENERGY, POWER_FOCUS auras
-    if (power != POWER_MANA)
+    // Exist only for POWER_MANA, POWER_ENERGY, POWER_FOCUS auras; focus's are in its flat modifier already
+    if (power != POWER_MANA && power != POWER_FOCUS)
     {
         UnitAuras::AuraList const& ModPowerRegenPCTAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
         for (UnitAuras::AuraList::const_iterator i = ModPowerRegenPCTAuras.begin(); i != ModPowerRegenPCTAuras.end(); ++i)
@@ -251,11 +276,11 @@ void Player::Regenerate(Powers power, uint32 diff)
             }
     }
 
-    if (power == POWER_ENERGY)
+    if (power == POWER_ENERGY || power == POWER_FOCUS)
     {
         uint32 const unpaid = diff > m_energyPaidMs ? diff - m_energyPaidMs : 0;
         m_energyPaidMs = std::max(m_energyPaidMs, diff);
-        curValue += Combat::EnergyGained(addvalue * EnergySpeed(*this), unpaid, m_energyCarry);
+        curValue += Combat::EnergyGained(addvalue * BarSpeed(*this, power), unpaid, m_energyCarry);
         if (curValue >= maxValue)
         {
             curValue = maxValue;

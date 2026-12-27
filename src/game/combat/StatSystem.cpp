@@ -872,6 +872,12 @@ void Player::ApplyHealthRegenBonus(int32 amount, bool apply)
  */
 void Player::UpdateManaRegen()
 {
+    // without mana the fields at index 0 are another power's (focus, rage, energy)
+    if (GetPowerIndex(POWER_MANA) == INVALID_POWER_INDEX)
+    {
+        return;
+    }
+
     float base_regen = GetCreateMana() * 0.01f;
 
     // Mana regen from spirit and intellect
