@@ -57,13 +57,15 @@ namespace Harness
             return HunterPrints({
 // 3045: 26 fields, fnv c9d22e32
 { 3045, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 140 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 53220: 26 fields, fnv 11d11abc
+{ 53220, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 320 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             });
         }
 
         /**
          * S2573 `hunter-focus-regen`: a level 85 orc hunter in no combat. Two steps, each with his focus set to 0 and
          * his regeneration timer started anew, read 7 s later (three ticks of 2 s): bare, then under Rapid Fire (3045,
-         * aura 140: 40% ranged haste).
+         * aura 140: 40% ranged haste) and Improved Steady Shot (53220, aura 320: 15% attack speed, none of it for focus).
          *
          * `focus=<f>/<f>,field=<h>/<h>,flat=<m>/<m>,interrupted=<m>/<m>`: his focus at each read,
          * PLAYER_FIELD_MOD_HASTE_REGEN times 10000 and the two regeneration fields at focus's index times 1000. OK at
@@ -99,7 +101,9 @@ namespace Harness
                 if (k == 1)
                 {
                     p->CastSpell(p, kRapidFire, true);
-                    m_fired = p->Auras().HasAura(kRapidFire);
+                    int32 const steady = 15;
+                    p->CastCustomSpell(p, kSteadyHaste, &steady, NULL, NULL, true);
+                    m_fired = p->Auras().HasAura(kRapidFire) && p->Auras().HasAura(kSteadyHaste);
                 }
                 SetFocus(*p, 0);
                 RestartRegen(*p);
@@ -110,7 +114,7 @@ namespace Harness
                 EndForced();
                 if (!AllStepsRan(st, kSteps) || !m_fired)
                 {
-                    return "INVALID(a step did not run, or no Rapid Fire)";
+                    return "INVALID(a step did not run, or a haste is missing)";
                 }
                 std::string const value = "focus=" + Both(st, "focus") + ",field=" + Both(st, "field") +
                                           ",flat=" + Both(st, "flat") + ",interrupted=" + Both(st, "interrupted");
@@ -121,6 +125,7 @@ namespace Harness
             }
 
         private:
+            static constexpr uint32 kSteadyHaste = 53220;
             static constexpr uint32 kEveryMs = 7200;
             static constexpr uint32 kReadAtMs = 7000;
             static constexpr size_t kSteps = 2;

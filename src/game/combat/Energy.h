@@ -43,9 +43,9 @@ class Unit;
  * (Wow.exe 15595, CGUnit_C::GetPowerRegen), and the retail 4.3.4 captures hold 1 / haste speed in that field. The
  * server writes the field and nothing into the flat modifier of energy.
  *
- * Focus comes back at 5 a second times ranged haste, in and out of combat, and is paid
- * like energy. The client reckons its bar the same way, from a base of 5, and applies no aura to it: the server writes
- * what the focus auras change (the passive 77442 takes a fifth) into the flat modifiers of focus.
+ * Focus comes back at 5 a second times ranged haste, attack-speed-only auras left out again, in and out of combat, and
+ * is paid like energy. The client reckons its bar the same way, from a base of 5, and applies no aura to it: the
+ * server writes what the focus auras change (the passive 77442 takes a fifth) into the flat modifiers of focus.
  */
 
 namespace Combat
