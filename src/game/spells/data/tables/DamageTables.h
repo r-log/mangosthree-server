@@ -127,11 +127,12 @@ namespace Spells
     /// reads, which holds it as well.
     bool DamageTakesNoDoneBonus(uint32 spellId);
 
-    /// Whether `spellId` is the slow of a Fungal Growth (81281, 81288): it starts no combat and shows no stealth.
-    bool IsGroundSlowUnnoticed(uint32 spellId);
+    /// Whether `spellId`, aimed at an enemy, starts no combat and shows no stealth all the same: the slow of a
+    /// Fungal Growth (81281, 81288) and the hidden aura a hunter's mark puts on its target (83676).
+    bool IsUnnoticed(uint32 spellId);
 
     /// Whether a harmful hit of the spell draws its caster and its target into combat: not with the client's own
-    /// attribute (SPELL_ATTR_EX3_NO_INITIAL_AGGRO), and not a ground's slow that goes unnoticed.
+    /// attribute (SPELL_ATTR_EX3_NO_INITIAL_AGGRO), and not a spell that goes unnoticed (IsUnnoticed).
     bool DrawsIntoCombat(SpellEntry const& spell);
 
     /// Whether the damage of `spellId` is a share of a hit that has already taken its target's damage-taken percents

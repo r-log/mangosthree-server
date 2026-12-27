@@ -262,14 +262,15 @@ uint32 Spells::AbsorbSpendOrder(uint32 spellId)
     return count;
 }
 
-bool Spells::IsGroundSlowUnnoticed(uint32 spellId)
+bool Spells::IsUnnoticed(uint32 spellId)
 {
-    return spellId == 81281 || spellId == 81288;            // the two ranks of Fungal Growth
+    return spellId == 81281 || spellId == 81288 ||          // the two ranks of Fungal Growth
+           spellId == 83676;                                // Resistance is Futile's watch on a mark
 }
 
 bool Spells::DrawsIntoCombat(SpellEntry const& spell)
 {
-    return !spell.HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsGroundSlowUnnoticed(spell.ID);
+    return !spell.HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsUnnoticed(spell.ID);
 }
 
 bool Spells::DamageTakesNoDoneBonus(uint32 spellId)

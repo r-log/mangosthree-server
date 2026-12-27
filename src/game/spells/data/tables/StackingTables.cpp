@@ -1107,6 +1107,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 {
     static constexpr uint32 SPELLS[] =
     {
+        // The two marks of one icon (538): Hunter's Mark and Marked for Death stand together
+        1130,
         // Freezing Trap shares its icon (180) with a death knight's Chains of Ice
         3355,
         // Web, a spider's root: Venom Web Spray and Web Wrap (54706, 96201) share its icon (272)
@@ -1184,6 +1186,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         81288,
         // Bad Attitude shares its icon (1581) with another crocolisk's Ankle Crack (50433)
         82604,
+        // Marked for Death, as Hunter's Mark (1130)
+        88691,
         // Spirit that stands with Harmony (tier 11): it shares its icon (2886) with Efflorescence's area
         90159,
         // Strength of the Panther shares its icon with Roar of Courage (93435), a hunter pet's raid buff: a druid
@@ -1291,6 +1295,7 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
         47753,  // Divine Aegis
         55095,  // Frost Fever
         73975,  // Necrotic Strike
+        83676,  // Resistance is Futile: each hunter's watch on his own mark
     };
     static_assert(SortedBySpellId(SPELLS), "per-caster spell ids are sorted, each once");
     return spell.HasAttribute(SPELL_ATTR_EX3_STACK_PER_CASTER) || Holds(SPELLS, spell.ID);

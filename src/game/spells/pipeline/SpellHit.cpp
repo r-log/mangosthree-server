@@ -479,7 +479,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             }
 
             // not break stealth by cast targeting
-            if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH) && !Spells::IsGroundSlowUnnoticed(m_spellInfo->ID))
+            if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH) && !Spells::IsUnnoticed(m_spellInfo->ID))
             {
                 unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
             }

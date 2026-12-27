@@ -73,12 +73,12 @@ TEST(DruidFungalGrowth_AnyOtherSpellDrawsIntoCombatUnlessItsAttributeSaysNo)
 
 TEST(DruidFungalGrowth_OnlyTheTwoSlowsLeaveATargetInStealth)
 {
-    CHECK(Spells::IsGroundSlowUnnoticed(81281));
+    CHECK(Spells::IsUnnoticed(81281));
     CHECK(Spells::StandsBesideIconMates(81281));
     CHECK(Spells::StandsBesideIconMates(81288));
-    CHECK(Spells::IsGroundSlowUnnoticed(81288));
-    CHECK(!Spells::IsGroundSlowUnnoticed(78777));
-    CHECK(!Spells::IsGroundSlowUnnoticed(1130));            // Hunter's Mark, which draws no aggro
+    CHECK(Spells::IsUnnoticed(81288));
+    CHECK(!Spells::IsUnnoticed(78777));
+    CHECK(!Spells::IsUnnoticed(1130));            // Hunter's Mark, which draws no aggro
 }
 
 TEST(DruidFungalGrowth_TheSlowsAndTheTreantHaveTheirRows)

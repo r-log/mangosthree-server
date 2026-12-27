@@ -1529,13 +1529,13 @@ TEST(SpellTables_ThePaladinsAurasOfOneIconStandTogether)
     CHECK(sSpellStore.LookupEntry(465) == NULL);
 }
 
-TEST(SpellTables_ASpellStandsPerCasterByTheClientsAttributeOrAsOneOfThree)
+TEST(SpellTables_ASpellStandsPerCasterByTheClientsAttributeOrAsOneOfFour)
 {
     ServerSpell row;
     SpellEntry& spell = row.Entry();
 
-    // Divine Aegis, Frost Fever and Necrotic Strike lack the attribute
-    for (uint32 id : { 47753u, 55095u, 73975u })
+    // Divine Aegis, Frost Fever, Necrotic Strike and Resistance is Futile's watch lack the attribute
+    for (uint32 id : { 47753u, 55095u, 73975u, 83676u })
     {
         spell.ID = id;
         CHECK(Spells::StandsPerCaster(spell));
