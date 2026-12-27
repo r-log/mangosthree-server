@@ -127,5 +127,6 @@ int32 Hunter::WildHuntPercent(uint32 focusBefore, int32 talentPercent)
 
 uint32 Hunter::WildHuntCost(uint32 cost, uint32 base, uint32 focus, int32 talentPercent)
 {
-    return focus >= WILD_HUNT_FOCUS ? cost + base * uint32(talentPercent) / 100 : cost;
+    // to the nearest: 25 focus and half of it are 38
+    return focus >= WILD_HUNT_FOCUS ? cost + (base * uint32(talentPercent) + 50) / 100 : cost;
 }

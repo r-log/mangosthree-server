@@ -221,7 +221,7 @@ namespace Harness
          *
          * `100=<focus after>,50=<>,49=<>,one=<>,free=<>`. BUG with focus held and no reader of Wild Hunt at
          * `100=75,50=25,49=24,one=75,free=100`; on a base without pet focus every read is 0. OK at
-         * `100=50,50=0,49=24,one=63,free=75`.
+         * `100=50,50=0,49=24,one=62,free=75`.
          */
         class HunterPetWildHunt : public HunterPetAttackScenario
         {
@@ -292,7 +292,7 @@ namespace Harness
                     }
                     value += (n ? "," : "") + std::string(names[n]) + "=" + std::to_string(m_focus[n]);
                 }
-                bool const ok = value == "100=50,50=0,49=24,one=63,free=75";
+                bool const ok = value == "100=50,50=0,49=24,one=62,free=75";
                 return value + (ok ? "(OK: " : "(BUG: ") + "Wild Hunt raises the cost from 50 focus)";
             }
 
