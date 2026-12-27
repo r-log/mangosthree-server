@@ -227,6 +227,9 @@ namespace Spells
     /// Whether the combo points `unit` holds stand on `target`; false for a unit that is no player or holds none.
     bool ComboPointsOn(Unit const& unit, Unit const& target);
 
+    /// The unit the combo points of `unit` stand on; NULL for a unit that is no player or has none.
+    Unit* ComboTargetOf(Unit const& unit);
+
     /// `count` combo points on `target` for `unit` when it is a player; nothing for any other unit.
     void GiveComboPoints(Unit& unit, Unit& target, int8 count);
 

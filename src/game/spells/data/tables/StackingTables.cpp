@@ -1401,6 +1401,18 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
     return spell.HasAttribute(SPELL_ATTR_EX3_STACK_PER_CASTER) || Holds(SPELLS, spell.ID);
 }
 
+bool Spells::PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff)
+{
+    static constexpr uint32 SPELLS[] =
+    {
+        51698,  // Honor Among Thieves: each rogue's members give him his own points
+        51700,
+        51701,
+    };
+    static_assert(SortedBySpellId(SPELLS), "per-caster pulse ids are sorted, each once");
+    return eff == EFFECT_INDEX_0 && Holds(SPELLS, spellId);
+}
+
 bool Spells::AuraStandsPerCaster(uint32 auraType)
 {
     switch (auraType)

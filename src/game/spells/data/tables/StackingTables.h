@@ -180,6 +180,11 @@ namespace Spells
     /// auras are of these types stands per caster without the attribute (Rend, Deep Wounds, Death and Decay).
     bool AuraStandsPerCaster(uint32 auraType);
 
+    /// Whether effect `eff` of the raid area aura `spellId` is put on a unit for each caster: what it does is a
+    /// script's, for its own caster. Honor Among Thieves' dummy (51698, 51700, 51701, effect 0); its 5% crit is
+    /// given once.
+    bool PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff);
+
     /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells
     /// of one icon that the icon rule would take one off the other. Path of Frost (3714) and the safe fall its glyph
     /// adds (93061), Lichborne (49039) and 50397, Pillar of Frost (51271) and the glyph's 90259, Blood Presence

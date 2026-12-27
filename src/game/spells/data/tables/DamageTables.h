@@ -129,7 +129,8 @@ namespace Spells
     bool DamageTakesNoDoneBonus(uint32 spellId);
 
     /// Whether `spellId`, aimed at an enemy, starts no combat and shows no stealth all the same: the slow of a
-    /// Fungal Growth (81281, 81288) and the hidden aura a hunter's mark puts on its target (83676).
+    /// Fungal Growth (81281, 81288), the hidden aura a hunter's mark puts on its target (83676), Smoke Bomb's cloud
+    /// (88611) and the combo point Honor Among Thieves puts on an enemy (51699).
     bool IsUnnoticed(uint32 spellId);
 
     /// Whether a harmful hit of the spell draws its caster and its target into combat: not with the client's own

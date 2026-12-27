@@ -37,6 +37,7 @@
 #include "spells/data/tables/MovementTables.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
+#include "entities/object/ObjectLookup.h"
 #include "spells/pipeline/Spell.h"
 #include "entities/unit/DynamicObject.h"
 #include "social/groups/Group.h"
@@ -639,6 +640,18 @@ bool Spells::ComboPointsOn(Unit const& unit, Unit const& target)
 {
     Player const* player = unit.ToPlayer();
     return player && player->GetComboPoints() && player->GetComboTargetGuid() == target.GetObjectGuid();
+}
+
+/**
+ * @brief Finds the unit a player's combo points stand on.
+ *
+ * @param unit The unit read; any unit but a player answers NULL.
+ * @return The unit, or NULL when there is none.
+ */
+Unit* Spells::ComboTargetOf(Unit const& unit)
+{
+    Player const* player = unit.ToPlayer();
+    return player ? ObjectLookup::GetUnit(unit, player->GetComboTargetGuid()) : NULL;
 }
 
 /**

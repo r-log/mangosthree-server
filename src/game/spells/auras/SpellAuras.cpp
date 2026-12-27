@@ -1042,7 +1042,9 @@ void AreaAura::Update(uint32 diff)
                             break;
                         case AREA_AURA_RAID:
                             // non caster self-casted auras (stacked from diff. casters)
-                            if (aur->GetModifier()->m_auraname != SPELL_AURA_NONE || i->second->GetCasterGuid() == GetCasterGuid())
+                            if ((aur->GetModifier()->m_auraname != SPELL_AURA_NONE &&
+                                 !Spells::PulseStandsPerCaster(actualSpellInfo->ID, m_effIndex)) ||
+                                i->second->GetCasterGuid() == GetCasterGuid())
                             {
                                 apply = false;
                             }
