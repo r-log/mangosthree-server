@@ -32,7 +32,7 @@ class Unit;
 
 /**
  * @file Shiv.h
- * @brief Shiv: the off hand's poison and the strike after it, and no critical strike of that poison.
+ * @brief Shiv: the off-hand rule, the off hand's poison and the strike after it, and no critical strike of that poison.
  */
 
 namespace Rogue
@@ -40,7 +40,10 @@ namespace Rogue
     /// Whether `caster` is in the middle of his Shiv (5938), so that what lands now is its own.
     bool ShivCasts(Unit const& caster);
 
-    /// Shiv's dummy effect and the critical chance rows of Instant and Wound Poison; answers 3.
+    /// Whether Shiv may be cast: a player wields an off-hand weapon; any other caster has no such rule.
+    bool ShivCastable(bool playerCaster, bool offHandWeapon);
+
+    /// Shiv's cast check and dummy effect and the critical chance rows of Instant and Wound Poison; answers 4.
     uint32 RegisterShiv(SpellHandlerRegistry& registry);
 }
 

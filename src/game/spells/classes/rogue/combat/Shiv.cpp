@@ -29,6 +29,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/CritChanceHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
@@ -36,6 +37,18 @@
 
 namespace
 {
+    /// 5938: a player's cast is refused without an off-hand weapon. The equipped item check of the cast is content with
+    /// the main hand, and the strike would land with a bare off hand.
+    SpellHandlerOutcome<SpellCastResult> ShivCheck(CheckCastContext& ctx)
+    {
+        bool const offHandWeapon = ctx.caster.GetWeaponForAttack(OFF_ATTACK, true, true) != NULL;
+        if (!Rogue::ShivCastable(ctx.caster.GetTypeId() == TYPEID_PLAYER, offHandWeapon))
+        {
+            return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_EQUIPPED_ITEM_CLASS_OFFHAND);
+        }
+        return SpellHandlerOutcome<SpellCastResult>::Continue();
+    }
+
     /// 5938's dummy effect. 5938 is Shiv's one roll: it can be dodged or parried and then comes not here, and what it
     /// casts, the poison and the strike, rolls no avoidance again (Spells::FollowsItsTrigger names the strike).
     SpellHandlerOutcome<void> StrikeWithTheOffHand(DummyEffectContext& ctx)
@@ -59,6 +72,11 @@ namespace
     }
 }
 
+bool Rogue::ShivCastable(bool playerCaster, bool offHandWeapon)
+{
+    return !playerCaster || offHandWeapon;
+}
+
 bool Rogue::ShivCasts(Unit const& caster)
 {
     // an untriggered cast stands in the generic slot while its hits land
@@ -68,7 +86,8 @@ bool Rogue::ShivCasts(Unit const& caster)
 
 uint32 Rogue::RegisterShiv(SpellHandlerRegistry& registry)
 {
-    uint32 rows = RegisterScript<DummyEffectHook>(registry, Rogue::SHIV, &StrikeWithTheOffHand) ? 1 : 0;
+    uint32 rows = RegisterScript<CheckCastHook>(registry, Rogue::SHIV, &ShivCheck) ? 1 : 0;
+    rows += RegisterScript<DummyEffectHook>(registry, Rogue::SHIV, &StrikeWithTheOffHand) ? 1 : 0;
     rows += RegisterScript<CritChanceHook>(registry, Rogue::INSTANT_POISON, &NoCritFromShiv) ? 1 : 0;
     rows += RegisterScript<CritChanceHook>(registry, Rogue::WOUND_POISON, &NoCritFromShiv) ? 1 : 0;
     return rows;

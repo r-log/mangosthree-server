@@ -30,8 +30,8 @@
 
 /**
  * @file ScenariosRogueShiv.cpp
- * @brief The scenario of Shiv (2863): the strike with and without a poison, its one roll and its poison's critical
- * strike.
+ * @brief The scenario of Shiv (2863): the strike with and without a poison, its one roll, its poison's critical
+ * strike and the empty off hand.
  */
 
 namespace Harness
@@ -43,16 +43,17 @@ namespace Harness
          * strike's (5940) damage lines. (fifth) Deadly on the off hand, Instant on the main, five doses: Instant's
          * lines. (second) a second avoidance armed behind the hit: the strike's lines and the doses. (dodged) a
          * dodged Shiv: energy left of 100, doses and the strike's lines. (crit) Instant on the off hand with his
-         * spell critical chance raised by 100: whether Instant's line is a critical strike.
+         * spell critical chance raised by 100: whether Instant's line is a critical strike. (bare) the off hand emptied:
+         * whether the cast is refused for it.
          */
         class RogueShiv : public RoguePartsScenario
         {
         public:
             RogueShiv()
-                : RoguePartsScenario("rogue-shiv", 2863, "rogueShiv", 5,
-                                     "plain=1,fifth=1,second=1+1,dodged=93+0+0,crit=0",
+                : RoguePartsScenario("rogue-shiv", 2863, "rogueShiv", 6,
+                                     "plain=1,fifth=1,second=1+1,dodged=93+0+0,crit=0,bare=1",
                                      "Shiv is one roll: it strikes without a poison, a landed one brings strike and "
-                                     "poison, and its poison is no critical strike") {}
+                                     "poison, its poison is no critical strike, and it needs an off-hand weapon") {}
 
         protected:
             static constexpr uint32 kShiv = 5938;
@@ -81,6 +82,16 @@ namespace Harness
                 ClearCamel(camel);
                 NoPoison(p);
                 PlaceTarget(p, camel, 3.0f);
+                if (k == 5)
+                {
+                    // the last step: his off hand stays empty
+                    EmptySlot(p, EQUIPMENT_SLOT_OFFHAND);
+                    ReadyAgain(p, kShiv);
+                    SpellCastResult const bare = Strike(p, camel, kShiv);
+                    p.Combat().AttackStop();
+                    m_rec.Note("Shiv cast: " + RefusalName(int32(bare)));
+                    return Part("bare", bare == SPELL_FAILED_EQUIPPED_ITEM_CLASS_OFFHAND ? 1 : 0);
+                }
                 if (k == 1 || k == 2 || k == 3)
                 {
                     PoisonWeapon(p, EQUIPMENT_SLOT_OFFHAND, kDeadly);
