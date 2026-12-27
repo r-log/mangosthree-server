@@ -176,7 +176,10 @@ uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell)
 
     uint32 castTime = 0;
     SpellScalingEntry const* spellScalingEntry = spellInfo->GetSpellScaling();
-    if (spellScalingEntry && (spell->GetCaster()->GetTypeId() == TYPEID_PLAYER || spell->GetCaster()->GetObjectGuid().IsPet()))
+    SpellCastTimesEntry const* spellCastTimeEntry = sSpellCastTimesStore.LookupEntry(spellInfo->CastingTimeIndex);
+    // an instant cast time row wins over the scaling row, which still holds the time of the spell it replaces
+    if (spellScalingEntry && (!spellCastTimeEntry || spellCastTimeEntry->CastTime > 0) &&
+        (spell->GetCaster()->GetTypeId() == TYPEID_PLAYER || spell->GetCaster()->GetObjectGuid().IsPet()))
     {
         uint32 level = spell->GetCaster()->getLevel();
         if (level == 1)
@@ -191,7 +194,7 @@ uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell)
             castTime = uint32(spellScalingEntry->CastTimeMax);
         }
     }
-    else if (SpellCastTimesEntry const* spellCastTimeEntry = sSpellCastTimesStore.LookupEntry(spellInfo->CastingTimeIndex))
+    else if (spellCastTimeEntry)
     {
         uint32 level = spell->GetCaster()->getLevel();
         if (SpellLevelsEntry const* levelsEntry = spellInfo->GetSpellLevels())

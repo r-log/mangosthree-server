@@ -25,11 +25,12 @@
 
 /**
  * @file SteadyShot.cpp
- * @brief Steady Shot's focus.
+ * @brief Steady Shot: its focus, and its count for Improved Steady Shot.
  */
 
 #include "spells/classes/hunter/marksmanship/SteadyShot.h"
 #include "spells/classes/hunter/marksmanship/ShotFocus.h"
+#include "spells/classes/hunter/marksmanship/ImprovedSteadyShot.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
@@ -47,6 +48,7 @@ namespace
     /// The focus comes when the cast goes off, before the arrow lands (the retail 4.3.4 order), so a miss pays too.
     SpellHandlerOutcome<void> Launched(LaunchContext& ctx)
     {
+        Hunter::CountSteadyShot(ctx);
         int32 const own = Hunter::ShotFocusOf(ctx.caster, Hunter::STEADY_SHOT_FOCUS, ctx.target);
         int32 const focus = Hunter::ShotFocusFor(ctx.caster, ctx.target, own);
         int32 basePoints[MAX_EFFECT_INDEX] = { focus, 0, 0 };
