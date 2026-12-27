@@ -1857,7 +1857,7 @@ namespace
     // script-effect site; Cheating Death, at the spell and melee damage-taken sites;
     // Conflagration, at the generic
     // dummy-effect site and the max-targets site; Unstable Power and Restless Strength, at the generic dummy proc site and
-    // the generic aura dummy apply-and-remove site; 58914, at the generic dummy proc site and the generic boost site;
+    // the generic aura dummy apply-and-remove site;
     // Tricks of the Trade, at the rogue dummy proc site and the rogue aura dummy site. An entry lists an id at two to
     // four sites; a listed id held at a site its entry does not list fails HeldByAnotherSite.
     struct SharedSiteId
@@ -1887,7 +1887,6 @@ namespace
         { 45182, { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key } },
         { 24658, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
         { 24661, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
-        { 58914, { DummyAuraProcGenericSite::Key, AuraBoostGenericSite::Key } },
         { 57934, { DummyAuraProcRogueSite::Key, AuraDummyRogueSite::Key } },
         { 74452, { SpellEffectDummyGenericSite::Key, SpellMaxTargetsGenericSite::Key } },
     };
@@ -2966,22 +2965,17 @@ TEST(SpellTargetingHandlers_TheEffectDummyContextAliasesTheSpell)
     CHECK(ctx.targetUnitMap.empty());
 }
 
-TEST(SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault)
+TEST(SpellChecksHandlers_TheCastAuraDummySiteHoldsItsDefaultAlone)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(2)); // 1 row and the default
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(1)); // the default
+    CHECK_EQ(registry.Count(), std::size_t(0));
     CHECK_EQ(registry.CountDefaults(), std::size_t(1));
-    CHECK_EQ(registry.CountAt(SpellCheckCastAuraDummySite::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(SpellCheckCastAuraDummySite::Key), std::size_t(0));
 
-    // One label, one body; the default is not it.
     typedef SpellHandler<SpellCheckCastAuraDummySite>::Function CastBody;
-    CastBody killCommand = registry.Find<SpellCheckCastAuraDummySite>(34026);
     CastBody onMiss = registry.FindDefault<SpellCheckCastAuraDummySite>();
-    std::set<CastBody> bodies = { killCommand, onMiss };
-    CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(2));
-    CHECK(registry.Find<SpellCheckCastAuraDummySite>(12345) == NULL);
+    CHECK(onMiss != NULL);
 
     // A creature caster with no pet, in no world.
     ValuedCreature caster;
@@ -2993,29 +2987,16 @@ TEST(SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault)
     CHECK(missed.IsContinue());
     CHECK(!missed.IsReturn());
     CHECK(!missed.IsMiss());
-
-    // Kill Command with no pet fails the cast with its result.
-    SpellHandlerOutcome<SpellCastResult> noPet = registry.Dispatch<SpellCheckCastAuraDummySite>(34026, ctx);
-    REQUIRE(noPet.IsReturn());
-    CHECK(noPet.GetValue() == SPELL_FAILED_NO_PET);
-
     CHECK(casterMember == &caster);
 
-    // Registering again on the same table changes nothing: the key and the default are taken.
-    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    // Registering again on the same table changes nothing: the default is taken.
+    CHECK_EQ(RegisterSpellChecksHandlers(registry), uint32(1));
+    CHECK_EQ(registry.Count(), std::size_t(0));
     CHECK_EQ(registry.CountDefaults(), std::size_t(1));
-    CHECK(registry.Find<SpellCheckCastAuraDummySite>(34026) == killCommand);
     CHECK(registry.FindDefault<SpellCheckCastAuraDummySite>() == onMiss);
 
-    // Kill Command is keyed at no other site. The game's table holds the same row and the same default.
+    // The game's table holds the same default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(!HeldByAnotherSite(game, SpellCheckCastAuraDummySite::Key, 34026));
-    CHECK(game.Find<SpellCheckCastAuraDummySite>(34026) == killCommand);
-    for (uint32 spellId : { 37433u, 68921u, 69049u, 20577u, 30769u, 24734u, 8342u, 9512u, 41099u })
-    {
-        CHECK(game.Find<SpellCheckCastAuraDummySite>(spellId) == NULL);
-    }
     CHECK_EQ(game.CountAt(SpellCheckCastAuraDummySite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, SpellCheckCastAuraDummySite::Key));
     CHECK(game.FindDefault<SpellCheckCastAuraDummySite>() == onMiss);
@@ -4477,14 +4458,14 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 119 labels at eight sites and seven defaults: 126 rows, 119 keys and seven defaults, none twice. The
+    // 118 labels at eight sites and seven defaults: 125 rows, 118 keys and seven defaults, none twice. The
     // generic and custom trigger-spell switches hold 45 and 10; the damage tick's 8 and the mana leech's 3;
-    // the generic, rogue and hunter periodic dummy tick switches 44, 1 and 2; the generic boost switch 6 (the hunter's
+    // the generic, rogue and hunter periodic dummy tick switches 44, 1 and 2; the generic boost switch 5 (the hunter's
     // holds its default alone); the custom trigger-spell and mana-leech switches have no default.
     // The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(126));
-    CHECK_EQ(registry.Count(), std::size_t(119));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(125));
+    CHECK_EQ(registry.Count(), std::size_t(118));
     CHECK_EQ(registry.CountDefaults(), std::size_t(7));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(10));
@@ -4493,12 +4474,12 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickGenericSite::Key), std::size_t(44));
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickRogueSite::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraPeriodicDummyTickHunterSite::Key), std::size_t(2));
-    CHECK_EQ(registry.CountAt(AuraBoostGenericSite::Key), std::size_t(6));
+    CHECK_EQ(registry.CountAt(AuraBoostGenericSite::Key), std::size_t(5));
     CHECK_EQ(registry.CountAt(AuraBoostHunterSite::Key), std::size_t(0));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(126));
-    CHECK_EQ(registry.Count(), std::size_t(119));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(125));
+    CHECK_EQ(registry.Count(), std::size_t(118));
     CHECK_EQ(registry.CountDefaults(), std::size_t(7));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -4920,7 +4901,7 @@ TEST(AurasHandlers_ThePeriodicDummyTickGenericBodyReturnsWhenThereIsNothingToDo)
 namespace
 {
     // The labels of the two boost sites, each in its switch's order.
-    uint32 const BOOST_GENERIC_IDS[] = { 29865, 55053, 57350, 58914, 62692, 71905 };
+    uint32 const BOOST_GENERIC_IDS[] = { 29865, 55053, 57350, 62692, 71905 };
 
     // HandleSpellSpecificBoosts' parameter and locals as the function starts them.
     struct BoostLocals
@@ -4951,8 +4932,8 @@ TEST(AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The generic switch: 6 labels in 6 bodies; the hunter switch holds its default and no label.
-    CheckSiteLabels<AuraBoostGenericSite>(registry, BOOST_GENERIC_IDS, 6);
+    // The generic switch: 5 labels in 5 bodies; the hunter switch holds its default and no label.
+    CheckSiteLabels<AuraBoostGenericSite>(registry, BOOST_GENERIC_IDS, 5);
     CHECK_EQ(registry.CountAt(AuraBoostHunterSite::Key), std::size_t(0));
     CHECK(registry.FindDefault<AuraBoostHunterSite>() != NULL);
     CHECK(SpellHandlerRegistry::Game().FindDefault<AuraBoostHunterSite>() ==
@@ -6322,7 +6303,7 @@ namespace
 {
     uint32 const DUMMY_PROC_GENERIC_IDS[] = { 18765, 35429, 21063, 24658, 24661, 28764, 27539, 28305,
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
-                                              52723, 60501, 57989, 58914, 63305, 65932, 66063, 66725,
+                                              52723, 60501, 57989, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
     uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 57934, 76806 };
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
@@ -6417,8 +6398,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 33 and 4 labels at the two dummy proc sites, 2, 16 and 14 at the haste and two proc-trigger sites, and no
-    // default: 69 rows and 69 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
+    // 32 and 4 labels at the two dummy proc sites, 2, 16 and 13 at the haste and two proc-trigger sites, and no
+    // default: 67 rows and 67 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
     // warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's proc row casts
     // it. The shaman's dummy proc site is gone: its labels (Windfury Weapon's 33757, Totemic Power, the Tier 6
     // trinket and the three set bonuses) are hook rows of the shaman's files, and the dead Lesser Healing Wave label
@@ -6432,13 +6413,13 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
     // cast-end row. The druid's dummy proc site is gone: its seven labels are hook rows of the druid's HealerSets and
     // BalanceSets files, and Living Seed's seed (48504, the generic site's) is the LivingSeed file's.
-    std::size_t const perSite[] = { 33, 4, 2, 16, 13 };
+    std::size_t const perSite[] = { 32, 4, 2, 16, 13 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcRogueSite::Key,
                                 HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(68));
-    CHECK_EQ(registry.Count(), std::size_t(68));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(67));
+    CHECK_EQ(registry.Count(), std::size_t(67));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     for (std::size_t k = 0; k < 5; ++k)
     {
@@ -6446,8 +6427,8 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(68));
-    CHECK_EQ(registry.Count(), std::size_t(68));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(67));
+    CHECK_EQ(registry.Count(), std::size_t(67));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6464,8 +6445,8 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The generic site's 33 labels in 28 bodies; no default.
-    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 28);
+    // The generic site's 32 labels in 27 bodies; no default.
+    CheckSiteLabels<DummyAuraProcGenericSite>(registry, DUMMY_PROC_GENERIC_IDS, 27);
     CHECK(registry.FindDefault<DummyAuraProcGenericSite>() == NULL);
 
     // Each run's labels have one body.
@@ -6474,17 +6455,15 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     CHECK(registry.Find<DummyAuraProcGenericSite>(60501) == registry.Find<DummyAuraProcGenericSite>(52723));
     CHECK(registry.Find<DummyAuraProcGenericSite>(68161) == registry.Find<DummyAuraProcGenericSite>(66725));
     CHECK(registry.Find<DummyAuraProcGenericSite>(68160) == registry.Find<DummyAuraProcGenericSite>(66808));
-    CHECK(registry.Find<DummyAuraProcGenericSite>(63305) != registry.Find<DummyAuraProcGenericSite>(58914));
 
-    // The three ids another registered site holds too are keys at those two and no other: Unstable Power and Restless
-    // Strength at the generic aura dummy apply-and-remove site, 58914 at the generic boost site.
+    // The two ids another registered site holds too are keys at those two and no other: Unstable Power and Restless
+    // Strength at the generic aura dummy apply-and-remove site.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     struct Shared { uint32 spellId; uint32 site; uint32 other; };
     Shared const shared[] =
     {
         { 24658, DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key },
         { 24661, DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key },
-        { 58914, DummyAuraProcGenericSite::Key, AuraBoostGenericSite::Key },
     };
     for (Shared const& id : shared)
     {
@@ -6497,7 +6476,6 @@ TEST(UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault)
     }
     CHECK(game.Find<AuraDummyApplyRemoveGenericSite>(24658) != NULL);
     CHECK(game.Find<AuraDummyApplyRemoveGenericSite>(24661) != NULL);
-    CHECK(game.Find<AuraBoostGenericSite>(58914) != NULL);
 
     // An id the switch never held answers Miss and leaves the locals: 12345, the other site's label, and the priest
     // tier 6 trinket (40438), which is no label of any site now; Nightfall (18094), whose label the warlock's site

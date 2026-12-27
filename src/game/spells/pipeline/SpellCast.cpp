@@ -444,18 +444,6 @@ void Spell::cast(bool skipCheck)
                 AddTriggeredSpell(52874);                   // Fan of Knives (offhand)
             }
             break;
-        case SPELLFAMILY_HUNTER:
-        {
-            // Kill Command
-            if (m_spellInfo->ID == 34026)
-            {
-                if (m_caster->Auras().HasAura(37483))               // Improved Kill Command - Item set bonus
-                {
-                    m_caster->CastSpell(m_caster, 37482, true);// Exploited Weakness
-                }
-            }
-            break;
-        }
         default:
             break;
     }

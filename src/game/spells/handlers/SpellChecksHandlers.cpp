@@ -25,17 +25,6 @@
 
 #include "spells/handlers/SpellChecksHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
-#include "entities/player/Player.h"
-
-/// 34026: Kill Command: the caster must have a pet
-static SpellHandlerOutcome<SpellCastResult> CheckCastKillCommand(SpellCheckCastAuraDummyContext& ctx)
-{
-    if (!ctx.m_caster->GetPet())
-    {
-        return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_NO_PET);
-    }
-    return SpellHandlerOutcome<SpellCastResult>::Continue();
-}
 
 /// Any other id: no check of its own
 static SpellHandlerOutcome<SpellCastResult> CheckCastAuraDummyDefault(SpellCheckCastAuraDummyContext& /*ctx*/)
@@ -43,33 +32,8 @@ static SpellHandlerOutcome<SpellCastResult> CheckCastAuraDummyDefault(SpellCheck
     return SpellHandlerOutcome<SpellCastResult>::Continue();
 }
 
-template <class Site>
-struct SpellChecksRow
-{
-    uint32 spellId;
-    typename SpellHandler<Site>::Function function;
-};
-
-/// Registers every row of one site's table on `registry`; answers the number of rows.
-template <class Site, std::size_t N>
-static uint32 RegisterSpellChecksRows(SpellHandlerRegistry& registry, SpellChecksRow<Site> const (&rows)[N])
-{
-    for (SpellChecksRow<Site> const& row : rows)
-    {
-        registry.Register<Site>(row.spellId, row.function);
-    }
-    return uint32(N);
-}
-
 uint32 RegisterSpellChecksHandlers(SpellHandlerRegistry& registry)
 {
-    static SpellChecksRow<SpellCheckCastAuraDummySite> const castAuraDummy[] =
-    {
-        { 34026, &CheckCastKillCommand },
-    };
-
-    uint32 rows = RegisterSpellChecksRows(registry, castAuraDummy);
     registry.RegisterDefault<SpellCheckCastAuraDummySite>(&CheckCastAuraDummyDefault);
-    ++rows;
-    return rows;
+    return 1;
 }

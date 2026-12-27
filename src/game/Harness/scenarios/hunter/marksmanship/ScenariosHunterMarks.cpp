@@ -373,12 +373,14 @@ namespace Harness
                         break;
                     }
                     case kNetStep:
+                        SendPet(*p, *camel);
                         m_net = KillCommandFrom(*p, 100);
                         m_spent = p->Auras().HasAura(kBuff) ? 0 : 1;
                         break;
                     case kPoorStep:
                         KillCommandFrom(*p, kPoorFocus);
                         m_poor = WentOff(*p) ? "cast" : "refused";
+                        CallPetBack(*p, *camel);
                         break;
                     default:
                         if (k == kRenewStep)
@@ -435,6 +437,29 @@ namespace Harness
                 float const y = camel.Where().Y();
                 camel.SetWalk(true);
                 camel.GetMotionMaster()->MovePoint(1, x, y, Ground(x, y, camel.Where().Z()));
+            }
+
+            /// The cat put 3 yards from the Camel with it as its victim, where Kill Command can be given.
+            void SendPet(Player& p, Creature& camel)
+            {
+                if (Pet* pet = PetOf(p))
+                {
+                    float const x = camel.Where().X() - 3.0f;
+                    float const y = camel.Where().Y();
+                    pet->NearTeleportTo(x, y, Ground(x, y, camel.Where().Z()), p.Where().Facing());
+                    pet->Combat().Attack(&camel, false);
+                }
+            }
+
+            /// The cat off the Camel and both out of combat, so that the walk after it is as before.
+            static void CallPetBack(Player& p, Creature& camel)
+            {
+                if (Pet* pet = PetOf(p))
+                {
+                    pet->Combat().AttackStop();
+                }
+                camel.Combat().DeleteThreatList();
+                camel.Combat().CombatStop(true);
             }
 
             static void ArmRoll(Player& p)

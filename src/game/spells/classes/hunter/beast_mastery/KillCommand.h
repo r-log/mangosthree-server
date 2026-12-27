@@ -27,17 +27,24 @@
 #define MANGOSSERVER_SPELLS_CLASSES_HUNTER_BEASTMASTERY_KILLCOMMAND_H
 
 #include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
 
 /**
  * @file KillCommand.h
- * @brief The registration of Kill Command's script.
+ * @brief The registration and the leaves of Kill Command's script.
  */
 
 class SpellHandlerRegistry;
 
 namespace Hunter
 {
-    /// Registers Kill Command's row; answers the number registered.
+    /// Why the pet cannot strike; SPELL_CAST_OK when it can. `inReach`: 5 yards, edge to edge.
+    SpellCastResult KillCommandRefusal(bool hasPet, bool hasVictim, bool inReach, bool canAct);
+
+    /// The blow before the pet's percents: its own roll and 0.516 of the hunter's ranged attack power, truncated.
+    int32 KillCommandValue(int32 roll, float rangedPower);
+
+    /// Registers Kill Command's rows; answers the number registered.
     uint32 RegisterKillCommand(SpellHandlerRegistry& registry);
 }
 

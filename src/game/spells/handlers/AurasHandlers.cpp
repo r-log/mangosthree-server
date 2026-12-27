@@ -1774,18 +1774,6 @@ static SpellHandlerOutcome<void> AuraBoostGeneric57350(AuraBoostContext& ctx)
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 58914: absent from the client's spell data
-static SpellHandlerOutcome<void> AuraBoostGeneric58914(AuraBoostContext& ctx)
-{
-    // Removal is needed here because the dummy aura handler is applied / removed at stacks change
-    if (!ctx.apply)
-        if (Unit* caster = ctx.holder->GetCaster())
-        {
-            caster->Auras().RemoveAurasDueToSpell(34027);
-        }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 62692: Aura of Despair
 static SpellHandlerOutcome<void> AuraBoostGeneric62692(AuraBoostContext& ctx)
 {
@@ -2023,7 +2011,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 29865, &AuraBoostGeneric29865 },
         { 55053, &AuraBoostGeneric55053 },
         { 57350, &AuraBoostGeneric57350 },
-        { 58914, &AuraBoostGeneric58914 },
         { 62692, &AuraBoostGeneric62692 },
         { 71905, &AuraBoostGeneric71905 },
     };

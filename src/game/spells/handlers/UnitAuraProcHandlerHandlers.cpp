@@ -494,25 +494,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric63305(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// 58914: absent from the client's spell data: removes one stack of the owner's 34027; with more than one stack, the
-/// aura loses one and the proc cannot trigger, else Grim Reprisal's body runs
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric58914(DummyAuraProcContext& ctx)
-{
-    // also decrease owner buff stack
-    if (Unit* owner = ctx.unit->GetOwner())
-    {
-        owner->Auras().RemoveAuraHolderFromStack(34027);
-    }
-
-    // Remove only single aura from stack
-    if (ctx.triggeredByAura->GetStackAmount() > 1 && !ctx.triggeredByAura->GetHolder()->ModStackAmount(-1))
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_CANT_TRIGGER);
-    }
-    return DummyAuraProcGeneric63305(ctx);
-// Grim Reprisal
-}
-
 /// 65932: Retaliation: triggers 65934
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric65932(DummyAuraProcContext& ctx)
 {
@@ -1150,7 +1131,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
         { 52723, &DummyAuraProcGeneric52723 },
         { 60501, &DummyAuraProcGeneric52723 },
         { 57989, &DummyAuraProcGeneric57989 },
-        { 58914, &DummyAuraProcGeneric58914 },
         { 63305, &DummyAuraProcGeneric63305 },
         { 65932, &DummyAuraProcGeneric65932 },
         { 66063, &DummyAuraProcGeneric66063 },

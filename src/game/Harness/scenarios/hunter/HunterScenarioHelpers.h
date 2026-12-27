@@ -187,6 +187,9 @@ namespace Harness
                 case SPELL_FAILED_BAD_TARGETS:           return "bad-targets";
                 case SPELL_FAILED_LINE_OF_SIGHT:         return "line-of-sight";
                 case SPELL_FAILED_NO_PET:                return "no-pet";
+                case SPELL_FAILED_TARGETS_DEAD:          return "dead";
+                case SPELL_FAILED_BAD_IMPLICIT_TARGETS:  return "no-target";
+                case SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW: return "not-now";
                 default:                                return "result" + std::to_string(result);
             }
         }
