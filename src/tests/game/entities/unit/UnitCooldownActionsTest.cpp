@@ -185,7 +185,7 @@ TEST(UnitCooldownActions_ACreatureEndsNoCooldown)
     time_t const end = now + 3600;
 
     casting.GetSpellCooldownMgr().AddSpellCooldown(kSpell, 0, end);
-    creature._AddCreatureSpellCooldown(kSpell, end);
+    creature._AddCreatureSpellCooldown(kSpell, end * IN_MILLISECONDS);
     // The category holds the stored spell, so a removal that reached the manager would end it.
     sSpellCategoryStore[kCategory].insert(kSpell);
 

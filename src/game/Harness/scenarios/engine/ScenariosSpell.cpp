@@ -2609,9 +2609,9 @@ namespace Harness
 
     /**
      * S938 `spell-creature-cooldowns` -- today's Creature cooldown model, RECORDED AS IT IS: the
-     * spell's end is max(recovery, category recovery) and the category is stored as a start time
-     * (Creature::AddCreatureSpellCooldown, CreatureSpellCooldown.cpp:65-83; GetSpellRecoveryTime,
-     * SpellMgr.h:128-134), written by the pet and charm cast paths and read by Spell::CheckPetCast
+     * spell's end is max(recovery, category recovery) and the category keeps its own end
+     * (Creature::AddCreatureSpellCooldown, CreatureSpellCooldown.cpp; GetSpellRecoveryTime,
+     * SpellMgr.h), written by the pet and charm cast paths and read by Spell::CheckPetCast
      * (SpellChecks.cpp:1986-1989). The fold into the player's manager changes this record on
      * purpose IF the 4.3.4 evidence supports it; the scenario itself takes no position.
      *
@@ -2644,9 +2644,9 @@ namespace Harness
      * (LiveProcHolders) and names the others in the record.
      *
      * Pins: the stored keys of both of Creature's maps for the pet and the charmed creature, the
-     * relation between the spell's stored end and the category's stored start (max(recovery,
-     * category recovery) seconds apart, or one less when the two time(NULL) reads straddle a
-     * second), and what CheckPetCast answers on the second cast, through SMSG_PET_CAST_FAILED.
+     * relation between the spell's stored end and the category's stored end (max(recovery,
+     * category recovery) less category recovery apart; GapIsMax holds the older form too),
+     * and what CheckPetCast answers on the second cast, through SMSG_PET_CAST_FAILED.
      */
     class SpellCreatureCooldowns : public SpellScenario
     {
@@ -2781,13 +2781,14 @@ namespace Harness
                 m_rec.Open("pet-cast2");
                 // ONE read of the wall clock decides whether the second cast is made at all.
                 // Spell::CheckPetCast reads its own time(NULL) inside the core
-                // (Creature::HasSpellCooldown, CreatureSpellCooldown.cpp:122-126), which the harness
-                // cannot hand a value; so the stored end must lie more than a second past this read:
+                // (Creature::HasSpellCooldown), which the harness cannot hand a value; so the stored
+                // end must lie more than a second past this read:
                 // the check's own read, microseconds later in this same call, then sees it ahead too,
                 // and the two cannot disagree unless the call itself takes over a second.
                 const time_t now = time(NULL);
                 auto end = pet->m_CreatureSpellCooldowns.find(TORMENT);
-                st->endAhead = end != pet->m_CreatureSpellCooldowns.end() && end->second > now + 1;
+                st->endAhead = end != pet->m_CreatureSpellCooldowns.end() &&
+                    (end->second > kEndsInMs ? end->second / IN_MILLISECONDS : end->second) > now + 1;
                 m_rec.Note(std::string("the stored end is ahead of the wall clock: ") + (st->endAhead ? "yes" : "no"));
                 if (!st->endAhead)
                 {
@@ -2907,25 +2908,24 @@ namespace Harness
             return out;
         }
 
-        /// Today's model, read off the stored values without printing any: the spell's stored end
-        /// minus the category's stored start is max(recovery, category recovery) in seconds -- or
-        /// one less, when the two time(NULL) reads of AddCreatureSpellCooldown straddle a second.
+        /// A stored value above this is milliseconds since the epoch, below it seconds.
+        static constexpr time_t kEndsInMs = 100000000000;
+        /// Read off the stored values without printing any: the spell's end minus the category's is max(recovery,
+        /// category recovery) minus category recovery; in seconds, where the category is a start, the max, or one less.
         static bool GapIsMax(Creature const* c, uint32 spellId)
         {
             SpellEntry const* info = sSpellStore.LookupEntry(spellId);
-            if (!info)
-            {
-                return false;
-            }
             auto end = c->m_CreatureSpellCooldowns.find(spellId);
-            auto start = c->m_CreatureCategoryCooldowns.find(info->GetCategory());
-            if (end == c->m_CreatureSpellCooldowns.end() || start == c->m_CreatureCategoryCooldowns.end())
+            auto kept = c->m_CreatureCategoryCooldowns.find(info ? info->GetCategory() : 0);
+            if (!info || end == c->m_CreatureSpellCooldowns.end() || kept == c->m_CreatureCategoryCooldowns.end())
             {
                 return false;
             }
-            const int64 gap = int64(end->second) - int64(start->second);
-            const int64 max = int64(GetSpellRecoveryTime(info) / IN_MILLISECONDS);
-            return gap == max || gap == max - 1;
+            const int64 gap = int64(end->second) - int64(kept->second);
+            const int64 max = int64(GetSpellRecoveryTime(info));
+            const int64 seconds = max / IN_MILLISECONDS;
+            return end->second > kEndsInMs ? gap == max - int64(info->GetCategoryRecoveryTime())
+                                           : gap == seconds || gap == seconds - 1;
         }
 
         Pet* FindPet(ObjectGuid guid) const

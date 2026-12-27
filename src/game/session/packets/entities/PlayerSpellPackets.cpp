@@ -237,11 +237,11 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
     uint8 cooldownsCount = pet.m_CreatureSpellCooldowns.size() + pet.m_CreatureCategoryCooldowns.size();
     data << uint8(cooldownsCount);
 
-    time_t curTime = time(NULL);
+    time_t const now = Creature::CooldownNowMs();
 
     for (CreatureSpellCooldowns::const_iterator itr = pet.m_CreatureSpellCooldowns.begin(); itr != pet.m_CreatureSpellCooldowns.end(); ++itr)
     {
-        time_t cooldown = (itr->second > curTime) ? (itr->second - curTime) * IN_MILLISECONDS : 0;
+        time_t cooldown = (itr->second > now) ? (itr->second - now) : 0;
 
         data << uint32(itr->first);                         // spellid
         data << uint16(0);                                  // spell category?
@@ -251,7 +251,7 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
 
     for (CreatureSpellCooldowns::const_iterator itr = pet.m_CreatureCategoryCooldowns.begin(); itr != pet.m_CreatureCategoryCooldowns.end(); ++itr)
     {
-        time_t cooldown = (itr->second > curTime) ? (itr->second - curTime) * IN_MILLISECONDS : 0;
+        time_t cooldown = (itr->second > now) ? (itr->second - now) : 0;
 
         data << uint32(itr->first);                         // spellid
         data << uint16(0);                                  // spell category?

@@ -122,6 +122,7 @@ struct VendorItemCount
 
 typedef std::list<VendorItemCount> VendorItemCounts;
 
+/// A spell or category id and the end of its cooldown, in milliseconds since the epoch.
 typedef std::map<uint32, time_t> CreatureSpellCooldowns;
 
 // max different by z coordinate for creature aggro reaction
@@ -323,9 +324,16 @@ class Creature : public Unit
         SpellSchoolMask GetMeleeDamageSchoolMask() const override { return m_meleeDamageSchoolMask; }
         void SetMeleeDamageSchool(SpellSchools school) { m_meleeDamageSchoolMask = SpellSchoolMask(1 << school); }
 
-        void _AddCreatureSpellCooldown(uint32 spell_id, time_t end_time);
-        void _AddCreatureCategoryCooldown(uint32 category, time_t apply_time);
-        uint32 GetCreatureSpellCooldownDelay(uint32 spellId) const;
+        /// The cooldown clock: milliseconds since the epoch.
+        static time_t CooldownNowMs();
+        /// The end of a cooldown of `cooldownMs` that starts at `nowMs`. With `wholeSeconds`, the rule of a creature
+        /// that is no pet: the start and the length each lose their part of a second.
+        static time_t CooldownEnd(time_t nowMs, int32 cooldownMs, bool wholeSeconds);
+        /// An end in milliseconds as `pet_spell_cooldown` keeps it: in seconds, rounded up.
+        static uint64 CooldownSaveSeconds(time_t endMs);
+        void _AddCreatureSpellCooldown(uint32 spell_id, time_t endMs);
+        void _AddCreatureCategoryCooldown(uint32 category, time_t endMs);
+        uint32 GetCreatureSpellCooldownDelay(uint32 spellId) const;      ///< milliseconds left
         void AddCreatureSpellCooldown(uint32 spellid);
         bool HasSpellCooldown(uint32 spell_id) const;
         bool HasCategoryCooldown(uint32 spell_id) const;

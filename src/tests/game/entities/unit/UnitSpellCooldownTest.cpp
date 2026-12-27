@@ -75,7 +75,7 @@ TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
     CHECK(!probe.HasSpellCooldown(kUnitSpell));
     CHECK_EQ(probe.GetCreatureSpellCooldownDelay(kUnitSpell), uint32(0));
 
-    probe._AddCreatureSpellCooldown(kCreatureSpell, end);
+    probe._AddCreatureSpellCooldown(kCreatureSpell, end * IN_MILLISECONDS);
     CHECK(probe.HasSpellCooldown(kCreatureSpell));
     CHECK(probe.GetCreatureSpellCooldownDelay(kCreatureSpell) > uint32(3500));
 

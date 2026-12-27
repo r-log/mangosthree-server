@@ -65,7 +65,7 @@ void Pet::_LoadSpellCooldowns(PlayerPetCache const& cache)
 
     if (!rows.empty())
     {
-        time_t curTime = time(NULL);
+        time_t const now = CooldownNowMs();
 
         std::vector<SpellCooldownTime> cooldowns;
         cooldowns.reserve(rows.size());
@@ -73,7 +73,7 @@ void Pet::_LoadSpellCooldowns(PlayerPetCache const& cache)
         for (size_t i = 0; i < rows.size(); ++i)
         {
             uint32 spell_id = rows[i].spell;
-            time_t db_time  = (time_t)rows[i].time;
+            time_t end      = (time_t)rows[i].time * IN_MILLISECONDS;     // the table keeps seconds
 
             if (!sSpellStore.LookupEntry(spell_id))
             {
@@ -82,19 +82,19 @@ void Pet::_LoadSpellCooldowns(PlayerPetCache const& cache)
             }
 
             // skip outdated cooldown
-            if (db_time <= curTime)
+            if (end <= now)
             {
                 continue;
             }
 
             SpellCooldownTime cooldown;
             cooldown.spellId = spell_id;
-            cooldown.remainingMs = uint32(uint32(db_time - curTime)*IN_MILLISECONDS);
+            cooldown.remainingMs = uint32(end - now);
             cooldowns.push_back(cooldown);
 
-            _AddCreatureSpellCooldown(spell_id, db_time);
+            _AddCreatureSpellCooldown(spell_id, end);
 
-            DEBUG_LOG("Pet (Number: %u) spell %u cooldown loaded (%u secs).", m_charmInfo->GetPetNumber(), spell_id, uint32(db_time - curTime));
+            DEBUG_LOG("Pet (Number: %u) spell %u cooldown loaded (%u ms).", m_charmInfo->GetPetNumber(), spell_id, cooldown.remainingMs);
         }
 
         Unit* owner = GetOwner();
@@ -113,7 +113,7 @@ void Pet::_SaveSpellCooldowns(PlayerPetCache& cache)
 {
     PetRepository::DeleteCooldowns(m_charmInfo->GetPetNumber());
 
-    time_t curTime = time(NULL);
+    time_t const now = CooldownNowMs();
 
     // Decoupling D7e: the DELETE-then-INSERTs, collected and handed to the cache as the one
     // set of rows this pet ends the save with. m_CreatureSpellCooldowns is a std::map keyed
@@ -123,14 +123,15 @@ void Pet::_SaveSpellCooldowns(PlayerPetCache& cache)
     // remove oudated and save active
     for (CreatureSpellCooldowns::iterator itr = m_CreatureSpellCooldowns.begin(); itr != m_CreatureSpellCooldowns.end();)
     {
-        if (itr->second <= curTime)
+        if (itr->second <= now)
         {
             m_CreatureSpellCooldowns.erase(itr++);
         }
         else
         {
-            PetRepository::InsertCooldown(m_charmInfo->GetPetNumber(), itr->first, uint64(itr->second));
-            saved.push_back(PetCacheCooldown(itr->first, uint64(itr->second)));
+            uint64 const end = CooldownSaveSeconds(itr->second);
+            PetRepository::InsertCooldown(m_charmInfo->GetPetNumber(), itr->first, end);
+            saved.push_back(PetCacheCooldown(itr->first, end));
             ++itr;
         }
     }

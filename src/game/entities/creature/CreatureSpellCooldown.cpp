@@ -30,32 +30,83 @@
 
 #include "Creature.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 
-/**
- * @brief Stores an absolute cooldown end time for a creature spell.
- *
- * @param spell_id The spell identifier.
- * @param end_time The cooldown end time.
- */
-void Creature::_AddCreatureSpellCooldown(uint32 spell_id, time_t end_time)
+#include <algorithm>
+#include <chrono>
+
+namespace
 {
-    m_CreatureSpellCooldowns[spell_id] = end_time;
+    /**
+     * @brief A pet's cooldown with its owner's cooldown modifiers: the flat ones first, then the percent ones of the
+     * sum, never below 0.
+     *
+     * @param mods The owner's modifiers.
+     * @param spellId The pet's spell.
+     * @param cooldownMs The cooldown the client data gives.
+     * @return The cooldown in milliseconds.
+     */
+    int32 ModifiedCooldown(SpellModMgr& mods, uint32 spellId, int32 cooldownMs)
+    {
+        // A percentage is skipped for a value of 0, so this sums the flat modifiers alone.
+        int32 flat = 0;
+        mods.ApplySpellMod(spellId, SPELLMOD_COOLDOWN, flat);
+
+        // ApplySpellMod takes the percentage of the value it is handed and adds the flat sum to that.
+        int32 modified = cooldownMs + flat;
+        mods.ApplySpellMod(spellId, SPELLMOD_COOLDOWN, modified);
+        return std::max<int32>(modified - flat, 0);
+    }
+}
+
+time_t Creature::CooldownNowMs()
+{
+    return time_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count());
+}
+
+time_t Creature::CooldownEnd(time_t nowMs, int32 cooldownMs, bool wholeSeconds)
+{
+    if (wholeSeconds)
+    {
+        return (nowMs / IN_MILLISECONDS + cooldownMs / IN_MILLISECONDS) * IN_MILLISECONDS;
+    }
+    return nowMs + cooldownMs;
+}
+
+uint64 Creature::CooldownSaveSeconds(time_t endMs)
+{
+    return uint64((endMs + IN_MILLISECONDS - 1) / IN_MILLISECONDS);
 }
 
 /**
- * @brief Stores the application time for a spell category cooldown.
+ * @brief Stores the end of a cooldown for a creature spell.
+ *
+ * @param spell_id The spell identifier.
+ * @param endMs The cooldown's end, in milliseconds since the epoch.
+ */
+void Creature::_AddCreatureSpellCooldown(uint32 spell_id, time_t endMs)
+{
+    m_CreatureSpellCooldowns[spell_id] = endMs;
+}
+
+/**
+ * @brief Stores the end of a spell category cooldown.
  *
  * @param category The spell category.
- * @param apply_time The time when the category cooldown started.
+ * @param endMs The cooldown's end, in milliseconds since the epoch.
  */
-void Creature::_AddCreatureCategoryCooldown(uint32 category, time_t apply_time)
+void Creature::_AddCreatureCategoryCooldown(uint32 category, time_t endMs)
 {
-    m_CreatureCategoryCooldowns[category] = apply_time;
+    m_CreatureCategoryCooldowns[category] = endMs;
 }
 
 /**
  * @brief Adds cooldown tracking for a creature spell and its category.
+ *
+ * A pet's cooldowns take its player owner's cooldown modifiers and count in milliseconds; another creature's count
+ * in whole seconds.
  *
  * @param spellid The spell identifier.
  */
@@ -67,15 +118,27 @@ void Creature::AddCreatureSpellCooldown(uint32 spellid)
         return;
     }
 
-    uint32 cooldown = GetSpellRecoveryTime(spellInfo);
+    int32 cooldown = int32(GetSpellRecoveryTime(spellInfo));
+    int32 categoryCooldown = int32(spellInfo->GetCategoryRecoveryTime());
+    SpellModMgr* mods = IsPet() ? GetSpellMods() : NULL;
+    time_t const now = CooldownNowMs();
+
     if (cooldown)
     {
-        _AddCreatureSpellCooldown(spellid, time(NULL) + cooldown / IN_MILLISECONDS);
+        if (mods)
+        {
+            cooldown = ModifiedCooldown(*mods, spellid, cooldown);
+        }
+        _AddCreatureSpellCooldown(spellid, CooldownEnd(now, cooldown, !IsPet()));
     }
 
     if (uint32 category = spellInfo->GetCategory())
     {
-        _AddCreatureCategoryCooldown(category, time(NULL));
+        if (mods && categoryCooldown)
+        {
+            categoryCooldown = ModifiedCooldown(*mods, spellid, categoryCooldown);
+        }
+        _AddCreatureCategoryCooldown(category, CooldownEnd(now, categoryCooldown, !IsPet()));
     }
 }
 
@@ -94,20 +157,20 @@ bool Creature::HasCategoryCooldown(uint32 spell_id) const
     }
 
     CreatureSpellCooldowns::const_iterator itr = m_CreatureCategoryCooldowns.find(spellInfo->GetCategory());
-    return (itr != m_CreatureCategoryCooldowns.end() && time_t(itr->second + (spellInfo->GetCategoryRecoveryTime() / IN_MILLISECONDS)) > time(NULL));
+    return itr != m_CreatureCategoryCooldowns.end() && itr->second > CooldownNowMs();
 }
 
 /**
  * @brief Gets the remaining cooldown delay for a creature spell.
  *
  * @param spellId The spell identifier.
- * @return Remaining cooldown in seconds.
+ * @return Remaining cooldown in milliseconds.
  */
 uint32 Creature::GetCreatureSpellCooldownDelay(uint32 spellId) const
 {
     CreatureSpellCooldowns::const_iterator itr = m_CreatureSpellCooldowns.find(spellId);
-    time_t t = time(NULL);
-    return uint32(itr != m_CreatureSpellCooldowns.end() && itr->second > t ? itr->second - t : 0);
+    time_t const now = CooldownNowMs();
+    return uint32(itr != m_CreatureSpellCooldowns.end() && itr->second > now ? itr->second - now : 0);
 }
 
 /**
@@ -119,5 +182,5 @@ uint32 Creature::GetCreatureSpellCooldownDelay(uint32 spellId) const
 bool Creature::HasSpellCooldown(uint32 spell_id) const
 {
     CreatureSpellCooldowns::const_iterator itr = m_CreatureSpellCooldowns.find(spell_id);
-    return (itr != m_CreatureSpellCooldowns.end() && itr->second > time(NULL)) || HasCategoryCooldown(spell_id);
+    return (itr != m_CreatureSpellCooldowns.end() && itr->second > CooldownNowMs()) || HasCategoryCooldown(spell_id);
 }
