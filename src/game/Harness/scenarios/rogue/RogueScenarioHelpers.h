@@ -52,9 +52,10 @@ namespace Harness
     /**
      * The prints of what every level 85 rogue holds, 79327 (Sinister Strike's point) and Defensive State (16092, which
      * can proc and whose trigger 5302 is not in the client's data), and of the passives the primary tree `tab` teaches:
-     * Assassination (182) 84601 and 14117, Combat (181) 61329 and 13852, Subtlety (183) 31223 and 31220; tab 0 none.
-     * `extras` are the scenario's own spells, put after them; one the list already holds is printed once. A scenario
-     * adds its talents and whatever those trigger.
+     * Assassination (182) 84601 and 14117, Combat (181) 61329, 13852 and the mastery Main Gauche (76806, which can
+     * proc) with its strike 86392, Subtlety (183) 31223 and 31220; tab 0 none. `extras` are the scenario's own spells,
+     * put after them; one the list already holds is printed once. A scenario adds its talents and whatever those
+     * trigger.
      */
     inline std::vector<SpellPrint> RoguePrints(
         uint32 tab, std::vector<SpellPrint> const& extras = std::vector<SpellPrint>())
@@ -87,6 +88,10 @@ namespace Harness
 { 61329, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 110 }, { "eff0.EffectBasePoints", 25 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 3 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 166 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 13852: 49 fields, fnv cb641eef
 { 13852, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 122 }, { "eff0.EffectBasePoints", 75 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 108 }, { "eff1.EffectBasePoints", 75 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 1125904201809921 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 76806: 49 fields, fnv 79f87870
+{ 76806, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1073741824 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10737 }, { "eff0.EffectSpellClassMask.Flags", 1125918966286 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 200 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 86392: 49 fields, fnv 470e84f8
+{ 86392, { { "eff0.present", 1 }, { "eff0.Effect", 121 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 31 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             };
         }
         else if (tab == 183)

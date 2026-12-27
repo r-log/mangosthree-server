@@ -119,6 +119,7 @@ namespace Harness
     {
         uint32 level = 0;                                   ///< 0 leaves the created level
         std::vector<std::pair<uint32, uint32> > talents;    ///< (talent id, rank index) as Player::LearnTalent takes them
+        uint32 primaryTree = 0;                             ///< a TalentTab id, chosen when no talent named a tree; 0 none
         std::vector<uint32> glyphs;                         ///< GlyphProperties ids, each into the first free slot of its type
         int32 spellPower = 0;                               ///< added as an item's spell power stat adds it
         int32 attackPower = 0;                              ///< added as an item's attack power stat adds it
@@ -212,6 +213,8 @@ namespace Harness
          *  - Each talent by Player::LearnTalent, in the plan's order, as the talent-group handler learns them (the
          *    first talent learned names the primary tree); then the talent data is sent and a pet's owner-talent
          *    auras are cast again, as that handler ends.
+         *  - The primary tree, when the plan names one and no talent learned has: as the client's choice of a tree
+         *    gives it (ApplyPrimaryTalentTree).
          *  - Each glyph as the glyph effect applies one (Spell::EffectApplyGlyph): refused when its aura is on the
          *    player already, as the cast check refuses a second copy (SPELL_FAILED_UNIQUE_GLYPH); else into
          *    FirstGlyphSlot's slot, by ApplyGlyph(slot, false), SetGlyph, ApplyGlyph(slot, true), then the talent

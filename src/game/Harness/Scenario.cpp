@@ -45,6 +45,7 @@
 #include "Auth/BigNumber.h"
 #include "movement/MoveSpline.h"
 #include "session/packets/PlayerPacketSinks.h"
+#include "entities/player/talents/PrimaryTalentTree.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
@@ -550,6 +551,10 @@ namespace Harness
                     player.GetTalentMgr().FreePoints());
                 return false;
             }
+        }
+        if (plan.primaryTree && !player.GetTalentMgr().PrimaryTree(player.GetTalentMgr().ActiveSpec()))
+        {
+            ApplyPrimaryTalentTree(player, plan.primaryTree);
         }
         if (!plan.talents.empty())
         {

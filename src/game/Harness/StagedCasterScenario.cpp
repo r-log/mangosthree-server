@@ -220,10 +220,12 @@ namespace Harness
         m_rec.Open("stage", false);           // a setup window: logged, never digested
         StagePlan stage;
         stage.level = level;
-        // a rank that LearnTalent would refuse is taught as its spell, which takes the rank's points all the same
+        // a rank that LearnTalent would refuse is taught as its spell, which takes the rank's points all the same but
+        // names no tree: the first talent's is chosen then
         for (std::pair<uint32, uint32> const& wanted : talents)
         {
             TalentEntry const* talent = sTalentStore.LookupEntry(wanted.first);
+            stage.primaryTree = stage.primaryTree ? stage.primaryTree : talent->TabID;
             if (TakesTalent(*talent, stage.talents))
             {
                 stage.talents.push_back(wanted);
