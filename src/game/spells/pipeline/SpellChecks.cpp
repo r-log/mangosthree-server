@@ -1800,7 +1800,8 @@ SpellCastResult Spell::CheckCast(bool strict)
  */
 SpellCastResult Spell::CheckPetCast(Unit* target)
 {
-    if (!m_caster->IsAlive())
+    // a dead pet casts only what the client's data lets a dead unit cast (Heart of the Phoenix)
+    if (!m_caster->IsAlive() && !m_spellInfo->HasAttribute(SPELL_ATTR_UNK23))
     {
         return SPELL_FAILED_CASTER_DEAD;
     }

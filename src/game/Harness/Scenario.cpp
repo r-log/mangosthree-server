@@ -554,10 +554,6 @@ namespace Harness
         if (!plan.talents.empty())
         {
             player.SendTalentsInfoData(false);
-            if (Pet* pet = player.GetPet())
-            {
-                pet->CastOwnerTalentAuras();
-            }
         }
 
         for (size_t i = 0; i < plan.glyphs.size(); ++i)

@@ -47,7 +47,6 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "data/stores/PetLevelInfoStore.h"
 #include "entities/player/pets/PetMgr.h"
-#include "entities/player/talents/TalentMgr.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
@@ -164,7 +163,6 @@ void Pet::SetDeathState(DeathState s)                       // overwrite virtual
         RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED);
         CastPetAuras(true);
     }
-    CastOwnerTalentAuras();
 }
 
 /**
@@ -1143,50 +1141,6 @@ void Pet::CastPetAuras(bool current)
             CastPetAura(pa);
         }
     }
-}
-
-/**
- * @brief Applies owner talent auras that should affect the pet.
- */
-void Pet::CastOwnerTalentAuras()
-{
-    Unit* owner = GetOwner();
-    Player* pOwner = owner ? owner->ToPlayer() : NULL;
-    if (!pOwner)
-    {
-        return;
-    }
-
-    // Handle Ferocious Inspiration Talent
-    if (pOwner && pOwner->getClass() == CLASS_HUNTER)
-    {
-        // clear any existing Ferocious Inspiration auras
-        if (Auras().HasAura(75593))
-        {
-            Auras().RemoveAurasDueToSpell(75593);
-        }
-        if (Auras().HasAura(75446))
-        {
-            Auras().RemoveAurasDueToSpell(75446);
-        }
-        if (Auras().HasAura(75447))
-        {
-            Auras().RemoveAurasDueToSpell(75447);
-        }
-
-        if (IsAlive())
-        {
-            const SpellEntry* seTalent = pOwner->GetTalentMgr().GetKnownTalentRankById(1800); // Ferocious Inspiration
-
-            if (seTalent)
-            {
-                if (uint32 petAura = GetFerociousInspirationPetAura(seTalent->ID))
-                {
-                    CastSpell(this, petAura, true);
-                }
-            }
-        }
-    } // End Ferocious Inspiration Talent
 }
 
 /**

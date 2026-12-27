@@ -399,8 +399,12 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
 
     // a dead unit obeys nothing; the bar of a dead commanded guardian (it stays a corpse, and the bar names it, until it
     // decays) still commands the living guardians of its summon
+    // a dead pet still casts what the client's data lets a dead unit cast (Heart of the Phoenix)
     bool const alive = pet->IsAlive();
-    if (!alive && !(asPet && asPet->IsCommanded()))
+    SpellEntry const* const deadCast =
+        !alive && asPet && (flag == ACT_ENABLED || flag == ACT_DISABLED) ? sSpellStore.LookupEntry(spellid) : NULL;
+    bool const castsDead = deadCast && deadCast->HasAttribute(SPELL_ATTR_UNK23);
+    if (!alive && !castsDead && !(asPet && asPet->IsCommanded()))
     {
         return;
     }
@@ -425,6 +429,11 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
     if (alive)
     {
         RunPetAction(session, pet, asPet, asCreature, flag, spellid, targetGuid);
+    }
+    else if (castsDead)
+    {
+        // no target: a dead pet neither turns to one nor attacks it
+        RunPetAction(session, pet, asPet, asCreature, flag, spellid, ObjectGuid());
     }
 
     // both of Feral Spirit's wolves obey one command: the other guardians the player commands of the same summon spell

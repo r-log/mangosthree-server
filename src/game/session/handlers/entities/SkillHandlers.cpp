@@ -62,12 +62,6 @@ void SkillHandlers::HandleLearnTalent(WorldSession& session, WorldPacket& recv_d
     }
     else
         sLog.outError("SkillHandlers::HandleLearnTalent: learn talent %u rank %u failed for %s (account %u)", talent_id, requested_rank, session.GetPlayerName(), session.GetAccountId());
-
-    // if player has a pet, update owner talent auras
-    if (session.GetPlayer()->GetPet())
-    {
-        session.GetPlayer()->GetPet()->CastOwnerTalentAuras();
-    }
 }
 
 /**
@@ -144,12 +138,6 @@ void SkillHandlers::HandleLearnPreviewTalents(WorldSession& session, WorldPacket
     }
 
     session.GetPlayer()->SendTalentsInfoData(false);
-
-    // if player has a pet, update owner talent auras
-    if (session.GetPlayer()->GetPet())
-    {
-        session.GetPlayer()->GetPet()->CastOwnerTalentAuras();
-    }
 }
 
 /**
@@ -195,10 +183,6 @@ void SkillHandlers::HandleTalentWipeConfirm(WorldSession& session, WorldPacket& 
 
     session.GetPlayer()->SendTalentsInfoData(false);
     unit->CastSpell(session.GetPlayer(), 14867, true);                  // spell: "Untalent Visual Effect"
-    if (session.GetPlayer()->GetPet())
-    {
-        session.GetPlayer()->GetPet()->CastOwnerTalentAuras();
-    }
 }
 
 /**

@@ -52,15 +52,6 @@ TEST(SpellTables_TheGooberSpellsAnswerTheirReplacementsAndAnyOtherIdItself)
     CHECK_EQ(GetGooberCastSpell(0), uint32(0));
 }
 
-TEST(SpellTables_FerociousInspirationAnswersItsPetAuraAndNothingElse)
-{
-    CHECK_EQ(GetFerociousInspirationPetAura(34460), uint32(75447));
-    // The two lower ranks are not 4.3.4 spells: no player knows them.
-    CHECK_EQ(GetFerociousInspirationPetAura(34455), uint32(0));
-    CHECK_EQ(GetFerociousInspirationPetAura(34459), uint32(0));
-    CHECK_EQ(GetFerociousInspirationPetAura(12345), uint32(0));
-}
-
 TEST(SpellTables_TheTwoCoreHandledMasteryProcsAreTheSetAndNoOther)
 {
     for (uint32 spellId : { 76659u, 76669u })

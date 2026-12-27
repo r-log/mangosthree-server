@@ -312,7 +312,6 @@ bool Pet::LoadPetFromDB(Player* owner, uint32 petentry, uint32 petnumber, bool c
     {
         LearnPetPassives();
         CastPetAuras(current);
-        CastOwnerTalentAuras();
     }
 
     Powers powerType = GetPowerType();;

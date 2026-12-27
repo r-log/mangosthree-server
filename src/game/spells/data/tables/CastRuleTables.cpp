@@ -32,11 +32,13 @@
 namespace
 {
     /// The overload spells: zero-cost triggered copies of a spell that carry its cast time, which the triggering
-    /// spell has already spent, or whose scaling row repeats the copied spell's cast time.
+    /// spell has already spent, or whose scaling row repeats the copied spell's cast time. 54114 is such a copy of
+    /// Revive Pet for Heart of the Phoenix, which returns the pet at once.
     constexpr uint32 OVERLOAD_SPELLS[] =
     {
         45284,  // Lightning Bolt overload
         45297,  // Chain Lightning overload
+        54114,  // Heart of the Phoenix's revive
         77451,  // Lava Burst overload
         88148,  // Flamestrike, the free one
     };

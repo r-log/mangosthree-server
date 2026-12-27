@@ -55,8 +55,6 @@ src/game/entities/creature/Pet.cpp -> src/game/entities/player/Player.h
 src/game/entities/creature/Pet.cpp -> src/game/entities/player/inventory/InventoryMgr.h
 # reached through Player.h before it held its managers by pointer
 src/game/entities/creature/Pet.cpp -> src/game/entities/player/pets/PetMgr.h
-# reached through Player.h before it held its managers by pointer
-src/game/entities/creature/Pet.cpp -> src/game/entities/player/talents/TalentMgr.h
 src/game/entities/creature/PetDatabase.cpp -> src/game/entities/player/Player.h
 # reached through Player.h before it held its managers by pointer
 src/game/entities/creature/PetDatabase.cpp -> src/game/entities/player/pets/PetMgr.h

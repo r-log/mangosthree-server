@@ -84,12 +84,6 @@ namespace
         { 45370, 45368 },   // Orb of Translocation
     };
 
-    /// Ferocious Inspiration's talent rank, and the aura the pet casts on itself for it.
-    constexpr SpellAnswer FEROCIOUS_INSPIRATION_PET_AURAS[] =
-    {
-        { 34460, 75447 },   // Ferocious Inspiration: 3%
-    };
-
     /// Mastery proc auras whose own case in HandleProcTriggerSpellAuraProc or HandleDummyAuraProc decides their procs.
     constexpr uint32 CORE_HANDLED_MASTERY_PROCS[] =
     {
@@ -104,7 +98,6 @@ namespace
     };
 
     static_assert(SortedBySpellId(GOOBER_CAST_SPELLS), "goober rows are sorted by spell id, each once");
-    static_assert(SortedBySpellId(FEROCIOUS_INSPIRATION_PET_AURAS), "Ferocious Inspiration rows are sorted, each once");
     static_assert(SortedBySpellId(CORE_HANDLED_MASTERY_PROCS), "mastery proc ids are sorted, each once");
     static_assert(SortedBySpellId(SOULSTONE_RESURRECTIONS), "Soulstone rows are sorted by spell id, each once");
 }
@@ -112,11 +105,6 @@ namespace
 uint32 GetGooberCastSpell(uint32 templateSpellId)
 {
     return AnswerOf(GOOBER_CAST_SPELLS, templateSpellId, templateSpellId);
-}
-
-uint32 GetFerociousInspirationPetAura(uint32 talentRankSpellId)
-{
-    return AnswerOf(FEROCIOUS_INSPIRATION_PET_AURAS, talentRankSpellId, 0);
 }
 
 bool IsCoreHandledMasteryProc(uint32 auraSpellId)
