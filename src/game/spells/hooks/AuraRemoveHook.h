@@ -67,10 +67,10 @@ struct AuraRemoveContext
     void EnemiesAround(Unit const& center, float radius, std::list<Unit*>& out) const;
     /// Removes every aura of `spellId` from `from`.
     void RemoveAura(Unit& from, uint32 spellId);
-    /// Removes from `from` the auras of `spellId` that the removed aura's caster put on it
-    /// (UnitAuras::RemoveAurasByCasterSpell, which takes its removal as AURA_REMOVE_BY_DEFAULT whatever the mode of this
-    /// removal)...
+    /// Removes from `from` the auras of `spellId` that the removed aura's caster put on it, as AURA_REMOVE_BY_DEFAULT
+    /// whatever the mode of this removal.
     void RemoveAuraOfCaster(Unit& from, uint32 spellId);
+    /// Puts the aura's spell on `to` anew, by its caster, for `durationMs`; false when he is gone or `to` cannot take it.
     bool GiveAuraFor(Unit& to, int32 durationMs, int32 scriptWord = 0);
 
     Unit& target;                                   ///< the unit the aura is removed from

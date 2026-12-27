@@ -41,8 +41,8 @@ namespace Harness
     {
         /**
          * S2780 `hunter-sniper-training`: a Survival hunter gets Sniper Training, rank 3, at second 0 and stands. His
-         * buff is read once a second, half a second past the talent's tick. From second 23 to 24 his client says he
-         * turns, from second 26.5 to 27.5 that he runs.
+         * buff is read once a second, half a second past the talent's tick. From second 12 to 13 his client says he is
+         * rooted, from second 23 to 24 that he turns, from second 26.5 to 27.5 that he runs.
          *
          * `first=<second>,again=<gifts>,lowest=<seconds>,turned=<on|off>,after=<second>`: the second the buff is first
          * there; how often it is given anew up to second 21; the least time it has left from then to second 26, in
@@ -50,7 +50,7 @@ namespace Harness
          * and the second it is next given after the run.
          *
          * OK at `first=6,again=3,lowest=10,turned=on,after=33`: the buff comes after 6 s, is given anew every 5 s, and
-         * a run sets the count back.
+         * a run sets the count back; a root that did it too would leave `again=2`.
          */
         class HunterSniperTrainingStands : public HunterProofScenario
         {
@@ -94,6 +94,10 @@ namespace Harness
                     {
                         p->CastSpell(p, kSniperTraining, true);
                         m_talent = p->Auras().HasAura(kSniperTraining);
+                    }
+                    else if (k == kRootStep || k == kRootStep + 1)
+                    {
+                        Flag(*p, MOVEFLAG_ROOT, k == kRootStep);
                     }
                     else if (k == kTurnStep || k == kTurnStep + 1)
                     {
@@ -141,7 +145,7 @@ namespace Harness
                                           ",turned=" + m_turned + ",after=" + std::to_string(m_after);
                 bool const ok = value == "first=6,again=3,lowest=10,turned=on,after=33";
                 return value + (ok ? "(OK: " : "(BUG: ") + "the buff comes after 6 s of standing and is given anew "
-                       "every 5 s; a turn does not count as moving, a run sets the count back)";
+                       "every 5 s; a root or a turn does not count as moving, a run sets the count back)";
             }
 
         private:
@@ -149,6 +153,7 @@ namespace Harness
             static constexpr uint32 kBuff = 64420;
             static constexpr uint32 kSecondMs = 1000;
             static constexpr uint32 kReadMs = 500;          ///< between two ticks of the talent
+            static constexpr uint32 kRootStep = 12;
             static constexpr uint32 kTurnStep = 23;
             static constexpr uint32 kAgainUpToStep = 21;
             static constexpr uint32 kHeldStep = 26;         ///< read, then he starts to run

@@ -56,10 +56,11 @@ namespace Harness
          * his own's time, measures what Multi-Shot adds to his 1978.
          *
          * `stings=<per Camel>,hits=<per Camel>,ticks=<n>:<amount>,again=<the renewed sting's whole time>,long=<from
-         * 2 s>/<from 12 s>,cobra=<time it has in all>,rank1=<1 with 88453>`.
+         * 2 s>/<from 12 s>,cobra=<time it has in all>,
+         * rank1=<hits per Camel that holds 88453>`.
          *
-         * BUG `stings=0/0/0,hits=0/0/0,ticks=0,again=none,long=2000/12000,cobra=none,rank1=0`, OK
-         * `stings=1/1/1,hits=1/1/1,ticks=3:1260,again=9000+rest,long=9000/12000,cobra=10000,rank1=1`: every unit
+         * BUG `stings=0/0/0,hits=0/0/0,ticks=0,again=none,long=2000/12000,cobra=none,rank1=0/0/0`, OK
+         * `stings=1/1/1,hits=1/1/1,ticks=3:1260,again=9000+rest,long=9000/12000,cobra=10000,rank1=1/1/1`: every unit
          * Multi-Shot hits gets a sting with its own hit; a long sting is raised to the short one's time, not shortened.
          */
         class HunterSerpentSpread : public HunterProofScenario
@@ -132,7 +133,7 @@ namespace Harness
                     return "INVALID(the attack power, the second hunter or a passive did not hold)";
                 }
                 bool const ok = Value() == "stings=1/1/1,hits=1/1/1,ticks=3:1260,again=9000+rest,long=9000/12000,"
-                                           "cobra=10000,rank1=1";
+                                           "cobra=10000,rank1=1/1/1";
                 return Value() + (ok ? "(OK: " : "(BUG: ") + "Multi-Shot puts a short Serpent Sting on everybody it "
                        "hits, and a long one of his is only raised to it)";
             }
@@ -266,7 +267,7 @@ namespace Harness
                     }
                     case 10:
                         Clear(camels);
-                        p.removeSpell(kSpread2);
+                        p.removeSpell(kSpread2, false, false);
                         p.learnSpell(kSpread1, false);
                         Shot(p, camel, kMultiShot);
                         break;
@@ -334,10 +335,17 @@ namespace Harness
                         break;
                     }
                     case 10:
-                        m_rankOne = Held(camel, p, kShortSting) ? 1 : 0;
+                    {
+                        std::vector<int64> hits;
+                        for (Creature const* each : camels)
+                        {
+                            hits.push_back(Held(*each, p, kShortSting) ? HitsOn(p, *each) : 0);
+                        }
+                        m_rankOne = Slashed(hits);
                         m_rec.Note(Value());
                         GroupBreak(const_cast<Player&>(p));
                         break;
+                    }
                     default:
                         break;
                 }
@@ -398,7 +406,7 @@ namespace Harness
             {
                 return "stings=" + m_stings + ",hits=" + m_hits + ",ticks=" + m_ticks + ",again=" + m_again +
                        ",long=" + Slashed({ m_fromTwo, m_fromTwelve }) + ",cobra=" + m_cobra + ",rank1=" +
-                       std::to_string(m_rankOne);
+                       m_rankOne;
             }
 
             static constexpr uint32 kCritRolls = 30;        ///< more than the hits and ticks of three stings
@@ -417,7 +425,7 @@ namespace Harness
             std::string m_cobra = "-";
             int64 m_fromTwo = -1;
             int64 m_fromTwelve = -1;
-            int64 m_rankOne = -1;
+            std::string m_rankOne = "-";
         };
 
         /**

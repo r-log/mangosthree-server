@@ -121,8 +121,9 @@ namespace
  *
  * At the done side the attack power share follows, for a player or a pet: AttackPowerCoefficient, Spell.dbc's
  * coefficient for a player's damage when the spell takes attack power, else the row's attack power part, else 0;
- * above 0 it goes through SPELLMOD_SPELL_BONUS_DAMAGE as a percent and is taken of the larger of the melee and the
- * ranged attack power, plus `ap_benefit`. A heal, an absorb and a pet's spell take the row's part only.
+ * above 0 it goes through SPELLMOD_SPELL_BONUS_DAMAGE as a percent and is taken of the melee attack power for a spell
+ * of the melee class and of the larger of the melee and the ranged one for any other, plus `ap_benefit`. A heal, an
+ * absorb and a pet's spell take the row's part only.
  */
 int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total, int32 benefit, int32 ap_benefit, DamageEffectType damagetype, bool donePart, SpellBonusKind kind)
 {
@@ -521,16 +522,6 @@ int32 UnitCombat::SpellBaseDamageBonusTaken(SpellSchoolMask schoolMask)
     return TakenAdvertisedBenefit;
 }
 
-/**
- * @brief Checks whether a spell cast critically hits a victim.
- *
- * @param pVictim The spell victim.
- * @param spellProto The spell entry.
- * @param schoolMask The spell school mask.
- * @param attackType The associated attack type.
- * @param damageType SPELL_DIRECT_DAMAGE for a hit, DOT for a periodic tick, HEAL for a heal.
- * @return True if the spell crits; otherwise, false.
- */
 /// The crit chance the victim's crit-from-caster auras give this caster: those he put on it whose class mask names the
 /// spell. A pet's attacks have the pet's guid, so its owner's auras give it nothing.
 static float CritFromCaster(Unit const& victim, ObjectGuid caster, SpellEntry const& spell)
@@ -547,6 +538,16 @@ static float CritFromCaster(Unit const& victim, ObjectGuid caster, SpellEntry co
     return chance;
 }
 
+/**
+ * @brief Checks whether a spell cast critically hits a victim.
+ *
+ * @param pVictim The spell victim.
+ * @param spellProto The spell entry.
+ * @param schoolMask The spell school mask.
+ * @param attackType The associated attack type.
+ * @param damageType SPELL_DIRECT_DAMAGE for a hit, DOT for a periodic tick, HEAL for a heal.
+ * @return True if the spell crits; otherwise, false.
+ */
 bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolMask schoolMask,
                        WeaponAttackType attackType, DamageEffectType damageType, bool periodicTick)
 {
