@@ -56,8 +56,8 @@ extern float baseMoveSpeed[MAX_MOVE_TYPE];
 
 namespace
 {
-    /// A player who feigns death breaks what is being cast at him: every hostile unit in sight range whose generic or
-    /// channelled spell names him as its unit target is interrupted. A spell already in flight goes on.
+    /// A player who feigns death breaks what is being cast at him: every unit not friendly to him in sight range whose
+    /// generic or channelled spell names him as its unit target is interrupted. A spell already in flight goes on.
     void InterruptCastsAt(Unit& feigner)
     {
         float const range = feigner.GetMap()->GetVisibilityDistance();

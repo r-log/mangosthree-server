@@ -1451,7 +1451,9 @@ void UnitAuras::RemoveAurasOnCast(SpellEntry const* castedSpellEntry)
         SpellEntry const* spellEntry = holder->GetSpellProto();
         bool removeThisHolder = false;
 
-        if (spellEntry->GetAuraInterruptFlags() & AURA_INTERRUPT_FLAG_UNK2)
+        // a camouflaged unit stays so through its casts: an attack takes the hiding off when it goes off (Spell::cast)
+        if (spellEntry->GetAuraInterruptFlags() & AURA_INTERRUPT_FLAG_UNK2 &&
+            !IsSpellHaveAura(spellEntry, SPELL_AURA_CAMOUFLAGE))
         {
             if (castedSpellEntry->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH))
             {

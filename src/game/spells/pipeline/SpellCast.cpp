@@ -46,6 +46,7 @@
 
 #include "spells/pipeline/Spell.h"
 #include "spells/pipeline/AutoShotRules.h"
+#include "spells/data/tables/DamageTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -500,8 +501,19 @@ void Spell::cast(bool skipCheck)
     SendCastResult(castResult);
     SendSpellGo();                                          // we must send smsg_spell_go packet before m_castItem delete in TakeCastItem()...
 
-    // with the GO, not when the arrow lands: the new swing of a held Auto Shot, and the spells that turn it off
-    if (!m_IsTriggeredSpell && Spells::HoldsAutoShot(*m_spellInfo, Spells::ClientCastTime(*m_spellInfo)))
+    // with the GO, not when the arrow lands: a cast or a repeated shot at a unit not friendly that draws into combat
+    // ends its caster's camouflage
+    Unit const* aimed = m_targets.getUnitTarget();
+    if ((!m_IsTriggeredSpell || IsAutoRepeat()) && aimed && !m_caster->IsFriendlyTo(aimed) &&
+        Spells::DrawsIntoCombat(*m_spellInfo))
+    {
+        m_caster->Auras().RemoveSpellsCausingAura(SPELL_AURA_CAMOUFLAGE);
+    }
+
+    // with the GO as well: the new swing of a held Auto Shot, and the spells that turn it off. Only a player's swing
+    // timer is counted down, so only his is started anew
+    if (!m_IsTriggeredSpell && m_caster->GetTypeId() == TYPEID_PLAYER &&
+        Spells::HoldsAutoShot(*m_spellInfo, Spells::ClientCastTime(*m_spellInfo)))
     {
         m_caster->Combat().resetAttackTimer(RANGED_ATTACK);
     }

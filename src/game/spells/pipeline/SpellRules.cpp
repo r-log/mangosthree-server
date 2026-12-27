@@ -203,13 +203,7 @@ uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell)
             level = std::max(level, levelsEntry->BaseLevel) - levelsEntry->BaseLevel;
         }
 
-        // currently only profession spells have CastTimePerLevel data filled, always negative
-        castTime = uint32(spellCastTimeEntry->CastTime + spellCastTimeEntry->CastTimePerLevel * level);
-
-        if (castTime < uint32(spellCastTimeEntry->MinCastTime))
-        {
-            castTime = uint32(spellCastTimeEntry->MinCastTime);
-        }
+        castTime = Spells::LevelledCastTime(*spellCastTimeEntry, level);
     }
     else
         // not all spells have cast time index and this is all is pasiive abilities
@@ -508,4 +502,11 @@ bool Spells::CombatEntryInterrupts(bool nonCombatSpell, bool executingNow)
 bool Spells::ShotTooClose(uint32 rangeFlags, bool player, bool strict, bool inMeleeReach)
 {
     return player && strict && inMeleeReach && (rangeFlags & SPELL_RANGE_FLAG_RANGED) != 0;
+}
+
+uint32 Spells::LevelledCastTime(SpellCastTimesEntry const& row, uint32 level)
+{
+    // reckoned signed: a negative time taken as unsigned is not defined
+    int32 const levelled = int32(row.CastTime + row.CastTimePerLevel * level);
+    return uint32(std::max(std::max(levelled, row.MinCastTime), int32(0)));
 }

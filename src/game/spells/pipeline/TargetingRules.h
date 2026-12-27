@@ -30,7 +30,7 @@ class Unit;
 
 /**
  * @file TargetingRules.h
- * @brief Who may not be aimed at: the units under SPELL_AURA_INTERFERE_TARGETING (Camouflage, Smoke Bomb).
+ * @brief Who may not be aimed at: the units under SPELL_AURA_INTERFERE_TARGETING (Camouflage).
  */
 
 namespace Spells

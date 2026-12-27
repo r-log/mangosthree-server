@@ -267,7 +267,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                 return SPELL_FAILED_LINE_OF_SIGHT;
             }
 
-            // Camouflage and Smoke Bomb: no aiming at the holder from outside
+            // a hostile caster out of melee reach may not aim at a holder of an interfere-targeting aura (Camouflage)
             if (!m_IsTriggeredSpell && Spells::TargetingInterfered(*m_caster, *target))
             {
                 return SPELL_FAILED_BAD_TARGETS;

@@ -88,6 +88,10 @@ namespace Spells
     /// is the `strict` one of the cast's start and the target stands `inMeleeReach`. The landing check is not strict: a
     /// target that runs in during the cast is still hit.
     bool ShotTooClose(uint32 rangeFlags, bool player, bool strict, bool inMeleeReach);
+
+    /// The cast time in ms of a SpellCastTimes row at `level` levels above the spell's base level: the row's time with
+    /// its per-level part, no less than its minimum and never below 0 (rows 18 and 194 hold -1000000).
+    uint32 LevelledCastTime(SpellCastTimesEntry const& row, uint32 level);
 }
 
 #endif
