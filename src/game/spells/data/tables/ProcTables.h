@@ -50,7 +50,6 @@ bool TriggeredCastStartsProcsOf(uint32 castSpellId, uint32 auraAttributesEx3);
 
 /// The spells a proc casts for the rank of the aura or of the spell that procs it; 0 for a spell the table does not hold.
 uint32 GetArcanePotencyProcSpell(uint32 rankSpellId);
-uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId);
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId);
 
 /// The hidden Arcane Potency aura that carries a buff's crit to Arcane Missiles' missiles and Blizzard's ticks:

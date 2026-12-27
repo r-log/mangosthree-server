@@ -52,15 +52,12 @@ TEST(SpellTables_TheGooberSpellsAnswerTheirReplacementsAndAnyOtherIdItself)
     CHECK_EQ(GetGooberCastSpell(0), uint32(0));
 }
 
-TEST(SpellTables_TheTwoCoreHandledMasteryProcsAreTheSetAndNoOther)
+TEST(SpellTables_TheCoreHandledMasteryProcIsTheSetAndNoOther)
 {
-    for (uint32 spellId : { 76659u, 76669u })
-    {
-        CHECK(IsCoreHandledMasteryProc(spellId));
-    }
+    CHECK(IsCoreHandledMasteryProc(76669));
     // Strikes of Opportunity (76838) is a warrior script's: its check-proc row decides the events the proc test skips;
     // so is Hand of Light's (76672), whose check-proc row answers true for the hits it procs on
-    for (uint32 spellId : { 0u, 76658u, 76671u, 76672u, 77222u, 77223u, 12345u, 76838u })
+    for (uint32 spellId : { 0u, 76658u, 76659u, 76671u, 76672u, 77222u, 77223u, 12345u, 76838u })
     {
         CHECK(!IsCoreHandledMasteryProc(spellId));
     }

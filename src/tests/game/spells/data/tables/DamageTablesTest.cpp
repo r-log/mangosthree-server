@@ -588,4 +588,8 @@ TEST(SpellTables_OnlyTheListedSharesTakeNoTakenStep)
     CHECK(Spells::ShareTakesNoTakenStep(96172));
     CHECK(!Spells::ShareTakesNoTakenStep(96171));
     CHECK(!Spells::ShareTakesNoTakenStep(96173));
+
+    CHECK(Spells::ShareTakesNoTakenStep(63468));
+    CHECK(!Spells::ShareTakesNoTakenStep(63467));
+    CHECK(!Spells::ShareTakesNoTakenStep(63469));
 }

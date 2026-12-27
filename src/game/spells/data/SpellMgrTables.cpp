@@ -87,7 +87,6 @@ namespace
     /// Mastery proc auras whose own case in HandleProcTriggerSpellAuraProc or HandleDummyAuraProc decides their procs.
     constexpr uint32 CORE_HANDLED_MASTERY_PROCS[] =
     {
-        76659,  // Wild Quiver (Marksmanship Hunter)
         76669,  // Illuminated Healing (Holy Paladin)
     };
 

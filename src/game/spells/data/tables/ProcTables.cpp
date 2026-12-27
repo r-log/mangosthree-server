@@ -87,12 +87,6 @@ namespace
         { 57531, 33713 },
     };
 
-    constexpr SpellAnswer RAPID_RECUPERATION[] =
-    {
-        { 53228, 56654 },
-        { 53232, 58882 },
-    };
-
     constexpr SpellAnswer BLESSED_RECOVERY[] =
     {
         { 27811, 27813 },
@@ -108,8 +102,6 @@ namespace
     static_assert(SortedBySpellId(ARCANE_POTENCY), "Arcane Potency rows are sorted, each once");
 
     static_assert(SortedBySpellId(ARCANE_POTENCY_HIDDEN), "Arcane Potency hidden aura rows are sorted, each once");
-
-    static_assert(SortedBySpellId(RAPID_RECUPERATION), "Rapid Recuperation rows are sorted, each once");
 
     static_assert(SortedBySpellId(BLESSED_RECOVERY), "Blessed Recovery rows are sorted, each once");
 
@@ -387,11 +379,6 @@ uint32 GetArcanePotencyProcSpell(uint32 rankSpellId)
 uint32 GetArcanePotencyHiddenAura(uint32 buffSpellId)
 {
     return AnswerOf(ARCANE_POTENCY_HIDDEN, buffSpellId);
-}
-
-uint32 GetRapidRecuperationProcSpell(uint32 rankSpellId)
-{
-    return AnswerOf(RAPID_RECUPERATION, rankSpellId);
 }
 
 uint32 GetBlessedRecoveryProcSpell(uint32 rankSpellId)

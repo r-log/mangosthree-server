@@ -106,6 +106,7 @@ namespace
     constexpr uint32 SHARES_WITHOUT_TAKEN_STEP[] =
     {
         50536,  // Unholy Blight: a share of the Death Coil that landed
+        63468,  // Piercing Shots: a share of the shot's hit and absorbed part; its tick adds the bleed bonus itself
         70890,  // Scourge Strike's Shadow part: a share of the physical hit
         96172,  // Hand of Light's hit: a share of its parent's damage and absorbed part
         99000,  // Flaming Torment: a share of the damage a strike dealt (a retail log with the target's magic debuff up

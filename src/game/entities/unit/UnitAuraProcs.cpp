@@ -884,56 +884,11 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
                 target = &m_owner;
                 break;
             }
-            // Rapid Recuperation
-            if (dummySpell->SpellIconID == 3560)
-            {
-                // This effect only from Rapid Killing (mana regen)
-                if (!(procClassOptions && procClassOptions->SpellClassMask & UI64LIT(0x0100000000000000)))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                target = &m_owner;
-
-                if (uint32 rapidRecuperation = GetRapidRecuperationProcSpell(dummySpell->ID))
-                {
-                    triggered_spell_id = rapidRecuperation;
-                }
-                break;
-            }
             // Glyph of Mend Pet
             if (dummySpell->ID == 57870)
             {
                 pVictim->CastSpell(pVictim, 57894, true, NULL, NULL, m_owner.GetObjectGuid());
                 return SPELL_AURA_PROC_OK;
-            }
-            // Wild Quiver (Marksmanship Hunter mastery — spell 76659).
-            // Procs from auto-shot (PROC_FLAG_SUCCESSFUL_RANGED_HIT
-            // carried on the auto-repeat spell's DBC) and triggers
-            // 76663 for an extra ranged hit with its own weapon-damage
-            // formula. Proc chance is the mastery-scaled aura amount
-            // written by Player::UpdateMasteryAuras
-            // on EFFECT_0, matching TC-Preservation's spell_hun_wild_-
-            // quiver at scripts/Spells/spell_hunter.cpp:893 which hooks
-            // EFFECT_0 only. EFFECT_INDEX_0 gate prevents double-firing
-            // if the DBC carries additional SPELL_AURA_DUMMY effects
-            // (Main Gauche pattern). A CanProcFrom bypass for 76659 is
-            // added in UnitAuras::ProcDamageAndSpellFor because auto-shot
-            // passes procSpell=m_spellInfo (non-NULL), so the upstream
-            // mask check would otherwise drop the proc.
-            if (dummySpell->ID == 76659)
-            {
-                if (effIndex != EFFECT_INDEX_0)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                if (!roll_chance_i(triggerAmount))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-                triggered_spell_id = 76663;
-                target = pVictim;
-                break;
             }
             break;
         }
@@ -1043,36 +998,14 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
         }
         case SPELLFAMILY_HUNTER:
         {
-            // Piercing Shots
-            if (auraSpellInfo->SpellIconID == 3247 && auraSpellInfo->SpellVisualID[0] == 0)
-            {
-                basepoints[0] = damage * triggerAmount / 100 / 8;
-                trigger_spell_id = 63468;
-                target = pVictim;
-            }
-            // Rapid Recuperation
-            else if (auraSpellInfo->ID == 53228 || auraSpellInfo->ID == 53232)
-            {
-                // This effect only from Rapid Fire (ability cast)
-                if (!(procClassOptions && procClassOptions->SpellClassMask & UI64LIT(0x0000000000000020)))
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-            }
             // Lock and Load
-            else if (auraSpellInfo->SpellIconID == 3579)
+            if (auraSpellInfo->SpellIconID == 3579)
             {
                 // Check for Lock and Load Marker
                 if (HasAura(67544))
                 {
                     return SPELL_AURA_PROC_FAILED;
                 }
-            }
-            // Item - Hunter T9 4P Bonus
-            else if (auraSpellInfo->ID == 67151)
-            {
-                trigger_spell_id = 68130;
-                break;
             }
             break;
         }
