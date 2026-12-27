@@ -37,6 +37,10 @@ class SpellHandlerRegistry;
 
 namespace Hunter
 {
+    /// The chance of the extra shot: the aura keeps the mastery's whole percents, `exact` brings the fraction back. An
+    /// amount that is not the mastery's own stands as it is.
+    float WildQuiverChance(int32 amount, float exact);
+
     /// Registers Wild Quiver's rows; answers the number registered.
     uint32 RegisterWildQuiver(SpellHandlerRegistry& registry);
 }

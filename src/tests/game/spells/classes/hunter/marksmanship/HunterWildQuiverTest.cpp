@@ -34,7 +34,7 @@
 
 /**
  * @file HunterWildQuiverTest.cpp
- * @brief Wild Quiver (spells/classes/hunter/marksmanship/WildQuiver.cpp): its rows.
+ * @brief Wild Quiver (spells/classes/hunter/marksmanship/WildQuiver.cpp): its chance and its rows.
  */
 
 TEST(HunterWildQuiver_TheMasteryHasItsRows)
@@ -47,4 +47,12 @@ TEST(HunterWildQuiver_TheMasteryHasItsRows)
     CHECK(SpellHandlerRegistry::Game().Find<OnProcHook>(76659) != NULL);
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), uint32(76659))));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), uint32(76659))));
+}
+
+TEST(HunterWildQuiver_TheChanceKeepsTheMasterysFraction)
+{
+    CHECK_EQ(Hunter::WildQuiverChance(16, 16.8f), 16.8f);
+    CHECK_EQ(Hunter::WildQuiverChance(0, 0.0f), 0.0f);
+    CHECK_EQ(Hunter::WildQuiverChance(0, 16.8f), 0.0f);     // held at nothing
+    CHECK_EQ(Hunter::WildQuiverChance(100, 16.8f), 100.0f);
 }

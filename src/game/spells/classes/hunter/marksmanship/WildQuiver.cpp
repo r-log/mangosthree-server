@@ -30,6 +30,7 @@
 
 #include "spells/classes/hunter/marksmanship/WildQuiver.h"
 #include "spells/classes/hunter/Hunter.h"
+#include "spells/classes/shared/Mastery.h"
 #include "combat/ForcedProcRoll.h"
 #include "entities/unit/Unit.h"
 #include "spells/data/SpellMgr.h"
@@ -50,17 +51,27 @@ namespace
             !(ctx.procEx & PROC_EX_CAST_END));
     }
 
-    /// The chance is the mastery's amount at effect 0; the aura's other effect does nothing.
+    /// The chance is the mastery's percent at effect 0; the aura's other effect does nothing.
     SpellHandlerOutcome<SpellAuraProcResult> WildQuiverProc(OnProcContext& ctx)
     {
-        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.victim || !ctx.victim->IsAlive() ||
-            !Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), WILD_QUIVER, float(ctx.triggerAmount)))
+        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.victim || !ctx.victim->IsAlive())
+        {
+            return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
+        }
+        float const chance = Hunter::WildQuiverChance(
+                                 ctx.triggerAmount, Shared::MasteryPercent(ctx.caster, WILD_QUIVER, EFFECT_INDEX_0));
+        if (!Combat::ProcChanceLands(ctx.caster.GetObjectGuid(), WILD_QUIVER, chance))
         {
             return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
         }
         ctx.CastTriggered(*ctx.victim, WILD_QUIVER_SHOT);
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }
+}
+
+float Hunter::WildQuiverChance(int32 amount, float exact)
+{
+    return int32(exact) == amount ? exact : float(amount);
 }
 
 uint32 Hunter::RegisterWildQuiver(SpellHandlerRegistry& registry)
