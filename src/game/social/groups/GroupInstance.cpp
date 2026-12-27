@@ -28,7 +28,6 @@
 #include "entities/player/Player.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
-#include "entities/creature/Pet.h"
 #include "Utilities/ObjectGuid.h"
 #include "Group.h"
 #include "combat/Formulas.h"
@@ -600,10 +599,6 @@ static void RewardGroupAtKill_helper(Player* pGroupGuy, Unit* pVictim, uint32 co
             uint32 itr_xp = (member_with_max_level == not_gray_member_with_max_level) ? uint32(xp * rate) : uint32((xp * rate / 2) + 1);
 
             pGroupGuy->GiveXP(itr_xp, pVictim);
-            if (Pet* pet = pGroupGuy->GetPet())
-            {
-                pet->GivePetXP(itr_xp / 2);
-            }
         }
 
         // quest objectives updated only for alive group member or dead but with not released body

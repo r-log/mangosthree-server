@@ -1165,6 +1165,7 @@ void Spell::EffectCreateTamedPet(SpellEffectEntry const* effect)
     newTamedPet->SetUInt32Value(UNIT_CREATED_BY_SPELL, m_spellInfo->ID);
 
     newTamedPet->GetCharmInfo()->SetPetNumber(petNumber, true);
+    newTamedPet->GetCharmInfo()->SetReactState(REACT_ASSIST);
 
     if (unitTarget->IsPvP())
     {
@@ -1191,6 +1192,8 @@ void Spell::EffectCreateTamedPet(SpellEffectEntry const* effect)
     newTamedPet->Place().MoveTo(x, y, z, unitTarget->Where().Facing());
 
     map->Add<Creature>(newTamedPet);
+    // full focus, what its passives add to the maximum included
+    newTamedPet->SetPower(POWER_FOCUS, newTamedPet->GetMaxPower(POWER_FOCUS));
     m_caster->SetPet(newTamedPet);
 
     newTamedPet->SavePetToDB(PET_SAVE_AS_CURRENT);

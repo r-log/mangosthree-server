@@ -740,19 +740,14 @@ void Spell::EffectTameCreature(SpellEffectEntry const* /*effect*/)
 
     pet->GetCharmInfo()->SetPetNumber(sObjectMgr.GeneratePetNumber(), true);
 
-    pet->GetCharmInfo()->SetReactState(REACT_DEFENSIVE);
+    pet->GetCharmInfo()->SetReactState(REACT_ASSIST);
 
-    // level of hunter pet can't be less owner level at 5 levels
-    uint32 cLevel = targetCreature->getLevel();
-    uint32 plLevel = plr->getLevel();
-    uint32 level = (cLevel + 5) < plLevel ? (plLevel - 5) : cLevel;
+    // a hunter's pet has its hunter's level
+    uint32 level = plr->getLevel();
     pet->InitStatsForLevel(level);
-    pet->InitLevelupSpellsForLevel();
     pet->InitTalentForLevel();
 
     pet->SetHealthPercent(targetCreature->GetHealthPercent());
-
-    pet->GetCharmInfo()->SetPetNumber(sObjectMgr.GeneratePetNumber(), true);
 
     // destroy creature object
     targetCreature->ForcedDespawn();
@@ -769,6 +764,11 @@ void Spell::EffectTameCreature(SpellEffectEntry const* /*effect*/)
 
     // this enables pet details window (Shift+P)
     pet->InitPetCreateSpells();
+    // after the create spells, which start the spellbook anew
+    pet->InitLevelupSpellsForLevel();
+
+    // full focus, what its passives add to the maximum included
+    pet->SetPower(POWER_FOCUS, pet->GetMaxPower(POWER_FOCUS));
 
     // caster have pet now
     plr->SetPet(pet);

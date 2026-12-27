@@ -496,56 +496,6 @@ void Pet::Unsummon(PetSaveMode mode, Unit* owner /*= NULL*/)
 }
 
 /**
- * @brief Grants pet experience and handles leveling.
- *
- * @param xp The raw experience amount.
- */
-void Pet::GivePetXP(uint32 xp)
-{
-    if (getPetType() != HUNTER_PET)
-    {
-        return;
-    }
-
-    if (xp < 1)
-    {
-        return;
-    }
-
-    if (!IsAlive())
-    {
-        return;
-    }
-
-    uint32 level = getLevel();
-    uint32 maxlevel = std::min(sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL), GetOwner()->getLevel());
-
-    // pet not receive xp for level equal to owner level
-    if (level >= maxlevel)
-    {
-        return;
-    }
-
-    xp *= sGameConfig.getConfig(CONFIG_FLOAT_RATE_PET_XP_KILL);
-
-    uint32 nextLvlXP = GetUInt32Value(UNIT_FIELD_PETNEXTLEVELEXP);
-    uint32 curXP = GetUInt32Value(UNIT_FIELD_PETEXPERIENCE);
-    uint32 newXP = curXP + xp;
-
-    while (newXP >= nextLvlXP && level < maxlevel)
-    {
-        newXP -= nextLvlXP;
-        ++level;
-
-        GivePetLevel(level);                              // also update UNIT_FIELD_PETNEXTLEVELEXP and UNIT_FIELD_PETEXPERIENCE to level start
-
-        nextLvlXP = GetUInt32Value(UNIT_FIELD_PETNEXTLEVELEXP);
-    }
-
-    SetUInt32Value(UNIT_FIELD_PETEXPERIENCE, level < maxlevel ? newXP : 0);
-}
-
-/**
  * @brief Sets the pet to a new level and refreshes level-dependent stats.
  *
  * @param level The new level.
@@ -602,7 +552,6 @@ bool Pet::CreateBaseAtCreature(Creature* creature)
 
     SetDisplayId(creature->GetDisplayId());
     SetNativeDisplayId(creature->GetNativeDisplayId());
-    SetPowerType(POWER_FOCUS);
     SetUInt32Value(UNIT_FIELD_PET_NAME_TIMESTAMP, 0);
     SetUInt32Value(UNIT_FIELD_PETEXPERIENCE, 0);
     SetUInt32Value(UNIT_FIELD_PETNEXTLEVELEXP, sObjectMgr.GetXPForPetLevel(creature->getLevel()));
@@ -1064,33 +1013,14 @@ bool Pet::HaveInDiet(ItemPrototype const* item) const
 }
 
 /**
- * @brief Computes the happiness benefit gained from a food level.
+ * @brief Tells whether food of an item level is good enough for the pet.
  *
- * @param itemlevel The level of the consumed food item.
- * @return The happiness benefit value.
+ * @param itemLevel The level of the food item.
+ * @return false for food more than 14 levels below the pet, which it refuses.
  */
-uint32 Pet::GetCurrentFoodBenefitLevel(uint32 itemlevel)
+bool Pet::EatsFoodOfLevel(uint32 itemLevel) const
 {
-    // -5 or greater food level
-    if (getLevel() <= itemlevel + 5)                        // possible to feed level 60 pet with level 55 level food for full effect
-    {
-        return 35000;
-    }
-    // -10..-6
-    else if (getLevel() <= itemlevel + 10)                  // pure guess, but sounds good
-    {
-        return 17000;
-    }
-    // -14..-11
-    else if (getLevel() <= itemlevel + 14)                  // level 55 food gets green on 70, makes sense to me
-    {
-        return 8000;
-    }
-    // -15 or less
-    else
-    {
-        return 0;                                            // food too low level
-    }
+    return getLevel() <= itemLevel + 14;
 }
 
 
@@ -1129,6 +1059,12 @@ bool Pet::Create(uint32 guidlow, CreatureCreatePos& cPos, CreatureInfo const* ci
     if (getPetType() == MINI_PET)                           // always non-attackable
     {
         SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE);
+    }
+
+    // a hunter's pet holds focus, whatever power its creature's class holds
+    if (getPetType() == HUNTER_PET)
+    {
+        SetPowerType(POWER_FOCUS);
     }
 
     return true;
@@ -1293,7 +1229,7 @@ void Pet::learnSpellHighRank(uint32 spellid)
 }
 
 /**
- * @brief Synchronizes pet level rules with the owner.
+ * @brief Gives a player's summoned or hunter pet its owner's level.
  */
 void Pet::SynchronizeLevelWithOwner()
 {
@@ -1305,19 +1241,13 @@ void Pet::SynchronizeLevelWithOwner()
 
     switch (getPetType())
     {
-            // always same level
         case SUMMON_PET:
-            GivePetLevel(owner->getLevel());
-            break;
-            // can't be greater owner level
         case HUNTER_PET:
-            if (getLevel() > owner->getLevel())
+            GivePetLevel(owner->getLevel());
+            // a new level fills the health: a dead pet stays without
+            if (!IsAlive())
             {
-                GivePetLevel(owner->getLevel());
-            }
-            else if (getLevel() + 5 < owner->getLevel())
-            {
-                GivePetLevel(owner->getLevel() - 5);
+                SetHealth(0);
             }
             break;
         default:

@@ -1047,7 +1047,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                     return SPELL_FAILED_WRONG_PET_FOOD;
                 }
 
-                if (!pet->GetCurrentFoodBenefitLevel(foodItem->GetProto()->ItemLevel))
+                if (!pet->EatsFoodOfLevel(foodItem->GetProto()->ItemLevel))
                 {
                     return SPELL_FAILED_FOOD_LOWLEVEL;
                 }

@@ -781,8 +781,7 @@ void Spell::EffectFeedPet(SpellEffectEntry const* effect)
         return;
     }
 
-    int32 benefit = pet->GetCurrentFoodBenefitLevel(foodItem->GetProto()->ItemLevel);
-    if (benefit <= 0)
+    if (!pet->EatsFoodOfLevel(foodItem->GetProto()->ItemLevel))
     {
         return;
     }
@@ -792,7 +791,7 @@ void Spell::EffectFeedPet(SpellEffectEntry const* effect)
     // Clear item target to prevent dangling pointer if another effect targets the same item
     m_targets.setItemTarget(NULL);
 
-    m_caster->CastCustomSpell(pet, effect->EffectTriggerSpell, &benefit, NULL, NULL, true);
+    m_caster->CastSpell(pet, effect->EffectTriggerSpell, true);
 }
 
 /**

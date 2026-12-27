@@ -36,7 +36,6 @@
 #include "maps/GridMap.h"
 #include "combat/Formulas.h"
 #include "social/groups/Group.h"
-#include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "data/dbc/DBCStores.h"
@@ -78,11 +77,6 @@ void Player::RewardSinglePlayerAtKill(Unit* pVictim)
     {
         RewardReputation(pVictim, 1);
         GiveXP(xp, pVictim);
-
-        if (Pet* pet = GetPet())
-        {
-            pet->GivePetXP(xp);
-        }
 
         // normal creature (not pet/etc) can be only in !PvP case
         if (pVictim->GetTypeId() == TYPEID_UNIT)
