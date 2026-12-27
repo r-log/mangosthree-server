@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/hunter/beast_mastery/HunterBeastHelpers.h"
+#include "entities/player/pets/PlayerPetCache.h"
+#include "persistence/characters/pets/PetRepository.h"
 
 #include <memory>
 #include <string>
@@ -115,8 +117,10 @@ namespace Harness
          * S2831 `hunter-lesser-proportion`: the wolf's object scale in percent of its scale without Glyph of Lesser
          * Proportion (57870): that of a first wolf, built without the glyph and ended. Then the glyph is put on him
          * and a wolf is built, its pet auras cast as a loaded pet's are; the glyph is taken off him; it is put on
-         * again. `built=<p>,off=<p>,on=<p>`. Rows: the world's `spell_pet_auras` row of 57870.
-         * BUG `built=100,off=100,on=100`; OK `built=90,off=100,on=90`.
+         * again, and the wolf's auras are saved: whether Lesser Proportion (57894) is one of the saved rows, with which
+         * a wolf called without the glyph would stay small.
+         * `built=<p>,off=<p>,on=<p>,saved=<yes|no>`. Rows: the world's `spell_pet_auras` row of 57870.
+         * BUG `built=100,off=100,on=100,saved=no`; OK `built=90,off=100,on=90,saved=no`.
          */
         class HunterLesserProportion : public BeastScenario
         {
@@ -162,18 +166,35 @@ namespace Harness
                     return;
                 }
                 PutAura(him, kLesserProportionGlyph);
-                m_value += ",on=" + Percent(pet);
+                m_value += ",on=" + Percent(pet) + ",saved=" + (Saves(*him, pet, kLesserProportion) ? "yes" : "no");
             }
 
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                return Judged(m_value, "built=90,off=100,on=90",
+                return Judged(m_value, "built=90,off=100,on=90,saved=no",
                               "his pet is a tenth smaller for as long as he has the glyph");
             }
 
         private:
+            static constexpr uint32 kLesserProportion = 57894;
+
             static float Scale(Pet const& pet) { return pet.GetFloatValue(OBJECT_FIELD_SCALE_X); }
+
+            /// Whether a save of the pet's auras writes a row of `spell`; the rows are deleted again.
+            static bool Saves(Player& him, Pet& pet, uint32 spell)
+            {
+                uint32 const number = pet.GetCharmInfo()->GetPetNumber();
+                pet._SaveAuras(him.GetPetCache());
+                bool found = false;
+                for (PetCacheAura const& row : him.GetPetCache().Auras(number))
+                {
+                    found = found || row.spell == spell;
+                }
+                PetRepository::DeleteAuras(number);
+                him.GetPetCache().ErasePet(number);
+                return found;
+            }
 
             std::string Percent(Pet const& pet) const
             {

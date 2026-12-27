@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/hunter/beast_mastery/HunterBeastHelpers.h"
+#include "entities/player/pets/PlayerPetCache.h"
 
 #include <memory>
 #include <string>
@@ -45,14 +46,24 @@ namespace Harness
         constexpr uint32 kBite = 17253;
         constexpr uint32 kOneWithNature = 82684;
 
+        /// The count of casts of a hunter's scenarios.
+        struct HunterCasts : HunterProofScenario
+        {
+            using HunterProofScenario::CastsSince;
+        };
+
         /**
          * S2842 `hunter-focus-fire`: a Beast Mastery hunter with Frenzy (19623) and Focus Fire (82692) and a wolf,
          * whose Bites stack Frenzy Effect. Read: whether the button's light (88843) is on him after four Bites and
-         * after five; then Focus Fire: its ranged haste, the pet's focus gained from 10, the stacks left, the light;
-         * then two fresh stacks and Focus Fire again; then the cast's answer with no stack; then with five stacks
-         * again Frenzy Effect taken off: the light; then the cast's answer with no pet.
-         * BUG `four=no,five=no,haste=3/3,focus=0/0,left=5/2,light=no,bare=ok,alone=ok,ends=no`;
-         * OK `four=no,five=yes,haste=15/6,focus=20/8,left=0/0,light=no,bare=not-now,alone=no-pet,ends=no`.
+         * after five; how often it was cast after two more; then Focus Fire: its ranged haste, the pet's focus gained
+         * from 10, the stacks left, the light; then two fresh stacks and Focus Fire again; then the cast's answer with
+         * no stack; then with five stacks again Frenzy Effect taken off: the light; with five stacks again the wolf
+         * dismissed: the light, and the cast's answer with no pet. Last a second wolf with five stacks, abandoned: the
+         * light before and after.
+         * BUG `four=no,five=no,lit=0,haste=3/3,focus=0/0,left=5/2,light=no,bare=ok,alone=ok,ends=no,dismissed=no,
+         * abandoned=no/no`;
+         * OK `four=no,five=yes,lit=1,haste=15/6,focus=20/8,left=0/0,light=no,bare=not-now,alone=no-pet,ends=no,
+         * dismissed=no,abandoned=yes/no`.
          */
         class HunterFocusFire : public BeastScenario
         {
@@ -67,19 +78,30 @@ namespace Harness
                 return BeastPrints(FAMILY_WOLF, std::vector<SpellPrint>());
             }
 
-            uint32 StepCount() const override { return 2; }
+            uint32 StepCount() const override { return 3; }
 
-            void Act(Pet& pet, Creature& camel, uint32 /*k*/) override
+            void Act(Pet& pet, Creature& camel, uint32 k) override
             {
                 Player* him = StagedPlayer();
                 if (!him)
                 {
                     return;
                 }
+                if (k == 2)
+                {
+                    Bite(pet, camel, 5);
+                    m_value += std::string(",abandoned=") + Lit(*him);
+                    EndSavedPet(*him);                          // `pet` is gone from here on
+                    m_value += std::string("/") + Lit(*him);
+                    return;
+                }
+                size_t const from = m_rec.Packets().size();
                 Bite(pet, camel, 4);
                 m_value = std::string("four=") + Lit(*him);
                 Bite(pet, camel, 1);
                 m_value += std::string(",five=") + Lit(*him);
+                Bite(pet, camel, 2);
+                m_value += ",lit=" + std::to_string(HunterCasts::CastsSince(m_rec, from, *him, kFocusFireReady));
 
                 Fired const first = Fire(*him, pet);
                 std::string const light = Lit(*him);
@@ -94,15 +116,24 @@ namespace Harness
                 Bite(pet, camel, 5);
                 pet.Auras().RemoveAurasDueToSpell(kFrenzyEffect);
                 std::string const ends = Lit(*him);
-                EndPet(*him);                                   // `pet` is gone from here on
-                m_value += ",bare=" + bare + ",alone=" + Answer(*him) + ",ends=" + ends;
+                Bite(pet, camel, 5);
+                uint32 const number = pet.GetCharmInfo() ? pet.GetCharmInfo()->GetPetNumber() : 0;
+                pet.Unsummon(PET_SAVE_NOT_IN_SLOT, him);        // `pet` is gone from here on
+                Pet::DeleteFromDB(number);
+                him->GetPetCache().ErasePet(number);
+                m_value += ",bare=" + bare + ",alone=" + Answer(*him) + ",ends=" + ends + ",dismissed=" + Lit(*him);
+
+                PetPlan plan;
+                plan.family = FAMILY_WOLF;
+                BuildHunterPet(*him, plan);
             }
 
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
                 return Judged(m_value,
-                              "four=no,five=yes,haste=15/6,focus=20/8,left=0/0,light=no,bare=not-now,alone=no-pet,ends=no",
+                              "four=no,five=yes,lit=1,haste=15/6,focus=20/8,left=0/0,light=no,bare=not-now,"
+                              "alone=no-pet,ends=no,dismissed=no,abandoned=yes/no",
                               "Focus Fire takes every stack of Frenzy: 3% ranged haste and 4 focus for the pet each");
             }
 

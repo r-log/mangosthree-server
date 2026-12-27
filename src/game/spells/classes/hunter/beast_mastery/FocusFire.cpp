@@ -115,7 +115,8 @@ void Hunter::LightFocusFire(Unit& pet)
 {
     Unit* hunter = HunterOfPet(pet);
     SpellEntry const* frenzy = sSpellStore.LookupEntry(FRENZY_EFFECT);
-    if (hunter && frenzy && hunter->HasSpell(FOCUS_FIRE) && FrenzyStacks(pet) == frenzy->GetStackAmount())
+    if (hunter && frenzy && hunter->HasSpell(FOCUS_FIRE) && !hunter->Auras().HasAura(FOCUS_FIRE_READY) &&
+        FrenzyStacks(pet) == frenzy->GetStackAmount())
     {
         hunter->CastSpell(hunter, FOCUS_FIRE_READY, true);
     }

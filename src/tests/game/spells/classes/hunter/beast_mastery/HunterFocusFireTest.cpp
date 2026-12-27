@@ -49,9 +49,10 @@ TEST(HunterFocusFire_ItNeedsALivingPetAndThenItsFrenzy)
     CHECK_EQ(Hunter::FocusFireRefusal(true, 1), SPELL_CAST_OK);
 }
 
-TEST(HunterFocusFire_TheLightIsNeverSaved)
+TEST(HunterFocusFire_TheLightAndTheSmallPetsAuraAreNeverSaved)
 {
     CHECK(Spells::HolderIsNeverSaved(88843));
+    CHECK(Spells::HolderIsNeverSaved(57894));
     CHECK(!Spells::HolderIsNeverSaved(82692));
     CHECK(!Spells::HolderIsNeverSaved(19615));
 }

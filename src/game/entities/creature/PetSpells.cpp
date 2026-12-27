@@ -32,6 +32,7 @@
 #include "entities/object/WorldObjectNotices.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/Unit.h"
@@ -248,8 +249,9 @@ void Pet::_LoadAuras(uint32 timediff, PlayerPetCache const& cache)
                 continue;
             }
 
-            // do not load single target auras (unless they were cast by the player)
-            if (casterGuid != GetObjectGuid() && IsSingleTargetSpell(spellproto))
+            // do not load single target auras (unless they were cast by the player), nor an aura that is never saved
+            if ((casterGuid != GetObjectGuid() && IsSingleTargetSpell(spellproto)) ||
+                Spells::HolderIsNeverSaved(spellid))
             {
                 continue;
             }
@@ -373,6 +375,7 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
         // a spell with a target limit stays out, as his untracked holders do
         const TrackedAuraType trackedType = holder->GetTrackedAuraType();
         if (save && !holder->IsPassive() && !IsChanneledSpell(holder->GetSpellProto()) &&
+            !Spells::HolderIsNeverSaved(holder->GetId()) &&
             (holder->GetCasterGuid() == GetObjectGuid() || (trackedType != TRACK_AURA_TYPE_NOT_TRACKED && trackedType != TRACK_AURA_TYPE_TARGET_LIMIT && trackedType != TRACK_AURA_TYPE_COUNTED)))
         {
             int32  damage[MAX_EFFECT_INDEX];

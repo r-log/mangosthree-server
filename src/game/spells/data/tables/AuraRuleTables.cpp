@@ -55,9 +55,10 @@ namespace
         81098,  // Tree of Life: the passive with Wrath's cast time and the Lifebloom swap
     };
 
-    /// The auras that are never saved with their player.
+    /// The auras that are never saved with their player or pet.
     constexpr uint32 NEVER_SAVED[] =
     {
+        57894,  // Lesser Proportion: the hunter's glyph gives it to his pet at every call
         81098,  // Tree of Life: the button swap
         88843,  // Focus Fire: the light on its button
         96206,  // Nature's Bounty: Nourish's cast time
