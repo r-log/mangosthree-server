@@ -96,16 +96,29 @@ static int32 HastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster
  */
 int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster)
 {
+    Player const* casterPlayer = caster ? caster->ToPlayer() : NULL;
+    return UnhastedSpellDuration(spellInfo, caster, casterPlayer ? casterPlayer->GetComboPoints() : 0);
+}
+
+/**
+ * @brief The same with the combo points given.
+ *
+ * @param spellInfo The spell entry.
+ * @param caster The unit casting the spell.
+ * @param comboPoints The combo points the duration is reckoned for.
+ * @return The duration in milliseconds; -1 for a spell that does not run out.
+ */
+int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster, uint32 comboPoints)
+{
     int32 duration = GetSpellDuration(spellInfo);
 
     if (duration != -1 && caster)
     {
         int32 maxduration = GetSpellMaxDuration(spellInfo);
 
-        Player const* casterPlayer = caster->ToPlayer();
-        if (duration != maxduration && casterPlayer)
+        if (duration != maxduration)
         {
-            duration += int32((maxduration - duration) * casterPlayer->GetComboPoints() / 5);
+            duration += (maxduration - duration) * int32(comboPoints) / 5;
         }
 
         if (SpellModMgr* modOwner = caster->GetSpellMods())

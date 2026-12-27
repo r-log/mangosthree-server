@@ -44,6 +44,9 @@ int32 CalculateSpellDuration(SpellEntry const* spellInfo, Unit const* caster);
 /// A spell's duration after the caster's combo points and mods, before his haste.
 int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster);
 
+/// The same as if the caster had `comboPoints` on his target; -1 for a spell that does not run out.
+int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster, uint32 comboPoints);
+
 /// Whether the spell may be cast here: its area group, continent, raid instance, spell-area rows,
 /// arena and battleground rules and its own location handler.
 SpellCastResult GetSpellAllowedInLocationError(SpellEntry const* spellInfo, uint32 map_id, uint32 zone_id, uint32 area_id, Player const* player,
