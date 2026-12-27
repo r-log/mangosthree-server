@@ -160,7 +160,8 @@ namespace Harness
                 p.Combat().AttackStop();
                 LeaveStealth(p);
                 m_rec.Note(std::string(kNames[k]) + " cast: " + RefusalName(int32(result)));
-                return Part(kNames[k], hits);
+                // -1 for a refused cast, so that a part that expects no poison does not pass on a refusal
+                return Part(kNames[k], result == SPELL_CAST_OK ? int64(hits) : -1);
             }
         };
 
