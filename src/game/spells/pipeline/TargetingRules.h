@@ -38,8 +38,9 @@ class Unit;
 
 namespace Spells
 {
-    /// Whether one such holder of the target refuses the caster: the caster is hostile and out of melee reach of the
-    /// target, and does not stand under that spell of the same aura caster (the same cloud of smoke).
+    /// Whether one such holder of the target refuses the caster: the caster is hostile to the one who made the aura,
+    /// is out of melee reach of the target, and does not stand under that spell of the same aura caster (the same
+    /// cloud of smoke).
     bool TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bool sharesSpell);
 
     /// Whether a cloud around the caster keeps him from aiming out of it: the one who made it is hostile to him, the

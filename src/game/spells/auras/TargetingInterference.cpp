@@ -44,10 +44,13 @@ bool Spells::TargetingInterfered(Unit const& caster, Unit const& target)
         return false;
     }
 
-    bool const hostile = caster.IsHostileTo(&target);
     bool const inReach = InMeleeReach(caster, target);
     for (Aura const* aura : holds)
     {
+        // The enemies of a cloud are its maker's, not the target's: an enemy healer outside is friendly to his own
+        // man inside. Without a maker to ask, the target's side answers.
+        Unit const* maker = aura->GetCaster();
+        bool const hostile = caster.IsHostileTo(maker ? maker : &target);
         bool const shares = caster.Auras().GetSpellAuraHolder(aura->GetId(), aura->GetCasterGuid()) != NULL;
         if (TargetingInterfered(true, hostile, inReach, shares))
         {

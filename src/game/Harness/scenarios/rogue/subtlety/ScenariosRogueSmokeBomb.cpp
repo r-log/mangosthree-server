@@ -45,17 +45,19 @@ namespace Harness
         constexpr uint32 kSmokeBomb = 76577;
         constexpr uint32 kCloud = 88611;
         constexpr uint32 kIceLance = 30455;             ///< the instant ranged spell the casters ask about
+        constexpr uint32 kFlashHeal = 2061;             ///< the heal O asks about at F, a friend of his side
 
         /**
          * S2884 `rogue-smoke-bomb`: Smoke Bomb over the rogue, a friend beside him and a hostile player F 6 yards
-         * behind him; a hostile player O and a friend of O's side stand 25 yards away. Under the cloud, what
-         * Spell::CheckCast answers O at the rogue and at the friend, F at the rogue and at the far unit, and the friend
-         * at O; he then walks 12 yards out of the cloud, which stays where it fell; after it, O at the rogue again.
+         * behind him; a hostile player O and a friend of O's side stand 25 yards away. F is of O's side. Under the
+         * cloud, what Spell::CheckCast answers O at the rogue and at the friend, O's heal at F, F at the rogue and at
+         * the far unit, and the friend at O; he then walks 12 yards out of the cloud, which stays where it fell; after
+         * it, O at the rogue again.
          *
-         * `clouds=<aura updates of 88611 on F>,into=<O at rogue>/<O at friend>,within=..,out=..,friend=..,after=..,
-         * left=<rogue still holds>/<F still holds>,fight=<a hostile player in combat>`. BUG on the base:
-         * `clouds=0,into=ok/ok,within=ok,out=ok,friend=ok,after=ok,left=no/no,fight=0`. OK:
-         * `clouds=10,into=no/no,within=ok,out=no,friend=ok,after=ok,left=no/yes,fight=0`.
+         * `clouds=<aura updates of 88611 on F>,into=<O at rogue>/<O at friend>,heal=<O at F>,within=..,out=..,
+         * friend=..,after=..,left=<rogue still holds>/<F still holds>,fight=<a hostile player in combat>`. BUG on the
+         * base: `clouds=0,into=ok/ok,heal=ok,within=ok,out=ok,friend=ok,after=ok,left=no/no,fight=0`. OK:
+         * `clouds=10,into=no/no,heal=no,within=ok,out=no,friend=ok,after=ok,left=no/yes,fight=0`.
          */
         class RogueSmokeBomb : public RogueProofScenario
         {
@@ -74,6 +76,8 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return RoguePrints(0, {
+// 2061: 26 fields, fnv b42e3764
+{ 2061, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectBonusCoefficient", 1060739482 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRealPointsPerLevel", 1072902963 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 76577: 49 fields, fnv 88b56b51
 { 76577, { { "eff0.present", 1 }, { "eff0.Effect", 27 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.ImplicitTarget_0", 18 }, { "eff0.ImplicitTarget_1", 88 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 226 }, { "eff1.EffectAuraPeriod", 500 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 88611: 26 fields, fnv 0bc4a503
@@ -115,6 +119,7 @@ namespace Harness
                 else if (k == 1)
                 {
                     m_into = Answer(*outside, *p) + "/" + Answer(*outside, *mate);
+                    m_heal = Answer(*outside, *inside, kFlashHeal);
                     m_within = Answer(*inside, *p);
                     m_out = Answer(*inside, *distant);
                     m_friendly = Answer(*mate, *outside);
@@ -155,11 +160,12 @@ namespace Harness
                     return "INVALID(a player is missing)";
                 }
                 std::string const value = "clouds=" + std::to_string(m_clouds) + ",into=" + m_into +
-                                          ",within=" + m_within + ",out=" + m_out + ",friend=" + m_friendly +
+                                          ",heal=" + m_heal + ",within=" + m_within + ",out=" + m_out +
+                                          ",friend=" + m_friendly +
                                           ",after=" + m_after + ",left=" + m_left +
                                           ",fight=" + std::to_string(m_fight);
                 bool const ok = value ==
-                    "clouds=10,into=no/no,within=ok,out=no,friend=ok,after=ok,left=no/yes,fight=0";
+                    "clouds=10,into=no/no,heal=no,within=ok,out=no,friend=ok,after=ok,left=no/yes,fight=0";
                 std::string const detail = "no enemy aims into or out of the cloud, which stays where the bomb fell";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
@@ -186,11 +192,11 @@ namespace Harness
                 return other->GetObjectGuid();
             }
 
-            /// What Spell::CheckCast answers `caster` for Ice Lance at `target`: `ok`, `no` for a refused target, else
+            /// What Spell::CheckCast answers `caster` for `spell` at `target`: `ok`, `no` for a refused target, else
             /// the refusal's name. Nothing is cast.
-            static std::string Answer(Unit& caster, Unit& target)
+            static std::string Answer(Unit& caster, Unit& target, uint32 spell = kIceLance)
             {
-                SpellEntry const* info = sSpellStore.LookupEntry(kIceLance);
+                SpellEntry const* info = sSpellStore.LookupEntry(spell);
                 if (!info)
                 {
                     return "no-spell";
@@ -236,7 +242,7 @@ namespace Harness
             static constexpr size_t kSteps = 5;
 
             ObjectGuid m_friend, m_inside, m_outside, m_far;
-            std::string m_into, m_within, m_out, m_friendly, m_after, m_left;
+            std::string m_into, m_heal, m_within, m_out, m_friendly, m_after, m_left;
             size_t m_from = 0;
             uint32 m_clouds = 0;
             int64 m_fight = 0;
