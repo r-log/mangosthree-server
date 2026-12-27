@@ -2014,7 +2014,8 @@ SpellCastResult Spell::CheckCasterAuras() const
     {
         prevented_reason = SPELL_FAILED_SILENCED;
     }
-    else if (unitflag & UNIT_FLAG_PACIFIED && m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY)
+    else if (m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY &&
+             (unitflag & UNIT_FLAG_PACIFIED || m_caster->Auras().HasAuraType(SPELL_AURA_DISABLE_ATTACKING)))
     {
         prevented_reason = SPELL_FAILED_PACIFIED;
     }
@@ -2089,6 +2090,7 @@ SpellCastResult Spell::CheckCasterAuras() const
                         case SPELL_AURA_MOD_SILENCE:
                         case SPELL_AURA_MOD_PACIFY:
                         case SPELL_AURA_MOD_PACIFY_SILENCE:
+                        case SPELL_AURA_DISABLE_ATTACKING:
                             if ( m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY)
                             {
                                 return SPELL_FAILED_PACIFIED;

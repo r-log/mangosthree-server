@@ -45,6 +45,7 @@
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/AutoShotRules.h"
 #include "entities/player/ClientCallbacks.h"
 #include "maps/Map.h"
 
@@ -533,8 +534,10 @@ void UnitCasting::_UpdateAutoRepeatSpell()
             InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
             return;
         }
-        // auto shot is delayed by everythihng, except ranged(!) CURRENT_GENERIC_SPELL's -> recheck that
-        else if (!(m_currentSpells[CURRENT_GENERIC_SPELL] && m_currentSpells[CURRENT_GENERIC_SPELL]->IsRangedSpell()))
+        // Auto Shot waits for every cast, but for a ranged generic spell that does not hold it
+        Spell const* shot = m_currentSpells[CURRENT_GENERIC_SPELL];
+        if (!(shot && shot->IsRangedSpell() &&
+              !Spells::HoldsAutoShot(*shot->m_spellInfo, Spells::ClientCastTime(*shot->m_spellInfo))))
         {
             return;
         }

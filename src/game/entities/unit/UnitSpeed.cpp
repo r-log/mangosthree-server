@@ -35,6 +35,8 @@
 #include "entities/creature/Totem.h"
 #include "entities/creature/Vehicle.h"
 #include "maps/grid/GridNotifiersImpl.h"
+#include "maps/grid/CellImpl.h"
+#include "spells/pipeline/Spell.h"
 #include "movement/MoveSpline.h"
 #include "data/world/CreatureLinkingMgr.h"
 #include "Time/GameTime.h"
@@ -45,6 +47,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 
+#include <list>
 #include <math.h>
 #include <stdarg.h>
 
@@ -53,6 +56,29 @@ extern float baseMoveSpeed[MAX_MOVE_TYPE];
 
 namespace
 {
+    /// A player who feigns death breaks what is being cast at him: every hostile unit in sight range whose generic or
+    /// channelled spell names him as its unit target is interrupted. A spell already in flight goes on.
+    void InterruptCastsAt(Unit& feigner)
+    {
+        float const range = feigner.GetMap()->GetVisibilityDistance();
+        std::list<Unit*> hostiles;
+        MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck check(&feigner, range);
+        MaNGOS::UnitListSearcher<MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck> searcher(hostiles, check);
+        Cell::VisitAllObjects(&feigner, searcher, range);
+
+        for (Unit* hostile : hostiles)
+        {
+            for (CurrentSpellTypes slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+            {
+                Spell const* spell = hostile->Casting().GetCurrentSpell(slot);
+                if (spell && spell->m_targets.getUnitTargetGuid() == feigner.GetObjectGuid())
+                {
+                    hostile->Casting().InterruptSpell(slot, false);
+                }
+            }
+        }
+    }
+
     /// A feared unit runs a quarter faster for as long as the fear holds.
     ///
     /// Retail, in the Cataclysm 4.0.6a dumps analysed in peer/retail-fear-movement-2026-09-20.md,
@@ -487,6 +513,7 @@ void Unit::SetFeignDeath(bool apply, ObjectGuid casterGuid, uint32 spellID)
         else
         {
             ResetClientWord(MOVEFLAG_NONE);
+            InterruptCastsAt(*this);
         }
 
         // blizz like 2.0.x

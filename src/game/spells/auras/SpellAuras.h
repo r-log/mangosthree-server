@@ -320,6 +320,7 @@ class  Aura
         void HandleModThreat(bool Apply, bool Real);
         void HandleModTaunt(bool Apply, bool Real);
         void HandleFeignDeath(bool Apply, bool Real);
+        void HandleAuraDisableAttacking(bool Apply, bool Real);
         void HandleAuraModDisarm(bool Apply, bool Real);
         void HandleAuraModStalked(bool Apply, bool Real);
         void HandleAuraWaterWalk(bool Apply, bool Real);

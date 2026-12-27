@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/AutoShotRules.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -444,13 +445,8 @@ void Spell::cast(bool skipCheck)
             break;
         case SPELLFAMILY_HUNTER:
         {
-            // Deterrence
-            if (m_spellInfo->ID == 19263)
-            {
-                AddPrecastSpell(67801);
-            }
             // Kill Command
-            else if (m_spellInfo->ID == 34026)
+            if (m_spellInfo->ID == 34026)
             {
                 if (m_caster->Auras().HasAura(37483))               // Improved Kill Command - Item set bonus
                 {
@@ -503,6 +499,16 @@ void Spell::cast(bool skipCheck)
 
     SendCastResult(castResult);
     SendSpellGo();                                          // we must send smsg_spell_go packet before m_castItem delete in TakeCastItem()...
+
+    // with the GO, not when the arrow lands: the new swing of a held Auto Shot, and the spells that turn it off
+    if (!m_IsTriggeredSpell && Spells::HoldsAutoShot(*m_spellInfo, Spells::ClientCastTime(*m_spellInfo)))
+    {
+        m_caster->Combat().resetAttackTimer(RANGED_ATTACK);
+    }
+    if (Spells::TurnsAutoShotOff(*m_spellInfo, m_IsTriggeredSpell))
+    {
+        m_caster->Casting().InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
+    }
 
     InitializeDamageMultipliers();
 
@@ -1076,9 +1082,6 @@ void Spell::finish(bool ok)
             m_caster->Combat().resetAttackTimer(OFF_ATTACK);
         }
     }
-
-    /*if (IsRangedAttackResetSpell())
-        m_caster->resetAttackTimer(RANGED_ATTACK);*/
 
     // Clear combo at finish state
     Player* casterPlayer = m_caster->ToPlayer();

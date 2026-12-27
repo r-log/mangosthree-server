@@ -1767,6 +1767,12 @@ bool UnitCombat::Attack(Unit* victim, bool meleeAttack)
         return false;
     }
 
+    // nor while an aura keeps the unit from attacking (Deterrence)
+    if (m_owner.Auras().HasAuraType(SPELL_AURA_DISABLE_ATTACKING))
+    {
+        return false;
+    }
+
     // nobody can attack a game master in GM mode or an evading creature
     if (victim->isGameMaster() || victim->IsInEvadeMode())
     {

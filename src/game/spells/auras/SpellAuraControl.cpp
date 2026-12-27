@@ -390,6 +390,23 @@ void Aura::HandleFeignDeath(bool apply, bool Real)
 }
 
 /**
+ * @brief Stops the attack and Auto Shot of a unit that may not attack.
+ *
+ * @param apply True when the aura goes on; its end changes nothing here.
+ * @param Real True when processing the real aura state change.
+ */
+void Aura::HandleAuraDisableAttacking(bool apply, bool Real)
+{
+    if (!Real || !apply)
+    {
+        return;
+    }
+
+    GetTarget()->Combat().AttackStop();
+    GetTarget()->Casting().InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
+}
+
+/**
  * @brief Applies or removes the disarmed state and updates attack timing.
  *
  * @param apply True to disarm; false to remove disarm.
