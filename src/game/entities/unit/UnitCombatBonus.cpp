@@ -1059,7 +1059,7 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     int32 meleeApVersusMod = 0;
     if (attType == RANGED_ATTACK)
     {
-        // the client's auras of this kind are all marks: only the highest counts
+        // the hunters' marks do not add up: only the highest aura of this kind counts
         victimRangedApAttackerBonus =
             pVictim->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS);
         rangedApVersusMod = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, creatureTypeMask);

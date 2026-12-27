@@ -118,9 +118,9 @@ namespace Harness
          *
          * `arcane`, `chimera`, `steady`, `miss`, `own`, `other`: whether Marked for Death of his is on the Camel after
          * that shot; `both`: whether the second hunter's mark is still there; `ap`: the Steady hit with both marks as a
-         * percent of the larger of the hits with one. OK at
-         * `arcane=1,chimera=1,steady=0,miss=0,own=0,other=1,both=1,ap=100`; without the talent's script
-         * `arcane=0,chimera=0,steady=0,miss=0,own=0,other=0,both=1,ap=100`.
+         * percent of the larger of the hits with one; `stand`: both of his marks are up at that hit. OK at
+         * `arcane=1,chimera=1,steady=0,miss=0,own=0,other=1,both=1,ap=100,stand=1`; without the talent's script and
+         * with marks that replace each other `arcane=0,chimera=0,steady=0,miss=0,own=0,other=0,both=1,ap=100,stand=0`.
          */
         class HunterMarkedForDeathScenario : public HunterProofScenario
         {
@@ -227,8 +227,9 @@ namespace Harness
                                           ",miss=" + Text(st, kMissStep, "marked") +
                                           ",own=" + Text(st, kOwnStep, "marked") +
                                           ",other=" + Text(st, kOtherStep, "marked") +
-                                          ",both=" + Text(st, kOtherStep, "theirs") + ",ap=" + std::to_string(ap);
-                bool const ok = value == "arcane=1,chimera=1,steady=0,miss=0,own=0,other=1,both=1,ap=100";
+                                          ",both=" + Text(st, kOtherStep, "theirs") + ",ap=" + std::to_string(ap) +
+                                          ",stand=" + Text(st, kBothStep, "stand");
+                bool const ok = value == "arcane=1,chimera=1,steady=0,miss=0,own=0,other=1,both=1,ap=100,stand=1";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Arcane and Chimera Shot mark what they hit but under his own Hunter's Mark, and of two marks "
                        "one bonus counts)";
@@ -284,6 +285,8 @@ namespace Harness
                     camel.Auras().GetSpellAuraHolder(kMarkOfDeath, p.GetObjectGuid()) ? 1 : 0;
                 st.seen[k].reads["theirs"] =
                     camel.Auras().GetSpellAuraHolder(kHuntersMark, m_friend->GetObjectGuid()) ? 1 : 0;
+                st.seen[k].reads["stand"] = st.seen[k].reads["marked"] == 1 &&
+                                            camel.Auras().GetSpellAuraHolder(kHuntersMark, p.GetObjectGuid()) ? 1 : 0;
                 m_rec.Note("shot " + std::to_string(k) + ": damage " + std::to_string(st.seen[k].reads["damage"]) +
                            ", Marked for Death " + Word(st.seen[k].reads["marked"] == 1));
                 if (k + 1 == kSteps)
@@ -304,10 +307,11 @@ namespace Harness
          * apart.
          *
          * `pull`: the Camel is in combat after the mark alone; `still`, `moving`: he holds Resistance is Futile! after
-         * that wait; `net`: the focus Kill Command left him short; `poor`: what the cast from 39 focus did;
+         * that wait; `net`: the focus Kill Command left him short; `spent`: it took Resistance is Futile! off him;
+         * `poor`: what the cast from 39 focus did;
          * `renew`: he holds Resistance is Futile! after the renewals, which leave the running second alone. OK at
-         * `pull=0,still=0,moving=1,net=0,poor=refused,renew=1`; without the talent's script
-         * `pull=0,still=0,moving=0,net=40,poor=refused,renew=0`.
+         * `pull=0,still=0,moving=1,net=0,spent=1,poor=refused,renew=1`; without the talent's script
+         * `pull=0,still=0,moving=0,net=40`, with no more to come.
          */
         class HunterResistanceIsFutileScenario : public StagedHunterPetScenario
         {
@@ -370,6 +374,7 @@ namespace Harness
                     }
                     case kNetStep:
                         m_net = KillCommandFrom(*p, 100);
+                        m_spent = p->Auras().HasAura(kBuff) ? 0 : 1;
                         break;
                     case kPoorStep:
                         KillCommandFrom(*p, kPoorFocus);
@@ -400,8 +405,9 @@ namespace Harness
                 }
                 std::string const value = "pull=" + std::to_string(m_pull) + ",still=" + std::to_string(m_still) +
                                           ",moving=" + std::to_string(m_moving) + ",net=" + std::to_string(m_net) +
+                                          ",spent=" + std::to_string(m_spent) +
                                           ",poor=" + m_poor + ",renew=" + std::to_string(m_renew);
-                bool const ok = value == "pull=0,still=0,moving=1,net=0,poor=refused,renew=1";
+                bool const ok = value == "pull=0,still=0,moving=1,net=0,spent=1,poor=refused,renew=1";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "a moving marked target gives Resistance is Futile!, and the next Kill Command its focus back)";
             }
@@ -493,6 +499,7 @@ namespace Harness
             int64 m_still = -1;
             int64 m_moving = -1;
             int64 m_net = -1;
+            int64 m_spent = -1;
             int64 m_renew = -1;
             std::string m_poor = "unread";
         };
