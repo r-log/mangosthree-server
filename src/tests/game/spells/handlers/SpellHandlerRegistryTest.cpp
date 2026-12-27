@@ -874,12 +874,12 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     // The game's table holds these with the rows of every other legacy file and of the class scripts
     // (RegisterClassScripts); goldens/spell_handler_keys.txt lists each of its keys and
     // SpellHandlerRegistry_TheGameTableMatchesItsGolden counts them. Its defaults are the transform site's, the
-    // transmitted-object site's, the periodic auras' four, the energize site's, the resurrect site's, the targeting
-    // sites' two, the cast-check site's, the target-check site's, two trigger-spell aura sites' two (generic and
-    // hunter), the damage-tick site's, three periodic dummy tick sites' three (generic, rogue and hunter), the two boost
-    // sites' two and the script-effect family site's one: 21.
+    // transmitted-object site's, the periodic auras' three (trigger, proc trigger and energize), the energize site's,
+    // the resurrect site's, the targeting sites' two, the cast-check site's, the target-check site's, the generic
+    // trigger-spell aura site's, the damage-tick site's, two periodic dummy tick sites' two (generic and rogue) and the
+    // two boost sites' two: 17.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(game.CountDefaults(), std::size_t(21));
+    CHECK_EQ(game.CountDefaults(), std::size_t(17));
     CHECK_EQ(game.CountAt(AuraDummyRemoveSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, AuraDummyRemoveSite::Key));
 }
@@ -6723,11 +6723,11 @@ TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNo
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 14
-    // in 9; no default.
+    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 13
+    // in 8; no default.
     CheckSiteLabels<HasteAuraProcRogueSite>(registry, HASTE_PROC_ROGUE_IDS, 1);
     CheckSiteLabels<ProcTriggerSpellAuraProcGenericSite>(registry, PROC_TRIGGER_GENERIC_IDS, 14);
-    CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 9);
+    CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 8);
     CHECK(registry.FindDefault<HasteAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcGenericSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcTriggeredSite>() == NULL);
