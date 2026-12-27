@@ -27,12 +27,13 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/classes/rogue/Rogue.h"
 #include "spells/classes/rogue/subtlety/HemorrhageBleed.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 
 /**
  * @file RogueHemorrhageBleedTest.cpp
- * @brief Glyph of Hemorrhage: the tick of its bleed and the script's key.
+ * @brief Glyph of Hemorrhage: the tick of its bleed, the script's key and the procs the bleed's cast starts.
  */
 
 TEST(RogueHemorrhageBleed_ATickIsTheShareOfTheHitOverTheTicksToTheNearest)
@@ -51,4 +52,11 @@ TEST(RogueHemorrhageBleed_ATickIsTheShareOfTheHitOverTheTicksToTheNearest)
 TEST(RogueHemorrhageBleed_HemorrhageHasTheAfterHitRow)
 {
     CHECK(SpellHandlerRegistry::Game().Find<AfterHitHook>(16511) != NULL);
+}
+
+TEST(RogueHemorrhageBleed_TheBleedsCastStartsNoProcs)
+{
+    // else one Hemorrhage would roll the caster's procs twice
+    CHECK(Spells::CastStartsNoProcs(89775));
+    CHECK(!Spells::CastStartsNoProcs(16511));
 }

@@ -387,6 +387,7 @@ namespace
     constexpr uint32 CASTS_STARTING_NO_PROCS[] =
     {
         70890,  // Scourge Strike's Shadow part
+        89775,  // Glyph of Hemorrhage's bleed: the Hemorrhage that casts it has had its roll
     };
 
     static_assert(SortedBySpellId(CASTS_STARTING_NO_PROCS), "no-proc cast ids are sorted, each once");
