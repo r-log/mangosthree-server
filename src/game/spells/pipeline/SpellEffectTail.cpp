@@ -1002,18 +1002,22 @@ void Spell::EffectRestoreItemCharges(SpellEffectEntry const* effect)
 }
 
 /**
- * @brief Sends a battleground player target to its graveyard.
+ * @brief Moves a share of the threat the caster causes to the target.
  *
- * @param effect The teleport effect index.
+ * The effect's misc value is how long each moved part stays on the target, in milliseconds; 0: it stays for good. A
+ * spell with proc flags (Misdirection, Tricks of the Trade) waits for the proc: its next attack.
+ *
+ * @param effect The redirect effect.
  */
-void Spell::EffectRedirectThreat(SpellEffectEntry const* /*effect*/)
+void Spell::EffectRedirectThreat(SpellEffectEntry const* effect)
 {
     if (!unitTarget)
     {
         return;
     }
 
-    m_caster->Combat().GetHostileRefManager().SetThreatRedirection(unitTarget->GetObjectGuid(), uint32(damage));
+    m_caster->Combat().GetHostileRefManager().SetThreatRedirection(unitTarget->GetObjectGuid(), uint32(damage),
+        uint32(effect->EffectMiscValue_0), m_spellInfo->GetProcFlags() != 0);
 }
 
 void Spell::EffectTeachTaxiNode(SpellEffectEntry const* effect)

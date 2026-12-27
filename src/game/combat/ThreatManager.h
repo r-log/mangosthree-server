@@ -31,6 +31,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "Utilities/LinkedReference/Reference.h"
 #include "UnitEvents.h"
+#include "TemporaryThreat.h"
 #include "Utilities/Timer.h"
 #include "Utilities/ObjectGuid.h"
 #include <list>
@@ -103,12 +104,7 @@ class HostileReference : public Reference<Unit, ThreatManager>
          * @brief Add threat percentage
          * @param pPercent Percentage of the threat earned to add
          */
-        void addThreatPercent(int32 pPercent)
-        {
-            const float earned = iThreat + iReductionApplied;
-            // For special -100 case avoid rounding
-            addThreat(pPercent == -100 ? -earned : earned * pPercent / 100.0f);
-        }
+        void addThreatPercent(int32 pPercent);
 
         /**
          * @brief Get threat
@@ -513,6 +509,10 @@ class ThreatManager
         ThreatList const& getThreatList() const { return iThreatContainer.getThreatList(); }
 
     private:
+        /// Takes off each holder's reference the parts of the temporary threat whose time is over.
+        void FadeTemporaryThreat(uint32 diff);
+
+        Combat::TemporaryThreat m_temporary; ///< The threat moved to a unit for a time only
         HostileReference* iCurrentVictim; ///< Current victim
         Unit* iOwner; ///< Owner unit
         TimeTracker iUpdateTimer;

@@ -131,19 +131,32 @@ class HostileRefManager : public RefManager<Unit, ThreatManager>
         void deleteReference(Unit* pCreature);
 
         // redirection threat data
-        void SetThreatRedirection(ObjectGuid guid, uint32 pct)
+        /// Moves `pct` percent of the threat the unit causes to `guid`. `fadeMs` 0: what is moved stays; otherwise
+        /// each moved part leaves its holder after that long. `waits`: nothing is moved before
+        /// StartThreatRedirection.
+        void SetThreatRedirection(ObjectGuid guid, uint32 pct, uint32 fadeMs = 0, bool waits = false)
         {
             m_redirectionTargetGuid = guid;
             m_redirectionMod = pct / 100.0f;
+            m_redirectionFadeMs = fadeMs;
+            m_redirectionWaits = waits;
         }
+
+        /// The attack the redirection waited for has landed.
+        void StartThreatRedirection() { m_redirectionWaits = false; }
+        bool ThreatRedirectionWaits() const { return m_redirectionWaits; }
+        uint32 GetThreatRedirectionFadeMs() const { return m_redirectionFadeMs; }
 
         void ResetThreatRedirection()
         {
             m_redirectionTargetGuid.Clear();
             m_redirectionMod = 0.0f;
+            m_redirectionFadeMs = 0;
+            m_redirectionWaits = false;
         }
 
-        float GetThreatRedirectionMod() const { return m_redirectionMod; }
+        /// The share moved now: 0 while the redirection waits.
+        float GetThreatRedirectionMod() const { return m_redirectionWaits ? 0.0f : m_redirectionMod; }
         Unit*  GetThreatRedirectionTarget() const;
 
     private:
@@ -151,6 +164,8 @@ class HostileRefManager : public RefManager<Unit, ThreatManager>
 
         float      m_redirectionMod;
         ObjectGuid m_redirectionTargetGuid;                 // in 2.x redirected only full threat
+        uint32     m_redirectionFadeMs;
+        bool       m_redirectionWaits;
 };
 //=================================================
 #endif

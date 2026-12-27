@@ -914,13 +914,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
                 pVictim->CastSpell(pVictim, 57894, true, NULL, NULL, m_owner.GetObjectGuid());
                 return SPELL_AURA_PROC_OK;
             }
-            // Misdirection
-            else if (dummySpell->ID == 34477)
-            {
-                triggered_spell_id = 35079;                 // 4 sec buff on self
-                target = &m_owner;
-                break;
-            }
             // Wild Quiver (Marksmanship Hunter mastery — spell 76659).
             // Procs from auto-shot (PROC_FLAG_SUCCESSFUL_RANGED_HIT
             // carried on the auto-repeat spell's DBC) and triggers

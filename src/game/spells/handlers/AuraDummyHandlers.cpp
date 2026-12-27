@@ -729,7 +729,7 @@ static SpellHandlerOutcome<void> AuraDummyRemove32286(AuraDummyRemoveContext& ct
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// AT REMOVE, one body for 2 labels: 35079: Misdirection, triggered buff; 59628: Tricks of the Trade, triggered buff
+/// AT REMOVE 59628: Tricks of the Trade, triggered buff
 static SpellHandlerOutcome<void> AuraDummyRemoveThreatRedirection(AuraDummyRemoveContext& ctx)
 {
     if (Unit* pCaster = ctx.aura->GetCaster())
@@ -1331,24 +1331,6 @@ static SpellHandlerOutcome<void> AuraDummyRogue57934(AuraDummyApplyRemoveContext
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// SPELLFAMILY_HUNTER 34477: Misdirection
-static SpellHandlerOutcome<void> AuraDummyHunter34477(AuraDummyApplyRemoveContext& ctx)
-{
-    if (ctx.apply)
-    {
-        ctx.aura->GetHolder()->SetAuraCharges(1);     // not have proper charges set in spell data
-    }
-    else
-    {
-        // used for direct in code aura removes and spell proc event charges expire
-        if (ctx.aura->GetRemoveMode() != AURA_REMOVE_BY_DEFAULT)
-        {
-            ctx.target->Combat().GetHostileRefManager().ResetThreatRedirection();
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 template <class Site>
 struct AuraDummyRow
 {
@@ -1457,7 +1439,6 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 32051, &AuraDummyRemove32051 },
         { 32052, &AuraDummyRemove32052 },
         { 32286, &AuraDummyRemove32286 },
-        { 35079, &AuraDummyRemoveThreatRedirection },
         { 59628, &AuraDummyRemoveThreatRedirection },
         { 36730, &AuraDummyRemove36730 },
         { 41099, &AuraDummyRemove41099 },
@@ -1534,17 +1515,11 @@ uint32 RegisterAuraDummyHandlers(SpellHandlerRegistry& registry)
         { 57934, &AuraDummyRogue57934 },
     };
 
-    static AuraDummyRow<AuraDummyHunterSite> const hunter[] =
-    {
-        { 34477, &AuraDummyHunter34477 },
-    };
-
     uint32 rows = RegisterAuraDummyRows(registry, genericApply);
     rows += RegisterAuraDummyRows(registry, hunterApply);
     rows += RegisterAuraDummyRows(registry, questTame);
     rows += RegisterAuraDummyRows(registry, removal);
     rows += RegisterAuraDummyRows(registry, genericApplyRemove);
     rows += RegisterAuraDummyRows(registry, rogue);
-    rows += RegisterAuraDummyRows(registry, hunter);
     return rows;
 }

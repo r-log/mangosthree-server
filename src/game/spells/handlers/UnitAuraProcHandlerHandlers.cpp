@@ -643,6 +643,7 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue57934(DummyAur
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
 
+    ctx.unit->Combat().GetHostileRefManager().StartThreatRedirection();    // the attack it waited for has landed
     ctx.unit->CastSpell(ctx.unit, 59628, true);           // Tricks of the Trade (caster timer)
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 // Main Gauche (Combat Rogue mastery — spell 76806).

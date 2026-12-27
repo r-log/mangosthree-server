@@ -97,8 +97,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_DUMMY_APPLY_GENERIC = 34,
     /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_ROGUE's `switch (GetId())`.
     SPELL_HANDLER_SITE_AURA_DUMMY_ROGUE = 35,
-    /// `Aura::HandleAuraDummy`, AT APPLY & REMOVE, SPELLFAMILY_HUNTER's `switch (GetId())`.
-    SPELL_HANDLER_SITE_AURA_DUMMY_HUNTER = 36,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_GENERIC's `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_GENERIC = 37,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_HUNTER's `switch (auraId)`.

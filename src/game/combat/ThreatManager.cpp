@@ -216,6 +216,18 @@ void HostileReference::addThreat(float pMod)
     }
 }
 
+void HostileReference::addThreatPercent(int32 pPercent)
+{
+    if (ThreatManager* source = getSource())
+    {
+        source->m_temporary.Scale(iUnitGuid, pPercent);
+    }
+
+    const float earned = iThreat + iReductionApplied;
+    // For special -100 case avoid rounding
+    addThreat(pPercent == -100 ? -earned : earned * pPercent / 100.0f);
+}
+
 /**
  * @brief Ask this reference to hold threat off
  * @param amount Threat to hold off; nothing for none or less
@@ -636,6 +648,7 @@ void ThreatManager::clearReferences()
 {
     iThreatContainer.clearReferences();
     iThreatOfflineContainer.clearReferences();
+    m_temporary.Clear();
     iCurrentVictim = NULL;
     iUpdateTimer.Reset(THREAT_UPDATE_INTERVAL);
     iUpdateNeed = false;
@@ -694,6 +707,10 @@ void ThreatManager::addThreat(Unit* pVictim, float pThreat, bool crit, SpellScho
                     float redirectedThreat = threat * redirectedMod;
                     threat -= redirectedThreat;
                     addThreatDirectly(redirectedTarget, redirectedThreat);
+                    if (uint32 fadeMs = pVictim->Combat().GetHostileRefManager().GetThreatRedirectionFadeMs())
+                    {
+                        m_temporary.Add(redirectedTarget->GetObjectGuid(), redirectedThreat, fadeMs);
+                    }
                 }
             }
         }
@@ -920,6 +937,7 @@ void ThreatManager::processThreatEvent(ThreatRefStatusChangeEvent* threatRefStat
             }
             break;
         case UEV_THREAT_REF_REMOVE_FROM_LIST:
+            m_temporary.Forget(hostileReference->getUnitGuid());
             if (hostileReference == getCurrentVictim())
             {
                 setCurrentVictim(NULL);
@@ -939,8 +957,37 @@ void ThreatManager::processThreatEvent(ThreatRefStatusChangeEvent* threatRefStat
     }
 }
 
+void ThreatManager::FadeTemporaryThreat(uint32 diff)
+{
+    for (Combat::TemporaryThreat::Part const& part : m_temporary.Pass(diff))
+    {
+        // the holder's reference, online or not; with none there is nothing to take, and none is made
+        HostileReference* holder = NULL;
+        for (ThreatContainer const* container : { &iThreatContainer, &iThreatOfflineContainer })
+        {
+            for (HostileReference* ref : container->getThreatList())
+            {
+                if (ref->getUnitGuid() == part.holder)
+                {
+                    holder = ref;
+                }
+            }
+        }
+        if (holder)
+        {
+            holder->addThreat(-part.amount);
+            iUpdateNeed = true;
+        }
+    }
+}
+
 void ThreatManager::UpdateForClient(uint32 diff)
 {
+    if (!m_temporary.Empty())
+    {
+        FadeTemporaryThreat(diff);
+    }
+
     if (!iUpdateNeed || isThreatListEmpty())
     {
         return;

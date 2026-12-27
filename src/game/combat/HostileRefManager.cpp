@@ -57,7 +57,8 @@
  * @param pOwner Unit that owns this manager (the one being threatened)
  * @m_redirectionMod
  */
-HostileRefManager::HostileRefManager(Unit* pOwner) : iOwner(pOwner), m_redirectionMod(0.0f)
+HostileRefManager::HostileRefManager(Unit* pOwner)
+    : iOwner(pOwner), m_redirectionMod(0.0f), m_redirectionFadeMs(0), m_redirectionWaits(false)
 {
 }
 
