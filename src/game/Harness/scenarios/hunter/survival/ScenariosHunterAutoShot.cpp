@@ -223,8 +223,8 @@ namespace Harness
          * `scatter=<on|off>,disengage=..,trap=..,feign=..,launcher=..,arcane=..`; `refused` for a cast without
          * SPELL_GO, `noauto` when Auto Shot did not start. OK
          * `scatter=off,disengage=off,trap=off,feign=off,launcher=off,arcane=on`; BUG
-         * `scatter=on,disengage=on,trap=on,feign=off,launcher=on,arcane=on` (the feign's own aura already stops every
-         * cast).
+         * `scatter=refused,disengage=on,trap=on,feign=off,launcher=on,arcane=refused` (a shot has half a second of cast
+         * time there, so none goes off at once, and the feign's own aura already stops every cast).
          */
         class HunterAutoShotOff : public HunterProofScenario
         {

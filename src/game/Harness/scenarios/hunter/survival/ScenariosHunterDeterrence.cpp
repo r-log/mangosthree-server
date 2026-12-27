@@ -122,7 +122,12 @@ namespace Harness
                     m_shot = ShotResult(*p, *camel);
                     m_melee = p->Combat().Attack(camel, true);
                     ReadyCast(*p, kAutoShot);
-                    m_auto = StartAutoShot(*p, *camel);
+                    StartAutoShot(*p, *camel);
+                    At(kAutoReadMs, [this]()
+                    {
+                        Player* him = StagedPlayer();
+                        m_auto = him && AutoShotOn(*him);
+                    });
                     return;
                 }
                 std::vector<int64> const ticks = TicksSince(m_rec, m_from, *camel, kPain);
@@ -159,6 +164,7 @@ namespace Harness
             static constexpr uint32 kReflect = 67801;
             static constexpr uint32 kReduction = 114406;
             static constexpr uint32 kPain = 589;
+            static constexpr uint32 kAutoReadMs = 300;  ///< a refused Auto Shot goes off at the next update
             static constexpr size_t kSteps = 2;
 
             /// What the server's check answers to his own Arcane Shot at the Camel now.
