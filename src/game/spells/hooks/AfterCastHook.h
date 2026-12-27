@@ -63,6 +63,7 @@ struct AfterCastContext
     void CastTriggeredAt(float x, float y, float z, uint32 spellId);
     /// The caster casts `spellId` at `to`, triggered, with this cast's spell as the trigger and no triggering aura.
     void CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints = NULL);
+    void CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId);  ///< CastTriggered, no cooldown waited on or started
     /// Starts a cooldown of `ms` on the cast's spell in the caster's store and tells his client (the cooldown packet
     /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds.
     void StartCooldown(uint32 ms);

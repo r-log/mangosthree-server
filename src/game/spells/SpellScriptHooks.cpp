@@ -662,6 +662,11 @@ void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* base
     CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
 }
 
+void AfterCastContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
+{
+    CastKeepingCooldowns(caster, spellId, [&]() { CastTriggered(to, spellId); });
+}
+
 void AfterCastContext::StartCooldown(uint32 ms)
 {
     StartPlayerCooldown(caster, spell.ID, ms);

@@ -850,16 +850,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             }
             break;
         }
-        case SPELLFAMILY_HUNTER:
-        {
-            // Glyph of Mend Pet
-            if (dummySpell->ID == 57870)
-            {
-                pVictim->CastSpell(pVictim, 57894, true, NULL, NULL, m_owner.GetObjectGuid());
-                return SPELL_AURA_PROC_OK;
-            }
-            break;
-        }
         default:
             break;
     }
