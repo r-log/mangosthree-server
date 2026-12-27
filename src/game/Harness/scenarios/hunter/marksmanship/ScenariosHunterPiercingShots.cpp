@@ -245,6 +245,7 @@ namespace Harness
                 if (k >= kHalf)
                 {
                     camel->Auras().RemoveAurasDueToSpell(kShield);
+                    camel->Auras().RemoveAurasDueToSpell(kWeakenedSoul);    // the first shield's would refuse the next
                     camel->CastSpell(camel, kShield, true);
                     SpellAuraHolder* shield = camel->Auras().GetSpellAuraHolder(kShield);
                     Aura* absorb = shield ? shield->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
@@ -295,6 +296,7 @@ namespace Harness
             static constexpr uint32 kSteps = 8;
             static constexpr uint32 kHalf = 6;
             static constexpr uint32 kFire = 82926;
+            static constexpr uint32 kWeakenedSoul = 6788;
 
             static uint32 Spell(uint32 k)
             {

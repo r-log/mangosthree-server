@@ -265,8 +265,8 @@ namespace Harness
          * update of the wolf, the amount of its 8875 is read, and the damage a 1000 periodic of 37985 does at the Camel
          * over the wolf's damage percents but 8875's. Mastery rating takes his mastery from 8 to 16 points and both
          * are read again. `amount=<a>,dot=<d>,amount2=<a>,dot2=<d>`.
-         * A guard: `amount=18,dot=1179,amount2=31,dot2=1309` on the old engine and on the head; 5 of each amount is
-         * Command (20576), the orc's own.
+         * A guard: `amount=18,dot=1179,amount2=31,dot2=1310` on the old engine and on the head; 5 of each amount is
+         * Command (20576), the orc's own. The ticks are 18 and 31% above 1000, the first one short by a truncation.
          */
         class HunterPetMastery : public BeastScenario
         {
@@ -326,7 +326,7 @@ namespace Harness
             std::string Own(St const& /*st*/) const override
             {
                 EndForced();
-                return Judged(m_value, "amount=18,dot=1179,amount2=31,dot2=1309",
+                return Judged(m_value, "amount=18,dot=1179,amount2=31,dot2=1310",
                               "his mastery raises his pet's damage, periodic damage too, and counts once");
             }
 
