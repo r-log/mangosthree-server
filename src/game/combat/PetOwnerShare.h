@@ -41,7 +41,9 @@ class Unit;
  * demons' 0.5316455, whose fit needs the seventh digit.
  *
  * The death knight's ghoul takes its numbers from its owner through its scaling passives, and a point of its stamina
- * gives it 14 health at level 85, the same as a player (the same sniff: 65447 - 14921 = 14 x 3609).
+ * gives it 14 health at level 85, the same as a player (the same sniff: 65447 - 14921 = 14 x 3609). So does a point
+ * of a hunter pet's, and a hunter's pet keeps its health percentage as its maximum changes (93865 of 101625 became
+ * 85763 of 92847).
  */
 
 namespace Combat
@@ -62,8 +64,12 @@ namespace Combat
     /// Whether a pet of this creature takes its numbers from its owner through its scaling passives: the ghoul 26125.
     bool PetFollowsOwnerByPassives(uint32 creatureEntry);
 
-    /// The health one point of its stamina gives a pet of this creature: the ghoul 14, any other 10.
-    float PetHealthPerStamina(uint32 creatureEntry);
+    /// The health one point of its stamina gives a pet of this creature: the ghoul and a hunter's pet 14, any other 10.
+    float PetHealthPerStamina(uint32 creatureEntry, bool huntersPet = false);
+
+    /// The health a living hunter's pet holds as its maximum goes from `oldMax` (not 0) to `newMax`: the same share of
+    /// it, never below 1, and all of it for a full pet.
+    uint32 PetHealthKept(uint32 health, uint32 oldMax, uint32 newMax);
 
     /// The factor `unit`'s melee haste puts on a swing time (below 1 for haste): the swing its field holds over the
     /// swing without haste (Unit::GetAttackTime divides the haste out again); 1 for a unit with no swing time.

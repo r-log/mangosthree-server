@@ -56,9 +56,19 @@ bool Combat::PetFollowsOwnerByPassives(uint32 creatureEntry)
     return creatureEntry == ENTRY_RISEN_GHOUL;
 }
 
-float Combat::PetHealthPerStamina(uint32 creatureEntry)
+float Combat::PetHealthPerStamina(uint32 creatureEntry, bool huntersPet)
 {
-    return creatureEntry == ENTRY_RISEN_GHOUL ? 14.0f : 10.0f;
+    return creatureEntry == ENTRY_RISEN_GHOUL || huntersPet ? 14.0f : 10.0f;
+}
+
+uint32 Combat::PetHealthKept(uint32 health, uint32 oldMax, uint32 newMax)
+{
+    if (health >= oldMax)
+    {
+        return newMax;
+    }
+    uint32 const kept = uint32(uint64(health) * newMax / oldMax);
+    return kept ? kept : 1;
 }
 
 float Combat::MeleeHasteFactor(Unit const& unit)

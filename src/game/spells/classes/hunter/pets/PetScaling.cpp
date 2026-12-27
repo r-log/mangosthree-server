@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/hunter/pets/PetScaling.h"
+#include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
 #include "entities/unit/Unit.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/Register.h"
@@ -37,6 +39,12 @@ namespace
     uint32 const SCALING_SHADOW_ARCANE_ARMOR = 34904;
     uint32 const SCALING_CRIT_PENETRATION = 89446;
 
+    /// The passives that mark a family's pet type.
+    uint32 const MARKER_FEROCITY = 87887;
+    uint32 const MARKER_CUNNING = 87884;
+    uint32 const MARKER_TENACITY = 87891;
+
+    /// A Ferocity pet's share of its owner's maximum health at level 85.
     double const HEALTH_SHARE = 0.637971;
     double const ATTACK_POWER_SHARE = 0.425;
     double const SPELL_DAMAGE_SHARE = 0.125;
@@ -52,8 +60,13 @@ namespace
         switch (ctx.effIndex)
         {
             case EFFECT_INDEX_0:
-                ctx.amount = Hunter::PetHealthShare(hunter->GetMaxHealth());
+            {
+                CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(ctx.target.GetEntry());
+                ctx.amount = Hunter::PetHealthShare(hunter->GetMaxHealth(),
+                                                    Hunter::PetTypeMarker(info ? info->Family : 0),
+                                                    ctx.target.getLevel());
                 break;
+            }
             case EFFECT_INDEX_1:
                 ctx.amount = Hunter::PetAttackPowerShare(hunter->GetTotalAttackPowerValue(RANGED_ATTACK));
                 break;
@@ -139,9 +152,32 @@ Unit* Hunter::OwningHunter(Unit& pet)
     return owner && owner->GetTypeId() == TYPEID_PLAYER && owner->getClass() == CLASS_HUNTER ? owner : NULL;
 }
 
-int32 Hunter::PetHealthShare(uint32 ownerMaxHealth)
+uint32 Hunter::PetTypeMarker(uint32 family)
 {
-    return int32(HEALTH_SHARE * double(ownerMaxHealth));
+    PetFamilySpellsStore::const_iterator const spells = sPetFamilySpellsStore.find(family);
+    if (spells != sPetFamilySpellsStore.end())
+    {
+        for (uint32 marker : { MARKER_FEROCITY, MARKER_CUNNING, MARKER_TENACITY })
+        {
+            if (spells->second.count(marker))
+            {
+                return marker;
+            }
+        }
+    }
+    return 0;
+}
+
+int32 Hunter::PetHealthShare(uint32 ownerMaxHealth, uint32 typeMarker, uint32 level)
+{
+    if (level <= 1)
+    {
+        return 0;
+    }
+    double const type = typeMarker == MARKER_CUNNING    ? 13.0 / 12.0
+                        : typeMarker == MARKER_TENACITY ? 14.0 / 12.0
+                                                        : 1.0;
+    return int32(HEALTH_SHARE * type * double(ownerMaxHealth) * double(level - 1) / 84.0);
 }
 
 int32 Hunter::PetAttackPowerShare(float rangedPower)

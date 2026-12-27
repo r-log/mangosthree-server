@@ -26,6 +26,7 @@
 #include "Utilities/Errors.h"
 #include <algorithm>
 #include <string>
+#include <vector>
 #include "Pet.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -161,6 +162,11 @@ void Pet::SetDeathState(DeathState s)                       // overwrite virtual
     {
         RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_STUNNED);
         CastPetAuras(true);
+        // a hunter's pet that was loaded dead learnt its passives where no aura holds
+        if (getPetType() == HUNTER_PET)
+        {
+            CastMissingPassives();
+        }
     }
 }
 
@@ -627,6 +633,10 @@ void Pet::InitStatsForLevel(uint32 petlevel)
         SetAttackTime(BASE_ATTACK, BASE_ATTACK_TIME);
         SetAttackTime(OFF_ATTACK, BASE_ATTACK_TIME);
         SetAttackTime(RANGED_ATTACK, BASE_ATTACK_TIME);
+
+        // every hunter pet is a warrior, whatever its creature's class, and its client predicts its focus
+        SetByteValue(UNIT_FIELD_BYTES_0, 1, CLASS_WARRIOR);
+        SetFlag(UNIT_FIELD_FLAGS_2, UNIT_FLAG2_REGENERATE_POWER);
     }
     else
     {
@@ -912,6 +922,9 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     // Apply custom health setting (from config)
     health *= _GetHealthMod(cInfo->Rank);
 
+    // Set armor, before the update below reckons the armor field from it
+    SetModifierValue(UNIT_MOD_ARMOR, BASE_VALUE, armor);
+
     // Need to update stats before setting health and power or it will bug out in-game displaying it as the mob missing about 2/3
     UpdateAllStats();
 
@@ -975,9 +988,6 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     SetMaxPower(POWER_RAGE, 0);
     SetPower(POWER_RAGE, 0);
     SetModifierValue(UNIT_MOD_RAGE, BASE_VALUE, 0);
-
-    // Set armor
-    SetModifierValue(UNIT_MOD_ARMOR, BASE_VALUE, armor);
 
     return;
 }
@@ -1112,6 +1122,24 @@ void Pet::LearnPetPassives()
             }
             addSpell(*petSet, ACT_DECIDE, PETSPELL_NEW, PETSPELL_FAMILY);
         }
+    }
+}
+
+void Pet::CastMissingPassives()
+{
+    std::vector<uint32> missing;
+    for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
+    {
+        SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
+        if (itr->second.state != PETSPELL_REMOVED && spellInfo && IsPassiveSpell(spellInfo) &&
+            !Auras().GetSpellAuraHolder(itr->first))
+        {
+            missing.push_back(itr->first);
+        }
+    }
+    for (uint32 spellId : missing)
+    {
+        CastSpell(this, spellId, true);
     }
 }
 

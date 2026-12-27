@@ -816,7 +816,8 @@ void Pet::InitPetCreateSpells()
 
     LearnPetPassives();
 
-    // a new ghoul stands at the health its scaling passive just gave it
+    // a new ghoul stands at the health its scaling passive just gave it, and so does a hunter's pet: a freshly tamed
+    // beast starts at full health, whatever it had when it was tamed
     if (FollowsOwnerByPassives() && !IsWarlockDemon())
     {
         SetHealth(GetMaxHealth());

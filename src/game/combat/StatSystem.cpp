@@ -1354,9 +1354,11 @@ void Pet::UpdateMaxHealth()
         }
     }
 
+    bool const huntersPet = getPetType() == HUNTER_PET && FollowsOwnerByPassives();
+
     float value   = GetModifierValue(unitMod, BASE_VALUE) + createHealth;
     value  *= GetModifierValue(unitMod, BASE_PCT);
-    value  += GetModifierValue(unitMod, TOTAL_VALUE) + stamina * Combat::PetHealthPerStamina(GetEntry());
+    value  += GetModifierValue(unitMod, TOTAL_VALUE) + stamina * Combat::PetHealthPerStamina(GetEntry(), huntersPet);
     value  *= GetModifierValue(unitMod, TOTAL_PCT);
 
     // the maximum is set only on a change: setting it reports a group fact for a controlled pet, and this runs on
@@ -1376,6 +1378,10 @@ void Pet::UpdateMaxHealth()
     {
         int64 const moved = int64(oldHealth) + int64(newMax) - int64(oldMax);
         SetHealth(uint32(std::min<int64>(std::max<int64>(moved, 1), newMax)));
+    }
+    else if (huntersPet && oldMax != 0 && IsAlive())
+    {
+        SetHealth(Combat::PetHealthKept(oldHealth, oldMax, newMax));
     }
 }
 
@@ -1594,8 +1600,9 @@ float Combat::HasteHeldByBoth(Unit const& pet, Unit const& owner)
  * carry the sniffed demons' five digits), the cast speed following the haste's change and the swing damage reckoned
  * again. A hunter's pet takes its owner's cast haste as a demon does, and its main-hand swing time is every hunter
  * pet's 2000 ms by that haste times the haste both hold from one spell (Combat::HasteHeldByBoth), its own percents on
- * top. A ghoul and a hunter's pet keep their health full across the re-apply, or move it by the change of the maximum,
- * and a hunter's pet keeps its focus. Nothing for any other pet; a guardian (the Infernal, the Doomguard) keeps the
+ * top. A ghoul and a hunter's pet keep their health full across the re-apply; a hurt ghoul's moves by the change of
+ * the maximum, a hurt hunter pet keeps its percentage (Combat::PetHealthKept), and its focus. Nothing
+ * for any other pet; a guardian (the Infernal, the Doomguard) keeps the
  * amounts it was cast with.
  */
 void Pet::UpdateOwnerScaling()
@@ -1671,7 +1678,14 @@ void Pet::UpdateOwnerScaling()
         {
             SetPower(POWER_FOCUS, std::min(focusBefore, GetMaxPower(POWER_FOCUS)));
         }
-        if (!IsWarlockDemon())
+        if (getPetType() == HUNTER_PET)
+        {
+            if (IsAlive() && healthTop != 0)
+            {
+                SetHealth(Combat::PetHealthKept(healthBefore, healthTop, GetMaxHealth()));
+            }
+        }
+        else if (!IsWarlockDemon())
         {
             int64 const moved = int64(healthBefore) + int64(GetMaxHealth()) - int64(healthTop);
             int64 const kept = healthBefore >= healthTop ? int64(GetMaxHealth())

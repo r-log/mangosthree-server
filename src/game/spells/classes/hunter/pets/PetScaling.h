@@ -38,8 +38,8 @@ class Unit;
  * A hunter player's pet learns the five passives (Spells::PetScalingPassive), whose auras carry no amount in the
  * client's data. PetScaling.cpp registers four AuraAmount rows, which write the amounts at the passive's cast and again
  * whenever the pet follows its owner (Pet::UpdateOwnerScaling):
- *  - 34902: effect 0 (maximum health) 0.637971 of his maximum health, effect 1 (attack power) 0.425 of his ranged
- *    attack power, effect 2 (spell damage, all magic schools) 0.125 of it;
+ *  - 34902: effect 0 (maximum health) a share of his maximum health by the pet's type and level, effect 1
+ *    (attack power) 0.425 of his ranged attack power, effect 2 (spell damage, all magic schools) 0.125 of it;
  *  - 34903: fire, frost and nature resistance, each 40% of his;
  *  - 34904: shadow and arcane resistance, each 40% of his, and armor, 70% of his;
  *  - 89446: effect 0 (crit chance) his ranged crit as a whole percent, effect 2 (spell penetration, all magic schools)
@@ -48,9 +48,12 @@ class Unit;
  * 61017 (Scaling 04: hit, spell hit, expertise) keeps its 0 and holds no row: a pet's rolls already take its owner's
  * hit (Combat::HitInheritance), and an amount here would count it twice.
  *
- * The health share: the retail 4.3.4 sniff (build 15595) fits a pet's maximum health to 6448 + 0.66987 of its owner's.
- * Every family's passive raises maximum health by 5%, which the server puts over base and share alike, so the share
- * the aura carries is 0.66987 / 1.05 = 0.637971 (and the base, a database row, 6448 / 1.05 = 6141).
+ * The health share: the retail 4.3.4 sniff (build 15595) fits a level 85 Ferocity pet's maximum health to 6448 +
+ * 0.66987 of its owner's. Every family's passive raises maximum health by 5%, which the server puts over base and share
+ * alike, so the share the aura carries is 0.66987 / 1.05 = 0.637971 (and the base, a database row, 6448 / 1.05 =
+ * 6141). The same sniff's pets fit that share x (level - 1) / 84 below level 85, x 13/12 for a Cunning pet and x 14/12
+ * for a Tenacity one. The type is the marker passive the family learns (87887, 87884, 87891), not the talent type of
+ * CreatureFamily: foxes are Ferocity there and learn the Cunning marker.
  */
 
 namespace Hunter
@@ -58,8 +61,14 @@ namespace Hunter
     /// The hunter player who owns `pet`, a pet object; NULL for any other unit or owner.
     Unit* OwningHunter(Unit& pet);
 
-    /// 0.637971 of the owner's maximum health, cut to a whole number (the family passive's 5% is not in it).
-    int32 PetHealthShare(uint32 ownerMaxHealth);
+    /// The marker passive (87887, 87884 or 87891) among the passives of the creature family `family`; 0 for none,
+    /// which counts as Ferocity.
+    uint32 PetTypeMarker(uint32 family);
+
+    /// The share of the owner's maximum health for a pet of level `level` whose family learns `typeMarker`: 0.637971
+    /// x (level - 1) / 84, x 13/12 Cunning, x 14/12 Tenacity, cut to a whole number (the family passive's 5% is not in
+    /// it).
+    int32 PetHealthShare(uint32 ownerMaxHealth, uint32 typeMarker, uint32 level);
 
     /// 0.425 of the owner's ranged attack power, cut to a whole number; 0 for a negative one.
     int32 PetAttackPowerShare(float rangedPower);

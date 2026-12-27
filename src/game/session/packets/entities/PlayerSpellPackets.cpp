@@ -34,6 +34,7 @@
 #include "session/packets/entities/TalentPackets.h"
 #include "session/packets/spells/CooldownPackets.h"
 #include "spells/SpellCooldownMgr.h"
+#include "spells/data/SpellMgr.h"
 #include "data/records/CreatureRecords.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCasting.h"
@@ -198,6 +199,24 @@ void SessionPlayerSpellNotices::CooldownCleared(Player const& player, ObjectGuid
     player.SendDirectMessage(&data);
 }
 
+namespace
+{
+    /// The pet's known active spell of the spell category `category`; 0 when it knows none.
+    uint32 PetSpellOfCategory(Pet const& pet, uint32 category)
+    {
+        for (PetSpellMap::const_iterator itr = pet.m_spells.begin(); itr != pet.m_spells.end(); ++itr)
+        {
+            SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
+            if (itr->second.state != PETSPELL_REMOVED && spellInfo && !IsPassiveSpell(spellInfo) &&
+                spellInfo->GetCategory() == category)
+            {
+                return itr->first;
+            }
+        }
+        return 0;
+    }
+}
+
 void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
 {
     CharmInfo& charmInfo = *pet.GetCharmInfo();
@@ -234,8 +253,9 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
 
     data.put<uint8>(spellsCountPos, addlist);
 
-    uint8 cooldownsCount = pet.m_CreatureSpellCooldowns.size() + pet.m_CreatureCategoryCooldowns.size();
-    data << uint8(cooldownsCount);
+    size_t const cooldownsCountPos = data.wpos();
+    uint8 cooldownsCount = 0;
+    data << uint8(cooldownsCount);                          // placeholder
 
     time_t const now = Creature::CooldownNowMs();
 
@@ -247,17 +267,29 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
         data << uint16(0);                                  // spell category?
         data << uint32(cooldown);                           // cooldown
         data << uint32(0);                                  // category cooldown
+        ++cooldownsCount;
     }
 
     for (CreatureSpellCooldowns::const_iterator itr = pet.m_CreatureCategoryCooldowns.begin(); itr != pet.m_CreatureCategoryCooldowns.end(); ++itr)
     {
+        // the client looks the id up as a spell and drops an entry that is none, so the category goes by the pet's
+        // spell of it
+        uint32 const spellId = PetSpellOfCategory(pet, itr->first);
+        if (!spellId)
+        {
+            continue;
+        }
+
         time_t cooldown = (itr->second > now) ? (itr->second - now) : 0;
 
-        data << uint32(itr->first);                         // spellid
-        data << uint16(0);                                  // spell category?
+        data << uint32(spellId);                            // spellid
+        data << uint16(itr->first);                         // spell category
         data << uint32(0);                                  // cooldown
         data << uint32(cooldown);                           // category cooldown
+        ++cooldownsCount;
     }
+
+    data.put<uint8>(cooldownsCountPos, cooldownsCount);
 
     player.SendDirectMessage(&data);
 }

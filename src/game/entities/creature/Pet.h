@@ -331,6 +331,8 @@ class Pet : public Creature
 
         void LearnPetPassives();
         void CastPetAuras(bool current);
+        /// Casts the known passives that hold no aura.
+        void CastMissingPassives();
         void CastPetAura(PetAura const* aura);
 
         // Decoupling D7e: the three _Load* helpers read the owner's PlayerPetCache instead of

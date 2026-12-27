@@ -98,6 +98,10 @@ namespace
         return &row.Entry();
     }
 
+    uint32 const FEROCITY = 87887;
+    uint32 const CUNNING = 87884;
+    uint32 const TENACITY = 87891;
+
     bool Near(float value, float expected)
     {
         return std::fabs(value - expected) < 1e-5f;
@@ -124,10 +128,14 @@ TEST(HunterPetScaling_TheFileHoldsItsFourAuraAmountRowsInTheGame)
 
 TEST(HunterPetScaling_EachShareOfTheOwnersNumbers)
 {
-    CHECK_EQ(Hunter::PetHealthShare(0), 0);
-    CHECK_EQ(Hunter::PetHealthShare(1), 0);
-    CHECK_EQ(Hunter::PetHealthShare(100000), 63797);
-    CHECK_EQ(Hunter::PetHealthShare(120000), 76556);
+    CHECK_EQ(Hunter::PetHealthShare(0, FEROCITY, 85), 0);
+    CHECK_EQ(Hunter::PetHealthShare(1, FEROCITY, 85), 0);
+    CHECK_EQ(Hunter::PetHealthShare(100000, FEROCITY, 85), 63797);
+    CHECK_EQ(Hunter::PetHealthShare(120000, FEROCITY, 85), 76556);
+    CHECK_EQ(Hunter::PetHealthShare(100000, 0, 85), 63797);
+    CHECK_EQ(Hunter::PetHealthShare(100000, CUNNING, 85), 69113);
+    CHECK_EQ(Hunter::PetHealthShare(100000, TENACITY, 85), 74429);
+    CHECK_EQ(Hunter::PetHealthShare(100000, FEROCITY, 1), 0);
     CHECK_EQ(Hunter::PetAttackPowerShare(0.0f), 0);
     CHECK_EQ(Hunter::PetAttackPowerShare(1.0f), 0);
     CHECK_EQ(Hunter::PetAttackPowerShare(10000.0f), 4250);
@@ -146,6 +154,46 @@ TEST(HunterPetScaling_EachShareOfTheOwnersNumbers)
     CHECK_EQ(Hunter::PetCrit(0.0f), 0);
     CHECK_EQ(Hunter::PetCrit(1.0f), 1);
     CHECK_EQ(Hunter::PetCrit(23.99f), 23);
+}
+
+// Pets of the retail 4.3.4 sniff (build 15595). A pet's maximum health is its level's base (6141 at 85, 1006 at 31,
+// 198 at 10) and the share, x 1.05 of its family's passive and x its Great Stamina, within 2 health.
+TEST(HunterPetScaling_TheHealthShareFitsTheCapturedPets)
+{
+    struct Captured
+    {
+        uint32 owner;
+        uint32 marker;
+        uint32 level;
+        uint32 base;
+        double stamina;
+        int32 share;
+        uint32 maximum;
+    };
+    Captured const pets[] =
+    {
+        { 153451, TENACITY, 85, 6141, 1.12, 114213, 141537 },   // turtle
+        { 146381, CUNNING,  85, 6141, 1.00, 101169, 112675 },   // monkey
+        { 1007,   CUNNING,  31, 1006, 1.00, 248,    1317 },     // monkey
+        { 219,    TENACITY, 10, 198,  1.00, 17,     226 },      // boar
+    };
+    for (Captured const& pet : pets)
+    {
+        int32 const share = Hunter::PetHealthShare(pet.owner, pet.marker, pet.level);
+        CHECK_EQ(share, pet.share);
+        CHECK(std::fabs(double(pet.base + share) * 1.05 * pet.stamina - double(pet.maximum)) <= 2.0);
+    }
+}
+
+TEST(HunterPetScaling_AHuntersPetStaminaAndHealthPercentage)
+{
+    CHECK_EQ(Combat::PetHealthPerStamina(2043, true), 14.0f);
+    CHECK_EQ(Combat::PetHealthPerStamina(2043), 10.0f);
+    // the captured change: 93865 of 101625 as the maximum fell to 92847 (85763 in the capture)
+    CHECK_EQ(Combat::PetHealthKept(93865, 101625, 92847), 85757u);
+    CHECK_EQ(Combat::PetHealthKept(101625, 101625, 92847), 92847u);
+    CHECK_EQ(Combat::PetHealthKept(100, 100000, 100), 1u);
+    CHECK_EQ(Combat::PetHealthKept(0, 100, 200), 1u);
 }
 
 TEST(HunterPetScaling_APetAndItsOwnerHoldNoHasteWithoutASharedAura)
