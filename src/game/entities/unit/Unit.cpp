@@ -1838,7 +1838,6 @@ void Unit::SetDeathState(DeathState s)
     {
         Combat().CombatStop();
         Combat().DeleteThreatList();
-        Combat().ClearComboPointHolders();                  // any combo points pointed to unit lost at it death
 
         if (Casting().IsNonMeleeSpellCasted(false))
         {
@@ -2085,7 +2084,7 @@ void Unit::CleanupsBeforeDelete()
         Casting().InterruptNonMeleeSpells(true);
         m_Events.KillAllEvents(false);                      // non-delatable (currently casted spells) will not deleted now but it will deleted at call in Map::RemoveAllObjectsInRemoveList
         Combat().CombatStop();
-        Combat().ClearComboPointHolders();
+        Combat().ClearComboPointHolders(!IsAlive());        // a dead unit's points stay with their players
         Combat().DeleteThreatList();
         if (GetTypeId() == TYPEID_PLAYER)
         {

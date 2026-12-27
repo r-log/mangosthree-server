@@ -843,6 +843,7 @@ void BattleGround::AddPlayer(Player* plr)
     {
         plr->RemoveArenaSpellCooldowns();
         plr->Auras().RemoveArenaAuras();
+        plr->ClearComboPoints();                            // points on a dead target would last into the arena
         plr->RemoveAllEnchantments(TEMP_ENCHANTMENT_SLOT);
         if (team == ALLIANCE)                               // gold
         {

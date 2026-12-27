@@ -2049,9 +2049,17 @@ void UnitCombat::ClearInCombat()
 
 /**
  * @brief Clears combo point ownership references targeting this unit.
+ *
+ * @param keepPoints The players keep their points on this unit; only the references go.
  */
-void UnitCombat::ClearComboPointHolders()
+void UnitCombat::ClearComboPointHolders(bool keepPoints)
 {
+    if (keepPoints)
+    {
+        m_ComboPointHolders.clear();
+        return;
+    }
+
     while (!m_ComboPointHolders.empty())
     {
         uint32 lowguid = *m_ComboPointHolders.begin();

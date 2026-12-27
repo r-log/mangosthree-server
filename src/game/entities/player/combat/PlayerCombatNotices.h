@@ -42,8 +42,8 @@ class PlayerCombatNotices
         virtual void SwingDeadTarget(Player const& player);
         /// `player` is told it cannot attack its target.
         virtual void SwingCantAttack(Player const& player);
-        /// `player` is told it has `points` combo points on `target`.
-        virtual void ComboPointsUpdated(Player const& player, Unit const& target, uint8 points);
+        /// `player` is told it has `points` combo points on the unit `target`, which may have left the world.
+        virtual void ComboPointsUpdated(Player const& player, ObjectGuid const& target, uint8 points);
         /// `player` is told it is about to become a ghost.
         virtual void PreResurrect(Player const& player);
         /// `player`'s minimap stops showing the spirit healer.

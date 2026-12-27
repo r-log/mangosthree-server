@@ -48,10 +48,10 @@
  */
 void Player::SendComboPoints()
 {
-    Unit* combotarget = ObjectLookup::GetUnit(*this, m_comboTargetGuid);
-    if (combotarget)
+    // also when the target has left the world, or the client would go on offering points that are gone
+    if (m_comboTargetGuid)
     {
-        sPlayerCombatNotices.ComboPointsUpdated(*this, *combotarget, m_comboPoints);
+        sPlayerCombatNotices.ComboPointsUpdated(*this, m_comboTargetGuid, m_comboPoints);
     }
 }
 

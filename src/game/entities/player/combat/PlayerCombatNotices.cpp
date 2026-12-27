@@ -51,7 +51,7 @@ void PlayerCombatNotices::SwingCantAttack(Player const& /*player*/)
 {
 }
 
-void PlayerCombatNotices::ComboPointsUpdated(Player const& /*player*/, Unit const& /*target*/, uint8 /*points*/)
+void PlayerCombatNotices::ComboPointsUpdated(Player const& /*player*/, ObjectGuid const& /*target*/, uint8 /*points*/)
 {
 }
 

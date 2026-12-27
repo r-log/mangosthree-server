@@ -41,7 +41,7 @@ class SessionPlayerCombatNotices : public PlayerCombatNotices
     public:
         void SwingDeadTarget(Player const& player) override;
         void SwingCantAttack(Player const& player) override;
-        void ComboPointsUpdated(Player const& player, Unit const& target, uint8 points) override;
+        void ComboPointsUpdated(Player const& player, ObjectGuid const& target, uint8 points) override;
         void PreResurrect(Player const& player) override;
         void SpiritHealerLocCleared(Player const& player) override;
         void SpiritHealerLocShown(Player const& player, uint32 mapId, float x, float y, float z) override;

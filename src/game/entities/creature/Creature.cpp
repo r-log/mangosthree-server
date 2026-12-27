@@ -2013,6 +2013,8 @@ void Creature::SetDeathState(DeathState s)
         i_motionMaster->ClearPublished();   // the wipe takes the published state with the bits (P5-C2)
         i_motionMaster->ClearAllLatches();   // and every latch, as it cleared their bits (P5-C3)
 
+        // the guid stays for the respawned creature, which holds no points of the one that died
+        Combat().ClearComboPointHolders();
         Unit::SetDeathState(ALIVE);
 
         SetHealth(GetMaxHealth());

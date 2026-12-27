@@ -695,7 +695,8 @@ class UnitCombat
 
         void AddComboPointHolder(uint32 lowguid) { m_ComboPointHolders.insert(lowguid); }
         void RemoveComboPointHolder(uint32 lowguid) { m_ComboPointHolders.erase(lowguid); }
-        void ClearComboPointHolders();
+        /// Takes every player's combo points off this unit; with keepPoints only the record of who held them goes.
+        void ClearComboPointHolders(bool keepPoints = false);
 
         // reactive attacks
         void ClearAllReactives();
