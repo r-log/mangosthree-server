@@ -1336,33 +1336,8 @@ void Aura::HandleModMechanicImmunity(bool apply, bool /*Real*/)
 
     target->Auras().ApplySpellImmune(GetId(), IMMUNITY_MECHANIC, misc, apply);
 
-    // Bestial Wrath
-    if (GetSpellProto()->GetSpellFamilyName() == SPELLFAMILY_HUNTER && GetSpellProto()->SpellIconID == 1680)
-    {
-        // The Beast Within cast on owner if talent present
-        if (Unit* owner = target->GetOwner())
-        {
-            // Search talent The Beast Within
-            UnitAuras::AuraList const& dummyAuras = owner->Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-            for (UnitAuras::AuraList::const_iterator i = dummyAuras.begin(); i != dummyAuras.end(); ++i)
-            {
-                if ((*i)->GetSpellProto()->SpellIconID == 2229)
-                {
-                    if (apply)
-                    {
-                        owner->CastSpell(owner, 34471, true, NULL, this);
-                    }
-                    else
-                    {
-                        owner->Auras().RemoveAurasDueToSpell(34471);
-                    }
-                    break;
-                }
-            }
-        }
-    }
     // Heroic Fury (Intercept cooldown remove)
-    else if (apply && GetSpellProto()->ID == 60970 && target->GetTypeId() == TYPEID_PLAYER)
+    if (apply && GetSpellProto()->ID == 60970 && target->GetTypeId() == TYPEID_PLAYER)
     {
         target->Casting().RemoveSpellCooldown(20252, true);
     }
