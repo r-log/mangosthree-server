@@ -73,6 +73,7 @@
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/SpellScriptQueries.h"
 #include "maps/GridMap.h"
@@ -264,6 +265,12 @@ SpellCastResult Spell::CheckCast(bool strict)
             if (!m_IsTriggeredSpell && !DisableMgr::IsLineOfSightIgnoredFor(m_spellInfo->ID) && !LineOfSightExemptions::Has(m_spellInfo->ID) && !HasLineOfSight(*m_caster, *target))
             {
                 return SPELL_FAILED_LINE_OF_SIGHT;
+            }
+
+            // Camouflage and Smoke Bomb: no aiming at the holder from outside
+            if (!m_IsTriggeredSpell && Spells::TargetingInterfered(*m_caster, *target))
+            {
+                return SPELL_FAILED_BAD_TARGETS;
             }
 
             // auto selection spell rank implemented in SpellHandlers::HandleCastSpell

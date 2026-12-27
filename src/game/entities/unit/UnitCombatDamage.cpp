@@ -1119,6 +1119,7 @@ uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* c
         if (damagetype != SELF_DAMAGE_ROGUE_FALL)
         {
             m_owner.Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH);
+            m_owner.Auras().RemoveSpellsCausingAura(SPELL_AURA_CAMOUFLAGE);
         }
         m_owner.Auras().RemoveSpellsCausingAura(SPELL_AURA_FEIGN_DEATH);
 
