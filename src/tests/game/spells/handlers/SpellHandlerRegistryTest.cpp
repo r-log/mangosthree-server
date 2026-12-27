@@ -360,6 +360,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <list>
 #include <set>
 #include <sstream>
@@ -1795,9 +1796,8 @@ namespace
     // script-effect site; Cheating Death, at the spell and melee damage-taken sites;
     // Conflagration, at the generic
     // dummy-effect site and the max-targets site; Unstable Power and Restless Strength, at the generic dummy proc site and
-    // the generic aura dummy apply-and-remove site;
-    // Tricks of the Trade, at the rogue dummy proc site and the rogue aura dummy site. An entry lists an id at two to
-    // four sites; a listed id held at a site its entry does not list fails HeldByAnotherSite.
+    // the generic aura dummy apply-and-remove site. An entry lists an id at two to four sites; a listed id held at a
+    // site its entry does not list fails HeldByAnotherSite.
     struct SharedSiteId
     {
         uint32 spellId;
@@ -4070,7 +4070,7 @@ TEST(SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows)
 TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMovedIds)
 {
     // The two generic sites now run for every family without a case of its own (the dummy-effect site for all but the
-    // druid, rogue, paladin and death knight; the apply site for every family). That is safe because
+    // rogue; the apply site for every family). That is safe because
     // every key of the two tables is a spell of the generic family in the 15595 client data (the data scan of the plan:
     // 215 dummy-effect and 41 apply keys), except the fifteen creature and event spells that moved here from the
     // warrior's family and 64673, which the data does not hold. The unit tests load no spell store, so this test pins
@@ -6189,8 +6189,8 @@ namespace
 
 TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 32 and 3 labels at the two dummy proc sites, 2, 16 and 13 at the haste and two proc-trigger sites, and no
-    // default: 66 rows and 66 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
+    // 32 and 1 labels at the two dummy proc sites, 16 and 13 at the two proc-trigger sites, and no default: 62 rows
+    // and 62 keys, none twice. The rogue site's Strikes of Opportunity (76838) is a hook row of the
     // warrior's files, and the triggered-spell site's Bloodthirst heal (23880) is no row now: 23885's proc row casts
     // it. The shaman's dummy proc site is gone: its labels (Windfury Weapon's 33757, Totemic Power, the Tier 6
     // trinket and the three set bonuses) are hook rows of the shaman's files, and the dead Lesser Healing Wave label
@@ -6211,7 +6211,7 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(62));
     CHECK_EQ(registry.Count(), std::size_t(62));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    for (std::size_t k = 0; k < 4; ++k)
+    for (std::size_t k = 0; k < std::size(siteKeys); ++k)
     {
         CHECK_EQ(registry.CountAt(siteKeys[k]), perSite[k]);
     }
@@ -6224,7 +6224,7 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (std::size_t k = 0; k < 5; ++k)
+    for (std::size_t k = 0; k < std::size(siteKeys); ++k)
     {
         CHECK_EQ(game.CountAt(siteKeys[k]), SpellHandlerGolden::RowsWithClassScripts(registry, siteKeys[k]));
     }
@@ -6431,7 +6431,7 @@ TEST(UnitAuraProcHandlerHandlers_TheRogueSiteHoldsItsLabelsAndNoDefault)
 
     // Seen from another site, a label of it is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 57934));
+    CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 76806));
 
     // Sanctuary (20911) and 25899 are keys at no site: the client's own aura 87 of Sanctuary reduces the damage taken
     // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death is the one id both
