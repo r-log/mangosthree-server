@@ -35,6 +35,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/auras/AuraNotices.h"
 #include "spells/AuraTargetLimits.h"
+#include "spells/GroundAuras.h"
 #include "spells/PeriodicTiming.h"
 #include "spells/SpellScriptQueries.h"
 #include "Utilities/Util.h"
@@ -948,6 +949,9 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
             continue;
         }
 
+        // a ground effect's aura that gives way is replaced: its ground must not push the later one off in turn
+        AuraRemoveMode const giveWay = i->second->IsPersistent() ? AURA_REMOVE_BY_STACK : AURA_REMOVE_BY_DEFAULT;
+
         SpellSpecific i_spellId_spec = GetSpellSpecific(i_spellId);
 
         // single allowed spell specific from same caster or from any caster at target
@@ -972,7 +976,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
 
             if (is_spellSpecPerTarget)
             {
-                RemoveAurasDueToSpell(i_spellId);
+                RemoveAurasDueToSpell(i_spellId, NULL, giveWay);
             }
             else                                            // one for each caster: another caster's stays
             {
@@ -1037,7 +1041,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                 sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                 continue;
             }
-            RemoveAurasDueToSpell(i_spellId);
+            RemoveAurasDueToSpell(i_spellId, NULL, giveWay);
 
             if (GetSpellAuraHolderMap().empty())
             {
@@ -1078,7 +1082,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                     sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                     continue;
                 }
-                RemoveAurasDueToSpell(i_spellId);
+                RemoveAurasDueToSpell(i_spellId, NULL, giveWay);
 
                 if (GetSpellAuraHolderMap().empty())
                 {
@@ -1108,7 +1112,7 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
                     sLog.outError("SpellAuraHolder (Spell %u) is in process but attempt removed at SpellAuraHolder (Spell %u) adding, need add stack rule for UnitAuras::RemoveNoStackAurasDueToAuraHolder", i->second->GetId(), holder->GetId());
                     continue;
                 }
-                RemoveAurasDueToSpell(i_spellId);
+                RemoveAurasDueToSpell(i_spellId, NULL, giveWay);
 
                 if (GetSpellAuraHolderMap().empty())
                 {
@@ -1608,6 +1612,14 @@ void UnitAuras::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mo
             EraseHolder(itr);                       // shifts the Unit::Update iterator off this entry first
             break;
         }
+    }
+
+    // asked while the holder still has its auras: the grounds they come from forget the unit, so that one that still
+    // reaches it gives it the aura again. A caster on another map has no ground on this one
+    if (caster && caster->FindMap() && caster->FindMap() == m_owner.FindMap() && holder->IsPersistent() &&
+        Spells::GroundGivesAgain(mode))
+    {
+        caster->Casting().GetDynObject(holder->GetId(), &m_owner);
     }
 
     holder->SetRemoveMode(mode);

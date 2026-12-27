@@ -1069,19 +1069,16 @@ namespace Harness
      * at `sheep=1/0` and `dot=<print>/1`, judged at step 4 with the glyph on him: the Polymorph holds at the first
      * read, the dynamic object has put its DoT back by the second and its tick has broken the Polymorph; the first
      * `dot` is a print, since the re-put may come before the read (a holder re-put within a tick reads 1 whether or
-     * not the glyph took the DoT off, SpellAuras.cpp:1279-1326 and :3047-3050, so the first read cannot show the
-     * removal; the holder's time left, printed at each read, tells a re-put one, about 7.5 s, from the original,
-     * about 4.8 s). A path no record ran, traced above: the glyph's
-     * removal is Polymorph.cpp:83-90, the re-put SpellAuras.cpp:1293-1320, the break 1025's tick.
+     * not the glyph took the DoT off, so the first read cannot show the removal; the holder's time left, printed at
+     * each read, tells a re-put one, about 7.5 s, from the original, about 4.8 s). The glyph's removal is
+     * Polymorph.cpp's, the re-put MaNGOS::DynamicObjectUpdater's, the break 1025's tick.
      * On master, without the Mage stack's Polymorph.cpp, the glyph removes nothing and the record reads
      * `sheep=1/0,dot=1/1` (from the code, not run); the OK line is the claim that the sheep still breaks, and the first `dot`
      * prints whether the glyph's removal showed. A DoT that was not put back reads `sheep=1/1,dot=0/0`.
-     * The box (063c1c89e) reads that: `sheep=1/1,dot=0/0`, a standing BUG and an engine finding (#942). The DoT was on
-     * the Camel and ticked before the Polymorph; the glyph took it off and the dynamic object, still alive with the
-     * Camel inside, never put it back. UnitAuras::RemoveSpellAuraHolder takes each aura off first (UnitAuras.cpp;
-     * SpellAuraHolder::RemoveAura empties its slot, SpellAuras.cpp:2835), so _RemoveSpellAuraHolder's IsPersistent
-     * (SpellAuras.cpp:3046-3050) finds no aura and RemoveAffected never runs: the Camel stays in the affected set and
-     * the re-put returns at IsAffecting (:1279). Only leaving the range clears it (:1200).
+     * The box once read that (063c1c89e): the glyph took the DoT off the Camel, and Flamestrike's dynamic object, still
+     * alive with the Camel inside, kept it in its affected set and never put the DoT back. Now the removal makes the
+     * object forget the unit (UnitAuras::RemoveSpellAuraHolder, Spells::GroundGivesAgain), as retail does: in a 4.3.4
+     * capture an Ice Trap's slow comes back within a second on a rogue whose trinket freed him and who stays inside.
      */
     class MageArcanePolymorphGlyphGround : public MageArcanePolymorphGlyph
     {

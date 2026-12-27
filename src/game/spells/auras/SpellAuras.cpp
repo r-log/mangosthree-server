@@ -67,6 +67,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/auras/AuraNotices.h"
 #include "spells/auras/AuraPeriod.h"
+#include "spells/GroundAuras.h"
 #include "spells/PeriodicTiming.h"
 #include "spells/auras/StackRenewal.h"
 #include "spells/pipeline/Spell.h"
@@ -1220,7 +1221,8 @@ void PersistentAreaAura::Update(uint32 diff)
 
     if (remove)
     {
-        GetTarget()->Auras().RemoveAura(GetId(), GetEffIndex());
+        // his alone: another caster's ground of the spell may still reach the target
+        GetTarget()->Auras().RemoveSingleAuraFromSpellAuraHolder(GetId(), GetEffIndex(), GetCasterGuid());
     }
 }
 
@@ -1291,7 +1293,9 @@ void MaNGOS::DynamicObjectUpdater::VisitHelper(Unit* target)
     SpellEffectIndex eff_index  = i_dynobject.GetEffIndex();
 
     // Check target immune to spell or aura
-    if (target->IsImmuneToSpell(spellInfo, false) || target->IsImmuneToSpellEffect(spellInfo, eff_index, false))
+    if (target->IsImmuneToSpell(spellInfo, false) || target->IsImmuneToSpellEffect(spellInfo, eff_index, false) ||
+        (!i_positive && Spells::NoGroundTakesHold(target->Auras().GetTotalAuraModifierByMiscMask(
+                            SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, GetSpellSchoolMask(spellInfo)))))
     {
         return;
     }
@@ -2836,11 +2840,6 @@ void SpellAuraHolder::_RemoveSpellAuraHolder()
     }
 
     Unit* caster = GetCaster();
-
-    if (caster && IsPersistent())
-    {
-        caster->Casting().GetDynObject(GetId(), m_target);
-    }
 
     // remove at-store spell cast items (for all remove modes?)
     Player* targetPlayer = m_target->ToPlayer();
