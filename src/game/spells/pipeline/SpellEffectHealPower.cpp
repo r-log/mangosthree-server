@@ -29,6 +29,7 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/HealTables.h"
 #include "entities/player/Player.h"
 #include "economy/SkillExtraItems.h"
 #include "entities/unit/Unit.h"
@@ -353,10 +354,18 @@ void Spell::EffectHealPct(SpellEffectEntry const* /*effect*/)
         addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL);
         addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
 
+        bool const crit = Spells::PercentHealCrits(m_spellInfo->ID) &&
+                          caster->Combat().IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask,
+                                                       GetWeaponAttackType(m_spellInfo), HEAL);
+        if (crit)
+        {
+            addhealth = caster->Combat().SpellCriticalHealingBonus(m_spellInfo, addhealth, NULL);
+        }
+
         uint32 absorb = 0;
         unitTarget->Combat().CalculateHealAbsorb(addhealth, &absorb);
 
-        int32 gain = caster->Combat().DealHeal(unitTarget, addhealth - absorb, m_spellInfo, false, absorb);
+        int32 gain = caster->Combat().DealHeal(unitTarget, addhealth - absorb, m_spellInfo, crit, absorb);
         unitTarget->Combat().GetHostileRefManager().threatAssist(caster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(m_spellInfo), m_spellInfo);
     }
 }

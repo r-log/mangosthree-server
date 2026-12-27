@@ -55,6 +55,10 @@ namespace Spells
     /// amount it is cast with holds the druid's spell power and bonuses (Lifebloom.cpp).
     bool HealTakesNoDoneBonus(uint32 spellId);
 
+    /// Whether a heal of a percent of health (SPELL_EFFECT_HEAL_PCT) of `spellId` rolls a critical: Chimera Shot's
+    /// (53353), whose retail heals are 5% of the hunter's health and twice that.
+    bool PercentHealCrits(uint32 spellId);
+
     /// Whether a heal of `spellId` whose damage class is none acts as a spell heal, as HealRuleDamageClass takes it:
     ///  - it takes its caster's healing-done bonus (UnitCombat::SpellHealingBonusDone): its spell power at its
     ///    coefficient, his healing-done percent and his spell modifiers;

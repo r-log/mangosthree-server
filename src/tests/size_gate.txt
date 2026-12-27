@@ -65,7 +65,7 @@ source src/game/maps/Map.cpp 3630
 source src/game/spells/auras/SpellAuras.cpp 3800
 source src/game/spells/data/SpellMgr.cpp 3224
 source src/game/spells/handlers/SpellEffectDummyHandlers.cpp 3942
-source src/game/spells/handlers/SpellEffectScriptHandlers.cpp 3906
+source src/game/spells/handlers/SpellEffectScriptHandlers.cpp 3812
 source src/tests/game/session/OpcodeDispatchTest.cpp 3315
 source src/tests/game/spells/SpellScriptHooksTest.cpp 3322
 source src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp 7421

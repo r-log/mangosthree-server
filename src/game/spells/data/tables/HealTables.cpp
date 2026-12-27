@@ -83,6 +83,12 @@ namespace
         86678,  // Light of the Ancient Kings, the Holy guardian's copy of a heal (its amount holds the done bonus)
     };
 
+    /// The heals of a percent of health that roll a critical.
+    constexpr uint32 PERCENT_HEALS_WITH_CRIT[] =
+    {
+        53353,  // Chimera Shot's heal
+    };
+
     /// The heals of damage class none that act as spell heals: done bonus, taken bonuses and crit roll.
     constexpr uint32 CLASS_NONE_SPELL_HEALS[] =
     {
@@ -133,6 +139,11 @@ bool Spells::HealTakesNoDoneBonus(uint32 spellId)
 {
     return std::find(std::begin(HEALS_WITHOUT_DONE_BONUS), std::end(HEALS_WITHOUT_DONE_BONUS), spellId) !=
            std::end(HEALS_WITHOUT_DONE_BONUS);
+}
+
+bool Spells::PercentHealCrits(uint32 spellId)
+{
+    return Holds(PERCENT_HEALS_WITH_CRIT, spellId);
 }
 
 bool Spells::HealActsAsSpellHeal(uint32 spellId)
