@@ -41,13 +41,15 @@ namespace Harness
     {
         /**
          * S2581 `hunter-deterrence`: a level 85 orc hunter and a Camel 25 yards ahead. The first step puts the Camel's
-         * Shadow Word: Pain 589 on him with its tick held at 1000 and reads one tick. The second casts Deterrence 19263
-         * and at once tries Arcane Shot, a melee attack and Auto Shot; at its read it takes the tick of the Camel's 589
+         * Shadow Word: Pain 589 on him with its tick held at 1000 and reads one tick. The second starts a melee attack
+         * and Auto Shot, casts Deterrence 19263 and reads which of the two still run; it then stops both and tries
+         * Arcane Shot, a melee attack and Auto Shot anew; at its read it takes the tick of the Camel's 589
          * and the two auras that come with Deterrence, cancels 19263 and reads the two auras again.
          *
-         * `shot=<ok|pacified|..>,melee=<yes|no>,auto=<on|off>,tick=<before>/<in>,held=<auras>,after=<auras>`. OK
-         * `shot=pacified,melee=no,auto=off,tick=1000/700,held=67801+114406,after=none`; BUG
-         * `shot=ok,melee=yes,auto=on,tick=1000/1000,held=67801,after=67801`.
+         * `ran=<melee>/<auto>,left=<melee>/<auto>,shot=<ok|pacified|..>,melee=<yes|no>,auto=<on|off>,
+         * tick=<before>/<in>,held=<auras>,after=<auras>`, `ran` before Deterrence and `left` right after it. OK
+         * `ran=yes/on,left=no/off,shot=pacified,melee=no,auto=off,tick=1000/700,held=67801+114406,after=none`; BUG
+         * `ran=yes/on,left=yes/on,shot=ok,melee=yes,auto=on,tick=1000/1000,held=67801,after=67801`.
          */
         class HunterDeterrence : public HunterProofScenario
         {
@@ -107,8 +109,15 @@ namespace Harness
                         m_rec.Note(std::string("the Camel's Shadow Word: Pain on him: ") + Word(pain != NULL));
                         return;
                     }
+                    ReadyCast(*p, kAutoShot);
+                    bool const shooting = StartAutoShot(*p, *camel);
+                    p->Combat().Attack(camel, true);
+                    m_ran = Running(*p, shooting);
                     ReadyCast(*p, kDeterrence);
                     p->CastSpell(p, kDeterrence, false);
+                    m_left = Running(*p, AutoShotOn(*p));
+                    p->Combat().AttackStop();
+                    StopAutoShot(*p);
                     ReadyCast(*p, kArcane);
                     m_shot = ShotResult(*p, *camel);
                     m_melee = p->Combat().Attack(camel, true);
@@ -133,13 +142,14 @@ namespace Harness
                 {
                     return "BUG(a step did not run)";
                 }
-                std::string const line = "shot=" + m_shot + ",melee=" + Word(m_melee) + ",auto=" +
-                                         (m_auto ? "on" : "off") + ",tick=" + std::to_string(m_tickBefore) + "/" +
+                std::string const line = "ran=" + m_ran + ",left=" + m_left + ",shot=" + m_shot + ",melee=" +
+                                         Word(m_melee) + ",auto=" + (m_auto ? "on" : "off") + ",tick=" +
+                                         std::to_string(m_tickBefore) + "/" +
                                          std::to_string(m_tickIn) + ",held=" + m_held + ",after=" + m_after;
-                bool const ok =
-                    line == "shot=pacified,melee=no,auto=off,tick=1000/700,held=67801+114406,after=none";
-                std::string const detail = "no shot, melee or Auto Shot in Deterrence, 30% less damage, and its two "
-                                           "other auras leave with it";
+                bool const ok = line == "ran=yes/on,left=no/off,shot=pacified,melee=no,auto=off,tick=1000/700,"
+                                        "held=67801+114406,after=none";
+                std::string const detail = "Deterrence stops the attack and Auto Shot, refuses them and Arcane Shot, "
+                                           "takes 30% off and its two other auras leave with it";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -166,6 +176,12 @@ namespace Harness
                 return result == SPELL_FAILED_PACIFIED ? std::string("pacified") : RefusalName(result);
             }
 
+            /// `<yes|no>/<on|off>`: whether his melee attack runs, and Auto Shot.
+            static std::string Running(Player const& p, bool autoShot)
+            {
+                return std::string(Word(p.getVictim() != NULL)) + "/" + (autoShot ? "on" : "off");
+            }
+
             /// The two auras that come with Deterrence, those he holds: `67801+114406`, one of them, or `none`.
             static std::string Both(Player const& p)
             {
@@ -181,6 +197,8 @@ namespace Harness
             }
 
             size_t m_from = 0;
+            std::string m_ran = "unread";
+            std::string m_left = "unread";
             std::string m_shot = "unread";
             std::string m_held = "unread";
             std::string m_after = "unread";

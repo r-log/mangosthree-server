@@ -124,10 +124,10 @@ namespace Harness
 
         /**
          * S2578 `hunter-aspects`: a guard. Aspect of the Hawk's ranged attack power; Aspect of the Cheetah's speed and
-         * its daze (15571) when the Camel hits him; the Hawk gone when he casts the Fox; and a Steady Shot cast while
-         * he moves under the Fox.
+         * its daze (15571) when the Camel hits him; the Hawk gone when he casts the Fox; and a Steady Shot during which
+         * he moves a yard, under the Fox and then under the Hawk.
          *
-         * OK on both trees at `hawk=2700,cheetah=30,daze=yes,one=yes,foxMoving=ok`.
+         * OK on both trees at `hawk=2700,cheetah=30,daze=yes,one=yes,foxMoving=ok,hawkMoving=stopped`.
          */
         class HunterAspects : public HunterProofScenario
         {
@@ -141,8 +141,8 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                std::vector<Step> steps(kSteps - 1, Wait(kActMs));
-                steps.push_back(WaitRead(kCastMs, kCastReadAtMs));
+                std::vector<Step> steps(kFoxStep, Wait(kActMs));
+                steps.insert(steps.end(), 2, WaitRead(kCastMs, kCastReadAtMs));
                 return steps;
             }
 
@@ -175,10 +175,12 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (atRead)
                 {
-                    if (k == kSteps - 1)
+                    if (k >= kFoxStep)
                     {
                         reads["shots"] = CastsSince(m_rec, m_from, *p, kSteadyShot);
+                        reads["started"] = StartedCastTime(m_rec, m_from, *p, kSteadyShot) > 0 ? 1 : 0;
                         Move(*p, false);
+                        p->GetMap()->PlayerRelocation(p, m_x, m_y, m_z, m_o);
                     }
                     return;
                 }
@@ -212,14 +214,19 @@ namespace Harness
                     reads["one"] = Holds(p, kAspectFox) == 1 && Holds(p, kAspectHawk) == 0 ? 1 : 0;
                     return;
                 }
-                reads["worn"] = Holds(p, kAspectFox);
+                reads["worn"] = k == kFoxStep ? Holds(p, kAspectFox) : WearAspect(*p, kAspectHawk) ? 1 : 0;
                 HoldInCombat(*p, *camel);
                 ArmShot(*p, Combat::ForcedOutcome::Hit);
                 ReadyAgain(*p, kSteadyShot);
                 Move(*p, true);
                 reads["moving"] = p->isMoving() ? 1 : 0;
                 m_from = m_rec.Packets().size();
+                m_x = p->Where().X();
+                m_y = p->Where().Y();
+                m_z = p->Where().Z();
+                m_o = p->Where().Facing();
                 p->CastSpell(camel, kSteadyShot, false);
+                At(kMoveAtMs, [this]() { StepAside(); });
             }
 
             std::string Own(St const& st) const override
@@ -229,31 +236,48 @@ namespace Harness
                 {
                     return "BUG(a step did not run)";
                 }
-                bool worn = Kept(st, kSteps - 1, "moving") == 1;
+                bool worn = true;
+                for (uint32 k = kFoxStep; k < kSteps; ++k)
+                {
+                    worn = worn && Kept(st, k, "moving") == 1 && Kept(st, k, "started") == 1;
+                }
                 for (uint32 k = 0; k < kSteps; ++k)
                 {
                     worn = worn && Kept(st, k, "worn") == 1;
                 }
                 if (!worn)
                 {
-                    return "INVALID(an aspect was not worn or he was not moving)";
+                    return "INVALID(an aspect was not worn, he was not moving or a cast did not start)";
                 }
                 std::string const value = "hawk=" + std::to_string(Kept(st, 0, "hawk")) +
                                           ",cheetah=" + std::to_string(Kept(st, 1, "cheetah")) +
                                           ",daze=" + Word(Kept(st, 1, "daze") == 1) +
                                           ",one=" + Word(Kept(st, 2, "one") == 1) + ",foxMoving=" +
-                                          (Kept(st, 3, "shots") > 0 ? "ok" : "stopped");
-                bool const ok = value == "hawk=2700,cheetah=30,daze=yes,one=yes,foxMoving=ok";
+                                          (Kept(st, kFoxStep, "shots") > 0 ? "ok" : "stopped") + ",hawkMoving=" +
+                                          (Kept(st, kFoxStep + 1, "shots") > 0 ? "ok" : "stopped");
+                bool const ok = value == "hawk=2700,cheetah=30,daze=yes,one=yes,foxMoving=ok,hawkMoving=stopped";
                 return value + (ok ? "(OK: " : "(BUG: ") + "each aspect gives its own, one at a time)";
             }
 
         private:
             static constexpr uint32 kSteadyShot = 56641;
             static constexpr uint32 kDazed = 15571;
-            static constexpr size_t kSteps = 4;
+            static constexpr uint32 kFoxStep = 3;               ///< the cast under the Fox; under the Hawk the next
+            static constexpr size_t kSteps = 5;
             static constexpr uint32 kActMs = 1500;
             static constexpr uint32 kCastMs = 4500;
             static constexpr uint32 kCastReadAtMs = 3500;
+            static constexpr uint32 kMoveAtMs = 500;            ///< into the cast
+
+            /// A yard to his side, as a move of his own puts him there.
+            void StepAside()
+            {
+                Player* p = StagedPlayer();
+                if (p && !Finished())
+                {
+                    p->GetMap()->PlayerRelocation(p, m_x, m_y + 1.0f, m_z, m_o);
+                }
+            }
 
             /// His client's movement word says he moves forward, or no longer does.
             static void Move(Player& p, bool forward)
@@ -266,6 +290,7 @@ namespace Harness
             }
 
             size_t m_from = 0;                                  ///< packets before the moving cast
+            float m_x = 0.0f, m_y = 0.0f, m_z = 0.0f, m_o = 0.0f; ///< where he stood as the cast began
         };
     }
 

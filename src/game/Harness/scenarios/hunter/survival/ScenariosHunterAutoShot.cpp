@@ -39,7 +39,7 @@ namespace Harness
     namespace
     {
         /// The prints of the two scenarios' spells: Auto Shot, Aimed Shot, Steady Shot and its energize, Arcane Shot,
-        /// Scatter Shot and its trigger, Disengage, Freezing Trap, Feign Death.
+        /// Scatter Shot and its trigger, Disengage, Freezing Trap, Feign Death, Trap Launcher and its second half.
         std::vector<SpellPrint> AutoShotPrints()
         {
             return HunterPrints({
@@ -63,6 +63,10 @@ namespace Harness
 { 1499, { { "eff0.present", 1 }, { "eff0.Effect", 104 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2561 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 5384: 26 fields, fnv 5004de99
 { 5384, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 66 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 77769
+{ 77769, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 333 }, { "eff0.EffectBasePoints", 60192 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags2", 67108864 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 333 }, { "eff1.EffectBasePoints", 82939 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags2", 2097152 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 333 }, { "eff2.EffectBasePoints", 82941 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags2", 268435456 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+// 82946
+{ 82946, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 333 }, { "eff0.EffectBasePoints", 82945 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags2", 536870912 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 333 }, { "eff1.EffectBasePoints", 82948 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags2", 134217728 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
             });
         }
 
@@ -211,13 +215,16 @@ namespace Harness
         };
 
         /**
-         * S2580 `hunter-auto-shot-off`: the same hunter. Five steps, each with Auto Shot started and then one cast at
-         * once: Arcane Shot 3044, Scatter Shot 19503, Freezing Trap 1499, Feign Death 5384 (cancelled at the read), and
-         * Disengage 781, in combat. Each reads whether the autorepeat slot still holds Auto Shot right after the cast.
+         * S2580 `hunter-auto-shot-off`: the same hunter. Six steps, each with Auto Shot started and then one cast at
+         * once: Arcane Shot 3044, Scatter Shot 19503, Freezing Trap 1499, Feign Death 5384 (cancelled at the read),
+         * Trap Launcher 77769, and Disengage 781, in combat. Each reads whether the autorepeat slot
+         * still holds Auto Shot right after the cast.
          *
-         * `scatter=<on|off>,disengage=..,trap=..,feign=..,arcane=..`; `refused` for a cast without SPELL_GO, `noauto`
-         * when Auto Shot did not start. OK `scatter=off,disengage=off,trap=off,feign=off,arcane=on`; BUG
-         * `scatter=on,disengage=on,trap=on,feign=off,arcane=on` (the feign's own aura already stops every cast).
+         * `scatter=<on|off>,disengage=..,trap=..,feign=..,launcher=..,arcane=..`; `refused` for a cast without
+         * SPELL_GO, `noauto` when Auto Shot did not start. OK
+         * `scatter=off,disengage=off,trap=off,feign=off,launcher=off,arcane=on`; BUG
+         * `scatter=on,disengage=on,trap=on,feign=off,launcher=on,arcane=on` (the feign's own aura already stops every
+         * cast).
          */
         class HunterAutoShotOff : public HunterProofScenario
         {
@@ -227,7 +234,7 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override
             {
-                return { kAutoShot, kArcane, kScatter, kTrap, kFeign, kDisengage };
+                return { kAutoShot, kArcane, kScatter, kTrap, kFeign, kLauncher, kDisengage };
             }
 
             std::vector<Step> Steps() const override
@@ -257,7 +264,7 @@ namespace Harness
                     }
                     return;
                 }
-                bool const self = spell == kTrap || spell == kFeign || spell == kDisengage;
+                bool const self = spell == kTrap || spell == kFeign || spell == kLauncher || spell == kDisengage;
                 if (spell == kDisengage)
                 {
                     p->Combat().SetInCombatWith(camel);
@@ -278,11 +285,11 @@ namespace Harness
                 {
                     return "BUG(a step did not run)";
                 }
-                std::string const line = "scatter=" + m_words[1] + ",disengage=" + m_words[4] + ",trap=" + m_words[2] +
-                                         ",feign=" + m_words[3] + ",arcane=" + m_words[0];
-                bool const ok = line == "scatter=off,disengage=off,trap=off,feign=off,arcane=on";
-                std::string const detail = "Scatter Shot, Disengage, Freezing Trap and Feign Death turn Auto Shot off, "
-                                           "Arcane Shot does not";
+                std::string const line = "scatter=" + m_words[1] + ",disengage=" + m_words[5] + ",trap=" + m_words[2] +
+                                         ",feign=" + m_words[3] + ",launcher=" + m_words[4] + ",arcane=" + m_words[0];
+                bool const ok = line == "scatter=off,disengage=off,trap=off,feign=off,launcher=off,arcane=on";
+                std::string const detail = "Scatter Shot, Disengage, Freezing Trap, Feign Death and Trap Launcher turn "
+                                           "Auto Shot off, Arcane Shot does not";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -292,10 +299,11 @@ namespace Harness
             static constexpr uint32 kTrap = 1499;
             static constexpr uint32 kFeign = 5384;
             static constexpr uint32 kDisengage = 781;
-            static constexpr uint32 kCasts[] = { kArcane, kScatter, kTrap, kFeign, kDisengage };
+            static constexpr uint32 kLauncher = 77769;
+            static constexpr uint32 kCasts[] = { kArcane, kScatter, kTrap, kFeign, kLauncher, kDisengage };
             static constexpr uint32 kStepMs = 2500;
             static constexpr uint32 kReadMs = 1000;
-            static constexpr size_t kSteps = 5;
+            static constexpr size_t kSteps = 6;
 
             std::string m_words[kSteps];
         };

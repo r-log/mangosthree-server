@@ -26,6 +26,7 @@
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
 #include "Geometry/Placement.h"
 #include "entities/creature/Pet.h"
+#include "entities/unit/CharmInfo.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <cmath>
@@ -49,6 +50,9 @@ namespace Harness
         constexpr uint32 kWaterElementalPet = 510;      ///< a pet with level stats; the script reads any pet alike
         constexpr uint32 kArcaneShot = 3044;
         constexpr uint32 kFreezingTrap = 1499;
+        constexpr uint32 kHuntersMark = 1130;
+        constexpr uint32 kExplosiveTrap = 13813;
+        constexpr uint32 kExplosion = 13812;            ///< the damage the Explosive Trap deals
         constexpr uint32 kIceLance = 30455;
         constexpr uint32 kFlashHeal = 2061;
 
@@ -72,6 +76,10 @@ namespace Harness
 { 2061, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectBonusCoefficient", 1060739482 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRealPointsPerLevel", 1072902963 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 1499: 26 fields, fnv 7aa41b49
 { 1499, { { "eff0.present", 1 }, { "eff0.Effect", 104 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2561 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 1130
+{ 1130, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 68 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 127 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 13813
+{ 13813, { { "eff0.present", 1 }, { "eff0.Effect", 104 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 164839 }, { "eff0.EffectMiscValue_1", 1 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             std::vector<SpellPrint> kept;
             for (SpellPrint const& print : prints)
@@ -326,12 +334,14 @@ namespace Harness
         };
 
         /**
-         * S2585 `hunter-camouflage-ends`: under Camouflage he lays a Freezing Trap; anew, he shoots an Arcane Shot;
-         * anew, his pet strikes the Camel; anew, the Camel strikes him. The hiding of both is read after each.
+         * S2585 `hunter-camouflage-ends`: under Camouflage he lays a Freezing Trap; anew, he marks the Camel; anew, he
+         * lays an Explosive Trap with the Camel at it; anew, he shoots an Arcane Shot; anew, his pet strikes the Camel;
+         * anew, the Camel strikes him. The hiding of both is read after each, and once more as the Explosive Trap is
+         * laid, before it goes off: only the damage it deals can end the hiding there.
          *
-         * `trap=<his>/<pet's>,shot=..,bite=..,hit=..`, each `held` or `none`. BUG on the base:
-         * `trap=none/none,shot=none/none,bite=none/none,hit=none/none`. OK:
-         * `trap=held/held,shot=none/none,bite=none/none,hit=none/none`.
+         * `trap=<his>/<pet's>,shot=..,bite=..,hit=..,mark=..,armed=..,blast=..`, each `held` or `none`. BUG on the
+         * base, where nothing hides him: every one `none/none`. OK:
+         * `trap=held/held,shot=none/none,bite=none/none,hit=none/none,mark=held/held,armed=held/held,blast=none/none`.
          */
         class HunterCamouflageEnds : public HunterProofScenario
         {
@@ -340,7 +350,10 @@ namespace Harness
 
         protected:
             uint32 PetEntry() const override { return kWaterElementalPet; }
-            std::vector<uint32> KitSpells() const override { return { kCamouflage, kArcaneShot, kFreezingTrap }; }
+            std::vector<uint32> KitSpells() const override
+            {
+                return { kCamouflage, kArcaneShot, kFreezingTrap, kHuntersMark, kExplosiveTrap };
+            }
             bool TakesDamage() const override { return true; }
             std::vector<Step> Steps() const override
             {
@@ -348,7 +361,7 @@ namespace Harness
             }
             std::vector<SpellPrint> Prints() const override
             {
-                return CamouflagePrints({ kArcaneShot, kFreezingTrap });
+                return CamouflagePrints({ kArcaneShot, kFreezingTrap, kHuntersMark, kExplosiveTrap });
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
@@ -360,6 +373,10 @@ namespace Harness
                 if (atRead)
                 {
                     m_reads[k] = Hidden(p) + "/" + Hidden(p->GetPet());
+                    if (k == kBlast)
+                    {
+                        m_blasted = !DamagesSince(m_rec, m_from, *p, kExplosion).empty();
+                    }
                     return;
                 }
                 Pet* pet = p->GetPet();
@@ -368,23 +385,52 @@ namespace Harness
                     return;
                 }
                 m_hadPet = true;
+                // the pet strikes only when told to
+                pet->Combat().AttackStop();
+                if (CharmInfo* charm = pet->GetCharmInfo())
+                {
+                    charm->SetReactState(REACT_PASSIVE);
+                }
+                if (k == kShot)
+                {
+                    PlaceTarget(*p, *camel, TargetDistance());
+                }
                 p->Auras().RemoveAurasDueToSpell(kHidden);
                 ReadyCast(*p, kCamouflage);
                 p->CastSpell(p, kCamouflage, true);
                 DropForced();
-                if (k == 0)
+                if (k == kTrap)
                 {
                     ReadyCast(*p, kFreezingTrap);
                     p->CastSpell(p, kFreezingTrap, false);
-                    m_trapLaid = TrapIn(*p, 0) != NULL;
+                    m_trapLaid = TrapIn(*p, kFrostSlot) != NULL;
                 }
-                else if (k == 1)
+                else if (k == kMark)
+                {
+                    ReadyCast(*p, kHuntersMark);
+                    p->CastSpell(camel, kHuntersMark, false);
+                    m_marked = camel->Auras().HasAura(kHuntersMark);
+                }
+                else if (k == kBlast)
+                {
+                    if (GameObject* frost = TrapIn(*p, kFrostSlot))
+                    {
+                        p->Casting().RemoveGameObject(frost, true);
+                    }
+                    ArmMagicShot(*p, Combat::ForcedOutcome::Hit);
+                    m_from = m_rec.Packets().size();
+                    ReadyCast(*p, kExplosiveTrap);
+                    p->CastSpell(p, kExplosiveTrap, false);
+                    PlaceTarget(*p, *camel, 4.0f);
+                    m_armed = Hidden(p) + "/" + Hidden(pet);
+                }
+                else if (k == kShot)
                 {
                     ReadyCast(*p, kArcaneShot);
                     ArmShot(*p, Combat::ForcedOutcome::Hit);
                     p->CastSpell(camel, kArcaneShot, false);
                 }
-                else if (k == 2)
+                else if (k == kBite)
                 {
                     Force(*pet, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
                     pet->Combat().AttackerStateUpdate(camel);
@@ -403,24 +449,35 @@ namespace Harness
                 {
                     return "BUG(a step did not run)";
                 }
-                if (!m_hadPet || !m_trapLaid)
+                if (!m_hadPet || !m_trapLaid || !m_marked)
                 {
-                    return "INVALID(he has no pet or laid no trap)";
+                    return "INVALID(he has no pet, laid no trap or did not mark the Camel)";
                 }
-                std::string const value = "trap=" + m_reads[0] + ",shot=" + m_reads[1] + ",bite=" + m_reads[2] +
-                                          ",hit=" + m_reads[3];
-                bool const ok = value == "trap=held/held,shot=none/none,bite=none/none,hit=none/none";
-                std::string const detail = "a trap leaves it, damage dealt or taken ends it for both";
+                if (m_armed == "held/held" && !m_blasted)
+                {
+                    return "INVALID(the Explosive Trap dealt no damage)";
+                }
+                std::string const value = "trap=" + m_reads[kTrap] + ",shot=" + m_reads[kShot] + ",bite=" +
+                                          m_reads[kBite] + ",hit=" + m_reads[kHit] + ",mark=" + m_reads[kMark] +
+                                          ",armed=" + m_armed + ",blast=" + m_reads[kBlast];
+                bool const ok = value == "trap=held/held,shot=none/none,bite=none/none,hit=none/none,"
+                                         "mark=held/held,armed=held/held,blast=none/none";
+                std::string const detail = "a trap and a mark leave it, damage dealt (a trap's too) or taken ends it";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kActMs = 2000;
             static constexpr uint32 kLateMs = 1500;
-            static constexpr size_t kSteps = 4;
+            /// The steps, in their order: the quiet ones first, then the three that fight.
+            static constexpr uint32 kTrap = 0, kMark = 1, kBlast = 2, kShot = 3, kBite = 4, kHit = 5;
+            static constexpr size_t kSteps = 6;
+            static constexpr uint8 kFrostSlot = 0;
 
             std::string m_reads[kSteps];
-            bool m_hadPet = false, m_trapLaid = false;
+            std::string m_armed = "unread";
+            size_t m_from = 0;
+            bool m_hadPet = false, m_trapLaid = false, m_marked = false, m_blasted = false;
         };
     }
 
