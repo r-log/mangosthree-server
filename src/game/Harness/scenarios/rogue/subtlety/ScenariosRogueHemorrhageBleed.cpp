@@ -130,7 +130,8 @@ namespace Harness
                     m_match = !ticks.empty();
                     for (int64 amount : ticks)
                     {
-                        m_match = m_match && amount == tick;
+                        // within 1: the engine takes the 30% in float, which can come out one point lower
+                        m_match = m_match && amount >= tick - 1 && amount <= tick + 1;
                     }
                     m_debuff = Holds(camel, kHemorrhage);
                     m_rec.Note("the hit " + std::to_string(hit) + ", a tick expected " + std::to_string(tick) +
