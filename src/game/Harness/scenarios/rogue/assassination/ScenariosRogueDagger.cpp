@@ -186,7 +186,7 @@ namespace Harness
                 return Strike(p, camel, kAmbush);
             }
 
-            /// Mutilate, its own roll and both hands' plain hits; `n` is the slot of the main hand's damage line.
+            /// Mutilate, its one roll and no critical strike of either hand; `n` is the slot of the main hand's damage line.
             SpellCastResult Cut(Player& p, Creature& camel, uint32 n)
             {
                 Ready(p, camel, kMutilate);
@@ -281,7 +281,7 @@ namespace Harness
             static constexpr uint32 kMutilate = 1329;
             static constexpr uint32 kMutilateMain = 5374;
             static constexpr uint32 kCripplingPoison = 3409;
-            static constexpr uint32 kMutilateRolls = 3;     ///< the cast and each hand
+            static constexpr uint32 kMutilateRolls = 3;     ///< the cast, and the critical roll of each hand
             static constexpr uint32 kCamelHealth = 10000000;
 
             std::array<SpellCastResult, kStrikes> m_cast = { { SPELL_FAILED_UNKNOWN, SPELL_FAILED_UNKNOWN,
