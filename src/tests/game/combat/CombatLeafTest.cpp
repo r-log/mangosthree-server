@@ -504,3 +504,20 @@ TEST(CombatLeaf_ChosenShare)
     CHECK(NearF(chosen.melee, 4.0f));
     CHECK_EQ(chosen.expertise, int32(325));
 }
+
+TEST(CombatLeaf_InAuraState)
+{
+    // 18 is the bleeding state: bit 17 of the field.
+    uint32 const bleeding = 1u << 17;
+    CHECK(!Combat::InAuraState(bleeding, 0));
+    CHECK(!Combat::InAuraState(bleeding, 1));
+    CHECK(Combat::InAuraState(bleeding, 18));
+    CHECK(!Combat::InAuraState(bleeding, 32));
+    CHECK(!Combat::InAuraState(bleeding, 33));
+
+    uint32 const every = 0xFFFFFFFFu;
+    CHECK(!Combat::InAuraState(every, 0));
+    CHECK(Combat::InAuraState(every, 1));
+    CHECK(Combat::InAuraState(every, 32));
+    CHECK(!Combat::InAuraState(every, 33));
+}

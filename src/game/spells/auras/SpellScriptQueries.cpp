@@ -26,6 +26,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "combat/SpellBonus.h"
+#include "combat/WeaponDamage.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/StackingTables.h"
@@ -260,6 +261,35 @@ float Spells::NonPhysicalDamageDone(Unit const& unit, uint32 schoolMask)
     return multiplier;
 }
 
+float Spells::DamageToAuraState(Unit const& caster, Unit const& victim)
+{
+    float multiplier = 1.0f;
+    uint32 const states = victim.GetUInt32Value(UNIT_FIELD_AURASTATE);
+    UnitAuras::AuraList const& versus = caster.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS_AURASTATE);
+    for (UnitAuras::AuraList::const_iterator i = versus.begin(); i != versus.end(); ++i)
+    {
+        if (Combat::InAuraState(states, uint32((*i)->GetModifier()->m_miscvalue)))
+        {
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
+        }
+    }
+    return multiplier;
+}
+
+float Spells::MeleeDamageFromCaster(Unit const& victim, Unit const& attacker)
+{
+    float multiplier = 1.0f;
+    UnitAuras::AuraList const& marks = victim.Auras().GetAurasByType(SPELL_AURA_MOD_MELEE_DAMAGE_FROM_CASTER);
+    for (UnitAuras::AuraList::const_iterator i = marks.begin(); i != marks.end(); ++i)
+    {
+        if ((*i)->GetCasterGuid() == attacker.GetObjectGuid())
+        {
+            multiplier *= (100.0f + (*i)->ExactAmount()) / 100.0f;
+        }
+    }
+    return multiplier;
+}
+
 float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell)
 {
     SpellEntry const* spellProto = &spell;
@@ -285,6 +315,8 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
             takenTotalMod *= ((*i)->GetModifier()->m_amount + 100.0f) / 100.0f;
         }
     }
+
+    takenTotalMod *= DamageToAuraState(caster, victim);
 
     float const mechanicDamageTakenMultiplier = victim.Auras().GetTotalAuraMultiplierByMiscValueForMask(
         SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT, GetAllSpellMechanicMask(spellProto));

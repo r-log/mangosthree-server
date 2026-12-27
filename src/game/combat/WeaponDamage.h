@@ -206,6 +206,14 @@ namespace Combat
                                               float minRangedDamage, float maxRangedDamage,
                                               float minBaseDamage, float maxBaseDamage,
                                               float minOffhandDamage, float maxOffhandDamage);
+
+    /**
+     * @brief Whether a unit whose UNIT_FIELD_AURASTATE holds `field` is in aura state `state`.
+     *
+     * @param field The value of the field: bit state - 1 for each state.
+     * @param state The aura state; false for 0 and above 32.
+     */
+    bool InAuraState(uint32 field, uint32 state);
 }
 
 #endif // MANGOSSERVER_COMBAT_WEAPONDAMAGE_H

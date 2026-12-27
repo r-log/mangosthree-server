@@ -232,3 +232,8 @@ namespace Combat
         return result;
     }
 }
+
+bool Combat::InAuraState(uint32 field, uint32 state)
+{
+    return state > 0 && state <= 32 && (field & (1u << (state - 1))) != 0;
+}

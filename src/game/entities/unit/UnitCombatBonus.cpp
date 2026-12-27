@@ -1341,6 +1341,14 @@ uint32 UnitCombat::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAt
             }
         }
     }
+    else if (attType != RANGED_ATTACK)
+    {
+        // a white melee swing: what its attacker's own mark on the unit raises it by
+        TakenPercent *= Spells::MeleeDamageFromCaster(m_owner, *pCaster);
+    }
+
+    // .. taken (the attacker's bonus against an aura state the unit is in; read here, at every swing, hit and tick)
+    TakenPercent *= Spells::DamageToAuraState(*pCaster, m_owner);
 
     // final calculation
     // =================

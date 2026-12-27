@@ -97,12 +97,20 @@ namespace Spells
      * takes the multiplier of UnitCombat::MeleeDamageBonusTaken, which this does not mirror.
      *
      * The percent damage-taken auras for the spell's school, the dummy-aura bodies of the damage-taken site, the
-     * caster-bound damage-taken auras, then the mechanic, area-of-effect and pet-area multipliers
+     * caster-bound damage-taken auras, the caster's auras against an aura state the victim is in (DamageToAuraState),
+     * then the mechanic, area-of-effect and pet-area multipliers
      * (Combat::SpellDamageTakenPercent); 1.0 for a victim with none. UnitCombat::SpellDamageBonusTaken takes its
      * percent part from this. The flat damage-taken bonus (SPELL_AURA_MOD_DAMAGE_TAKEN) is not in it, and neither is
      * the victim's resilience.
      */
     float DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry const& spell);
+
+    /// The product of `caster`'s auras 303 whose aura state (the misc value) `victim` is in; 1 with none. Both
+    /// damage-taken steps take it, so that every swing, hit and tick has it.
+    float DamageToAuraState(Unit const& caster, Unit const& victim);
+
+    /// The product of the auras 343 that `attacker` himself put on `victim`; 1 with none. White melee swings only.
+    float MeleeDamageFromCaster(Unit const& victim, Unit const& attacker);
 
     /// What `victim`'s damage-taken percents (aura 87) make of damage of `schoolMask`, as a factor. Of the magic
     /// vulnerabilities (IsMagicVulnerability, MagicVulnerabilityWithoutAura) only the highest counts. `magicOnly`
