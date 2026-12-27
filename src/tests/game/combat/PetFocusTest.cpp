@@ -26,14 +26,16 @@
 #include "support/TestHarness.h"
 
 #include "combat/Energy.h"
-#include "combat/PetFocus.h"
 
 TEST(PetFocus_TheFlatFieldIsThePercentOfFive)
 {
-    CHECK(Combat::PetFocusFlat(0) == 0.0f);
-    CHECK(Combat::PetFocusFlat(10) == 0.5f);
-    CHECK(Combat::PetFocusFlat(20) == 1.0f);
-    CHECK(Combat::PetFocusFlat(30) == 1.5f);
+    static float const products[] = { 1.0f, 1.1f, 1.2f, 1.3f };
+    static float const flats[] = { 0.0f, 0.5f, 1.0f, 1.5f };
+    for (std::size_t i = 0; i < 4; ++i)
+    {
+        float const off = Combat::FocusRegenModifier(1.0f, products[i]) - flats[i];
+        CHECK(off < 0.001f && off > -0.001f);
+    }
 }
 
 TEST(PetFocus_EightSecondsOfStepsGiveTheWholeRate)

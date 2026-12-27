@@ -30,7 +30,6 @@
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
 #include "combat/Energy.h"
-#include "combat/PetFocus.h"
 #include "combat/PetOwnerShare.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
@@ -280,16 +279,19 @@ void Pet::RegenerateAll(uint32 update_diff)
         m_focusRegenMs += update_diff;
         uint32 const due = m_focusRegenMs - m_focusRegenMs % Combat::PET_FOCUS_STEP_MS;
         m_focusRegenMs -= due;
-        if (GetPower(POWER_FOCUS) >= GetMaxPower(POWER_FOCUS))
+        if (due)
         {
-            m_focusCarry = 0.0f;
-        }
-        else if (due)
-        {
-            float const flat = Combat::PetFocusFlat(Combat::PetFocusPercent(*this));
-            float const perSecond =
-                (Combat::PET_FOCUS_PER_SECOND + flat) * sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_FOCUS);
-            ModifyPower(POWER_FOCUS, int32(Combat::EnergyGained(perSecond, due, m_focusCarry)));
+            // what his client's bar adds to its own 5 a second: Bestial Discipline fills the pet's passive (19589)
+            float const flat = Combat::FocusRegenModifier(*this, sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_FOCUS));
+            Combat::WriteFocusRegen(*this, flat);
+            if (GetPower(POWER_FOCUS) >= GetMaxPower(POWER_FOCUS))
+            {
+                m_focusCarry = 0.0f;
+            }
+            else
+            {
+                ModifyPower(POWER_FOCUS, int32(Combat::EnergyGained(Combat::FOCUS_PER_SECOND + flat, due, m_focusCarry)));
+            }
         }
     }
 

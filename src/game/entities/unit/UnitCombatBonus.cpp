@@ -108,7 +108,8 @@ namespace
  *   `kind`, at the player's level) when it is nonzero, else the spell_bonus_data row's part, else 0; for damage of
  *   the physical school alone the row never fills in;
  * - a pet takes PetSpellPowerCoefficient: the row's part when it is nonzero, else the client's value at the pet's
- *   level when it is nonzero, else the cast-time default CalculateDefaultCoefficient;
+ *   level when it is nonzero, else the cast-time default CalculateDefaultCoefficient; a hunter's pet has no default:
+ *   the client's texts of its abilities hold their whole formula;
  * - any other creature takes its whole spell power and no row.
  * A damage kind of a spell with SPELL_ATTR_EX3_NO_DONE_BONUS takes none for a player or a pet. A coefficient above 0
  * goes through SPELLMOD_SPELL_BONUS_DAMAGE as a percent.
@@ -144,7 +145,9 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
             else
             {
                 float const row = bonus ? (damagetype == DOT ? bonus->dot_damage : bonus->direct_damage) : 0.0f;
-                coeff = PetSpellPowerCoefficient(row, client, CalculateDefaultCoefficient(spellProto, damagetype), kind, noDoneBonus);
+                bool const hunterPet = static_cast<Pet const&>(m_owner).getPetType() == HUNTER_PET;
+                float const byCastTime = hunterPet ? 0.0f : CalculateDefaultCoefficient(spellProto, damagetype);
+                coeff = PetSpellPowerCoefficient(row, client, byCastTime, kind, noDoneBonus);
             }
         }
 

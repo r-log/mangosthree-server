@@ -56,6 +56,10 @@ namespace Combat
     /// The focus a second of regeneration gives without haste, the client's own base.
     float const FOCUS_PER_SECOND = 5.0f;
 
+    /// The time between two payments of a hunter's pet's focus. It comes back at 5 a second plus its flat field, in and out
+    /// of combat, and haste does not speed it (retail 4.3.4 captures: 4.97 to 6.56 a second over 31 runs of 11 pets).
+    uint32 const PET_FOCUS_STEP_MS = 400;
+
     /// What the client must add to its base: FOCUS_PER_SECOND x `rate` x `product`, the product of the focus auras,
     /// less FOCUS_PER_SECOND.
     float FocusRegenModifier(float rate, float product);
