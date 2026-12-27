@@ -1763,3 +1763,43 @@ TEST(DruidSpellsStack_IsAskedByTheNoStackRuleInBothOrders)
         sSpellStore.SetEntry(ids[i], const_cast<SpellEntry*>(held[i]));
     }
 }
+
+// A hunter's and his pets' auras that stand beside the others of their icon. Not named: the hiding of Camouflage (51755),
+// Rabid (53401), Mend Pet (136) and Bullheaded's immunity (53490), each the mate of one that is.
+TEST(StandsBesideIconMates_NamesTheHuntersAndHisPetsAuras)
+{
+    for (uint32 spell : { 3355u, 4167u, 5116u, 13797u, 13810u, 13812u, 24844u, 26064u, 35101u, 53403u, 53426u,
+                          53476u, 54644u, 54706u, 63896u, 80326u, 82604u, 90327u, 91644u, 95711u, 96201u })
+    {
+        CHECK(Spells::StandsBesideIconMates(spell));
+    }
+    for (uint32 spell : { 136u, 51755u, 53401u, 53490u })
+    {
+        CHECK(!Spells::StandsBesideIconMates(spell));
+    }
+}
+
+// The no-stack rule asks the list: rows of Camouflage's icon (2235) with no effects and no class options are taken one
+// off the other by the icon rule, except its watch (80326). The test puts back what the spell store held.
+TEST(StandsBesideIconMates_KeepsCamouflagesHidingBesideItsWatch)
+{
+    static ServerSpell s_camouflageRows[3];
+    uint32 const ids[3] = { 51755, 80326, 80325 };
+    SpellEntry const* held[3];
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        held[i] = sSpellStore.LookupEntry(ids[i]);
+        SpellEntry& row = s_camouflageRows[i].Entry();
+        row.ID = ids[i];
+        row.SpellIconID = 2235;
+        sSpellStore.SetEntry(ids[i], &row);
+    }
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(51755, 80326));
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(80326, 51755));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(51755, 80325));
+    CHECK(sSpellMgr.IsNoStackSpellDueToSpell(80325, 51755));
+    for (std::size_t i = 0; i < 3; ++i)
+    {
+        sSpellStore.SetEntry(ids[i], const_cast<SpellEntry*>(held[i]));
+    }
+}

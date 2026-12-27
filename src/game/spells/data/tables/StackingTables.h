@@ -153,7 +153,8 @@ namespace Spells
     /// (SpellMgr::IsNoStackSpellDueToSpell):
     /// Unholy Frenzy (49016), Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing
     /// Rain (73920), Vengeance (76691), Solar Beam's silence (81261), Burning Blood (98957) and
-    /// Vampiric Brood (105588).
+    /// Vampiric Brood (105588), a hunter's traps, slows and Camouflage watch (80326) and some of his pets' auras among
+    /// them; the list says why for each.
     bool StandsBesideIconMates(uint32 spellId);
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire

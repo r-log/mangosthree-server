@@ -1107,19 +1107,49 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
 {
     static constexpr uint32 SPELLS[] =
     {
+        // Freezing Trap shares its icon (180) with a death knight's Chains of Ice
+        3355,
+        // Web, a spider's root: Venom Web Spray and Web Wrap (54706, 96201) share its icon (272)
+        4167,
+        // Concussive Shot: Concussive Barrage (35101) and other classes' stuns and slows share its icon (15)
+        5116,
+        // Immolation Trap shares its icon (678) with a shaman's Flame Shock
+        13797,
+        // Ice Trap shares its icon (193) with a mage's Frost Nova and Freeze
+        13810,
+        // Explosive Trap shares its icon (37) with a mage's Flamestrike
+        13812,
         // Nature's Grace shares its icon (10) with its minute's marker (93432), which it casts
         16886,
+        // Lightning Breath shares its icon (62) with Frost Breath (54644) and a druid's Innervate
+        24844,
+        // Shell Shield shares its icon (1588) with a pet's Intervene (53476) and a Polymorph
+        26064,
+        // Concussive Barrage, as Concussive Shot (5116)
+        35101,
         // Eclipse (Solar) shares its icon (3449) with its own visual (93430), which it casts, and stands beside it
         48517,
         // Unholy Frenzy shares its icon (95) with the warriors' Enrage buffs and Ancient Hysteria (90355), and stands
         // beside them
         49016,
+        // Rabid Power shares its icon (2852) with Rabid (53401), which casts it, and stands beside it
+        53403,
+        // Lick Your Wounds shares its icon (267) with Mend Pet, and both heal one pet
+        53426,
+        // A pet's Intervene, as Shell Shield (26064)
+        53476,
+        // Frost Breath, as Lightning Breath (24844)
+        54644,
+        // Venom Web Spray, as Web (4167)
+        54706,
         // Vampiric Blood: Blood Tap's armor from tier 10 and a rogue's Hemorrhage share its icon
         55233,
         // Stoneclaw Totem's absorb: the scrolls' Armor and Defensive Stance share its icon
         55277,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
         61882,
+        // Bullheaded's damage reduction stands beside its immunity (53490), of the same icon (2769)
+        63896,
         // Eclipse's direction markers share their icon (114) with the marker of every speed buff (96223), and stand
         // beside it; the bar's own end takes the other marker off
         67483,
@@ -1132,6 +1162,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Uncontrollable Frenzy, Potion of Illusion), and a tank under it must not lose it to one of them, nor take one
         // off by getting it
         76691,
+        // Camouflage's watch stands beside the hiding (51755), of the same icon (2235)
+        80326,
         // Primal Madness' energy buffs share their icon with Tiger's Fury, which they stand under
         80879,
         80886,
@@ -1150,14 +1182,24 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // stronger slow counts
         81281,
         81288,
+        // Bad Attitude shares its icon (1581) with another crocolisk's Ankle Crack (50433)
+        82604,
         // Spirit that stands with Harmony (tier 11): it shares its icon (2886) with Efflorescence's area
         90159,
         // Strength of the Panther shares its icon with Roar of Courage (93435), a hunter pet's raid buff: a druid
         // holds both
         90166,
+        // Lock Jaw shares its icon (2253) with another pet's Ravage (50518)
+        90327,
+        // Snatch shares its icon (168) with the Nature's Grasp of a druid it disarms
+        91644,
         // Eclipse (Solar)'s visual shares its icon with the aura that puts Sunfire on Moonfire's button (94338), which
         // comes right after it
         93430,
+        // Burrow Attack's hold stands beside its ticks (93433), of the same icon (5114)
+        95711,
+        // Web Wrap, as Web (4167)
+        96201,
         // Burning Blood: an arms warrior's Trauma (46856, 46857) and creatures' Gushing Wounds share its icon
         98957,
         // Fiery Claws shares its icon (5400) with 105248 and 105244, which hold no modifier: a druid's burn must
