@@ -629,6 +629,19 @@ uint32 Spells::ComboPointsOf(Unit const& unit)
 }
 
 /**
+ * @brief Reads whether a player's combo points stand on a target.
+ *
+ * @param unit The unit read; any unit but a player answers false.
+ * @param target The unit asked about.
+ * @return True when the player holds points and they stand on the target.
+ */
+bool Spells::ComboPointsOn(Unit const& unit, Unit const& target)
+{
+    Player const* player = unit.ToPlayer();
+    return player && player->GetComboPoints() && player->GetComboTargetGuid() == target.GetObjectGuid();
+}
+
+/**
  * @brief Gives a player combo points on a target.
  *
  * @param unit The unit given them; nothing happens for any unit but a player.

@@ -413,27 +413,11 @@ void Spell::prepareDataForTriggerSystem()
 
     // Arcane Missiles, Blizzard, Clearcasting's triggers and Replenish Mana (cast from a mana gem), the priest's Mind
     // Flay, Pain and Suffering, Penance bolts and Holy Word: Serenity (and the creatures' Mind Flays, Mind Sears and
-    // beams), and the paladin's judgements, Holy Shock's triggers and Consecration's tick start procs when an aura, a
-    // spell or an item cast them; the table names them by spell id
+    // beams), the paladin's judgements, Holy Shock's triggers and Consecration's tick, and the rogue's poisons start
+    // procs when an aura, a spell or an item cast them; the table names them by spell id
     if (!m_canTrigger && Spells::TriggeredOrItemCastStartsProcs(m_spellInfo->ID))
     {
         m_canTrigger = true;
-    }
-
-    if (!m_canTrigger)                                      // Exceptions (some periodic triggers)
-    {
-        switch (m_spellInfo->GetSpellFamilyName())
-        {
-            case SPELLFAMILY_ROGUE:
-                // For poisons need do it
-                if (m_spellInfo->IsFitToFamilyMask(UI64LIT(0x000000101001E000)))
-                {
-                    m_canTrigger = true;
-                }
-                break;
-            default:
-                break;
-        }
     }
 
     // Get data for type of attack and fill base info for trigger

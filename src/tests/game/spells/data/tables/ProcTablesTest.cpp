@@ -173,6 +173,13 @@ TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrA
         CHECK(!Spells::TriggeredOrItemCastStartsProcs(spellId));
     }
 
+    // The poisons (the old family mask 0x101001E000), the rogue's and the creatures'
+    for (uint32 spellId : { 2818u, 2823u, 3408u, 3409u, 5760u, 5761u, 8679u, 8680u, 13218u, 13219u, 14795u, 32643u,
+                            34615u, 36839u, 41190u, 79136u })
+    {
+        CHECK(Spells::TriggeredOrItemCastStartsProcs(spellId));
+    }
+
     // The two tables are distinct: Replenish Mana is cast from a gem, which TriggeredCastStartsProcs does not cover
     CHECK(!TriggeredCastStartsProcs(5405));
 
@@ -184,8 +191,9 @@ TEST(SpellTables_TheMagesPriestsAndPaladinsTriggeredCastsStartProcsWhenAnAuraOrA
             ++rows;
         }
     }
-    // 208 mage, priest and creature rows, the 18 paladin ids (PaladinJudgementTest names them) and the 14 of the hunter
-    CHECK_EQ(rows, uint32(240));
+    // 208 mage, priest and creature rows, the 18 paladin ids (PaladinJudgementTest names them), the 14 of the hunter
+    // and the 16 of the poisons
+    CHECK_EQ(rows, uint32(256));
 }
 
 TEST(SpellTables_TheHuntersTrapsSetTheTrapActivationFlagAndImmolationTrapDoesNot)

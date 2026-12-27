@@ -220,6 +220,9 @@ namespace Spells
     /// The combo points `unit` holds when it is a player; 0 for any other unit.
     uint32 ComboPointsOf(Unit const& unit);
 
+    /// Whether the combo points `unit` holds stand on `target`; false for a unit that is no player or holds none.
+    bool ComboPointsOn(Unit const& unit, Unit const& target);
+
     /// `count` combo points on `target` for `unit` when it is a player; nothing for any other unit.
     void GiveComboPoints(Unit& unit, Unit& target, int8 count);
 
