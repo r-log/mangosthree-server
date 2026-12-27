@@ -744,8 +744,9 @@ void Spell::_handle_immediate_phase()
             continue;
         }
 
-        // apply Send Event and Revive Pet effects to ground in case empty target lists: a revive aimed at a point
-        // names no unit, and it works on the caster's pet
+        // apply Send Event and Revive Pet effects to ground in case empty target lists: a dead pet out of line of
+        // sight is dropped from the unit targets (a triggered cast is not refused for that), and the revive works on
+        // the caster's pet, which it brings to him
         if ((spellEffect->Effect == SPELL_EFFECT_SEND_EVENT || spellEffect->Effect == SPELL_EFFECT_SUMMON_DEAD_PET) &&
             !HaveTargetsForEffect(SpellEffectIndex(j)))
         {

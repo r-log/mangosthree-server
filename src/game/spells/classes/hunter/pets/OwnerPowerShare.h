@@ -35,8 +35,9 @@ class Unit;
  * @file OwnerPowerShare.h
  * @brief The pet abilities that take a share of the hunter's ranged attack power: the leaves of OwnerPowerShare.cpp.
  *
- * The client's spell texts give the shares (their $RAP terms). The pet's own attack power multiplier applies to the
- * share, so that Rabid and Call of the Wild keep their worth on these spells.
+ * The client's spell texts give the shares (their $RAP terms) and name the hunter's ranged attack power alone. That
+ * the pet's own attack power multiplier applies to the share too is a choice made here: Rabid and Call of the Wild
+ * then count for these abilities.
  */
 
 namespace Hunter
