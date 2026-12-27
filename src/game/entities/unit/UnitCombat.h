@@ -670,7 +670,8 @@ class UnitCombat
         bool   IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolMask schoolMask,
                            WeaponAttackType attackType = BASE_ATTACK,
                            DamageEffectType damageType = SPELL_DIRECT_DAMAGE, bool periodicTick = false);
-        uint32 SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim);
+        uint32 SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim,
+                                        bool periodic = false);
         uint32 SpellCriticalHealingBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim);
 
         uint32 CalcArmorReducedDamage(Unit* pVictim, const uint32 damage);

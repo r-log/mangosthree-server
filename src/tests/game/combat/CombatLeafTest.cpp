@@ -208,6 +208,18 @@ TEST(CombatBlock_SpellCritDamageBonusBase)
     }
 }
 
+TEST(CombatBlock_CriticalBaseClass)
+{
+    // only a periodic tick of the ranged class (3) takes another class's base, the magic class's (1)
+    for (uint32 dmgClass = 0; dmgClass < 4; ++dmgClass)
+    {
+        CHECK_EQ(Combat::CriticalBaseClass(dmgClass, false), dmgClass);
+        CHECK_EQ(Combat::CriticalBaseClass(dmgClass, true), dmgClass == 3 ? 1u : dmgClass);
+    }
+    // a 3% meta on the 50% base: the captured 1.545
+    CHECK_EQ(Combat::SpellCritDamageBonusBase(10000, Combat::CriticalBaseClass(3, true), 3), 5450);
+}
+
 TEST(CombatBlock_SpellCritDamageBonusTaken)
 {
     for (size_t i = 0; i < golden::kSpellCritDamageBonusTakenVectorCount; ++i)

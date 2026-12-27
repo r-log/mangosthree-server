@@ -68,6 +68,16 @@ namespace Combat
     int32 SpellCritDamageBonusBase(uint32 damage, uint32 dmgClass, int32 critDamageBonusPct);
 
     /**
+     * @brief The damage class whose critical base a hit takes: a periodic tick of the ranged class takes the magic
+     * class's 50% (captures of build 15595: stings and traps 1.50 to 1.55, Explosive Shot 2.0 with its +100%), any
+     * other its own.
+     *
+     * @param dmgClass spellProto->GetDmgClass().
+     * @param periodic Whether the damage is a periodic tick.
+     */
+    uint32 CriticalBaseClass(uint32 dmgClass, bool periodic);
+
+    /**
      * @brief Applies the victim's critical damage modifiers to a spell's crit bonus.
      *
      * The tail of UnitCombat::SpellCriticalDamageBonus,

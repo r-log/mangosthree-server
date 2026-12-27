@@ -48,6 +48,11 @@ namespace Combat
         return damage;
     }
 
+    uint32 CriticalBaseClass(uint32 dmgClass, bool periodic)
+    {
+        return periodic && dmgClass == SPELL_DAMAGE_CLASS_RANGED ? uint32(SPELL_DAMAGE_CLASS_MAGIC) : dmgClass;
+    }
+
     int32 SpellCritDamageBonusBase(uint32 damage, uint32 dmgClass, int32 critDamageBonusPct)
     {
         // Calculate critical bonus

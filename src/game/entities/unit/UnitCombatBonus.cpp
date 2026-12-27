@@ -195,7 +195,12 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
                 coeff /= 100.0f;
             }
 
-            float const attackPower = std::max(m_owner.GetTotalAttackPowerValue(BASE_ATTACK), m_owner.GetTotalAttackPowerValue(RANGED_ATTACK));
+            // a melee-class spell takes melee attack power ($AP in the client's texts, $RAP is ranged); any other the
+            // higher of the two
+            float const attackPower = spellProto->GetDmgClass() == SPELL_DAMAGE_CLASS_MELEE
+                ? m_owner.GetTotalAttackPowerValue(BASE_ATTACK)
+                : std::max(m_owner.GetTotalAttackPowerValue(BASE_ATTACK),
+                           m_owner.GetTotalAttackPowerValue(RANGED_ATTACK));
             total += Combat::AttackPowerBonus(coeff, attackPower + ap_benefit);
         }
     }
@@ -526,6 +531,22 @@ int32 UnitCombat::SpellBaseDamageBonusTaken(SpellSchoolMask schoolMask)
  * @param damageType SPELL_DIRECT_DAMAGE for a hit, DOT for a periodic tick, HEAL for a heal.
  * @return True if the spell crits; otherwise, false.
  */
+/// The crit chance the victim's crit-from-caster auras give this caster: those he put on it whose class mask names the
+/// spell. A pet's attacks have the pet's guid, so its owner's auras give it nothing.
+static float CritFromCaster(Unit const& victim, ObjectGuid caster, SpellEntry const& spell)
+{
+    float chance = 0.0f;
+    UnitAuras::AuraList const& auras = victim.Auras().GetAurasByType(SPELL_AURA_MOD_CRIT_FROM_CASTER);
+    for (UnitAuras::AuraList::const_iterator i = auras.begin(); i != auras.end(); ++i)
+    {
+        if ((*i)->GetCasterGuid() == caster && (*i)->isAffectedOnSpell(&spell))
+        {
+            chance += (*i)->GetModifier()->m_amount;
+        }
+    }
+    return chance;
+}
+
 bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellSchoolMask schoolMask,
                        WeaponAttackType attackType, DamageEffectType damageType, bool periodicTick)
 {
@@ -601,16 +622,8 @@ bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellS
                     crit_chance += pVictim->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE);
                 }
 
-                // a spell takes the crit chance of the victim's crit-from-caster auras that its caster put on it and
-                // whose class mask names the spell: a heal, a hit or a periodic tick alike
-                UnitAuras::AuraList const& critFromCaster = pVictim->Auras().GetAurasByType(SPELL_AURA_MOD_CRIT_FROM_CASTER);
-                for (UnitAuras::AuraList::const_iterator i = critFromCaster.begin(); i != critFromCaster.end(); ++i)
-                {
-                    if ((*i)->GetCasterGuid() == m_owner.GetObjectGuid() && (*i)->isAffectedOnSpell(spellProto))
-                    {
-                        crit_chance += (*i)->GetModifier()->m_amount;
-                    }
-                }
+                // a heal, a hit or a periodic tick alike
+                crit_chance += CritFromCaster(*pVictim, m_owner.GetObjectGuid(), *spellProto);
 
                 CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance, periodicTick);
                 SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
@@ -630,6 +643,8 @@ bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellS
             // a script row of the cast spell, as the magic branch runs it (Curse of Gul'dan: Legion Strike, Felstorm)
             if (pVictim)
             {
+                crit_chance += CritFromCaster(*pVictim, m_owner.GetObjectGuid(), *spellProto);
+
                 CritChanceContext critChanceCtx(m_owner, *pVictim, *spellProto, damageType, crit_chance, periodicTick);
                 SpellHandlerRegistry::Game().Dispatch<CritChanceHook>(spellProto->ID, critChanceCtx);
             }
@@ -659,16 +674,20 @@ bool UnitCombat::IsSpellCrit(Unit* pVictim, SpellEntry const* spellProto, SpellS
  * @param spellProto The spell entry.
  * @param damage The base damage.
  * @param pVictim The victim, if any.
+ * @param periodic Whether the damage is a periodic tick (Combat::CriticalBaseClass).
  * @return The damage after critical bonuses.
  */
-uint32 UnitCombat::SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim)
+uint32 UnitCombat::SpellCriticalDamageBonus(SpellEntry const* spellProto, uint32 damage, Unit* pVictim, bool periodic)
 {
     uint32 const dmgClass = spellProto->GetDmgClass(); // read once for both tests
     const int32 pctBonus = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, GetSpellSchoolMask(spellProto));
 
     // a spell the table names doubles on a critical strike, as a melee-class one does
     int32 crit_bonus = Combat::SpellCritDamageBonusBase(
-        damage, Spells::CriticalDoubles(spellProto->ID) ? uint32(SPELL_DAMAGE_CLASS_MELEE) : dmgClass, pctBonus);
+        damage,
+        Spells::CriticalDoubles(spellProto->ID) ? uint32(SPELL_DAMAGE_CLASS_MELEE)
+                                                : Combat::CriticalBaseClass(dmgClass, periodic),
+        pctBonus);
 
     // adds additional damage to crit_bonus (from talents)
     if (SpellModMgr* modOwner = m_owner.GetSpellMods())
@@ -1003,7 +1022,8 @@ int32 UnitCombat::SpellBaseHealingBonusTaken(SpellSchoolMask schoolMask)
  */
 uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAttackType attType, SpellEntry const* spellProto, DamageEffectType damagetype, uint32 stack, int32* castWord)
 {
-    if (!pVictim || (spellProto && spellProto->HasAttribute(SPELL_ATTR_EX6_NO_DMG_MODS)))
+    if (!pVictim || (spellProto && (spellProto->HasAttribute(SPELL_ATTR_EX6_NO_DMG_MODS) ||
+                                    Spells::DamageTakesNoDoneBonus(spellProto->ID))))
     {
         return pdamage;
     }
