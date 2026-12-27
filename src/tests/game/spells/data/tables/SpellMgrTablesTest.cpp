@@ -91,8 +91,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     REQUIRE(penance != NULL);
     CHECK_EQ(penance->hurt, uint32(47758));
     CHECK_EQ(penance->heal, uint32(47757));
-    CHECK_EQ(GetDisengageSpell(57635), uint32(57636));
-    CHECK_EQ(GetDisengageSpell(61507), uint32(61508));
     CHECK_EQ(GetWyvernStingDotSpell(19386), uint32(24131));
     CHECK_EQ(GetSpellRequiredAreaId(41617), uint32(3905));
     CHECK_EQ(GetSpellRequiredAreaId(41619), uint32(3905));
@@ -104,7 +102,6 @@ TEST(SpellTables_TheEffectCastAuraAndPacketTablesAnswerTheirSwitchesLiveRows)
     CHECK(FindPenanceSpells(53005) == NULL);
     CHECK_EQ(GetWyvernStingDotSpell(24132), uint32(0));
     CHECK_EQ(GetSpellRequiredAreaId(12345), uint32(0));
-    CHECK_EQ(GetDisengageSpell(12345), uint32(0));
 }
 
 namespace

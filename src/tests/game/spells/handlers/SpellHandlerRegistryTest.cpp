@@ -4463,7 +4463,7 @@ TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsFourLabelsAndNoDefault)
     }
     CHECK(SharedWith(23989, SpellEffectDummyHunterSite::Key) == SpellEffectDummyHunterSite::Key);
     CHECK(SharedWith(53271, SpellEffectDummyHunterSite::Key) == SpellEffectScriptHunterSite::Key);
-    for (uint32 spellId : { 11958u, 12975u, 5938u, 19740u, 57635u, 61507u, 24340u, 66765u })
+    for (uint32 spellId : { 11958u, 12975u, 5938u, 19740u, 24340u, 66765u })
     {
         CHECK(game.Find<SpellEffectDummyHunterSite>(spellId) == NULL);
     }

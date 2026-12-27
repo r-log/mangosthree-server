@@ -37,12 +37,6 @@ namespace
         31642,
     };
 
-    constexpr SpellAnswer DISENGAGE[] =
-    {
-        { 57635, 57636 },
-        { 61507, 61508 },
-    };
-
     constexpr SpellAnswer WYVERN_STING_DOT[] =
     {
         { 19386, 24131 },
@@ -50,7 +44,6 @@ namespace
 
     static_assert(SortedBySpellId(BLAZING_SPEED_RANKS), "Blazing Speed ranks are sorted, each once");
 
-    static_assert(SortedBySpellId(DISENGAGE), "Disengage rows are sorted, each once");
 
     static_assert(SortedBySpellId(WYVERN_STING_DOT), "Wyvern Sting rows are sorted, each once");
 
@@ -120,11 +113,6 @@ bool IsLustLockout(uint32 spellId)
         }
     }
     return false;
-}
-
-uint32 GetDisengageSpell(uint32 spellId)
-{
-    return AnswerOf(DISENGAGE, spellId);
 }
 
 uint32 GetWyvernStingDotSpell(uint32 spellId)

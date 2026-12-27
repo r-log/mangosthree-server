@@ -53,7 +53,6 @@
 #include "Geometry/Vector3.h"
 #include <random>
 #include "spells/handlers/SpellEffectDummyHandlers.h"
-#include "spells/data/tables/ClassSpellTables.h"
 #include "spells/hooks/DummyEffectHook.h"
 
 /**
@@ -92,52 +91,6 @@ void Spell::EffectDummy(SpellEffectEntry const* effect)
         }
         case SPELLFAMILY_HUNTER:
         {
-            SpellClassOptionsEntry const* huntClassOptions = m_spellInfo->GetSpellClassOptions();
-            // Steady Shot
-            if (huntClassOptions && huntClassOptions->SpellClassMask & UI64LIT(0x100000000))
-            {
-                if (!unitTarget || !unitTarget->IsAlive())
-                {
-                    return;
-                }
-
-                bool found = false;
-
-                // check dazed affect
-                UnitAuras::AuraList const& decSpeedList = unitTarget->Auras().GetAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
-                for (UnitAuras::AuraList::const_iterator iter = decSpeedList.begin(); iter != decSpeedList.end(); ++iter)
-                {
-                    if ((*iter)->GetSpellProto()->SpellIconID==15 && (*iter)->GetSpellProto()->GetDispel()==0)
-                    {
-                        found = true;
-                        break;
-                    }
-                }
-
-                if (found)
-                {
-                    m_damage += damage;
-                }
-                return;
-            }
-
-            // Disengage
-            if (huntClassOptions && huntClassOptions->SpellClassMask & UI64LIT(0x0000400000000000))
-            {
-                Unit* target = unitTarget;
-                uint32 spellid = GetDisengageSpell(m_spellInfo->ID);
-                if (!spellid)
-                {
-                    sLog.outError("Spell %u not handled propertly in EffectDummy(Disengage)", m_spellInfo->ID);
-                    return;
-                }
-                if (!target || !target->IsAlive())
-                {
-                    return;
-                }
-                m_caster->CastSpell(target, spellid, true, NULL);
-            }
-
             SpellEffectDummyHunterContext ctx(m_caster, unitTarget, effect);
             if (SpellHandlerRegistry::Game().Dispatch<SpellEffectDummyHunterSite>(m_spellInfo->ID, ctx).IsReturn())
             {
