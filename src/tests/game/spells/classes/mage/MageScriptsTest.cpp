@@ -492,7 +492,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // spell. The death knight's strikes that count his diseases and Death Strike's two (45902, 49020, 49998, 50463,
     // 55050, 61895, 66188, 66198 and 66215) apply no aura, and neither do Merciless Combat's Icy Touch, Howling
     // Blast and Frost Strike (45477, 49184, 49143 and 66196), and Rend and Tear's Shred and Maul (5221 and
-    // 6807). Nourish's heal row (50464) is a plain heal too. A new key fails here until its auras are listed.
+    // 6807). The rogue's four finishers that Revealing Strike strengthens (1943, 2098, 26679 and 32645) hold no dummy
+    // aura. Nourish's heal row (50464) is a plain heal too. A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -529,6 +530,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 45477, { 0, 0 } },    { 49143, { 0, 0 } },    { 49184, { 0, 0 } },    { 66196, { 0, 0 } },
         { 5221, { 0, 0 } },     { 6807, { 0, 0 } },
         { 16827, { 0, 0 } },    { 17253, { 0, 0 } },    { 49966, { 0, 0 } },
+        { 1943, { 3, 0 } },     { 2098, { 0, 0 } },     { 26679, { 33, 0 } },   { 32645, { 108, 107 } },
     };
     uint32 const dummyAuraKeys[] = { 14910, 33371, 77487, 980, 27243, 48181, 47266, 47267, 47268 };
     std::set<uint32> listed;
@@ -556,6 +558,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(87));
+    CHECK_EQ(registered.size(), std::size_t(91));
     CHECK(registered == listed);
 }
