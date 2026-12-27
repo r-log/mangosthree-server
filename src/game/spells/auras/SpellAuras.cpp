@@ -822,6 +822,7 @@ void Aura::SetLoadedState(int32 damage, uint32 periodicTime)
     m_tickAmountBeforeDone = damage;
     m_modifier.periodictime = periodicTime;
     m_heldTicks = 0;
+    m_tickBeforeCarried = false;
     const bool ticksAtApply = GetSpellProto()->HasAttribute(SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY);
     m_firstTickDelay = Spells::FirstTickDelay(int32(periodicTime), ticksAtApply);
     m_periodicTimer = m_firstTickDelay;
@@ -845,9 +846,11 @@ void Aura::Update(uint32 diff)
         if (m_periodicTimer <= 0) // tick also at m_periodicTimer==0 to prevent lost last tick in case max m_duration == (max m_periodicTimer)*N
         {
             // update before applying (aura can be removed in TriggerSpell or PeriodicTick calls)
-            ++m_periodicTick;                               // for some infinity auras in some cases can overflow and reset
-            m_periodicTimer += Spells::TimeToNextTick(m_periodicTick, int32(m_modifier.periodictime), m_firstTickDelay,
-                                                      m_heldTicks, m_lastTick);
+            bool const atApply = m_tickBeforeCarried;       // not of the count: the carried tick is still the first
+            m_tickBeforeCarried = false;
+            m_periodicTick += atApply ? 0 : 1;              // for some infinity auras in some cases can overflow and reset
+            m_periodicTimer += atApply ? m_firstTickDelay : Spells::TimeToNextTick(m_periodicTick,
+                int32(m_modifier.periodictime), m_firstTickDelay, m_heldTicks, m_lastTick);
             PeriodicTick();
         }
     }

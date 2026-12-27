@@ -446,6 +446,10 @@ float UnitAuras::GetTotalAuraMultiplierByMiscValueForMask(AuraType auratype, uin
  * its next tick as the time to its first tick. The first such time lengthens `holder`, so it lasts its full duration
  * after that tick. A holder without a positive duration is left as it is.
  *
+ * A periodic damage aura of a spell with SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY also deals its tick at the apply, so
+ * the renewal keeps both. The retail 4.3.4 sniff (build 15595, 2012-05-28) shows it for Explosive Shot and Rend, the
+ * damage over time it was read for; the other auras with the attribute are left as they are.
+ *
  * @param holder The new holder, not yet on the unit.
  * @param previous The caster's holder of the same spell it replaces.
  */
@@ -478,7 +482,8 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
             holder->SetAuraDuration(holder->GetAuraDuration() + timeToNextTick);
             lengthened = true;
         }
-        aur->CarryTickTimer(timeToNextTick);
+        aur->CarryTickTimer(timeToNextTick, aur->GetModifier()->m_auraname == SPELL_AURA_PERIODIC_DAMAGE &&
+            holder->GetSpellProto()->HasAttribute(SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY));
     }
 }
 

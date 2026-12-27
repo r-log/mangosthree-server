@@ -529,9 +529,12 @@ class  Aura
         int32 GetPeriodicTimer() const { return m_periodicTimer; }
         /// A refreshed aura's first tick comes `timeToNextTick` after its apply, the time the aura it replaces had left
         /// to its next tick; the tick count counts from it, and every tick comes one period after the one before.
-        void CarryTickTimer(int32 timeToNextTick)
+        /// `ticksAtApply`: the new aura also deals its own tick at its apply (SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY),
+        /// before the carried one; that tick is not of the count, which starts at the carried tick.
+        void CarryTickTimer(int32 timeToNextTick, bool ticksAtApply = false)
         {
-            m_periodicTimer = timeToNextTick;
+            m_periodicTimer = ticksAtApply ? 0 : timeToNextTick;
+            m_tickBeforeCarried = ticksAtApply;
             m_firstTickDelay = timeToNextTick;
             m_heldTicks = 0;
         }
@@ -624,6 +627,7 @@ class  Aura
         uint32 m_periodicTick;                              // Tick count pass (including current if use in tick code) from aura apply, used for some tick count dependent aura effects
         uint32 m_heldTicks = 0;                             // the tick count of an aura whose last tick comes at m_lastTick (Spells::HastedPeriodAndDuration); 0 for any other
         int32 m_lastTick = 0;                               // the time from the apply to that last tick
+        bool m_tickBeforeCarried = false;                   // the tick at the apply of a carried timer is still due
 
         AuraRemoveMode m_removeMode: 8;                     // Store info for know remove aura reason
 
