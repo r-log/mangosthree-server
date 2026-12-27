@@ -62,11 +62,11 @@ source src/game/entities/creature/Creature.cpp 3348
 source src/game/entities/player/Player.cpp 6185
 source src/game/entities/unit/Unit.cpp 3439
 source src/game/maps/Map.cpp 3630
-source src/game/spells/auras/SpellAuras.cpp 3800
+source src/game/spells/auras/SpellAuras.cpp 3789
 source src/game/spells/data/SpellMgr.cpp 3224
 source src/game/spells/handlers/SpellEffectDummyHandlers.cpp 3913
 source src/game/spells/handlers/SpellEffectScriptHandlers.cpp 3812
 source src/tests/game/session/OpcodeDispatchTest.cpp 3315
 source src/tests/game/spells/SpellScriptHooksTest.cpp 3322
-source src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp 7421
+source src/tests/game/spells/handlers/SpellHandlerRegistryTest.cpp 7361
 source src/tests/motion/MotionBehaviourTest.cpp 3212

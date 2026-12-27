@@ -50,6 +50,11 @@ bool IsMaxStackAtCreateAura(uint32 spellId);
 /// Deep Freeze (44572) and Ring of Frost's freeze (82691).
 bool SharesDiminishingReturns(uint32 spellId);
 
+/// Whether effect `effIndex` of mastery `spellId` repeats what another effect of it gives the server's damage, and is
+/// for the client's texts alone: Essence of the Viper's (76658) modifier of Explosive Trap's explosion (effect 2),
+/// which its school damage percent (effect 0) raises already.
+bool MasteryEffectIsText(uint32 spellId, uint32 effIndex);
+
 namespace Spells
 {
     /// Whether a recast of the periodic damage `spellId` by the same caster rolls what the old one had not dealt into

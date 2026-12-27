@@ -77,15 +77,6 @@ struct AuraTriggerSpellGenericSite
     typedef AuraTriggerSpellContext Context;
 };
 
-/// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_HUNTER's `switch (auraId)`: the label
-/// breaks to the re-read of the trigger spell; the `default:` does nothing.
-struct AuraTriggerSpellHunterSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_HUNTER;
-    typedef void Value;
-    typedef AuraTriggerSpellContext Context;
-};
-
 /// `Aura::TriggerSpell`, a trigger spell that needs custom code, its `switch (auraId)`: no `default:`; a label that
 /// breaks goes on to the default cast.
 struct AuraTriggerSpellCustomSite

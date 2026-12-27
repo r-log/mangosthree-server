@@ -906,52 +906,6 @@ static SpellHandlerOutcome<void> AuraTriggerSpellGenericDefault(AuraTriggerSpell
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// one body for 3 labels: 53302: Sniper Training, 53303: Sniper Training, 53304: Sniper Training
-static SpellHandlerOutcome<void> AuraTriggerSpellHunterSniperTraining(AuraTriggerSpellContext& ctx)
-{
-    Player* triggerTargetPlayer = ctx.triggerTarget->ToPlayer();
-    if (!triggerTargetPlayer)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // Reset reapply counter at move
-    if (triggerTargetPlayer->isMoving())
-    {
-        ctx.aura->GetModifier()->m_amount = 6;
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // We are standing at the moment
-    if (ctx.aura->GetModifier()->m_amount > 0)
-    {
-        --ctx.aura->GetModifier()->m_amount;
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // select rank of buff
-    switch (ctx.auraId)
-    {
-        case 53302: ctx.trigger_spell_id = 64418; break;
-        case 53303: ctx.trigger_spell_id = 64419; break;
-        case 53304: ctx.trigger_spell_id = 64420; break;
-    }
-
-    // If aura is active - no need to continue
-    if (ctx.triggerTarget->Auras().HasAura(ctx.trigger_spell_id))
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    return SpellHandlerOutcome<void>::Continue();
-}
-
-/// every other id: nothing
-static SpellHandlerOutcome<void> AuraTriggerSpellHunterDefault(AuraTriggerSpellContext& /*ctx*/)
-{
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 9347: Mortal Strike
 static SpellHandlerOutcome<void> AuraTriggerSpellCustom9347(AuraTriggerSpellContext& ctx)
 {
@@ -1972,13 +1926,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
         { 69012, &AuraTriggerSpellGeneric69012 },
     };
 
-    static AurasRow<AuraTriggerSpellHunterSite> const triggerSpellHunter[] =
-    {
-        { 53302, &AuraTriggerSpellHunterSniperTraining },
-        { 53303, &AuraTriggerSpellHunterSniperTraining },
-        { 53304, &AuraTriggerSpellHunterSniperTraining },
-    };
-
     static AurasRow<AuraTriggerSpellCustomSite> const triggerSpellCustom[] =
     {
         { 9347, &AuraTriggerSpellCustom9347 },
@@ -2082,7 +2029,6 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     };
 
     uint32 rows = RegisterAurasRows(registry, triggerSpellGeneric);
-    rows += RegisterAurasRows(registry, triggerSpellHunter);
     rows += RegisterAurasRows(registry, triggerSpellCustom);
     rows += RegisterAurasRows(registry, periodicDamageTick);
     rows += RegisterAurasRows(registry, periodicManaLeechTick);
@@ -2091,12 +2037,11 @@ uint32 RegisterAurasHandlers(SpellHandlerRegistry& registry)
     rows += RegisterAurasRows(registry, periodicDummyTickHunter);
     rows += RegisterAurasRows(registry, boostGeneric);
     registry.RegisterDefault<AuraTriggerSpellGenericSite>(&AuraTriggerSpellGenericDefault);
-    registry.RegisterDefault<AuraTriggerSpellHunterSite>(&AuraTriggerSpellHunterDefault);
     registry.RegisterDefault<AuraPeriodicDamageTickSite>(&AuraPeriodicDamageTickDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickGenericSite>(&AuraPeriodicDummyTickGenericDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickRogueSite>(&AuraPeriodicDummyTickRogueDefault);
     registry.RegisterDefault<AuraPeriodicDummyTickHunterSite>(&AuraPeriodicDummyTickHunterDefault);
     registry.RegisterDefault<AuraBoostGenericSite>(&AuraBoostGenericDefault);
     registry.RegisterDefault<AuraBoostHunterSite>(&AuraBoostHunterDefault);
-    return rows + 8;
+    return rows + 7;
 }

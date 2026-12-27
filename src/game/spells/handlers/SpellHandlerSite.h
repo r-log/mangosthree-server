@@ -99,8 +99,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_AURA_DUMMY_ROGUE = 35,
     /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_GENERIC's `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_GENERIC = 37,
-    /// `Aura::TriggerSpell`, no trigger spell in the effect, SPELLFAMILY_HUNTER's `switch (auraId)`.
-    SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_HUNTER = 39,
     /// `Aura::TriggerSpell`, a trigger spell that needs custom code: its `switch (auraId)`.
     SPELL_HANDLER_SITE_AURA_TRIGGER_SPELL_CUSTOM = 42,
     /// `Aura::PeriodicTick`, a periodic damage tick, the health-level removals: its `switch (GetId())`.

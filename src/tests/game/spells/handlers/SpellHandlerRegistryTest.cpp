@@ -1808,8 +1808,6 @@ namespace
                (skips(AuraDummyRogueSite::Key) && registry.Find<AuraDummyRogueSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellGenericSite::Key) &&
                 registry.Find<AuraTriggerSpellGenericSite>(spellId) != NULL) ||
-               (skips(AuraTriggerSpellHunterSite::Key) &&
-                registry.Find<AuraTriggerSpellHunterSite>(spellId) != NULL) ||
                (skips(AuraTriggerSpellCustomSite::Key) &&
                 registry.Find<AuraTriggerSpellCustomSite>(spellId) != NULL) ||
                (skips(AuraPeriodicDamageTickSite::Key) &&
@@ -4481,17 +4479,16 @@ namespace
 
 TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 122 labels at nine sites and eight defaults: 130 rows, 122 keys and eight defaults, none twice. The
-    // generic, hunter and custom trigger-spell switches hold 45, 3 and 10; the damage tick's 8 and the mana leech's 3;
+    // 119 labels at eight sites and seven defaults: 126 rows, 119 keys and seven defaults, none twice. The
+    // generic and custom trigger-spell switches hold 45 and 10; the damage tick's 8 and the mana leech's 3;
     // the generic, rogue and hunter periodic dummy tick switches 44, 1 and 2; the generic boost switch 6 (the hunter's
     // holds its default alone); the custom trigger-spell and mana-leech switches have no default.
     // The mage and the priest have no site here: their rows are hook rows.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(130));
-    CHECK_EQ(registry.Count(), std::size_t(122));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(8));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(126));
+    CHECK_EQ(registry.Count(), std::size_t(119));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(7));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellGenericSite::Key), std::size_t(45));
-    CHECK_EQ(registry.CountAt(AuraTriggerSpellHunterSite::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(AuraTriggerSpellCustomSite::Key), std::size_t(10));
     CHECK_EQ(registry.CountAt(AuraPeriodicDamageTickSite::Key), std::size_t(8));
     CHECK_EQ(registry.CountAt(AuraPeriodicManaLeechTickSite::Key), std::size_t(3));
@@ -4502,9 +4499,9 @@ TEST(AurasHandlers_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(AuraBoostHunterSite::Key), std::size_t(0));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterAurasHandlers(registry), uint32(130));
-    CHECK_EQ(registry.Count(), std::size_t(122));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(8));
+    CHECK_EQ(RegisterAurasHandlers(registry), uint32(126));
+    CHECK_EQ(registry.Count(), std::size_t(119));
+    CHECK_EQ(registry.CountDefaults(), std::size_t(7));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
     // class scripts' alone.
@@ -4655,8 +4652,7 @@ TEST(AurasHandlers_FeedCapturedAnimalSetsTheTriggerSpell)
 
 namespace
 {
-    // The labels of the three trigger-spell branch sites and the two tick sites, each in its switch's order.
-    uint32 const TRIGGER_SPELL_HUNTER_IDS[] = { 53302, 53303, 53304 };
+    // The labels of the trigger-spell branch site and the two tick sites, each in its switch's order.
     uint32 const TRIGGER_SPELL_CUSTOM_IDS[] = { 9347, 1010, 33525, 38736, 43149, 44883, 56505, 53563, 56654,
                                                 58882 };
     uint32 const PERIODIC_DAMAGE_TICK_IDS[] = { 43093, 31956, 38801, 35321, 38363, 39215, 48920, 38772 };
@@ -4704,14 +4700,10 @@ TEST(AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults)
     SpellHandlerRegistry registry;
     RegisterAurasHandlers(registry);
 
-    // The hunter and custom switches: 3 and 10 labels in 1 and 8 bodies.
-    CheckSiteLabels<AuraTriggerSpellHunterSite>(registry, TRIGGER_SPELL_HUNTER_IDS, 1);
+    // The custom switch: 10 labels in 8 bodies.
     CheckSiteLabels<AuraTriggerSpellCustomSite>(registry, TRIGGER_SPELL_CUSTOM_IDS, 8);
 
-    // The shared bodies: the three Sniper Training ranks, Encapsulate with Surge of Power, and the two Rapid
-    // Recuperation labels.
-    CHECK(registry.Find<AuraTriggerSpellHunterSite>(53303) == registry.Find<AuraTriggerSpellHunterSite>(53302));
-    CHECK(registry.Find<AuraTriggerSpellHunterSite>(53304) == registry.Find<AuraTriggerSpellHunterSite>(53302));
+    // The shared bodies: Encapsulate with Surge of Power, and the two Rapid Recuperation labels.
     CHECK(registry.Find<AuraTriggerSpellCustomSite>(56505) == registry.Find<AuraTriggerSpellCustomSite>(44883));
     CHECK(registry.Find<AuraTriggerSpellCustomSite>(58882) == registry.Find<AuraTriggerSpellCustomSite>(56654));
 
@@ -4720,11 +4712,9 @@ TEST(AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults)
     CHECK(SpellHandlerRegistry::Game().Find<AuraPeriodicTriggerSite>(66) != NULL);
     CHECK(registry.Find<AuraTriggerSpellGenericSite>(66) == NULL);
 
-    // The family switch's `default: break;` answers Continue for an id they never held and leaves the locals
-    // as they were; the custom switch has none, so there a miss is a miss.
+    // The custom switch has no `default:`, so there a miss is a miss and the locals stay as they were.
     TriggerSpellLocals locals(12345);
     AuraTriggerSpellContext ctx = locals.Context(NULL);
-    CHECK(registry.Dispatch<AuraTriggerSpellHunterSite>(12345, ctx).IsContinue());
     CHECK(registry.Dispatch<AuraTriggerSpellCustomSite>(12345, ctx).IsMiss());
     CHECK(registry.FindDefault<AuraTriggerSpellCustomSite>() == NULL);
     CHECK_EQ(locals.triggerSpellId, uint32(0));
@@ -4830,56 +4820,6 @@ TEST(AurasHandlers_TheTickContextsAliasTheirLocals)
     CHECK_EQ(drain, int32(20));
     power = POWER_RAGE;                                         // the power is read where it stands
     CHECK(leech.power == POWER_RAGE);
-}
-
-TEST(AurasHandlers_SniperTrainingCountsDownTheModifierThroughTheAura)
-{
-    // A standing player with reapplies left: each rank's body counts the modifier's amount down by one through the
-    // aura's GetModifier() and returns; nothing else of the aura changes and the trigger spell id stays 0.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    AuraStorage storage = {};
-    Aura* aura = reinterpret_cast<Aura*>(storage.bytes);
-    AuraStorage expected = {};
-    reinterpret_cast<Aura*>(expected.bytes)->GetModifier()->m_amount = 2;
-    StandingPlayerShape player;
-    for (uint32 spellId : TRIGGER_SPELL_HUNTER_IDS)
-    {
-        aura->GetModifier()->m_amount = 3;
-        TriggerSpellLocals locals(spellId);
-        locals.triggerTarget = &player;
-        AuraTriggerSpellContext ctx = locals.Context(aura);
-        CHECK(game.Dispatch<AuraTriggerSpellHunterSite>(spellId, ctx).IsReturn());
-        CHECK_EQ(aura->GetModifier()->m_amount, int32(2));
-        CHECK_EQ(BitsThatDiffer(storage, expected), 0);
-        CHECK_EQ(locals.triggerSpellId, uint32(0));
-        CHECK(locals.triggerTarget == &player);
-    }
-
-    // With no reapply left the body sets the rank's trigger spell, finds no such aura on the player and goes on to
-    // the cast; the aura is left as it is.
-    static uint32 const ranks[] = { 64418, 64419, 64420 };
-    aura->GetModifier()->m_amount = 0;
-    expected = storage;
-    for (std::size_t i = 0; i < 3; ++i)
-    {
-        TriggerSpellLocals locals(TRIGGER_SPELL_HUNTER_IDS[i]);
-        locals.triggerTarget = &player;
-        AuraTriggerSpellContext ctx = locals.Context(aura);
-        CHECK(game.Dispatch<AuraTriggerSpellHunterSite>(TRIGGER_SPELL_HUNTER_IDS[i], ctx).IsContinue());
-        CHECK_EQ(locals.triggerSpellId, ranks[i]);
-        CHECK_EQ(BitsThatDiffer(storage, expected), 0);
-    }
-
-    // A trigger target that is no player returns before any of that.
-    ValuedCreature creature;
-    aura->GetModifier()->m_amount = 3;
-    expected = storage;
-    TriggerSpellLocals locals(53302);
-    locals.triggerTarget = &creature;
-    AuraTriggerSpellContext ctx = locals.Context(aura);
-    CHECK(game.Dispatch<AuraTriggerSpellHunterSite>(53302, ctx).IsReturn());
-    CHECK_EQ(BitsThatDiffer(storage, expected), 0);
-    CHECK_EQ(locals.triggerSpellId, uint32(0));
 }
 
 namespace

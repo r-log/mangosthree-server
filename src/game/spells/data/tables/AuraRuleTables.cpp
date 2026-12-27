@@ -357,6 +357,11 @@ bool SharesDiminishingReturns(uint32 spellId)
     return Holds(SHARED_DIMINISHING, spellId);
 }
 
+bool MasteryEffectIsText(uint32 spellId, uint32 effIndex)
+{
+    return spellId == 76658 && effIndex == 2;
+}
+
 bool Spells::RollsUnspentDamage(uint32 spellId)
 {
     return Holds(ROLLS_UNSPENT_DAMAGE, spellId);

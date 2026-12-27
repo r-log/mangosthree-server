@@ -1567,17 +1567,6 @@ void Aura::TriggerSpell()
                 }
                 break;
             }
-            case SPELLFAMILY_HUNTER:
-            {
-                AuraTriggerSpellContext ctx(this, casterGUID, triggerTarget, trigger_spell_id, triggeredSpellInfo,
-                                            auraSpellInfo, auraId, target, triggerCaster);
-                if (SpellHandlerRegistry::Game().Dispatch<AuraTriggerSpellHunterSite>(auraId, ctx).IsReturn())
-                {
-                    return;
-                }
-                break;
-            }
-
             default:
                 break;
         }
