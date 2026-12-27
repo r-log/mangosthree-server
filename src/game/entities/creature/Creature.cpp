@@ -1941,14 +1941,10 @@ float Creature::GetAttackDistance(Unit const* pl) const
     // radius grow if playlevel < creaturelevel
     RetDistance -= (float)leveldif;
 
-    if (creaturelevel + 5 <= sGameConfig.getConfig(CONFIG_UINT32_MAX_PLAYER_LEVEL))
-    {
-        // detect range auras
-        RetDistance += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE);
-
-        // detected range auras
-        RetDistance += pl->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DETECTED_RANGE);
-    }
+    // Mind Soothe on the creature and Camouflage on its victim work at every level: a spell with a level limit has it in
+    // its own target restrictions.
+    RetDistance += Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DETECT_RANGE);
+    RetDistance += pl->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_DETECTED_RANGE);
 
     // "Minimum Aggro Radius for a mob seems to be combat range (5 yards)"
     if (RetDistance < 5)
