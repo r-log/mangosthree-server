@@ -504,6 +504,12 @@ SpellCastResult Spell::CheckCast(bool strict)
         }
     }
 
+    // a cast that has begun is ended by the move itself (Spell::update)
+    if (strict && casterPlayer && ForbiddenOnTheMove(*casterPlayer))
+    {
+        return SPELL_FAILED_MOVING;
+    }
+
     // always (except passive spells) check items (focus object can be required for any type casts)
     if (!IsPassiveSpell(m_spellInfo))
     {

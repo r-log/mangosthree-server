@@ -46,6 +46,7 @@
 
 #include "spells/pipeline/Spell.h"
 #include "spells/pipeline/AutoShotRules.h"
+#include "spells/pipeline/MovementRules.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
@@ -56,6 +57,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/Player.h"
+#include "entities/creature/Vehicle.h"
 #include "entities/unit/Unit.h"
 #include "entities/object/ObjectLookup.h"
 #include "Utilities/Singleton.h"
@@ -813,6 +815,50 @@ void Spell::SendSpellCooldown()
     _player->Casting().AddSpellAndCategoryCooldowns(m_spellInfo, m_CastItem ? m_CastItem->GetEntry() : 0, this);
 }
 
+bool Spell::ForbiddenOnTheMove(Player const& caster) const
+{
+    if (m_IsTriggeredSpell || IsNextMeleeSwingSpell() || IsAutoRepeat() || !Spells::GoesSomewhere(caster.WireFlags()))
+    {
+        return false;
+    }
+
+    // what moves then is the vehicle he sits on or the unit he controls, and his own movement word is an old one
+    if (caster.GetMover() != &caster || (caster.IsBoarded() && caster.GetTransportInfo()->IsOnVehicle()))
+    {
+        return false;
+    }
+
+    // Stuck (7355) is for one who falls without an end
+    if (m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_0) == SPELL_EFFECT_STUCK &&
+        caster.ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR))
+    {
+        return false;
+    }
+
+    // the cast time Spell::Prepare gives it
+    uint32 const castTime = m_freeAndInstant && !IsChanneledSpell(m_spellInfo) ? 0 : GetSpellCastTime(m_spellInfo, this);
+    return Spells::MovementForbidsCast(*m_spellInfo, m_spellInfo->GetSpellInterrupts(), castTime) &&
+           !caster.Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo);
+}
+
+bool Spell::EndedByMovement() const
+{
+    SpellInterruptsEntry const* interrupts = m_spellInfo->GetSpellInterrupts();
+    bool const channels = m_spellState == SPELL_STATE_CASTING;
+    // melee, autorepeat and triggered spells keep their cast time
+    bool const castCounts = !IsNextMeleeSwingSpell() && !IsAutoRepeat() && !m_IsTriggeredSpell;
+
+    if (m_caster->GetTypeId() == TYPEID_PLAYER)
+    {
+        return channels ? Spells::MovementEndsChannel(interrupts)
+                        : castCounts && Spells::MovementEndsCast(*m_spellInfo, interrupts, m_casttime);
+    }
+
+    // a creature's channel ends by its attribute, whatever its flags say
+    return (channels && !m_spellInfo->HasAttribute(SPELL_ATTR_EX5_CAN_CHANNEL_WHEN_MOVING)) ||
+           (castCounts && interrupts && (interrupts->InterruptFlags & SPELL_INTERRUPT_FLAG_MOVEMENT) != 0);
+}
+
 /**
  * @brief Updates the spell state machine during preparation or channeling.
  *
@@ -842,18 +888,9 @@ void Spell::update(uint32 difftime)
     if (((m_caster->GetTypeId() == TYPEID_PLAYER || m_caster->GetTypeId() == TYPEID_UNIT) && m_timer != 0) &&
         (m_castPositionX != m_caster->Where().X() || m_castPositionY != m_caster->Where().Y() || m_castPositionZ != m_caster->Where().Z()) &&
         ((spellEffect && spellEffect->Effect != SPELL_EFFECT_STUCK) || !m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR)) &&
-        !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
+        !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo) && EndedByMovement())
     {
-        // always cancel for channeled spells
-        if (m_spellState == SPELL_STATE_CASTING && !m_spellInfo->HasAttribute(SPELL_ATTR_EX5_CAN_CHANNEL_WHEN_MOVING))
-        {
-            cancel();
-        }
-        // don't cancel for melee, autorepeat, triggered and instant spells
-        else if (!IsNextMeleeSwingSpell() && !IsAutoRepeat() && !m_IsTriggeredSpell && (spellInterrupts && spellInterrupts->InterruptFlags & SPELL_INTERRUPT_FLAG_MOVEMENT))
-        {
-            cancel();
-        }
+        cancel();
     }
 
     switch (m_spellState)
@@ -885,6 +922,7 @@ void Spell::update(uint32 difftime)
                 {
                     // check if player has jumped before the channeling finished
                     if (m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLING) &&
+                        (m_caster->GetTypeId() != TYPEID_PLAYER || EndedByMovement()) &&
                         !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
                     {
                         cancel();

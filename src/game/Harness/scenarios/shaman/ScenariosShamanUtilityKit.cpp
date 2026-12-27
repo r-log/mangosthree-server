@@ -114,7 +114,7 @@ namespace Harness
          *  6. Bind read, then Lightning Bolt triggered at the elemental (2.5 s);
          *  7. Heroism (2.5 s); 8. Heroism read on him and on the friend, taken off both, cast again with its cooldown taken off by
          *     call (2.5 s);
-         *  9. Lightning Bolt cast while his client's movement word says he moves forward (3.2 s: printed, not judged: #941);
+         *  9. Lightning Bolt cast while his client's movement word says he moves forward (3.2 s: refused, printed, not judged);
          *  10. Lightning Bolt cast standing (1 s); 11. he is moved a yard inside the cast (3.2 s: the cast is cancelled); 12. he is put back,
          *     Spiritwalker's Grace (2 s); 13-14. the same bolt and move (lands); 15-16. he is put back, the grace off, the Glyph of
          *     Unleashed Lightning (101052) put on him by call, the same bolt and move (lands); 17. he is put back, the glyph taken off (1.5 s);
@@ -263,7 +263,7 @@ namespace Harness
                         m_rec.Note("Heroism read, taken off him and the friend, cast again with its cooldown taken off by call");
                         break;
                     case kMovingStep:
-                        // a cast started on the move: the server refuses none of it (#941's fourth row); the result is printed, not judged
+                        // a cast started on the move is refused with MOVING; the result is printed, not judged (986 judges it)
                         MoveAndCast(*p, *camel, k, reads);
                         break;
                     case kPlainCastStep:
@@ -443,7 +443,7 @@ namespace Harness
             static constexpr uint32 kBindReadStep = 6;
             static constexpr uint32 kHeroismStep = 7;
             static constexpr uint32 kHeroismReadStep = 8;
-            static constexpr uint32 kMovingStep = 9;                   ///< a cast started on the move: printed, not judged (#941)
+            static constexpr uint32 kMovingStep = 9;                   ///< a cast started on the move: printed, not judged
             static constexpr uint32 kPlainCastStep = 10;               ///< Lightning Bolt cast standing, no grace
             static constexpr uint32 kPlainMoveStep = 11;               ///< he is moved a yard inside the cast
             static constexpr uint32 kGraceStep = 12;                   ///< he is put back, Spiritwalker's Grace cast
@@ -747,7 +747,7 @@ namespace Harness
             /// Grace, by the in-cast check (Spell::update cancels a cast once his place differs from where it started, unless he holds an aura 330
             /// naming the spell): a bolt cast standing and moved a yard inside the cast is cancelled (no SPELL_GO, no hit); with Spiritwalker's
             /// Grace and with the Glyph of Unleashed Lightning it lands. The same bolt cast on the move is printed, not judged: Spell::CheckCast
-            /// refuses only autorepeat and seated spells, the client refuses the rest (#941's fourth row), so the server's result is -1.
+            /// refuses it with SPELL_FAILED_MOVING (53), as the client does before it sends one.
             bool GraceKey(St const& st, std::string& detail) const
             {
                 uint32 const failures = PacketsIn(kPlainMoveStep, SMSG_SPELL_FAILURE, 0);
@@ -762,7 +762,7 @@ namespace Harness
                                        HitLogsOf(kGlyphMoveStep, kLightningBolt).size() == 1;
                 detail += "; grace: a bolt moved a yard inside its cast is " + std::string(cancelled ? "cancelled" : "NOT cancelled") + " (" + U(failures) + " SMSG_SPELL_FAILURE packets, " +
                           U(uint32(HitLogsOf(kPlainMoveStep, kLightningBolt).size())) + " hits); with Spiritwalker's Grace " + (withGrace ? "lands" : "does NOT land") +
-                          "; with the Glyph of Unleashed Lightning " + (withGlyph ? "lands" : "does NOT land") + "; started on the move (#941, not judged) the server's result was " +
+                          "; with the Glyph of Unleashed Lightning " + (withGlyph ? "lands" : "does NOT land") + "; started on the move (not judged) the server's result was " +
                           std::to_string(CastFailedResult(kMovingStep, kLightningBolt)) + " and the bolt " + (HitLogsOf(kMovingStep, kLightningBolt).empty() ? "did not land" : "landed");
                 return cancelled && graceUp && withGrace && withGlyph;
             }

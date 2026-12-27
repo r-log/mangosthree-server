@@ -125,7 +125,8 @@ namespace Harness
         /**
          * S2578 `hunter-aspects`: a guard. Aspect of the Hawk's ranged attack power; Aspect of the Cheetah's speed and
          * its daze (15571) when the Camel hits him; the Hawk gone when he casts the Fox; and a Steady Shot during which
-         * he moves a yard, under the Fox and then under the Hawk.
+         * he moves a yard, under the Fox, which he begins on the move, and then under the Hawk, which he begins standing
+         * (on the move it is refused).
          *
          * OK on both trees at `hawk=2700,cheetah=30,daze=yes,one=yes,foxMoving=ok,hawkMoving=stopped`.
          */
@@ -179,6 +180,7 @@ namespace Harness
                     {
                         reads["shots"] = CastsSince(m_rec, m_from, *p, kSteadyShot);
                         reads["started"] = StartedCastTime(m_rec, m_from, *p, kSteadyShot) > 0 ? 1 : 0;
+                        reads["moving"] = p->isMoving() ? 1 : 0;
                         Move(*p, false);
                         p->GetMap()->PlayerRelocation(p, m_x, m_y, m_z, m_o);
                     }
@@ -218,8 +220,7 @@ namespace Harness
                 HoldInCombat(*p, *camel);
                 ArmShot(*p, Combat::ForcedOutcome::Hit);
                 ReadyAgain(*p, kSteadyShot);
-                Move(*p, true);
-                reads["moving"] = p->isMoving() ? 1 : 0;
+                Move(*p, k == kFoxStep);
                 m_from = m_rec.Packets().size();
                 m_x = p->Where().X();
                 m_y = p->Where().Y();
@@ -269,12 +270,13 @@ namespace Harness
             static constexpr uint32 kCastReadAtMs = 3500;
             static constexpr uint32 kMoveAtMs = 500;            ///< into the cast
 
-            /// A yard to his side, as a move of his own puts him there.
+            /// A yard to his side, as a move of his own puts him there, his client's word at forward.
             void StepAside()
             {
                 Player* p = StagedPlayer();
                 if (p && !Finished())
                 {
+                    Move(*p, true);
                     p->GetMap()->PlayerRelocation(p, m_x, m_y + 1.0f, m_z, m_o);
                 }
             }

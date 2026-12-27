@@ -429,6 +429,10 @@ class Spell
         SpellCastResult CheckPower();
         SpellCastResult CheckRunePower();
         SpellCastResult CheckCasterAuras() const;
+        /// Whether this cast does not begin because the player who casts it moves (Spells::MovementForbidsCast).
+        bool ForbiddenOnTheMove(Player const& caster) const;
+        /// Whether its caster's move ends this spell as it stands now: its cast, or its channel.
+        bool EndedByMovement() const;
 
         int32 CalculateDamage(SpellEffectIndex i, Unit* target);
         static uint32 CalculatePowerCost(SpellEntry const* spellInfo, Unit* caster, Spell const* spell = NULL, Item* castItem = NULL);
