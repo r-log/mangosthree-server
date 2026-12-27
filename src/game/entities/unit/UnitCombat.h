@@ -188,11 +188,11 @@ class UnitCombat
          * @param except select any target but this one, usually your current target
          * @param radius how big the radius for our search should be
          * @return The random unfriendly target found, NULL if no targets were found
-         * \see MaNGOS::AnyUnfriendlyUnitInObjectRangeCheck
-         * \see Mangos::UnitListSearcher
+         * @param sparesControlled leaves out a unit held by a control that any damage breaks
+         * (Spells::HeldByControlDamageBreaks)
          * \see Cell::VisitAllObjects
          */
-        Unit* SelectRandomUnfriendlyTarget(Unit* except = NULL, float radius = ATTACK_DISTANCE) const;
+        Unit* SelectRandomUnfriendlyTarget(Unit* except = NULL, float radius = ATTACK_DISTANCE, bool sparesControlled = false) const;
         /**
          * Same as UnitCombat::SelectRandomUnfriendlyTarget except it selects a friendly target
          * @param except select any target but this one, usually your current target

@@ -416,6 +416,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(Spells::DamageTakesNoDoneBonus(12723));
     CHECK(Spells::DamageTakesNoDoneBonus(63675));
     CHECK(Spells::DamageTakesNoDoneBonus(17962));
+    CHECK(Spells::DamageTakesNoDoneBonus(22482));
     CHECK(Spells::DamageTakesNoDoneBonus(83077));
     CHECK(Spells::DamageTakesNoDoneBonus(85421));
     CHECK(Spells::DamageTakesNoDoneBonus(85455));
@@ -435,7 +436,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
     CHECK(!Spells::DamageTakesNoDoneBonus(63544));
     CHECK(!Spells::DamageTakesNoDoneBonus(56160));
 
-    // The table holds exactly its seven rows.
+    // The table holds exactly its eight rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -444,7 +445,7 @@ TEST(SpellTables_ImprovedDevouringPlaguesHitAndConflagratesHitAreTheDamageSpells
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(7));
+    CHECK_EQ(rows, uint32(8));
 }
 
 TEST(SpellTables_HitsThatFollowALandedHitRollNoAvoidanceOfTheirOwn)

@@ -44,6 +44,7 @@
 #include "maps/GridMap.h"
 #include "Utilities/ObjectGuid.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/data/tables/DamageTables.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/Player.h"
@@ -2382,9 +2383,11 @@ void UnitCombat::EnergizeBySpell(Unit* pVictim, uint32 SpellID, int32 Damage, Po
  *
  * @param except An optional unit to exclude.
  * @param radius The search radius.
+ * @param sparesControlled Leaves out a unit held by a control that any damage breaks.
  * @return A random matching target, or null if none are found.
  */
-Unit* UnitCombat::SelectRandomUnfriendlyTarget(Unit* except /*= NULL*/, float radius /*= ATTACK_DISTANCE*/) const
+Unit* UnitCombat::SelectRandomUnfriendlyTarget(Unit* except /*= NULL*/, float radius /*= ATTACK_DISTANCE*/,
+                                               bool sparesControlled /*= false*/) const
 {
     std::list<Unit*> targets;
 
@@ -2396,6 +2399,11 @@ Unit* UnitCombat::SelectRandomUnfriendlyTarget(Unit* except /*= NULL*/, float ra
     if (except)
     {
         targets.remove(except);
+    }
+
+    if (sparesControlled)
+    {
+        targets.remove_if([](Unit* unit) { return Spells::HeldByControlDamageBreaks(*unit); });
     }
 
     // remove not LoS targets
