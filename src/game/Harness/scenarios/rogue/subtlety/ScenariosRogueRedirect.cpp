@@ -150,8 +150,8 @@ namespace Harness
                                           ",left=" + std::to_string(Kept(st, 2, "first")) +
                                           ",dead=" + std::to_string(Kept(st, 3, "second"));
                 bool const ok = value == "none=noPoints,same=badTargets,moved=3,left=0,dead=3";
-                std::string const detail = "Redirect moves the points to the enemy it is aimed at, also from a dead one, "
-                                           "and is refused without points or where they stand";
+                std::string const detail = "Redirect moves the points to the enemy it is aimed at, also from a dead "
+                                           "one, and is refused without points or where they stand";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

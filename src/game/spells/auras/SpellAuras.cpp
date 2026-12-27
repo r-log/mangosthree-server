@@ -412,7 +412,7 @@ pAuraHandler AuraHandler[TOTAL_AURAS] =
     &Aura::HandleNoImmediateEffect,                         //300 SPELL_AURA_SHARE_DAMAGE_PCT 21 spells
     &Aura::HandleNULL,                                      //301 SPELL_AURA_HEAL_ABSORB 31 spells
     &Aura::HandleUnused,                                    //302 unused (3.2.2a-4.3.4)
-    &Aura::HandleNoImmediateEffect,                         //303 SPELL_AURA_MOD_DAMAGE_DONE_VERSUS_AURASTATE  implemented in Spells::DamageToAuraState
+    &Aura::HandleNoImmediateEffect,                         //303 SPELL_AURA_MOD_DAMAGE_DONE_VERSUS_AURASTATE
     &Aura::HandleAuraFakeInebriation,                       //304 SPELL_AURA_FAKE_INEBRIATE
     &Aura::HandleAuraModIncreaseSpeed,                      //305 SPELL_AURA_MOD_MINIMUM_SPEED
     &Aura::HandleUnused,                                    //306 0 spells in 4.3.4
@@ -452,7 +452,7 @@ pAuraHandler AuraHandler[TOTAL_AURAS] =
     &Aura::HandleNULL,                                      //340 SPELL_AURA_MOD_RESSURECTED_HEALTH_PCT 1 spells in 4.3.4
     &Aura::HandleNULL,                                      //341 SPELL_AURA_MOD_SPELL_CATEGORY_COOLDOWN 2 spells in 4.3.4 modifies cooldown of hearthstone and cast time of archaeology mining
     &Aura::HandleModMeleeRangedSpeedPct,                    //342 SPELL_AURA_MOD_ATTACKSPEED_2 17 spells in 4.3.4 all three attack times, as aura 192
-    &Aura::HandleNoImmediateEffect,                         //343 SPELL_AURA_MOD_MELEE_DAMAGE_FROM_CASTER      implemented in Spells::MeleeDamageFromCaster
+    &Aura::HandleNoImmediateEffect,                         //343 SPELL_AURA_MOD_MELEE_DAMAGE_FROM_CASTER
     &Aura::HandleNoImmediateEffect,                         //344 SPELL_AURA_MOD_AUTOATTACK_DAMAGE 6 spells in 4.3.4
     &Aura::HandleNoImmediateEffect,                         //345 SPELL_AURA_MOD_IGNORE_ARMOR_PCT 3 spells in 4.3.4 implemented in UnitCombat::CalcArmorReducedDamage
     &Aura::HandleNULL,                                      //346 SPELL_AURA_ALT_POWER_INDICATOR 32 spells in 4.3.4

@@ -1302,8 +1302,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         109941,
         // Fury of the Destroyer shares its icon (1988) with a warlock's Shadowfury (30283), which would end it
         109949,
-        // The lesser daggers' stacks: Nightmare shares its icon (1958) with Shadowy Fortitude (36746), Suffering its own
-        // (55) with Curse of the Elements (1490)
+        // The lesser daggers' stacks: Nightmare shares its icon (1958) with Shadowy Fortitude (36746), Suffering its
+        // own (55) with Curse of the Elements (1490)
         109955,
         109959,
         // Deterrence's damage reduction, as 67801

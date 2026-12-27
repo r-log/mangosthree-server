@@ -43,8 +43,8 @@ namespace Harness
          * strike's (5940) damage lines. (fifth) Deadly on the off hand, Instant on the main, five doses: Instant's
          * lines. (second) a second avoidance armed behind the hit: the strike's lines and the doses. (dodged) a
          * dodged Shiv: energy left of 100, doses and the strike's lines. (crit) Instant on the off hand with his
-         * spell critical chance raised by 100: whether Instant's line is a critical strike. (bare) the off hand emptied:
-         * whether the cast is refused for it.
+         * spell critical chance raised by 100: whether Instant's line is a critical strike. (bare) the off hand
+         * emptied: whether the cast is refused for it.
          */
         class RogueShiv : public RoguePartsScenario
         {
