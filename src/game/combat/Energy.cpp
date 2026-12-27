@@ -51,9 +51,27 @@ float Combat::FocusRegenModifier(Unit const& unit, float rate)
                                                                                    POWER_FOCUS));
 }
 
-bool Combat::WriteFocusRegen(Unit& unit, float modifier)
+float Combat::EnergyRegenModifier(float rate, int32 percent)
 {
-    uint32 const index = unit.GetPowerIndex(POWER_FOCUS);
+    float const perSecond = ENERGY_PER_SECOND * rate * (1.0f + float(percent) / 100.0f);
+    return std::max(perSecond, 0.0f) - ENERGY_PER_SECOND;
+}
+
+float Combat::EnergyRegenModifier(Unit const& unit, float rate)
+{
+    UnitAuras const& auras = unit.Auras();
+    // one aura that takes all of it stops energy, whatever the others add
+    if (auras.GetMaxNegativeAuraModifierByMiscValue(SPELL_AURA_MOD_POWER_REGEN_PERCENT, POWER_ENERGY) <= -100)
+    {
+        return -ENERGY_PER_SECOND;
+    }
+    return EnergyRegenModifier(rate, auras.GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_POWER_REGEN_PERCENT,
+                                                                           POWER_ENERGY));
+}
+
+bool Combat::WriteRegenModifier(Unit& unit, Powers power, float modifier)
+{
+    uint32 const index = unit.GetPowerIndex(power);
     if (index == INVALID_POWER_INDEX)
     {
         return false;
@@ -69,6 +87,34 @@ bool Combat::WriteFocusRegen(Unit& unit, float modifier)
         }
     }
     return wrote;
+}
+
+bool Combat::WriteFocusRegen(Unit& unit, float modifier)
+{
+    return WriteRegenModifier(unit, POWER_FOCUS, modifier);
+}
+
+bool Combat::RegenTimerRanOut(uint32& timer, uint32 diff, uint32& late)
+{
+    late = 0;
+    if (!timer)
+    {
+        return false;
+    }
+    if (diff < timer)
+    {
+        timer -= diff;
+        return false;
+    }
+    late = diff - timer;
+    timer = 0;
+    return true;
+}
+
+bool Combat::EnergyAbilityFailed(SpellMissInfo miss)
+{
+    return miss == SPELL_MISS_MISS || miss == SPELL_MISS_DODGE || miss == SPELL_MISS_PARRY ||
+           miss == SPELL_MISS_IMMUNE || miss == SPELL_MISS_IMMUNE2;
 }
 
 uint32 Combat::EnergySpentOnAvoidedCost(uint32 cost)

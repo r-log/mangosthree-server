@@ -974,18 +974,9 @@ void Player::Update(uint32 update_diff, uint32 p_time)
         }
     }
 
-    // Update regeneration timer
-    if (m_regenTimer)
-    {
-        if (update_diff >= m_regenTimer)
-        {
-            m_regenTimer = 0;
-        }
-        else
-        {
-            m_regenTimer -= update_diff;
-        }
-    }
+    // Update regeneration timer; `late` is what this update went past its end
+    uint32 late = 0;
+    Combat::RegenTimerRanOut(m_regenTimer, update_diff, late);
 
     // Update position status timer
     if (m_positionStatusUpdateTimer)
@@ -1070,6 +1061,8 @@ void Player::Update(uint32 update_diff, uint32 p_time)
         if (!m_regenTimer)
         {
             RegenerateAll();
+            // the next tick comes that much sooner, so that ticks do not slip later
+            m_regenTimer = REGEN_TIME_FULL - std::min<uint32>(late, REGEN_TIME_FULL - 1);
         }
 
         if (getClass() == CLASS_DEATH_KNIGHT)

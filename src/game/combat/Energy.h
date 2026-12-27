@@ -27,6 +27,7 @@
 #define MANGOSSERVER_COMBAT_ENERGY_H
 
 #include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
 
 class Player;
 class Unit;
@@ -71,18 +72,38 @@ namespace Combat
     /// Writes `modifier` into both regeneration fields at focus's index, when it changed. True when it wrote.
     bool WriteFocusRegen(Unit& unit, float modifier);
 
+    /// What the client must add to its base of energy: ENERGY_PER_SECOND x `rate` x (1 + `percent` / 100) less
+    /// ENERGY_PER_SECOND; the auras add up and the result never goes below no energy at all.
+    float EnergyRegenModifier(float rate, int32 percent);
+
+    /// The same with the sum of `unit`'s energy auras of type SPELL_AURA_MOD_POWER_REGEN_PERCENT; an aura at -100 or
+    /// below stops energy whatever the others add.
+    float EnergyRegenModifier(Unit const& unit, float rate);
+
+    /// Writes `modifier` into both regeneration fields at `power`'s index, when it changed. True when it wrote.
+    /// WriteFocusRegen calls it.
+    bool WriteRegenModifier(Unit& unit, Powers power, float modifier);
+
+    /// Moves a regeneration timer on by `diff`; true when it ran out, `late` then being how far `diff` went past its
+    /// end (else 0). A stopped timer (0) stays stopped.
+    bool RegenTimerRanOut(uint32& timer, uint32 diff, uint32& late);
+
+    /// Whether an energy ability with this result on its target failed, so that it gives 80% of its cost back: a miss,
+    /// a dodge, a parry or an immunity. A deflect, a reflect, a resist, an evade and a block are not.
+    bool EnergyAbilityFailed(SpellMissInfo miss);
+
     /// The whole energy `ms` milliseconds give at `perSecond`; the fraction stays in `carry` for the next payment.
     uint32 EnergyGained(float perSecond, uint32 ms, float& carry);
 
-    /// What an energy ability of `cost` that missed or was dodged or parried still costs: a fifth, the 80% given back
-    /// truncated off, as rage (Combat::RageSpentOnAvoidedCost). Only for a spell with
+    /// What an energy ability of `cost` that missed, was dodged or parried or met an immune target still costs: a
+    /// fifth, the 80% given back truncated off, as rage (Combat::RageSpentOnAvoidedCost). Only for a spell with
     /// SPELL_ATTR_EX_DISCOUNT_POWER_ON_MISS.
     uint32 EnergySpentOnAvoidedCost(uint32 cost);
 
     /// Writes `player`'s PLAYER_FIELD_MOD_HASTE_REGEN, 1 / the haste speed of his bar, and for a player with focus
-    /// his focus modifier (Rate.Focus in it), when one changed, and pays the power of the time since the tick at the old
-    /// values first. The bar is focus with ranged haste for a player who has focus, else energy with melee haste. It is
-    /// defined with his regeneration (PlayerRegen.cpp).
+    /// or energy its modifier (Rate.Focus or Rate.Energy in it), when one changed, and pays the power of the time
+    /// since the tick at the old values first. The bar is focus with ranged haste for a player who has focus, else
+    /// energy with melee haste. It is defined with his regeneration (PlayerRegen.cpp).
     void WriteHasteRegen(Player& player);
 }
 

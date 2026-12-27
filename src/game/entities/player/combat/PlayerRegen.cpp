@@ -81,10 +81,12 @@ void Combat::WriteHasteRegen(Player& player)
     float const regen = 1.0f / BarHasteSpeed(player, bar);
     bool changed = player.GetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN) != regen;
     float modifier = 0.0f;
-    if (bar == POWER_FOCUS)
+    uint32 const index = player.GetPowerIndex(bar);
+    if (index != INVALID_POWER_INDEX)
     {
-        modifier = FocusRegenModifier(player, sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_FOCUS));
-        uint32 const index = player.GetPowerIndex(POWER_FOCUS);
+        modifier = bar == POWER_FOCUS
+                       ? FocusRegenModifier(player, sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_FOCUS))
+                       : EnergyRegenModifier(player, sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_ENERGY));
         changed = changed || player.GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER + index) != modifier;
     }
     if (!changed)
@@ -96,9 +98,9 @@ void Combat::WriteHasteRegen(Player& player)
     {
         player.Regenerate(bar, REGEN_TIME_FULL - player.GetRegenTimer());
     }
-    if (bar == POWER_FOCUS)
+    if (index != INVALID_POWER_INDEX)
     {
-        WriteFocusRegen(player, modifier);
+        WriteRegenModifier(player, bar, modifier);
     }
     player.SetFloatValue(PLAYER_FIELD_MOD_HASTE_REGEN, regen);
 }
@@ -257,11 +259,9 @@ void Player::Regenerate(Powers power, uint32 diff)
             }
             break;
         case POWER_ENERGY:                                  // Regenerate energy (rogue)
-        {
-            float EnergyRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_ENERGY);
-            addvalue = Combat::ENERGY_PER_SECOND * EnergyRate;      // a second's, unlike the others
+            // a second's; the flat modifier holds Rate.Energy and the energy auras, as the client reckons it
+            addvalue = Combat::ENERGY_PER_SECOND + GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER + powerIndex);
             break;
-        }
         case POWER_RUNIC_POWER:
         {
             float RunicPowerDecreaseRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_RUNICPOWER_LOSS);
@@ -275,8 +275,9 @@ void Player::Regenerate(Powers power, uint32 diff)
     }
 
     // Mana regen calculated in Player::UpdateManaRegen()
-    // Exist only for POWER_MANA, POWER_ENERGY, POWER_FOCUS auras; focus's are in its flat modifier already
-    if (power != POWER_MANA && power != POWER_FOCUS)
+    // Exist only for POWER_MANA, POWER_ENERGY, POWER_FOCUS auras; energy's and focus's are in their flat modifier
+    // already
+    if (power != POWER_MANA && power != POWER_FOCUS && power != POWER_ENERGY)
     {
         UnitAuras::AuraList const& ModPowerRegenPCTAuras = Auras().GetAurasByType(SPELL_AURA_MOD_POWER_REGEN_PERCENT);
         for (UnitAuras::AuraList::const_iterator i = ModPowerRegenPCTAuras.begin(); i != ModPowerRegenPCTAuras.end(); ++i)
