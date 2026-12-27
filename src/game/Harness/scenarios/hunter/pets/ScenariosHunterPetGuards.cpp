@@ -80,7 +80,7 @@ namespace Harness
          * S2684 `hunter-pet-sacrifice`: a cat casts Roar of Sacrifice (53480) on the hunter, then the Camel hits him
          * for 1000 by call; what the pet and the hunter lose, and the source of the share's damage log. Then a new cat
          * with its own AI casts it, and the hunter falls for 1000, damage with no enemy; what the pet loses and whom it
-         * attacks after.
+         * attacks after. The pet's nature resistance is held at 500, which takes a part of every other nature hit.
          *
          * `pet=<n>,hunter=<n>,log=<hunter|other|none>,fall=<n>,victim=<none|hunter|other>`.
          * BUG `pet=0,hunter=1000,log=none,fall=0,victim=none`;
@@ -121,6 +121,9 @@ namespace Harness
                     m_rec.Note("Roar of Sacrifice is not on him");
                     return;
                 }
+                m_rec.Note("the pet, creature " + std::to_string(pet->GetEntry()) + ", has nature resistance " +
+                           std::to_string(pet->GetResistance(SPELL_SCHOOL_NATURE)));
+                pet->SetResistance(SPELL_SCHOOL_NATURE, 500);
                 p->SetHealth(p->GetMaxHealth());
                 uint32 const held = p->GetHealth();
                 uint32 const petHeld = pet->GetHealth();

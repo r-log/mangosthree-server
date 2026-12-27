@@ -40,8 +40,9 @@ namespace
     /// 53480 on the unit hit: that unit passes the share to the pet, as the source of the hit and of its log, whoever
     /// hit him. The hit is made here, not cast, so that it takes no bonus of its source, and it is dealt as damage
     /// over time: it takes no stealth from the source, puts nobody in combat and starts no attack on the pet (the
-    /// source of a fall is the hunter himself). A share that kills the pet is the hunter's kill, which gives no
-    /// experience, honor or kill proc for a pet.
+    /// source of a fall is the hunter himself). A shield on the pet absorbs it and its resistance does not lessen it:
+    /// in a retail capture a pet with resistance to every school took twelve shares whole. A share that kills the pet is
+    /// the hunter's kill, which gives no experience, honor or kill proc for a pet.
     SpellHandlerOutcome<void> ShareWithThePet(DamageTakenContext& ctx)
     {
         Unit* pet = ctx.aura.Caster();
@@ -54,7 +55,9 @@ namespace
 
         SpellNonMeleeDamage hit(&ctx.victim, pet, spell->ID, GetSpellSchoolMask(spell));
         hit.damage = share;
-        pet->Combat().CalculateAbsorbResistBlock(&ctx.victim, &hit, spell);
+        pet->Combat().CalculateDamageAbsorbAndResist(&ctx.victim, hit.schoolMask, SPELL_DIRECT_DAMAGE, hit.damage,
+                                                     &hit.absorb, &hit.resist, false, false);
+        hit.damage -= hit.absorb;
         ctx.victim.Combat().DealDamageMods(pet, hit.damage, &hit.absorb);
         ctx.victim.Combat().SendSpellNonMeleeDamageLog(&hit);
         ctx.victim.Combat().DealDamage(pet, hit.damage, NULL, DOT, hit.schoolMask, spell, false);

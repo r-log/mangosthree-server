@@ -178,8 +178,9 @@ int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 s
  * @param absorb Output absorbed amount.
  * @param resist Output resisted amount.
  * @param canReflect Whether the absorb loop may reflect the damage back at the caster.
+ * @param canResist Whether the unit's resistance may take a part of magic damage.
  */
-void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolMask, DamageEffectType damagetype, const uint32 damage, uint32* absorb, uint32* resist, bool canReflect)
+void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolMask, DamageEffectType damagetype, const uint32 damage, uint32* absorb, uint32* resist, bool canReflect, bool canResist)
 {
     if (!pCaster || !m_owner.IsAlive() || !damage)
     {
@@ -187,7 +188,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
     }
 
     // Magic damage, check for resists
-    if ((schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0)
+    if (canResist && (schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0)
     {
         // The victim's resistance in the school, less the caster's target-resistance auras and its player's spell
         // penetration, as an average share of the damage taken (the 4.3.4 client's R / (R + K) from the caster's level,
