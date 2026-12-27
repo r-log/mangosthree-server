@@ -2128,10 +2128,7 @@ void UnitAuras::ModifyAuraState(AuraState flag, bool apply)
         if (!m_owner.HasFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1)))
         {
             m_owner.SetFlag(UNIT_FIELD_AURASTATE, 1 << (flag - 1));
-            if (m_owner.GetTypeId() == TYPEID_PLAYER)
-            {
-                m_owner.CastPassiveSpellsForAuraState(flag);
-            }
+            m_owner.CastPassiveSpellsForAuraState(flag);    // nothing for a unit that knows no spells
         }
     }
     else

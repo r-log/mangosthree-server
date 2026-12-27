@@ -1274,3 +1274,28 @@ void Pet::ReportModeFlags() const
         ReportClientFact(client->petMode, fact);
     }
 }
+
+/**
+ * @brief Casts the passive spells the pet knows whose caster aura state is the flag.
+ *
+ * @param flag The aura state just set.
+ */
+void Pet::CastPassiveSpellsForAuraState(AuraState flag)
+{
+    for (PetSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
+    {
+        if (itr->second.state == PETSPELL_REMOVED)
+        {
+            continue;
+        }
+        SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
+        if (!spellInfo || !IsPassiveSpell(spellInfo))
+        {
+            continue;
+        }
+        if (AuraState(spellInfo->GetCasterAuraState()) == flag)
+        {
+            CastSpell(this, itr->first, true, NULL);
+        }
+    }
+}

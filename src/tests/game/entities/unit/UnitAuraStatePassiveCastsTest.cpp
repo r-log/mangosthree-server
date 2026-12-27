@@ -23,20 +23,26 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// The passive spells a player knows whose caster aura state is the flag ModifyAuraState has just
-/// set on it, which Unit asks the player to cast.
+/// The passive spells a player or a pet knows whose caster aura state is the flag ModifyAuraState has
+/// just set on it, which Unit asks the unit to cast.
 ///
-/// Unit declares the cast protected, with no default argument. A Unit that is not a Player knows
-/// no spells: a Creature probe with its update fields allocated (no map, no AI, no auras, no
+/// Unit declares the cast protected, with no default argument. A Unit that is neither a Player nor a
+/// Pet knows no spells: a Creature probe with its update fields allocated (no map, no AI, no auras, no
 /// session) makes it public with a using-declaration; for every aura state it leaves the probe
 /// with no aura holder and every update field as it was. A Player cannot be built in this binary
 /// (it needs a WorldSession and a map), so the loop in Player's body is not run here. Player's
 /// override is private: the static_asserts pin Unit's declaration through the probe, Player's own
 /// declaration with Unit's exact signature (named in an explicit instantiation, where access is
 /// not checked), and that a call through a Unit or through a Player does not compile.
+///
+/// Pet's override is private and pinned the same way. A pet that knows no passive of the state casts
+/// nothing; a cast itself needs a map, which this binary has not.
 
 #include "support/TestHarness.h"
+#include "data/dbc/DBCStores.h"
+#include "data/stores/ServerSpellStore.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
@@ -95,6 +101,51 @@ namespace
     template struct PlayerAuraStatePassiveCastsDeclaration<decltype(&Player::CastPassiveSpellsForAuraState),
                                                            &Player::CastPassiveSpellsForAuraState>;
 
+    template<class Member, Member member>
+    struct PetAuraStatePassiveCastsDeclaration
+    {
+        static_assert(std::is_same<Member, void (Pet::*)(AuraState)>::value,
+                      "Pet declares the passive casts of an aura state with Unit's signature");
+    };
+
+    template struct PetAuraStatePassiveCastsDeclaration<decltype(&Pet::CastPassiveSpellsForAuraState),
+                                                        &Pet::CastPassiveSpellsForAuraState>;
+
+    /// A pet with its update fields allocated and no world, map, template, owner or AI.
+    class AuraStatePassiveCastsPet : public Pet
+    {
+        public:
+            AuraStatePassiveCastsPet()
+            {
+                _InitValues();
+            }
+
+            ~AuraStatePassiveCastsPet()
+            {
+                m_spells.clear();
+                delete[] m_uint32Values;
+                m_uint32Values = NULL;
+            }
+
+            void Know(uint32 spellId, PetSpellState state)
+            {
+                PetSpell spell;
+                spell.active = ACT_PASSIVE;
+                spell.state = state;
+                spell.type = PETSPELL_FAMILY;
+                m_spells[spellId] = spell;
+            }
+    };
+
+    /// Puts a spell that asks for the caster aura state of `restrictions` into the spell store.
+    void StoreStateSpell(ServerSpell& row, uint32 spellId, uint32 attributes, uint32 restrictions)
+    {
+        row.Entry().ID = spellId;
+        row.Entry().Attributes = attributes;
+        row.Entry().AuraRestrictionsID = restrictions;
+        sSpellStore.SetEntry(spellId, &row.Entry());
+    }
+
     template<class T>
     auto CallsPassiveCasts(int)
         -> decltype(std::declval<T&>().CastPassiveSpellsForAuraState(AURA_STATE_DEFENSE), std::true_type());
@@ -122,4 +173,39 @@ TEST(UnitAuraStatePassiveCasts_ACreatureCastsNothing)
         CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
         CHECK(creature.Fields() == fields);
     }
+}
+
+TEST(UnitAuraStatePassiveCasts_APetCastsOnlyItsPassivesOfTheState)
+{
+    uint32 const restrictionsId = 94371;
+    uint32 const removed = 94372;       // a passive of the state the pet has forgotten
+    uint32 const active = 94373;        // a spell of the state that is no passive
+    uint32 const otherState = 94374;    // a passive that asks for no state
+    uint32 const unknown = 94375;       // a spell the store lacks
+
+    static SpellAuraRestrictionsEntry restrictions;
+    restrictions.CasterAuraState = AURA_STATE_HEALTHLESS_35_PERCENT;
+    sSpellAuraRestrictionsStore.SetEntry(restrictionsId, &restrictions);
+    static ServerSpell removedRow;
+    static ServerSpell activeRow;
+    static ServerSpell otherRow;
+    StoreStateSpell(removedRow, removed, SPELL_ATTR_PASSIVE, restrictionsId);
+    StoreStateSpell(activeRow, active, 0, restrictionsId);
+    StoreStateSpell(otherRow, otherState, SPELL_ATTR_PASSIVE, 0);
+
+    AuraStatePassiveCastsPet pet;
+    pet.Know(removed, PETSPELL_REMOVED);
+    pet.Know(active, PETSPELL_UNCHANGED);
+    pet.Know(otherState, PETSPELL_UNCHANGED);
+    pet.Know(unknown, PETSPELL_UNCHANGED);
+
+    Unit& unit = pet;
+    unit.Auras().ModifyAuraState(AURA_STATE_HEALTHLESS_35_PERCENT, true);
+    CHECK(unit.HasFlag(UNIT_FIELD_AURASTATE, 1 << (AURA_STATE_HEALTHLESS_35_PERCENT - 1)));
+    CHECK(unit.Auras().GetSpellAuraHolderMap().empty());
+
+    sSpellStore.SetEntry(removed, NULL);
+    sSpellStore.SetEntry(active, NULL);
+    sSpellStore.SetEntry(otherState, NULL);
+    sSpellAuraRestrictionsStore.SetEntry(restrictionsId, NULL);
 }

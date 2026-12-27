@@ -427,6 +427,8 @@ class Pet : public Creature
 
     private:
         void ReportModeFlags() const;
+        /// The pet casts the passives it knows whose caster aura state is the flag just set on it (Cornered).
+        void CastPassiveSpellsForAuraState(AuraState flag) override;
 
         PetModeFlags m_petModeFlags;
         bool m_commanded;                                   ///< a guardian commanded from the owner's pet bar
