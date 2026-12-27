@@ -30,6 +30,7 @@
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/hunter/pets/BasicAttacks.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PowerCostHook.h"
@@ -37,17 +38,19 @@
 #include <cstddef>
 #include <utility>
 
-TEST(HunterBasicAttacks_TheFileHoldsThreeRowsForEachAttack)
+TEST(HunterBasicAttacks_TheFileHoldsFourRowsForEachAttack)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Hunter::RegisterBasicAttacks(registry), uint32(9));
-    CHECK_EQ(registry.Count(), std::size_t(9));
+    CHECK_EQ(Hunter::RegisterBasicAttacks(registry), uint32(12));
+    CHECK_EQ(registry.Count(), std::size_t(12));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spellId : { 16827u, 17253u, 49966u })
     {
         CHECK(game.Find<EffectValueHook>(spellId) == registry.Find<EffectValueHook>(spellId));
         CHECK(game.Find<PowerCostHook>(spellId) == registry.Find<PowerCostHook>(spellId));
         CHECK(game.Find<DamageDoneHook>(spellId) == registry.Find<DamageDoneHook>(spellId));
+        CHECK(game.Find<AfterCastHook>(spellId) == registry.Find<AfterCastHook>(spellId));
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AfterCastHook::Key), spellId)));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), spellId)));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PowerCostHook::Key), spellId)));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(DamageDoneHook::Key), spellId)));
@@ -60,9 +63,11 @@ TEST(HunterBasicAttacks_WildHuntWorksFromFiftyFocus)
     CHECK_EQ(Hunter::WildHuntPercent(50, 120), int32(120));
     CHECK_EQ(Hunter::WildHuntPercent(100, 60), int32(60));
 
-    CHECK_EQ(Hunter::WildHuntCost(25, 49, 100), uint32(25));
-    CHECK_EQ(Hunter::WildHuntCost(25, 50, 100), uint32(50));
-    CHECK_EQ(Hunter::WildHuntCost(25, 100, 50), uint32(37));
-    CHECK_EQ(Hunter::WildHuntCost(0, 100, 100), uint32(0));
-    CHECK_EQ(Hunter::WildHuntCost(25, 100, 0), uint32(25));
+    CHECK_EQ(Hunter::WildHuntCost(25, 25, 49, 100), uint32(25));
+    CHECK_EQ(Hunter::WildHuntCost(25, 25, 50, 100), uint32(50));
+    CHECK_EQ(Hunter::WildHuntCost(25, 25, 100, 100), uint32(50));
+    CHECK_EQ(Hunter::WildHuntCost(25, 25, 100, 50), uint32(37));
+    CHECK_EQ(Hunter::WildHuntCost(0, 25, 100, 100), uint32(25));   // a free attack pays Wild Hunt's part
+    CHECK_EQ(Hunter::WildHuntCost(12, 25, 100, 100), uint32(37));  // half price
+    CHECK_EQ(Hunter::WildHuntCost(25, 25, 100, 0), uint32(25));
 }

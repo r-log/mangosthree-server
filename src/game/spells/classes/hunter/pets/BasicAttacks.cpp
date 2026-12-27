@@ -27,7 +27,9 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
 #include "spells/classes/hunter/Hunter.h"
+#include "spells/classes/hunter/marksmanship/SicEm.h"
 #include "spells/classes/hunter/pets/OwnerPowerShare.h"
+#include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PowerCostHook.h"
@@ -63,7 +65,7 @@ namespace
     {
         if (Hunter::HunterOfPet(ctx.caster))
         {
-            ctx.cost = Hunter::WildHuntCost(ctx.cost, ctx.caster.GetPower(POWER_FOCUS),
+            ctx.cost = Hunter::WildHuntCost(ctx.cost, ctx.spell.GetManaCost(), ctx.caster.GetPower(POWER_FOCUS),
                                             WildHuntTalent(ctx.caster, EFFECT_INDEX_1));
         }
         return SpellHandlerOutcome<void>::Continue();
@@ -95,6 +97,17 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// A Basic Attack has gone off, whatever its result: what each of the hunter's talents spends on it, one line a
+    /// talent.
+    SpellHandlerOutcome<void> Finished(AfterCastContext& ctx)
+    {
+        if (Unit* hunter = Hunter::HunterOfPet(ctx.caster))
+        {
+            Hunter::SpendSicEm(*hunter);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Hunter::RegisterBasicAttacks(SpellHandlerRegistry& registry)
@@ -103,6 +116,7 @@ uint32 Hunter::RegisterBasicAttacks(SpellHandlerRegistry& registry)
     rows += RegisterRanks<EffectValueHook>(registry, BASIC_ATTACKS, &Value);
     rows += RegisterRanks<PowerCostHook>(registry, BASIC_ATTACKS, &Cost);
     rows += RegisterRanks<DamageDoneHook>(registry, BASIC_ATTACKS, &Done);
+    rows += RegisterRanks<AfterCastHook>(registry, BASIC_ATTACKS, &Finished);
     return rows;
 }
 
@@ -111,7 +125,7 @@ int32 Hunter::WildHuntPercent(uint32 focusBefore, int32 talentPercent)
     return focusBefore >= WILD_HUNT_FOCUS ? talentPercent : 0;
 }
 
-uint32 Hunter::WildHuntCost(uint32 cost, uint32 focus, int32 talentPercent)
+uint32 Hunter::WildHuntCost(uint32 cost, uint32 base, uint32 focus, int32 talentPercent)
 {
-    return focus >= WILD_HUNT_FOCUS ? cost * uint32(100 + talentPercent) / 100 : cost;
+    return focus >= WILD_HUNT_FOCUS ? cost + base * uint32(talentPercent) / 100 : cost;
 }

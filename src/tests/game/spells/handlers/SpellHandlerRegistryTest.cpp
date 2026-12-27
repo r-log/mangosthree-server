@@ -3787,14 +3787,14 @@ namespace
         21977, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153
     };
     uint32 const DUMMY_ROGUE_IDS[] = { 5938, 14185, 31231, 51662 };
-    uint32 const DUMMY_HUNTER_IDS[] = { 23989, 53478 };
+    uint32 const DUMMY_HUNTER_IDS[] = { 53478 };
 
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 4 + 2 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 + 4 + 1 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 230;
+    uint32 const DUMMY_ROWS = 229;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4327,14 +4327,14 @@ TEST(SpellEffectDummyHandlers_TheRogueContextAliasesTheSpell)
     CHECK(ctx.unitTarget == reinterpret_cast<Unit*>(units[1]));
 }
 
-TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsTwoLabelsAndNoDefault)
+TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsOneLabelAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyHunterSite::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyHunterSite::Key), std::size_t(1));
 
-    // Two labels, two bodies.
+    // One label, one body.
     typedef SpellHandler<SpellEffectDummyHunterSite>::Function HunterBody;
     std::set<HunterBody> bodies;
     for (uint32 spellId : DUMMY_HUNTER_IDS)
@@ -4342,7 +4342,7 @@ TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsTwoLabelsAndNoDefault)
         bodies.insert(registry.Find<SpellEffectDummyHunterSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(2));
+    CHECK_EQ(bodies.size(), std::size_t(1));
 
     // No default: an id with no row (the warrior's Last Stand) finds nothing, and its dispatch is a miss, so the
     // family's case reaches its `break;` with nothing changed.
@@ -4359,22 +4359,17 @@ TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsTwoLabelsAndNoDefault)
     CHECK(target == NULL);
     CHECK_EQ(effect->EffectIndex, uint32(1));
 
-    // Last Stand with no unit target ends the effect; so does Readiness for a caster that is not a player.
+    // Last Stand with no unit target ends the effect.
     SpellHandlerOutcome<void> lastStand = registry.Dispatch<SpellEffectDummyHunterSite>(53478, ctx);
     CHECK(lastStand.IsReturn());
     CHECK(!lastStand.IsContinue());
-    ValuedCreature casterUnit;
-    caster = &casterUnit;
-    SpellHandlerOutcome<void> readiness = registry.Dispatch<SpellEffectDummyHunterSite>(23989, ctx);
-    CHECK(readiness.IsReturn());
-    CHECK(!readiness.IsContinue());
-    CHECK(caster == &casterUnit);
+    CHECK(caster == NULL);
     CHECK(target == NULL);
 
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyHunterSite::Key), std::size_t(2));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyHunterSite::Key), std::size_t(1));
 
     // Keyed on the hunter site only; the game's table holds the same rows and no default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -4384,8 +4379,8 @@ TEST(SpellEffectDummyHandlers_TheHunterSiteHoldsItsTwoLabelsAndNoDefault)
         CHECK(!HeldByAnotherSite(game, SpellEffectDummyHunterSite::Key, spellId, other));
         CHECK(game.Find<SpellEffectDummyHunterSite>(spellId) == registry.Find<SpellEffectDummyHunterSite>(spellId));
     }
-    CHECK(SharedWith(23989, SpellEffectDummyHunterSite::Key) == SpellEffectDummyHunterSite::Key);
-    for (uint32 spellId : { 11958u, 12975u, 5938u, 19740u, 24340u, 66765u })
+    CHECK(SharedWith(53478, SpellEffectDummyHunterSite::Key) == SpellEffectDummyHunterSite::Key);
+    for (uint32 spellId : { 23989u, 11958u, 12975u, 5938u, 19740u, 24340u, 66765u })
     {
         CHECK(game.Find<SpellEffectDummyHunterSite>(spellId) == NULL);
     }

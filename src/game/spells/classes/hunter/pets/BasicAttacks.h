@@ -40,14 +40,15 @@ class SpellHandlerRegistry;
 
 namespace Hunter
 {
-    /// Registers the EffectValue, PowerCost and DamageDone rows of the three attacks.
+    /// Registers the EffectValue, PowerCost, DamageDone and AfterCast rows of the three attacks.
     uint32 RegisterBasicAttacks(SpellHandlerRegistry& registry);
 
     /// `talentPercent` when the pet had 50 focus or more before the cast, else 0.
     int32 WildHuntPercent(uint32 focusBefore, int32 talentPercent);
 
-    /// `cost` raised by `talentPercent`, truncated, when the pet has `focus` of 50 or more; else `cost`.
-    uint32 WildHuntCost(uint32 cost, uint32 focus, int32 talentPercent);
+    /// The cost of a Basic Attack: `cost` after its modifiers; from 50 `focus` on, `talentPercent` of the spell's own
+    /// `base` cost, truncated, comes on top, so that percents add up.
+    uint32 WildHuntCost(uint32 cost, uint32 base, uint32 focus, int32 talentPercent);
 }
 
 #endif

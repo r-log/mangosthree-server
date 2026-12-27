@@ -216,11 +216,12 @@ namespace Harness
         /**
          * S2671 `hunter-pet-wild-hunt`: a cat's Claw (25 focus), its focus read at once. Wild Hunt's second rank
          * (62762, +100% cost) at 100, 50 and 49 focus, then at 100 with Owl's Focus 53515 (-100% cost) on the pet; the
-         * first rank (62758, +50%) at 100. The text: at 50 focus or more the Basic Attacks cost the percent more.
+         * first rank (62758, +50%) at 100. At 50 focus or more the percent of the Claw's own cost comes on top,
+         * a free one too.
          *
          * `100=<focus after>,50=<>,49=<>,one=<>,free=<>`. BUG with focus held and no reader of Wild Hunt at
          * `100=75,50=25,49=24,one=75,free=100`; on a base without pet focus every read is 0. OK at
-         * `100=50,50=0,49=24,one=63,free=100`.
+         * `100=50,50=0,49=24,one=63,free=75`.
          */
         class HunterPetWildHunt : public HunterPetAttackScenario
         {
@@ -291,7 +292,7 @@ namespace Harness
                     }
                     value += (n ? "," : "") + std::string(names[n]) + "=" + std::to_string(m_focus[n]);
                 }
-                bool const ok = value == "100=50,50=0,49=24,one=63,free=100";
+                bool const ok = value == "100=50,50=0,49=24,one=63,free=75";
                 return value + (ok ? "(OK: " : "(BUG: ") + "Wild Hunt raises the cost from 50 focus)";
             }
 

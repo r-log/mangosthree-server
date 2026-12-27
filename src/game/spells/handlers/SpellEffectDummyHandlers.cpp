@@ -3576,34 +3576,6 @@ static SpellHandlerOutcome<void> EffectDummyRogueHungerForBlood(SpellEffectDummy
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 23989: Readiness: for a player caster, every hunter spell on cooldown with a recovery time, but Readiness itself, is
-/// made ready; the effect ends
-static SpellHandlerOutcome<void> EffectDummyHunterReadiness(SpellEffectDummyHunterContext& ctx)
-{
-    Player* casterPlayer = ctx.m_caster->ToPlayer();
-    if (!casterPlayer)
-    {
-        return SpellHandlerOutcome<void>::Return();
-    }
-
-    // immediately finishes the cooldown for hunter abilities
-    const SpellCooldowns& cm = casterPlayer->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
-    for (SpellCooldowns::const_iterator itr = cm.begin(); itr != cm.end();)
-    {
-        SpellEntry const* spellInfo = sSpellStore.LookupEntry(itr->first);
-
-        if (spellInfo->GetSpellFamilyName() == SPELLFAMILY_HUNTER && spellInfo->ID != 23989 && GetSpellRecoveryTime(spellInfo) > 0 )
-        {
-            ctx.m_caster->Casting().RemoveSpellCooldown((itr++)->first,true);
-        }
-        else
-        {
-            ++itr;
-        }
-    }
-    return SpellHandlerOutcome<void>::Return();
-}
-
 /// 53478: Last Stand: the unit target, if any, casts Last Stand (53479) on itself for 30% of its maximum health; the
 /// effect ends
 static SpellHandlerOutcome<void> EffectDummyHunterLastStand(SpellEffectDummyHunterContext& ctx)
@@ -3931,7 +3903,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
 
     static SpellEffectDummyRow<SpellEffectDummyHunterSite> const hunter[] =
     {
-        { 23989, &EffectDummyHunterReadiness },
         { 53478, &EffectDummyHunterLastStand },
     };
 
