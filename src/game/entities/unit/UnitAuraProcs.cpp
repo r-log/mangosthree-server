@@ -1055,24 +1055,10 @@ SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, 
 
     Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
 
-    // Basepoints of trigger aura
-    int32 triggerAmount = triggeredByAura->GetModifier()->m_amount;
-
     uint32 triggered_spell_id = 0;
 
     switch (scriptId)
     {
-        case 4086:                                          // Improved Mend Pet (Rank 1)
-        case 4087:                                          // Improved Mend Pet (Rank 2)
-        {
-            if (!roll_chance_i(triggerAmount))
-            {
-                return SPELL_AURA_PROC_FAILED;
-            }
-
-            triggered_spell_id = 24406;
-            break;
-        }
         case 5497:                                          // Improved Mana Gems (Serpent-Coil Braid)
             triggered_spell_id = 37445;                     // Mana Surge
             break;

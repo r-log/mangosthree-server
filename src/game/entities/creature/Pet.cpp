@@ -497,6 +497,12 @@ void Pet::Unsummon(PetSaveMode mode, Unit* owner /*= NULL*/)
     }
 
     SavePetToDB(mode);
+    // the pet leaves the world with its auras, unannounced: a hunter's Frenzy Effect ends here instead (the saved copy
+    // keeps it), so that what hangs on it ends too
+    if (getPetType() == HUNTER_PET)
+    {
+        Auras().RemoveAurasDueToSpell(19615);
+    }
     AddObjectToRemoveList();
     m_removed = true;
 }

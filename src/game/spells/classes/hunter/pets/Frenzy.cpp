@@ -30,6 +30,7 @@
 
 #include "spells/classes/hunter/pets/Frenzy.h"
 #include "entities/unit/Unit.h"
+#include "spells/classes/hunter/beast_mastery/FocusFire.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -47,6 +48,7 @@ namespace
         }
         int32 const points[MAX_EFFECT_INDEX] = { ctx.triggerAmount, 0, 0 };
         ctx.CastTriggered(ctx.caster, FRENZY_EFFECT, points);
+        Hunter::LightFocusFire(ctx.caster);
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }
 }

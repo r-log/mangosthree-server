@@ -25,12 +25,13 @@
 
 /**
  * @file AspectOfTheFox.cpp
- * @brief The focus of Aspect of the Fox. The aura's own proc flags (melee swing or melee ability taken, chance 100)
- * need no database row.
+ * @brief The focus of Aspect of the Fox, and what One with Nature adds to it. The aura's own proc flags (melee swing
+ * or melee ability taken, chance 100) need no database row.
  */
 
 #include "spells/classes/hunter/beast_mastery/AspectOfTheFox.h"
 #include "entities/unit/Unit.h"
+#include "spells/classes/hunter/Hunter.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -40,15 +41,16 @@ namespace
 
     uint32 const ASPECT_OF_THE_FOX = 82661;
 
-    /// The first effect's amount is the focus. It is given straight to the power, with no energize line, and the second
-    /// effect keeps its own handler.
+    /// The first effect's amount is the focus, to which One with Nature (its second effect) adds. It is given straight
+    /// to the power, with no energize line, and the second effect keeps its own handler.
     ProcOutcome Struck(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
         {
             return ProcOutcome::Continue();
         }
-        ctx.caster.ModifyPower(POWER_FOCUS, ctx.triggerAmount);
+        ctx.caster.ModifyPower(POWER_FOCUS, ctx.triggerAmount +
+                               Hunter::HeldRankAmount(ctx.caster, { 82684, 82683, 82682 }, EFFECT_INDEX_1));
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 }
