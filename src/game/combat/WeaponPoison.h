@@ -59,8 +59,9 @@ namespace Combat
     float EnchantProcChance(Unit& owner, Item const& weapon, SpellItemEnchantmentEntry const& enchant, uint32 effect);
 
     /// As a landed swing with `hand` does: its poison rolled (Combat::ProcChanceLands) and cast at `target`; true when
-    /// cast. False when the weapon bears none.
-    bool RollWeaponPoison(Unit& attacker, Unit& target, WeaponAttackType hand);
+    /// cast. False when the weapon bears none. `share` cuts the chance: Vile Poisons gives Fan of Knives a third to
+    /// all of it.
+    bool RollWeaponPoison(Unit& attacker, Unit& target, WeaponAttackType hand, float share = 1.0f);
 
     /// Its poison cast at `target` without a roll; false when the weapon bears none.
     bool CastWeaponPoison(Unit& attacker, Unit& target, WeaponAttackType hand);

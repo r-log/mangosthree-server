@@ -112,7 +112,7 @@ float Combat::EnchantProcChance(Unit& owner, Item const& weapon, SpellItemEnchan
     return chance;
 }
 
-bool Combat::RollWeaponPoison(Unit& attacker, Unit& target, WeaponAttackType hand)
+bool Combat::RollWeaponPoison(Unit& attacker, Unit& target, WeaponAttackType hand, float share)
 {
     WornPoison poison;
     Item* weapon = PoisonedWeapon(attacker, hand, poison);
@@ -120,7 +120,7 @@ bool Combat::RollWeaponPoison(Unit& attacker, Unit& target, WeaponAttackType han
     {
         return false;
     }
-    float const chance = EnchantProcChance(attacker, *weapon, *poison.enchant, poison.effect);
+    float const chance = share * EnchantProcChance(attacker, *weapon, *poison.enchant, poison.effect);
     if (!ProcChanceLands(attacker.GetObjectGuid(), poison.spell->ID, chance))
     {
         return false;

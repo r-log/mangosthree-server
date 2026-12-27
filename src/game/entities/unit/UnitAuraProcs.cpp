@@ -731,31 +731,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             {
                 return outcome.GetValue();
             }
-            // Cut to the Chase
-            if (dummySpell->SpellIconID == 2909)
-            {
-                // "refresh your Slice and Dice duration to its 5 combo point maximum"
-                // lookup Slice and Dice
-                AuraList const& sd = GetAurasByType(SPELL_AURA_MOD_MELEE_HASTE);
-                for (AuraList::const_iterator itr = sd.begin(); itr != sd.end(); ++itr)
-                {
-                    SpellEntry const *spellProto = (*itr)->GetSpellProto();
-                    SpellClassOptionsEntry const* itrClassOptions = spellProto->GetSpellClassOptions();
-                    if (itrClassOptions && itrClassOptions->SpellClassSet == SPELLFAMILY_ROGUE &&
-                        (itrClassOptions->SpellClassMask & UI64LIT(0x0000000000040000)))
-                    {
-                        (*itr)->GetHolder()->RefreshHolder();
-                        return SPELL_AURA_PROC_OK;
-                    }
-                }
-                return SPELL_AURA_PROC_FAILED;
-            }
-            // Deadly Brew
-            if (dummySpell->SpellIconID == 2963)
-            {
-                triggered_spell_id = 44289;
-                break;
-            }
             break;
         }
         default:
