@@ -236,8 +236,8 @@ namespace Harness
 
         /**
          * S2575 `hunter-focus-full`: three steps. He holds 10 focus and the Camel kills him; he is raised with half
-         * (ResurrectPlayer(0.5)) and his focus read; then, set to level 84 with 10 focus, he is given level 85 and his
-         * focus read.
+         * (ResurrectPlayer(0.5)) and his focus read; then, set to level 84 with 10 focus, he is set to level 85 and his
+         * focus read. The level is set as the reset command sets it: a gained one completes an achievement that mails.
          *
          * `raised=<focus>,level=<focus>`. OK at `raised=50,level=100`: focus comes back with life and with a level as
          * energy does. BUG on a tree that leaves it as he died and empties it at a level (`raised=10,level=0`).
@@ -276,9 +276,9 @@ namespace Harness
                     m_rec.Note("raised with half: focus " + U(m_afterRaise));
                     return;
                 }
-                p->SetLevel(84);
+                SetLevelAsResetDoes(p, 84);
                 SetFocus(*p, 10);
-                p->GiveLevel(85);
+                SetLevelAsResetDoes(p, 85);
                 m_afterLevel = FocusOf(*p);
                 m_rec.Note("level " + U(p->getLevel()) + " gained: focus " + U(m_afterLevel));
             }

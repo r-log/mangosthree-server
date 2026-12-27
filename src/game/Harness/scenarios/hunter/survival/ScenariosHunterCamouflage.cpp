@@ -163,6 +163,7 @@ namespace Harness
                 }
                 else if (k == 1 && !atRead)
                 {
+                    PlanExploration(st, *p);
                     Walk(*p, true);
                     p->SetPosition(p->Where().X() + 1.0f, p->Where().Y(), p->Where().Z(), p->Where().Facing());
                     m_step = p->Auras().HasAura(kStealth);

@@ -30,6 +30,7 @@
 #include "Harness/Trace.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCEnums.h"
+#include "maps/GridMap.h"
 #include "maps/Map.h"
 #include "spells/auras/SpellAuras.h"
 
@@ -135,6 +136,18 @@ namespace Harness
                 ran = ran && Kept(st, k, "ran") == 1 && Kept(st, k, "read") == 1;
             }
             return ran;
+        }
+
+        /// The area `unit` stands in, added to the areas his own movement explores (QuestPlan::exploredAreas): for a
+        /// scenario that moves him.
+        static void PlanExploration(St& st, Unit const& unit)
+        {
+            uint32 const area = unit.GetMap()->GetTerrain()->GetAreaId(unit.Where().X(), unit.Where().Y(),
+                                                                       unit.Where().Z());
+            if (area)
+            {
+                st.plan.exploredAreas.insert(area);
+            }
         }
 
         /// 1 when `unit` holds the aura `spell`, else 0.

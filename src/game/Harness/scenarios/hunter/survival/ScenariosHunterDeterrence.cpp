@@ -209,9 +209,9 @@ namespace Harness
         };
 
         /**
-         * S2582 `hunter-feign`: the same hunter, the Camel in combat with him. One step: the Camel begins a 3 s Shadow
-         * Bolt 9613 at him, he feigns death after 1 s; his threat on the Camel and his combat are read right after, the
-         * bolt's damage once it could have landed.
+         * S2582 `hunter-feign`: the same hunter, the Camel in combat with him. One step: the Camel begins a 1.7 s
+         * Shadow Bolt 686 at him, he feigns death after 1 s; his threat on the Camel and his combat are read right
+         * after, the bolt's damage once it could have landed.
          *
          * `bolt=<hit|none>,threat=<n>,combat=<yes|no>`; `refused` for a bolt that did not start. OK
          * `bolt=none,threat=0,combat=no`; BUG `bolt=hit,threat=0,combat=no`.
@@ -233,8 +233,8 @@ namespace Harness
                 return HunterPrints({
 // 5384: 26 fields, fnv 5004de99
 { 5384, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 66 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 9613: 26 fields, fnv b36e0d26
-{ 9613, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 36 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 7 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 686: 26 fields, fnv 6ec63164
+{ 686, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1061226021 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 });
             }
 
@@ -261,8 +261,6 @@ namespace Harness
                 camel->Combat().SetInCombatWith(p);
                 p->Combat().SetInCombatWith(camel);
                 camel->Combat().GetThreatManager().addThreat(p, 500.0f);
-                camel->SetMaxPower(POWER_MANA, 1000);
-                camel->SetPower(POWER_MANA, 1000);
                 Force(*camel, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
                 Force(*camel, Combat::ForcedRoll::MagicResist, Combat::ForcedOutcome::Hit);
                 m_from = m_rec.Packets().size();
@@ -291,7 +289,7 @@ namespace Harness
 
         private:
             static constexpr uint32 kFeign = 5384;
-            static constexpr uint32 kBolt = 9613;
+            static constexpr uint32 kBolt = 686;
             static constexpr uint32 kFeignAtMs = 1000;
             static constexpr uint32 kAfterFeignMs = 200;
             static constexpr size_t kSteps = 1;
