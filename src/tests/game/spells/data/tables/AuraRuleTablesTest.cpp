@@ -119,8 +119,9 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
     }
     CHECK_EQ(int(Spells::NoAuraState), 0);
 
-    // The table holds exactly its seventeen rows (Immolate, Blood Presence, the two Victorious holders, the eight
-    // seals, the druid's three Rejuvenations, Regrowth and Faerie Fire).
+    // The table holds exactly its eighteen rows (Immolate, Blood Presence, the two Victorious holders, the eight
+    // seals, the druid's three Rejuvenations, Regrowth and Faerie Fire, and Deadly Poison).
+    CHECK_EQ(int(Spells::HolderAuraState(2818)), int(AURA_STATE_DEADLY_POISON));
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -129,7 +130,7 @@ TEST(SpellTables_ImmolateAloneSetsTheConflagrateStateOfAHolder)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(17));
+    CHECK_EQ(rows, uint32(18));
 }
 
 TEST(SpellTables_BloodPresenceSetsTheDefenseStateRuneStrikeAsksFor)

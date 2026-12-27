@@ -864,10 +864,10 @@ TEST(AuraDummyHandlers_TheTableRegistersEveryRowOnce)
     // SpellHandlerRegistry_TheGameTableMatchesItsGolden counts them. Its defaults are the transform site's, the
     // transmitted-object site's, the periodic auras' three (trigger, proc trigger and energize), the energize site's,
     // the resurrect site's, the targeting sites' two, the cast-check site's, the target-check site's, the generic
-    // trigger-spell aura site's, the damage-tick site's, two periodic dummy tick sites' two (generic and rogue) and the
-    // two boost sites' two: 17.
+    // trigger-spell aura site's, the damage-tick site's, the generic periodic dummy tick site's and the two boost
+    // sites' two: 16.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(game.CountDefaults(), std::size_t(17));
+    CHECK_EQ(game.CountDefaults(), std::size_t(16));
     CHECK_EQ(game.CountAt(AuraDummyRemoveSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, AuraDummyRemoveSite::Key));
 }
