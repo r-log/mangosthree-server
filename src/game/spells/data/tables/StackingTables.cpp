@@ -1285,6 +1285,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // Fiery Claws shares its icon (5400) with 105248 and 105244, which hold no modifier: a druid's burn must
         // not take them off, nor they it
         99002,
+        // Burning Wounds shares its icon (2128) with a hunter pet's Fire Breath (34889): neither takes the other off
+        99173,
         // Tier 12's haste for Tricks of the Trade shares its icon (2127) with Nitro Boosts (54861) and other speed
         // effects
         99186,

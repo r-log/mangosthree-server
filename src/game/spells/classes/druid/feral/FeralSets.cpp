@@ -111,8 +111,8 @@ namespace
             return Outcome::Return(SPELL_AURA_PROC_FAILED);
         }
         float const taken = Spells::DamageTakenMultiplier(*ctx.victim, ctx.caster, *burn);
-        int32 const tick = Druid::FieryClawsTick(ctx.damage, taken, uint32(ctx.triggerAmount),
-                                                 uint32(duration) / effect->EffectAuraPeriod);
+        int32 const tick = Combat::HitShareTick(ctx.damage, taken, uint32(ctx.triggerAmount),
+                                                  uint32(duration) / effect->EffectAuraPeriod);
         if (tick <= 0)
         {
             return Outcome::Return(SPELL_AURA_PROC_FAILED);
@@ -135,12 +135,6 @@ namespace
         Druid::FinisherLanded(ctx);
         return SpellHandlerOutcome<void>::Continue();
     }
-}
-
-int32 Druid::FieryClawsTick(uint32 dealt, float taken, uint32 percent, uint32 ticks)
-{
-    float const base = taken > 0.0f ? float(uint32(float(dealt) / taken + 0.5f)) : float(dealt);
-    return Combat::DotShareTick(base, percent, ticks);
 }
 
 int32 Druid::FinisherChance(float perPoint, uint32 comboPoints)

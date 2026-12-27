@@ -584,33 +584,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric72178(DummyA
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
-/// 23582: Clean Escape: after a proc spell with a first effect, triggers 23583; fails otherwise
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue23582(DummyAuraProcContext& ctx)
-{
-    // Clean Escape
-    // triggered spell have same masks and etc with main Vanish spell
-    if (!ctx.procSpell || ctx.procSpell->GetSpellEffectIdByIndex(EFFECT_INDEX_0) == SPELL_EFFECT_NONE)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    ctx.triggered_spell_id = 23583;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Deadly Throw Interrupt
-}
-
-/// 32748: Deadly Throw Interrupt: unless the victim is the unit, triggers 32747
-static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue32748(DummyAuraProcContext& ctx)
-{
-    // Prevent cast Deadly Throw Interrupt on self from last effect (apply dummy) of Deadly Throw
-    if (ctx.unit == ctx.pVictim)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-
-    ctx.triggered_spell_id = 32747;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
 // Main Gauche (Combat Rogue mastery — spell 76806).
 // Procs on main-hand auto-attack only; triggered spell
 // 86392 is an off-hand weapon-percent damage hit. The
@@ -653,21 +626,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcRogue76806(DummyAur
     }
     ctx.triggered_spell_id = 86392;
     ctx.target = ctx.pVictim;
-    return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-}
-
-/// 13877, 33735: Blade Flurry: triggers 22482 for the damage on a random hostile unit in melee range other than the
-/// victim; fails without one
-static SpellHandlerOutcome<SpellAuraProcResult> HasteAuraProcRogue13877(HasteAuraProcContext& ctx)
-{
-        // Blade Flurry
-    ctx.target = ctx.unit->Combat().SelectRandomUnfriendlyTarget(ctx.pVictim);
-    if (!ctx.target)
-    {
-        return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-    }
-    ctx.basepoints0 = ctx.damage;
-    ctx.triggered_spell_id = 22482;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }
 
@@ -1128,15 +1086,7 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
 
     static ProcRow<DummyAuraProcRogueSite> const dummyAuraProcRogue[] =
     {
-        { 23582, &DummyAuraProcRogue23582 },
-        { 32748, &DummyAuraProcRogue32748 },
         { 76806, &DummyAuraProcRogue76806 },
-    };
-
-    static ProcRow<HasteAuraProcRogueSite> const hasteAuraProcRogue[] =
-    {
-        { 13877, &HasteAuraProcRogue13877 },
-        { 33735, &HasteAuraProcRogue13877 },
     };
 
     static ProcRow<ProcTriggerSpellAuraProcGenericSite> const procTriggerSpellAuraProcGeneric[] =
@@ -1178,7 +1128,6 @@ uint32 RegisterUnitAuraProcHandlerHandlers(SpellHandlerRegistry& registry)
 
     uint32 rows = RegisterProcRows(registry, dummyAuraProcGeneric);
     rows += RegisterProcRows(registry, dummyAuraProcRogue);
-    rows += RegisterProcRows(registry, hasteAuraProcRogue);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcGeneric);
     rows += RegisterProcRows(registry, procTriggerSpellAuraProcTriggered);
     return rows;

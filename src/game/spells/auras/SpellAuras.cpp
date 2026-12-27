@@ -3359,8 +3359,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
     uint32 spellId3 = 0;
     uint32 spellId4 = 0;
 
-    SpellClassOptionsEntry const* classOptions = m_spellProto->GetSpellClassOptions();
-
     switch(m_spellProto->GetSpellFamilyName())
     {
         case SPELLFAMILY_GENERIC:
@@ -3372,24 +3370,6 @@ void SpellAuraHolder::HandleSpellSpecificBoosts(bool apply)
             }
             break;
         }
-        case SPELLFAMILY_ROGUE:
-            // Sprint (skip non player casted spells by category)
-            if (classOptions && classOptions->SpellClassMask & UI64LIT(0x0000000000000040) && GetSpellProto()->GetCategory() == 44)
-            {
-                if (!apply || m_target->Auras().HasAura(58039))     // Glyph of Blurred Speed
-                {
-                    spellId1 = 61922;                       // Sprint (waterwalk)
-                }
-                else
-                {
-                    return;
-                }
-            }
-            else
-            {
-                return;
-            }
-            break;
         default:
             return;
     }

@@ -100,39 +100,6 @@ struct DummyAuraProcRogueSite
     typedef DummyAuraProcContext Context;
 };
 
-/// What the body of `UnitAuras::HandleHasteAuraProc`'s per-spell switch reads and sets: the unit, the function's
-/// parameters and locals. The body sets the triggered spell, its target and its base points. Built, it checks
-/// that this thread owns the unit (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
-struct HasteAuraProcContext
-{
-    HasteAuraProcContext(Unit* thisUnit, Unit* const& victimParameter, uint32 const& damageParameter,
-                         uint32& triggeredSpellIdLocal, Unit*& targetLocal, int32& basepoints0Local)
-        : unit(thisUnit), pVictim(victimParameter), damage(damageParameter), triggered_spell_id(triggeredSpellIdLocal),
-          target(targetLocal), basepoints0(basepoints0Local)
-    {
-        if (unit)
-        {
-            unit->AssertSpellSeamOwner();
-        }
-    }
-
-    Unit* const unit;                               ///< `this` in the case bodies
-    Unit* const& pVictim;                           ///< the function's parameter `Unit* pVictim`
-    uint32 const& damage;                           ///< the function's parameter `uint32 damage`
-    uint32& triggered_spell_id;                     ///< the function's local `triggered_spell_id`, which the body sets
-    Unit*& target;                                  ///< the function's local `target`, which the body sets
-    int32& basepoints0;                             ///< the function's local `basepoints0`, which the body sets
-};
-
-/// `UnitAuras::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`. A label sets what the proc casts or
-/// fails the proc; a miss goes on after the family switch.
-struct HasteAuraProcRogueSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_HASTE_AURA_PROC_ROGUE;
-    typedef SpellAuraProcResult Value;
-    typedef HasteAuraProcContext Context;
-};
-
 /// What the bodies of `UnitAuras::HandleProcTriggerSpellAuraProc`'s two per-spell switches read and set: the unit, the
 /// function's parameters and locals. The bodies set the spell to trigger, its target and its base points; the second
 /// switch is keyed by that spell, and its bodies never set it. Built, it checks that this thread owns the

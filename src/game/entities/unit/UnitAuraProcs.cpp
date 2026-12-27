@@ -198,7 +198,7 @@ pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
     &UnitAuras::HandleNULLProc,                                  //135 SPELL_AURA_MOD_HEALING_DONE
     &UnitAuras::HandleNULLProc,                                  //136 SPELL_AURA_MOD_HEALING_DONE_PERCENT
     &UnitAuras::HandleNULLProc,                                  //137 SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE
-    &UnitAuras::HandleHasteAuraProc,                             //138 SPELL_AURA_MOD_MELEE_HASTE
+    &UnitAuras::HandleNULLProc,                                  //138 SPELL_AURA_MOD_MELEE_HASTE
     &UnitAuras::HandleNULLProc,                                  //139 SPELL_AURA_FORCE_REACTION
     &UnitAuras::HandleNULLProc,                                  //140 SPELL_AURA_MOD_RANGED_HASTE
     &UnitAuras::HandleNULLProc,                                  //141 SPELL_AURA_MOD_RANGED_AMMO_HASTE
@@ -676,79 +676,6 @@ bool UnitAuras::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* hold
     return Combat::ProcChanceLands(m_owner.GetObjectGuid(), spellProto->ID, chance);
 }
 
-/**
- * @brief Handles haste-style aura procs that trigger follow-up effects.
- *
- * @return SpellAuraProcResult The proc handling result.
- */
-SpellAuraProcResult UnitAuras::HandleHasteAuraProc(Unit* pVictim, uint32 damage, Aura* triggeredByAura, SpellEntry const* /*procSpell*/, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 cooldown)
-{
-    SpellEntry const* hasteSpell = triggeredByAura->GetSpellProto();
-
-    Item* castItem = triggeredByAura->GetCastItemGuid() ? m_owner.GetItemByGuid(triggeredByAura->GetCastItemGuid()) : NULL;
-
-    uint32 triggered_spell_id = 0;
-    Unit* target = pVictim;
-    int32 basepoints0 = 0;
-
-    switch(hasteSpell->GetSpellFamilyName())
-    {
-        case SPELLFAMILY_ROGUE:
-        {
-            HasteAuraProcContext ctx(&m_owner, pVictim, damage, triggered_spell_id, target, basepoints0);
-            SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<HasteAuraProcRogueSite>(hasteSpell->ID, ctx);
-            if (outcome.IsReturn())
-            {
-                return outcome.GetValue();
-            }
-            break;
-        }
-        default:
-            break;
-    }
-
-    // processed charge only counting case
-    if (!triggered_spell_id)
-    {
-        return SPELL_AURA_PROC_OK;
-    }
-
-    SpellEntry const* triggerEntry = sSpellStore.LookupEntry(triggered_spell_id);
-
-    if (!triggerEntry)
-    {
-        sLog.outError("UnitAuras::HandleHasteAuraProc: Spell %u have nonexistent triggered spell %u", hasteSpell->ID, triggered_spell_id);
-        return SPELL_AURA_PROC_FAILED;
-    }
-
-    // default case
-    if (!target || (target != &m_owner && !target->IsAlive()))
-    {
-        return SPELL_AURA_PROC_FAILED;
-    }
-
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
-    {
-        return SPELL_AURA_PROC_FAILED;
-    }
-
-    if (basepoints0)
-    {
-        m_owner.CastCustomSpell(target, triggered_spell_id, &basepoints0, NULL, NULL, true, castItem, triggeredByAura);
-    }
-    else
-    {
-        m_owner.CastSpell(target, triggered_spell_id, true, castItem, triggeredByAura);
-    }
-
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER)
-    {
-        m_owner.Casting().GetSpellCooldownMgr().AddProcCooldown(triggered_spell_id, getMSTime(), cooldown);
-    }
-
-    return SPELL_AURA_PROC_OK;
-}
-
 SpellAuraProcResult UnitAuras::HandleSpellCritChanceAuraProc(Unit* /*pVictim*/, uint32 /*damage*/, Aura* /*triggeredByAura*/, SpellEntry const* procSpell, uint32 /*procFlag*/, uint32 /*procEx*/, uint32 /*cooldown*/)
 {
     if (!procSpell)
@@ -827,25 +754,6 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
             if (dummySpell->SpellIconID == 2963)
             {
                 triggered_spell_id = 44289;
-                break;
-            }
-            // Quick Recovery
-            if (dummySpell->SpellIconID == 2116)
-            {
-                if (!procSpell)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                // energy cost save
-                basepoints[0] = procSpell->GetManaCost() * triggerAmount/100;
-                if (basepoints[0] <= 0)
-                {
-                    return SPELL_AURA_PROC_FAILED;
-                }
-
-                target = &m_owner;
-                triggered_spell_id = 31663;
                 break;
             }
             break;

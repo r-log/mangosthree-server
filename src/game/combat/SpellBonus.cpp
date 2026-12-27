@@ -308,6 +308,12 @@ namespace Combat
         return int32(amount * percent / 100) / int32(ticks);
     }
 
+    int32 HitShareTick(uint32 dealt, float taken, uint32 percent, uint32 ticks)
+    {
+        float const base = taken > 0.0f ? float(uint32(float(dealt) / taken + 0.5f)) : float(dealt);
+        return DotShareTick(base, percent, ticks);
+    }
+
     int32 HasteScaledCooldown(int32 cooldownMs, float multiplier, int32 percent)
     {
         if (cooldownMs <= 0 || percent <= 0 || !(multiplier > 0.0f) || multiplier >= 1.0f)

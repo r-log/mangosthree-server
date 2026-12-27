@@ -32,7 +32,7 @@
 /// EffectDummy, the four of SpellAuraPeriodic.cpp, the fourteen of SpellAuras.cpp and the generic and five family
 /// switches of EffectScriptEffect, GetSpellAllowedInLocationError's, and the dummy-aura switches of
 /// SpellDamageBonusTaken, SpellHealingBonusDone and MeleeDamageBonusTaken, the generic and four family
-/// switches of HandleDummyAuraProc, HandleHasteAuraProc's and the two of
+/// switches of HandleDummyAuraProc and the two of
 /// HandleProcTriggerSpellAuraProc) are checked for their keys, their defaults and their contexts,
 /// and run where a body needs no live Unit (the quest-tame labels, the removal labels on a mode that keeps them off the
 /// Unit, the transmitted-object, energize, resurrect, targeting, cast-check and target-check defaults, the
@@ -97,7 +97,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_TheTableRegistersEveryRowOnce,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
@@ -114,7 +114,7 @@
 ///                            UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce,
 ///                            UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault,
 ///                            UnitAuraProcHandlerHandlers_TheFiveFamilySitesHoldTheirLabelsAndNoDefault,
-///                            UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNoDefault
+///                            UnitAuraProcHandlerHandlers_TheTriggerSitesHoldTheirLabelsAndNoDefault
 ///   wrong site               SpellHandlerRegistry_OneIdUnderTwoSitesIsTwoKeys,
 ///                            AuraDummyHandlers_TheGenericApplyRemoveSiteHoldsTheSixteenFeignDeathLabels,
 ///                            AuraDummyHandlers_TheRemoveSiteHoldsItsThirtyTwoLabelsAndNoDefault,
@@ -141,7 +141,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellGenericSiteHoldsItsLabelsAndTheDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
@@ -153,7 +153,7 @@
 ///                            UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault,
 ///                            UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault,
 ///                            UnitAuraProcHandlerHandlers_TheFiveFamilySitesHoldTheirLabelsAndNoDefault,
-///                            UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNoDefault
+///                            UnitAuraProcHandlerHandlers_TheTriggerSitesHoldTheirLabelsAndNoDefault
 ///   default first            SpellHandlerRegistry_TheDefaultRunsOnlyOnAMiss,
 ///                            AuraPeriodicHandlers_TheIncreaseHealthOutcomesAreTheSwitchs
 ///   a lost default           AuraShapeshiftHandlers_TheTransformSiteHoldsItsNineLabelsAndTheDefault,
@@ -182,7 +182,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_TheTickSitesHoldTheirLabelsAndTheDamageDefault,
 ///                            AurasHandlers_TheBoostSitesHoldTheirLabelsAndDefaults,
@@ -192,7 +192,7 @@
 ///                            UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault,
 ///                            UnitAuraProcHandlerHandlers_TheThreeDummySitesHoldTheirLabelsAndNoDefault,
 ///                            UnitAuraProcHandlerHandlers_TheFiveFamilySitesHoldTheirLabelsAndNoDefault,
-///                            UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNoDefault
+///                            UnitAuraProcHandlerHandlers_TheTriggerSitesHoldTheirLabelsAndNoDefault
 ///   Continue taken as Return SpellHandlerRegistry_ContinueAndReturnAreDistinct,
 ///                            AuraDummyHandlers_TheQuestTameLabelsSetTheSpellTheTailCasts,
 ///                            AuraPeriodicHandlers_TheProcTriggerSiteHoldsItsLabelAndTheDefault,
@@ -222,7 +222,6 @@
 ///                            UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount,
 ///                            UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts,
 ///                            UnitAuraProcHandlerHandlers_IgniteTakesItsRanksShareOfTheDamage,
-///                            UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerLabelsSetTheSpellOrTheTarget,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerGuardsEndTheProcBeforeTheUnitIsRead
 ///   Return taken as Continue SpellEffectObjectCombatHandlers_TheResurrectSiteHoldsItsThreeLabelsAndTheDefault,
@@ -231,7 +230,7 @@
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault,
 ///                            SpellEffectDummyHandlers_TheNineEventSpellsAreGenericRows,
-///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsFourLabelsAndNoDefault,
+///                            SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault,
 ///                            AurasHandlers_SniperTrainingCountsDownTheModifierThroughTheAura,
 ///                            AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults,
 ///                            AurasHandlers_ThePeriodicDummyTickBodiesReturnWhenThereIsNothingToDo,
@@ -242,7 +241,6 @@
 ///                            SpellMgrHandlers_TheLocationBodiesAnswerForNoPlayer,
 ///                            UnitAuraProcHandlerHandlers_IgniteTakesItsRanksShareOfTheDamage,
 ///                            UnitAuraProcHandlerHandlers_TheGuardsEndTheProcBeforeTheUnitIsRead,
-///                            UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts,
 ///                            UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerGuardsEndTheProcBeforeTheUnitIsRead
 ///   a lost fall-through      AuraPeriodicHandlers_TheIncreaseHealthOutcomesAreTheSwitchs
@@ -298,8 +296,7 @@
 ///                            UnitAuraProcHandlerHandlers_TheContextAliasesTheFunctionsLocals,
 ///                            UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts,
 ///                            UnitAuraProcHandlerHandlers_IgniteTakesItsRanksShareOfTheDamage,
-///                            UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts,
-///                            UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerContextsAliasTheFunctionsLocals,
+///                            UnitAuraProcHandlerHandlers_TheTriggerContextsAliasTheFunctionsLocals,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerLabelsSetTheSpellOrTheTarget
 ///   a rank's value changed   AuraDummyHandlers_TheQuestTameLabelsSetTheSpellTheTailCasts (all 18 id -> value pairs)
 ///   a returned value changed SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
@@ -314,8 +311,7 @@
 ///                            UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount,
 ///                            UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount,
 ///                            UnitAuraProcHandlerHandlers_TheTriggerLabelsSetWhatTheProcCasts,
-///                            UnitAuraProcHandlerHandlers_IgniteTakesItsRanksShareOfTheDamage,
-///                            UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts
+///                            UnitAuraProcHandlerHandlers_IgniteTakesItsRanksShareOfTheDamage
 ///   a stale removal mode     AuraDummyHandlers_ARemovalBodyReadsTheModeWhenItRuns,
 ///                            AurasHandlers_TheBoostBodiesReadTheRemoveModeThroughTheHolder
 
@@ -1778,7 +1774,6 @@ namespace
                (skips(DummyAuraProcGenericSite::Key) &&
                 registry.Find<DummyAuraProcGenericSite>(spellId) != NULL) ||
                (skips(DummyAuraProcRogueSite::Key) && registry.Find<DummyAuraProcRogueSite>(spellId) != NULL) ||
-               (skips(HasteAuraProcRogueSite::Key) && registry.Find<HasteAuraProcRogueSite>(spellId) != NULL) ||
                (skips(ProcTriggerSpellAuraProcGenericSite::Key) &&
                 registry.Find<ProcTriggerSpellAuraProcGenericSite>(spellId) != NULL) ||
                (skips(ProcTriggerSpellAuraProcTriggeredSite::Key) &&
@@ -3660,14 +3655,14 @@ namespace
         // the nine event spells that left the warrior's site: Warrior's Wrath, Move, Change Facing, the six chess moves
         21977, 30012, 30284, 37144, 37146, 37148, 37151, 37152, 37153
     };
-    uint32 const DUMMY_ROGUE_IDS[] = { 14185, 31231, 51662 };
+    uint32 const DUMMY_ROGUE_IDS[] = { 14185, 31231 };
 
     // The six chess moves share Move 1's body.
     uint32 const DUMMY_CHESS_MOVE_IDS[] = { 37144, 37146, 37148, 37151, 37152, 37153 };
 
-    // The file registers 224 + 3 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
+    // The file registers 224 + 2 rows and no default. Bloodthirst's (23881) and Last Stand's (12975)
     // are hook rows of the warrior's files.
-    uint32 const DUMMY_ROWS = 227;
+    uint32 const DUMMY_ROWS = 226;
 }
 
 TEST(SpellEffectDummyHandlers_TheGenericSiteHoldsItsMovedLabelsAndNoDefault)
@@ -4117,14 +4112,14 @@ TEST(SpellEffectDummyHandlers_TheGenericTablesPinTheirKeyCountsAndTheFifteenMove
     CHECK(registry.Find<SpellEffectDummyGenericSite>(64673) != NULL);
 }
 
-TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsThreeLabelsAndNoDefault)
+TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsTwoLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(2));
 
-    // Three labels, three bodies.
+    // Two labels, two bodies.
     typedef SpellHandler<SpellEffectDummyRogueSite>::Function RogueBody;
     std::set<RogueBody> bodies;
     for (uint32 spellId : DUMMY_ROGUE_IDS)
@@ -4132,7 +4127,7 @@ TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsThreeLabelsAndNoDefault)
         bodies.insert(registry.Find<SpellEffectDummyRogueSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(3));
+    CHECK_EQ(bodies.size(), std::size_t(2));
 
     // No default: an id with no row (Readiness) finds nothing, and its dispatch is a miss, so the family's case
     // reaches its `break;` with nothing changed.
@@ -4147,8 +4142,7 @@ TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsThreeLabelsAndNoDefault)
     CHECK(caster == NULL);
     CHECK(target == NULL);
 
-    // For a caster that is not a player, Preparation ends the effect. Cheat Death and Hunger for Blood cast
-    // and need a live unit.
+    // For a caster that is not a player, Preparation ends the effect. Cheat Death casts and needs a live unit.
     Creature casterUnit(CREATURE_SUBTYPE_GENERIC);
     caster = &casterUnit;
     for (uint32 spellId : { 14185u })
@@ -4163,7 +4157,7 @@ TEST(SpellEffectDummyHandlers_TheRogueSiteHoldsItsThreeLabelsAndNoDefault)
     // Registering again on the same table changes nothing.
     CHECK_EQ(RegisterSpellEffectDummyHandlers(registry), DUMMY_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DUMMY_ROWS));
-    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(SpellEffectDummyRogueSite::Key), std::size_t(2));
 
     // Keyed on the rogue site only; the game's table holds the same rows and no default.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -6102,7 +6096,7 @@ namespace
                                               31871, 31872, 33493, 38196, 39446, 45481, 45482, 45483, 45484, 46569,
                                               52723, 60501, 57989, 63305, 65932, 66063, 66725,
                                               68161, 66808, 68160, 69739, 69755, 71903, 72178 };
-    uint32 const DUMMY_PROC_ROGUE_IDS[] = { 23582, 32748, 76806 };
+    uint32 const DUMMY_PROC_ROGUE_IDS[] = { 76806 };
     // Spell rows with only their id and school mask set, for the bodies that read the proc spell or the aura's spell.
     alignas(SpellEntry) unsigned char s_procSpellBytes[2][sizeof(SpellEntry)] = {};
 
@@ -6210,22 +6204,21 @@ TEST(UnitAuraProcHandlerHandlers_TheTableRegistersEveryRowOnce)
     // (31876) is the Communion script's (31877 is absent) and Judgements of the Wise (31878) is a body of Judgement's
     // cast-end row. The druid's dummy proc site is gone: its seven labels are hook rows of the druid's HealerSets and
     // BalanceSets files, and Living Seed's seed (48504, the generic site's) is the LivingSeed file's.
-    std::size_t const perSite[] = { 32, 3, 2, 16, 13 };
+    std::size_t const perSite[] = { 32, 1, 16, 13 };
     uint32 const siteKeys[] = { DummyAuraProcGenericSite::Key, DummyAuraProcRogueSite::Key,
-                                HasteAuraProcRogueSite::Key,
                                 ProcTriggerSpellAuraProcGenericSite::Key, ProcTriggerSpellAuraProcTriggeredSite::Key };
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(66));
-    CHECK_EQ(registry.Count(), std::size_t(66));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(62));
+    CHECK_EQ(registry.Count(), std::size_t(62));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    for (std::size_t k = 0; k < 5; ++k)
+    for (std::size_t k = 0; k < 4; ++k)
     {
         CHECK_EQ(registry.CountAt(siteKeys[k]), perSite[k]);
     }
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(66));
-    CHECK_EQ(registry.Count(), std::size_t(66));
+    CHECK_EQ(RegisterUnitAuraProcHandlerHandlers(registry), uint32(62));
+    CHECK_EQ(registry.Count(), std::size_t(62));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -6432,13 +6425,13 @@ TEST(UnitAuraProcHandlerHandlers_TheRogueSiteHoldsItsLabelsAndNoDefault)
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The rogue site's 3 labels in 3 bodies; no default.
-    CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 3);
+    // The rogue site's one label; no default.
+    CheckSiteLabels<DummyAuraProcRogueSite>(registry, DUMMY_PROC_ROGUE_IDS, 1);
     CHECK(registry.FindDefault<DummyAuraProcRogueSite>() == NULL);
 
     // Seen from another site, a label of it is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 23582));
+    CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, 57934));
 
     // Sanctuary (20911) and 25899 are keys at no site: the client's own aura 87 of Sanctuary reduces the damage taken
     // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death is the one id both
@@ -6479,25 +6472,6 @@ TEST(UnitAuraProcHandlerHandlers_TheRogueSiteHoldsItsLabelsAndNoDefault)
     CHECK_EQ(locals.triggerAmount, int32(15));
 }
 
-TEST(UnitAuraProcHandlerHandlers_TheFamilyTriggerLabelsSetWhatTheProcCasts)
-{
-    // Each body sets the triggered spell and goes on past the switch; one that makes the unit the target
-    // writes the context's unit, here NULL, over the victim, and one with base points writes the first.
-    TriggerCase const cases[] =
-    {
-        { DummyAuraProcRogueSite::Key, 32748, 32747, false, 0 },         // the victim is not the unit
-    };
-    for (TriggerCase const& c : cases)
-    {
-        DummyProcLocals locals(NULL);
-        CHECK(DispatchDummyProc(c.site, c.spellId, locals.ctx).IsContinue());
-        CHECK_EQ(locals.triggered_spell_id, c.triggered);
-        CHECK(locals.target == (c.selfTarget ? NULL : ProcVictim()));
-        CHECK(locals.BasePointsAre(c.basepoint));
-        CHECK_EQ(locals.triggerAmount, int32(15));
-    }
-}
-
 TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
 {
     // Each case fails the proc before its body reads the unit, and leaves the trigger, target and base points.
@@ -6513,8 +6487,6 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
     };
     GuardCase const cases[] =
     {
-        { DummyAuraProcRogueSite::Key, 23582, 0, true, EFFECT_INDEX_0, 1000, 15 },     // no proc spell
-        { DummyAuraProcRogueSite::Key, 32748, 0, false, EFFECT_INDEX_0, 1000, 15 },    // the unit is the victim
         { DummyAuraProcRogueSite::Key, 76806, 0, true, EFFECT_INDEX_1, 1000, 15 },     // not the first effect
     };
     for (GuardCase const& c : cases)
@@ -6543,32 +6515,10 @@ TEST(UnitAuraProcHandlerHandlers_TheFamilyGuardsEndTheProcBeforeTheUnitIsRead)
 
 namespace
 {
-    uint32 const HASTE_PROC_ROGUE_IDS[] = { 13877, 33735 };
     uint32 const PROC_TRIGGER_GENERIC_IDS[] = { 23780, 27522, 40336, 46939, 31255, 33896, 45057, 43820, 57345, 64148,
                                                 64415, 64440, 64568, 67702, 67771, 69023 };
     uint32 const PROC_TRIGGER_TRIGGERED_IDS[] = { 7099, 39647, 29494, 20233, 15250, 14189, 14157, 70802, 30824,
                                                   35095, 48090, 52179, 54748 };
-
-    // `UnitAuras::HandleHasteAuraProc`'s parameters and locals as its dispatch binds them, with the context over them for
-    // `unit`: the damage is 1000, the target the victim and nothing triggered yet.
-    struct HasteProcLocals
-    {
-        Unit* pVictim;
-        uint32 damage;
-        uint32 triggered_spell_id;
-        Unit* target;
-        int32 basepoints0;
-        HasteAuraProcContext ctx;
-
-        explicit HasteProcLocals(Unit* unit)
-            : pVictim(ProcVictim()), damage(1000), triggered_spell_id(0), target(pVictim), basepoints0(0),
-              ctx(unit, pVictim, damage, triggered_spell_id, target, basepoints0)
-        {
-        }
-
-        HasteProcLocals(HasteProcLocals const&) = delete;
-        HasteProcLocals& operator=(HasteProcLocals const&) = delete;
-    };
 
     // `UnitAuras::HandleProcTriggerSpellAuraProc`'s parameters and locals as its two dispatches bind them, with the context
     // over them for `unit`: the damage is 1000, the aura's amount 15, no proc spell, no target yet and no spell to
@@ -6616,22 +6566,18 @@ namespace
     }
 }
 
-TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNoDefault)
+TEST(UnitAuraProcHandlerHandlers_TheTriggerSitesHoldTheirLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterUnitAuraProcHandlerHandlers(registry);
 
-    // The haste site's 2 labels in 1 body, the generic proc-trigger site's 16 in 14 and the triggered-spell site's 13
-    // in 8; no default.
-    CheckSiteLabels<HasteAuraProcRogueSite>(registry, HASTE_PROC_ROGUE_IDS, 1);
+    // The generic proc-trigger site's 16 labels in 14 bodies and the triggered-spell site's 13 in 8; no default.
     CheckSiteLabels<ProcTriggerSpellAuraProcGenericSite>(registry, PROC_TRIGGER_GENERIC_IDS, 14);
     CheckSiteLabels<ProcTriggerSpellAuraProcTriggeredSite>(registry, PROC_TRIGGER_TRIGGERED_IDS, 8);
-    CHECK(registry.FindDefault<HasteAuraProcRogueSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcGenericSite>() == NULL);
     CHECK(registry.FindDefault<ProcTriggerSpellAuraProcTriggeredSite>() == NULL);
 
     // Each run's labels have one body, and no two runs share one but the fold above.
-    CHECK(registry.Find<HasteAuraProcRogueSite>(33735) == registry.Find<HasteAuraProcRogueSite>(13877));
     for (uint32 spellId : { 40336u, 46939u })
     {
         CHECK(registry.Find<ProcTriggerSpellAuraProcGenericSite>(spellId) ==
@@ -6648,9 +6594,9 @@ TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNo
               registry.Find<ProcTriggerSpellAuraProcTriggeredSite>(14189));
     }
 
-    // Seen from another site, a label of each of the three is held elsewhere.
+    // Seen from another site, a label of each of the two is held elsewhere.
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 13877u, 23780u, 7099u })
+    for (uint32 spellId : { 23780u, 7099u })
     {
         CHECK(HeldByAnotherSite(game, DummyAuraProcGenericSite::Key, spellId));
     }
@@ -6659,21 +6605,12 @@ TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNo
     CHECK(game.Find<ProcTriggerSpellAuraProcTriggeredSite>(57761) == NULL);
 
     // An id the switch never held answers Miss and leaves the locals: 12345 and labels of the other proc sites.
-    HasteProcLocals haste(NULL);
-    for (uint32 spellId : { 12345u, 54646u, 23780u, 7099u, 66063u })
-    {
-        CHECK(game.Dispatch<HasteAuraProcRogueSite>(spellId, haste.ctx).IsMiss());
-    }
-    CHECK_EQ(haste.triggered_spell_id, uint32(0));
-    CHECK(haste.target == ProcVictim());
-    CHECK_EQ(haste.basepoints0, int32(0));
-
     ProcTriggerLocals trigger(NULL);
-    for (uint32 spellId : { 12345u, 13877u, 54646u, 7099u, 66063u })
+    for (uint32 spellId : { 12345u, 54646u, 7099u, 66063u })
     {
         CHECK(game.Dispatch<ProcTriggerSpellAuraProcGenericSite>(spellId, trigger.ctx).IsMiss());
     }
-    for (uint32 spellId : { 12345u, 13877u, 54646u, 23780u, 66063u, 57761u })
+    for (uint32 spellId : { 12345u, 54646u, 23780u, 66063u, 57761u })
     {
         CHECK(game.Dispatch<ProcTriggerSpellAuraProcTriggeredSite>(spellId, trigger.ctx).IsMiss());
     }
@@ -6682,28 +6619,12 @@ TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerSitesHoldTheirLabelsAndNo
     CHECK(trigger.BasePointsAre(0));
 }
 
-TEST(UnitAuraProcHandlerHandlers_TheHasteCritAndTriggerContextsAliasTheFunctionsLocals)
+TEST(UnitAuraProcHandlerHandlers_TheTriggerContextsAliasTheFunctionsLocals)
 {
     ValuedCreature creature;
 
     // `unit` is the pointer passed for `this`; every other member is the local's or parameter's address, a body's
     // writes reach the locals and the parameters are read where they stand.
-    HasteProcLocals haste(&creature);
-    CHECK(haste.ctx.unit == &creature);
-    CHECK(&haste.ctx.pVictim == &haste.pVictim);
-    CHECK(&haste.ctx.damage == &haste.damage);
-    CHECK(&haste.ctx.triggered_spell_id == &haste.triggered_spell_id);
-    CHECK(&haste.ctx.target == &haste.target);
-    CHECK(&haste.ctx.basepoints0 == &haste.basepoints0);
-    haste.ctx.triggered_spell_id = 22482;
-    haste.ctx.target = &creature;
-    haste.ctx.basepoints0 = 7;
-    CHECK_EQ(haste.triggered_spell_id, uint32(22482));
-    CHECK(haste.target == &creature);
-    CHECK_EQ(haste.basepoints0, int32(7));
-    haste.damage = 250;
-    CHECK_EQ(haste.ctx.damage, uint32(250));
-
     ProcTriggerLocals trigger(&creature);
     ProcTriggerSpellAuraProcContext& ctx = trigger.ctx;
     CHECK(ctx.unit == &creature);
@@ -6930,9 +6851,8 @@ namespace
         return at == std::string::npos ? text : text.substr(at);
     }
 
-    /// Builds one of the seven contexts that hold a unit over `unit`: 0 the dummy proc's, 1 the haste proc's, 2 the
-    /// proc trigger's, 3 the spell damage taken's, 4 the melee damage taken's, 5 the spell crit chance proc's, 6 the
-    /// healing done's.
+    /// Builds one of the five contexts that hold a unit over `unit`: 0 the dummy proc's, 1 the proc trigger's, 2 the
+    /// spell damage taken's, 3 the melee damage taken's, 4 the healing done's.
     void BuildContext(int which, Unit* unit)
     {
         SpellCooldownMgr cooldowns;
@@ -6963,26 +6883,21 @@ namespace
             }
             case 1:
             {
-                HasteAuraProcContext ctx(unit, victim, damage, triggered, target, amount);
-                break;
-            }
-            case 2:
-            {
                 ProcTriggerSpellAuraProcContext ctx(unit, victim, damage, aura, spell, flags, flags, spell, options,
                                                     amount, triggered, target, basepoints, castItem);
                 break;
             }
-            case 3:
+            case 2:
             {
                 SpellDamageTakenContext ctx(unit, spell, mod, i);
                 break;
             }
-            case 4:
+            case 3:
             {
                 MeleeDamageTakenContext ctx(unit, mod, i);
                 break;
             }
-            case 5:
+            case 4:
             {
                 int32 total = 0;
                 SpellHealingDoneContext ctx(unit, total, i);
@@ -7076,9 +6991,9 @@ TEST(UnitSiteContexts_EachContextThatHoldsTheUnitChecksItWhenBuilt)
     // No scope is open on this thread, so the check counts without looking up the unit's vessel.
     REQUIRE(!MapPhase::UpdatesAMap());
 
-    // Built on a thread that updates no map, this one or another, each of the six counts one violation; with no
+    // Built on a thread that updates no map, this one or another, each of the five counts one violation; with no
     // unit, none.
-    for (int which = 0; which < 6; ++which)
+    for (int which = 0; which < 5; ++which)
     {
         CHECK_EQ(ViolationsOnAnotherThread([&]() { BuildContext(which, &unit); }), 1u);
         CHECK_EQ(ViolationsOf([&]() { BuildContext(which, &unit); }), 1u);

@@ -31,6 +31,7 @@
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
+#include "combat/SpellBonus.h"
 #include "support/SpellHandlerGolden.h"
 
 #include <utility>
@@ -43,11 +44,11 @@
 
 TEST(DruidFeralSets_FieryClawsBurnsATenthOverItsTicks)
 {
-    CHECK_EQ(Druid::FieryClawsTick(1000, 1.0f, 10, 2), 50);
-    CHECK_EQ(Druid::FieryClawsTick(1080, 1.08f, 10, 2), 50);
-    CHECK_EQ(Druid::FieryClawsTick(1000, 0.0f, 10, 2), 50);
-    CHECK_EQ(Druid::FieryClawsTick(19, 1.0f, 10, 2), 0);
-    CHECK_EQ(Druid::FieryClawsTick(1000, 1.0f, 10, 0), 0);
+    CHECK_EQ(Combat::HitShareTick(1000, 1.0f, 10, 2), 50);
+    CHECK_EQ(Combat::HitShareTick(1080, 1.08f, 10, 2), 50);
+    CHECK_EQ(Combat::HitShareTick(1000, 0.0f, 10, 2), 50);
+    CHECK_EQ(Combat::HitShareTick(19, 1.0f, 10, 2), 0);
+    CHECK_EQ(Combat::HitShareTick(1000, 1.0f, 10, 0), 0);
 }
 
 TEST(DruidFeralSets_AFinisherHasItsChanceForEachComboPoint)

@@ -120,8 +120,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_GENERIC = 64,
     /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_ROGUE's `switch (dummySpell->ID)`.
     SPELL_HANDLER_SITE_UNIT_DUMMY_AURA_PROC_ROGUE = 69,
-    /// `UnitAuras::HandleHasteAuraProc`, SPELLFAMILY_ROGUE's `switch (hasteSpell->ID)`.
-    SPELL_HANDLER_SITE_UNIT_HASTE_AURA_PROC_ROGUE = 72,
     /// `UnitAuras::HandleProcTriggerSpellAuraProc`, SPELLFAMILY_GENERIC's `switch (auraSpellInfo->ID)`.
     SPELL_HANDLER_SITE_UNIT_PROC_TRIGGER_SPELL_AURA_PROC_GENERIC = 74,
     /// `UnitAuras::HandleProcTriggerSpellAuraProc`'s `switch (trigger_spell_id)`.

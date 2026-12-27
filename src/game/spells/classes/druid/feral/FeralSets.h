@@ -39,11 +39,6 @@ struct AuraRemoveContext;
 
 namespace Druid
 {
-    /// One tick of the burn tier 12 leaves: `percent` of the `dealt` damage without the target's own damage-taken
-    /// multiplier `taken` (the burn's ticks take it again), over `ticks` ticks (Combat::DotShareTick). A `taken` of 0
-    /// or less counts as none.
-    int32 FieryClawsTick(uint32 dealt, float taken, uint32 percent, uint32 ticks);
-
     /// The chance of a finishing move to lengthen Berserk: `perPoint` for each combo point, at most 100.
     int32 FinisherChance(float perPoint, uint32 comboPoints);
 

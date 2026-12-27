@@ -268,6 +268,10 @@ namespace Combat
     /// integer, then divided by the ticks. 0 when the share is below the tick count.
     int32 DotShareTick(float amount, uint32 percent, uint32 ticks);
 
+    /// DotShareTick of a hit a burn is taken from: the `dealt` damage without the target's own damage-taken multiplier
+    /// `taken` (the burn's ticks take it again), rounded to the nearest. A `taken` of 0 or less counts as none.
+    int32 HitShareTick(uint32 dealt, float taken, uint32 percent, uint32 ticks);
+
     /// A cooldown after the haste an aura of type MOD_CD_FROM_HASTE (Sanctity of Battle) reads: `cooldownMs` times
     /// the haste multiplier, which is the unit's cast haste (UNIT_MOD_CAST_HASTE: 0.8 at 25% haste), taken to
     /// `percent` of the aura (100 takes the whole haste, 50 half of it: 4500 ms at 0.8 gives 3600 and 4050). Only

@@ -3517,14 +3517,6 @@ static SpellHandlerOutcome<void> EffectDummyRogueCheatDeath(SpellEffectDummyRogu
     return SpellHandlerOutcome<void>::Return();
 }
 
-/// 51662: Hunger for Blood, absent from the client's spell data: the caster casts 63848, also absent from it, on
-/// itself; the effect ends
-static SpellHandlerOutcome<void> EffectDummyRogueHungerForBlood(SpellEffectDummyRogueContext& ctx)
-{
-    ctx.m_caster->CastSpell(ctx.m_caster, 63848, true);
-    return SpellHandlerOutcome<void>::Return();
-}
-
 std::array<RaidBuffSpells, 7> const& RaidBuffTable()
 {
     static std::array<RaidBuffSpells, 7> const table =
@@ -3833,7 +3825,6 @@ uint32 RegisterSpellEffectDummyHandlers(SpellHandlerRegistry& registry)
     {
         { 14185, &EffectDummyRoguePreparation },
         { 31231, &EffectDummyRogueCheatDeath },
-        { 51662, &EffectDummyRogueHungerForBlood },
     };
 
     uint32 rows = RegisterSpellEffectDummyRows(registry, generic);
