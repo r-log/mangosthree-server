@@ -1599,7 +1599,8 @@ void Aura::TriggerSpell()
             {
                 triggerCaster = target;
 
-                if (WorldObject* channelTarget = target->GetMap()->GetWorldObject(target->GetChannelObjectGuid()))
+                if (WorldObject* channelTarget = target->GetUInt32Value(UNIT_CHANNEL_SPELL) != GetId() ? NULL :
+                    target->GetMap()->GetWorldObject(target->GetChannelObjectGuid()))
                 {
                     if (channelTarget->isType(TYPEMASK_UNIT))
                     {
@@ -1614,7 +1615,8 @@ void Aura::TriggerSpell()
             // or periodic aura at caster channel target
             else if (Unit* caster = GetCaster())
             {
-                if (target->GetObjectGuid() == caster->GetChannelObjectGuid())
+                if (caster->GetUInt32Value(UNIT_CHANNEL_SPELL) == GetId() &&
+                    target->GetObjectGuid() == caster->GetChannelObjectGuid())
                 {
                     triggerCaster = caster;
                     triggerTarget = target;
@@ -1640,7 +1642,8 @@ void Aura::TriggerSpell()
         {
             triggerCaster = target;
 
-            if (WorldObject* channelTarget = target->GetMap()->GetWorldObject(target->GetChannelObjectGuid()))
+            if (WorldObject* channelTarget = target->GetUInt32Value(UNIT_CHANNEL_SPELL) != GetId() ? NULL :
+                    target->GetMap()->GetWorldObject(target->GetChannelObjectGuid()))
             {
                 if (channelTarget->isType(TYPEMASK_UNIT))
                 {
@@ -1655,7 +1658,8 @@ void Aura::TriggerSpell()
         // or periodic aura at caster channel target
         else if (Unit* caster = GetCaster())
         {
-            if (target->GetObjectGuid() == caster->GetChannelObjectGuid())
+            if (caster->GetUInt32Value(UNIT_CHANNEL_SPELL) == GetId() &&
+                    target->GetObjectGuid() == caster->GetChannelObjectGuid())
             {
                 triggerCaster = caster;
                 triggerTarget = target;
@@ -2268,6 +2272,14 @@ void Aura::PeriodicTick()
             if (target->GetMaxPower(power) == 0)
             {
                 break;
+            }
+
+            // a script may set what this tick pays (Judgements of the Bold carries the fraction of its mana)
+            PeriodicTickContext tickCtx(*target, GetCaster(), *spellProto, m_effIndex, AuraHandle(*GetHolder()), pdamage,
+                                        false, this);
+            if (SpellHandlerRegistry::Game().Dispatch<PeriodicTickHook>(GetId(), tickCtx).IsReturn())
+            {
+                return;
             }
 
             SpellPeriodicAuraLogInfo pInfo(this, pdamage, 0, 0, 0, 0.0f);

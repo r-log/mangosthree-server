@@ -35,6 +35,7 @@
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/PeriodicTickHook.h"
 
 #include <cstddef>
 #include <utility>
@@ -60,16 +61,17 @@ namespace
     }
 }
 
-TEST(PaladinJudgementsOfTheBold_TheFileHoldsItsOneRowInTheGameAndTheGolden)
+TEST(PaladinJudgementsOfTheBold_TheFileHoldsItsTwoRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterJudgementsOfTheBold(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Paladin::RegisterJudgementsOfTheBold(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK(registry.Find<AuraAmountHook>(kBoldMana) != NULL);
     CHECK(SpellHandlerRegistry::Game().Find<AuraAmountHook>(kBoldMana) == registry.Find<AuraAmountHook>(kBoldMana));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraAmountHook::Key), kBoldMana)));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PeriodicTickHook::Key), kBoldMana)));
 
     // The talent's passive holds no row of this file: the cast-end row on Judgement is Judgement.cpp's.
     CHECK(registry.Find<AuraAmountHook>(kJudgementsOfTheBold) == NULL);
@@ -95,6 +97,21 @@ TEST(PaladinJudgementsOfTheBold_ATickIsAQuarterOfTheBaseManaOverTenTicksRoundedT
     CHECK_EQ(Paladin::BoldTickMana(kBaseManaAt85, 25, 0), int32(0));
     // a base mana that fills the whole 32 bits does not overflow
     CHECK_EQ(Paladin::BoldTickMana(4000000000u, 25, 10), int32(100000000));
+}
+
+TEST(PaladinJudgementsOfTheBold_TheTicksCarryTheFractionBetweenThem)
+{
+    // 585.55 a tick: 585 and 586 by turns, and the ten together the quarter of the base mana
+    uint32 total = 0;
+    for (uint32 tick = 1; tick <= 10; ++tick)
+    {
+        total += Paladin::BoldTickManaAt(kBaseManaAt85, 25, 10, tick);
+    }
+    CHECK_EQ(Paladin::BoldTickManaAt(kBaseManaAt85, 25, 10, 1), uint32(585));
+    CHECK_EQ(Paladin::BoldTickManaAt(kBaseManaAt85, 25, 10, 2), uint32(586));
+    CHECK_EQ(total, uint32(5855));
+    CHECK_EQ(Paladin::BoldTickManaAt(kBaseManaAt85, 25, 0, 1), uint32(0));
+    CHECK_EQ(Paladin::BoldTickManaAt(kBaseManaAt85, 25, 10, 0), uint32(0));
 }
 
 TEST(PaladinJudgementsOfTheBold_TheTicksOfAnAuraAreTheWholePeriodsInItsDuration)

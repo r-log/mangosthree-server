@@ -29,6 +29,8 @@
 #include "data/dbc/DBCStructure.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
 
@@ -58,11 +60,42 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// 89906's tick pays the whole mana the percent has reached at this tick less what the ticks before it paid, so the
+    /// fraction is carried: retail 4.3.4 alternates 585 and 586 at level 85 (retail sniff, build 15595).
+    SpellHandlerOutcome<void> BoldTick(PeriodicTickContext& ctx)
+    {
+        SpellEffectEntry const* tick = ctx.spell.GetSpellEffect(TICK_EFFECT);
+        if (ctx.effIndex != TICK_EFFECT || !ctx.caster || !tick)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        uint32 const ticks = Paladin::BoldTicks(GetSpellDuration(&ctx.spell), tick->EffectAuraPeriod);
+        if (ticks)
+        {
+            ctx.amount = Paladin::BoldTickManaAt(ctx.caster->GetCreateMana(), tick->CalculateSimpleValue(), ticks,
+                                                 ctx.aura.Ticks(TICK_EFFECT));
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterJudgementsOfTheBold(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraAmountHook>(registry, BOLD_MANA, &BoldTickAmount) ? 1 : 0;
+    uint32 rows = RegisterScript<AuraAmountHook>(registry, BOLD_MANA, &BoldTickAmount) ? 1 : 0;
+    rows += RegisterScript<PeriodicTickHook>(registry, BOLD_MANA, &BoldTick) ? 1 : 0;
+    return rows;
+}
+
+uint32 Paladin::BoldTickManaAt(uint32 baseMana, int32 percent, uint32 ticks, uint32 tick)
+{
+    if (!ticks || !tick || percent <= 0)
+    {
+        return 0;
+    }
+    uint64 const whole = uint64(baseMana) * uint64(percent);
+    uint64 const divisor = 100ull * uint64(ticks);
+    return uint32(whole * tick / divisor - whole * (tick - 1) / divisor);
 }
 
 void Paladin::JudgementsOfTheBoldAfter(AfterCastContext& ctx)

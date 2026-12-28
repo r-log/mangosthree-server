@@ -42,13 +42,18 @@
 
 namespace Paladin
 {
-    /// Registers the aura-amount row of 89906 (its first effect) on `registry`; answers 1, the rows registered.
+    /// Registers the aura-amount and tick rows of 89906 (its first effect) on `registry`; answers 2, the rows registered.
     uint32 RegisterJudgementsOfTheBold(SpellHandlerRegistry& registry);
 
     /// The mana one tick of Judgements of the Bold gives: `percent` of `baseMana` over `ticks` ticks, rounded to the
     /// nearest whole mana (25 percent of 23422 over 10 ticks is 585.55, 586). `ticks` of 0 gives 0, and a `percent`
     /// below 0 gives 0.
     int32 BoldTickMana(uint32 baseMana, int32 percent, uint32 ticks);
+
+    /// The mana tick number `tick` (the first is 1) of `ticks` pays: the whole mana `percent` of `baseMana` has
+    /// reached by that tick less what it had reached at the tick before (585 and 586 by turns for 25 percent of 23422
+    /// over 10 ticks).
+    uint32 BoldTickManaAt(uint32 baseMana, int32 percent, uint32 ticks, uint32 tick);
 
     /// How many ticks the aura of `durationMs` makes at `periodMs`: the whole number of periods in the duration; 0 when
     /// either is 0 or less.
