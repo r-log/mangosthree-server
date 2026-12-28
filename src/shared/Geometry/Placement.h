@@ -102,6 +102,9 @@ namespace Geometry
                 return Gap(std::sqrt(SeparationSq(point, is3D)), m_extent);
             }
 
+            /// From this centre to the point, the extent not taken off: how far a move to it travels.
+            float CentreDistanceTo(const Vector3& point) const { return std::sqrt(SeparationSq(point, true)); }
+
             float DistanceTo(const Vector2& point) const
             {
                 return Gap(std::sqrt(SeparationSq2D(point)), m_extent);

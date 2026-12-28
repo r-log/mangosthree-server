@@ -372,3 +372,11 @@ TEST(Placement_GapIsTheReachTakenOffASeparation)
     CHECK(Approx(Geometry::Placement::Gap(2.431011f, 3.0f), 0.0f));
     CHECK(Approx(Geometry::Placement::Gap(2.431011f, 1.0f), 1.431011f));
 }
+
+TEST(Placement_ALegIsMeasuredFromTheCentreWhateverTheSize)
+{
+    Geometry::Placement giant(2.0f);
+    giant.MoveTo(0.0f, 0.0f, 0.0f);
+    CHECK(Approx(giant.CentreDistanceTo(Geometry::Vector3(6.0f, 0.0f, 8.0f)), 10.0f));
+    CHECK(Approx(giant.DistanceTo(Geometry::Vector3(6.0f, 0.0f, 8.0f)), 8.0f));
+}

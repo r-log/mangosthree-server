@@ -1494,7 +1494,7 @@ void Spell::EffectPlayerPull(SpellEffectEntry const* /*effect*/)
     // fixed 2.5 f it used to pass had the same defect as the leap's -- a pull down a slope was
     // rendered as a straight descent.
     const float deltaZ = z - unitTarget->Where().Z();
-    const float length = unitTarget->Where().DistanceTo(Geometry::Vector3(x, y, z));
+    const float length = unitTarget->Where().CentreDistanceTo(Geometry::Vector3(x, y, z));
     const float amplitude = Movement::JumpArc::AmplitudeForLeg(0.5f, 1000.0f, length, speed,
                                                                deltaZ, float(Movement::gravity));
 

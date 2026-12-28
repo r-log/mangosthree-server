@@ -473,7 +473,7 @@ void Spell::EffectJump(SpellEffectEntry const* effect)
 
     const float maxHeight = effect->EffectMiscValue_1 ? effect->EffectMiscValue_1 * 0.1f : 1000.0f;
     const float deltaZ = z - m_caster->Where().Z();
-    const float length = m_caster->Where().DistanceTo(Geometry::Vector3(x, y, z));
+    const float length = m_caster->Where().CentreDistanceTo(Geometry::Vector3(x, y, z));
     const float amplitude = Movement::JumpArc::AmplitudeForLeg(minHeight, maxHeight, length, speed,
                                                                deltaZ, float(Movement::gravity));
 
