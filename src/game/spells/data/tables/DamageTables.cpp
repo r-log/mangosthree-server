@@ -287,6 +287,11 @@ bool Spells::DrawsIntoCombat(SpellEntry const& spell)
     return !spell.HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsUnnoticed(spell.ID);
 }
 
+bool Spells::ResistDrawsIntoCombat(SpellEntry const& spell)
+{
+    return spell.ID == 453 || DrawsIntoCombat(spell);       // Mind Soothe
+}
+
 bool Spells::DamageTakesNoDoneBonus(uint32 spellId)
 {
     return Holds(DAMAGE_WITHOUT_DONE_BONUS, spellId);

@@ -300,7 +300,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         if (real_caster && real_caster != unit)
         {
             // can cause back attack (if detected)
-            if (Spells::DrawsIntoCombat(*m_spellInfo) && !IsPositiveSpell(m_spellInfo->ID) &&
+            if (Spells::ResistDrawsIntoCombat(*m_spellInfo) && !IsPositiveSpell(m_spellInfo->ID) &&
                     m_caster->IsVisibleForOrDetect(unit, unit, false))
             {
                 if (!unit->IsInCombat() && unit->GetTypeId() != TYPEID_PLAYER && unit->AI())

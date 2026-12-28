@@ -143,6 +143,11 @@ namespace Spells
     /// attribute (SPELL_ATTR_EX3_NO_INITIAL_AGGRO), and not a spell that goes unnoticed (IsUnnoticed).
     bool DrawsIntoCombat(SpellEntry const& spell);
 
+    /// Whether a harmful hit of the spell that the unit resists (or that misses it) draws the two into combat: whenever
+    /// a hit would (DrawsIntoCombat), and for Mind Soothe (453), which pulls a creature that resists it although one that
+    /// lands pulls nothing.
+    bool ResistDrawsIntoCombat(SpellEntry const& spell);
+
     /// Whether the damage of `spellId` is a share of a hit that has already taken its target's damage-taken percents
     /// and resilience, and takes neither again; a melee-class one is not blocked either (UnitCombat::IsSpellBlocked).
     bool ShareTakesNoTakenStep(uint32 spellId);

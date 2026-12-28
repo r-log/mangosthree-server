@@ -647,3 +647,20 @@ TEST(DamageTables_HandOfSacrificesDamageBreaksAMagesPolymorphOnly)
     CHECK(!Spells::SplitDamageBreaks(6940, DISPEL_CURSE, MECHANIC_POLYMORPH));
     CHECK(!Spells::SplitDamageBreaks(6940, DISPEL_MAGIC, MECHANIC_ROOT));
 }
+
+TEST(DamageTables_AResistedMindSoothePullsAndALandedOneDoesNot)
+{
+    // two bare Spell.dbc rows, neither in the store
+    alignas(SpellEntry) static unsigned char rows[2][sizeof(SpellEntry)] = {};
+    SpellEntry& soothe = *reinterpret_cast<SpellEntry*>(rows[0]);
+    SpellEntry& other = *reinterpret_cast<SpellEntry*>(rows[1]);
+    soothe.ID = 453;
+    soothe.AttributesExC = SPELL_ATTR_EX3_NO_INITIAL_AGGRO;
+    CHECK(Spells::ResistDrawsIntoCombat(soothe));
+    CHECK(!Spells::DrawsIntoCombat(soothe));
+
+    // another spell with the attribute pulls neither way
+    other.ID = 94472;
+    other.AttributesExC = SPELL_ATTR_EX3_NO_INITIAL_AGGRO;
+    CHECK(!Spells::ResistDrawsIntoCombat(other));
+}
