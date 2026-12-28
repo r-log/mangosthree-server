@@ -29,6 +29,8 @@
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/rogue/combat/BanditsGuile.h"
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/CheckProcHook.h"
@@ -49,15 +51,25 @@ namespace
     }
 }
 
+TEST(RogueBanditsGuile_ItsBuffsAreNeverSaved)
+{
+    for (uint32 insight : Rogue::INSIGHTS)
+    {
+        CHECK(Spells::HolderIsNeverSaved(insight));
+    }
+}
+
 TEST(RogueBanditsGuile_TheFileHoldsItsProcRowsAndTheRedirectRow)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Rogue::RegisterBanditsGuile(registry), uint32(7));
-    CHECK_EQ(registry.Count(), std::size_t(7));
+    CHECK_EQ(Rogue::RegisterBanditsGuile(registry), uint32(10));
+    CHECK_EQ(registry.Count(), std::size_t(10));
     for (uint32 rank : { 84652u, 84653u, 84654u })
     {
         CHECK(registry.Find<CheckProcHook>(rank) != NULL);
         CHECK(registry.Find<OnProcHook>(rank) != NULL);
+        CHECK(registry.Find<AuraRemoveHook>(rank) != NULL);
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), rank)));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), rank)));
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), rank)));
     }

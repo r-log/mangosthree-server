@@ -154,7 +154,8 @@ enum AuraRemoveMode
     AURA_REMOVE_BY_EXPIRE,          ///< at duration end
     AURA_REMOVE_BY_TRACKING,        ///< aura is removed because of a conflicting tracked aura
     AURA_REMOVE_BY_TARGET_LIMIT,    ///< the caster applied the spell to one target more than its limit
-    AURA_REMOVE_BY_DAMAGE           ///< damage the unit took broke it (UnitAuras::HandleRemoveByDamageProc)
+    AURA_REMOVE_BY_DAMAGE,          ///< damage the unit took broke it (UnitAuras::HandleRemoveByDamageProc)
+    AURA_REMOVE_BY_LEAVING_MAP      ///< its caster or its holder left the map; only for Spells::EndsQuietlyOffMap's spells
 };
 
 enum UnitMods

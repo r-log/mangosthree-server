@@ -76,6 +76,7 @@ bool Hunter::WyvernStingBites(AuraRemoveMode mode)
         case AURA_REMOVE_BY_DELETE:
         case AURA_REMOVE_BY_TRACKING:
         case AURA_REMOVE_BY_TARGET_LIMIT:
+        case AURA_REMOVE_BY_LEAVING_MAP:
             return false;
     }
     return false;

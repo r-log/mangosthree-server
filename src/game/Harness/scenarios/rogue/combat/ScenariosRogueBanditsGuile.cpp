@@ -34,7 +34,7 @@
 /**
  * @file ScenariosRogueBanditsGuile.cpp
  * @brief The scenarios of Bandit's Guile: the levels and their damage (2997), what a miss, another enemy, time and
- * another rogue do (2998) and Redirect taking the insight along (2999).
+ * another rogue do (2998), Redirect taking the insight along (2999) and the talent going (3065).
  */
 
 namespace Harness
@@ -529,8 +529,56 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3065 `rogue-insight-untalented`: four Sinister Strikes, the debuff's percent and the buff; then the talent
+         * taken from him, and both read again at once.
+         *
+         * BUG on the base: `before=10/84745,after=10/84745`. OK `before=10/84745,after=0/none`.
+         */
+        class RogueInsightUntalented : public RogueInsightScenario
+        {
+        public:
+            RogueInsightUntalented() : RogueInsightScenario("rogue-insight-untalented", 3065,
+                                                            "rogueInsightUntalented") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return std::vector<Step>(kSteps, Wait(kStepMs)); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!Mark(st, k, atRead) || atRead || !p || !camel)
+                {
+                    return;
+                }
+                if (k + 1 < kSteps)
+                {
+                    StrikeWith(*p, *camel);
+                    m_before = std::to_string(Percent(*p, *camel)) + "/" + Held(*p);
+                    return;
+                }
+                p->removeSpell(kGuile);
+                m_after = std::to_string(Percent(*p, *camel)) + "/" + Held(*p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                return Verdict(st, kSteps, "before=" + m_before + ",after=" + m_after,
+                               "before=10/84745,after=0/none",
+                               "the debuff and the buff go with the talent");
+            }
+
+        private:
+            static constexpr uint32 kSteps = 5;
+
+            std::string m_before, m_after;
+        };
+    }
+
     void RegisterRogueBanditsGuileScenarios(Runner& r)
     {
+        r.Register(new RogueInsightUntalented());
         r.Register(new RogueBanditsGuile());
         r.Register(new RogueInsightTarget());
         r.Register(new RogueInsightMoves());

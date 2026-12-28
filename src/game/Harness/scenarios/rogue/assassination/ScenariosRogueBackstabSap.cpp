@@ -33,7 +33,8 @@
 
 /**
  * @file ScenariosRogueBackstabSap.cpp
- * @brief Murderous Intent's energy at Backstab (2973) and Blackjack's Groggy after Sap (2974).
+ * @brief Murderous Intent's energy at Backstab (2973), Blackjack's Groggy after Sap (2974) and after a Sap that is
+ * cleared away (3068).
  */
 
 namespace Harness
@@ -153,6 +154,9 @@ namespace Harness
             RogueBlackjack() : RogueProofScenario("rogue-blackjack", 2974, "rogueBlackjack") {}
 
         protected:
+            RogueBlackjack(char const* name, int order, char const* category)
+                : RogueProofScenario(name, order, category) {}
+
             std::vector<Step> Steps() const override
             {
                 Step kill = Kill(kKillMs);
@@ -241,7 +245,7 @@ namespace Harness
                        "Groggy, who does 70% less damage)";
             }
 
-        private:
+        protected:
             /// The plain swing and the four Sap cases of step 1; the last Sap is left to run out.
             void Cases(Player& p, Player& mate, Creature& first, Creature& second)
             {
@@ -365,11 +369,91 @@ namespace Harness
             int64 m_expired = -1;
             int64 m_dead = -1;
         };
+
+        /**
+         * S3068 `rogue-sap-cleared`: Blackjack's rogue saps the Camel four times, and each Sap is taken off another
+         * way. `arena`: the clean-up of a player leaving an arena (UnitAuras::RemoveArenaAuras). `rogue`: the call that
+         * takes his auras off others as he leaves a map. `target`: the same call for the Camel. `removed`: a plain
+         * removal, as a trinket's is. Each value is Groggy's time left after it, rounded up to a second.
+         *
+         * BUG on the base: `arena=0,rogue=8000,target=8000,removed=8000`. OK
+         * `arena=0,rogue=0,target=0,removed=8000`.
+         */
+        class RogueSapCleared : public RogueBlackjack
+        {
+        public:
+            RogueSapCleared() : RogueBlackjack("rogue-sap-cleared", 3068, "rogueSapCleared") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1500) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                Player* mate = sPlayerRegistry.Find(m_mate);
+                Creature* first = st.targets.empty() ? NULL : Get(st.targets[0]);
+                Creature* second = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
+                if (!Mark(st, k, atRead) || !p || !mate || !first || !second)
+                {
+                    return;
+                }
+                if (atRead)
+                {
+                    GroupBreak(*p);
+                    return;
+                }
+                static char const* const names[] = { "arena", "rogue", "target", "removed" };
+                for (uint32 way = 0; way < 4; ++way)
+                {
+                    Reset(*p, *mate, *first, *second);
+                    Sap(*p, *first);
+                    switch (way)
+                    {
+                        case 0:
+                            first->Auras().RemoveArenaAuras(true);
+                            break;
+                        case 1:
+                            p->Auras().RemoveNotOwnTrackedTargetAuras();
+                            break;
+                        case 2:
+                            first->Auras().RemoveNotOwnTrackedTargetAuras();
+                            break;
+                        default:
+                            first->Auras().RemoveAurasDueToSpell(kSap);
+                            break;
+                    }
+                    m_cleared = m_cleared && !Holds(first, kSap);
+                    m_value += (way ? "," : "") + std::string(names[way]) + "=" + std::to_string(Groggy(*first));
+                }
+                Reset(*p, *mate, *first, *second);
+                m_rec.Note(m_value);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(staging: a step did not run)";
+                }
+                if (!m_sapped || !m_cleared)
+                {
+                    return "INVALID(a Sap did not land or did not go)";
+                }
+                bool const ok = m_value == "arena=0,rogue=0,target=0,removed=8000";
+                return m_value + (ok ? "(OK: " : "(BUG: ") +
+                       "a Sap cleared away with the rogue's or the target's leaving leaves no Groggy)";
+            }
+
+        private:
+            std::string m_value;
+            bool m_cleared = true;
+        };
     }
 
     void RegisterRogueBackstabSapScenarios(Runner& r)
     {
         r.Register(new RogueMurderousIntent());
         r.Register(new RogueBlackjack());
+        r.Register(new RogueSapCleared());
     }
 }

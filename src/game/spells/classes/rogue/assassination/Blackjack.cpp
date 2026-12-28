@@ -69,6 +69,7 @@ bool Rogue::GroggyFollows(AuraRemoveMode mode)
         case AURA_REMOVE_BY_STACK:
         case AURA_REMOVE_BY_DEATH:
         case AURA_REMOVE_BY_DELETE:
+        case AURA_REMOVE_BY_LEAVING_MAP:
             return false;
     }
     return false;

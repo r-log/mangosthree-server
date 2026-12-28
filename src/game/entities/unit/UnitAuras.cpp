@@ -1518,7 +1518,8 @@ void UnitAuras::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
         {
             if (!newPhase)
             {
-                RemoveSpellAuraHolder(iter->second);
+                RemoveSpellAuraHolder(iter->second, Spells::EndsQuietlyOffMap(iter->second->GetId())
+                    ? AURA_REMOVE_BY_LEAVING_MAP : AURA_REMOVE_BY_DEFAULT);
                 iter = GetSpellAuraHolderMap().begin();
                 continue;
             }
@@ -1557,7 +1558,17 @@ void UnitAuras::RemoveNotOwnTrackedTargetAuras(uint32 newPhase)
                     // remove from target if target found
                     if (Unit* itr_target = m_owner.GetMap()->GetUnit(itr_targetGuid))
                     {
-                        itr_target->Auras().RemoveAurasByCasterSpell(itr_spellEntry->ID, m_owner.GetObjectGuid());
+                        uint32 const id = itr_spellEntry->ID;
+                        SpellAuraHolder* const quiet = Spells::EndsQuietlyOffMap(id)
+                            ? itr_target->Auras().GetSpellAuraHolder(id, m_owner.GetObjectGuid()) : NULL;
+                        if (quiet)
+                        {
+                            itr_target->Auras().RemoveSpellAuraHolder(quiet, AURA_REMOVE_BY_LEAVING_MAP);
+                        }
+                        else
+                        {
+                            itr_target->Auras().RemoveAurasByCasterSpell(id, m_owner.GetObjectGuid());
+                        }
                     }
 
                     itr = scTargets.begin();                // list can be changed at remove aura

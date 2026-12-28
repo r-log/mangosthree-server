@@ -39,7 +39,7 @@
 namespace Rogue
 {
     /// Whether Groggy follows a Sap that ended so: not with its target's death, not when the same Sap is put on anew,
-    /// not when the target leaves the world.
+    /// not when the rogue or the target leaves the map or the world.
     bool GroggyFollows(AuraRemoveMode mode);
 
     /// Registers Sap's aura-remove row on `registry`; answers 1, the rows registered.

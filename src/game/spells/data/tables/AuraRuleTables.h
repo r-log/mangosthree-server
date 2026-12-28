@@ -126,9 +126,13 @@ namespace Spells
     int32 PvpDurationLimitMs(uint32 spellId);
 
     /// Whether a holder of `spellId` is never saved with its player, though it is not passive and has no duration:
-    /// Tree of Life's button swap (81098), the light on Focus Fire's button (88843) and Nature's Bounty's buff (96206),
-    /// which the game puts on again when their reason is there.
+    /// Tree of Life's button swap (81098), Bandit's Guile's insight buffs (84745 to 84747), the light on Focus Fire's
+    /// button (88843) and Nature's Bounty's buff (96206), which the game puts on again when their reason is there.
     bool HolderIsNeverSaved(uint32 spellId);
+
+    /// Whether another unit's holder of `spellId` goes with AURA_REMOVE_BY_LEAVING_MAP when its caster or its holder
+    /// leaves the map, so that nothing follows its end: Sap (6770), which leaves no Groggy then.
+    bool EndsQuietlyOffMap(uint32 spellId);
 
     /// Whether `spellId` is a hidden aura beside a death knight's presence or a druid's form that stays as long as that
     /// does, though its client data would let a death or an arena entry take it: Improved Blood Presence's rune speed

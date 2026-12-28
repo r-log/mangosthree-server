@@ -30,6 +30,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
@@ -175,6 +176,17 @@ namespace
         return Outcome::Return(SPELL_AURA_PROC_OK);
     }
 
+    /// The talent gone, so is what it gave: the rogue's buff and the debuff on his enemy.
+    SpellHandlerOutcome<void> TalentGone(AuraRemoveContext& ctx)
+    {
+        for (uint32 insight : Rogue::INSIGHTS)
+        {
+            ctx.target.Auras().RemoveAurasDueToSpell(insight);
+        }
+        DropDebuff(ctx.target);
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// Redirect takes the insight along: level, count and time go over, only the enemy changes. Redirect.cpp has moved
     /// the points by now.
     SpellHandlerOutcome<void> RedirectInsight(AfterCastContext& ctx)
@@ -248,6 +260,7 @@ uint32 Rogue::RegisterBanditsGuile(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterRanks<CheckProcHook>(registry, BANDITS_GUILE_RANKS, &StrikesCount);
     rows += RegisterRanks<OnProcHook>(registry, BANDITS_GUILE_RANKS, &GuileProc);
+    rows += RegisterRanks<AuraRemoveHook>(registry, BANDITS_GUILE_RANKS, &TalentGone);
     rows += RegisterScript<AfterCastHook>(registry, REDIRECT, &RedirectInsight) ? 1 : 0;
     return rows;
 }

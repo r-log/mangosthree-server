@@ -34,7 +34,8 @@
  *
  * Each rank of the talent counts Sinister Strikes and Revealing Strikes that land. Four successes make a level, up to
  * three levels of 10, 20 and 30% more damage to that enemy. The state stands on the rogue, in the script words of the
- * talent's aura, so it outlives a dead enemy; the words are not saved, so a relog starts over.
+ * talent's aura, so it outlives a dead enemy; the words are not saved, so a relog starts over. The talent gone, the
+ * buff and the enemy's debuff go with it.
  */
 
 namespace Rogue

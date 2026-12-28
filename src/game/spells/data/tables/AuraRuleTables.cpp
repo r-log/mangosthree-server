@@ -60,6 +60,9 @@ namespace
     {
         57894,  // Lesser Proportion: the hunter's glyph gives it to his pet at every call
         81098,  // Tree of Life: the button swap
+        84745,  // Bandit's Guile: the three insight buffs, which the talent's unsaved state would leave behind
+        84746,
+        84747,
         88843,  // Focus Fire: the light on its button
         96206,  // Nature's Bounty: Nourish's cast time
     };
@@ -520,6 +523,11 @@ bool Spells::LostItsPartners(uint32 debuff, uint64 caster, LoadedAura const* hel
 bool Spells::HolderIsNeverSaved(uint32 spellId)
 {
     return Holds(NEVER_SAVED, spellId);
+}
+
+bool Spells::EndsQuietlyOffMap(uint32 spellId)
+{
+    return spellId == 6770;                                 // Sap
 }
 
 bool Spells::IsForcedMove(uint32 effect)
