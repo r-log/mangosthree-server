@@ -378,9 +378,9 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             {
                 casterPlayer->CastItemCombatSpell(unitTarget, m_attackType);
             }
-
-            caster->Combat().DealSpellDamage(&damageInfo, true);
         }
+
+        caster->Combat().DealSpellDamage(&damageInfo, true);
 
         if (missInfo != SPELL_MISS_REFLECT)
         {

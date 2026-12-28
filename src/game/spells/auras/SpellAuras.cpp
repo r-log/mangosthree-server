@@ -1885,9 +1885,11 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
-            Spells::PendingHit pending(*target, pdamage);    // until the health falls below
-            pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
-                                        absorb);
+            {
+                Spells::PendingHit pending(*target, pdamage);    // while its procs deal damage
+                pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
+                                            absorb);
+            }
 
             pCaster->Combat().DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, true);
 
@@ -1983,9 +1985,11 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
-            Spells::PendingHit pending(*target, pdamage);    // until the health falls below
-            pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
-                                        absorb);
+            {
+                Spells::PendingHit pending(*target, pdamage);    // while its procs deal damage
+                pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
+                                            absorb);
+            }
             int32 new_damage = pCaster->Combat().DealDamage(target, pdamage, &cleanDamage, DOT, GetSpellSchoolMask(spellProto), spellProto, false);
 
             if (!target->IsAlive() && pCaster->Casting().IsNonMeleeSpellCasted(false))
@@ -2390,9 +2394,11 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
-            Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // until the health falls below
-            pCaster->Auras().ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,
-                                        BASE_ATTACK, spellProto, damageInfo.absorb);
+            {
+                Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
+                pCaster->Auras().ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,
+                                            BASE_ATTACK, spellProto, damageInfo.absorb);
+            }
 
             pCaster->Combat().DealSpellDamage(&damageInfo, true);
             break;

@@ -265,9 +265,11 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     }
     // Send log damage message to client
     SendAttackStateUpdate(&damageInfo);
-    Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // until the health falls below
-    m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
-                       damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
+    {
+        Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
+        m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
+                           damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
+    }
     if (damageInfo.hitOutCome != MELEE_HIT_EVADE && damageInfo.hitOutCome != MELEE_HIT_MISS &&
         damageInfo.hitOutCome != MELEE_HIT_DODGE && damageInfo.hitOutCome != MELEE_HIT_PARRY)
     {
