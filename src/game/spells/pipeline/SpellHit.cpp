@@ -153,6 +153,24 @@ namespace
         }
         return NULL;
     }
+
+    /// Takes off `unit` Invisibility's fade (66) and every aura of the general invisibility (type 0); the other types
+    /// are what a quest or a place hides him by.
+    void RemoveInvisibility(Unit& unit)
+    {
+        std::vector<uint32> hiding(1, 66);
+        for (Aura const* aura : unit.Auras().GetAurasByType(SPELL_AURA_MOD_INVISIBILITY))
+        {
+            if (aura->GetModifier()->m_miscvalue == 0)
+            {
+                hiding.push_back(aura->GetId());
+            }
+        }
+        for (uint32 spellId : hiding)
+        {
+            unit.Auras().RemoveAurasDueToSpell(spellId);
+        }
+    }
 }
 
 /**
@@ -526,6 +544,11 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX_NOT_BREAK_STEALTH) && !Spells::IsUnnoticed(m_spellInfo->ID))
             {
                 unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH, stays);
+            }
+            // Faerie Fire's debuff takes a player out of invisibility too
+            if (m_spellInfo->ID == 91565 && unit->GetTypeId() == TYPEID_PLAYER)
+            {
+                RemoveInvisibility(*unit);
             }
 
             // can cause back attack (if detected), stealth removed at Spell::cast if spell break it
