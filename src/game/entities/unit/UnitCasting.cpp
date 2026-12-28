@@ -569,8 +569,20 @@ void UnitCasting::_UpdateAutoRepeatSpell()
  *
  * @param pSpell The spell to assign as current.
  */
-void UnitCasting::SetCurrentCastedSpell(Spell* pSpell)
+void UnitCasting::SetCurrentCastedSpell(Spell* pSpell, bool triggeredChannel)
 {
+    // what asks for his channel finds a triggered one too (a ritual's helpers); a taken slot stays as it is
+    if (triggeredChannel)
+    {
+        if (!m_currentSpells[CURRENT_CHANNELED_SPELL])
+        {
+            m_currentSpells[CURRENT_CHANNELED_SPELL] = pSpell;
+            pSpell->SetReferencedFromCurrent(true);
+            pSpell->SetSelfContainer(&m_currentSpells[CURRENT_CHANNELED_SPELL]);
+        }
+        return;
+    }
+
     MANGOS_ASSERT(pSpell);                                  // NULL may be never passed here, use InterruptSpell or InterruptNonMeleeSpells
 
     CurrentSpellTypes CSpellType = pSpell->GetCurrentContainer();

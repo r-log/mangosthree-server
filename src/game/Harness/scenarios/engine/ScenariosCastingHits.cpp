@@ -38,7 +38,7 @@
 /**
  * @file ScenariosCastingHits.cpp
  * @brief Scenarios of how a cast lands: a reflected spell (3410) an interrupted recast of an area spell (3411) and a school lock
- * against a creature's direct cast (3412).
+ * against a creature's direct cast (3412) and a triggered channel's slot (3413).
  */
 
 namespace Harness
@@ -295,6 +295,63 @@ namespace Harness
             int32 m_free = -1;
             int32 m_locked = -1;
         };
+
+        /**
+         * S3413 `engine-triggered-channel`: 3410's mage casts Ritual of Refreshment (43987) triggered, whose rank for
+         * his level (92827) is a channel a spell triggers.
+         *
+         * `slot`: `slot=<the spell in his channel slot after the cast, 0 for none>`. OK at `slot=92827`. A server that
+         * leaves a triggered channel out of the slot answers 0, and the portal refuses every helper (BUG).
+         */
+        class EngineTriggeredChannel : public EngineReflectedAfterHit
+        {
+        public:
+            EngineTriggeredChannel() : EngineReflectedAfterHit("engine-triggered-channel", 3413, "slot") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1000) }; }
+            std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                prints.push_back({ 43987, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                prints.push_back({ 92827, { { "eff0.present", 1 }, { "eff0.Effect", 50 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 207388 }, { "eff0.EffectRadiusIndex_0", 8 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (!p)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    p->CastSpell(p, kRitual, true);
+                    return;
+                }
+                Spell const* channel = p->Casting().GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+                m_slot = channel ? int64(channel->m_spellInfo->ID) : 0;
+                p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 1 || m_slot < 0)
+                {
+                    return "BUG(the step did not run)";
+                }
+                std::string const value = "slot=" + std::to_string(m_slot);
+                return value + (m_slot == kCakeRank ? "(OK: " : "(BUG: ") + "a triggered channel holds the slot)";
+            }
+
+        private:
+            static constexpr uint32 kRitual = 43987;
+            static constexpr int64 kCakeRank = 92827;
+
+            int64 m_slot = -1;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
@@ -302,5 +359,6 @@ namespace Harness
         r.Register(new EngineReflectedAfterHit());
         r.Register(new EngineInterruptedRecast());
         r.Register(new EngineCreatureSchoolLock());
+        r.Register(new EngineTriggeredChannel());
     }
 }

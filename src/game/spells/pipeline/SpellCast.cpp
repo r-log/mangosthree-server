@@ -622,6 +622,11 @@ void Spell::handle_immediate()
         {
             m_spellState = SPELL_STATE_CASTING;
             SendChannelStart(m_duration);
+            // a triggered channel with an end is its caster's channel too
+            if (m_IsTriggeredSpell && m_duration > 0)
+            {
+                m_caster->Casting().SetCurrentCastedSpell(this, true);
+            }
         }
 
         for (TargetList::iterator ihit = m_UniqueTargetInfo.begin(); ihit != m_UniqueTargetInfo.end(); ++ihit)

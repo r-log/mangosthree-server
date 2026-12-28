@@ -76,7 +76,8 @@ class UnitCasting
          */
         void CastStop(uint32 except_spellid = 0);
 
-        void SetCurrentCastedSpell(Spell* pSpell);
+        // `triggeredChannel`: a channel a spell triggered, put into the empty channel slot, breaking nothing
+        void SetCurrentCastedSpell(Spell* pSpell, bool triggeredChannel = false);
 
         /**
          * The manager of the spell cooldowns a player keeps; a unit that is not a player keeps it empty.
