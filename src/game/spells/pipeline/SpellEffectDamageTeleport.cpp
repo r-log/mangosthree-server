@@ -121,17 +121,12 @@ void Spell::EffectInstaKill(SpellEffectEntry const* /*effect*/)
  */
 void Spell::EffectEnvironmentalDMG(SpellEffectEntry const* effect)
 {
-    uint32 absorb = 0;
-    uint32 resist = 0;
-
     // Note: this hack with damage replace required until GO casting not implemented
     // environment damage spells already have around enemies targeting but this not help in case nonexistent GO casting support
     // currently each enemy selected explicitly and self cast damage, we prevent apply self casted spell bonuses/etc
     damage = effect->CalculateSimpleValue();
 
-    m_caster->Combat().CalculateDamageAbsorbAndResist(m_caster, GetSpellSchoolMask(m_spellInfo), SPELL_DIRECT_DAMAGE, damage, &absorb, &resist);
-
-    m_caster->Combat().SendSpellNonMeleeDamageLog(m_caster, m_spellInfo->ID, damage, GetSpellSchoolMask(m_spellInfo), absorb, resist, false, 0, false);
+    // the player's side absorbs, resists and logs it, once
     if (Player* casterPlayer = m_caster->ToPlayer())
     {
         casterPlayer->EnvironmentalDamage(DAMAGE_FIRE, damage);
