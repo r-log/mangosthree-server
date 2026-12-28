@@ -907,6 +907,7 @@ void Spell::update(uint32 difftime)
 
     // check if the player or unit caster has moved before the spell finished (exclude casting on vehicles)
     if (((m_caster->GetTypeId() == TYPEID_PLAYER || m_caster->GetTypeId() == TYPEID_UNIT) && m_timer != 0) &&
+        !(m_caster->IsBoarded() && m_caster->GetTransportInfo()->IsOnVehicle()) &&     // carried, not moving
         (m_castPositionX != m_caster->Where().X() || m_castPositionY != m_caster->Where().Y() || m_castPositionZ != m_caster->Where().Z()) &&
         ((spellEffect && spellEffect->Effect != SPELL_EFFECT_STUCK) || !m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR)) &&
         !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo) && EndedByMovement())

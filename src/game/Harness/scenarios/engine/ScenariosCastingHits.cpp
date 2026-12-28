@@ -25,12 +25,15 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/Vehicle.h"
+#include "entities/motion/MotionMaster.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 
+#include <cmath>
 #include <string>
 #include <utility>
 #include <vector>
@@ -41,7 +44,8 @@
  * against a creature's direct cast (3412) a triggered channel's slot (3413)
  * a caller's own points on a scaled effect (3414)
  * a bolt whose target becomes immune while it flies (3415)
- * and diminishing returns of a stun a unit is made to cast on itself (3416).
+ * diminishing returns of a stun a unit is made to cast on itself (3416)
+ * and a passenger's cast while his vehicle drives (3417).
  */
 
 namespace Harness
@@ -524,6 +528,77 @@ namespace Harness
 
             int32 m_stun = -1;
         };
+
+        /**
+         * 3417: the Camel boards a Wintergrasp Demolisher, begins a Healing Wave (331) on himself, and the demolisher
+         * drives off: a passenger's cast goes on, as he is carried and does not move.
+         */
+        class EnginePassengerCast : public EngineReflectedAfterHit
+        {
+        public:
+            EnginePassengerCast() : EngineReflectedAfterHit("engine-passenger-cast", 3417, "vehicle") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1500) }; }
+            std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                prints.push_back({ 331, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 33 }, { "eff0.EffectBonusCoefficient", 1050320830 }, { "eff0.EffectChainAmplitude", 1045220557 }, { "eff0.EffectDieSides", 11 }, { "eff0.EffectRealPointsPerLevel", 1060320051 }, { "eff0.ImplicitTarget_0", 45 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* /*p*/, Creature* camel) override
+            {
+                if (!camel)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    float const x = camel->Where().X() + 4.0f;
+                    float const y = camel->Where().Y();
+                    Creature* vehicle = Spawn(kDemolisher, x, y, Ground(x, y, camel->Where().Z()), 0.0f);
+                    VehicleInfo* seats = vehicle ? vehicle->GetVehicleInfo() : NULL;
+                    for (uint8 seat = 0; seats && seat < 8; ++seat)
+                    {
+                        VehicleSeatEntry const* entry = seats->IsSeatAvailableFor(camel, seat)
+                                                            ? seats->GetSeatEntry(seat) : NULL;
+                        if (entry && !(entry->Flags & SEAT_FLAG_CAN_CONTROL))
+                        {
+                            seats->Board(camel, seat);
+                            m_fromX = camel->Where().X();
+                            camel->CastSpell(camel, kWave, false);
+                            vehicle->GetMotionMaster()->MovePoint(0, x + 30.0f, y, Ground(x + 30.0f, y, camel->Where().Z()));
+                            break;
+                        }
+                    }
+                    return;
+                }
+                Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                bool const carried = std::fabs(camel->Where().X() - m_fromX) > 1.0f;
+                m_read = std::string("carried=") + (carried ? "1" : "0") + ",casting=" +
+                         (cast && cast->m_spellInfo->ID == kWave ? "1" : "0");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 1 || m_read.empty())
+                {
+                    return "BUG(the step did not run)";
+                }
+                bool const ok = m_read == "carried=1,casting=1";
+                return m_read + (ok ? "(OK: " : "(BUG: ") + "a passenger's cast goes on as his vehicle drives)";
+            }
+
+        private:
+            static constexpr uint32 kDemolisher = 28094;
+            static constexpr uint32 kWave = 331;
+
+            float m_fromX = 0.0f;
+            std::string m_read;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
@@ -535,5 +610,6 @@ namespace Harness
         r.Register(new EngineOwnPoints());
         r.Register(new EngineImmuneInFlight());
         r.Register(new EngineSelfCastForAnother());
+        r.Register(new EnginePassengerCast());
     }
 }
