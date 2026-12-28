@@ -58,8 +58,8 @@ class Totem : public Creature
         /// Recall gives back a share of it.
         uint32 SummonCost() const { return m_summonCost; }
         void SetSummonCost(uint32 cost) { m_summonCost = cost; }
-        /// The mana Totemic Recall gives back for a totem whose summon cost `summonCost`: `sharePercent` percent of it,
-        /// the division rounded to the nearest point (half up: 163.75 gives 164, as the retail log's Mana Spring does);
+        /// The mana Totemic Recall gives back for totems whose summons cost `summonCost` in all: `sharePercent` percent of
+        /// it, the division rounded to the nearest point (half up: 163.75 gives 164, as the retail log's Mana Spring does);
         /// 0 for a share of 0 or less.
         static uint32 RecallRefund(uint32 summonCost, int32 sharePercent)
         {

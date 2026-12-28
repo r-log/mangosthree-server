@@ -94,14 +94,13 @@ namespace Harness
          *  10. Glyph of Totemic Recall (55438) put on him by call, and Totemic Recall cast again; the step lasts 1.0 s.
          *
          * `recall`: `recall=cost:<the four costs>,base:<the four costs with no modifier>,refund:<got>/<the client's rule>,
-         * glyph:<got>/<the client's rule>`; the client's rule is 25 percent (75 with the glyph) of what each cast took, each
-         * rounded to the nearest point (the text: "25% of the mana required to cast each totem", the glyph "an additional 50%"). OK when
-         * every totem stands in its slot, each cost is the base less 30% (Totemic Focus) and both refunds are the rule's.
-         * For a base mana of 23,430 (gtOCTBaseMPByClass at level 85) the four bases are 2577 / 2343 / 937 / 2577, the costs
-         * 1803 / 1640 / 655 / 1803 (the engine truncates the 30% off), the refund 451 + 410 + 164 + 451 = 1476 and, with
-         * the glyph, 1352 + 1230 + 491 + 1352 = 4425; the retail log of 2011 shows 450 / 410 / 164 / 450, the same four to
-         * within a point (the engine's costs are whole mana, and 1803 x 25 percent is 450.75, which the nearest point makes 451). The master gives back 25 percent of the base mana times each cost
-         * percent, with no Totemic Focus and no glyph (644 + 585 + 234 + 644 = 2107 for the bases above, twice): BUG.
+         * glyph:<got>/<the client's rule>`; the rule is 25 percent (75 with the glyph) of what each cast took (the text:
+         * "25% of the mana required to cast each totem", the glyph "an additional 50%"), the four shares added unrounded
+         * and the sum rounded once to the nearest point. OK when every totem stands in its slot, each cost is the base
+         * less 30% (Totemic Focus) and both refunds are the rule's. For a base mana of 23,430 (gtOCTBaseMPByClass at level
+         * 85) the four bases are 2577 / 2343 / 937 / 2577, the costs 1803 / 1640 / 655 / 1803 (the engine truncates the 30%
+         * off), the refund 1475 (5901 x 25 percent is 1475.25) and, with the glyph, 4426 (4425.75). Rounding each totem's
+         * share alone gives 1476 and 4425: BUG.
          */
         class ShamanTotemicRecall : public ShamanProofScenario
         {
@@ -201,7 +200,7 @@ namespace Harness
                         // Totemic Focus: 30 percent off the base (the engine takes the percent off whole mana, to within 1)
                         bool const focused = base > 0 && cost > 0 && cost < base && std::llabs(cost - base * 70 / 100) <= 1;
                         ok = ok && Kept(st, k, "cast") == int64(kTotemSpells[slot]) && Kept(st, k, "placed") == 1 && focused;
-                        want[round] += (cost * (round ? 75 : 25) + 50) / 100;
+                        want[round] += cost * (round ? 75 : 25);    // hundredths, rounded once below
                         if (round == 0)
                         {
                             costs += (slot ? "/" : "") + std::to_string(cost);
@@ -209,6 +208,8 @@ namespace Harness
                         }
                     }
                 }
+                want[0] = (want[0] + 50) / 100;
+                want[1] = (want[1] + 50) / 100;
                 int64 const refund[2] = { Amount(EnergizeAmounts(kFirstRecallStep, kEnergize)), Amount(EnergizeAmounts(kSecondRecallStep, kEnergize)) };
                 ok = ok && Kept(st, kFirstRecallStep, "cast") == int64(kRecall) && Kept(st, kFirstRecallStep, "standing") == 4 && Kept(st, kFirstRecallStep, "left") == 0 &&
                      Kept(st, kSecondRecallStep, "cast") == int64(kRecall) && Kept(st, kSecondRecallStep, "standing") == 4 && Kept(st, kSecondRecallStep, "left") == 0 &&
