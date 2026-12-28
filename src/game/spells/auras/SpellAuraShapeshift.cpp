@@ -265,6 +265,49 @@ void Aura::HandleWaterBreathing(bool /*apply*/, bool /*Real*/)
 }
 
 /**
+ * @brief The model a unit wears in a shapeshift form.
+ *
+ * @param target The unit in the form.
+ * @param ssEntry The form's data.
+ * @return The display id; 0 for a form that shows no model of its own.
+ */
+static uint32 FormModel(Unit& target, SpellShapeshiftFormEntry const& ssEntry)
+{
+    uint32 modelid = 0;
+    if (ssEntry.CreatureDisplayID_0)
+    {
+        // i will asume that creatures will always take the defined model from the dbc
+        // since no field in creature_templates describes wether an alliance or
+        // horde modelid should be used at shapeshifting
+        if (!target.ToPlayer())
+        {
+            modelid = ssEntry.CreatureDisplayID_0;
+        }
+        else
+        {
+            // the form's Horde model, where the client data names one
+            if (TeamForRace(target.getRace()) == HORDE)
+            {
+                modelid = ssEntry.CreatureDisplayID_1;
+            }
+
+            // else the model of his race (`creature_model_race`): races of both factions have their own
+            if (!modelid)
+            {
+                modelid = sObjectMgr.GetModelForRace(ssEntry.CreatureDisplayID_0, target.getRaceMask());
+            }
+
+            // nothing found in above, so use default
+            if (!modelid)
+            {
+                modelid = ssEntry.CreatureDisplayID_0;
+            }
+        }
+    }
+    return modelid;
+}
+
+/**
  * @brief Applies or removes a shapeshift form and its related state changes.
  *
  * @param apply True to enter the form; false to leave it.
@@ -293,36 +336,7 @@ void Aura::HandleAuraModShapeshift(bool apply, bool Real)
     // remove SPELL_AURA_EMPATHY
     target->Auras().RemoveSpellsCausingAura(SPELL_AURA_EMPATHY);
 
-    if (ssEntry->CreatureDisplayID_0)
-    {
-        // i will asume that creatures will always take the defined model from the dbc
-        // since no field in creature_templates describes wether an alliance or
-        // horde modelid should be used at shapeshifting
-        if (!targetPlayer)
-        {
-            modelid = ssEntry->CreatureDisplayID_0;
-        }
-        else
-        {
-            // the form's Horde model, where the client data names one
-            if (TeamForRace(target->getRace()) == HORDE)
-            {
-                modelid = ssEntry->CreatureDisplayID_1;
-            }
-
-            // else the model of his race (`creature_model_race`): races of both factions have their own
-            if (!modelid)
-            {
-                modelid = sObjectMgr.GetModelForRace(ssEntry->CreatureDisplayID_0, target->getRaceMask());
-            }
-
-            // nothing found in above, so use default
-            if (!modelid)
-            {
-                modelid = ssEntry->CreatureDisplayID_0;
-            }
-        }
-    }
+    modelid = FormModel(*target, *ssEntry);
 
     // remove polymorph before changing display id to keep new display id
     switch (form)
@@ -541,7 +555,10 @@ void Aura::HandleAuraTransform(bool apply, bool Real)
     {
         // ApplyModifier(true) will reapply it if need
         target->SetTransform(0);
-        target->SetDisplayId(target->GetNativeDisplayId());
+        // in a form he goes back to the form's model
+        SpellShapeshiftFormEntry const* form = sSpellShapeshiftFormStore.LookupEntry(target->GetShapeshiftForm());
+        uint32 const formModel = form ? FormModel(*target, *form) : 0;
+        target->SetDisplayId(formModel ? formModel : target->GetNativeDisplayId());
 
         // apply default equipment for creature case
         if (Creature* targetCreature = target->ToCreature())
