@@ -175,7 +175,7 @@ namespace Harness
         /**
          * S3024 `druid-glyph-of-rebirth-mana`: the health and the mana Rebirth gives with Glyph of Rebirth. A level 85 night
          * elf druid holds the glyph (54733); a friend, a level 85 mage of his group, whom the Camel strikes dead, is
-         * resurrected by his Rebirth (20484), triggered, and accepts.
+         * resurrected by his Rebirth (20484), triggered (its 2 s cast still runs), and accepts after it.
          *
          * `rebirthglyph`: `rebirthglyph=ally=<the friend's health>/<his mana>`, each in thousandths of the maximum. OK at
          * `ally=1000/200`: the glyph's text names the health alone, the mana stays Rebirth's 20 percent. The base raises the
@@ -191,7 +191,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(1000), Wait(1000) };
+                return { Wait(3000), Wait(1000) };   // past Rebirth's cast of 2 s
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -215,32 +215,36 @@ namespace Harness
                 {
                     return;
                 }
-                if (k == 1)
+                if (k == 0)
                 {
-                    GroupBreak(*p);
+                    Player* mage = FriendCaster(CLASS_MAGE);
+                    if (!mage)
+                    {
+                        m_rec.Note("the friend was not spawned");
+                        return;
+                    }
+                    m_mage = mage->GetObjectGuid();
+                    p->CastSpell(p, 54733, true);
+                    st.seen[0].reads["glyph"] = Holds(p, 54733);
+                    camel->Combat().DealDamage(mage, mage->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                    st.seen[0].reads["dead"] = mage->IsAlive() ? 0 : 1;
+                    p->CastSpell(mage, 20484, true);
                     return;
                 }
-                Player* mage = FriendCaster(CLASS_MAGE);
-                if (!mage)
+                if (Player* mage = m_mage ? sPlayerRegistry.Find(m_mage) : NULL)
                 {
-                    m_rec.Note("the friend was not spawned");
-                    return;
+                    if (mage->isRessurectRequested())
+                    {
+                        mage->ResurectUsingRequestData();
+                    }
+                    uint64 const health = mage->GetMaxHealth();
+                    uint64 const mana = mage->GetMaxPower(POWER_MANA);
+                    st.seen[1].reads["health"] = health ? int64((uint64(mage->GetHealth()) * 1000 + health / 2) / health) : -1;
+                    st.seen[1].reads["mana"] = mana ? int64((uint64(mage->GetPower(POWER_MANA)) * 1000 + mana / 2) / mana) : -1;
+                    m_rec.Note("the friend's health " + std::to_string(st.seen[1].reads["health"]) + " and mana " +
+                               std::to_string(st.seen[1].reads["mana"]) + " thousandths");
                 }
-                p->CastSpell(p, 54733, true);
-                st.seen[0].reads["glyph"] = Holds(p, 54733);
-                camel->Combat().DealDamage(mage, mage->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
-                st.seen[0].reads["dead"] = mage->IsAlive() ? 0 : 1;
-                p->CastSpell(mage, 20484, true);
-                if (mage->isRessurectRequested())
-                {
-                    mage->ResurectUsingRequestData();
-                }
-                uint64 const health = mage->GetMaxHealth();
-                uint64 const mana = mage->GetMaxPower(POWER_MANA);
-                st.seen[0].reads["health"] = health ? int64((uint64(mage->GetHealth()) * 1000 + health / 2) / health) : -1;
-                st.seen[0].reads["mana"] = mana ? int64((uint64(mage->GetPower(POWER_MANA)) * 1000 + mana / 2) / mana) : -1;
-                m_rec.Note("the friend's health " + std::to_string(st.seen[0].reads["health"]) + " and mana " +
-                           std::to_string(st.seen[0].reads["mana"]) + " thousandths");
+                GroupBreak(*p);
             }
 
             std::string Own(St const& st) const override
@@ -250,11 +254,14 @@ namespace Harness
                 {
                     return "BUG(staging: the steps did not all run, the friend did not die or he holds no glyph)";
                 }
-                std::string const value = "rebirthglyph=ally=" + std::to_string(Kept(st, 0, "health")) + "/" +
-                                          std::to_string(Kept(st, 0, "mana"));
+                std::string const value = "rebirthglyph=ally=" + std::to_string(Kept(st, 1, "health")) + "/" +
+                                          std::to_string(Kept(st, 1, "mana"));
                 bool const ok = value == "rebirthglyph=ally=1000/200";
                 return value + (ok ? "(OK: " : "(BUG: ") + "Glyph of Rebirth gives all the health, the mana stays 20 percent)";
             }
+
+        private:
+            ObjectGuid m_mage;
         };
     }
 

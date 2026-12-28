@@ -350,6 +350,8 @@ namespace Harness
             WarlockSoulstoneGlyph() : WarlockSoulstoneRebirthScenario("warlock-soulstone-glyph", 3022, "soulstoneglyph") {}
 
         protected:
+            bool TakesDamage() const override { return true; }
+
             void AfterStage(Player& p) override
             {
                 WarlockSoulstoneRebirthScenario::AfterStage(p);

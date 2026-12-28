@@ -393,7 +393,8 @@ namespace Harness
          * the second cast at the second point; 12 s more.
          *
          * `rainground`: `rainground=old=<heals of the first friend after the second cast>,new=<heals of the second>`. OK at
-         * `old=0,new=6`: the ticks go to the newest ground. The base ticks at the older ground while it stands (BUG).
+         * `old=0` and `new` 5 or more (the recast keeps the tick's phase): the ticks go to the newest ground. The base ticks
+         * at the older ground while it stands, `old=4,new=1` (BUG).
          */
         class ShamanHealingRainNewest : public ShamanProofScenario
         {
@@ -438,8 +439,13 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
-                if (k >= 2 || atRead)
+                if (k >= 2)
                 {
+                    return;
+                }
+                if (atRead)
+                {
+                    st.seen[k].reads["read"] = 1;
                     return;
                 }
                 st.seen[k].reads["ran"] = 1;
@@ -474,7 +480,7 @@ namespace Harness
                     }
                 }
                 std::string const value = "rainground=old=" + U(heals[0]) + ",new=" + U(heals[1]);
-                bool const ok = heals[0] == 0 && heals[1] == 6;
+                bool const ok = heals[0] == 0 && heals[1] >= 5;
                 std::string const detail = "with two Healing Rain grounds standing, the ticks heal at the newest";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
