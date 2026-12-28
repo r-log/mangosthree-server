@@ -538,7 +538,7 @@ SpellCastResult Spell::CheckCast(bool strict)
     if (m_spellInfo->HasAttribute(SPELL_ATTR_EX3_UNK4) && m_caster->IsInWorld() &&
         Spells::BattleResurrectionsSpent(*m_caster->GetMap()))
     {
-        return SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED;
+        return SPELL_FAILED_IN_COMBAT_RES_LIMIT_REACHED;
     }
 
     // a cast that has begun is ended by the move itself (Spell::update)
