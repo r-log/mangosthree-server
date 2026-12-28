@@ -24,9 +24,11 @@
  */
 
 #include "spells/classes/druid/restoration/NaturesSwiftness.h"
+#include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -40,9 +42,19 @@ namespace
     /// The Tree of Life passive under which Entangling Roots are instant.
     uint32 const TREE_OF_LIFE_PASSIVE = 81097;
 
+    /// Predator's Swiftness, the feral buff that makes the next Nature spell instant.
+    uint32 const PREDATORS_SWIFTNESS = 69369;
+
     /// Continue, never Return(true): the engine's class mask and cast-end rule still run.
     SpellHandlerOutcome<bool> NaturesSwiftnessCheck(CheckProcContext& ctx)
     {
+        // a spell Predator's Swiftness makes instant spends that alone
+        SpellEntry const* predator = sSpellStore.LookupEntry(PREDATORS_SWIFTNESS);
+        if (predator && ctx.procSpell && ctx.owner.Auras().HasAura(PREDATORS_SWIFTNESS) &&
+            sSpellMgr.IsSpellCanAffectSpell(predator, ctx.procSpell))
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
         if (Druid::NaturesSwiftnessSpends(ctx.procSpell, ctx.owner.Auras().HasAura(TREE_OF_LIFE_PASSIVE)))
         {
             return SpellHandlerOutcome<bool>::Continue();

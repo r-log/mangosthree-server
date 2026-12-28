@@ -278,6 +278,30 @@ void AuraHandle::SetStacks(uint32 stacks)
     }
 }
 
+void AuraHandle::CarryTickTimersOf(uint32 spellId)
+{
+    Unit* target = m_holder.GetTarget();
+    SpellAuraHolder* previous = target ? target->Auras().GetSpellAuraHolder(spellId, m_holder.GetCasterGuid()) : NULL;
+    if (!previous)
+    {
+        return;
+    }
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        Aura* old = previous->GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aura || !old || !aura->GetModifier()->periodictime || !old->IsPeriodic())
+        {
+            continue;
+        }
+        int32 const left = old->GetPeriodicTimer();
+        if (left > 0 && left <= int32(old->GetModifier()->periodictime))
+        {
+            aura->CarryTickTimer(left);
+        }
+    }
+}
+
 void AuraHandle::RemoveEffect(SpellEffectIndex eff)
 {
     Aura* aura = m_holder.GetAuraByEffectIndex(eff);

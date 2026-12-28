@@ -46,9 +46,10 @@ namespace
     /// time, and the Lifebloom cast in place of Lifebloom).
     uint32 const TREE_PASSIVES[] = { 81097, 81098 };
 
-    /// One Lifebloom cast over the caster's other one keeps its stacks: before the stacking checks they are read off
-    /// the one still held, and once the new holder is on, that holder takes them and one more. The old one goes by the
-    /// caster's slot the two share (Spells::SharesCastersSlot), with no bloom.
+    /// One Lifebloom cast over the caster's other one keeps its stacks and its running tick, as a refresh of one does:
+    /// before the stacking checks both are read off the one still held, and once the new holder is on, that holder
+    /// takes the stacks and one more. The old one goes by the caster's slot the two share (Spells::SharesCastersSlot),
+    /// with no bloom.
     Outcome LifebloomMoves(AuraApplyContext& ctx)
     {
         int32& word = ctx.aura.ScriptWord(EFFECT_INDEX_0);
@@ -56,6 +57,10 @@ namespace
         {
             uint32 const other = ctx.spell.ID == LIFEBLOOM ? TREE_LIFEBLOOM : LIFEBLOOM;
             word = int32(Spells::AuraStacksOf(ctx.target, other, ctx.aura.CasterGuid()));
+            if (word)
+            {
+                ctx.aura.CarryTickTimersOf(other);
+            }
         }
         else if (word && !ctx.target.IsLoading())
         {
