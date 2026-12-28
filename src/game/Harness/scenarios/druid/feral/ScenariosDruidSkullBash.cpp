@@ -80,7 +80,8 @@ namespace Harness
          *  3. the Camel moved twelve yards ahead of him again, in Bear Form (80964), its cooldown cleared by call;
          *     read as step 1;
          *  4. as step 2;
-         *  5. the Camel moved again, in Cat Form, the bash forced to be dodged: whether the Camel's cast stopped;
+         *  5. the Camel moved again, in Cat Form, the bash forced to be dodged: whether the Camel's cast stopped (an
+         *     interrupt off the global cooldown cannot be dodged since patch 4.1, so it does);
          *  6. the Camel twelve yards ahead, in Cat Form, rooted by call (45334, a root with no damage): whether the
          *     bash is refused or takes its energy, and whether the Camel's cast runs on.
          * Every bolt he does not stop is interrupted by call before the next one starts, so that a read tells the
@@ -89,11 +90,12 @@ namespace Harness
          * `cat=<stopped|no>/<locked|open>/<open|locked>/<near|far>,bear=<the same>,dodged=<yes|no>,
          * rooted=<refused|spent>/<running|stopped>`: the bolt stopped, the second bolt and the third (`locked` when
          * the Camel's Shadow school is locked), whether he stands below 5 yards from the Camel. OK at
-         * `cat=stopped/locked/open/near,bear=stopped/locked/open/near,dodged=no,rooted=refused/running`: the
+         * `cat=stopped/locked/open/near,bear=stopped/locked/open/near,dodged=yes,rooted=refused/running`: the
          * client's text (80964, 80965:
          * "You charge and skull bash the target, interrupting spellcasting and preventing any spell in that school
          * from being cast", 4000 ms on 93985), and no charge for a rooted druid. A tree whose bashes only spend their
-         * power reads `cat=no/open/open/far,bear=no/open/open/far,dodged=no,rooted=spent/running`.
+         * power reads `cat=no/open/open/far,bear=no/open/open/far,dodged=no,rooted=spent/running`; one that lets the
+         * bash be dodged reads `dodged=no`.
          */
         class DruidSkullBash : public DruidProofScenario
         {
@@ -186,11 +188,11 @@ namespace Harness
                                           ",dodged=" + Word(Kept(st, kDodgeStep, "stopped") == 1) +
                                           ",rooted=" + (taken == 0 ? "refused" : "spent") + "/" +
                                           (Kept(st, kRootedStep, "stopped") == 1 ? "stopped" : "running");
-                bool const ok = value == "cat=stopped/locked/open/near,bear=stopped/locked/open/near,dodged=no,"
+                bool const ok = value == "cat=stopped/locked/open/near,bear=stopped/locked/open/near,dodged=yes,"
                                          "rooted=refused/running";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Skull Bash charges, stops the cast and locks its school for 4 s; "
-                       "dodged or rooted it does nothing)";
+                       "it cannot be dodged, and rooted it does nothing)";
             }
 
         private:

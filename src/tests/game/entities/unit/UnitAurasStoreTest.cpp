@@ -295,12 +295,12 @@ TEST(UnitAurasStore_AHolderGivingAnAuraStateIsFoundByItsSpell)
     CHECK(HasHolderGivingAuraState(auras, AURA_STATE_DEFENSE));
 }
 
-TEST(UnitAurasStore_ADeathKnightsDefenseWindowLastsTenSeconds)
+TEST(UnitAurasStore_ADefenseWindowLastsFiveSecondsAndADeathKnightsTen)
 {
     CHECK_EQ(ReactiveWindowMs(REACTIVE_DEFENSE, CLASS_DEATH_KNIGHT), uint32(10000));
     for (uint8 unitClass : { CLASS_WARRIOR, CLASS_PALADIN, CLASS_ROGUE, CLASS_MAGE })
     {
-        CHECK_EQ(ReactiveWindowMs(REACTIVE_DEFENSE, unitClass), uint32(REACTIVE_TIMER_START));
+        CHECK_EQ(ReactiveWindowMs(REACTIVE_DEFENSE, unitClass), uint32(5000));
     }
     CHECK_EQ(ReactiveWindowMs(REACTIVE_HUNTER_PARRY, CLASS_HUNTER), uint32(REACTIVE_TIMER_START));
     CHECK_EQ(ReactiveWindowMs(REACTIVE_OVERPOWER, CLASS_WARRIOR), uint32(REACTIVE_TIMER_START));

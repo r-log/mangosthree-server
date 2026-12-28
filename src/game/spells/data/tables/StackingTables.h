@@ -170,8 +170,8 @@ namespace Spells
 
     /// The raid buff or debuff that `spellId` is one class's way of giving, or 0: of one group's auras of one aura type
     /// on a unit only the strongest counts, and all of them stay on it (spells/auras/RaidEffects.h). The groups are
-    /// melee and ranged attack speed, attack power percent, armor percent, physical damage done percent and magic
-    /// resistance. Haste is in no group.
+    /// melee and ranged attack speed, attack power percent, armor percent, physical damage done percent, magic
+    /// resistance and the raid's damage done percent. Haste is in no group.
     uint32 RaidEffectGroup(uint32 spellId);
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
@@ -233,11 +233,10 @@ namespace Spells
     /// passive area auras, which the icon and family rules of two holders never compare.
     bool IsRaidSpellHaste(uint32 spellId);
 
-    /// Whether `spellId` is the raid aura of a raid stat buff, the aura a raid buff's dummy effect makes the caster
-    /// cast on himself (RaidBuffTable's raidSpellId): Power Word: Fortitude 79105, Shadow Protection 79107, Mark of the
-    /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings
-    /// 79063. Its target fill (UNIT_CASTER_AREA_RAID) takes the raid's players and no pets.
-    bool IsRaidStatBuffAura(uint32 spellId);
+    /// Whether the two are the single-target and the raid aura of one row of RaidBuffTable (Power Word: Fortitude,
+    /// Shadow Protection, Mark of the Wild, Arcane and Dalaran Brilliance, Blessing of Might and of Kings), in either
+    /// order; false for a spell with itself. The later of the two replaces the earlier on a unit, whoever cast it.
+    bool SameRaidBuffForms(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether `spellId` is one of the debuffs whose aura raises the magic damage its target takes by 8%; of all on one
     /// target only the highest counts.

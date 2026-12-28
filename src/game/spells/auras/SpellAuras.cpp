@@ -885,6 +885,9 @@ void AreaAura::Update(uint32 diff)
                 owner = caster;
             }
             Spell::UnitList targets;
+            // a player's aura that keeps off pets reaches players only, beside the unit that casts it
+            bool const toPets = !GetSpellProto()->HasAttribute(SPELL_ATTR_EX5_AURA_NOT_ON_PETS) ||
+                !caster->GetCharmerOrOwnerPlayerOrPlayerItself();
 
             switch (m_areaAuraType)
             {
@@ -911,7 +914,7 @@ void AreaAura::Update(uint32 diff)
                                     targets.push_back(Target);
                                 }
                                 Pet* pet = Target->GetPet();
-                                if (pet && pet->IsAlive() && InReach(*caster, *pet, m_radius))
+                                if (toPets && pet && pet->IsAlive() && InReach(*caster, *pet, m_radius))
                                 {
                                     targets.push_back(pet);
                                 }
@@ -927,7 +930,7 @@ void AreaAura::Update(uint32 diff)
                         }
                         // add caster's pet
                         Unit* pet = caster->GetPet();
-                        if (pet && InReach(*caster, *pet, m_radius))
+                        if (toPets && pet && InReach(*caster, *pet, m_radius))
                         {
                             targets.push_back(pet);
                         }
@@ -955,7 +958,7 @@ void AreaAura::Update(uint32 diff)
                                     targets.push_back(Target);
                                 }
                                 Pet* pet = Target->GetPet();
-                                if (pet && pet->IsAlive() && InReach(*caster, *pet, m_radius))
+                                if (toPets && pet && pet->IsAlive() && InReach(*caster, *pet, m_radius))
                                 {
                                     targets.push_back(pet);
                                 }
@@ -971,7 +974,7 @@ void AreaAura::Update(uint32 diff)
                         }
                         // add caster's pet
                         Unit* pet = caster->GetPet();
-                        if (pet && InReach(*caster, *pet, m_radius))
+                        if (toPets && pet && InReach(*caster, *pet, m_radius))
                         {
                             targets.push_back(pet);
                         }

@@ -43,6 +43,7 @@
 /// fires walks an empty holder map.
 
 #include "support/TestHarness.h"
+#include "combat/ForcedMeleeOutcome.h"
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/RNGen.h"
@@ -51,6 +52,8 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+
+#include <utility>
 
 namespace
 {
@@ -119,6 +122,47 @@ namespace
     {
         sSpellCategoriesStore.SetEntry(kCategoriesMagic, &s_catMagic);
         return MakeSpell(s_pureRow, kSpellPure, kCategoriesMagic, s_pureEffect, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+
+    // Two spells with the client's sure-interrupt bit: one with an interrupt effect, one with damage alone
+    const uint32 kSpellInterrupt = 93705;
+    const uint32 kSpellStrike = 93706;
+    SpellRowStorage s_interruptRow = {};
+    SpellRowStorage s_strikeRow = {};
+    SpellEffectEntry s_interruptEffect = {};
+    SpellEffectEntry s_strikeEffect = {};
+
+    SpellEntry const* WithSureBit(SpellRowStorage& storage, uint32 id, SpellEffectEntry& effect, uint32 effectType)
+    {
+        sSpellCategoriesStore.SetEntry(kCategoriesMagic, &s_catMagic);
+        SpellEntry const* spell = MakeSpell(storage, id, kCategoriesMagic, effect, effectType);
+        reinterpret_cast<SpellEntry*>(storage.bytes)->AttributesExG = SPELL_ATTR_EX7_SURE_INTERRUPT;
+        return spell;
+    }
+
+    // The same pair as melee attacks
+    const uint32 kCategoriesMelee = 93707;
+    const uint32 kSpellKick = 93707;
+    const uint32 kSpellBlow = 93708;
+    SpellCategoriesEntry s_catMelee = { 0, SPELL_DAMAGE_CLASS_MELEE, 0, 0, 0, 0 };
+    SpellRowStorage s_kickRow = {};
+    SpellRowStorage s_blowRow = {};
+    SpellEffectEntry s_kickEffect = {};
+    SpellEffectEntry s_blowEffect = {};
+    Combat::ForcedOutcome s_forced = Combat::ForcedOutcome::Hit;
+
+    bool ForceIt(ObjectGuid, ObjectGuid, Combat::ForcedRoll roll, Combat::ForcedOutcome& outcome, int32)
+    {
+        outcome = s_forced;
+        return roll == Combat::ForcedRoll::SpecialHit;
+    }
+
+    SpellEntry const* MeleeWithSureBit(SpellRowStorage& storage, uint32 id, SpellEffectEntry& effect, uint32 effectType)
+    {
+        sSpellCategoriesStore.SetEntry(kCategoriesMelee, &s_catMelee);
+        SpellEntry const* spell = MakeSpell(storage, id, kCategoriesMelee, effect, effectType);
+        reinterpret_cast<SpellEntry*>(storage.bytes)->AttributesExG = SPELL_ATTR_EX7_SURE_INTERRUPT;
+        return spell;
     }
 
     SpellEntry const* RootSpell()
@@ -301,4 +345,36 @@ TEST(SpellHitResult_APureDamageSpellIsNeverResistedByResistance)
     unit.SetResistance(SPELL_SCHOOL_FIRE, 10000);
     CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_RESIST, false, PureSpell()), 0);
     CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_NONE, false, PureSpell()), kCalls);
+}
+
+TEST(SpellHitResult_AnInterruptWithTheSureBitNeverMisses)
+{
+    BareUnit unit;
+    SpellEntry const* interrupt = WithSureBit(s_interruptRow, kSpellInterrupt, s_interruptEffect,
+                                              SPELL_EFFECT_INTERRUPT_CAST);
+    CHECK_EQ(Count(unit, SpellHitFor::Reflection, SPELL_MISS_MISS, false, interrupt), 0);
+    // the bit on a spell that interrupts nothing changes nothing
+    SpellEntry const* strike = WithSureBit(s_strikeRow, kSpellStrike, s_strikeEffect, SPELL_EFFECT_SCHOOL_DAMAGE);
+    CHECK(Count(unit, SpellHitFor::Reflection, SPELL_MISS_MISS, false, strike) > kCalls / 2);
+}
+
+TEST(SpellHitResult_AnInterruptWithTheSureBitIsNeitherDodgedNorParried)
+{
+    BareUnit unit;
+    SpellEntry const* kick = MeleeWithSureBit(s_kickRow, kSpellKick, s_kickEffect, SPELL_EFFECT_INTERRUPT_CAST);
+    SpellEntry const* blow = MeleeWithSureBit(s_blowRow, kSpellBlow, s_blowEffect, SPELL_EFFECT_SCHOOL_DAMAGE);
+    Combat::SetForcedOutcomeSource(&ForceIt);
+    std::pair<Combat::ForcedOutcome, SpellMissInfo> const rolls[] =
+    {
+        { Combat::ForcedOutcome::Miss, SPELL_MISS_MISS },
+        { Combat::ForcedOutcome::Dodge, SPELL_MISS_DODGE },
+        { Combat::ForcedOutcome::Parry, SPELL_MISS_PARRY },
+    };
+    for (auto const& roll : rolls)
+    {
+        s_forced = roll.first;
+        CHECK_EQ(int(unit.Combat().SpellHitResult(&unit, kick, false, SpellHitFor::Reflection)), int(SPELL_MISS_NONE));
+        CHECK_EQ(int(unit.Combat().SpellHitResult(&unit, blow, false, SpellHitFor::Reflection)), int(roll.second));
+    }
+    Combat::SetForcedOutcomeSource(nullptr);
 }

@@ -985,25 +985,11 @@ namespace
 
     static_assert(SortedBySpellId(RAID_SPELL_HASTE_AURAS), "raid spell haste aura ids are sorted, each once");
 
-    /// The raid auras of the raid buffs of RaidBuffTable.
-    constexpr uint32 RAID_STAT_BUFF_AURAS[] =
-    {
-        79038,  // Dalaran Brilliance
-        79058,  // Arcane Brilliance
-        79061,  // Mark of the Wild
-        79063,  // Blessing of Kings
-        79102,  // Blessing of Might
-        79105,  // Power Word: Fortitude
-        79107,  // Shadow Protection
-    };
-
     static_assert(SortedBySpellId(KINGS_AURAS), "Blessing of Kings aura ids are sorted, each once");
 
     static_assert(SortedBySpellId(MARK_OF_THE_WILD_AURAS), "Mark of the Wild aura ids are sorted, each once");
 
     static_assert(SortedBySpellId(SHALE_SPIDER_AURAS), "Embrace of the Shale Spider aura ids are sorted, each once");
-
-    static_assert(SortedBySpellId(RAID_STAT_BUFF_AURAS), "raid stat buff aura ids are sorted, each once");
 
     /// The debuffs whose aura 87 raises magic damage taken (mask 126) by 8%; of all on one target only the highest
     /// counts.
@@ -1398,6 +1384,10 @@ uint32 Spells::RaidEffectGroup(uint32 spellId)
         case 85547:                                 // Jinx: Curse of the Elements, its two
         case 86105:
             return 5;                               // magic resistance
+        case 63531:                                 // Retribution Aura Overflow (Communion's percent)
+        case 75447:                                 // Ferocious Inspiration
+        case 82930:                                 // Arcane Tactics
+            return 6;                               // damage done
         default:
             return 0;
     }
@@ -1570,9 +1560,31 @@ bool Spells::IsRaidSpellHaste(uint32 spellId)
     return Holds(RAID_SPELL_HASTE_AURAS, spellId);
 }
 
-bool Spells::IsRaidStatBuffAura(uint32 spellId)
+bool Spells::SameRaidBuffForms(uint32 spellId_1, uint32 spellId_2)
 {
-    return Holds(RAID_STAT_BUFF_AURAS, spellId);
+    static constexpr struct
+    {
+        uint32 single;
+        uint32 raid;
+    } FORMS[] =
+    {
+        { 79104, 79105 },   // Power Word: Fortitude
+        { 79106, 79107 },   // Shadow Protection
+        { 79060, 79061 },   // Mark of the Wild
+        { 79057, 79058 },   // Arcane Brilliance
+        { 79039, 79038 },   // Dalaran Brilliance
+        { 79101, 79102 },   // Blessing of Might
+        { 79062, 79063 },   // Blessing of Kings
+    };
+    for (auto const& form : FORMS)
+    {
+        if ((spellId_1 == form.single && spellId_2 == form.raid) ||
+            (spellId_1 == form.raid && spellId_2 == form.single))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Spells::IsMagicVulnerability(uint32 spellId)

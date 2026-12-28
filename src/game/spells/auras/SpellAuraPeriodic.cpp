@@ -1666,10 +1666,13 @@ void Aura::HandleModDamagePercentDone(bool apply, bool Real)
     // Magic damage percent modifiers implemented in UnitCombat::SpellDamageBonusDone
     // Send info to client
     if (target->GetTypeId() == TYPEID_PLAYER)
-        for (int i = SPELL_SCHOOL_HOLY; i < MAX_SPELL_SCHOOL; ++i)
+        Spells::StepRaidEffect(*this, amount, apply, [target](float percent, bool on)
         {
-            target->ApplyModSignedFloatValue(PLAYER_FIELD_MOD_DAMAGE_DONE_PCT + i, amount / 100.0f, apply);
-        }
+            for (int i = SPELL_SCHOOL_HOLY; i < MAX_SPELL_SCHOOL; ++i)
+            {
+                target->ApplyModSignedFloatValue(PLAYER_FIELD_MOD_DAMAGE_DONE_PCT + i, percent / 100.0f, on);
+            }
+        });
 }
 
 /**

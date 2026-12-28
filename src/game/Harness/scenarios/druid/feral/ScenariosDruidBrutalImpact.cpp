@@ -77,11 +77,12 @@ namespace Harness
          *  1. with the first rank (16940), the bash forced to hit and a miss armed for the roll of the increase it
          *     casts, which is to make none;
          *  2. with the second rank (16941), the same;
-         *  3. with the second rank, the bash forced to be dodged.
+         *  3. with the second rank, the bash forced to be dodged, which an interrupt off the global cooldown cannot
+         *     be since patch 4.1: a miss is armed for the increase as before.
          * `rank1` and `rank2` are the percent of the mana cost increase the Camel holds (82364 or 82365), `secs` its
          * duration after step 2 and `dodged` the percent after step 3.
          *
-         * OK at `rank1=5,rank2=10,secs=10,dodged=0`: the client's 82364 and 82365 ("Increases the mana cost of all
+         * OK at `rank1=5,rank2=10,secs=10,dodged=10`: the client's 82364 and 82365 ("Increases the mana cost of all
          * spells by 5% / 10% for 10 sec"). A tree without the talent's spell reads
          * `rank1=0,rank2=0,secs=0,dodged=0`.
          */
@@ -154,7 +155,7 @@ namespace Harness
                                           ",rank2=" + std::to_string(Kept(st, 1, "percent")) +
                                           ",secs=" + std::to_string(Kept(st, 1, "secs")) +
                                           ",dodged=" + std::to_string(Kept(st, 2, "percent"));
-                bool const ok = value == "rank1=5,rank2=10,secs=10,dodged=0";
+                bool const ok = value == "rank1=5,rank2=10,secs=10,dodged=10";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Brutal Impact's Skull Bash raises the mana cost of the target's spells for 10 s)";
             }
@@ -170,8 +171,8 @@ namespace Harness
             static constexpr uint32 kReadMs = 800;
 
             /// The Camel moved by call twelve yards ahead of him on +x, then his bash at it as the client casts it,
-            /// its special hit forced to `hit`; a bash that is to hit has a miss armed for a roll of the spell it
-            /// casts, which makes none. Kept: `rolled` the bash took its roll, `percent` and `secs` of the increase the Camel holds
+            /// its special hit forced to `hit` and a miss armed for a roll of the spell it casts, which makes
+            /// none. Kept: `rolled` the bash took its roll, `percent` and `secs` of the increase the Camel holds
             /// afterwards (0 without one), which is then taken off.
             void Bash(std::map<std::string, int64>& reads, Player& p, Creature& camel, Combat::ForcedOutcome hit)
             {
@@ -184,10 +185,7 @@ namespace Harness
                 SetEnergy(p, p.GetMaxPower(POWER_ENERGY));
                 ReadyAgain(p, kCatBash);
                 ArmStrike(p, hit);
-                if (hit == Combat::ForcedOutcome::Hit)
-                {
-                    Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Miss);
-                }
+                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Miss);
                 size_t const logged = ForcedOutcomes::LogSize();
                 CastAsClient(&p, kCatBash, &camel, 1);
                 for (ForcedOutcomes::Asked const& ask : ForcedOutcomes::LogFrom(logged))

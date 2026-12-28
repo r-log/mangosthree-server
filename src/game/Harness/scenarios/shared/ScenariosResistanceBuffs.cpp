@@ -35,7 +35,8 @@
  * @file ScenariosResistanceBuffs.cpp
  * @brief The scenarios of the resistance buffs and the raid stat buffs (2008 to 2011): the level formula and the lower
  * of the two levels (2008), the highest amount of a school alone (2009), Blessing of Kings and Mark of the Wild as one
- * buff (2010) and the raid buffs that reach no pets (2011).
+ * buff (2010), the raid buffs that reach no pets (2011), the area auras that reach none (3680)
+ * and the later form of a raid buff replacing the earlier (3682).
  *
  * The rule is no paladin's: it is the shared rule of every class's resistance buff, the racials and every raid stat
  * buff (spells/classes/shared/ResistanceBuffs.cpp). The scenarios stage the paladin because he casts the buffs the
@@ -799,6 +800,238 @@ namespace Harness
             std::string m_friendHolds = "unread";
             std::string m_imp = "unread";
         };
+
+        /**
+         * S3680 `raid-auras-skip-pets`: S2011's stage (the level 85 paladin, a warlock friend of his group with an Imp,
+         * the Camel) and the two kinds of area buff whose client data keeps them off pets: Devotion Aura (465), an area
+         * aura of the raid, and Horn of Winter (57330), a raid area target fill. Three steps:
+         *  - step 0, in its act: both cast by the paladin on himself, triggered;
+         *  - step 1: the two auras read on the paladin, the friend and the Imp, after the area aura's update;
+         *  - step 2, the Imp and the group ended.
+         *
+         * `auraPets`: `paladin=<465>/<57330>,friend=<465>/<57330>,imp=<465>/<57330>`, each the aura id the unit holds,
+         * `-` for none. OK at `paladin=465/57330,friend=465/57330,imp=-/-`. On a base that gives these auras to pets
+         * the Imp reads `465/57330`.
+         */
+        class RaidAurasSkipPets : public ResistanceBuffScenario
+        {
+        public:
+            RaidAurasSkipPets() : ResistanceBuffScenario("raid-auras-skip-pets", 3680, "auraPets") {}
+
+        protected:
+            void AfterStage(Player& /*p*/) override
+            {
+                m_friend = ObjectGuid();
+                m_pet = ObjectGuid();
+                m_ran = false;
+                m_paladin = m_friendHolds = m_imp = "unread";
+                m_group = 0;
+                if (Player* mate = FriendCaster(CLASS_WARLOCK, kLevel))
+                {
+                    m_friend = mate->GetObjectGuid();
+                    float const x = mate->Where().X();
+                    float const y = mate->Where().Y() + kPetApart;
+                    Load(x, y);
+                    if (Pet* pet = BuildOwnedPet(mate, kImp, x, y, PlayerFacing()))
+                    {
+                        m_pet = pet->GetObjectGuid();
+                    }
+                }
+                m_rec.Note(std::string("the friend ") + (m_friend ? "staged" : "not staged") + ", his Imp " +
+                           (m_pet ? "staged" : "not staged"));
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs), Wait(kEndMs) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (atRead || !p)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    p->CastSpell(p, kDevotionAura, true);
+                    p->CastSpell(p, kHornOfWinter, true);
+                }
+                else if (k == 1)
+                {
+                    ReadAuras(*p);
+                }
+                else
+                {
+                    m_group = PartyMembers(*p);
+                    EndThePet();
+                    GroupBreak(*p);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, kSteps) || !m_ran)
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " +
+                           U(uint32(kSteps)) + ")";
+                }
+                if (!m_friend || !m_pet || m_group != 2)
+                {
+                    return "INVALID(the friend was " + std::string(m_friend ? "staged" : "not staged") + ", his Imp " +
+                           (m_pet ? "staged" : "not staged") + ", his group held " + U(m_group) + " members of 2)";
+                }
+                std::string const value = "paladin=" + m_paladin + ",friend=" + m_friendHolds + ",imp=" + m_imp;
+                bool const ok = m_paladin == "465/57330" && m_friendHolds == "465/57330" && m_imp == "-/-";
+                std::string const detail =
+                    "Devotion Aura (465) and Horn of Winter (57330) reach the paladin and the friend in his group and "
+                    "not the friend's Imp";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kImp = 416;
+            static constexpr uint32 kLevel = 85;
+            static constexpr float kPetApart = 2.0f;
+            static constexpr uint32 kDevotionAura = 465;
+            static constexpr uint32 kHornOfWinter = 57330;
+            static constexpr size_t kSteps = 3;
+            static constexpr uint32 kActMs = 1500;
+            static constexpr uint32 kEndMs = 500;
+
+            /// The Imp, found by its guid; NULL when none.
+            Pet* PetUnit() const { return m_pet && GetMap() ? GetMap()->GetPet(m_pet) : NULL; }
+
+            void ReadAuras(Player& p)
+            {
+                Player* mate = PlayerOf(m_friend);
+                Pet* imp = PetUnit();
+                if (!mate || !imp)
+                {
+                    return;
+                }
+                m_ran = true;
+                m_paladin = HeldAs(&p, kDevotionAura) + "/" + HeldAs(&p, kHornOfWinter);
+                m_friendHolds = HeldAs(mate, kDevotionAura) + "/" + HeldAs(mate, kHornOfWinter);
+                m_imp = HeldAs(imp, kDevotionAura) + "/" + HeldAs(imp, kHornOfWinter);
+                m_rec.Note("the auras: paladin " + m_paladin + ", friend " + m_friendHolds + ", Imp " + m_imp);
+            }
+
+            /// The Imp ended as S2011 ends it: its owner guid cleared first, then the friend's pet guid, then the
+            /// removal.
+            void EndThePet()
+            {
+                Pet* pet = PetUnit();
+                if (!pet)
+                {
+                    m_rec.Note("the Imp was already gone");
+                    return;
+                }
+                pet->SetOwnerGuid(ObjectGuid());
+                Player* owner = PlayerOf(m_friend);
+                if (owner && owner->GetPetGuid() == m_pet)
+                {
+                    owner->SetPet(NULL);
+                }
+                pet->Unsummon(PET_SAVE_NOT_IN_SLOT);
+                m_rec.Note("the Imp ended");
+            }
+
+            ObjectGuid m_friend;
+            ObjectGuid m_pet;                   ///< the friend's Imp; kept after it is ended, for the line
+            bool m_ran = false;
+            uint32 m_group = 0;
+            std::string m_paladin = "unread";
+            std::string m_friendHolds = "unread";
+            std::string m_imp = "unread";
+        };
+
+        /**
+         * S3682 `raid-buff-forms-replace`: a level 85 human paladin with no talents and a friend of his group (a
+         * paladin, level 85). One step, in its act: for each raid buff the single-target aura put on the paladin by
+         * the friend, triggered, then the raid aura cast by the paladin on himself, triggered; both ids read on him
+         * right after, then taken off.
+         *
+         * `forms`: `kings=<the ids he holds>,might=<>,mark=<>,fort=<>,brill=<>,shadow=<>`, each the ids of the two forms
+         * joined by `+`. OK at `kings=79063,might=79102,mark=79061,fort=79105,brill=79058,shadow=79107`: the later form
+         * replaces the earlier. On a base that lets two paladins' blessings add up, `kings=79062+79063` and
+         * `might=79101+79102`.
+         */
+        class RaidBuffFormsReplace : public ResistanceBuffScenario
+        {
+        public:
+            RaidBuffFormsReplace() : ResistanceBuffScenario("raid-buff-forms-replace", 3682, "forms") {}
+
+        protected:
+            void AfterStage(Player& /*p*/) override
+            {
+                m_friend = ObjectGuid();
+                m_value = "unread";
+                if (Player* mate = FriendCaster(CLASS_PALADIN, kLevel))
+                {
+                    m_friend = mate->GetObjectGuid();
+                }
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kActMs) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= 1)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                Player* mate = PlayerOf(m_friend);
+                if (atRead || !p || !mate)
+                {
+                    return;
+                }
+                static constexpr struct
+                {
+                    char const* name;
+                    uint32 single;
+                    uint32 raid;
+                } kForms[] =
+                {
+                    { "kings", 79062, 79063 }, { "might", 79101, 79102 }, { "mark", 79060, 79061 },
+                    { "fort", 79104, 79105 }, { "brill", 79057, 79058 }, { "shadow", 79106, 79107 },
+                };
+                std::string value;
+                for (auto const& form : kForms)
+                {
+                    mate->CastSpell(p, form.single, true);
+                    p->CastSpell(p, form.raid, true);
+                    value += (value.empty() ? "" : ",") + std::string(form.name) + "=" +
+                             HeldOf(p, { form.single, form.raid });
+                    p->Auras().RemoveAurasDueToSpell(form.single);
+                    p->Auras().RemoveAurasDueToSpell(form.raid);
+                }
+                m_value = value;
+                GroupBreak(*p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1) || m_value == "unread")
+                {
+                    return "BUG(the step did not run)";
+                }
+                bool const ok = m_value == "kings=79063,might=79102,mark=79061,fort=79105,brill=79058,shadow=79107";
+                return m_value + (ok ? "(OK: " : "(BUG: ") + "the later form of a raid buff replaces the earlier)";
+            }
+
+        private:
+            static constexpr uint32 kLevel = 85;
+            static constexpr uint32 kActMs = 800;
+
+            ObjectGuid m_friend;
+            std::string m_value = "unread";
+        };
     }
 
     void RegisterResistanceBuffsScenarios(Runner& r)
@@ -807,5 +1040,7 @@ namespace Harness
         r.Register(new ResistanceBuffHighest());
         r.Register(new KingsMarkExclusive());
         r.Register(new RaidBuffsSkipPets());
+        r.Register(new RaidAurasSkipPets());
+        r.Register(new RaidBuffFormsReplace());
     }
 }

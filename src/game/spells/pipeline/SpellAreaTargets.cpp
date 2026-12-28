@@ -141,6 +141,10 @@ void Spell::FillAreaTargets(UnitList& targetUnitMap, float radius, SpellNotifyPu
  */
 void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* center, float radius, bool raid, bool withPets, bool withcaster)
 {
+    // no pet but the caster takes a player's aura that keeps off pets
+    bool const ownPetOnly = m_spellInfo->HasAttribute(SPELL_ATTR_EX5_AURA_NOT_ON_PETS) &&
+        m_caster->GetCharmerOrOwnerPlayerOrPlayerItself();
+
     Player* pMember = member->GetCharmerOrOwnerPlayerOrPlayerItself();
     Group* pGroup = pMember ? pMember->GetGroup() : NULL;
 
@@ -164,7 +168,7 @@ void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* 
 
                 if (withPets)
                     if (Pet* pet = Target->GetPet())
-                        if ((pet == center || InReach(*center, *pet, radius)) &&
+                        if ((!ownPetOnly || pet == m_caster) && (pet == center || InReach(*center, *pet, radius)) &&
                                 (withcaster || pet != m_caster))
                         {
                             targetUnitMap.push_back(pet);
@@ -185,7 +189,7 @@ void Spell::FillRaidOrPartyTargets(UnitList& targetUnitMap, Unit* member, Unit* 
         {
             if (Pet* pet = ownerOrSelf->GetPet())
             {
-                if ((pet == center || InReach(*center, *pet, radius)) &&
+                if ((!ownPetOnly || pet == m_caster) && (pet == center || InReach(*center, *pet, radius)) &&
                         (withcaster || pet != m_caster))
                 {
                     targetUnitMap.push_back(pet);

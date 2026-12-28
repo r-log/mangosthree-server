@@ -29,9 +29,8 @@
 /// halved); the rows run on bare creatures (update fields allocated; no world, map, template or AI), the amount being
 /// the formula at the lower of the caster's and the unit's level; Spells::HighestExclusive and Spells::ExclusiveChange
 /// (the highest-only rule of Aura::HandleAuraModResistanceExclusive: one effect, two, a negative, a removal);
-/// Spells::SameStatRaidBuff (Blessing of Kings, Mark of the Wild and Embrace of the Shale Spider, each pair both ways),
-/// the no-stack rule that reads it, and
-/// Spells::IsRaidStatBuffAura against RaidBuffTable. Scenarios 2008 to 2011 record the rule in play.
+/// Spells::SameStatRaidBuff (Blessing of Kings, Mark of the Wild and Embrace of the Shale Spider, each pair both ways), and
+/// the no-stack rule that reads it. Scenarios 2008 to 2011 record the rule in play.
 
 #include "support/TestHarness.h"
 #include "support/SpellHandlerGolden.h"
@@ -50,7 +49,6 @@
 #include "entities/unit/UnitAuras.h"
 
 #include <cstddef>
-#include <set>
 #include <utility>
 
 namespace
@@ -436,39 +434,15 @@ TEST(SpellTables_TheNoStackRuleLetsKingsMarkOfTheWildAndTheShaleSpiderReplaceEac
     CHECK(sSpellStore.LookupEntry(79063) == NULL);
 }
 
-TEST(SpellTables_TheRaidStatBuffAurasAreTheRaidIdsOfTheRaidBuffTable)
+TEST(SpellTables_TheTwoFormsOfEveryRaidBuffReplaceEachOther)
 {
-    // Each row of RaidBuffTable names its cast spell, its single-target aura and its raid aura; only the raid aura is
-    // one the raid fill takes no pets for
-    std::set<uint32> raid;
     for (RaidBuffSpells const& buff : RaidBuffTable())
     {
-        CHECK(Spells::IsRaidStatBuffAura(buff.raidSpellId));
-        CHECK(!Spells::IsRaidStatBuffAura(buff.singleSpellId));
-        CHECK(!Spells::IsRaidStatBuffAura(buff.castSpellId));
-        raid.insert(buff.raidSpellId);
+        CHECK(Spells::SameRaidBuffForms(buff.singleSpellId, buff.raidSpellId));
+        CHECK(Spells::SameRaidBuffForms(buff.raidSpellId, buff.singleSpellId));
+        CHECK(!Spells::SameRaidBuffForms(buff.raidSpellId, buff.raidSpellId));
     }
-    CHECK_EQ(raid.size(), std::size_t(7));
-
-    // and no other id is one
-    std::set<uint32> found;
-    for (uint32 spellId = 0; spellId < 100000; ++spellId)
-    {
-        if (Spells::IsRaidStatBuffAura(spellId))
-        {
-            found.insert(spellId);
-        }
-    }
-    CHECK(found == raid);
-
-    // the seven: Fortitude, Shadow Protection, Mark of the Wild, Arcane Brilliance, Dalaran Brilliance, Might, Kings
-    for (uint32 spellId : { 79105u, 79107u, 79061u, 79058u, 79038u, 79102u, 79063u })
-    {
-        CHECK(Spells::IsRaidStatBuffAura(spellId));
-    }
-    // an area aura of the paladin (Devotion Aura, Resistance Aura) keeps its pets, as do the single-target auras
-    for (uint32 spellId : { 465u, 19891u, 79104u, 79060u, 79062u, 0u })
-    {
-        CHECK(!Spells::IsRaidStatBuffAura(spellId));
-    }
+    // two buffs' forms are two buffs
+    CHECK(!Spells::SameRaidBuffForms(79062, 79102));
+    CHECK(!Spells::SameRaidBuffForms(79060, 79063));
 }
