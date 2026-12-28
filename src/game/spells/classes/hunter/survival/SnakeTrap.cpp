@@ -36,6 +36,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
+#include "spells/handlers/SpellEffectDamageTeleportHandlers.h"
 #include "spells/classes/shared/GuardianAI.h"
 #include "Utilities/Util.h"
 
@@ -57,6 +58,18 @@ namespace
 
     uint32 const GLYPH_OF_SNAKE_TRAP = 56849;
     uint32 const PET_AVOIDANCE = 65220;
+
+    uint32 const SNAKE_TRAP_SNAKES = 57879;
+
+    /// 57879, triggered by the trap's activation (45145), which its owner casts at the unit that sprang it: he casts
+    /// the summon too, so that the snakes are his. The effect's own choice would be that unit, the summon targeting its
+    /// caster alone.
+    SpellHandlerOutcome<void> OwnerSummonsSnakes(SpellEffectTriggerSpellContext& ctx)
+    {
+        ctx.m_caster->CastSpell(ctx.unitTarget, SNAKE_TRAP_SNAKES, true, ctx.m_CastItem, NULL,
+                                ctx.m_originalCasterGUID);
+        return SpellHandlerOutcome<void>::Return();
+    }
 
     uint32 const CRIPPLING_POISON = 25809;
     uint32 const MIND_NUMBING_POISON = 25810;
@@ -131,12 +144,13 @@ namespace
     };
 }
 
-uint32 Hunter::RegisterSnakeTrap(SpellHandlerRegistry& /*registry*/)
+uint32 Hunter::RegisterSnakeTrap(SpellHandlerRegistry& registry)
 {
     CreatureAIRegistry& ais = CreatureAIRepository::Instance();
     if (!ais.HasItem(SNAKE_AI))
     {
         (new CreatureAIFactory<SnakeTrapAI>(SNAKE_AI))->RegisterSelf();
     }
-    return 0;
+    static Row<SpellEffectTriggerSpellSite> const TRIGGER[] = { { SNAKE_TRAP_SNAKES, &OwnerSummonsSnakes } };
+    return RegisterRows(registry, TRIGGER);
 }

@@ -43,7 +43,7 @@
 
 namespace Hunter
 {
-    /// Registers the snakes' AI (once); it adds no hook row and answers 0.
+    /// Registers the snakes' AI (once) and the row of the trigger of 57879 on `registry`; answers 1.
     uint32 RegisterSnakeTrap(SpellHandlerRegistry& registry);
 }
 
