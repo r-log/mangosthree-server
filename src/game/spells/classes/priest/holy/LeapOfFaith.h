@@ -33,17 +33,19 @@
  * @file LeapOfFaith.h
  * @brief Leap of Faith: which unit it pulls and where the pulled unit lands: the leaves of LeapOfFaith.cpp.
  *
- * LeapOfFaith.cpp registers one row on Leap of Faith (73325), at its effect 0, a dummy. The unit the dummy lands on,
+ * LeapOfFaith.cpp registers two rows on Leap of Faith (73325). At the check-cast hook it is refused on a friend in a
+ * taxi flight and while the friend or the priest is under Carrying Winds. At its effect 0, a dummy, the unit the dummy lands on,
  * when it is not the priest himself (LeapOfFaithPulls), casts, triggered, the jump of the 4.3.4 client's data, 92832
  * (SPELL_EFFECT_JUMP2 at the cast's destination), at the point the radius of 92833's effect 0 (1 yard) ahead of the
  * priest along his facing, at his height (LeapOfFaithLanding); the engine's jump effect moves it there and tells the
- * clients by its spline. A friend immune to grips (Pillar of Frost) is not moved. It then casts 92572, the dummy
+ * clients by its spline. A friend immune to grips (Pillar of Frost) is not moved; a rooted or snared friend is (Spells::JumpMovesRooted),
+ * and stays rooted where he lands. It then casts 92572, the dummy
  * aura 73325's effect 1 names, at itself.
  */
 
 namespace Priest
 {
-    /// Registers Leap of Faith's dummy-effect row on `registry`; answers 1, the rows registered.
+    /// Registers Leap of Faith's check-cast and dummy-effect rows on `registry`; answers 2, the rows registered.
     uint32 RegisterLeapOfFaith(SpellHandlerRegistry& registry);
 
     /// Whether Leap of Faith pulls the unit its dummy lands on: any unit but the priest himself (`self`).

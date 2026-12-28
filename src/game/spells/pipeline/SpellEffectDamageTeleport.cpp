@@ -448,7 +448,8 @@ void Spell::EffectJump(SpellEffectEntry const* effect)
         const float dy = y - m_caster->Where().Y();
         const float dz = z - m_caster->Where().Z();
         const float flight = std::sqrt(dx * dx + dy * dy + dz * dz) / speed;
-        m_caster->GetMotionMaster()->MoveJump(x, y, z, speed, float(Movement::gravity) * flight * flight / 8.0f);
+        m_caster->GetMotionMaster()->MoveJump(x, y, z, speed, float(Movement::gravity) * flight * flight / 8.0f, 0,
+                                              Spells::JumpMovesRooted(m_spellInfo->ID));
         return;
     }
 

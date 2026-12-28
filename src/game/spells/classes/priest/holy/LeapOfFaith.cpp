@@ -26,7 +26,9 @@
 #include "spells/classes/priest/holy/LeapOfFaith.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 
@@ -36,6 +38,8 @@ namespace
     uint32 const LEAP_OF_FAITH_JUMP = 92832;
     uint32 const LEAP_OF_FAITH_AURA = 92572;
     uint32 const LEAP_OF_FAITH_FRONT = 92833;
+    /// The auras named Carrying Winds in the client's data.
+    uint32 const CARRYING_WINDS[] = { 106663, 106664, 106668, 106670, 106672, 106674, 106676, 106678, 109961, 109962, 109963 };
 
     /// The yards ahead of the priest where Leap of Faith's jump lands: the radius of 92833's effect 0 in the client's
     /// data (radius index 16, 1 yard), whose second target is a point in front of its caster; 0 when the store lacks
@@ -52,6 +56,30 @@ namespace
     {
         SpellEntry const* front = sSpellStore.LookupEntry(LEAP_OF_FAITH_FRONT);
         return front && target.IsImmuneToSpellEffect(front, EFFECT_INDEX_0, false);
+    }
+
+    /// Whether `unit` is under the effect of Carrying Winds.
+    bool CarriesWinds(Unit const& unit)
+    {
+        for (uint32 winds : CARRYING_WINDS)
+        {
+            if (unit.Auras().HasAura(winds))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// 73325 is refused on a friend in a taxi flight (a mounted friend is pulled), and while the friend or the priest
+    /// is under Carrying Winds (patch 4.3.2: "no longer usable while under the effect of Carrying Winds").
+    SpellHandlerOutcome<SpellCastResult> LeapOfFaithCheckCast(CheckCastContext& ctx)
+    {
+        if ((ctx.target && (ctx.target->IsTaxiFlying() || CarriesWinds(*ctx.target))) || CarriesWinds(ctx.caster))
+        {
+            return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_BAD_TARGETS);
+        }
+        return SpellHandlerOutcome<SpellCastResult>::Continue();
     }
 
     /// 73325: Leap of Faith's effect 0, a dummy: the unit it lands on, when it is not the priest himself
@@ -86,7 +114,9 @@ namespace
 
 uint32 Priest::RegisterLeapOfFaith(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<DummyEffectHook>(registry, LEAP_OF_FAITH_SPELL, &LeapOfFaithEffect);
+    uint32 rows = RegisterRanks<CheckCastHook>(registry, LEAP_OF_FAITH_SPELL, &LeapOfFaithCheckCast);
+    rows += RegisterRanks<DummyEffectHook>(registry, LEAP_OF_FAITH_SPELL, &LeapOfFaithEffect);
+    return rows;
 }
 
 bool Priest::LeapOfFaithPulls(bool self)

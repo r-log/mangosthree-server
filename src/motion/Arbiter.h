@@ -93,17 +93,19 @@ namespace Motion
         uint32 id = 0;               ///< the MovementInform id the shim projects, 0 when none
         bool   resumeCombat = false; ///< Point only: Suspend instead of Override (D2)
         uint64 claim = 0;            ///< Control only: the identity of the claim (the aura); never 0 there
+        bool   throughRoot = false;  ///< a command that runs on a rooted unit: a root does not pause it
     };
 
     /// One held entry, wherever it sits.
     struct Held
     {
-        Held() : kind(Kind::Idle), id(0), seq(0), claim(0), started(false) {}
+        Held() : kind(Kind::Idle), id(0), seq(0), claim(0), started(false), throughRoot(false) {}
         Kind   kind;
         uint32 id;         ///< MovementInform id, 0 when none
         uint32 seq;        ///< arrival order; newest wins ties and tells a resume from a fresh start
         uint64 claim;      ///< Control entries only, else 0
         bool   started;    ///< it has been the selection at least once
+        bool   throughRoot; ///< a root does not pause it (MoveRequest::throughRoot)
     };
 
     /// One selection event, drained by the shell after a mutating call.

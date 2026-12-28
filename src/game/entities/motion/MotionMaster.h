@@ -113,7 +113,8 @@ class MotionMaster
         void TaxiContinue();
         void MoveDistract(uint32 timeLimit);
         /// A jump or a knockback arc. @return False when it was refused: a rooted unit is never displaced by an arc.
-        bool MoveJump(float x, float y, float z, float horizontalSpeed, float max_height, uint32 id = 0);
+        bool MoveJump(float x, float y, float z, float horizontalSpeed, float max_height, uint32 id = 0,
+                      bool throughRoot = false);
         bool MoveJump(Position& pos, float horizontalSpeed, float max_height, uint32 id = 0);
         /// A jump that ends facing a target, or a given orientation (was MoveDestination: a raw spline; now an Effect like every jump).
         bool MoveJump(float x, float y, float z, float o, float horizontalSpeed, float max_height, Unit* target);
@@ -333,7 +334,7 @@ class MotionMaster
         void Request(Motion::MoveRequest const& request, std::unique_ptr<Motion::Behaviour> native);
         /// One Effect request, through the shell's own gate: a Jump on a rooted unit is refused.
         /// @return False when it was refused; nothing was bound and nothing will inform.
-        bool RequestEffect(uint32 id, Motion::EffectLaunch const& launch);
+        bool RequestEffect(uint32 id, Motion::EffectLaunch const& launch, bool throughRoot = false);
         void InstallFactoryNative(Motion::Kind kind, std::unique_ptr<Motion::Behaviour> native);
         bool BindNative(uint32 seqBefore, std::unique_ptr<Motion::Behaviour> native);
         void SweepStale(Motion::Kind kind);

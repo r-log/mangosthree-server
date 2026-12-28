@@ -176,6 +176,7 @@ namespace Motion
         h.seq = ++m_seq;
         h.claim = claim;
         h.started = false;
+        h.throughRoot = false;
         return h;
     }
 
@@ -298,7 +299,12 @@ namespace Motion
     MobilityDecision Arbiter::Evaluate() const
     {
         const std::optional<Held> selected = Selected();
-        return Decide(ClassOf(SelectedLayer()), ReasonsFor(selected ? selected->kind : Kind::Idle));
+        uint8 reasons = ReasonsFor(selected ? selected->kind : Kind::Idle);
+        if (selected && selected->throughRoot)
+        {
+            reasons &= uint8(~ReasonRooted);
+        }
+        return Decide(ClassOf(SelectedLayer()), reasons);
     }
 
     MobilityDecision Arbiter::Evaluate(Kind kind) const
@@ -405,7 +411,8 @@ namespace Motion
             return;   // nothing lands on a passenger (reference 8.4): a claim under a flight would run on landing
         }
         const Policy policy = PolicyOf(request.kind, request.resumeCombat);
-        const Held held = Stamp(request.kind, request.id, layer == Layer::Control ? request.claim : 0);
+        Held held = Stamp(request.kind, request.id, layer == Layer::Control ? request.claim : 0);
+        held.throughRoot = request.throughRoot;
 
         if (before && SelfExpiring(before->kind) && LayerOf(before->kind) != layer)
         {

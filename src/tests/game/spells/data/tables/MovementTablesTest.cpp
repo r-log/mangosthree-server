@@ -64,6 +64,9 @@ TEST(SpellTables_HeroicLeapFliesFiftyYardsASecondOnItsOwnHeightsAndLeapOfFaithOn
     CHECK(!Spells::JumpFliesFloorBow(92832));
     CHECK_EQ(Spells::JumpSpeed(91809), 50.0f);      // the ghoul's Leap, as Leap of Faith's jump
     CHECK(Spells::JumpFliesNaturalArc(91809));
+    CHECK(Spells::JumpMovesRooted(92832));
+    CHECK(!Spells::JumpMovesRooted(91809));
+    CHECK(!Spells::JumpMovesRooted(6544));
     CHECK(!Spells::JumpFliesFloorBow(91809));
 
     // A spell the table does not hold has no speed and no natural arc.

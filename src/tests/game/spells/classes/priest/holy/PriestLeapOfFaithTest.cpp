@@ -31,6 +31,7 @@
 
 #include "support/TestHarness.h"
 #include "spells/classes/priest/holy/LeapOfFaith.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/tables/MovementTables.h"
@@ -97,12 +98,13 @@ namespace
     }
 }
 
-TEST(PriestLeapOfFaith_TheFileHoldsItsDummyRowInTheGame)
+TEST(PriestLeapOfFaith_TheFileHoldsItsRowsInTheGame)
 {
-    // One row on Leap of Faith: its dummy-effect row; no default.
+    // Two rows on Leap of Faith: its check-cast and dummy-effect rows; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterLeapOfFaith(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Priest::RegisterLeapOfFaith(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
     CHECK(registry.Find<DummyEffectHook>(LEAP_OF_FAITH_SPELL) != NULL);

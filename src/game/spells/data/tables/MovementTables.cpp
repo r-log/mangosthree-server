@@ -37,6 +37,7 @@ namespace
         float speed;
         bool naturalArc;    ///< true: the arc of natural gravity; false: the heights the spell's own effect names
         bool floorBow;      ///< true (with naturalArc false): a constant bow about the chord of the effect's floor height
+        bool movesRooted;   ///< true: a rooted unit makes the jump too
     };
 
     /// The jumps whose Spell.dbc speed is 0 or differs from the retail spline, at the speed the retail 4.3.4 sniff
@@ -46,9 +47,9 @@ namespace
         // Heroic Leap: 19 of 19 jumps at 49.6 to 49.8 on the ground distance, and on every one the bow of its parabola about
         // its chord (JumpGravity * MoveTime^2 / 8) is 2.50 yd, the floor of its effect (miscvalue 25), whatever the leap's
         // length (15.2 to 33.3 yd) or its drop (-23.9 to +3.9 yd): gravity 20 / MoveTime^2
-        { 6544, 50.0f, false, true },
-        { 92832, 50.0f, true, false },  // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
-        { 91809, 50.0f, true, false },  // the ghoul's Leap: packet 175074, 25.39 yd in 508 ms, gravity 19.29
+        { 6544, 50.0f, false, true, false },
+        { 92832, 50.0f, true, false, true },   // Leap of Faith's jump: packets 21369, 39813, 67099, 99028 and 133404, 49.95 to 50.00
+        { 91809, 50.0f, true, false, false },  // the ghoul's Leap: packet 175074, 25.39 yd in 508 ms, gravity 19.29
     };
 
     /// A charge spell and the speed it moves at, in yards a second.
@@ -99,6 +100,18 @@ bool Spells::JumpFliesNaturalArc(uint32 spellId)
         if (row.spellId == spellId)
         {
             return row.naturalArc;
+        }
+    }
+    return false;
+}
+
+bool Spells::JumpMovesRooted(uint32 spellId)
+{
+    for (SpellJumpSpeed const& row : JUMP_SPEEDS)
+    {
+        if (row.spellId == spellId)
+        {
+            return row.movesRooted;
         }
     }
     return false;

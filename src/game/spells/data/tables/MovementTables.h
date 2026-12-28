@@ -50,6 +50,10 @@ namespace Spells
     /// for a spell the table does not hold.
     bool JumpFliesFloorBow(uint32 spellId);
 
+    /// Whether a jump the table names moves a rooted unit: Leap of Faith's (92832), which pulls a rooted friend (the
+    /// root stays on him after he lands). Every other jump is refused to a rooted unit.
+    bool JumpMovesRooted(uint32 spellId);
+
     /// The speed, in yards a second, at which a charge of `spellId` moves (Spell::EffectCharge); 0 for a spell the
     /// table does not hold, which moves at 24. Charge (100), Intercept (20252) and Intervene (3411): 28.
     float ChargeSpeed(uint32 spellId);

@@ -1452,6 +1452,27 @@ TEST(MotionArbiter_Block_StunThenConfuseThenFearResumeInOrder)
     CHECK(m.Evaluate().mayMove);
 }
 
+TEST(MotionArbiter_Block_ACommandThatRunsThroughARootIsNotPaused)
+{
+    Arbiter m;
+    m.InstallDefault(Kind::Wander);
+    m.Inhibit(Inhibition::Rooted, ROOT_SRC);
+    m.DrainEvents();
+
+    MoveRequest request;
+    request.kind = Kind::Effect;
+    request.throughRoot = true;
+    m.Request(request);
+    CHECK_EQ(SelectedKind(m), K(Kind::Effect));
+    CHECK(m.Evaluate().ticks);
+    CHECK(m.Evaluate().mayMove);
+
+    request.throughRoot = false;
+    m.Request(request);
+    CHECK(!m.Evaluate().ticks);
+    CHECK(!m.Evaluate().mayMove);
+}
+
 TEST(MotionArbiter_Block_AClaimArrivingUnderARootStartsPaused)
 {
     Arbiter m;

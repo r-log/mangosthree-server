@@ -335,31 +335,29 @@ namespace Harness
         };
 
         /**
-         * S1441 `priest-leap-of-faith-states`: Leap of Faith on a rooted friend and on a mounted friend. Claim (#953,
-         * #890): a rooted friend is not pulled but still gets 92572; a mounted friend is pulled as any other. The
-         * Camel stands for the player (a creature, so no taxi: that part of the item is the dev client's). Staged as
-         * PriestLeapOfFaith (1211): a level 85 human priest, no talents, Leap of Faith learned, three Camels at
-         * kCamelYards in front of him, each given his faction by call so it is friendly to him. Steps, kStepMs apart,
-         * each a wait whose own read comes right after it acts:
+         * S1441 `priest-leap-of-faith-states`: Leap of Faith on a rooted friend, a mounted friend and a friend under
+         * Carrying Winds. A rooted friend is pulled and stays rooted; a mounted friend is pulled as any other; a
+         * friend under Carrying Winds is refused (patch 4.3.2). The Camel stands for the player (a creature, so no
+         * taxi: a friend in a taxi flight is the dev client's). Staged as PriestLeapOfFaith (1211): a level 85 human
+         * priest, no talents, Leap of Faith learned, four Camels at kCamelYards in front of him, each given his faction
+         * by call so it is friendly to him. Steps, kStepMs apart, each a wait whose own read comes right after it acts:
          *  1. Camel 1 as it is: his Leap of Faith at it (his cooldown taken off by call first, his mana full);
          *  2. Camel 2 rooted by Entangling Roots (339) put on it as the GM aura command puts it; the cast; Camel 1's
          *     distance from him read;
          *  3. Camel 3 mounted (Unit::Mount, a mount display of kMountDisplay, the state a mount aura leaves); the cast;
          *     Camel 2's distance read;
-         *  4. Camel 3's distance read.
+         *  4. Camel 4 given Carrying Winds (106664) as the GM aura command puts it; the cast; Camel 3's distance read;
+         *  5. Camel 4's distance read.
          *
          * `leapStates`: `plain=<start>/<end>/<92572 held at the cast 1 or 0>,rooted=<start>/<end>/<aura>/<rooted
-         * 1 or 0>,mounted=<start>/<end>/<aura>/<mounted 1 or 0 at the read>`, each distance in whole yards from him. OK when
-         * each Camel starts at least kStartYards yards away and was friendly, the plain and the mounted Camel end
-         * within kPulledYards (the jump lands 1 yard ahead of him, `LeapOfFaith.cpp` LandingDistance), the rooted
-         * Camel ends where it started (`MotionMaster.cpp:692`, RequestEffect refuses a jump of a rooted unit), the
-         * rooted one held its root at the cast, the mounted one stays mounted, and all three hold 92572 right after
-         * the cast (the cast's dummy casts it at the unit whether or not the jump was taken: `LeapOfFaith.cpp`
-         * LeapOfFaithEffect). The rooted and the mounted values are pins of the server, not retail claims: #953 lists
-         * them as open items (retail asked there, engine side #941). `Unit::Mount` on a creature only sets the display
-         * and UNIT_FLAG_MOUNT (`Unit.cpp:2226-2237`) and nothing in the jump clears it, so the mounted Camel stands for
-         * a mounted unit's pull as the plain case's; no mount aura is staged. Master reads the same (no engine code
-         * changes in this wave).
+         * 1 or 0 after the pull>,mounted=<start>/<end>/<aura>/<mounted 1 or 0>,winds=<start>/<end>/<aura>`, each
+         * distance in whole yards from him. OK when each Camel starts at least kStartYards yards away and was friendly,
+         * the plain, the rooted and the mounted Camel end within kPulledYards (the jump lands 1 yard ahead of him,
+         * `LeapOfFaith.cpp` LandingDistance) and hold 92572, the rooted one still rooted when read after its pull, the
+         * mounted one still mounted, and the Camel under Carrying Winds ends where it started with no 92572. Before the
+         * change the rooted Camel stayed where it was and the Camel under Carrying Winds was pulled. `Unit::Mount` on a
+         * creature only sets the display and UNIT_FLAG_MOUNT and nothing in the jump clears it, so the mounted Camel
+         * stands for a mounted unit's pull as the plain case's; no mount aura is staged.
          */
         class PriestLeapOfFaithStates : public StagedCasterScenario
         {
@@ -373,12 +371,12 @@ namespace Harness
             }
             std::vector<uint32> Spells() const override { return { kLeapOfFaith }; }
             float TargetDistance() const override { return kCamelYards; }
-            uint32 TargetCount() const override { return 3; }
+            uint32 TargetCount() const override { return 4; }
 
             std::vector<Step> Steps() const override
             {
                 std::vector<Step> steps;
-                for (uint32 camel : { 0u, 1u, 2u, 2u })
+                for (uint32 camel : { 0u, 1u, 2u, 3u, 3u })
                 {
                     Step wait = Wait(kStepMs);
                     wait.target = camel;
@@ -414,9 +412,10 @@ namespace Harness
                 {
                     Creature* before = Get(st.targets[k - 1]);
                     st.seen[k - 1].reads["end"] = before ? Yards(p, before) : -1;
+                    st.seen[k - 1].reads["rootedAfter"] = before && before->IsRooted() ? 1 : 0;
                     m_rec.Note("the Camel before: " + std::to_string(st.seen[k - 1].reads["end"]) + " yards from him");
                 }
-                if (k == 3)
+                if (k == 4)
                 {
                     return;
                 }
@@ -429,6 +428,10 @@ namespace Harness
                 else if (k == 2)
                 {
                     target->Mount(kMountDisplay);
+                }
+                else if (k == 3)
+                {
+                    PutAura(target, kCarryingWinds);
                 }
                 reads["rooted"] = target->IsRooted() ? 1 : 0;
                 reads["mounted"] = target->IsMounted() ? 1 : 0;
@@ -451,37 +454,40 @@ namespace Harness
                 }
                 bool ok = true;
                 std::string value;
-                const char* names[] = { "plain", "rooted", "mounted" };
-                for (uint32 k = 0; k < 3; ++k)
+                const char* names[] = { "plain", "rooted", "mounted", "winds" };
+                for (uint32 k = 0; k < 4; ++k)
                 {
                     const int64 start = Kept(st, k, "start");
                     const int64 end = Kept(st, k, "end");
                     const int64 aura = Kept(st, k, "aura");
                     const bool pulled = end >= 0 && end <= kPulledYards;
-                    ok = ok && Kept(st, k, "friendly") == 1 && start >= kStartYards && aura == 1 &&
-                         (k == 1 ? end == start && Kept(st, k, "rooted") == 1 : pulled) &&
+                    ok = ok && Kept(st, k, "friendly") == 1 && start >= kStartYards &&
+                         (k == 3 ? end == start && aura == 0 : pulled && aura == 1) &&
+                         (k == 1 ? Kept(st, k, "rootedAfter") == 1 : true) &&
                          (k == 2 ? Kept(st, k, "mounted") == 1 : true);
                     value += std::string(k ? "," : "") + names[k] + "=" + std::to_string(start) + "/" +
                              std::to_string(end) + "/" + std::to_string(aura) +
-                             (k == 1 ? "/" + std::to_string(Kept(st, k, "rooted"))
+                             (k == 1 ? "/" + std::to_string(Kept(st, k, "rootedAfter"))
                                      : k == 2 ? "/" + std::to_string(Kept(st, k, "mounted")) : std::string());
                 }
                 return value + (ok ? "(OK: " : "(BUG: ") + "each Camel starts at least " + std::to_string(kStartYards) +
-                       " yards away; the plain and the mounted Camel end within " + std::to_string(kPulledYards) +
-                       " yards, the rooted Camel ends where it started, and every one holds " + U(kJumpAura) + ")";
+                       " yards away; the plain, the rooted and the mounted Camel end within " +
+                       std::to_string(kPulledYards) + " yards holding " + U(kJumpAura) +
+                       ", the rooted one still rooted; the Camel under Carrying Winds stays where it was)";
             }
 
         private:
             static constexpr uint32 kLeapOfFaith = 73325;
             static constexpr uint32 kJumpAura = 92572;
             static constexpr uint32 kRoot = 339;
+            static constexpr uint32 kCarryingWinds = 106664;
             static constexpr int32 kRootMs = 30000;
             static constexpr uint32 kMountDisplay = 14337;
             static constexpr float kCamelYards = 20.0f;
             static constexpr int64 kStartYards = 15;
             static constexpr int64 kPulledYards = 5;
             static constexpr uint32 kStepMs = 2000;
-            static constexpr size_t kSteps = 4;
+            static constexpr size_t kSteps = 5;
 
             static int64 Yards(Unit const* a, Unit const* b)
             {

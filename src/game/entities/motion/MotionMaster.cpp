@@ -685,18 +685,21 @@ void MotionMaster::Request(Motion::MoveRequest const& request, std::unique_ptr<M
  * @param launch The arc or the fall the Effect native guards.
  * @return False when the request was refused.
  */
-bool MotionMaster::RequestEffect(uint32 id, Motion::EffectLaunch const& launch)
+bool MotionMaster::RequestEffect(uint32 id, Motion::EffectLaunch const& launch, bool throughRoot)
 {
     // A knockback arc never displaces a rooted unit (reference: the family's retail notes, A):
     // refused before the model, recorded in the ring, nothing bound, nothing informed. Only
     // Rooted refuses: a stun mid-flight is undocumented and the jump completes under one; the
     // dying flyer's fall is requested after the death inhibit and must run.
-    if (launch.kind == Motion::EffectLaunch::Jump && (m_arbiter.Evaluate(Motion::Kind::Effect).reasons & Motion::ReasonRooted))
+    if (launch.kind == Motion::EffectLaunch::Jump && !throughRoot &&
+        (m_arbiter.Evaluate(Motion::Kind::Effect).reasons & Motion::ReasonRooted))
     {
         m_arbiter.Refuse(R(Motion::Kind::Effect, id));
         return false;
     }
-    Request(R(Motion::Kind::Effect, id), std::unique_ptr<Motion::Behaviour>(new Motion::EffectBehaviour(id, launch)));
+    Motion::MoveRequest request = R(Motion::Kind::Effect, id);
+    request.throughRoot = throughRoot;
+    Request(request, std::unique_ptr<Motion::Behaviour>(new Motion::EffectBehaviour(id, launch)));
     return true;
 }
 
@@ -1262,14 +1265,15 @@ void MotionMaster::MoveDistract(uint32 timer)
  * @param id ID of the movement.
  * @return False when the jump was refused: a rooted unit is never displaced by an arc.
  */
-bool MotionMaster::MoveJump(float x, float y, float z, float horizontalSpeed, float max_height, uint32 id)
+bool MotionMaster::MoveJump(float x, float y, float z, float horizontalSpeed, float max_height, uint32 id,
+                            bool throughRoot)
 {
     Motion::EffectLaunch launch;
     launch.kind = Motion::EffectLaunch::Jump;
     launch.point = Motion::Vector3(x, y, z);
     launch.speed = horizontalSpeed;
     launch.height = max_height;
-    return RequestEffect(id, launch);
+    return RequestEffect(id, launch, throughRoot);
 }
 
 /**
