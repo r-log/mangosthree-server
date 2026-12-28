@@ -366,9 +366,18 @@ bool CanBeSeen(WorldObject const& seen, WorldObject const& viewer)
 
 /// The object a proximity question must be asked from. A passenger has no pose the shore
 /// can measure against, so the vessel answers for him -- and its hull radius is added as
-/// slack, because he may stand anywhere on it.
+/// slack, because he may stand anywhere on it. A rider's pose is measured from its seat,
+/// so the vehicle answers for him.
 static WorldObject const& ProximityAnchor(WorldObject const& obj, float& slack)
 {
+    if (TransportInfo const* riding = obj.GetTransportInfo())
+    {
+        if (WorldObject const* vehicle = riding->GetTransport())
+        {
+            return ProximityAnchor(*vehicle, slack);
+        }
+    }
+
     TransportMap* hull = obj.GetMap() ? obj.GetMap()->AsTransport() : NULL;
     Transport* vessel = hull ? hull->Vessel() : NULL;
 

@@ -51,6 +51,7 @@ namespace Harness
         const uint32 WOLF = 69;
         const uint32 VELINDE = 3946;
         const uint32 NULLIFIER = 15312;
+        const uint32 SIEGE_ENGINE = 33060;
         const uint32 FIREBALL = 20793;
         const float X = -3045.2f;
         const float Y = -437.2f;
@@ -216,6 +217,45 @@ namespace Harness
                 });
             }
         };
+
+        /**
+         * S3233 `vehicle-rider-seen`: the turret riding a Salvaged Siege Engine is within a player's sight, as the
+         * engine is.
+         */
+        class VehicleRiderSeen : public Scenario
+        {
+        public:
+            VehicleRiderSeen() : Scenario("vehicle-rider-seen", 3233) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* engine = Spawn(SIEGE_ENGINE, X, Y, Ground(X, Y, Z), 0.0f);
+                Player* p = SpawnPlayer(X + 15.0f, Y, Ground(X + 15.0f, Y, Z), 3.14159f);
+                if (!engine || !p)
+                {
+                    Verdict("rider=INVALID(spawn failed)");
+                    return;
+                }
+                const ObjectGuid g = engine->GetObjectGuid();
+                const ObjectGuid pg = p->GetObjectGuid();
+                At(3000, [this, g, pg]()
+                {
+                    Creature* engine = Get(g);
+                    Player* p = GetMap()->GetPlayer(pg);
+                    Unit* rider = engine && engine->GetVehicleInfo() ? engine->GetVehicleInfo()->GetPassenger(7) : NULL;
+                    if (!engine || !p || !rider)
+                    {
+                        Verdict("rider=INVALID(no rider on seat 7)");
+                        return;
+                    }
+                    uint32 const engineSeen = SeenWithin(*engine, *p, 100.0f) ? 1 : 0;
+                    uint32 const riderSeen = SeenWithin(*rider, *p, 100.0f) ? 1 : 0;
+                    bool const ok = engineSeen && riderSeen;
+                    Verdict("engine=" + Num(engineSeen) + ",rider=" + Num(riderSeen) + (ok ? " OK" : " BUG"));
+                });
+            }
+        };
     }
 
     void RegisterCreatureBehaviourScenarios(Runner& r)
@@ -223,5 +263,6 @@ namespace Harness
         r.Register(new CreatureManaCast());
         r.Register(new EventAiUnitRows());
         r.Register(new BottomAggro());
+        r.Register(new VehicleRiderSeen());
     }
 }
