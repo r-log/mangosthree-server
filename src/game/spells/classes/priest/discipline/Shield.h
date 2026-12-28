@@ -55,13 +55,13 @@ namespace Priest
     /// The percent the Shield Discipline mastery (77484) adds to `caster`'s absorbs: the effect 0 amount of his holder
     /// of it, which the engine keeps at the effect's bonus coefficient (2.5) times his mastery points, the fraction
     /// dropped (the 8 points of the Mastery passive give 20); 0 when he holds none.
-    int32 AbsorbMastery(Unit const& caster);
+    float AbsorbMastery(Unit const& caster);
 
     /// The amount of a Power Word: Shield whose base and spell power part come to `amount`, raised by
     /// `improvedPercent` (Improved Power Word: Shield's rank), `twinPercent` (Twin Disciplines' rank, its healing done)
     /// and `masteryPercent` (AbsorbMastery), each a factor of its own, truncated once, the product the client's tooltip
     /// takes; a percent of 0 or less raises nothing, and an amount of 0 or less stays as it is.
-    int32 ShieldAmount(int32 amount, int32 improvedPercent, int32 twinPercent, int32 masteryPercent);
+    int32 ShieldAmount(int32 amount, int32 improvedPercent, int32 twinPercent, float masteryPercent);
 
     /// Whether a Power Word: Shield removed in `mode` gives its caster Rapture's mana: one whose last point damage used
     /// up (AURA_REMOVE_BY_SHIELD_BREAK) or one dispelled (AURA_REMOVE_BY_DISPEL); no other removal.

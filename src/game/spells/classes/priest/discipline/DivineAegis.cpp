@@ -106,15 +106,15 @@ bool Priest::AegisFromHeal(uint32 procFlag, uint32 procEx, uint32 spellId, uint3
     return (procEx & PROC_EX_CRITICAL_HIT) || spellId == PRAYER_OF_HEALING;
 }
 
-int32 Priest::AegisShield(uint32 heal, int32 rankPercent, int32 masteryPercent)
+int32 Priest::AegisShield(uint32 heal, int32 rankPercent, float masteryPercent)
 {
     if (!heal || rankPercent <= 0)
     {
         return 0;
     }
-    int64 const mastery = 100 + (masteryPercent > 0 ? masteryPercent : 0);
-    int64 const shield = int64(heal) * rankPercent * mastery / 10000;
-    return shield < INT32_MAX ? int32(shield) : INT32_MAX;
+    double const mastery = 100.0 + (masteryPercent > 0 ? masteryPercent : 0.0f);
+    double const shield = double(int64(heal) * rankPercent) * mastery / 10000.0;
+    return shield < double(INT32_MAX) ? int32(shield) : INT32_MAX;
 }
 
 int32 Priest::AegisCap(uint32 maxHealth)

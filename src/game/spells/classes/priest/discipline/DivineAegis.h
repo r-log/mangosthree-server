@@ -55,7 +55,7 @@ namespace Priest
     /// The shield a heal of `heal` makes: `rankPercent` (the rank's effect 0 percent: 10, 20 or 30) of the heal,
     /// raised by `masteryPercent` (Priest::AbsorbMastery), truncated once and held to the largest int32; 0 for a heal
     /// or a rank percent of 0 or less, and a mastery percent of 0 or less raises nothing.
-    int32 AegisShield(uint32 heal, int32 rankPercent, int32 masteryPercent);
+    int32 AegisShield(uint32 heal, int32 rankPercent, float masteryPercent);
 
     /// The cap the sum of an addition onto the priest's own Divine Aegis on one unit is held to: 40 percent of his
     /// maximum health `maxHealth`, truncated.

@@ -149,6 +149,8 @@ TEST(PriestShield_TheAmountIsRaisedByImprovedPowerWordShieldTwinDisciplinesAndTh
     CHECK_EQ(Priest::ShieldAmount(1707, 20, 0, 20), int32(2458));
     CHECK_EQ(Priest::ShieldAmount(1707, 20, 6, 20), int32(2605));
     CHECK_EQ(Priest::ShieldAmount(1, 20, 6, 20), int32(1));
+    // the mastery's fraction counts: 28.1 percent, not 28
+    CHECK_EQ(Priest::ShieldAmount(10000, 20, 6, 28.1f), int32(16294));
 
     // A percent of 0 or less raises nothing; an amount of 0 or less stays as it is.
     CHECK_EQ(Priest::ShieldAmount(10000, -20, -6, -20), int32(10000));

@@ -166,6 +166,8 @@ TEST(PriestDivineAegis_TheShieldIsTheRanksPercentOfTheHealRaisedByTheMastery)
     // Truncated once, after both factors: 3333 x 0.3 x 1.22 is 1219.878; truncated after each it would be 1218.
     CHECK_EQ(Priest::AegisShield(3333, 30, 22), int32(1219));
     CHECK_EQ(Priest::AegisShield(3, 30, 0), int32(0));
+    // the mastery's fraction counts: 28.1 percent, not 28
+    CHECK_EQ(Priest::AegisShield(16484, 30, 28.1f), int32(6334));
 
     // No heal or no percent makes none, and a mastery percent of 0 or less raises nothing.
     CHECK_EQ(Priest::AegisShield(0, 30, 20), int32(0));

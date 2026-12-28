@@ -26,6 +26,8 @@
 #include "spells/classes/priest/discipline/Shield.h"
 #include "spells/classes/priest/holy/BodyAndSoul.h"
 #include "spells/data/SpellMgr.h"
+#include "combat/SpellBonus.h"
+#include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -172,13 +174,28 @@ uint32 Priest::RegisterShield(SpellHandlerRegistry& registry)
     return rows;
 }
 
-int32 Priest::AbsorbMastery(Unit const& caster)
+float Priest::AbsorbMastery(Unit const& caster)
 {
     SpellAuraHolder* holder = caster.Auras().GetSpellAuraHolder(SHIELD_DISCIPLINE);
-    return holder ? AuraHandle(*holder).Amount(EFFECT_INDEX_0) : 0;
+    if (!holder)
+    {
+        return 0.0f;
+    }
+    if (caster.GetTypeId() == TYPEID_PLAYER)
+    {
+        // the mastery with its fraction, which the aura's whole amount drops
+        SpellEntry const* mastery = sSpellStore.LookupEntry(SHIELD_DISCIPLINE);
+        SpellEffectEntry const* effect = mastery ? mastery->GetSpellEffect(EFFECT_INDEX_0) : NULL;
+        float const coefficient = effect ? MasteryCoefficient(mastery, effect) : 0.0f;
+        if (coefficient)
+        {
+            return Combat::MasteryAmount(coefficient, caster.GetFloatValue(PLAYER_MASTERY));
+        }
+    }
+    return float(AuraHandle(*holder).Amount(EFFECT_INDEX_0));
 }
 
-int32 Priest::ShieldAmount(int32 amount, int32 improvedPercent, int32 twinPercent, int32 masteryPercent)
+int32 Priest::ShieldAmount(int32 amount, int32 improvedPercent, int32 twinPercent, float masteryPercent)
 {
     if (amount <= 0)
     {
@@ -186,8 +203,8 @@ int32 Priest::ShieldAmount(int32 amount, int32 improvedPercent, int32 twinPercen
     }
     int64 const improved = 100 + (improvedPercent > 0 ? improvedPercent : 0);
     int64 const twin = 100 + (twinPercent > 0 ? twinPercent : 0);
-    int64 const mastery = 100 + (masteryPercent > 0 ? masteryPercent : 0);
-    return int32(int64(amount) * improved * twin * mastery / 1000000);
+    double const mastery = 100.0 + (masteryPercent > 0 ? masteryPercent : 0.0f);
+    return int32(double(int64(amount) * improved * twin) * mastery / 1000000.0);
 }
 
 bool Priest::HolyWalkCasts(bool casterIsTarget, bool holdsHolyWalk)
