@@ -217,10 +217,86 @@ namespace Harness
             static constexpr uint32 kFirstBolt = 2;
             static constexpr uint32 kEndStep = 5;
         };
+
+        /**
+         * S3020 `warlock-ebon-imp-health`: the Ebon Imp (50675) that Bane of Doom's summon (18662) makes, cast at the Camel by
+         * call. A second later its maximum health and its least melee damage are read.
+         *
+         * `ebonimp`: `ebonimp=health=<maximum health>,damage=<the least melee damage, whole>`. OK when it has 50,000 health
+         * or more (the level 85 stats of a guardian, 77,490 before its auras). The base has the template's 5 health (BUG).
+         * Needs the world row of 50675.
+         */
+        class WarlockEbonImpHealth : public WarlockProcScenario
+        {
+        public:
+            WarlockEbonImpHealth() : WarlockProcScenario("warlock-ebon-imp-health", 3020, "ebonimp") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { kBaneOfDoom }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kSummonMs), Wait(kSummonMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = TreePrints();
+                // 18662: 26 fields, fnv e7341601
+                prints.push_back({ 18662, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 50675 }, { "eff0.EffectMiscValue_1", 3092 }, { "eff0.ImplicitTarget_0", 63 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kImpSteps || atRead)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    p->CastSpell(camel, kSummonImp, true);
+                    m_rec.Note("Bane of Doom's summon cast at the Camel by call");
+                    return;
+                }
+                Pet* imp = p->FindGuardianWithEntry(kEbonImp);
+                reads["health"] = imp ? int64(imp->GetMaxHealth()) : -1;
+                reads["damage"] = imp ? int64(imp->GetWeaponDamageRange(BASE_ATTACK, MINDAMAGE)) : -1;
+                m_rec.Note(imp ? "the Ebon Imp's maximum health " + std::to_string(reads["health"]) : std::string("no Ebon Imp stands"));
+                if (imp)
+                {
+                    imp->Unsummon(PET_SAVE_AS_DELETED, p);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kImpSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kImpSteps)) + " wanted)";
+                }
+                int64 const health = Kept(st, 1, "health");
+                std::string const value = "ebonimp=health=" + std::to_string(health) + ",damage=" + std::to_string(Kept(st, 1, "damage"));
+                bool const ok = health >= kLeastHealth;
+                std::string const detail = "the Ebon Imp (" + U(kEbonImp) + ") has a level 85 guardian's health";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kBaneOfDoom = 603;
+            static constexpr uint32 kSummonImp = 18662;
+            static constexpr uint32 kEbonImp = 50675;
+            static constexpr int64 kLeastHealth = 50000;
+            static constexpr uint32 kSummonMs = 1000;
+            static constexpr size_t kImpSteps = 2;
+        };
     }
 
     void RegisterWarlockImpendingDoomScenarios(Runner& r)
     {
         r.Register(new WarlockImpendingDoom());
+        r.Register(new WarlockEbonImpHealth());
     }
 }
