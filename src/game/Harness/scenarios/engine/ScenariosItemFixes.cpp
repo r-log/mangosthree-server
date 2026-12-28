@@ -30,6 +30,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
+#include "spells/auras/SpellAuras.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/PlayerRegistry.h"
 
@@ -164,11 +165,49 @@ namespace Harness
 
             ObjectGuid m_arms, m_priest, m_tank;
         };
+
+        /// 3642: Flask of Battle gives the drinker the flask of his role: Strength for a warrior, Intellect for a
+        /// priest, Stamina for a druid in bear form, and the alchemist's extra to one who knows the flask's recipe.
+        class BattleFlaskRoles : public ItemScenario
+        {
+        public:
+            BattleFlaskRoles() : ItemScenario("flask-of-battle", 3642) {}
+
+            void Prepare() override
+            {
+                Player* arms = Stand(CLASS_WARRIOR);
+                Player* priest = Stand(CLASS_PRIEST, 2.0f);
+                Player* bear = Stand(CLASS_DRUID, 4.0f);
+                Player* alchemist = Stand(CLASS_WARRIOR, 6.0f);
+                if (!arms || !priest || !bear || !alchemist)
+                {
+                    Verdict("warrior=INVALID(spawn failed)");
+                    return;
+                }
+                bear->CastSpell(bear, 5487, true);              // Bear Form
+                alchemist->learnSpell(80723, false);            // the recipe of Titanic Strength
+                for (Player* p : { arms, priest, bear, alchemist })
+                {
+                    p->CastSpell(p, 92679, true);
+                }
+                Verdict(Drank("warrior", arms, 92731, 300) + " | " + Drank("priest", priest, 92730, 300) + " | " +
+                        Drank("bear", bear, 92729, 450) + " | " + Drank("alchemist", alchemist, 92731, 380));
+            }
+
+        private:
+            static std::string Drank(char const* name, Player* p, uint32 flask, int32 amount)
+            {
+                Aura const* aura = p->Auras().GetAura(flask, EFFECT_INDEX_0);
+                const int32 seen = aura ? aura->GetModifier()->m_amount : 0;
+                return Judge(name, seen == amount, "flask " + Num(flask) + " amount " + Num(seen));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
     {
         r.Register(new AlchemyMasteries());
         r.Register(new SmartFeast());
+        r.Register(new BattleFlaskRoles());
     }
 }

@@ -60,5 +60,9 @@ uint32 Shared::RegisterMixology(SpellHandlerRegistry& registry)
     RegisterScript<AuraAmountHook>(registry, 79471, &PrimaryStatFlask);   // the Winds
     RegisterScript<AuraAmountHook>(registry, 79472, &PrimaryStatFlask);   // Titanic Strength
     RegisterScript<AuraAmountHook>(registry, 94160, &PrimaryStatFlask);   // Flowing Water
-    return 5;
+    RegisterScript<AuraAmountHook>(registry, 92729, &StaminaFlask);       // Flask of Battle: Steelskin
+    RegisterScript<AuraAmountHook>(registry, 92725, &PrimaryStatFlask);   // Flask of Battle: the Winds
+    RegisterScript<AuraAmountHook>(registry, 92730, &PrimaryStatFlask);   // Flask of Battle: the Draconic Mind
+    RegisterScript<AuraAmountHook>(registry, 92731, &PrimaryStatFlask);   // Flask of Battle: Titanic Strength
+    return 9;
 }

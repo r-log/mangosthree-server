@@ -24,7 +24,7 @@
  */
 
 /// Tests of the provisions that give each character the stat it wants: the role of a class and primary talent tree,
-/// and the food each feast gives a role. The casts themselves need a live player; the harness's item scenarios record
+/// and the food each feast gives a role and the flask of Flask of Battle. The casts themselves need a live player; the harness's item scenarios record
 /// them.
 
 #include "support/TestHarness.h"
@@ -62,4 +62,13 @@ TEST(Provisions_EachFeastGivesEachRoleItsFood)
     CHECK_EQ(Shared::FeastFood(87806, ProvisionRole::Agility), 87586u);
     CHECK_EQ(Shared::FeastFood(87806, ProvisionRole::Intellect), 87587u);
     CHECK_EQ(Shared::FeastFood(87806, ProvisionRole::PlateTank), 87601u);
+}
+
+TEST(Provisions_FlaskOfBattleGivesStaminaToATankAndTheRolesStatToTheRest)
+{
+    CHECK_EQ(Shared::BattleFlask(ProvisionRole::PlateTank, false), 92729u);
+    CHECK_EQ(Shared::BattleFlask(ProvisionRole::Strength, false), 92731u);
+    CHECK_EQ(Shared::BattleFlask(ProvisionRole::Agility, false), 92725u);
+    CHECK_EQ(Shared::BattleFlask(ProvisionRole::Intellect, false), 92730u);
+    CHECK_EQ(Shared::BattleFlask(ProvisionRole::Agility, true), 92729u);        // a druid in bear form
 }

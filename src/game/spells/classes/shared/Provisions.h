@@ -31,10 +31,10 @@
 
 /**
  * @file Provisions.h
- * @brief The raid provisions that give each character the stat it wants: the Cataclysm feasts.
+ * @brief The raid provisions that give each character the stat it wants: the Cataclysm feasts and Flask of Battle.
  *
- * The client's feast casts are a script and two dummy effects; which buff a character gets is the server's choice, by
- * class and primary talent tree.
+ * The client's casts of both are script and dummy effects; which buff a character gets is the server's choice, by
+ * class, primary talent tree and, for the flask, bear form.
  */
 namespace Shared
 {
@@ -47,6 +47,10 @@ namespace Shared
     /// The food a feast (87763 the Broiled Dragon Feast, 87806 the Seafood Magnifique Feast) gives `role`: its Well Fed
     /// is the role's primary stat, and dodge for a plate tank.
     uint32 FeastFood(uint32 feastSpell, ProvisionRole role);
+
+    /// The flask Flask of Battle gives `role`: Stamina for a plate tank and for a druid in bear form (the flask's own
+    /// text), else the role's primary stat.
+    uint32 BattleFlask(ProvisionRole role, bool bearForm);
 
     /// Registers the provision spells. Returns the rows registered.
     uint32 RegisterProvisions(SpellHandlerRegistry& registry);

@@ -34,6 +34,7 @@ namespace
 {
     uint32 const DRAGON_FEAST = 87763;
     uint32 const SEAFOOD_FEAST = 87806;
+    uint32 const FLASK_OF_BATTLE = 92679;
 
     /// The primary talent trees (TalentTab.dbc) that the roles depend on.
     uint32 const BLOOD = 398;
@@ -53,6 +54,19 @@ namespace
         Shared::ProvisionRole const role = Shared::ProvisionRoleOf(
             ctx.target->getClass(), Spells::ActiveSpecialization(*ctx.target).primaryTree);
         ctx.CastTriggered(*ctx.target, Shared::FeastFood(ctx.spell.ID, role));
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// Flask of Battle: the flask of the drinker's role.
+    SpellHandlerOutcome<void> DrinkBattleFlask(DummyEffectContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || ctx.caster.GetTypeId() != TYPEID_PLAYER)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        Shared::ProvisionRole const role = Shared::ProvisionRoleOf(
+            ctx.caster.getClass(), Spells::ActiveSpecialization(ctx.caster).primaryTree);
+        ctx.CastTriggered(ctx.caster, Shared::BattleFlask(role, ctx.caster.GetShapeshiftForm() == FORM_BEAR));
         return SpellHandlerOutcome<void>::Continue();
     }
 }
@@ -98,9 +112,27 @@ uint32 Shared::FeastFood(uint32 feastSpell, ProvisionRole role)
     }
 }
 
+uint32 Shared::BattleFlask(ProvisionRole role, bool bearForm)
+{
+    if (bearForm || role == ProvisionRole::PlateTank)
+    {
+        return 92729;                                       // Flask of Steelskin
+    }
+    switch (role)
+    {
+        case ProvisionRole::Strength:
+            return 92731;                                   // Flask of Titanic Strength
+        case ProvisionRole::Agility:
+            return 92725;                                   // Flask of the Winds
+        default:
+            return 92730;                                   // Flask of the Draconic Mind
+    }
+}
+
 uint32 Shared::RegisterProvisions(SpellHandlerRegistry& registry)
 {
     RegisterScript<DummyEffectHook>(registry, DRAGON_FEAST, &EatFeast);
     RegisterScript<DummyEffectHook>(registry, SEAFOOD_FEAST, &EatFeast);
-    return 2;
+    RegisterScript<DummyEffectHook>(registry, FLASK_OF_BATTLE, &DrinkBattleFlask);
+    return 3;
 }
