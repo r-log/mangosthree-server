@@ -27,7 +27,7 @@
 #define MANGOS_TESTS_SPELLS_PRIEST_PRIESTTESTHELPERS_H
 
 #include "support/TestHarness.h"
-#include "spells/SpellCooldownMgr.h"
+#include "support/TestCooldowns.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/data/SpellMgr.h"
@@ -38,6 +38,8 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/UnitAuras.h"
+
+#include <memory>
 
 /// What more than one of the priest's shadow tests shares: the bare Creature the scripts run on, the spell-row and
 /// holder storage the contexts name, the type of the stored spell rows and the spell ids the tests use in common.
@@ -218,9 +220,9 @@ namespace PriestTests
     {
         HolderStorage holder;
         SpellRowStorage row;
-        SpellCooldownMgr cooldowns;
+        std::shared_ptr<SpellCooldownMgr> const cooldowns = MakeTestCooldowns();
         OnProcContext ctx(owner, victim, SpellRow(row, spellId), effIndex, AuraHandle(EmptyHolder(holder)), procSpell,
-                          DEALT_HIT, PROC_EX_NORMAL_HIT, damage, amount, ObjectGuid(), 0, NULL, cooldowns);
+                          DEALT_HIT, PROC_EX_NORMAL_HIT, damage, amount, ObjectGuid(), 0, NULL, *cooldowns);
         return registry.Dispatch<OnProcHook>(spellId, ctx);
     }
 

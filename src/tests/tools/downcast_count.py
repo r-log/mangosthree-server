@@ -33,7 +33,7 @@ python3 src/tests/tools/downcast_count.py --gate downcasts=519 src/game
 
 --list <class> prints one `file:line: text` line per occurrence of that class (so the number of
 printed lines equals the class's occurrence count) and still prints the counts.
---gate <class or total>=<max> (repeatable) exits 1 when that count exceeds <max>, after naming
+--gate <class or total>=<max> (repeatable) exits 1 when that count is above or below <max>, after naming
 the offending sites of a class, or the classes a total adds. It is how the ratchets are wired
 into ctest.
 """
@@ -208,6 +208,10 @@ def gate_failures(totals, gates):
             messages.append(
                 f"GATE FAILED: {cls} occurrences={count} exceeds the allowed maximum {maximum}"
             )
+        elif count < maximum:
+            messages.append(
+                f"GATE FAILED: {cls} occurrences={count} is below the allowed maximum {maximum}: lower the maximum"
+            )
     return messages
 
 
@@ -311,6 +315,9 @@ def self_test():
         failures.append(f"gate subtype_sites=0 with 1 site: expected one message, got {msgs}")
     if gate_failures({"c_style_creature": 400}, [("c_style_creature", 400)]):
         failures.append("gate at exactly the maximum: expected pass, got a failure")
+    msgs = gate_failures({"c_style_creature": 399}, [("c_style_creature", 400)])
+    if len(msgs) != 1 or "below" not in msgs[0]:
+        failures.append(f"gate below its maximum: expected one message, got {msgs}")
 
     # checked_helper: a call counts with or without a receiver, a declaration does not.
     for call in ("if (Player const* player = unit->ToPlayer())\n",

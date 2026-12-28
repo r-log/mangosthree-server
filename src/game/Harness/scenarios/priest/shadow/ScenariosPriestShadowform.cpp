@@ -158,7 +158,6 @@ namespace Harness
             static constexpr uint32 kGlyphMs = 900;
             static constexpr uint32 kEndMs = 600;
 
-            static constexpr uint32 kSetup = 0;
             static constexpr uint32 kFirst = 1;
             static constexpr uint32 kCancel = 2;
             static constexpr uint32 kGlyphStep = 3;

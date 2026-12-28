@@ -119,6 +119,7 @@
 #include "session/handlers/maps/MapHandlers.h"
 #include "session/handlers/pvp/PvpHandlers.h"
 #include "session/handlers/social/ChannelHandlers.h"
+#include "session/packets/social/ChannelPackets.h"
 #include "session/handlers/social/CalendarHandlers.h"
 #include "session/handlers/social/ChatHandlers.h"
 #include "social/channels/Channel.h"
@@ -181,6 +182,17 @@ namespace
         return slots;
     }
 
+    /// The session's channel notices, installed for as long as it lives: a channel tells its members through them,
+    /// and only the World installs them, which a filtered run may never build.
+    struct InstalledChannelNotices
+    {
+        InstalledChannelNotices() : previous(ChannelNotices::Install(&notices)) { }
+        ~InstalledChannelNotices() { ChannelNotices::Install(previous); }
+
+        SessionChannelNotices notices;
+        ChannelNotices* previous;
+    };
+
     /// A player the channel code reaches: its update fields allocated, named, Alliance, flagged in world
     /// and registered, so the registry answers for it, and held by its session for the handler's reads.
     /// It enters no map; it leaves its channels the way a logout does.
@@ -206,6 +218,9 @@ namespace
                 delete[] m_uint32Values;
                 m_uint32Values = NULL;
             }
+
+        private:
+            InstalledChannelNotices m_notices;
     };
 
     // The bytes UserClientChatChannelSetOwner::Put writes: channel length (8 bits), name length (7 bits), the name, the channel.

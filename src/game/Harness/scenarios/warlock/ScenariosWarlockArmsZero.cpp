@@ -79,7 +79,6 @@ namespace Harness
             static constexpr uint32 kAgony = 980;
             static constexpr uint32 kDoom = 603;
             static constexpr uint32 kHavoc = 80240;
-            static constexpr uint32 kHavocTracker = 85466;
             static constexpr uint32 kCurseOfTheElements = 1490;
             static constexpr uint32 kCurseOfTongues = 1714;
             static constexpr uint32 kCurseOfWeakness = 702;

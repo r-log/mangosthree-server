@@ -342,7 +342,6 @@ namespace Harness
             static constexpr uint32 kBlockSpell = 107;
             static constexpr uint32 kTaunt = 355;                   ///< category 82, 8000 ms
             static constexpr uint32 kVigilance = 50720;             ///< its second effect: 20 (the share, in percent)
-            static constexpr uint32 kRedirect = 59665;              ///< what the master's Vigilance casts at its apply (effect 130, no aura)
             static constexpr uint32 kBuff = 76691;                  ///< Vengeance's buff
             static constexpr int64 kTauntSeconds = 8;
             static constexpr uint32 kBlow = 10000;

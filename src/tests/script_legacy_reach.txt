@@ -57,7 +57,6 @@ legacy/base/escort_ai.cpp call getVictim
 legacy/base/escort_ai.cpp call isInAccessablePlaceFor
 legacy/base/escort_ai.cpp call next
 legacy/base/escort_ai.cpp call str
-legacy/base/escort_ai.cpp downcast Unit
 legacy/base/escort_ai.cpp free AttackStart
 legacy/base/escort_ai.cpp free DoMeleeAttackIfReady
 legacy/base/escort_ai.cpp free HasLineOfSight
@@ -76,7 +75,6 @@ legacy/base/escort_ai.cpp include game/social/groups/Group.h
 legacy/base/escort_ai.cpp include game/spells/data/SpellAuraDefines.h
 legacy/base/escort_ai.h call GetMap
 legacy/base/escort_ai.h call GetPlayer
-legacy/base/escort_ai.h downcast Unit
 legacy/base/escort_ai.h free Start
 legacy/base/escort_ai.h include game/data/world/ObjectMgr.h
 legacy/base/escort_ai.h override AttackStart
@@ -144,7 +142,6 @@ legacy/base/follower_ai.cpp call getSource
 legacy/base/follower_ai.cpp call getVictim
 legacy/base/follower_ai.cpp call isInAccessablePlaceFor
 legacy/base/follower_ai.cpp call next
-legacy/base/follower_ai.cpp downcast Unit
 legacy/base/follower_ai.cpp free AttackStart
 legacy/base/follower_ai.cpp free DoMeleeAttackIfReady
 legacy/base/follower_ai.cpp free HasLineOfSight
@@ -161,7 +158,6 @@ legacy/base/follower_ai.cpp include game/entities/unit/UnitAuras.h
 legacy/base/follower_ai.cpp include game/entities/unit/UnitCombat.h
 legacy/base/follower_ai.cpp include game/social/groups/Group.h
 legacy/base/follower_ai.cpp include game/spells/data/SpellAuraDefines.h
-legacy/base/follower_ai.h downcast Unit
 legacy/base/follower_ai.h override AttackStart
 legacy/base/follower_ai.h override EnterEvadeMode
 legacy/base/follower_ai.h override JustDied
@@ -196,7 +192,6 @@ legacy/base/guard_ai.cpp free InMeleeReach
 legacy/base/guard_ai.cpp free urand
 legacy/base/guard_ai.cpp include game/entities/unit/UnitCasting.h
 legacy/base/guard_ai.cpp include game/entities/unit/UnitCombat.h
-legacy/base/guard_ai.h downcast Unit
 legacy/base/guard_ai.h override JustDied
 legacy/base/guard_ai.h override ReceiveEmote
 legacy/base/guard_ai.h override Reset
@@ -243,7 +238,6 @@ legacy/base/pet_ai.cpp include game/entities/unit/CharmInfo.h
 legacy/base/pet_ai.cpp include game/entities/unit/UnitAuras.h
 legacy/base/pet_ai.cpp include game/entities/unit/UnitCombat.h
 legacy/base/pet_ai.cpp include game/spells/data/SpellAuraDefines.h
-legacy/base/pet_ai.h downcast Unit
 legacy/base/pet_ai.h free Reset
 legacy/base/pet_ai.h override AttackStart
 legacy/base/pet_ai.h override AttackedBy
@@ -363,9 +357,6 @@ legacy/include/sc_creature.cpp include game/spells/pipeline/Spell.h
 legacy/include/sc_creature.cpp include proto/WorldPacket.h
 legacy/include/sc_creature.h call GetManaCost
 legacy/include/sc_creature.h call SelectAttackingTarget
-legacy/include/sc_creature.h downcast Creature
-legacy/include/sc_creature.h downcast GameObject
-legacy/include/sc_creature.h downcast Unit
 legacy/include/sc_creature.h free DoFindFriendlyCC
 legacy/include/sc_creature.h free DoFindFriendlyMissingBuff
 legacy/include/sc_creature.h free DoSelectLowestHpFriendly
@@ -501,7 +492,6 @@ legacy/scripts/eastern_kingdoms/arathi_highlands.cpp call Start
 legacy/scripts/eastern_kingdoms/arathi_highlands.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/arathi_highlands.cpp call getVictim
 legacy/scripts/eastern_kingdoms/arathi_highlands.cpp downcast Player
-legacy/scripts/eastern_kingdoms/arathi_highlands.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/arathi_highlands.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/arathi_highlands.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/arathi_highlands.cpp free DoSelectLowestHpFriendly
@@ -520,7 +510,6 @@ legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp call SelectAttack
 legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp call SetSpeedRate
 legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp call getVictim
-legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/baradin_hold/boss_alizabal.cpp free urand
@@ -599,8 +588,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_de
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp call getSource
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp call isGameMaster
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp downcast Creature
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp free ContactPointNear
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/blackrock_depths.cpp free DoCastSpellIfCan
@@ -649,7 +636,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassa
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp call Y
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp call Z
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_ambassador_flamelash.cpp free RandomGroundPointNear
@@ -675,7 +661,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_d
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp call Y
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp call Z
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_coren_direbrew.cpp free RandomGroundPointNear
@@ -704,7 +689,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp call SetFactionTemporary
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp call SetInCombatWith
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_depths/boss_emperor_dagran_thaurissan.cpp free Reset
@@ -826,7 +810,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguar
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp call SetFlag
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp call ToCreature
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackrock_spire/boss_pyroguard_emberseer.cpp free script_error_log
@@ -909,7 +892,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp call getThreat
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp call modifyThreatPercent
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_broodlord_lashlayer.cpp free urand
@@ -933,7 +915,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggu
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_chromaggus.cpp free urand
@@ -947,7 +928,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.c
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_ebonroc.cpp free urand
@@ -964,7 +944,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.c
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp call getThreat
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp call modifyThreatPercent
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_firemaw.cpp free urand
@@ -983,7 +962,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp call getThreat
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp call modifyThreatPercent
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_flamegor.cpp free urand
@@ -1010,7 +988,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp call SetLevitate
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_nefarian.cpp free urand
@@ -1037,7 +1014,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp call ToGameObject
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp call isSpawned
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_razorgore.cpp free Reset
@@ -1079,7 +1055,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastra
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp call isGameMaster
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_vaelastrasz.cpp free DoMeleeAttackIfReady
@@ -1128,7 +1103,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_ne
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp call SetWalk
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp free urand
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/boss_victor_nefarius.cpp include game/entities/unit/UnitCasting.h
@@ -1197,7 +1171,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_baron_geddon.cpp override JustDied
@@ -1227,7 +1200,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp cal
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp call Y
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp call Z
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_garr.cpp free ObjectGuid
@@ -1247,7 +1219,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_gehennas.cpp free urand
@@ -1266,7 +1237,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp call SetHealth
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_golemagg.cpp override DamageTaken
@@ -1280,7 +1250,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_lucifron.cpp free Reset
@@ -1294,7 +1263,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_magmadar.cpp override JustDied
@@ -1346,7 +1314,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_ex
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp call Z
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_majordomo_executus.cpp free debug_log
@@ -1394,7 +1361,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp call getVictim
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp call isAttackReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp call resetAttackTimer
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp free InMeleeReach
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_ragnaros.cpp free RandomGroundPointNear
@@ -1421,7 +1387,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp call Y
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp call Z
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_shazzrah.cpp free urand
@@ -1435,7 +1400,6 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_har
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp call SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp call getVictim
-legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp free DoFindFriendlyMissingBuff
 legacy/scripts/eastern_kingdoms/blackrock_mountain/molten_core/boss_sulfuron_harbinger.cpp free DoMeleeAttackIfReady
@@ -1505,7 +1469,6 @@ legacy/scripts/eastern_kingdoms/boss_kazzak.cpp call RegisterSelf
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp call SelectAttackingTarget
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp call getVictim
-legacy/scripts/eastern_kingdoms/boss_kazzak.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/boss_kazzak.cpp free urand
@@ -1591,9 +1554,7 @@ legacy/scripts/eastern_kingdoms/burning_steppes.cpp call getThreatList
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp call getUnitGuid
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp call getVictim
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp call isInAccessablePlaceFor
-legacy/scripts/eastern_kingdoms/burning_steppes.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp downcast Player
-legacy/scripts/eastern_kingdoms/burning_steppes.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/burning_steppes.cpp free DoMeleeAttackIfReady
@@ -1752,9 +1713,7 @@ legacy/scripts/eastern_kingdoms/eversong_woods.cpp call StartEvent
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp call ToPlayer
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp call getVictim
-legacy/scripts/eastern_kingdoms/eversong_woods.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/eversong_woods.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/eversong_woods.cpp free DoMeleeAttackIfReady
@@ -1846,7 +1805,6 @@ legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call X
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call Y
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call Z
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp call getVictim
-legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/gnomeregan/boss_thermaplugg.cpp free ObjectGuid
@@ -1894,7 +1852,6 @@ legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp call Where
 legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp call WithinDist
 legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp call getVictim
 legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp downcast Player
-legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/gnomeregan/gnomeregan.cpp free FindFreeSpotNear
@@ -1974,7 +1931,6 @@ legacy/scripts/eastern_kingdoms/hinterlands.cpp override Reset
 legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp call RegisterSelf
 legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp call SetDuration
 legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp downcast Pet
-legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp free urand
 legacy/scripts/eastern_kingdoms/isle_of_queldanas.cpp include game/entities/creature/Pet.h
@@ -2004,7 +1960,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp call X
 legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp call Y
 legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp call Z
 legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp call getVictim
-legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_curator.cpp free RandomGroundPointNear
@@ -2022,7 +1977,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp call SelectAt
 legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp call SetData
 legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp call getVictim
-legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_maiden_of_virtue.cpp free urand
@@ -2056,7 +2010,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp call Y
 legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp call Z
 legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp call getVictim
 legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp downcast Creature
-legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_midnight.cpp free SetCombatMovement
@@ -2089,7 +2042,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp call getSource
 legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp call getVictim
 legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp call isEmpty
-legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_moroes.cpp free DoMeleeAttackIfReady
@@ -2124,7 +2076,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp call getFaction
 legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp call getSource
 legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp call getVictim
 legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp call setFaction
-legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_netherspite.cpp free SetCombatMovement
@@ -2163,7 +2114,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp call Y
 legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp call Z
 legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp call getVictim
 legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp downcast Player
-legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_nightbane.cpp free ObjectGuid
@@ -2196,7 +2146,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp call SetData
 legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp call SetHealth
 legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp call SetInCombatWithZone
 legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp call getVictim
-legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_prince_malchezaar.cpp free urand
@@ -2231,7 +2180,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp call SetData
 legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp call SetInCombatWithZone
 legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp call SetStandState
 legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp call getVictim
-legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_shade_of_aran.cpp free Reset
@@ -2264,7 +2212,6 @@ legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp call SelectH
 legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp call SetData
 legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp call SetInCombatWithZone
 legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp call getVictim
-legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/boss_terestian_illhoof.cpp free Reset
@@ -2323,7 +2270,6 @@ legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp call Y
 legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp call Z
 legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp call getVictim
 legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp downcast CreatureAI
-legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/karazhan/bosses_opera.cpp free DoSelectLowestHpFriendly
@@ -2384,7 +2330,6 @@ legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp call Y
 legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp call Z
 legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp call getFaction
 legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp call getVictim
-legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp free GetSpellStore
 legacy/scripts/eastern_kingdoms/karazhan/chess_event.cpp free GetTargetByType
@@ -2497,7 +2442,6 @@ legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp call ToPlayer
 legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp call isGameMaster
 legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp downcast Player
-legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp free Reset
 legacy/scripts/eastern_kingdoms/karazhan/karazhan.cpp free outstring_log
@@ -2578,9 +2522,7 @@ legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp cal
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp call getVictim
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp call isGameMaster
-legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp downcast Player
-legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_felblood_kaelthas.cpp free HasLineOfSight
@@ -2628,7 +2570,6 @@ legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp ca
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp call SetInCombatWith
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp call getVictim
-legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_priestess_delrissa.cpp free DoFindFriendlyCC
@@ -2674,7 +2615,6 @@ legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp call 
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp call Where
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp call WithinDist
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp call getVictim
-legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp free ContactPointNear
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_selin_fireheart.cpp free DoMeleeAttackIfReady
@@ -2714,7 +2654,6 @@ legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp call SelectH
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp call SetData
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp call getVictim
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/magisters_terrace/boss_vexallus.cpp include game/entities/creature/TemporarySummon.h
@@ -2874,7 +2813,6 @@ legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp call getVictim
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp downcast Pet
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp downcast Player
-legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp free ContactPointNear
 legacy/scripts/eastern_kingdoms/scarlet_enclave/ebon_hold.cpp free DoCastSpellIfCan
@@ -2966,7 +2904,6 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp call Re
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp call SelectAttackingTarget
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp call getVictim
-legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_arcanist_doan.cpp free urand
@@ -3011,7 +2948,6 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp cal
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call Z
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call getVictim
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free RandomGroundPointNear
@@ -3040,7 +2976,6 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp call RegisterSe
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp call getVictim
-legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_herod.cpp free Start
@@ -3078,7 +3013,6 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cp
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp call SetHealth
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp call SetStandState
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp call getVictim
-legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_mograine_and_whitemane.cpp free DoSelectLowestHpFriendly
@@ -3149,7 +3083,6 @@ legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp call SetGoS
 legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp call str
 legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp downcast Creature
-legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp downcast Player
 legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp free Initialize
 legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp free SaveToDB
 legacy/scripts/eastern_kingdoms/scholomance/instance_scholomance.cpp free SetData
@@ -3306,7 +3239,6 @@ legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp call Z
 legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp call getFaction
 legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp call getStandState
 legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp call getVictim
-legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/shadowfang_keep/shadowfang_keep.cpp free DoSelectLowestHpFriendly
@@ -3348,8 +3280,6 @@ legacy/scripts/eastern_kingdoms/silverpine_forest.cpp call Start
 legacy/scripts/eastern_kingdoms/silverpine_forest.cpp call StartEvent
 legacy/scripts/eastern_kingdoms/silverpine_forest.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/silverpine_forest.cpp call getVictim
-legacy/scripts/eastern_kingdoms/silverpine_forest.cpp downcast Creature
-legacy/scripts/eastern_kingdoms/silverpine_forest.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/silverpine_forest.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/silverpine_forest.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/silverpine_forest.cpp free JustDied
@@ -3513,7 +3443,6 @@ legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp call Sel
 legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp call UpdateEntry
 legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp call getVictim
-legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/stratholme/boss_dathrohan_balnazzar.cpp free countof
@@ -3639,7 +3568,6 @@ legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp call getSource
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp call getVictim
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp call next
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp downcast Player
-legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free EnterEvadeMode
 legacy/scripts/eastern_kingdoms/stratholme/stratholme.cpp free InReach
@@ -3766,7 +3694,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call Y
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call Z
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp call getVictim
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp downcast Creature
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_brutallus.cpp free EnterEvadeMode
@@ -3827,7 +3754,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp call getVi
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp call isAttackReady
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp call modifyThreatPercent
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp call resetAttackTimer
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free InMeleeReach
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_eredar_twins.cpp free InReach
@@ -3883,7 +3809,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp call Y
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp call Z
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp call getVictim
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_felmyst.cpp free HasLineOfSight
@@ -3948,7 +3873,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp call X
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp call Y
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp call Z
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp call getVictim
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kalecgos.cpp free EnterEvadeMode
@@ -4016,7 +3940,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call Z
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp call getVictim
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp downcast TemporarySummon
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_kiljaeden.cpp free SetCombatMovement
@@ -4054,7 +3977,6 @@ legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp call SelectHostile
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp call SetData
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp call getVictim
-legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/sunwell_plateau/boss_muru.cpp free urand
@@ -4203,7 +4125,6 @@ legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp call SetFlag
 legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp call ToCreature
 legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp call getVictim
 legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp downcast Creature
-legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/uldaman/boss_archaedas.cpp free DoMeleeAttackIfReady
@@ -4345,7 +4266,6 @@ legacy/scripts/eastern_kingdoms/western_plaguelands.cpp call Z
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp call getVictim
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp downcast Player
-legacy/scripts/eastern_kingdoms/western_plaguelands.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free ContactPointNear
 legacy/scripts/eastern_kingdoms/western_plaguelands.cpp free DoCastSpellIfCan
@@ -4424,7 +4344,6 @@ legacy/scripts/eastern_kingdoms/wetlands.cpp call SetFactionTemporary
 legacy/scripts/eastern_kingdoms/wetlands.cpp call SetRespawnDelay
 legacy/scripts/eastern_kingdoms/wetlands.cpp call getVictim
 legacy/scripts/eastern_kingdoms/wetlands.cpp downcast Player
-legacy/scripts/eastern_kingdoms/wetlands.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/wetlands.cpp free AttackStart
 legacy/scripts/eastern_kingdoms/wetlands.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/wetlands.cpp free DoMeleeAttackIfReady
@@ -4463,7 +4382,6 @@ legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp call X
 legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp call Y
 legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp call Z
 legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp call getVictim
-legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/zulaman/boss_akilzon.cpp free RandomGroundPointNear
@@ -4497,7 +4415,6 @@ legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp call SetHealth
 legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp call SetInCombatWithZone
 legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp call UpdateEntry
 legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp call getVictim
-legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/zulaman/boss_halazzi.cpp free SendAIEvent
@@ -4534,7 +4451,6 @@ legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp call Where
 legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp call Y
 legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp call getVictim
-legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/zulaman/boss_janalai.cpp free Reset
@@ -4562,9 +4478,7 @@ legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp call SetData
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp call SummonCreature
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp call getClass
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp call getVictim
-legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp downcast Creature
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp downcast Player
-legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/zulaman/boss_malacrass.cpp free DoSelectLowestHpFriendly
@@ -4600,7 +4514,6 @@ legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp call SetLootRecipient
 legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp call getVictim
 legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp call isGameMaster
 legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp downcast Player
-legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/zulaman/boss_nalorakk.cpp free InReach
@@ -4642,7 +4555,6 @@ legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp call SelectHostileTarget
 legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp call SetData
 legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp call SetStandState
 legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp call getVictim
-legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp free DoMeleeAttackIfReady
 legacy/scripts/eastern_kingdoms/zulaman/boss_zuljin.cpp free InReach
@@ -4750,7 +4662,6 @@ legacy/scripts/kalimdor/ashenvale.cpp call Start
 legacy/scripts/kalimdor/ashenvale.cpp call SummonCreature
 legacy/scripts/kalimdor/ashenvale.cpp call getVictim
 legacy/scripts/kalimdor/ashenvale.cpp downcast Creature
-legacy/scripts/kalimdor/ashenvale.cpp downcast Unit
 legacy/scripts/kalimdor/ashenvale.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ashenvale.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ashenvale.cpp free FindFreeSpotNear
@@ -4780,7 +4691,6 @@ legacy/scripts/kalimdor/azshara.cpp call SetActiveObjectState
 legacy/scripts/kalimdor/azshara.cpp call SetUInt32Value
 legacy/scripts/kalimdor/azshara.cpp call SummonCreature
 legacy/scripts/kalimdor/azshara.cpp call getVictim
-legacy/scripts/kalimdor/azshara.cpp downcast Creature
 legacy/scripts/kalimdor/azshara.cpp downcast Player
 legacy/scripts/kalimdor/azshara.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/azshara.cpp free DoMeleeAttackIfReady
@@ -4836,7 +4746,6 @@ legacy/scripts/kalimdor/azuremyst_isle.cpp call SetUInt32Value
 legacy/scripts/kalimdor/azuremyst_isle.cpp call Start
 legacy/scripts/kalimdor/azuremyst_isle.cpp call TalkedToCreature
 legacy/scripts/kalimdor/azuremyst_isle.cpp call getVictim
-legacy/scripts/kalimdor/azuremyst_isle.cpp downcast Unit
 legacy/scripts/kalimdor/azuremyst_isle.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/azuremyst_isle.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/azuremyst_isle.cpp free InReach
@@ -4891,7 +4800,6 @@ legacy/scripts/kalimdor/bloodmyst_isle.cpp call RegisterSelf
 legacy/scripts/kalimdor/bloodmyst_isle.cpp call SummonCreature
 legacy/scripts/kalimdor/bloodmyst_isle.cpp call Where
 legacy/scripts/kalimdor/bloodmyst_isle.cpp downcast Player
-legacy/scripts/kalimdor/bloodmyst_isle.cpp downcast Unit
 legacy/scripts/kalimdor/bloodmyst_isle.cpp free urand
 legacy/scripts/kalimdor/bloodmyst_isle.cpp override AttackStart
 legacy/scripts/kalimdor/bloodmyst_isle.cpp override JustDied
@@ -4904,7 +4812,6 @@ legacy/scripts/kalimdor/boss_azuregos.cpp call RegisterSelf
 legacy/scripts/kalimdor/boss_azuregos.cpp call SelectAttackingTarget
 legacy/scripts/kalimdor/boss_azuregos.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/boss_azuregos.cpp call getVictim
-legacy/scripts/kalimdor/boss_azuregos.cpp downcast Unit
 legacy/scripts/kalimdor/boss_azuregos.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/boss_azuregos.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/boss_azuregos.cpp free urand
@@ -4960,7 +4867,6 @@ legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratho
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp call getVictim
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp downcast Creature
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp downcast Player
-legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/caverns_of_time/culling_of_stratholme/culling_of_stratholme.cpp free DoSelectLowestHpFriendly
@@ -5046,7 +4952,6 @@ legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp call IsRegul
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp call RegisterSelf
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp call getVictim
-legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_aeonus.cpp free InReach
@@ -5064,7 +4969,6 @@ legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp ca
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp call RegisterSelf
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp call getVictim
-legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_chrono_lord_deja.cpp free InReach
@@ -5082,7 +4986,6 @@ legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp call IsReg
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp call RegisterSelf
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp call getVictim
-legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/boss_temporus.cpp free InReach
@@ -5116,7 +5019,6 @@ legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp call Where
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp call X
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp call Y
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp call Z
-legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp free FindFreeSpotNear
 legacy/scripts/kalimdor/caverns_of_time/dark_portal/dark_portal.cpp free RandomGroundPointNear
@@ -5204,7 +5106,6 @@ legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp call SetData
 legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp call SummonCreature
 legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp call getClass
 legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp call getVictim
-legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/caverns_of_time/hyjal/boss_archimonde.cpp free FindFreeSpotNear
@@ -5269,7 +5170,6 @@ legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp call X
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp call Y
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp call Z
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp call getVictim
-legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp free RandomGroundPointNear
@@ -5282,8 +5182,6 @@ legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp include game/entities/
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp include game/entities/unit/UnitCasting.h
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.cpp include game/entities/unit/UnitCombat.h
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.h call GetInstanceData
-legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.h downcast Creature
-legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.h downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.h free Reset
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.h free StartEvent
 legacy/scripts/kalimdor/caverns_of_time/hyjal/hyjalAI.h override EnterEvadeMode
@@ -5422,7 +5320,6 @@ legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp call Z
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp call getSource
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp call getVictim
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp call isEmpty
-legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp downcast Unit
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free AttackStart
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/caverns_of_time/old_hillsbrad/old_hillsbrad.cpp free DoMeleeAttackIfReady
@@ -5482,9 +5379,7 @@ legacy/scripts/kalimdor/darkshore.cpp call Use
 legacy/scripts/kalimdor/darkshore.cpp call Where
 legacy/scripts/kalimdor/darkshore.cpp call WithinDist
 legacy/scripts/kalimdor/darkshore.cpp call getVictim
-legacy/scripts/kalimdor/darkshore.cpp downcast Creature
 legacy/scripts/kalimdor/darkshore.cpp downcast Player
-legacy/scripts/kalimdor/darkshore.cpp downcast Unit
 legacy/scripts/kalimdor/darkshore.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/darkshore.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/darkshore.cpp free InReach
@@ -5549,7 +5444,6 @@ legacy/scripts/kalimdor/desolace.cpp call UseDoorOrButton
 legacy/scripts/kalimdor/desolace.cpp call getSource
 legacy/scripts/kalimdor/desolace.cpp call getVictim
 legacy/scripts/kalimdor/desolace.cpp call next
-legacy/scripts/kalimdor/desolace.cpp downcast Unit
 legacy/scripts/kalimdor/desolace.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/desolace.cpp free InReach
 legacy/scripts/kalimdor/desolace.cpp free RandomGroundPointNear
@@ -5731,7 +5625,6 @@ legacy/scripts/kalimdor/dustwallow_marsh.cpp call setFaction
 legacy/scripts/kalimdor/dustwallow_marsh.cpp downcast Creature
 legacy/scripts/kalimdor/dustwallow_marsh.cpp downcast Player
 legacy/scripts/kalimdor/dustwallow_marsh.cpp downcast TemporarySummon
-legacy/scripts/kalimdor/dustwallow_marsh.cpp downcast Unit
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free AttackStart
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free ContactPointNear
 legacy/scripts/kalimdor/dustwallow_marsh.cpp free DoCastSpellIfCan
@@ -5813,7 +5706,6 @@ legacy/scripts/kalimdor/felwood.cpp call Y
 legacy/scripts/kalimdor/felwood.cpp call Z
 legacy/scripts/kalimdor/felwood.cpp call getVictim
 legacy/scripts/kalimdor/felwood.cpp downcast Player
-legacy/scripts/kalimdor/felwood.cpp downcast Unit
 legacy/scripts/kalimdor/felwood.cpp free AttackStart
 legacy/scripts/kalimdor/felwood.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/felwood.cpp free DoMeleeAttackIfReady
@@ -5866,7 +5758,6 @@ legacy/scripts/kalimdor/feralas.cpp call Y
 legacy/scripts/kalimdor/feralas.cpp call Z
 legacy/scripts/kalimdor/feralas.cpp call getVictim
 legacy/scripts/kalimdor/feralas.cpp downcast Player
-legacy/scripts/kalimdor/feralas.cpp downcast Unit
 legacy/scripts/kalimdor/feralas.cpp free ContactPointNear
 legacy/scripts/kalimdor/feralas.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/feralas.cpp free FindFreeSpotNear
@@ -5948,7 +5839,6 @@ legacy/scripts/kalimdor/moonglade.cpp call Unmount
 legacy/scripts/kalimdor/moonglade.cpp call getVictim
 legacy/scripts/kalimdor/moonglade.cpp call setFaction
 legacy/scripts/kalimdor/moonglade.cpp downcast Player
-legacy/scripts/kalimdor/moonglade.cpp downcast Unit
 legacy/scripts/kalimdor/moonglade.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/moonglade.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/moonglade.cpp free DoSelectLowestHpFriendly
@@ -6034,7 +5924,6 @@ legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp call X
 legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp call Y
 legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp call Z
 legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp call getVictim
-legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp downcast Unit
 legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/onyxias_lair/boss_onyxia.cpp free InReach
@@ -6071,7 +5960,6 @@ legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp call RegisterSelf
 legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp call SetInCombatWithZone
 legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp call getVictim
-legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp downcast Unit
 legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/onyxias_lair/npc_onyxian_warder.cpp free Reset
@@ -6226,7 +6114,6 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp call X
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp call Y
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp call Z
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp call getVictim
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ayamiss.cpp free RandomGroundPointNear
@@ -6253,7 +6140,6 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp call RemoveAurasDueToSpe
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp call SelectAttackingTarget
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp call getVictim
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_buru.cpp free SendAIEvent
@@ -6292,7 +6178,6 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp call SetMaxPower
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp call SetPower
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp call getVictim
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_moam.cpp free urand
@@ -6317,7 +6202,6 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp call SelectHostileTa
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp call SummonCreature
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp call getVictim
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp downcast Creature
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/boss_ossirian.cpp free InReach
@@ -6419,8 +6303,6 @@ legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp call GetHealthPe
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp call RegisterSelf
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp call getVictim
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp downcast Creature
-legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp downcast Unit
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ruins_of_ahnqiraj/ruins_of_ahnqiraj.cpp free urand
@@ -6489,7 +6371,6 @@ legacy/scripts/kalimdor/silithus.cpp call getClass
 legacy/scripts/kalimdor/silithus.cpp call getThreatList
 legacy/scripts/kalimdor/silithus.cpp call getUnitGuid
 legacy/scripts/kalimdor/silithus.cpp call getVictim
-legacy/scripts/kalimdor/silithus.cpp downcast Unit
 legacy/scripts/kalimdor/silithus.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/silithus.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/silithus.cpp free RandomGroundPointNear
@@ -6535,8 +6416,6 @@ legacy/scripts/kalimdor/stonetalon_mountains.cpp call SummonCreature
 legacy/scripts/kalimdor/stonetalon_mountains.cpp call getFaction
 legacy/scripts/kalimdor/stonetalon_mountains.cpp call getVictim
 legacy/scripts/kalimdor/stonetalon_mountains.cpp call setFaction
-legacy/scripts/kalimdor/stonetalon_mountains.cpp downcast Creature
-legacy/scripts/kalimdor/stonetalon_mountains.cpp downcast Unit
 legacy/scripts/kalimdor/stonetalon_mountains.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/stonetalon_mountains.cpp free JustDied
 legacy/scripts/kalimdor/stonetalon_mountains.cpp free JustSummoned
@@ -6588,7 +6467,6 @@ legacy/scripts/kalimdor/tanaris.cpp call Z
 legacy/scripts/kalimdor/tanaris.cpp call getVictim
 legacy/scripts/kalimdor/tanaris.cpp call setFaction
 legacy/scripts/kalimdor/tanaris.cpp downcast Player
-legacy/scripts/kalimdor/tanaris.cpp downcast Unit
 legacy/scripts/kalimdor/tanaris.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/tanaris.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/tanaris.cpp free InReach
@@ -6641,7 +6519,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp call Z
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp call getThreat
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp call getVictim
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp call modifyThreatPercent
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_bug_trio.cpp free DoSelectLowestHpFriendly
@@ -6700,7 +6577,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp call getHostileTarget
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp call getVictim
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp call isGameMaster
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp call isThreatListEmpty
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free AttackStart
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_cthun.cpp free DoMeleeAttackIfReady
@@ -6741,7 +6617,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp call X
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp call Y
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp call Z
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp call getVictim
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_fankriss.cpp free RandomGroundPointNear
@@ -6758,7 +6633,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp call SelectAttacking
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp call SetData
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp call getVictim
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_huhuran.cpp free urand
@@ -6796,7 +6670,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp call Z
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp call getVictim
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp call isGameMaster
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp downcast Player
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_ouro.cpp free InMeleeReach
@@ -6818,7 +6691,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp call SelectAttacking
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp call SetData
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp call getVictim
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_sartura.cpp free urand
@@ -6847,7 +6719,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp call SetVisibility
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp call ToCreature
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp call getVictim
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp call hasUnitState
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_skeram.cpp free InMeleeReach
@@ -6885,7 +6756,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp call X
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp call Y
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp call Z
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp call getVictim
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_twinemperors.cpp free InReach
@@ -6942,7 +6812,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp call Z
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp call getVictim
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp call hasUnitState
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp downcast Creature
-legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/boss_viscidus.cpp free Reset
@@ -7008,7 +6877,6 @@ legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call Respa
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call SelectHostileTarget
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call SetHealth
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp call getVictim
-legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp downcast Unit
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/temple_of_ahnqiraj/mob_anubisath_sentinel.cpp free script_error_log
@@ -7078,7 +6946,6 @@ legacy/scripts/kalimdor/the_barrens.cpp call getVictim
 legacy/scripts/kalimdor/the_barrens.cpp call isGameMaster
 legacy/scripts/kalimdor/the_barrens.cpp call isInAccessablePlaceFor
 legacy/scripts/kalimdor/the_barrens.cpp call setFaction
-legacy/scripts/kalimdor/the_barrens.cpp downcast Unit
 legacy/scripts/kalimdor/the_barrens.cpp free AttackStart
 legacy/scripts/kalimdor/the_barrens.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/the_barrens.cpp free EnterEvadeMode
@@ -7195,7 +7062,6 @@ legacy/scripts/kalimdor/ungoro_crater.cpp call getClass
 legacy/scripts/kalimdor/ungoro_crater.cpp call getThreatList
 legacy/scripts/kalimdor/ungoro_crater.cpp call getUnitGuid
 legacy/scripts/kalimdor/ungoro_crater.cpp call getVictim
-legacy/scripts/kalimdor/ungoro_crater.cpp downcast Unit
 legacy/scripts/kalimdor/ungoro_crater.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/ungoro_crater.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/ungoro_crater.cpp free InReach
@@ -7271,7 +7137,6 @@ legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp call SetWalk
 legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp call Start
 legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp call SummonCreature
 legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp call getVictim
-legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp downcast Creature
 legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/wailing_caverns/wailing_caverns.cpp free FindFreeSpotNear
@@ -7344,7 +7209,6 @@ legacy/scripts/kalimdor/winterspring.cpp call getThreatList
 legacy/scripts/kalimdor/winterspring.cpp call getUnitGuid
 legacy/scripts/kalimdor/winterspring.cpp call getVictim
 legacy/scripts/kalimdor/winterspring.cpp call isSpawned
-legacy/scripts/kalimdor/winterspring.cpp downcast Unit
 legacy/scripts/kalimdor/winterspring.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/winterspring.cpp free DoMeleeAttackIfReady
 legacy/scripts/kalimdor/winterspring.cpp free InReach
@@ -7389,7 +7253,6 @@ legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call X
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call Y
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call Z
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call getVictim
-legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp downcast Unit
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp free AttackStart
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp free DoCastSpellIfCan
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp free DoMeleeAttackIfReady
@@ -7489,7 +7352,6 @@ legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp call SelectHosti
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp call SetData
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp call SummonCreature
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp call getVictim
-legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_amanitar.cpp free RandomGroundPointNear
@@ -7540,7 +7402,6 @@ legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp call Y
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp call Z
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp call getVictim
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp downcast Creature
-legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_jedoga.cpp free FindFreeSpotNear
@@ -7583,7 +7444,6 @@ legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp call X
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp call Y
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp call Z
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp call getVictim
-legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_nadox.cpp free roll_chance_i
@@ -7629,7 +7489,6 @@ legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp call X
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp call Y
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp call Z
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp call getVictim
-legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_taldaram.cpp free Reset
@@ -7672,7 +7531,6 @@ legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp call SetData64
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp call SetFlag
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp call getVictim
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp downcast TemporarySummon
-legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/ahnkahet/boss_volazj.cpp free SetCombatMovement
@@ -7763,7 +7621,6 @@ legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp call X
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp call Y
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp call Z
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp call getVictim
-legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_anubarak.cpp free InReach
@@ -7810,7 +7667,6 @@ legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp call SetLootR
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp call SetWalk
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp call getVictim
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp downcast Creature
-legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_hadronox.cpp free InReach
@@ -7840,7 +7696,6 @@ legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp call Register
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp call SelectHostileTarget
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp call SetData
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp call getVictim
-legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp downcast Unit
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/azjol-nerub/azjol-nerub/boss_krikthir.cpp free HasLineOfSight
@@ -7974,7 +7829,6 @@ legacy/scripts/northrend/borean_tundra.cpp call setFaction
 legacy/scripts/northrend/borean_tundra.cpp downcast Creature
 legacy/scripts/northrend/borean_tundra.cpp downcast Player
 legacy/scripts/northrend/borean_tundra.cpp downcast TemporarySummon
-legacy/scripts/northrend/borean_tundra.cpp downcast Unit
 legacy/scripts/northrend/borean_tundra.cpp free ContactPointNear
 legacy/scripts/northrend/borean_tundra.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/borean_tundra.cpp free DoMeleeAttackIfReady
@@ -8080,7 +7934,6 @@ legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp call getVictim
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp call isGameMaster
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp downcast Player
-legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp downcast Unit
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_anubarak_trial.cpp free HasLineOfSight
@@ -8119,7 +7972,6 @@ legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp call SetFacingToObject
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp call SetInCombatWithZone
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp call getVictim
-legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp downcast Unit
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_jaraxxus.cpp free urand
@@ -8148,7 +8000,6 @@ legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp call SetInCombatWithZone
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp call SummonCreature
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp call getVictim
-legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp downcast Unit
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp override DamageTaken
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_northrend_beasts.cpp override EnterEvadeMode
@@ -8162,7 +8013,6 @@ legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valk
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp call SelectHostileTarget
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp call SetInCombatWithZone
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp call getVictim
-legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp downcast Unit
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp free Reset
 legacy/scripts/northrend/crusaders_coliseum/trial_of_the_crusader/boss_twin_valkyr.cpp override Reset
@@ -8229,7 +8079,6 @@ legacy/scripts/northrend/dalaran.cpp call Where
 legacy/scripts/northrend/dalaran.cpp call X
 legacy/scripts/northrend/dalaran.cpp call Y
 legacy/scripts/northrend/dalaran.cpp call Z
-legacy/scripts/northrend/dalaran.cpp downcast Unit
 legacy/scripts/northrend/dalaran.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/dalaran.cpp free HasLineOfSight
 legacy/scripts/northrend/dalaran.cpp free InReach
@@ -8292,7 +8141,6 @@ legacy/scripts/northrend/draktharon_keep/boss_novos.cpp call Y
 legacy/scripts/northrend/draktharon_keep/boss_novos.cpp call Z
 legacy/scripts/northrend/draktharon_keep/boss_novos.cpp call getVictim
 legacy/scripts/northrend/draktharon_keep/boss_novos.cpp downcast Creature
-legacy/scripts/northrend/draktharon_keep/boss_novos.cpp downcast Unit
 legacy/scripts/northrend/draktharon_keep/boss_novos.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/draktharon_keep/boss_novos.cpp free ObjectGuid
 legacy/scripts/northrend/draktharon_keep/boss_novos.cpp free RandomGroundPointNear
@@ -8322,7 +8170,6 @@ legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp call SelectHostileTar
 legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp call SetData
 legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp call SetDisplayId
 legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp call getVictim
-legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp downcast Unit
 legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/draktharon_keep/boss_tharonja.cpp free GetCreatureTemplateStore
@@ -8342,7 +8189,6 @@ legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp call RegisterSelf
 legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp call SelectHostileTarget
 legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp call SetData
 legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp call getVictim
-legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp downcast Unit
 legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/draktharon_keep/boss_trollgore.cpp free urand
@@ -8488,7 +8334,6 @@ legacy/scripts/northrend/gundrak/boss_colossus.cpp call Y
 legacy/scripts/northrend/gundrak/boss_colossus.cpp call Z
 legacy/scripts/northrend/gundrak/boss_colossus.cpp call getVictim
 legacy/scripts/northrend/gundrak/boss_colossus.cpp downcast Creature
-legacy/scripts/northrend/gundrak/boss_colossus.cpp downcast Unit
 legacy/scripts/northrend/gundrak/boss_colossus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/gundrak/boss_colossus.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/gundrak/boss_colossus.cpp free SetCombatMovement
@@ -8517,7 +8362,6 @@ legacy/scripts/northrend/gundrak/boss_eck.cpp call SelectAttackingTarget
 legacy/scripts/northrend/gundrak/boss_eck.cpp call SelectHostileTarget
 legacy/scripts/northrend/gundrak/boss_eck.cpp call SetData
 legacy/scripts/northrend/gundrak/boss_eck.cpp call getVictim
-legacy/scripts/northrend/gundrak/boss_eck.cpp downcast Unit
 legacy/scripts/northrend/gundrak/boss_eck.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/gundrak/boss_eck.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/gundrak/boss_eck.cpp free urand
@@ -8541,7 +8385,6 @@ legacy/scripts/northrend/gundrak/boss_galdarah.cpp call SelectAttackingTarget
 legacy/scripts/northrend/gundrak/boss_galdarah.cpp call SelectHostileTarget
 legacy/scripts/northrend/gundrak/boss_galdarah.cpp call SetData
 legacy/scripts/northrend/gundrak/boss_galdarah.cpp call getVictim
-legacy/scripts/northrend/gundrak/boss_galdarah.cpp downcast Unit
 legacy/scripts/northrend/gundrak/boss_galdarah.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/gundrak/boss_galdarah.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/gundrak/boss_galdarah.cpp free urand
@@ -8561,7 +8404,6 @@ legacy/scripts/northrend/gundrak/boss_moorabi.cpp call RegisterSelf
 legacy/scripts/northrend/gundrak/boss_moorabi.cpp call SelectHostileTarget
 legacy/scripts/northrend/gundrak/boss_moorabi.cpp call SetData
 legacy/scripts/northrend/gundrak/boss_moorabi.cpp call getVictim
-legacy/scripts/northrend/gundrak/boss_moorabi.cpp downcast Unit
 legacy/scripts/northrend/gundrak/boss_moorabi.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/gundrak/boss_moorabi.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/gundrak/boss_moorabi.cpp free urand
@@ -8590,7 +8432,6 @@ legacy/scripts/northrend/gundrak/boss_sladran.cpp call X
 legacy/scripts/northrend/gundrak/boss_sladran.cpp call Y
 legacy/scripts/northrend/gundrak/boss_sladran.cpp call Z
 legacy/scripts/northrend/gundrak/boss_sladran.cpp call getVictim
-legacy/scripts/northrend/gundrak/boss_sladran.cpp downcast Unit
 legacy/scripts/northrend/gundrak/boss_sladran.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/gundrak/boss_sladran.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/gundrak/boss_sladran.cpp free ObjectGuid
@@ -8759,7 +8600,6 @@ legacy/scripts/northrend/icecrown.cpp call SummonCreature
 legacy/scripts/northrend/icecrown.cpp call Where
 legacy/scripts/northrend/icecrown.cpp call getVictim
 legacy/scripts/northrend/icecrown.cpp downcast Player
-legacy/scripts/northrend/icecrown.cpp downcast Unit
 legacy/scripts/northrend/icecrown.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown.cpp free GetQuestTemplateStore
@@ -8800,7 +8640,6 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronj
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp call SetGuid
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp call StopMoving
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp free CombatDistanceBetween
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_bronjahm.cpp free DoMeleeAttackIfReady
@@ -8846,7 +8685,6 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devou
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp call getHostileTarget
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp call getVictim
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp call isThreatListEmpty
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/forge_of_souls/boss_devourer_of_souls.cpp free urand
@@ -8909,7 +8747,6 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgema
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp call getThreatList
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp call getUnitGuid
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp free ContactPointNear
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_forgemaster_garfrost.cpp free DoMeleeAttackIfReady
@@ -8951,7 +8788,6 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_a
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp call SetWalk
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp call SummonCreature
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp free ContactPointNear
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_krick_and_ick.cpp free DoMeleeAttackIfReady
@@ -9001,7 +8837,6 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourge
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp call Y
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp call Z
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp free ContactPointNear
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/boss_scourgelord_tyrannus.cpp free DoMeleeAttackIfReady
@@ -9079,7 +8914,6 @@ legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp call ToCreature
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp call getVictim
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp call isGameMaster
-legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/frozen_halls/pit_of_saron/pit_of_saron.cpp free FindFreeSpotNear
@@ -9173,7 +9007,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lana
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp call SetData
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp call SetLevitate
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_blood_queen_lanathel.cpp free SetCombatMovement
@@ -9221,7 +9054,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_sau
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp call isGameMaster
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp call setFaction
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp downcast Player
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_deathbringer_saurfang.cpp free Reset
@@ -9247,7 +9079,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp ca
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp call SelectHostileTarget
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp call SetData
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_festergut.cpp free urand
@@ -9327,7 +9158,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.c
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp call Y
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp call Z
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_lord_marrowgar.cpp free SetCombatMovement
@@ -9352,7 +9182,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putric
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp call SelectHostileTarget
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp call SetData
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_professor_putricide.cpp free SetCombatMovement
@@ -9376,7 +9205,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp call
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp call SelectHostileTarget
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp call SetData
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_rotface.cpp free urand
@@ -9427,7 +9255,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp c
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp call Y
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp call Z
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_sindragosa.cpp free Reset
@@ -9458,7 +9285,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cp
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp call SetData
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp call StopMoving
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp call getVictim
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_the_lich_king.cpp free SetCombatMovement
@@ -9473,7 +9299,6 @@ legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamw
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp call GetTypeId
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp call RegisterSelf
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp call SetData
-legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp downcast Unit
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp override JustDied
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp override JustReachedHome
 legacy/scripts/northrend/icecrown_citadel/icecrown_citadel/boss_valithria_dreamwalker.cpp override KilledUnit
@@ -9545,7 +9370,6 @@ legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp call SummonCreature
 legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_anubrekhan.cpp free HasLineOfSight
@@ -9572,7 +9396,6 @@ legacy/scripts/northrend/naxxramas/boss_faerlina.cpp call SelectAttackingTarget
 legacy/scripts/northrend/naxxramas/boss_faerlina.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_faerlina.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_faerlina.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_faerlina.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_faerlina.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_faerlina.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_faerlina.cpp free HasLineOfSight
@@ -9604,7 +9427,6 @@ legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp call SetWalk
 legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp call Where
 legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp call WithinDist
 legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_four_horsemen.cpp free SetCombatMovement
@@ -9634,7 +9456,6 @@ legacy/scripts/northrend/naxxramas/boss_gluth.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_gluth.cpp call SetHealth
 legacy/scripts/northrend/naxxramas/boss_gluth.cpp call SummonCreature
 legacy/scripts/northrend/naxxramas/boss_gluth.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_gluth.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_gluth.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_gluth.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_gluth.cpp free InReach
@@ -9683,7 +9504,6 @@ legacy/scripts/northrend/naxxramas/boss_gothik.cpp call Z
 legacy/scripts/northrend/naxxramas/boss_gothik.cpp call getSource
 legacy/scripts/northrend/naxxramas/boss_gothik.cpp call getVictim
 legacy/scripts/northrend/naxxramas/boss_gothik.cpp call isEmpty
-legacy/scripts/northrend/naxxramas/boss_gothik.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_gothik.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_gothik.cpp free ObjectGuid
 legacy/scripts/northrend/naxxramas/boss_gothik.cpp free SetCombatMovement
@@ -9721,7 +9541,6 @@ legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp call Z
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp call getThreatList
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp call getUnitGuid
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_grobbulus.cpp free InMeleeReach
@@ -9747,7 +9566,6 @@ legacy/scripts/northrend/naxxramas/boss_heigan.cpp call RegisterSelf
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_heigan.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_heigan.cpp free urand
@@ -9783,7 +9601,6 @@ legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp call SetFlag
 legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp call SetInCombatWithZone
 legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp call SummonCreature
 legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_kelthuzad.cpp free RandomGroundPointNear
@@ -9809,7 +9626,6 @@ legacy/scripts/northrend/naxxramas/boss_loatheb.cpp call SelectAttackingTarget
 legacy/scripts/northrend/naxxramas/boss_loatheb.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_loatheb.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_loatheb.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_loatheb.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_loatheb.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_loatheb.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_loatheb.cpp free urand
@@ -9846,7 +9662,6 @@ legacy/scripts/northrend/naxxramas/boss_maexxna.cpp call X
 legacy/scripts/northrend/naxxramas/boss_maexxna.cpp call Y
 legacy/scripts/northrend/naxxramas/boss_maexxna.cpp call Z
 legacy/scripts/northrend/naxxramas/boss_maexxna.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_maexxna.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_maexxna.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_maexxna.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_maexxna.cpp free SendAIEvent
@@ -9872,7 +9687,6 @@ legacy/scripts/northrend/naxxramas/boss_noth.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_noth.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_noth.cpp call SetInCombatWithZone
 legacy/scripts/northrend/naxxramas/boss_noth.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_noth.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_noth.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_noth.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_noth.cpp free urand
@@ -9897,7 +9711,6 @@ legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp call getThreatList
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp call getUnitGuid
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_patchwerk.cpp free InMeleeReach
@@ -9918,7 +9731,6 @@ legacy/scripts/northrend/naxxramas/boss_razuvious.cpp call SelectAttackingTarget
 legacy/scripts/northrend/naxxramas/boss_razuvious.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_razuvious.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_razuvious.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_razuvious.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_razuvious.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_razuvious.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_razuvious.cpp free urand
@@ -9948,7 +9760,6 @@ legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp call SelectHostileTarget
 legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp call SetData
 legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp call SetLevitate
 legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_sapphiron.cpp free SetCombatMovement
@@ -10007,7 +9818,6 @@ legacy/scripts/northrend/naxxramas/boss_thaddius.cpp call ToCreature
 legacy/scripts/northrend/naxxramas/boss_thaddius.cpp call Where
 legacy/scripts/northrend/naxxramas/boss_thaddius.cpp call getLootState
 legacy/scripts/northrend/naxxramas/boss_thaddius.cpp call getVictim
-legacy/scripts/northrend/naxxramas/boss_thaddius.cpp downcast Unit
 legacy/scripts/northrend/naxxramas/boss_thaddius.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/naxxramas/boss_thaddius.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/naxxramas/boss_thaddius.cpp free InMeleeReach
@@ -10122,7 +9932,6 @@ legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp call isGameMaste
 legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp downcast Creature
 legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp downcast Player
 legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp downcast TemporarySummon
-legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp downcast Unit
 legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/eye_of_eternity/boss_malygos.cpp free FindFreeSpotNear
@@ -10172,7 +9981,6 @@ legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp call SelectAttackingTarge
 legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp call SelectHostileTarget
 legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp call SetData
 legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp call getVictim
-legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp downcast Unit
 legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/nexus/boss_anomalus.cpp free urand
@@ -10212,7 +10020,6 @@ legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp call getThreatList
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp call getUnitGuid
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp call getVictim
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp call next
-legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp downcast Unit
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/nexus/boss_keristrasza.cpp free InReach
@@ -10249,7 +10056,6 @@ legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp call ToCreature
 legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp call Use
 legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp call getVictim
 legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp downcast Creature
-legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp downcast Unit
 legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/nexus/boss_ormorok.cpp free roll_chance_i
@@ -10283,7 +10089,6 @@ legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp call SetData
 legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp call SetFlag
 legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp call SetInCombatWith
 legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp call getVictim
-legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp downcast Unit
 legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/nexus/boss_telestra.cpp free urand
@@ -10351,7 +10156,6 @@ legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp call SetInCombatWith
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp call getThreatList
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp call getUnitGuid
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp call getVictim
-legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp downcast Unit
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp free InReach
 legacy/scripts/northrend/nexus/oculus/boss_eregos.cpp free urand
@@ -10396,7 +10200,6 @@ legacy/scripts/northrend/nexus/oculus/boss_urom.cpp call X
 legacy/scripts/northrend/nexus/oculus/boss_urom.cpp call Y
 legacy/scripts/northrend/nexus/oculus/boss_urom.cpp call Z
 legacy/scripts/northrend/nexus/oculus/boss_urom.cpp call getVictim
-legacy/scripts/northrend/nexus/oculus/boss_urom.cpp downcast Unit
 legacy/scripts/northrend/nexus/oculus/boss_urom.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/oculus/boss_urom.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/oculus/boss_urom.cpp free EnterEvadeMode
@@ -10442,7 +10245,6 @@ legacy/scripts/northrend/nexus/oculus/boss_varos.cpp call SummonCreature
 legacy/scripts/northrend/nexus/oculus/boss_varos.cpp call getVictim
 legacy/scripts/northrend/nexus/oculus/boss_varos.cpp downcast Creature
 legacy/scripts/northrend/nexus/oculus/boss_varos.cpp downcast TemporarySummon
-legacy/scripts/northrend/nexus/oculus/boss_varos.cpp downcast Unit
 legacy/scripts/northrend/nexus/oculus/boss_varos.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/oculus/boss_varos.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/nexus/oculus/boss_varos.cpp free SetCombatMovement
@@ -10503,7 +10305,6 @@ legacy/scripts/northrend/nexus/oculus/oculus.cpp call MovePoint
 legacy/scripts/northrend/nexus/oculus/oculus.cpp call RegisterSelf
 legacy/scripts/northrend/nexus/oculus/oculus.cpp call RemoveAurasDueToSpell
 legacy/scripts/northrend/nexus/oculus/oculus.cpp downcast TemporarySummon
-legacy/scripts/northrend/nexus/oculus/oculus.cpp downcast Unit
 legacy/scripts/northrend/nexus/oculus/oculus.cpp free ContactPointNear
 legacy/scripts/northrend/nexus/oculus/oculus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/nexus/oculus/oculus.cpp free SetCombatMovement
@@ -10564,7 +10365,6 @@ legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp call getVictim
 legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp call isEmpty
 legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp call isSpawned
 legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp downcast Creature
-legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp downcast Unit
 legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/obsidian_sanctum/boss_sartharion.cpp free EnterEvadeMode
@@ -10622,7 +10422,6 @@ legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp call SetInCombatWithZon
 legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp call getVictim
 legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp call isGameMaster
 legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp downcast Player
-legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp downcast Unit
 legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ruby_sanctum/boss_baltharus.cpp free JustSummoned
@@ -10651,7 +10450,6 @@ legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp call SelectHostileTarget
 legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp call SetData
 legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp call SetHealth
 legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp call getVictim
-legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp downcast Unit
 legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ruby_sanctum/boss_halion.cpp free urand
@@ -10679,7 +10477,6 @@ legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp call X
 legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp call Y
 legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp call Z
 legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp call getVictim
-legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp downcast Unit
 legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ruby_sanctum/boss_saviana.cpp free SetCombatMovement
@@ -10701,7 +10498,6 @@ legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp call SetData
 legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp call SetData64
 legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp call SetInCombatWithZone
 legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp call getVictim
-legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp downcast Unit
 legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ruby_sanctum/boss_zarithrian.cpp free script_error_log
@@ -10841,7 +10637,6 @@ legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp call Regis
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp call SelectHostileTarget
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp call SetData
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_bjarngrim.cpp free urand
@@ -10888,7 +10683,6 @@ legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp call X
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp call Y
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp call Z
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp free AttackStart
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_ionar.cpp free DoMeleeAttackIfReady
@@ -10914,7 +10708,6 @@ legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp call SelectAtt
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp call SelectHostileTarget
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp call SetData
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_loken.cpp free urand
@@ -10958,7 +10751,6 @@ legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp call SetLoot
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp call ToCreature
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp call UpdateEntry
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp free ContactPointNear
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_lightning/boss_volkhan.cpp free DoMeleeAttackIfReady
@@ -11005,7 +10797,6 @@ legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp call Sel
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp call SelectHostileTarget
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp call SetData
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_maiden_of_grief.cpp free urand
@@ -11036,7 +10827,6 @@ legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp call X
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp call Y
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp call Z
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/halls_of_stone/boss_sjonnir.cpp free RandomGroundPointNear
@@ -11079,7 +10869,6 @@ legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp call X
 legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp call Y
 legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp call Z
 legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp call getVictim
-legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp downcast Unit
 legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp free Reset
 legacy/scripts/northrend/ulduar/halls_of_stone/halls_of_stone.cpp free urand
@@ -11159,7 +10948,6 @@ legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp call X
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp call Y
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp call Z
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp call getVictim
-legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/assembly_of_iron.cpp free SetCombatMovement
@@ -11211,7 +10999,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp call Z
 legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp call setFaction
 legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp downcast Creature
-legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_algalon.cpp free EnterEvadeMode
@@ -11258,7 +11045,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp call SetFlag
 legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp call SetHealth
 legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp call SetStandState
 legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp call getVictim
-legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_auriaya.cpp free urand
@@ -11300,7 +11086,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp call X
 legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp call Y
 legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp call Z
 legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp call getVictim
-legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_flame_leviathan.cpp free RandomGroundPointNear
@@ -11366,7 +11151,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call SetStandState
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call ToCreature
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call Use
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call getVictim
-legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free EnterEvadeMode
@@ -11417,7 +11201,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp call Y
 legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp call Z
 legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp downcast Creature
-legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_general_vezax.cpp free ObjectGuid
@@ -11474,7 +11257,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp call setFaction
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp downcast Creature
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp downcast TemporarySummon
-legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_hodir.cpp free EnterEvadeMode
@@ -11515,7 +11297,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call SetData
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call SetFlag
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call ToCreature
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call getVictim
-legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free Reset
@@ -11562,7 +11343,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp call SetInCombatWithZon
 legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp call SummonCreature
 legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp downcast TemporarySummon
-legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_kologarn.cpp free InMeleeReach
@@ -11644,7 +11424,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp call getThreatList
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp call getUnitGuid
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp call isThreatListEmpty
-legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free ContactPointNear
 legacy/scripts/northrend/ulduar/ulduar/boss_mimiron.cpp free DoCastSpellIfCan
@@ -11730,7 +11509,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp call getThreatList
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp call getUnitGuid
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp downcast Creature
-legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_razorscale.cpp free EnterEvadeMode
@@ -11805,7 +11583,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp call isGameMaster
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp call setFaction
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp downcast Player
-legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_thorim.cpp free EnterEvadeMode
@@ -11867,7 +11644,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp call SetFlag
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp call SetHealth
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp call SetStandState
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp call getVictim
-legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free ContactPointNear
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_xt_002.cpp free DoMeleeAttackIfReady
@@ -11934,7 +11710,6 @@ legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp call isEmpty
 legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp call isGameMaster
 legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp downcast Player
 legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp downcast TemporarySummon
-legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/boss_yogg_saron.cpp free EffectDummy
@@ -12069,7 +11844,6 @@ legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp call TeleportTo
 legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp call isGameMaster
 legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp downcast GameObject
-legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/ulduar/ulduar/ulduar.cpp free InReach
@@ -12109,7 +11883,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp call X
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp call Y
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp call Z
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp call getVictim
-legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_ingvar.cpp free urand
@@ -12163,7 +11936,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp call X
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp call Y
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp call Z
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp call getVictim
-legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_keleseth.cpp free urand
@@ -12198,7 +11970,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp call SelectHostileTarget
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp call SetFlag
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp call getVictim
-legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/boss_skarvald_and_dalronn.cpp free Reset
@@ -12238,7 +12009,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp call SetData
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp call UseDoorOrButton
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp call getLootState
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp call getVictim
-legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/utgarde_keep/utgarde_keep/utgarde_keep.cpp free script_error_log
@@ -12271,7 +12041,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp call SetF
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp call ToCreature
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp call getVictim
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp downcast Creature
-legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_gortok.cpp free ObjectGuid
@@ -12330,7 +12099,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp call Z
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp call getVictim
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp call isGameMaster
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp downcast Creature
-legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_skadi.cpp free ObjectGuid
@@ -12385,7 +12153,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp call Y
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp call Z
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp call getVictim
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp call isGameMaster
-legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp free ClosePointNear
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_svala.cpp free DoMeleeAttackIfReady
@@ -12423,7 +12190,6 @@ legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp call Sele
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp call SetData
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp call getVictim
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp downcast Creature
-legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp downcast Unit
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp free ContactPointNear
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/utgarde_keep/utgarde_pinnacle/boss_ymiron.cpp free DoMeleeAttackIfReady
@@ -12492,7 +12258,6 @@ legacy/scripts/northrend/violet_hold/boss_erekem.cpp call RegisterSelf
 legacy/scripts/northrend/violet_hold/boss_erekem.cpp call SelectAttackingTarget
 legacy/scripts/northrend/violet_hold/boss_erekem.cpp call SelectHostileTarget
 legacy/scripts/northrend/violet_hold/boss_erekem.cpp call getVictim
-legacy/scripts/northrend/violet_hold/boss_erekem.cpp downcast Unit
 legacy/scripts/northrend/violet_hold/boss_erekem.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/violet_hold/boss_erekem.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/violet_hold/boss_erekem.cpp free urand
@@ -12510,7 +12275,6 @@ legacy/scripts/northrend/violet_hold/boss_ichoron.cpp call RegisterSelf
 legacy/scripts/northrend/violet_hold/boss_ichoron.cpp call SelectAttackingTarget
 legacy/scripts/northrend/violet_hold/boss_ichoron.cpp call SelectHostileTarget
 legacy/scripts/northrend/violet_hold/boss_ichoron.cpp call getVictim
-legacy/scripts/northrend/violet_hold/boss_ichoron.cpp downcast Unit
 legacy/scripts/northrend/violet_hold/boss_ichoron.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/violet_hold/boss_ichoron.cpp free DoMeleeAttackIfReady
 legacy/scripts/northrend/violet_hold/boss_ichoron.cpp free urand
@@ -12684,7 +12448,6 @@ legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp call 
 legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp call SetDisplayId
 legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp call getClass
 legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp call getVictim
-legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp downcast Unit
 legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/auchenai_crypts/boss_exarch_maladaar.cpp free HasLineOfSight
@@ -12730,7 +12493,6 @@ legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp call R
 legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp call SelectAttackingTarget
 legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp call SelectHostileTarget
 legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp call getVictim
-legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp downcast Unit
 legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/mana_tombs/boss_nexusprince_shaffar.cpp free HasLineOfSight
@@ -12748,7 +12510,6 @@ legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp call RegisterS
 legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp call SelectAttackingTarget
 legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp call SelectHostileTarget
 legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp call getVictim
-legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp downcast Unit
 legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/mana_tombs/boss_pandemonius.cpp free urand
@@ -12811,7 +12572,6 @@ legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp call X
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp call Y
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp call Z
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp call getVictim
-legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp downcast Unit
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_anzu.cpp free FindFreeSpotNear
@@ -12837,7 +12597,6 @@ legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp call Re
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp call SelectAttackingTarget
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp call SelectHostileTarget
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp call getVictim
-legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp downcast Unit
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_darkweaver_syth.cpp free urand
@@ -12860,7 +12619,6 @@ legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp call S
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp call SetData
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp call getVictim
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp call isInAccessablePlaceFor
-legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp downcast Unit
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/sethekk_halls/boss_talon_king_ikiss.cpp free InReach
@@ -12906,7 +12664,6 @@ legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp c
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp call SelectHostileTarget
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp call SetData
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp call getVictim
-legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp downcast Unit
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_ambassador_hellmaw.cpp free urand
@@ -12926,7 +12683,6 @@ legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.c
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp call SelectHostileTarget
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp call SetData
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp call getVictim
-legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp downcast Unit
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp free AttackStart
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_blackheart_the_inciter.cpp free DoMeleeAttackIfReady
@@ -12959,7 +12715,6 @@ legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp c
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp call SummonCreature
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp call Where
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp call getVictim
-legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp downcast Unit
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp free DoCastSpellIfCan
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/auchindoun/shadow_labyrinth/boss_grandmaster_vorpil.cpp free HasLineOfSight
@@ -13037,7 +12792,6 @@ legacy/scripts/outland/black_temple/boss_bloodboil.cpp call SelectHostileTarget
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp call SetData
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp call getVictim
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp call modifyThreatPercent
-legacy/scripts/outland/black_temple/boss_bloodboil.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_bloodboil.cpp free urand
@@ -13114,7 +12868,6 @@ legacy/scripts/outland/black_temple/boss_illidan.cpp call getThreatList
 legacy/scripts/outland/black_temple/boss_illidan.cpp call getUnitGuid
 legacy/scripts/outland/black_temple/boss_illidan.cpp call getVictim
 legacy/scripts/outland/black_temple/boss_illidan.cpp call modifyThreatPercent
-legacy/scripts/outland/black_temple/boss_illidan.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_illidan.cpp free AttackStart
 legacy/scripts/outland/black_temple/boss_illidan.cpp free ContactPointNear
 legacy/scripts/outland/black_temple/boss_illidan.cpp free DoCastSpellIfCan
@@ -13154,7 +12907,6 @@ legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp call RegisterSelf
 legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp call SelectHostileTarget
 legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp call SetData
 legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp call getVictim
-legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_mother_shahraz.cpp free urand
@@ -13201,7 +12953,6 @@ legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp call Z
 legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp call getVictim
 legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp call isGameMaster
 legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp downcast Player
-legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_reliquary_of_souls.cpp free HasLineOfSight
@@ -13267,7 +13018,6 @@ legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp call X
 legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp call Y
 legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp call Z
 legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp call getVictim
-legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp free AttackStart
 legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp free ContactPointNear
 legacy/scripts/outland/black_temple/boss_shade_of_akama.cpp free DoCastSpellIfCan
@@ -13319,7 +13069,6 @@ legacy/scripts/outland/black_temple/boss_supremus.cpp call SetData
 legacy/scripts/outland/black_temple/boss_supremus.cpp call getThreatList
 legacy/scripts/outland/black_temple/boss_supremus.cpp call getUnitGuid
 legacy/scripts/outland/black_temple/boss_supremus.cpp call getVictim
-legacy/scripts/outland/black_temple/boss_supremus.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_supremus.cpp free CombatDistanceBetween
 legacy/scripts/outland/black_temple/boss_supremus.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_supremus.cpp free DoMeleeAttackIfReady
@@ -13345,7 +13094,6 @@ legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp call SelectHostileT
 legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp call SetData
 legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp call SetInCombatWithZone
 legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp call getVictim
-legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_teron_gorefiend.cpp free InReach
@@ -13371,7 +13119,6 @@ legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp call SelectAttacki
 legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp call SelectHostileTarget
 legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp call SetData
 legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp call getVictim
-legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp downcast Unit
 legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/boss_warlord_najentus.cpp free SetCombatMovement
@@ -13401,7 +13148,6 @@ legacy/scripts/outland/black_temple/illidari_council.cpp call SelectHostileTarge
 legacy/scripts/outland/black_temple/illidari_council.cpp call SetData
 legacy/scripts/outland/black_temple/illidari_council.cpp call SetInCombatWith
 legacy/scripts/outland/black_temple/illidari_council.cpp call getVictim
-legacy/scripts/outland/black_temple/illidari_council.cpp downcast Unit
 legacy/scripts/outland/black_temple/illidari_council.cpp free DoCastSpellIfCan
 legacy/scripts/outland/black_temple/illidari_council.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/black_temple/illidari_council.cpp free DoSelectLowestHpFriendly
@@ -13500,7 +13246,6 @@ legacy/scripts/outland/blades_edge_mountains.cpp call next
 legacy/scripts/outland/blades_edge_mountains.cpp downcast Creature
 legacy/scripts/outland/blades_edge_mountains.cpp downcast Player
 legacy/scripts/outland/blades_edge_mountains.cpp downcast TemporarySummon
-legacy/scripts/outland/blades_edge_mountains.cpp downcast Unit
 legacy/scripts/outland/blades_edge_mountains.cpp free AttackStart
 legacy/scripts/outland/blades_edge_mountains.cpp free ContactPointNear
 legacy/scripts/outland/blades_edge_mountains.cpp free DoCastSpellIfCan
@@ -13528,7 +13273,6 @@ legacy/scripts/outland/boss_doomlord_kazzak.cpp call RegisterSelf
 legacy/scripts/outland/boss_doomlord_kazzak.cpp call SelectAttackingTarget
 legacy/scripts/outland/boss_doomlord_kazzak.cpp call SelectHostileTarget
 legacy/scripts/outland/boss_doomlord_kazzak.cpp call getVictim
-legacy/scripts/outland/boss_doomlord_kazzak.cpp downcast Unit
 legacy/scripts/outland/boss_doomlord_kazzak.cpp free DoCastSpellIfCan
 legacy/scripts/outland/boss_doomlord_kazzak.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/boss_doomlord_kazzak.cpp free urand
@@ -13545,7 +13289,6 @@ legacy/scripts/outland/boss_doomwalker.cpp call RegisterSelf
 legacy/scripts/outland/boss_doomwalker.cpp call SelectAttackingTarget
 legacy/scripts/outland/boss_doomwalker.cpp call SelectHostileTarget
 legacy/scripts/outland/boss_doomwalker.cpp call getVictim
-legacy/scripts/outland/boss_doomwalker.cpp downcast Unit
 legacy/scripts/outland/boss_doomwalker.cpp free DoCastSpellIfCan
 legacy/scripts/outland/boss_doomwalker.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/boss_doomwalker.cpp free urand
@@ -13573,7 +13316,6 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathr
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp call SetData
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp call SummonCreature
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_fathomlord_karathress.cpp free DoSelectLowestHpFriendly
@@ -13611,7 +13353,6 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstab
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp call WithinDist
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp call getVictim
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp downcast Creature
-legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_hydross_the_unstable.cpp free FindFreeSpotNear
@@ -13652,7 +13393,6 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp cal
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp call SetHealth
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp call SummonCreature
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_lady_vashj.cpp free HasLineOfSight
@@ -13697,7 +13437,6 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blin
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp call SetData
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp call SetFlag
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_leotheras_the_blind.cpp free SetCombatMovement
@@ -13725,7 +13464,6 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalke
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp call SelectHostileTarget
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp call SetData
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_morogrim_tidewalker.cpp free urand
@@ -13763,7 +13501,6 @@ legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.c
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp call getHostileTarget
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp call getVictim
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp call isThreatListEmpty
-legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp free AttackStart
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/serpent_shrine/boss_the_lurker_below.cpp free DoMeleeAttackIfReady
@@ -13841,7 +13578,6 @@ legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp call ToCreat
 legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp call Use
 legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp call getVictim
 legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp downcast TemporarySummon
-legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp free AttackStart
 legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/slave_pens/boss_ahune.cpp free DoMeleeAttackIfReady
@@ -13869,7 +13605,6 @@ legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.c
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp call SelectHostileTarget
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp call SetData
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_hydromancer_thespia.cpp free urand
@@ -13895,7 +13630,6 @@ legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp call SetData
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp call SummonCreature
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_mekgineer_steamrigger.cpp free InReach
@@ -13931,7 +13665,6 @@ legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cp
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp call SetFlag
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp call getVictim
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp downcast Creature
-legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp free ContactPointNear
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/steam_vault/boss_warlord_kalithresh.cpp free DoMeleeAttackIfReady
@@ -13988,7 +13721,6 @@ legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp call X
 legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp call Y
 legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp call Z
 legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp call getVictim
-legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp downcast Unit
 legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp free DoCastSpellIfCan
 legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/coilfang_reservoir/underbog/boss_hungarfen.cpp free Reset
@@ -14017,7 +13749,6 @@ legacy/scripts/outland/gruuls_lair/boss_gruul.cpp call SelectAttackingTarget
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp call SelectHostileTarget
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp call SetData
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp call getVictim
-legacy/scripts/outland/gruuls_lair/boss_gruul.cpp downcast Unit
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free DoCastSpellIfCan
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/gruuls_lair/boss_gruul.cpp free urand
@@ -14048,7 +13779,6 @@ legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp call SetData
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp call SetInCombatWith
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp call getVictim
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp call modifyThreatPercent
-legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp downcast Unit
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free DoCastSpellIfCan
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/gruuls_lair/boss_high_king_maulgar.cpp free DoSelectLowestHpFriendly
@@ -14105,7 +13835,6 @@ legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp call SetF
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp call SetLootRecipient
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp call getVictim
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp call setFaction
-legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_broggok.cpp free Reset
@@ -14139,7 +13868,6 @@ legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.c
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp call getVictim
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp call isGameMaster
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp downcast Player
-legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp free AttackStart
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_kelidan_the_breaker.cpp free DoMeleeAttackIfReady
@@ -14161,7 +13889,6 @@ legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp call Se
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp call SelectHostileTarget
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp call SetData
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp call getVictim
-legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_citadel/blood_furnace/boss_the_maker.cpp free urand
@@ -14258,7 +13985,6 @@ legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazrude
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp call getVictim
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp call isGameMaster
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp downcast Player
-legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp free AttackStart
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_nazan_and_vazruden.cpp free DoMeleeAttackIfReady
@@ -14290,7 +14016,6 @@ legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarre
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp call SelectAttackingTarget
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp call SelectHostileTarget
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp call getVictim
-legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_omor_the_unscarred.cpp free InMeleeReach
@@ -14308,7 +14033,6 @@ legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargo
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp call SelectAttackingTarget
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp call SelectHostileTarget
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp call getVictim
-legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_citadel/hellfire_ramparts/boss_watchkeeper_gargolmar.cpp free InReach
@@ -14361,7 +14085,6 @@ legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp c
 legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp call SetData
 legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp call SetFlag
 legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp call getVictim
-legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_citadel/magtheridons_lair/boss_magtheridon.cpp free DoSelectLowestHpFriendly
@@ -14433,7 +14156,6 @@ legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp call
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp call getVictim
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp call isGameMaster
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp downcast Player
-legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp free AttackStart
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_nethekurse.cpp free DoMeleeAttackIfReady
@@ -14465,7 +14187,6 @@ legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.c
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp call SetData
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp call SummonCreature
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp call getVictim
-legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp free AttackStart
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warbringer_omrogg.cpp free DoMeleeAttackIfReady
@@ -14501,7 +14222,6 @@ legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bl
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp call Where
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp call Z
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp call getVictim
-legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp downcast Unit
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_citadel/shattered_halls/boss_warchief_kargath_bladefist.cpp free urand
@@ -14625,7 +14345,6 @@ legacy/scripts/outland/hellfire_peninsula.cpp call clearUnitState
 legacy/scripts/outland/hellfire_peninsula.cpp call getVictim
 legacy/scripts/outland/hellfire_peninsula.cpp downcast Creature
 legacy/scripts/outland/hellfire_peninsula.cpp downcast Player
-legacy/scripts/outland/hellfire_peninsula.cpp downcast Unit
 legacy/scripts/outland/hellfire_peninsula.cpp free DoCastSpellIfCan
 legacy/scripts/outland/hellfire_peninsula.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/hellfire_peninsula.cpp free EnterEvadeMode
@@ -14701,7 +14420,6 @@ legacy/scripts/outland/nagrand.cpp call Y
 legacy/scripts/outland/nagrand.cpp call Z
 legacy/scripts/outland/nagrand.cpp call getVictim
 legacy/scripts/outland/nagrand.cpp downcast Player
-legacy/scripts/outland/nagrand.cpp downcast Unit
 legacy/scripts/outland/nagrand.cpp free AttackStart
 legacy/scripts/outland/nagrand.cpp free DoCastSpellIfCan
 legacy/scripts/outland/nagrand.cpp free DoMeleeAttackIfReady
@@ -14785,7 +14503,6 @@ legacy/scripts/outland/netherstorm.cpp call Y
 legacy/scripts/outland/netherstorm.cpp call Z
 legacy/scripts/outland/netherstorm.cpp call getVictim
 legacy/scripts/outland/netherstorm.cpp downcast Player
-legacy/scripts/outland/netherstorm.cpp downcast Unit
 legacy/scripts/outland/netherstorm.cpp free DoCastSpellIfCan
 legacy/scripts/outland/netherstorm.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/netherstorm.cpp free FindFreeSpotNear
@@ -14905,7 +14622,6 @@ legacy/scripts/outland/shadowmoon_valley.cpp call isSpawned
 legacy/scripts/outland/shadowmoon_valley.cpp call next
 legacy/scripts/outland/shadowmoon_valley.cpp downcast Creature
 legacy/scripts/outland/shadowmoon_valley.cpp downcast Player
-legacy/scripts/outland/shadowmoon_valley.cpp downcast Unit
 legacy/scripts/outland/shadowmoon_valley.cpp free AttackStart
 legacy/scripts/outland/shadowmoon_valley.cpp free ContactPointNear
 legacy/scripts/outland/shadowmoon_valley.cpp free DoCastSpellIfCan
@@ -15028,7 +14744,6 @@ legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp call SetInCombatWith
 legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp call SetLootRecipient
 legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp call SetWalk
 legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp call getVictim
-legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/arcatraz/arcatraz.cpp free HandleMovementOnAttackStart
@@ -15065,7 +14780,6 @@ legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp call SetData
 legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp call SetFacingTo
 legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp call SetLootRecipient
 legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp call getVictim
-legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/arcatraz/boss_dalliah.cpp free Reset
@@ -15090,7 +14804,6 @@ legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp call Sel
 legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp call SelectHostileTarget
 legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp call SetData
 legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp call getVictim
-legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/arcatraz/boss_harbinger_skyriss.cpp free urand
@@ -15120,7 +14833,6 @@ legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp call SetData
 legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp call SetFacingTo
 legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp call SetLootRecipient
 legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp call getVictim
-legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/arcatraz/boss_soccothrates.cpp free HasLineOfSight
@@ -15188,7 +14900,6 @@ legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp cal
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp call RemoveAllAuras
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp call SelectHostileTarget
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp call getVictim
-legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/botanica/boss_high_botanist_freywinn.cpp free urand
@@ -15227,7 +14938,6 @@ legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp call MoveFol
 legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp call RegisterSelf
 legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp call SelectHostileTarget
 legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp call getVictim
-legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/botanica/boss_warp_splinter.cpp free urand
@@ -15277,7 +14987,6 @@ legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp call X
 legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp call Y
 legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp call Z
 legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp call getVictim
-legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_eye/boss_alar.cpp free InReach
@@ -15332,7 +15041,6 @@ legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp call X
 legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp call Y
 legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp call Z
 legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp call getVictim
-legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_eye/boss_astromancer.cpp free DoSelectLowestHpFriendly
@@ -15398,9 +15106,7 @@ legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call Y
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call Z
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call getVictim
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp call isGameMaster
-legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp downcast Creature
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp downcast Player
-legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_eye/boss_kaelthas.cpp free HasLineOfSight
@@ -15447,7 +15153,6 @@ legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp call Z
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp call getThreatList
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp call getUnitGuid
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp call getVictim
-legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_eye/boss_void_reaver.cpp free urand
@@ -15488,7 +15193,6 @@ legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp call SelectHostileTarget
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp call SetData
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp call getVictim
-legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_nethermancer_sepethrea.cpp free urand
@@ -15512,7 +15216,6 @@ legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.c
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp call SelectHostileTarget
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp call SetData
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp call getVictim
-legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp downcast Unit
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp free DoCastSpellIfCan
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp free DoMeleeAttackIfReady
 legacy/scripts/outland/tempest_keep/the_mechanar/boss_pathaleon_the_calculator.cpp free Reset
@@ -15601,7 +15304,6 @@ legacy/scripts/outland/terokkar_forest.cpp call Y
 legacy/scripts/outland/terokkar_forest.cpp call Z
 legacy/scripts/outland/terokkar_forest.cpp call getVictim
 legacy/scripts/outland/terokkar_forest.cpp downcast Player
-legacy/scripts/outland/terokkar_forest.cpp downcast Unit
 legacy/scripts/outland/terokkar_forest.cpp free ContactPointNear
 legacy/scripts/outland/terokkar_forest.cpp free DoCastSpellIfCan
 legacy/scripts/outland/terokkar_forest.cpp free DoMeleeAttackIfReady
@@ -15705,7 +15407,6 @@ legacy/scripts/world/bosses_emerald_dragons.cpp call SetFlag
 legacy/scripts/world/bosses_emerald_dragons.cpp call SummonCreature
 legacy/scripts/world/bosses_emerald_dragons.cpp call Where
 legacy/scripts/world/bosses_emerald_dragons.cpp call getVictim
-legacy/scripts/world/bosses_emerald_dragons.cpp downcast Unit
 legacy/scripts/world/bosses_emerald_dragons.cpp free DoCastSpellIfCan
 legacy/scripts/world/bosses_emerald_dragons.cpp free DoMeleeAttackIfReady
 legacy/scripts/world/bosses_emerald_dragons.cpp free InReach
@@ -15836,7 +15537,6 @@ legacy/scripts/world/npc_professions.cpp call SendBuyError
 legacy/scripts/world/npc_professions.cpp call SendEquipError
 legacy/scripts/world/npc_professions.cpp call getLevel
 legacy/scripts/world/npc_professions.cpp call removeSpell
-legacy/scripts/world/npc_professions.cpp downcast Player
 legacy/scripts/world/npc_professions.cpp free GetSpellStore
 legacy/scripts/world/npc_professions.cpp free SpellEffectIndex
 legacy/scripts/world/npc_professions.cpp free debug_log
@@ -15931,7 +15631,6 @@ legacy/scripts/world/npcs_special.cpp call resetAttackTimer
 legacy/scripts/world/npcs_special.cpp call setFaction
 legacy/scripts/world/npcs_special.cpp downcast Creature
 legacy/scripts/world/npcs_special.cpp downcast Player
-legacy/scripts/world/npcs_special.cpp downcast Unit
 legacy/scripts/world/npcs_special.cpp free AttackStart
 legacy/scripts/world/npcs_special.cpp free DoCastSpellIfCan
 legacy/scripts/world/npcs_special.cpp free DoMeleeAttackIfReady
@@ -16077,10 +15776,6 @@ legacy/system/ScriptDevMgr.cpp include shared/Database/DatabaseEnv.h
 legacy/system/ScriptDevMgr.cpp include shared/Utilities/ProgressBar.h
 legacy/system/ScriptDevMgr.cpp singleton sConfig
 legacy/system/ScriptDevMgr.cpp singleton sScriptNameStore
-legacy/system/ScriptDevMgr.h downcast Aura
-legacy/system/ScriptDevMgr.h downcast Creature
-legacy/system/ScriptDevMgr.h downcast GameObject
-legacy/system/ScriptDevMgr.h downcast Map
 legacy/system/ScriptDevMgr.h free CreateInstanceData
 legacy/system/ScriptDevMgr.h free EffectDummy
 legacy/system/ScriptDevMgr.h free EffectScriptEffect

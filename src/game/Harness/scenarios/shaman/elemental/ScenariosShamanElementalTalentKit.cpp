@@ -446,7 +446,6 @@ namespace Harness
             static constexpr uint32 kFuryStep = 11;
             static constexpr uint32 kGainStep = 12;
             static constexpr uint32 kSearStep = 13;
-            static constexpr uint32 kEndStep = 14;
             static constexpr uint32 kSteps = 15;
             /// How long each step lasts: Lightning Bolt's 2000 ms and its flight over 38 yards at 35 a second; Chain Lightning's
             /// 1500; Flame Shock's two ticks (3000 ms apart from its cast) in the step after its own; Lava Burst's 1500 and its

@@ -85,6 +85,7 @@ ANGLE_RX = re.compile(r'\s*#\s*include\s*<([^>]+)>')
 
 RATCHET_REL = 'src/tests/script_legacy_reach.txt'
 CORE_DIRS = ('game/', 'shared/', 'proto/', 'motion/')
+HARNESS = 'game/Harness/'
 HEADER_EXTENSIONS = ('.h', '.hpp', '.inl')
 KINDS = ('call', 'free', 'override', 'include', 'singleton', 'downcast')
 NOT_NAMES = frozenset((
@@ -106,7 +107,7 @@ OVERRIDE_RX = re.compile(r'\b([A-Za-z_]\w*)\s*\([^;{}()]*\)[^;{}()]*\boverride\b
 CLASS_RX = re.compile(r'\b(?:class|struct)\s+(?:MANGOS_DLL_\w+\s+)?([A-Za-z_]\w*)\s*(?:final\s*)?[:{]')
 SINGLETON_DEFINE_RX = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(s[A-Z]\w*)\b', re.M)
 SINGLETON_RX = re.compile(r'\b(s[A-Z]\w*)\b')
-CAST_RX = re.compile(r'\(\s*(?:const\s+)?([A-Z]\w*)\s*\*\s*\)|\b(?:static|dynamic|reinterpret|const)_cast\s*<\s*(?:const\s+)?([A-Z]\w*)\s*\*')
+CAST_RX = re.compile(r'\(\s*(?:const\s+)?([A-Z]\w*)\s*\*\s*\)\s*(?!const\b|override\b|final\b|noexcept\b)(?=[\w(&*])|\b(?:static|dynamic|reinterpret|const)_cast\s*<\s*(?:const\s+)?([A-Z]\w*)\s*\*')
 
 
 class GateError(Exception):
@@ -204,7 +205,7 @@ def core_vocabulary(root):
     src = os.path.join(root, 'src')
     functions, classes, singletons = set(), set(), set()
     for f in layout_gate.list_files(src):
-        if not f.startswith(CORE_DIRS) or not f.endswith(HEADER_EXTENSIONS):
+        if not f.startswith(CORE_DIRS) or f.startswith(HARNESS) or not f.endswith(HEADER_EXTENSIONS):
             continue
         with open(os.path.join(src, f), encoding='utf-8', errors='replace') as fh:
             raw = fh.read()
@@ -524,6 +525,11 @@ def self_test():
     ratchet_case('the listed reach passes', full, {}, 0, 'legacy: 6 reach lines over 3 legacy files')
     ratchet_case('a grown reach fails', full, {'src/scripts/legacy/scripts/boss_b.cpp': 'void B(Unit* u)\n{\n    u->Heal();\n    u->Kill();\n}\n'},
                  1, 'legacy reach grew: legacy/scripts/boss_b.cpp call Kill')
+    ratchet_case('an unnamed pointer parameter is no downcast', full,
+                 {'src/scripts/legacy/scripts/boss_b.cpp': 'void B(Unit* u)\n{\n    u->Heal();\n}\nvoid Q(Creature* /*p*/);\n'}, 0)
+    ratchet_case('a name only the harness declares is no core name', full,
+                 {'src/game/Harness/Helpers.h': 'void Zap();\n',
+                  'src/scripts/legacy/scripts/boss_b.cpp': 'void B(Unit* u)\n{\n    u->Heal();\n    Zap();\n}\n'}, 0)
     ratchet_case('a stale line fails', full, {'src/scripts/legacy/scripts/boss_b.cpp': 'void B()\n{\n}\n'}, 1,
                  'stale ratchet line (the reach is gone): legacy/scripts/boss_b.cpp call Heal')
     ratchet_case('a new legacy file fails', full, {'src/scripts/legacy/scripts/boss_c.cpp': 'void C(Unit* u)\n{\n    u->Kill();\n}\n'},

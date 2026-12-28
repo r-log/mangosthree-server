@@ -41,7 +41,7 @@
 #include "session/WorldSession.h"
 #include "entities/creature/Pet.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/SpellCooldownMgr.h"
+#include "support/TestCooldowns.h"
 #include "Utilities/ObjectGuid.h"
 #include "ai/CreatureAI.h"
 #include "data/dbc/SharedDefines.h"
@@ -54,6 +54,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <memory>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -349,11 +350,11 @@ namespace WarlockTests
         SpellRowStorage procRow;
         HolderStorage storage;
         SpellAuraHolder& holder = EmptyHolder(storage);
-        SpellCooldownMgr cooldowns;
+        std::shared_ptr<SpellCooldownMgr> const cooldowns = MakeTestCooldowns();
         SpellEntry const* procSpell = procSpellId ? &SpellRow(procRow, procSpellId) : NULL;
         OnProcContext ctx(owner, victim, SpellRow(auraRow, spellId), index, AuraHandle(holder), procSpell,
                           PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, 1000, amount, ObjectGuid(), 0,
-                          NULL, cooldowns);
+                          NULL, *cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(spellId, ctx);
         CHECK(outcome.IsReturn());
         return outcome.GetValue();
@@ -629,9 +630,9 @@ namespace WarlockTests
         SpellRowStorage auraRow;
         HolderStorage storage;
         SpellAuraHolder& holder = EmptyHolder(storage);
-        SpellCooldownMgr cooldowns;
+        std::shared_ptr<SpellCooldownMgr> const cooldowns = MakeTestCooldowns();
         OnProcContext ctx(owner, NULL, SpellRow(auraRow, spellId), index, AuraHandle(holder), procSpell, procFlag,
-                          procEx, damage, amount, ObjectGuid(), 0, NULL, cooldowns);
+                          procEx, damage, amount, ObjectGuid(), 0, NULL, *cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(spellId, ctx);
         CHECK(outcome.IsReturn());
         return outcome.GetValue();
@@ -816,11 +817,11 @@ namespace WarlockTests
         SpellRowStorage procRow;
         HolderStorage storage;
         SpellAuraHolder& holder = EmptyHolder(storage);
-        SpellCooldownMgr cooldowns;
+        std::shared_ptr<SpellCooldownMgr> const cooldowns = MakeTestCooldowns();
         SpellEntry const* procSpell = procSpellId ? &SpellRowOfSchool(procRow, procSpellId, schoolMask) : NULL;
         OnProcContext ctx(owner, victim, SpellRowOfSchool(auraRow, spellId), index, AuraHandle(holder), procSpell,
                           PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, damage, amount, ObjectGuid(), 0,
-                          NULL, cooldowns);
+                          NULL, *cooldowns);
         SpellHandlerOutcome<SpellAuraProcResult> outcome = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(spellId, ctx);
         CHECK(outcome.IsReturn());
         return outcome.GetValue();

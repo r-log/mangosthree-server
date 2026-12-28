@@ -25,10 +25,10 @@ if(NOT WITH_CRYPTO_TESTS)
     list(FILTER SRC_GRP_TESTS_SOURCES EXCLUDE REGEX "/(Crypto|Srp6)[^/]*$")
 endif()
 
-# What a .cpp here may be besides a test: the harness main, the item fixture, the crypto benchmark. Anything else (a
+# What a .cpp here may be besides a test: the harness main, the item fixture, the test cooldowns, the crypto benchmark. Anything else (a
 # misspelled FooTests.cpp or Foo_test.cpp would be skipped, and on Windows a differently cased name would differ from
 # Linux) stops configure. Files of an option that is off are not asked about.
-set(SRC_GRP_TESTS_HELPER_SOURCES support/main.cpp support/ItemFixture.cpp support/CryptoBench.cpp)
+set(SRC_GRP_TESTS_HELPER_SOURCES support/main.cpp support/ItemFixture.cpp support/TestCooldowns.cpp support/CryptoBench.cpp)
 set(SRC_GRP_TESTS_MISNAMED ${SRC_GRP_TESTS_ALL_CPP})
 list(FILTER SRC_GRP_TESTS_MISNAMED EXCLUDE REGEX "Test\\.cpp$")
 foreach(HELPER_SOURCE IN LISTS SRC_GRP_TESTS_HELPER_SOURCES)
@@ -39,12 +39,13 @@ if(NOT WITH_CRYPTO_TESTS)
 endif()
 if(SRC_GRP_TESTS_MISNAMED)
     message(FATAL_ERROR "A test source must be named <Something>Test.cpp (that spelling and case); support/main.cpp, "
-                        "support/ItemFixture.cpp and support/CryptoBench.cpp are the only other .cpp files in src/tests. Rename or move: ${SRC_GRP_TESTS_MISNAMED}")
+                        "support/ItemFixture.cpp, support/TestCooldowns.cpp and support/CryptoBench.cpp are the only other .cpp files in src/tests. Rename or move: ${SRC_GRP_TESTS_MISNAMED}")
 endif()
 
 set(SRC_GRP_TESTS
     support/main.cpp
     support/ItemFixture.cpp
+    support/TestCooldowns.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Framing.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/TimeSync.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/loadtest/src/Walker.cpp
@@ -365,7 +366,7 @@ if(Python3_Interpreter_FOUND)
 
     add_test(NAME total_downcasts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py
-            --gate downcasts=514 ${CORE_SOURCE_DIRS})
+            --gate downcasts=509 ${CORE_SOURCE_DIRS})
 
     add_test(NAME const_casts
         COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/downcast_count.py

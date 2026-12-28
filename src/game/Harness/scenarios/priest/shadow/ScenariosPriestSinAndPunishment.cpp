@@ -294,7 +294,6 @@ namespace Harness
             static constexpr uint32 kEndMs = 600;
 
             static constexpr uint32 kSetup = 0;
-            static constexpr uint32 kTouch = 1;
             static constexpr uint32 kDispel = 2;
             static constexpr uint32 kPut = 3;
             static constexpr uint32 kCritical = 4;

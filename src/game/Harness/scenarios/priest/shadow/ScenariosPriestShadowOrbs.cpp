@@ -442,7 +442,6 @@ namespace Harness
             static constexpr uint32 kSwing = kFirstBlast + kBlasts;
             static constexpr uint32 kCritSwing = kSwing + 1;
             static constexpr uint32 kCritSpell = kSwing + 2;
-            static constexpr uint32 kPain = kSwing + 3;
             static constexpr uint32 kTicks = kSwing + 4;
             static constexpr size_t kSteps = kTicks + 1;
 
@@ -776,7 +775,6 @@ namespace Harness
             static constexpr uint32 kLateMs = 1000;
 
             static constexpr uint32 kDots = 0;
-            static constexpr uint32 kFirstSpike = 1;
             static constexpr uint32 kAfterFirst = 2;
             static constexpr uint32 kAfterThird = 5;
             static constexpr uint32 kAfterFriend = 6;

@@ -40,11 +40,12 @@
 #include "data/stores/ServerSpellStore.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/OnProcHook.h"
-#include "spells/SpellCooldownMgr.h"
+#include "support/TestCooldowns.h"
 #include "entities/unit/UnitAuras.h"
 
 #include <cmath>
 #include <cstddef>
+#include <memory>
 #include <vector>
 
 namespace MageTests
@@ -497,9 +498,9 @@ namespace MageTests
                                                   uint32 procEx, int32 amount, Unit* victim = NULL, uint32 damage = 900)
     {
         SpellRowStorage row;
-        SpellCooldownMgr cooldowns;
+        std::shared_ptr<SpellCooldownMgr> const cooldowns = MakeTestCooldowns();
         OnProcContext ctx(owner, victim, SpellRow(row, spellId), effIndex, AuraHandle(holder), procSpell, 0x10000, procEx,
-                          damage, amount, ObjectGuid(), 0, NULL, cooldowns);
+                          damage, amount, ObjectGuid(), 0, NULL, *cooldowns);
         return registry.Dispatch<OnProcHook>(spellId, ctx);
     }
 

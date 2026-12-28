@@ -444,6 +444,16 @@ TEST(MageScripts_BlinkKeepsOneTarget)
         CHECK(registry.Find<SelectTargetsHook>(spellId) != NULL);
         CHECK(game.Find<SelectTargetsHook>(spellId) == registry.Find<SelectTargetsHook>(spellId));
     }
+    for (uint32 spellId : ORB_TARGET_IDS)
+    {
+        CHECK(registry.Find<SelectTargetsHook>(spellId) != NULL);
+        CHECK(game.Find<SelectTargetsHook>(spellId) == registry.Find<SelectTargetsHook>(spellId));
+    }
+    for (uint32 spellId : IMAGE_TARGET_IDS)
+    {
+        CHECK(registry.Find<SelectTargetsHook>(spellId) != NULL);
+        CHECK(game.Find<SelectTargetsHook>(spellId) == registry.Find<SelectTargetsHook>(spellId));
+    }
     // The mage's rows at the target hook also hold Piercing Chill's chill (83154); the game's hook holds them and the
     // other class scripts' rows alone, the haste spells' lockout script among them.
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), sizeof(BLINK_IDS) / sizeof(uint32) +
