@@ -50,8 +50,8 @@ namespace Harness
          * new maximum, and `self`, whether the druid holds 105737, all in the cast's own step; `heal`, the first heal
          * of 105739 on the priest in ten-thousandths of that maximum, after the first tick.
          *
-         * OK at `early=no,max=115,lifted=15,self=no,heal=150`: nothing in the first 15 s, then 15% more maximum health,
-         * health raised to 15%, and 0.15% of the maximum for each of 10 rage, none of it for the druid himself.
+         * OK at `early=no,max=115,lifted=15,self=no,heal=75`: nothing in the first 15 s, then 15% more maximum health,
+         * health raised to 15%, and 0.075% of the maximum for each of 10 rage, none of it for the druid himself.
          */
         class DruidMassRegeneration : public DruidProofScenario
         {
@@ -162,11 +162,11 @@ namespace Harness
                                           ",max=" + Near(Kept(st, 1, "max"), 115) +
                                           ",lifted=" + Near(Kept(st, 1, "lifted"), 15) +
                                           ",self=" + Word(Kept(st, 1, "self") == 1) +
-                                          ",heal=" + Near(Kept(st, 1, "heal"), 150);
-                bool const ok = value == "early=no,max=115,lifted=15,self=no,heal=150";
+                                          ",heal=" + Near(Kept(st, 1, "heal"), 75);
+                bool const ok = value == "early=no,max=115,lifted=15,self=no,heal=75";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "after 15 s in Bear Form the four pieces give the raid 15% more maximum health, 15% health and "
-                       "0.15% of it for each rage)";
+                       "0.075% of it for each rage)";
             }
 
         private:

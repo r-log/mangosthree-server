@@ -61,7 +61,8 @@ TEST(DruidMassRegeneration_FifteenSecondsInTheFormShareIt)
     CHECK(!Druid::LongEnoughInForm(1030, 1000, 15));
 }
 
-TEST(DruidMassRegeneration_EachRageHealsAMemberFifteenHundredthsOfAPercent)
+// The share's own reckoning, before the heal is halved (scenario 2523 reads the heal).
+TEST(DruidMassRegeneration_TheShareReckonsFifteenHundredthsOfAPercentForEachRage)
 {
     CHECK_EQ(Druid::FrenziedHeal(115000, 100, 15), int32(1725));
 }

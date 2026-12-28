@@ -82,7 +82,8 @@ namespace
     }
 
     /// The value arrives as the rage the druid turned into health, in tenths; each member is healed for the percent his
-    /// share holds of his own maximum health a point of it.
+    /// share holds of his own maximum health a point of it, halved: a member's heal is 25 percent of what Frenzied
+    /// Regeneration gives the druid, and the share's 15 is half of its 30.
     SpellHandlerOutcome<void> ShareOfTheHeal(EffectValueContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
@@ -92,7 +93,7 @@ namespace
         SpellAuraHolder* const share =
             ctx.target->Auras().GetSpellAuraHolder(MASS_REGENERATION, ctx.caster.GetObjectGuid());
         int32 const hundredths = share ? AuraHandle(*share).Amount(EFFECT_INDEX_0) : 0;
-        ctx.value = Druid::FrenziedHeal(ctx.target->GetMaxHealth(), uint32(std::max<int32>(ctx.value, 0)), hundredths);
+        ctx.value = Druid::FrenziedHeal(ctx.target->GetMaxHealth(), uint32(std::max<int32>(ctx.value, 0)), hundredths) / 2;
         return SpellHandlerOutcome<void>::Continue();
     }
 }
