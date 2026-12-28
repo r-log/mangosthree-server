@@ -96,9 +96,11 @@ namespace Harness
                             PutReadyAura(camel, kShield, kBuffMs);
                         }
                     }
+                    Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);     // no enemy is missed
                     CastAtPoint(p, target);
                     return;
                 }
+                DropForced();
                 int64 nearLeft = 0;
                 int64 farLeft = 0;
                 for (size_t i = 0; i < st.targets.size(); ++i)

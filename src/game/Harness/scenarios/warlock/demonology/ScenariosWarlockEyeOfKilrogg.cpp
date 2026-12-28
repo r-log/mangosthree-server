@@ -118,7 +118,7 @@ namespace Harness
 
         private:
             static constexpr uint32 kEye = 126;
-            static constexpr uint32 kGlyph = 58081;
+            static constexpr uint32 kGlyph = 479;      ///< its row of GlyphProperties.dbc, whose spell is 58081
             static constexpr uint32 kLicense = 90267;
             static constexpr uint32 kCastMs = 6500;
             static constexpr uint32 kStepMs = 1000;

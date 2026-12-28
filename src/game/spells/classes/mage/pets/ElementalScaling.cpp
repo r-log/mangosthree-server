@@ -69,7 +69,7 @@ namespace Mage
 {
     uint32 RegisterElementalScaling(SpellHandlerRegistry& registry)
     {
-        return RegisterScript<AuraAmountHook>(registry, SCALING_CRIT_HASTE_PENETRATION, &ElementalScalingCritPenetration)
-                   ? 1 : 0;
+        RegisterScript<AuraAmountHook>(registry, SCALING_CRIT_HASTE_PENETRATION, &ElementalScalingCritPenetration);
+        return 1;
     }
 }

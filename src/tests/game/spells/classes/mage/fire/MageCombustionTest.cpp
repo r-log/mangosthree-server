@@ -173,12 +173,12 @@ TEST(MageScripts_CombustionTickIsThePerSecondSumWithIgnitesShareBeforeMastery)
 
 TEST(MageScripts_CombustionTickGivesBackWhatResilienceTookFromIgnitesHit)
 {
-    // The target's resilience leaves 0.8 of a hit: Ignite's 1000 a second goes in as 1250, which the tick of 83853
+    // The target's resilience leaves 0.625 of a hit: Ignite's 1000 a second goes in as 1600, which the tick of 83853
     // brings back to 1000. Pyroblast's share is not divided: its hit is 83853's tick.
     Mage::DotShare const pyroblast[] = { { 600, 3000 } };
     Mage::DotShare ignite = { 2000, 2000 };
-    ignite.resilienceKept = 0.8f;
-    CHECK_EQ(Mage::CombustionTick(pyroblast, 1, &ignite), int32(1450));
+    ignite.resilienceKept = 0.625f;
+    CHECK_EQ(Mage::CombustionTick(pyroblast, 1, &ignite), int32(1800));
 }
 
 TEST(MageScripts_CombustionTickRaisesEachShareByItsLowHealthBonusButNotIgnites)
@@ -258,10 +258,10 @@ TEST(MageScripts_CombustionTickBuildsLivingBombAndPyroblastFromSpellPowerAndMast
 
 TEST(MageScripts_CombustionTickGivesBackWhatResilienceTookFromFrostfireBoltsHit)
 {
-    // 900 over 3 s is 300 a second; the hit behind it kept 0.6 of itself: 500.
+    // 900 over 3 s is 300 a second; the hit behind it kept 0.625 of itself: 480.
     Mage::DotShare glyphed[] = { { 900, 3000 } };
-    glyphed[0].resilienceKept = 0.6f;
-    CHECK_EQ(Mage::CombustionTick(glyphed, 1, NULL), int32(500));
+    glyphed[0].resilienceKept = 0.625f;
+    CHECK_EQ(Mage::CombustionTick(glyphed, 1, NULL), int32(480));
 }
 
 TEST(MageScripts_CombustionTickOverTheUnhastedPeriodNotTheHastedOne)

@@ -176,7 +176,6 @@ namespace
         sSpellDurationStore.SetEntry(spellId, &dot.duration);
         dot.spell.Entry().ID = spellId;
         dot.spell.Entry().DurationIndex = spellId;
-        dot.spell.Entry().AttributesExF = SPELL_ATTR_EX6_NO_DMG_MODS;   // no bonus to read off a bare caster or target
         dot.spell.effect.SpellID = spellId;
         dot.spell.effect.EffectIndex = EFFECT_INDEX_0;
         dot.spell.effect.Effect = SPELL_EFFECT_APPLY_AURA;
@@ -2425,10 +2424,10 @@ TEST(SpellScriptHooks_CopyAuraHolderCopiesNothingFromAUnitThatHoldsNone)
 TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
 {
     // A DoT of 3000 ms for 12 s in the client's data, ticking every 2400 ms on the source as a hasted caster's would,
-    // 1000 ms from its next tick with 7000 ms left. The bare creatures' guids are all empty, so the source's caster is
-    // the unit it is on.
+    // 1000 ms from its next tick with 7000 ms left, and no bonus (EX6). The empty guids make the source its own caster.
     static StoredDot rows;
     SpellEntry const* dot = StoreDot(rows, kCopiedDotSpell, 3000, 12000, false);
+    rows.spell.Entry().AttributesExF = SPELL_ATTR_EX6_NO_DMG_MODS;
     BareCreature from;
     BareCreature to;
     ObjectGuid const caster;

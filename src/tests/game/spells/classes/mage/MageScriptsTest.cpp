@@ -158,12 +158,12 @@ TEST(MageScripts_TheTableRegistersEveryRowOnce)
     CHECK_EQ(registry.CountAt(CritChanceHook::Key), std::size_t(26));
     CHECK_EQ(registry.CountAt(DummyAuraHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(21));
-    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(25));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(26));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(23));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(3));
     CHECK_EQ(registry.CountAt(LaunchHook::Key), std::size_t(8));
-    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(4));
     CHECK_EQ(registry.CountAt(CastStartHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AfterHitHook::Key), std::size_t(4));
 
