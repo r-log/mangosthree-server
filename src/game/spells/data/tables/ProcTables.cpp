@@ -47,6 +47,8 @@ namespace
         50622,  // Bladestorm's whirlwind, cast by its aura each second at the warrior's own place
         63544,  // Divine Touch's heal, cast by the talent's aura at the target of the priest's Renew
         63675,  // Improved Devouring Plague's hit, cast by the talent's aura at the target of the priest's Devouring Plague
+        64844,  // Divine Hymn's heal, cast by the channel's aura: the era wiki (June 2011) names it among Echo of Light's
+                // heals, and a critical one gives Divine Aegis
         76858,  // Opportunity Strike, Strikes of Opportunity's strike, a melee attack of his own; the retail 4.3.4
                 // sniff shows Sudden Death after it
         80861,  // Fury Swipes' strike, cast by the talent's aura at the unit the druid's white hit struck

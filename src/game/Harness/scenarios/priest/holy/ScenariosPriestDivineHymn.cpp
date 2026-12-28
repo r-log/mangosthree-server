@@ -44,7 +44,8 @@
 
 /**
  * @file ScenariosPriestDivineHymn.cpp
- * @brief The priest's Divine Hymn scenario, order 1220: Divine Hymn's heal picks as many of his group's members as its
+ * @brief The priest's Divine Hymn scenarios, orders 1217 (its heal's procs) and 1220: Divine Hymn's heal picks as
+ * many of his group's members as its
  * channel's effect 1 names and acts as a spell heal: his healing-done bonus, Spiritual Healing and Heavenly Voice,
  * his Grace on the healed unit, and a crit roll Holy Word: Serenity's crit aura raises.
  */
@@ -521,10 +522,121 @@ namespace Harness
                 return out.empty() ? std::string("-") : out;
             }
         };
+
+        /**
+         * S1217 `priest-divine-hymn-procs`: Divine Hymn's heal (64844), which the channel's aura casts, starts the
+         * priest's heal procs. A level 85 human priest alone, Holy by his first talent (Divine Fury 1), with the
+         * Mastery passive (86475) and so Echo of Light (77485), Divine Aegis (47515) and Grace (47517) learned; the
+         * channel heals him. Steps, each a channel of kChannelMs from half health:
+         *  1. his crit held off: his Echo (77489) is on him, no Divine Aegis shield (47753), no Grace (77613);
+         *  2. Echo and shield taken off and his crit held on: the shield is on him, and still no Grace, whose text
+         *     names Flash Heal, Greater Heal, Heal and Penance.
+         *
+         * `hymnProcs`: `hymnProcs=plain=<Echo>/<Aegis>/<Grace>,crit=<Echo>/<Aegis>/<Grace>`, 1 for held at the step's
+         * read. OK at `plain=1/0/0,crit=1/1/0`.
+         */
+        class PriestDivineHymnProcs : public StagedCasterScenario
+        {
+        public:
+            PriestDivineHymnProcs()
+                : StagedCasterScenario("priest-divine-hymn-procs", 1217, "hymnProcs", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kDivineFuryTalent, 0 } };
+            }
+            std::vector<uint32> Spells() const override { return { kDivineHymn, kMasteryPassive, kDivineAegis, kGraceTalent }; }
+            bool Heals() const override { return true; }
+
+            std::vector<Step> Steps() const override { return { Wait(kChannelMs), Wait(kChannelMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // 18530: 26 fields, fnv 69eb66b4
+{ 18530, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", -150 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 1053824 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 47515: 26 fields, fnv 910e1656
+{ 47515, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 47753: 26 fields, fnv ed7ce762
+{ 47753, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 2 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 47517: 26 fields, fnv f697947d
+{ 47517, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 281474976716800 }, { "eff0.EffectTriggerSpell", 77613 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 64843: 72 fields, fnv 2389eac5
+{ 64843, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 23 }, { "eff0.EffectAuraPeriod", 2000 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 64844 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 5 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 20 }, { "eff2.EffectAuraPeriod", 2000 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
+                    // 64844: 49 fields, fnv 8ce2a872
+{ 64844, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 3023 }, { "eff0.EffectBonusCoefficient", 1054582243 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 319 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 30 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 118 }, { "eff1.EffectBasePoints", 10 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 127 }, { "eff1.EffectRadiusIndex_1", 23 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 30 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 77485: 49 fields, fnv de69c3e8
+{ 77485, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1067450368 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 125 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 86475: 26 fields, fnv d7de8265
+{ 86475, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 318 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 77489: 26 fields, fnv 6815d6b0
+{ 77489, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 1000 }, { "eff0.EffectBasePoints", 217 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 13 }, { "eff0.EffectSpellClassMask.Flags", 17592186044416 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 23434: 26 fields, fnv 6bb46cc2
+{ 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (k >= kSteps || !p)
+                {
+                    return;
+                }
+                Seen& seen = st.seen[k];
+                if (atRead)
+                {
+                    seen.reads["echo"] = p->Auras().HasAura(kEcho) ? 1 : 0;
+                    seen.reads["aegis"] = p->Auras().HasAura(kShield) ? 1 : 0;
+                    seen.reads["grace"] = p->Auras().HasAura(kGrace) ? 1 : 0;
+                    return;
+                }
+                p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
+                p->Auras().RemoveAurasDueToSpell(kEcho);
+                p->Auras().RemoveAurasDueToSpell(kShield);
+                p->Auras().RemoveAurasDueToSpell(kCritAura);
+                int32 crit = k == 0 ? -kCritPoints : kCritPoints;
+                p->CastCustomSpell(p, kCritAura, &crit, NULL, NULL, true);
+                p->SetHealth(p->GetMaxHealth() / 2);
+                p->CastSpell(p, kDivineHymn, true);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps)
+                {
+                    return "BUG(staging: the steps did not all run)";
+                }
+                auto const held = [&st](uint32 k)
+                {
+                    return std::to_string(KeptOf(st, k, "echo")) + "/" + std::to_string(KeptOf(st, k, "aegis")) + "/" +
+                           std::to_string(KeptOf(st, k, "grace"));
+                };
+                std::string const value = "hymnProcs=plain=" + held(0) + ",crit=" + held(1);
+                bool const ok = value == "hymnProcs=plain=1/0/0,crit=1/1/0";
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "Divine Hymn's heal leaves Echo of Light, its critical heal the Divine Aegis shield, and no Grace)";
+            }
+
+        private:
+            static constexpr uint32 kDivineFuryTalent = 9549;
+            static constexpr uint32 kDivineHymn = 64843;
+            static constexpr uint32 kMasteryPassive = 86475;
+            static constexpr uint32 kDivineAegis = 47515;
+            static constexpr uint32 kGraceTalent = 47517;
+            static constexpr uint32 kEcho = 77489;
+            static constexpr uint32 kShield = 47753;
+            static constexpr uint32 kGrace = 77613;
+            static constexpr uint32 kCritAura = 23434;
+            static constexpr int32 kCritPoints = 200;
+            static constexpr uint32 kChannelMs = 9000;
+            static constexpr size_t kSteps = 2;
+        };
     }
 
     void RegisterPriestDivineHymnScenarios(Runner& r)
     {
         r.Register(new PriestDivineHymn());
+        r.Register(new PriestDivineHymnProcs());
     }
 }
