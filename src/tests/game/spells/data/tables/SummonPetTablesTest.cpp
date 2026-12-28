@@ -206,7 +206,7 @@ TEST(SpellTables_TheElevenPetSpellsAreTheOnlyOnesThatStartOnAutocast)
         CHECK(!Spells::PetSpellStartsOnAutocast(spellId));
     }
 
-    // The table holds exactly its ten rows.
+    // The table holds exactly its eleven rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 100000; ++spellId)
     {
@@ -215,7 +215,7 @@ TEST(SpellTables_TheElevenPetSpellsAreTheOnlyOnesThatStartOnAutocast)
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(10));
+    CHECK_EQ(rows, uint32(11));
 }
 
 TEST(SpellTables_EnslaveDemonIsTheOnlyCharmWhoseCreatureRunsThePetBarsAI)

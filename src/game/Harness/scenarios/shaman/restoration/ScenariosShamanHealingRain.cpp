@@ -433,14 +433,20 @@ namespace Harness
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
                 Player* mage = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
-                if (k != 0 || atRead || !mage)
+                if (k != 0 || !mage)
                 {
                     return;
                 }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
                 float const x = mage->Where().X();
                 float const y = mage->Where().Y();
                 float const z = mage->Where().Z();
-                std::map<std::string, int64>& reads = st.seen[k].reads;
                 reads["casterSees"] = HasLineOfSight(*mage, *p) ? 1 : 0;
                 reads["pointSees"] = HasLineOfSight(*mage, Geometry::Vector3(x, y, z)) ? 1 : 0;
                 mage->SetHealth(mage->GetMaxHealth() / 2);

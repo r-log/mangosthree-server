@@ -503,7 +503,8 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
     // 55050, 61895, 66188, 66198 and 66215) apply no aura, and neither do Merciless Combat's Icy Touch, Howling
     // Blast and Frost Strike (45477, 49184, 49143 and 66196), and Rend and Tear's Shred and Maul (5221 and
     // 6807). The rogue's four finishers that Revealing Strike strengthens (1943, 2098, 26679 and 32645) hold no dummy
-    // aura. Nourish's heal row (50464) is a plain heal too. A new key fails here until its auras are listed.
+    // aura. Nourish's heal row (50464) is a plain heal too, as are Atonement's two heals (81751, 94472, Twin
+    // Disciplines taken out of the done multiplier). A new key fails here until its auras are listed.
     struct KeyAuras
     {
         uint32 spellId;
@@ -537,6 +538,7 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
         { 86704, { 0, 0 } },
         { 87385, { 0, 0 } },    { 88148, { 3, 0 } },    { 89420, { 3, 0 } },
         { 92315, { 3, 0 } },
+        { 81751, { 0, 0 } },    { 94472, { 0, 0 } },
         { 45477, { 0, 0 } },    { 49143, { 0, 0 } },    { 49184, { 0, 0 } },    { 66196, { 0, 0 } },
         { 5221, { 0, 0 } },     { 6807, { 0, 0 } },
         { 16827, { 0, 0 } },    { 17253, { 0, 0 } },    { 49966, { 0, 0 } },
@@ -568,6 +570,6 @@ TEST(MageScripts_OnlyTheDamageDoneRowsMeantForEverySpellOfTheirHolderSitOnADummy
             registered.insert(key.second);
         }
     }
-    CHECK_EQ(registered.size(), std::size_t(91));
+    CHECK_EQ(registered.size(), std::size_t(93));
     CHECK(registered == listed);
 }

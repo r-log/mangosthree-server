@@ -479,6 +479,7 @@ namespace Harness
         private:
             static std::string Drink(Player* p, char const* name, uint32 flask, int32 amount, int32 duration)
             {
+                p->RemoveAllSpellCooldown();              // the flasks share a category cooldown of a second
                 p->CastSpell(p, flask, true);
                 Aura const* aura = p->Auras().GetAura(flask, EFFECT_INDEX_0);
                 if (!aura)

@@ -527,17 +527,18 @@ namespace Harness
         /**
          * S1217 `priest-divine-hymn-procs`: Divine Hymn's heal (64844), which the channel's aura casts, starts the
          * priest's heal procs. A level 85 human priest alone, Holy by his first talent (Divine Fury 1), with the
-         * Mastery passive (86475) and so Echo of Light (77485), Divine Aegis (47515), Grace (47517) and Surge of Light
-         * (88690) learned; the channel heals him, and every roll of Surge of Light's chance is forced to land. Steps,
-         * each a channel of kChannelMs from half health:
-         *  1. his crit held off: his Echo (77489) is on him, no Divine Aegis shield (47753), no Grace (77613), no Surge
-         *     of Light (88688);
-         *  2. Echo and shield taken off and his crit held on: the shield is on him, and still no Grace, whose text
-         *     names Flash Heal, Greater Heal, Heal and Penance, and no Surge of Light, whose text names Smite, Heal,
-         *     Flash Heal, Binding Heal and Greater Heal.
+         * Mastery passive (86475) and so Echo of Light (77485), Divine Aegis (47515), Grace (47517), Surge of Light
+         * (88690) and Flash Heal (2061) learned; every roll of Grace's and Surge of Light's chances is forced to land.
+         * Steps, each from half health:
+         *  1. a channel of Divine Hymn with his crit held off: his Echo (77489) is on him, no Divine Aegis shield
+         *     (47753), no Grace (77613), no Surge of Light (88688);
+         *  2. a channel with Echo and shield taken off and his crit held on: the shield is on him, and still no Grace,
+         *     whose text names Flash Heal, Greater Heal, Heal and Penance, and no Surge of Light, whose text names Smite,
+         *     Heal, Flash Heal, Binding Heal and Greater Heal;
+         *  3. the control: a Flash Heal he casts, his crit held off, leaves Echo, Grace and Surge of Light.
          *
-         * `hymnProcs`: `hymnProcs=plain=<Echo>/<Aegis>/<Grace>/<Surge>,crit=<the same>`, 1 for held at the step's read.
-         * OK at `plain=1/0/0/0,crit=1/1/0/0`.
+         * `hymnProcs`: `hymnProcs=plain=<Echo>/<Aegis>/<Grace>/<Surge>,crit=<the same>,flash=<the same>`, 1 for held at
+         * the step's read. OK at `plain=1/0/0/0,crit=1/1/0/0,flash=1/0/1/1`.
          */
         class PriestDivineHymnProcs : public StagedCasterScenario
         {
@@ -550,12 +551,12 @@ namespace Harness
             {
                 return { { kDivineFuryTalent, 0 } };
             }
-            std::vector<uint32> Spells() const override { return { kDivineHymn, kMasteryPassive, kDivineAegis, kGraceTalent, kSurgeTalent }; }
+            std::vector<uint32> Spells() const override { return { kDivineHymn, kMasteryPassive, kDivineAegis, kGraceTalent, kSurgeTalent, kFlashHeal }; }
             bool Heals() const override { return true; }
 
             void AfterStage(Player& /*p*/) override { ForcedProcs::Install(); }
 
-            std::vector<Step> Steps() const override { return { Wait(kChannelMs), Wait(kChannelMs) }; }
+            std::vector<Step> Steps() const override { return { Wait(kChannelMs), Wait(kChannelMs), Wait(kFlashMs) }; }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -584,6 +585,10 @@ namespace Harness
 { 88690, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 88688 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.EffectBasePoints", 75 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectIndex", 2 } } },
                     // 88688: 26 fields, fnv d52cb927
 { 88688, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 333 }, { "eff0.EffectBasePoints", 101062 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 2048 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 2061: 26 fields, fnv b42e3764
+{ 2061, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectBonusCoefficient", 1060739482 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRealPointsPerLevel", 1072902963 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 77613: 26 fields, fnv 48586316
+{ 77613, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 283 }, { "eff0.EffectBasePoints", 8 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectSpellClassMask.Flags", 281630019427905 }, { "eff0.EffectSpellClassMask.Flags2", 2147533828 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
             }
 
@@ -608,13 +613,20 @@ namespace Harness
                 p->Auras().RemoveAurasDueToSpell(kShield);
                 p->Auras().RemoveAurasDueToSpell(kCritAura);
                 p->Auras().RemoveAurasDueToSpell(kSurge);
+                p->Auras().RemoveAurasDueToSpell(kGrace);
                 for (uint32 i = 0; i < kForcedRolls; ++i)
                 {
                     ForcedProcs::Arm(p->GetObjectGuid(), kSurgeTalent, true);
+                    ForcedProcs::Arm(p->GetObjectGuid(), kGraceTalent, true);
                 }
-                int32 crit = k == 0 ? -kCritPoints : kCritPoints;
+                int32 crit = k == 1 ? kCritPoints : -kCritPoints;
                 p->CastCustomSpell(p, kCritAura, &crit, NULL, NULL, true);
                 p->SetHealth(p->GetMaxHealth() / 2);
+                if (k == kFlashStep)
+                {
+                    p->CastSpell(p, kFlashHeal, false);     // as he casts it: a triggered cast starts no procs
+                    return;
+                }
                 p->CastSpell(p, kDivineHymn, true);
             }
 
@@ -630,11 +642,11 @@ namespace Harness
                     return std::to_string(KeptOf(st, k, "echo")) + "/" + std::to_string(KeptOf(st, k, "aegis")) + "/" +
                            std::to_string(KeptOf(st, k, "grace")) + "/" + std::to_string(KeptOf(st, k, "surge"));
                 };
-                std::string const value = "hymnProcs=plain=" + held(0) + ",crit=" + held(1);
-                bool const ok = value == "hymnProcs=plain=1/0/0/0,crit=1/1/0/0";
+                std::string const value = "hymnProcs=plain=" + held(0) + ",crit=" + held(1) + ",flash=" + held(2);
+                bool const ok = value == "hymnProcs=plain=1/0/0/0,crit=1/1/0/0,flash=1/0/1/1";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "Divine Hymn's heal leaves Echo of Light, its critical heal the Divine Aegis shield, and neither "
-                       "Grace nor Surge of Light)";
+                       "Grace nor Surge of Light; a Flash Heal of his leaves Echo, Grace and Surge of Light)";
             }
 
         private:
@@ -650,9 +662,12 @@ namespace Harness
             static constexpr int32 kCritPoints = 200;
             static constexpr uint32 kSurgeTalent = 88690;
             static constexpr uint32 kSurge = 88688;
-            static constexpr uint32 kForcedRolls = 64;          ///< more than one channel's heals ask
+            static constexpr uint32 kForcedRolls = 64;          ///< more than one step's heals ask
             static constexpr uint32 kChannelMs = 9000;
-            static constexpr size_t kSteps = 2;
+            static constexpr uint32 kFlashHeal = 2061;
+            static constexpr uint32 kFlashMs = 3000;            ///< past the 1.5 s cast, inside Echo of Light's 6 s
+            static constexpr uint32 kFlashStep = 2;
+            static constexpr size_t kSteps = 3;
         };
     }
 
