@@ -151,7 +151,7 @@ struct Loot
         uint8 unlootedCount;
         LootType loot_type;                                 // required for achievement system
 
-        Loot(WorldObject const* lootTarget, uint32 _gold = 0) : gold(_gold), unlootedCount(0), loot_type(LOOT_CORPSE), m_lootTarget(lootTarget) {}
+        Loot(WorldObject const* lootTarget, uint32 _gold = 0) : gold(_gold), unlootedCount(0), loot_type(LOOT_CORPSE), m_lootTarget(lootTarget), m_lootTeam(0) {}
         ~Loot() { clear(); }
 
         // if loot becomes invalid this reference is used to inform the listener
@@ -215,6 +215,8 @@ struct Loot
         uint32 GetMaxSlotInLootFor(Player* player) const;
 
         WorldObject const* GetLootTarget() const { return m_lootTarget; }
+        /// Whether the entry is one the team the loot is being filled for can use.
+        bool SuitsTeam(LootStoreItem const& item) const;
 
     private:
         void FillNotNormalLootFor(Player* player);
@@ -237,6 +239,9 @@ struct Loot
 
         // What is looted
         WorldObject const* m_lootTarget;
+
+        // The one team of those the loot is filled for, 0 when they are of both
+        uint32 m_lootTeam;
 };
 
 /// Whether the loot `loot_id` of `store` holds an entry for an active quest of the player.

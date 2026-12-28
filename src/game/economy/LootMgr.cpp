@@ -253,6 +253,17 @@ LootSlotType LootItem::GetSlotTypeForSharedLoot(PermissionTypes permission, Play
 // --------- Loot ---------
 //
 
+bool Loot::SuitsTeam(LootStoreItem const& item) const
+{
+    if (!m_lootTeam || item.type != LOOT_ITEM_TYPE_ITEM)
+    {
+        return true;
+    }
+
+    ItemPrototype const* proto = ObjectMgr::GetItemPrototype(item.itemid);
+    return !proto || !(proto->Flags2 & (m_lootTeam == HORDE ? ITEM_FLAG2_ALLIANCE_ONLY : ITEM_FLAG2_HORDE_ONLY));
+}
+
 // Inserts the item into the loot (called by LootTemplate processors)
 /**
  * @brief Adds a generated loot store item to the loot container.
@@ -261,6 +272,11 @@ LootSlotType LootItem::GetSlotTypeForSharedLoot(PermissionTypes permission, Play
  */
 void Loot::AddItem(LootStoreItem const& item)
 {
+    if (!SuitsTeam(item))
+    {
+        return;
+    }
+
     if (item.needs_quest)                                   // Quest drop
     {
         if (m_questItems.size() < MAX_NR_QUEST_ITEMS)
@@ -319,6 +335,17 @@ bool Loot::FillLoot(uint32 loot_id, LootStore const& store, Player* loot_owner, 
 
     items.reserve(MAX_NR_LOOT_ITEMS);
     m_questItems.reserve(MAX_NR_QUEST_ITEMS);
+
+    // drop nothing only the other faction can use, unless someone of that faction shares the loot
+    m_lootTeam = loot_owner->GetTeam();
+    if (Group* pGroup = loot_owner->GetGroup())
+    {
+        for (GroupReference* itr = pGroup->GetFirstMember(); itr != NULL && !personal; itr = itr->next())
+            if (itr->getSource() && itr->getSource()->GetTeam() != loot_owner->GetTeam())
+            {
+                m_lootTeam = 0;
+            }
+    }
 
     ProcessLootTemplate(*tab, *this, store, store.IsRatesAllowed(), 0);     // Processing is done there, callback via Loot::AddItem()
 
@@ -786,6 +813,12 @@ static bool HasConditionalDropForPlayer(LootTemplate::LootGroup const& group, Pl
 static void ProcessLootGroup(LootTemplate::LootGroup const& group, Loot& loot)
 {
     LootStoreItem const* item = group.Roll();
+    // the other faction's item is rolled again, so the group still gives its drop
+    for (uint32 again = 0; item && !loot.SuitsTeam(*item) && again < 100; ++again)
+    {
+        item = group.Roll();
+    }
+
     if (item != NULL)
     {
         loot.AddItem(*item);

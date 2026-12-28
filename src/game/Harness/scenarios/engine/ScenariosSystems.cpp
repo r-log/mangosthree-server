@@ -220,6 +220,44 @@ namespace Harness
                 Verdict(out);
             }
         };
+
+        /**
+         * S3614 `loot-own-faction`: Argaloth's loot (47120) filled 2,000 times for an Alliance owner. OK: no item only
+         * the Horde can use, and Alliance items among them.
+         */
+        class LootOwnFaction : public OneStepScenario
+        {
+        public:
+            LootOwnFaction() : OneStepScenario("loot-own-faction", 3614) {}
+
+        protected:
+            void Read(Player& p) override
+            {
+                uint32 own = 0;
+                uint32 other = 0;
+                for (uint32 n = 0; n < 2000; ++n)
+                {
+                    Loot loot(&p);
+                    if (!loot.FillLoot(47120, LootTemplates_Creature, &p, true))
+                    {
+                        Verdict("INVALID(no loot 47120)");
+                        return;
+                    }
+                    for (LootItem const& item : loot.items)
+                    {
+                        ItemPrototype const* proto = item.type == LOOT_ITEM_TYPE_ITEM ? ObjectMgr::GetItemPrototype(item.itemid) : NULL;
+                        if (proto)
+                        {
+                            own += (proto->Flags2 & ITEM_FLAG2_ALLIANCE_ONLY) ? 1 : 0;
+                            other += (proto->Flags2 & ITEM_FLAG2_HORDE_ONLY) ? 1 : 0;
+                        }
+                    }
+                }
+                char out[80];
+                snprintf(out, sizeof(out), "factionloot=%s(own=%u,other=%u)", own && !other ? "OK" : "BUG", own, other);
+                Verdict(out);
+            }
+        };
     }
 
     void RegisterSystemsScenarios(Runner& r)
@@ -228,5 +266,6 @@ namespace Harness
         r.Register(new BattlegroundPopLeavesQueues());
         r.Register(new ArenaWinConquest());
         r.Register(new TextEmoteFlood());
+        r.Register(new LootOwnFaction());
     }
 }
