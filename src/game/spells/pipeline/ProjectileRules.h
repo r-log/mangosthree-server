@@ -54,28 +54,33 @@ namespace Spells
         ObjectGuid caster;
         uint32 spellId = 0;
         uint8 castCount = 0;
-        float launchX = 0.0f, launchY = 0.0f;
-        float aimX = 0.0f, aimY = 0.0f;
+        float launchX = 0.0f, launchY = 0.0f, launchZ = 0.0f;
+        float aimX = 0.0f, aimY = 0.0f, aimZ = 0.0f;
         bool aimedAtPoint = false;          ///< a destination and a trajectory
+        bool collides = false;              ///< its missile is one the client reports (kMissileCollisionFlags)
         bool reported = false;              ///< a report for this cast was taken already
     };
 
     /// What a flying cast keeps for a report.
     struct MissileState
     {
-        float launchX = 0.0f, launchY = 0.0f;
+        float launchX = 0.0f, launchY = 0.0f, launchZ = 0.0f;
         bool reported = false;
     };
 
-    /// Yards the reported point may pass the aimed one: the muzzle the missile leaves from and float rounding.
-    inline constexpr float kProjectilePointTolerance = 2.0f;
+    /// The SpellMissile.dbc flags of a missile whose collision in flight the client reports.
+    inline constexpr uint32 kMissileCollisionFlags = 0x3C;
+
+    /// Yards the reported point may lie off the shot: a vehicle's muzzle is off its centre.
+    inline constexpr float kProjectilePointTolerance = 5.0f;
 
     /// Whether `guid` is one of the shooter's units.
     bool IsShootersUnit(ProjectileShooter const& shooter, ObjectGuid guid);
 
-    /// Whether `report` moves the hit of `flight`: the shooter's own cast, the first report for it, and a point on the
-    /// map the shot could have been at, which is no farther from the launch point than the aimed one and no farther
-    /// from the aimed one than the launch point is (both horizontal, plus kProjectilePointTolerance).
+    /// Whether `report` moves the hit of `flight`: the shooter's own cast of a colliding missile, the first report for
+    /// it, and a point of the map near the shot. Near means: horizontally within kProjectilePointTolerance of the line
+    /// from the launch point to the aimed one, no lower than the lower of the two less that tolerance, and no higher
+    /// than the higher of the two plus the shot's horizontal length, for its arc, and the tolerance.
     bool AcceptsProjectileImpact(ProjectileShooter const& shooter, ProjectileReport const& report,
                                  ProjectileFlight const& flight);
 }

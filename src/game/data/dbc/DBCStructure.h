@@ -2088,6 +2088,14 @@ struct SpellReagentsEntry
     uint32    ReagentCount[MAX_SPELL_REAGENTS];             // 62-69    m_reagentCount
 };
 
+// SpellMissile.dbc
+struct SpellMissileEntry
+{
+    uint32  ID;                                             // 0        m_ID
+    uint32  Flags;                                          // 1        m_flags
+                                                            // 2-14     the pitch, speed, gravity and other motion fields
+};
+
 // SpellRuneCost.dbc
 struct SpellRuneCostEntry
 {
@@ -2194,7 +2202,7 @@ struct  SpellEntry
     //DBCString ToolTip;                                    // 24       m_auraDescription_lang not used
     uint32    SchoolMask;                                   // 25       m_schoolMask
     uint32    RuneCostID;                                   // 26       m_runeCostID
-    //uint32    spellMissileID;                             // 27       m_spellMissileID not used
+    uint32    MissileID;                                    // 27       m_spellMissileID, SpellMissile.dbc
     //uint32  spellDescriptionVariableID;                   // 28       m_spellDescriptionVariableID, 3.2.0
     uint32  Difficulty;                              // 29       m_spellDifficultyID - id from SpellDifficulty.dbc
     float     Coefficient;                                  // 30       m_spellCoefficient: the attack-power share of each damage effect

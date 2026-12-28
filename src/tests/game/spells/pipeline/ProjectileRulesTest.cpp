@@ -50,6 +50,7 @@ namespace
         flight.aimX = 70.0f;
         flight.aimY = 20.0f;
         flight.aimedAtPoint = true;
+        flight.collides = true;
         return flight;
     }
 
@@ -96,12 +97,55 @@ TEST(ProjectileRules_RefusesAnotherCast)
 TEST(ProjectileRules_RefusesAPointTheShotCouldNotReach)
 {
     Spells::ProjectileReport report = Report();
-    report.x = 71.5f;                                       // within the tolerance past the aim
+    report.x = 74.5f;                                       // within the tolerance past the aim
     CHECK(Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
-    report.x = 72.5f;
+    report.x = 75.5f;
     CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
-    report.x = -20.0f;                                      // behind the shooter, within the aim's distance of him
+    report.x = -20.0f;                                      // behind the shooter
     CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+}
+
+TEST(ProjectileRules_RefusesASpellWhoseMissileDoesNotCollide)
+{
+    // Heroic Leap (6544) is aimed at a point with a trajectory too; its missile row has none of the flags.
+    Spells::ProjectileReport report = Report(kPlayer);
+    report.spellId = 6544;
+    Spells::ProjectileFlight flight = Flight(kPlayer);
+    flight.spellId = 6544;
+    flight.collides = false;
+    CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, flight));
+}
+
+TEST(ProjectileRules_RefusesAPointOffTheLineOfTheShot)
+{
+    Spells::ProjectileReport report = Report();
+    report.y = 24.5f;                                       // a muzzle off the centre
+    CHECK(Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+    report.y = 25.5f;
+    CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+    report.x = 40.0f;
+    report.y = 72.0f;                                       // as far from both ends as the shot is long, far aside
+    CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+}
+
+TEST(ProjectileRules_RefusesAPointFarBelowOrAboveTheShot)
+{
+    Spells::ProjectileReport report = Report();
+    report.z = -200.0f;
+    CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+    report.z = 200.0f;
+    CHECK(!Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+}
+
+TEST(ProjectileRules_TakesPointsOfAnArc)
+{
+    // Lobbed at 45 degrees over level ground the shot peaks a quarter of its 60 yards up.
+    Spells::ProjectileReport report = Report();
+    report.z = 15.0f;
+    CHECK(Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
+    report.x = 68.0f;                                       // and comes down near the aim
+    report.z = 2.0f;
+    CHECK(Spells::AcceptsProjectileImpact(kShooter, report, Flight()));
 }
 
 TEST(ProjectileRules_RefusesWhatIsNotAPoint)

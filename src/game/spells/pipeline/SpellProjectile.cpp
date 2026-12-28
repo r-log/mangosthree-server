@@ -24,6 +24,7 @@
  */
 
 #include "Spell.h"
+#include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
 
 /**
@@ -35,6 +36,7 @@ void Spell::RecordLaunch()
 {
     m_missile.launchX = m_caster->Where().X();
     m_missile.launchY = m_caster->Where().Y();
+    m_missile.launchZ = m_caster->Where().Z();
     m_missile.reported = false;
 }
 
@@ -46,9 +48,13 @@ Spells::ProjectileFlight Spell::Flight() const
     flight.castCount = m_cast_count;
     flight.launchX = m_missile.launchX;
     flight.launchY = m_missile.launchY;
+    flight.launchZ = m_missile.launchZ;
     flight.aimX = m_targets.m_destX;
     flight.aimY = m_targets.m_destY;
+    flight.aimZ = m_targets.m_destZ;
     flight.aimedAtPoint = (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) && m_targets.GetSpeed() > 0.0f;
+    SpellMissileEntry const* missile = sSpellMissileStore.LookupEntry(m_spellInfo->MissileID);
+    flight.collides = missile && (missile->Flags & Spells::kMissileCollisionFlags);
     flight.reported = m_missile.reported;
     return flight;
 }

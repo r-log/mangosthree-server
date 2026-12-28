@@ -58,7 +58,7 @@ namespace Harness
     namespace
     {
         /**
-         * S3780 `engine-projectile-on-the-way` and S3781 `engine-projectile-beyond`: a level 85 human warrior, taught
+         * S3780 `engine-projectile-on-the-way` and S3781 `engine-projectile-beyond`: a human warrior at the server's start level, taught
          * Hurl Boulder (62306, 40 yards a second), a Mountain Cougar (2961) 30 yards ahead of him and another 60 yards
          * ahead, both held in place with a million health, and a priest five yards to his side. He casts the boulder at
          * the far cougar's place as the 4.3.4 client sends a cast at a point with a trajectory, and half a second later,

@@ -26,6 +26,7 @@
 #include "ProjectileRules.h"
 #include "data/records/MapGeometry.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace Spells
@@ -43,13 +44,22 @@ namespace Spells
         {
             return false;
         }
-        if (!flight.aimedAtPoint || flight.reported || !MaNGOS::IsValidMapCoord(report.x, report.y, report.z))
+        if (!flight.aimedAtPoint || !flight.collides || flight.reported ||
+            !MaNGOS::IsValidMapCoord(report.x, report.y, report.z))
         {
             return false;
         }
-        float const reach = std::hypot(flight.aimX - flight.launchX, flight.aimY - flight.launchY) +
-                            kProjectilePointTolerance;
-        return std::hypot(report.x - flight.launchX, report.y - flight.launchY) <= reach &&
-               std::hypot(report.x - flight.aimX, report.y - flight.aimY) <= reach;
+        // the point of the shot's ground line nearest to the reported one
+        float const dx = flight.aimX - flight.launchX;
+        float const dy = flight.aimY - flight.launchY;
+        float const squared = dx * dx + dy * dy;
+        float const along = squared > 0.0f
+                            ? std::clamp(((report.x - flight.launchX) * dx + (report.y - flight.launchY) * dy) / squared,
+                                         0.0f, 1.0f)
+                            : 0.0f;
+        float const aside = std::hypot(report.x - (flight.launchX + along * dx), report.y - (flight.launchY + along * dy));
+        float const lowest = std::min(flight.launchZ, flight.aimZ) - kProjectilePointTolerance;
+        float const highest = std::max(flight.launchZ, flight.aimZ) + std::sqrt(squared) + kProjectilePointTolerance;
+        return aside <= kProjectilePointTolerance && report.z >= lowest && report.z <= highest;
     }
 }
