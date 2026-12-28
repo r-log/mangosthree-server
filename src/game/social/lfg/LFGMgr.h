@@ -337,6 +337,8 @@ struct LFGGroupStatus //todo: check for this in joinlfg function, not lfgplayers
                                            // formation because the shortage moves with the
                                            // queue, and paid on completion.
 
+    playerGroupMap premades;   // Per member: the party he queued in (empty guid = alone)
+
     LFGGroupStatus()
         : state(LFG_STATE_NONE), dungeonID(0),
           kicksLeft(uint8(LFGBootLogic::BOOT_MAX_KICKS)) { }
@@ -384,6 +386,7 @@ struct LFGBoot
     std::string reason;        // Reason stated for the vote
     proposalAnswerMap answers; // Player's votes
     time_t startTime;          // When the vote started
+    uint32 votesNeeded = LFGBootLogic::LFD_BOOT_VOTES_NEEDED; // Agreements that pass it
 
     LFGBoot()
         : inProgress(false), votePassed(false),

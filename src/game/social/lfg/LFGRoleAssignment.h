@@ -70,6 +70,65 @@ namespace LFGRoleAssignment
         uint8 seated;   ///< total placed; less than the input size means someone had no free slot
     };
 
+    /// Seats the players who ticked several roles into the slots the single-role players left.
+    struct Seating
+    {
+        Seating(std::vector<uint8> const& selected, uint8 maxTanks, uint8 maxHealers, uint8 maxDps, Counts& counts)
+            : masks(selected), role(selected.size(), uint8(ROLE_NONE)), out(counts),
+              tanks(maxTanks), healers(maxHealers), dps(maxDps) {}
+
+        /**
+        * Seats flexible player `i`, moving flexible players already seated to another of their roles
+        * when that is what it takes, so that nobody is turned away while a valid seating exists.
+        * `visited` holds the roles this search has already tried. Returns whether `i` was seated.
+        */
+        bool Seat(size_t i, uint8& visited)
+        {
+            static const uint8 ORDER[] = { ROLE_TANK, ROLE_HEALER, ROLE_DAMAGE };
+
+            // a free slot first, the scarcest role before the others
+            for (uint8 wanted : ORDER)
+            {
+                if ((masks[i] & wanted) && Count(wanted) < Capacity(wanted))
+                {
+                    ++Count(wanted);
+                    ++out.seated;
+                    role[i] = wanted;
+                    return true;
+                }
+            }
+
+            for (uint8 wanted : ORDER)
+            {
+                if (!(masks[i] & wanted) || (visited & wanted))
+                {
+                    continue;
+                }
+                visited |= wanted;
+
+                for (size_t other = 0; other < role.size(); ++other)
+                {
+                    if (other != i && role[other] == wanted && Seat(other, visited))
+                    {
+                        // `other` took and counted another slot; `i` inherits the one he left
+                        role[i] = wanted;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        uint8& Count(uint8 wanted) { return wanted == ROLE_TANK ? out.tanks : wanted == ROLE_HEALER ? out.healers : out.dps; }
+        uint8 Capacity(uint8 wanted) const { return wanted == ROLE_TANK ? tanks : wanted == ROLE_HEALER ? healers : dps; }
+
+        std::vector<uint8> const& masks;
+        std::vector<uint8> role;            ///< the flexible players' seats; ROLE_NONE for everybody else
+        Counts& out;
+        uint8 tanks, healers, dps;
+    };
+
     /**
     * Seats each selected role mask into exactly one role.
     *
@@ -78,7 +137,8 @@ namespace LFGRoleAssignment
     * remaining players are then fitted into whatever is still short, scarcest
     * role first (tank, then healer, then damage), which is what stops a
     * tank-or-damage player from being parked in a damage slot while the group
-    * still has no tank.
+    * still has no tank. A flexible player already seated moves to another of
+    * his roles when only that lets the next one in.
     *
     * \arg \c masks
     *   One entry per queued player; the leader bit is ignored.
@@ -152,35 +212,19 @@ namespace LFGRoleAssignment
             }
         }
 
+        Seating seating(masks, maxTanks, maxHealers, maxDps, out);
         for (std::vector<size_t>::const_iterator it = flexible.begin();
              it != flexible.end(); ++it)
         {
-            uint8 mask = masks[*it] & ~uint8(ROLE_LEADER);
-            uint8 seat = ROLE_NONE;
+            uint8 visited = 0;
+            seating.Seat(*it, visited);
+        }
 
-            if ((mask & ROLE_TANK) && out.tanks < maxTanks)
+        if (assigned)
+        {
+            for (size_t k = 0; k < flexible.size(); ++k)
             {
-                ++out.tanks;
-                seat = ROLE_TANK;
-            }
-            else if ((mask & ROLE_HEALER) && out.healers < maxHealers)
-            {
-                ++out.healers;
-                seat = ROLE_HEALER;
-            }
-            else if ((mask & ROLE_DAMAGE) && out.dps < maxDps)
-            {
-                ++out.dps;
-                seat = ROLE_DAMAGE;
-            }
-
-            if (seat != ROLE_NONE)
-            {
-                ++out.seated;
-                if (assigned)
-                {
-                    (*assigned)[*it] = seat;
-                }
+                (*assigned)[flexible[k]] = seating.role[flexible[k]];
             }
         }
 

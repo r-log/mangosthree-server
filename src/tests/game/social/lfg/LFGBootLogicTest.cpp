@@ -176,3 +176,34 @@ TEST(LFGBootLogic_budget_constant)
 {
     CHECK(int(BOOT_MAX_KICKS) == 2);
 }
+
+TEST(LFGBootLogic_a_premade_needs_four_votes_against_a_stranger)
+{
+    CHECK_EQ(DungeonVotesNeeded(3, false), 4u);
+    CHECK_EQ(DungeonVotesNeeded(4, false), 4u);
+    CHECK_EQ(DungeonVotesNeeded(2, false), 3u);
+    CHECK_EQ(DungeonVotesNeeded(1, false), 3u);
+    CHECK_EQ(DungeonVotesNeeded(3, true), 3u);     // one of their own
+}
+
+TEST(LFGBootLogic_four_needed_fails_on_the_second_denial)
+{
+    BootTally tally;
+    tally.agree = 3;
+    tally.deny = 1;                                 // the player voted on
+    CHECK(Resolve(tally, 4) == BOOT_PENDING);
+    tally.deny = 2;
+    CHECK(Resolve(tally, 4) == BOOT_FAILED);
+    tally.agree = 4;
+    tally.deny = 1;
+    CHECK(Resolve(tally, 4) == BOOT_PASSED);
+}
+
+TEST(LFGBootLogic_Kicked_remembers_who_was_voted_out)
+{
+    Kicked kicked;
+    CHECK(!kicked.Contains(7));
+    kicked.Add(7);
+    CHECK(kicked.Contains(7));
+    CHECK(!kicked.Contains(8));
+}

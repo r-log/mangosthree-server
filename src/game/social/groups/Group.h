@@ -63,6 +63,7 @@
 #include "GroupReference.h"
 #include "GroupRefManager.h"
 #include "social/groups/GroupRegistry.h"
+#include "social/lfg/LFGBootLogic.h"
 #include "pvp/battleground/BattleGround.h"
 #include "economy/LootMgr.h"
 #include "data/dbc/DBCEnums.h"
@@ -358,6 +359,8 @@ class Group
         bool isLFGGroup() const { return m_groupType & GROUPTYPE_LFD; }
         /// True for a Raid Finder group: an LFD group that is also a raid.
         bool isLFRGroup() const { return isLFGGroup() && isRaidGroup(); }
+        /// The players voted out of this group, who may not be invited back.
+        LFGBootLogic::Kicked& KickedByVote() { return m_kickedByVote; }
         bool IsCreated()   const
         {
             return GetMembersCount() > 0;
@@ -667,6 +670,7 @@ class Group
         MemberSlotList      m_memberSlots;
         GroupRefManager     m_memberMgr;
         InvitesList         m_invitees;
+        LFGBootLogic::Kicked m_kickedByVote;
         ObjectGuid          m_leaderGuid;
         std::string         m_leaderName;
         ObjectGuid          m_mainTankGuid;

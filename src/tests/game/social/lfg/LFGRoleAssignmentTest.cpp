@@ -280,3 +280,53 @@ TEST(LFGRoleAssignment_all_flexible_fills_every_slot)
     CHECK(c.dps == 3);
     CHECK(c.seated == 5);
 }
+
+namespace
+{
+    /// Whether some choice of one selected role for each of the players fills a 1/1/3 group.
+    bool SeatingExists(std::vector<uint8> const& masks, size_t i, uint8 tanks, uint8 heals, uint8 dps)
+    {
+        if (i == masks.size())
+        {
+            return true;
+        }
+        return ((masks[i] & ROLE_TANK) && tanks < TANKS_5MAN && SeatingExists(masks, i + 1, tanks + 1, heals, dps)) ||
+               ((masks[i] & ROLE_HEALER) && heals < HEALS_5MAN && SeatingExists(masks, i + 1, tanks, heals + 1, dps)) ||
+               ((masks[i] & ROLE_DAMAGE) && dps < DPS_5MAN && SeatingExists(masks, i + 1, tanks, heals, dps + 1));
+    }
+}
+
+// Every five players with any non-empty choice of roles: all five are seated whenever they can be.
+TEST(LFGRoleAssignment_seats_every_group_of_five_that_can_be_seated)
+{
+    uint8 const choices[] = { ROLE_TANK, ROLE_HEALER, ROLE_DAMAGE, ROLE_TANK | ROLE_HEALER,
+                              ROLE_TANK | ROLE_DAMAGE, ROLE_HEALER | ROLE_DAMAGE,
+                              ROLE_TANK | ROLE_HEALER | ROLE_DAMAGE };
+    uint32 refused = 0;
+    uint32 wrong = 0;
+    for (uint32 n = 0; n < 7 * 7 * 7 * 7 * 7; ++n)
+    {
+        std::vector<uint8> masks;
+        for (uint32 rest = n, k = 0; k < 5; ++k, rest /= 7)
+        {
+            masks.push_back(choices[rest % 7]);
+        }
+
+        std::vector<uint8> assigned;
+        Counts c = Assign(masks, TANKS_5MAN, HEALS_5MAN, DPS_5MAN, &assigned);
+        refused += SeatingExists(masks, 0, 0, 0, 0) && c.seated != 5 ? 1 : 0;
+
+        // and nobody sits in a role he did not choose, nor do the counts disagree with the seats
+        uint8 tanks = 0, heals = 0, dps = 0;
+        for (size_t i = 0; i < masks.size(); ++i)
+        {
+            wrong += assigned[i] != ROLE_NONE && !(masks[i] & assigned[i]) ? 1 : 0;
+            tanks += assigned[i] == ROLE_TANK ? 1 : 0;
+            heals += assigned[i] == ROLE_HEALER ? 1 : 0;
+            dps += assigned[i] == ROLE_DAMAGE ? 1 : 0;
+        }
+        wrong += tanks != c.tanks || heals != c.healers || dps != c.dps || tanks > 1 || heals > 1 || dps > 3 ? 1 : 0;
+    }
+    CHECK_EQ(refused, 0u);
+    CHECK_EQ(wrong, 0u);
+}

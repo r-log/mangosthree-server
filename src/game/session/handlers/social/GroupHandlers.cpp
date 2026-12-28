@@ -150,6 +150,13 @@ void GroupHandlers::HandleGroupInvite(WorldSession& session, WorldPacket& recv_d
         return;
     }
 
+    // a player the group voted out of the finder dungeon stays out
+    if (group && group->KickedByVote().Contains(player->GetObjectGuid().GetRawValue()))
+    {
+        session.SendPartyResult(PARTY_OP_INVITE, membername, ERR_INVITE_RESTRICTED);
+        return;
+    }
+
     if (group)
     {
         // not have permissions for invite

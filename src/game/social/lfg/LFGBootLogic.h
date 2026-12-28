@@ -46,6 +46,7 @@
  */
 
 #include <cstdint>
+#include <set>
 
 namespace LFGBootLogic
 {
@@ -56,6 +57,8 @@ namespace LFGBootLogic
     enum BootVotesNeeded
     {
         LFD_BOOT_VOTES_NEEDED = 3,
+        LFD_PREMADE_BOOT_VOTES_NEEDED = 4,     ///< three or more who queued together kicking a stranger
+        LFD_BOOT_VOTERS = 5,                   ///< the group, the player voted on included
         LFR_BOOT_VOTES_NEEDED = 15
     };
 
@@ -88,6 +91,32 @@ namespace LFGBootLogic
                              : std::uint32_t(LFD_BOOT_VOTES_NEEDED);
     }
 
+    /// Votes to pass a five-man kick started by a player who queued with `premadeSize` players, himself
+    /// included, against a player who is or is not one of them.
+    inline std::uint32_t DungeonVotesNeeded(std::uint32_t premadeSize, bool targetInPremade)
+    {
+        return premadeSize >= 3 && !targetInPremade ? std::uint32_t(LFD_PREMADE_BOOT_VOTES_NEEDED)
+                                                    : std::uint32_t(LFD_BOOT_VOTES_NEEDED);
+    }
+
+    /// Denials that end a vote: as many as agreements would, or one more than can be spared.
+    inline std::uint32_t DenialsToFail(std::uint32_t votesNeeded)
+    {
+        return votesNeeded == LFD_PREMADE_BOOT_VOTES_NEEDED ? std::uint32_t(LFD_BOOT_VOTERS - votesNeeded + 1)
+                                                             : votesNeeded;
+    }
+
+    /// The players a group has voted out, who may not be invited back into it.
+    class Kicked
+    {
+        public:
+            void Add(std::uint64_t guid) { m_guids.insert(guid); }
+            bool Contains(std::uint64_t guid) const { return m_guids.count(guid) != 0; }
+
+        private:
+            std::set<std::uint64_t> m_guids;
+    };
+
     /// A player may never start a vote against themselves.
     inline bool ShouldVoteKick(std::uint64_t target, std::uint64_t kicker)
     {
@@ -105,7 +134,7 @@ namespace LFGBootLogic
             return BOOT_PASSED;
         }
 
-        if (tally.deny >= votesNeeded)
+        if (tally.deny >= DenialsToFail(votesNeeded))
         {
             return BOOT_FAILED;
         }

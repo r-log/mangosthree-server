@@ -729,6 +729,10 @@ bool LFGMgr::CreateDungeonGroup(LFGProposal* proposal)
         }
     }
 
+    // Who queued with whom: a group that goes on to a further dungeon keeps what it formed with.
+    LFGGroupStatus const* earlier = GetGroupStatus(groupGuid);
+    groupStatus.premades = earlier ? earlier->premades : proposal->groups;
+
     m_groupSet.insert(groupGuid);
     m_groupStatusMap[groupGuid] = groupStatus;
 
@@ -1665,7 +1669,17 @@ void LFGMgr::AttemptToKickPlayer(Group* pGroup, ObjectGuid guid, ObjectGuid kick
     LFGState const previousState = status->state;
     status->state = LFG_STATE_BOOT;   // mutate through the pointer -- no write-back copy
 
-    uint32 const votesNeeded = LFGBootLogic::RequiredVotes(pGroup->isLFRGroup());
+    uint32 votesNeeded = LFGBootLogic::RequiredVotes(pGroup->isLFRGroup());
+    if (!pGroup->isLFRGroup())
+    {
+        uint32 premadeSize = 0;
+        ObjectGuid const premade = status->premades[kicker];
+        for (playerGroupMap::const_iterator itr = status->premades.begin(); itr != status->premades.end(); ++itr)
+        {
+            premadeSize += premade && itr->second == premade && pGroup->IsMember(itr->first) ? 1 : 0;
+        }
+        votesNeeded = LFGBootLogic::DungeonVotesNeeded(premadeSize, premade && status->premades[guid] == premade);
+    }
 
     // Seed votes from playerRoles (not GetFirstMember()) so offline members
     // stay in the tally: victim DENY, kicker AGREE, everyone else PENDING.
@@ -1692,6 +1706,7 @@ void LFGMgr::AttemptToKickPlayer(Group* pGroup, ObjectGuid guid, ObjectGuid kick
     }
 
     LFGBoot boot(true, false, previousState, guid, reason, votes, time(NULL));
+    boot.votesNeeded = votesNeeded;
     m_bootStatusMap[groupGuid] = boot;
 
     // Include the victim: their myVoteCompleted suppresses the popup
@@ -1743,7 +1758,7 @@ void LFGMgr::CastVote(Player* pPlayer, bool vote)
 
     ansItr->second = LFGProposalAnswer(vote);
 
-    uint32 const votesNeeded = LFGBootLogic::RequiredVotes(pGroup->isLFRGroup());
+    uint32 const votesNeeded = boot.votesNeeded;
 
     LFGBootLogic::BootTally tally;
     for (proposalAnswerMap::const_iterator pIt = boot.answers.begin(); pIt != boot.answers.end(); ++pIt)
@@ -1814,7 +1829,7 @@ void LFGMgr::FinishBootVote(ObjectGuid groupGuid, bool succeeded)
     }
 
     Group* pGroup = sGroupRegistry.Find(groupGuid.GetCounter());
-    uint32 const votesNeeded = LFGBootLogic::RequiredVotes(pGroup && pGroup->isLFRGroup());
+    uint32 const votesNeeded = boot.votesNeeded;
 
     // Broadcast BEFORE touching the group: this is what closes the popup on
     // every client (the only thing that does) and what prints the pass/fail
@@ -1870,6 +1885,7 @@ void LFGMgr::FinishBootVote(ObjectGuid groupGuid, bool succeeded)
         // while everyone else sees them gone. The world-port ack cannot
         // repair it either: its roster re-send only fires for a player who
         // still has a group.
+        pGroup->KickedByVote().Add(boot.playerVotedOn.GetRawValue());
         bool const groupSurvived = pGroup->RemoveMember(boot.playerVotedOn, 1) > 1;
 
         if (victimInDungeon)
@@ -1950,8 +1966,7 @@ void LFGMgr::CancelBootVote(ObjectGuid groupGuid)
         }
     }
 
-    Group* pGroup = sGroupRegistry.Find(groupGuid.GetCounter());
-    uint32 const votesNeeded = LFGBootLogic::RequiredVotes(pGroup && pGroup->isLFRGroup());
+    uint32 const votesNeeded = boot.votesNeeded;
 
     for (proposalAnswerMap::const_iterator ansItr = boot.answers.begin();
          ansItr != boot.answers.end(); ++ansItr)
