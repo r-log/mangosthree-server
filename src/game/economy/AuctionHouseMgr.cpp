@@ -90,6 +90,23 @@ static void SendAuctionOutbiddedMail(AuctionEntry* auction)
     }
 }
 
+/// Mails a bidder their bid back when the auction ends because its seller is deleted.
+static void SendAuctionSellerGoneMail(AuctionEntry* auction)
+{
+    ObjectGuid bidder_guid = ObjectGuid(HIGHGUID_PLAYER, auction->bidder);
+    Player* bidder = sPlayerRegistry.Find(bidder_guid);
+
+    if (bidder || sObjectMgr.GetPlayerAccountIdByGUID(bidder_guid))
+    {
+        std::ostringstream subject;
+        subject << auction->itemTemplate << ":" << auction->itemRandomPropertyId << ":" << AUCTION_CANCELLED_TO_BIDDER << ":" << auction->Id << ":" << auction->itemCount;
+
+        MailDraft(subject.str(), "")
+        .SetMoney(auction->bid)
+        .SendMailTo(MailReceiver(bidder, bidder_guid), auction, MAIL_CHECK_MASK_COPIED);
+    }
+}
+
 /**
  * @brief Initializes the auction house manager.
  */
@@ -654,6 +671,46 @@ bool AuctionHouseMgr::RemoveAItem(uint32 id)
     }
     mAitems.erase(i);
     return true;
+}
+
+void AuctionHouseMgr::RemoveCharacter(uint32 lowguid)
+{
+    for (uint32 house = 0; house < MAX_AUCTION_HOUSE_TYPE; ++house)
+    {
+        AuctionHouseObject::AuctionEntryMap const auctions = mAuctions[house].GetAuctions();
+        for (auto const& [id, auction] : auctions)
+        {
+            // A sold auction has its item in the winner's mail already.
+            bool const pending = auction->moneyDeliveryTime != 0;
+
+            if (auction->owner != lowguid)
+            {
+                if (!pending && auction->bid && auction->bidder == lowguid)
+                {
+                    auction->bidder = 0;
+                    auction->bid = 0;
+                    AuctionRepository::SetBid(id, 0, 0);
+                }
+                continue;
+            }
+
+            if (!pending && auction->bid && auction->bidder)
+            {
+                SendAuctionSellerGoneMail(auction);
+            }
+
+            if (Item* item = GetAItem(auction->itemGuidLow))
+            {
+                RemoveAItem(auction->itemGuidLow);
+                item->DeleteFromDB();
+                delete item;
+            }
+
+            auction->DeleteFromDB();
+            mAuctions[house].RemoveAuction(id);
+            delete auction;
+        }
+    }
 }
 
 /**

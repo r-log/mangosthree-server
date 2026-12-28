@@ -649,7 +649,10 @@ void CalendarMgr::RemovePlayerCalendar(ObjectGuid const& playerGuid)
     {
         if (itr->second.CreatorGuid == playerGuid)
         {
-            // all invite will be automaticaly deleted
+            // The same removal as RemoveEvent, for a creator who is not there to ask it.
+            SendCalendarEventRemovedAlert(&itr->second);
+            CalendarRepository::DeleteEvent(itr->first);
+            itr->second.RemoveAllInvite(playerGuid);
             m_EventStore.erase(itr++);
             // itr already incremented so go recheck event owner
             continue;

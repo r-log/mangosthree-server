@@ -772,8 +772,6 @@ void CharacterHandlers::HandleCharDeleteCallback(std::unique_ptr<SqlQueryHolder>
         sLog.outCharDump(dump.c_str(), accountId, lowguid, name.c_str());
     }
 
-    sCalendarMgr.RemovePlayerCalendar(guid);
-
     Player::DeleteFromDBFromHolder(std::move(holder), guid, accountId, true, charDeleteMethod);
 
     SendCharDeleteResult(session, CHAR_DELETE_SUCCESS);

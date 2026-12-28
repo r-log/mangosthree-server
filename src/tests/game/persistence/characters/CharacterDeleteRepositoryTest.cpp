@@ -133,7 +133,7 @@ TEST(CharacterDeleteRepository_StagedReads)
     CHECK_EQ(answered, 2);
 }
 
-// The full delete's rows join the transaction the delete opens around them: 33 deletes, the
+// The full delete's rows join the transaction the delete opens around them: 41 deletes, the
 // character's row first.
 TEST(CharacterDeleteRepository_EveryRowJoinsOneTransaction)
 {
@@ -147,12 +147,20 @@ TEST(CharacterDeleteRepository_EveryRowJoinsOneTransaction)
         CHECK_EQ(CharacterDatabase.GetDelayQueueDepth(), size_t(1));
     }
     std::vector<std::string> got = db.Take();
-    REQUIRE(got.size() == size_t(33));
+    REQUIRE(got.size() == size_t(41));
     CHECK_STR(got[0], "DELETE FROM `characters` WHERE `guid` = '42'");
     CHECK_STR(got[10], "DELETE FROM `group_instance` WHERE `leaderGuid` = '42'");
     CHECK_STR(got[23], "DELETE FROM `mail` WHERE `receiver` = '42'");
     CHECK_STR(got[30], "DELETE FROM `guild_eventlog` WHERE `PlayerGuid1` = '42' OR `PlayerGuid2` = '42'");
     CHECK_STR(got[31], "DELETE FROM `guild_bank_eventlog` WHERE `PlayerGuid` = '42'");
+    CHECK_STR(got[33], "DELETE FROM `character_stats` WHERE `guid` = '42'");
+    CHECK_STR(got[34], "DELETE FROM `character_phase_data` WHERE `guid` = '42'");
+    CHECK_STR(got[35], "DELETE FROM `character_queststatus_monthly` WHERE `guid` = '42'");
+    CHECK_STR(got[36], "DELETE FROM `character_cuf_profiles` WHERE `guid` = '42'");
+    CHECK_STR(got[37], "DELETE FROM `item_loot` WHERE `owner_guid` = '42'");
+    CHECK_STR(got[38], "DELETE FROM `quest_tracker` WHERE `character_guid` = '42'");
+    CHECK_STR(got[39], "DELETE FROM `character_whispers` WHERE `to_guid` = '42' OR `from_guid` = '42'");
+    CHECK_STR(got[40], "DELETE FROM `pvpstats_players` WHERE `character_guid` = '42'");
 }
 
 // The soft delete, the purge's read, and the writes the delete calls in the other repositories.

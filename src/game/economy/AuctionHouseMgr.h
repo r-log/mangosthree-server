@@ -238,6 +238,9 @@ class AuctionHouseMgr
         void AddAItem(Item* it);
         bool RemoveAItem(uint32 id);
 
+        /// Ends the auctions a deleted character sells, and drops his bids on the others.
+        void RemoveCharacter(uint32 lowguid);
+
         void Update();
 
     private:

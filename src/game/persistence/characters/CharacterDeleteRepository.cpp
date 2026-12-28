@@ -123,6 +123,14 @@ namespace CharacterDeleteRepository
         CharacterDatabase.PExecute("DELETE FROM `guild_eventlog` WHERE `PlayerGuid1` = '%u' OR `PlayerGuid2` = '%u'", guid, guid);
         CharacterDatabase.PExecute("DELETE FROM `guild_bank_eventlog` WHERE `PlayerGuid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `character_currencies` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_stats` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_phase_data` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_queststatus_monthly` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_cuf_profiles` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `item_loot` WHERE `owner_guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `quest_tracker` WHERE `character_guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_whispers` WHERE `to_guid` = '%u' OR `from_guid` = '%u'", guid, guid);
+        CharacterDatabase.PExecute("DELETE FROM `pvpstats_players` WHERE `character_guid` = '%u'", guid);
     }
 
     void MarkDeleted(uint32 guid, uint64 deleteTime)

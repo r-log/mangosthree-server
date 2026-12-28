@@ -72,6 +72,8 @@
 #include "social/friends/SocialMgr.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "social/mail/Mail.h"
+#include "social/calendar/Calendar.h"
+#include "economy/AuctionHouseMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
@@ -2960,6 +2962,9 @@ void Player::DeleteFromDBFromHolder(std::unique_ptr<SqlQueryHolder> holder, Obje
 
     uint32 lowguid = playerguid.GetCounter();
 
+    // his calendar events and invitations, in memory and in the database
+    sCalendarMgr.RemovePlayerCalendar(playerguid);
+
     // convert corpse to bones if exist (to prevent exiting Corpse in World without DB entry)
     // bones will be deleted by corpse/bones deleting thread shortly
     sCorpseManager.ConvertCorpseForPlayer(playerguid);
@@ -3102,6 +3107,9 @@ void Player::DeleteFromDBFromHolder(std::unique_ptr<SqlQueryHolder> holder, Obje
 
             // delete char from friends list when selected chars is online (non existing - error)
             std::vector<uint32> friendGuids = CharacterDeleteRepository::DeleteFriendGuids(holder.get());
+
+            // his auctions, and the bids he holds on other players' auctions
+            sAuctionMgr.RemoveCharacter(lowguid);
 
             // NOW we can finally clear other DB data related to character
             CharacterTransaction::Begin();
