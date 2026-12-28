@@ -631,6 +631,40 @@ namespace Harness
         }
 
         /**
+         * S3702 `replenishment-starts-no-helpful-procs`: the priest holds Blessing of Life (38332), which gives the unit
+         * his heals land on Fecundity (38333), and casts Replenishment (57669) as the class scripts do, then a plain
+         * heal (69733). OK at `replenished=1,fromReplenishment=0,fromHeal=1`.
+         */
+        class ReplenishmentProcs : public ProcStackScenario
+        {
+        public:
+            ReplenishmentProcs() : ProcStackScenario("replenishment-starts-no-helpful-procs", 3702, "replenishProc") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                PutReadyAura(&p, 38332, kAuraMs);
+                p.CastSpell(&p, 57669, true);
+                reads["replenished"] = Held(p, 57669);
+                reads["fromReplenishment"] = Held(p, 38333);
+                p.Auras().RemoveAurasDueToSpell(38333);
+                p.CastSpell(&p, 69733, true);
+                reads["fromHeal"] = Held(p, 38333);
+                for (uint32 spell : { 38332u, 38333u, 57669u })
+                {
+                    p.Auras().RemoveAurasDueToSpell(spell);
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "replenished") == 1 && Read(reads, "fromReplenishment") == 0 &&
+                     Read(reads, "fromHeal") == 1;
+                return Fields(reads, { "replenished", "fromReplenishment", "fromHeal" });
+            }
+        };
+
+        /**
          * S3451 `direct-damage-aura-outlasts-ticks`: Hurl Net (77682, broken by direct damage only) on the Camel beside
          * the priest's Shadow Word: Pain (589); 4.1 s later, after a tick, and then after a Smite that hits. OK at
          * `ticked=yes,afterTick=1,hit=1,afterHit=0`.
@@ -989,6 +1023,7 @@ namespace Harness
     {
         r.Register(new RaidArmor());
         r.Register(new RaidAttackPower());
+        r.Register(new ReplenishmentProcs());
         r.Register(new RaidAttackSpeed());
         r.Register(new AreaSightFromGround());
         r.Register(new RaidBuffsReset());

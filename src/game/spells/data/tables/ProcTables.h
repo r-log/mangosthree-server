@@ -73,8 +73,8 @@ namespace Spells
     /// only patch 7.1.5 (January 2017) made it stop breaking Polymorph and its like.
     bool HitStartsTargetProcs(uint32 spellId);
 
-    /// Whether `spellId` is a share of a hit that started its own procs, cast with no aura as its trigger: its hit
-    /// starts none.
+    /// Whether `spellId` is a share of a hit that started its own procs, or a side effect of another spell's hit
+    /// (Replenishment), cast with no aura as its trigger: it starts none, at its hits or as it ends.
     bool CastStartsNoProcs(uint32 spellId);
 
     /// Whether `spellId` is what a hunter's trap does when it goes off (PROC_FLAG_ON_TRAP_ACTIVATION): Freezing, Ice,

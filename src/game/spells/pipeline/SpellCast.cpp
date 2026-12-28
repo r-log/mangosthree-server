@@ -48,6 +48,7 @@
 #include "spells/pipeline/AutoShotRules.h"
 #include "spells/pipeline/MovementRules.h"
 #include "spells/data/tables/DamageTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -527,8 +528,9 @@ void Spell::cast(bool skipCheck)
     {
         procTarget = m_caster;
     }
-    // a cast an aura triggered that starts no procs at its hits starts none as it ends, but spends its modifiers' charges
-    bool const silent = m_triggeredByAuraSpell && !m_canTrigger;
+    // a cast an aura triggered, or one the table names, that starts no procs at its hits starts none as it ends, but
+    // spends its modifiers' charges
+    bool const silent = !m_canTrigger && (m_triggeredByAuraSpell || Spells::CastStartsNoProcs(m_spellInfo->ID));
     // the cast-end procs are the caster's, or his owner's when he casts for that owner
     Unit& procOwner = Spells::CastEndProcOwner(*m_caster, GetAffectiveCaster());
 

@@ -386,9 +386,11 @@ namespace
 
     static_assert(SortedBySpellId(TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS), "triggered or item cast ids are sorted, each once");
 
-    /// The shares of a hit that started its own procs, cast with no aura as their trigger.
+    /// The shares of a hit that started its own procs, and side effects of another spell's hit, cast with no aura as
+    /// their trigger.
     constexpr uint32 CASTS_STARTING_NO_PROCS[] =
     {
+        57669,  // Replenishment: a side effect of another spell, not a cast of the player who gives it
         70890,  // Scourge Strike's Shadow part
         89653,  // Drain Life's heal: the tick that casts it has had its roll
         89775,  // Glyph of Hemorrhage's bleed: the Hemorrhage that casts it has had its roll
