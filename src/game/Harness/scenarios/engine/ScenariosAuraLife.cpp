@@ -38,6 +38,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/SpellModMgr.h"
+#include "combat/ThreatManager.h"
 
 #include <cmath>
 #include <map>
@@ -1135,6 +1136,40 @@ namespace Harness
 
     namespace
     {
+        /**
+         * S3763 `aura-binding-heal-threat`: the priest, at 1 health and on a Camel's threat list, heals himself with
+         * Binding Heal (32546), triggered, so both heals land on him. `perPoint` is the threat the Camel gains for a
+         * point of health gained, in thousandths. OK at `perPoint=250`; without the `spell_threat` row it reads 500.
+         */
+        class BindingHealThreat : public AuraLifeScenario
+        {
+        public:
+            BindingHealThreat() : AuraLifeScenario("aura-binding-heal-threat", 3763, "bindingThreat") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, St const& /*st*/, Reads& reads) override
+            {
+                camel.Combat().AddThreat(&p, 1000.0f);
+                p.SetHealth(1);
+                float const before = camel.Combat().GetThreatManager().getThreat(&p);
+                p.CastSpell(&p, kBindingHeal, true);
+                float const gained = camel.Combat().GetThreatManager().getThreat(&p) - before;
+                int64 const healed = int64(p.GetHealth()) - 1;
+                reads["healed"] = healed;
+                reads["perPoint"] = healed > 0 ? int64(std::lround(1000.0 * gained / healed)) : -1;
+                camel.Combat().GetThreatManager().clearReferences();
+                p.SetHealth(p.GetMaxHealth());
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "perPoint") == 250;
+                return Field(reads, "perPoint") + "," + Field(reads, "healed");
+            }
+
+        private:
+            static constexpr uint32 kBindingHeal = 32546;
+        };
     }
 
     void RegisterAuraLifeScenarios(Runner& r)
@@ -1156,5 +1191,6 @@ namespace Harness
         r.Register(new FullHealthTickLog());
         r.Register(new BoldManaFraction());
         r.Register(new StaminaPercentHealth());
+        r.Register(new BindingHealThreat());
     }
 }
