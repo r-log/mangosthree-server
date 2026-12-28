@@ -317,12 +317,13 @@ namespace Harness
                 direct->CastSpell(direct, 91186, true);
                 wave->CastSpell(wave, 89183, true);
                 shadow->CastSpell(shadow, 89183, true);
-                ForcedProcs::Arm(m_players[0], 91186, true);
-                ForcedProcs::Arm(m_players[3], 91186, true);
                 renewer->CastSpell(renewer, 139, true);         // Renew
                 wave->CastSpell(wave, 139, true);
                 shadow->CastSpell(camel, 589, true);            // Shadow Word: Pain
                 direct->CastSpell(direct, 2061, true);          // Flash Heal
+                // armed after the casts: putting Renew on draws a chance that buys nothing (nothing healed yet)
+                ForcedProcs::Arm(m_players[0], 91186, true);
+                ForcedProcs::Arm(m_players[3], 91186, true);
                 At(4000, [this]() { Report(); });
             }
 
