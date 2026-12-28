@@ -40,7 +40,7 @@ namespace Pets
     /// How long the owner must have attacked a new target before an Assist pet switches to it, in milliseconds.
     uint32 const PET_ASSIST_SWITCH_MS = 3000;
 
-    /// Tells `owner`'s pet and each of his guardians that has an AI that he attacked `victim`
+    /// Tells `owner`'s pet, each of his guardians and what he charms that has an AI that he attacked `victim`
     /// (CreatureAI::OwnerAttacked): one in the Assist stance follows him to it, any other does nothing.
     void NotifyOwnerAttacked(Unit& owner, Unit& victim);
 

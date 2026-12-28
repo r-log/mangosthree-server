@@ -27,6 +27,7 @@
 #include "session/handlers/entities/PetHandlers.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 #include "Harness/HarnessAI.h"
+#include "ai/PetAssist.h"
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "entities/unit/CharmInfo.h"
@@ -65,7 +66,7 @@ namespace Harness
          *
          * `enslave`: `enslave=charmed=<1 when the demon is his charm>,ai=<pet-bar when it runs the AI that obeys the pet
          * bar, own otherwise>,attack=<its victim after the attack button>,passive=<its victim after the Passive button
-         * and the Camel's swing>/<1 when its stance is Passive>,pets=<1 when he has a pet>`, a victim `camel2` (the Camel),
+         * and the Camel's swing>/<1 when its stance is Passive>,pets=<1 when he has a pet>,assist=<the victim on Assist, told that he attacks the Camel>`, a victim `camel2` (the Camel),
          * `camel1` (the demon itself), `none` or `other`. OK when the demon is his charm, runs the pet bar's AI, attacks
          * the Camel when the attack button is pressed and, after the Passive button and the Camel's swing at him, has no
          * victim and holds the Passive stance, and he has no pet of his own (an enslaved demon is saved as no pet). The
@@ -136,6 +137,13 @@ namespace Harness
                     reads["ai"] = RunsPetBarAI(demon) ? 1 : 0;
                     m_rec.Note(std::string("the demon is ") + (reads["charmed"] ? "" : "not ") + "his charm; its AI is the " +
                                (reads["ai"] ? "pet bar's" : "creature's own") + "; its stance " + StanceOf(demon));
+                    // on Assist the demon takes what its master attacks; no Camel has struck him yet
+                    PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(REACT_ASSIST, ACT_REACTION), ObjectGuid());
+                    Pets::NotifyOwnerAttacked(*p, *camel);
+                    reads["assist"] = VictimOf(st, demon);
+                    m_rec.Note("told that he attacks the Camel, the demon on Assist has the victim " + VictimText(reads["assist"]));
+                    PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(COMMAND_FOLLOW, ACT_COMMAND), ObjectGuid());
+                    PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(REACT_DEFENSIVE, ACT_REACTION), ObjectGuid());
                     PetAction(p, demon, MAKE_UNIT_ACTION_BUTTON(COMMAND_ATTACK, ACT_COMMAND), camel->GetObjectGuid());
                     return;
                 }
@@ -182,15 +190,17 @@ namespace Harness
                 int64 const charmed = Kept(st, kAttackStep, "charmed");
                 int64 const ai = Kept(st, kAttackStep, "ai");
                 int64 const attack = Kept(st, kPassiveStep, "attack");
+                int64 const assist = Kept(st, kAttackStep, "assist");
                 int64 const after = Kept(st, kReadStep, "passiveVictim");
                 int64 const passive = Kept(st, kReadStep, "passive");
                 int64 const pet = Kept(st, kReadStep, "pet");
                 std::string const value = "enslave=charmed=" + std::to_string(charmed) + ",ai=" + (ai == 1 ? "pet-bar" : "own") + ",attack=" + VictimText(attack) +
-                                          ",passive=" + VictimText(after) + "/" + std::to_string(passive) + ",pets=" + std::to_string(pet);
-                bool const ok = ran && charmed == 1 && ai == 1 && attack == 2 && after == 0 && passive == 1 && pet == 0;
+                                          ",passive=" + VictimText(after) + "/" + std::to_string(passive) + ",pets=" + std::to_string(pet) +
+                                          ",assist=" + VictimText(assist);
+                bool const ok = ran && charmed == 1 && ai == 1 && attack == 2 && after == 0 && passive == 1 && pet == 0 && assist == 2;
                 std::string const detail =
                     "the demon Enslave Demon (" + U(kEnslaveDemon) + ") enslaves obeys the pet bar: it attacks what the attack button names and, once the Passive "
-                    "button is pressed, attacks nothing though a Camel strikes its master; the master leaves it its own AI, which goes on attacking";
+                    "button is pressed, attacks nothing though a Camel strikes its master, and on Assist takes what its master attacks; the master leaves it its own AI, which goes on attacking";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

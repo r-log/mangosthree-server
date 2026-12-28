@@ -40,7 +40,7 @@ void Pets::NotifyOwnerAttacked(Unit& owner, Unit& victim)
         {
             unit->AI()->OwnerAttacked(&victim);
         }
-    }, CONTROLLED_PET | CONTROLLED_GUARDIANS);
+    }, CONTROLLED_PET | CONTROLLED_GUARDIANS | CONTROLLED_CHARM);
 }
 
 bool Pets::AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs)

@@ -40,11 +40,11 @@ class Creature;
  * its own AI, selected in FactorySelector::selectAI. It never fights on a Passive stance, fights back at what attacks
  * it on any other, takes the first unit attacking its controller on Defensive, the controller's own target on
  * Aggressive, and attacks the hostile units it sees only on Aggressive; with no victim it follows its controller
- * unless the Stay command holds it. The Assist stance is read as Defensive: the owner's attack notice reaches his
- * pet and his guardians, never what he charms (Pets::NotifyOwnerAttacked). It runs no autocast list and casts no
- * spell of its own. Its idle logic repeats PetAI's (the follow, the attack for the controller) without the stay
- * position PetAI keeps; the two are to be merged when PetAI no longer needs a Pet. Autocast and a real Assist stance
- * for an enslaved demon are not done here.
+ * unless the Stay command holds it. On Assist it takes the controller's target as PetAI does: at once with no victim
+ * of its own, else after the controller has attacked it for Pets::PET_ASSIST_SWITCH_MS (Pets::NotifyOwnerAttacked).
+ * It casts the spells its bar has on autocast, at its victim in combat and helpful ones at itself or its controller.
+ * Its idle logic repeats PetAI's (the follow, the attack for the controller) without the stay position PetAI keeps;
+ * the two are to be merged when PetAI no longer needs a Pet.
  *
  * The selector chooses a scripted AI of the creature before this one (a charmed creature with a script keeps it, as
  * FactorySelector::selectAI has always done): an enslaved demon that has a script keeps its scripted AI, which does
@@ -58,10 +58,16 @@ class CharmedPetAI : public CreatureAI
         void MoveInLineOfSight(Unit* who) override;
         void AttackStart(Unit* who) override;
         void AttackedBy(Unit* attacker) override;
+        void OwnerAttacked(Unit* victim) override;
         void EnterEvadeMode() override;
         void UpdateAI(uint32 const diff) override;
 
     private:
+        /// Counts the time the controller has attacked the Assist candidate and switches to it when that time is due.
+        void UpdateAssist(uint32 diff);
+        /// One autocast spell of the bar, picked at random among those that can be cast now.
+        void Autocast(Unit* victim);
+
         /// Whether its charm info holds the react state `state`; false for a creature with no charm info.
         bool Reacts(uint32 state) const;
 
@@ -69,6 +75,8 @@ class CharmedPetAI : public CreatureAI
         void IdleBehaviour(Unit* controller);
 
         bool m_inCombat;                                    ///< it has started an attack its update has not ended
+        ObjectGuid m_assistCandidate;                       ///< the controller's new target an Assist creature may switch to
+        uint32 m_assistHeldMs = 0;                          ///< how long the controller has attacked the candidate
 };
 
 #endif

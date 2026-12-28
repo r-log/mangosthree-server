@@ -32,9 +32,107 @@
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
+#include "maps/Map.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/data/SpellMgr.h"
+#include "spells/pipeline/Spell.h"
+#include "Utilities/Util.h"
+
+#include <utility>
+#include <vector>
 
 CharmedPetAI::CharmedPetAI(Creature* creature) : CreatureAI(creature), m_inCombat(false)
 {
+}
+
+void CharmedPetAI::OwnerAttacked(Unit* victim)
+{
+    if (!victim || !Reacts(REACT_ASSIST) || m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE))
+    {
+        return;
+    }
+
+    Unit* current = m_creature->getVictim();
+    if (!current)
+    {
+        AttackStart(victim);
+    }
+    else if (current == victim)
+    {
+        m_assistCandidate.Clear();
+    }
+    else if (m_assistCandidate != victim->GetObjectGuid())
+    {
+        m_assistCandidate = victim->GetObjectGuid();
+        m_assistHeldMs = 0;
+    }
+}
+
+void CharmedPetAI::UpdateAssist(uint32 diff)
+{
+    Unit* candidate = m_creature->GetMap()->GetUnit(m_assistCandidate);
+    if (!candidate || !candidate->IsAlive() || !candidate->IsTargetableForAttack() || !Reacts(REACT_ASSIST)
+        || !m_creature->getVictim())
+    {
+        m_assistCandidate.Clear();
+        return;
+    }
+
+    m_assistHeldMs += diff;
+    if (Pets::AssistSwitchDue(m_assistHeldMs, Pets::PET_ASSIST_SWITCH_MS))
+    {
+        m_assistCandidate.Clear();
+        m_creature->Combat().AttackStop();
+        AttackStart(candidate);
+    }
+}
+
+void CharmedPetAI::Autocast(Unit* victim)
+{
+    CharmInfo* charmInfo = m_creature->GetCharmInfo();
+    Unit* controller = m_creature->GetCharmerOrOwner();
+    std::vector<std::pair<Unit*, SpellEntry const*> > ready;
+
+    for (uint8 i = 0; i < m_creature->GetPetAutoSpellSize(); ++i)
+    {
+        SpellEntry const* spellInfo = sSpellStore.LookupEntry(m_creature->GetPetAutoSpellOnPos(i));
+        if (!spellInfo || (charmInfo && charmInfo->GetGlobalCooldownMgr().HasGlobalCooldown(spellInfo)))
+        {
+            continue;
+        }
+
+        bool const positive = IsPositiveSpell(spellInfo->ID);
+        Unit* const targets[] = { positive ? m_creature : victim, positive ? controller : NULL };
+        for (Unit* target : targets)
+        {
+            if (!target)
+            {
+                continue;
+            }
+            Spell spell(m_creature, spellInfo, false);
+            if (spell.CanAutoCast(target))
+            {
+                ready.push_back(std::make_pair(target, spellInfo));
+                break;
+            }
+        }
+    }
+
+    if (ready.empty())
+    {
+        return;
+    }
+
+    std::pair<Unit*, SpellEntry const*> const& pick = ready[urand(0, ready.size() - 1)];
+    Spell* spell = new Spell(m_creature, pick.second, false);
+    SpellCastTargets targets;
+    targets.setUnitTarget(pick.first);
+    if (!m_creature->Where().HasInArc(pick.first->Where(), M_PI_F))
+    {
+        m_creature->SetInFront(pick.first);
+    }
+    m_creature->AddCreatureSpellCooldown(pick.second->ID);
+    spell->SpellStart(&targets);
 }
 
 bool CharmedPetAI::Reacts(uint32 state) const
@@ -88,11 +186,16 @@ void CharmedPetAI::EnterEvadeMode()
 {
 }
 
-void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
+void CharmedPetAI::UpdateAI(uint32 const diff)
 {
     if (!m_creature->IsAlive())
     {
         return;
+    }
+
+    if (!m_assistCandidate.IsEmpty())
+    {
+        UpdateAssist(diff);
     }
 
     Unit* controller = m_creature->GetCharmerOrOwner();
@@ -120,6 +223,15 @@ void CharmedPetAI::UpdateAI(uint32 const /*diff*/)
     if (m_creature->Casting().IsNonMeleeSpellCasted(false))
     {
         return;
+    }
+
+    if (!m_creature->FollowLatched())
+    {
+        Autocast(victim);
+        if (m_creature->Casting().IsNonMeleeSpellCasted(false))
+        {
+            return;
+        }
     }
 
     if (!(m_creature->GetCreatureInfo()->ExtraFlags & CREATURE_FLAG_EXTRA_NO_MELEE) && InMeleeReach(*m_creature, *victim))
