@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "entities/unit/UnitCombat.h"
 
 #include <string>
 #include <vector>
@@ -72,13 +73,13 @@ namespace Harness
          *    off by call (UnitCombat::ClearAllReactives) and the same for a parry and for a block;
          *  - V6, in Battle Stance: the Camel at 25 percent of its health, Execute refused; at 15 percent, Execute cast, a
          *    hit;
-         *  - V7: the two reactive windows (REACTIVE_TIMER_START, one for Overpower, one for the defence state), printed.
+         *  - V7: the two reactive windows (ReactiveWindowMs, one for Overpower, one for the defence state), printed.
          *
          * `reactive`: `v1=<the three Overpower casts>,v2=<the cast>,v3=<the three Revenge casts>,v6=<the two Execute casts>,
          * windows=<Overpower's>/<Revenge's>` with each cast a `refused` or a `hit`. OK at
-         * `v1=refused/hit/refused,v2=hit,v3=hit/hit/hit,v6=refused/hit,windows=4000/4000` on both trees, with the dodge's combo
-         * mark, the defence state after each avoided swing, and Taste for Blood's aura on him read as expected: the reactive
-         * states are the game's own today (the ledger's V1, V2, V3 and V6 work); the windows are a print of the macro, not a read, and not judged (V7, parked).
+         * `v1=refused/hit/refused,v2=hit,v3=hit/hit/hit,v6=refused/hit,windows=4000/5000` (a tree with a 4000 ms defence
+         * window prints 4000/4000), with the dodge's combo mark, the defence state after each avoided swing, and Taste
+         * for Blood's aura on him read as expected: the windows are a print of ReactiveWindowMs, not judged.
          */
         class WarriorReactiveKit : public WarriorProofScenario
         {
@@ -204,7 +205,8 @@ namespace Harness
                 std::string const v3 = Word(st, kRevengeDodge, kRevenge, -1) + "/" + Word(st, kRevengeParry, kRevenge, -1) + "/" +
                                        Word(st, kRevengeBlock, kRevenge, -1);
                 std::string const v6 = Word(st, kExecuteRefused, kExecute, SPELL_FAILED_TARGET_AURASTATE) + "/" + Word(st, kExecuteHit, kExecute, -1);
-                std::string const windows = U(uint32(REACTIVE_TIMER_START)) + "/" + U(uint32(REACTIVE_TIMER_START));
+                std::string const windows = U(ReactiveWindowMs(REACTIVE_OVERPOWER, CLASS_WARRIOR)) + "/" +
+                                            U(ReactiveWindowMs(REACTIVE_DEFENSE, CLASS_WARRIOR));
                 std::string const value = "v1=" + v1 + ",v2=" + v2 + ",v3=" + v3 + ",v6=" + v6 + ",windows=" + windows;
                 // the stages each cast stands on: the stances, the dodge's mark, the states after each avoided swing, Taste for Blood
                 bool const set = Kept(st, kPrep, "stance") == 1 && Kept(st, kDodge, "mark") == 1 && Kept(st, kDodge, "spent") == 1 &&
@@ -216,7 +218,7 @@ namespace Harness
                 std::string const detail =
                     "Overpower is refused until his swing is dodged and again once it is cast, or while Taste for Blood is on him; Revenge "
                     "is cast after a dodge, a parry and a block of the Camel's swing, in Defensive Stance; Execute is refused at 25 percent "
-                    "and cast at 15; the reactive windows print the macro REACTIVE_TIMER_START, 4000 ms (a print, not a read, and not judged; parked); the casts: Overpower " + Detail(st, kOverpowerRefused) + ", " +
+                    "and cast at 15; the reactive windows print ReactiveWindowMs (a print, not a read, and not judged); the casts: Overpower " + Detail(st, kOverpowerRefused) + ", " +
                     Detail(st, kOverpowerHit) + ", " + Detail(st, kOverpowerSpent) + ", " + Detail(st, kOverpowerTaste) + "; Revenge " +
                     Detail(st, kRevengeDodge) + ", " + Detail(st, kRevengeParry) + ", " + Detail(st, kRevengeBlock) + "; Execute " +
                     Detail(st, kExecuteRefused) + ", " + Detail(st, kExecuteHit);

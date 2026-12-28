@@ -2109,11 +2109,14 @@ void UnitCombat::ClearComboPointHolders(bool keepPoints)
 
 uint32 ReactiveWindowMs(ReactiveType reactive, uint8 unitClass)
 {
-    // the duration of 56817, the window Rune Strike's text names
-    // ("for 10 sec after the Death Knight dodges or parries")
-    uint32 const deathKnightDefenseMs = 10000;
-    return reactive == REACTIVE_DEFENSE && unitClass == CLASS_DEATH_KNIGHT ? deathKnightDefenseMs
-                                                                           : REACTIVE_TIMER_START;
+    if (reactive != REACTIVE_DEFENSE)
+    {
+        return REACTIVE_TIMER_START;
+    }
+    // 5 s after a dodge, parry or block (a retail 4.3.4 capture: the defense state bit stands 4.8 s, seen on a 400 ms
+    // beat); a death knight's is the duration of 56817, the window Rune Strike's text names ("for 10 sec after the
+    // Death Knight dodges or parries")
+    return unitClass == CLASS_DEATH_KNIGHT ? 10000 : 5000;
 }
 
 void UnitCombat::StartReactiveTimer(ReactiveType reactive)

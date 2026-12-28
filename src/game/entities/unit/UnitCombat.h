@@ -46,8 +46,8 @@ struct SpellEntry;
 struct SpellNonMeleeDamage;
 struct SpellPeriodicAuraLogInfo;
 
-/// How long a reactive window of a unit of `unitClass` lasts: REACTIVE_TIMER_START, but for a death knight's defense
-/// window, which Rune Strike's window spell (56817) gives 10 s.
+/// How long a reactive window of a unit of `unitClass` lasts: REACTIVE_TIMER_START, but for the defense window, 5 s,
+/// and a death knight's, which Rune Strike's window spell (56817) gives 10 s.
 uint32 ReactiveWindowMs(ReactiveType reactive, uint8 unitClass);
 
 class UnitCombat
