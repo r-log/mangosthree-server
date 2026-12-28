@@ -146,6 +146,25 @@ int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster, uin
  * @param caster The unit casting the spell.
  * @return The adjusted duration in milliseconds.
  */
+bool DrinksOwnMixture(Unit const& drinker, SpellEntry const& spell)
+{
+    if (drinker.GetTypeId() != TYPEID_PLAYER || !sSpellMgr.GetSpellElixirMask(spell.ID))
+    {
+        return false;
+    }
+
+    // a flask's or elixir's effect names the recipe that brews it
+    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+        if (effect && effect->EffectTriggerSpell && static_cast<Player const&>(drinker).HasSpell(effect->EffectTriggerSpell))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 int32 CalculateSpellDuration(SpellEntry const* spellInfo, Unit const* caster)
 {
     int32 duration = UnhastedSpellDuration(spellInfo, caster);
@@ -153,6 +172,11 @@ int32 CalculateSpellDuration(SpellEntry const* spellInfo, Unit const* caster)
     if (duration != -1 && caster)
     {
         duration = HastedSpellDuration(spellInfo, caster, duration);
+    }
+
+    if (duration > 0 && caster && DrinksOwnMixture(*caster, *spellInfo))
+    {
+        duration *= 2;
     }
 
     return duration;

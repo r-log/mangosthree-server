@@ -41,6 +41,10 @@ uint32 GetSpellCastTime(SpellEntry const* spellInfo, Spell const* spell);
 /// shortens.
 int32 CalculateSpellDuration(SpellEntry const* spellInfo, Unit const* caster);
 
+/// True where `drinker` is a player who knows how to brew the flask or elixir `spell` (Mixology): it lasts twice as
+/// long for them.
+bool DrinksOwnMixture(Unit const& drinker, SpellEntry const& spell);
+
 /// A spell's duration after the caster's combo points and mods, before his haste.
 int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster);
 
