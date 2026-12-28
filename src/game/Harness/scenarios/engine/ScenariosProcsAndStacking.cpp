@@ -810,6 +810,13 @@ namespace Harness
         protected:
             std::vector<uint32> Waits() const override { return { 700, 3000, 3000, 100 }; }
 
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    { 53817, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 140737488355779 }, { "eff0.EffectSpellClassMask.Flags2", 1114112 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 272 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 140737488355779 }, { "eff1.EffectSpellClassMask.Flags2", 1114112 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 108 }, { "eff2.EffectBasePoints", -20 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 14 }, { "eff2.EffectSpellClassMask.Flags", 140737488355779 }, { "eff2.EffectSpellClassMask.Flags2", 1114112 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } }
+                };
+            }
+
             void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
             {
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));

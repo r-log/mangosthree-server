@@ -349,6 +349,7 @@ namespace Harness
                     }
                     else
                     {
+                        p->RemoveAllSpellCooldown();
                         Summon(*p, camel->Where().X(), camel->Where().Y());
                     }
                     return;
@@ -438,8 +439,12 @@ namespace Harness
                 std::vector<Pet*> const treants = Treants(*p);
                 m_treant = Read(*p, *camel, treants.empty() ? NULL : treants.front());
                 m_image = Read(*p, *camel, p->FindGuardianWithEntry(kImage));
-                m_fiend = Read(*p, *camel, p->FindGuardianWithEntry(kFiend));
-                for (uint32 entry : { kImage, kFiend, kTreant })
+                m_fiend = Read(*p, *camel, p->GetPet());     // it takes the pet slot
+                if (Pet* fiend = p->GetPet())
+                {
+                    fiend->Unsummon(PET_SAVE_AS_DELETED, p);
+                }
+                for (uint32 entry : { kImage, kTreant })
                 {
                     while (Pet* summon = p->FindGuardianWithEntry(entry))
                     {
@@ -477,7 +482,6 @@ namespace Harness
             static constexpr uint32 kImages = 58833;
             static constexpr uint32 kImage = 31216;
             static constexpr uint32 kShadowfiend = 34433;
-            static constexpr uint32 kFiend = 19668;
 
             std::string m_treant;
             std::string m_image;

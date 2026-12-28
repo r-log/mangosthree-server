@@ -308,6 +308,7 @@ namespace Harness
                 {
                     return;
                 }
+                gamon->AIM_Initialize();        // a staged target's own AI is taken off it at the spawn
                 // he must outlive the elite's swings for the run
                 p->SetMaxHealth(kHealth);
                 p->SetHealth(kHealth);

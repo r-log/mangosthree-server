@@ -34,15 +34,20 @@
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "maps/Map.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "spells/pipeline/Spell.h"
 
+#include <list>
 #include <memory>
 #include <string>
 
 /**
  * @file ScenariosCreatureBehaviour.cpp
  * @brief Creature mana, EventAI world rows, threat-list bottom and vehicle riders, orders 3230 to 3233;
- * a creature's mana regeneration in combat, order 3740.
+ * a creature's mana regeneration in combat and at rest, orders 3740 and 3741; Flameseer's Staff and the world rows of
+ * experience and money, orders 3742 and 3743.
  */
 
 namespace Harness
@@ -421,6 +426,90 @@ namespace Harness
                 });
             }
         };
+
+        /**
+         * S3742 `creature-flameseers-staff`: a player channels Flameseer's Staff (75206) at a Blazebound Elemental
+         * (38896). `gone` is whether the elemental is off the map, `spirits` the Unbound Flame Spirits (40080) near him,
+         * `xp` the experience he got. OK at `gone=1`, six to ten spirits and `xp=0`; with no row the elemental stays.
+         */
+        class FlameseersStaff : public Scenario
+        {
+        public:
+            FlameseersStaff() : Scenario("creature-flameseers-staff", 3742) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* a = Spawn(38896, X, Y, Ground(X, Y, Z), 0.0f);
+                Player* p = SpawnPlayer(X + 10.0f, Y, Ground(X + 10.0f, Y, Z), 3.14159f);
+                if (!a || !p)
+                {
+                    Verdict("gone=INVALID(spawn failed)");
+                    return;
+                }
+                p->SetMaxHealth(1000000);
+                p->SetHealth(1000000);
+                uint32 const xp = p->GetUInt32Value(PLAYER_XP);
+                const ObjectGuid g = a->GetObjectGuid();
+                const ObjectGuid pg = p->GetObjectGuid();
+                At(1000, [this, g, pg]()
+                {
+                    Creature* a = Get(g);
+                    Player* p = GetMap()->GetPlayer(pg);
+                    if (a && p)
+                    {
+                        p->CastSpell(a, 75206, false);
+                    }
+                });
+                At(5000, [this, g, pg, xp]()
+                {
+                    Player* p = GetMap()->GetPlayer(pg);
+                    if (!p)
+                    {
+                        Verdict("gone=INVALID(no player)");
+                        return;
+                    }
+                    std::list<Creature*> found;
+                    MaNGOS::AllCreaturesOfEntryInRangeCheck check(p, 40080, 60.0f);
+                    MaNGOS::CreatureListSearcher<MaNGOS::AllCreaturesOfEntryInRangeCheck> searcher(found, check);
+                    Cell::VisitAllObjects(p, searcher, 60.0f);
+                    Creature* a = Get(g);
+                    bool const gone = !a || !a->IsAlive();
+                    uint32 const spirits = uint32(found.size());
+                    uint32 const gained = p->GetUInt32Value(PLAYER_XP) - xp;
+                    bool const ok = gone && spirits >= 6 && spirits <= 10 && gained == 0;
+                    Verdict("gone=" + Num(gone ? 1 : 0) + ",spirits=" + Num(spirits) + ",xp=" + Num(gained) + (ok ? " OK" : " BUG"));
+                });
+            }
+        };
+
+        /**
+         * S3743 `creature-kill-reward-rows`: the experience multipliers, in hundredths, of Irestone Rumbler, Blackscale
+         * Raider, Blackscale Mistress and Gnash, and the most copper of the four Firelands creatures, each in both raid
+         * sizes. OK at `xp=25/50/50/150,copper=823/823/783/783/525/525/693/693`.
+         */
+        class KillRewardRows : public Scenario
+        {
+        public:
+            KillRewardRows() : Scenario("creature-kill-reward-rows", 3743) {}
+
+            void Prepare() override
+            {
+                std::string value = "xp=";
+                for (uint32 entry : { 42780, 45984, 45985, 40987 })
+                {
+                    CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(entry);
+                    value += (entry == 42780 ? "" : "/") + Num(info ? uint32(info->ExperienceMultiplier * 100.0f + 0.5f) : 0);
+                }
+                value += ",copper=";
+                for (uint32 entry : { 53094, 54150, 53116, 54562, 53167, 54966, 53732, 54967 })
+                {
+                    CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(entry);
+                    value += (entry == 53094 ? "" : "/") + Num(info ? info->MaxLootGold : 0);
+                }
+                Verdict(value + (value == "xp=25/50/50/150,copper=823/823/783/783/525/525/693/693" ? " OK" : " BUG"));
+            }
+        };
     }
 
     void RegisterCreatureBehaviourScenarios(Runner& r)
@@ -431,5 +520,7 @@ namespace Harness
         r.Register(new VehicleRiderSeen());
         r.Register(new CreatureManaRegen());
         r.Register(new CreatureRestRefill());
+        r.Register(new FlameseersStaff());
+        r.Register(new KillRewardRows());
     }
 }
