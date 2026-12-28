@@ -75,6 +75,7 @@ TEST(TrapAuraImmunity_ASchoolImmunityToHarmfulMagicTakesTheTrapsAuras)
     static ServerSpell other;
     uint32 const kShell = 990601;
     shell.Entry().ID = kShell;
+    sSpellStore.SetEntry(kShell, &shell.Entry());
     shell.effect.SpellID = kShell;
     shell.effect.EffectIndex = EFFECT_INDEX_0;
     shell.effect.Effect = SPELL_EFFECT_APPLY_AURA;

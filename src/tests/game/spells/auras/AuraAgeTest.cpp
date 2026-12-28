@@ -61,6 +61,7 @@ TEST(AuraAge_AShortenedAuraKeepsItsAge)
 {
     static ServerSpell spell;
     spell.Entry().ID = 990501;
+    sSpellStore.SetEntry(990501, &spell.Entry());
     BareCreature unit;
     SpellAuraHolder* holder = new SpellAuraHolder(&spell.Entry(), &unit, NULL, NULL, NULL);
     holder->SetAuraMaxDuration(10000);

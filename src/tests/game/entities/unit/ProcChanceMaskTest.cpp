@@ -82,6 +82,7 @@ namespace
         sSpellClassOptionsStore.SetEntry(id, &classes);
         spell.Entry().ID = id;
         spell.Entry().ClassOptionsID = id;
+        sSpellStore.SetEntry(id, &spell.Entry());
     }
 
     void StoreRows()

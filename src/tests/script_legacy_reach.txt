@@ -1131,6 +1131,7 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_black
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call IsAlive
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call RegisterSelf
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call RemoveAllAuras
+legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call RemoveAurasDueToSpell
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call Respawn
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call SetGoState
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp call SetHealth
@@ -1160,6 +1161,7 @@ legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_black
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override OnCreatureDeath
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override OnCreatureEnterCombat
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override OnObjectCreate
+legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override OnPlayerLeave
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override Save
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override SetData
 legacy/scripts/eastern_kingdoms/blackrock_mountain/blackwing_lair/instance_blackwing_lair.cpp override SetData64
@@ -7234,6 +7236,7 @@ legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call Attack
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call AttackStart
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call CastSpell
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call Combat
+legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call ForcedDespawn
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetData64
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetEntry
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetGameObject
@@ -7241,6 +7244,8 @@ legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetInstanceData
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetObjectGuid
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetRawValue
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call GetTypeId
+legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call HasStaticDBSpawnData
+legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call IsTotem
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call RegisterSelf
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call SelectAttackingTarget
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call SelectHostileTarget
@@ -7248,6 +7253,7 @@ legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call SetData64
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call SetFactionTemporary
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call SetInCombatWith
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call SetLootState
+legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call UnsummonAllTotems
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call Where
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call X
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp call Y
@@ -7264,6 +7270,7 @@ legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp free roll_chance_i
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp free urand
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp include game/entities/unit/UnitCombat.h
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp override AttackStart
+legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp override JustDied
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp override JustSummoned
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp override KilledUnit
 legacy/scripts/kalimdor/zulfarrak/boss_zumrah.cpp override MoveInLineOfSight
