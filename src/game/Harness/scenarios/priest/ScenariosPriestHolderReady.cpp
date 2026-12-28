@@ -65,10 +65,10 @@ namespace Harness
          *     call (the cooldown store runs on time(NULL), which the stepped world does not move), then Frost Nova
          *     cast by him at the Camel through the engine's calls (Unit::CastSpell, triggered), with Precision
          *     (13843) put on him first so that no cast misses; the real holder of his 122 on the Camel is looked up
-         *     after each hit and counted when it stands. Frost Nova's flags 0xA22A8 include PROC_FLAG_ON_TAKE_PERIODIC,
-         *     so the own-spell rule of UnitAuras::IsTriggeredAtSpellProcEvent does not cover its root, which rolls the
-         *     hit's own damage against 25 x the Camel's level - 150 (UnitAuras::HandleRemoveByDamageProc): only the holder's
-         *     state keeps it out of its own hit's procs;
+         *     after each hit and counted when it stands READY: the hit marked it once its own procs were over. That
+         *     the holder was not READY while they ran cannot be seen from here: a root breaks by a chance of the
+         *     hit's damage over 8% of the Camel's maximum health and by none in the first 0.5 s
+         *     (BreakOnDamageChance), so its own hit never breaks it in either state;
          *  2. Focused Will's second rank (45243) put on him as the GM aura command puts it (PutAura), his health set
          *     to its maximum and his Focused Will (45242) taken off him, then the Camel's normal melee hit of 1 more
          *     than 45234's percent (10) of his maximum health reaches his procs (UnitAuras::ProcDamageAndSpell with the
@@ -82,13 +82,13 @@ namespace Harness
          * (flags 0x222A8, a proc trigger of 45242), Mind Quickening 49868 (an area aura on the raid), Shadow Word: Pain
          * 589.
          *
-         * `holderReady`: `ownHit=<A>/10,command=<c>,area=<a>,copy=<y>`, where <A> is how many of the ten Frost Novas left
-         * its root standing on the Camel after the hit, <c> is 1 when he holds Focused Will (45242) after the Camel's
+         * `holderReady`: `hit=<A>/10,command=<c>,area=<a>,copy=<y>`, where <A> is how many of the ten Frost Novas left
+         * its root standing READY on the Camel after the hit, <c> is 1 when he holds Focused Will (45242) after the Camel's
          * hit, else 0, <a> is 1 when the friend's holder of 49868 is READY, else 0 (0 too when he holds none), and <y>
          * is 1 when the copy's holder on the second Camel is READY, else 0 (0 too when there is none). OK when the line
-         * is `ownHit=10/10,command=1,area=1,copy=1`. The detail names the states read, as numbers (0 CREATED, 1 READY,
+         * is `hit=10/10,command=1,area=1,copy=1`. The detail names the states read, as numbers (0 CREATED, 1 READY,
          * 2 REMOVING, -1 no holder). On a tree where a holder is not marked when it lands the value depends on the
-         * heap (BUG whenever a part reads unready or a root broke), so it is recorded, not compared.
+         * heap (BUG whenever a part reads unready), so it is recorded, not compared.
          */
         class PriestHolderReady : public StagedCasterScenario
         {
@@ -187,11 +187,11 @@ namespace Harness
                 const bool copy = copyState == int64(SPELLAURAHOLDER_STATE_READY);
                 const bool ok = standing == int64(kNovas) && command == 1 && area && copy;
 
-                const std::string line = "ownHit=" + std::to_string(standing) + "/" + U(kNovas) +
+                const std::string line = "hit=" + std::to_string(standing) + "/" + U(kNovas) +
                                          ",command=" + std::to_string(command) + ",area=" + (area ? "1" : "0") +
                                          ",copy=" + (copy ? "1" : "0");
                 const std::string detail =
-                    "his " + U(kFrostNova) + " on the Camel stood after " + std::to_string(standing) + " of " +
+                    "his " + U(kFrostNova) + " on the Camel stood READY after " + std::to_string(standing) + " of " +
                     U(kNovas) + " hits, its holder's state after the last " +
                     std::to_string(Kept(st, kNovaStep, "novaState")) + "; his " + U(kFocusedWillRank2) +
                     " put on him by the aura command, its state right before the Camel's hit of " +
@@ -204,7 +204,7 @@ namespace Harness
                     std::to_string(Kept(st, kCopyStep, "painHeld")) + ", copied " +
                     std::to_string(Kept(st, kCopyStep, "copied")) + ", the copy's state " +
                     std::to_string(copyState) + " (0 CREATED, 1 READY, 2 REMOVING, -1 no holder); wanted " +
-                    "ownHit=" + U(kNovas) + "/" + U(kNovas) + ",command=1,area=1,copy=1";
+                    "hit=" + U(kNovas) + "/" + U(kNovas) + ",command=1,area=1,copy=1";
                 return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -257,7 +257,7 @@ namespace Harness
 
             /// Ten times: his Frost Nova's root taken off the Camel and his cooldown of it off him by call, then
             /// Frost Nova cast by him at the Camel, triggered; the holder of it that stands on the Camel after the hit
-            /// is counted (`standing`), its state kept after the last (`novaState`); noted.
+            /// is counted when READY (`standing`), its state kept after the last (`novaState`); noted.
             void CastNovas(std::map<std::string, int64>& reads, Player* p, Creature* target)
             {
                 if (!p->Auras().HasAura(kPrecision))
@@ -274,8 +274,8 @@ namespace Harness
                     p->CastSpell(target, kFrostNova, true);
                     SpellAuraHolder* root = target->Auras().GetSpellAuraHolder(kFrostNova, p->GetObjectGuid());
                     const bool stands = root && !root->IsDeleted();
-                    standing += stands ? 1 : 0;
                     state = stands ? StateOf(root) : -1;
+                    standing += state == int64(SPELLAURAHOLDER_STATE_READY) ? 1 : 0;
                     text += (text.empty() ? "" : ",") + std::string(stands ? "1" : "0");
                 }
                 reads["standing"] = standing;
