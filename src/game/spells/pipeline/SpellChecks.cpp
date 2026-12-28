@@ -2843,6 +2843,11 @@ SpellCastResult Spell::CheckItems()
                 {
                     return SPELL_FAILED_CANT_BE_PROSPECTED;
                 }
+                // its last yield is still in the open window, and the five it cost are not yet taken
+                if (m_targets.getItemTarget()->HasGeneratedLoot())
+                {
+                    return SPELL_FAILED_CANT_BE_PROSPECTED;
+                }
                 // ensure item is a prospectable ore
                 if (!(m_targets.getItemTarget()->GetProto()->Flags & ITEM_FLAG_PROSPECTABLE))
                 {
@@ -2875,6 +2880,11 @@ SpellCastResult Spell::CheckItems()
             case SPELL_EFFECT_MILLING:
             {
                 if (!m_targets.getItemTarget())
+                {
+                    return SPELL_FAILED_CANT_BE_MILLED;
+                }
+                // its last yield is still in the open window, and the five it cost are not yet taken
+                if (m_targets.getItemTarget()->HasGeneratedLoot())
                 {
                     return SPELL_FAILED_CANT_BE_MILLED;
                 }
