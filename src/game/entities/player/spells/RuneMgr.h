@@ -31,6 +31,7 @@
 #include "data/dbc/SharedDefines.h"
 
 #include <functional>
+#include <set>
 
 class Aura;
 
@@ -162,6 +163,12 @@ class RuneMgr
         static float HasteFactor(int32 percent)
         {
             return percent > 0 ? (100.0f + percent) / 100.0f : 100.0f / (100.0f - percent);
+        }
+        /// HasteFactor of an aura's `percent`, or 1 for a spell already in `counted`: two casters' copies of one spell's
+        /// haste count once where `oncePerSpell` says so.
+        static float HasteFactorOnce(std::set<uint32>& counted, uint32 spellId, bool oncePerSpell, int32 percent)
+        {
+            return oncePerSpell && !counted.insert(spellId).second ? 1.0f : HasteFactor(percent);
         }
         /// Writes `0.1 * speed` for all four rune types when `speed` differs from the last one written.
         void SetSpeed(float speed, RegenSink const& setRegen);

@@ -42,6 +42,7 @@
 #include "spells/auras/SpellAuras.h"
 
 #include <algorithm>
+#include <set>
 
 namespace
 {
@@ -61,9 +62,13 @@ float Player::MeleeHasteSpeed() const
     float speed = 1.0f + GetRatingBonusValue(CR_HASTE_MELEE) / 100.0f;
     for (AuraType type : { SPELL_AURA_MOD_MELEE_HASTE, SPELL_AURA_MOD_MELEE_RANGED_HASTE, SPELL_AURA_HASTE_ALL })
     {
+        // one spell's melee and ranged haste from two casters counts once, as the swing timer counts it
+        std::set<uint32> counted;
         for (Aura const* aura : Auras().GetAurasByType(type))
         {
-            speed *= RuneMgr::HasteFactor(aura->GetModifier()->m_amount);
+            speed *= RuneMgr::HasteFactorOnce(counted, aura->GetId(),
+                                              type == SPELL_AURA_MOD_MELEE_RANGED_HASTE && !aura->GetHolder()->IsPassive(),
+                                              aura->GetModifier()->m_amount);
         }
     }
     return std::max(speed, 0.1f);

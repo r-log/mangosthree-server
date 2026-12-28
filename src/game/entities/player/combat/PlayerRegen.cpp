@@ -46,6 +46,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 /// The speed `player`'s ranged haste gives his focus, at least 0.1. Attack-speed-only auras (320: Improved Steady Shot and
 /// the raid's 10%; 342) speed his shots and casts and not his focus, as 319 and 342 leave energy (Player::MeleeHasteSpeed).
@@ -55,9 +56,13 @@ static float RangedHasteSpeed(Player const& player)
     for (AuraType type : { SPELL_AURA_MOD_RANGED_HASTE, SPELL_AURA_HASTE_RANGED, SPELL_AURA_MOD_MELEE_RANGED_HASTE,
                            SPELL_AURA_HASTE_ALL })
     {
+        // one spell's melee and ranged haste from two casters counts once, as the swing timer counts it
+        std::set<uint32> counted;
         for (Aura const* aura : player.Auras().GetAurasByType(type))
         {
-            speed *= RuneMgr::HasteFactor(aura->GetModifier()->m_amount);
+            speed *= RuneMgr::HasteFactorOnce(counted, aura->GetId(),
+                                              type == SPELL_AURA_MOD_MELEE_RANGED_HASTE && !aura->GetHolder()->IsPassive(),
+                                              aura->GetModifier()->m_amount);
         }
     }
     return std::max(speed, 0.1f);
