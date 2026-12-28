@@ -26,6 +26,7 @@
 #include "spells/classes/mage/ItemSpells.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/unit/Unit.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -39,6 +40,10 @@ namespace
     /// The shields the two auras cast: the Scarab Brooch's (26470) and Val'anyr's (64413).
     uint32 const PERSISTENT_SHIELD_BUFF = 26470;
     uint32 const ANCIENT_KINGS_SHIELD = 64413;
+
+    /// The four-piece bonus Quad Core (70748) and the haste buff it gives (70747).
+    uint32 const QUAD_CORE_BONUS = 70748;
+    uint32 const QUAD_CORE_BUFF = 70747;
 
     /// 26467: Persistent Shield, the Scarab Brooch's aura: its proc on a heal casts 26470 instead of its own trigger
     /// spell, at the unit healed, with 15% of the heal as the shield's amount.
@@ -69,10 +74,18 @@ namespace
         int32 const basePoints[MAX_EFFECT_INDEX] = { int32(ctx.damage * 15 / 100), 0, 0 };
         return ProcOutcome::Return(Mage::CastProcSpell(ctx, *ctx.victim, ANCIENT_KINGS_SHIELD, basePoints));
     }
+
+    /// 70748 taken off, a piece of the set with it: the haste buff goes too.
+    SpellHandlerOutcome<void> QuadCoreBonusLost(AuraRemoveContext& ctx)
+    {
+        ctx.RemoveAura(ctx.target, QUAD_CORE_BUFF);
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Mage::RegisterItemSpells(SpellHandlerRegistry& registry)
 {
     return RegisterRanks<OnProcHook>(registry, PERSISTENT_SHIELD, &PersistentShieldProc) +
-           RegisterRanks<OnProcHook>(registry, ANCIENT_KINGS, &AncientKingsProc);
+           RegisterRanks<OnProcHook>(registry, ANCIENT_KINGS, &AncientKingsProc) +
+           (RegisterScript<AuraRemoveHook>(registry, QUAD_CORE_BONUS, &QuadCoreBonusLost), 1u);
 }

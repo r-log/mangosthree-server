@@ -32,7 +32,8 @@
  * @file ItemSpells.h
  * @brief The mage's item spells, those that no spell line or talent teaches: the leaf of ItemSpells.cpp.
  *
- * Two proc auras of items, whose rows ItemSpells.cpp registers: the Scarab Brooch's Persistent Shield (26467), a
+ * The rows ItemSpells.cpp registers: the removal of the set bonus Quad Core (70748), which takes its haste buff
+ * (70747) with it, and two proc auras of items: the Scarab Brooch's Persistent Shield (26467), a
  * proc-trigger aura whose proc on a heal casts a shield (26470) at the unit healed for 15% of the heal, and Val'anyr's
  * Blessing of Ancient Kings (64411), a dummy aura whose proc, on a heal or a positive periodic effect, casts a shield
  * (64413) at the unit healed for 15% of the amount. Any class may hold either.
@@ -40,8 +41,8 @@
 
 namespace Mage
 {
-    /// Registers the item spells' rows on `registry`: the on-proc rows of 26467 and 64411; answers 2, the rows
-    /// registered.
+    /// Registers the item spells' rows on `registry`: the on-proc rows of 26467 and 64411 and the aura-remove row of
+    /// 70748; answers 3, the rows registered.
     uint32 RegisterItemSpells(SpellHandlerRegistry& registry);
 }
 

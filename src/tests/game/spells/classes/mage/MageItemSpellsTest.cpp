@@ -28,6 +28,7 @@
 /// holds the spells they name. The units are bare creatures (update fields allocated; no map, template or AI).
 
 #include "support/TestHarness.h"
+#include "spells/hooks/AuraRemoveHook.h"
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/ItemSpells.h"
 #include "game/spells/classes/mage/MageTestHelpers.h"
@@ -66,7 +67,7 @@ namespace
 
 TEST(MageScripts_TheItemSpellsStandAtTheProcHookInTheGameToo)
 {
-    // Both rows are the mage's own, on this table and the game's, and the table registers two rows of this file.
+    // Both rows are the mage's own, on this table and the game's, and the table registers three rows of this file.
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
     CheckRowsInTheGame<OnProcHook>(registry, PERSISTENT_SHIELD_IDS);
@@ -74,8 +75,9 @@ TEST(MageScripts_TheItemSpellsStandAtTheProcHookInTheGameToo)
     CHECK(registry.Find<OnProcHook>(26467) != registry.Find<OnProcHook>(64411));
 
     SpellHandlerRegistry own;
-    CHECK_EQ(Mage::RegisterItemSpells(own), uint32(2));
-    CHECK_EQ(own.Count(), std::size_t(2));
+    CHECK_EQ(Mage::RegisterItemSpells(own), uint32(3));
+    CHECK_EQ(own.Count(), std::size_t(3));
+    CHECK(own.Find<AuraRemoveHook>(70748) != NULL);
     CHECK_EQ(own.CountDefaults(), std::size_t(0));
 }
 

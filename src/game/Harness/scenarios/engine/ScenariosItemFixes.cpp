@@ -498,6 +498,32 @@ namespace Harness
                               Num(form) + ", locket after " + Num(after)));
             }
         };
+
+        /// 3649: the mage's four-piece buff Quad Core goes when the set bonus goes.
+        class QuadCoreWithoutTheSet : public ItemScenario
+        {
+        public:
+            QuadCoreWithoutTheSet() : ItemScenario("mage-quad-core-set-bonus", 3649) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_MAGE);
+                StagePlan plan;
+                plan.level = 85;
+                if (!p || !StagePlayer(*p, plan))
+                {
+                    Verdict("buff=INVALID(spawn or stage failed)");
+                    return;
+                }
+                p->CastSpell(p, 70748, true);                   // the set bonus
+                p->CastSpell(p, 70747, true);                   // Quad Core
+                const bool before = p->Auras().HasAura(70747);
+                p->Auras().RemoveAurasDueToSpell(70748);
+                const bool after = p->Auras().HasAura(70747);
+                Verdict(Judge("buff", before && !after, "held with the bonus " + Num(before) + ", without it " +
+                              Num(after)));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -511,5 +537,6 @@ namespace Harness
         r.Register(new BeltBuckleCap());
         r.Register(new RunningWildUnderTransform());
         r.Register(new FlightFormAndLocket());
+        r.Register(new QuadCoreWithoutTheSet());
     }
 }
