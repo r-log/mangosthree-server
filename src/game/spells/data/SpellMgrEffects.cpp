@@ -88,6 +88,7 @@ bool IsAuraApplyEffect(SpellEntry const* spellInfo, SpellEffectIndex effecIdx)
         case SPELL_EFFECT_APPLY_AREA_AURA_FRIEND:
         case SPELL_EFFECT_APPLY_AREA_AURA_ENEMY:
         case SPELL_EFFECT_APPLY_AREA_AURA_OWNER:
+        case SPELL_EFFECT_174:
             return true;
     }
     return false;

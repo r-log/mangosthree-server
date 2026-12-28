@@ -211,7 +211,7 @@ pEffect SpellEffects[TOTAL_SPELL_EFFECTS] =
     &Spell::EffectNULL,                                     //171 SPELL_EFFECT_171                      19 spells in 4.3.4 related to GO summon
     &Spell::EffectNULL,                                     //172 SPELL_EFFECT_MASS_RESSURECTION        Mass Ressurection (Guild Perk)
     &Spell::EffectNULL,                                     //173 SPELL_EFFECT_BUY_GUILD_BANKSLOT       4 spells in 4.3.4 basepoints - slot
-    &Spell::EffectNULL,                                     //174 SPELL_EFFECT_174                      13 spells some sort of area aura apply effect
+    &Spell::EffectApplyAura,                                //174 SPELL_EFFECT_174                      13 effect rows of 6 spells: an aura on the caster
     &Spell::EffectUnused,                                   //175 SPELL_EFFECT_175                      unused in 4.3.4
     &Spell::EffectSanctuary,                                //176 SPELL_EFFECT_SANCTUARY_2              4 spells in 4.3.4
     &Spell::EffectNULL,                                     //177 SPELL_EFFECT_177                      2 spells in 4.3.4 Deluge(100757) and test spell
