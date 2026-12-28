@@ -29,6 +29,7 @@
  */
 
 #include "spells/classes/hunter/survival/SnakeTrap.h"
+#include "combat/ForcedProcRoll.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/Unit.h"
@@ -51,17 +52,19 @@ namespace
     uint32 const CRIPPLING_POISON = 25809;
     uint32 const MIND_NUMBING_POISON = 25810;
 
-    /// The Venomous Snake's first poison, and the time between two: the retail capture's first Mind-numbing Poison is
-    /// cast 2 s after the trap, its next 0.8 s later.
-    uint32 const FIRST_POISON_MS = 2000;
-    uint32 const POISON_MS = 800;
+    /// The Venomous Snake's first check for a poison, the time between two and a check's chance to cast one. The retail
+    /// capture's first cast is 2 s after the trap and the next 0.8 s later, but four snakes cast only 2 times in about
+    /// 12 checks, so a check casts one time in six.
+    uint32 const FIRST_CHECK_MS = 2000;
+    uint32 const CHECK_MS = 800;
+    float const CHECK_CHANCE = 100.0f / 6.0f;
 
     char const* const SNAKE_AI = "SnakeTrapAI";
 
     class SnakeTrapAI : public Shared::AssistGuardianAI
     {
         public:
-            explicit SnakeTrapAI(Creature* snake) : Shared::AssistGuardianAI(snake), m_wait(FIRST_POISON_MS) {}
+            explicit SnakeTrapAI(Creature* snake) : Shared::AssistGuardianAI(snake), m_wait(FIRST_CHECK_MS) {}
 
             static int Permissible(Creature const* creature)
             {
@@ -101,12 +104,17 @@ namespace
                 {
                     return;
                 }
+                m_wait = CHECK_MS;
+                // one roll for either poison, keyed by the first of the two
+                if (!Combat::ProcChanceLands(m_creature->GetObjectGuid(), CRIPPLING_POISON, CHECK_CHANCE))
+                {
+                    return;
+                }
                 m_creature->CastSpell(victim, urand(0, 1) ? CRIPPLING_POISON : MIND_NUMBING_POISON, false);
-                m_wait = POISON_MS;
             }
 
         private:
-            uint32 m_wait;                                  ///< until the next poison
+            uint32 m_wait;                                  ///< until the next check
     };
 }
 

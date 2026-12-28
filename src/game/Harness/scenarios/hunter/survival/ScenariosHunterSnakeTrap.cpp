@@ -41,12 +41,14 @@ namespace Harness
         /**
          * S3052 `hunter-snake-trap-snakes`: a level 85 orc hunter casts the summon of Snake Trap (57879) and attacks
          * the Camel. The held passives (34657, 61017, 89446) of one Viper and one Venomous Snake, what an area spell of
-         * 1000 (Arcane Explosion 1449) does to the Viper, and whether a Venomous Snake's poison (25809, 25810) is on
-         * the Camel 6 s later; then the snakes are ended, the Glyph of Snake Trap (56849) put on him and the trap's
+         * 1000 (Arcane Explosion 1449) does to the Viper. One Venomous Snake's next eight poison checks are forced
+         * to cast: whether a poison of 25809 or 25810 (not the passive's 34655) is on the Camel 6 s later, how many of
+         * them it cast. Then the snakes are ended, the Glyph of Snake Trap (56849) put on him and the trap's
          * snakes summoned again.
          *
-         * `passives=<viper>/<venomous>,area=<damage>,poisoned=<yes|no>,glyphed=<damage>`. BUG on master
-         * `passives=0/0,area=1000,poisoned=no,glyphed=1000`; OK `passives=3/3,area=1000,poisoned=yes,glyphed=100`.
+         * `passives=<viper>/<venomous>,area=<damage>,poisoned=<yes|no>,casts=<count>,glyphed=<damage>`. BUG on master
+         * `passives=0/0,area=1000,poisoned=no,casts=0,glyphed=1000`; OK
+         * `passives=3/3,area=1000,poisoned=yes,casts=<1 or more>,glyphed=100`.
          */
         class HunterSnakeTrapSnakes : public HunterProofScenario
         {
@@ -96,6 +98,14 @@ namespace Harness
                 {
                     bool const poisoned = camel->Auras().HasAura(kCrippling) || camel->Auras().HasAura(kMindNumbing);
                     m_poisoned = poisoned ? "yes" : "no";
+                    if (Pet* venomous = p->FindGuardianWithEntry(kVenomous))
+                    {
+                        size_t const from = size_t(Kept(st, 1, "from"));
+                        m_casts = CastsSince(m_rec, from, *venomous, kCrippling) +
+                                  CastsSince(m_rec, from, *venomous, kMindNumbing);
+                    }
+                    m_rec.Note("poisons cast by the Venomous Snake: " + std::to_string(m_casts));
+                    DropForcedProcs();
                 }
                 if (atRead)
                 {
@@ -115,6 +125,11 @@ namespace Harness
                     {
                         m_passives = std::to_string(Passives(*viper)) + "/" + std::to_string(Passives(*venomous));
                         m_area = Area(*camel, *viper);
+                        st.seen[k].reads["from"] = int64(m_rec.Packets().size());
+                        for (uint32 check = 0; check < kForcedChecks; ++check)
+                        {
+                            ForceProc(*venomous, kCrippling, true);
+                        }
                     }
                     HoldInCombat(*p, *camel);
                     p->Combat().Attack(camel, false);
@@ -142,12 +157,14 @@ namespace Harness
             {
                 EndForced();
                 std::string const value = "passives=" + m_passives + ",area=" + std::to_string(m_area) +
-                                          ",poisoned=" + m_poisoned + ",glyphed=" + std::to_string(m_glyphed);
+                                          ",poisoned=" + m_poisoned + ",casts=" + std::to_string(m_casts) +
+                                          ",glyphed=" + std::to_string(m_glyphed);
                 if (st.steps.size() != kSteps || m_area < 0 || m_glyphed < 0)
                 {
                     return value + "(BUG: the snakes were not summoned and read)";
                 }
-                bool const ok = value == "passives=3/3,area=1000,poisoned=yes,glyphed=100";
+                bool const ok = m_passives == "3/3" && m_area == 1000 && m_poisoned == "yes" && m_casts > 0 &&
+                                m_glyphed == 100;
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "the snakes hold their passives, the Venomous Snake poisons, the glyph guards them)";
             }
@@ -164,6 +181,7 @@ namespace Harness
             static constexpr uint32 kCrippling = 25809;
             static constexpr uint32 kMindNumbing = 25810;
             static constexpr uint32 kArcaneExplosion = 1449;
+            static constexpr uint32 kForcedChecks = 8;
 
             static uint32 Passives(Pet const& snake)
             {
@@ -195,6 +213,7 @@ namespace Harness
 
             std::string m_passives = "none";
             std::string m_poisoned = "no";
+            uint32 m_casts = 0;
             int32 m_area = -1;
             int32 m_glyphed = -1;
         };

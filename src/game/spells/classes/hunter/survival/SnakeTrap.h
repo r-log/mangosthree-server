@@ -34,8 +34,9 @@
  * SnakeTrap.cpp.
  *
  * As retail 4.3.4 shows them, each holds Deadly Poison (34657, a strike may poison: 34655) and the hunter's pet
- * scaling passives 61017 and 89446, and the Venomous Snake also casts Crippling Poison (25809) or Mind-numbing Poison
- * (25810). With the Glyph of Snake Trap (56849) they hold the pets' avoidance (65220), 90% less from area spells.
+ * scaling passives 61017 and 89446, and the Venomous Snake now and then casts Crippling Poison (25809) or
+ * Mind-numbing Poison (25810). With the Glyph of Snake Trap (56849) they hold the pets' avoidance (65220), 90% less
+ * from area spells.
  * A snake is a guardian: it fights what its hunter fights, else what comes near it.
  */
 
