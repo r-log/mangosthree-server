@@ -33,6 +33,7 @@
 #include <list>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
@@ -131,14 +132,17 @@ namespace Harness
 
         /**
          * S2427 `druid-wild-mushroom`: the druid casts Wild Mushroom (88747, triggered) at four spots ten yards around
-         * him, the second 7 s after the first. A hostile mage stands by.
+         * him, the second 7 s after the first; then he dies. A hostile mage, a mage of his group and a friendly mage of
+         * no group stand by.
          *
-         * `count=<after each cast>,first=<gone|stands>,health=<n>,druid=<at 5 s>/<at 7 s>,enemy=<at 5 s>/<at 7 s>`:
-         * the mushrooms standing, whether any of the first cast still stands after the fourth, a first mushroom's
-         * maximum health, and whether the druid and the enemy see it. OK at
-         * `count=1/2/3/3,first=gone,health=5,druid=yes/yes,enemy=yes/no`: the client's text, one mushroom a cast, "Only
-         * 3 Mushrooms can be placed at one time", "After 6 sec, the Mushroom will become invisible", 5 health. BUG
-         * where the value 3 is read as a count and nothing hides them.
+         * `count=<after each cast>,first=<gone|stands>,health=<n>,druid=<at 5 s>/<at 7 s>,mate=<..>/<..>,
+         * stranger=<..>/<..>,enemy=<..>/<..>,dead=<n>`: the mushrooms standing, whether any of the first cast still
+         * stands after the fourth, a first mushroom's maximum health, whether the druid and each mage see it, and the
+         * mushrooms standing 1 s after his death. OK at `count=1/2/3/3,first=gone,health=5,druid=yes/yes,mate=yes/yes,
+         * stranger=yes/no,enemy=yes/no,dead=0`: the client's text, one mushroom a cast, "Only 3 Mushrooms can be placed
+         * at one time", "After 6 sec, the Mushroom will become invisible", 5 health; that his group still sees them and
+         * that his death takes them is the project's decision. BUG where the value 3 is read as a count and nothing
+         * hides them.
          */
         class DruidWildMushroom : public DruidMushroomScenario
         {
@@ -149,7 +153,7 @@ namespace Harness
             std::vector<Step> Steps() const override
             {
                 return { WaitRead(7000, 5000), WaitRead(2500, 1000), WaitRead(2500, 1000),
-                         WaitRead(2500, 1000) };
+                         WaitRead(2500, 1000), WaitRead(2500, 1000) };
             }
 
             void AfterStage(Player& p) override
@@ -163,12 +167,16 @@ namespace Harness
                 {
                     mage->setFaction(kHostileCasterFaction);
                 }
+                Player* mate = FriendCaster(CLASS_MAGE);
+                m_mate = mate ? mate->GetObjectGuid() : ObjectGuid();
+                Player* stranger = SpawnPlayer(P0.x - kSpot, y, Ground(P0.x - kSpot, y, P0.z), PlayerFacing(),
+                                               CLASS_MAGE);
+                m_stranger = stranger ? stranger->GetObjectGuid() : ObjectGuid();
             }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
-                Player* enemy = Spawned(m_enemy);
-                if (!p || !enemy || !Mark(st, k, atRead))
+                if (!p || !Spawned(m_enemy) || !Spawned(m_mate) || !Spawned(m_stranger) || !Mark(st, k, atRead))
                 {
                     return;
                 }
@@ -176,9 +184,15 @@ namespace Harness
                 float const spot[4][2] = { { kSpot, 0.0f }, { 0.0f, kSpot }, { -kSpot, 0.0f }, { 0.0f, -kSpot } };
                 if (!atRead)
                 {
+                    if (k == 4)
+                    {
+                        p->SetHealth(0);
+                        p->SetDeathState(JUST_DIED);
+                        return;
+                    }
                     if (k == 1)
                     {
-                        ReadSight(reads, *p, *enemy);
+                        ReadSight(reads, *p);
                     }
                     Plant(*p, P0.x + spot[k][0], P0.y + spot[k][1]);
                     return;
@@ -192,7 +206,7 @@ namespace Harness
                         m_first.push_back(mushroom->GetObjectGuid());
                     }
                     reads["health"] = standing.empty() ? -1 : int64(standing.front()->GetMaxHealth());
-                    ReadSight(reads, *p, *enemy);
+                    ReadSight(reads, *p);
                 }
                 if (k == 3)
                 {
@@ -204,13 +218,16 @@ namespace Harness
                             reads["first"] = 1;
                         }
                     }
+                }
+                if (k == 4)
+                {
                     Clear(*p);
                 }
             }
 
             std::string Own(St const& st) const override
             {
-                if (!AllStepsRan(st, 4) || m_first.empty())
+                if (!AllStepsRan(st, 5) || m_first.empty())
                 {
                     return "INVALID(a step did not run, or the first cast grew nothing)";
                 }
@@ -222,32 +239,48 @@ namespace Harness
                 std::string const value = "count=" + Slashed(counts) +
                     ",first=" + (Kept(st, 3, "first") == 1 ? "stands" : "gone") +
                     ",health=" + std::to_string(Kept(st, 0, "health")) +
-                    ",druid=" + Word(Kept(st, 0, "druid") == 1) + "/" + Word(Kept(st, 1, "druid") == 1) +
-                    ",enemy=" + Word(Kept(st, 0, "enemy") == 1) + "/" + Word(Kept(st, 1, "enemy") == 1);
-                bool const ok = value == "count=1/2/3/3,first=gone,health=5,druid=yes/yes,enemy=yes/no";
+                    Sight(st, "druid") + Sight(st, "mate") + Sight(st, "stranger") + Sight(st, "enemy") +
+                    ",dead=" + std::to_string(Kept(st, 4, "count"));
+                bool const ok = value == "count=1/2/3/3,first=gone,health=5,druid=yes/yes,mate=yes/yes,"
+                                         "stranger=yes/no,enemy=yes/no,dead=0";
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "one a cast, three at most, invisible to an enemy after 6 s)";
+                       "one a cast, three at most, after 6 s seen by the druid and his group alone, gone at his death)";
             }
 
         private:
             static constexpr float kSpot = 10.0f;
 
-            /// Whether the druid and the enemy see a mushroom of the first cast.
-            void ReadSight(std::map<std::string, int64>& reads, Player& druid, Player& enemy)
+            /// `,<who>=<at 5 s>/<at 7 s>`: whether that player saw the first mushroom.
+            static std::string Sight(St const& st, char const* who)
             {
-                reads["druid"] = 0;
-                reads["enemy"] = 0;
+                return std::string(",") + who + "=" + Word(Kept(st, 0, who) == 1) + "/" + Word(Kept(st, 1, who) == 1);
+            }
+
+            /// Whether the druid and each of the mages see a mushroom of the first cast.
+            void ReadSight(std::map<std::string, int64>& reads, Player& druid)
+            {
+                std::map<std::string, Player*> const viewers = { { "druid", &druid }, { "mate", Spawned(m_mate) },
+                    { "stranger", Spawned(m_stranger) }, { "enemy", Spawned(m_enemy) } };
+                for (std::pair<std::string const, Player*> const& viewer : viewers)
+                {
+                    reads[viewer.first] = 0;
+                }
                 for (Creature* mushroom : MushroomsOf(druid))
                 {
                     if (!m_first.empty() && mushroom->GetObjectGuid() == m_first.front())
                     {
-                        reads["druid"] = mushroom->IsVisibleForOrDetect(&druid, &druid, true) ? 1 : 0;
-                        reads["enemy"] = mushroom->IsVisibleForOrDetect(&enemy, &enemy, true) ? 1 : 0;
+                        for (std::pair<std::string const, Player*> const& viewer : viewers)
+                        {
+                            reads[viewer.first] =
+                                mushroom->IsVisibleForOrDetect(viewer.second, viewer.second, true) ? 1 : 0;
+                        }
                     }
                 }
             }
 
             ObjectGuid m_enemy;
+            ObjectGuid m_mate;                  ///< of the druid's group
+            ObjectGuid m_stranger;              ///< of his side, of no group
             std::vector<ObjectGuid> m_first;    ///< what the first cast grew
         };
 

@@ -184,8 +184,16 @@ bool Unit::IsVisibleForOrDetect(Unit const* u, WorldObject const* viewPoint, boo
         return false;
     }
 
-    // grouped players should always see stealthed party members
     Player const* viewer = u->ToPlayer();
+
+    // a hidden summon: its owner has seen it above, his party or raid sees it here
+    if (m_Visibility == VISIBILITY_OWNER_GROUP)
+    {
+        Player const* owner = viewer ? _map.GetPlayer(GetCharmerOrOwnerGuid()) : NULL;
+        return owner && owner->IsInSameRaidWith(viewer);
+    }
+
+    // grouped players should always see stealthed party members
     if (GetTypeId() == TYPEID_PLAYER && viewer)
     {
         if (IsGroupVisibleFor(viewer) && u->IsFriendlyTo(this))

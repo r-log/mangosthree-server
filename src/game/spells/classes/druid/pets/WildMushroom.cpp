@@ -99,11 +99,11 @@ namespace
     }
 
     /// A mushroom. On its first update it takes its druid (its summoner) as its owner, his level and faction, and the
-    /// health of 88747. It goes invisible after the seconds of 88747, to all but its owner (and game masters): an
-    /// enemy next to it does not find it. Creatures leave it alone (UNIT_FLAG_PASSIVE on a player's unit: the
+    /// health of 88747. It goes invisible after the seconds of 88747, to all but its owner and his party or raid (and
+    /// game masters): an enemy next to it does not find it. Creatures leave it alone (UNIT_FLAG_PASSIVE on a player's unit: the
     /// relocation worker). It goes when its life, the duration of 88747, has run out, which combat does not hold up,
-    /// or when its druid is no longer on its map (he logged out or left it). His death leaves it. It attacks nothing,
-    /// moves nowhere and evades nothing.
+    /// or when its druid died or is no longer on its map (he logged out or left it). It attacks nothing, moves nowhere
+    /// and evades nothing.
     class WildMushroomAI : public CreatureAI
     {
         public:
@@ -124,7 +124,8 @@ namespace
                 }
                 m_lifeMs -= int32(diff);
                 m_hideMs -= int32(diff);
-                if (!Owner() || m_lifeMs <= 0)
+                Unit const* owner = Owner();
+                if (!owner || !owner->IsAlive() || m_lifeMs <= 0)
                 {
                     m_standing = false;
                     m_creature->ForcedDespawn();
@@ -133,7 +134,7 @@ namespace
                 if (!m_hidden && m_hideMs <= 0 && !m_creature->Auras().HasAura(DETONATE_SUICIDE))
                 {
                     m_hidden = true;
-                    m_creature->SetVisibility(VISIBILITY_OFF);
+                    m_creature->SetVisibility(VISIBILITY_OWNER_GROUP);
                 }
             }
 
