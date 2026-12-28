@@ -392,7 +392,9 @@ namespace Harness
                 {
                     return;
                 }
-                p->SetHealth(p->GetMaxHealth());
+                // his blows and the disruption beside him kill a warrior of this level, and the dead are not second of two
+                p->SetMaxHealth(kHealth);
+                p->SetHealth(kHealth);
                 camel->SetHealth(camel->GetMaxHealth());
 
                 Spell const* cast = boss->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
@@ -423,6 +425,7 @@ namespace Harness
             }
 
         private:
+            static constexpr uint32 kHealth = 2000000;
             static constexpr uint32 kAkilzon = 23574;
             static constexpr uint32 kStaticDisruption = 43622;
             static constexpr uint32 kPollMs = 500;

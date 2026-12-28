@@ -112,9 +112,15 @@ namespace Harness
             static uint32 Extras(Player* p, uint32 recipe, uint32 item)
             {
                 uint32 extras = 0;
-                for (uint32 craft = 0; craft < 300; ++craft)
+                SpellEntry const* info = sSpellStore.LookupEntry(recipe);
+                for (uint32 craft = 0; info && craft < 300; ++craft)
                 {
-                    p->CastSpell(p, recipe, true);
+                    // a craft has a cast time, a triggered one too: made at once, the item is there to be counted
+                    Spell* spell = new Spell(p, info, true);
+                    spell->m_freeAndInstant = true;
+                    SpellCastTargets targets;
+                    targets.setUnitTarget(p);
+                    spell->SpellStart(&targets);
                     const uint32 held = p->GetInventoryMgr().GetItemCount(item);
                     extras += held > 1 ? 1 : 0;
                     p->DestroyItemCount(item, held, true);
@@ -243,10 +249,11 @@ namespace Harness
                 ForcedProcs::Install();
                 ticker->CastSpell(ticker, 89088, true);         // the trinket's equip aura
                 smiter->CastSpell(smiter, 89088, true);
-                ForcedProcs::Arm(m_ticker, 89088, true);
-                ForcedProcs::Arm(m_smiter, 89088, true);
                 ticker->CastSpell(first, 589, true);            // Shadow Word: Pain, ticks only
                 smiter->CastSpell(second, 585, true);           // Smite
+                // armed after the casts: putting a periodic on draws a chance that buys nothing (no damage yet)
+                ForcedProcs::Arm(m_ticker, 89088, true);
+                ForcedProcs::Arm(m_smiter, 89088, true);
                 At(4000, [this]() { Report(); });
             }
 
@@ -310,12 +317,13 @@ namespace Harness
                 direct->CastSpell(direct, 91186, true);
                 wave->CastSpell(wave, 89183, true);
                 shadow->CastSpell(shadow, 89183, true);
-                ForcedProcs::Arm(m_players[0], 91186, true);
-                ForcedProcs::Arm(m_players[3], 91186, true);
                 renewer->CastSpell(renewer, 139, true);         // Renew
                 wave->CastSpell(wave, 139, true);
                 shadow->CastSpell(camel, 589, true);            // Shadow Word: Pain
                 direct->CastSpell(direct, 2061, true);          // Flash Heal
+                // armed after the casts: putting Renew on draws a chance that buys nothing (nothing healed yet)
+                ForcedProcs::Arm(m_players[0], 91186, true);
+                ForcedProcs::Arm(m_players[3], 91186, true);
                 At(4000, [this]() { Report(); });
             }
 
@@ -462,6 +470,7 @@ namespace Harness
                     Verdict("plain=INVALID(spawn or stage failed)");
                     return;
                 }
+                p->CastSpell(p, 94293, true);                   // the worgen form's allowance: he is staged as a human
                 const int32 plain = Check(*p, *wild);
                 p->CastSpell(p, 101185, true);                  // Leyara's Locket, a transform
                 const int32 changed = Check(*p, *wild);
@@ -490,6 +499,7 @@ namespace Harness
                 Player* p = Stand(CLASS_DRUID);
                 StagePlan plan;
                 plan.level = 85;
+                plan.spells = { 34090, 90267 };                 // flying, and the licence for the old world
                 if (!p || !StagePlayer(*p, plan))
                 {
                     Verdict("flight=INVALID(spawn or stage failed)");
@@ -630,7 +640,8 @@ namespace Harness
                     return;
                 }
                 hostile->setFaction(14);                        // Monster: hostile to players and their pets
-                p->Mount(14584, 0);
+                // a mount spell's call: without one this is the taxi's, which takes the pet out of the world
+                p->Mount(14584, 458);                           // Brown Horse
                 CreatureCreatureRelocationWorker(hostile, pet);
                 const bool mounted = hostile->getVictim() == pet;
                 p->Unmount();
@@ -666,14 +677,17 @@ namespace Harness
                 camel->SetHealth(1000000);
                 m_camel = camel->GetObjectGuid();
                 ForcedProcs::Install();
-                ForcedProcs::Arm(m_camel, 122, true);
                 p->CastSpell(camel, 122, true);                 // Frost Nova's root
                 camel->CastSpell(camel, 17, true);              // the rooted unit's Power Word: Shield, made to last
                 if (Aura* shield = camel->Auras().GetAura(17, EFFECT_INDEX_0))
                 {
                     shield->GetModifier()->m_amount = 1000000;
                 }
+                camel->SetHealth(1000000);                      // the Nova's own damage landed before the shield
                 p->CastSpell(camel, 589, true);                 // Shadow Word: Pain
+                m_rooted = camel->Auras().HasAura(122);
+                // armed after the casts: an earlier draw on the root would answer for the tick's
+                ForcedProcs::Arm(m_camel, 122, true);
                 At(4500, [this]() { Report(); });
             }
 
@@ -689,11 +703,12 @@ namespace Harness
                 }
                 const bool shield = camel->Auras().HasAura(17), root = camel->Auras().HasAura(122);
                 const uint32 lost = 1000000 - camel->GetHealth();
-                Verdict(!shield || lost ? "root=INVALID(the tick was not absorbed, shield " + Num(shield) + ", health lost " + Num(lost) + ")"
+                Verdict(!m_rooted || !shield || lost ? "root=INVALID(no root, or the tick was not absorbed, rooted " + Num(m_rooted) + ", shield " + Num(shield) + ", health lost " + Num(lost) + ")"
                                         : Judge("root", !root, "root held after the absorbed tick " + Num(root)));
             }
 
             ObjectGuid m_camel;
+            bool m_rooted = false;
         };
     }
 

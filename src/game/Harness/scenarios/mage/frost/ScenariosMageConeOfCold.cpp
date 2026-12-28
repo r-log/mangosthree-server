@@ -290,11 +290,12 @@ namespace Harness
         }
 
         /// The Camels named immune by the SMSG_SPELLLOGMISS packets of his 83302 in step k's windows, one per name in
-        /// the order sent, `+`-joined from 1; `none` for none. Each packet is read as BuildSpellMissPacket writes it:
-        /// the spell, the caster's raw guid, a flag byte, the count, then each unit's raw guid and its miss condition.
+        /// Camel order (the order in the packet says nothing), `+`-joined from 1; `none` for none. Each packet is read
+        /// as BuildSpellMissPacket writes it: the spell, the caster's raw guid, a flag byte, the count, then each
+        /// unit's raw guid and its miss condition.
         std::string ImmuneShown(St const& st, uint32 k) const
         {
-            std::string out;
+            std::vector<uint32> named;
             const std::vector<std::string> windows = StepWindows(k);
             for (size_t w = 0; w < windows.size(); ++w)
             {
@@ -316,11 +317,17 @@ namespace Harness
                         {
                             if (condition == uint8(SPELL_MISS_IMMUNE) && st.targets[camel].GetRawValue() == unit)
                             {
-                                out += (out.empty() ? "" : "+") + U(camel + 1);
+                                named.push_back(camel + 1);
                             }
                         }
                     }
                 }
+            }
+            std::sort(named.begin(), named.end());
+            std::string out;
+            for (size_t i = 0; i < named.size(); ++i)
+            {
+                out += (out.empty() ? "" : "+") + U(named[i]);
             }
             return out.empty() ? std::string("none") : out;
         }

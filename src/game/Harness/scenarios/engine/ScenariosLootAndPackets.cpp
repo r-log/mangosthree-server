@@ -219,6 +219,8 @@ namespace Harness
             /// A saved container: taking an item, and taking the money, each mark it to be saved again.
             static std::string Marks(Player* p)
             {
+                // the step before left him the one Fel Orb he may carry, and a take that is refused marks nothing
+                p->DestroyItemCount(10831, 1, true);
                 Item* item = Give(p, 10834, 1);
                 if (!item)
                 {

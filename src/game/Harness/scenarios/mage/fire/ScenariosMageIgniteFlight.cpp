@@ -93,6 +93,9 @@ namespace Harness
                 {
                     m_before = target->GetHealth();
                     p->CastSpell(p, kPrecision, true);
+                    // a step that only waits gets no crit aura from the base: put on here, for the bolt's roll
+                    int32 points = kCritAuraPoints;
+                    p->CastCustomSpell(p, kCritAura, &points, NULL, NULL, true);
                     p->CastSpell(target, kFireball, true);
                     p->CastSpell(target, kCurse, true);
                     m_cursed = target->Auras().HasAura(kCurse) && target->GetHealth() == m_before;

@@ -24,7 +24,6 @@
  */
 
 #include "spells/classes/shaman/pets/SpiritWolf.h"
-#include "entities/unit/CharmInfo.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
 #include "entities/unit/Unit.h"
@@ -45,12 +44,6 @@ namespace
         public:
             explicit SpiritWolfAI(Creature* wolf) : AssistGuardianAI(wolf), m_leap(Shaman::SPIRIT_WOLF_LEAP_MS)
             {
-                // the wolves take the unit their shaman fights (AssistGuardianAI) and pull nothing that comes in sight, as
-                // the single wolf did in its Defensive stance; the bar's reaction buttons change that
-                if (CharmInfo* charmInfo = wolf->GetCharmInfo())
-                {
-                    charmInfo->SetReactState(REACT_DEFENSIVE);
-                }
             }
 
             static int Permissible(Creature const* creature)

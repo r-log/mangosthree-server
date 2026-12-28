@@ -66,6 +66,8 @@ namespace Harness
             EnginePetBar() : MageFrostPetScenario("engine-pet-bar", 3350, "bar") {}
 
         protected:
+            bool TakesDamage() const override { return true; }
+
             std::vector<std::pair<float, float> > ExtraTargets() const override { return { { -2.0f, 8.0f } }; }
 
             std::vector<Step> Steps() const override
@@ -98,6 +100,9 @@ namespace Harness
                     else if (Creature* camel = Get(st.targets[0]))
                     {
                         camel->CastSpell(p, kCorruption, true);
+                        // he stays in combat only while something has him on its threat list, as a caster that fights him does
+                        camel->Combat().AddThreat(p, 1.0f);
+                        camel->Combat().SetInCombatWith(p);
                         m_rec.Note("the Camel casts Corruption at him by call");
                     }
                 }
