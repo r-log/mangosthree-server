@@ -635,10 +635,11 @@ void Spell::EffectEnchantItemTmp(SpellEffectEntry const* effect)
     {
         duration = 3600;                                    // 1 hour
     }
-    // shaman family enchantments
-    else if (classOptions && classOptions->SpellClassSet == SPELLFAMILY_SHAMAN)
+    // a spell that enchants by itself, with no item used (the shaman's weapon imbues): the effect's value is the
+    // seconds it lasts (1,800 for every imbue of the client's data)
+    else if (!m_CastItem && effect->EffectBasePoints > 1)
     {
-        duration = 1800;                                    // 30 mins
+        duration = uint32(effect->EffectBasePoints);
     }
     // other cases with this SpellVisual already selected
     else if (m_spellInfo->SpellVisualID[0] == 215)
