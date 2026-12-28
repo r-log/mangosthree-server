@@ -152,7 +152,7 @@ TEST(SpellTables_TheFifteenPassivesAHuntersModifiersFillAreTheOnlyOnesTheTableNa
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(16));
+    CHECK_EQ(rows, uint32(15));
 }
 
 TEST(SpellTables_TheFiveTamedPetPassivesOfTheDemonsAreTheOnlyDemonMasteryPassives)
@@ -262,13 +262,12 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
     CHECK(Spells::LearnedAsFamilyPassive(all, 34902));
 
     // A spell short of any one bit is no passive of a family: a family's own actives (no passive bit), a spell with
-    // three of the four, and the mage's scaling passive and Kindred Spirits, which the scaling table does not name.
+    // three of the four, and Kindred Spirits, which the scaling table does not name.
     CHECK(!Spells::LearnedAsFamilyPassive(0, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~ability, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~passive, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk7, 12345));
     CHECK(!Spells::LearnedAsFamilyPassive(all & ~unk8, 12345));
-    CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 89764));
     CHECK(!Spells::LearnedAsFamilyPassive(0x1c0, 88680));
 
     // The six warlock scaling passives, whose attributes in the client's data are 0x140 (34947) and 0x1c0 (the other
@@ -284,7 +283,7 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
         CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));
     }
 
-    // The hunter pet's five.
+    // The hunter pet's five and the mage's elemental's one.
     for (uint32 spellId : { 34902u, 34903u, 34904u, 61017u, 89446u, 89764u })
     {
         CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));

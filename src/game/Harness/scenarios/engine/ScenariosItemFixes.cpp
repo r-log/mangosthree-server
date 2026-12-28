@@ -250,10 +250,10 @@ namespace Harness
                 ticker->CastSpell(ticker, 89088, true);         // the trinket's equip aura
                 smiter->CastSpell(smiter, 89088, true);
                 ticker->CastSpell(first, 589, true);            // Shadow Word: Pain, ticks only
-                smiter->CastSpell(second, 585, true);           // Smite
-                // armed after the casts: putting a periodic on draws a chance that buys nothing (no damage yet)
+                // armed after the cast: putting a periodic on draws a chance that buys nothing (no damage yet)
                 ForcedProcs::Arm(m_ticker, 89088, true);
-                ForcedProcs::Arm(m_smiter, 89088, true);
+                ForcedProcs::Arm(m_smiter, 89088, true);        // a direct hit draws in the cast itself
+                smiter->CastSpell(second, 585, true);           // Smite
                 At(4000, [this]() { Report(); });
             }
 
@@ -320,10 +320,10 @@ namespace Harness
                 renewer->CastSpell(renewer, 139, true);         // Renew
                 wave->CastSpell(wave, 139, true);
                 shadow->CastSpell(camel, 589, true);            // Shadow Word: Pain
-                direct->CastSpell(direct, 2061, true);          // Flash Heal
-                // armed after the casts: putting Renew on draws a chance that buys nothing (nothing healed yet)
+                // armed after the cast: putting Renew on draws a chance that buys nothing (nothing healed yet)
                 ForcedProcs::Arm(m_players[0], 91186, true);
-                ForcedProcs::Arm(m_players[3], 91186, true);
+                ForcedProcs::Arm(m_players[3], 91186, true);    // a direct heal draws in the cast itself
+                direct->CastSpell(direct, 2061, true);          // Flash Heal
                 At(4000, [this]() { Report(); });
             }
 

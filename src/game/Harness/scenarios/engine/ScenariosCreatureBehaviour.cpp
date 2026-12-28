@@ -26,6 +26,7 @@
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
 #include "ai/CreatureAI.h"
+#include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Vehicle.h"
@@ -75,7 +76,7 @@ namespace Harness
             void Prepare() override
             {
                 Creature* a = Spawn(KOBOLD_GEOMANCER, X, Y, Ground(X, Y, Z), 0.0f);
-                Player* p = SpawnPlayer(X + 20.0f, Y, Ground(X + 20.0f, Y, Z), 3.14159f);
+                Player* p = SpawnPlayer(X + 8.0f, Y, Ground(X + 8.0f, Y, Z), 3.14159f);
                 if (!a || !p)
                 {
                     Verdict("mana=INVALID(spawn failed)");
@@ -116,6 +117,14 @@ namespace Harness
                     Creature* a = Get(g);
                     Spell const* cast = a ? a->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
                     st->casting = cast ? cast->m_spellInfo->ID : 0;
+                    if (!cast && a)
+                    {
+                        Unit* victim = a->getVictim();
+                        Log("creature-mana-cast: no cast; victim %u, in sight %u, distance %.1f, can cast %u",
+                            victim ? 1 : 0, victim && HasLineOfSight(*a, *victim) ? 1 : 0,
+                            victim ? CombatDistanceBetween(*a, *victim, false) : -1.0f,
+                            victim ? uint32(a->AI()->CanCastSpell(victim, sSpellStore.LookupEntry(FIREBALL), false)) : 99);
+                    }
                 });
                 At(4500, [this, g, st]()
                 {

@@ -94,6 +94,7 @@ namespace
             return &rows.spell.Entry();
         }
         rows.spell.Entry().ID = spellId;
+        rows.spell.Entry().AttributesExF = SPELL_ATTR_EX6_NO_DMG_MODS;  // no bonus to read off a bare creature
         rows.spell.effect.SpellID = spellId;
         rows.spell.effect.EffectIndex = EFFECT_INDEX_0;
         rows.spell.effect.Effect = SPELL_EFFECT_APPLY_AURA;

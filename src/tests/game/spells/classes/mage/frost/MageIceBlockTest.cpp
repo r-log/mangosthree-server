@@ -116,7 +116,7 @@ TEST(MageScripts_IceBlocksHypothermiaRunsOnThePreHitHookOfEachOfItsThreeIds)
     SpellHandlerRegistry registry;
     RegisterMageScripts(registry);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(3));
+    CHECK_EQ(registry.CountAt(PreHitHook::Key), std::size_t(4));      // and Frostfire Bolt's (44614)
     CheckRowsInTheGame<PreHitHook>(registry, ICE_BLOCK_PRE_HIT_IDS);
     for (uint32 spellId : ICE_BLOCK_PRE_HIT_IDS)
     {
