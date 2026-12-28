@@ -647,16 +647,6 @@ void PetAI::UpdateAllies()
     }
 }
 
-/**
- * @brief Follows the owner's attack in the Assist stance.
- *
- * A pet with no victim attacks the unit at once. A pet whose victim it is drops the pending switch. Any other unit
- * becomes the candidate the pet switches to once the owner has attacked it for PET_ASSIST_SWITCH_MS (UpdateAssist),
- * its time counted from now; the same candidate again keeps its time. A pet in another stance, retreating, with its
- * actions disabled or passive by its flags, does nothing.
- *
- * @param victim The unit the owner attacked.
- */
 void PetAI::UpdateTaunt()
 {
     bool const taunted = m_creature->Auras().HasAuraType(SPELL_AURA_MOD_TAUNT);
@@ -684,6 +674,16 @@ void PetAI::UpdateTaunt()
     m_taunted = taunted;
 }
 
+/**
+ * @brief Follows the owner's attack in the Assist stance.
+ *
+ * A pet with no victim attacks the unit at once. A pet whose victim it is drops the pending switch. Any other unit
+ * becomes the candidate the pet switches to once the owner has attacked it for PET_ASSIST_SWITCH_MS (UpdateAssist),
+ * its time counted from now; the same candidate again keeps its time. A pet in another stance, retreating, with its
+ * actions disabled or passive by its flags, does nothing.
+ *
+ * @param victim The unit the owner attacked.
+ */
 void PetAI::OwnerAttacked(Unit* victim)
 {
     CharmInfo* charmInfo = m_creature->GetCharmInfo();

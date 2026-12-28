@@ -91,8 +91,8 @@ namespace
                 Apply(weapon, numbers);
 
                 // Its own 51906 is on it before the numbers are written, so its halving is written into the damage
-                // fields here (a later aura change reckons it from the aura): they carry the weapon part of its strikes and its white swings. The other parts
-                // of its damage read the aura itself.
+                // fields here (a later aura change reckons it from the aura): they carry the weapon part of its strikes and
+                // its white swings. The other parts of its damage read the aura itself.
                 if (SpellAuraHolder* scaling =
                         weapon.Auras().GetSpellAuraHolder(DeathKnight::RUNE_WEAPON_DAMAGE_SCALING))
                 {

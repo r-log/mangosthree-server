@@ -56,6 +56,12 @@
 
 static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "the saved row's declined forms");
 
+/// The pet bar's Move To command: the client's word 0x07000004, sent with the point he clicked.
+static uint32 const PET_COMMAND_MOVE_TO = 4;
+
+/// How far from the pet the client lets the point of a Move To be, in yards.
+static float const PET_MOVE_TO_RANGE = 240.0f;
+
 /**
  * @brief One pet-like unit's answer to a pet-bar action: the command, reaction or spell `flag` and `spellid` name, aimed
  * at `targetGuid`.
@@ -64,12 +70,6 @@ static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), 
  * @param asPet `pet` as a pet, NULL for a charmed creature or player.
  * @param asCreature `pet` as a creature, NULL for a charmed player.
  */
-/// The pet bar's Move To command: the client's word 0x07000004, sent with the point he clicked.
-static uint32 const PET_COMMAND_MOVE_TO = 4;
-
-/// How far from the pet the client lets the point of a Move To be, in yards.
-static float const PET_MOVE_TO_RANGE = 240.0f;
-
 static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature* asCreature, uint8 flag, uint32 spellid, ObjectGuid targetGuid,
                          float const (&dest)[3])
 {
