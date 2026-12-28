@@ -507,8 +507,9 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
     }
     else
     {
-        // a percent-of-maximum-mana tick keeps the fraction the spell modifiers give its percent
-        float* const exact = m_spellEffect->EffectAura == SPELL_AURA_OBS_MOD_MANA ? &exactDamage : NULL;
+        // a percent-of-maximum tick keeps the fraction the spell modifiers give its percent
+        float* const exact = m_spellEffect->EffectAura == SPELL_AURA_OBS_MOD_MANA ||
+                             m_spellEffect->EffectAura == SPELL_AURA_OBS_MOD_HEALTH ? &exactDamage : NULL;
         damage = caster->Combat().CalculateSpellDamage(target, spellproto, m_effIndex, &m_currentBasePoints, exact);
 
         if (!damage && castItem && castItem->GetItemSuffixFactor())
@@ -2051,7 +2052,7 @@ void Aura::PeriodicTick()
 
                 if (m_modifier.m_auraname == SPELL_AURA_OBS_MOD_HEALTH)
                 {
-                    pdamage = uint32(target->GetMaxHealth() * amount / 100);
+                    pdamage = Spells::PercentOfMaximumTick(target->GetMaxHealth(), m_modifier.m_amount, m_exactAmount);
                 }
                 else
                 {
