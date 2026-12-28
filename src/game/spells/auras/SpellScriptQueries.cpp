@@ -559,3 +559,17 @@ int32* ScriptWordOf(Unit& unit, uint32 spellId, SpellEffectIndex eff)
     }
     return NULL;
 }
+
+std::vector<Unit*> Spells::HarmfulAuraCasters(Unit& unit)
+{
+    std::vector<Unit*> casters;
+    for (auto const& held : unit.Auras().GetSpellAuraHolderMap())
+    {
+        SpellAuraHolder* holder = held.second;
+        if (Unit* caster = holder->IsPositive() ? NULL : holder->GetCaster())
+        {
+            casters.push_back(caster);
+        }
+    }
+    return casters;
+}

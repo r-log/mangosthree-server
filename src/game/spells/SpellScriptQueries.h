@@ -164,6 +164,9 @@ namespace Spells
      */
     bool BreaksOnDamage(SpellEntry const& spell);
 
+    /// The caster of each harmful aura on `unit` that can still be found, once per aura.
+    std::vector<Unit*> HarmfulAuraCasters(Unit& unit);
+
     /**
      * @brief Whether a harmful spell of an owner that lands on a unit counts as the owner's attack on it for the
      * owner's Assist pet: it does unless the spell deals no damage (DealsDamage) and breaks on damage (BreaksOnDamage).

@@ -26,7 +26,9 @@
 #include "PetAssist.h"
 #include "CreatureAI.h"
 #include "entities/unit/Unit.h"
+#include "maps/Map.h"
 #include "entities/unit/CharmInfo.h"
+#include "spells/SpellScriptQueries.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
 
@@ -64,6 +66,31 @@ bool Pets::HeldBack(Unit& attacker)
 
 Unit* Pets::OwnerAttacker(Unit const& owner)
 {
-    Unit::AttackerSet const& attackers = owner.getAttackers();
-    return attackers.empty() ? NULL : *attackers.begin();
+    Unit* nearest = NULL;
+    float nearestYards = 0.0f;
+    auto const consider = [&](Unit* unit)
+    {
+        float const yards = owner.Where().DistanceTo(unit->Where());
+        if (!nearest || yards < nearestYards)
+        {
+            nearest = unit;
+            nearestYards = yards;
+        }
+    };
+
+    for (Unit* attacker : owner.getAttackers())
+    {
+        consider(attacker);
+    }
+
+    // a unit that only casts is no attacker: its harmful auras on him name it
+    for (Unit* caster : Spells::HarmfulAuraCasters(const_cast<Unit&>(owner)))
+    {
+        if (caster != &owner && caster->IsAlive() && caster->IsTargetableForAttack() &&
+            !owner.IsFriendlyTo(caster) && caster->IsVisibleForOrDetect(&owner, &owner, false))
+        {
+            consider(caster);
+        }
+    }
+    return nearest;
 }
