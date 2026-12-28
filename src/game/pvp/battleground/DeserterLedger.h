@@ -35,23 +35,30 @@
 
 #include <ctime>
 #include <map>
+#include <mutex>
 
 namespace Deserter
 {
     /// Seconds a disconnected player keeps his place in a battleground.
     static const uint32 OFFLINE_GRACE = 180;
 
-    /// Who is owed the debuff, and since when. Kept in memory, as the battlegrounds are.
+    /// Who is owed the debuff, and since when. Kept in memory, as the battlegrounds are;
+    /// locked, as each battleground is updated on its map's own thread.
     class Ledger
     {
         public:
             /// `guid` was removed at `now`.
-            void Owe(uint64 guid, time_t now) { m_since[guid] = now; }
+            void Owe(uint64 guid, time_t now)
+            {
+                std::lock_guard<std::mutex> guard(m_lock);
+                m_since[guid] = now;
+            }
 
             /// The seconds of a debuff of `duration` seconds `guid` still has to serve at `now`, 0 when none.
             /// The debt is paid off by the call.
             uint32 Collect(uint64 guid, time_t now, uint32 duration)
             {
+                std::lock_guard<std::mutex> guard(m_lock);
                 std::map<uint64, time_t>::iterator itr = m_since.find(guid);
                 if (itr == m_since.end())
                 {
@@ -64,6 +71,7 @@ namespace Deserter
             }
 
         private:
+            std::mutex m_lock;
             std::map<uint64, time_t> m_since;
     };
 }
