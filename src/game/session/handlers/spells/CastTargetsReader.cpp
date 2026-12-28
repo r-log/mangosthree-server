@@ -24,11 +24,14 @@
  */
 
 #include "CastTargetsReader.h"
+#include "session/packets/spells/CastTargetsPacket.h"
 #include "Utilities/ByteBuffer.h"
 #include "data/records/MapGeometry.h"
 #include "spells/pipeline/Spell.h"
 #include "WorldPacket.h"
 #include "movement/MovementInfo.h"
+
+#include <algorithm>
 
 void ReadAdditionalCastData(WorldPacket& packet, uint8 castFlags, SpellCastTargets& targets)
 {
@@ -138,7 +141,9 @@ void ReadCastTargets(ByteBuffer& packet, SpellCastTargets& targets, Unit* caster
 
     if (targets.m_targetMask & TARGET_FLAG_STRING)
     {
-        packet >> targets.m_strTarget;
+        char text[CAST_TARGET_STRING_SIZE];
+        packet.read(reinterpret_cast<uint8*>(text), CAST_TARGET_STRING_SIZE);
+        targets.m_strTarget.assign(text, std::find(text, text + CAST_TARGET_STRING_SIZE, '\0'));
     }
 
     targets.Update(caster);

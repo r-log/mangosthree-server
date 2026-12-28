@@ -94,6 +94,9 @@ void WriteCastTargets(ByteBuffer& data, SpellCastTargets const& targets)
 
     if (targets.m_targetMask & TARGET_FLAG_STRING)
     {
-        data << targets.m_strTarget;
+        // the client's fixed array, the last byte always a terminator
+        char text[CAST_TARGET_STRING_SIZE] = {};
+        targets.m_strTarget.copy(text, CAST_TARGET_STRING_SIZE - 1);
+        data.append(text, CAST_TARGET_STRING_SIZE);
     }
 }

@@ -64,8 +64,8 @@ namespace
     }
 }
 
-// The mask, then each location as an empty packed guid and three floats, then the string and
-// its terminator.
+// The mask, then each location as an empty packed guid and three floats, then the string's
+// 128 bytes.
 TEST(CastTargetsCodec_LocationsAndStringBytes)
 {
     SpellCastTargets targets;
@@ -79,7 +79,28 @@ TEST(CastTargetsCodec_LocationsAndStringBytes)
     CHECK_STR(Hex(out), "60200000"                              // the mask, 0x2060
                         "00" "0000803f" "00000040" "00004040"   // the source: no vessel, 1 2 3
                         "00" "000080bf" "0000003f" "00008040"   // the destination: no vessel, -1 0.5 4
-                        "616200");                              // "ab"
+                        "6162" + std::string(126 * 2, '0'));    // "ab" in the client's 128 bytes
+}
+
+// The string fills 128 bytes on the wire: a longer one is cut before its terminator, and the reader takes all
+// of them, so what follows is read from the right place.
+TEST(CastTargetsCodec_TheStringIsAlwaysOneHundredAndTwentyEightBytes)
+{
+    SpellCastTargets sent;
+    sent.m_targetMask = TARGET_FLAG_STRING;
+    sent.m_strTarget = std::string(200, 'a');
+    ByteBuffer wire;
+    WriteCastTargets(wire, sent);
+    CHECK_EQ(wire.size(), size_t(4 + 128));
+    wire << uint32(7);
+
+    CasterCreature caster;
+    SpellCastTargets read;
+    ReadCastTargets(wire, read, &caster);
+    CHECK_EQ(read.m_strTarget.size(), size_t(127));
+    uint32 next = 0;
+    wire >> next;
+    CHECK_EQ(next, 7u);
 }
 
 // What the session writes, it reads back: the mask, both locations with their transport

@@ -26,8 +26,13 @@
 #ifndef MANGOS_H_CASTTARGETSPACKET
 #define MANGOS_H_CASTTARGETSPACKET
 
+#include "Platform/Define.h"
+
 class ByteBuffer;
 class SpellCastTargets;
+
+/// The bytes a target string takes on the wire, its terminator among them (the client's fixed array).
+uint32 const CAST_TARGET_STRING_SIZE = 128;
 
 /// Writes a cast's targets: the mask, then its unit, game object or corpse target, its item, its
 /// source, its destination and its string, each when the mask names it; an empty packed guid stands

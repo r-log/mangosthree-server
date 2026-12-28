@@ -31,6 +31,7 @@
 #include "Harness/Trace.h"
 #include "Opcodes.h"
 #include "entities/creature/Pet.h"
+#include "session/packets/spells/CastTargetsPacket.h"
 #include "data/dbc/DBCEnums.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
@@ -481,11 +482,7 @@ namespace Harness
             }
             if (mask & TARGET_FLAG_STRING)
             {
-                while (pos < payload.size() && payload[pos])
-                {
-                    ++pos;
-                }
-                return Skip(payload, pos, 1);
+                return Skip(payload, pos, CAST_TARGET_STRING_SIZE);
             }
             return true;
         }
