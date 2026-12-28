@@ -33,6 +33,8 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/CheckCastHook.h"
+#include "game/spells/classes/shaman/ShamanTestHelpers.h"
 #include "support/SpellHandlerGolden.h"
 
 #include <utility>
@@ -40,8 +42,8 @@
 TEST(DruidBarkskin_TheFileHoldsItsRowsInTheGameAndTheGolden)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterBarkskin(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Druid::RegisterBarkskin(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AuraApplyHook>(22812) != NULL);
@@ -50,4 +52,24 @@ TEST(DruidBarkskin_TheFileHoldsItsRowsInTheGameAndTheGolden)
     CHECK(registry.Find<AuraRemoveHook>(22812) != NULL);
     CHECK(game.Find<AuraRemoveHook>(22812) == registry.Find<AuraRemoveHook>(22812));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(22812))));
+    CHECK(registry.Find<CheckCastHook>(22812) != NULL);
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckCastHook::Key), uint32(22812))));
+}
+
+TEST(DruidBarkskin_AHexedDruidCannotCastIt)
+{
+    SpellHandlerRegistry registry;
+    Druid::RegisterBarkskin(registry);
+    ShamanTests::BareCreature druid;
+    druid.Be(50249, 9);
+    ShamanTests::SpellRowStorage row;
+    SpellEntry const& barkskin = ShamanTests::SpellRow(row, 22812);
+    CheckCastContext free(druid, &druid, barkskin, true);
+    CHECK(registry.Dispatch<CheckCastHook>(22812, free).IsContinue());
+    ShamanTests::HolderStorage storage;
+    druid.HoldAura(51514, ShamanTests::EmptyHolder(storage));
+    CheckCastContext hexed(druid, &druid, barkskin, true);
+    SpellHandlerOutcome<SpellCastResult> const refused = registry.Dispatch<CheckCastHook>(22812, hexed);
+    CHECK(refused.IsReturn());
+    CHECK(refused.IsReturn() && refused.GetValue() == SPELL_FAILED_PACIFIED);
 }

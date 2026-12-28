@@ -30,6 +30,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
+#include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/Register.h"
 
 namespace
@@ -37,6 +38,18 @@ namespace
     uint32 const BARKSKIN = 22812;
     uint32 const GLYPH_OF_BARKSKIN = 63057;
     uint32 const GLYPH_PROTECTION = 63058;
+    /// A shaman's Hex.
+    uint32 const HEX = 51514;
+
+    /// 22812 is refused while the druid is hexed, though the client's data lets him cast it.
+    SpellHandlerOutcome<SpellCastResult> BarkskinCheckCast(CheckCastContext& ctx)
+    {
+        if (ctx.caster.Auras().HasAura(HEX))
+        {
+            return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_PACIFIED);
+        }
+        return SpellHandlerOutcome<SpellCastResult>::Continue();
+    }
 
     SpellHandlerOutcome<void> BarkskinApplied(AuraApplyContext& ctx)
     {
@@ -59,5 +72,6 @@ uint32 Druid::RegisterBarkskin(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterScript<AuraApplyHook>(registry, BARKSKIN, &BarkskinApplied) ? 1 : 0;
     rows += RegisterScript<AuraRemoveHook>(registry, BARKSKIN, &BarkskinRemoved) ? 1 : 0;
+    rows += RegisterScript<CheckCastHook>(registry, BARKSKIN, &BarkskinCheckCast) ? 1 : 0;
     return rows;
 }
