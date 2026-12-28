@@ -56,6 +56,8 @@ namespace Harness
         {
         public:
             AreaCastCentresOnTheRunner() : Scenario("area-cast-centres-on-the-runner", 3381) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
 
             void Prepare() override
             {
@@ -113,6 +115,8 @@ namespace Harness
         {
         public:
             RiderLeavesANestedVehicle() : Scenario("rider-leaves-a-nested-vehicle", 3382) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
 
             void Prepare() override
             {
@@ -145,6 +149,8 @@ namespace Harness
         {
         public:
             MechanicImmuneRootsOnlyItself() : Scenario("mechanic-immunity-against-a-cast-for-another", 3383) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
 
             void Prepare() override
             {
@@ -186,6 +192,8 @@ namespace Harness
         {
         public:
             HovererStandsAtItsHeight() : Scenario("hoverer-stands-at-its-height", 3380) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
 
             void Prepare() override
             {

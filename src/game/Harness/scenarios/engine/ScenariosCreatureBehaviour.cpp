@@ -164,6 +164,8 @@ namespace Harness
         {
         public:
             EventAiUnitRows() : Scenario("eventai-unit-rows", 3231) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
 
             void Prepare() override
             {
