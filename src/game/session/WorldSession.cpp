@@ -76,6 +76,7 @@
 #include "social/guilds/Guild.h"
 #include "social/guilds/GuildMgr.h"
 #include "data/hooks/GameConfig.h"
+#include "data/hooks/ServerControl.h"
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "pvp/battleground/BattleGround.h"
 #include "maps/MapManager.h"
@@ -821,10 +822,11 @@ void WorldSession::LogoutPlayer(bool Save)
             _player->RemoveFromGroup();
         }
 
-        // the lead passes on at once; from a battleground, also that of the party he came with
+        // the lead passes on at once; from a battleground, also that of the party he came with. A stopping server logs
+        // everybody out, so there the leaders stay
         for (Group* const led : { _player->GetGroup(), _player->GetOriginalGroup() })
         {
-            if (led)
+            if (led && !ServerControl::IsStopped())
             {
                 led->PassLeadOnLogout(*_player);
             }

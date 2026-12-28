@@ -329,6 +329,9 @@ class Group
         ObjectGuid LeaderAfterLogout(ObjectGuid const& leaving, LeaderFitness const& fitness) const;
         /// Passes the lead at once when its leader logs out, so that somebody can invite and remove members.
         void   PassLeadOnLogout(Player const& leaving);
+        /// Gives the lead to a member who is online when the leader is not: the last to log out kept it, and the others
+        /// are back before him.
+        void   PassLeadFromAbsent();
         void   SetLootMethod(LootMethod method)
         {
             m_lootMethod = method;

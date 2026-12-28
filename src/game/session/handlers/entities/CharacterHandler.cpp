@@ -573,6 +573,7 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder* holder)
      * This is sent after player is added to the world so that player receives it too */
     if (Group* group = pCurrChar->GetGroup())
     {
+        group->PassLeadFromAbsent();
         group->SendUpdate();
     }
 

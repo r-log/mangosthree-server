@@ -933,6 +933,22 @@ void Group::PassLeadOnLogout(Player const& leaving)
     }
 }
 
+void Group::PassLeadFromAbsent()
+{
+    if (sPlayerRegistry.Find(m_leaderGuid))
+    {
+        return;
+    }
+    ObjectGuid const next = LeaderAfterLogout(m_leaderGuid, [](ObjectGuid const& member)
+    {
+        return sPlayerRegistry.Find(member) ? 1 : 0;
+    });
+    if (next)
+    {
+        ChangeLeader(next);
+    }
+}
+
 /**
  * @brief Disbands the group, removes all members, and clears persistent state.
  *
