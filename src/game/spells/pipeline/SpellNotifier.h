@@ -160,11 +160,21 @@ namespace MaNGOS
                         }
                         break;
                     case SPELL_TARGETS_FRIENDLY:
+                    {
                         if (!i_originalCaster->IsFriendlyTo(itr->getSource()))
                         {
                             continue;
                         }
+                        // a player's area spell reaches no one of the other faction, PvP flagged or not
+                        Unit const* from = i_originalCaster->isType(TYPEMASK_UNIT) ? static_cast<Unit const*>(i_originalCaster)
+                                                                                  : i_spell.GetAffectiveCaster();
+                        Player const* viewer = from ? from->GetCharmerOrOwnerPlayerOrPlayerItself() : NULL;
+                        if (viewer && !SeesAsFriend(*viewer, *itr->getSource()))
+                        {
+                            continue;
+                        }
                         break;
+                    }
                     case SPELL_TARGETS_AOE_DAMAGE:
                     {
                         if (itr->getSource()->IsTotem())

@@ -29,9 +29,15 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellNotifier.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -343,6 +349,63 @@ namespace Harness
 
             static constexpr uint32 kManaShield = 1463;
         };
+
+        /**
+         * S3509 `area-friends-other-faction`: a second player beside the priest is given an orc's faction and no PvP
+         * flag; the friendly units the priest's area fill finds around him (SpellNotifierCreatureAndPlayer, as
+         * Spell::FillAreaTargets runs it). OK at `self=1,stranger=0`; a build that asks IsFriendlyTo alone reads
+         * `stranger=1`.
+         */
+        class AreaFriendsOtherFaction : public AmountScenario
+        {
+        public:
+            AreaFriendsOtherFaction() : AmountScenario("area-friends-other-faction", 3509, "areaFaction") {}
+
+        protected:
+            void AfterStage(Player& /*p*/) override
+            {
+                m_stranger = ObjectGuid();
+                float const y = P0.y + kSideYards;
+                Load(P0.x, y);
+                if (Player* stranger = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_WARRIOR))
+                {
+                    m_stranger = stranger->GetObjectGuid();
+                }
+            }
+
+            void Measure(Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                Player* stranger = sPlayerRegistry.Find(m_stranger);
+                SpellEntry const* heal = sSpellStore.LookupEntry(18984);
+                if (!stranger || !heal)
+                {
+                    return;
+                }
+                uint32 const native = stranger->getFaction();
+                stranger->setFaction(kOrcFaction);
+                reads["flagged"] = stranger->IsPvP();
+                Spell spell(&p, heal, true);
+                Spell::UnitList found;
+                MaNGOS::SpellNotifierCreatureAndPlayer notifier(spell, found, kRadius, PUSH_SELF_CENTER,
+                                                                SPELL_TARGETS_FRIENDLY, &p);
+                Cell::VisitAllObjects(&p, notifier, kRadius);
+                reads["self"] = std::find(found.begin(), found.end(), static_cast<Unit*>(&p)) != found.end();
+                reads["stranger"] = std::find(found.begin(), found.end(), static_cast<Unit*>(stranger)) != found.end();
+                stranger->setFaction(native);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "flagged") == 0 && Read(reads, "self") == 1 && Read(reads, "stranger") == 0;
+                return Field(reads, "self") + "," + Field(reads, "stranger");
+            }
+
+        private:
+            static constexpr uint32 kOrcFaction = 2;
+            static constexpr float kRadius = 30.0f;
+            static constexpr float kSideYards = 5.0f;
+            ObjectGuid m_stranger;
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -353,5 +416,6 @@ namespace Harness
         r.Register(new HealFraction());
         r.Register(new SwingSchoolTaken());
         r.Register(new ManaShieldResent());
+        r.Register(new AreaFriendsOtherFaction());
     }
 }
