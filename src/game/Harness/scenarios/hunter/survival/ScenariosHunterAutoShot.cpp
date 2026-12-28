@@ -24,6 +24,9 @@
  */
 
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
+#include "maps/Map.h"
+#include "session/WorldSession.h"
+#include "session/handlers/entities/MovementHandlers.h"
 
 #include <cstdint>
 #include <string>
@@ -31,7 +34,8 @@
 
 /**
  * @file ScenariosHunterAutoShot.cpp
- * @brief Auto Shot against the cast Aimed Shot and Steady Shot (2579), and the casts that turn it off (2580).
+ * @brief Auto Shot against the cast Aimed Shot and Steady Shot (2579), the casts that turn it off (2580) and Auto
+ * Shot on the move (3570).
  */
 
 namespace Harness
@@ -307,11 +311,97 @@ namespace Harness
 
             std::string m_words[kSteps];
         };
+
+        /**
+         * S3570 `hunter-auto-shot-moving`: the same hunter. One step: Auto Shot started standing, then one movement
+         * word with MOVEFLAG_FORWARD, so that he counts as moving until the read 8 s later.
+         *
+         * `moving=<autos>,slot=<on|off>`. A 3.0 s bow fires at the start and 3 and 6 s later: OK `moving=3,slot=on`;
+         * BUG `moving=0,slot=on` (the shot waited for him to stop).
+         */
+        class HunterAutoShotMoving : public HunterProofScenario
+        {
+        public:
+            HunterAutoShotMoving() : HunterProofScenario("hunter-auto-shot-moving", 3570, "hunterAutoShotMoving") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kAutoShot }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return std::vector<Step>(1, WaitRead(kStepMs, kReadMs));
+            }
+
+            std::vector<SpellPrint> Prints() const override { return AutoShotPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 1)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (!p || !camel)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    uint32 const area = p->GetMap()->GetTerrain()->GetAreaId(p->Where().X(), p->Where().Y(),
+                                                                             p->Where().Z());
+                    if (area)
+                    {
+                        st.plan.exploredAreas.insert(area);
+                    }
+                    m_from = m_rec.Packets().size();
+                    bool const on = StartAutoShot(*p, *camel);
+                    Move(*p, MOVEFLAG_FORWARD);
+                    m_rec.Note(std::string("Auto Shot started: ") + Word(on) + ", he moves");
+                    return;
+                }
+                m_autos = CastsSince(m_rec, m_from, *p, kAutoShot);
+                m_on = AutoShotOn(*p);
+                Move(*p, MOVEFLAG_NONE);
+                StopAutoShot(*p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(a step did not run)";
+                }
+                bool const ok = m_autos == 3 && m_on;
+                std::string const line = "moving=" + std::to_string(m_autos) + ",slot=" + (m_on ? "on" : "off");
+                std::string const detail = "Auto Shot is fired while the hunter moves";
+                return line + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kStepMs = 9000;
+            static constexpr uint32 kReadMs = 8000;
+
+            /// One movement word as his client sends it, one yard east of where he stands when he sets off.
+            static void Move(Player& p, MovementFlags flags)
+            {
+                MovementInfo word = p.ClientStatus();
+                word.SetMovementFlags(flags);
+                float const x = p.Where().X() - (flags == MOVEFLAG_NONE ? 0.0f : 1.0f);
+                word.ChangePosition(x, p.Where().Y(), p.Where().Z(), p.Where().Facing());
+                MovementHandlers::HandleMoverRelocation(*SessionOf(p), &p, word);
+            }
+
+            size_t m_from = 0;
+            uint32 m_autos = 0;
+            bool m_on = false;
+        };
     }
 
     void RegisterHunterAutoShotScenarios(Runner& r)
     {
         r.Register(new HunterAimedSwing());
         r.Register(new HunterAutoShotOff());
+        r.Register(new HunterAutoShotMoving());
     }
 }
