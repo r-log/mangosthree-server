@@ -971,6 +971,8 @@ void PvpHandlers::HandleBattleFieldPort(WorldSession& session, WorldPacket& recv
 
             BuildBattleGroundStatusPacket(data, bg, session.GetPlayer(), queueSlot, STATUS_IN_PROGRESS, bg->GetEndTime(), bg->GetStartTime(), bg->GetArenaType());
             session.GetPlayer()->GetSession()->SendPacket(&data);
+            // entering one battle leaves every other queue
+            sBattleGroundMgr.LeaveOtherQueues(*session.GetPlayer(), bgQueueTypeId, true);
             // remove battleground queue status from BGmgr
             bgQueue.RemovePlayer(session.GetPlayer()->GetObjectGuid(), false);
             // this is still needed here if battleground "jumping" shouldn't add deserter debuff

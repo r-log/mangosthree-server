@@ -116,10 +116,68 @@ namespace Harness
                 Verdict(out);
             }
         };
+
+        /**
+         * S3611 `bg-pop-leaves-queues`: queued for Warsong Gulch and Arathi Basin, a Warsong Gulch already running pops
+         * for him. OK: invited to it, and no longer queued for Arathi Basin.
+         */
+        class BattlegroundPopLeavesQueues : public OneStepScenario
+        {
+        public:
+            BattlegroundPopLeavesQueues() : OneStepScenario("bg-pop-leaves-queues", 3611) {}
+
+        protected:
+            void Read(Player& p) override
+            {
+                p.SetLevel(85);
+                PvPDifficultyEntry const* wsBracket = GetBattlegroundBracketByLevel(489, p.getLevel());
+                PvPDifficultyEntry const* abBracket = GetBattlegroundBracketByLevel(529, p.getLevel());
+                if (!wsBracket || !abBracket)
+                {
+                    Verdict("INVALID(no bracket)");
+                    return;
+                }
+                BattleGroundQueueTypeId const ws = BattleGroundMgr::BGQueueTypeId(BATTLEGROUND_WS, ARENA_TYPE_NONE);
+                BattleGroundQueueTypeId const ab = BattleGroundMgr::BGQueueTypeId(BATTLEGROUND_AB, ARENA_TYPE_NONE);
+                BattleGround* bg = sBattleGroundMgr.CreateNewBattleGround(BATTLEGROUND_WS, wsBracket, ARENA_TYPE_NONE, false);
+                if (!bg)
+                {
+                    Verdict("INVALID(no battleground)");
+                    return;
+                }
+                bg->SetStatus(STATUS_IN_PROGRESS);
+                bg->AddToBGFreeSlotQueue();
+
+                sBattleGroundMgr.m_BattleGroundQueues[ws].AddGroup(&p, NULL, BATTLEGROUND_WS, wsBracket, ARENA_TYPE_NONE, false, false, 0);
+                p.AddBattleGroundQueueId(ws);
+                sBattleGroundMgr.m_BattleGroundQueues[ab].AddGroup(&p, NULL, BATTLEGROUND_AB, abBracket, ARENA_TYPE_NONE, false, false, 0);
+                p.AddBattleGroundQueueId(ab);
+
+                sBattleGroundMgr.m_BattleGroundQueues[ws].Update(BATTLEGROUND_WS, wsBracket->GetBracketId(), ARENA_TYPE_NONE, false, 0);
+
+                const bool invited = p.IsInvitedForBattleGroundQueueType(ws);
+                const bool abKept = p.GetBattleGroundQueueIndex(ab) < PLAYER_MAX_BATTLEGROUND_QUEUES;
+                char out[120];
+                snprintf(out, sizeof(out), "bgpop=%s(wsinvited=%d,abqueued=%d)", invited && !abKept ? "OK" : "BUG",
+                    invited ? 1 : 0, abKept ? 1 : 0);
+
+                for (BattleGroundQueueTypeId queue : { ws, ab })
+                {
+                    if (p.GetBattleGroundQueueIndex(queue) < PLAYER_MAX_BATTLEGROUND_QUEUES)
+                    {
+                        p.RemoveBattleGroundQueueId(queue);
+                        sBattleGroundMgr.m_BattleGroundQueues[queue].RemovePlayer(p.GetObjectGuid(), true);
+                    }
+                }
+                delete bg;
+                Verdict(out);
+            }
+        };
     }
 
     void RegisterSystemsScenarios(Runner& r)
     {
         r.Register(new GoblinBestDeals());
+        r.Register(new BattlegroundPopLeavesQueues());
     }
 }

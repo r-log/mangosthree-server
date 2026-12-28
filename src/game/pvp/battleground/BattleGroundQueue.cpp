@@ -598,6 +598,24 @@ bool BattleGroundQueue::GetPlayerGroupInfoData(ObjectGuid guid, GroupQueueInfo* 
     return true;
 }
 
+void BattleGroundMgr::LeaveOtherQueues(Player& player, BattleGroundQueueTypeId kept, bool invitedToo)
+{
+    for (uint32 slot = 0; slot < PLAYER_MAX_BATTLEGROUND_QUEUES; ++slot)
+    {
+        BattleGroundQueueTypeId other = player.GetBattleGroundQueueTypeId(slot);
+        if (other == BATTLEGROUND_QUEUE_NONE || other == kept ||
+                (!invitedToo && player.IsInvitedForBattleGroundQueueType(other)))
+        {
+            continue;
+        }
+
+        BattleGround* bgTemplate = GetBattleGroundTemplate(BGTemplateId(other));
+        player.RemoveBattleGroundQueueId(other);
+        m_BattleGroundQueues[other].RemovePlayer(player.GetObjectGuid(), true);
+        sBattleGroundNotices.Status(player, bgTemplate, slot, STATUS_NONE, 0, 0, ARENA_TYPE_NONE);
+    }
+}
+
 /**
  * @brief Invites a group to a battleground instance.
  *
@@ -654,6 +672,8 @@ bool BattleGroundQueue::InviteGroupToBG(GroupQueueInfo* ginfo, BattleGround* bg,
             bg->IncreaseInvitedCount(ginfo->GroupTeam);
 
             plr->SetInviteForBattleGroundQueueType(bgQueueTypeId, ginfo->IsInvitedToBGInstanceGUID);
+            // a queue that pops takes him out of his other queues
+            sBattleGroundMgr.LeaveOtherQueues(*plr, bgQueueTypeId, false);
 
             // create remind invite events
             BGQueueInviteEvent* inviteEvent = new BGQueueInviteEvent(plr->GetObjectGuid(), ginfo->IsInvitedToBGInstanceGUID, bgTypeId, ginfo->arenaType, ginfo->RemoveInviteTime);

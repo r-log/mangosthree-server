@@ -669,6 +669,14 @@ class BattleGroundMgr
         BGFreeSlotQueueType BGFreeSlotQueue[MAX_BATTLEGROUND_TYPE_ID]; /**< Queue for free battleground slots. */
 
         /**
+         * @brief Takes `player` out of every battleground and arena queue but `kept`.
+         * @param player The player a queue has popped for, or who is entering.
+         * @param kept The queue that stays.
+         * @param invitedToo false leaves a queue that has already invited him.
+         */
+        void LeaveOtherQueues(Player& player, BattleGroundQueueTypeId kept, bool invitedToo);
+
+        /**
          * @brief Schedules a queue update for a battleground.
          *
          * @param arenaRating
