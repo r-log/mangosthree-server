@@ -28,6 +28,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/achievements/AchievementMgr.h"
+#include "persistence/characters/social/ReputationRepository.h"
 #include "entities/player/social/ReputationMgr.h"
 #include "entities/player/spells/SkillLevelSpells.h"
 #include "entities/unit/UnitCombat.h"
@@ -119,6 +120,7 @@ namespace Harness
                 {
                     return "INVALID(no faction)";
                 }
+                player._LoadReputations(std::vector<ReputationRow>());   // a spawned player has no reputation list
                 player.SetReputation(faction, 9000);
                 SelfCast(&player, friendly);
                 const int32 high = player.GetReputationMgr().GetReputation(faction);

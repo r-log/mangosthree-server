@@ -373,6 +373,7 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                prints.push_back({ 92049, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 200 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 94 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
                 prints.push_back({ 469, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 1080 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectRadiusIndex_0", 10 }, { "eff0.ImplicitTarget_0", 56 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 92049 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
                 return prints;
             }
@@ -429,6 +430,7 @@ namespace Harness
                 std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
                 prints.push_back({ 133, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 13 }, { "eff0.EffectBonusCoefficient", 1067332927 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
                 prints.push_back({ 11103, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 64343 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                prints.push_back({ 12355, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 12 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 77 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 32 }, { "eff1.ImplicitTarget_0", 53 }, { "eff1.ImplicitTarget_1", 16 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
                 prints.push_back({ 64343, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 12355 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
                 prints.push_back({ 45438, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 39 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 39 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } });
                 return prints;
@@ -568,7 +570,8 @@ namespace Harness
                         if (entry && !(entry->Flags & SEAT_FLAG_CAN_CONTROL))
                         {
                             seats->Board(camel, seat);
-                            m_fromX = camel->Where().X();
+                            m_vehicle = vehicle->GetObjectGuid();
+                            m_fromX = x;
                             camel->CastSpell(camel, kWave, false);
                             vehicle->GetMotionMaster()->MovePoint(0, x + 30.0f, y, Ground(x + 30.0f, y, camel->Where().Z()));
                             break;
@@ -577,7 +580,8 @@ namespace Harness
                     return;
                 }
                 Spell const* cast = camel->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
-                bool const carried = std::fabs(camel->Where().X() - m_fromX) > 1.0f;
+                Creature* const vehicle = Get(m_vehicle);
+                bool const carried = vehicle && camel->IsBoarded() && std::fabs(vehicle->Where().X() - m_fromX) > 1.0f;
                 m_read = std::string("carried=") + (carried ? "1" : "0") + ",casting=" +
                          (cast && cast->m_spellInfo->ID == kWave ? "1" : "0");
             }
@@ -596,6 +600,7 @@ namespace Harness
             static constexpr uint32 kDemolisher = 28094;
             static constexpr uint32 kWave = 331;
 
+            ObjectGuid m_vehicle;
             float m_fromX = 0.0f;
             std::string m_read;
         };

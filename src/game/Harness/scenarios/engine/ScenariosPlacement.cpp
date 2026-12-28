@@ -128,7 +128,7 @@ namespace Harness
                     Unit* turret = hull && hull->IsVehicle() ? hull->GetVehicleInfo()->GetPassenger(1) : NULL;
                     Unit* rider = turret && turret->IsVehicle() ? turret->GetVehicleInfo()->GetPassenger(0) : NULL;
                     if (!rider) { Verdict("exit=INVALID(no rider on a turret on the transport)"); return; }
-                    turret->GetVehicleInfo()->UnBoard(rider, false);
+                    turret->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE, rider->GetObjectGuid());
                     auto const end = rider->movespline->FinalDestination();
                     const float dx = end.x - hull->Where().X(), dy = end.y - hull->Where().Y();
                     const float off = std::sqrt(dx * dx + dy * dy);

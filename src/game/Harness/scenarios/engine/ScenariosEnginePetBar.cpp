@@ -120,11 +120,8 @@ namespace Harness
                 }
                 else if (k == kSummonStep && !atRead)
                 {
+                    EndPet(p);                      // Feral Spirit is refused to who has a pet
                     ReadGuardians(p);
-                }
-                else if (k == kSummonStep)
-                {
-                    EndPet(p);
                 }
             }
 
