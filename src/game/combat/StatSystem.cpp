@@ -31,6 +31,7 @@
 #include <utility>
 #include <vector>
 #include "data/dbc/DBCStores.h"
+#include "combat/CreatureMana.h"
 #include "entities/unit/Unit.h"
 #include "combat/PetOwnerShare.h"
 #include "combat/SpellBonus.h"
@@ -1078,6 +1079,7 @@ bool Creature::UpdateAllStats()
         UpdateResistances(i);
     }
 
+    Combat::WriteCreatureManaRegen(*this);
     return true;
 }
 

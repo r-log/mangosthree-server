@@ -81,6 +81,7 @@
 #include "combat/ThreatManager.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
+#include "combat/CreatureMana.h"
 
 /**
  * @brief Executes a delayed forced-despawn event.
@@ -965,7 +966,8 @@ void Creature::RegeneratePower()
                 float ManaIncreaseRate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_POWER_MANA);
                 float Spirit = GetStat(STAT_SPIRIT);
 
-                addValue = uint32(Spirit / 5.0f + 17.0f) * ManaIncreaseRate;
+                float const own = IsInCombat() ? Combat::CreatureCombatManaRegen(*this) * 2.0f : 0.0f;
+                addValue = (own > 0.0f ? own : float(uint32(Spirit / 5.0f + 17.0f))) * ManaIncreaseRate;
             }
             else
             {
@@ -1002,6 +1004,11 @@ void Creature::RegeneratePower()
         {
             addValue *= (modifier->m_amount + 100) / 100.0f;
         }
+    }
+
+    if (powerType == POWER_MANA && IsInCombat() && Combat::CreatureCombatManaRegen(*this) > 0.0f)
+    {
+        addValue = Combat::CarryWholePoints(addValue, m_manaRegenCarry);
     }
 
     ModifyPower(powerType, int32(addValue));

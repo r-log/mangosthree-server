@@ -588,6 +588,7 @@ class Creature : public Unit
         uint32 m_schoolLockMs[MAX_SPELL_SCHOOL];            // (msecs)time left of each school's lock; 0 for none
         bool m_cannotReachTarget;                           // victim is unreachable (no path); armed by SelectHostileTarget
         uint32 m_cannotReachTimer;                          // (msecs)time spent unable to reach the victim
+        float m_manaRegenCarry = 0.0f;                      // the fraction of a point the last combat tick left
         bool m_ignoreCorpseDecayRatio;
         float m_respawnradius;
 

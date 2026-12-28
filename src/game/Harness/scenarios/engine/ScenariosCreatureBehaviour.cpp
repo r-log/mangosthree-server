@@ -41,7 +41,8 @@
 
 /**
  * @file ScenariosCreatureBehaviour.cpp
- * @brief Creature mana, EventAI world rows, threat-list bottom and vehicle riders, orders 3230 to 3233.
+ * @brief Creature mana, EventAI world rows, threat-list bottom and vehicle riders, orders 3230 to 3233;
+ * a creature's mana regeneration in combat, order 3740.
  */
 
 namespace Harness
@@ -53,6 +54,7 @@ namespace Harness
         const uint32 VELINDE = 3946;
         const uint32 NULLIFIER = 15312;
         const uint32 SIEGE_ENGINE = 33060;
+        const uint32 INCINDERELLA = 54284;
         const uint32 FIREBALL = 20793;
         const float X = -3045.2f;
         const float Y = -437.2f;
@@ -273,6 +275,78 @@ namespace Harness
                 });
             }
         };
+
+        /**
+         * S3740 `creature-mana-regen`: a level 85 mage creature fighting with no mana regains the retail 26.127 mana a
+         * second, 52 a tick of 2 s with the fraction carried into the fourth, and shows that rate in
+         * UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER (read in thousandths). OK at `gain=52,52,52,53,field=26127`.
+         */
+        class CreatureManaRegen : public Scenario
+        {
+        public:
+            CreatureManaRegen() : Scenario("creature-mana-regen", 3740) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* a = Spawn(INCINDERELLA, X, Y, Ground(X, Y, Z), 0.0f);
+                Player* p = SpawnPlayer(X + 3.0f, Y, Ground(X + 3.0f, Y, Z), 3.14159f);
+                if (!a || !p)
+                {
+                    Verdict("gain=INVALID(spawn failed)");
+                    return;
+                }
+                p->SetMaxHealth(1000000);
+                p->SetHealth(1000000);
+                struct St
+                {
+                    uint32 last = 0;
+                    uint32 ticks = 0;
+                    std::string gains;
+                };
+                auto st = std::make_shared<St>();
+                const ObjectGuid g = a->GetObjectGuid();
+                const ObjectGuid pg = p->GetObjectGuid();
+                At(1000, [this, g, pg]()
+                {
+                    Creature* a = Get(g);
+                    Player* p = GetMap()->GetPlayer(pg);
+                    if (a && p)
+                    {
+                        a->AI()->AttackStart(p);
+                    }
+                });
+                At(2500, [this, g]()
+                {
+                    if (Creature* a = Get(g))
+                    {
+                        a->SetPower(POWER_MANA, 0);
+                    }
+                });
+                // four ticks of 2 s, each read on its own
+                for (uint32 ms = 2600; ms <= 11000; ms += 200)
+                {
+                    At(ms, [this, g, st]()
+                    {
+                        Creature* a = Get(g);
+                        uint32 const mana = a ? a->GetPower(POWER_MANA) : 0;
+                        if (mana > st->last && st->ticks < 4)
+                        {
+                            st->gains += (st->ticks++ ? "," : "") + Num(mana - st->last);
+                        }
+                        st->last = mana;
+                    });
+                }
+                At(11200, [this, g, st]()
+                {
+                    Creature* a = Get(g);
+                    uint32 const field = a ? uint32(a->GetFloatValue(UNIT_FIELD_POWER_REGEN_FLAT_MODIFIER) * 1000.0f + 0.5f) : 0;
+                    bool const ok = st->gains == "52,52,52,53" && field == 26127 && a && a->IsInCombat();
+                    Verdict("gain=" + st->gains + ",field=" + Num(field) + ",combat=" + Num(a && a->IsInCombat() ? 1 : 0) +
+                            (ok ? " OK" : " BUG"));
+                });
+            }
+        };
     }
 
     void RegisterCreatureBehaviourScenarios(Runner& r)
@@ -281,5 +355,6 @@ namespace Harness
         r.Register(new EventAiUnitRows());
         r.Register(new BottomAggro());
         r.Register(new VehicleRiderSeen());
+        r.Register(new CreatureManaRegen());
     }
 }
