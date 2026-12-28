@@ -1119,3 +1119,14 @@ TEST(SpellProcEventRows_ParalysisTakesTheCriticalHitOfMindBlastAndNeitherItsNorm
         CHECK(!PassesGate(kParalysis, kMindBlast, procEx));
     }
 }
+
+TEST(SpellProcEventRows_ARowThatNamesAbsorbsTakesAHitAbsorbedWholeAndNoOtherEmptyHit)
+{
+    // Backlash's row: normal and critical hits and absorbs
+    uint32 const row = PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT | PROC_EX_ABSORB;
+    CHECK(SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT | PROC_EX_ABSORB, false));
+    CHECK(SpellMgr::HitKindAccepted(row, PROC_EX_CRITICAL_HIT | PROC_EX_ABSORB, false));
+    CHECK(SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT, true));
+    CHECK(!SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT, false));
+    CHECK(!SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT | PROC_EX_BLOCK, false));
+}

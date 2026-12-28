@@ -803,7 +803,8 @@ class SpellMgr
         /// that dealt damage or healed, or a cast end; with one, any event except a hit or crit the row asks for that dealt
         /// no damage and healed nothing; with PROC_EX_HIT_WITHOUT_DAMAGE, only a hit or crit the row asks for, damage or not.
         /// For a row that asks for critical hits and not for normal ones, a critical hit that absorbs took whole
-        /// (PROC_EX_CRITICAL_HIT with PROC_EX_ABSORB) counts as one that dealt damage.
+        /// (PROC_EX_CRITICAL_HIT with PROC_EX_ABSORB) counts as one that dealt damage, and so does a hit taken whole for a
+        /// row that names PROC_EX_ABSORB beside the hit kind.
         static bool HitKindAccepted(uint32 eventProcEx, uint32 procEx, bool active);
 
         /// Whether a proc event's `procEx` says its hit interrupted a spell its target was casting or channelling: the

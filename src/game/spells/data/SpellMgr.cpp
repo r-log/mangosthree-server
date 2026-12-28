@@ -1622,6 +1622,13 @@ bool SpellMgr::HitKindAccepted(uint32 eventProcEx, uint32 procEx, bool active)
         active = true;
     }
 
+    // so does one for a row that names absorbs beside its hit kinds (Backlash): the hit they took whole counts, one
+    // that missed, was dodged or parried, or carried no damage at all does not
+    if ((eventProcEx & PROC_EX_ABSORB) && (eventProcEx & procEx & hitKinds) && (procEx & PROC_EX_ABSORB))
+    {
+        active = true;
+    }
+
     if (eventProcEx == PROC_EX_NONE)
     {
         return ((procEx & hitKinds) && active) || procEx == PROC_EX_CAST_END;
