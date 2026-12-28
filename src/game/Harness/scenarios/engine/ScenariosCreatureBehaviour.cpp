@@ -48,6 +48,7 @@ namespace Harness
     namespace
     {
         const uint32 KOBOLD_GEOMANCER = 476;
+        const uint32 WOLF = 69;
         const uint32 FIREBALL = 20793;
         const float X = -3045.2f;
         const float Y = -437.2f;
@@ -136,10 +137,54 @@ namespace Harness
                 });
             }
         };
+
+        /**
+         * S3232 `bottom-aggro`: with two players on its threat list a creature asked for the bottom of the list takes
+         * the one with the least threat.
+         */
+        class BottomAggro : public Scenario
+        {
+        public:
+            BottomAggro() : Scenario("bottom-aggro", 3232) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* a = Spawn(WOLF, X, Y, Ground(X, Y, Z), 0.0f);
+                Player* top = SpawnPlayer(X + 5.0f, Y, Ground(X + 5.0f, Y, Z), 3.14159f);
+                Player* bottom = SpawnPlayer(X + 5.0f, Y + 3.0f, Ground(X + 5.0f, Y + 3.0f, Z), 3.14159f);
+                if (!a || !top || !bottom)
+                {
+                    Verdict("bottom=INVALID(spawn failed)");
+                    return;
+                }
+                Silence(a);
+                const ObjectGuid g = a->GetObjectGuid();
+                const ObjectGuid tg = top->GetObjectGuid();
+                const ObjectGuid bg = bottom->GetObjectGuid();
+                At(500, [this, g, tg, bg]()
+                {
+                    Creature* a = Get(g);
+                    Player* top = GetMap()->GetPlayer(tg);
+                    Player* bottom = GetMap()->GetPlayer(bg);
+                    if (!a || !top || !bottom)
+                    {
+                        Verdict("bottom=INVALID(actor gone)");
+                        return;
+                    }
+                    a->Combat().AddThreat(top, 1000.0f);
+                    a->Combat().AddThreat(bottom, 10.0f);
+                    Unit* picked = a->SelectAttackingTarget(ATTACKING_TARGET_BOTTOMAGGRO, 0);
+                    std::string const who = !picked ? "none" : picked == bottom ? "least" : picked == top ? "most" : "other";
+                    Verdict("bottom=" + who + (who == "least" ? " OK" : " BUG"));
+                });
+            }
+        };
     }
 
     void RegisterCreatureBehaviourScenarios(Runner& r)
     {
         r.Register(new CreatureManaCast());
+        r.Register(new BottomAggro());
     }
 }
