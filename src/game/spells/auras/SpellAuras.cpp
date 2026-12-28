@@ -1880,7 +1880,7 @@ void Aura::PeriodicTick()
             SpellPeriodicAuraLogInfo pInfo(this, pdamage, overkill, absorb, resist, 0.0f, isCrit);
             target->Combat().SendPeriodicAuraLog(&pInfo);
 
-            if (pdamage)
+            if (pdamage || absorb)
             {
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
@@ -1980,7 +1980,7 @@ void Aura::PeriodicTick()
             uint32 procVictim   = PROC_FLAG_ON_TAKE_PERIODIC;// | PROC_FLAG_TAKEN_HARMFUL_SPELL_HIT;
             uint32 procEx = isCrit ? PROC_EX_CRITICAL_HIT : PROC_EX_NORMAL_HIT;
 
-            if (pdamage)
+            if (pdamage || absorb)
             {
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
@@ -2389,7 +2389,7 @@ void Aura::PeriodicTick()
             uint32 procAttacker = PROC_FLAG_ON_DO_PERIODIC; //  | PROC_FLAG_SUCCESSFUL_HARMFUL_SPELL_HIT;
             uint32 procVictim   = PROC_FLAG_ON_TAKE_PERIODIC;// | PROC_FLAG_TAKEN_HARMFUL_SPELL_HIT;
             uint32 procEx       = createProcExtendMask(&damageInfo, SPELL_MISS_NONE);
-            if (damageInfo.damage)
+            if (damageInfo.damage || damageInfo.absorb)
             {
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }

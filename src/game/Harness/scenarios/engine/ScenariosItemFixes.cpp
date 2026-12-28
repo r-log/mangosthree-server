@@ -643,6 +643,54 @@ namespace Harness
                         Judge("onFoot", onFoot, "attacked the pet " + Num(onFoot)));
             }
         };
+
+        /// 3653: a damage over time tick that a shield takes whole still breaks a root.
+        class AbsorbedTickBreaksRoot : public ItemScenario
+        {
+        public:
+            AbsorbedTickBreaksRoot() : ItemScenario("absorbed-tick-breaks-root", 3653) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_PRIEST);
+                Creature* camel = Spawn(2958, IP.x + 10.0f, IP.y, Ground(IP.x + 10.0f, IP.y, IP.z), 0.0f);
+                StagePlan plan;
+                plan.level = 85;
+                if (!p || !camel || !StagePlayer(*p, plan))
+                {
+                    Verdict("root=INVALID(spawn or stage failed)");
+                    return;
+                }
+                Silence(camel);
+                camel->SetMaxHealth(1000000);
+                camel->SetHealth(1000000);
+                m_camel = camel->GetObjectGuid();
+                ForcedProcs::Install();
+                ForcedProcs::Arm(m_camel, 122, true);
+                p->CastSpell(camel, 122, true);                 // Frost Nova's root
+                p->CastSpell(camel, 17, true);                  // Power Word: Shield on the rooted unit
+                p->CastSpell(camel, 589, true);                 // Shadow Word: Pain
+                At(4500, [this]() { Report(); });
+            }
+
+        private:
+            void Report()
+            {
+                ForcedProcs::Remove();
+                Creature* camel = Get(m_camel);
+                if (!camel)
+                {
+                    Verdict("root=INVALID(the creature was gone)");
+                    return;
+                }
+                const bool shield = camel->Auras().HasAura(17), root = camel->Auras().HasAura(122);
+                const uint32 lost = 1000000 - camel->GetHealth();
+                Verdict(!shield || lost ? "root=INVALID(the tick was not absorbed, health lost " + Num(lost) + ")"
+                                        : Judge("root", !root, "root held after the absorbed tick " + Num(root)));
+            }
+
+            ObjectGuid m_camel;
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -660,5 +708,6 @@ namespace Harness
         r.Register(new ForgottenKingsAlone());
         r.Register(new HolidayItemsEnd());
         r.Register(new PetOfAMountedOwner());
+        r.Register(new AbsorbedTickBreaksRoot());
     }
 }
