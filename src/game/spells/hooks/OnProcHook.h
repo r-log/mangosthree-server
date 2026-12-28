@@ -108,6 +108,7 @@ struct OnProcContext
     SpellEffectIndex effIndex;                      ///< the aura's effect that procs
     AuraHandle aura;                                ///< the aura's holder
     SpellEntry const* procSpell;                    ///< the spell of the event; NULL for a melee event
+    float takenInHit = 0.0f;                        ///< the damage-taken multiplier a spell's direct damage took; else 0
     uint32 procFlag;                                ///< the event's PROC_FLAG_* mask
     uint32 procEx;                                  ///< the event's PROC_EX_* mask
     uint32 damage;                                  ///< the event's damage or heal

@@ -154,6 +154,16 @@ TEST(MageScripts_TwoIgniteSharesRolledInOneUpdateKeepBoth)
     CHECK_EQ(Spells::RolledOverTick(1500, shareTicks, earlier, refreshed, refreshed), int32(1866));
 }
 
+TEST(MageScripts_IgniteTakesItsHitBackByTheMultiplierTheHitTook)
+{
+    // A hit of 10000 that took no multiplier, with a debuff of 1.08 on the target by the time Ignite reads it: the
+    // share is taken from the 10000, not from 10000 over 1.08.
+    CHECK_EQ(Mage::ShareBase(10000, Mage::IgniteHitMultiplier(1.0f, 1.08f)), uint32(10000));
+    CHECK_EQ(Mage::ShareBase(10800, Mage::IgniteHitMultiplier(1.08f, 1.0f)), uint32(10000));
+    // An event that carries no multiplier is read as the target stands.
+    CHECK_EQ(Mage::ShareBase(10800, Mage::IgniteHitMultiplier(0.0f, 1.08f)), uint32(10000));
+}
+
 TEST(MageScripts_ASharesHitIsTheDealtDamageOverTheFactorsItsTicksTakeAgain)
 {
     // The nearest whole hit before the factor; the damage as it is for a factor of 0 or below.

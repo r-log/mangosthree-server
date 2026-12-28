@@ -145,11 +145,13 @@ class UnitAuras
          * @param procSpell
          * @param absorb the part of the hit's damage the victim's absorbs took; only the victim's procs read it
          * @param healBeforeTaken a direct heal's points after crit, before the healed unit's taken modifiers; 0 for any other event
+         * @param takenInHit the damage-taken multiplier a spell's direct damage took; 0 for any other event
          * \see ProcFlagsEx
          */
         void ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procEx, uint32 amount,
                                 WeaponAttackType attType = BASE_ATTACK, SpellEntry const* procSpell = NULL,
-                                uint32 absorb = 0, uint32 healBeforeTaken = 0, bool modifiersOnly = false);
+                                uint32 absorb = 0, uint32 healBeforeTaken = 0, bool modifiersOnly = false,
+                                float takenInHit = 0.0f);
         /**
          * Same as for UnitAuras::ProcDamageAndSpell
          * @param isVictim whether the target is considered the victim or not
@@ -161,11 +163,13 @@ class UnitAuras
          * @param damage
          * @param absorb the part of the hit's damage the absorbs took
          * @param healBeforeTaken a direct heal's points after crit, before the healed unit's taken modifiers
+         * @param takenInHit the damage-taken multiplier a spell's direct damage took; 0 for any other event
          * \see ProcFlagsEx
          */
         void ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
                                    WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb,
-                                   uint32 healBeforeTaken = 0, bool modifiersOnly = false);
+                                   uint32 healBeforeTaken = 0, bool modifiersOnly = false,
+                                   float takenInHit = 0.0f);
 
         /**
          * Returns the proc chance for one weapon, if the \ref BASE_ATTACK is ready then the

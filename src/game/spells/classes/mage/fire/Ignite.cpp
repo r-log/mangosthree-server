@@ -93,10 +93,12 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
 
-        // the hit before the victim's damage-taken effects, divided by the multiplier of the DoT that ticks (the
-        // Ignite row's own); the flat taken bonus stays in
+        // the hit before the victim's damage-taken effects, which each tick takes again: divided by the multiplier
+        // the hit took, or for an event that carries none by the one of the DoT that ticks (the Ignite row's own); the
+        // flat taken bonus stays in
         SpellEntry const* igniteDot = sSpellStore.LookupEntry(IGNITE_DOT);
-        float const taken = igniteDot ? Spells::DamageTakenMultiplier(*ctx.victim, ctx.caster, *igniteDot) : 1.0f;
+        float const now = igniteDot ? Spells::DamageTakenMultiplier(*ctx.victim, ctx.caster, *igniteDot) : 1.0f;
+        float const taken = Mage::IgniteHitMultiplier(ctx.takenInHit, now);
         int32 const tick = Combat::DotShareTick(float(Mage::ShareBase(ctx.damage, taken)), uint32(ctx.triggerAmount), IgniteTicks());
         if (tick <= 0)
         {
@@ -107,6 +109,11 @@ namespace
     }
 
     uint32 const IGNITE[] = { 11119, 11120, 12846 };
+}
+
+float Mage::IgniteHitMultiplier(float takenInHit, float now)
+{
+    return takenInHit > 0.0f ? takenInHit : now;
 }
 
 uint32 Mage::ShareBase(uint32 dealt, float multiplier)

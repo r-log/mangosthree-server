@@ -1185,19 +1185,20 @@ SpellAuraProcResult UnitAuras::HandleInvisibilityAuraProc(Unit* /*pVictim*/, uin
  */
 void UnitAuras::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procExtra, uint32 amount,
                               WeaponAttackType attType, SpellEntry const* procSpell, uint32 absorb, uint32 healBeforeTaken,
-                              bool modifiersOnly)
+                              bool modifiersOnly, float takenInHit)
 {
     // Not much to do if no flags are set.
     if (procAttacker)
     {
         ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, absorb, healBeforeTaken,
-                              modifiersOnly);
+                              modifiersOnly, takenInHit);
     }
     // Now go on with a victim's events'n'auras
     // Not much to do if no flags are set or there is no victim
     if (pVictim && pVictim->IsAlive() && procVictim)
     {
-        pVictim->Auras().ProcDamageAndSpellFor(true, &m_owner, procVictim, procExtra, attType, procSpell, amount, absorb, healBeforeTaken);
+        pVictim->Auras().ProcDamageAndSpellFor(true, &m_owner, procVictim, procExtra, attType, procSpell, amount, absorb, healBeforeTaken,
+                                               false, takenInHit);
     }
 }
 
@@ -1319,10 +1320,11 @@ uint32 createProcExtendMask(SpellNonMeleeDamage* damageInfo, SpellMissInfo missC
  * @param damage The event damage amount.
  * @param absorb The part of the hit's damage the absorbs took.
  * @param healBeforeTaken A direct heal's points after crit, before the healed unit's taken modifiers.
+ * @param takenInHit The damage-taken multiplier a spell's direct damage took; 0 for any other event.
  */
 void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
                                  WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb,
-                                 uint32 healBeforeTaken, bool modifiersOnly)
+                                 uint32 healBeforeTaken, bool modifiersOnly, float takenInHit)
 {
     // For melee/ranged based attack need update skills and set some Aura states
     if (!(procExtra & PROC_EX_CAST_END) && procFlag & MELEE_BASED_TRIGGER_MASK)
@@ -1575,6 +1577,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
                                         cooldown, triggeredByAura, m_owner.Casting().GetSpellCooldownMgr(),
                                         m_owner.m_cooldownCallbacks ? &m_owner.m_cooldownCallbacks->modified : NULL, absorb,
                                         healBeforeTaken);
+                onProcCtx.takenInHit = takenInHit;
                 SpellHandlerOutcome<SpellAuraProcResult> onProc = SpellHandlerRegistry::Game().Dispatch<OnProcHook>(triggeredByHolder->GetId(), onProcCtx);
                 SpellAuraProcResult procResult = onProc.IsReturn() ? onProc.GetValue()
                     : (*this.*AuraProcHandler[spellEffect->EffectAura])(pTarget, effectDamage, triggeredByAura,

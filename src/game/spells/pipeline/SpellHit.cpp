@@ -73,6 +73,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "spells/hooks/DamageTakenHook.h"
 
+#include <vector>
 #include <algorithm>
 
 namespace
@@ -329,11 +330,13 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     {
         // Fill base damage struct (unitTarget - is real spell target)
         SpellNonMeleeDamage damageInfo(caster, unitTarget, m_spellInfo->ID, m_spellSchoolMask);
+        float takenInHit = 0.0f;
 
         if (speed > 0.0f)
         {
             damageInfo.damage = m_damage;
             damageInfo.HitInfo = target->HitInfo;
+            takenInHit = target->damageTakenMultiplier;
         }
         // Add bonuses and fill damageInfo struct
         else
@@ -349,6 +352,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             {
                 damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
             }
+            takenInHit = Spells::DamageTakenMultiplier(*unitTarget, *caster, *m_spellInfo);
         }
 
         unitTarget->Combat().CalculateAbsorbResistBlock(caster, &damageInfo, m_spellInfo);
@@ -369,7 +373,8 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
             {
                 caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim,
-                                           procEx, damageInfo.damage, m_attackType, m_spellInfo, damageInfo.absorb);
+                                           procEx, damageInfo.damage, m_attackType, m_spellInfo, damageInfo.absorb, 0, false,
+                                           takenInHit);
             }
 
             // trigger weapon enchants for weapon based spells; exclude spells that stop attack, because may break CC
@@ -834,6 +839,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
             {
                 damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
             }
+            target->damageTakenMultiplier = Spells::DamageTakenMultiplier(*unit, *caster, *m_spellInfo);
         }
     }
 
