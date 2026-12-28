@@ -39,6 +39,7 @@
 #include "Utilities/Util.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/talents/SpecSwitchAuras.h"
+#include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
 #include "entities/creature/Vehicle.h"

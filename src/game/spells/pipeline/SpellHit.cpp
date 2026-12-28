@@ -46,6 +46,7 @@
 
 #include "spells/pipeline/Spell.h"
 #include "spells/data/tables/DamageTables.h"
+#include "spells/data/tables/HealTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"

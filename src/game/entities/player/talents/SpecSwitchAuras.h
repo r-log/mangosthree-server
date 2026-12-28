@@ -21,6 +21,7 @@
  *
  * World of Warcraft, and all World of Warcraft or Warcraft art, images,
  * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
 
 #ifndef MANGOSSERVER_ENTITIES_PLAYER_TALENTS_SPECSWITCHAURAS_H
 #define MANGOSSERVER_ENTITIES_PLAYER_TALENTS_SPECSWITCHAURAS_H

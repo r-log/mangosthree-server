@@ -29,7 +29,6 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
-#include "spells/data/tables/HealTables.h"
 #include "entities/player/Player.h"
 #include "economy/SkillExtraItems.h"
 #include "entities/unit/Unit.h"
