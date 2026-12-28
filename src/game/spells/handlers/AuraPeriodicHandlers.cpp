@@ -171,6 +171,8 @@ static SpellHandlerOutcome<void> AuraIncreaseHealthPercent(AuraIncreaseHealthCon
     // own health percents
     if (ctx.real)
     {
+        // read before the step: a maximum that falls cuts the health above it
+        uint32 const held = ctx.target->GetHealth();
         uint32 const before = ctx.target->GetMaxHealth();
         ctx.target->HandleStatModifier(UNIT_MOD_HEALTH, TOTAL_PCT, float(ctx.aura->GetModifier()->m_amount), ctx.apply);
         uint32 const after = ctx.target->GetMaxHealth();
@@ -178,13 +180,10 @@ static SpellHandlerOutcome<void> AuraIncreaseHealthPercent(AuraIncreaseHealthCon
         {
             ctx.target->ModifyHealth(int32(after) - int32(before));
         }
-        else if (ctx.target->GetHealth() > before - after)
-        {
-            ctx.target->ModifyHealth(-(int32(before) - int32(after)));
-        }
         else
         {
-            ctx.target->SetHealth(1);
+            uint32 const lost = before > after ? before - after : 0;
+            ctx.target->SetHealth(held > lost ? held - lost : 1);
         }
     }
     return SpellHandlerOutcome<void>::Return();
