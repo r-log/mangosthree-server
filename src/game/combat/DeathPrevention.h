@@ -77,6 +77,16 @@ namespace Combat
      *         `floor - health`; DEATH_PREVENTION_HEAL_PERCENT: no damage kept and a heal of the floor.
      */
     DeathPreventionOutcome SaveFromKillingBlow(DeathPreventionShape shape, uint32 health, uint32 maxHealth, uint32 percent);
+
+    /**
+     * @brief A save's heal held to a percent of its caster's maximum health.
+     *
+     * @param heal The heal the save gives back.
+     * @param casterMaxHealth The maximum health of the aura's caster.
+     * @param capPercent The percent the aura's row names; 0 for no cap.
+     * @return `heal`, or the percent of `casterMaxHealth` (truncated) when that is less.
+     */
+    int32 CappedSaveHeal(int32 heal, uint32 casterMaxHealth, uint32 capPercent);
 }
 
 #endif

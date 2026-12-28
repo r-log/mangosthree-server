@@ -175,3 +175,10 @@ TEST(DeathPrevention_ArdentDefenderFromAbove15PercentKeepsTheDamageDownToTheFloo
     CHECK_EQ(atFloor.damageKept, int32(0));
     CHECK_EQ(atFloor.heal, int32(0));
 }
+
+TEST(DeathPrevention_GuardianSpiritsHealIsAtMostTwiceThePriestsMaximumHealth)
+{
+    CHECK_EQ(Combat::CappedSaveHeal(250000, 100000, 200), int32(200000));
+    CHECK_EQ(Combat::CappedSaveHeal(150000, 100000, 200), int32(150000));
+    CHECK_EQ(Combat::CappedSaveHeal(250000, 100000, 0), int32(250000));
+}

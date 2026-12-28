@@ -48,17 +48,18 @@ namespace
     constexpr DeathPreventionRow DEATH_PREVENTION[] =
     {
         // Cheat Death: "reduce you to 10% of your maximum health ... cannot occur more than once per 90 seconds."
-        { 31228, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false },
-        { 31229, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false },
-        { 31230, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false },
+        { 31228, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false, 0 },
+        { 31229, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false, 0 },
+        { 31230, 0, -1, 10, DEATH_PREVENTION_FLOOR, 31231, -1, 90, false, 0 },
         // Ardent Defender: the attack that would kill him heals him to the percent of effect 1 (15) of his maximum
         // health; the 20% off every hit is its AbsorbHook row
-        { 31850, -1, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 66235, 0, 0, true },
-        // Guardian Spirit: "prevents the target from dying by sacrificing itself ... heals the target of $s2%"
-        { 47788, -1, 1, 0, DEATH_PREVENTION_HEAL_PERCENT, 48153, 0, 0, true },
+        { 31850, -1, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 66235, 0, 0, true, 0 },
+        // Guardian Spirit: "prevents the target from dying by sacrificing itself ... heals the target of $s2%", at most
+        // 200% of the priest's own maximum health
+        { 47788, -1, 1, 0, DEATH_PREVENTION_HEAL_PERCENT, 48153, 0, 0, true, 200 },
         // Cauterize: "bring you to $s2% of your maximum health ... burn ... once per minute."
-        { 86948, 0, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 87023, 1, 60, false },
-        { 86949, 0, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 87023, 1, 60, false },
+        { 86948, 0, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 87023, 1, 60, false, 0 },
+        { 86949, 0, 1, 0, DEATH_PREVENTION_FLOOR_AND_HEAL, 87023, 1, 60, false, 0 },
     };
 
     template <std::size_t N>

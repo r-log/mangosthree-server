@@ -371,6 +371,7 @@ TEST(SpellTables_TheDeathPreventionRowsAreCheatDeathArdentDefenderGuardianSpirit
         CHECK_EQ(int32(guardianSpirit->healEffect), int32(0));
         CHECK_EQ(guardianSpirit->lockoutSeconds, uint32(0));
         CHECK(guardianSpirit->consumed);
+        CHECK_EQ(guardianSpirit->casterHealCapPercent, uint32(200));
     }
 
     // Ardent Defender: always saves, effect 1 holds the percent (15), 66235 heals through its effect 0 and the save

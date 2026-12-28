@@ -109,6 +109,7 @@ struct DeathPreventionRow
     int8 healEffect;                ///< the follow-up's effect that takes the heal as base points; -1 when none
     uint32 lockoutSeconds;          ///< the follow-up spell's cooldown on the bearer after a save; 0 for none
     bool consumed;                  ///< whether the save removes the aura's holder
+    uint32 casterHealCapPercent;    ///< the save's heal is at most this percent of the aura's caster's maximum health; 0 for no cap
 };
 
 /// The death-prevention row of `spellId`; NULL when the spell has none.

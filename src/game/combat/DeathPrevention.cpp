@@ -66,4 +66,10 @@ namespace Combat
         }
         return outcome;
     }
+
+    int32 CappedSaveHeal(int32 heal, uint32 casterMaxHealth, uint32 capPercent)
+    {
+        const uint64 cap = uint64(casterMaxHealth) * capPercent / 100;
+        return capPercent && heal > 0 && uint64(heal) > cap ? int32(cap) : heal;
+    }
 }
