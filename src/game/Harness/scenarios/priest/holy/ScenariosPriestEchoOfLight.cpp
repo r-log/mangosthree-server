@@ -768,9 +768,10 @@ namespace Harness
                 const std::string value =
                     "echoes=" + Shown(echoA) + "/" + Shown(echoB) + ",renew=" + Shown(afterA) + "/" + Shown(renewA) + "/" +
                     Shown(renewB) + ",late=" + Shown(lateA) + "/" + Shown(lateB);
-                return value + (ok ? "(OK: " : "(BUG: ") + "wanted the second priest spawned, both Echo holders standing " +
+                std::string const why = std::string("wanted the second priest spawned, both Echo holders standing ") +
                        "(1/1), and each priest's Renew standing beside the other's after both casts " +
-                       "(renew=1/1/1, late=1/1))";
+                       "(renew=1/1/1, late=1/1)";
+                return ok ? value + "(OK: " + why + ")" : "BUG(" + value + "; " + why + ")";
             }
 
         private:

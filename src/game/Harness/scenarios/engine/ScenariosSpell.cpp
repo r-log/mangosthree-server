@@ -319,7 +319,7 @@ namespace Harness
      * runs no AI (AIName empty) and binds no script; it is silenced, so it never answers.
      *
      * Pins: SPELL_START and its cast time; the seeded hit roll (SPELL_GO's hit and miss lists); the
-     * damage log against the health the target lost (or the miss log, if the roll misses); the mana
+     * damage log against the health the target lost (if the roll misses, SPELL_GO's miss list alone); the mana
      * spent against Spell::CalculatePowerCost; and the snapshot after the cast -- the four
      * current-spell slots empty, the stored cooldown keys, both units' combat state, health, power
      * and holders.
@@ -604,19 +604,14 @@ namespace Harness
                 }
                 else
                 {
-                    std::string missRecord;
-                    if (misses.size() == 1 && !misses[0]->payload.empty())
+                    if (!missed || misses.size() || logs.size() || lost)
                     {
-                        Trace::DecodeSpellLogMiss(&misses[0]->payload[0], misses[0]->payload.size(), roles, missRecord);
-                    }
-                    if (misses.size() != 1 || logs.size() || lost)
-                    {
-                        snprintf(damage, sizeof(damage), "BUG(miss logs x%u [%s], damage logs x%u; target health %u -> %u)",
-                                 uint32(misses.size()), missRecord.c_str(), uint32(logs.size()), st->targetHealthBefore, st->targetHealthAfter);
+                        snprintf(damage, sizeof(damage), "BUG(miss logs x%u, damage logs x%u; target health %u -> %u)",
+                                 uint32(misses.size()), uint32(logs.size()), st->targetHealthBefore, st->targetHealthAfter);
                     }
                     else
                     {
-                        snprintf(damage, sizeof(damage), "OK(one miss log: %s; the target lost nothing)", missRecord.c_str());
+                        snprintf(damage, sizeof(damage), "OK(no miss log and no damage log: SPELL_GO lists the miss; the target lost nothing)");
                     }
                 }
 

@@ -1069,6 +1069,10 @@ TEST(HarnessTrace_the_rules_d11_2_added)
     CHECK(Harness::Trace::RuleFor(SMSG_CANCEL_COMBAT) == Rule::Hash);
     CHECK(Harness::Trace::RuleFor(SMSG_STANDSTATE_UPDATE) == Rule::Hash);
     CHECK(Harness::Trace::RuleFor(SMSG_TIME_SYNC_REQ) == Rule::Hash);
+    // the time sync and a weather change go out on clocks of their own: neither is in a digest
+    CHECK(!Harness::Trace::InDigest(SMSG_TIME_SYNC_REQ));
+    CHECK(!Harness::Trace::InDigest(SMSG_WEATHER));
+    CHECK(Harness::Trace::InDigest(SMSG_MONSTER_MOVE));
     // the spline move stays sized: 930's spawn line records it so, and the record may not move
     CHECK(Harness::Trace::RuleFor(SMSG_MONSTER_MOVE) == Rule::Size);
 }

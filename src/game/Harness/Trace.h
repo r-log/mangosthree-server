@@ -77,6 +77,9 @@ namespace Harness
             Decode
         };
         Rule RuleFor(uint16 opcode);
+        /// Whether a packet's line goes into the digest. False for a weather change and the session's time sync,
+        /// which go out on clocks of their own: they are logged, and where they land moves no digest.
+        bool InDigest(uint16 opcode);
 
         /// Who a guid is, for the decoders. The harness player's guid is the fixed one of the
         /// reserved block and a spawned creature's comes from the map's counter, so none is

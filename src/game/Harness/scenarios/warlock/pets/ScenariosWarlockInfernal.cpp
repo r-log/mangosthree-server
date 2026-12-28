@@ -550,7 +550,7 @@ namespace Harness
                 std::string const detail =
                     "the Infernal's Awakening (" + U(kAwakening) + ") hits and stuns the Camel at the landing point for 2,000 ms and not the Camel five yards from the warlock; "
                     "the engine takes the effect's target 87 (the spell's destination) as the caster, so the area is his (#941)";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 
         private:

@@ -287,7 +287,7 @@ namespace Harness
                     "Empowered Imp's buff (" + U(kEmpoweredImpBuff) + ") that lands after a Soul Fire (" + U(kSoulFire) + ") has begun to cast is not used up by that cast "
                     "(the hotfix of 2010-12-13 as the issue words it): it stands after it with its charge and the next Soul Fire is instant; the code takes the charge at the cast "
                     "end of any spell the buff's mask names";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 
         private:

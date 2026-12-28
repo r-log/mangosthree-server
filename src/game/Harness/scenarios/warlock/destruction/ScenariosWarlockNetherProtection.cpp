@@ -142,7 +142,7 @@ namespace Harness
                 std::string const detail =
                     "the buffs of two schools of Nether Protection's second rank (" + U(kNetherProtection) + ", Frost " + U(kProtectionFrost) + " and Fire " + U(kProtectionFire) +
                     ", each cast at himself at -30 for 12000 ms) stand together although they share one icon";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 
         private:

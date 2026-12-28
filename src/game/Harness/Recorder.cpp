@@ -225,6 +225,11 @@ namespace Harness
             seen.payload.assign(copy.contents(), copy.contents() + copy.size());
         }
         m_packets.push_back(seen);
+        if (!Trace::InDigest(opcode))
+        {
+            Emit("pkt " + record, false);   // no snap either: it would follow this packet into the digest
+            return;
+        }
         Emit("pkt " + record);
         if (!unhandled)
         {
@@ -243,11 +248,11 @@ namespace Harness
         }
     }
 
-    void Recorder::Emit(std::string const& text)
+    void Recorder::Emit(std::string const& text, bool digest)
     {
         ++m_seq;
         Out(Trace::TraceLine(m_scenario.c_str(), m_seq, m_window, text));
-        if (m_digested)
+        if (m_digested && digest)
         {
             m_digest = Trace::DigestLine(m_digest, m_window, text);
             ++m_digestedLines;

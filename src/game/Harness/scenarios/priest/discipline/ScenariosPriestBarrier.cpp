@@ -719,10 +719,11 @@ namespace Harness
                     ",health=" + std::to_string(health) + ",ward=" + std::to_string(before) +
                     ",put=" + std::to_string(wardPut) + "/" + std::to_string(guardianPut) + ",settled=" +
                     std::to_string(ward) + "/" + std::to_string(guardian);
-                return value + (ok ? "(OK: " : "(BUG: ") + "wanted flags2=" + std::to_string(kRetailFlags2) +
+                std::string const why = "wanted flags2=" + std::to_string(kRetailFlags2) +
                        " (retail's, #953), health=" + std::to_string(kRetailHealth) +
                            " (retail's), the ward held before, and " + U(kWard) + " and " + U(kDivineGuardian) +
-                       " held together right after the put and at step 3: put=1/1,settled=1/1)";
+                       " held together right after the put and at step 3: put=1/1,settled=1/1";
+                return ok ? value + "(OK: " + why + ")" : "BUG(" + value + "; " + why + ")";
             }
 
         private:

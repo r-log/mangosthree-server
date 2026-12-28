@@ -266,6 +266,11 @@ namespace Harness
             return buf;
         }
 
+        bool InDigest(uint16 opcode)
+        {
+            return opcode != SMSG_WEATHER && opcode != SMSG_TIME_SYNC_REQ;
+        }
+
         Rule RuleFor(uint16 opcode)
         {
             for (size_t i = 0; i < sizeof(kRules) / sizeof(kRules[0]); ++i)

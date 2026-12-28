@@ -816,10 +816,11 @@ namespace Harness
                     "combat=" + CasterText(combatRenew) + "/" + Shown(combatCharges) + "/" + Shown(Kept(st, kCombat, "allyCombat")) +
                     ",control=" + CasterText(controlRenew) + "/" + Shown(controlCharges) + ",dead=" + CasterText(deadRenew) + "/" +
                     Shown(deadCharges) + "/" + Shown(stands) + "/" + Shown(dead) + ",second=" + Shown(wells) + "/" + Shown(first);
-                return value + (ok ? "(OK: " : "(BUG: ") + "with " + Shown(total) + " charges: the friend's click in combat " +
+                std::string const why = "with " + Shown(total) + " charges: the friend's click in combat " +
                        "refused (none/" + Shown(total) + ", the server's own answer), the control then him/" + Shown(total - 1) +
                        ", the click with the priest dead him/" + Shown(total - 2) + " with the Lightwell standing, and the " +
-                       "second cast leaving one Lightwell with the first gone (1/0, SummonProperties 1141 Slot 1))";
+                       "second cast leaving one Lightwell with the first gone (1/0, SummonProperties 1141 Slot 1)";
+                return ok ? value + "(OK: " + why + ")" : "BUG(" + value + "; " + why + ")";
             }
 
         private:

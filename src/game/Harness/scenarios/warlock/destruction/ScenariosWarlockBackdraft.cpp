@@ -264,7 +264,7 @@ namespace Harness
                 std::string const detail =
                     "an instant Shadow Bolt (" + U(kShadowBolt) + ", made so by Shadow Trance, " + U(kShadowTrance) + ") leaves Backdraft's buff (" + U(kBuff) +
                     ") its three charges (the hotfix of 2011-02-18 as the issue words it); the code takes a charge at the cast end of any spell the buff's mask names";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 
         private:

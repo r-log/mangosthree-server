@@ -130,7 +130,7 @@ namespace Harness
     private:
         static void Sink(void* context, WorldPacket const& packet);
         void OnPacket(WorldPacket const& packet);
-        void Emit(std::string const& text);
+        void Emit(std::string const& text, bool digest = true);
         void CloseWindow();
 
         std::string                 m_scenario;
