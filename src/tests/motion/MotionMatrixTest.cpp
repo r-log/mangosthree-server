@@ -157,8 +157,8 @@ TEST(MotionMatrix_flag_value_and_event_rows_follow_the_writers_and_handlers)
     };
     const ReferenceRow reference[] =
     {
-        { ChangeType::Root,            true,  SMSG_FORCE_MOVE_ROOT,     CMSG_FORCE_MOVE_ROOT_ACK,     SMSG_FORCE_MOVE_ROOT,     SMSG_SPLINE_MOVE_ROOT },
-        { ChangeType::Root,            false, SMSG_FORCE_MOVE_UNROOT,   CMSG_FORCE_MOVE_UNROOT_ACK,   SMSG_FORCE_MOVE_UNROOT,   SMSG_SPLINE_MOVE_UNROOT },
+        { ChangeType::Root,            true,  SMSG_FORCE_MOVE_ROOT,     CMSG_FORCE_MOVE_ROOT_ACK,     SMSG_SPLINE_MOVE_ROOT,    SMSG_SPLINE_MOVE_ROOT },
+        { ChangeType::Root,            false, SMSG_FORCE_MOVE_UNROOT,   CMSG_FORCE_MOVE_UNROOT_ACK,   SMSG_SPLINE_MOVE_UNROOT,  SMSG_SPLINE_MOVE_UNROOT },
 
         { ChangeType::CanFly,          true,  SMSG_MOVE_SET_CAN_FLY,    CMSG_MOVE_SET_CAN_FLY_ACK,    SMSG_PLAYER_MOVE,         SMSG_SPLINE_MOVE_SET_FLYING },
         { ChangeType::CanFly,          false, SMSG_MOVE_UNSET_CAN_FLY,  CMSG_MOVE_SET_CAN_FLY_ACK,    SMSG_PLAYER_MOVE,         SMSG_SPLINE_MOVE_UNSET_FLYING },

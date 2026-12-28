@@ -50,8 +50,8 @@ namespace Motion
             { ChangeType::FlightBackSpeed, true,  SMSG_MOVE_SET_FLIGHT_BACK_SPEED, CMSG_FORCE_FLIGHT_BACK_SPEED_CHANGE_ACK, SMSG_MOVE_UPDATE_FLIGHT_BACK_SPEED, SMSG_SPLINE_MOVE_SET_FLIGHT_BACK_SPEED, kFilled },
             { ChangeType::PitchRate,       true,  SMSG_MOVE_SET_PITCH_RATE,        0,                                       0 /* BLOCKED, Task 6 */,            SMSG_SPLINE_MOVE_SET_PITCH_RATE,        kNoPitchRateObserver },
 
-            { ChangeType::Root,            true,  SMSG_FORCE_MOVE_ROOT,            CMSG_FORCE_MOVE_ROOT_ACK,                SMSG_FORCE_MOVE_ROOT,               SMSG_SPLINE_MOVE_ROOT,                  kFilled },
-            { ChangeType::Root,            false, SMSG_FORCE_MOVE_UNROOT,          CMSG_FORCE_MOVE_UNROOT_ACK,              SMSG_FORCE_MOVE_UNROOT,             SMSG_SPLINE_MOVE_UNROOT,                kFilled },
+            { ChangeType::Root,            true,  SMSG_FORCE_MOVE_ROOT,            CMSG_FORCE_MOVE_ROOT_ACK,                SMSG_SPLINE_MOVE_ROOT,              SMSG_SPLINE_MOVE_ROOT,                  kFilled },
+            { ChangeType::Root,            false, SMSG_FORCE_MOVE_UNROOT,          CMSG_FORCE_MOVE_UNROOT_ACK,              SMSG_SPLINE_MOVE_UNROOT,            SMSG_SPLINE_MOVE_UNROOT,                kFilled },
             { ChangeType::CanFly,          true,  SMSG_MOVE_SET_CAN_FLY,           CMSG_MOVE_SET_CAN_FLY_ACK,               SMSG_PLAYER_MOVE,                   SMSG_SPLINE_MOVE_SET_FLYING,            kFilled },
             { ChangeType::CanFly,          false, SMSG_MOVE_UNSET_CAN_FLY,         CMSG_MOVE_SET_CAN_FLY_ACK,               SMSG_PLAYER_MOVE,                   SMSG_SPLINE_MOVE_UNSET_FLYING,          kFilled },
             { ChangeType::WaterWalk,       true,  SMSG_MOVE_WATER_WALK,            CMSG_MOVE_WATER_WALK_ACK,                SMSG_PLAYER_MOVE,                   SMSG_SPLINE_MOVE_WATER_WALK,            kFilled },

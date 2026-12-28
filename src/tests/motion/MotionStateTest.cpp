@@ -105,7 +105,7 @@ TEST(MotionState_ack_confirms_and_emits_the_observer_form)
     e = s.Ack(ChangeType::Root, c, Flag(), 30);
     REQUIRE(e.size() == 1);
     CHECK(e[0].kind == EmissionKind::Observer);
-    CHECK_EQ(e[0].opcode, uint16(SMSG_FORCE_MOVE_ROOT));   // root is rebroadcast as itself
+    CHECK_EQ(e[0].opcode, uint16(SMSG_SPLINE_MOVE_ROOT));  // observers are sent the root without its counter
     CHECK(s.Confirmed().root);
     CHECK_EQ(s.Counters().confirmed, 2u);
 }

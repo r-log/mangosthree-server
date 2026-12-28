@@ -101,7 +101,7 @@ namespace Motion
     {
         MatrixRow const* row = RowFor(change.type, change.apply);
         if (!row || !row->observer) { return false; }
-        if (row->observer == row->mover) { return BuildMover(out, guid, counter, change); }   // root: the same packet again
+        if (row->observer == row->spline) { return BuildSpline(out, guid, change); }   // root: the guid alone
         Wire::MovementStatus s = status;
         s.guid = guid;
         s.counter = counter;

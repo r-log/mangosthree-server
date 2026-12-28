@@ -39,8 +39,8 @@
  *
  * Sources: CPP MovementPacketSender.cpp:29-40 (the speed rows, {spline,
  * mover, observer} per UnitMoveType) and :195-240 (flags to the mover; the
- * generic SMSG_MOVE_UPDATE to observers), CPP Unit.cpp:11210 (root is
- * rebroadcast as the same opcode), this tree's writers (UnitSpeed.cpp,
+ * generic SMSG_MOVE_UPDATE to observers), the retail captures of 4.3.4 (another player's root
+ * arrives as SMSG_SPLINE_MOVE_ROOT or UNROOT), this tree's writers (UnitSpeed.cpp,
  * Unit.cpp:7293-7438, CreatureMovement.cpp, MovementHandler.cpp:680,
  * Player.cpp:1624) and the 4.3.4 registry (wire/MovementLayouts.inc).
  */
