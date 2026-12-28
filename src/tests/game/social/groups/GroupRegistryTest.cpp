@@ -30,11 +30,15 @@
 
 #include "support/TestHarness.h"
 #include "support/InstalledGroupRegistry.h"
+#include "support/FakeDatabase.h"
+#include "Database/DatabaseEnv.h"
 #include "data/stores/CharacterCache.h"
 #include "social/groups/Group.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/dbc/SharedDefines.h"
 #include "persistence/characters/social/GroupRepository.h"
+
+#include <set>
 
 namespace
 {
@@ -99,4 +103,131 @@ TEST(GroupRegistry_TheGuardsRegistryIsTheInstalledOneWhileTheGuardLives)
         CHECK(&sGroupRegistry == &inner.registry);
     }
     CHECK(&sGroupRegistry == &outer.registry);
+}
+
+namespace
+{
+    const uint32 kMateGuidLow = 4102;
+
+    /// The characters the sweep is told are online.
+    std::set<uint32> s_online;
+
+    bool IsOnlineInTest(ObjectGuid const& guid)
+    {
+        return s_online.count(guid.GetCounter()) != 0;
+    }
+
+    /// The fakes on the global character database, for the statements a disband writes.
+    struct CharacterFakes
+    {
+        FakeConnection query;
+        FakeConnection async;
+        SqlResultQueue results;
+        AttachedFakes attached;
+
+        CharacterFakes() : query(CharacterDatabase), async(CharacterDatabase),
+            attached(CharacterDatabase, &query, &async, &results, /*asyncWrites*/ true) { }
+    };
+
+    /// A group of the leader and one mate, of the given type, listed in the registry.
+    void ListTwo(GroupRegistry& registry, uint32 id, uint8 type)
+    {
+        CacheTheLeader();
+
+        CharacterCacheEntry mate;
+        mate.guid        = ObjectGuid(HIGHGUID_PLAYER, kMateGuidLow);
+        mate.accountId   = 42;
+        mate.name        = "Mate";
+        mate.race        = RACE_HUMAN;
+        mate.playerClass = CLASS_PRIEST;
+        mate.level       = 85;
+        sCharacterCache.Add(mate);
+
+        GroupDataRow row;
+        row.groupId = id;
+        row.leaderGuid = kLeaderGuidLow;
+        row.groupType = type;
+        Group* group = new Group;
+        CHECK(group->LoadGroupFromDB(row));
+        CHECK(group->LoadMemberFromDB(kLeaderGuidLow, 0, false));
+        CHECK(group->LoadMemberFromDB(kMateGuidLow, 0, false));
+        registry.Add(group);
+    }
+}
+
+// A party as the start-up load leaves it, nobody online: kept at two minutes, gone at five.
+TEST(GroupRegistry_APartyWithNobodyOnlineIsDisbandedAfterFiveMinutes)
+{
+    CharacterFakes db;
+    InstalledGroupRegistry groups;
+    GroupRegistry& registry = groups.registry;
+    ListTwo(registry, 5, GROUPTYPE_NORMAL);
+    s_online.clear();
+
+    registry.Update(1000, &IsOnlineInTest);
+    registry.Update(1000 + 120, &IsOnlineInTest);
+    CHECK(registry.Find(5) != NULL);
+    registry.Update(1000 + 299, &IsOnlineInTest);
+    CHECK(registry.Find(5) != NULL);
+    registry.Update(1000 + 300, &IsOnlineInTest);
+    CHECK(registry.Find(5) == NULL);
+    registry.Update(1000 + 360, &IsOnlineInTest);
+    CHECK(registry.Find(5) == NULL);
+
+    CharacterDatabase.ExecuteQueuedForTest();
+    CHECK(!db.async.executed.empty());
+}
+
+// One member online keeps the party with everyone listed; one who returns ends the count.
+TEST(GroupRegistry_AMemberOnlineKeepsThePartyAndRestartsTheCount)
+{
+    CharacterFakes db;
+    InstalledGroupRegistry groups;
+    GroupRegistry& registry = groups.registry;
+    ListTwo(registry, 6, GROUPTYPE_NORMAL);
+
+    s_online = { kMateGuidLow };
+    registry.Update(1000, &IsOnlineInTest);
+    registry.Update(1000 + 3600, &IsOnlineInTest);
+    CHECK(registry.Find(6) != NULL);
+    CHECK_EQ(registry.Find(6)->GetMembersCount(), 2u);
+
+    s_online.clear();
+    registry.Update(5000, &IsOnlineInTest);
+    s_online = { kLeaderGuidLow };
+    registry.Update(5000 + 120, &IsOnlineInTest);
+    s_online.clear();
+    registry.Update(5000 + 360, &IsOnlineInTest);
+    CHECK(registry.Find(6) != NULL);
+    registry.Update(5000 + 660, &IsOnlineInTest);
+    CHECK(registry.Find(6) == NULL);
+}
+
+TEST(GroupRegistry_ARaidAndAFinderGroupOutlastTheGrace)
+{
+    InstalledGroupRegistry groups;
+    GroupRegistry& registry = groups.registry;
+    ListTwo(registry, 7, GROUPTYPE_RAID);
+    ListTwo(registry, 8, GROUPTYPE_LFD);
+    s_online.clear();
+
+    registry.Update(1000, &IsOnlineInTest);
+    registry.Update(1000 + 3600, &IsOnlineInTest);
+    CHECK(registry.Find(7) != NULL);
+    CHECK(registry.Find(8) != NULL);
+}
+
+TEST(Group_APartyKeepsAMemberWhoLogsOut)
+{
+    InstalledGroupRegistry groups;
+    GroupRegistry& registry = groups.registry;
+    ListTwo(registry, 9, GROUPTYPE_NORMAL);
+    ListTwo(registry, 10, GROUPTYPE_RAID);
+    ListTwo(registry, 11, GROUPTYPE_LFD);
+
+    CHECK(!registry.Find(9)->LogoutRemovesMember(false, true));
+    CHECK(!registry.Find(10)->LogoutRemovesMember(false, true));
+    CHECK(registry.Find(11)->LogoutRemovesMember(false, true));
+    CHECK(!registry.Find(11)->LogoutRemovesMember(true, true));
+    CHECK(!registry.Find(11)->LogoutRemovesMember(false, false));
 }

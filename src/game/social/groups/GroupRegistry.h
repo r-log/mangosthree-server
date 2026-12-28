@@ -28,9 +28,11 @@
 
 #include "Platform/Define.h"
 
+#include <ctime>
 #include <unordered_map>
 
 class Group;
+class ObjectGuid;
 
 /**
  * The world's groups by id: the ones loaded from the character database at startup and the ones
@@ -41,7 +43,13 @@ class Group;
 class GroupRegistry
 {
     public:
-        GroupRegistry() { }
+        /// How long a party with no member online is kept, in seconds.
+        static uint32 const PARTY_GRACE = 5 * 60;
+
+        /// Answers whether the character is logged in.
+        typedef bool (*OnlineCheck)(ObjectGuid const& guid);
+
+        GroupRegistry() : m_lastSweep(0) { }
         /// Deletes every group still listed.
         ~GroupRegistry();
 
@@ -64,10 +72,17 @@ class GroupRegistry
         /// fewer than two members.
         void Load();
 
+        /// Disbands each party (no raid, battleground or dungeon finder group) that has had no member
+        /// online for PARTY_GRACE seconds at `now`, counted from the first sweep that found it so.
+        /// Sweeps at most once for each `now`.
+        void Update(time_t now, OnlineCheck isOnline);
+
     private:
         typedef std::unordered_map<uint32, Group*> GroupMap;
 
         GroupMap m_groups;
+        std::unordered_map<uint32, time_t> m_abandoned;    ///< group id to when it was found with nobody online
+        time_t m_lastSweep;
 };
 
 #define sGroupRegistry GroupRegistry::Installed()

@@ -146,6 +146,12 @@
 
 namespace
 {
+    /// The group sweep's online check: a character between two maps is out of the world but logged in.
+    bool IsLoggedIn(ObjectGuid const& guid)
+    {
+        return sPlayerRegistry.Find(guid, false) != NULL;
+    }
+
     /// Stops the process when a guid generator runs out of guids.
     void StopOnGuidOverflow()
     {
@@ -1097,6 +1103,9 @@ void World::Update(uint32 diff)
 
     /// <li> Handle session updates
     m_sessions.Update(diff);
+
+    ///- Disband the parties that have had nobody online for too long
+    m_groups.Update(GameTime::GetGameTime(), &IsLoggedIn);
 
     /// <li> Drop redirects whose client never opened its second world stream.
     /// Sessions withdraw their own on retry and on logout, so this only ever

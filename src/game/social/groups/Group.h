@@ -359,6 +359,13 @@ class Group
         bool isLFGGroup() const { return m_groupType & GROUPTYPE_LFD; }
         /// True for a Raid Finder group: an LFD group that is also a raid.
         bool isLFRGroup() const { return isLFGGroup() && isRaidGroup(); }
+        /// Whether a member's logout takes him out of the group. A party and a raid keep him, listed
+        /// as offline. A five-man finder group loses him when the finder holds no role for him and
+        /// his client asked for the logout.
+        bool LogoutRemovesMember(bool finderKeepsHim, bool clientConnected) const
+        {
+            return isLFGGroup() && !isRaidGroup() && !finderKeepsHim && clientConnected;
+        }
         /// The players voted out of this group, who may not be invited back.
         LFGBootLogic::Kicked& KickedByVote() { return m_kickedByVote; }
         bool IsCreated()   const
