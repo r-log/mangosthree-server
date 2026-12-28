@@ -985,25 +985,11 @@ namespace
 
     static_assert(SortedBySpellId(RAID_SPELL_HASTE_AURAS), "raid spell haste aura ids are sorted, each once");
 
-    /// The raid auras of the raid buffs of RaidBuffTable.
-    constexpr uint32 RAID_STAT_BUFF_AURAS[] =
-    {
-        79038,  // Dalaran Brilliance
-        79058,  // Arcane Brilliance
-        79061,  // Mark of the Wild
-        79063,  // Blessing of Kings
-        79102,  // Blessing of Might
-        79105,  // Power Word: Fortitude
-        79107,  // Shadow Protection
-    };
-
     static_assert(SortedBySpellId(KINGS_AURAS), "Blessing of Kings aura ids are sorted, each once");
 
     static_assert(SortedBySpellId(MARK_OF_THE_WILD_AURAS), "Mark of the Wild aura ids are sorted, each once");
 
     static_assert(SortedBySpellId(SHALE_SPIDER_AURAS), "Embrace of the Shale Spider aura ids are sorted, each once");
-
-    static_assert(SortedBySpellId(RAID_STAT_BUFF_AURAS), "raid stat buff aura ids are sorted, each once");
 
     /// The debuffs whose aura 87 raises magic damage taken (mask 126) by 8%; of all on one target only the highest
     /// counts.
@@ -1568,11 +1554,6 @@ uint32 Spells::StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4])
 bool Spells::IsRaidSpellHaste(uint32 spellId)
 {
     return Holds(RAID_SPELL_HASTE_AURAS, spellId);
-}
-
-bool Spells::IsRaidStatBuffAura(uint32 spellId)
-{
-    return Holds(RAID_STAT_BUFF_AURAS, spellId);
 }
 
 bool Spells::IsMagicVulnerability(uint32 spellId)

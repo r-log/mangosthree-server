@@ -233,12 +233,6 @@ namespace Spells
     /// passive area auras, which the icon and family rules of two holders never compare.
     bool IsRaidSpellHaste(uint32 spellId);
 
-    /// Whether `spellId` is the raid aura of a raid stat buff, the aura a raid buff's dummy effect makes the caster
-    /// cast on himself (RaidBuffTable's raidSpellId): Power Word: Fortitude 79105, Shadow Protection 79107, Mark of the
-    /// Wild 79061, Arcane Brilliance 79058, Dalaran Brilliance 79038, Blessing of Might 79102 and Blessing of Kings
-    /// 79063. Its target fill (UNIT_CASTER_AREA_RAID) takes the raid's players and no pets.
-    bool IsRaidStatBuffAura(uint32 spellId);
-
     /// Whether `spellId` is one of the debuffs whose aura raises the magic damage its target takes by 8%; of all on one
     /// target only the highest counts.
     bool IsMagicVulnerability(uint32 spellId);

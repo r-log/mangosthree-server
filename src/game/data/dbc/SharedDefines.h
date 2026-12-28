@@ -477,7 +477,7 @@ enum SpellAttributesEx5
     SPELL_ATTR_EX5_SINGLE_TARGET_SPELL         = 0x00000020,// 5 Only one target can be apply at a time
     SPELL_ATTR_EX5_UNK6                        = 0x00000040,// 6
     SPELL_ATTR_EX5_UNK7                        = 0x00000080,// 7
-    SPELL_ATTR_EX5_UNK8                        = 0x00000100,// 8
+    SPELL_ATTR_EX5_AURA_NOT_ON_PETS            = 0x00000100,// 8  a player's aura of the spell lands on players and its caster only
     SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY     = 0x00000200,// 9  begin periodic tick at aura apply
     SPELL_ATTR_EX5_HIDE_DURATION               = 0x00000400,// 10
     SPELL_ATTR_EX5_UNK11                       = 0x00000800,// 11
