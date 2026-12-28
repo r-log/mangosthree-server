@@ -335,6 +335,56 @@ namespace Harness
 
             ObjectGuid m_players[4];
         };
+
+        /// 3645: Corrupted Egg Shell's mana: two equal priests start empty, one's shield stands on a third unit; her ticks
+        /// give her 420 mana more than the other each, and cancelling the shield gives her 5040 at once.
+        class EggShellMana : public ItemScenario
+        {
+        public:
+            EggShellMana() : ItemScenario("trinket-corrupted-egg-shell", 3645) {}
+
+            void Prepare() override
+            {
+                Player* wearer = Stand(CLASS_PRIEST);
+                Player* control = Stand(CLASS_PRIEST, 3.0f);
+                Player* friendUnit = Stand(CLASS_WARRIOR, 6.0f);
+                StagePlan plan;
+                plan.level = 85;
+                if (!wearer || !control || !friendUnit || !StagePlayer(*wearer, plan) || !StagePlayer(*control, plan))
+                {
+                    Verdict("ticks=INVALID(spawn or stage failed)");
+                    return;
+                }
+                m_wearer = wearer->GetObjectGuid();
+                m_control = control->GetObjectGuid();
+                m_friend = friendUnit->GetObjectGuid();
+                wearer->SetPower(POWER_MANA, 0);
+                control->SetPower(POWER_MANA, 0);
+                wearer->CastSpell(friendUnit, 91296, true);
+                At(11000, [this]() { Report(); });
+            }
+
+        private:
+            void Report()
+            {
+                Player* wearer = sPlayerRegistry.Find(m_wearer);
+                Player* control = sPlayerRegistry.Find(m_control);
+                Player* friendUnit = sPlayerRegistry.Find(m_friend);
+                if (!wearer || !control || !friendUnit)
+                {
+                    Verdict("ticks=INVALID(a player was gone)");
+                    return;
+                }
+                const int32 ticked = int32(wearer->GetPower(POWER_MANA)) - int32(control->GetPower(POWER_MANA));
+                const uint32 before = wearer->GetPower(POWER_MANA);
+                friendUnit->Auras().RemoveAurasDueToSpellByCancel(91296);
+                const int32 lump = int32(wearer->GetPower(POWER_MANA)) - int32(before);
+                Verdict(Judge("ticks", ticked >= 835 && ticked <= 845, "mana above the other priest " + std::to_string(ticked)) + " | " +
+                        Judge("cancel", lump == 5040, "mana given " + std::to_string(lump)));
+            }
+
+            ObjectGuid m_wearer, m_control, m_friend;
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -344,5 +394,6 @@ namespace Harness
         r.Register(new BattleFlaskRoles());
         r.Register(new VolcanoFromSpells());
         r.Register(new HealingTrinketTicks());
+        r.Register(new EggShellMana());
     }
 }
