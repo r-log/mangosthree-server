@@ -668,8 +668,11 @@ namespace Harness
                 ForcedProcs::Install();
                 ForcedProcs::Arm(m_camel, 122, true);
                 p->CastSpell(camel, 122, true);                 // Frost Nova's root
-                int32 const absorbs = 100000;
-                camel->CastCustomSpell(camel, 17, &absorbs, NULL, NULL, true);   // the rooted unit's Power Word: Shield
+                camel->CastSpell(camel, 17, true);              // the rooted unit's Power Word: Shield, made to last
+                if (Aura* shield = camel->Auras().GetAura(17, EFFECT_INDEX_0))
+                {
+                    shield->GetModifier()->m_amount = 1000000;
+                }
                 p->CastSpell(camel, 589, true);                 // Shadow Word: Pain
                 At(4500, [this]() { Report(); });
             }
@@ -686,7 +689,7 @@ namespace Harness
                 }
                 const bool shield = camel->Auras().HasAura(17), root = camel->Auras().HasAura(122);
                 const uint32 lost = 1000000 - camel->GetHealth();
-                Verdict(!shield || lost ? "root=INVALID(the tick was not absorbed, health lost " + Num(lost) + ")"
+                Verdict(!shield || lost ? "root=INVALID(the tick was not absorbed, shield " + Num(shield) + ", health lost " + Num(lost) + ")"
                                         : Judge("root", !root, "root held after the absorbed tick " + Num(root)));
             }
 
