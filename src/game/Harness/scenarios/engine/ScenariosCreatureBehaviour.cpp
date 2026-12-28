@@ -49,6 +49,8 @@ namespace Harness
     {
         const uint32 KOBOLD_GEOMANCER = 476;
         const uint32 WOLF = 69;
+        const uint32 VELINDE = 3946;
+        const uint32 NULLIFIER = 15312;
         const uint32 FIREBALL = 20793;
         const float X = -3045.2f;
         const float Y = -437.2f;
@@ -139,6 +141,40 @@ namespace Harness
         };
 
         /**
+         * S3231 `eventai-unit-rows`: Velinde Starsong kneels at her spawn, and the Obsidian Nullifier is held at no
+         * mana out of combat. Both rows come from the world database.
+         */
+        class EventAiUnitRows : public Scenario
+        {
+        public:
+            EventAiUnitRows() : Scenario("eventai-unit-rows", 3231) {}
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(VELINDE, X, Y, Ground(X, Y, Z), 0.0f);
+                Creature* n = Spawn(NULLIFIER, X + 60.0f, Y, Ground(X + 60.0f, Y, Z), 0.0f);
+                if (!v || !n)
+                {
+                    Verdict("rows=INVALID(spawn failed)");
+                    return;
+                }
+                const ObjectGuid vg = v->GetObjectGuid();
+                const ObjectGuid ng = n->GetObjectGuid();
+                // before the second regeneration tick, after the zeroing row has run
+                At(1800, [this, vg, ng]()
+                {
+                    Creature* v = Get(vg);
+                    Creature* n = Get(ng);
+                    uint32 const stand = v ? v->getStandState() : 0;
+                    uint32 const mana = n ? n->GetPower(POWER_MANA) : 0;
+                    uint32 const max = n ? n->GetMaxPower(POWER_MANA) : 0;
+                    bool const ok = stand == UNIT_STAND_STATE_KNEEL && max > 0 && mana == 0;
+                    Verdict("stand=" + Num(stand) + ",nullifier=" + Num(mana) + "/" + Num(max) + (ok ? " OK" : " BUG"));
+                });
+            }
+        };
+
+        /**
          * S3232 `bottom-aggro`: with two players on its threat list a creature asked for the bottom of the list takes
          * the one with the least threat.
          */
@@ -185,6 +221,7 @@ namespace Harness
     void RegisterCreatureBehaviourScenarios(Runner& r)
     {
         r.Register(new CreatureManaCast());
+        r.Register(new EventAiUnitRows());
         r.Register(new BottomAggro());
     }
 }

@@ -1008,14 +1008,18 @@ void CreatureEventAI::ProcessAction(CreatureEventAI_Action const& action, uint32
             break;
         case ACTION_T_SET_UNIT_FIELD:       //17
         {
-            GetTargetByType(action.set_unit_field.target, pActionInvoker, pAIEventSender, reportTargetError);
-
-            // not allow modify important for integrity object fields
-            if (action.set_unit_field.field < OBJECT_END || action.set_unit_field.field >= UNIT_END)
+            // The one field a row may write is the first power, a mana creature's mana: any other number names
+            // whatever this client version keeps there
+            if (action.set_unit_field.field != UNIT_FIELD_POWER1)
             {
-                return;
+                return;                                     // reported at load
             }
 
+            Unit* target = GetTargetByType(action.set_unit_field.target, pActionInvoker, pAIEventSender, reportTargetError);
+            if (target)
+            {
+                target->SetPower(POWER_MANA, action.set_unit_field.value);
+            }
             else if (reportTargetError)
             {
                 sLog.outErrorEventAI("Event %u - NULL target for ACTION_T_SET_UNIT_FIELD(%u), target-type %u", EventId, action.type, action.set_unit_field.target);

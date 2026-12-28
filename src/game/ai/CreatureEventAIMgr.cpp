@@ -856,9 +856,9 @@ void CreatureEventAIMgr::LoadCreatureEventAI_Scripts()
                         IsValidTargetType(temp.event_type, action.type, action.cast_event.target, i, j + 1);
                         break;
                     case ACTION_T_SET_UNIT_FIELD:
-                        if (action.set_unit_field.field < OBJECT_END || action.set_unit_field.field >= UNIT_END)
+                        if (action.set_unit_field.field != UNIT_FIELD_POWER1)
                         {
-                            sLog.outErrorEventAI("Event %u Action %u param1 (UNIT_FIELD*). Index out of range for intended use.", i, j + 1);
+                            sLog.outErrorEventAI("Event %u Action %u param1 is field %u: only UNIT_FIELD_POWER1 (%u) is written.", i, j + 1, action.set_unit_field.field, uint32(UNIT_FIELD_POWER1));
                         }
                         IsValidTargetType(temp.event_type, action.type, action.set_unit_field.target, i, j + 1);
                         break;
