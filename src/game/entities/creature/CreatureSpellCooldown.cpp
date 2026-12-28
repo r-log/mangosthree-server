@@ -49,14 +49,9 @@ namespace
      */
     int32 ModifiedCooldown(SpellModMgr& mods, uint32 spellId, int32 cooldownMs)
     {
-        // A percentage is skipped for a value of 0, so this sums the flat modifiers alone.
-        int32 flat = 0;
-        mods.ApplySpellMod(spellId, SPELLMOD_COOLDOWN, flat);
-
-        // ApplySpellMod takes the percentage of the value it is handed and adds the flat sum to that.
-        int32 modified = cooldownMs + flat;
+        int32 modified = cooldownMs;
         mods.ApplySpellMod(spellId, SPELLMOD_COOLDOWN, modified);
-        return std::max<int32>(modified - flat, 0);
+        return std::max<int32>(modified, 0);
     }
 }
 
