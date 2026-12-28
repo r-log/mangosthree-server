@@ -1844,12 +1844,21 @@ int32 UnitCombat::CalculateSpellDamage(Unit const* target, SpellEntry const* spe
     bool unitPlayer = m_owner.GetTypeId() == TYPEID_PLAYER;
     uint32 level = m_owner.getLevel();
 
-    // a player's mastery effect holds its bonus coefficient times his mastery points
+    SpellModOp const effectOp = effect_index == EFFECT_INDEX_0 ? SPELLMOD_EFFECT1
+                                : (effect_index == EFFECT_INDEX_1 ? SPELLMOD_EFFECT2 : SPELLMOD_EFFECT3);
+
+    // a player's mastery effect holds its bonus coefficient times his mastery points, and takes the spell modifiers of
+    // the effect's value as any other effect does
     if (unitPlayer)
     {
         if (float const masteryCoefficient = MasteryCoefficient(spellProto, spellEffect))
         {
             exact = Combat::MasteryAmount(masteryCoefficient, m_owner.GetFloatValue(PLAYER_MASTERY));
+            if (SpellModMgr* modOwner = m_owner.GetSpellMods())
+            {
+                modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_ALL_EFFECTS, exact);
+                modOwner->ApplySpellMod(spellProto->ID, effectOp, exact);
+            }
             return int32(exact);
         }
     }
@@ -1951,19 +1960,6 @@ int32 UnitCombat::CalculateSpellDamage(Unit const* target, SpellEntry const* spe
     {
         modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_ALL_EFFECTS, value);
 
-        SpellModOp effectOp = SPELLMOD_EFFECT1;
-        switch (effect_index)
-        {
-            case EFFECT_INDEX_0:
-                effectOp = SPELLMOD_EFFECT1;
-                break;
-            case EFFECT_INDEX_1:
-                effectOp = SPELLMOD_EFFECT2;
-                break;
-            case EFFECT_INDEX_2:
-                effectOp = SPELLMOD_EFFECT3;
-                break;
-        }
         modOwner->ApplySpellMod(spellProto->ID, effectOp, value);
 
         // the same modifiers applied to a float keep the fraction the integer value drops

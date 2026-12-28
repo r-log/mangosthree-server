@@ -500,6 +500,47 @@ namespace Harness
                        Field(reads, "modified") + "," + Field(reads, "attackPower");
             }
         };
+
+        /**
+         * S3506 `mastery-effect-takes-effect-modifiers`: a flat spell modifier of +5 on all effects, for Shadow Orb
+         * Power's (77486) family and class mask, listed for the priest by call; the value of its mastery effect (effect
+         * 0) is reckoned without it and with it. OK at `added=5`; a build that returns the mastery's value before the
+         * modifiers reads `added=0`.
+         */
+        class MasteryTakesModifiers : public AmountScenario
+        {
+        public:
+            MasteryTakesModifiers() : AmountScenario("mastery-effect-takes-effect-modifiers", 3506, "masteryMods") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                SpellEntry const* orbs = sSpellStore.LookupEntry(77486);
+                SpellClassOptionsEntry const* options = orbs ? orbs->GetSpellClassOptions() : NULL;
+                SpellModMgr* mods = p.GetSpellMods();
+                if (!options || !mods)
+                {
+                    return;
+                }
+                int32 const plain = p.Combat().CalculateSpellDamage(&p, orbs, EFFECT_INDEX_0);
+                float const amount = 5.0f;
+                ClassFamilyMask const mask = options->SpellClassMask;
+                SpellModEntry const entry = { reinterpret_cast<Aura const*>(&p), true, &amount,
+                                              int32(SPELLMOD_ALL_EFFECTS), uint32(options->SpellClassSet), &mask,
+                                              false, 0, 0 };
+                SpellModChangedSink const silent = [](SpellModChangedFact const&) {};
+                mods->Change(entry, true, silent);
+                int32 const modified = p.Combat().CalculateSpellDamage(&p, orbs, EFFECT_INDEX_0);
+                mods->Change(entry, false, silent);
+                reads["added"] = modified - plain;
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "added") == 5;
+                return Field(reads, "added");
+            }
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -511,6 +552,7 @@ namespace Harness
         r.Register(new SwingSchoolTaken());
         r.Register(new ManaShieldResent());
         r.Register(new AreaFriendsOtherFaction());
+        r.Register(new MasteryTakesModifiers());
         r.Register(new StackedShare());
         r.Register(new FlatModifierOnAttackPower());
     }
