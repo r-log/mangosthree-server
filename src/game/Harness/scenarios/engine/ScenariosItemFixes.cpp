@@ -27,6 +27,9 @@
 #include "Harness/Harness.h"
 #include "Harness/ForcedSeams.h"
 #include "entities/creature/Creature.h"
+#include "entities/item/Item.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/pipeline/Spell.h"
 #include "entities/player/Player.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/Unit.h"
@@ -385,6 +388,56 @@ namespace Harness
 
             ObjectGuid m_wearer, m_control, m_friend;
         };
+
+        /// 3646: Eternal Belt Buckle goes on a belt of item level 300 and not on one of 346.
+        class BeltBuckleCap : public ItemScenario
+        {
+        public:
+            BeltBuckleCap() : ItemScenario("enchant-belt-buckle-item-level", 3646) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_WARRIOR);
+                if (!p)
+                {
+                    Verdict("atCap=INVALID(spawn failed)");
+                    return;
+                }
+                const int32 atCap = Apply(p, 300), above = Apply(p, 346);
+                Verdict(Judge("atCap", atCap == SPELL_CAST_OK, "item level 300, cast result " + std::to_string(atCap)) + " | " +
+                        Judge("above", above == SPELL_FAILED_HIGHLEVEL, "item level 346, cast result " + std::to_string(above)));
+            }
+
+        private:
+            /// What the server answers a cast of the buckle at a belt of item level `level`; -1 when no belt could be given.
+            static int32 Apply(Player* p, uint32 level)
+            {
+                uint32 entry = 0;
+                for (uint32 id = 1; id < 80000 && !entry; ++id)
+                {
+                    ItemPrototype const* proto = ObjectMgr::GetItemPrototype(id);
+                    if (proto && proto->Class == ITEM_CLASS_ARMOR && proto->InventoryType == INVTYPE_WAIST &&
+                        proto->ItemLevel == level)
+                    {
+                        entry = id;
+                    }
+                }
+                ItemPosCountVec dest;
+                if (!entry || p->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
+                {
+                    return -1;
+                }
+                Item* belt = p->StoreNewItem(dest, entry, true);
+                SpellEntry const* buckle = sSpellStore.LookupEntry(55655);
+                if (!belt || !buckle)
+                {
+                    return -1;
+                }
+                Spell spell(p, buckle, false);
+                spell.m_targets.setItemTarget(belt);
+                return int32(spell.CheckCast(true));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -395,5 +448,6 @@ namespace Harness
         r.Register(new VolcanoFromSpells());
         r.Register(new HealingTrinketTicks());
         r.Register(new EggShellMana());
+        r.Register(new BeltBuckleCap());
     }
 }

@@ -2821,6 +2821,12 @@ SpellCastResult Spell::CheckItems()
                 {
                     return SPELL_FAILED_LOWLEVEL;
                 }
+                // a socket the client's data caps (Eternal Belt Buckle: 300) goes on no item above the cap
+                if (spellEffect->Effect == SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC && m_spellInfo->GetMaxLevel() &&
+                    targetItem->GetProto()->ItemLevel > m_spellInfo->GetMaxLevel())
+                {
+                    return SPELL_FAILED_HIGHLEVEL;
+                }
                 // Check if we can store a new scroll, enchanting vellum has implicit SPELL_EFFECT_CREATE_ITEM
                 if (isVellumTarget && spellEffect->EffectItemType)
                 {
