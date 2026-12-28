@@ -75,7 +75,8 @@
 ///   CMSG_CREATURE_QUERY, CMSG_GAMEOBJECT_QUERY, CMSG_QUESTGIVER_STATUS_QUERY, CMSG_LOW_LEVEL_RAID,
 ///   CMSG_LOW_LEVEL_RAID_USER, CMSG_GUILD_AUTO_DECLINE_TOGGLE, CMSG_OBJECT_UPDATE_FAILED,
 ///   CMSG_UI_TIME_REQUEST, CMSG_REQUEST_HOTFIX and CMSG_GET_MIRRORIMAGE_DATA rows;
-/// - processed PROCESS_THREADSAFE: the six taxi rows, the CMSG_CAST_SPELL and CMSG_CANCEL_CAST rows,
+/// - processed PROCESS_THREADSAFE: the six taxi rows, the CMSG_CAST_SPELL, CMSG_CANCEL_CAST and
+///   CMSG_UPDATE_PROJECTILE_POSITION rows,
 ///   the 27 movement rows, the 18 movement ack rows and the CMSG_MOVE_TELEPORT_ACK,
 ///   CMSG_SET_ACTIVE_MOVER, CMSG_MOVE_NOT_ACTIVE_MOVER and CMSG_DISMISS_CONTROLLED_VEHICLE rows;
 /// - of status STATUS_TRANSFER: the MSG_MOVE_WORLDPORT_ACK row;
@@ -2801,6 +2802,8 @@ TEST(OpcodeDispatch_SpellRowsHoldTheirHandlersThunks)
     CHECK(opcodeTable[CMSG_CAST_SPELL].handler == &OpcodeThunk<&SpellHandlers::HandleCastSpell>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&SpellHandlers::HandleCastSpell>), 1);
     CHECK(opcodeTable[CMSG_CANCEL_CAST].handler == &OpcodeThunk<&SpellHandlers::HandleCancelCast>);
+    CHECK(opcodeTable[CMSG_UPDATE_PROJECTILE_POSITION].handler ==
+          &OpcodeThunk<&SpellHandlers::HandleUpdateProjectilePosition>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&SpellHandlers::HandleCancelCast>), 1);
     CHECK(opcodeTable[CMSG_CANCEL_AURA].handler == &OpcodeThunk<&SpellHandlers::HandleCancelAura>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&SpellHandlers::HandleCancelAura>), 1);
@@ -2839,6 +2842,8 @@ TEST(OpcodeDispatch_SpellRowsKeepTheirStatusAndProcessing)
     CHECK_EQ(opcodeTable[CMSG_CAST_SPELL].packetProcessing, PROCESS_THREADSAFE);
     CHECK_EQ(opcodeTable[CMSG_CANCEL_CAST].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[CMSG_CANCEL_CAST].packetProcessing, PROCESS_THREADSAFE);
+    CHECK_EQ(opcodeTable[CMSG_UPDATE_PROJECTILE_POSITION].status, STATUS_LOGGEDIN);
+    CHECK_EQ(opcodeTable[CMSG_UPDATE_PROJECTILE_POSITION].packetProcessing, PROCESS_THREADSAFE);
     CHECK_EQ(opcodeTable[CMSG_CANCEL_AURA].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[CMSG_CANCEL_AURA].packetProcessing, PROCESS_THREADUNSAFE);
     CHECK_EQ(opcodeTable[CMSG_CANCEL_CHANNELLING].status, STATUS_LOGGEDIN);

@@ -401,6 +401,8 @@ enum OpcodesList
     CMSG_NEW_SPELL_SLOT                                   = 0x112E,
     CMSG_CAST_SPELL                                       = 0x4C07, // 4.3.4 15595
     CMSG_CANCEL_CAST                                      = 0x0115, // 4.3.4 15595
+    CMSG_UPDATE_PROJECTILE_POSITION                       = 0x0E24, // 4.3.4 15595
+    SMSG_SET_PROJECTILE_POSITION                          = 0x2616, // 4.3.4 15595
     SMSG_CAST_FAILED                                      = 0x4D16, // 4.3.4 15595
     SMSG_SPELL_START                                      = 0x6415, // 4.3.4 15595
     SMSG_SPELL_GO                                         = 0x6E16, // 4.3.4 15595

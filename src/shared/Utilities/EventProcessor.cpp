@@ -143,3 +143,16 @@ uint64 EventProcessor::CalculateTime(uint64 t_offset) const
 {
     return m_time + t_offset;
 }
+
+void EventProcessor::BringForward(BasicEvent* event)
+{
+    for (EventList::iterator i = m_events.begin(); i != m_events.end(); ++i)
+    {
+        if (i->second == event)
+        {
+            m_events.erase(i);
+            AddEvent(event, m_time, false);
+            return;
+        }
+    }
+}

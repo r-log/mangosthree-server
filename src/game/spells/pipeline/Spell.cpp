@@ -46,6 +46,7 @@
 
 #include "Utilities/Errors.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellEvent.h"
 #include "spells/pipeline/SpellNotifier.h"
 #include "spells/pipeline/SpellNotices.h"
 #include "Database/DatabaseEnv.h"

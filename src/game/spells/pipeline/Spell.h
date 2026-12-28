@@ -61,6 +61,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "economy/LootType.h"
 #include "spells/SpellModMgr.h"
+#include "spells/pipeline/ProjectileRules.h"
 #include "entities/unit/Unit.h"
 
 class Creature;
@@ -421,6 +422,10 @@ class Spell
         // handlers
         void handle_immediate();
         uint64 handle_delayed(uint64 t_offset);
+        // a flying missile the client reports on (SpellProjectile.cpp)
+        void RecordLaunch();
+        Spells::ProjectileFlight Flight() const;
+        void LandAt(float x, float y, float z);
         // handler helpers
         void _handle_immediate_phase();
         void _handle_finish_phase();
@@ -625,6 +630,7 @@ class Spell
         uint64 m_delayStart;                                // time of spell delay start, filled by event handler, zero = just started
         uint64 m_delayMoment;                               // moment of next delay call, used internally
         bool m_immediateHandled;                            // were immediate actions handled? (used by delayed spells only)
+        Spells::MissileState m_missile;
 
         // These vars are used in both delayed spell system and modified immediate spell system
         bool m_referencedFromCurrentSpell;                  // mark as references to prevent deleted and access by dead pointers
@@ -791,16 +797,4 @@ enum ReplenishType
 
 typedef void(Spell::*pEffect)(SpellEffectEntry const* spellEffect);
 
-class SpellEvent : public BasicEvent
-{
-    public:
-        SpellEvent(Spell* spell);
-        virtual ~SpellEvent();
-
-        bool Execute(uint64 e_time, uint32 p_time) override;
-        void Abort(uint64 e_time) override;
-        bool IsDeletable() const override;
-    protected:
-        Spell* m_Spell;
-};
 #endif

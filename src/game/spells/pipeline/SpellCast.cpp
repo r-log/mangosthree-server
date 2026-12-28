@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellEvent.h"
 #include "spells/pipeline/AutoShotRules.h"
 #include "spells/pipeline/MovementRules.h"
 #include "spells/data/tables/DamageTables.h"
@@ -555,6 +556,7 @@ void Spell::cast(bool skipCheck)
         m_immediateHandled = false;
         m_spellState = SPELL_STATE_DELAYED;
         SetDelayStart(0);
+        RecordLaunch();
 
         DispatchLaunch(*m_caster, *m_spellInfo, m_casttime, m_targets.getUnitTarget());
 

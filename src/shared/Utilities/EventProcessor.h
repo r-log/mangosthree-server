@@ -70,6 +70,13 @@ class BasicEvent
         virtual bool IsDeletable() const { return true; }
 
         /**
+         * @brief Whether the event carries a spell, so that whoever walks a queue can tell
+         *
+         * @return bool
+         */
+        virtual bool CarriesSpell() const { return false; }
+
+        /**
          * @brief This method executes when the event is aborted
          *
          * @param e_time Execution time
@@ -138,6 +145,18 @@ class EventProcessor
          * @return uint64 Calculated time
          */
         uint64 CalculateTime(uint64 t_offset) const;
+
+        /**
+         * @brief The events waiting in the queue, by execution time.
+         */
+        EventList const& Events() const { return m_events; }
+
+        /**
+         * @brief Plans a queued event for the next update instead of its own time.
+         *
+         * @param event The event; nothing is done when it is not in the queue
+         */
+        void BringForward(BasicEvent* event);
 
     protected:
         uint64 m_time; /**< Current time in milliseconds */

@@ -38,7 +38,7 @@ struct GiftRow;
 /// The client's spell and use opcodes: an item used or opened, a game object used or its use
 /// reported, a spell cast or cancelled, an aura cancelled on the player or its pet, the growth aura
 /// and the auto-repeat spell cancelled, a channel stopped, a totem destroyed, the self-resurrection,
-/// a spell click on a creature and the mirror image's look asked for. Static entry points the opcode
+/// a spell click on a creature, the mirror image's look asked for and a missile's reported hit. Static entry points the opcode
 /// table binds, each borrowing the session for one call and storing nothing.
 struct SpellHandlers
 {
@@ -49,6 +49,7 @@ struct SpellHandlers
         static void HandleGameObjectReportUse(WorldSession& session, WorldPacket& recvPacket);
         static void HandleCastSpell(WorldSession& session, WorldPacket& recvPacket);
         static void HandleCancelCast(WorldSession& session, WorldPacket& recvPacket);
+        static void HandleUpdateProjectilePosition(WorldSession& session, WorldPacket& recvPacket);
         static void HandleCancelAura(WorldSession& session, WorldPacket& recvPacket);
         static void HandlePetCancelAura(WorldSession& session, WorldPacket& recvPacket);
         static void HandleCancelGrowthAura(WorldSession& session, WorldPacket& recvPacket);
