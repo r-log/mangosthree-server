@@ -41,11 +41,12 @@ void Spells::StepRaidEffect(Aura const& aura, float amount, bool apply, std::fun
         return;
     }
 
-    // the strongest of the group's other auras of this type; 0 for none
+    // the strongest of the group's other auras of this type that are on the unit now; 0 for none. One listed but taken
+    // off (all of a unit's auras are, and put back, when its stats are reckoned anew) gave its place up already
     float other = 0.0f;
     for (Aura* listed : aura.GetTarget()->Auras().GetAurasByType(aura.GetModifier()->m_auraname))
     {
-        if (listed != &aura && Spells::RaidEffectGroup(listed->GetId()) == group &&
+        if (listed != &aura && listed->IsApplied() && Spells::RaidEffectGroup(listed->GetId()) == group &&
             std::fabs(listed->ExactAmount()) > std::fabs(other))
         {
             other = listed->ExactAmount();
