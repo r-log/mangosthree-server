@@ -277,6 +277,72 @@ namespace Harness
                 return Field(reads, "taken");
             }
         };
+
+        /**
+         * S3505 `mana-shield-amount-resent`: Mana Shield (1463) put on the priest, then 100 of the Camel's physical
+         * damage worked through his absorbs. `resent` counts the aura updates sent for him naming Mana Shield in that
+         * call, `left` the shield's amount after it (set to 120 by call, less the 100). OK at `left=20,resent=1`; a
+         * build that does not send it again reads `resent=0`.
+         */
+        class ManaShieldResent : public AmountScenario
+        {
+        public:
+            ManaShieldResent() : AmountScenario("mana-shield-amount-resent", 3505, "manaShield") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                PutWithAmount(&p, kManaShield, kAuraMs, 120);
+                p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
+                size_t const from = m_rec.Packets().size();
+                uint32 absorb = 0, resist = 0;
+                p.Combat().CalculateDamageAbsorbAndResist(&camel, SPELL_SCHOOL_MASK_NORMAL, DIRECT_DAMAGE, 100, &absorb, &resist);
+                Aura const* shield = p.Auras().GetAura(kManaShield, EFFECT_INDEX_0);
+                reads["left"] = shield ? shield->GetModifier()->m_amount : -1;
+                int64 resent = 0;
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    if (packets[i].opcode == SMSG_AURA_UPDATE && Names(packets[i].payload, kManaShield))
+                    {
+                        ++resent;
+                    }
+                }
+                reads["resent"] = resent;
+                p.Auras().RemoveAurasDueToSpell(kManaShield);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "left") == 20 && Read(reads, "resent") == 1;
+                return Field(reads, "left") + "," + Field(reads, "resent");
+            }
+
+        private:
+            /// Whether `payload` (an aura update: the packed guid, the slot, the spell) names `spell`.
+            static bool Names(std::vector<uint8> const& payload, uint32 spell)
+            {
+                if (payload.empty())
+                {
+                    return false;
+                }
+                size_t pos = 1;
+                for (uint8 bits = payload[0]; bits; bits >>= 1)
+                {
+                    pos += bits & 1;
+                }
+                pos += 1;       // the slot
+                if (pos + 4 > payload.size())
+                {
+                    return false;
+                }
+                uint32 const named = uint32(payload[pos]) | uint32(payload[pos + 1]) << 8 |
+                                     uint32(payload[pos + 2]) << 16 | uint32(payload[pos + 3]) << 24;
+                return named == spell;
+            }
+
+            static constexpr uint32 kManaShield = 1463;
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -286,5 +352,6 @@ namespace Harness
         r.Register(new FlaggedDonePercent());
         r.Register(new HealFraction());
         r.Register(new SwingSchoolTaken());
+        r.Register(new ManaShieldResent());
     }
 }

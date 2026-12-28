@@ -509,6 +509,11 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
             RemoveDepletedShield((*i)->GetHolder());
             next = vManaShield.begin();
         }
+        else if (currentAbsorb > 0)
+        {
+            // the clients hear what the shield has left, as after a school absorb
+            SendShieldAmounts(*(*i)->GetHolder());
+        }
 
         RemainingDamage -= currentAbsorb;
     }
