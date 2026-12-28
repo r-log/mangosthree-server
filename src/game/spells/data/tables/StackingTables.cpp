@@ -1560,6 +1560,33 @@ bool Spells::IsRaidSpellHaste(uint32 spellId)
     return Holds(RAID_SPELL_HASTE_AURAS, spellId);
 }
 
+bool Spells::SameRaidBuffForms(uint32 spellId_1, uint32 spellId_2)
+{
+    static constexpr struct
+    {
+        uint32 single;
+        uint32 raid;
+    } FORMS[] =
+    {
+        { 79104, 79105 },   // Power Word: Fortitude
+        { 79106, 79107 },   // Shadow Protection
+        { 79060, 79061 },   // Mark of the Wild
+        { 79057, 79058 },   // Arcane Brilliance
+        { 79039, 79038 },   // Dalaran Brilliance
+        { 79101, 79102 },   // Blessing of Might
+        { 79062, 79063 },   // Blessing of Kings
+    };
+    for (auto const& form : FORMS)
+    {
+        if ((spellId_1 == form.single && spellId_2 == form.raid) ||
+            (spellId_1 == form.raid && spellId_2 == form.single))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Spells::IsMagicVulnerability(uint32 spellId)
 {
     return Holds(MAGIC_VULNERABILITIES, spellId);

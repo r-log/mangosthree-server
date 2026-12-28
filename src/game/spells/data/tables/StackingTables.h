@@ -233,6 +233,11 @@ namespace Spells
     /// passive area auras, which the icon and family rules of two holders never compare.
     bool IsRaidSpellHaste(uint32 spellId);
 
+    /// Whether the two are the single-target and the raid aura of one row of RaidBuffTable (Power Word: Fortitude,
+    /// Shadow Protection, Mark of the Wild, Arcane and Dalaran Brilliance, Blessing of Might and of Kings), in either
+    /// order; false for a spell with itself. The later of the two replaces the earlier on a unit, whoever cast it.
+    bool SameRaidBuffForms(uint32 spellId_1, uint32 spellId_2);
+
     /// Whether `spellId` is one of the debuffs whose aura raises the magic damage its target takes by 8%; of all on one
     /// target only the highest counts.
     bool IsMagicVulnerability(uint32 spellId);

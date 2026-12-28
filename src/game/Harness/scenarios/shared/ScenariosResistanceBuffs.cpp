@@ -35,7 +35,8 @@
  * @file ScenariosResistanceBuffs.cpp
  * @brief The scenarios of the resistance buffs and the raid stat buffs (2008 to 2011): the level formula and the lower
  * of the two levels (2008), the highest amount of a school alone (2009), Blessing of Kings and Mark of the Wild as one
- * buff (2010), the raid buffs that reach no pets (2011) and the area auras that reach none (3680).
+ * buff (2010), the raid buffs that reach no pets (2011), the area auras that reach none (3680)
+ * and the later form of a raid buff replacing the earlier (3682).
  *
  * The rule is no paladin's: it is the shared rule of every class's resistance buff, the racials and every raid stat
  * buff (spells/classes/shared/ResistanceBuffs.cpp). The scenarios stage the paladin because he casts the buffs the
@@ -947,6 +948,90 @@ namespace Harness
             std::string m_friendHolds = "unread";
             std::string m_imp = "unread";
         };
+
+        /**
+         * S3682 `raid-buff-forms-replace`: a level 85 human paladin with no talents and a friend of his group (a
+         * paladin, level 85). One step, in its act: for each raid buff the single-target aura put on the paladin by
+         * the friend, triggered, then the raid aura cast by the paladin on himself, triggered; both ids read on him
+         * right after, then taken off.
+         *
+         * `forms`: `kings=<the ids he holds>,might=<>,mark=<>,fort=<>,brill=<>,shadow=<>`, each the ids of the two forms
+         * joined by `+`. OK at `kings=79063,might=79102,mark=79061,fort=79105,brill=79058,shadow=79107`: the later form
+         * replaces the earlier. On a base that lets two paladins' blessings add up, `kings=79062+79063` and
+         * `might=79101+79102`.
+         */
+        class RaidBuffFormsReplace : public ResistanceBuffScenario
+        {
+        public:
+            RaidBuffFormsReplace() : ResistanceBuffScenario("raid-buff-forms-replace", 3682, "forms") {}
+
+        protected:
+            void AfterStage(Player& /*p*/) override
+            {
+                m_friend = ObjectGuid();
+                m_value = "unread";
+                if (Player* mate = FriendCaster(CLASS_PALADIN, kLevel))
+                {
+                    m_friend = mate->GetObjectGuid();
+                }
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kActMs) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= 1)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                Player* mate = PlayerOf(m_friend);
+                if (atRead || !p || !mate)
+                {
+                    return;
+                }
+                static constexpr struct
+                {
+                    char const* name;
+                    uint32 single;
+                    uint32 raid;
+                } kForms[] =
+                {
+                    { "kings", 79062, 79063 }, { "might", 79101, 79102 }, { "mark", 79060, 79061 },
+                    { "fort", 79104, 79105 }, { "brill", 79057, 79058 }, { "shadow", 79106, 79107 },
+                };
+                std::string value;
+                for (auto const& form : kForms)
+                {
+                    mate->CastSpell(p, form.single, true);
+                    p->CastSpell(p, form.raid, true);
+                    value += (value.empty() ? "" : ",") + std::string(form.name) + "=" +
+                             HeldOf(p, { form.single, form.raid });
+                    p->Auras().RemoveAurasDueToSpell(form.single);
+                    p->Auras().RemoveAurasDueToSpell(form.raid);
+                }
+                m_value = value;
+                GroupBreak(*p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1) || m_value == "unread")
+                {
+                    return "BUG(the step did not run)";
+                }
+                bool const ok = m_value == "kings=79063,might=79102,mark=79061,fort=79105,brill=79058,shadow=79107";
+                return m_value + (ok ? "(OK: " : "(BUG: ") + "the later form of a raid buff replaces the earlier)";
+            }
+
+        private:
+            static constexpr uint32 kLevel = 85;
+            static constexpr uint32 kActMs = 800;
+
+            ObjectGuid m_friend;
+            std::string m_value = "unread";
+        };
     }
 
     void RegisterResistanceBuffsScenarios(Runner& r)
@@ -956,5 +1041,6 @@ namespace Harness
         r.Register(new KingsMarkExclusive());
         r.Register(new RaidBuffsSkipPets());
         r.Register(new RaidAurasSkipPets());
+        r.Register(new RaidBuffFormsReplace());
     }
 }

@@ -973,7 +973,9 @@ bool UnitAuras::RemoveNoStackAurasDueToAuraHolder(SpellAuraHolder* holder)
         // single allowed spell specific from same caster or from any caster at target
         bool is_spellSpecPerTargetPerCaster = IsSingleFromSpellSpecificPerTargetPerCaster(spellId_spec, i_spellId_spec);
 
-        bool is_spellSpecPerTarget = IsSingleFromSpellSpecificPerTarget(spellId_spec, i_spellId_spec);
+        // (the single and the raid form of one raid buff are one a target too, whoever cast them)
+        bool is_spellSpecPerTarget = Spells::SameRaidBuffForms(spellId, i_spellId) ||
+                                     IsSingleFromSpellSpecificPerTarget(spellId_spec, i_spellId_spec);
         if (is_spellSpecPerTarget || (is_spellSpecPerTargetPerCaster && holder->GetCasterGuid() == (*i).second->GetCasterGuid()))
         {
             // can not remove higher rank

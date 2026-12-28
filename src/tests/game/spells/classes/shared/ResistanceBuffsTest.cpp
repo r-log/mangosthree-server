@@ -433,3 +433,16 @@ TEST(SpellTables_TheNoStackRuleLetsKingsMarkOfTheWildAndTheShaleSpiderReplaceEac
     }
     CHECK(sSpellStore.LookupEntry(79063) == NULL);
 }
+
+TEST(SpellTables_TheTwoFormsOfEveryRaidBuffReplaceEachOther)
+{
+    for (RaidBuffSpells const& buff : RaidBuffTable())
+    {
+        CHECK(Spells::SameRaidBuffForms(buff.singleSpellId, buff.raidSpellId));
+        CHECK(Spells::SameRaidBuffForms(buff.raidSpellId, buff.singleSpellId));
+        CHECK(!Spells::SameRaidBuffForms(buff.raidSpellId, buff.raidSpellId));
+    }
+    // two buffs' forms are two buffs
+    CHECK(!Spells::SameRaidBuffForms(79062, 79102));
+    CHECK(!Spells::SameRaidBuffForms(79060, 79063));
+}
