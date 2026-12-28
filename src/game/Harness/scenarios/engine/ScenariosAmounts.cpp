@@ -24,7 +24,9 @@
  */
 
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "combat/DamageInfo.h"
 #include "combat/MagicResistance.h"
+#include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
@@ -127,10 +129,58 @@ namespace Harness
                 return Field(reads, "fireHigh") + "," + Field(reads, "frostHigh");
             }
         };
+
+        /**
+         * S3501 `damage-resisted-critical`: the Camel's Shadow Shock (29712) worth a critical hit of 3000 (2000 before
+         * the Camel's +50%) at the priest, whose shadow resistance is 64: below a tenth on average, so a resisted hit
+         * loses one tenth. The hit is worked out again until one is resisted (kTries at most). OK at
+         * `resisted=200`, a tenth of the hit before its critical bonus; a build that takes the step from the whole
+         * amount reads 300.
+         */
+        class ResistedCritical : public AmountScenario
+        {
+        public:
+            ResistedCritical() : AmountScenario("damage-resisted-critical", 3501, "resist") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                SpellEntry const* shock = sSpellStore.LookupEntry(kShadowShock);
+                if (!shock)
+                {
+                    return;
+                }
+                p.SetResistance(SPELL_SCHOOL_SHADOW, kResistance);
+                for (uint32 n = 0; n < kTries; ++n)
+                {
+                    SpellNonMeleeDamage info(&camel, &p, kShadowShock, SPELL_SCHOOL_MASK_SHADOW);
+                    info.damage = 3000;
+                    info.HitInfo = SPELL_HIT_TYPE_CRIT;
+                    p.Combat().CalculateAbsorbResistBlock(&camel, &info, shock);
+                    if (info.resist)
+                    {
+                        reads["resisted"] = info.resist;
+                        break;
+                    }
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "resisted") == 200;
+                return Field(reads, "resisted");
+            }
+
+        private:
+            static constexpr uint32 kShadowShock = 29712;
+            static constexpr uint32 kResistance = 64;
+            static constexpr uint32 kTries = 50;
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
     {
         r.Register(new TwoSchoolResist());
+        r.Register(new ResistedCritical());
     }
 }
