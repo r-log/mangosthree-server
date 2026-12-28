@@ -2085,6 +2085,9 @@ void Aura::PeriodicTick()
                 uint32 procEx = PROC_EX_PERIODIC_POSITIVE | (isCrit ? PROC_EX_CRITICAL_HIT : PROC_EX_NORMAL_HIT);
                 if (atMaxHealth)
                 {
+                    // the client is told of the tick, all of it over the maximum
+                    SpellPeriodicAuraLogInfo overInfo(this, wholeTick, wholeTick, 0, 0, 0.0f, isCrit);
+                    target->Combat().SendPeriodicAuraLog(&overInfo);
                     pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, wholeTick, BASE_ATTACK,
                                                 spellProto);
                     break;
