@@ -243,7 +243,8 @@ template <class T> T SpellModMgr::ApplySpellMod(uint32 spellId, SpellModOp op, T
         }
     }
 
-    float diff = (float)basevalue * totalpct / 100.0f + totalflat;
+    // the flat amounts first and the percent on the sum, in float, as the 4.3.4 client reckons it
+    float diff = ((float)basevalue + totalflat) * (100.0f + totalpct) / 100.0f - (float)basevalue;
     // an unsigned value (a cost, a period, a count) cut past 100% is 0: below zero it has no unsigned form
     float const floor = std::is_unsigned<T>::value ? 0.0f : std::numeric_limits<float>::lowest();
     basevalue = T(std::max((float)basevalue + diff, floor));

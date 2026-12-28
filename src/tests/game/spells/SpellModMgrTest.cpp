@@ -266,7 +266,7 @@ TEST(SpellModMgr_ClearingForgetsEveryModifierWithoutAReport)
     CHECK_EQ(value, int32(100));
 }
 
-// Percentages add up and scale the value before the flat amounts are added.
+// Percentages add up and scale the value with the flat amounts already in it: (100 + 3) x 1.3 = 133.9.
 TEST(SpellModMgr_PercentagesAreSummed)
 {
     SeedStores();
@@ -390,20 +390,20 @@ TEST(SpellModMgr_EachValueType)
     mgr.Change(pct.Entry(false, SPELLMOD_THREAT), true, recorder.Sink());
     mgr.Change(flat.Entry(true, SPELLMOD_THREAT), true, recorder.Sink());
 
-    // 10 * -25 / 100 + 3 = 0.5: int32(0.5) = 0, int32(10.5) = 10.
+    // (10 + 3) * 0.75 = 9.75: int32(9.75) = 9, the change int32(-0.25) = 0.
     int32 signedValue = 10;
     CHECK_EQ(mgr.ApplySpellMod(kSpellMage, SPELLMOD_THREAT, signedValue), int32(0));
-    CHECK_EQ(signedValue, int32(10));
+    CHECK_EQ(signedValue, int32(9));
 
-    // 7 * -25 / 100 + 3 = 1.25: uint32(1.25) = 1, uint32(8.25) = 8.
+    // (7 + 3) * 0.75 = 7.5: uint32(7.5) = 7, the change uint32(0.5) = 0.
     uint32 unsignedValue = 7;
-    CHECK_EQ(mgr.ApplySpellMod(kSpellMage, SPELLMOD_THREAT, unsignedValue), uint32(1));
-    CHECK_EQ(unsignedValue, uint32(8));
+    CHECK_EQ(mgr.ApplySpellMod(kSpellMage, SPELLMOD_THREAT, unsignedValue), uint32(0));
+    CHECK_EQ(unsignedValue, uint32(7));
 
-    // 2 * -25 / 100 + 3 = 2.5.
+    // (2 + 3) * 0.75 = 3.75.
     float floatValue = 2.0f;
-    CHECK(mgr.ApplySpellMod(kSpellMage, SPELLMOD_THREAT, floatValue) == 2.5f);
-    CHECK(floatValue == 4.5f);
+    CHECK(mgr.ApplySpellMod(kSpellMage, SPELLMOD_THREAT, floatValue) == 1.75f);
+    CHECK(floatValue == 3.75f);
 }
 
 // The amount is read through its address at each use: a write to it while the modifier is listed
