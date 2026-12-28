@@ -566,7 +566,7 @@ enum SpellAttributesEx7
     SPELL_ATTR_EX7_UNK22                       = 0x00400000,// 22
     SPELL_ATTR_EX7_CANT_DODGE                  = 0x00800000,// 23 the spell cannot be dodged (a reading)
     SPELL_ATTR_EX7_CANT_PARRY                  = 0x01000000,// 24 cannot be parried
-    SPELL_ATTR_EX7_UNK25                       = 0x02000000,// 25
+    SPELL_ATTR_EX7_SURE_INTERRUPT              = 0x02000000,// 25 an interrupt with the bit always hits; strikes hold it too
     SPELL_ATTR_EX7_UNK26                       = 0x04000000,// 26
     SPELL_ATTR_EX7_UNK27                       = 0x08000000,// 27
     SPELL_ATTR_EX7_UNK28                       = 0x10000000,// 28

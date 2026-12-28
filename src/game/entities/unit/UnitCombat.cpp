@@ -674,6 +674,30 @@ static bool CannotBeAvoided(SpellEntry const* spell)
             spell->HasAttribute(SPELL_ATTR_EX8_CANT_BLOCK));
 }
 
+/// Whether the spell is an interrupt that always hits: no miss, dodge or parry (patch 4.1: the interrupts off the
+/// global cooldown that deal no damage). The client's bit also sits on strikes, so it counts only beside an interrupt
+/// effect, or on a spell of dummy effects alone (Skull Bash's charge).
+static bool IsSureInterrupt(SpellEntry const* spell)
+{
+    if (!spell->HasAttribute(SPELL_ATTR_EX7_SURE_INTERRUPT))
+    {
+        return false;
+    }
+    if (IsSpellHaveEffect(spell, SPELL_EFFECT_INTERRUPT_CAST))
+    {
+        return true;
+    }
+    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell->GetSpellEffect(SpellEffectIndex(i));
+        if (effect && effect->Effect != SPELL_EFFECT_DUMMY)
+        {
+            return false;
+        }
+    }
+    return IsSpellHaveEffect(spell, SPELL_EFFECT_DUMMY);
+}
+
 /**
  * @brief Checks whether an incoming melee or ranged spell can be blocked.
  *
@@ -824,6 +848,8 @@ SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* s
         attType = RANGED_ATTACK;
     }
 
+    bool const cantMiss = spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) || IsSureInterrupt(spell);
+
     // bonus from skills is 0.04% per skill Diff
     int32 attackerWeaponSkill = m_owner.GetMaxSkillValueForLevel();
     int32 skillDiff = attackerWeaponSkill - int32(pVictim->GetMaxSkillValueForLevel(&m_owner));
@@ -840,11 +866,11 @@ SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* s
     if (Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::SpecialHit, forced,
                                   -1))
     {
-        bool const noDodgeParry = CannotBeAvoided(spell) || attType == RANGED_ATTACK;
+        bool const noDodgeParry = CannotBeAvoided(spell) || IsSureInterrupt(spell) || attType == RANGED_ATTACK;
         switch (forced)
         {
             case Combat::ForcedOutcome::Miss:
-                return spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) ? SPELL_MISS_NONE : SPELL_MISS_MISS;
+                return cantMiss ? SPELL_MISS_NONE : SPELL_MISS_MISS;
             case Combat::ForcedOutcome::Dodge:
                 return noDodgeParry ? SPELL_MISS_NONE : SPELL_MISS_DODGE;
             case Combat::ForcedOutcome::Parry:
@@ -859,7 +885,7 @@ SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* s
 
     uint32 missChance = uint32(MeleeSpellMissChance(pVictim, attType, skillDiff, spell) * 100.0f);
     // Roll miss
-    uint32 tmp = spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) ? 0 : missChance;
+    uint32 tmp = cantMiss ? 0 : missChance;
     if (roll < tmp)
     {
         return SPELL_MISS_MISS;
@@ -891,7 +917,7 @@ SpellMissInfo UnitCombat::MeleeSpellHitResult(Unit* pVictim, SpellEntry const* s
     bool canParry = true;
 
     // Same spells can not be parry/dodge
-    if (CannotBeAvoided(spell))
+    if (CannotBeAvoided(spell) || IsSureInterrupt(spell))
     {
         return SPELL_MISS_NONE;
     }
@@ -1080,7 +1106,7 @@ SpellMissInfo UnitCombat::MagicSpellHitResult(Unit* pVictim, SpellEntry const* s
         HitChance = 10000;
     }
 
-    bool const cantMiss = spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS);
+    bool const cantMiss = spell->HasAttribute(SPELL_ATTR_EX3_CANT_MISS) || IsSureInterrupt(spell);
     int32 tmp = cantMiss ? 0 : (10000 - HitChance);
 
     // a fixture's forced hit roll (null outside a harness run): a forced Miss is a Miss unless the spell cannot miss,
