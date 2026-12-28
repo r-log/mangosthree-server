@@ -27,6 +27,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/creature/Vehicle.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
@@ -72,11 +73,20 @@ namespace
         return false;
     }
 
+    /// Whether `unit` rides a vehicle that a player controls: his own mount, or a siege engine he drives.
+    bool RidesPlayersVehicle(Unit const& unit)
+    {
+        TransportInfo const* const ride = unit.GetTransportInfo();
+        return ride && ride->IsOnVehicle() && ride->GetTransport()->IsControlledByPlayer();
+    }
+
     /// 73325 is refused on a friend in a taxi flight (a mounted friend is pulled), and while the friend or the priest
-    /// is under Carrying Winds (patch 4.3.2: "no longer usable while under the effect of Carrying Winds").
+    /// is under Carrying Winds (patch 4.3.2: "no longer usable while under the effect of Carrying Winds"), and on a
+    /// friend riding a player's vehicle.
     SpellHandlerOutcome<SpellCastResult> LeapOfFaithCheckCast(CheckCastContext& ctx)
     {
-        if ((ctx.target && (ctx.target->IsTaxiFlying() || CarriesWinds(*ctx.target))) || CarriesWinds(ctx.caster))
+        if ((ctx.target && (ctx.target->IsTaxiFlying() || CarriesWinds(*ctx.target) ||
+                            RidesPlayersVehicle(*ctx.target))) || CarriesWinds(ctx.caster))
         {
             return SpellHandlerOutcome<SpellCastResult>::Return(SPELL_FAILED_BAD_TARGETS);
         }

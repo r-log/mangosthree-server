@@ -24,6 +24,7 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "entities/creature/Vehicle.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "movement/typedefs.h"
@@ -506,11 +507,89 @@ namespace Harness
                 return i == st.seen[k].reads.end() ? -2 : i->second;
             }
         };
+
+        /**
+         * S3578 `priest-leap-of-faith-vehicle`: Leap of Faith at a friendly Camel that rides a demolisher (28094) the
+         * priest owns. One step.
+         *
+         * `leapVehicle=boarded=<1 or 0>,aura=<92572 held after the cast>`. OK at `boarded=1,aura=0`; BUG at `aura=1`.
+         */
+        class PriestLeapOfFaithVehicle : public StagedCasterScenario
+        {
+        public:
+            PriestLeapOfFaithVehicle()
+                : StagedCasterScenario("priest-leap-of-faith-vehicle", 3578, "leapVehicle", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+            std::vector<uint32> Spells() const override { return { 73325 }; }
+            float TargetDistance() const override { return 20.0f; }
+
+            std::vector<Step> Steps() const override { return { Wait(2000) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 73325: 49 fields, fnv c18f422e
+{ 73325, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 57 }, { "eff1.present", 1 }, { "eff1.Effect", 140 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 92572 }, { "eff1.ImplicitTarget_0", 57 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 92572: 26 fields, fnv 94682854
+{ 92572, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 36 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 92832: 26 fields, fnv e4528559
+{ 92832, { { "eff0.present", 1 }, { "eff0.Effect", 42 }, { "eff0.EffectAmplitude", 1077936128 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_1", 150 }, { "eff0.ImplicitTarget_0", 87 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 92833: 26 fields, fnv 644f4b9b
+{ 92833, { { "eff0.present", 1 }, { "eff0.Effect", 3 }, { "eff0.EffectBasePoints", 92832 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 6 }, { "eff0.EffectRadiusIndex_1", 16 }, { "eff0.ImplicitTarget_0", 57 }, { "eff0.ImplicitTarget_1", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 339: 26 fields, fnv 73d36d68
+{ 339, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 26 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k != 0)
+                {
+                    return;
+                }
+                float const x = target->Where().X();
+                float const y = target->Where().Y() + 3.0f;
+                Creature* const vehicle = Spawn(28094, x, y, Ground(x, y, target->Where().Z()), 0.0f);
+                if (!vehicle || !vehicle->IsVehicle())
+                {
+                    m_rec.Note("the demolisher did not spawn as a vehicle");
+                    return;
+                }
+                Silence(vehicle);
+                vehicle->SetOwnerGuid(p->GetObjectGuid());
+                vehicle->setFaction(p->getFaction());
+                target->setFaction(p->getFaction());
+                vehicle->GetVehicleInfo()->Board(target, 0);
+                m_boarded = target->IsBoarded() ? 1 : 0;
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                p->Casting().RemoveSpellCooldown(73325, true);
+                CastAsHandler(p, 73325, target, uint8(k + 1));
+                m_aura = target->Auras().HasAura(92572) ? 1 : 0;
+                vehicle->GetVehicleInfo()->UnBoard(target, false);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                std::string const value = "boarded=" + std::to_string(m_boarded) + ",aura=" + std::to_string(m_aura);
+                bool const ok = st.steps.size() == 1 && m_boarded == 1 && m_aura == 0;
+                return value + (ok ? "(OK: " : "(BUG: ") + "Leap of Faith refuses a friend riding a player's vehicle)";
+            }
+
+        private:
+            int m_boarded = 0;
+            int m_aura = 0;
+        };
     }
 
     void RegisterPriestLeapOfFaithScenarios(Runner& r)
     {
         r.Register(new PriestLeapOfFaith());
         r.Register(new PriestLeapOfFaithStates());
+        r.Register(new PriestLeapOfFaithVehicle());
     }
 }
