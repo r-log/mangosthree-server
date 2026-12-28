@@ -1418,8 +1418,8 @@ void Creature::PrepareBodyLootState()
 
     lootForBody = true; // pass this loot mode
 
-    // if not have normal loot allow skinning if need
-    if (!lootForSkin && GetCreatureInfo()->SkinningLootId)
+    // if not have normal loot allow skinning if need; a corpse nobody tapped opens for no one
+    if (!lootForSkin && GetCreatureInfo()->SkinningLootId && HasLootRecipient())
     {
       RemoveFlag(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_LOOTABLE);
       SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE);
@@ -3052,14 +3052,6 @@ void Creature::ResetSpawn()
  */
 void Creature::AllLootRemovedFromCorpse()
 {
-    if (loot.loot_type != LOOT_SKINNING && !IsPet() && !HasLootRecipient() && GetCreatureInfo()->LootId)
-    {
-        if (LootTemplates_Skinning.HaveLootFor(GetCreatureInfo()->LootId))
-        {
-            SetFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE);
-        }
-    }
-
     if (!IsCorpse() || !m_corpseDecayTimer)
     {
         return;
