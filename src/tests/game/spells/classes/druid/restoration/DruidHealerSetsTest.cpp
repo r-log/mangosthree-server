@@ -28,7 +28,9 @@
 #include "data/dbc/SharedDefines.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
+#include "spells/hooks/SelectTargetsHook.h"
 #include "support/SpellHandlerGolden.h"
 
 #include <utility>
@@ -42,8 +44,8 @@
 TEST(DruidHealerSets_RegistersItsRows)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterHealerSets(registry), uint32(8));
-    CHECK_EQ(registry.Count(), std::size_t(8));
+    CHECK_EQ(Druid::RegisterHealerSets(registry), uint32(11));
+    CHECK_EQ(registry.Count(), std::size_t(11));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spell : { 28716u, 28719u, 28744u, 28847u, 37288u, 37295u, 40442u, 70664u })
@@ -52,6 +54,13 @@ TEST(DruidHealerSets_RegistersItsRows)
         CHECK(game.Find<OnProcHook>(spell) != NULL);
         CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(OnProcHook::Key), spell)));
     }
+    for (uint32 spell : { 37288u, 37295u })
+    {
+        CHECK(game.Find<CheckProcHook>(spell) != NULL);
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), spell)));
+    }
+    CHECK(game.Find<SelectTargetsHook>(70691) != NULL);
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(SelectTargetsHook::Key), uint32(70691))));
 }
 
 TEST(DruidHealerSets_TheRefundIsAShareOfThePercentCost)

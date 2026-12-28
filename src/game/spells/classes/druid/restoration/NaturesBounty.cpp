@@ -29,6 +29,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/AuraQueries.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
@@ -38,6 +39,10 @@ namespace
     typedef SpellHandlerOutcome<void> Outcome;
 
     uint32 const REJUVENATION = 774;
+    /// The Rejuvenation the tier 10 set's jump casts: of Rejuvenation's family bit, so counted with his own casts.
+    uint32 const JUMPED_REJUVENATION = 70691;
+
+    uint32 const BOUNTY_RANKS[] = { 17074, 17075, 17076 };
 
     /// The talent's buff: Nourish's cast time, with the amount the rank gives.
     uint32 const BOUNTY_BUFF = 96206;
@@ -48,6 +53,24 @@ namespace
         {
             Druid::CountRejuvenations(*ctx.caster);
         }
+        return Outcome::Continue();
+    }
+
+    /// The jumped Rejuvenation, once on: Rejuvenation's own apply row is not its row.
+    Outcome JumpedRejuvenationApplied(AuraApplyContext& ctx)
+    {
+        if (ctx.real && !ctx.target.IsLoading() && ctx.caster)
+        {
+            Druid::CountRejuvenations(*ctx.caster);
+        }
+        return Outcome::Continue();
+    }
+
+    /// The talent gone (a reset, or a rank that another replaces): the buff goes with it. The next change of his
+    /// Rejuvenations puts it on again for a rank he holds then. His death takes it off as any buff.
+    Outcome BountyTalentRemoved(AuraRemoveContext& ctx)
+    {
+        ctx.RemoveAura(ctx.target, BOUNTY_BUFF);
         return Outcome::Continue();
     }
 }
@@ -67,7 +90,7 @@ void Druid::CountRejuvenations(Unit& druid)
     // effect 1 of the talent's ranks applies no aura: the client's value is read
     uint32 const rank = HeldRank(druid, { 17076, 17075, 17074 });
     SpellEntry const* talent = rank ? sSpellStore.LookupEntry(rank) : NULL;
-    int32 const haste = talent ? NourishHaste(LivingTargetsOf(druid, REJUVENATION),
+    int32 const haste = talent ? NourishHaste(LivingTargetsOf(druid, REJUVENATION, JUMPED_REJUVENATION),
                                               talent->CalculateSimpleValue(EFFECT_INDEX_1)) : 0;
     if (haste <= 0)
     {
@@ -84,5 +107,9 @@ void Druid::CountRejuvenations(Unit& druid)
 
 uint32 Druid::RegisterNaturesBounty(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraRemoveHook>(registry, REJUVENATION, &RejuvenationRemoved) ? 1 : 0;
+    uint32 rows = RegisterScript<AuraRemoveHook>(registry, REJUVENATION, &RejuvenationRemoved) ? 1 : 0;
+    rows += RegisterScript<AuraRemoveHook>(registry, JUMPED_REJUVENATION, &RejuvenationRemoved) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, JUMPED_REJUVENATION, &JumpedRejuvenationApplied) ? 1 : 0;
+    rows += RegisterRanks<AuraRemoveHook>(registry, BOUNTY_RANKS, &BountyTalentRemoved);
+    return rows;
 }

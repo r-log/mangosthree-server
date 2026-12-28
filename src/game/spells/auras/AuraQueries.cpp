@@ -45,7 +45,7 @@ bool HasArgentDawnCommissionAura(Unit const& unit)
     return false;
 }
 
-uint32 LivingTargetsOf(Unit& caster, uint32 spellId)
+uint32 LivingTargetsOf(Unit& caster, uint32 spellId, uint32 alsoSpellId)
 {
     if (!caster.IsInWorld())
     {
@@ -55,12 +55,13 @@ uint32 LivingTargetsOf(Unit& caster, uint32 spellId)
     UnitAuras::TrackedAuraTargetMap const& listed = caster.Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_COUNTED);
     for (UnitAuras::TrackedAuraTargetMap::const_iterator itr = listed.begin(); itr != listed.end(); ++itr)
     {
-        if (itr->first->ID != spellId)
+        uint32 const listedSpell = itr->first->ID;
+        if (listedSpell != spellId && listedSpell != alsoSpellId)
         {
             continue;
         }
         Unit* target = caster.GetMap()->GetUnit(itr->second);
-        if (target && target->IsAlive() && target->Auras().GetSpellAuraHolder(spellId, caster.GetObjectGuid()))
+        if (target && target->IsAlive() && target->Auras().GetSpellAuraHolder(listedSpell, caster.GetObjectGuid()))
         {
             living.insert(itr->second);
         }

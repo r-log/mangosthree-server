@@ -47,10 +47,11 @@ namespace Harness
          *
          * `tier3four=<1 when a tick restored the friend's mana>,tier3six=<Blessing of the Claw after the Regrowth>/
          * <after a tick of it>,refund=<percent of the cost the Healing Touch gave back>/<the same of the Regrowth>,
-         * jump=<1 when the Rejuvenation reached another unit>`. OK at
-         * `tier3four=1,tier3six=1/1,refund=30/30,jump=1`; it needs the world's proc rows of 28716, 28719, 28744 and
-         * 70664, and a chance of 100 in the rows of 28716 and 28744, whose client data holds none. At the base on
-         * world 062 (BUG) `tier3four=0,tier3six=0/0,refund=0/0,jump=0`.
+         * jump=<the spell that reached another unit, 0 for none>/<yes when it ticks for what his own does>`. OK at
+         * `tier3four=1,tier3six=1/1,refund=30/30,jump=70691/yes`; it needs the world's proc rows of 28716, 28719,
+         * 28744 and 70664, and a chance of 100 in the rows of 28716 and 28744,
+         * whose client data holds none. At the base on
+         * world 062 (BUG) `tier3four=0,tier3six=0/0,refund=0/0,jump=0/no`.
          */
         class DruidHealerSets : public DruidProofScenario
         {
@@ -90,6 +91,8 @@ namespace Harness
 { 28742, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 28750: 26 fields, fnv 40efa895
 { 28750, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAmplitude", 1065353216 }, { "eff0.EffectAura", 34 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 70691: 26 fields, fnv 244af99c
+{ 70691, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 23 }, { "eff0.ImplicitTarget_0", 18 }, { "eff0.ImplicitTarget_1", 31 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 774: 49 fields, fnv 4fb4315b
 { 774, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 8 }, { "eff0.EffectAuraPeriod", 3000 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectBonusCoefficient", 1040791372 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 189 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 4 }, { "eff1.ImplicitTarget_0", 21 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 8936: 49 fields, fnv 0844db7c
@@ -146,9 +149,17 @@ namespace Harness
                     {
                         m_four = EnergizeAmounts(0, kMana).empty() ? 0 : 1;
                         Unit* const others[] = { p, m_other, camel };
+                        int32 const own = Tick(*m_friend, kRejuvenation, *p);
                         for (Unit* other : others)
                         {
-                            m_jump += other->Auras().GetSpellAuraHolder(kRejuvenation, p->GetObjectGuid()) ? 1 : 0;
+                            for (uint32 spell : { kRejuvenation, kJumped })
+                            {
+                                if (other->Auras().GetSpellAuraHolder(spell, p->GetObjectGuid()))
+                                {
+                                    m_jump = spell;
+                                    m_same = Tick(*other, spell, *p) == own;
+                                }
+                            }
                         }
                         m_staged = m_staged && !TicksSince(m_rec, m_from, *p, kRejuvenation).empty();
                         DropForcedProcs();
@@ -156,6 +167,7 @@ namespace Harness
                         for (Unit* other : others)
                         {
                             other->Auras().RemoveAurasDueToSpell(kRejuvenation);
+                            other->Auras().RemoveAurasDueToSpell(kJumped);
                         }
                         m_friend->Auras().RemoveAurasDueToSpell(kRejuvenation);
                         Hurt(*m_friend);
@@ -199,14 +211,15 @@ namespace Harness
                 std::string const value = "tier3four=" + std::to_string(m_four) + ",tier3six=" +
                                           Slashed({ m_clawCast, m_clawTick }) + ",refund=" +
                                           Slashed({ m_touch, m_regrowth }) + ",jump=" +
-                                          std::to_string(m_jump > 0 ? 1 : 0);
-                bool const ok = value == "tier3four=1,tier3six=1/1,refund=30/30,jump=1";
+                                          std::to_string(m_jump) + "/" + Word(m_same);
+                bool const ok = value == "tier3four=1,tier3six=1/1,refund=30/30,jump=70691/yes";
                 return value + (ok ? "(OK: " : "(BUG: ") + "tier 3's three bonuses and tier 10's jump follow their "
                        "texts)";
             }
 
         private:
             static constexpr uint32 kRejuvenation = 774;
+            static constexpr uint32 kJumped = 70691;
             static constexpr uint32 kRegrowth = 8936;
             static constexpr uint32 kHealingTouch = 5185;
             static constexpr uint32 kManaBonus = 28716;
@@ -233,7 +246,16 @@ namespace Harness
             int64 m_touch = 0;
             int64 m_regrowth = 0;
             uint32 m_jump = 0;
+            bool m_same = false;
             bool m_staged = true;
+
+            /// The amount a tick of `spell` of his on `unit` heals; 0 when `unit` holds none.
+            static int32 Tick(Unit& unit, uint32 spell, Player const& p)
+            {
+                SpellAuraHolder* holder = unit.Auras().GetSpellAuraHolder(spell, p.GetObjectGuid());
+                Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+                return aura ? aura->GetModifier()->m_amount : 0;
+            }
 
             static void Hurt(Player& player)
             {

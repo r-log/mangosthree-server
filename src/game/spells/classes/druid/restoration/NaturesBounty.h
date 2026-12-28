@@ -34,7 +34,8 @@
  *
  * While three or more living units hold the druid's Rejuvenation, himself and units outside his group included, he
  * holds 96206 with his rank's share of Nourish's cast time. He is counted again when a Rejuvenation of his is put on a
- * unit and when one leaves it; a renewal is counted by the apply that follows it.
+ * unit and when one leaves it; a renewal is counted by the apply that follows it. A Rejuvenation the tier 10 set's jump
+ * cast (70691) counts as one of his. The talent gone takes 96206 with it.
  */
 
 namespace Druid
@@ -46,7 +47,7 @@ namespace Druid
     /// thread that owns him.
     void CountRejuvenations(Unit& druid);
 
-    /// Registers Rejuvenation's aura-remove row on `registry`; answers 1, the rows registered.
+    /// Registers the rows of the Rejuvenations and of the talent's ranks on `registry`; answers 6, the rows registered.
     uint32 RegisterNaturesBounty(SpellHandlerRegistry& registry);
 }
 

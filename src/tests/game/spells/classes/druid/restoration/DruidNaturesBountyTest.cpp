@@ -27,6 +27,7 @@
 #include "spells/classes/druid/restoration/NaturesBounty.h"
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "support/SpellHandlerGolden.h"
 
@@ -54,14 +55,20 @@ TEST(DruidNaturesBounty_ItsBuffIsNeverSaved)
     CHECK(!Spells::HolderIsNeverSaved(33891));
 }
 
-TEST(DruidNaturesBounty_RegistersItsRow)
+TEST(DruidNaturesBounty_RegistersItsRows)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Druid::RegisterNaturesBounty(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Druid::RegisterNaturesBounty(registry), uint32(6));
+    CHECK_EQ(registry.Count(), std::size_t(6));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<AuraRemoveHook>(774) != NULL);
     CHECK(game.Find<AuraRemoveHook>(774) != NULL);
-    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), uint32(774))));
+    for (uint32 spell : { 774u, 70691u, 17074u, 17075u, 17076u })
+    {
+        CHECK(game.Find<AuraRemoveHook>(spell) != NULL);
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraRemoveHook::Key), spell)));
+    }
+    CHECK(game.Find<AuraApplyHook>(70691) != NULL);
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(70691))));
 }

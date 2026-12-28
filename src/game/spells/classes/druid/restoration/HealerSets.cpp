@@ -28,11 +28,15 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
 #include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 namespace
 {
@@ -44,6 +48,9 @@ namespace
     uint32 const MALORNE_HARMFUL = 37295;
     uint32 const TIER6_TRINKET = 40442;
     uint32 const TIER10_FOUR_PIECES = 70664;
+    /// The Rejuvenation of the jump: 15 s, a value of 1 and no coefficient of its own. Its implicit targets are the
+    /// friends around the unit that casts it.
+    uint32 const JUMPED_REJUVENATION = 70691;
 
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
@@ -102,6 +109,14 @@ namespace
         return Cast(ctx, &ctx.caster, 37238);
     }
 
+    /// "Your helpful (harmful) spells have a chance": every spell of the druid's that reaches the client's proc flags,
+    /// where the effect's class mask names his form spells only.
+    SpellHandlerOutcome<bool> MalorneCheck(CheckProcContext& ctx)
+    {
+        return SpellHandlerOutcome<bool>::Return(ctx.procSpell &&
+                                                 ctx.procSpell->GetSpellFamilyName() == SPELLFAMILY_DRUID);
+    }
+
     /// The buff and the chance go by the spell of the event: Starfire, a Rejuvenation or a Mangle.
     ProcOutcome Tier6Trinket(OnProcContext& ctx)
     {
@@ -129,7 +144,8 @@ namespace
         return Cast(ctx, &ctx.caster, buff);
     }
 
-    /// The healed unit casts the spell of the tick on a friend of its own near it, as the druid's cast.
+    /// The healed unit casts the jumped Rejuvenation (70691) on a friend of its own near it, as the druid's cast; it
+    /// ticks for what the Rejuvenation that healed ticks for.
     ProcOutcome Tier10Jump(OnProcContext& ctx)
     {
         if (!ctx.procSpell || !ctx.victim || ctx.caster.GetTypeId() != TYPEID_PLAYER)
@@ -154,8 +170,30 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        ctx.CastTriggeredFor(*ctx.victim, *second, ctx.caster, ctx.procSpell->ID, NULL);
+        SpellAuraHolder* source = ctx.victim->Auras().GetSpellAuraHolder(ctx.procSpell->ID, ctx.caster.GetObjectGuid());
+        if (!source)
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
+        int32 const tick = AuraHandle(*source).Amount(EFFECT_INDEX_0);
+        ctx.CastTriggeredFor(*ctx.victim, *second, ctx.caster, JUMPED_REJUVENATION, NULL);
+        SpellAuraHolder* jumped = second->Auras().GetSpellAuraHolder(JUMPED_REJUVENATION, ctx.caster.GetObjectGuid());
+        if (jumped)
+        {
+            AuraHandle(*jumped).SetAmount(EFFECT_INDEX_0, tick);
+        }
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
+    }
+
+    /// 70691 reaches the one unit it was cast at.
+    SpellHandlerOutcome<void> JumpReachesOne(SelectTargetsContext& ctx)
+    {
+        Unit const* chosen = ctx.castTarget;
+        ctx.targets.remove_if([chosen](Unit const* unit)
+        {
+            return unit != chosen;
+        });
+        return SpellHandlerOutcome<void>::Continue();
     }
 }
 
@@ -172,6 +210,8 @@ uint32 Druid::RegisterHealerSets(SpellHandlerRegistry& registry)
     rows += RegisterScript<OnProcHook>(registry, DREAMWALKER_HEALTH, &DreamwalkerHealth) ? 1 : 0;
     rows += RegisterScript<OnProcHook>(registry, TOUCH_REFUND, &TouchRefunded) ? 1 : 0;
     rows += RegisterRanks<OnProcHook>(registry, malorne, &MalorneMana);
+    rows += RegisterRanks<CheckProcHook>(registry, malorne, &MalorneCheck);
+    rows += RegisterScript<SelectTargetsHook>(registry, JUMPED_REJUVENATION, &JumpReachesOne) ? 1 : 0;
     rows += RegisterScript<OnProcHook>(registry, TIER6_TRINKET, &Tier6Trinket) ? 1 : 0;
     rows += RegisterScript<OnProcHook>(registry, TIER10_FOUR_PIECES, &Tier10Jump) ? 1 : 0;
     return rows;

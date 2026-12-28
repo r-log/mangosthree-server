@@ -37,6 +37,7 @@ namespace
     float const HOT_PERCENT = 20.0f;
 
     uint32 const REJUVENATION = 774;
+    uint32 const JUMPED_REJUVENATION = 70691;       ///< the tier 10 set's jump
     uint32 const REGROWTH = 8936;
     uint32 const LIFEBLOOM = 33763;
     uint32 const TREE_LIFEBLOOM = 94447;
@@ -56,7 +57,7 @@ uint32 Druid::OwnHots(Unit const& target, ObjectGuid druid)
     {
         return target.Auras().GetSpellAuraHolder(spellId, druid) != NULL;
     };
-    return uint32(holds(REJUVENATION)) + uint32(holds(REGROWTH)) +
+    return uint32(holds(REJUVENATION) || holds(JUMPED_REJUVENATION)) + uint32(holds(REGROWTH)) +
            uint32(holds(LIFEBLOOM) || holds(TREE_LIFEBLOOM)) + uint32(holds(WILD_GROWTH));
 }
 

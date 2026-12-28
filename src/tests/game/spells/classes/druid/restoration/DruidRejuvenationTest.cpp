@@ -75,6 +75,7 @@ TEST(DruidRejuvenation_InstantHealTakesNoDoneBonus)
 TEST(DruidRejuvenation_ItsTargetsAreCounted)
 {
     CHECK(AuraTargetsCounted(774));
+    CHECK(AuraTargetsCounted(70691));
     CHECK(!AuraTargetsCounted(8936));
     CHECK(!AuraTargetsCounted(33763));
     CHECK_EQ(AuraTargetLimit(774), uint32(0));

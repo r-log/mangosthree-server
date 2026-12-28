@@ -276,6 +276,7 @@ namespace
     constexpr uint32 COUNTED_AURA_TARGETS[] =
     {
         774,    // Rejuvenation: Nature's Bounty counts them
+        70691,  // the Rejuvenation the druid's tier 10 jump casts: counted with 774
     };
 
     /// The creatures spells summon that show the viewers friendly to their summoner another display, by creature

@@ -40,13 +40,14 @@ namespace
     uint32 const REVITALIZE[] = { 48539, 48544 };
     uint32 const LIFEBLOOMS[] = { 33763, 94447 };
     uint32 const REJUVENATION = 774;
+    uint32 const JUMPED_REJUVENATION = 70691;       ///< the tier 10 set's jump
     uint32 const REPLENISHMENT = 57669;
 
     SpellHandlerOutcome<bool> RevitalizeFromTicks(CheckProcContext& ctx)
     {
         uint32 const spell = ctx.procSpell ? ctx.procSpell->ID : 0;
         return SpellHandlerOutcome<bool>::Return(
-            Druid::TickOf(spell, ctx.procEx, { REJUVENATION, LIFEBLOOMS[0], LIFEBLOOMS[1] }));
+            Druid::TickOf(spell, ctx.procEx, { REJUVENATION, JUMPED_REJUVENATION, LIFEBLOOMS[0], LIFEBLOOMS[1] }));
     }
 
     SpellHandlerOutcome<void> LifebloomCast(AfterCastContext& ctx)

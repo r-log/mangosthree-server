@@ -35,7 +35,8 @@ class Unit;
 bool HasArgentDawnCommissionAura(Unit const& unit);
 
 /// The living units of `caster`'s map that are listed for `spellId` (a spell AuraTargetsCounted names) and hold his
-/// aura of it, each counted once. Only on the thread that owns `caster`, whose list it reads.
-uint32 LivingTargetsOf(Unit& caster, uint32 spellId);
+/// aura of it, or of `alsoSpellId` when one is given, each counted once. Only on the thread that owns `caster`, whose
+/// list it reads.
+uint32 LivingTargetsOf(Unit& caster, uint32 spellId, uint32 alsoSpellId = 0);
 
 #endif
