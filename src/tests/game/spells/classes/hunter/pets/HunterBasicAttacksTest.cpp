@@ -67,7 +67,7 @@ TEST(HunterBasicAttacks_WildHuntWorksFromFiftyFocus)
     CHECK_EQ(Hunter::WildHuntCost(25, 25, 50, 100), uint32(50));
     CHECK_EQ(Hunter::WildHuntCost(25, 25, 100, 100), uint32(50));
     CHECK_EQ(Hunter::WildHuntCost(25, 25, 100, 50), uint32(38));
-    CHECK_EQ(Hunter::WildHuntCost(0, 25, 100, 100), uint32(25));   // a free attack pays Wild Hunt's part
+    CHECK_EQ(Hunter::WildHuntCost(0, 25, 100, 100), uint32(0));    // a free attack stays free
     CHECK_EQ(Hunter::WildHuntCost(12, 25, 100, 100), uint32(37));  // half price
     CHECK_EQ(Hunter::WildHuntCost(25, 25, 100, 0), uint32(25));
 }

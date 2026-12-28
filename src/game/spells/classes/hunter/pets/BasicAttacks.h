@@ -47,7 +47,7 @@ namespace Hunter
     int32 WildHuntPercent(uint32 focusBefore, int32 talentPercent);
 
     /// The cost of a Basic Attack: `cost` after its modifiers; from 50 `focus` on, `talentPercent` of the spell's own
-    /// `base` cost, truncated, comes on top, so that percents add up.
+    /// `base` cost, truncated, comes on top, so that percents add up; an attack that costs nothing stays free.
     uint32 WildHuntCost(uint32 cost, uint32 base, uint32 focus, int32 talentPercent);
 }
 
