@@ -34,6 +34,10 @@
 #include "entities/unit/CharmInfo.h"
 #include "persistence/characters/pets/PetRepository.h"
 #include "spells/hooks/AuraHandle.h"
+#include "Opcodes.h"
+#include "entities/player/PlayerRegistry.h"
+#include "entities/unit/UnitCombat.h"
+#include "spells/SpellModMgr.h"
 
 #include <cmath>
 #include <map>
@@ -396,6 +400,332 @@ namespace Harness
             }
         };
 
+        /**
+         * S3474 `aura-state-lost-own-only`: Counterattack (19306: a root that asks for caster aura state 7) stands on
+         * the first Camel as its own cast and on the second as the priest's; each Camel gains the state and loses it.
+         * OK at `own=gone,other=held`; a build that takes every such aura off reads `other=gone`.
+         */
+        class StateLostOwnOnly : public AuraLifeScenario
+        {
+        public:
+            StateLostOwnOnly() : AuraLifeScenario("aura-state-lost-own-only", 3474, "stateLost") {}
+
+        protected:
+            uint32 TargetCount() const override { return 2; }
+
+            void Measure(Player& p, Creature& camel, St const& st, Reads& reads) override
+            {
+                Creature* second = CamelAt(st, 1);
+                SpellEntry const* info = sSpellStore.LookupEntry(kCounterattack);
+                if (!second || !info || !info->GetCasterAuraState())
+                {
+                    return;
+                }
+                reads["own"] = Lose(camel, camel, AuraState(info->GetCasterAuraState()));
+                reads["other"] = Lose(*second, p, AuraState(info->GetCasterAuraState()));
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "own") == 0 && Read(reads, "other") == 1;
+                return "own=" + Held(Read(reads, "own")) + ",other=" + Held(Read(reads, "other"));
+            }
+
+        private:
+            static constexpr uint32 kCounterattack = 19306;
+
+            /// 1 when `holderOf` still has the aura after the state went, 0 when not, -1 when it never had it.
+            static int64 Lose(Creature& holderOf, Unit& caster, AuraState state)
+            {
+                holderOf.Auras().ModifyAuraState(state, true);
+                PutAura(&holderOf, kCounterattack, &caster);
+                if (!holderOf.Auras().HasAura(kCounterattack))
+                {
+                    return -1;
+                }
+                holderOf.Auras().ModifyAuraState(state, false);
+                int64 const held = holderOf.Auras().HasAura(kCounterattack) ? 1 : 0;
+                holderOf.Auras().RemoveAurasDueToSpell(kCounterattack);
+                return held;
+            }
+
+            static std::string Held(int64 held)
+            {
+                return held == 1 ? "held" : held == 0 ? "gone" : "unread";
+            }
+        };
+
+        /**
+         * S3475 `aura-slow-all-attack-time`: Thunderclap 85248 on the first Camel and Sands of Time 105215 on the
+         * second; `clap` and `sands` are the attack time under each in percent of the time before it. OK at
+         * `clap=150,sands=130`; a build that reads the positive amount as haste reads `66` and `76`.
+         */
+        class SlowAllAttackTime : public AuraLifeScenario
+        {
+        public:
+            SlowAllAttackTime() : AuraLifeScenario("aura-slow-all-attack-time", 3475, "slowAll") {}
+
+        protected:
+            uint32 TargetCount() const override { return 2; }
+
+            void Measure(Player& /*p*/, Creature& camel, St const& st, Reads& reads) override
+            {
+                if (Creature* second = CamelAt(st, 1))
+                {
+                    reads["clap"] = Under(camel, 85248);
+                    reads["sands"] = Under(*second, 105215);
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "clap") == 150 && Read(reads, "sands") == 130;
+                return Field(reads, "clap") + "," + Field(reads, "sands");
+            }
+
+        private:
+            static int64 Under(Creature& camel, uint32 spell)
+            {
+                float const before = camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                PutAura(&camel, spell);
+                float const under = camel.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                camel.Auras().RemoveAurasDueToSpell(spell);
+                return before > 0.0f ? int64(100.0f * under / before + 0.001f) : -1;
+            }
+        };
+
+        /**
+         * S3476 `aura-glyph-fear-root`: five Camels. The fifth, which has no glyph, puts Fear (5782) on the first and
+         * Psychic Scream (8122) on the second; the priest takes Glyph of Fear (56244) and Glyph of Psychic Scream
+         * (55676) and puts the two on the third and fourth (Fear stands on one target of a caster at a time, hence
+         * the two casters). Five seconds later each Camel's way from its place is read. OK at
+         * `fear=flees,scream=flees,glyphedFear=stays,glyphedScream=stays`; a build whose fear's own root holds
+         * nothing reads `flees` in all four.
+         */
+        class GlyphFearRoot : public AuraLifeScenario
+        {
+        public:
+            GlyphFearRoot() : AuraLifeScenario("aura-glyph-fear-root", 3476, "glyphRoot") {}
+
+        protected:
+            uint32 TargetCount() const override { return 5; }
+            std::vector<Step> Steps() const override { return { WaitRead(6000, 5000) }; }
+
+            void Measure(Player& p, Creature& /*camel*/, St const& st, Reads& /*reads*/) override
+            {
+                m_places.clear();
+                Creature* plain = CamelAt(st, 4);
+                if (!plain)
+                {
+                    return;
+                }
+                for (size_t i = 0; i < 4; ++i)
+                {
+                    Creature* camel = CamelAt(st, i);
+                    if (!camel)
+                    {
+                        return;
+                    }
+                    if (i == 2)
+                    {
+                        PutAura(&p, kGlyphOfFear);
+                        PutAura(&p, kGlyphOfScream);
+                    }
+                    m_places.push_back(std::make_pair(camel->Where().X(), camel->Where().Y()));
+                    PutAura(camel, i % 2 ? kScream : kFear, i < 2 ? static_cast<Unit*>(plain) : &p);
+                }
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                AuraLifeScenario::ReadOwn(st, k, atRead, p, camel);
+                if (k != 0 || !atRead || !p || m_places.size() != 4)
+                {
+                    return;
+                }
+                for (size_t i = 0; i < 4; ++i)
+                {
+                    if (Creature* feared = CamelAt(st, i))
+                    {
+                        float const dx = feared->Where().X() - m_places[i].first;
+                        float const dy = feared->Where().Y() - m_places[i].second;
+                        uint32 const spell = i % 2 ? kScream : kFear;
+                        st.seen[0].reads["held" + std::to_string(i)] = feared->Auras().HasAura(spell) ? 1 : 0;
+                        st.seen[0].reads["yards" + std::to_string(i)] = int64(std::sqrt(dx * dx + dy * dy));
+                        feared->Auras().RemoveAurasDueToSpell(spell);
+                    }
+                }
+                p->Auras().RemoveAurasDueToSpell(kGlyphOfFear);
+                p->Auras().RemoveAurasDueToSpell(kGlyphOfScream);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                char const* const names[] = { "fear", "scream", "glyphedFear", "glyphedScream" };
+                ok = true;
+                std::string value, yards;
+                for (size_t i = 0; i < 4; ++i)
+                {
+                    int64 const held = Read(reads, "held" + std::to_string(i));
+                    int64 const way = Read(reads, "yards" + std::to_string(i));
+                    std::string const word = held != 1 ? "unread" : way >= 2 ? "flees" : "stays";
+                    ok = ok && word == (i < 2 ? "flees" : "stays");
+                    value += (i ? "," : "") + std::string(names[i]) + "=" + word;
+                    yards += (i ? "/" : "") + std::to_string(way);
+                }
+                return value + ",yards=" + yards;
+            }
+
+        private:
+            static constexpr uint32 kFear = 5782;
+            static constexpr uint32 kScream = 8122;
+            static constexpr uint32 kGlyphOfFear = 56244;
+            static constexpr uint32 kGlyphOfScream = 55676;
+            std::vector<std::pair<float, float> > m_places;
+        };
+
+        /**
+         * S3477 `aura-naaru-share-of-health`: the priest holds Gift of the Naaru (28880: "20% of total health over
+         * 15 sec"), no chance to crit, his health set to 1 before each update so that every tick is read whole.
+         * `share` is the sum of the ticks in whole percent of his maximum health. OK at `ticks=5,share=20`; a build
+         * that heals by his attack or spell power reads a small share.
+         */
+        class NaaruShare : public AuraLifeScenario
+        {
+        public:
+            NaaruShare() : AuraLifeScenario("aura-naaru-share-of-health", 3477, "naaru") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                uint16 const sheet = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_HOLY);
+                float const crit = p.GetFloatValue(sheet);
+                p.SetFloatValue(sheet, -100.0f);
+                PutAura(&p, kNaaru);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kNaaru);
+                if (holder)
+                {
+                    int64 ticks = 0, healed = 0;
+                    while (holder->GetAuraDuration() > 0)
+                    {
+                        p.SetHealth(1);
+                        holder->UpdateHolder(kUpdateMs);
+                        ticks += p.GetHealth() > 1 ? 1 : 0;
+                        healed += p.GetHealth() - 1;
+                    }
+                    reads["ticks"] = ticks;
+                    reads["share"] = int64(std::lround(100.0 * healed / p.GetMaxHealth()));
+                    reads["healed"] = healed;
+                }
+                p.Auras().RemoveAurasDueToSpell(kNaaru);
+                p.SetFloatValue(sheet, crit);
+                p.SetHealth(p.GetMaxHealth());
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "ticks") == 5 && Read(reads, "share") == 20;
+                return Field(reads, "ticks") + "," + Field(reads, "share") + "," + Field(reads, "healed");
+            }
+
+        private:
+            static constexpr uint32 kNaaru = 28880;
+        };
+
+        /**
+         * S3478 `aura-classless-dot-done-percent`: the second Camel puts the creatures' Immolate (11962, a damage
+         * over time without class options) worth 1000 a tick on the first, once plainly and once while it holds
+         * Avenging Wrath (31884: damage done +20%). `percent` is the second tick amount in percent of the first. OK
+         * at `percent=120`; a build that stops before the done-side step for such a spell reads 100.
+         */
+        class ClasslessDotDonePercent : public AuraLifeScenario
+        {
+        public:
+            ClasslessDotDonePercent() : AuraLifeScenario("aura-classless-dot-done-percent", 3478, "classlessDot") {}
+
+        protected:
+            uint32 TargetCount() const override { return 2; }
+
+            void Measure(Player& /*p*/, Creature& camel, St const& st, Reads& reads) override
+            {
+                Creature* caster = CamelAt(st, 1);
+                if (!caster)
+                {
+                    return;
+                }
+                reads["plain"] = Tick(camel, *caster);
+                PutAura(caster, kWrath);
+                reads["raised"] = Tick(camel, *caster);
+                caster->Auras().RemoveAurasDueToSpell(kWrath);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                int64 const plain = Read(reads, "plain");
+                int64 const percent = plain > 0 ? (Read(reads, "raised") * 100 + plain / 2) / plain : -1;
+                ok = percent == 120;
+                return "percent=" + std::to_string(percent) + "," + Field(reads, "plain") + "," + Field(reads, "raised");
+            }
+
+        private:
+            static constexpr uint32 kImmolate = 11962;
+            static constexpr uint32 kWrath = 31884;
+
+            static int64 Tick(Creature& target, Creature& caster)
+            {
+                PutValued(target, kImmolate, 1000, caster);
+                Aura const* aura = target.Auras().GetAura(kImmolate, EFFECT_INDEX_0);
+                int64 const amount = aura ? int64(aura->GetModifier()->m_amount) : -1;
+                target.Auras().RemoveAurasDueToSpell(kImmolate);
+                return amount;
+            }
+        };
+
+        /**
+         * S3479 `aura-spell-mod-flat-before-percent`: a flat modifier of +10 and a percent modifier of +50 on the
+         * damage operation, for Censure's (31803) family and class mask, listed for the priest by call, and a value
+         * of 100 taken through them. OK at `value=165` ((100 + 10) x 1.5); a build that adds the flat part after the
+         * percent reads 160.
+         */
+        class FlatBeforePercent : public AuraLifeScenario
+        {
+        public:
+            FlatBeforePercent() : AuraLifeScenario("aura-spell-mod-flat-before-percent", 3479, "modOrder") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, St const& /*st*/, Reads& reads) override
+            {
+                SpellEntry const* censure = sSpellStore.LookupEntry(31803);
+                SpellClassOptionsEntry const* options = censure ? censure->GetSpellClassOptions() : NULL;
+                SpellModMgr* mods = p.GetSpellMods();
+                if (!options || !mods)
+                {
+                    return;
+                }
+                float const flat = 10.0f, percent = 50.0f;
+                ClassFamilyMask const mask = options->SpellClassMask;
+                // the list knows an entry by its aura: two stand-ins
+                SpellModEntry const added = { reinterpret_cast<Aura const*>(&p), true, &flat, int32(SPELLMOD_DAMAGE),
+                                              uint32(options->SpellClassSet), &mask, false, 0, 0 };
+                SpellModEntry const raised = { reinterpret_cast<Aura const*>(&camel), false, &percent,
+                                               int32(SPELLMOD_DAMAGE), uint32(options->SpellClassSet), &mask, false, 0, 0 };
+                SpellModChangedSink const silent = [](SpellModChangedFact const&) {};
+                mods->Change(added, true, silent);
+                mods->Change(raised, true, silent);
+                int32 value = 100;
+                mods->ApplySpellMod(censure->ID, SPELLMOD_DAMAGE, value);
+                mods->Change(added, false, silent);
+                mods->Change(raised, false, silent);
+                reads["value"] = value;
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "value") == 165;
+                return Field(reads, "value");
+            }
+        };
+
     }
 
     void RegisterAuraLifeScenarios(Runner& r)
@@ -404,5 +734,11 @@ namespace Harness
         r.Register(new StealCaster());
         r.Register(new SavedPeriodPhase());
         r.Register(new ScriptRefreshTicks());
+        r.Register(new StateLostOwnOnly());
+        r.Register(new SlowAllAttackTime());
+        r.Register(new GlyphFearRoot());
+        r.Register(new NaaruShare());
+        r.Register(new ClasslessDotDonePercent());
+        r.Register(new FlatBeforePercent());
     }
 }
