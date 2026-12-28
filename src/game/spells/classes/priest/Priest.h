@@ -59,6 +59,10 @@ uint32 RegisterPriestScripts(SpellHandlerRegistry& registry);
 
 namespace Priest
 {
+    /// The ranks of Twin Disciplines, the highest first: a priest holds one. Its effect 0 holds the percent of his
+    /// damage done, its effect 1 that of his healing done.
+    uint32 const TWIN_DISCIPLINES[] = { 47588, 47587, 47586 };
+
     using ClassScripts::Row;
     using ClassScripts::RegisterRows;
     using ClassScripts::ScriptFile;

@@ -31,6 +31,7 @@
 #include "maps/grid/GridNotifiersImpl.h"
 #include "maps/grid/CellImpl.h"
 #include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -160,6 +161,18 @@ namespace
         return SpellHandlerOutcome<void>::Return();
     }
 
+    /// 81751, 94472: Atonement's heals take no healing done percent of Twin Disciplines: its share is already in the
+    /// Smite or Holy Fire damage they copy (patch 4.2, as a 2011 forum post on the patch and a 2012 theorycraft model
+    /// give it). The engine's done multiplier holds it as one factor, which is divided out; every other healing done
+    /// percent stays.
+    SpellHandlerOutcome<void> AtonementWithoutTwinDisciplines(DamageDoneContext& ctx)
+    {
+        uint32 const rank = Priest::HeldRank(ctx.caster, Priest::TWIN_DISCIPLINES);
+        ctx.doneTotalMod = Priest::AtonementDoneWithoutTwinDisciplines(
+            ctx.doneTotalMod, Priest::HeldAmount(ctx.caster, rank, EFFECT_INDEX_1));
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// 94472: Atonement's critical heal is a critical heal: its crit chance is 100 percent.
     SpellHandlerOutcome<void> AtonementCriticalHealCrit(CritChanceContext& ctx)
     {
@@ -173,6 +186,7 @@ uint32 Priest::RegisterAtonement(SpellHandlerRegistry& registry)
     uint32 rows = RegisterRanks<OnProcHook>(registry, ATONEMENT_RANKS, &AtonementProc);
     rows += RegisterRanks<SelectTargetsHook>(registry, ATONEMENT_HEALS, &AtonementHealTargets);
     rows += RegisterRanks<CritChanceHook>(registry, ATONEMENT_CRITICAL_HEALS, &AtonementCriticalHealCrit);
+    rows += RegisterRanks<DamageDoneHook>(registry, ATONEMENT_HEALS, &AtonementWithoutTwinDisciplines);
     return rows;
 }
 
@@ -210,6 +224,11 @@ int32 Priest::AtonementBasePoints(int32 heal, bool critical)
         return heal;
     }
     return critical ? heal / 2 : heal;
+}
+
+float Priest::AtonementDoneWithoutTwinDisciplines(float doneMultiplier, int32 twinPercent)
+{
+    return twinPercent > 0 ? doneMultiplier / ((100.0f + twinPercent) / 100.0f) : doneMultiplier;
 }
 
 void Priest::FriendsAround(Unit const& caster, Unit const& center, float radius, std::list<Unit*>& out)

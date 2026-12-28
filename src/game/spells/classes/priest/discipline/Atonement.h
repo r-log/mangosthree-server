@@ -34,7 +34,7 @@
  * @file Atonement.h
  * @brief Atonement: which hits heal, whom and for how much: the leaves of Atonement.cpp.
  *
- * Atonement.cpp registers five rows. At the proc hook of the talent's two ranks (14523, 81749), a hit or a tick of
+ * Atonement.cpp registers seven rows. At the proc hook of the talent's two ranks (14523, 81749), a hit or a tick of
  * the priest's Smite or Holy Fire (AtonementFromSpell) that dealt damage heals the most injured friendly unit
  * (MostInjured) within the first rank's yards of the enemy's edge (FriendsAround), the priest included: his rank's
  * percent of the damage, held to a share of his own maximum health and halved when the unit healed is himself
@@ -44,12 +44,15 @@
  * to the heal's value for his level, so the heal it deals before the engine's healing modifiers is the heal reckoned
  * here. At the select-targets hook of both heals, the heal goes to its cast's target alone, and at the crit-chance
  * hook of 94472 the heal is a critical heal, cast from half the heal, which the engine's critical heal doubles back.
+ * At the damage-done hook of both heals, Twin Disciplines' healing done percent is left out
+ * (AtonementDoneWithoutTwinDisciplines).
  */
 
 namespace Priest
 {
     /// Registers Atonement's rows on `registry`: the proc row of each of the talent's two ranks, the select-targets
-    /// row of each of the two heals and the crit-chance row of the critical heal; answers 5, the rows registered.
+    /// row of each of the two heals, the crit-chance row of the critical heal and the damage-done row of each of the
+    /// two heals; answers 7, the rows registered.
     uint32 RegisterAtonement(SpellHandlerRegistry& registry);
 
     /// Whether a hit or a tick of the spell `spellId` heals through Atonement: Smite (585) and Holy Fire (14914), its
@@ -74,6 +77,10 @@ namespace Priest
     /// `critical`, as the engine's critical heal doubles the critical heal's value (Combat::SpellCriticalHealingBonus).
     /// A heal of 0 or less is returned as it is.
     int32 AtonementBasePoints(int32 heal, bool critical);
+
+    /// The heals' done multiplier `doneMultiplier` without the factor of a Twin Disciplines rank of `twinPercent`
+    /// healing done; a percent of 0 or less (no rank held) leaves it.
+    float AtonementDoneWithoutTwinDisciplines(float doneMultiplier, int32 twinPercent);
 
     /// Fills `out`, cleared first, with the units `caster` may heal through Atonement around `center`, the enemy hit:
     /// alive and targetable (as the area fill of the engine's friendly area heals takes them), no totem, in the

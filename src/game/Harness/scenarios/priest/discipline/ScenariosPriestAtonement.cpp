@@ -39,7 +39,8 @@
  * @brief The priest's Atonement scenario, order 1204: each hit and tick of his Smite and Holy Fire heals the most
  * injured friendly unit within the talent's yards of the enemy's edge, him included, for his rank's percent of the
  * damage, held to 30% of his maximum health and halved on himself, through 81751, or through 94472, a critical heal
- * Divine Aegis takes, when the damage was a critical hit.
+ * Divine Aegis takes, when the damage was a critical hit. Order 1216: neither heal takes Twin Disciplines' healing
+ * done percent, and both keep another one.
  */
 
 namespace Harness
@@ -511,8 +512,198 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S1216 `priest-atonement-twin-disciplines`: the heal takes Twin Disciplines once, in the damage it copies.
+         * Staged: the priest of 1204 (Improved Power Word: Shield 2, Atonement 2, Smite) with Twin Disciplines 3
+         * (47588), no friend beside him, so every heal goes to him, halved. Each cast is at the Camel; his health is
+         * set to half before it lands. Steps: 1. Smite, no crit: 81751; 2. Smite, a crit: 94472; 3. Smite, no crit,
+         * with Archangel's healing done bonus (81700) put on him by call at kArchangelPercent: 81751.
+         *
+         * `atonementTwin`: `twin=<47588's effect 1 amount he holds>,heals=<each step's 81751 or 94472 heal, `c` added
+         * for a crit; - for none>,wanted=<the same, reckoned from the step's damage>`. With d the step's damage, P =
+         * 81749's effect 0 percent and H = the smaller of d x P / 100 and 30% of his maximum health, halved, the heal
+         * wanted is H at step 1, 2 x (H / 2) at step 2 and H x (100 + kArchangelPercent) / 100 at step 3 (within 1
+         * point). OK when he holds Twin Disciplines, each step dealt one damage log and healed once, and every heal is
+         * the wanted one: a heal that took Twin Disciplines again is its 6% above.
+         */
+        class PriestAtonementTwinDisciplines : public StagedCasterScenario
+        {
+        public:
+            PriestAtonementTwinDisciplines()
+                : StagedCasterScenario("priest-atonement-twin-disciplines", 1216, "atonementTwin", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return { { kImprovedShieldTalent, kImprovedShieldRankIndex } };
+            }
+            std::vector<uint32> Spells() const override { return { kAtonementRank2, kTwinDisciplinesRank3, kSmite }; }
+            int32 SpellPower() const override { return kSpellPower; }
+            bool Heals() const override { return true; }
+            int32 NonCritAuraPoints() const override { return -kCritAuraPoints; }
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // 14768: 49 fields, fnv ffd3938f
+                    { 14768, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 77484: 49 fields, fnv cac7b251
+                    { 77484, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBonusCoefficient", 1075838976 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectSpellClassMask.Flags", 33554432 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 250 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 81749: 26 fields, fnv 65f71c90
+                    { 81749, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 100 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 66 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 14523: 49 fields, fnv b00fca45
+                    { 14523, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 66 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 15 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 585: 26 fields, fnv 47a76d3f
+                    { 585, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1062937297 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 81751: 26 fields, fnv d5e512b4
+                    { 81751, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 12 }, { "eff0.EffectRealPointsPerLevel", 1065353216 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 31 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 94472: 26 fields, fnv c6f4005e
+                    { 94472, { { "eff0.present", 1 }, { "eff0.Effect", 10 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 18 }, { "eff0.EffectRealPointsPerLevel", 1065353216 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 31 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 23434: 26 fields, fnv 6bb46cc2
+                    { 23434, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 57 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 47588: 49 fields, fnv bb9ce67a
+                    { 47588, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", 6 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 34 }, { "eff0.EffectSpellClassMask.Flags", 2674092169756672 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 136 }, { "eff1.EffectBasePoints", 6 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 126 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                    // 81700: 26 fields, fnv 0873944e
+                    { 81700, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 136 }, { "eff0.EffectBasePoints", 3 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.EffectMiscValue_1", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Cast(kSmite, false), Cast(kSmite, true), Cast(kSmite, false) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (k >= kSteps || !p)
+                {
+                    return;
+                }
+                Seen& seen = st.seen[k];
+                if (!atRead)
+                {
+                    if (k == 0)
+                    {
+                        SpellAuraHolder* twin = p->Auras().GetSpellAuraHolder(kTwinDisciplinesRank3);
+                        Aura* healing = twin ? twin->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
+                        seen.reads["twin"] = healing ? int64(healing->GetModifier()->m_amount) : 0;
+                    }
+                    seen.reads["maxHealth"] = p->GetMaxHealth();
+                    p->SetHealth(p->GetMaxHealth() / 2);
+                    return;
+                }
+                if (k + 2 == kSteps)
+                {
+                    PutAura(p, kArchangelHealing, p);
+                    SpellAuraHolder* holder = p->Auras().GetSpellAuraHolder(kArchangelHealing);
+                    Aura* bonus = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+                    if (bonus)
+                    {
+                        bonus->GetModifier()->m_amount = kArchangelPercent;
+                    }
+                    m_archangel = bonus != NULL;
+                    m_rec.Note(std::string("Archangel's healing bonus put on him by call: ") +
+                               (bonus ? "held" : "not held"));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps || st.seen.size() < kSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
+                }
+                const uint64 self = st.player.GetRawValue();
+                SpellEntry const* atonement = sSpellStore.LookupEntry(kAtonementRank2);
+                const int64 percent = atonement ? int64(atonement->CalculateSimpleValue(EFFECT_INDEX_0)) : 0;
+                std::map<std::string, int64>::const_iterator held = st.seen[0].reads.find("twin");
+                const int64 twin = held == st.seen[0].reads.end() ? 0 : held->second;
+                bool ok = percent > 0 && twin > 0 && m_archangel;
+                std::string heals, wanted;
+                for (uint32 k = 0; k < kSteps; ++k)
+                {
+                    int64 damage = 0, heal = -1;
+                    uint32 damages = 0, healCount = 0;
+                    bool crit = false;
+                    const std::vector<std::string> windows = StepWindows(k);
+                    std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                    for (size_t i = 0; i < packets.size(); ++i)
+                    {
+                        Recorder::Seen const& packet = packets[i];
+                        if (std::find(windows.begin(), windows.end(), packet.window) == windows.end() ||
+                            packet.payload.empty())
+                        {
+                            continue;
+                        }
+                        if (packet.opcode == SMSG_SPELLNONMELEEDAMAGELOG)
+                        {
+                            Trace::SpellDamageLog log;
+                            if (Trace::ReadSpellDamageLog(&packet.payload[0], packet.payload.size(), log) &&
+                                log.attacker == self && log.spell == kSmite)
+                            {
+                                damage = log.damage;
+                                ++damages;
+                            }
+                        }
+                        else if (packet.opcode == SMSG_SPELLHEALLOG)
+                        {
+                            Trace::SpellHealLog log;
+                            if (Trace::ReadSpellHealLog(&packet.payload[0], packet.payload.size(), log) &&
+                                log.caster == self && (log.spell == kHeal || log.spell == kCriticalHeal))
+                            {
+                                heal = log.heal;
+                                crit = log.critical != 0;
+                                ++healCount;
+                            }
+                        }
+                    }
+                    std::map<std::string, int64>::const_iterator health = st.seen[k].reads.find("maxHealth");
+                    const int64 cap = (health == st.seen[k].reads.end() ? 0 : health->second) * 30 / 100;
+                    int64 want = std::min<int64>(damage * percent / 100, cap) / 2;
+                    const bool wantCrit = k == 1;
+                    if (wantCrit)
+                    {
+                        want = 2 * (want / 2);
+                    }
+                    int64 slack = 0;
+                    if (k + 1 == kSteps)
+                    {
+                        want = want * (100 + kArchangelPercent) / 100;
+                        slack = 1;
+                    }
+                    ok = ok && damages == 1 && healCount == 1 && crit == wantCrit && want > 0 &&
+                         heal >= want - slack && heal <= want + slack;
+                    const std::string sep = k ? "/" : "";
+                    heals += sep + (heal < 0 ? std::string("-") : std::to_string(heal) + (crit ? "c" : ""));
+                    wanted += sep + std::to_string(want) + (wantCrit ? "c" : "");
+                }
+                const std::string value = "twin=" + std::to_string(twin) + ",heals=" + heals + ",wanted=" + wanted;
+                const std::string detail = "Atonement's heals leave out Twin Disciplines' healing done percent, which "
+                                           "the damage they copy already holds, and keep Archangel's";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kImprovedShieldTalent = 10736;
+            static constexpr uint32 kImprovedShieldRankIndex = 1;
+            static constexpr uint32 kAtonementRank2 = 81749;
+            static constexpr uint32 kTwinDisciplinesRank3 = 47588;
+            static constexpr uint32 kArchangelHealing = 81700;
+            static constexpr int32 kArchangelPercent = 15;
+            static constexpr uint32 kSmite = 585;
+            static constexpr uint32 kHeal = 81751;
+            static constexpr uint32 kCriticalHeal = 94472;
+            static constexpr int32 kSpellPower = 10000;
+            static constexpr size_t kSteps = 3;
+
+            bool m_archangel = false;           ///< whether Archangel's bonus was put on him
+        };
+    }
+
     void RegisterPriestAtonementScenarios(Runner& r)
     {
         r.Register(new PriestAtonement());
+        r.Register(new PriestAtonementTwinDisciplines());
     }
 }

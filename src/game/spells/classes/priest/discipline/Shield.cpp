@@ -58,10 +58,8 @@ namespace
     /// the seven shields of creatures and items. The apply row holds these eight.
     uint32 const SHIELD_APPLY_IDS[] = { 17, 27607, 44175, 44291, 46193, 71548, 71780, 71781 };
 
-    /// Improved Power Word: Shield's ranks, Twin Disciplines' and Rapture's, the highest first: a priest knows one rank
-    /// of each.
+    /// Improved Power Word: Shield's ranks and Rapture's, the highest first: a priest knows one rank of each.
     uint32 const IMPROVED_POWER_WORD_SHIELD[] = { 14768, 14748 };
-    uint32 const TWIN_DISCIPLINES[] = { 47588, 47587, 47586 };
     uint32 const RAPTURE[] = { 47537, 47536, 47535 };
 
     /// 17: Power Word: Shield: when its absorb is made, the amount is the whole shield: the base the engine reckoned,
@@ -84,7 +82,7 @@ namespace
         int32 const improvedPercent = Priest::HeldAmount(*ctx.caster,
                                                          Priest::HeldRank(*ctx.caster, IMPROVED_POWER_WORD_SHIELD),
                                                          EFFECT_INDEX_0);
-        int32 const twinPercent = Priest::HeldAmount(*ctx.caster, Priest::HeldRank(*ctx.caster, TWIN_DISCIPLINES),
+        int32 const twinPercent = Priest::HeldAmount(*ctx.caster, Priest::HeldRank(*ctx.caster, Priest::TWIN_DISCIPLINES),
                                                      EFFECT_INDEX_1);
         ctx.amount = Priest::ShieldAmount(ctx.amount + part, improvedPercent, twinPercent,
                                           Priest::AbsorbMastery(*ctx.caster));

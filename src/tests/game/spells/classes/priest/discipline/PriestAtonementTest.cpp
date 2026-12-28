@@ -36,6 +36,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/CritChanceHook.h"
+#include "spells/hooks/DamageDoneHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
@@ -230,17 +231,32 @@ TEST(PriestAtonement_TheMostInjuredIsTheLowestHealthPercentTheLowerGuidOnATie)
     CHECK(Priest::MostInjured(std::list<Unit*>{ &quarter, &tied, &light }) == &light);
 }
 
+TEST(PriestAtonement_TheHealsDoneMultiplierLosesTwinDisciplinesAndNothingElse)
+{
+    // Twin Disciplines alone, at each rank, leaves a multiplier of 1; no rank changes nothing.
+    for (int32 percent : { 2, 4, 6 })
+    {
+        CHECK(Priest::AtonementDoneWithoutTwinDisciplines((100.0f + percent) / 100.0f, percent) == 1.0f);
+    }
+    CHECK(Priest::AtonementDoneWithoutTwinDisciplines(1.15f, 0) == 1.15f);
+
+    // With another healing done percent beside it, that one stays.
+    float const both = Priest::AtonementDoneWithoutTwinDisciplines(1.15f * 1.06f, 6);
+    CHECK(both > 1.1499f && both < 1.1501f);
+}
+
 TEST(PriestAtonement_TheFileHoldsTheProcRowsOfBothRanksAndTheHealsRowsInTheGame)
 {
-    // Five rows: each rank at the proc hook, each heal at the select-targets hook, the critical heal at the
-    // crit-chance hook; no default.
+    // Seven rows: each rank at the proc hook, each heal at the select-targets and damage-done hooks, the critical
+    // heal at the crit-chance hook; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterAtonement(registry), uint32(5));
-    CHECK_EQ(registry.Count(), std::size_t(5));
+    CHECK_EQ(Priest::RegisterAtonement(registry), uint32(7));
+    CHECK_EQ(registry.Count(), std::size_t(7));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(CritChanceHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(DamageDoneHook::Key), std::size_t(2));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 rank : ATONEMENT_RANKS)
     {
@@ -252,6 +268,8 @@ TEST(PriestAtonement_TheFileHoldsTheProcRowsOfBothRanksAndTheHealsRowsInTheGame)
     {
         CHECK(registry.Find<SelectTargetsHook>(heal) != NULL);
         CHECK(game.Find<SelectTargetsHook>(heal) == registry.Find<SelectTargetsHook>(heal));
+        CHECK(registry.Find<DamageDoneHook>(heal) != NULL);
+        CHECK(game.Find<DamageDoneHook>(heal) == registry.Find<DamageDoneHook>(heal));
     }
     CHECK(registry.Find<CritChanceHook>(ATONEMENT_CRITICAL_HEAL) != NULL);
     CHECK(game.Find<CritChanceHook>(ATONEMENT_CRITICAL_HEAL) ==
