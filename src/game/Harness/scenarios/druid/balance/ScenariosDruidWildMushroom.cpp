@@ -150,6 +150,9 @@ namespace Harness
             DruidWildMushroom() : DruidMushroomScenario("druid-wild-mushroom", 2427, "wildMushroom") {}
 
         protected:
+            /// The last step kills him.
+            bool Dies() const override { return true; }
+
             std::vector<Step> Steps() const override
             {
                 return { WaitRead(7000, 5000), WaitRead(2500, 1000), WaitRead(2500, 1000),
