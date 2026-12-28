@@ -45,12 +45,29 @@ struct is_zulfarrak : public InstanceScript
         public:
             instance_zulfarrak(Map* pMap) : ScriptedInstance(pMap),
                 m_uiGraveyardSearcherGuid(0),
-                m_uiPyramidEventTimer(0)
+                m_uiPyramidEventTimer(0),
+                m_bWeegliDied(false)
             {
                 Initialize();
             }
 
             ~instance_zulfarrak() {}
+
+            /// Weegli Blastfuse blows the end door once the pyramid is cleared: if he died in that fight the
+            /// door opens by itself.
+            void OpenEndDoorWithoutWeegli()
+            {
+                if (m_bWeegliDied && GetData(TYPE_PYRAMID_EVENT) == DONE)
+                {
+                    for (GuidList::const_iterator itr = m_lEndDoorGuids.begin(); itr != m_lEndDoorGuids.end(); ++itr)
+                    {
+                        if (GameObject* pDoor = instance->GetGameObject(*itr))
+                        {
+                            pDoor->SetGoState(GO_STATE_ACTIVE);
+                        }
+                    }
+                }
+            }
 
             void Initialize() override
             {
@@ -147,6 +164,10 @@ struct is_zulfarrak : public InstanceScript
                     case NPC_CHIEF_SANDSCALP:
                         SetData(TYPE_CHIEF_SANDSCALP, DONE);
                         break;
+                    case NPC_WEEGLI_BLASTFUSE:
+                        m_bWeegliDied = true;
+                        OpenEndDoorWithoutWeegli();
+                        break;
                 }
             }
 
@@ -176,6 +197,7 @@ struct is_zulfarrak : public InstanceScript
                 }
                 else if (pGo->GetEntry() == GO_END_DOOR)
                 {
+                    m_lEndDoorGuids.push_back(pGo->GetObjectGuid());
                     if (GetData(TYPE_PYRAMID_EVENT) == DONE)
                     {
                         pGo->SetGoState(GO_STATE_ACTIVE);
@@ -218,6 +240,7 @@ struct is_zulfarrak : public InstanceScript
                         else if (uiData == DONE)
                         {
                             m_uiPyramidEventTimer = 0;
+                            OpenEndDoorWithoutWeegli();
                         }
                         break;
                     default:
@@ -393,6 +416,8 @@ struct is_zulfarrak : public InstanceScript
 
             uint64 m_uiGraveyardSearcherGuid;
             uint32 m_uiPyramidEventTimer;
+            bool m_bWeegliDied;
+            GuidList m_lEndDoorGuids;
     };
 
     InstanceData* GetInstanceData(Map* pMap) override
