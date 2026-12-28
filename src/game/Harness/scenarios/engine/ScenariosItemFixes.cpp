@@ -470,6 +470,7 @@ namespace Harness
                     Verdict("plain=INVALID(spawn or stage failed)");
                     return;
                 }
+                p->CastSpell(p, 94293, true);                   // the worgen form's allowance: he is staged as a human
                 const int32 plain = Check(*p, *wild);
                 p->CastSpell(p, 101185, true);                  // Leyara's Locket, a transform
                 const int32 changed = Check(*p, *wild);
