@@ -927,7 +927,6 @@ void WorldSession::HandleLogoutRequestOpcode(WorldPacket & /*recv_data*/)
 
     if (reason)
     {
-        LogoutRequest(time(0));
         return;
     }
 
