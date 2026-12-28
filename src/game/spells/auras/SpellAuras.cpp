@@ -3702,7 +3702,7 @@ void SpellAuraHolder::UnregisterAndCleanupTrackedAuras()
         }
         else if (caster)
         {
-            UnitAuras::TrackedAuraTargetMap scTarget = caster->Auras().GetTrackedAuraTargets(trackedType);
+            UnitAuras::TrackedAuraTargetMap& scTarget = caster->Auras().GetTrackedAuraTargets(trackedType);
             UnitAuras::TrackedAuraTargetMap::iterator find = scTarget.find(GetSpellProto());
             if (find != scTarget.end())
             {
