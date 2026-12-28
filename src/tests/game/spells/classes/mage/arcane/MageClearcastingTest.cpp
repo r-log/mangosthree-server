@@ -69,7 +69,8 @@ namespace
     // As the client's data holds them: Fireball (133), Pyroblast (11366) and Flame Orb (82731), each a percent of base
     // mana; a mage spell of a flat mana cost; Pyroblast! (92315), the free Flamestrike (88148) and Blizzard's damage
     // (42208), none with a cost; Mage Ward (543), outside Clearcasting's mask; a spell with no class options and a
-    // cost, as an item's spell is; a priest spell and a mage spell of a rage cost, on Fireball's mask bit.
+    // cost, as an item's spell is; a priest spell and a mage spell of a rage cost, on Fireball's mask bit; and Scorch
+    // (2948), last, which a test below casts for a mage with Improved Scorch too.
     ClearcastingEvent const CLEARCASTING_EVENTS[] =
     {
         { 133, SPELLFAMILY_MAGE, 0x00000001, 0, 0x00000008, POWER_MANA, 0, 9, true },
@@ -83,6 +84,7 @@ namespace
         { kGenericCostSpell, 0, 0, 0, 0, POWER_MANA, 0, 5, false },
         { kPriestCostSpell, SPELLFAMILY_PRIEST, 0x00000001, 0, 0, POWER_MANA, 0, 9, false },
         { kRageCostSpell, SPELLFAMILY_MAGE, 0x00000001, 0, 0, POWER_RAGE, 100, 0, false },
+        { 2948, SPELLFAMILY_MAGE, 0x00000010, 0, 0, POWER_MANA, 0, 8, true },
     };
     std::size_t const CLEARCASTING_EVENT_COUNT = sizeof(CLEARCASTING_EVENTS) / sizeof(CLEARCASTING_EVENTS[0]);
 
@@ -186,6 +188,18 @@ TEST(MageScripts_ClearcastingIsTakenOnlyByASpellItMakesCheaper)
     SpellHandlerOutcome<bool> const noSpell = registry.Dispatch<CheckProcHook>(12536, melee);
     CHECK(noSpell.IsReturn());
     CHECK(!noSpell.GetValue());
+
+    // Scorch (2948) is made cheaper and takes the charge, but not for a mage with Improved Scorch rank 2 (11367),
+    // whose Scorch is free already.
+    SpellEntry const* const scorch = &s_clearcastingEvents[CLEARCASTING_EVENT_COUNT - 1].Entry();
+    CheckProcContext plain(owner, NULL, clearcasting, AuraHandle(holder), scorch, 0x10000, PROC_EX_CAST_END, 0);
+    CHECK(registry.Dispatch<CheckProcHook>(12536, plain).IsContinue());
+    HolderStorage talentStorage;
+    owner.HoldAura(11367, EmptyHolder(talentStorage));
+    CheckProcContext free(owner, NULL, clearcasting, AuraHandle(holder), scorch, 0x10000, PROC_EX_CAST_END, 0);
+    SpellHandlerOutcome<bool> const freeScorch = registry.Dispatch<CheckProcHook>(12536, free);
+    CHECK(freeScorch.IsReturn());
+    CHECK(freeScorch.IsReturn() && !freeScorch.GetValue());
 
     // Only a cost modifier below 0 makes a spell cheaper: a cost modifier above 0, a cast-time modifier and an effect
     // the modifier does not have make even Fireball no cheaper.

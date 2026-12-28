@@ -32,6 +32,7 @@
 #include "combat/SpellBonus.h"
 #include "combat/ThreatManager.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "Time/GameTime.h"
 #include "Log/Log.h"
@@ -45,13 +46,21 @@
 
 namespace
 {
+    uint32 const SCORCH = 2948;
+    uint32 const FREE_SCORCH = 11367;
+
     /// 12536: Clearcasting: the proc that takes its charge goes on to the other checks only for a spell its cost
     /// modifier makes cheaper (IsCostReducedByModifier: a mage spell of its class mask with a mana cost above 0).
     /// Every other event is refused, so Pyroblast! (92315), the free Flamestrike (88148), Blizzard's damage (42208), a
-    /// spell with no class options (an item's use among them) and an event with no spell leave Clearcasting on.
+    /// spell with no class options (an item's use among them) and an event with no spell leave Clearcasting on. So does
+    /// a Scorch under Improved Scorch rank 2 (11367: its mana cost 100 percent lower), which is free without it.
     SpellHandlerOutcome<bool> ClearcastingCheckProc(CheckProcContext& ctx)
     {
         if (!ctx.procSpell || !IsCostReducedByModifier(&ctx.spell, EFFECT_INDEX_0, ctx.procSpell))
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        if (ctx.procSpell->ID == SCORCH && ctx.owner.Auras().HasAura(FREE_SCORCH))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }
