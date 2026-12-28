@@ -542,6 +542,12 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
         }
     }
 
+    // aura 252 only ever slows: Thunderclap (85248) and Sands of Time (105215) hold it as a positive number
+    if (m_spellEffect->EffectAura == SPELL_AURA_SLOW_ALL && damage > 0)
+    {
+        damage = -damage;
+    }
+
     AuraAmountContext amountCtx(caster, *target, *spellproto, m_effIndex, damage);
     SpellHandlerRegistry::Game().Dispatch<AuraAmountHook>(spellproto->ID, amountCtx);
 
