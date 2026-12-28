@@ -63,7 +63,7 @@
 namespace
 {
     uint32 const INNER_FOCUS = 89485;
-    uint32 const INNER_FOCUS_TAKERS[] = { 2061, 101062, 2060, 596, 32546 };
+    uint32 const INNER_FOCUS_TAKERS[] = { 2061, 2060, 596, 32546 };
     uint32 const STRENGTH_OF_SOUL_RANKS[] = { 89488, 89489 };
     uint32 const STRENGTH_OF_SOUL_IMMUNITIES[] = { 96266, 96267 };
     uint32 const STRENGTH_OF_SOUL_EFFECT = 89490;
@@ -278,16 +278,16 @@ namespace
     uint32 const HARMFUL_HIT = PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT;
 }
 
-TEST(PriestInnerFocus_TheFileHoldsItsElevenRowsInTheGame)
+TEST(PriestInnerFocus_TheFileHoldsItsTenRowsInTheGame)
 {
-    // Eleven rows: the five spells Inner Focus takes at the after-cast hook, Inner Focus at the aura-apply hook,
+    // Ten rows: the four spells that use Inner Focus up at the after-cast hook, Inner Focus at the aura-apply hook,
     // Strength of Soul's ranks at the check-proc hook, its effect at the dummy-effect hook and Train of Thought's
     // ranks at the proc hook; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterInnerFocus(registry), uint32(11));
-    CHECK_EQ(registry.Count(), std::size_t(11));
+    CHECK_EQ(Priest::RegisterInnerFocus(registry), uint32(10));
+    CHECK_EQ(registry.Count(), std::size_t(10));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(5));
+    CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(4));
     CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
@@ -315,8 +315,8 @@ TEST(PriestInnerFocus_TheFileHoldsItsElevenRowsInTheGame)
         CHECK(game.Find<OnProcHook>(rank) == registry.Find<OnProcHook>(rank));
     }
 
-    // Heal, Smite and Penance hold no after-cast row of this file; the immunities and Weakened Soul hold none at all.
-    for (uint32 spellId : { HEAL_SPELL, SMITE, PENANCE })
+    // Heal, the instant Flash Heal, Smite and Penance hold no after-cast row of this file; the immunities and Weakened Soul hold none at all.
+    for (uint32 spellId : { HEAL_SPELL, FLASH_HEAL_INSTANT, SMITE, PENANCE })
     {
         CHECK(registry.Find<AfterCastHook>(spellId) == NULL);
     }
@@ -374,6 +374,11 @@ TEST(PriestInnerFocus_AFinishedCastOfASpellItTakesTakesInnerFocusOffItsCaster)
         CHECK(priest.Auras().HasAura(INNER_FOCUS));
         AfterCastContext heal(priest, PriestRow(HEAL_SPELL), 0, &priest, false, 0.0f, 0.0f, 0.0f, 0);
         CHECK(registry.Dispatch<AfterCastHook>(FLASH_HEAL, heal).IsContinue());
+        CHECK(priest.Auras().HasAura(INNER_FOCUS));
+
+        // A finished instant Flash Heal (Surge of Light) leaves it on him: it uses up Surge of Light only.
+        AfterCastContext instant(priest, PriestRow(FLASH_HEAL_INSTANT), 0, &priest, false, 0.0f, 0.0f, 0.0f, 0);
+        registry.Dispatch<AfterCastHook>(FLASH_HEAL_INSTANT, instant);
         CHECK(priest.Auras().HasAura(INNER_FOCUS));
 
         // A finished Flash Heal takes it off him.

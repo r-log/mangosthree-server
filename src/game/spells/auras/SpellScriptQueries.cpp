@@ -606,3 +606,21 @@ bool Spells::RaidEffectOutdone(Aura const& aura)
     }
     return false;
 }
+
+bool HoldsDispellableMagic(Unit const& unit, bool friendly)
+{
+    UnitAuras::SpellAuraHolderMap const& holders = unit.Auras().GetSpellAuraHolderMap();
+    for (UnitAuras::SpellAuraHolderMap::const_iterator itr = holders.begin(); itr != holders.end(); ++itr)
+    {
+        SpellAuraHolder* holder = itr->second;
+        if (holder->GetSpellProto()->GetDispel() == DISPEL_MAGIC)
+        {
+            bool const positive = holder->IsPositive() && !holder->GetSpellProto()->HasAttribute(SPELL_ATTR_NEGATIVE);
+            if (positive != friendly)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}

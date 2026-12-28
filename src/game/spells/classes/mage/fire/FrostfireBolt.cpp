@@ -41,6 +41,7 @@
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/PreHitHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
 
@@ -53,13 +54,25 @@ namespace
     /// A Frostfire Bolt holder of a caster without Glyph of Frostfire that holds no slow, because its target is immune
     /// to the slow, has only the periodic damage the bolt does not deal: its time is set to run out, and the unit's own
     /// expiry removes it at its next update. Mage::PyromaniacTargets and Combustion pass over a holder with no time
-    /// left.
+    /// left. A hit no longer makes such a holder (FrostfireBoltPreHit); this is for one that arrives so another way.
     void ExpireWithoutSlow(AuraHandle& aura)
     {
         if (!aura.HasEffect(EFFECT_INDEX_0))
         {
             aura.Expire();
         }
+    }
+
+    /// 44614: Frostfire Bolt, before a unit's hit: without Glyph of Frostfire the bolt never burns, so its periodic
+    /// effect is not put on the unit. A target immune to the slow is then left with no holder of it at all, as the
+    /// client's auras of an unglyphed bolt carry the slow alone.
+    SpellHandlerOutcome<void> FrostfireBoltPreHit(PreHitContext& ctx)
+    {
+        if (!ctx.caster.Auras().HasAura(GLYPH_OF_FROSTFIRE))
+        {
+            ctx.SkipEffect(EFFECT_INDEX_2);
+        }
+        return SpellHandlerOutcome<void>::Continue();
     }
 
     /// 44614: Frostfire Bolt: before its holder is added, a caster with Glyph of Frostfire (61205) takes the slow
@@ -169,6 +182,7 @@ namespace Mage
     {
         uint32 rows = RegisterRanks<AuraApplyHook>(registry, FROSTFIRE_BOLT, &FrostfireBoltAuraApply);
         rows += RegisterRanks<AfterHitHook>(registry, FROSTFIRE_BOLT, &FrostfireBoltAfterHit);
+        rows += RegisterRanks<PreHitHook>(registry, FROSTFIRE_BOLT, &FrostfireBoltPreHit);
         return rows;
     }
 }
