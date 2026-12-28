@@ -110,6 +110,8 @@ namespace
  * @param damagetype DOT for a periodic tick, any other type for a direct amount
  * @param donePart calculate for done or taken
  * @param kind the kind of amount: damage, heal or absorb
+ * @param stack the stacks of the amount: `total` and every share are returned for all of them, each share cut once
+ *        over the whole stack
  *
  * The spell power coefficient has three branches, by caster:
  * - a player takes SpellPowerCoefficient: the client's value (EffectBonusCoefficient of the spell's first effect of
@@ -133,8 +135,10 @@ namespace
  * of the melee class and of the larger of the melee and the ranged one for any other, plus `ap_benefit`. A heal, an
  * absorb and a pet's spell take the row's part only.
  */
-int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total, int32 benefit, int32 ap_benefit, DamageEffectType damagetype, bool donePart, SpellBonusKind kind)
+int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total, int32 benefit, int32 ap_benefit, DamageEffectType damagetype, bool donePart, SpellBonusKind kind, uint32 stack)
 {
+    float const stacks = float(stack);
+    total *= int32(stack);
     bool const player = m_owner.GetTypeId() == TYPEID_PLAYER;
     bool const pet = !player && m_owner.IsPet();
     SpellBonusEntry const* bonus = player || pet ? sSpellMgr.GetSpellBonusData(spellProto->ID) : NULL;
@@ -170,7 +174,7 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
                 coeff /= 100.0f;
             }
 
-            total += int32(benefit * coeff);
+            total += int32(benefit * coeff * stacks);
         }
     }
 
@@ -187,7 +191,7 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
                 coeff /= 100.0f;
             }
 
-            total += int32(SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC) * coeff);
+            total += int32(SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_MAGIC) * coeff * stacks);
         }
     }
 
@@ -210,7 +214,7 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
                 ? m_owner.GetTotalAttackPowerValue(BASE_ATTACK)
                 : std::max(m_owner.GetTotalAttackPowerValue(BASE_ATTACK),
                            m_owner.GetTotalAttackPowerValue(RANGED_ATTACK));
-            total += Combat::AttackPowerBonus(coeff, attackPower + ap_benefit);
+            total += Combat::AttackPowerBonus(coeff * stacks, attackPower + ap_benefit);
         }
     }
 
@@ -394,9 +398,9 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
     }
 
     // apply ap bonus and benefit affected by the spell power coefficient
-    DoneTotal = SpellBonusWithCoeffs(spellProto, DoneTotal, DoneAdvertisedBenefit, 0, damagetype, true, SPELL_BONUS_KIND_DAMAGE);
+    DoneTotal = SpellBonusWithCoeffs(spellProto, DoneTotal, DoneAdvertisedBenefit, 0, damagetype, true, SPELL_BONUS_KIND_DAMAGE, stack);
 
-    float tmpDamage = (int32(pdamage) + DoneTotal * int32(stack)) * DoneTotalMod;
+    float tmpDamage = (int32(pdamage) + DoneTotal) * DoneTotalMod;
     // apply spellmod to Done damage (flat and pct)
     if (SpellModMgr* modOwner = m_owner.GetSpellMods())
     {
@@ -426,9 +430,9 @@ uint32 UnitCombat::SpellDamageBonusTaken(Unit* pCaster, SpellEntry const* spellP
     int32 TakenAdvertisedBenefit = SpellBaseDamageBonusTaken(GetSpellSchoolMask(spellProto));
 
     // apply benefit affected by the spell power coefficient
-    TakenTotal = pCaster->Combat().SpellBonusWithCoeffs(spellProto, TakenTotal, TakenAdvertisedBenefit, 0, damagetype, false, SPELL_BONUS_KIND_DAMAGE);
+    TakenTotal = pCaster->Combat().SpellBonusWithCoeffs(spellProto, TakenTotal, TakenAdvertisedBenefit, 0, damagetype, false, SPELL_BONUS_KIND_DAMAGE, stack);
 
-    float tmpDamage = (int32(pdamage) + TakenTotal * int32(stack)) * TakenTotalMod;
+    float tmpDamage = (int32(pdamage) + TakenTotal) * TakenTotalMod;
 
     return tmpDamage > 0 ? uint32(tmpDamage) : 0;
 }
@@ -881,10 +885,10 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
     int32 DoneAdvertisedBenefit  = SpellBaseHealingBonusDone(GetSpellSchoolMask(spellProto));
 
     // apply ap bonus and benefit affected by the spell power coefficient
-    DoneTotal = SpellBonusWithCoeffs(spellProto, DoneTotal, DoneAdvertisedBenefit, 0, damagetype, true, SPELL_BONUS_KIND_HEAL);
+    DoneTotal = SpellBonusWithCoeffs(spellProto, DoneTotal, DoneAdvertisedBenefit, 0, damagetype, true, SPELL_BONUS_KIND_HEAL, stack);
 
     // use float as more appropriate for negative values and percent applying
-    float heal = (healamount + DoneTotal * int32(stack)) * DoneTotalMod;
+    float heal = (healamount + DoneTotal) * DoneTotalMod;
     // apply spellmod to Done amount
     if (SpellModMgr* modOwner = m_owner.GetSpellMods())
     {
@@ -928,7 +932,7 @@ uint32 UnitCombat::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spell
     int32 TakenAdvertisedBenefit = SpellBaseHealingBonusTaken(GetSpellSchoolMask(spellProto));
 
     // apply benefit affected by the spell power coefficient
-    TakenTotal = pCaster->Combat().SpellBonusWithCoeffs(spellProto, TakenTotal, TakenAdvertisedBenefit, 0, damagetype, false, SPELL_BONUS_KIND_HEAL);
+    TakenTotal = pCaster->Combat().SpellBonusWithCoeffs(spellProto, TakenTotal, TakenAdvertisedBenefit, 0, damagetype, false, SPELL_BONUS_KIND_HEAL, stack);
 
     // A healing-received aura raises only the heals of the unit that put it on: its caster's.
     UnitAuras::AuraList const& mHealingGet = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_RECEIVED);
@@ -939,7 +943,7 @@ uint32 UnitCombat::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spell
         }
 
     // use float as more appropriate for negative values and percent applying
-    float heal = (healamount + TakenTotal * int32(stack)) * TakenTotalMod;
+    float heal = (healamount + TakenTotal) * TakenTotalMod;
 
     return heal < 0 ? 0 : uint32(heal);
 }
@@ -1227,7 +1231,7 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     if (!isWeaponDamageBasedSpell)
     {
         // apply ap bonus and benefit affected by the spell power coefficient
-        DoneTotal = SpellBonusWithCoeffs(spellProto, DoneTotal, DoneFlat, APbonus, damagetype, true, SPELL_BONUS_KIND_DAMAGE);
+        DoneTotal = SpellBonusWithCoeffs(spellProto, DoneTotal, DoneFlat, APbonus, damagetype, true, SPELL_BONUS_KIND_DAMAGE, stack);
     }
     // weapon damage based spells
     else if (APbonus || DoneFlat)
@@ -1256,7 +1260,8 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
         return 0;
     }
 
-    float tmpDamage = float(int32(pdamage) + DoneTotal * int32(stack)) * DonePercent;
+    // the coefficient shares above are already for every stack; the weapon's part is for one
+    float tmpDamage = float(int32(pdamage) + DoneTotal * (isWeaponDamageBasedSpell ? int32(stack) : 1)) * DonePercent;
 
     // apply spellmod to Done damage
     if (spellProto)

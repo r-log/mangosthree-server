@@ -32,6 +32,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "maps/grid/CellImpl.h"
 #include "maps/grid/GridNotifiersImpl.h"
+#include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/pipeline/SpellNotifier.h"
 #include "entities/unit/UnitAuras.h"
@@ -406,6 +407,49 @@ namespace Harness
             static constexpr float kSideYards = 5.0f;
             ObjectGuid m_stranger;
         };
+
+        /**
+         * S3510 `stacked-periodic-power-share`: the priest's spell power raised by call until a tick's share of Shadow
+         * Word: Pain (589) ends in a half or more, then 300 a stack reckoned for three stacks. OK at
+         * `done=<900 + the whole part of three shares>`; a build that cuts the share before the stacks reads
+         * 900 + three times its whole part, `perStack`, which is less.
+         */
+        class StackedShare : public AmountScenario
+        {
+        public:
+            StackedShare() : AmountScenario("stacked-periodic-power-share", 3510, "stackedShare") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                SpellEntry const* pain = sSpellStore.LookupEntry(589);
+                if (!pain)
+                {
+                    return;
+                }
+                float const coefficient = EffectBonusCoefficient(pain, p.getLevel(), SPELL_BONUS_KIND_DAMAGE, DOT);
+                float share = 0.0f;
+                for (uint32 n = 0; n < 100; ++n)
+                {
+                    int32 const power = p.Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
+                    share = power * coefficient;
+                    if (share - float(int32(share)) >= 0.5f)
+                    {
+                        break;
+                    }
+                    p.ApplySpellPowerBonus(1, true);
+                }
+                reads["expected"] = 900 + int32(share * 3.0f);
+                reads["perStack"] = 900 + 3 * int32(share);
+                reads["done"] = p.Combat().SpellDamageBonusDone(&camel, pain, 300 * 3, DOT, 3);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "done") == Read(reads, "expected") && Read(reads, "expected") != Read(reads, "perStack");
+                return Field(reads, "done") + "," + Field(reads, "expected") + "," + Field(reads, "perStack");
+            }
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -417,5 +461,6 @@ namespace Harness
         r.Register(new SwingSchoolTaken());
         r.Register(new ManaShieldResent());
         r.Register(new AreaFriendsOtherFaction());
+        r.Register(new StackedShare());
     }
 }
