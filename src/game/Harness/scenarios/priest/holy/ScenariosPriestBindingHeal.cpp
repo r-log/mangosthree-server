@@ -36,7 +36,8 @@
 
 /**
  * @file ScenariosPriestBindingHeal.cpp
- * @brief The priest's Binding Heal scenario, order 3671: the threat its heal of the priest gives.
+ * @brief The priest's Binding Heal scenarios: order 3671, the threat its heal of the priest gives, and order 3673, the
+ * refusal of a cast at himself.
  */
 
 namespace Harness
@@ -126,10 +127,70 @@ namespace Harness
             uint32 m_health = 0;                ///< his health at the cast
             float m_threat = 0.0f;              ///< the Camel's threat on him at the cast
         };
+
+        /**
+         * S3673 `priest-binding-heal-self`: Binding Heal (32546) may not be aimed at the caster. Staged: a level 85
+         * human priest, his health set to a quarter. He casts Binding Heal at himself; 3 s later his health is read
+         * against what it was at the cast.
+         *
+         * `selfHeal`: `healed=<yes when he gained 1000 health or more, no else>`. OK at healed=no.
+         */
+        class PriestBindingHealSelf : public StagedCasterScenario
+        {
+        public:
+            PriestBindingHealSelf()
+                : StagedCasterScenario("priest-binding-heal-self", 3673, "selfHeal", CLASS_PRIEST) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+            std::vector<uint32> Spells() const override { return { 32546 }; }
+            bool Heals() const override { return true; }
+
+            std::vector<Step> Steps() const override { return { Wait(3000), Wait(1000) }; }
+
+            std::vector<SpellPrint> Prints() const override { return std::vector<SpellPrint>(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+            {
+                if (atRead || k >= 2)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    p->Combat().SetInCombatState(false);
+                    p->SetHealth(p->GetMaxHealth() / 4);
+                    m_health = p->GetHealth();
+                    CastAsHandler(p, 32546, p, 1);
+                    return;
+                }
+                int64 const gained = int64(p->GetHealth()) - int64(m_health);
+                st.seen[k].reads["gained"] = gained;
+                m_rec.Note("his health gained " + std::to_string(gained));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 2 || !st.seen[1].reads.count("gained"))
+                {
+                    return "BUG(steps missing)";
+                }
+                bool const healed = st.seen[1].reads.at("gained") >= 1000;
+                return std::string("healed=") + (healed ? "yes" : "no") + (healed ? "(BUG: " : "(OK: ") +
+                       "a Binding Heal at himself is refused)";
+            }
+
+        private:
+            uint32 m_health = 0;                ///< his health at the cast
+        };
     }
 
     void RegisterPriestBindingHealScenarios(Runner& r)
     {
         r.Register(new PriestBindingHealThreat());
+        r.Register(new PriestBindingHealSelf());
     }
 }

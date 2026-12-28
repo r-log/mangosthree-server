@@ -239,6 +239,13 @@ SpellCastResult Spell::CheckCast(bool strict)
             {
                 return SPELL_FAILED_BAD_TARGETS;
             }
+            // a heal or a gift aimed at another friend that says so (Binding Heal, Dark Intent)
+            SpellEffectEntry const* friendAimed = m_spellInfo->GetSpellEffect(EFFECT_INDEX_0);
+            if (target == m_caster && m_spellInfo->HasAttribute(SPELL_ATTR_EX_CANT_TARGET_SELF) && friendAimed &&
+                friendAimed->ImplicitTarget_0 == TARGET_SINGLE_FRIEND)
+            {
+                return SPELL_FAILED_BAD_TARGETS;
+            }
         }
 
         // Target aura req check if need
