@@ -2109,6 +2109,11 @@ void UnitCombat::ClearComboPointHolders(bool keepPoints)
 
 uint32 ReactiveWindowMs(ReactiveType reactive, uint8 unitClass)
 {
+    // Overpower stands 5 s after the dodge
+    if (reactive == REACTIVE_OVERPOWER)
+    {
+        return 5000;
+    }
     if (reactive != REACTIVE_DEFENSE)
     {
         return REACTIVE_TIMER_START;
