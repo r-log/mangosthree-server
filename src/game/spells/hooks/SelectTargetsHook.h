@@ -71,6 +71,7 @@ struct SelectTargetsContext
     /// Sets the word the cast's hits share (Spell::m_scriptWord), which the done and the effect-value rows of the
     /// cast's later hits read (DamageDoneContext::CastWord, EffectValueContext::CastWord)...
     void SetCastWord(int32 value);
+    float DistanceFromDestination(Unit const& unit) const;  ///< yards from the cast's destination; 0 outside a cast
 
     Unit& caster;                                   ///< the caster
     SpellEntry const& spell;                        ///< the spell cast

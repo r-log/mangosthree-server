@@ -330,6 +330,17 @@ void SelectTargetsContext::EnemiesAround(Unit const& center, float radius, std::
     FillEnemiesAround(caster, center, radius, out);
 }
 
+float SelectTargetsContext::DistanceFromDestination(Unit const& unit) const
+{
+    if (!m_cast)
+    {
+        return 0.0f;
+    }
+    float x, y, z;
+    m_cast->m_targets.getDestination(x, y, z);
+    return unit.Where().CentreDistanceTo(Geometry::Vector3(x, y, z));
+}
+
 void SelectTargetsContext::SetCastWord(int32 value)
 {
     if (m_castWord)

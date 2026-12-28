@@ -262,6 +262,10 @@ namespace Spells
     int32 BloomAmount(Unit& caster, uint32 spellId, int32 held);
 }
 
+/// Whether a dispel of Magic would find an effect on `unit`: a harmful one on a friend of the caster (`friendly`),
+/// a helpful one on any other, as Spell::EffectDispel picks them.
+bool HoldsDispellableMagic(Unit const& unit, bool friendly);
+
 /// The script word of effect `eff` of the first holder of `spellId` on `unit` that is not deleted, whoever cast it;
 /// NULL when `unit` holds none. The word is the holder's own: zero when the holder is made, never saved or sent.
 int32* ScriptWordOf(Unit& unit, uint32 spellId, SpellEffectIndex eff);
