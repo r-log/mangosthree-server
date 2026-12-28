@@ -173,11 +173,30 @@ namespace Harness
                 Verdict(out);
             }
         };
+
+        /**
+         * S3612 `arena-win-conquest`: the conquest a rated arena win pays, as configured, in hundredths.
+         */
+        class ArenaWinConquest : public OneStepScenario
+        {
+        public:
+            ArenaWinConquest() : OneStepScenario("arena-win-conquest", 3612) {}
+
+        protected:
+            void Read(Player& /*p*/) override
+            {
+                const uint32 reward = sGameConfig.getConfig(CONFIG_UINT32_CURRENCY_ARENA_CONQUEST_POINTS_REWARD);
+                char out[80];
+                snprintf(out, sizeof(out), "arenawin=%s(%u)", reward == 18000 ? "OK" : "BUG", reward);
+                Verdict(out);
+            }
+        };
     }
 
     void RegisterSystemsScenarios(Runner& r)
     {
         r.Register(new GoblinBestDeals());
         r.Register(new BattlegroundPopLeavesQueues());
+        r.Register(new ArenaWinConquest());
     }
 }

@@ -2035,7 +2035,7 @@ CharDelete.KeepDays = 30
 #
 #    Currency.ConquestPointsArenaReward
 #        Amount of conquest points rewarded by winning arenas
-#        Default: 12000 (with precision)
+#        Default: 18000 (with precision)
 #
 ###################################################################################################################
 
@@ -2045,7 +2045,7 @@ Currency.ResetInterval                = 7
 Currency.ResetWeekDay                 = 3
 Currency.ResetHour                    = 6
 Currency.ConquestPointsDefaultWeekCap = 135000
-Currency.ConquestPointsArenaReward    = 12000
+Currency.ConquestPointsArenaReward    = 18000
 
 ###################################################################################################
 # QUEST TRACKER
