@@ -110,8 +110,9 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
+                // the third bash locks the Camel's school as well: the last step waits the lock out
                 return { WaitRead(kLateMs, kReadMs), WaitRead(kShortMs, kShortReadMs), WaitRead(kLateMs, kReadMs),
-                         WaitRead(kShortMs, kShortReadMs), WaitRead(kShortMs, kShortReadMs),
+                         WaitRead(kShortMs, kShortReadMs), WaitRead(kLateMs, kShortReadMs),
                          WaitRead(kShortMs, kShortReadMs) };
             }
 

@@ -176,6 +176,7 @@ namespace
         sSpellDurationStore.SetEntry(spellId, &dot.duration);
         dot.spell.Entry().ID = spellId;
         dot.spell.Entry().DurationIndex = spellId;
+        dot.spell.Entry().AttributesExF = SPELL_ATTR_EX6_NO_DMG_MODS;   // no bonus to read off a bare caster or target
         dot.spell.effect.SpellID = spellId;
         dot.spell.effect.EffectIndex = EFFECT_INDEX_0;
         dot.spell.effect.Effect = SPELL_EFFECT_APPLY_AURA;
