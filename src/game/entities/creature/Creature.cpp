@@ -2120,7 +2120,7 @@ bool Creature::IsImmuneToSpell(SpellEntry const* spellInfo, bool castOnSelf)
         return false;
     }
 
-    if (!castOnSelf && GetCreatureInfo()->MechanicImmuneMask & (1 << (spellInfo->GetMechanic() - 1)))
+    if (!castOnSelf && spellInfo->GetMechanic() && GetCreatureInfo()->MechanicImmuneMask & (1u << (spellInfo->GetMechanic() - 1)))
     {
         return true;
     }
@@ -2144,7 +2144,8 @@ bool Creature::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectInd
         return false;
     }
 
-    if (!castOnSelf && GetCreatureInfo()->MechanicImmuneMask & (1 << (spellEffect->EffectMechanic - 1)))
+    if (!castOnSelf && spellEffect->EffectMechanic &&
+        GetCreatureInfo()->MechanicImmuneMask & (1u << (spellEffect->EffectMechanic - 1)))
     {
         return true;
     }

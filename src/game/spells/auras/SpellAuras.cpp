@@ -3570,7 +3570,7 @@ bool SpellAuraHolder::HasMechanic(uint32 mechanic) const
  */
 bool SpellAuraHolder::HasMechanicMask(uint32 mechanicMask) const
 {
-    if (mechanicMask & (1 << (m_spellProto->GetMechanic() - 1)))
+    if (m_spellProto->GetMechanic() && mechanicMask & (1u << (m_spellProto->GetMechanic() - 1)))
     {
         return true;
     }
