@@ -1729,6 +1729,14 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             break;
     }
 
+    // a script's own pick and the random cut below take from the units the cast can hit, so one it cannot hit (behind
+    // cover, say) does not use up a place
+    if ((unMaxTargets && targetUnitMap.size() > unMaxTargets) ||
+        SpellHandlerRegistry::Game().Find<SelectTargetsHook>(m_spellInfo->ID))
+    {
+        targetUnitMap.remove_if([this, effIndex](Unit* unit) { return unit && !CheckTarget(unit, effIndex); });
+    }
+
     SelectTargetsContext selectTargetsCtx(*m_caster, *m_spellInfo, effIndex, targetMode, targetUnitMap, unMaxTargets,
                                           m_targets.getUnitTarget(), this, radius, &m_scriptWord);
     bool const targetsFinal = SpellHandlerRegistry::Game().Dispatch<SelectTargetsHook>(m_spellInfo->ID, selectTargetsCtx).IsReturn();
