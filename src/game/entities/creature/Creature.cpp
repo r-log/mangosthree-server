@@ -195,13 +195,27 @@ Creature::~Creature()
  */
 void Creature::AddToWorld()
 {
+    bool const added = !IsInWorld();
     ///- Register the creature for guid lookup
-    if (!IsInWorld() && GetObjectGuid().IsCreatureOrVehicle())
+    if (added && GetObjectGuid().IsCreatureOrVehicle())
     {
         GetMap()->GetObjectsStore().insert<Creature>(GetObjectGuid(), this);
     }
 
     Unit::AddToWorld();
+
+    // a new creature holds no combo points, though players may keep some on a dead one that had its guid
+    if (added)
+    {
+        for (auto const& ref : GetMap()->GetPlayers())
+        {
+            Player* const player = ref.getSource();
+            if (player && player->GetComboTargetGuid() == GetObjectGuid())
+            {
+                player->ClearComboPoints();
+            }
+        }
+    }
 
     // Index it on the vessel whose deck this map is. NOT a registration -- being aboard is
     // what having this map MEANS, and every consumer derives it. This list exists only so

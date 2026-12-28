@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/rogue/RogueScenarioHelpers.h"
 #include "entities/creature/TemporarySummon.h"
+#include "maps/Map.h"
 
 #include <map>
 #include <string>
@@ -32,7 +33,7 @@
 
 /**
  * @file ScenariosRogueComboPoints.cpp
- * @brief The scenario of the combo points on a dead target (2853).
+ * @brief The scenarios of the combo points on a dead target (2853) and on one that comes back (3070).
  */
 
 namespace Harness
@@ -213,8 +214,68 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3070 `rogue-points-anew`: 3 points on the Camel, which dies (`dead`: the points he still has on it) and is
+         * then taken out of the map and added again with its guid, as a creature loaded anew is (`anew`: the points).
+         *
+         * BUG on the base: `dead=3,anew=3`. OK `dead=3,anew=0`.
+         */
+        class RoguePointsAnew : public RogueProofScenario
+        {
+        public:
+            RoguePointsAnew() : RogueProofScenario("rogue-points-anew", 3070, "roguePointsAnew") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1000), Wait(1000) }; }
+
+            std::vector<SpellPrint> Prints() const override { return RoguePrints(0); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!Mark(st, k, atRead) || atRead || !p || !camel)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    m_set = SetCombo(*p, *camel, 3) == 3;
+                    camel->SetDeathState(JUST_DIED);
+                    return;
+                }
+                m_dead = ComboOn(*p, *camel) ? p->GetComboPoints() : 0;
+                Map* const map = camel->GetMap();
+                map->Remove(camel, false);
+                map->Add(camel);
+                m_anew = p->GetComboPoints();
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 2))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (!m_set)
+                {
+                    return "INVALID(the points were not set)";
+                }
+                std::string const value = "dead=" + std::to_string(m_dead) + ",anew=" + std::to_string(m_anew);
+                return value + (value == "dead=3,anew=0" ? "(OK: " : "(BUG: ") +
+                       "points stay on a dead target, and a creature new in the world holds none)";
+            }
+
+        private:
+            bool m_set = false;
+            int64 m_dead = -1;
+            int64 m_anew = -1;
+        };
+    }
+
     void RegisterRogueComboPointsScenarios(Runner& r)
     {
+        r.Register(new RoguePointsAnew());
         r.Register(new RogueDeadPoints());
     }
 }
