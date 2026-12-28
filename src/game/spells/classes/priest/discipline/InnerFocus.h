@@ -34,9 +34,10 @@
  * Strength of Soul gives and which heals shorten Weakened Soul, and which cooldown each spell of Train of Thought
  * shortens, by how much and how often: the leaves of InnerFocus.cpp.
  *
- * InnerFocus.cpp registers eleven rows. At the after-cast hook of each spell Inner Focus's mods take (2061, 101062,
- * 2060, 596, 32546; Priest::InnerFocusTakes reads the mods' class masks), a cast that finished, its cost and its hits
- * having taken the mods, takes Inner Focus (89485) off its caster, which starts its cooldown. At the aura-apply hook
+ * InnerFocus.cpp registers ten rows. At the after-cast hook of each spell that uses Inner Focus up (2061, 2060, 596,
+ * 32546; Priest::InnerFocusTakes reads the mods' class masks), a cast that finished, its cost and its hits having
+ * taken the mods, takes Inner Focus (89485) off its caster, which starts its cooldown; the instant Flash Heal (101062)
+ * leaves it on him, using up Surge of Light only. At the aura-apply hook
  * of Inner Focus, the priest casts his Strength of Soul rank's immunity at himself (StrengthOfSoulImmunity: 96266,
  * 96267). At the check-proc hook of the talent's two ranks (89488, 89489), only Heal, Greater Heal and Flash Heal
  * (StrengthOfSoulFrom) go on to trigger its effect, and at the dummy-effect hook of that effect (89490) the healed
@@ -48,9 +49,9 @@
 namespace Priest
 {
     /// Registers Inner Focus's, Strength of Soul's and Train of Thought's rows on `registry`: the after-cast row of
-    /// each of the five spells Inner Focus takes, Inner Focus's aura-apply row, the check-proc row of each of Strength
+    /// each of the four spells that use Inner Focus up, Inner Focus's aura-apply row, the check-proc row of each of Strength
     /// of Soul's two ranks, its effect's dummy-effect row and the proc row of each of Train of Thought's two ranks;
-    /// answers 11, the rows registered.
+    /// answers 10, the rows registered.
     uint32 RegisterInnerFocus(SpellHandlerRegistry& registry);
 
     /// Whether Inner Focus's mods take `spell`: one of the class masks of Inner Focus's (89485) effects in the client's

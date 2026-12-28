@@ -44,10 +44,11 @@ namespace
 {
     uint32 const INNER_FOCUS = 89485;
 
-    /// The spells Inner Focus's mods take, by the class masks of its two effects in the client's data: Flash Heal and
-    /// its instant cast, Greater Heal, Prayer of Healing and Binding Heal. The after-cast row of each asks the masks
-    /// again (Priest::InnerFocusTakes).
-    uint32 const INNER_FOCUS_TAKERS[] = { 2061, 101062, 2060, 596, 32546 };
+    /// The spells that use Inner Focus up, of those its two effects' class masks cover in the client's data: Flash
+    /// Heal, Greater Heal, Prayer of Healing and Binding Heal. The instant Flash Heal (101062) is covered too but only
+    /// uses up Surge of Light (patch 4.0.6 hotfix of 2011-01-06). The after-cast row of each asks the masks again
+    /// (Priest::InnerFocusTakes).
+    uint32 const INNER_FOCUS_TAKERS[] = { 2061, 2060, 596, 32546 };
 
     uint32 const INNER_FOCUS_SPELL[] = { INNER_FOCUS };
 
@@ -91,8 +92,8 @@ namespace
         return spell ? spell->CalculateSimpleValue(eff) : 0;
     }
 
-    /// 2061, 101062, 2060, 596, 32546: the spells Inner Focus's mods (-100% mana cost, +25% critical effect chance)
-    /// take. A cast that finished has taken its cost and dealt its heals with the mods, so a caster who holds Inner
+    /// 2061, 2060, 596, 32546: the spells Inner Focus's mods (-100% mana cost, +25% critical effect chance)
+    /// take and that use it up. A cast that finished has taken its cost and dealt its heals with the mods, so a caster who holds Inner
     /// Focus loses it when the cast's spell is one its mods take (Priest::InnerFocusTakes). Inner Focus is disabled
     /// while active in the client's data, so the engine holds its cooldown while the aura stands and starts it, with
     /// its cooldown event, when the aura goes. A cast that fails or is interrupted does not finish, and leaves Inner
