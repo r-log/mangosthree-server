@@ -33,8 +33,8 @@
 
 /**
  * @file ScenariosHunterPiercingShots.cpp
- * @brief Piercing Shots: which shots start the bleed (2725), what a tick takes from its target (2726) and how a second
- * critical rolls into it (2727).
+ * @brief Piercing Shots: which shots start the bleed (2725), what a tick takes from its target (2726), how a second
+ * critical rolls into it (2727) and two criticals in one update (3054).
  */
 
 namespace Harness
@@ -466,6 +466,92 @@ namespace Harness
         private:
             static constexpr uint32 kSteps = 3;
         };
+
+        /**
+         * S3054 `hunter-piercing-shots-pair`: two Chimera Shots cast one after the other in one act, the second made
+         * ready, so that both criticals land in one update. The bleed's ticks are summed until it ends.
+         *
+         * `both=<yes|no>,bleed=<sum of the ticks>,shares=<30% of both hits>`. OK when `both=yes`: the sum is within a
+         * tick's rounding of both shares. A guard: a second critical rolls into the first one's bleed.
+         */
+        class HunterPiercingShotsPair : public HunterPiercingScenario
+        {
+        public:
+            HunterPiercingShotsPair()
+                : HunterPiercingScenario("hunter-piercing-shots-pair", 3054, "hunterPiercingShotsPair") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { WaitRead(14000, 13000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k != 0 || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (!atRead)
+                {
+                    Ready(*p, *camel, kChimeraShot, false);
+                    reads["from"] = int64(m_rec.Packets().size());
+                    DropForced();
+                    for (int shot = 0; shot < 2; ++shot)
+                    {
+                        Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                        Force(*p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                    }
+                    // a critical chance of 100, since the shots' crits roll as their missiles land
+                    p->SetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE, 100.0f);
+                    p->CastSpell(camel, kChimeraShot, false);
+                    ReadyCast(*p, kChimeraShot);
+                    p->CastSpell(camel, kChimeraShot, false);
+                    return;
+                }
+                p->SetFloatValue(PLAYER_RANGED_CRIT_PERCENTAGE, 0.0f);
+                int64 hits = 0;
+                int64 total = 0;
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = size_t(Kept(st, k, "from")); i < packets.size(); ++i)
+                {
+                    Trace::SpellDamageLog hit;
+                    if (packets[i].opcode == SMSG_SPELLNONMELEEDAMAGELOG && !packets[i].payload.empty() &&
+                        Trace::ReadSpellDamageLog(&packets[i].payload[0], packets[i].payload.size(), hit) &&
+                        hit.attacker == p->GetObjectGuid().GetRawValue() && hit.spell == kChimeraShot &&
+                        (hit.hitInfo & 0x2) != 0)
+                    {
+                        ++hits;
+                        total += int64(hit.damage) + int64(hit.absorb);
+                    }
+                }
+                int64 bleed = 0;
+                for (int64 tick : TicksSince(m_rec, size_t(Kept(st, k, "from")), *p, kBleed))
+                {
+                    bleed += tick;
+                }
+                reads["hits"] = hits;
+                reads["bleed"] = bleed;
+                reads["shares"] = total * 30 / 100;
+                m_rec.Note("critical Chimera Shots " + std::to_string(hits) + ", their sum " + std::to_string(total) +
+                           ", the bleed's ticks " + std::to_string(bleed));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1) || Kept(st, 0, "hits") != 2)
+                {
+                    return "INVALID(two critical Chimera Shots did not land)";
+                }
+                int64 const bleed = Kept(st, 0, "bleed");
+                int64 const shares = Kept(st, 0, "shares");
+                // each cast's tick and the roll over are cut to whole numbers: one point a tick, twice over
+                bool const both = bleed <= shares && bleed >= shares - 3 * kTicks;
+                std::string const value = std::string("both=") + Word(both) + ",bleed=" + std::to_string(bleed) +
+                                          ",shares=" + std::to_string(shares);
+                return value + (both ? "(OK: " : "(BUG: ") + "both criticals bleed in full)";
+            }
+        };
     }
 
     void RegisterHunterPiercingShotsScenarios(Runner& r)
@@ -473,5 +559,6 @@ namespace Harness
         r.Register(new HunterPiercingShotsStart());
         r.Register(new HunterPiercingShotsTick());
         r.Register(new HunterPiercingShotsRoll());
+        r.Register(new HunterPiercingShotsPair());
     }
 }
