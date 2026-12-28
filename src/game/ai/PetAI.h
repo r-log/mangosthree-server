@@ -48,6 +48,10 @@ class PetAI : public CreatureAI
         bool IsVisible(Unit*) const override;
 
         void UpdateAI(const uint32) override;
+
+        /// The end of the leg to its stay point: the pet holds where the path took it, which may be the floor under the
+        /// point or the nearest spot it could reach.
+        void MovementInform(Motion::Kind kind, uint32 id) override;
         static int Permissible(const Creature*);
 
     private:

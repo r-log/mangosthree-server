@@ -577,6 +577,17 @@ void PetAI::UpdateAI(const uint32 diff)
     }
 }
 
+void PetAI::MovementInform(Motion::Kind kind, uint32 id)
+{
+    CharmInfo* charmInfo = m_creature->GetCharmInfo();
+    if (kind == Motion::Kind::Point && id == 0 && charmInfo && charmInfo->HasCommandState(COMMAND_STAY) &&
+        m_pet->IsStayPosSet())
+    {
+        m_pet->SetStayPosition(m_creature->Where().X(), m_creature->Where().Y(), m_creature->Where().Z(),
+                               m_pet->GetStayPosO());
+    }
+}
+
 /**
  * @brief Checks whether a unit is visible to the pet for guard-range logic.
  *
