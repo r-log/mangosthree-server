@@ -575,3 +575,8 @@ bool Spells::StealOnlyRemoves(uint32 spellId)
 {
     return spellId == 65264;                                // Lava Flows' haste
 }
+
+bool Spells::EndsWithoutItsTalent(uint32 spellId)
+{
+    return spellId == 80240;                                // Bane of Havoc
+}

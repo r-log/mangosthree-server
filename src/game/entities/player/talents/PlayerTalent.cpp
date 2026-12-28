@@ -26,6 +26,7 @@
 #include <vector>
 #include "entities/player/Player.h"
 #include "maps/Map.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "entities/unit/PowerAmount.h"
 #include "entities/player/talents/PrimaryTalentTree.h"
 #include "entities/player/talents/TalentPrerequisites.h"
@@ -510,15 +511,15 @@ void Player::ActivateSpec(uint8 specNum)
         }
     }
 
-    // Bane of Havoc leaves its target with a specialization that lacks its talent
-    uint32 const BANE_OF_HAVOC = 80240;
+    // an aura of a talent the new specialization lacks leaves its target
     for (auto const& held : Auras().GetTrackedAuraTargets(TRACK_AURA_TYPE_SINGLE_TARGET))
     {
-        if (held.first->ID == BANE_OF_HAVOC && !HasSpell(BANE_OF_HAVOC))
+        uint32 const spellId = held.first->ID;
+        if (Spells::EndsWithoutItsTalent(spellId) && !HasSpell(spellId))
         {
             if (Unit* target = GetMap()->GetUnit(held.second))
             {
-                target->Auras().RemoveAurasByCasterSpell(BANE_OF_HAVOC, GetObjectGuid());
+                target->Auras().RemoveAurasByCasterSpell(spellId, GetObjectGuid());
             }
             break;                                  // the removal takes the entry out of the list
         }

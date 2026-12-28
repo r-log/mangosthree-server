@@ -84,6 +84,10 @@ namespace Spells
     /// and gives the thief nothing: Lava Flows' haste (65264).
     bool StealOnlyRemoves(uint32 spellId);
 
+    /// Whether the single-target aura `spellId` leaves its target when a change of specialization takes the spell from its
+    /// caster: Bane of Havoc (80240).
+    bool EndsWithoutItsTalent(uint32 spellId);
+
     /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
     constexpr AuraState NoAuraState = AuraState(0);
 
