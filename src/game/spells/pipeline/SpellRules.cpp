@@ -135,17 +135,6 @@ int32 UnhastedSpellDuration(SpellEntry const* spellInfo, Unit const* caster, uin
     return duration;
 }
 
-/**
- * @brief Calculates the effective spell duration for a caster.
- *
- * The combo points and the duration modifiers apply first (UnhastedSpellDuration); then a spell whose periodic effect
- * the caster's haste shortens lasts a whole number of hasted periods, or a hasted duration for a spell whose duration
- * itself is hasted.
- *
- * @param spellInfo The spell entry.
- * @param caster The unit casting the spell.
- * @return The adjusted duration in milliseconds.
- */
 bool DrinksOwnMixture(Unit const& drinker, SpellEntry const& spell)
 {
     if (drinker.GetTypeId() != TYPEID_PLAYER || !sSpellMgr.GetSpellElixirMask(spell.ID))
@@ -165,6 +154,17 @@ bool DrinksOwnMixture(Unit const& drinker, SpellEntry const& spell)
     return false;
 }
 
+/**
+ * @brief Calculates the effective spell duration for a caster.
+ *
+ * The combo points and the duration modifiers apply first (UnhastedSpellDuration); then a spell whose periodic effect
+ * the caster's haste shortens lasts a whole number of hasted periods, or a hasted duration for a spell whose duration
+ * itself is hasted.
+ *
+ * @param spellInfo The spell entry.
+ * @param caster The unit casting the spell.
+ * @return The adjusted duration in milliseconds.
+ */
 int32 CalculateSpellDuration(SpellEntry const* spellInfo, Unit const* caster)
 {
     int32 duration = UnhastedSpellDuration(spellInfo, caster);

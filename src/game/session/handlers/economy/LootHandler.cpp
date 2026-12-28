@@ -42,6 +42,44 @@
 #include "entities/unit/Unit.h"
 #include "maps/Map.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "data/world/ObjectMgr.h"
+#include "social/mail/Mail.h"
+
+namespace
+{
+    /// Gives `player` what is left in the loot of a used-up item. What does not fit in the bags comes by mail.
+    void TakeWhatIsLeft(Player& player, Loot& loot)
+    {
+        uint32 const slots = loot.GetMaxSlotInLootFor(&player);
+        for (uint32 i = 0; i < slots; ++i)
+        {
+            LootItem const* left = loot.LootItemInSlot(i, &player);
+            if (!left)
+            {
+                continue;                                           // already taken
+            }
+
+            ItemPosCountVec dest;
+            if (player.CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, left->itemid, left->count) == EQUIP_ERR_OK)
+            {
+                Item* stored = player.StoreNewItem(dest, left->itemid, true, left->randomPropertyId);
+                player.SendNewItem(stored, left->count, false, false);
+                continue;
+            }
+
+            Item* mailed = Item::CreateItem(left->itemid, left->count, &player, left->randomPropertyId);
+            if (!mailed)
+            {
+                continue;
+            }
+            mailed->SaveToDB();                                     // before the send, so a failed one does not lose it
+            ItemPrototype const* proto = ObjectMgr::GetItemPrototype(left->itemid);
+            MailDraft draft(proto ? proto->Name1 : "", "");
+            draft.AddItem(mailed);
+            draft.SendMailTo(&player, MailSender(MAIL_NORMAL, player.GetGUIDLow(), MAIL_STATIONERY_GM));
+        }
+    }
+}
 
 /**
  * @brief Finalizes loot state updates when a player releases a loot target.
@@ -138,12 +176,12 @@ void WorldSession::DoLootRelease(ObjectGuid lguid)
         }
 
         // Closing the window of a disenchant, a prospect or a milling uses the item up: what was not
-        // taken goes to the bags. A container keeps what is left in it and goes once it is empty.
+        // taken goes to the bags, or the mail when they are full. A container keeps what is left in it and goes once it is empty.
         LootType const type = pItem->loot.loot_type;
         bool const usedUp = type == LOOT_DISENCHANTING || type == LOOT_PROSPECTING || type == LOOT_MILLING;
         if (usedUp)
         {
-            player->AutoStoreLoot(pItem->loot);
+            TakeWhatIsLeft(*player, pItem->loot);
         }
         else if (!pItem->loot.isLooted())
         {
