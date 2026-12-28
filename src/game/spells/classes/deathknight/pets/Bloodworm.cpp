@@ -83,8 +83,11 @@ namespace
                 Apply(guardian, DeathKnight::BloodwormNumbers(owner.GetMaxHealth(),
                                                               owner.GetTotalAttackPowerValue(BASE_ATTACK),
                                                               guardian.GetCreatureInfo()->MeleeBaseAttackTime));
-                // no creature_template_addon reaches a guardian, so its aura is cast
-                guardian.CastSpell(&guardian, BLOOD_GORGED_AURA, true);
+                // its creature_template_addon row gives it the aura already; a second one would add a second stack a swing
+                if (!guardian.Auras().HasAura(BLOOD_GORGED_AURA))
+                {
+                    guardian.CastSpell(&guardian, BLOOD_GORGED_AURA, true);
+                }
             }
 
             /// Rolls the burst once when it has gained stacks since the last look. Not in the proc of its swing: the
