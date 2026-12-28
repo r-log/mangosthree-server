@@ -104,6 +104,7 @@ namespace Harness
                 m_plain = Combust(*p, *other);
                 other->ApplyRatingMod(CR_RESILIENCE_DAMAGE_TAKEN, kResilienceRating, true);
                 other->Auras().RemoveAurasDueToSpell(kCombustionDot);
+                p->Casting().RemoveSpellCooldown(kCombustion, true);   // the first cast left it on cooldown
                 m_cut = int32(other->Combat().GetDamageReduction(10000));
                 m_resilient = Combust(*p, *other);
                 m_rec.Note("83853's tick " + std::to_string(m_plain) + " without resilience, " + std::to_string(m_resilient) +
