@@ -306,9 +306,13 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         // what the heal was worth after the absorbs and what the unit took of it: a heal an absorb ate is not overheal
         uint32 const taken = gain > 0 ? uint32(gain) : 0;
-        AfterHitContext afterHealCtx(*caster, *unitTarget, *m_spellInfo, addhealth, crit, absorb, 0, true,
-                                     &m_scriptWord, taken < addhealth ? addhealth - taken : 0);
-        SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterHealCtx);
+        // a reflected spell has no after-hit: it lands on its own caster, whom the scripts would take for the target
+        if (missInfo != SPELL_MISS_REFLECT)
+        {
+            AfterHitContext afterHealCtx(*caster, *unitTarget, *m_spellInfo, addhealth, crit, absorb, 0, true,
+                                         &m_scriptWord, taken < addhealth ? addhealth - taken : 0);
+            SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterHealCtx);
+        }
 
         if (real_caster)
         {
@@ -368,10 +372,13 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         caster->Combat().DealSpellDamage(&damageInfo, true);
 
-        AfterHitContext afterDamageCtx(*caster, *unitTarget, *m_spellInfo, damageInfo.damage,
-                                       (damageInfo.HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo.absorb,
-                                       damageInfo.resist, false, &m_scriptWord);
-        SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterDamageCtx);
+        if (missInfo != SPELL_MISS_REFLECT)
+        {
+            AfterHitContext afterDamageCtx(*caster, *unitTarget, *m_spellInfo, damageInfo.damage,
+                                           (damageInfo.HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo.absorb,
+                                           damageInfo.resist, false, &m_scriptWord);
+            SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterDamageCtx);
+        }
     }
     // Passive spell hits/misses or active spells only misses (only triggers if proc flags set)
     else if (procAttacker || procVictim)
