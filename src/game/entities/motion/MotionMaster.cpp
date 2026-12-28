@@ -691,7 +691,8 @@ bool MotionMaster::RequestEffect(uint32 id, Motion::EffectLaunch const& launch, 
     // refused before the model, recorded in the ring, nothing bound, nothing informed. Only
     // Rooted refuses: a stun mid-flight is undocumented and the jump completes under one; the
     // dying flyer's fall is requested after the death inhibit and must run.
-    if (launch.kind == Motion::EffectLaunch::Jump && !throughRoot &&
+    // a rider is held in his seat by a root: no jump takes him through it
+    if (launch.kind == Motion::EffectLaunch::Jump && (!throughRoot || m_owner->IsBoarded()) &&
         (m_arbiter.Evaluate(Motion::Kind::Effect).reasons & Motion::ReasonRooted))
     {
         m_arbiter.Refuse(R(Motion::Kind::Effect, id));
