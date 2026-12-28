@@ -424,10 +424,8 @@ void ObjectMgr::LoadGameobjectInfo()
             }
             case GAMEOBJECT_TYPE_SUMMONING_RITUAL:          // 18
             {
-                /* disable check for while, too many nonexistent spells
                 // always must have spell
-                CheckGOSpellId(goInfo,goInfo->summoningRitual.spellId,1);
-                */
+                CheckGOSpellId(goInfo, goInfo->summoningRitual.spellId, 1);
                 break;
             }
             case GAMEOBJECT_TYPE_SPELLCASTER:               // 22
