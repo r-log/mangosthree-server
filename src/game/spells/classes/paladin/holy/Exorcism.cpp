@@ -75,8 +75,7 @@ namespace
     /// hit (its absorbed and resisted parts too) over the holder's ticks. The holder stands by now: the engine puts a
     /// cast's aura on its target before it deals the damage (Spell::DoAllEffectOnTarget). A hit that left no holder
     /// (the damage over time was skipped, or the target is immune to it) changes nothing. The hit this row reads is
-    /// the dealt one, after the target's taken percents, which each tick takes again: no context holds the hit before
-    /// that step, so the glyph's part follows the taken percents twice (a known gap).
+    /// the dealt one, after the target's taken percents and resilience, so the engine's tick of 879 takes neither.
     SpellHandlerOutcome<void> ExorcismAfterHit(AfterHitContext& ctx)
     {
         SpellAuraHolder* glyph = ctx.caster.Auras().GetSpellAuraHolder(GLYPH_OF_EXORCISM);
