@@ -418,7 +418,7 @@ namespace Harness
         }
 
         /// The SMSG_AURA_UPDATE packets sent to him in step k's windows that put Arcane Missiles! on him, one for each
-        /// cast of it (a triggered spell with no visual, which sends no SMSG_SPELL_GO).
+        /// cast of it (counted by the aura it puts).
         uint32 MissilesGains(uint32 k) const
         {
             Trace::Roles const& roles = m_rec.Roles();

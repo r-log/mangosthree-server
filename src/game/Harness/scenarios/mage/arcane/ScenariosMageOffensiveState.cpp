@@ -315,8 +315,9 @@ namespace Harness
      * calls>/<kCalls>,chilled=<7321>:<12485>:<83154>:<82691>/<kChillCalls>,barrier=<83073's calls>/<kChillCalls>,
      * counterspell=<the Counterspell steps with a 79683 put>/10,break=<the blow steps with one>/10,coc=<the most 79683
      * puts in one cone step>`. A put is an SMSG_AURA_UPDATE sent to him that puts 79683 in a slot that did not show
-     * it already: Arcane Missiles! has no spell visual, so its triggered cast sends no SMSG_SPELL_GO, and a second cast
-     * of it while he holds it clears the slot before it puts the aura again. OK when castEnd is kCalls of kCalls, hit
+     * it already: a second cast
+     * of Arcane Missiles! while he holds it clears the slot before it puts the aura again. OK when castEnd is kCalls of
+     * kCalls, hit
      * 0, chilled 0:0:0:0, barrier kChillCalls of kChillCalls, counterspell and break 10 of 10 and coc 1, with an
      * SMSG_SPELL_GO of 83073 in each blow's windows, no Camel holding his 83073 after a blow and both Camels slowed by
      * each cone: Offensive State rolls once as each harmful cast of his ends, a Counterspell at a Camel that casts

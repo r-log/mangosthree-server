@@ -281,8 +281,7 @@ namespace Harness
             return castTime;
         }
 
-        /// Damage lines of `spell` that he dealt since `from`, no other unit's (a triggered spell without visual and
-        /// speed sends no SPELL_GO).
+        /// Damage lines of `spell` that he dealt since `from`, no other unit's: its hits, one for each unit hit.
         static uint32 HitsSince(Recorder const& log, size_t from, uint32 spell)
         {
             return RecordsSince(log, from, SMSG_SPELLNONMELEEDAMAGELOG, &Trace::DecodeSpellDamageLog,

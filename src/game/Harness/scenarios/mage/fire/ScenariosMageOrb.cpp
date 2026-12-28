@@ -1621,7 +1621,7 @@ namespace Harness
      * `orbProcs`: `rankOne=<44544 SPELL_GO in step 1's windows>/<57761 puts there>,rankTwo=<44544 SPELL_GO in steps 4
      * and 6's windows>/<57761 puts there>,hits=<his 95969 damage logs on the Camel in step 1's windows>/<his 84721 ones
      * in steps 4 and 6's>`. A 57761 put is an SMSG_AURA_UPDATE sent to him that puts 57761 in a slot that did not show
-     * it already: Brain Freeze's buff has no spell visual, so its triggered cast sends no SMSG_SPELL_GO. OK when
+     * it already (a put is what is counted, not a cast). OK when
      * `rankOne` is 0/0, `hits` is 15/30 and each `rankTwo` count is at most the 84721 hits, the Brain Freeze one above
      * 0: the first rank's hits and their cast ends roll neither talent, the second rank's hits roll Fingers of Frost
      * and their cast ends Brain Freeze. Brain Freeze's 15% over thirty cast ends leaves none 0.8% of the time; the

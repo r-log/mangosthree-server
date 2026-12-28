@@ -117,8 +117,8 @@ namespace Harness
          *    off), Judgement at the first Camel;
          *  - 4: every seal taken off, Judgement at the first Camel;
          *  - 5: Seal of Truth entered, Judgement at the second Camel, the distant one.
-         * Steps 0 to 3 read the judgement that dealt damage in the step (its damage log names it: a triggered judgement
-         * has no visual, so it sends no SPELL_GO); that log against the number the client data gives it, whole at the
+         * Steps 0 to 3 read the judgement that dealt damage in the step (its damage log names it); that log against the number the client
+         * data gives it, whole at the
          * engine's own truncations (1, plus the whole spell power share of his Holy spell power, plus the whole attack
          * power share of his attack power: 31804 0.223 and 0.142, 20187 0.32 and 0.2, 54158 0.25 and 0.16; one point
          * either side is allowed for the float product of the shares; one log, no crit); the seal on him at the read;
@@ -289,8 +289,8 @@ namespace Harness
             }
 
         private:
-            /// The judgements that dealt damage to the Camel in step `k`'s windows (their damage logs name them: a
-            /// judgement has no visual, so it sends no SPELL_GO when it is triggered), joined by `+`; `none` for none.
+            /// The judgements that dealt damage to the Camel in step `k`'s windows (their damage logs name them),
+            /// joined by `+`; `none` for none.
             std::string JudgedText(uint32 k) const
             {
                 std::string text;

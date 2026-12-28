@@ -499,6 +499,12 @@ void Spell::cast(bool skipCheck)
     TakeAmmo();
 
     SendCastResult(castResult);
+    // a triggered cast the client draws nothing for starts as it goes: it was given no start as it was prepared
+    if (m_IsTriggeredSpell &&
+        Spells::CastNoticeOf(*m_spellInfo, true) == Spells::CastNotice::HiddenStartAndGo)
+    {
+        SendSpellStart();
+    }
     SendSpellGo();                                          // we must send smsg_spell_go packet before m_castItem delete in TakeCastItem()...
 
     // with the GO, not when the arrow lands: a cast or a repeated shot at a unit not friendly that draws into combat
@@ -746,7 +752,8 @@ void Spell::_handle_immediate_phase()
     // handle some immediate features of the spell here
     HandleThreatSpells();
 
-    m_needSpellLog = IsNeedSendToClient();
+    // a cast the client draws nothing for carries no effect log, as before it was announced
+    m_needSpellLog = Spells::CastNoticeOf(*m_spellInfo, m_IsTriggeredSpell || m_triggeredByAuraSpell) == Spells::CastNotice::Shown;
     for (int j = 0; j < MAX_EFFECT_INDEX; ++j)
     {
         SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(SpellEffectIndex(j));

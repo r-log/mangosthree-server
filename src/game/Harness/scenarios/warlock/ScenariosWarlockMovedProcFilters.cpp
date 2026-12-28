@@ -53,7 +53,7 @@ namespace Harness
          *     2 s) cast through the pet cast handler's calls (PetCastAsHandler); a channel is cast at the next update, so the
          *     reads that follow are its ticks; the step lasts 2.6 s;
          *  3. at 4.4 s, 4. at 6.4 s, 5. at 8.4 s (each 0.5 s after a tick): the time left of the stealth detection (54501) on
-         *     the Voidwalker is read: it lands as an aura update with no SMSG_SPELL_GO, so the casts are counted from the
+         *     the Voidwalker is read: it is an aura on the Voidwalker, so the casts are counted from the
          *     reads, as the first holder and each read that did not fall by about the 2 s between reads (a cast at every
          *     tick reads the same time left three times, and counts three); the last of the three lasts 1.0 s and ends the
          *     Voidwalker;
@@ -184,8 +184,8 @@ namespace Harness
                 ran = ran && Kept(st, kSummonStep, "made") == 1 && Kept(st, kChannelStep, "cast") == 255 && Kept(st, kHighStep, "cast") == int64(kSoulFire) &&
                       Kept(st, kLowStep, "cast") == int64(kSoulFire);
 
-                // the stealth detection's casts, from its time left at the three reads 2 s apart (it lands as an aura update
-                // with no SMSG_SPELL_GO): the first holder counts one, and each later read that did not fall by at least half
+                // the stealth detection's casts, from its time left at the three reads 2 s apart (an aura on the Voidwalker):
+                // the first holder counts one, and each later read that did not fall by at least half
                 // the 2 s since the one before is a cast between them (a cast at every tick counts three)
                 int64 const first = Kept(st, kFirstTickStep, "left");
                 int64 const second = Kept(st, kSecondTickStep, "left");

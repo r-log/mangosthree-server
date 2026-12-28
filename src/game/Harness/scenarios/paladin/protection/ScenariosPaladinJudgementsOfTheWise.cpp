@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "Harness/AnnouncedCasts.h"
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "Harness/scenarios/paladin/protection/ProtectionPathPrints.h"
 
@@ -243,10 +244,96 @@ namespace Harness
             static constexpr uint32 kEndStep = 2;
             static constexpr size_t kSteps = 3;
         };
+
+        /**
+         * S3770 `paladin-judgement-announced`: the stage of S2177 and two Judgements that land, the first under Seal of
+         * Truth (its judgement is 31804), the second under Seal of Insight (54158). Both judgements are triggered casts
+         * with no visual, no missile speed and no channel.
+         *
+         * `announced`: for each judgement `casts=<SPELL_START>/<SPELL_GO>,flags=<start's>/<go's>,time=<the start's cast
+         * time>,count=<start's cast count>/<go's>`, joined by `;`. OK at one start and one go each with the flags of a
+         * hidden cast (0xb and 0x109), no cast time and no cast count; before those casts were announced
+         * `casts=0/0,flags=-/-,time=-,count=-/-` (BUG).
+         */
+        class PaladinJudgementAnnounced : public PaladinSealScenario
+        {
+        public:
+            PaladinJudgementAnnounced() : PaladinSealScenario("paladin-judgement-announced", 3770, "announced") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kJudgement }; }
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return PaladinTalents(ProtPath()); }
+            std::vector<Step> Steps() const override { return { Wait(kStepMs), Wait(kStepMs), Wait(kEndMs) }; }
+            std::vector<SpellPrint> Prints() const override { return JudgementsOfTheWisePrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (k >= kJudgements)
+                {
+                    return;
+                }
+                if (atRead)
+                {
+                    DropForced();
+                    m_read[k] = AnnouncedCasts(m_rec, m_from, k == 0 ? kTruthJudgement : kInsightJudgement);
+                    return;
+                }
+                if (!p || !camel)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                reads["sealed"] = EnterSeal(*p, k == 0 ? kSealOfTruth : kSealOfInsight) ? 1 : 0;
+                camel->SetHealth(camel->GetMaxHealth());
+                HoldInCombat(*p, *camel);
+                ReadyCast(*p, kJudgement);
+                ArmSealRolls(*p);
+                m_from = m_rec.Packets().size();
+                reads["cast"] = CastAsHandler(p, kJudgement, camel, uint8(k + 1)) ? 1 : 0;
+                p->Combat().AttackStop();
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                for (uint32 k = 0; k < kJudgements; ++k)
+                {
+                    if (Kept(st, k, "sealed") != 1 || Kept(st, k, "cast") != 1)
+                    {
+                        return "INVALID(a seal did not hold or the spellbook refused a Judgement)";
+                    }
+                }
+                std::string const value = m_read[0].Value() + ";" + m_read[1].Value();
+                bool const ok = m_read[0].Hidden(1) && m_read[1].Hidden(1);
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "each judgement is announced once, hidden, with no cast time and no cast count)";
+            }
+
+        private:
+            static constexpr uint32 kTruthJudgement = 31804;
+            static constexpr uint32 kInsightJudgement = 54158;
+            static constexpr uint32 kJudgements = 2;
+            static constexpr uint32 kStepMs = 2500;
+            static constexpr uint32 kEndMs = 1000;
+            static constexpr size_t kSteps = 3;
+
+            size_t m_from = 0;
+            AnnouncedCasts m_read[kJudgements];
+        };
     }
 
     void RegisterPaladinJudgementsOfTheWiseScenarios(Runner& r)
     {
         r.Register(new PaladinJudgementsOfTheWise());
+        r.Register(new PaladinJudgementAnnounced());
     }
 }

@@ -346,8 +346,8 @@ namespace Harness
             }
 
             /// The casts of `spell` by `caster` that went off since packet `from` of `log`: one for each SMSG_SPELL_GO.
-            /// A spell that something else triggers sends none when it has no visual and no speed
-            /// (Spell::IsNeedSendToClient): count its hits (HitsSince) or its auras (AurasSince).
+            /// Most passive spells that something else triggers send none (Spells::CastNoticeFor): count their auras
+            /// (AurasSince).
             static uint32 CastsSince(Recorder const& log, size_t from, Unit const& caster, uint32 spell)
             {
                 std::vector<Recorder::Seen> const& packets = log.Packets();

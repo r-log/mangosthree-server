@@ -521,7 +521,7 @@ class Spell
         uint32 GetTimer() const { return m_timer; }
         uint8 GetRunesState() const { return m_runesState; }
 
-        bool IsNeedSendToClient() const;                    // use for hide spell cast for client in case when cast not have client side affect (animation or log entries)
+        bool IsNeedSendToClient() const;                    // whether the clients are told of this cast at all
         bool IsTriggeredSpellWithRedundentCastTime() const; // use for ignore some spell data for triggered spells like cast time, some triggered spells have redundent copy data from main spell for client use purpose
 
         CurrentSpellTypes GetCurrentContainer();

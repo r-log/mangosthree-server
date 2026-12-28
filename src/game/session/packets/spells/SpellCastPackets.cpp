@@ -243,7 +243,8 @@ void BuildSpellStartPacket(WorldPacket& packet, Spell const& spell, uint32 castF
     packet << uint32(spell.m_spellInfo->ID);                        // spellId
     packet << uint32(castFlags);                              // cast flags
     packet << uint32(0);                                      // castFlagsEx; 0x1 keeps the client from starting a cooldown
-    packet << uint32(spell.GetCastTime());                             // cast time
+    // a hidden cast starts and goes at once
+    packet << uint32(castFlags & CAST_FLAG_HIDDEN_COMBATLOG ? 0 : spell.GetCastTime()); // cast time
 
     WriteCastTargets(packet, spell.m_targets);
 

@@ -134,7 +134,7 @@ namespace Harness
          *  4. 14.5 seconds into the form, 500 ms before its end: his state, the form's time left and its length;
          *  5. 15.5 seconds into the form: his state; the aura updates of the windows of step 4 hold the end: if he is
          *     dead he is then put back to life at full health, so that the teardown finds a living player.
-         * A holder with no visual sends no SMSG_SPELL_GO, so no spell is counted by its GO: the form and the stun are
+         * No spell is counted by its SPELL_GO: the form and the stun are
          * judged by the aura updates the client is sent (27827 and 99755 are no passives, so they take a slot, and a
          * slot emptied names the spell it held) and by the holders he holds, and their timing by the step they fall in.
          *

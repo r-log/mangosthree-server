@@ -302,7 +302,7 @@ namespace Harness
          * `inspirationMending`: `mending=<the charges of his 41635 on the friend at step 2; none>,heal=<crit or normal
          * for the first 33110 heal log about the friend in step 3; none>,inspiration=<the effect 0 amount of his 15357
          * on the friend at step 3; none>x<1 when the friend holds his 15357 after the hit, else 0>,surge=<the 88688
-         * casts in steps 1 to 3>`. 15357 sends no SMSG_SPELL_GO, so the buff is read on the friend, not counted as a
+         * casts in steps 1 to 3>`. 15357's buff is read on the friend, not counted as a
          * cast. With V 15357's effect 0 value, OK when the friend held his Mending, the heal crit and the friend holds
          * his 15357 of V. Surge of Light's count is recorded, not judged: its 3% and 6% roll cannot be pinned, and with
          * the world update's row neither Shield nor Mending can roll it. The detail prints the two proc rows as the

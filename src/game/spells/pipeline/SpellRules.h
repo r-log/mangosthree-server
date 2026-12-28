@@ -120,6 +120,24 @@ namespace Spells
     /// The share of its own damage every enemy takes when a capped area holds `enemies`: all of it up to 10, above that
     /// 10 divided by `enemies`, so that the whole stays at 10 enemies' worth.
     float AreaDamageShare(uint32 enemies);
+
+    /// What the clients are told of a cast.
+    enum class CastNotice : uint8
+    {
+        Shown,              ///< SPELL_START and SPELL_GO, as for any cast the client can draw
+        Unannounced,        ///< neither
+        HiddenGo,           ///< a SPELL_GO the client draws nothing for
+        HiddenStartAndGo    ///< a SPELL_START and a SPELL_GO the client draws nothing for
+    };
+
+    /// What the clients are told of a cast of `spell` with the effects `effects`. A cast that is not `triggered`, or of
+    /// a spell with a visual, a missile speed or a channel, is Shown. Any other triggered cast is HiddenStartAndGo. A
+    /// passive spell is cast as triggered when it is learned or worn and is Unannounced, but HiddenGo when all of its
+    /// effects are instant work a proc does (energize or script effect).
+    CastNotice CastNoticeFor(SpellEntry const& spell, bool triggered, uint32 const (&effects)[MAX_EFFECT_INDEX]);
+
+    /// CastNoticeFor with the effects of `spell`.
+    CastNotice CastNoticeOf(SpellEntry const& spell, bool triggered);
 }
 
 #endif

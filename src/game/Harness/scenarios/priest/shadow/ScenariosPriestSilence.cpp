@@ -54,8 +54,8 @@ namespace Harness
          * Silence's own aura already ends a cast that a silence prevents (Aura::HandleAuraModSilence), so a Camel's
          * cast of Spark is stopped on master as on the branch, and the interrupt's other effect, a lock of the
          * interrupted spell's school, is Player::ProhibitSpellSchool's, which a creature does not have: the interrupt
-         * leaves no state on the Camel, no holder and no packet (a triggered spell with no visual sends no SPELL_GO), so
-         * nothing in this scenario can tell the branch from master for it; Silence's rows are the unit test's.
+         * leaves no state on the Camel and no holder, and this scenario reads no packet of it, so nothing here can tell the
+         * branch from master for it; Silence's rows are the unit test's.
          * Staged: a level 85 human priest, Shadow his primary tree through Darkness (talent 9032) as the first of the
          * fifteen points the tree asks for before its tier of Phantasm and Silence (Darkness 3, Improved Shadow Word: Pain
          * 2, Veiled Shadows 2, Improved Psychic Scream 2, Improved Mind Blast 3, Improved Devouring Plague 2 and

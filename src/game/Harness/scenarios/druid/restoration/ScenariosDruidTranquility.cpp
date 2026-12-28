@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "Harness/AnnouncedCasts.h"
 #include "Harness/scenarios/druid/DruidScenarioHelpers.h"
 #include "maps/Map.h"
 
@@ -58,6 +59,9 @@ namespace Harness
             DruidTranquility() : DruidProofScenario("druid-tranquility", 2420, "druidTranquility") {}
 
         protected:
+            DruidTranquility(char const* name, int order, char const* category)
+                : DruidProofScenario(name, order, category) {}
+
             bool Heals() const override { return true; }
 
             std::vector<Step> Steps() const override { return { Wait(kActMs) }; }
@@ -163,10 +167,68 @@ namespace Harness
 
             std::string m_value;
         };
+
+        /**
+         * S3772 `druid-tranquility-announced`: the stage of S2420 and the druid alone, channelling Tranquility (740,
+         * 8 s, a pulse every 2 s). Each pulse (44203) is a triggered cast with no visual.
+         *
+         * `announced`: `casts=<SPELL_START>/<SPELL_GO> of 44203 in the channel,flags=<first start's>/<first
+         * go's>,time=<first start's cast time>,count=<first start's cast count>/<first go's>`. OK at four starts and four
+         * goes, one of each for each pulse, with the flags of a hidden cast (0xb and 0x109), no cast time and no cast
+         * count; before such casts were announced `casts=0/0,flags=-/-,time=-,count=-/-` (BUG).
+         */
+        class DruidTranquilityAnnounced : public DruidTranquility
+        {
+        public:
+            DruidTranquilityAnnounced() : DruidTranquility("druid-tranquility-announced", 3772, "announced") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kChannel }; }
+
+            std::vector<Step> Steps() const override { return { Wait(kChannelMs) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= 1 || !Mark(st, k, atRead) || !p)
+                {
+                    return;
+                }
+                if (atRead)
+                {
+                    m_read = AnnouncedCasts(m_rec, m_from, kPulse);
+                    return;
+                }
+                m_from = m_rec.Packets().size();
+                st.seen[k].reads["cast"] = CastAsHandler(p, kChannel, p, 1) ? 1 : 0;
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(the step did not run)";
+                }
+                if (Kept(st, 0, "cast") != 1)
+                {
+                    return "INVALID(the spellbook refused Tranquility)";
+                }
+                return m_read.Value() + (m_read.Hidden(kPulses) ? "(OK: " : "(BUG: ") +
+                       "each pulse is announced once, hidden, with no cast time and no cast count)";
+            }
+
+        private:
+            static constexpr uint32 kChannel = 740;
+            static constexpr uint32 kPulses = 4;
+            static constexpr uint32 kChannelMs = 9000;
+
+            size_t m_from = 0;
+            AnnouncedCasts m_read;
+        };
     }
 
     void RegisterDruidTranquilityScenarios(Runner& r)
     {
         r.Register(new DruidTranquility());
+        r.Register(new DruidTranquilityAnnounced());
     }
 }

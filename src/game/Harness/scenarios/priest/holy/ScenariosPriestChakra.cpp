@@ -87,7 +87,7 @@ namespace Harness
          * the friend at step 2; his Mending was on the friend at step 4; a 33110 heal log about the friend came in step
          * 5; and the line reads `heal=gone/81208,renew=<L>/W,mending=gone/81206+81207,bounce=kept/81206+81207,
          * smite=gone/81209` with 0 < L < W, Serenity his one state when the Flash Heal had landed. 81207 and 81585
-         * send no SMSG_SPELL_GO, so the states are read on him and the refresh on the Renew, not counted as casts. The
+         * draw nothing, so the states are read on him and the refresh on the Renew, not counted as casts. The
          * detail names the client's values of Chakra and the states, his cooldown of Chakra after its first cast,
          * whether he holds Revelations, his Mending's charges and the 33110 heal.
          */

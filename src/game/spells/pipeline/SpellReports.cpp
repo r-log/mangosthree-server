@@ -33,6 +33,7 @@
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "spells/pipeline/SpellNotices.h"
+#include "spells/pipeline/SpellRules.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -117,12 +118,22 @@ namespace
  */
 void Spell::SendSpellStart()
 {
-    if (!IsNeedSendToClient())
+    Spells::CastNotice const notice = Spells::CastNoticeOf(*m_spellInfo, m_IsTriggeredSpell || m_triggeredByAuraSpell);
+    if (notice == Spells::CastNotice::Unannounced || notice == Spells::CastNotice::HiddenGo)
     {
         return;
     }
 
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Sending SMSG_SPELL_START id=%u", m_spellInfo->ID);
+
+    // the flags retail 4.3.4 sends for such a cast; with the first the client starts no cast bar and no animation for it.
+    // A cooldown the spell has still starts there, with the GO
+    if (notice == Spells::CastNotice::HiddenStartAndGo)
+    {
+        sSpellNotices.SpellStart(*this, CAST_FLAG_HIDDEN_COMBATLOG | CAST_FLAG_HAS_TRAJECTORY | CAST_FLAG_UNKNOWN4,
+                                 SpellHealPrediction());
+        return;
+    }
 
     uint32 castFlags = CAST_FLAG_HAS_TRAJECTORY;
     if (m_spellInfo->RuneCostID)
@@ -191,11 +202,18 @@ void Spell::SendSpellGo()
 
     uint32 castFlags = CAST_FLAG_UNKNOWN9;
 
-    if ((m_caster->GetTypeId() == TYPEID_PLAYER || m_caster->IsPet()) &&
+    Spells::CastNotice const notice = Spells::CastNoticeOf(*m_spellInfo, m_IsTriggeredSpell || m_triggeredByAuraSpell);
+    if (notice != Spells::CastNotice::Shown)
+    {
+        // as at its start (SendSpellStart): hidden, with no predicted power and no runes
+        castFlags |= CAST_FLAG_HIDDEN_COMBATLOG | CAST_FLAG_UNKNOWN4;
+    }
+    else if ((m_caster->GetTypeId() == TYPEID_PLAYER || m_caster->IsPet()) &&
         m_spellInfo->PowerType != POWER_HEALTH)
         castFlags |= CAST_FLAG_PREDICTED_POWER;
 
-    if (m_caster->GetTypeId() == TYPEID_PLAYER && m_caster->getClass() == CLASS_DEATH_KNIGHT && m_spellInfo->RuneCostID)
+    if (notice == Spells::CastNotice::Shown && m_caster->GetTypeId() == TYPEID_PLAYER &&
+        m_caster->getClass() == CLASS_DEATH_KNIGHT && m_spellInfo->RuneCostID)
     {
         castFlags |= CAST_FLAG_UNKNOWN19;                   // same as in SMSG_SPELL_START
         if (m_spellInfo->PowerType == POWER_RUNE)           // a rune cost beside another cost carries no runes

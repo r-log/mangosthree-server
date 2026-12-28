@@ -388,6 +388,24 @@ namespace Harness
             high = points + half;
         }
 
+        /// The packets of `opcode` in `window` that start or go `spellId`.
+        std::vector<Recorder::Seen const*> OwnCasts(std::string const& window, uint16 opcode, uint32 spellId) const
+        {
+            std::vector<Recorder::Seen const*> own;
+            for (Recorder::Seen const* seen : m_rec.SeenIn(window, opcode))
+            {
+                std::string text;
+                if (!seen->payload.empty() &&
+                    Trace::DecodeSpellCast(opcode == SMSG_SPELL_GO, &seen->payload[0], seen->payload.size(), m_rec.Roles(),
+                                           text) &&
+                    text.find("spell=" + U(spellId) + " ") == 0)
+                {
+                    own.push_back(seen);
+                }
+            }
+            return own;
+        }
+
         /// The `casts` and `amounts` categories, from the recorded packets of each cast's windows.
         void ReadCasts(St const& st, uint32 spellId, std::string& casts, std::string& amounts) const
         {
@@ -408,13 +426,14 @@ namespace Harness
                     continue;
                 }
 
-                std::vector<Recorder::Seen const*> starts = m_rec.SeenIn(name, SMSG_SPELL_START);
+                // its own start and go: a proc it sets off is announced in the same windows
+                std::vector<Recorder::Seen const*> starts = OwnCasts(name, SMSG_SPELL_START, spellId);
                 std::string startRecord;
                 if (starts.size() == 1 && !starts[0]->payload.empty())
                 {
                     Trace::DecodeSpellCast(false, &starts[0]->payload[0], starts[0]->payload.size(), roles, startRecord);
                 }
-                std::vector<Recorder::Seen const*> gos = m_rec.SeenIn(name + "+tick", SMSG_SPELL_GO);
+                std::vector<Recorder::Seen const*> gos = OwnCasts(name + "+tick", SMSG_SPELL_GO, spellId);
                 std::string goRecord;
                 if (gos.size() == 1 && !gos[0]->payload.empty())
                 {

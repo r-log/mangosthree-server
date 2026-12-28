@@ -72,8 +72,8 @@ namespace Harness
          * codec decodes (Wire::DecodeMonsterMove) with a trajectory (Wire::kSplineFlagTrajectory): its 3D leg, start
          * to destination, over its duration, in whole yards a second; its vertical acceleration, in whole yards a
          * second squared; its path's point count; each `-` when no such packet came; <yards> is the Camel's distance
-         * from him at step 1, before the cast, then at step 2. 92832, triggered with no visual and no speed, sends no
-         * SMSG_SPELL_GO (Spell::IsNeedSendToClient); its jump is the move. OK at casts holding 73325 and 92572, a
+         * from him at step 1, before the cast, then at step 2. 92832, triggered with no visual and no speed, is
+         * announced as a hidden cast; its jump is the move. OK at casts holding 73325 and 92572, a
          * trajectory read with one point, a speed within kSpeedSlack of kRetailSpeed, a vertical acceleration within
          * kGravitySlack (a fraction) of the client's gravity (Movement::gravity), a start of at least kStartYards and
          * an end of at most kPulledYards, with the Camel friendly to him at the cast. The detail text names the

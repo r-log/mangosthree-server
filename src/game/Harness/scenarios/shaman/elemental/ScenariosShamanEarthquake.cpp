@@ -68,7 +68,7 @@ namespace Harness
          * and C 25 yards beyond A. One step of 12.5 s whose act casts Earthquake at A's feet, triggered (the 2.5 s cast
          * and the talent are the cast's checks, which a triggered cast leaves). Before the cast Precision (13843, +6% spell
          * hit) is put on him by call, so that no shake misses a level 85 Camel. The shake (77478) is a triggered cast with no
-         * visual and sends no SPELL_GO (Spell::IsNeedSendToClient), so the shakes are counted from its damage logs; each
+         * visual; the shakes that hurt are counted from its damage logs; each
          * knock-down (77505) is read as its SPELL_GO.
          *
          * `earthquake`: `earthquake=shakes=<damage logs at A>/<at B>/<at C>,knocks=<count>`. OK when A and B each take ten
@@ -178,7 +178,7 @@ namespace Harness
                                          ",knocks=" + U(uint32(knocks.size()));
                 std::string const detail =
                     "Earthquake (61882), cast at A's feet with Precision (13843) on him so that no shake misses, shakes (77478) once a second "
-                    "for 10 s; its damage logs (the shake sends no SPELL_GO) hurt A " + U(hits[kCamelA]) + " times and B " + U(hits[kCamelB]) +
+                    "for 10 s; its damage logs hurt A " + U(hits[kCamelA]) + " times and B " + U(hits[kCamelB]) +
                     " times (both within 8 yards of A's feet; wanted " + U(uint32(kShakes)) + " each) and C, 25 yards away, " + U(hits[kCamelC]) +
                     " times (wanted none); each hit that did not crit dealt something and at most " + std::to_string(high) + ", which must exceed the bare " +
                     U(uint32(Scaled())) + " by the 0.11 share (" + (amountsOk ? "all did" : "not all did") +
@@ -237,8 +237,8 @@ namespace Harness
                 return close != std::string::npos && go.substr(from, close - from).find("target") != std::string::npos;
             }
 
-            /// The damage logs of the shake (77478) at the Camels in step k's windows, in order. The shake is a triggered cast
-            /// with no visual and sends no SPELL_GO (Spell::IsNeedSendToClient), so it is counted from its logs.
+            /// The damage logs of the shake (77478) at the Camels in step k's windows, in order. Its hits are what the
+            /// scenario judges, so it is counted from its logs.
             std::vector<Hurt> ShakeLogs(St const& st, uint32 k) const
             {
                 std::vector<Hurt> logs;

@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "Harness/AnnouncedCasts.h"
 #include "Harness/StagedCasterScenario.h"
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
@@ -66,8 +67,8 @@ namespace Harness
          * heal wanted>,tick=<the first Renew tick log there, c for a crit>/<his Renew's amount>,period=<his Renew's
          * period>/<Renew's effect 0 period>,percent=<63542's effect 0 value>,heals=<his 63544 heal logs about the
          * friend in step 1's windows>,echo=<after when the friend holds his 77489 right after his Renew and did not
-         * before it, else none>`. 63544 sends no SMSG_SPELL_GO, so its heal log and the Echo it leaves are read
-         * instead of a cast. With p the percent, P0 Renew's effect 0 period, P his Renew's period and T its amount,
+         * before it, else none>`. 63544's heal log and the Echo it leaves are read
+         * (its cast is judged by S3771). With p the percent, P0 Renew's effect 0 period, P his Renew's period and T its amount,
          * the heal wanted is T x p / 100 x 4.44
          * (retail's factor: every heal in the retail capture is 0.444 of the tick at rank 2, at both its hastes)
          * rounded to the nearest, a half up; the haste shortens P and changes nothing in it. OK when p and T are above
@@ -82,6 +83,9 @@ namespace Harness
             PriestDivineTouch() : StagedCasterScenario("priest-divine-touch", 1223, "divineTouch", CLASS_PRIEST) {}
 
         protected:
+            PriestDivineTouch(char const* name, int order, char const* category)
+                : StagedCasterScenario(name, order, category, CLASS_PRIEST) {}
+
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {
                 return { { kDivineFuryTalent, kDivineFuryRankIndex } };
@@ -408,10 +412,56 @@ namespace Harness
                 return ticks;
             }
         };
+
+        /**
+         * S3771 `priest-divine-touch-announced`: the stage of S1223. Divine Touch's heal (63544), a triggered cast with
+         * no visual that his Renew's proc starts, is announced once.
+         *
+         * `announced`: `casts=<SPELL_START>/<SPELL_GO> of 63544 from his Renew on,flags=<start's>/<go's>,time=<the
+         * start's cast time>,count=<start's cast count>/<go's>`. OK at one start and one go with the flags of a hidden
+         * cast (0xb and 0x109), no cast time and no cast count; before such casts were announced
+         * `casts=0/0,flags=-/-,time=-,count=-/-` (BUG).
+         */
+        class PriestDivineTouchAnnounced : public PriestDivineTouch
+        {
+        public:
+            PriestDivineTouchAnnounced() : PriestDivineTouch("priest-divine-touch-announced", 3771, "announced") {}
+
+        protected:
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (k == 0 && !atRead)
+                {
+                    m_from = m_rec.Packets().size();
+                }
+                PriestDivineTouch::ReadOwn(st, k, atRead, p, target);
+                if (k == 0 && atRead)
+                {
+                    m_read = AnnouncedCasts(m_rec, m_from, kHeal);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != 2)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, 2 wanted)";
+                }
+                return m_read.Value() + (m_read.Hidden(1) ? "(OK: " : "(BUG: ") +
+                       "the heal the proc starts is announced once, hidden, with no cast time and no cast count)";
+            }
+
+        private:
+            static constexpr uint32 kHeal = 63544;
+
+            size_t m_from = 0;
+            AnnouncedCasts m_read;
+        };
     }
 
     void RegisterPriestDivineTouchScenarios(Runner& r)
     {
         r.Register(new PriestDivineTouch());
+        r.Register(new PriestDivineTouchAnnounced());
     }
 }

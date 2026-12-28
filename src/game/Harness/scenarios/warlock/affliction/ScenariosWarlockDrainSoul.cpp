@@ -192,8 +192,8 @@ namespace Harness
                 const int64 afterChannel = Kept(st, kEnd, "shardsRead");
                 const int64 items = Kept(st, kEnd, "itemsRead");
 
-                // The grants, by the energize logs in each step's windows (each spell is a triggered cast with no
-                // visual, so it sends no SPELL_GO): 79264 once under Drain Soul, 95810 once at Shadowburn's kill.
+                // The grants, by the energize logs in each step's windows:
+                // 79264 once under Drain Soul, 95810 once at Shadowburn's kill.
                 const std::string shardValue = U(uint32(DataValue(kDrainSoulShards, EFFECT_INDEX_0)));
                 const std::string burnValue = U(uint32(DataValue(kBurnShards, EFFECT_INDEX_0)));
                 const std::string drainGrant = EnergizeAmounts(kDrainA, kDrainSoulShards);

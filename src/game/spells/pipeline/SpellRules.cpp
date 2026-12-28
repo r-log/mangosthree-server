@@ -649,6 +649,41 @@ uint32 Spells::CappedAreaDamageEffects(SpellEntry const& spell)
     return mask;
 }
 
+Spells::CastNotice Spells::CastNoticeFor(SpellEntry const& spell, bool triggered, uint32 const (&effects)[MAX_EFFECT_INDEX])
+{
+    if (!triggered || spell.SpellVisualID[0] || spell.SpellVisualID[1] || spell.Speed > 0.0f || IsChanneledSpell(&spell))
+    {
+        return CastNotice::Shown;
+    }
+    if (!IsPassiveSpell(&spell))
+    {
+        return CastNotice::HiddenStartAndGo;
+    }
+    bool instant = false;
+    for (uint32 const effect : effects)
+    {
+        if (effect == SPELL_EFFECT_ENERGIZE || effect == SPELL_EFFECT_SCRIPT_EFFECT)
+        {
+            instant = true;
+        }
+        else if (effect)
+        {
+            return CastNotice::Unannounced;
+        }
+    }
+    return instant ? CastNotice::HiddenGo : CastNotice::Unannounced;
+}
+
+Spells::CastNotice Spells::CastNoticeOf(SpellEntry const& spell, bool triggered)
+{
+    uint32 effects[MAX_EFFECT_INDEX];
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        effects[i] = spell.GetSpellEffectIdByIndex(SpellEffectIndex(i));
+    }
+    return CastNoticeFor(spell, triggered, effects);
+}
+
 float Spells::AreaDamageShare(uint32 enemies)
 {
     uint32 const FULL_DAMAGE_ENEMIES = 10;

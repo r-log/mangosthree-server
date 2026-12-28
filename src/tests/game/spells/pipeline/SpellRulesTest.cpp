@@ -196,3 +196,43 @@ TEST(SpellRules_APlayersAreaDamageIsFullUpToTenEnemiesAndTheSameWholeAbove)
     CHECK_EQ(Spells::CappedAreaDamageEffects(chain), uint32(0));
     CHECK_EQ(Spells::CappedAreaDamageEffects(split), uint32(0));
 }
+
+TEST(SpellRules_ATriggeredCastThatDrawsNothingIsStillToldToTheClients)
+{
+    using Spells::CastNotice;
+    // a bare Spell.dbc row, not in the store: no visual, no missile speed, no channel
+    alignas(SpellEntry) static unsigned char row[sizeof(SpellEntry)] = {};
+    SpellEntry& spell = *reinterpret_cast<SpellEntry*>(row);
+    uint32 const damage[MAX_EFFECT_INDEX] = { SPELL_EFFECT_SCHOOL_DAMAGE, 0, 0 };
+
+    CHECK(Spells::CastNoticeFor(spell, true, damage) == CastNotice::HiddenStartAndGo);
+    CHECK(Spells::CastNoticeFor(spell, false, damage) == CastNotice::Shown);
+    spell.Speed = 24.0f;
+    CHECK(Spells::CastNoticeFor(spell, true, damage) == CastNotice::Shown);
+    spell.Speed = 0.0f;
+    spell.SpellVisualID[1] = 1;
+    CHECK(Spells::CastNoticeFor(spell, true, damage) == CastNotice::Shown);
+    spell.SpellVisualID[1] = 0;
+    spell.AttributesEx = SPELL_ATTR_EX_CHANNELED_1;
+    CHECK(Spells::CastNoticeFor(spell, true, damage) == CastNotice::Shown);
+}
+
+TEST(SpellRules_APassiveCastThatDrawsNothingIsToldOnlyForInstantProcWork)
+{
+    using Spells::CastNotice;
+    alignas(SpellEntry) static unsigned char row[sizeof(SpellEntry)] = {};
+    SpellEntry& spell = *reinterpret_cast<SpellEntry*>(row);
+    spell.Attributes = SPELL_ATTR_PASSIVE;
+    auto const noticeOf = [&spell](uint32 first, uint32 second)
+    {
+        uint32 const effects[MAX_EFFECT_INDEX] = { first, second, 0 };
+        return Spells::CastNoticeFor(spell, true, effects);
+    };
+
+    CHECK(noticeOf(SPELL_EFFECT_ENERGIZE, 0) == CastNotice::HiddenGo);             // Chill of the Grave's gain
+    CHECK(noticeOf(SPELL_EFFECT_SCRIPT_EFFECT, 0) == CastNotice::HiddenGo);        // Strength of Soul's effect
+    CHECK(noticeOf(SPELL_EFFECT_APPLY_AURA, 0) == CastNotice::Unannounced);        // a talent's aura at login
+    CHECK(noticeOf(SPELL_EFFECT_ENERGIZE, SPELL_EFFECT_APPLY_AURA) == CastNotice::Unannounced);
+    CHECK(noticeOf(SPELL_EFFECT_LANGUAGE, 0) == CastNotice::Unannounced);
+    CHECK(noticeOf(0, 0) == CastNotice::Unannounced);
+}

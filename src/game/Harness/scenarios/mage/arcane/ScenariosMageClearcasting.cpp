@@ -592,7 +592,7 @@ namespace Harness
         }
 
         /// The SMSG_AURA_UPDATE packets sent to him in step k's windows that put 57531 on him at its two charges, one
-        /// for each cast of the buff (a triggered spell with no visual, which sends no SMSG_SPELL_GO).
+        /// for each cast of the buff (counted by the aura it puts).
         uint32 PotencyGains(uint32 k) const
         {
             Trace::Roles const& roles = m_rec.Roles();

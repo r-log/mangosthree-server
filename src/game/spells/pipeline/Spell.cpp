@@ -699,8 +699,7 @@ void Spell::UpdatePointers()
  */
 bool Spell::IsNeedSendToClient() const
 {
-    return m_spellInfo->SpellVisualID[0] || m_spellInfo->SpellVisualID[1] || IsChanneledSpell(m_spellInfo) ||
-           m_spellInfo->Speed > 0.0f || (!m_triggeredByAuraSpell && !m_IsTriggeredSpell);
+    return Spells::CastNoticeOf(*m_spellInfo, m_IsTriggeredSpell || m_triggeredByAuraSpell) != Spells::CastNotice::Unannounced;
 }
 
 /**

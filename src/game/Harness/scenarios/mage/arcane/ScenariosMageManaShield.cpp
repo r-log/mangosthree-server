@@ -125,7 +125,7 @@ namespace Harness
      * 1>@<2% of his maximum mana>,gone=<1 when he holds no Mana Gem at step 13's read>,cloak=<83098 effect 0>/<effect
      * 1> at step 15's read,energized=<1 when 5405 restored his mana in step 15>`, each Camel's digit 1 when its
      * distance from him moved by more than a yard: for `cancel` from step 3's act to step 4's read, for `break` from
-     * step 11's act to step 12's read. 86261 is a triggered spell with no visual, which sends no SMSG_SPELL_GO, so its
+     * step 11's act to step 12's read. 86261's
      * knockback is read from the distances alone. The combination wanted is kShare plus int(step 5's buff amount x the
      * time it had left at step 6's blow / its full duration), that time being the time left at step 5's read less the
      * time from that read to the blow. OK at shield=kShare, ward=kShare, again within kComboSlack of the combination
@@ -316,8 +316,8 @@ namespace Harness
             return (ok ? "OK(" : "BUG(") + value + "; 44413's amount at the reads of steps 2, 5, 6 and 9, the combination " +
                    "wanted from step 5's read (" + std::to_string(left) + " of " + std::to_string(full) + " ms left there, " +
                    std::to_string(leftAtBlow) + " at step 6's blow), the Camels A, B and C moved by more than a yard " +
-                   "after the cancel and after the break, " + U(kKnockBack) + "'s knockback with no SMSG_SPELL_GO of its " +
-                   "own, 83098's two effects against 2% of his maximum mana after his " + U(kManaGem) + "'s last charge, " +
+                   "after the cancel and after the break, " + U(kKnockBack) + "'s knockback read from the distances " +
+                   "alone, 83098's two effects against 2% of his maximum mana after his " + U(kManaGem) + "'s last charge, " +
                    "which takes it from his bags, and after " + U(kEnergyCloak) + "'s use, whose " + U(kReplenishMana) +
                    " restored his mana)";
         }
