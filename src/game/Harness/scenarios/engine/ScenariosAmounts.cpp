@@ -32,6 +32,7 @@
 #include "entities/player/PlayerRegistry.h"
 #include "maps/grid/CellImpl.h"
 #include "maps/grid/GridNotifiersImpl.h"
+#include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/pipeline/SpellNotifier.h"
@@ -450,6 +451,55 @@ namespace Harness
                 return Field(reads, "done") + "," + Field(reads, "expected") + "," + Field(reads, "perStack");
             }
         };
+
+        /**
+         * S3511 `attack-power-coefficient-flat-modifier`: a flat spell modifier of +1 on the spell bonus operation
+         * (24), for Censure's (31803) family and class mask, listed for the priest by call, who is given 1000 attack
+         * power; the attack power share of a Censure tick is reckoned without it and with it. The client adds the value to the raw coefficient, so the share
+         * grows by his attack power: OK at `grown=yes`; a build that reads the value as hundredths grows it by a
+         * hundredth of his attack power and reads `grown=no`.
+         */
+        class FlatModifierOnAttackPower : public AmountScenario
+        {
+        public:
+            FlatModifierOnAttackPower() : AmountScenario("attack-power-coefficient-flat-modifier", 3511, "apFlatMod") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                SpellEntry const* censure = sSpellStore.LookupEntry(31803);
+                SpellClassOptionsEntry const* options = censure ? censure->GetSpellClassOptions() : NULL;
+                SpellModMgr* mods = p.GetSpellMods();
+                if (!options || !mods)
+                {
+                    return;
+                }
+                p.HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, 1000.0f, true);
+                float const attackPower = p.GetTotalAttackPowerValue(BASE_ATTACK);
+                int32 const plain = p.Combat().SpellBonusWithCoeffs(censure, 0, 0, 0, DOT, true, SPELL_BONUS_KIND_DAMAGE);
+                float const amount = 1.0f;
+                ClassFamilyMask const mask = options->SpellClassMask;
+                SpellModEntry const entry = { reinterpret_cast<Aura const*>(&p), true, &amount,
+                                              int32(SPELLMOD_SPELL_BONUS_DAMAGE), uint32(options->SpellClassSet), &mask,
+                                              false, 0, 0 };
+                SpellModChangedSink const silent = [](SpellModChangedFact const&) {};
+                mods->Change(entry, true, silent);
+                int32 const modified = p.Combat().SpellBonusWithCoeffs(censure, 0, 0, 0, DOT, true, SPELL_BONUS_KIND_DAMAGE);
+                mods->Change(entry, false, silent);
+                p.HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_VALUE, 1000.0f, false);
+                reads["plain"] = plain;
+                reads["modified"] = modified;
+                reads["attackPower"] = int64(attackPower);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                bool const grown = Read(reads, "modified") - Read(reads, "plain") >= Read(reads, "attackPower") - 1;
+                ok = Read(reads, "plain") > 0 && Read(reads, "attackPower") >= 1000 && grown;
+                return std::string("grown=") + (grown ? "yes" : "no") + "," + Field(reads, "plain") + "," +
+                       Field(reads, "modified") + "," + Field(reads, "attackPower");
+            }
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -462,5 +512,6 @@ namespace Harness
         r.Register(new ManaShieldResent());
         r.Register(new AreaFriendsOtherFaction());
         r.Register(new StackedShare());
+        r.Register(new FlatModifierOnAttackPower());
     }
 }

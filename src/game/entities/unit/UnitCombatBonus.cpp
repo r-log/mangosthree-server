@@ -201,11 +201,10 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
         float coeff = AttackPowerCoefficient(spellProto, bonus, damagetype, player && kind == SPELL_BONUS_KIND_DAMAGE);
         if (coeff > 0.0f)
         {
+            // the 4.3.4 client gives the attack power coefficient the modifier as it is, not as a percent of 100
             if (SpellModMgr* modOwner = m_owner.GetSpellMods())
             {
-                coeff *= 100.0f;
                 modOwner->ApplySpellMod(spellProto->ID, SPELLMOD_SPELL_BONUS_DAMAGE, coeff);
-                coeff /= 100.0f;
             }
 
             // a melee-class spell takes melee attack power ($AP in the client's texts, $RAP is ranged); any other the
