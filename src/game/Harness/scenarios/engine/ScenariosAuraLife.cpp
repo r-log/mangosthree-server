@@ -726,6 +726,330 @@ namespace Harness
             }
         };
 
+        /**
+         * S3480 `aura-percent-stat-toggle`: the priest's strength set to 100 by call with a standing +2% on it (102),
+         * then a second +2% put on and taken off twenty times, as percent stat auras do (Unit::HandleStatModifier).
+         * OK at `before=102,after=102`; a build that divides the product back and keeps the last bit it loses reads
+         * `after=101`.
+         */
+        class PercentStatToggle : public AuraLifeScenario
+        {
+        public:
+            PercentStatToggle() : AuraLifeScenario("aura-percent-stat-toggle", 3480, "statToggle") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                float const base = 100.0f - p.GetStat(STAT_STRENGTH);
+                p.HandleStatModifier(UNIT_MOD_STAT_STRENGTH, BASE_VALUE, base, true);
+                p.HandleStatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_PCT, 2.0f, true);
+                reads["before"] = int64(p.GetStat(STAT_STRENGTH));
+                for (uint32 n = 0; n < 20; ++n)
+                {
+                    p.HandleStatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_PCT, 2.0f, true);
+                    p.HandleStatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_PCT, 2.0f, false);
+                }
+                reads["after"] = int64(p.GetStat(STAT_STRENGTH));
+                p.HandleStatModifier(UNIT_MOD_STAT_STRENGTH, TOTAL_PCT, 2.0f, false);
+                p.HandleStatModifier(UNIT_MOD_STAT_STRENGTH, BASE_VALUE, base, false);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "before") == 102 && Read(reads, "after") == 102;
+                return Field(reads, "before") + "," + Field(reads, "after");
+            }
+        };
+
+        /**
+         * S3481 `aura-form-left-bare-hands`: a druid with nothing in his hands takes Cat Form (768) and leaves it. OK
+         * at `cat=1000,after=2000`; a build that sets the swing time only for a weapon reads `after=1000`.
+         */
+        class FormLeftBareHands : public AuraLifeScenario
+        {
+        public:
+            FormLeftBareHands() : AuraLifeScenario("aura-form-left-bare-hands", 3481, "bareHands", CLASS_DRUID) {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                p.DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND, true);
+                p.DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND, true);
+                PutAura(&p, kCat);
+                reads["cat"] = int64(p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME));
+                p.Auras().RemoveAurasDueToSpell(kCat);
+                reads["after"] = int64(p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME));
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "cat") == 1000 && Read(reads, "after") == 2000;
+                return Field(reads, "cat") + "," + Field(reads, "after");
+            }
+
+        private:
+            static constexpr uint32 kCat = 768;
+        };
+
+        /**
+         * S3482 `aura-transform-end-in-form`: a druid in Cat Form (768) is given the Noggenfogger skeleton (16591, a
+         * transform) and loses it again. `under` says the model changed, `after` which model is left. OK at
+         * `under=other,after=form`; a build that puts back the native model reads `after=native`.
+         */
+        class TransformEndInForm : public AuraLifeScenario
+        {
+        public:
+            TransformEndInForm() : AuraLifeScenario("aura-transform-end-in-form", 3482, "transformForm", CLASS_DRUID) {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                PutAura(&p, kCat);
+                uint32 const form = p.GetDisplayId();
+                PutAura(&p, kSkeleton);
+                uint32 const under = p.GetDisplayId();
+                p.Auras().RemoveAurasDueToSpell(kSkeleton);
+                uint32 const after = p.GetDisplayId();
+                reads["formShown"] = form != p.GetNativeDisplayId();
+                reads["changed"] = under != form;
+                reads["after"] = after == form ? 1 : after == p.GetNativeDisplayId() ? 2 : 3;
+                p.Auras().RemoveAurasDueToSpell(kCat);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                int64 const after = Read(reads, "after");
+                bool const staged = Read(reads, "formShown") == 1 && Read(reads, "changed") == 1;
+                ok = staged && after == 1;
+                return std::string("under=") + (staged ? "other" : "unchanged") + ",after=" +
+                       (after == 1 ? "form" : after == 2 ? "native" : "other");
+            }
+
+        private:
+            static constexpr uint32 kCat = 768;
+            static constexpr uint32 kSkeleton = 16591;
+        };
+
+        /**
+         * S3483 `aura-resilience-once`: a mage and a second player, both with resilience. A tick of 1000 (the amount
+         * set by call, no chance to crit) is read for the mage's Ignite (12654) on the other, for his Corruption
+         * (172) on the other, which resilience cuts, and for Corruption on himself. OK at
+         * `ignite=1000,other=cut,self=1000`; a build that takes resilience at every tick of a player reads
+         * `ignite=` and `self=` below 1000.
+         */
+        class ResilienceOnce : public AuraLifeScenario
+        {
+        public:
+            ResilienceOnce() : AuraLifeScenario("aura-resilience-once", 3483, "resilienceOnce", CLASS_MAGE) {}
+
+        protected:
+            void AfterStage(Player& /*p*/) override
+            {
+                m_other = ObjectGuid();
+                float const y = P0.y + kSideYards;
+                Load(P0.x, y);
+                if (Player* other = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_WARRIOR))
+                {
+                    other->SetLevel(85);
+                    other->InitStatsForLevel(true);
+                    m_other = other->GetObjectGuid();
+                }
+            }
+
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                Player* other = sPlayerRegistry.Find(m_other);
+                if (!other)
+                {
+                    return;
+                }
+                p.ApplyRatingMod(CR_RESILIENCE_DAMAGE_TAKEN, kResilience, true);
+                other->ApplyRatingMod(CR_RESILIENCE_DAMAGE_TAKEN, kResilience, true);
+                uint16 const fire = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_FIRE);
+                uint16 const shadow = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_SHADOW);
+                float const fireCrit = p.GetFloatValue(fire), shadowCrit = p.GetFloatValue(shadow);
+                p.SetFloatValue(fire, -100.0f);
+                p.SetFloatValue(shadow, -100.0f);
+                reads["ignite"] = Tick(p, *other, kIgnite);
+                reads["other"] = Tick(p, *other, kCorruption);
+                reads["self"] = Tick(p, p, kCorruption);
+                p.SetFloatValue(fire, fireCrit);
+                p.SetFloatValue(shadow, shadowCrit);
+                p.ApplyRatingMod(CR_RESILIENCE_DAMAGE_TAKEN, kResilience, false);
+                other->ApplyRatingMod(CR_RESILIENCE_DAMAGE_TAKEN, kResilience, false);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                int64 const other = Read(reads, "other");
+                bool const cut = other > 0 && other < 1000;
+                ok = Read(reads, "ignite") == 1000 && cut && Read(reads, "self") == 1000;
+                return Field(reads, "ignite") + ",other=" + (cut ? "cut" : std::to_string(other)) + "," +
+                       Field(reads, "self");
+            }
+
+        private:
+            static constexpr uint32 kIgnite = 12654;
+            static constexpr uint32 kCorruption = 172;
+            static constexpr int32 kResilience = 2000;
+            static constexpr float kSideYards = 5.0f;
+
+            /// The health `victim` loses to the first tick of `spell` from `caster`, its amount set to 1000.
+            static int64 Tick(Player& caster, Player& victim, uint32 spell)
+            {
+                PutAura(&victim, spell, &caster);
+                SpellAuraHolder* holder = victim.Auras().GetSpellAuraHolder(spell);
+                Aura* aura = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+                if (!aura)
+                {
+                    return -1;
+                }
+                aura->GetModifier()->m_amount = 1000;
+                victim.SetHealth(victim.GetMaxHealth());
+                int64 lost = 0;
+                while (!lost && holder->GetAuraDuration() > 0)
+                {
+                    holder->UpdateHolder(kUpdateMs);
+                    lost = int64(victim.GetMaxHealth()) - int64(victim.GetHealth());
+                }
+                victim.Auras().RemoveAurasDueToSpell(spell);
+                victim.SetHealth(victim.GetMaxHealth());
+                return lost;
+            }
+
+            ObjectGuid m_other;
+        };
+
+        /**
+         * S3484 `aura-full-health-tick-log`: the priest at full health holds Rejuvenation (774), no chance to crit,
+         * which runs one period. `logs` counts the periodic aura logs sent, `heal` and `overheal` are the last one's.
+         * OK at `logs=1,overheal=all`; a build that sends nothing for a unit at full health reads `logs=0`.
+         */
+        class FullHealthTickLog : public AuraLifeScenario
+        {
+        public:
+            FullHealthTickLog() : AuraLifeScenario("aura-full-health-tick-log", 3484, "fullHealthLog") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                uint16 const sheet = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_NATURE);
+                float const crit = p.GetFloatValue(sheet);
+                p.SetFloatValue(sheet, -100.0f);
+                PutAura(&p, kRejuvenation);
+                if (SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kRejuvenation))
+                {
+                    p.SetHealth(p.GetMaxHealth());
+                    size_t const from = m_rec.Packets().size();
+                    Run(*holder, 3000);
+                    int64 logs = 0;
+                    std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                    for (size_t i = from; i < packets.size(); ++i)
+                    {
+                        if (packets[i].opcode != SMSG_PERIODICAURALOG)
+                        {
+                            continue;
+                        }
+                        std::vector<uint8> const& data = packets[i].payload;
+                        size_t pos = SkipPackedGuid(data, SkipPackedGuid(data, 0));
+                        if (pos + 20 <= data.size() && Word(data, pos) == kRejuvenation)
+                        {
+                            ++logs;
+                            reads["heal"] = Word(data, pos + 12);
+                            reads["overheal"] = Word(data, pos + 16);
+                        }
+                    }
+                    reads["logs"] = logs;
+                }
+                p.Auras().RemoveAurasDueToSpell(kRejuvenation);
+                p.SetFloatValue(sheet, crit);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                bool const all = Read(reads, "heal") > 0 && Read(reads, "overheal") == Read(reads, "heal");
+                ok = Read(reads, "logs") == 1 && all;
+                return Field(reads, "logs") + ",overheal=" + (all ? "all" : "none") + "," + Field(reads, "heal");
+            }
+
+        private:
+            static constexpr uint32 kRejuvenation = 774;
+
+            static size_t SkipPackedGuid(std::vector<uint8> const& data, size_t pos)
+            {
+                if (pos >= data.size())
+                {
+                    return data.size();
+                }
+                uint8 bits = data[pos++];
+                for (; bits; bits >>= 1)
+                {
+                    pos += bits & 1;
+                }
+                return pos;
+            }
+
+            static uint32 Word(std::vector<uint8> const& data, size_t pos)
+            {
+                return uint32(data[pos]) | uint32(data[pos + 1]) << 8 | uint32(data[pos + 2]) << 16 |
+                       uint32(data[pos + 3]) << 24;
+            }
+        };
+
+        /**
+         * S3485 `aura-bold-mana-fraction`: a level 85 paladin holds Judgements of the Bold's mana aura (89906: 25% of
+         * base mana over 10 ticks), his mana set to 0 before each update so that every tick is read. OK at
+         * `base=23422,first=585/586,ticks=10,total=5855`; a build that rounds each tick alone reads `586/586` and
+         * 5860.
+         */
+        class BoldManaFraction : public AuraLifeScenario
+        {
+        public:
+            BoldManaFraction() : AuraLifeScenario("aura-bold-mana-fraction", 3485, "boldMana", CLASS_PALADIN) {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                reads["base"] = p.GetCreateMana();
+                PutAura(&p, kBold);
+                SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(kBold);
+                if (!holder)
+                {
+                    return;
+                }
+                uint32 const mana = p.GetPower(POWER_MANA);
+                int64 ticks = 0, total = 0;
+                while (holder->GetAuraDuration() > 0)
+                {
+                    p.SetPower(POWER_MANA, 0);
+                    holder->UpdateHolder(kUpdateMs);
+                    if (uint32 const gained = p.GetPower(POWER_MANA))
+                    {
+                        if (ticks < 2)
+                        {
+                            reads[ticks ? "second" : "first"] = gained;
+                        }
+                        ++ticks;
+                        total += gained;
+                    }
+                }
+                reads["ticks"] = ticks;
+                reads["total"] = total;
+                p.Auras().RemoveAurasDueToSpell(kBold);
+                p.SetPower(POWER_MANA, mana);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "base") == 23422 && Read(reads, "first") == 585 && Read(reads, "second") == 586 &&
+                     Read(reads, "ticks") == 10 && Read(reads, "total") == 5855;
+                return Field(reads, "base") + ",first=" + std::to_string(Read(reads, "first")) + "/" +
+                       std::to_string(Read(reads, "second")) + "," + Field(reads, "ticks") + "," + Field(reads, "total");
+            }
+
+        private:
+            static constexpr uint32 kBold = 89906;
+        };
     }
 
     void RegisterAuraLifeScenarios(Runner& r)
@@ -740,5 +1064,11 @@ namespace Harness
         r.Register(new NaaruShare());
         r.Register(new ClasslessDotDonePercent());
         r.Register(new FlatBeforePercent());
+        r.Register(new PercentStatToggle());
+        r.Register(new FormLeftBareHands());
+        r.Register(new TransformEndInForm());
+        r.Register(new ResilienceOnce());
+        r.Register(new FullHealthTickLog());
+        r.Register(new BoldManaFraction());
     }
 }
