@@ -27,6 +27,8 @@
 #include "Harness/Harness.h"
 #include "Harness/ForcedSeams.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "entities/item/Item.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/pipeline/Spell.h"
@@ -35,6 +37,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/world/ObjectMgr.h"
 #include "data/world/GameEventMgr.h"
@@ -609,6 +612,37 @@ namespace Harness
                 return p.StoreNewItem(dest, entry, true);
             }
         };
+
+        /// 3652: a hostile creature does not notice the pet of a mounted owner; on foot it does.
+        class PetOfAMountedOwner : public ItemScenario
+        {
+        public:
+            PetOfAMountedOwner() : ItemScenario("mounted-owner-pet-aggro", 3652) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_HUNTER);
+                Pet* pet = p ? BuildOwnedPet(p, 416, IP.x + 20.0f, IP.y, 0.0f) : NULL;    // an imp
+                Creature* hostile = Spawn(2958, IP.x + 24.0f, IP.y, Ground(IP.x + 24.0f, IP.y, IP.z), 3.14159f);
+                if (!pet || !hostile)
+                {
+                    Verdict("mounted=INVALID(spawn failed)");
+                    return;
+                }
+                hostile->setFaction(14);                        // Monster: hostile to players and their pets
+                p->Mount(14584, 0);
+                CreatureCreatureRelocationWorker(hostile, pet);
+                const bool mounted = hostile->getVictim() == pet;
+                p->Unmount();
+                CreatureCreatureRelocationWorker(hostile, pet);
+                const bool onFoot = hostile->getVictim() == pet;
+                hostile->Combat().CombatStop(true);
+                pet->SetOwnerGuid(ObjectGuid());
+                pet->Unsummon(PET_SAVE_NOT_IN_SLOT);
+                Verdict(Judge("mounted", !mounted, "attacked the pet " + Num(mounted)) + " | " +
+                        Judge("onFoot", onFoot, "attacked the pet " + Num(onFoot)));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -625,5 +659,6 @@ namespace Harness
         r.Register(new QuadCoreWithoutTheSet());
         r.Register(new ForgottenKingsAlone());
         r.Register(new HolidayItemsEnd());
+        r.Register(new PetOfAMountedOwner());
     }
 }

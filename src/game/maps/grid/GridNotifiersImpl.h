@@ -29,6 +29,7 @@
 #include "GridNotifiers.h"
 #include "entities/corpse/Corpse.h"
 #include "entities/player/Player.h"
+#include "entities/creature/Pet.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/object/UpdateData.h"
 #include "ai/CreatureAI.h"
@@ -79,9 +80,15 @@ inline void PlayerCreatureRelocationWorker(Player* pl, Creature* c)
 }
 
 /// Whether creatures leave `unit` alone: a player's unit that carries UNIT_FLAG_PASSIVE (a druid's mushroom) is not
-/// shown to their AI. Players and area damage still reach it.
+/// shown to their AI, and neither is a pet whose actions are off because its master rides a mount. Players and area
+/// damage still reach them.
 inline bool CreaturesLeaveAlone(Unit const& unit)
 {
+    if (unit.GetTypeId() == TYPEID_UNIT && static_cast<Creature const&>(unit).IsPet() &&
+        (static_cast<Pet const&>(unit).GetModeFlags() & PET_MODE_DISABLE_ACTIONS))
+    {
+        return true;
+    }
     return unit.isPassiveToHostile() && unit.GetOwnerGuid().IsPlayer();
 }
 
