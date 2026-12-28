@@ -54,6 +54,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
     Player*  player = session.GetPlayer();
     ObjectGuid lguid = player->GetLootGuid();
     Loot* loot = nullptr;
+    Item* lootedItem = nullptr;                                     // the container or material the loot is in
     uint8 lootSlot = 0;
 
     recv_data >> lootSlot;
@@ -82,6 +83,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         }
 
         loot = &pItem->loot;
+        lootedItem = pItem;
     }
     else if (lguid.IsCorpse())
     {
@@ -114,6 +116,7 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
     if (loot->isLooted() && lguid.IsItem())
     {
         player->GetSession()->DoLootRelease(lguid);
+        return;                                                     // the release may have destroyed the item
     }
 
     QuestItem* qitem = NULL;
@@ -147,6 +150,10 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         player->SendNotifyLootItemRemoved(lootSlot, true);
         currency->is_looted = true;
         --loot->unlootedCount;
+        if (lootedItem)
+        {
+            lootedItem->SetLootState(ITEM_LOOT_CHANGED);            // saved without it, so a relog cannot give it twice
+        }
         return;
     }
 
@@ -195,6 +202,10 @@ void LootHandlers::HandleAutostoreLootItem(WorldSession& session, WorldPacket& r
         }
 
         --loot->unlootedCount;
+        if (lootedItem)
+        {
+            lootedItem->SetLootState(ITEM_LOOT_CHANGED);            // saved without it, so a relog cannot give it twice
+        }
 
         player->SendNewItem(newitem, uint32(item->count), false, false, true);
 
@@ -259,6 +270,7 @@ void LootHandlers::HandleLootMoney(WorldSession& session, WorldPacket & /*recv_d
             {
                 pLoot = &item->loot;
                 shareMoney = false;
+                item->SetLootState(ITEM_LOOT_CHANGED);              // the money leaves the saved loot
             }
             break;
         }

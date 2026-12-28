@@ -137,10 +137,28 @@ void WorldSession::DoLootRelease(ObjectGuid lguid)
             return;
         }
 
-        /* Destroying the item, unless it holds disenchanting loot that is not all taken. */
-        if (pItem->loot.isLooted() || pItem->loot.loot_type != LOOT_DISENCHANTING)
+        // Closing the window of a disenchant, a prospect or a milling uses the item up: what was not
+        // taken goes to the bags. A container keeps what is left in it and goes once it is empty.
+        LootType const type = pItem->loot.loot_type;
+        bool const usedUp = type == LOOT_DISENCHANTING || type == LOOT_PROSPECTING || type == LOOT_MILLING;
+        if (usedUp)
         {
-            /* Destroying the item in the player's inventory. */
+            player->AutoStoreLoot(pItem->loot);
+        }
+        else if (!pItem->loot.isLooted())
+        {
+            return;
+        }
+
+        pItem->loot.clear();
+        pItem->SetLootState(ITEM_LOOT_REMOVED);
+        if (type == LOOT_PROSPECTING || type == LOOT_MILLING)
+        {
+            uint32 count = 5;                                // one prospect or milling takes five of the stack
+            player->DestroyItemCount(pItem, count, true);
+        }
+        else
+        {
             player->DestroyItem(pItem->GetBagSlot(), pItem->GetSlot(), true);
         }
         return; // item can be looted only single player
