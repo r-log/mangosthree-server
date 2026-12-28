@@ -35,9 +35,9 @@
  * Dreamwalker Raiment (28716: a Rejuvenation tick can restore mana, rage or energy; 28744: Regrowth adds maximum
  * health; 28719: a critical Healing Touch or Regrowth gives back a share of its cost), the Healing Touch refund
  * (28847), the Malorne sets' mana (37288, 37295), the tier 6 trinket (40442) and the tier 10 Restoration set's four
- * pieces (70664: a Rejuvenation tick can put 70691, which ticks for the same amount, on a unit that holds neither). Which events
- * reach each is its proc row's and its client data's: the database gives 28716 and 28744 their chance, the client
- * data holding none.
+ * pieces (70664: a Rejuvenation tick can put 70691, which ticks for the same amount, on a unit that holds neither).
+ * Which events reach each is its proc row's and its client data's: the database gives 28716 and 28744 their chance,
+ * the client data holding none.
  */
 
 namespace Druid
