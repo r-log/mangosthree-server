@@ -24,8 +24,8 @@
  */
 
 /// The auras a specialization switch takes (entities/unit/SpecSwitchAuras.h), on the retail 4.3.4 switch of a
-/// priest: his own class buffs go; an item's aura, another family's, another caster's, a passive, a shape and a harmful
-/// aura stay.
+/// priest: his own class buffs and forms go; an item's aura, another family's, another caster's, a passive, a stance, a
+/// harmful aura and Preparation stay.
 
 #include "support/TestHarness.h"
 
@@ -33,18 +33,32 @@
 
 namespace
 {
+    uint32 const kWarriorFamily = 4;
     uint32 const kPriestFamily = 6;
 
     /// His own helpful priest buff: Inner Fire.
     SpecSwitchAura OwnBuff()
     {
-        return { kPriestFamily, true, false, false, false, true };
+        return { 588, kPriestFamily, true, false, false, false, true };
     }
 }
 
-TEST(SpecSwitchAuras_HisOwnClassBuffGoes)
+TEST(SpecSwitchAuras_HisOwnClassBuffAndFormGo)
 {
     CHECK(LeavesAtSpecSwitch(OwnBuff(), kPriestFamily));
+    SpecSwitchAura form = OwnBuff();
+    form.spellId = 15473;    // Shadowform: a form he can cancel
+    CHECK(LeavesAtSpecSwitch(form, kPriestFamily));
+}
+
+TEST(SpecSwitchAuras_AStanceAndPreparationStay)
+{
+    SpecSwitchAura stance = { 2457, kWarriorFamily, true, false, false, true, true };
+    CHECK(!LeavesAtSpecSwitch(stance, kWarriorFamily));
+    SpecSwitchAura const preparation = { 44521, kWarriorFamily, true, false, false, false, true };
+    CHECK(!LeavesAtSpecSwitch(preparation, kWarriorFamily));
+    stance.stance = false;
+    CHECK(LeavesAtSpecSwitch(stance, kWarriorFamily));
 }
 
 TEST(SpecSwitchAuras_TheOthersStay)
@@ -60,9 +74,6 @@ TEST(SpecSwitchAuras_TheOthersStay)
     CHECK(!LeavesAtSpecSwitch(aura, kPriestFamily));
     aura = OwnBuff();
     aura.passive = true;
-    CHECK(!LeavesAtSpecSwitch(aura, kPriestFamily));
-    aura = OwnBuff();
-    aura.shapeshift = true;
     CHECK(!LeavesAtSpecSwitch(aura, kPriestFamily));
     aura = OwnBuff();
     aura.positive = false;

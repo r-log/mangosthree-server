@@ -1165,11 +1165,12 @@ void UnitAuras::RemoveOwnClassBuffs(uint32 classFamily)
         SpellEntry const* spell = held.second->GetSpellProto();
         SpecSwitchAura const aura =
         {
+            spell->ID,
             uint32(spell->GetSpellFamilyName()),
             held.second->GetCasterGuid() == m_owner.GetObjectGuid(),
             !held.second->GetCastItemGuid().IsEmpty(),
             IsPassiveSpell(spell),
-            IsSpellHaveAura(spell, SPELL_AURA_MOD_SHAPESHIFT),
+            IsStanceSpell(*spell),
             IsPositiveSpell(spell->ID)
         };
         if (LeavesAtSpecSwitch(aura, classFamily))

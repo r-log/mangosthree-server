@@ -27,6 +27,9 @@
 #define MANGOSSERVER_ENTITIES_UNIT_SPECSWITCHAURAS_H
 
 #include "Platform/Define.h"
+#include "data/dbc/DBCStores.h"
+#include "data/dbc/DBCStructure.h"
+#include "spells/data/SpellAuraDefines.h"
 
 /**
  * @file SpecSwitchAuras.h
@@ -36,22 +39,50 @@
 /// One aura the player holds, as the choice reads it.
 struct SpecSwitchAura
 {
+    uint32 spellId;         ///< the aura's spell
     uint32 spellFamily;     ///< the spell family of the aura's spell
     bool ownCast;           ///< the player cast it on himself
     bool itemCast;          ///< an item cast it
     bool passive;           ///< a passive spell
-    bool shapeshift;        ///< it changes his shape (a stance, a presence, a form)
+    bool stance;            ///< it puts him in a shape he cannot cancel (a warrior's stance)
     bool positive;          ///< a helpful spell
 };
 
+/// Preparation, a warrior's family spell the battleground casts on him: it stays through the switch.
+uint32 const SPEC_SWITCH_KEPT_PREPARATION = 44521;
+
+/// The flag of a SpellShapeshiftForm row whose form the player cannot cancel: of the player's forms, the warrior's
+/// three stances alone.
+uint32 const SHAPESHIFT_FORM_FLAG_NOT_CANCELLABLE = 0x2;
+
+/// Whether `spell` shapes its holder into a form he cannot cancel (SHAPESHIFT_FORM_FLAG_NOT_CANCELLABLE).
+inline bool IsStanceSpell(SpellEntry const& spell)
+{
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+        if (effect && effect->EffectAura == SPELL_AURA_MOD_SHAPESHIFT)
+        {
+            SpellShapeshiftFormEntry const* form = sSpellShapeshiftFormStore.LookupEntry(effect->EffectMiscValue_0);
+            if (form && (form->Flags & SHAPESHIFT_FORM_FLAG_NOT_CANCELLABLE))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 /// Whether `aura` ends at a specialization switch of a player whose class has the spell family `classFamily`: a
-/// helpful aura of that family which he cast on himself, that is neither passive, nor a shape, nor an item's. Retail
-/// 4.3.4 (build 15595) takes a priest's Inner Fire, Spell Warding, Fortitude and Shadow Protection off at the switch
-/// and leaves Honorless Target and an item's aura. A harmful aura stays (Weakened Soul, Forbearance).
+/// helpful aura of that family which he cast on himself, that is neither passive, nor a stance, nor an item's, nor
+/// Preparation. Presences and forms (Shadowform, a druid's, Ghost Wolf, Stealth, Metamorphosis) go with the buffs.
+/// Retail 4.3.4 (build 15595) takes a priest's Inner Fire, Spell Warding, Fortitude, Shadow Protection and
+/// Shadowform off at the switch and leaves Honorless Target, Preparation and an item's aura. A harmful aura stays
+/// (Weakened Soul, Forbearance).
 inline bool LeavesAtSpecSwitch(SpecSwitchAura const& aura, uint32 classFamily)
 {
     return classFamily && aura.spellFamily == classFamily && aura.ownCast && aura.positive && !aura.itemCast &&
-           !aura.passive && !aura.shapeshift;
+           !aura.passive && !aura.stance && aura.spellId != SPEC_SWITCH_KEPT_PREPARATION;
 }
 
 #endif
