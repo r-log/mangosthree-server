@@ -503,6 +503,12 @@ void Pet::Unsummon(PetSaveMode mode, Unit* owner /*= NULL*/)
     {
         Auras().RemoveAurasDueToSpell(19615);
     }
+    // Bestial Wrath ends before the save: the saved copy would come back without The Beast Within, and its removal
+    // takes The Beast Within off the hunter
+    if (endsFrenzy)
+    {
+        Auras().RemoveAurasDueToSpell(19574);
+    }
     SavePetToDB(mode);
     if (endsFrenzy)
     {
