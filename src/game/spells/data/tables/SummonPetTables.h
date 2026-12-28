@@ -90,8 +90,8 @@ namespace Spells
     /// no cooldown) leaves the demons' six off, for Shadow Bite, Spell Lock, Torment and Legion Strike carry a cooldown
     /// and Blood Pact and Fel Intelligence are no damage; Legion Strike shares the Basic Attack subtext of Torment and
     /// Shadow Bite; the retail 4.3.4 sniff (build 15595, 2012-05-28) shows the demons casting Shadow Bite every 6.4 s
-    /// and Blood Pact and Fel Intelligence on themselves, with Spell Lock's casts 24 s apart. Devour Magic (19505)
-    /// stays off.
+    /// and Blood Pact and Fel Intelligence on themselves, with Spell Lock's casts 24 s apart. A spell with
+    /// SPELL_ATTR_EX_NO_PET_AUTOCAST (Devour Magic) is off whatever this table and the rule say.
     bool PetSpellStartsOnAutocast(uint32 spellId);
 
     /// Whether `spellId` is a strike spell of the ghoul's: one an ability's dummy casts (91776, 91800, 91809, 91838 and

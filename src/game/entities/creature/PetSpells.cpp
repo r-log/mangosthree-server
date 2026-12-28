@@ -582,6 +582,12 @@ bool Pet::addSpell(uint32 spell_id, ActiveStates active /*= ACT_DECIDE*/, PetSpe
         }
     }
 
+    // a saved state or a replaced rank may still say on for a spell a pet never casts by itself
+    if (newspell.active == ACT_ENABLED && !Spells::PetMayAutocast(spell_id))
+    {
+        newspell.active = ACT_DISABLED;
+    }
+
     m_spells[spell_id] = newspell;
 
     if (IsPassiveSpell(spellInfo))
@@ -1081,6 +1087,10 @@ void Pet::ToggleAutocast(uint32 spellid, bool apply)
     }
 
     PetSpellMap::iterator itr = m_spells.find(spellid);
+    if (itr == m_spells.end() || (apply && !Spells::PetMayAutocast(spellid)))
+    {
+        return;
+    }
     PetSpell &petSpell = itr->second;
 
     uint32 i;

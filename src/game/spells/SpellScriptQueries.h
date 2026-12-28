@@ -177,9 +177,16 @@ namespace Spells
     bool AutocastsByDefault(bool harmful, bool dealsDamage, uint32 recoveryMs, uint32 categoryRecoveryMs);
 
     /**
+     * @brief Whether a pet's or a charmed creature's spell may be on autocast at all: not when it carries
+     * SPELL_ATTR_EX_NO_PET_AUTOCAST (Devour Magic, Axe Toss, Felstorm, Singe Magic, Flee, Freeze, Huddle, Consume
+     * Shadows). A spell the store does not hold may.
+     */
+    bool PetMayAutocast(uint32 spellId);
+
+    /**
      * @brief The state a pet's spell that is not passive starts in when no saved state names one: ACT_ENABLED when
      * AutocastsByDefault answers true for the spell's rows (IsPositiveSpell, DealsDamage, its cooldown and its category
-     * cooldown), ACT_DISABLED otherwise.
+     * cooldown), ACT_DISABLED otherwise. A spell with SPELL_ATTR_EX_NO_PET_AUTOCAST starts off whatever else holds.
      */
     ActiveStates PetSpellAutocastDefault(SpellEntry const& spell);
 

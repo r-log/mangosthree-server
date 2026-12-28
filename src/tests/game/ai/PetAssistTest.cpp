@@ -54,6 +54,9 @@ namespace
     uint32 const ROW_HEAL = 9430004;         // a heal on the caster, no cooldown
     uint32 const ROW_ROOT = 9430005;         // a root at an enemy, no damage, no cooldown
 
+    // the bolt's shape with the attribute that keeps a pet from casting a spell by itself (Devour Magic)
+    uint32 const ROW_BY_HAND = 9430006;
+
     // SpellCooldowns.dbc rows: { CategoryRecoveryTime, RecoveryTime, StartRecoveryTime }.
     uint32 const COOLDOWNS_FREEZE = 9430002;
     uint32 const COOLDOWNS_CATEGORY = 9430003;
@@ -65,7 +68,7 @@ namespace
         alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
     };
 
-    SpellRowStorage s_rows[5] = {};
+    SpellRowStorage s_rows[6] = {};
 
     // A Spell.dbc row with only its id and its cooldowns row, as the loader makes it; it is not in the spell store.
     SpellEntry const& Row(std::size_t slot, uint32 id, uint32 cooldownsId)
@@ -95,6 +98,7 @@ namespace
             { ROW_CATEGORY, 0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_CHAIN_DAMAGE },
             { ROW_HEAL, 0, SPELL_EFFECT_HEAL, 0, TARGET_SELF },
             { ROW_ROOT, 0, SPELL_EFFECT_APPLY_AURA, SPELL_AURA_MOD_ROOT, TARGET_CHAIN_DAMAGE },
+            { ROW_BY_HAND, 0, SPELL_EFFECT_SCHOOL_DAMAGE, 0, TARGET_CHAIN_DAMAGE },
         };
         static SpellEffectEntry rows[sizeof(effects) / sizeof(effects[0])];
         static bool added = false;
@@ -330,6 +334,26 @@ TEST(PetAutocast_WaterboltsShapeStartsOnAndFreezesShapeOff)
     CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(Row(2, ROW_CATEGORY, COOLDOWNS_CATEGORY))), uint32(ACT_DISABLED));
     CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(Row(3, ROW_HEAL, 0))), uint32(ACT_DISABLED));
     CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(Row(4, ROW_ROOT, 0))), uint32(ACT_DISABLED));
+}
+
+TEST(PetAutocast_ASpellAPetNeverCastsByItselfIsNeverOnAutocast)
+{
+    AddRows();
+    SpellEntry const& row = Row(5, ROW_BY_HAND, 0);
+    const_cast<SpellEntry&>(row).AttributesEx = 0x00020000;
+    sSpellStore.SetEntry(ROW_BY_HAND, const_cast<SpellEntry*>(&row));
+
+    // harmful, damaging and without a cooldown: the attribute alone keeps it off
+    CHECK_EQ(uint32(Spells::PetSpellAutocastDefault(row)), uint32(ACT_DISABLED));
+
+    // a saved bar that says on (193) for it loads with it off, and the client's toggle does not put it on
+    CharmInfo bar(NULL);
+    bar.LoadPetActionBar("7 2 7 1 7 0 193 9430006 129 0 129 0 129 0 6 3 6 1 6 0");
+    CHECK_EQ(uint32(bar.GetActionBarEntry(ACTION_BAR_INDEX_PET_SPELL_START)->GetType()), uint32(ACT_DISABLED));
+    bar.SetSpellAutocast(ROW_BY_HAND, true);
+    CHECK_EQ(uint32(bar.GetActionBarEntry(ACTION_BAR_INDEX_PET_SPELL_START)->GetType()), uint32(ACT_DISABLED));
+
+    sSpellStore.SetEntry(ROW_BY_HAND, NULL);
 }
 
 TEST(PetAssist_CrowdControlThatBreaksOnDamageIsNotTheOwnersAttack)

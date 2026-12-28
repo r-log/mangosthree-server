@@ -24,6 +24,7 @@
  */
 
 #include "spells/SpellScriptQueries.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/auras/SpellAuras.h"
 #include "combat/SpellBonus.h"
 #include "combat/WeaponDamage.h"
@@ -462,8 +463,18 @@ bool Spells::AutocastsByDefault(bool harmful, bool dealsDamage, uint32 recoveryM
     return harmful && dealsDamage && recoveryMs == 0 && categoryRecoveryMs == 0;
 }
 
+bool Spells::PetMayAutocast(uint32 spellId)
+{
+    SpellEntry const* const spell = sSpellStore.LookupEntry(spellId);
+    return !spell || !spell->HasAttribute(SPELL_ATTR_EX_NO_PET_AUTOCAST);
+}
+
 ActiveStates Spells::PetSpellAutocastDefault(SpellEntry const& spell)
 {
+    if (spell.HasAttribute(SPELL_ATTR_EX_NO_PET_AUTOCAST))
+    {
+        return ACT_DISABLED;
+    }
     // the pet spells the table names start on whatever their cooldowns and damage say
     if (PetSpellStartsOnAutocast(spell.ID))
     {

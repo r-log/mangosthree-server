@@ -32,6 +32,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "data/world/ObjectMgr.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/data/SpellMgr.h"
 #include "Log/Log.h"
 #include "spells/pipeline/Spell.h"
@@ -593,6 +594,12 @@ void PetHandlers::HandlePetSetAction(WorldSession& session, WorldPacket& recv_da
     {
         uint32 spell_id = UNIT_ACTION_BUTTON_ACTION(data[i]);
         uint8 act_state = UNIT_ACTION_BUTTON_TYPE(data[i]);
+
+        // a spell a pet never casts by itself is not put on autocast
+        if (act_state == ACT_ENABLED && spell_id && !Spells::PetMayAutocast(spell_id))
+        {
+            act_state = ACT_DISABLED;
+        }
 
         DETAIL_LOG("Player %s has changed pet spell action. Position: %u, Spell: %u, State: 0x%X", session.GetPlayer()->GetName(), position[i], spell_id, uint32(act_state));
 

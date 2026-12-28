@@ -39,6 +39,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/dbc/DBCStores.h"
 #include "Utilities/ObjectGuid.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/data/SpellMgr.h"
 #include "data/world/QuestDef.h"
 #include "entities/player/Player.h"
@@ -2351,6 +2352,7 @@ void CharmInfo::ToggleCreatureAutocast(uint32 spellid, bool apply)
         return;
     }
 
+    apply = apply && Spells::PetMayAutocast(spellid);
     for (uint32 x = 0; x < CREATURE_MAX_SPELLS; ++x)
         if (spellid == m_charmspells[x].GetAction())
         {
@@ -2415,6 +2417,11 @@ void CharmInfo::LoadPetActionBar(const std::string& data)
         {
             SetActionBar(index, 0, ACT_DISABLED);
         }
+        else if (PetActionBar[index].IsActionBarForSpell() && PetActionBar[index].GetType() == ACT_ENABLED &&
+                 !Spells::PetMayAutocast(PetActionBar[index].GetAction()))
+        {
+            PetActionBar[index].SetType(ACT_DISABLED);
+        }
     }
 }
 
@@ -2430,7 +2437,7 @@ void CharmInfo::SetSpellAutocast(uint32 spell_id, bool state)
     {
         if (spell_id == PetActionBar[i].GetAction() && PetActionBar[i].IsActionBarForSpell())
         {
-            PetActionBar[i].SetType(state ? ACT_ENABLED : ACT_DISABLED);
+            PetActionBar[i].SetType(state && Spells::PetMayAutocast(spell_id) ? ACT_ENABLED : ACT_DISABLED);
             break;
         }
     }

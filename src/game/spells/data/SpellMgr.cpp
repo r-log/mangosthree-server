@@ -915,7 +915,7 @@ SpellSpecific GetSpellSpecific(uint32 spellId)
     if ((IsSpellHaveAura(spellInfo, SPELL_AURA_TRACK_CREATURES) ||
             IsSpellHaveAura(spellInfo, SPELL_AURA_TRACK_RESOURCES)  ||
             IsSpellHaveAura(spellInfo, SPELL_AURA_TRACK_STEALTHED)) &&
-            (spellInfo->HasAttribute(SPELL_ATTR_EX_UNK17) || spellInfo->HasAttribute(SPELL_ATTR_EX6_UNK12)))
+            (spellInfo->HasAttribute(SPELL_ATTR_EX_NO_PET_AUTOCAST) || spellInfo->HasAttribute(SPELL_ATTR_EX6_UNK12)))
          {
              return SPELL_TRACKER;
          }
