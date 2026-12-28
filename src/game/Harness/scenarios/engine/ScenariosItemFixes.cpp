@@ -677,14 +677,17 @@ namespace Harness
                 camel->SetHealth(1000000);
                 m_camel = camel->GetObjectGuid();
                 ForcedProcs::Install();
-                ForcedProcs::Arm(m_camel, 122, true);
                 p->CastSpell(camel, 122, true);                 // Frost Nova's root
                 camel->CastSpell(camel, 17, true);              // the rooted unit's Power Word: Shield, made to last
                 if (Aura* shield = camel->Auras().GetAura(17, EFFECT_INDEX_0))
                 {
                     shield->GetModifier()->m_amount = 1000000;
                 }
+                camel->SetHealth(1000000);                      // the Nova's own damage landed before the shield
                 p->CastSpell(camel, 589, true);                 // Shadow Word: Pain
+                m_rooted = camel->Auras().HasAura(122);
+                // armed after the casts: an earlier draw on the root would answer for the tick's
+                ForcedProcs::Arm(m_camel, 122, true);
                 At(4500, [this]() { Report(); });
             }
 
@@ -700,11 +703,12 @@ namespace Harness
                 }
                 const bool shield = camel->Auras().HasAura(17), root = camel->Auras().HasAura(122);
                 const uint32 lost = 1000000 - camel->GetHealth();
-                Verdict(!shield || lost ? "root=INVALID(the tick was not absorbed, shield " + Num(shield) + ", health lost " + Num(lost) + ")"
+                Verdict(!m_rooted || !shield || lost ? "root=INVALID(no root, or the tick was not absorbed, rooted " + Num(m_rooted) + ", shield " + Num(shield) + ", health lost " + Num(lost) + ")"
                                         : Judge("root", !root, "root held after the absorbed tick " + Num(root)));
             }
 
             ObjectGuid m_camel;
+            bool m_rooted = false;
         };
     }
 
