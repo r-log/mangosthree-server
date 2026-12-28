@@ -81,17 +81,6 @@ struct is_naxxramas : public InstanceScript
                 Initialize();
             }
 
-            ~instance_naxxramas()
-            {
-                if (!m_mGothTriggerMap.empty()) //see SetGothTriggers
-                {
-                    for (std::unordered_map<ObjectGuid, GothTrigger>::iterator it = m_mGothTriggerMap.begin(); it != m_mGothTriggerMap.end(); ++it)
-                    {
-                        delete &it->second;
-                    }
-                }
-            }
-
             void Initialize() override
             {
                 memset(&m_auiEncounter, 0, sizeof(m_auiEncounter));
@@ -994,18 +983,15 @@ struct is_naxxramas : public InstanceScript
                     return;
                 }
 
-                if (!m_mGothTriggerMap.empty())
+                for (GuidList::const_iterator itr = m_lGothTriggerList.begin(); itr != m_lGothTriggerList.end(); ++itr)
                 {
-                    for (GuidList::const_iterator itr = m_lGothTriggerList.begin(); itr != m_lGothTriggerList.end(); ++itr)
+                    if (Creature* pTrigger = instance->GetCreature(*itr))
                     {
-                        if (Creature* pTrigger = instance->GetCreature(*itr))
-                        {
-                            GothTrigger pGt;
-                            pGt.bIsAnchorHigh = (pTrigger->Where().Z() >= (pGoth->Where().Z() - 5.0f));
-                            pGt.bIsRightSide = pCombatGate->Where().Y() >= pTrigger->Where().Y();
+                        GothTrigger pGt;
+                        pGt.bIsAnchorHigh = (pTrigger->Where().Z() >= (pGoth->Where().Z() - 5.0f));
+                        pGt.bIsRightSide = pCombatGate->Where().Y() >= pTrigger->Where().Y();
 
-                            m_mGothTriggerMap[pTrigger->GetObjectGuid()] = pGt;
-                        }
+                        m_mGothTriggerMap[pTrigger->GetObjectGuid()] = pGt;
                     }
                 }
 

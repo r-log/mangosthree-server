@@ -3004,6 +3004,7 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp cal
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call SetLevitate
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call SetWalk
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call SummonCreature
+legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call ToCreature
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call Where
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call X
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp call Y
@@ -3013,7 +3014,6 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp dow
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp downcast Unit
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free DoCastSpellIfCan
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free DoMeleeAttackIfReady
-legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free EffectScriptEffect
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free RandomGroundPointNear
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free SendAIEvent
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp free urand
@@ -3021,6 +3021,7 @@ legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp inc
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp override AttackStart
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp override DamageTaken
+legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp override EffectScriptEffect
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp override JustDied
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp override JustReachedHome
 legacy/scripts/eastern_kingdoms/scarlet_monastery/boss_headless_horseman.cpp override JustSummoned
@@ -11362,12 +11363,12 @@ legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call SetFlag
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call SetHealth
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call SetLootRecipient
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call SetStandState
+legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call ToCreature
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call Use
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free DoMeleeAttackIfReady
-legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free EffectScriptEffect
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free EnterEvadeMode
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free Reset
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp free SendAIEvent
@@ -11377,6 +11378,7 @@ legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp include game/entities/unit
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp override AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp override DamageTaken
+legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp override EffectScriptEffect
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp override EnterEvadeMode
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp override JustDied
 legacy/scripts/northrend/ulduar/ulduar/boss_freya.cpp override JustReachedHome
@@ -11511,17 +11513,18 @@ legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call SelectAttackingTarget
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call SelectHostileTarget
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call SetData
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call SetFlag
+legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call ToCreature
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp call getVictim
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp downcast Unit
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free DoCastSpellIfCan
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free DoMeleeAttackIfReady
-legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free EffectScriptEffect
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free Reset
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp free urand
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp include game/entities/unit/UnitAuras.h
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp include game/spells/auras/SpellAuras.h
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp override AttackStart
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp override DamageTaken
+legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp override EffectScriptEffect
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp override JustDied
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp override JustReachedHome
 legacy/scripts/northrend/ulduar/ulduar/boss_ignis.cpp override JustSummoned
@@ -13502,7 +13505,6 @@ legacy/scripts/outland/blades_edge_mountains.cpp free AttackStart
 legacy/scripts/outland/blades_edge_mountains.cpp free ContactPointNear
 legacy/scripts/outland/blades_edge_mountains.cpp free DoCastSpellIfCan
 legacy/scripts/outland/blades_edge_mountains.cpp free DoMeleeAttackIfReady
-legacy/scripts/outland/blades_edge_mountains.cpp free EffectScriptEffect
 legacy/scripts/outland/blades_edge_mountains.cpp free EnterEvadeMode
 legacy/scripts/outland/blades_edge_mountains.cpp free InReach
 legacy/scripts/outland/blades_edge_mountains.cpp free countof
@@ -13513,6 +13515,7 @@ legacy/scripts/outland/blades_edge_mountains.cpp include game/entities/unit/Unit
 legacy/scripts/outland/blades_edge_mountains.cpp include game/social/groups/Group.h
 legacy/scripts/outland/blades_edge_mountains.cpp override AttackStart
 legacy/scripts/outland/blades_edge_mountains.cpp override EffectDummy
+legacy/scripts/outland/blades_edge_mountains.cpp override EffectScriptEffect
 legacy/scripts/outland/blades_edge_mountains.cpp override GetAIInformation
 legacy/scripts/outland/blades_edge_mountains.cpp override MoveInLineOfSight
 legacy/scripts/outland/blades_edge_mountains.cpp override MovementInform

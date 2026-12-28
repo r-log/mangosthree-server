@@ -392,13 +392,12 @@ struct spell_request_body : public SpellScript
 {
     spell_request_body() : SpellScript("spell_request_body") {}
 
-    using SpellScript::EffectScriptEffect;
-
-    bool EffectScriptEffect(Unit* pCaster, uint32 uiSpellId, SpellEffectIndex uiEffIndex, Creature* pCreatureTarget, ObjectGuid /*originalCasterGuid*/)
+    bool EffectScriptEffect(Unit* pCaster, uint32 uiSpellId, SpellEffectIndex uiEffIndex, Unit* pTarget, ObjectGuid /*originalCasterGuid*/) override
     {
+        Creature* pCreatureTarget = pTarget->ToCreature();
         if (uiSpellId == SPELL_REQUEST_BODY && uiEffIndex == EFFECT_INDEX_0)
         {
-            if (pCreatureTarget->GetEntry() == NPC_HEADLESS_HORSEMAN)
+            if (pCreatureTarget && pCreatureTarget->GetEntry() == NPC_HEADLESS_HORSEMAN)
             {
                 pCreatureTarget->AI()->SendAIEvent(AI_EVENT_CUSTOM_A, pCaster, pCreatureTarget);
             }
@@ -516,13 +515,12 @@ struct spell_send_head : public SpellScript
 {
     spell_send_head() : SpellScript("spell_send_head") {}
 
-    using SpellScript::EffectScriptEffect;
-
-    bool EffectScriptEffect(Unit* pCaster, uint32 uiSpellId, SpellEffectIndex uiEffIndex, Creature* pCreatureTarget, ObjectGuid /*originalCasterGuid*/)
+    bool EffectScriptEffect(Unit* pCaster, uint32 uiSpellId, SpellEffectIndex uiEffIndex, Unit* pTarget, ObjectGuid /*originalCasterGuid*/) override
     {
+        Creature* pCreatureTarget = pTarget->ToCreature();
         if (uiSpellId == SPELL_SEND_HEAD && uiEffIndex == EFFECT_INDEX_0)
         {
-            if (pCreatureTarget->GetEntry() == NPC_HEAD_OF_HORSEMAN)
+            if (pCreatureTarget && pCreatureTarget->GetEntry() == NPC_HEAD_OF_HORSEMAN)
             {
                 pCreatureTarget->AI()->SendAIEvent(AI_EVENT_CUSTOM_A, pCaster, pCreatureTarget);
             }

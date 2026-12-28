@@ -470,7 +470,7 @@ struct boss_fathomguard_tidalvess : public CreatureScript
 
             if (m_uiTotemTimer < uiDiff)
             {
-                if (m_creature->Casting().IsNonMeleeSpellCasted(false))
+                if (!m_creature->Casting().IsNonMeleeSpellCasted(false))
                 {
                     switch (urand(0, 2))
                     {

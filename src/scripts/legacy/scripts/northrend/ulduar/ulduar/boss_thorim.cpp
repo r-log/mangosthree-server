@@ -482,10 +482,11 @@ struct boss_thorim : public CreatureScript
         }
 
         // function to return the closest ground Bunny
-        Creature* GetClosestLowerBunny([[maybe_unused]] Creature* pSource)
+        Creature* GetClosestLowerBunny(Creature* pSource)
         {
             if (m_pInstance)
             {
+                m_pInstance->SetData64(DATA64_THORIM_BUNNY, pSource->GetObjectGuid().GetRawValue());
                 return m_pInstance->instance->GetCreature(ObjectGuid(m_pInstance->GetData64(DATA64_THORIM_BUNNY)));
             }
 

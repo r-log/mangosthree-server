@@ -1633,6 +1633,11 @@ struct is_ulduar : public InstanceScript
                                     }
                                 }
 
+                                if (lBunnies.empty())
+                                {
+                                    break;
+                                }
+
                                 lBunnies.sort(ObjectDistanceOrder(pSource));
                                 return lBunnies.front()->GetObjectGuid().GetRawValue();
                             }

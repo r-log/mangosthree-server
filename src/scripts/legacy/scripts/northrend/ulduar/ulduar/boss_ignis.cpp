@@ -370,11 +370,10 @@ struct spell_ulduar_water_effect : public SpellScript
 {
     spell_ulduar_water_effect() : SpellScript("spell_ulduar_water_effect") {}
 
-    using SpellScript::EffectScriptEffect;
-
-    bool EffectScriptEffect(Unit* /*pCaster*/, uint32 uiSpellId, SpellEffectIndex uiEffIndex, Creature* pCreatureTarget, ObjectGuid /*originalCasterGuid*/)
+    bool EffectScriptEffect(Unit* /*pCaster*/, uint32 uiSpellId, SpellEffectIndex uiEffIndex, Unit* pTarget, ObjectGuid /*originalCasterGuid*/) override
     {
-        if (uiSpellId == SPELL_WATER_EFFECT && uiEffIndex == EFFECT_INDEX_0)
+        Creature* pCreatureTarget = pTarget->ToCreature();
+        if (uiSpellId == SPELL_WATER_EFFECT && uiEffIndex == EFFECT_INDEX_0 && pCreatureTarget)
         {
             if (pCreatureTarget->GetEntry() == NPC_IRON_CONSTRUCT)
             {
