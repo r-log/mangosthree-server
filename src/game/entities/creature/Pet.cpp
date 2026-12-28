@@ -1006,6 +1006,12 @@ void Pet::InitStatsForLevel(uint32 petlevel)
     SetPower(POWER_RAGE, 0);
     SetModifierValue(UNIT_MOD_RAGE, BASE_VALUE, 0);
 
+    // from here on a guardian's fields follow the auras on it, its damage percents on its swings among them
+    if (IsGuardianPet())
+    {
+        SetCanModifyStats(true);
+    }
+
     return;
 }
 

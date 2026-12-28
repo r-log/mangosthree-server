@@ -174,6 +174,7 @@ namespace
                 m_creature->SetLevel(owner->getLevel());
                 m_creature->setFaction(owner->getFaction());
                 int32 const health = owner->Combat().CalculateSpellDamage(m_creature, spell, EFFECT_INDEX_1);
+                m_creature->SetCreateHealth(health);
                 m_creature->SetMaxHealth(health);
                 m_creature->SetHealth(health);
                 m_hideMs = owner->Combat().CalculateSpellDamage(m_creature, spell, EFFECT_INDEX_2) * IN_MILLISECONDS;

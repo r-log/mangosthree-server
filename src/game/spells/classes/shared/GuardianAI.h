@@ -40,15 +40,15 @@ class Unit;
  * A guardian (DoSummonGuardian) is made by the summon spell with nothing the creature's template holds that PetAI
  * casts (InitPetCreateSpells is never called for it), and its fields come from the creature's class level stats. The
  * AssistGuardianAI below is a PetAI that gives its guardian the numbers of its owner's snapshot once, at its first
- * update while alive (the guardian has no CanModifyStats, so a stat aura on it only stores its amount: the AI writes
- * the fields), takes its owner's victim (else a unit that attacks him) when it has none, lets a derived AI end it
+ * update while alive (a stat aura on it reckons its health, mana and damage from what the AI wrote; its attack power
+ * stays the written field), takes its owner's victim (else a unit that attacks him) when it has none, lets a derived AI end it
  * (Leaves) and lets a derived AI act before PetAI's update (Act), so that a guardian that casts holds still while it
  * casts.
  */
 
 namespace Shared
 {
-    /// The fields a guardian takes of its owner's snapshot (a Pet whose stats nothing modifies is given them directly).
+    /// The fields a guardian takes of its owner's snapshot (written into the guardian directly).
     struct GuardianNumbers
     {
         uint32 health;                                      ///< its maximum health, and its health

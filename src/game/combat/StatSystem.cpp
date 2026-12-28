@@ -1227,7 +1227,8 @@ bool Pet::UpdateStats(Stats stat)
     bool const ownerShare = Combat::PetOwnerShareOf(GetEntry()) != nullptr;
     if (stat == STAT_STAMINA)
     {
-        if (owner && !FollowsOwnerByPassives() && !ownerShare)
+        // a guardian takes none of its owner's stamina: its health is the number it was summoned or given with
+        if (owner && !FollowsOwnerByPassives() && !ownerShare && !IsGuardianPet())
         {
             value += float(owner->GetStat(stat)) * 0.3f;
         }
@@ -1455,6 +1456,13 @@ void Pet::UpdateAttackPowerAndDamage(bool ranged)
         return;
     }
 
+    // a summoned guardian's attack power is the field its summon or its AI wrote; only its damage is reckoned again
+    if (IsGuardianPet() && CanModifyStats())
+    {
+        UpdateDamagePhysical(BASE_ATTACK);
+        return;
+    }
+
     float val = 0.0f;
     UnitMods unitMod = UNIT_MOD_ATTACK_POWER;
 
@@ -1520,7 +1528,7 @@ void Pet::UpdateDamagePhysical(WeaponAttackType attType)
     // so that haste never weakens its damage
     uint32 const swing = getPetType() == HUNTER_PET ? BASE_ATTACK_TIME
                          : FollowsOwnerByPassives() && !IsWarlockDemon() ? GetCreatureInfo()->MeleeBaseAttackTime
-                                                                          : GetAttackTime(BASE_ATTACK);
+                         : m_powerSwingMs ? m_powerSwingMs : GetAttackTime(BASE_ATTACK);
     float att_speed = float(swing) / 1000.0f;
 
     float base_value  = GetModifierValue(unitMod, BASE_VALUE) + GetTotalAttackPowerValue(attType) / 14.0f * att_speed;

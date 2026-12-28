@@ -200,6 +200,11 @@ class Pet : public Creature
         /// Whether the owner commands this guardian from a pet bar (Feral Spirit's wolves: summon properties 1161): it is
         /// no controlled pet, but its action bar, its commands and its spells are sent to its owner and obeyed.
         bool IsCommanded() const { return m_commanded; }
+        /// Whether the pet is a guardian or a protector: no pet slot, its numbers written at its summon or by its AI.
+        bool IsGuardianPet() const { return getPetType() == GUARDIAN_PET || getPetType() == PROTECTOR_PET; }
+        /// The swing a guardian's attack power share goes by when it is not its attack time (a ghoul's template swing
+        /// under haste); 0 for the attack time.
+        void SetPowerSwing(uint32 swingMs) { m_powerSwingMs = swingMs; }
         void SetCommanded(bool commanded) { m_commanded = commanded; }
 
         bool Create(uint32 guidlow, CreatureCreatePos& cPos, CreatureInfo const* cinfo, uint32 pet_number);
@@ -442,6 +447,7 @@ class Pet : public Creature
 
         PetModeFlags m_petModeFlags;
         bool m_commanded;                                   ///< a guardian commanded from the owner's pet bar
+        uint32 m_powerSwingMs = 0;                          ///< see SetPowerSwing
         uint32 m_energyRegenTimer;                          ///< ms to the next second of energy
         uint32 m_focusRegenMs;                              ///< ms of focus regeneration not yet paid
         float m_focusCarry;                                 ///< the fraction of a focus point not yet paid

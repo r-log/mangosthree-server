@@ -59,6 +59,8 @@ void Shared::AssistGuardianAI::Apply(Pet& guardian, GuardianNumbers const& numbe
 
     if (numbers.mana)
     {
+        // the create value alone holds it: a base modifier left from the summon would add to it at a stat change
+        guardian.SetModifierValue(UNIT_MOD_MANA, BASE_VALUE, 0.0f);
         guardian.SetCreateMana(numbers.mana);
         guardian.SetMaxPower(POWER_MANA, int32(numbers.mana));
         guardian.SetPower(POWER_MANA, int32(numbers.mana));
@@ -73,6 +75,7 @@ void Shared::AssistGuardianAI::ApplySwing(Pet& guardian, GuardianNumbers const& 
 {
     // the swing: the weapon, the attack power and the damage fields a creature's melee reads, as Pet::UpdateDamagePhysical
     // would write them for a Pet that modifies its stats
+    guardian.SetPowerSwing(numbers.PowerSwingMs());
     guardian.SetAttackTime(BASE_ATTACK, numbers.swingMs);
     guardian.SetBaseWeaponDamage(BASE_ATTACK, MINDAMAGE, numbers.weaponMin);
     guardian.SetBaseWeaponDamage(BASE_ATTACK, MAXDAMAGE, numbers.weaponMax);
@@ -83,6 +86,11 @@ void Shared::AssistGuardianAI::ApplySwing(Pet& guardian, GuardianNumbers const& 
                                SwingDamage(numbers.weaponMin, numbers.attackPower, numbers.PowerSwingMs()));
     guardian.SetStatFloatValue(UNIT_FIELD_MAXDAMAGE,
                                SwingDamage(numbers.weaponMax, numbers.attackPower, numbers.PowerSwingMs()));
+    // the damage auras it already holds, which the two writes above leave out
+    if (guardian.CanModifyStats())
+    {
+        guardian.UpdateDamagePhysical(BASE_ATTACK);
+    }
 }
 
 Pet* Shared::AssistGuardianAI::Guardian() const
