@@ -167,15 +167,27 @@ static SpellHandlerOutcome<void> AuraIncreaseHealthPercent(AuraIncreaseHealthCon
 // Special case with temporary increase max/current health
         // Cases where we need to manually calculate the amount for the spell (by percentage)
         // recalculate to full amount at apply for proper remove
-    if (ctx.real && ctx.apply)
+    // applied as a percent of the maximum: a flat amount reckoned from the maximum would be raised again by the unit's
+    // own health percents
+    if (ctx.real)
     {
-        ctx.aura->GetModifier()->m_amount = ctx.target->GetMaxHealth() * ctx.aura->GetModifier()->m_amount / 100;
+        uint32 const before = ctx.target->GetMaxHealth();
+        ctx.target->HandleStatModifier(UNIT_MOD_HEALTH, TOTAL_PCT, float(ctx.aura->GetModifier()->m_amount), ctx.apply);
+        uint32 const after = ctx.target->GetMaxHealth();
+        if (ctx.apply)
+        {
+            ctx.target->ModifyHealth(int32(after) - int32(before));
+        }
+        else if (ctx.target->GetHealth() > before - after)
+        {
+            ctx.target->ModifyHealth(-(int32(before) - int32(after)));
+        }
+        else
+        {
+            ctx.target->SetHealth(1);
+        }
     }
-    // no break here
-
-    // Cases where m_amount already has the correct value (spells cast with CastCustomSpell or absolute values)
-
-    return AuraIncreaseHealthStat(ctx);
+    return SpellHandlerOutcome<void>::Return();
 }
 
 /// every other id: the amount as a flat bonus to maximum health
