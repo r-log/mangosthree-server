@@ -410,6 +410,322 @@ namespace Harness
                 return Fields(reads, { "held", "ap", "armor", "apAfter", "armorAfter", "apEnd", "armorEnd" });
             }
         };
+
+        /**
+         * S3446 `classless-spell-keeps-modifier-charge`: Nature's Swiftness (16188, one charge) on the priest, who casts
+         * Every Man for Himself (59752, no class options) and then Lightning Bolt (403, of its mask). `classless` is 1
+         * when the first cast went off (its cooldown runs). OK at `classless=1,kept=1,left=0`.
+         */
+        class ModifierCharge : public ProcStackScenario
+        {
+        public:
+            ModifierCharge() : ProcStackScenario("classless-spell-keeps-modifier-charge", 3446, "modCharge") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&p, 16188, kAuraMs);
+                ReadyToCast(p);
+                p.CastSpell(&p, 59752, false);
+                reads["classless"] = p.HasSpellCooldown(59752) ? 1 : 0;
+                reads["kept"] = Held(p, 16188);
+                ReadyToCast(p);
+                p.CastSpell(&camel, 403, false);
+                reads["left"] = Held(p, 16188);
+                p.Auras().RemoveAurasDueToSpell(16188);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "classless") == 1 && Read(reads, "kept") == 1 && Read(reads, "left") == 0;
+                return Fields(reads, { "classless", "kept", "left" });
+            }
+        };
+
+        /**
+         * S3447 `seed-leaves-other-corruption`: the Camel holds Corruption (172) of two casters, the priest and the
+         * Camel itself; then the priest's Seed of Corruption (27243) goes on it. OK at `before=2,seed=1,others=1,own=0`.
+         */
+        class SeedAndCorruption : public ProcStackScenario
+        {
+        public:
+            SeedAndCorruption() : ProcStackScenario("seed-leaves-other-corruption", 3447, "seed") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&camel, 172, kAuraMs, &camel);
+                PutReadyAura(&camel, 172, kAuraMs, &p);
+                reads["before"] = HeldOf(camel, 172, camel) + HeldOf(camel, 172, p);
+                PutReadyAura(&camel, 27243, kAuraMs, &p);
+                reads["seed"] = HeldOf(camel, 27243, p);
+                reads["others"] = HeldOf(camel, 172, camel);
+                reads["own"] = HeldOf(camel, 172, p);
+                camel.Auras().RemoveAurasDueToSpell(172);
+                camel.Auras().RemoveAurasDueToSpell(27243);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "before") == 2 && Read(reads, "seed") == 1 && Read(reads, "others") == 1 &&
+                     Read(reads, "own") == 0;
+                return Fields(reads, { "before", "seed", "others", "own" });
+            }
+        };
+
+        /**
+         * S3448 `anti-magic-shell-sheds-traps`: the priest holds the ground auras of Ice Trap (13810) and Explosive Trap
+         * (13812), then casts Anti-Magic Shell (48707) on himself; `immune` counts which of the two the shell then keeps
+         * off him. OK at `before=2,shell=1,left=0,immune=2`.
+         */
+        class ShellAndTraps : public ProcStackScenario
+        {
+        public:
+            ShellAndTraps() : ProcStackScenario("anti-magic-shell-sheds-traps", 3448, "shellTraps") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&p, 13810, kAuraMs, &camel);
+                PutReadyAura(&p, 13812, kAuraMs, &camel);
+                reads["before"] = Held(p, 13810) + Held(p, 13812);
+                p.CastSpell(&p, 48707, true);
+                reads["shell"] = Held(p, 48707);
+                reads["left"] = Held(p, 13810) + Held(p, 13812);
+                SpellEntry const* ice = sSpellStore.LookupEntry(13810);
+                SpellEntry const* fire = sSpellStore.LookupEntry(13812);
+                reads["immune"] = (ice && p.IsImmuneToSpellEffect(ice, EFFECT_INDEX_0, false) ? 1 : 0) +
+                                  (fire && p.IsImmuneToSpellEffect(fire, EFFECT_INDEX_1, false) ? 1 : 0);
+                for (uint32 spell : { 13810u, 13812u, 48707u })
+                {
+                    p.Auras().RemoveAurasDueToSpell(spell);
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "before") == 2 && Read(reads, "shell") == 1 && Read(reads, "left") == 0 &&
+                     Read(reads, "immune") == 2;
+                return Fields(reads, { "before", "shell", "left", "immune" });
+            }
+        };
+
+        /// S3449 `cloak-of-shadows-immunity`: the priest casts Cloak of Shadows (31224) on himself; the duration of the
+        /// immunity (81549) it then gives, -1 for none. OK at `immunityMs=1000`.
+        class CloakImmunity : public ProcStackScenario
+        {
+        public:
+            CloakImmunity() : ProcStackScenario("cloak-of-shadows-immunity", 3449, "cloak") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                p.CastSpell(&p, 31224, true);
+                SpellAuraHolder const* holder = p.Auras().GetSpellAuraHolder(81549);
+                reads["immunityMs"] = holder ? holder->GetAuraMaxDuration() : -1;
+                p.Auras().RemoveAurasDueToSpell(81549);
+                p.Auras().RemoveAurasDueToSpell(31224);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "immunityMs") == 1000;
+                return Field(reads, "immunityMs");
+            }
+        };
+
+        /**
+         * S3450 `same-icon-pairs-stand-together`: Power Word: Barrier's ward (81782) then Divine Guardian (70940) on the
+         * priest, and Entrapment (19185) then Entangling Roots (339) on the Camel; the auras of each pair then held.
+         * OK at `wards=2,roots=2`.
+         */
+        class IconPairs : public ProcStackScenario
+        {
+        public:
+            IconPairs() : ProcStackScenario("same-icon-pairs-stand-together", 3450, "iconPairs") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&p, 81782, kAuraMs);
+                PutReadyAura(&p, 70940, kAuraMs);
+                reads["wards"] = Held(p, 81782) + Held(p, 70940);
+                PutReadyAura(&camel, 19185, kAuraMs, &p);
+                PutReadyAura(&camel, 339, kAuraMs, &p);
+                reads["roots"] = Held(camel, 19185) + Held(camel, 339);
+                p.Auras().RemoveAurasDueToSpell(81782);
+                p.Auras().RemoveAurasDueToSpell(70940);
+                camel.Auras().RemoveAurasDueToSpell(19185);
+                camel.Auras().RemoveAurasDueToSpell(339);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "wards") == 2 && Read(reads, "roots") == 2;
+                return Fields(reads, { "wards", "roots" });
+            }
+        };
+
+        /// The priest's Smite (585) at the Camel, cast again until it takes health (kTries at most); the index of the
+        /// first packet of the cast that did, or `none` when no cast did.
+        template <class Packets>
+        size_t SmiteUntilHit(Player& p, Creature& camel, Packets const& packets)
+        {
+            for (uint32 tries = 0; tries < 20; ++tries)
+            {
+                size_t const from = packets.size();
+                uint32 const health = camel.GetHealth();
+                p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
+                p.CastSpell(&camel, 585, true);
+                if (camel.GetHealth() < health)
+                {
+                    return from;
+                }
+            }
+            return size_t(-1);
+        }
+
+        /**
+         * S3451 `direct-damage-aura-outlasts-ticks`: Hurl Net (77682, broken by direct damage only) on the Camel beside
+         * the priest's Shadow Word: Pain (589); 4.1 s later, after a tick, and then after a Smite that hits. OK at
+         * `ticked=yes,afterTick=1,hit=1,afterHit=0`.
+         */
+        class DirectDamageBreak : public ProcStackScenario
+        {
+        public:
+            DirectDamageBreak() : ProcStackScenario("direct-damage-aura-outlasts-ticks", 3451, "directBreak") {}
+
+        protected:
+            std::vector<uint32> Waits() const override { return { 4100, 1000 }; }
+
+            void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
+            {
+                if (k == 0)
+                {
+                    PutReadyAura(&camel, 77682, kAuraMs, &p);
+                    for (uint32 tries = 0; tries < 20 && !Held(camel, 589); ++tries)
+                    {
+                        p.CastSpell(&camel, 589, true);
+                    }
+                    reads["put"] = Held(camel, 77682);
+                    reads["from"] = int64(m_rec.Packets().size());
+                    return;
+                }
+                reads["ticks"] = CountNaming(size_t(Read(reads, "from")), SMSG_PERIODICAURALOG, 2, 0, 589);
+                reads["afterTick"] = Held(camel, 77682);
+                reads["hit"] = SmiteUntilHit(p, camel, m_rec.Packets()) != size_t(-1) ? 1 : 0;
+                reads["afterHit"] = Held(camel, 77682);
+                camel.Auras().RemoveAurasDueToSpell(77682);
+                camel.Auras().RemoveAurasDueToSpell(589);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "put") == 1 && Read(reads, "ticks") > 0 && Read(reads, "afterTick") == 1 &&
+                     Read(reads, "hit") == 1 && Read(reads, "afterHit") == 0;
+                return std::string("ticked=") + (Read(reads, "ticks") > 0 ? "yes" : "no") + "," +
+                       Fields(reads, { "put", "afterTick", "hit", "afterHit" });
+            }
+        };
+
+        /**
+         * S3452 `frost-root-sent-again-on-hit`: Frost Nova's root (122) on the Camel, then at once a Smite that hits it
+         * (within the half second in which no hit breaks a root); `resent` counts the aura updates naming 122 from that
+         * cast. OK at `hit=1,left=1,resent=1`.
+         */
+        class FrostRootResent : public ProcStackScenario
+        {
+        public:
+            FrostRootResent() : ProcStackScenario("frost-root-sent-again-on-hit", 3452, "freeze") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&camel, 122, 8000, &p);
+                reads["put"] = Held(camel, 122);
+                size_t const from = SmiteUntilHit(p, camel, m_rec.Packets());
+                reads["hit"] = from != size_t(-1) ? 1 : 0;
+                reads["left"] = Held(camel, 122);
+                // an aura update: the packed guid, the slot, the spell
+                reads["resent"] = from != size_t(-1) ? CountNaming(from, SMSG_AURA_UPDATE, 1, 1, 122) : -1;
+                camel.Auras().RemoveAurasDueToSpell(122);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "put") == 1 && Read(reads, "hit") == 1 && Read(reads, "left") == 1 &&
+                     Read(reads, "resent") == 1;
+                return Fields(reads, { "put", "hit", "left", "resent" });
+            }
+        };
+
+        /**
+         * S3453 `elunes-wrath-spent-by-starfire`: Elune's Wrath (64823) on the priest, who casts Starfire (2912) at the
+         * Camel. It needs the world's proc row of 64823 to give a chance. OK at `put=1,left=0`.
+         */
+        class ElunesWrath : public ProcStackScenario
+        {
+        public:
+            ElunesWrath() : ProcStackScenario("elunes-wrath-spent-by-starfire", 3453, "elunesWrath") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&p, 64823, 10000);
+                reads["put"] = Held(p, 64823);
+                ReadyToCast(p);
+                p.CastSpell(&camel, 2912, false);
+                reads["left"] = Held(p, 64823);
+                p.Auras().RemoveAurasDueToSpell(64823);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "put") == 1 && Read(reads, "left") == 0;
+                return Fields(reads, { "put", "left" });
+            }
+        };
+
+        /**
+         * S3454 `meteor-fists-fires-at-each-hit`: the Camel holds Meteor Fists (66808) and swings twelve times at the
+         * priest, who faces away. `landed` counts the swings that took health, `fired` the damage lines of its triggered
+         * blow (66809), which may itself miss. It needs the world's proc row of 66808 to give a chance. OK when at least
+         * six swings in ten that landed fired.
+         */
+        class MeteorFists : public ProcStackScenario
+        {
+        public:
+            MeteorFists() : ProcStackScenario("meteor-fists-fires-at-each-hit", 3454, "meteorFists") {}
+
+        protected:
+            /// Away from the Camel, so that he neither parries nor blocks its swing.
+            float PlayerFacing() const override { return M_PI_F; }
+
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&camel, 66808, kAuraMs);
+                size_t const from = m_rec.Packets().size();
+                int64 landed = 0;
+                for (uint32 swing = 0; swing < 12; ++swing)
+                {
+                    p.SetHealth(p.GetMaxHealth());
+                    camel.Combat().AttackerStateUpdate(&p);
+                    landed += p.GetHealth() < p.GetMaxHealth() ? 1 : 0;
+                }
+                reads["landed"] = landed;
+                // a spell's damage line: the target's and the attacker's packed guids, the spell
+                reads["fired"] = CountNaming(from, SMSG_SPELLNONMELEEDAMAGELOG, 2, 0, 66809);
+                camel.Auras().RemoveAurasDueToSpell(66808);
+                p.SetHealth(p.GetMaxHealth());
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "landed") > 0 && Read(reads, "fired") > 0 &&
+                     Read(reads, "fired") * 10 >= Read(reads, "landed") * 6;
+                return Fields(reads, { "landed", "fired" });
+            }
+        };
     }
 
     void RegisterProcsAndStackingScenarios(Runner& r)
@@ -420,5 +736,14 @@ namespace Harness
         r.Register(new RaidBuffsReset());
         r.Register(new RaidDamageDone());
         r.Register(new RaidPhysicalTaken());
+        r.Register(new ModifierCharge());
+        r.Register(new SeedAndCorruption());
+        r.Register(new ShellAndTraps());
+        r.Register(new CloakImmunity());
+        r.Register(new IconPairs());
+        r.Register(new DirectDamageBreak());
+        r.Register(new FrostRootResent());
+        r.Register(new ElunesWrath());
+        r.Register(new MeteorFists());
     }
 }
