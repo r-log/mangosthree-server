@@ -82,6 +82,7 @@ namespace
                 wolf.learnSpell(Shaman::SPIRIT_WOLF_TWIN_HOWL, false);
                 wolf.learnSpell(Shaman::SPIRIT_WALK_SPELL, false);
                 wolf.CastSpell(&wolf, Shaman::SPIRIT_HUNT_AURA, true);
+                wolf.CastSpell(&wolf, Shared::CREATURE_AREA_AVOIDANCE, true);
             }
 
             /// Its owner's melee haste and crit, then Spirit Wolf Leap at the victim it cannot reach, within the leap's range,

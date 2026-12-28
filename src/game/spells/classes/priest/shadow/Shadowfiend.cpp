@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/priest/shadow/Shadowfiend.h"
+#include "spells/classes/shared/GuardianAI.h"
 #include "entities/creature/Pet.h"
 #include "entities/unit/Unit.h"
 #include "spells/hooks/AfterCastHook.h"
@@ -36,13 +37,14 @@ namespace
     uint32 const PRIEST_PET_SCALING = 89962;
     uint32 const SHADOWFIEND_ENTRY = 19668;
 
-    /// 34433: Shadowfiend, the fiend then summoned: it casts its scaling passive.
+    /// 34433: Shadowfiend, the fiend then summoned: it casts its scaling passive and its avoidance of area damage.
     SpellHandlerOutcome<void> ShadowfiendSummoned(AfterCastContext& ctx)
     {
         Pet* fiend = ctx.caster.GetPet();
         if (fiend && fiend->GetEntry() == SHADOWFIEND_ENTRY)
         {
             fiend->CastSpell(fiend, PRIEST_PET_SCALING, true);
+            fiend->CastSpell(fiend, Shared::CREATURE_AREA_AVOIDANCE, true);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

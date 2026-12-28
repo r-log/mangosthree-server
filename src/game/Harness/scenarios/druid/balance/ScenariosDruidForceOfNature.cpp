@@ -25,6 +25,8 @@
 
 #include "Harness/scenarios/druid/DruidScenarioHelpers.h"
 #include "entities/creature/Pet.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptQueries.h"
 
 #include <string>
 #include <utility>
@@ -33,7 +35,8 @@
 /**
  * @file ScenariosDruidForceOfNature.cpp
  * @brief Force of Nature's treants: how many, their numbers and the spell power they follow (2450); whom they fight and
- * when they go (2451); the haste and crit they take from him (3730).
+ * when they go (2451); the haste and crit they take from him (3730);
+ * the area damage his summons take (3732).
  */
 
 namespace Harness
@@ -401,10 +404,92 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3732 `druid-summons-avoidance`: Force of Nature, the images of Mirror Image (58833) and Shadowfiend (34433)
+         * called by him by call, and the share of an area attack each takes, of the Camel's and of his own, read by call.
+         *
+         * `treant=<camel>/<his>,image=<camel>/<his>,fiend=<camel>/<his>`, percents. OK at 10/100 each: creatures' area
+         * damage is cut to a tenth, a player's is not. BUG where no summon holds an avoidance: 100/100 each.
+         */
+        class DruidSummonsAvoidance : public DruidTreantScenario
+        {
+        public:
+            DruidSummonsAvoidance() : DruidTreantScenario("druid-summons-avoidance", 3732, "druidSummonsAvoidance") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { WaitRead(3000, 2000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    Sturdy(*camel);
+                    Summon(*p, camel->Where().X(), camel->Where().Y());
+                    p->CastSpell(p, kImages, true);
+                    p->CastSpell(camel, kShadowfiend, true);
+                    return;
+                }
+                std::vector<Pet*> const treants = Treants(*p);
+                m_treant = Read(*p, *camel, treants.empty() ? NULL : treants.front());
+                m_image = Read(*p, *camel, p->FindGuardianWithEntry(kImage));
+                m_fiend = Read(*p, *camel, p->FindGuardianWithEntry(kFiend));
+                for (uint32 entry : { kImage, kFiend, kTreant })
+                {
+                    while (Pet* summon = p->FindGuardianWithEntry(entry))
+                    {
+                        summon->Unsummon(PET_SAVE_AS_DELETED, p);
+                    }
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string const value = "treant=" + m_treant + ",image=" + m_image + ",fiend=" + m_fiend;
+                bool const ok = value == "treant=10/100,image=10/100,fiend=10/100";
+                return value + (ok ? "(OK: " : "(BUG: ") + "a tenth of a creature's area damage, a player's whole)";
+            }
+
+        private:
+            /// The percent of an area attack's damage (Arcane Explosion 1449) of `caster` that `victim` takes.
+            static int32 AreaTaken(Unit& victim, Unit const& caster)
+            {
+                SpellEntry const* blast = sSpellStore.LookupEntry(1449);
+                return blast ? int32(Spells::DamageTakenMultiplier(victim, caster, *blast) * 100.0f + 0.5f) : -1;
+            }
+
+            static std::string Read(Player& p, Creature& camel, Unit* summon)
+            {
+                return summon ? std::to_string(AreaTaken(*summon, camel)) + "/" + std::to_string(AreaTaken(*summon, p))
+                              : std::string("none");
+            }
+
+            static constexpr uint32 kImages = 58833;
+            static constexpr uint32 kImage = 31216;
+            static constexpr uint32 kShadowfiend = 34433;
+            static constexpr uint32 kFiend = 19668;
+
+            std::string m_treant;
+            std::string m_image;
+            std::string m_fiend;
+        };
+    }
+
     void RegisterDruidForceOfNatureScenarios(Runner& r)
     {
         r.Register(new DruidForceOfNature());
         r.Register(new DruidTreantsServe());
         r.Register(new DruidTreantsHasteCrit());
+        r.Register(new DruidSummonsAvoidance());
     }
 }

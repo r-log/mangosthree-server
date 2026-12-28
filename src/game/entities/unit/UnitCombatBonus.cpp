@@ -1333,7 +1333,8 @@ uint32 UnitCombat::MeleeDamageBonusTaken(Unit* pCaster, uint32 pdamage, WeaponAt
     if (isAreaOfEffectSpell)
     {
         aoeDamageAvoidanceMultiplier = m_owner.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask);
-        isPet = m_owner.IsPet();
+        // a pet's avoidance is against creatures' area attacks, not a player's or his summons'
+        isPet = m_owner.IsPet() && !pCaster->IsCharmerOrOwnerPlayerOrPlayerItself();
         if (isPet)
         {
             petAoeDamageAvoidanceMultiplier = m_owner.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE, schoolMask);

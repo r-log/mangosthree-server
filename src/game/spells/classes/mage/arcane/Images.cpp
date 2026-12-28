@@ -25,6 +25,7 @@
 
 #include "spells/classes/mage/Mage.h"
 #include "spells/classes/mage/arcane/Images.h"
+#include "spells/classes/shared/GuardianAI.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/SpellScriptQueries.h"
 #include "spells/pipeline/Spell.h"
@@ -277,6 +278,7 @@ namespace
                     return;
                 }
                 owner.CastSpell(m_creature, CLONE_ME, true);
+                m_creature->CastSpell(m_creature, Shared::CREATURE_AREA_AVOIDANCE, true);
                 m_spellBonus = Mage::ImageBonusDamage(owner.Combat().SpellBaseDamageBonusDone(SchoolOf(m_row->spell)));
                 m_fireBlastBonus = m_row->fireBlast ?
                     Mage::ImageBonusDamage(owner.Combat().SpellBaseDamageBonusDone(SchoolOf(m_row->fireBlast))) : 0;

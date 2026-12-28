@@ -33,7 +33,7 @@
  * @brief The Shadowfiend's scaling passive: the fiend takes its priest's crit, not his haste.
  *
  * Shadowfiend.cpp registers two rows. After the cast of Shadowfiend (34433), the fiend casts at itself Priest Pet
- * Scaling 05 (89962). At the aura-amount hook of 89962, effect 0 (the chance to crit) takes its priest's shadow spell
+ * Scaling 05 (89962) and Avoidance (65220, the client's text: "Damage taken by area of effect attacks is reduced"). At the aura-amount hook of 89962, effect 0 (the chance to crit) takes its priest's shadow spell
  * crit as a whole percent and effect 1 (spell penetration) his own; effect 2 keeps the data's +33 crit damage. The
  * passive holds no haste effect, so the fiend's swings keep their 1500 ms.
  */

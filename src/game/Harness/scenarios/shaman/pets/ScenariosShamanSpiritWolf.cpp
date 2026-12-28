@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptQueries.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "WorldPacket.h"
@@ -1144,6 +1146,67 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3734 `shaman-spirit-wolves-avoidance`: Feral Spirit, then the share of an area attack a wolf takes, of the
+         * Camel's and of the shaman's own, read by call.
+         *
+         * `avoidance=<camel>/<his>`, percents. OK at `avoidance=10/100`; BUG where the wolves hold no avoidance:
+         * `avoidance=100/100`.
+         */
+        class ShamanWolvesAvoidance : public ShamanWolfScenario
+        {
+        public:
+            ShamanWolvesAvoidance() : ShamanWolfScenario("shaman-spirit-wolves-avoidance", 3734, "avoidance") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(3000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 1 || !p || !camel)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (!atRead)
+                {
+                    reads["ran"] = 1;
+                    reads["cast"] = CallWolves(p, k);
+                    return;
+                }
+                reads["read"] = 1;
+                for (Creature* wolf : Alive(p, kSpiritWolf))
+                {
+                    m_taken = std::to_string(AreaTaken(*wolf, *camel)) + "/" + std::to_string(AreaTaken(*wolf, *p));
+                }
+                EndWolves(p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                bool const ok = m_taken == "10/100";
+                return "avoidance=" + m_taken + (ok ? "(OK: " : "(BUG: ") +
+                       "a tenth of a creature's area damage, a player's whole)";
+            }
+
+        private:
+            /// The percent of an area attack's damage (Arcane Explosion 1449) of `caster` that `victim` takes.
+            static int32 AreaTaken(Unit& victim, Unit const& caster)
+            {
+                SpellEntry const* blast = sSpellStore.LookupEntry(1449);
+                return blast ? int32(Spells::DamageTakenMultiplier(victim, caster, *blast) * 100.0f + 0.5f) : -1;
+            }
+
+            std::string m_taken = "none";
+        };
+    }
+
     void RegisterShamanSpiritWolfScenarios(Runner& r)
     {
         r.Register(new ShamanFeralSpirit());
@@ -1151,5 +1214,6 @@ namespace Harness
         r.Register(new ShamanSpiritWolvesBar());
         r.Register(new ShamanSpiritHunt());
         r.Register(new ShamanWolvesHasteCrit());
+        r.Register(new ShamanWolvesAvoidance());
     }
 }

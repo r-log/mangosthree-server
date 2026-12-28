@@ -86,6 +86,7 @@ namespace
             {
                 m_spellPower = SpellPowerOf(owner);
                 Apply(treant, Druid::TreantNumbers(m_spellPower, treant.getLevel()));
+                treant.CastSpell(&treant, Shared::CREATURE_AREA_AVOIDANCE, true);
                 if (Unit* target = SummonTarget(owner))
                 {
                     AttackStart(target);

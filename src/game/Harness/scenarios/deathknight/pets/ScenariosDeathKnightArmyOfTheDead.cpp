@@ -24,6 +24,8 @@
  */
 
 #include "Harness/scenarios/deathknight/pets/DeathKnightGhoulScalingHelpers.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/SpellScriptQueries.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitAuras.h"
 #include "combat/ThreatManager.h"
@@ -345,9 +347,72 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3733 `deathknight-army-avoidance`: Army of the Dead, then the share of an area attack a ghoul takes, of the
+         * Camel's and of the knight's own, read by call.
+         *
+         * `army=<camel>/<his>`, percents. OK at `army=10/100`: creatures' area damage is cut to a tenth, a player's is
+         * not. BUG where the ghouls hold no avoidance: `army=100/100`.
+         */
+        class DeathKnightArmyAvoidance : public DeathKnightArmyScenario
+        {
+        public:
+            DeathKnightArmyAvoidance()
+                : DeathKnightArmyScenario("deathknight-army-avoidance", 3733, "deathknightArmyAvoidance") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { WaitRead(6000, 5000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    Summon(*p, k);
+                    return;
+                }
+                std::vector<Pet*> const ghouls = Army(*p);
+                if (!ghouls.empty())
+                {
+                    m_army = std::to_string(AreaTaken(*ghouls.front(), *camel)) + "/" +
+                             std::to_string(AreaTaken(*ghouls.front(), *p));
+                }
+                EndArmy(*p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string const value = "army=" + m_army;
+                bool const ok = m_army == "10/100";
+                return value + (ok ? "(OK: " : "(BUG: ") + "a tenth of a creature's area damage, a player's whole)";
+            }
+
+        private:
+            /// The percent of an area attack's damage (Arcane Explosion 1449) of `caster` that `victim` takes.
+            static int32 AreaTaken(Unit& victim, Unit const& caster)
+            {
+                SpellEntry const* blast = sSpellStore.LookupEntry(1449);
+                return blast ? int32(Spells::DamageTakenMultiplier(victim, caster, *blast) * 100.0f + 0.5f) : -1;
+            }
+
+            std::string m_army = "none";
+        };
+    }
+
     void RegisterDeathKnightArmyOfTheDeadScenarios(Runner& r)
     {
         r.Register(new DeathKnightArmy());
         r.Register(new DeathKnightArmyTaunt());
+        r.Register(new DeathKnightArmyAvoidance());
     }
 }

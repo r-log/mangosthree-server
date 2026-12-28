@@ -69,6 +69,7 @@ namespace
             {
                 Apply(guardian, DeathKnight::GhoulSnapshotNumbers(owner, guardian, 0));
                 DeathKnight::GhoulSnapshotCrit(owner, guardian);
+                guardian.CastSpell(&guardian, Shared::CREATURE_AREA_AVOIDANCE, true);
                 // the knight's victim comes before whatever the ghoul saw first
                 Unit* victim = owner.getVictim();
                 if (victim && victim->IsTargetableForAttack() && !guardian.IsFriendlyTo(victim))

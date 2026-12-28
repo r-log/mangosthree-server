@@ -48,6 +48,9 @@ class Unit;
 
 namespace Shared
 {
+    /// Avoidance (65220), the client's passive: 90 percent less damage from creatures' area attacks (aura 310).
+    uint32 const CREATURE_AREA_AVOIDANCE = 65220;
+
     /// The fields a guardian takes of its owner's snapshot (written into the guardian directly).
     struct GuardianNumbers
     {

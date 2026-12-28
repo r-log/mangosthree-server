@@ -335,7 +335,8 @@ float Spells::DamageTakenMultiplier(Unit& victim, Unit const& caster, SpellEntry
     if (isAreaOfEffectSpell)
     {
         aoeDamageAvoidanceMultiplier = victim.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, schoolMask);
-        isPet = victim.IsPet();
+        // a pet's avoidance is against creatures' area attacks, not a player's or his summons'
+        isPet = victim.IsPet() && !caster.IsCharmerOrOwnerPlayerOrPlayerItself();
         if (isPet)
         {
             petAoeDamageAvoidanceMultiplier = victim.Auras().GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_PET_AOE_DAMAGE_AVOIDANCE, schoolMask);
