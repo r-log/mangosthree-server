@@ -171,6 +171,16 @@ TEST(MageScripts_CombustionTickIsThePerSecondSumWithIgnitesShareBeforeMastery)
     CHECK_EQ(Mage::CombustionTick(negative, 1, NULL), int32(0));
 }
 
+TEST(MageScripts_CombustionTickGivesBackWhatResilienceTookFromIgnitesHit)
+{
+    // The target's resilience leaves 0.8 of a hit: Ignite's 1000 a second goes in as 1250, which the tick of 83853
+    // brings back to 1000. Pyroblast's share is not divided: its hit is 83853's tick.
+    Mage::DotShare const pyroblast[] = { { 600, 3000 } };
+    Mage::DotShare ignite = { 2000, 2000 };
+    ignite.resilienceKept = 0.8f;
+    CHECK_EQ(Mage::CombustionTick(pyroblast, 1, &ignite), int32(1450));
+}
+
 TEST(MageScripts_CombustionTickRaisesEachShareByItsLowHealthBonusButNotIgnites)
 {
     // Pyroblast 487 and Living Bomb 700 every 3 s at Molten Fury's 1.12: 162.33 x 1.12 + 233.33 x 1.12 = 443.1.

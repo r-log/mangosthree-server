@@ -134,6 +134,11 @@ namespace
         {
             ignite.tick = found[0].amountBeforeDone;
             ignite.periodMs = found[0].periodMs;
+            // the ticks of 83853 take a player caster's target's resilience, which Ignite's hit has taken
+            if (ctx.caster.GetTypeId() == TYPEID_PLAYER && ctx.target != &ctx.caster)
+            {
+                ignite.resilienceKept = 1.0f - float(ctx.target->Combat().GetDamageReduction(10000)) / 10000.0f;
+            }
         }
 
         int32 const tick = Mage::CombustionTick(shares.empty() ? NULL : &shares[0], shares.size(), hasIgnite ? &ignite : NULL);
@@ -159,7 +164,8 @@ int32 Mage::CombustionTick(DotShare const* shares, size_t count, DotShare const*
     }
     if (ignite && ignite->periodMs)
     {
-        perSecond += double(ignite->tick) * 1000.0 / double(ignite->periodMs);
+        double const kept = ignite->resilienceKept > 0.0f ? double(ignite->resilienceKept) : 1.0;
+        perSecond += double(ignite->tick) * 1000.0 / double(ignite->periodMs) / kept;
     }
     return perSecond > 0.0 ? int32(perSecond) : 0;
 }
