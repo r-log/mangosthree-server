@@ -343,7 +343,8 @@ bool ChatHandler::HandleAuraCommand(char* args)
             eff == SPELL_EFFECT_APPLY_AURA ||
             eff == SPELL_EFFECT_PERSISTENT_AREA_AURA)
         {
-            Aura* aur = CreateAura(spellInfo, SpellEffectIndex(i), NULL, holder, target);
+            // with its caster, or a scaled effect keeps its unscaled base value
+            Aura* aur = CreateAura(spellInfo, SpellEffectIndex(i), NULL, holder, target, m_session->GetPlayer());
             holder->AddAura(aur, SpellEffectIndex(i));
         }
     }
