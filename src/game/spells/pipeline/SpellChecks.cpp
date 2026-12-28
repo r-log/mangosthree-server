@@ -227,6 +227,19 @@ SpellCastResult Spell::CheckCast(bool strict)
             return SPELL_FAILED_TARGET_NOT_DEAD;
         }
 
+        // what a player's own client never sends: a dead unit for the living, or a strike at himself
+        if (casterPlayer && !m_IsTriggeredSpell)
+        {
+            if (target != m_caster && !target->IsAlive() && Spells::IsForTheLiving(*m_spellInfo))
+            {
+                return SPELL_FAILED_TARGETS_DEAD;
+            }
+            if (target == m_caster && Spells::NeedsAnEnemy(*m_spellInfo))
+            {
+                return SPELL_FAILED_BAD_TARGETS;
+            }
+        }
+
         // Target aura req check if need
         if (auraRestrictions && auraRestrictions->TargetAuraSpell && !target->Auras().HasAura(auraRestrictions->TargetAuraSpell))
         {

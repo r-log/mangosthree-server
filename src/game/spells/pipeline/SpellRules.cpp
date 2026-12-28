@@ -520,6 +520,52 @@ bool Spells::ShotTooClose(uint32 rangeFlags, bool player, bool strict, bool inMe
     return player && strict && inMeleeReach && (rangeFlags & SPELL_RANGE_FLAG_RANGED) != 0;
 }
 
+bool Spells::IsForTheLiving(SpellEntry const& spell)
+{
+    if (spell.HasAttribute(SPELL_ATTR_EX2_UNK0) || IsDeathOnlySpell(&spell))
+    {
+        return false;
+    }
+    bool aimsAtAUnit = false;
+    for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+        if (!effect)
+        {
+            continue;
+        }
+        switch (effect->Effect)
+        {
+            case SPELL_EFFECT_RESURRECT:
+            case SPELL_EFFECT_SELF_RESURRECT:
+            case SPELL_EFFECT_SKINNING:
+            case SPELL_EFFECT_RESURRECT_NEW:
+                return false;
+            default:
+                break;
+        }
+        switch (effect->ImplicitTarget_0)
+        {
+            case TARGET_CHAIN_DAMAGE:
+            case TARGET_SINGLE_FRIEND:
+            case TARGET_SINGLE_PARTY:
+            case TARGET_CHAIN_HEAL:
+            case TARGET_SINGLE_FRIEND_2:
+                aimsAtAUnit = true;
+                break;
+            default:
+                break;
+        }
+    }
+    return aimsAtAUnit;
+}
+
+bool Spells::NeedsAnEnemy(SpellEntry const& spell)
+{
+    SpellEffectEntry const* effect = spell.GetSpellEffect(EFFECT_INDEX_0);
+    return effect && effect->ImplicitTarget_0 == TARGET_CHAIN_DAMAGE && !IsPositiveSpell(&spell);
+}
+
 uint32 Spells::LevelledCastTime(SpellCastTimesEntry const& row, uint32 level)
 {
     // reckoned signed: a negative time taken as unsigned is not defined

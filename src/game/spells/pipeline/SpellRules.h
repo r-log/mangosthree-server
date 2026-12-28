@@ -96,6 +96,13 @@ namespace Spells
     /// its per-level part, no less than its minimum and never below 0 (rows 18 and 194 hold -1000000).
     uint32 LevelledCastTime(SpellCastTimesEntry const& row, uint32 level);
 
+    /// Whether a dead unit is no target for `spell`: it aims at a unit, and neither its AttributesEx2 0x1 (the client
+    /// offers a dead unit to no other), nor a cast on the dead, nor a raising or skinning effect says it is for one.
+    bool IsForTheLiving(SpellEntry const& spell);
+
+    /// Whether `spell` is a harmful one whose first effect takes an enemy, so that its own caster is no target of it.
+    bool NeedsAnEnemy(SpellEntry const& spell);
+
     /// Whether `earlier`, an effect before the weapon damage effect `effect` of the same spell, reckons the hit for both:
     /// the first weapon damage effect takes them all. One without targets never runs, so the next takes its place.
     bool EarlierWeaponEffectReckons(SpellEffectEntry const& earlier, SpellEffectEntry const& effect);

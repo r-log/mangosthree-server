@@ -359,8 +359,8 @@ namespace Harness
          * S2893 `rogue-tricks-who`: the refusal Tricks gives at himself, at a dead friend, at a rogue outside his group
          * and at the Camel; then Tricks on a friend who dies before the attack: where the threat of the next Sinister
          * Strike goes and whether it lands. A guard: OK on both trees when the Camel is refused, the threat stays with
-         * him and nothing stops. The other names are part of the line, the same on both trees: the client itself
-         * offers no dead target to a spell without the attribute for it (Ex2 0x1), and the server does not ask.
+         * him and nothing stops. The other names are part of the line: the client itself
+         * offers no dead target to a spell without the attribute for it (Ex2 0x1), and the server refuses one too.
          */
         class RogueTricksWho : public RogueTricksBase
         {
