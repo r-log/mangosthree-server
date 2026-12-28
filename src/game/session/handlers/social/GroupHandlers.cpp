@@ -1267,7 +1267,7 @@ void GroupHandlers::HandleOptOutOfLoot(WorldSession& session, WorldPacket& recv_
 {
     DEBUG_LOG("WORLD: Received opcode CMSG_OPT_OUT_OF_LOOT");
 
-    uint32 unkn;
+    uint8 unkn;
     recv_data >> unkn;
 
     // ignore if player not loaded
