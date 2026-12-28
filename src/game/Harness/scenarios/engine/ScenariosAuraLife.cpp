@@ -1082,6 +1082,59 @@ namespace Harness
         private:
             static constexpr uint32 kBold = 89906;
         };
+
+        /**
+         * S3761 `aura-stamina-percent-health`: the priest at half health takes Blood Presence (48263: Stamina +8%) and
+         * Bear Form's passive (1178: Stamina +20%), each alone, and loses it again. `presence` reads the health gained
+         * under it / left after it, `bear` the share of health in whole percent under it / after it. OK at
+         * `presence=0/0,bear=50/50`; a build that keeps the share of health for every such spell gives him health under
+         * the presence.
+         */
+        class StaminaPercentHealth : public AuraLifeScenario
+        {
+        public:
+            StaminaPercentHealth() : AuraLifeScenario("aura-stamina-percent-health", 3761, "staminaHealth") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                p.SetHealth(p.GetMaxHealth() / 2);
+                int64 const before = p.GetHealth();
+                PutAura(&p, kBloodPresence);
+                reads["presenceUp"] = int64(p.GetHealth()) - before;
+                p.Auras().RemoveAurasDueToSpell(kBloodPresence);
+                reads["presenceLeft"] = int64(p.GetHealth()) - before;
+
+                p.SetHealth(p.GetMaxHealth() / 2);
+                PutAura(&p, kBearPassive);
+                reads["bearUnder"] = Share(p);
+                p.Auras().RemoveAurasDueToSpell(kBearPassive);
+                reads["bearAfter"] = Share(p);
+                p.SetHealth(p.GetMaxHealth());
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "presenceUp") == 0 && Read(reads, "presenceLeft") == 0 &&
+                     Read(reads, "bearUnder") == 50 && Read(reads, "bearAfter") == 50;
+                return "presence=" + std::to_string(Read(reads, "presenceUp")) + "/" +
+                       std::to_string(Read(reads, "presenceLeft")) + ",bear=" +
+                       std::to_string(Read(reads, "bearUnder")) + "/" + std::to_string(Read(reads, "bearAfter"));
+            }
+
+        private:
+            static constexpr uint32 kBloodPresence = 48263;
+            static constexpr uint32 kBearPassive = 1178;
+
+            static int64 Share(Player& p)
+            {
+                return int64(std::lround(100.0 * p.GetHealth() / p.GetMaxHealth()));
+            }
+        };
+    }
+
+    namespace
+    {
     }
 
     void RegisterAuraLifeScenarios(Runner& r)
@@ -1102,5 +1155,6 @@ namespace Harness
         r.Register(new ResilienceOnce());
         r.Register(new FullHealthTickLog());
         r.Register(new BoldManaFraction());
+        r.Register(new StaminaPercentHealth());
     }
 }

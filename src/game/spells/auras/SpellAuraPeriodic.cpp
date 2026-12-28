@@ -715,7 +715,8 @@ void Aura::HandleModHealingDone(bool /*apply*/, bool /*Real*/)
 }
 
 /**
- * @brief Applies or removes percentage modifiers to total stats and preserves health ratios when required.
+ * @brief Applies or removes percentage modifiers to total stats. A Stamina percent raises or lowers the maximum
+ * alone and health is only capped, but Bear Form's keeps the share of health.
  *
  * @param apply True to apply the modifier; false to remove it.
  * @param Real Unused.
@@ -746,8 +747,9 @@ void Aura::HandleModTotalPercentStat(bool apply, bool /*Real*/)
         }
     }
 
-    // recalculate current HP/MP after applying aura modifications (only for spells with 0x10 flag)
-    if ((miscValueB & (1 << STAT_STAMINA)) && maxHPValue > 0 && GetSpellProto()->HasAttribute(SPELL_ATTR_ABILITY))
+    // Bear Form's Stamina (its passive, and Leather Specialization's in it) keeps the share of health
+    bool const bearForm = GetId() == 1178 || GetId() == 86096;
+    if ((miscValueB & (1 << STAT_STAMINA)) && maxHPValue > 0 && bearForm)
     {
         uint32 newHPValue = uint32(float(target->GetMaxHealth()) / maxHPValue * curHPValue);
         target->SetHealth(newHPValue);
