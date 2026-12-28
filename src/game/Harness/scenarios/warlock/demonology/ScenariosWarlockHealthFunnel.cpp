@@ -62,7 +62,8 @@ namespace Harness
          * maximum health the first tick cost>/<the second>,cut=<1 when the Voidwalker held 60956 at the first read>/<at the
          * second>/<1 when he held 60955 or 60956 himself at the first>/<1 when the Voidwalker held 60955 or 60956 after the
          * channel>,gone=<1 when the Voidwalker still held the funnel after the channel>/<1 when he did>,heal=<each tick's
-         * amount joined by +>/<the Voidwalker's maximum health>`. The cost of a tick is the third effect's 1 percent of his
+         * amount joined by +>/<the Voidwalker's maximum health>,logged=<the damage logs of 755 he dealt, over the four
+         * steps: a funnel tick logs none, its cost takes no damage log>`. The cost of a tick is the third effect's 1 percent of his
          * maximum health (the client's text, "Sacrifices $s3% of your total health") cut by the talent's second effect, -20
          * (op 14, "reduces the health cost by $s2%"): maximum health x 1 x 80 / 10000, the fraction cut off. OK when the
          * funnel ticked twice or more (the cut did not end it: the damage cut and the funnel share an icon), he had lost one
@@ -168,10 +169,12 @@ namespace Harness
                 int64 const demonMax = Kept(st, kCast, "demonMax");
                 int64 const cost = full > 0 ? full * kCostPercent * (100 + kCostModifier) / 10000 : 0;
                 std::vector<uint32> ticks;
+                size_t logged = 0;
                 for (uint32 k = 0; k < kSteps; ++k)
                 {
                     std::vector<uint32> const part = TickAmounts(k, kHealthFunnel);
                     ticks.insert(ticks.end(), part.begin(), part.end());
+                    logged += HitAmounts(k, kHealthFunnel).size();
                 }
                 int64 const first = Kept(st, kFirst, "lost");
                 int64 const second = Kept(st, kSecond, "lost");
@@ -186,9 +189,9 @@ namespace Harness
                                           std::to_string(Permille(second - first, full)) + ",cut=" + std::to_string(cutFirst) + "/" +
                                           std::to_string(cutSecond) + "/" + std::to_string(onHim) + "/" + std::to_string(cutAfter) + ",gone=" +
                                           std::to_string(funnelAfter) + "/" + std::to_string(funnelOnHimAfter) + ",heal=" + Joined(ticks) + "/" +
-                                          std::to_string(demonMax);
+                                          std::to_string(demonMax) + ",logged=" + U(uint32(logged));
                 bool const ok = ran && ticks.size() >= 2 && cost > 0 && first == cost && second == 2 * cost && cutFirst == 1 && cutSecond == 1 &&
-                                onHim == 0 && cutAfter == 0 && funnelAfter == 0 && funnelOnHimAfter == 0;
+                                onHim == 0 && cutAfter == 0 && funnelAfter == 0 && funnelOnHimAfter == 0 && logged == 0;
                 std::string const detail =
                     "each tick of Health Funnel (" + U(kHealthFunnel) + ") costs him the third effect's 1 percent of his maximum health cut by Improved "
                     "Health Funnel's second rank (" + U(kImprovedHealthFunnel2) + ", -20 percent of the cost), and while the funnel runs his Voidwalker "

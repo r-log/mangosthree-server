@@ -2104,8 +2104,9 @@ void Aura::PeriodicTick()
 
                 target->Combat().GetHostileRefManager().threatAssist(pCaster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(spellProto), spellProto);
 
-                // apply damage part to caster if needed (ex. health funnel)
-                if (target != pCaster && spellProto->SpellVisualID[0] == 163)
+                // apply damage part to caster if needed: a heal that costs its caster by the second (Reconstruct). Health
+                // Funnel has the same visual and no such cost, and takes its health as it is cast
+                if (target != pCaster && spellProto->SpellVisualID[0] == 163 && spellProto->GetManaPerSecond())
                 {
                     uint32 damage = spellProto->GetManaPerSecond();
                     uint32 absorb = 0;
