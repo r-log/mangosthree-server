@@ -4439,15 +4439,15 @@ bool Player::IsSpellFitByClassAndRace(uint32 spell_id, uint32* pReqlevel /*= NUL
 
                 if (pReqlevel)                              // show trainers list case
                 {
-                    if (skillRCEntry->Availability)
+                    if (skillRCEntry->MinLevel)
                     {
-                        *pReqlevel = skillRCEntry->Availability;
+                        *pReqlevel = skillRCEntry->MinLevel;
                         return true;
                     }
                 }
                 else                                        // check availble case at train
                 {
-                    if (skillRCEntry->Availability && getLevel() < skillRCEntry->Availability)
+                    if (skillRCEntry->MinLevel && getLevel() < skillRCEntry->MinLevel)
                     {
                         return false;
                     }
