@@ -214,7 +214,7 @@ namespace
 
             /// The hit: 87532 at `quarry`, cast by the apparition triggered by its own visual aura, with `owner` as
             /// the original caster. The unit that deals it is the priest and it takes his bonuses; the cast triggered
-            /// by an aura starts no proc of his hit. Without the visual it casts nothing, since a cast with no
+            /// by an aura starts no proc of his; the struck unit's own do (Spells::HitStartsTargetProcs). Without the visual it casts nothing, since a cast with no
             /// triggering aura would start his procs.
             void Strike(Unit& owner, Unit& quarry)
             {

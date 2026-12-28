@@ -550,36 +550,27 @@ namespace Harness
         };
 
         /**
-         * S1446 `priest-apparition-keeps-sheep`: Shadowy Apparition's hit does not break a crowd control that damage
-         * breaks. Claim (#904's close comment): the hit beside a Shadow priest leaves a Polymorph on the Camel. The hit
-         * (87532) is cast by the apparition triggered by its visual (87427), so its spell starts no procs
-         * (`SpellTargetList.cpp:376`, prepareDataForTriggerSystem: a spell triggered by an aura starts none), and the
-         * Camel's Polymorph breaks on damage only through the taken-damage proc of its confuse aura
-         * (`UnitAuraProcs.cpp`, HandleRemoveByDamageProc). A control shows the sheep breakable: a Smite cast at
-         * the Camel by call, triggered with no aura behind it, takes the Polymorph off. Staged as 1443 (priest-shadow-orb-rate)
-         * stages him (the Shadow primary tree, kSpellPower spell power) with no apparition talent: the summon (87426) is
-         * cast at the Camel by call, as 1240 casts it. Steps, each a wait that acts by call right after it starts:
-         *  1. his Precision and crit aura put on him, 1 plain damage dealt to the Camel (it starts the Camel's combat;
-         *     a polymorphed creature regenerates in combat too, `Creature.cpp:905`, maxHealth/3 each 2000 ms, so its
-         *     health is not judged) and Polymorph (118) put on the Camel as the GM aura command puts it, he its caster,
-         *     for kLongMs; the Camel's health, the holder and the confuse read;
+         * S1446 `priest-apparition-breaks-sheep`: Shadowy Apparition's hit (87532) breaks a crowd control that damage
+         * breaks, though the cast, which the apparition's visual (87427) triggers, starts no procs of the priest. Patch
+         * 7.1.5 of January 2017 was the first to say it "should no longer break control effects such as Polymorph".
+         * Staged as 1443 (priest-shadow-orb-rate) stages him (the Shadow primary tree, kSpellPower spell power) with no
+         * apparition talent: the summon (87426) is cast at the Camel by call, as 1240 casts it. Steps, each a wait that
+         * acts by call right after it starts:
+         *  1. his Precision and crit aura put on him, 1 plain damage dealt to the Camel (it starts the Camel's combat)
+         *     and Polymorph (118) put on the Camel as the GM aura command puts it, he its caster, for kLongMs;
          *  2. his 87426 cast at the Camel, triggered: the apparitions standing;
-         *  3. to 5. kReadMs apart: the apparitions standing, the Camel's health and its Polymorph; the last read is
-         *     about 12 s after the summon, past the walk of 20 yards (3.8 yd/s in 1240's recorded reads, 5.3 to 5.8 s);
-         *  6. his Smite (585) cast at the Camel, triggered;
-         *  7. kStepMs later: the Camel's Polymorph.
+         *  3. to 5. kReadMs apart: the apparitions standing, the Camel's health and its Polymorph; the last read is about
+         *     9 s after the summon, past the walk of 20 yards (3.8 yd/s in 1240's recorded reads, 5.3 to 5.8 s).
          *
          * `apparitionSheep`: `made=<apparitions standing after the cast>,hit=<87532 damage logs on the Camel in the
-         * windows of steps 2 to 5>,sheep=<its Polymorph held at steps 1 to 5, 1 or 0, joined by />,control=<held at
-         * step 7>`. OK when one apparition stood after the cast, exactly one 87532 damage log with damage above 0 hit
-         * the Camel (the hit landed: judged from its log, not the Camel's health, which regenerates), the sheep was
-         * held at every read of steps 1 to 5 and the control's Smite took it off (control=0). Master reads the same.
+         * windows of steps 2 to 5>,sheep=<its Polymorph held before the summon>/<as the apparition walks>/<at the end>`.
+         * OK at `made=1,hit=1,sheep=1/1/0`. BUG with a hit that starts no procs of its target: `sheep=1/1/1`.
          */
-        class PriestApparitionKeepsSheep : public StagedCasterScenario
+        class PriestApparitionBreaksSheep : public StagedCasterScenario
         {
         public:
-            PriestApparitionKeepsSheep()
-                : StagedCasterScenario("priest-apparition-keeps-sheep", 1446, "apparitionSheep", CLASS_PRIEST) {}
+            PriestApparitionBreaksSheep()
+                : StagedCasterScenario("priest-apparition-breaks-sheep", 1446, "apparitionSheep", CLASS_PRIEST) {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override
@@ -594,8 +585,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kStepMs), Wait(kReadMs), Wait(kReadMs), Wait(kReadMs), Wait(kReadMs), Wait(kStepMs),
-                         Wait(kStepMs) };
+                return { Wait(kStepMs), Wait(kReadMs), Wait(kReadMs), Wait(kReadMs), Wait(kReadMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -639,8 +629,6 @@ namespace Harness
 { 87427, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 118: 49 fields, fnv ffbe2272
 { 118, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 56 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 16372 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-// 585: 26 fields, fnv 47a76d3f
-{ 585, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1062937297 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
             }
 
@@ -668,10 +656,6 @@ namespace Harness
                     reads["made"] = int64(ApparitionsOf(p).size());
                     m_rec.Note("his " + U(kSummon) + " cast at the Camel by call: " + Shown(reads["made"]) + " standing");
                 }
-                else if (k == 5)
-                {
-                    p->CastSpell(target, kSmite, true);
-                }
                 reads["sheep"] = target->Auras().HasAura(kPolymorph) ? 1 : 0;
                 reads["camel"] = int64(target->GetHealth());
                 reads["standing"] = int64(ApparitionsOf(p).size());
@@ -686,24 +670,11 @@ namespace Harness
                     return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kSteps)) + " wanted)";
                 }
                 const int64 made = Kept(st, 1, "made");
-                const int64 before = Kept(st, 0, "camel");
-                const int64 after = Kept(st, 4, "camel");
-                const int64 lost = before >= 0 && after >= 0 ? before - after : -2;
                 const int64 hit = st.targets.empty() ? -2 : HitsOn(st.targets[0]);
-                bool held = true;
-                std::string sheep;
-                for (uint32 k = 0; k <= 4; ++k)
-                {
-                    held = held && Kept(st, k, "sheep") == 1;
-                    sheep += (k ? "/" : "") + Shown(Kept(st, k, "sheep"));
-                }
-                const int64 control = Kept(st, 6, "sheep");
-                const bool ok = made == 1 && hit == 1 && held && control == 0;
-                const std::string value = "made=" + Shown(made) + ",hit=" + Shown(hit) + ",sheep=" + sheep +
-                                          ",control=" + Shown(control);
-                return value + (ok ? "(OK: " : "(BUG: ") + "one apparition from the cast, one " + U(kHit) + " damage log on the Camel " +
-                       "(its health, lost " + Shown(lost) + ", regenerates and is not judged) and it kept its " + U(kPolymorph) + " at every read, while a Smite cast at it by call took the " +
-                       "Polymorph off (control=0))";
+                const std::string value = "made=" + Shown(made) + ",hit=" + Shown(hit) + ",sheep=" + Shown(Kept(st, 1, "sheep")) +
+                                          "/" + Shown(Kept(st, 2, "sheep")) + "/" + Shown(Kept(st, 4, "sheep"));
+                return value + (value == "made=1,hit=1,sheep=1/1/0" ? "(OK: " : "(BUG: ") + "one apparition from the cast, whose hit (" +
+                       U(kHit) + ") takes the " + U(kPolymorph) + " off the Camel as any damage does)";
             }
 
         private:
@@ -716,12 +687,11 @@ namespace Harness
             static constexpr int32 kSpellPower = 2000;
             static constexpr uint32 kSummon = 87426;
             static constexpr uint32 kPolymorph = 118;
-            static constexpr uint32 kSmite = 585;
             static constexpr float kCamelYards = 20.0f;
             static constexpr int32 kLongMs = 50000;
             static constexpr uint32 kStepMs = 800;
             static constexpr uint32 kReadMs = 3000;
-            static constexpr size_t kSteps = 7;
+            static constexpr size_t kSteps = 5;
             static constexpr uint32 kHit = 87532;
 
             /// His apparitions: the creatures 46954 alive among his guardians.
@@ -787,6 +757,6 @@ namespace Harness
     void RegisterPriestShadowyApparitionScenarios(Runner& r)
     {
         r.Register(new PriestShadowyApparition());
-        r.Register(new PriestApparitionKeepsSheep());
+        r.Register(new PriestApparitionBreaksSheep());
     }
 }

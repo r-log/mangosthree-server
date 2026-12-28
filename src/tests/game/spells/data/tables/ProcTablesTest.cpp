@@ -288,3 +288,10 @@ TEST(SpellTables_DrainLifesAndTheFerociousBiteGlyphsHealsStartNoProcs)
     CHECK(Spells::CastStartsNoProcs(101024));
     CHECK(!Spells::CastStartsNoProcs(689));
 }
+
+TEST(ProcTables_AnApparitionsHitStartsTheProcsOfTheUnitItStrikes)
+{
+    CHECK(Spells::HitStartsTargetProcs(87532));
+    CHECK(!TriggeredCastStartsProcs(87532));
+    CHECK(!Spells::HitStartsTargetProcs(589));
+}

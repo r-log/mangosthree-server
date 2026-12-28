@@ -47,6 +47,7 @@
 #include "spells/pipeline/Spell.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/HealTables.h"
+#include "spells/data/tables/ProcTables.h"
 #include "spells/auras/SpellAuras.h"
 #include "Database/DatabaseEnv.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -388,9 +389,10 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             Spells::PendingHit pending(*unitTarget, damageInfo.damage);
 
             // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
-            if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
+            if ((m_canTrigger || Spells::HitStartsTargetProcs(m_spellInfo->ID)) && missInfo != SPELL_MISS_REFLECT)
             {
-                caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim,
+                uint32 const attackerFlags = m_canTrigger && real_caster ? procAttacker : uint32(PROC_FLAG_NONE);
+                caster->Auras().ProcDamageAndSpell(unitTarget, attackerFlags, procVictim,
                                            procEx, damageInfo.damage, m_attackType, m_spellInfo, damageInfo.absorb, 0, false,
                                            takenInHit);
             }

@@ -450,6 +450,11 @@ bool Spells::TriggeredOrItemCastStartsProcs(uint32 spellId)
     return Holds(TRIGGERED_OR_ITEM_CASTS_STARTING_PROCS, spellId);
 }
 
+bool Spells::HitStartsTargetProcs(uint32 spellId)
+{
+    return spellId == 87532;
+}
+
 bool Spells::CastStartsNoProcs(uint32 spellId)
 {
     return Holds(CASTS_STARTING_NO_PROCS, spellId);

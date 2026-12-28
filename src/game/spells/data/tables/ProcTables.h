@@ -68,6 +68,11 @@ namespace Spells
     /// Not TriggeredCastStartsProcs, which is read only for casts that carry no item.
     bool TriggeredOrItemCastStartsProcs(uint32 spellId);
 
+    /// Whether the hit of `spellId`, cast by an aura and so starting no procs of its caster, still starts those of the
+    /// unit it strikes: it is damage like any other to it and ends what damage breaks. Shadowy Apparition's hit (87532):
+    /// only patch 7.1.5 (January 2017) made it stop breaking Polymorph and its like.
+    bool HitStartsTargetProcs(uint32 spellId);
+
     /// Whether `spellId` is a share of a hit that started its own procs, cast with no aura as its trigger: its hit
     /// starts none.
     bool CastStartsNoProcs(uint32 spellId);
