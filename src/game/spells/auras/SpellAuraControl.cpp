@@ -802,6 +802,19 @@ static bool SpellDrivesItsOwnMovement(SpellEntry const* proto)
     return false;
 }
 
+/**
+ * @brief Does this fear's own root hold its target in place?
+ *
+ * Fear (5782) and Psychic Scream (8122) keep their root effect only for a caster with their glyph (the aura-apply rows
+ * of the two take it off otherwise), and the glyph's text is that the target trembles in place instead of fleeing.
+ *
+ * @param spellId The spell the root effect belongs to.
+ */
+static bool TremblesInPlace(uint32 spellId)
+{
+    return spellId == 5782 || spellId == 8122;
+}
+
 void Aura::HandleAuraModRoot(bool apply, bool Real)
 {
     // only at real add/remove aura
@@ -830,7 +843,7 @@ void Aura::HandleAuraModRoot(bool apply, bool Real)
         //
         // The order against the wipe below does not matter: a client-driven unit's root is a
         // desired flag awaiting its client's ack, never part of the word the wipe clears.
-        if (!SpellDrivesItsOwnMovement(GetSpellProto()))
+        if (!SpellDrivesItsOwnMovement(GetSpellProto()) || TremblesInPlace(GetId()))
         {
             target->GetMotionMaster()->Inhibit(Motion::Inhibition::Rooted, source);
         }
