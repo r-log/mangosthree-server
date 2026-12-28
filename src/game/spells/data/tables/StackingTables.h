@@ -176,8 +176,8 @@ namespace Spells
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
     /// (93402), Lifebloom (33763) and the Tree of Life's (94447), Rejuvenation (774) and the tier 10 set's jumped one
-    /// (70691), and every two of Serpent Sting (1978) and Serpent Spread's stings (88453, 88466). His own takes the
-    /// other off and another caster's stays
+    /// (70691), every two of Serpent Sting (1978) and Serpent Spread's stings (88453, 88466), and a Corruption with a
+    /// Seed of Corruption (27243). His own takes the other off and another caster's stays
     /// (UnitAuras::RemoveNoStackAurasDueToAuraHolder). False for every other pair, a spell beside itself included.
     bool SharesCastersSlot(uint32 spellId_1, uint32 spellId_2);
 

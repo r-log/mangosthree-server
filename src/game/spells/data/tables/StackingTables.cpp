@@ -1402,6 +1402,13 @@ bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
     {
         return true;
     }
+    // Corruption and Seed of Corruption: one a warlock
+    StackingKind const first = KindOf(spellId_1);
+    StackingKind const second = KindOf(spellId_2);
+    if ((first == KIND_CORRUPTION && second == KIND_SEED) || (first == KIND_SEED && second == KIND_CORRUPTION))
+    {
+        return true;
+    }
     return (spellId_1 == 8921 && spellId_2 == 93402) || (spellId_1 == 93402 && spellId_2 == 8921) ||
            (spellId_1 == 33763 && spellId_2 == 94447) || (spellId_1 == 94447 && spellId_2 == 33763) ||
            (spellId_1 == 774 && spellId_2 == 70691) || (spellId_1 == 70691 && spellId_2 == 774);
