@@ -535,10 +535,12 @@ namespace Harness
          *  2. a channel with Echo and shield taken off and his crit held on: the shield is on him, and still no Grace,
          *     whose text names Flash Heal, Greater Heal, Heal and Penance, and no Surge of Light, whose text names Smite,
          *     Heal, Flash Heal, Binding Heal and Greater Heal;
-         *  3. the control: a Flash Heal he casts, his crit held off, leaves Echo, Grace and Surge of Light.
+         *  3. the control: a Flash Heal he casts, his crit held off, leaves Echo, Grace and Surge of Light;
+         *  4. nothing cast: each step's auras are read as the next begins, once its wait is over.
+         * His cooldowns are cleared before each cast: Divine Hymn's own would refuse the second channel.
          *
-         * `hymnProcs`: `hymnProcs=plain=<Echo>/<Aegis>/<Grace>/<Surge>,crit=<the same>,flash=<the same>`, 1 for held at
-         * the step's read. OK at `plain=1/0/0/0,crit=1/1/0/0,flash=1/0/1/1`.
+         * `hymnProcs`: `hymnProcs=plain=<Echo>/<Aegis>/<Grace>/<Surge>,crit=<the same>,flash=<the same>`, 1 for held as
+         * the step ends. OK at `plain=1/0/0/0,crit=1/1/0/0,flash=1/0/1/1`.
          */
         class PriestDivineHymnProcs : public StagedCasterScenario
         {
@@ -556,7 +558,7 @@ namespace Harness
 
             void AfterStage(Player& /*p*/) override { ForcedProcs::Install(); }
 
-            std::vector<Step> Steps() const override { return { Wait(kChannelMs), Wait(kChannelMs), Wait(kFlashMs) }; }
+            std::vector<Step> Steps() const override { return { Wait(kChannelMs), Wait(kChannelMs), Wait(kFlashMs), Wait(kLastMs) }; }
 
             std::vector<SpellPrint> Prints() const override
             {
@@ -594,18 +596,21 @@ namespace Harness
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
             {
-                if (k >= kSteps || !p)
+                if (k >= kSteps || !p || atRead)
                 {
                     return;
                 }
-                Seen& seen = st.seen[k];
-                if (atRead)
+                if (k > 0)
                 {
+                    Seen& seen = st.seen[k - 1];
                     seen.reads["echo"] = p->Auras().HasAura(kEcho) ? 1 : 0;
                     seen.reads["aegis"] = p->Auras().HasAura(kShield) ? 1 : 0;
                     seen.reads["grace"] = p->Auras().HasAura(kGrace) ? 1 : 0;
                     seen.reads["surge"] = p->Auras().HasAura(kSurge) ? 1 : 0;
                     ForcedProcs::DropArmed();
+                }
+                if (k == kLastStep)
+                {
                     return;
                 }
                 p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
@@ -619,6 +624,7 @@ namespace Harness
                     ForcedProcs::Arm(p->GetObjectGuid(), kSurgeTalent, true);
                     ForcedProcs::Arm(p->GetObjectGuid(), kGraceTalent, true);
                 }
+                p->RemoveAllSpellCooldown();
                 int32 crit = k == 1 ? kCritPoints : -kCritPoints;
                 p->CastCustomSpell(p, kCritAura, &crit, NULL, NULL, true);
                 p->SetHealth(p->GetMaxHealth() / 2);
@@ -667,7 +673,9 @@ namespace Harness
             static constexpr uint32 kFlashHeal = 2061;
             static constexpr uint32 kFlashMs = 3000;            ///< past the 1.5 s cast, inside Echo of Light's 6 s
             static constexpr uint32 kFlashStep = 2;
-            static constexpr size_t kSteps = 3;
+            static constexpr uint32 kLastStep = 3;
+            static constexpr uint32 kLastMs = 500;
+            static constexpr size_t kSteps = 4;
         };
     }
 
