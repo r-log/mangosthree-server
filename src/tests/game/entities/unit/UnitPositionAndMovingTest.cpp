@@ -146,6 +146,12 @@ TEST(UnitPositionAndMoving_ACallWithFourArgumentsBindsNoTeleport)
     CHECK(recorder.lastTeleport);
 }
 
+TEST(UnitPositionAndMoving_ARootIsNoMovement)
+{
+    CHECK_EQ(uint32(movementFlagsMask) & uint32(MOVEFLAG_ROOT), 0u);
+    CHECK((uint32(movementFlagsMask) & uint32(MOVEFLAG_FORWARD)) != 0);
+}
+
 TEST(UnitPositionAndMoving_ACreatureIsNeverMoving)
 {
     PositionAndMovingUnit creature;

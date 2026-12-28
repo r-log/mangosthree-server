@@ -51,14 +51,11 @@ namespace
         return talent == SNIPER_TRAINING_RANK_1 ? 64418 : talent == SNIPER_TRAINING_RANK_2 ? 64419 : 64420;
     }
 
-    /// The movement flags of a hunter who leaves his place; the root's flag says that he cannot.
-    uint32 const MOVES = uint32(movementFlagsMask) & ~uint32(MOVEFLAG_ROOT);
-
     /// The talent's effect 0 ticks each second; its amount is the seconds he has to stand.
     SpellHandlerOutcome<void> Stand(PeriodicTickContext& ctx)
     {
         int32& stood = ctx.aura.ScriptWord(EFFECT_INDEX_0);
-        if ((ctx.target.WireFlags() & MOVES) != 0)
+        if ((ctx.target.WireFlags() & uint32(movementFlagsMask)) != 0)
         {
             stood = 0;
         }
