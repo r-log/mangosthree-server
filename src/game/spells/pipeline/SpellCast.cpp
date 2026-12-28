@@ -831,30 +831,35 @@ void Spell::SendSpellCooldown()
     _player->Casting().AddSpellAndCategoryCooldowns(m_spellInfo, m_CastItem ? m_CastItem->GetEntry() : 0, this);
 }
 
-bool Spell::ForbiddenOnTheMove(Player const& caster) const
+SpellCastResult Spell::ForbiddenOnTheMove(Player const& caster) const
 {
-    if (m_IsTriggeredSpell || IsNextMeleeSwingSpell() || IsAutoRepeat() || !Spells::GoesSomewhere(caster.WireFlags()))
+    if (m_IsTriggeredSpell || IsNextMeleeSwingSpell() || IsAutoRepeat())
     {
-        return false;
+        return SPELL_CAST_OK;
     }
 
     // what moves then is the vehicle he sits on or the unit he controls, and his own movement word is an old one
     if (caster.GetMover() != &caster || (caster.IsBoarded() && caster.GetTransportInfo()->IsOnVehicle()))
     {
-        return false;
+        return SPELL_CAST_OK;
     }
 
     // Stuck (7355) is for one who falls without an end
     if (m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_0) == SPELL_EFFECT_STUCK &&
         caster.ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR))
     {
-        return false;
+        return SPELL_CAST_OK;
     }
 
     // the cast time Spell::Prepare gives it
     uint32 const castTime = m_freeAndInstant && !IsChanneledSpell(m_spellInfo) ? 0 : GetSpellCastTime(m_spellInfo, this);
-    return Spells::MovementForbidsCast(*m_spellInfo, m_spellInfo->GetSpellInterrupts(), castTime) &&
-           !caster.Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo);
+    bool const flyingMount = caster.IsMounted() && (caster.WireFlags() & MOVEFLAG_FLYING);
+    SpellCastResult const refused = Spells::MovementCastRefusal(*m_spellInfo, m_spellInfo->GetSpellInterrupts(), castTime,
+                                                                caster.WireFlags(), flyingMount);
+    // an aura that lets the spell be cast on the move answers moving and falling, not standing
+    return refused != SPELL_CAST_OK && refused != SPELL_FAILED_BY_NOT_MOVING &&
+                   caster.Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo)
+               ? SPELL_CAST_OK : refused;
 }
 
 bool Spell::EndedByMovement() const

@@ -27,6 +27,7 @@
 #define MANGOSSERVER_SPELLS_PIPELINE_MOVEMENTRULES_H
 
 #include "Platform/Define.h"
+#include "data/dbc/SharedDefines.h"
 
 struct SpellEntry;
 struct SpellInterruptsEntry;
@@ -58,6 +59,13 @@ namespace Spells
     /// Whether `spell` does not begin while its caster moves: movement would end its cast or its channel, or turning
     /// its channel.
     bool MovementForbidsCast(SpellEntry const& spell, SpellInterruptsEntry const* interrupts, uint32 castTime);
+
+    /// Why a player with this movement word does not begin `spell`, SPELL_CAST_OK when he does: moving
+    /// (SPELL_FAILED_MOVING), falling (SPELL_FAILED_FALLING, for a spell whose row ends it in a fall), or standing, for
+    /// a channel that is begun on the move (SPELL_FAILED_BY_NOT_MOVING). One who flies on a mount counts as moving
+    /// and falling (`flyingMount`). A spell aimed at the ground is not asked about falling or standing.
+    SpellCastResult MovementCastRefusal(SpellEntry const& spell, SpellInterruptsEntry const* interrupts, uint32 castTime,
+                                        uint32 movementFlags, bool flyingMount);
 }
 
 #endif

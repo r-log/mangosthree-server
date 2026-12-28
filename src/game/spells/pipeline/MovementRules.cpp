@@ -25,6 +25,7 @@
 
 #include "spells/pipeline/MovementRules.h"
 
+#include "data/dbc/DBCEnums.h"
 #include "data/dbc/DBCStructure.h"
 #include "movement/MovementInfo.h"
 
@@ -57,4 +58,32 @@ bool Spells::MovementForbidsCast(SpellEntry const& spell, SpellInterruptsEntry c
     return MovementEndsCast(spell, interrupts, castTime) ||
            (channeled && (MovementEndsChannel(interrupts) ||
                           (interrupts && (interrupts->ChannelInterruptFlags_0 & CHANNEL_FLAG_TURNING) != 0)));
+}
+
+SpellCastResult Spells::MovementCastRefusal(SpellEntry const& spell, SpellInterruptsEntry const* interrupts,
+                                            uint32 castTime, uint32 movementFlags, bool flyingMount)
+{
+    bool const channeled =
+        spell.HasAttribute(SPELL_ATTR_EX_CHANNELED_1) || spell.HasAttribute(SPELL_ATTR_EX_CHANNELED_2);
+    bool const moving = flyingMount || GoesSomewhere(movementFlags);
+    // the client's first word of the channel and of the aura flags holds the move, the second the fall
+    bool const placed = !flyingMount && interrupts &&
+                        (spell.GetTargets() & (TARGET_FLAG_SOURCE_LOCATION | TARGET_FLAG_DEST_LOCATION)) != 0;
+    if (!moving)
+    {
+        return channeled && interrupts && !placed && (interrupts->ChannelInterruptFlags_1 & 0x4)
+                   ? SPELL_FAILED_BY_NOT_MOVING : SPELL_CAST_OK;
+    }
+    if (MovementForbidsCast(spell, interrupts, castTime))
+    {
+        return SPELL_FAILED_MOVING;
+    }
+    if (!(flyingMount || (movementFlags & MOVEFLAG_FALLING)) || !interrupts || placed)
+    {
+        return SPELL_CAST_OK;
+    }
+    bool const castFalls = (interrupts->InterruptFlags & SPELL_INTERRUPT_FLAG_MOVEMENT) &&
+                           !spell.HasAttribute(SPELL_ATTR_EX2_AUTOREPEAT_FLAG) && (interrupts->AuraInterruptFlags_1 & 0x1);
+    return castFalls || (channeled && (interrupts->ChannelInterruptFlags_1 & 0x1)) ? SPELL_FAILED_FALLING
+                                                                                  : SPELL_CAST_OK;
 }

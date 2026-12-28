@@ -534,9 +534,13 @@ SpellCastResult Spell::CheckCast(bool strict)
         return SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED;
     }
 
-    if (strict && casterPlayer && ForbiddenOnTheMove(*casterPlayer))
+    if (strict && casterPlayer)
     {
-        return SPELL_FAILED_MOVING;
+        SpellCastResult const moved = ForbiddenOnTheMove(*casterPlayer);
+        if (moved != SPELL_CAST_OK)
+        {
+            return moved;
+        }
     }
 
     // always (except passive spells) check items (focus object can be required for any type casts)

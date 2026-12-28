@@ -132,7 +132,7 @@ const char SpellCooldownsEntryfmt[]="diii";
 //                                1        10        20        30
 const char SpellEffectEntryfmt[]="difiiiffiiiiiifiifiiiiiiiix";
 const char SpellEquippedItemsEntryfmt[]="diii";
-const char SpellInterruptsEntryfmt[]="dixixi";
+const char SpellInterruptsEntryfmt[]="diiiii";
 const char SpellLevelsEntryfmt[]="diii";
 const char SpellPowerEntryfmt[]="diiiiixf";
 const char SpellReagentsEntryfmt[]="diiiiiiiiiiiiiiii";

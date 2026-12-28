@@ -430,8 +430,8 @@ class Spell
         SpellCastResult CheckPower();
         SpellCastResult CheckRunePower();
         SpellCastResult CheckCasterAuras() const;
-        /// Whether this cast does not begin because the player who casts it moves (Spells::MovementForbidsCast).
-        bool ForbiddenOnTheMove(Player const& caster) const;
+        /// Why this cast does not begin for how the player who casts it moves (Spells::MovementCastRefusal).
+        SpellCastResult ForbiddenOnTheMove(Player const& caster) const;
         /// Whether its caster's move ends this spell as it stands now: its cast, or its channel.
         bool EndedByMovement() const;
 

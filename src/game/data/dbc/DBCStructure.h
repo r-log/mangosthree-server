@@ -1998,9 +1998,9 @@ struct SpellInterruptsEntry
 {
     //uint32    Id;                                         // 0        m_ID
     uint32    AuraInterruptFlags_0;                           // 1        m_auraInterruptFlags
-    //uint32                                                // 2        4.0.0
+    uint32    AuraInterruptFlags_1;                           // 2        4.0.0
     uint32    ChannelInterruptFlags_0;                        // 3        m_channelInterruptFlags
-    //uint32                                                // 4        4.0.0
+    uint32    ChannelInterruptFlags_1;                        // 4        4.0.0
     uint32    InterruptFlags;                               // 5        m_interruptFlags
 };
 

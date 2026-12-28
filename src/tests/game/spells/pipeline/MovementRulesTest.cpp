@@ -51,16 +51,16 @@ namespace
         return *row;
     }
 
-    // SpellInterrupts rows: aura, channel, cast
-    SpellInterruptsEntry const kCastRow = { 0, 0, 0xF };                // Fireball 133, Scorch 2948, Steady Shot 56641
-    SpellInterruptsEntry const kSlam = { 0, 0, 0xC };                   // Slam 1464
-    SpellInterruptsEntry const kShot = { 0, 0, 0xE };                   // Aimed Shot! 82928
-    SpellInterruptsEntry const kFeignDeath = { 0x3C3C, 0, 0xF };        // Feign Death 5384
-    SpellInterruptsEntry const kFrostfireBolt = { 0x480000, 0, 0xF };   // Frostfire Bolt 44614
-    SpellInterruptsEntry const kBlizzard = { 0, 0x7C2C, 0xF };          // Blizzard 10
-    SpellInterruptsEntry const kArmyOfTheDead = { 0, 0x3C0C, 0 };       // Army of the Dead 42650
-    SpellInterruptsEntry const kPossess = { 0, 0x7C34, 0 };             // Possess 19832: ends as its caster turns
-    SpellInterruptsEntry const kPin = { 0, 0, 0 };                      // Pin 50245
+    // SpellInterrupts rows: aura, aura's second word, channel, channel's second word, cast
+    SpellInterruptsEntry const kCastRow = { 0, 0, 0, 0, 0xF };                // Fireball 133, Scorch 2948, Steady Shot 56641
+    SpellInterruptsEntry const kSlam = { 0, 0, 0, 0, 0xC };                   // Slam 1464
+    SpellInterruptsEntry const kShot = { 0, 0, 0, 0, 0xE };                   // Aimed Shot! 82928
+    SpellInterruptsEntry const kFeignDeath = { 0x3C3C, 0, 0, 0, 0xF };        // Feign Death 5384
+    SpellInterruptsEntry const kFrostfireBolt = { 0x480000, 0, 0, 0, 0xF };   // Frostfire Bolt 44614
+    SpellInterruptsEntry const kBlizzard = { 0, 0, 0x7C2C, 0, 0xF };          // Blizzard 10
+    SpellInterruptsEntry const kArmyOfTheDead = { 0, 0, 0x3C0C, 0, 0 };       // Army of the Dead 42650
+    SpellInterruptsEntry const kPossess = { 0, 0, 0x7C34, 0, 0 };             // Possess 19832: ends as its caster turns
+    SpellInterruptsEntry const kPin = { 0, 0, 0, 0, 0 };                      // Pin 50245
 }
 
 TEST(MovementRules_StepsAFallAndSwimmingUpOrDownMoveAUnitARootAndATurnDoNot)
@@ -125,4 +125,21 @@ TEST(MovementRules_AChannelGoesByItsOwnFlags)
     CHECK(!Spells::MovementEndsChannel(NULL));
     // the flags of a channel say nothing of a spell that does not channel (Shoot 5019 has some)
     CHECK(!Spells::MovementForbidsCast(Words(storage, 0, 0), &kArmyOfTheDead, 0));
+}
+
+TEST(MovementRules_AFallAStandingChannelAndAFlyingMountAreRefusedAsTheirRowsSay)
+{
+    SpellRowStorage storage;
+    SpellInterruptsEntry const falls = { 0, 0x1, 0, 0, 0xF };       // an instant that a fall ends
+    SpellInterruptsEntry const channel = { 0, 0, 0, 0x5, 0 };       // a channel a fall ends, begun on the move
+    SpellEntry const& instant = Words(storage, 0, 0);
+    CHECK_EQ(Spells::MovementCastRefusal(instant, &falls, 0, MOVEFLAG_FALLING, false), SPELL_FAILED_FALLING);
+    CHECK_EQ(Spells::MovementCastRefusal(instant, &falls, 0, MOVEFLAG_FORWARD, false), SPELL_CAST_OK);
+    CHECK_EQ(Spells::MovementCastRefusal(instant, &kCastRow, 2500, MOVEFLAG_FALLING, false), SPELL_FAILED_MOVING);
+    CHECK_EQ(Spells::MovementCastRefusal(instant, &kCastRow, 2500, MOVEFLAG_FLYING, true), SPELL_FAILED_MOVING);
+    CHECK_EQ(Spells::MovementCastRefusal(instant, &kCastRow, 2500, MOVEFLAG_NONE, false), SPELL_CAST_OK);
+    SpellRowStorage channelStorage;
+    SpellEntry const& channeled = Words(channelStorage, SPELL_ATTR_EX_CHANNELED_1, 0);
+    CHECK_EQ(Spells::MovementCastRefusal(channeled, &channel, 0, MOVEFLAG_NONE, false), SPELL_FAILED_BY_NOT_MOVING);
+    CHECK_EQ(Spells::MovementCastRefusal(channeled, &channel, 0, MOVEFLAG_FALLING, false), SPELL_FAILED_FALLING);
 }
