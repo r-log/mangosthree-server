@@ -47,10 +47,10 @@ namespace Harness
 
         /**
          * S2674 `hunter-pet-autocast-default`: a cat, a wolf and a gorilla of level 85, newly made: the autocast state
-         * of the cat's Claw 16827 and Growl 2649, the wolf's Bite 17253 and the gorilla's Smack 49966. Growl is a guard.
+         * of the cat's Claw 16827 and Growl 2649, the wolf's Bite 17253 and the gorilla's Smack 49966.
          *
          * `claw=<on|off|none>,bite=<>,smack=<>,growl=<>`. BUG at `claw=off,bite=off,smack=off,growl=off`; OK at
-         * `claw=on,bite=on,smack=on,growl=off`.
+         * `claw=on,bite=on,smack=on,growl=on`.
          */
         class HunterPetAutocastDefault : public StagedHunterPetScenario
         {
@@ -108,8 +108,8 @@ namespace Harness
                 }
                 std::string const value = "claw=" + m_words[0] + ",bite=" + m_words[1] + ",smack=" + m_words[2] +
                                           ",growl=" + m_growl;
-                bool const ok = value == "claw=on,bite=on,smack=on,growl=off";
-                return value + (ok ? "(OK: " : "(BUG: ") + "the Basic Attacks start on autocast, Growl does not)";
+                bool const ok = value == "claw=on,bite=on,smack=on,growl=on";
+                return value + (ok ? "(OK: " : "(BUG: ") + "the Basic Attacks and Growl start on autocast)";
             }
 
         private:

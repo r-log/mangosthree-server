@@ -185,22 +185,22 @@ TEST(SpellTables_TheFiveTamedPetPassivesOfTheDemonsAreTheOnlyDemonMasteryPassive
     CHECK_EQ(rows, uint32(5));
 }
 
-TEST(SpellTables_TheTenPetSpellsAreTheOnlyOnesThatStartOnAutocast)
+TEST(SpellTables_TheElevenPetSpellsAreTheOnlyOnesThatStartOnAutocast)
 {
     // Shadow Bite 54049, Spell Lock 19647, Torment 3716, Blood Pact 6307, Fel Intelligence 54424 and the Felguard's
     // Legion Strike 30213, the death knight ghoul's Claw 47468, and a hunter pet's Claw 16827, Bite 17253 and
-    // Smack 49966.
-    for (uint32 spellId : { 3716u, 6307u, 16827u, 17253u, 19647u, 30213u, 47468u, 49966u, 54049u, 54424u })
+    // Smack 49966 and its Growl 2649.
+    for (uint32 spellId : { 2649u, 3716u, 6307u, 16827u, 17253u, 19647u, 30213u, 47468u, 49966u, 54049u, 54424u })
     {
         CHECK(Spells::PetSpellStartsOnAutocast(spellId));
     }
 
     // Devour Magic (19505) and its heal (19658) stay off, as do the other demons' spells (Firebolt 3110, Lash of Pain
     // 7814, Seduction 6358, Sacrifice 7812, Suffering 17735), the Felguard's other spells (Pursuit 30151, Axe Toss
-    // 89766, Felstorm 89751), a hunter pet's Growl (2649), the Water Elemental's Waterbolt (31707), ids beside the
+    // 89766, Felstorm 89751), the Water Elemental's Waterbolt (31707), ids beside the
     // table's and one no table holds.
-    for (uint32 spellId : { 19505u, 19658u, 3110u, 7814u, 6358u, 7812u, 17735u, 30151u, 89766u, 89751u, 2649u, 31707u,
-                            3715u, 3717u, 6306u, 6308u, 19646u, 19648u, 30212u, 30214u, 47467u, 47469u,
+    for (uint32 spellId : { 19505u, 19658u, 3110u, 7814u, 6358u, 7812u, 17735u, 30151u, 89766u, 89751u, 31707u,
+                            2648u, 2650u, 3715u, 3717u, 6306u, 6308u, 19646u, 19648u, 30212u, 30214u, 47467u, 47469u,
                             54048u, 54050u, 54423u, 54425u, 12345u, 0u })
     {
         CHECK(!Spells::PetSpellStartsOnAutocast(spellId));

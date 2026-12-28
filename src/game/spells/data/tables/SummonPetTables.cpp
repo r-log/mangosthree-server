@@ -126,9 +126,11 @@ namespace
 
     static_assert(SortedBySpellId(HUNTER_MODIFIED_PASSIVES), "hunter modified passive ids are sorted, each once");
 
-    /// The pet spells (demons', the ghoul's and a hunter pet's Basic Attacks) that start with their autocast on.
+    /// The pet spells (demons', the ghoul's, a hunter pet's Basic Attacks and its Growl) that start with their autocast
+    /// on. In 4.3.4 a hunter turned Growl off himself for a dungeon.
     constexpr uint32 PET_AUTOCASTS[] =
     {
+        2649,   // Growl
         3716,   // Torment
         6307,   // Blood Pact
         16827,  // Claw
