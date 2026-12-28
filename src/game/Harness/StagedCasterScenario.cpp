@@ -35,6 +35,7 @@
 #include "maps/grid/CellImpl.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "entities/player/talents/TalentMgr.h"
+#include "entities/player/talents/TalentPrerequisites.h"
 #include "combat/DamageInfo.h"
 
 #include <algorithm>
@@ -55,7 +56,6 @@ namespace Harness
             uint32 tree = talent.TabID;
             uint32 inTree = 0;
             uint32 spent = 0;
-            bool depends = talent.PrereqTalent_0 == 0;
             for (size_t i = 0; i < learned.size(); ++i)
             {
                 TalentEntry const* other = sTalentStore.LookupEntry(learned[i].first);
@@ -63,8 +63,18 @@ namespace Harness
                 tree = i ? tree : other->TabID;
                 inTree += other->TabID == tree ? points : 0;
                 spent += other->TabID == talent.TabID ? points : 0;
-                depends = depends || (other->ID == talent.PrereqTalent_0 && learned[i].second >= talent.PrereqRank_0);
             }
+            bool const depends = HasTalentPrerequisites(talent, [&learned](uint32 id) -> int32
+            {
+                for (size_t i = 0; i < learned.size(); ++i)
+                {
+                    if (learned[i].first == id)
+                    {
+                        return int32(learned[i].second);
+                    }
+                }
+                return -1;
+            });
             return depends && spent >= talent.TierID * MAX_TALENT_RANK &&
                    (tree == talent.TabID || inTree >= REQ_PRIMARY_TREE_TALENTS);
         }

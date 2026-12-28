@@ -2349,6 +2349,7 @@ struct SummonPropertiesEntry
 };
 
 #define MAX_TALENT_RANK 5
+#define MAX_TALENT_PREREQ 3
 #define MAX_PET_TALENT_RANK 3                               // use in calculations, expected <= MAX_TALENT_RANK
 #define MAX_TALENT_TABS 3
 
@@ -2359,10 +2360,8 @@ struct TalentEntry
     uint32    TierID;                                          // 2        m_tierID
     uint32    ColumnIndex;                                          // 3        m_columnIndex
     uint32    SpellRank[MAX_TALENT_RANK];                      // 4-6      m_spellRank
-    uint32    PrereqTalent_0;                                    // 9        m_prereqTalent (Talent.dbc)
-                                                            // 10-11 part of prev field
-    uint32    PrereqRank_0;                                // 12       m_prereqRank
-                                                            // 13-14 part of prev field
+    uint32    PrereqTalent[MAX_TALENT_PREREQ];                 // 9-11     m_prereqTalent (Talent.dbc)
+    uint32    PrereqRank[MAX_TALENT_PREREQ];                   // 12-14    m_prereqRank, a rank index
     //uint32  needAddInSpellBook;                           // 15       m_flags also need disable higest ranks on reset talent tree
     //uint32  unk1;                                         // 16       m_requiredSpellID
     //uint64  allowForPet;                                  // 17       m_categoryMask its a 64 bit mask for pet 1<<m_categoryEnumID in CreatureFamily.dbc

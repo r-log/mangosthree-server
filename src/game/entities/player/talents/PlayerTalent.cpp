@@ -27,6 +27,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/PowerAmount.h"
 #include "entities/player/talents/PrimaryTalentTree.h"
+#include "entities/player/talents/TalentPrerequisites.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -106,27 +107,15 @@ bool Player::LearnTalent(uint32 talentId, uint32 talentRank)
         return false;
     }
 
-    // Check if it requires another talent
-    if (talentInfo->PrereqTalent_0 > 0)
+    // Check if it requires other talents
+    PlayerTalentMap const& known = m_talentMgr->Talents(m_talentMgr->ActiveSpec());
+    if (!HasTalentPrerequisites(*talentInfo, [&known](uint32 id) -> int32
     {
-        if (TalentEntry const* depTalentInfo = sTalentStore.LookupEntry(talentInfo->PrereqTalent_0))
-        {
-            bool hasEnoughRank = false;
-            PlayerTalentMap::iterator dependsOnTalent = m_talentMgr->Talents(m_talentMgr->ActiveSpec()).find(depTalentInfo->ID);
-            if (dependsOnTalent != m_talentMgr->Talents(m_talentMgr->ActiveSpec()).end() && dependsOnTalent->second.state != PLAYERSPELL_REMOVED)
-            {
-                PlayerTalent depTalent = (*dependsOnTalent).second;
-                if (depTalent.currentRank >= talentInfo->PrereqRank_0)
-                {
-                    hasEnoughRank = true;
-                }
-            }
-
-            if (!hasEnoughRank)
-            {
-                return false;
-            }
-        }
+        PlayerTalentMap::const_iterator itr = known.find(id);
+        return itr != known.end() && itr->second.state != PLAYERSPELL_REMOVED ? int32(itr->second.currentRank) : -1;
+    }))
+    {
+        return false;
     }
 
     // Find out how many points we have in this field
@@ -289,25 +278,21 @@ void Player::LearnPetTalent(ObjectGuid petGuid, uint32 talentId, uint32 talentRa
         return;
     }
 
-    // Check if it requires another talent
-    if (talentInfo->PrereqTalent_0 > 0)
+    // Check if it requires other talents
+    if (!HasTalentPrerequisites(*talentInfo, [pet](uint32 id) -> int32
     {
-        if (TalentEntry const* depTalentInfo = sTalentStore.LookupEntry(talentInfo->PrereqTalent_0))
+        TalentEntry const* dependency = sTalentStore.LookupEntry(id);
+        for (int32 i = MAX_TALENT_RANK - 1; dependency && i >= 0; --i)
         {
-            bool hasEnoughRank = false;
-            for (int i = talentInfo->PrereqRank_0; i < MAX_TALENT_RANK; ++i)
+            if (dependency->SpellRank[i] && pet->HasSpell(dependency->SpellRank[i]))
             {
-                if (depTalentInfo->SpellRank[i] != 0)
-                    if (pet->HasSpell(depTalentInfo->SpellRank[i]))
-                    {
-                        hasEnoughRank = true;
-                    }
-            }
-            if (!hasEnoughRank)
-            {
-                return;
+                return i;
             }
         }
+        return -1;
+    }))
+    {
+        return;
     }
 
     // Find out how many points we have in this field

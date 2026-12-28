@@ -2350,7 +2350,7 @@ namespace Harness
             for (uint32 id = 0; id < sTalentStore.GetNumRows() && !talentId; ++id)
             {
                 TalentEntry const* t = sTalentStore.LookupEntry(id);
-                if (!t || t->TierID != 0 || !t->SpellRank[0] || !t->SpellRank[1] || t->SpellRank[2] || t->PrereqTalent_0)
+                if (!t || t->TierID != 0 || !t->SpellRank[0] || !t->SpellRank[1] || t->SpellRank[2] || t->PrereqTalent[0])
                 {
                     continue;
                 }
