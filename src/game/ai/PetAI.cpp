@@ -520,7 +520,10 @@ void PetAI::UpdateAI(const uint32 diff)
         CharmInfo* charmInfo = m_creature->GetCharmInfo();
 
         // an Aggressive pet takes the owner's victim first; a Defensive or Assist one only what attacks him
-        if (owner->IsInCombat() && !(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE)
+        // a pet on its way to the point it was sent to goes there first
+        bool const sentOn = charmInfo && charmInfo->HasCommandState(COMMAND_STAY) &&
+                            m_creature->GetMotionMaster()->ActiveKind() == Motion::Kind::Point && !m_creature->IsStopped();
+        if (owner->IsInCombat() && !sentOn && !(m_creature->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PASSIVE)
             || (charmInfo && charmInfo->HasReactState(REACT_PASSIVE))))
             AttackStart(charmInfo && !charmInfo->HasReactState(REACT_AGGRESSIVE) ? Pets::OwnerAttacker(*owner)
                                                                                   : owner->getAttackerForHelper());
@@ -554,9 +557,9 @@ void PetAI::UpdateAI(const uint32 diff)
                         m_creature->Place().Face(StayPosO);
                     }
                 }
-                else
+                else if (m_creature->IsStopped() || m_creature->GetMotionMaster()->ActiveKind() != Motion::Kind::Point)
                 {
-                    m_pet->GetMotionMaster()->MovePoint(0, stayPosX, stayPosY, stayPosZ, false);
+                    m_pet->GetMotionMaster()->MovePoint(0, stayPosX, stayPosY, stayPosZ, true);
                 }
             }
             else if (m_creature->FollowLatched())

@@ -379,6 +379,15 @@ class Pet : public Creature
         float m_stayPosO;
 
         void SetStayPosition(bool stay = false);
+        /// The stay position at a given point (the pet bar's Move To).
+        void SetStayPosition(float x, float y, float z, float o)
+        {
+            m_stayPosX = x;
+            m_stayPosY = y;
+            m_stayPosZ = z;
+            m_stayPosO = o;
+            m_stayPosSet = true;
+        }
         bool IsStayPosSet() { return m_stayPosSet; }
 
         float GetStayPosX() { return m_stayPosX; }

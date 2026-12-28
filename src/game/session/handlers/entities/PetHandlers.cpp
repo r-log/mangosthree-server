@@ -44,6 +44,7 @@
 #include "entities/motion/MotionMaster.h"
 #include "persistence/characters/pets/PetRepository.h"
 #include "session/handlers/spells/CastTargetsReader.h"
+#include "data/records/MapGeometry.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/Player.h"
 #include "social/groups/Group.h"
@@ -63,7 +64,14 @@ static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), 
  * @param asPet `pet` as a pet, NULL for a charmed creature or player.
  * @param asCreature `pet` as a creature, NULL for a charmed player.
  */
-static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature* asCreature, uint8 flag, uint32 spellid, ObjectGuid targetGuid)
+/// The pet bar's Move To command: the client's word 0x07000004, sent with the point he clicked.
+static uint32 const PET_COMMAND_MOVE_TO = 4;
+
+/// How far from the pet the client lets the point of a Move To be, in yards.
+static float const PET_MOVE_TO_RANGE = 240.0f;
+
+static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature* asCreature, uint8 flag, uint32 spellid, ObjectGuid targetGuid,
+                         float const (&dest)[3])
 {
     CharmInfo* charmInfo = pet->GetCharmInfo();
     if (!charmInfo)
@@ -72,8 +80,9 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
         return;
     }
 
-    // Stay, Follow and Passive end the cast the creature is at
-    if (asCreature && ((flag == ACT_COMMAND && (spellid == COMMAND_STAY || spellid == COMMAND_FOLLOW)) ||
+    // Stay, Follow, Move To and Passive end the cast the creature is at
+    if (asCreature && ((flag == ACT_COMMAND && (spellid == COMMAND_STAY || spellid == COMMAND_FOLLOW ||
+                                                spellid == PET_COMMAND_MOVE_TO)) ||
                        (flag == ACT_REACTION && spellid == REACT_PASSIVE)))
     {
         pet->Casting().InterruptNonMeleeSpells(false);
@@ -110,6 +119,26 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
                         asPet->SetSpellOpener();
                     }
                     charmInfo->SetCommandState(COMMAND_FOLLOW);
+                    break;
+                }
+                case PET_COMMAND_MOVE_TO:                   // go to the point and stay there
+                {
+                    if (!asCreature || !MaNGOS::IsValidMapCoord(dest[0], dest[1], dest[2]) ||
+                        pet->Where().DistanceTo(Geometry::Vector3(dest[0], dest[1], dest[2])) > PET_MOVE_TO_RANGE)
+                    {
+                        break;
+                    }
+                    pet->StopMoving();
+                    pet->Combat().AttackStop(true);
+                    pet->GetMotionMaster()->Clear();
+                    if (asPet)
+                    {
+                        asPet->SetStayPosition(dest[0], dest[1], dest[2], pet->Where().Facing());
+                        asPet->SetIsRetreating();
+                        asPet->SetSpellOpener();
+                    }
+                    charmInfo->SetCommandState(COMMAND_STAY);
+                    pet->GetMotionMaster()->MovePoint(0, dest[0], dest[1], dest[2], true);
                     break;
                 }
                 case COMMAND_ATTACK:                        // spellid=1792  // ATTACK
@@ -439,14 +468,15 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
         }
     }
 
+    float const dest[3] = { x, y, z };
     if (alive)
     {
-        RunPetAction(session, pet, asPet, asCreature, flag, spellid, targetGuid);
+        RunPetAction(session, pet, asPet, asCreature, flag, spellid, targetGuid, dest);
     }
     else if (castsDead)
     {
         // no target: a dead pet neither turns to one nor attacks it
-        RunPetAction(session, pet, asPet, asCreature, flag, spellid, ObjectGuid());
+        RunPetAction(session, pet, asPet, asCreature, flag, spellid, ObjectGuid(), dest);
     }
 
     // both of Feral Spirit's wolves obey one command: the other guardians the player commands of the same summon spell
@@ -467,7 +497,7 @@ void PetHandlers::HandlePetAction(WorldSession& session, WorldPacket& recv_data)
         }, CONTROLLED_GUARDIANS);
         for (std::vector<Pet*>::const_iterator i = others.begin(); i != others.end(); ++i)
         {
-            RunPetAction(session, *i, *i, *i, flag, spellid, targetGuid);
+            RunPetAction(session, *i, *i, *i, flag, spellid, targetGuid, dest);
         }
     }
 }

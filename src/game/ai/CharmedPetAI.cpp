@@ -274,7 +274,8 @@ void CharmedPetAI::IdleBehaviour(Unit* controller)
 
     if (charmInfo->HasCommandState(COMMAND_STAY))
     {
-        if (!m_creature->IsStopped())
+        // a point movement is the bar's Move To on its way
+        if (!m_creature->IsStopped() && m_creature->GetMotionMaster()->ActiveKind() != Motion::Kind::Point)
         {
             m_creature->GetMotionMaster()->Clear(false);
             m_creature->GetMotionMaster()->MoveIdle();
