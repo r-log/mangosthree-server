@@ -88,6 +88,14 @@ namespace Spells
     /// caster: Bane of Havoc (80240).
     bool EndsWithoutItsTalent(uint32 spellId);
 
+    /// Whether the root of the fear `spellId` holds its target in place: Fear (5782) and Psychic Scream (8122) keep their
+    /// root effect only for a caster with their glyph (the aura-apply rows of the two take it off otherwise), and the
+    /// glyph's text is that the target trembles in place instead of fleeing.
+    bool TremblesInPlace(uint32 spellId);
+
+    /// Whether the mount `spellId` is not entered from a transform: Running Wild (87840).
+    bool MountRefusesTransform(uint32 spellId);
+
     /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
     constexpr AuraState NoAuraState = AuraState(0);
 

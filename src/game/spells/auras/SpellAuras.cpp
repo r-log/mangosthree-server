@@ -1807,8 +1807,7 @@ void Aura::PeriodicTick()
             // SpellDamageBonus for magic spells
             uint32 dmgClass = spellProto->GetDmgClass();
             // a share of a hit met its target's damage-taken percents and resilience with the hit
-            // the glyph's part of an Exorcism hit (879) holds them already too
-            bool const takenWithTheHit = Spells::ShareTakesNoTakenStep(spellProto->ID) || spellProto->ID == 879;
+            bool const takenWithTheHit = Spells::TickTakesNoTakenStep(spellProto->ID);
             if (dmgClass == SPELL_DAMAGE_CLASS_NONE || dmgClass == SPELL_DAMAGE_CLASS_MAGIC)
             {
                 // the caster's class scripts that follow the target's health, read at this tick
@@ -1853,9 +1852,8 @@ void Aura::PeriodicTick()
             // only from players
             // FIXME: need use SpellDamageBonus instead?
             // nor does resilience cut what a unit does to itself, or the tick of a share of a hit that it has cut
-            // already: Ignite (12654), and Frostfire Bolt's (44614) under its glyph (61205)
-            bool const resilienceTaken = takenWithTheHit || spellProto->ID == 12654 ||
-                (spellProto->ID == 44614 && pCaster->Auras().HasAura(61205));
+            // already (61205: Glyph of Frostfire)
+            bool const resilienceTaken = Spells::TickMetResilience(spellProto->ID, pCaster->Auras().HasAura(61205));
             if (pCaster->GetTypeId() == TYPEID_PLAYER && pCaster != target && !resilienceTaken)
             {
                 pdamage -= target->Combat().GetDamageReduction(pdamage);

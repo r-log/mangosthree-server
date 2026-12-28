@@ -1652,8 +1652,7 @@ SpellCastResult Spell::CheckCast(bool strict)
                     return SPELL_FAILED_NOT_SHAPESHIFT;
                 }
 
-                // Running Wild (87840) is not entered from a transform either
-                if (m_spellInfo->ID == 87840 && m_caster->Auras().HasAuraType(SPELL_AURA_TRANSFORM))
+                if (Spells::MountRefusesTransform(m_spellInfo->ID) && m_caster->Auras().HasAuraType(SPELL_AURA_TRANSFORM))
                 {
                     return SPELL_FAILED_NOT_SHAPESHIFT;
                 }

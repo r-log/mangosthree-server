@@ -147,6 +147,17 @@ namespace Spells
     /// and resilience, and takes neither again; a melee-class one is not blocked either (UnitCombat::IsSpellBlocked).
     bool ShareTakesNoTakenStep(uint32 spellId);
 
+    /// Whether the periodic damage of `spellId` holds its hit's damage-taken percents and resilience already: a share
+    /// above, or the glyph's part of an Exorcism hit (879), whose direct hit takes both.
+    bool TickTakesNoTakenStep(uint32 spellId);
+
+    /// Whether the periodic damage of `spellId` was cut by resilience with the hit it is a share of: one above, Ignite
+    /// (12654), or Frostfire Bolt's (44614) when the caster's glyph makes it (`glyphed`).
+    bool TickMetResilience(uint32 spellId, bool glyphed);
+
+    /// Whether a hit of `spellId` takes a player out of invisibility: Faerie Fire's debuff (91565).
+    bool EndsInvisibility(uint32 spellId);
+
     /// Whether a melee-class hit of `spellId` rolls no miss, dodge or parry (UnitCombat::MeleeSpellHitResult answers a
     /// hit before any forced outcome is asked; block and crit roll as for any hit): the blow that casts it rolled them
     /// once for all of its hits. Raging Blow's two weapon hits, 96103 and 85384, whose blow 85288 is the cast that

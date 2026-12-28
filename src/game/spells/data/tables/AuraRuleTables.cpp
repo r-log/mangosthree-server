@@ -580,3 +580,13 @@ bool Spells::EndsWithoutItsTalent(uint32 spellId)
 {
     return spellId == 80240;                                // Bane of Havoc
 }
+
+bool Spells::TremblesInPlace(uint32 spellId)
+{
+    return spellId == 5782 || spellId == 8122;
+}
+
+bool Spells::MountRefusesTransform(uint32 spellId)
+{
+    return spellId == 87840;
+}

@@ -545,8 +545,7 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             {
                 unit->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOD_STEALTH, stays);
             }
-            // Faerie Fire's debuff takes a player out of invisibility too
-            if (m_spellInfo->ID == 91565 && unit->GetTypeId() == TYPEID_PLAYER)
+            if (Spells::EndsInvisibility(m_spellInfo->ID) && unit->GetTypeId() == TYPEID_PLAYER)
             {
                 RemoveInvisibility(*unit);
             }

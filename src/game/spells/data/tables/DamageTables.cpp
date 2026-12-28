@@ -364,3 +364,18 @@ bool Spells::FormsStandTogether(ShapeshiftForm one, ShapeshiftForm other)
     return (one == FORM_STEALTH && other == FORM_SHADOW_DANCE) ||
            (one == FORM_SHADOW_DANCE && other == FORM_STEALTH);
 }
+
+bool Spells::TickTakesNoTakenStep(uint32 spellId)
+{
+    return ShareTakesNoTakenStep(spellId) || spellId == 879;
+}
+
+bool Spells::TickMetResilience(uint32 spellId, bool glyphed)
+{
+    return TickTakesNoTakenStep(spellId) || spellId == 12654 || (spellId == 44614 && glyphed);
+}
+
+bool Spells::EndsInvisibility(uint32 spellId)
+{
+    return spellId == 91565;
+}
