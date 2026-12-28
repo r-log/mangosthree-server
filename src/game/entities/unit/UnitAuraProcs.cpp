@@ -540,8 +540,13 @@ namespace
     bool AnEffectTakesProcSpell(SpellAuraHolder* holder, SpellProcEventEntry const* row, SpellEntry const* procSpell,
                                 uint32 procFlag, uint32 procExtra)
     {
-        bool const decidedElsewhere = !row && (IsCoreHandledMasteryProc(holder->GetId()) ||
-            SpellHandlerRegistry::Game().Find<CheckProcHook>(holder->GetId()) != NULL);
+        // a check-proc script hears every event its aura's flags take, with a spell_proc_event row or without: it may
+        // count spells its mask does not name (Improved Steady Shot)
+        if (SpellHandlerRegistry::Game().Find<CheckProcHook>(holder->GetId()) != NULL)
+        {
+            return true;
+        }
+        bool const decidedElsewhere = !row && IsCoreHandledMasteryProc(holder->GetId());
         for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
         {
             Aura* aura = holder->GetAuraByEffectIndex(SpellEffectIndex(i));
