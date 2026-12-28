@@ -38,6 +38,7 @@
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
 #include "entities/player/achievements/AchievementMgr.h"
+#include "entities/player/talents/SpecSwitchAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
 #include "entities/creature/Vehicle.h"
@@ -394,6 +395,43 @@ void Player::SendTalentsInfoData(bool pet)
     }
 }
 
+namespace
+{
+    /// Takes off `player` the buffs of his class he cast on himself (LeavesAtSpecSwitch), at a specialization switch.
+    void RemoveOwnClassBuffs(Player& player)
+    {
+        ChrClassesEntry const* playerClass = sChrClassesStore.LookupEntry(player.getClass());
+        if (!playerClass)
+        {
+            return;
+        }
+
+        std::vector<uint32> leaving;
+        for (auto const& held : player.Auras().GetSpellAuraHolderMap())
+        {
+            SpellEntry const* spell = held.second->GetSpellProto();
+            SpecSwitchAura const aura =
+            {
+                uint32(spell->GetSpellFamilyName()),
+                held.second->GetCasterGuid() == player.GetObjectGuid(),
+                !held.second->GetCastItemGuid().IsEmpty(),
+                IsPassiveSpell(spell),
+                IsSpellHaveAura(spell, SPELL_AURA_MOD_SHAPESHIFT),
+                IsPositiveSpell(spell)
+            };
+            if (LeavesAtSpecSwitch(aura, playerClass->SpellClassSet))
+            {
+                leaving.push_back(spell->ID);
+            }
+        }
+
+        for (uint32 spellId : leaving)
+        {
+            player.Auras().RemoveAurasByCasterSpell(spellId, player.GetObjectGuid());
+        }
+    }
+}
+
 void Player::ActivateSpec(uint8 specNum)
 {
     if (m_talentMgr->ActiveSpec() == specNum)
@@ -410,6 +448,8 @@ void Player::ActivateSpec(uint8 specNum)
 
     // prevent deletion of action buttons by client at spell unlearn or by player while spec change in progress
     SendLockActionButtons();
+
+    RemoveOwnClassBuffs(*this);
 
     // Remove spec specific spells
     for (uint32 i = 0; i < MAX_TALENT_TABS; ++i)
