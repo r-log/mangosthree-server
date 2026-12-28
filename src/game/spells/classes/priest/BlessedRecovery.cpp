@@ -41,7 +41,7 @@ namespace
     /// 27811, 27815, 27816: Blessed Recovery: the proc of its proc-trigger effect: the unit that holds it casts the
     /// rank's heal over time (GetBlessedRecoveryProcSpell) at himself, triggered by the aura, for a third of the
     /// aura's percent of the damage taken, plus the amount of the heal over time he still holds, so that each critical
-    /// strike adds to the running heal (patch 3.0.2). FAILED when the cast is refused.
+    /// strike adds to the running heal (patch 3.0.2). FAILED when the cast is refused, and with nothing to heal.
     ProcOutcome BlessedRecoveryProc(OnProcContext& ctx)
     {
         if (!Priest::ProcEffectIs(ctx, SPELL_AURA_PROC_TRIGGER_SPELL))
@@ -54,6 +54,12 @@ namespace
             Priest::BlessedRecoveryPoints(ctx.damage, ctx.triggerAmount,
                                           Priest::HeldAmount(ctx.caster, heal, EFFECT_INDEX_0)), 0, 0
         };
+        // a critical hit absorbed whole brings no damage: with no running heal there is nothing to cast, and a base point
+        // of 0 would keep the heal's own value
+        if (basePoints[0] <= 0)
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
         return ProcOutcome::Return(Priest::CastProcTriggerSpell(ctx, heal, &ctx.caster, basePoints));
     }
 }

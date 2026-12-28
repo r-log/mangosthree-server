@@ -576,6 +576,11 @@ TEST(WarlockArmsZero_FelSynergyHealsAFractionOfTheDamageAndFailsForAWarlockWithN
         ProcAnswer const healed = OnProc(spellId, warlock, &other, EFFECT_INDEX_0, 15, 1000);
         CHECK(healed.returned);
         CHECK_EQ(int(healed.result), int(SPELL_AURA_PROC_OK));
+
+        // a hit absorbed whole: nothing to heal, nothing cast
+        ProcAnswer const absorbed = OnProc(spellId, warlock, &other, EFFECT_INDEX_0, 15, 0);
+        CHECK(absorbed.returned);
+        CHECK_EQ(int(absorbed.result), int(SPELL_AURA_PROC_FAILED));
     }
     warlock.TakePet();
 }

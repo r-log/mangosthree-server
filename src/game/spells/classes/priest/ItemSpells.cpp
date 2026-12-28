@@ -101,6 +101,11 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         int32 const basePoints[MAX_EFFECT_INDEX] = { Priest::FrozenShadoweavePoints(ctx.damage, ctx.triggerAmount), 0, 0 };
+        // a hit absorbed whole brings no damage, and a base point of 0 would keep the heal's own value
+        if (basePoints[0] <= 0)
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
         return ProcOutcome::Return(Priest::CastProcSpell(ctx, ctx.caster, FROZEN_SHADOWEAVE_HEAL, basePoints));
     }
 

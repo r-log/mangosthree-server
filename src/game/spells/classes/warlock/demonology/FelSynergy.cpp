@@ -53,6 +53,11 @@ namespace
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
         int32 const basePoints[MAX_EFFECT_INDEX] = { Warlock::FelSynergyHeal(int32(ctx.damage), ctx.triggerAmount), 0, 0 };
+        // a hit absorbed whole brings no damage, and a base point of 0 would keep the heal's own value
+        if (basePoints[0] <= 0)
+        {
+            return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
+        }
         return ProcOutcome::Return(ctx.CastTriggered(ctx.caster, FEL_SYNERGY_HEAL, basePoints) ? SPELL_AURA_PROC_OK
                                                                                                 : SPELL_AURA_PROC_FAILED);
     }

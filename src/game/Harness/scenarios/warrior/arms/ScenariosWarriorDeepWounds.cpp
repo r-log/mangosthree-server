@@ -34,7 +34,7 @@
 /**
  * @file ScenariosWarriorDeepWounds.cpp
  * @brief The scenarios of Deep Wounds: the tick and the damage bonuses it takes (1871), the roll of the unspent damage
- * (1872) and the sources of a bleed (1873).
+ * (1872), the sources of a bleed (1873) and the bleed of a critical hit an absorb took whole (1885).
  */
 
 namespace Harness
@@ -641,6 +641,121 @@ namespace Harness
                 camel.Combat().SetInCombatWith(&p);
             }
         };
+
+        /**
+         * S1885 `warrior-deep-wounds-absorbed`: a critical hit that an absorb takes whole still starts the bleed. The same
+         * staging; a Power Word: Shield (17) is put on the Camel by call with its absorb set to a million, then a Mortal
+         * Strike (12294) is forced to crit.
+         *
+         * `deepWoundsAbsorbed`: `absorbed=<absorb the strike spent>,lost=<health the Camel lost>,held=<y/n>,tick=<the
+         * bleed's tick>/<wanted>`, the wanted tick `int(0.48 x the field's average / 6)` of 1871: the bleed is computed
+         * from the weapon's average damage, not from the damage dealt. OK when the absorb spent some, the Camel lost no
+         * health, the bleed is held and its tick is within 1% (or 2) of the wanted one.
+         */
+        class WarriorDeepWoundsAbsorbed : public DeepWoundsScenario
+        {
+        public:
+            WarriorDeepWoundsAbsorbed() : DeepWoundsScenario("warrior-deep-wounds-absorbed", 1885, "deepWoundsAbsorbed") {}
+
+        protected:
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = DeepWoundsPrints();
+                std::vector<SpellPrint> const shield =
+                {
+// 17: 26 fields, fnv bff13de9
+{ 17, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 69 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 127 }, { "eff0.ImplicitTarget_0", 21 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+                prints.insert(prints.end(), shield.begin(), shield.end());
+                return prints;
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                std::vector<Step> steps;
+                steps.push_back(Wait(600));                 // k0: its read puts the shield on the Camel and arms the crit
+                Step strike = Cast(kMortalStrike, true);    // k1
+                strike.clearCooldown = true;
+                steps.push_back(strike);
+                return steps;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (k == 0 && atRead)
+                {
+                    PutAura(camel, kShield, camel);
+                    Aura* const absorb = AbsorbOf(*camel);
+                    if (absorb)
+                    {
+                        absorb->GetModifier()->m_amount = kAbsorb;
+                    }
+                    reads["health"] = int64(camel->GetHealth());
+                    m_shieldHeld = absorb != NULL;
+                    m_rec.Note(std::string("the Camel's Power Word: Shield put on by call: ") + (absorb ? "held" : "not held"));
+                    ForceCrit(*p, false);
+                }
+                else if (k == kStrike && !atRead)
+                {
+                    Aura* const absorb = AbsorbOf(*camel);
+                    BleedRead const bleed = BleedView(*camel, p->GetObjectGuid(), kBleed);
+                    reads["absorbed"] = absorb ? int64(kAbsorb - absorb->GetModifier()->m_amount) : -1;
+                    reads["health"] = int64(camel->GetHealth());
+                    reads["held"] = bleed.found ? 1 : 0;
+                    reads["amount"] = int64(bleed.amount);
+                    reads["avg"] = FieldAverageHundredths(*p);
+                    m_rec.Note("the absorb spent " + std::to_string(reads["absorbed"]) + "; the bleed on the Camel: " +
+                               (bleed.found ? "held" : "not held") + ", a tick of " + std::to_string(bleed.amount));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!m_weapon || !m_shieldHeld)
+                {
+                    return "INVALID(his two-hander or the Camel's shield did not hold)";
+                }
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(the steps did not all run, or " + U(st.steps.size()) + " steps came of " + U(uint32(kSteps)) + ")";
+                }
+                int64 const absorbed = Kept(st, kStrike, "absorbed");
+                int64 const lost = Kept(st, 0, "health") - Kept(st, kStrike, "health");
+                int64 const held = Kept(st, kStrike, "held");
+                int64 const tick = Kept(st, kStrike, "amount");
+                int64 const wanted = TickOf(Kept(st, kStrike, "avg"));
+                std::string const value = "absorbed=" + std::to_string(absorbed) + ",lost=" + std::to_string(lost) +
+                                          ",held=" + (held == 1 ? "y" : "n") + ",tick=" + std::to_string(held == 1 ? tick : 0) +
+                                          "/" + std::to_string(wanted);
+                bool const ok = absorbed > 0 && lost == 0 && held == 1 && wanted > 0 &&
+                                NearTo(double(tick), double(wanted), 1.0, 2.0);
+                std::string const detail =
+                    "a Mortal Strike that crits and is absorbed whole starts Deep Wounds, its tick from the weapon's average "
+                    "damage as for a hit that gets through";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static Aura* AbsorbOf(Unit& unit)
+            {
+                SpellAuraHolder* const shield = unit.Auras().GetSpellAuraHolder(kShield);
+                return shield ? shield->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
+            }
+
+            static constexpr uint32 kShield = 17;                   ///< Power Word: Shield: aura 69, absorb all schools
+            static constexpr int32 kAbsorb = 1000000;
+            static constexpr uint32 kStrike = 1;
+            static constexpr size_t kSteps = 2;
+
+            bool m_shieldHeld = false;
+        };
     }
 
     void RegisterWarriorDeepWoundsScenarios(Runner& r)
@@ -648,5 +763,6 @@ namespace Harness
         r.Register(new WarriorDeepWounds());
         r.Register(new WarriorDeepWoundsRoll());
         r.Register(new WarriorDeepWoundsSources());
+        r.Register(new WarriorDeepWoundsAbsorbed());
     }
 }

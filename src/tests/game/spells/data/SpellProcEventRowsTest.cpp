@@ -508,6 +508,23 @@ TEST(SpellProcEventRows_HitKindAcceptedForRowsWithoutTheBitRefusesAMissAndAnAske
     CHECK(SpellMgr::HitKindAccepted(PROC_EX_RESIST, PROC_EX_RESIST, false));
 }
 
+TEST(SpellProcEventRows_HitKindAcceptedTakesACritThatAbsorbsTookWhole)
+{
+    // With no damage, a critical hit passes only when absorbs took it: with no extra requirement, and with a row that
+    // asks for crits.
+    uint32 const absorbedCrit = PROC_EX_CRITICAL_HIT | PROC_EX_ABSORB;
+    CHECK(SpellMgr::HitKindAccepted(PROC_EX_NONE, absorbedCrit, false));
+    CHECK(SpellMgr::HitKindAccepted(PROC_EX_CRITICAL_HIT, absorbedCrit, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NONE, PROC_EX_CRITICAL_HIT, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_CRITICAL_HIT, PROC_EX_CRITICAL_HIT, false));
+
+    // A normal hit absorbs took whole, and an absorb with no hit at all, stay refused.
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NONE, PROC_EX_NORMAL_HIT | PROC_EX_ABSORB, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NORMAL_HIT, PROC_EX_NORMAL_HIT | PROC_EX_ABSORB, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NONE, PROC_EX_ABSORB, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NONE, PROC_EX_IMMUNE, false));
+}
+
 TEST(SpellProcEventRows_HitKindAcceptedTakesAHitWithoutDamageWhenTheRowHasTheBit)
 {
     uint32 const row = PROC_EX_HIT_WITHOUT_DAMAGE | PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT;
