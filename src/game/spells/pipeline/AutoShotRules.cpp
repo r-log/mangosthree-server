@@ -32,7 +32,8 @@
 uint32 Spells::ClientCastTime(SpellEntry const& spell)
 {
     SpellCastTimesEntry const* row = sSpellCastTimesStore.LookupEntry(spell.CastingTimeIndex);
-    return row ? std::max(uint32(row->CastTime), uint32(row->MinCastTime)) : 0;
+    // signed: rows 18 and 194 hold a time of -1000000
+    return row ? uint32(std::max({ row->CastTime, row->MinCastTime, int32(0) })) : 0;
 }
 
 bool Spells::HoldsAutoShot(SpellEntry const& spell, uint32 baseCastTime)

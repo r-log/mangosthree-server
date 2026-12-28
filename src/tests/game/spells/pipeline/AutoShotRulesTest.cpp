@@ -27,6 +27,7 @@
 /// words the 4.3.4 client has for hunter spells.
 
 #include "support/TestHarness.h"
+#include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/pipeline/AutoShotRules.h"
 
@@ -49,6 +50,21 @@ namespace
         row->AttributesExB = attributesEx2;
         return *row;
     }
+}
+
+TEST(AutoShotRules_ANegativeCastTimeRowIsNoCastTime)
+{
+    // rows 18 and 194 of SpellCastTimes hold -1000000; the ids here are used by no other test
+    static SpellCastTimesEntry none = { 94118, -1000000, 0, -1000000 };
+    static SpellCastTimesEntry minimum = { 94194, -1000000, 0, 1500 };
+    sSpellCastTimesStore.SetEntry(94118, &none);
+    sSpellCastTimesStore.SetEntry(94194, &minimum);
+    SpellRowStorage storage;
+    SpellEntry& row = const_cast<SpellEntry&>(Words(storage, 0, 0));
+    row.CastingTimeIndex = 94118;
+    CHECK_EQ(Spells::ClientCastTime(row), uint32(0));
+    row.CastingTimeIndex = 94194;
+    CHECK_EQ(Spells::ClientCastTime(row), uint32(1500));
 }
 
 TEST(AutoShotRules_OnlyARangedCastNotMarkedToKeepTheTimerHoldsAutoShot)

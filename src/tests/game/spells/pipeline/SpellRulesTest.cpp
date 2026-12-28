@@ -35,6 +35,8 @@
 #include "data/dbc/DBCStructure.h"
 #include "spells/pipeline/SpellRules.h"
 
+#include <cstring>
+
 TEST(SpellRules_GlobalCooldownHastesAndHoldsOnlyWhenAsked)
 {
     CHECK_EQ(Spells::GlobalCooldown(1500, true, 1.0f), int32(1500));
@@ -116,11 +118,21 @@ TEST(SpellRules_EnteringCombatInterruptsAWaitingNonCombatSpellButNotOneRunningIt
 TEST(SpellRules_ACastTimeRowIsHeldToItsMinimumAndNeverBelowZero)
 {
     // SpellCastTimes rows: id, base, per level, minimum
-    CHECK_EQ(Spells::LevelledCastTime({ 5, 2000, 0.0f, 2000 }, 10), uint32(2000));
-    CHECK_EQ(Spells::LevelledCastTime({ 0, 2000, -100.0f, 1000 }, 3), uint32(1700));
-    CHECK_EQ(Spells::LevelledCastTime({ 0, 2000, -100.0f, 1000 }, 20), uint32(1000));
-    CHECK_EQ(Spells::LevelledCastTime({ 18, -1000000, 0.0f, -1000000 }, 0), uint32(0));
-    CHECK_EQ(Spells::LevelledCastTime({ 194, -1000000, 0.0f, 1500 }, 0), uint32(1500));
+    CHECK_EQ(Spells::LevelledCastTime({ 5, 2000, 0, 2000 }, 10), uint32(2000));
+    CHECK_EQ(Spells::LevelledCastTime({ 0, 2000, -100, 1000 }, 3), uint32(1700));
+    CHECK_EQ(Spells::LevelledCastTime({ 0, 2000, -100, 1000 }, 20), uint32(1000));
+    CHECK_EQ(Spells::LevelledCastTime({ 18, -1000000, 0, -1000000 }, 0), uint32(0));
+    CHECK_EQ(Spells::LevelledCastTime({ 194, -1000000, 0, 1500 }, 0), uint32(1500));
+}
+
+TEST(SpellRules_ACastTimeRowReadsItsPerLevelColumnAsAnInteger)
+{
+    // the client's row 10 as its file holds it: id, base, per level, minimum, every column an integer
+    uint32 const columns[4] = { 10, 1000, uint32(-100), 500 };
+    SpellCastTimesEntry row;
+    static_assert(sizeof(row) == sizeof(columns), "the row is its four columns");
+    std::memcpy(&row, columns, sizeof(row));
+    CHECK_EQ(Spells::LevelledCastTime(row, 3), uint32(700));
 }
 
 TEST(SpellRules_TheFirstWeaponEffectWithTargetsReckonsTheHit)

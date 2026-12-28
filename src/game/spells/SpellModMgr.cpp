@@ -28,6 +28,9 @@
 #include "Common/TimeConstants.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
+#include <algorithm>
+#include <limits>
+#include <type_traits>
 
 void SpellModMgr::Change(SpellModEntry const& entry, bool apply, SpellModChangedSink const& report)
 {
@@ -241,8 +244,10 @@ template <class T> T SpellModMgr::ApplySpellMod(uint32 spellId, SpellModOp op, T
     }
 
     float diff = (float)basevalue * totalpct / 100.0f + totalflat;
-    basevalue = T((float)basevalue + diff);
-    return T(diff);
+    // an unsigned value (a cost, a period, a count) cut past 100% is 0: below zero it has no unsigned form
+    float const floor = std::is_unsigned<T>::value ? 0.0f : std::numeric_limits<float>::lowest();
+    basevalue = T(std::max((float)basevalue + diff, floor));
+    return T(std::max(diff, floor));
 }
 
 template int32 SpellModMgr::ApplySpellMod<int32>(uint32 spellId, SpellModOp op, int32& basevalue, bool masteryOnly);

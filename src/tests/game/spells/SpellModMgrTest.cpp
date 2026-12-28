@@ -300,6 +300,20 @@ TEST(SpellModMgr_AZeroValueSkipsThePercentages)
     CHECK_EQ(value, int32(4));
 }
 
+// A cost, a period or a count is unsigned: a cut past 100% leaves it 0.
+TEST(SpellModMgr_AnUnsignedValueCutPastAllOfItIsZero)
+{
+    SeedStores();
+    SpellModMgr mgr;
+    Recorder recorder;
+    FakeModifier pct(-200, kBit1, 1);
+    mgr.Change(pct.Entry(false, SPELLMOD_COST), true, recorder.Sink());
+
+    uint32 value = 100;
+    mgr.ApplySpellMod(kSpellMage, SPELLMOD_COST, value);
+    CHECK_EQ(value, uint32(0));
+}
+
 // A casting time of 10 s or more takes no percentage of -100 or less (the instant-cast case);
 // a shorter one, a smaller cut, or another operation does.
 TEST(SpellModMgr_TheInstantCastCaseSkipsLongCasts)

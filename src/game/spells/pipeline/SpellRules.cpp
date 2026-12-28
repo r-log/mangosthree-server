@@ -523,7 +523,7 @@ bool Spells::ShotTooClose(uint32 rangeFlags, bool player, bool strict, bool inMe
 uint32 Spells::LevelledCastTime(SpellCastTimesEntry const& row, uint32 level)
 {
     // reckoned signed: a negative time taken as unsigned is not defined
-    int32 const levelled = int32(row.CastTime + row.CastTimePerLevel * level);
+    int32 const levelled = row.CastTime + row.CastTimePerLevel * int32(level);
     return uint32(std::max(std::max(levelled, row.MinCastTime), int32(0)));
 }
 
