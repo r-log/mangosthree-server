@@ -998,10 +998,9 @@ void Spell::EffectResurrect(SpellEffectEntry const* effect)
     }
 
     uint32 health = pTarget->GetMaxHealth() * damage / 100;
-    // Glyph of Soulstone raises the health a Soulstone gives, not the mana: a warlock's resurrection takes the mana
-    // from the effect's own value
-    int32 const manaPct = m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_WARLOCK
-                          ? m_spellInfo->CalculateSimpleValue(SpellEffectIndex(effect->EffectIndex)) : damage;
+    // the mana comes from the effect's own value: the modifiers of a resurrection (Glyph of Soulstone, Glyph of
+    // Rebirth) raise the health alone
+    int32 const manaPct = m_spellInfo->CalculateSimpleValue(SpellEffectIndex(effect->EffectIndex));
     uint32 mana   = pTarget->GetMaxPower(POWER_MANA) * manaPct / 100;
 
     pTarget->setResurrectRequestData(m_caster->GetObjectGuid(), m_caster->GetMapId(), m_caster->Where().X(), m_caster->Where().Y(), m_caster->Where().Z(), health, mana);

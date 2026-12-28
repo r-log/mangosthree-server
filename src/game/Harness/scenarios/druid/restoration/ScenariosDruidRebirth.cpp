@@ -171,10 +171,96 @@ namespace Harness
                 return percent;
             }
         };
+
+        /**
+         * S3024 `druid-glyph-of-rebirth-mana`: the health and the mana Rebirth gives with Glyph of Rebirth. A level 85 night
+         * elf druid holds the glyph (54733); a friend, a level 85 mage of his group, whom the Camel strikes dead, is
+         * resurrected by his Rebirth (20484), triggered, and accepts.
+         *
+         * `rebirthglyph`: `rebirthglyph=ally=<the friend's health>/<his mana>`, each in thousandths of the maximum. OK at
+         * `ally=1000/200`: the glyph's text names the health alone, the mana stays Rebirth's 20 percent. The base raises the
+         * mana too: `ally=1000/1000` (BUG).
+         */
+        class DruidGlyphOfRebirthMana : public DruidProofScenario
+        {
+        public:
+            DruidGlyphOfRebirthMana() : DruidProofScenario("druid-glyph-of-rebirth-mana", 3024, "rebirthglyph") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { 20484 }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(1000), Wait(1000) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return DruidPrints({
+// 20484: 49 fields, fnv 8defae36
+{ 20484, { { "eff0.present", 1 }, { "eff0.Effect", 18 }, { "eff0.EffectBasePoints", 20 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 20 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 54733: 49 fields, fnv bf4afb2b
+{ 54733, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 80 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 3 }, { "eff0.EffectSpellClassMask.Flags", 268435456 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectBonusCoefficient", 1065353216 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 2)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (atRead || !p || !camel)
+                {
+                    return;
+                }
+                if (k == 1)
+                {
+                    GroupBreak(*p);
+                    return;
+                }
+                Player* mage = FriendCaster(CLASS_MAGE);
+                if (!mage)
+                {
+                    m_rec.Note("the friend was not spawned");
+                    return;
+                }
+                p->CastSpell(p, 54733, true);
+                st.seen[0].reads["glyph"] = Holds(p, 54733);
+                camel->Combat().DealDamage(mage, mage->GetHealth(), NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+                st.seen[0].reads["dead"] = mage->IsAlive() ? 0 : 1;
+                p->CastSpell(mage, 20484, true);
+                if (mage->isRessurectRequested())
+                {
+                    mage->ResurectUsingRequestData();
+                }
+                uint64 const health = mage->GetMaxHealth();
+                uint64 const mana = mage->GetMaxPower(POWER_MANA);
+                st.seen[0].reads["health"] = health ? int64((uint64(mage->GetHealth()) * 1000 + health / 2) / health) : -1;
+                st.seen[0].reads["mana"] = mana ? int64((uint64(mage->GetPower(POWER_MANA)) * 1000 + mana / 2) / mana) : -1;
+                m_rec.Note("the friend's health " + std::to_string(st.seen[0].reads["health"]) + " and mana " +
+                           std::to_string(st.seen[0].reads["mana"]) + " thousandths");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 2) || Kept(st, 0, "dead") != 1 || Kept(st, 0, "glyph") != 1)
+                {
+                    return "BUG(staging: the steps did not all run, the friend did not die or he holds no glyph)";
+                }
+                std::string const value = "rebirthglyph=ally=" + std::to_string(Kept(st, 0, "health")) + "/" +
+                                          std::to_string(Kept(st, 0, "mana"));
+                bool const ok = value == "rebirthglyph=ally=1000/200";
+                return value + (ok ? "(OK: " : "(BUG: ") + "Glyph of Rebirth gives all the health, the mana stays 20 percent)";
+            }
+        };
     }
 
     void RegisterDruidRebirthScenarios(Runner& r)
     {
         r.Register(new DruidGlyphOfRebirth());
+        r.Register(new DruidGlyphOfRebirthMana());
     }
 }
