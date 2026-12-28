@@ -25,6 +25,8 @@
 
 #include "spells/pipeline/TargetingRules.h"
 
+#include "data/dbc/SharedDefines.h"
+
 bool Spells::TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bool sharesSpell)
 {
     return holds && hostile && !inMeleeReach && !sharesSpell;
@@ -38,4 +40,10 @@ bool Spells::AimingOutInterfered(bool cloudIsHostile, bool inMeleeReach, bool sh
 bool Spells::KeepsGivenPoint(uint32 spellId)
 {
     return spellId == 88611;                                // the pulse of Smoke Bomb's cloud
+}
+
+bool Spells::TargetsOwnGroup(uint32 implicitTarget)
+{
+    return implicitTarget == TARGET_SINGLE_PARTY || implicitTarget == TARGET_SINGLE_FRIEND_2 ||
+           implicitTarget == TARGET_AREAEFFECT_PARTY_AND_CLASS;
 }

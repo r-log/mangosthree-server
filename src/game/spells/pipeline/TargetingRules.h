@@ -51,6 +51,10 @@ namespace Spells
     /// caster, and its targets are seen from that point: Smoke Bomb's pulse stays where the bomb fell.
     bool KeepsGivenPoint(uint32 spellId);
 
+    /// Whether a spell whose first effect takes `implicitTarget` is aimed at a member of its caster's own group, as
+    /// the 4.3.4 client asks before it sends the cast (Leap of Faith, Misdirection, Focus Magic).
+    bool TargetsOwnGroup(uint32 implicitTarget);
+
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
     /// `target`.
     bool TargetingInterfered(Unit const& caster, Unit const& target);

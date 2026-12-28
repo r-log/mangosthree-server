@@ -27,11 +27,13 @@
 #include "Opcodes.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
+#include "social/groups/Group.h"
 #include "spells/data/SpellMgr.h"
 
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -97,7 +99,7 @@ namespace Harness
                 return { kBodyAndSoulRank2, kPowerWordShield, kLeapOfFaith, kCureDisease };
             }
 
-            void AfterStage(Player& /*p*/) override
+            void AfterStage(Player& p) override
             {
                 m_friend = ObjectGuid();
                 const float x = P0.x + kFriendYards;
@@ -106,6 +108,10 @@ namespace Harness
                     m_friend = friendPlayer->GetObjectGuid();
                     friendPlayer->SetLevel(kFriendLevel);
                     friendPlayer->InitStatsForLevel(true);
+                    // Leap of Faith goes to a member of his group only: one in memory, as the harness's friends share
+                    m_party.reset(new Group());
+                    p.SetGroup(m_party.get(), 0);
+                    friendPlayer->SetGroup(m_party.get(), 0);
                 }
             }
 
@@ -200,6 +206,10 @@ namespace Harness
                     reads["poisonAfter"] = p->Auras().HasAura(kPoison) ? 1 : 0;
                     m_rec.Note("after the cast his " + U(kPoison) + ": " + (reads["poisonAfter"] ? "kept" : "gone"));
                     p->Auras().RemoveAurasDueToSpell(kPoison);
+                    // the group ends before the players are taken out of the world
+                    friendPlayer->SetGroup(NULL);
+                    p->SetGroup(NULL);
+                    m_party.reset();
                 }
             }
 
@@ -273,6 +283,7 @@ namespace Harness
             static constexpr uint32 kLeapStep = 1;
             static constexpr uint32 kPoisonStep = 2;
 
+            std::unique_ptr<Group> m_party;     ///< his group with the friend
             ObjectGuid m_friend;        ///< the friend his shield and his leap go to, spawned after the stage
 
             /// Before the first cast: 64129's effects 0 and 1 and 65081's duration in the client's data, kept in

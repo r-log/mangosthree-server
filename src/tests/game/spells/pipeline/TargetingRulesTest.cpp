@@ -54,6 +54,15 @@ TEST(TargetingRules_AHostileCloudKeepsACasterFromAimingOut)
     CHECK(!Spells::AimingOutInterfered(false, true, true));
 }
 
+TEST(TargetingRules_APartyMemberTargetIsOfTheCastersGroup)
+{
+    CHECK(Spells::TargetsOwnGroup(35));
+    CHECK(Spells::TargetsOwnGroup(57));
+    CHECK(Spells::TargetsOwnGroup(61));
+    CHECK(!Spells::TargetsOwnGroup(6));
+    CHECK(!Spells::TargetsOwnGroup(21));
+}
+
 TEST(TargetingRules_OnlyTheSmokeCloudsPulseKeepsItsPoint)
 {
     CHECK(Spells::KeepsGivenPoint(88611));

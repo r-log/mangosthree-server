@@ -281,6 +281,15 @@ SpellCastResult Spell::CheckCast(bool strict)
                 return SPELL_FAILED_LINE_OF_SIGHT;
             }
 
+            // a party-member target that a player controls is one of the caster's own group
+            SpellEffectEntry const* aimed = m_spellInfo->GetSpellEffect(EFFECT_INDEX_0);
+            Player const* member = target->GetCharmerOrOwnerPlayerOrPlayerItself();
+            if (!m_IsTriggeredSpell && casterPlayer && member && member != casterPlayer && aimed &&
+                Spells::TargetsOwnGroup(aimed->ImplicitTarget_0) && !casterPlayer->IsInSameRaidWith(member))
+            {
+                return SPELL_FAILED_BAD_TARGETS;
+            }
+
             // a hostile caster out of melee reach may not aim at a holder of an interfere-targeting aura (Camouflage)
             if (!m_IsTriggeredSpell && Spells::TargetingInterfered(*m_caster, *target))
             {

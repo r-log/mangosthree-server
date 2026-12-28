@@ -56,6 +56,7 @@
 #include "maps/grid/CellImpl.h"
 #include "maps/grid/GridNotifiers.h"
 #include "maps/grid/GridNotifiersImpl.h"
+#include "social/groups/Group.h"
 #include "movement/MoveSpline.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "session/handlers/entities/PetHandlers.h"
@@ -156,6 +157,10 @@ namespace Harness
                 return;
             }
             m_second = second->GetObjectGuid();
+            // Focus Magic goes to a member of his group only: one in memory, as the harness's friends share
+            m_party.reset(new Group());
+            p.SetGroup(m_party.get(), 0);
+            second->SetGroup(m_party.get(), 0);
             StagePlan plan;
             plan.level = kLevel;
             plan.spells = { kFireball };
@@ -211,6 +216,16 @@ namespace Harness
         {
             std::map<std::string, int64>& reads = st.seen[k].reads;
             Step const& step = st.steps[k];
+            if (atRead && k + 1 == st.steps.size())
+            {
+                // the group ends before the players are taken out of the world
+                if (Player* second = sPlayerRegistry.Find(m_second))
+                {
+                    second->SetGroup(NULL);
+                }
+                p->SetGroup(NULL);
+                m_party.reset();
+            }
             if (atRead)
             {
                 if (step.spell == kSlow && IsCast(step))
@@ -367,6 +382,7 @@ namespace Harness
         static constexpr uint32 kOrbStep = 9;
         static constexpr size_t kSteps = 10;
 
+        std::unique_ptr<Group> m_party;             ///< his group with the second mage
         ObjectGuid m_second;
         bool m_secondStaged = false;
 
