@@ -39,6 +39,7 @@
 #include "session/WorldSession.h"
 #include "session/handlers/economy/LootHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
+#include "session/handlers/entities/NpcHandlers.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 #include "entities/unit/UnitCasting.h"
@@ -47,7 +48,7 @@
 #include <string>
 #include <vector>
 
-// Loot windows, vendor and trainer data and two packet layouts (orders 3290-3295). Every one declares a player, so
+// Loot windows, vendor and trainer data and two packet layouts (orders 3290-3295, 3767). Every one declares a player, so
 // they all sort behind the scenarios that hold none.
 namespace Harness
 {
@@ -493,6 +494,65 @@ namespace Harness
                 return Judge(name, seen == amount && lasts == duration, "amount " + Num(seen) + ", ms " + Num(lasts));
             }
         };
+
+        /// 3767: a purchase at a trainer (50567, spell 2551, which teaches Cooking, 2550) shows the trainer's visual kit
+        /// (179) and the buyer's (362) to the buyer and to a player who stands near, once each.
+        class TrainerEffectsSeen : public LootScenario
+        {
+        public:
+            TrainerEffectsSeen() : LootScenario("trainer-effects-seen", 3767) {}
+
+            void Prepare() override
+            {
+                Player* buyer = SpawnPlayer(LP.x, LP.y, Ground(LP.x, LP.y, LP.z), 0.0f);
+                Player* other = SpawnPlayer(LP.x, LP.y + 8.0f, Ground(LP.x, LP.y + 8.0f, LP.z), 0.0f);
+                Creature* trainer = Spawn(50567, LP.x + 2.0f, LP.y, Ground(LP.x + 2.0f, LP.y, LP.z), 3.14f);
+                if (!buyer || !other || !trainer)
+                {
+                    Verdict("effects=INVALID(spawn failed)");
+                    return;
+                }
+                StagePlan plan;
+                plan.level = 85;
+                if (!StagePlayer(*buyer, plan))
+                {
+                    Verdict("effects=INVALID(stage)");
+                    return;
+                }
+                buyer->SetMoney(100000);
+                Kits own, beside;
+                SessionOf(*buyer)->SetSocketlessSink(&Count, &own);
+                SessionOf(*other)->SetSocketlessSink(&Count, &beside);
+                WorldPacket data(CMSG_TRAINER_BUY_SPELL, 16);
+                data << trainer->GetObjectGuid() << uint32(0) << uint32(2551);
+                NpcHandlers::HandleTrainerBuySpell(*SessionOf(*buyer), data);
+                SessionOf(*buyer)->SetSocketlessSink(NULL, NULL);
+                SessionOf(*other)->SetSocketlessSink(NULL, NULL);
+                Verdict(Judge("effects", buyer->HasSpell(2550) && own.trainer == 1 && own.buyer == 1 &&
+                              beside.trainer == 1 && beside.buyer == 1,
+                              "learned " + Num(buyer->HasSpell(2550)) + ", buyer " + Num(own.trainer) + "/" + Num(own.buyer) +
+                              ", near " + Num(beside.trainer) + "/" + Num(beside.buyer)));
+            }
+
+        private:
+            struct Kits
+            {
+                uint32 trainer = 0;
+                uint32 buyer = 0;
+            };
+
+            static void Count(void* context, WorldPacket const& packet)
+            {
+                if (packet.GetOpcode() != SMSG_PLAY_SPELL_VISUAL_KIT || packet.size() < 8)
+                {
+                    return;
+                }
+                uint8 const* d = packet.contents();
+                uint32 const kit = uint32(d[4]) | (uint32(d[5]) << 8) | (uint32(d[6]) << 16) | (uint32(d[7]) << 24);
+                static_cast<Kits*>(context)->trainer += kit == 179 ? 1 : 0;
+                static_cast<Kits*>(context)->buyer += kit == 362 ? 1 : 0;
+            }
+        };
     }
 
     void RegisterLootAndPacketsScenarios(Runner& r)
@@ -503,5 +563,6 @@ namespace Harness
         r.Register(new ArchaeologyTrainer());
         r.Register(new Layouts());
         r.Register(new OwnFlask());
+        r.Register(new TrainerEffectsSeen());
     }
 }

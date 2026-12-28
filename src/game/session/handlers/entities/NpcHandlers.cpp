@@ -226,14 +226,14 @@ void NpcHandlers::HandleTrainerBuySpell(WorldSession& session, WorldPacket& recv
     {
         session.GetPlayer()->ModifyMoney(-int64(nSpellCost));
 
-        // visual effect on trainer
+        // visual effect on trainer, seen by everyone near
         WorldPacket data;
         BuildPlaySpellVisualKitPacket(data, unit->GetObjectGuid(), 0xB3, 0);
-        session.SendPacket(&data);
+        unit->SendMessageToSet(&data, true);
 
-        // visual effect on player
+        // visual effect on player, seen by everyone near
         BuildPlaySpellVisualKitPacket(data, session.GetPlayer()->GetObjectGuid(), 0x016A, 1);
-        session.SendPacket(&data);
+        session.GetPlayer()->SendMessageToSet(&data, true);
 
     // learn explicitly or cast explicitly
     // TODO - Are these spells really cast correctly this way?
