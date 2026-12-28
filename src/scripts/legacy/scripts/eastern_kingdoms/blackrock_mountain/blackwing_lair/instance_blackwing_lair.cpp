@@ -41,6 +41,15 @@
 
 static const uint32 aRazorgoreSpawns[MAX_EGGS_DEFENDERS] = { NPC_BLACKWING_LEGIONNAIRE, NPC_BLACKWING_MAGE, NPC_DRAGONSPAWN, NPC_DRAGONSPAWN };
 
+enum
+{
+    SPELL_BROOD_AFFLICTION_BLUE     = 23153,
+    SPELL_BROOD_AFFLICTION_BLACK    = 23154,
+    SPELL_BROOD_AFFLICTION_RED      = 23155,
+    SPELL_BROOD_AFFLICTION_GREEN    = 23169,
+    SPELL_BROOD_AFFLICTION_BRONZE   = 23170,
+};
+
 struct is_blackwing_lair : public InstanceScript
 {
     is_blackwing_lair() : InstanceScript("instance_blackwing_lair") {}
@@ -72,6 +81,16 @@ struct is_blackwing_lair : public InstanceScript
                     }
                 }
                 return false;
+            }
+
+            /// Chromaggus's Brood Afflictions end when a player leaves the lair.
+            void OnPlayerLeave(Player* pPlayer) override
+            {
+                for (uint32 spell : { SPELL_BROOD_AFFLICTION_BLUE, SPELL_BROOD_AFFLICTION_BLACK, SPELL_BROOD_AFFLICTION_RED,
+                                      SPELL_BROOD_AFFLICTION_GREEN, SPELL_BROOD_AFFLICTION_BRONZE })
+                {
+                    pPlayer->Auras().RemoveAurasDueToSpell(spell);
+                }
             }
 
             void OnCreatureCreate(Creature* pCreature) override
