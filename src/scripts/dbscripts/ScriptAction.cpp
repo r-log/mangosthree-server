@@ -1251,6 +1251,11 @@ bool ScriptAction::HandleScriptStep()
             {
                 break;
             }
+            if (!pTarget)
+            {
+                sLog.outErrorDb(" DB-SCRIPTS: Process table `db_scripts [type = %d]` id %u, command %u call for NULL target, skipping.", m_type, m_script->id, m_script->command);
+                break;
+            }
             //note for self: this command has different impl. and usage in other core(s)
             ((Unit*)pSource)->SetFacingTo(pSource->Where().BearingTo(pTarget->Where()));
             break;
@@ -1354,6 +1359,11 @@ bool ScriptAction::HandleScriptStep()
             }
 
             pGo = m_map->GetGameObject(ObjectGuid(HIGHGUID_GAMEOBJECT, goData->id, m_script->despawnGo.goGuid));
+            if (!pGo)
+            {
+                sLog.outErrorDb(" DB-SCRIPTS: Process table `db_scripts [type = %d]` id %u, command %u failed for gameobject (guid: %u), not on this map.", m_type, m_script->id, m_script->command, m_script->despawnGo.goGuid);
+                break;
+            }
 
             pGo->SetRespawnTime(m_script->despawnGo.respawnTime);
             pGo->SetLootState(GO_JUST_DEACTIVATED);
