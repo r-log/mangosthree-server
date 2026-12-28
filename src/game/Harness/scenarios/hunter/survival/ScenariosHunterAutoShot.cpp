@@ -318,6 +318,7 @@ namespace Harness
          *
          * `moving=<autos>,slot=<on|off>`. A 3.0 s bow fires at the start and 3 and 6 s later: OK `moving=3,slot=on`;
          * BUG `moving=0,slot=on` (the shot waited for him to stop).
+         * What lets him is the hunter's Focus (77442), whose aura 330 names the shot.
          */
         class HunterAutoShotMoving : public HunterProofScenario
         {
@@ -361,6 +362,7 @@ namespace Harness
                 }
                 m_autos = CastsSince(m_rec, m_from, *p, kAutoShot);
                 m_on = AutoShotOn(*p);
+                m_rec.Note(std::string("he counts as moving: ") + Word(p->isMoving()));
                 Move(*p, MOVEFLAG_NONE);
                 StopAutoShot(*p);
             }
@@ -382,14 +384,12 @@ namespace Harness
             static constexpr uint32 kStepMs = 9000;
             static constexpr uint32 kReadMs = 8000;
 
-            /// One movement word as his client sends it, one yard east of where he stands when he sets off.
+            /// The movement word of his client, as the server stores it.
             static void Move(Player& p, MovementFlags flags)
             {
                 MovementInfo word = p.ClientStatus();
                 word.SetMovementFlags(flags);
-                float const x = p.Where().X() - (flags == MOVEFLAG_NONE ? 0.0f : 1.0f);
-                word.ChangePosition(x, p.Where().Y(), p.Where().Z(), p.Where().Facing());
-                MovementHandlers::HandleMoverRelocation(*SessionOf(p), &p, word);
+                p.AcceptClientStatus(word);
             }
 
             size_t m_from = 0;

@@ -190,13 +190,13 @@ SpellCastResult Spell::CheckCast(bool strict)
 
     if (casterPlayer)
     {
-        // a wand's autorepeat is refused to a player on the move; Auto Shot is fired while moving
+        // cancel autorepeat spells if cast start when moving
+        // (not wand currently autorepeat cast delayed to moving stop anyway in spell update code)
         if (casterPlayer->isMoving() && !m_caster->Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_spellInfo))
         {
             // skip stuck spell to allow use it in falling case and apply spell limitations at movement
             if ((!m_caster->ClientStatus().HasMovementFlag(MOVEFLAG_FALLINGFAR) || m_spellInfo->GetSpellEffectIdByIndex(EFFECT_INDEX_0) != SPELL_EFFECT_STUCK) &&
-                ((IsAutoRepeat() && m_spellInfo->ID != SPELL_ID_AUTOSHOT) ||
-                 (m_spellInfo->GetAuraInterruptFlags() & AURA_INTERRUPT_FLAG_NOT_SEATED) != 0))
+                (IsAutoRepeat() || (m_spellInfo->GetAuraInterruptFlags() & AURA_INTERRUPT_FLAG_NOT_SEATED) != 0))
                 return SPELL_FAILED_MOVING;
         }
 

@@ -514,11 +514,16 @@ void UnitCasting::_UpdateAutoRepeatSpell()
 {
     bool isAutoShot = m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->m_spellInfo->ID == SPELL_ID_AUTOSHOT;
 
-    // check movement: Auto Shot is fired on the move, a wand's shot is cancelled by it
-    if (!isAutoShot && m_owner.GetTypeId() == TYPEID_PLAYER && m_owner.isMoving() &&
+    // check movement
+    if (m_owner.GetTypeId() == TYPEID_PLAYER && m_owner.isMoving() &&
         !m_owner.Auras().HasAffectedAura(SPELL_AURA_ALLOW_CAST_WHILE_MOVING, m_currentSpells[CURRENT_AUTOREPEAT_SPELL]->m_spellInfo))
     {
-        InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
+        // cancel wand shoot
+        if (!isAutoShot)
+        {
+            InterruptSpell(CURRENT_AUTOREPEAT_SPELL);
+        }
+        // auto shot just waits
         return;
     }
 
