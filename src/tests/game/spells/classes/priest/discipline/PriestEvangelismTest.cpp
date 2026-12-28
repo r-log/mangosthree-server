@@ -200,17 +200,17 @@ TEST(PriestEvangelism_ArchangelCastsEachSpellsValueForEachStack)
     CHECK_EQ(Priest::ArchangelPoints(1, 2147483646u), int32(2147483646));
 }
 
-TEST(PriestEvangelism_TheFileHoldsItsNineRowsInTheGameAndLeavesDarkArchangelFree)
+TEST(PriestEvangelism_TheFileHoldsItsTenRowsInTheGameAndLeavesDarkArchangelFree)
 {
-    // Nine rows: each rank at the check-proc and proc hooks, the buffs of both kinds, two of each, at the aura-remove
-    // hook, Archangel at the dummy-effect hook; no default.
+    // Ten rows: each rank at the check-proc and proc hooks, the buffs of both kinds, two of each, and the marker at the
+    // aura-remove hook, Archangel at the dummy-effect hook; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterEvangelism(registry), uint32(9));
-    CHECK_EQ(registry.Count(), std::size_t(9));
+    CHECK_EQ(Priest::RegisterEvangelism(registry), uint32(10));
+    CHECK_EQ(registry.Count(), std::size_t(10));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(2));
-    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(4));
+    CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(5));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 rank : EVANGELISM_RANKS)
@@ -240,8 +240,15 @@ TEST(PriestEvangelism_TheFileHoldsItsNineRowsInTheGameAndLeavesDarkArchangelFree
         CHECK(game.Find<OnProcHook>(stack) == NULL);
     }
 
-    // Dark Archangel, the marker and Archangel's two spells hold no row of this file.
-    for (uint32 spellId : { DARK_ARCHANGEL, EVANGELISM_MARKER, ARCHANGEL_HEALING, ARCHANGEL_MANA })
+    // The marker holds its aura-remove row alone.
+    CHECK(registry.Find<AuraRemoveHook>(EVANGELISM_MARKER) != NULL);
+    CHECK(game.Find<AuraRemoveHook>(EVANGELISM_MARKER) == registry.Find<AuraRemoveHook>(EVANGELISM_MARKER));
+    CHECK(registry.Find<CheckProcHook>(EVANGELISM_MARKER) == NULL);
+    CHECK(registry.Find<OnProcHook>(EVANGELISM_MARKER) == NULL);
+    CHECK(registry.Find<DummyEffectHook>(EVANGELISM_MARKER) == NULL);
+
+    // Dark Archangel and Archangel's two spells hold no row of this file.
+    for (uint32 spellId : { DARK_ARCHANGEL, ARCHANGEL_HEALING, ARCHANGEL_MANA })
     {
         CHECK(registry.Find<CheckProcHook>(spellId) == NULL);
         CHECK(registry.Find<OnProcHook>(spellId) == NULL);

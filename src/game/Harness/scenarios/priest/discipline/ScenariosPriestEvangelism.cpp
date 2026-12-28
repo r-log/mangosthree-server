@@ -49,7 +49,8 @@
  * cast of his Mind Flay gives him a stack of Dark Evangelism, its ticks give none; Archangel consumes the stacks into
  * Dark Archangel and mana and puts its 90 seconds on him; and a hit of his Smite takes the Dark stacks off him for a
  * stack of Evangelism.
- * Also order 1440: a dispel that takes Evangelism's marker alone, and Archangel refused until the next stack.
+ * Also order 1440: a dispel that takes Evangelism's marker takes the stacks too, and Archangel is refused until the
+ * next stack.
  */
 
 namespace Harness
@@ -807,25 +808,24 @@ namespace Harness
         };
 
         /**
-         * S1440 `priest-evangelism-dispel`: a dispel takes Evangelism's marker (87154) alone, and Archangel (87151,
-         * which asks the marker of its caster: CasterAuraSpell 87154, `SpellChecks.cpp:170`) is refused until the next
-         * stack puts it back. Claim: #953's Discipline live check, "can a dispel take Evangelism's marker 87154 alone?".
-         * Staged as PriestEvangelism (1205): Improved Power Word: Shield 2 first, Evangelism 2, Archangel and Smite
-         * learned, his spell crit at -kCritAuraPoints. Steps:
+         * S1440 `priest-evangelism-dispel`: a dispel that takes Evangelism's marker (87154) takes the stacks with it,
+         * and Archangel (87151, which asks the marker of its caster: CasterAuraSpell 87154, `SpellChecks.cpp:170`) is
+         * refused until the next stack. Staged as PriestEvangelism (1205): Improved Power Word: Shield 2 first,
+         * Evangelism 2, Archangel and Smite learned, his spell crit at -kCritAuraPoints. Steps:
          *  1. Smite: one stack of 81661 and the marker; at its read the marker is dispelled by call
          *     (UnitAuras::RemoveAuraHolderDueToSpellByDispel, the call Dispel Magic's effect makes for the holder it picks);
-         *  2. Archangel with the stack held and no marker: refused;
-         *  3. Smite: the second stack, and the marker is cast again by the proc;
-         *  4. Archangel: cast, the stacks consumed.
+         *  2. Archangel with no stack and no marker: refused;
+         *  3. Smite: a first stack again, and the marker is cast again by the proc;
+         *  4. Archangel: cast, the stack consumed.
          *
          * `evangelismDispel`: `data=<87154's dispel type>/<1 when an enemy's Dispel Magic could pick it>/<81661's dispel type>,before=<stacks>
          * /<marker>,dispelled=<stacks>/<marker>,refused=<result of step 2's SMSG_CAST_FAILED of 87151>,again=<stacks>
          * /<marker>,archangel=<result of step 4's SMSG_CAST_FAILED; none>/<87152 cast 1 or 0>`. OK when the marker is
          * a magic dispel type and not SPELL_ATTR_NEGATIVE (the rule `SpellEffectSkillEnchantPet.cpp:97` EffectDispel
-         * filters an enemy's dispel by) and the stack 81661 has no dispel type (0, so the marker is alone by the data: the
-         * by-call dispel is the setup, not the proof), before is 1/1, dispelled is 1/0 (the dispel took the marker alone), step 2 is
-         * refused with CASTER_AURASTATE, again is 2/1, and step 4 raised no refusal and cast 87152. Master reads the
-         * same (this wave changes no engine code).
+         * filters an enemy's dispel by) and the stack 81661 has no dispel type (0, so only the marker can be picked),
+         * before is 1/1, dispelled is 0/0 (the stacks go with the marker), step 2 is refused with CASTER_AURASTATE,
+         * again is 1/1, and step 4 raised no refusal and cast 87152. Before the marker's removal took the stacks, the
+         * line read dispelled=1/0 and again=2/1.
          */
         class PriestEvangelismDispel : public StagedCasterScenario
         {
@@ -921,18 +921,18 @@ namespace Harness
                 const int64 againMarker = PriestScenarios::KeptOf(st, 2, "marker");
                 const int32 last = CastFailedResult(3, kArchangel);
                 const bool energized = Triggered(st.seen[3], kMana);
-                const bool ok = dispellable == 1 && stackType == 0 && beforeStacks == 1 && beforeMarker == 1 && afterStacks == 1 &&
+                const bool ok = dispellable == 1 && stackType == 0 && beforeStacks == 1 && beforeMarker == 1 && afterStacks == 0 &&
                                 afterMarker == 0 && refused == int32(SPELL_FAILED_CASTER_AURASTATE) &&
-                                againStacks == 2 && againMarker == 1 && last < 0 && energized;
+                                againStacks == 1 && againMarker == 1 && last < 0 && energized;
                 const std::string value =
                     "data=" + std::to_string(type) + "/" + std::to_string(dispellable) + "/" + std::to_string(stackType) + ",before=" +
                     std::to_string(beforeStacks) + "/" + std::to_string(beforeMarker) + ",dispelled=" +
                     std::to_string(afterStacks) + "/" + std::to_string(afterMarker) + ",refused=" +
                     CastResultName(refused) + ",again=" + std::to_string(againStacks) + "/" +
                     std::to_string(againMarker) + ",archangel=" + CastResultName(last) + "/" + (energized ? "1" : "0");
-                return value + (ok ? "(OK: " : "(BUG: ") + "wanted data=1/1/0,before=1/1,dispelled=1/0,refused=" +
-                       CastResultName(SPELL_FAILED_CASTER_AURASTATE) + ",again=2/1,archangel=none/1: the dispel takes " +
-                       U(kMarker) + " alone, Archangel is refused until the next stack puts it back)";
+                return value + (ok ? "(OK: " : "(BUG: ") + "wanted data=1/1/0,before=1/1,dispelled=0/0,refused=" +
+                       CastResultName(SPELL_FAILED_CASTER_AURASTATE) + ",again=1/1,archangel=none/1: the dispel of " +
+                       U(kMarker) + " takes the stacks, Archangel is refused until the next stack)";
             }
 
         private:

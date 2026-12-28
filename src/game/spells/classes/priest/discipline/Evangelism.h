@@ -33,14 +33,15 @@
  * @brief Evangelism, Dark Evangelism and Archangel: which hits give a stack, which stack a rank gives, the stacks a
  * priest holds and what Archangel makes of them: the leaves of Evangelism.cpp.
  *
- * Evangelism.cpp registers nine rows. At the check-proc and proc hooks of the talent's two ranks (81659, 81662), a hit
+ * Evangelism.cpp registers ten rows. At the check-proc and proc hooks of the talent's two ranks (81659, 81662), a hit
  * of the priest's Smite, Holy Fire or Penance's bolt, wholly absorbed or not, or the cast of his Mind Flay, its
  * harmful hit at its target (EvangelismFromHit), gives him a stack of his rank's buff: Evangelism's (EvangelismStack:
  * 81660, 81661) for the first three, whose effects raise the damage of those spells and lower their cost for each
  * stack, Dark Evangelism's (DarkEvangelismStack: 87117, 87118) for Mind Flay, whose effects raise the damage of his
  * Shadow spells for each stack; with it comes the marker (87154) Archangel asks of its caster. The stacks of the other
  * kind are taken off him (TakeOffOtherEvangelism). At the aura-remove hook of the four buffs, the marker leaves him
- * with the last stack of either kind (HoldsEvangelism). At the dummy-effect hook of Archangel (87151), which its
+ * with the last stack of either kind (HoldsEvangelism), and at the aura-remove hook of the marker a dispel of it
+ * takes the stacks of both kinds. At the dummy-effect hook of Archangel (87151), which its
  * script effect dispatches, his stacks of Dark Evangelism (DarkEvangelismStacks) are consumed for Dark Archangel
  * (87153) and the mana (87152), and his stacks of Evangelism (EvangelismStacks) for the healing bonus (81700) and the
  * mana, each the client's value for each stack (ArchangelPoints).
@@ -49,8 +50,8 @@
 namespace Priest
 {
     /// Registers Evangelism's, Dark Evangelism's and Archangel's rows on `registry`: the check-proc and proc rows of
-    /// each of the talent's two ranks, the aura-remove row of each of the four buffs and Archangel's dummy-effect row;
-    /// answers 9, the rows registered.
+    /// each of the talent's two ranks, the aura-remove row of each of the four buffs and of the marker and Archangel's
+    /// dummy-effect row; answers 10, the rows registered.
     uint32 RegisterEvangelism(SpellHandlerRegistry& registry);
 
     /// Whether a hit of the spell `spellId` gives a stack of Evangelism: Smite (585), Holy Fire (14914) and Penance's

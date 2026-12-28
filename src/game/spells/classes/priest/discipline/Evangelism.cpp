@@ -58,6 +58,7 @@ namespace
 
     /// The marker Archangel asks of its caster (its caster aura spell in the client's data).
     uint32 const EVANGELISM_MARKER = 87154;
+    uint32 const EVANGELISM_MARKER_IDS[] = { EVANGELISM_MARKER };
 
     uint32 const ARCHANGEL[] = { 87151 };
 
@@ -149,6 +150,25 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
+    /// 87154: a dispel that takes the marker takes the priest's stacks of both kinds with it: they do not stand without
+    /// it. Any other removal leaves them: a new stack casts the marker again, and the last stack takes it off
+    /// (EvangelismStackRemove).
+    SpellHandlerOutcome<void> EvangelismMarkerRemove(AuraRemoveContext& ctx)
+    {
+        if (ctx.mode == AURA_REMOVE_BY_DISPEL)
+        {
+            for (uint32 stack : EVANGELISM_STACKS)
+            {
+                ctx.RemoveAura(ctx.target, stack);
+            }
+            for (uint32 stack : DARK_EVANGELISM_STACKS)
+            {
+                ctx.RemoveAura(ctx.target, stack);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// Dark Archangel: the priest's `stacks` stacks of Dark Evangelism (Priest::DarkEvangelismStacks) are consumed. He
     /// casts Dark Archangel (87153) at himself, triggered by Archangel, with its effect 0 and effect 1 values, the bonus
     /// a stack gives, for each stack (Priest::ArchangelPoints); then the mana (87152), a percent of his maximum mana,
@@ -228,6 +248,7 @@ uint32 Priest::RegisterEvangelism(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterRanks<CheckProcHook>(registry, EVANGELISM_RANKS, &EvangelismCheckProc);
     rows += RegisterRanks<OnProcHook>(registry, EVANGELISM_RANKS, &EvangelismProc);
+    rows += RegisterRanks<AuraRemoveHook>(registry, EVANGELISM_MARKER_IDS, &EvangelismMarkerRemove);
     rows += RegisterRanks<AuraRemoveHook>(registry, EVANGELISM_STACKS, &EvangelismStackRemove);
     rows += RegisterRanks<AuraRemoveHook>(registry, DARK_EVANGELISM_STACKS, &EvangelismStackRemove);
     rows += RegisterRanks<DummyEffectHook>(registry, ARCHANGEL, &ArchangelEffect);
