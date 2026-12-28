@@ -47,6 +47,7 @@
 #include "entities/player/Player.h"
 #include "entities/creature/Creature.h"
 #include "ai/CreatureAI.h"
+#include "ai/PetAssist.h"
 #include "maps/InstanceData.h"
 #include "maps/Map.h"
 #include "spells/pipeline/Spell.h"
@@ -1476,7 +1477,7 @@ uint32 UnitCombat::DealDamage(Unit* pVictim, uint32 damage, CleanDamage const* c
 
         if (damagetype != DOT)
         {
-            if (!m_owner.getVictim())
+            if (!m_owner.getVictim() && !Pets::HeldBack(m_owner))
             {
                 // if not have main target then attack state with target (including AI call)
                 // start melee attacks only after melee hit

@@ -95,9 +95,8 @@ namespace Harness
      *     power part, and sends the Assist button; read: the stance;
      *  2. Frostbolt at the Camel, nine seconds to the next step: the Assist pet attacks the Camel and fires Waterbolt
      *     on its own; read: its victim;
-     *  3. a wait whose act sends the Passive button, three seconds long so a bolt it was casting ends; the scenario
-     *     claims nothing of the Passive pet: the hit of that bolt sets the pet on the Camel again
-     *     (UnitCombat::DealDamage), and the pet goes on casting Waterbolt;
+     *  3. a wait whose act sends the Passive button, three seconds long; read: the pet's victim and whether it casts
+     *     (the button ends its cast, and a bolt already in flight starts no attack);
      *  4. the fade (66) cast by him at himself, four seconds to the next step: its expiry at three seconds casts his
      *     Invisibility (32612); read: his 32612 and the pet's 96243;
      *  5. Frostbolt at the Camel, which takes his 32612 off him; the pet's 96243 is read right after the cast, before
@@ -108,8 +107,9 @@ namespace Harness
      * base at level 85 (kBoltLow..kBoltHigh) plus the spell power part read at step 1, no when one is not, none without
      * such a bolt>,coefficient=<row when the part is 0.833 of the pet's spell power, cast-time when 2.5 / 3.5 of it,
      * else other>,share=<yes when the pet's spell power is 0.4 of his frost spell power>,invis=<the pet's 96243 at step
-     * 4's read>,<right after step 5's cast>`. OK at `autocast=on,off,stance=assist,bolts=yes,fit=yes,coefficient=row,
-     * share=yes,invis=yes,no`: a fresh Water Elemental's Waterbolt is on and its Freeze off, the client's Assist button
+     * 4's read>,<right after step 5's cast>,passive=<idle when the pet has no victim and casts nothing at step 3's
+     * read, else attacks>`. OK at `autocast=on,off,stance=assist,bolts=yes,fit=yes,coefficient=row,share=yes,
+     * invis=yes,no,passive=idle`: a fresh Water Elemental's Waterbolt is on and its Freeze off, the client's Assist button
      * is taken, the pet fires on its own, each bolt takes 0.833 of its spell power (the world's spell_bonus_data row),
      * and the pet turns invisible with the mage and back with him.
      */
@@ -190,6 +190,7 @@ namespace Harness
             else if (atRead)
             {
                 seen.reads["victim"] = pet && pet->getVictim() ? 1 : 0;
+                seen.reads["casting"] = pet && pet->Casting().IsNonMeleeSpellCasted(false) ? 1 : 0;
                 seen.reads["petInvisible"] = pet && pet->Auras().HasAura(kPetInvisibility) ? 1 : 0;
                 seen.reads["invisible"] = p->Auras().HasAura(kInvisibility) ? 1 : 0;
                 m_stances.resize(st.steps.size());
@@ -238,13 +239,15 @@ namespace Harness
                                       ",fit=" + fit +
                                       ",coefficient=" + coefficient + ",share=" + (share ? "yes" : "no") + ",invis=" +
                                       (Kept(st, kFadeStep, "petInvisible") == 1 ? "yes" : "no") + "," +
-                                      (Kept(st, kLastStep, "petInvisibleAtCast") == 1 ? "yes" : "no");
+                                      (Kept(st, kLastStep, "petInvisibleAtCast") == 1 ? "yes" : "no") + ",passive=" +
+                                      (Kept(st, kPassiveStep, "victim") == 0 && Kept(st, kPassiveStep, "casting") == 0
+                                           ? "idle" : "attacks");
             const std::string detail = "the pet's Waterbolts " + (amounts.empty() ? std::string("none") : amounts) +
                                        "; its frost spell power " + std::to_string(power) + ", Waterbolt's part " +
                                        std::to_string(part) + "; his frost spell power " + std::to_string(frost) +
                                        ", the pet's bonus damage " + std::to_string(petBonus) +
                                        "; wanted Waterbolt on and Freeze off, the Assist stance, bolts that fit, the "
-                                       "0.833 row, the 0.4 share, and the pet invisible with him and back)";
+                                       "0.833 row, the 0.4 share, the pet invisible with him and back, and the Passive pet idle)";
             return value == kWanted ? value + "(OK: " + detail : "BUG(" + value + ": " + detail;
         }
 
@@ -287,7 +290,7 @@ namespace Harness
         static constexpr float kShare = 0.4f;
 
         const std::string kWanted =
-            "autocast=on,off,stance=assist,bolts=yes,fit=yes,coefficient=row,share=yes,invis=yes,no";
+            "autocast=on,off,stance=assist,bolts=yes,fit=yes,coefficient=row,share=yes,invis=yes,no,passive=idle";
         uint64 m_pet = 0;
         std::vector<std::string> m_stances;
     };

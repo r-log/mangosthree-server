@@ -48,6 +48,10 @@ namespace Pets
     /// past `switchAfterMs`.
     bool AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs);
 
+    /// Whether a hit of `attacker` starts no attack of its own: a creature a player works through a pet bar (his pet,
+    /// a commanded guardian, a charmed creature) on the Passive stance, or a pet still coming back to him on Follow.
+    bool HeldBack(Unit& attacker);
+
     /// The unit a Defensive or Assist pet with no victim attacks for its owner: the first of the units attacking him;
     /// NULL when none is.
     Unit* OwnerAttacker(Unit const& owner);

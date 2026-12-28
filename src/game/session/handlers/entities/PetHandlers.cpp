@@ -51,6 +51,7 @@
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/UnitCasting.h"
 
 static_assert(int(PET_DECLINED_NAME_ROW_CASES) == int(MAX_DECLINED_NAME_CASES), "the saved row's declined forms");
 
@@ -69,6 +70,13 @@ static void RunPetAction(WorldSession& session, Unit* pet, Pet* asPet, Creature*
     {
         sLog.outError("PetHandlers::HandlePetAction: object (GUID: %u TypeId: %u) is considered pet-like but doesn't have a charminfo!", pet->GetGUIDLow(), pet->GetTypeId());
         return;
+    }
+
+    // Stay, Follow and Passive end the cast the creature is at
+    if (asCreature && ((flag == ACT_COMMAND && (spellid == COMMAND_STAY || spellid == COMMAND_FOLLOW)) ||
+                       (flag == ACT_REACTION && spellid == REACT_PASSIVE)))
+    {
+        pet->Casting().InterruptNonMeleeSpells(false);
     }
 
     switch (flag)

@@ -26,6 +26,9 @@
 #include "PetAssist.h"
 #include "CreatureAI.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/CharmInfo.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 
 void Pets::NotifyOwnerAttacked(Unit& owner, Unit& victim)
 {
@@ -41,6 +44,22 @@ void Pets::NotifyOwnerAttacked(Unit& owner, Unit& victim)
 bool Pets::AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs)
 {
     return heldMs >= switchAfterMs;
+}
+
+bool Pets::HeldBack(Unit& attacker)
+{
+    Creature* creature = attacker.ToCreature();
+    CharmInfo* charmInfo = creature ? creature->GetCharmInfo() : NULL;
+    if (!charmInfo)
+    {
+        return false;
+    }
+    Pet* pet = ToPet(&attacker);
+    if (pet ? !pet->isControlled() && !pet->IsCommanded() : !creature->IsCharmed())
+    {
+        return false;
+    }
+    return charmInfo->HasReactState(REACT_PASSIVE) || (pet && pet->GetIsRetreating());
 }
 
 Unit* Pets::OwnerAttacker(Unit const& owner)
