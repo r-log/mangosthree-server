@@ -219,13 +219,13 @@ namespace Spells
     bool WarriorStancesExclude(uint32 spellId_1, uint32 spellId_2);
 
     /// Whether two spells held on one unit are the one stat buff from two of its sources, in either order: a
-    /// Blessing of Kings aura (79062 the single, 79063 the raid), a Mark of the Wild aura (79060, 79061) and Embrace
-    /// of the Shale Spider (90363). The later replaces the earlier (SpellMgr::IsNoStackSpellDueToSpell). False for
+    /// Blessing of Kings aura (79062 the single, 79063 the raid), a Mark of the Wild aura (79060, 79061), Embrace of
+    /// the Shale Spider (90363) and the drums' Blessing of Forgotten Kings (72586). The later replaces the earlier (SpellMgr::IsNoStackSpellDueToSpell). False for
     /// every other pair, two of one source and a spell beside itself included.
     bool SameStatRaidBuff(uint32 spellId_1, uint32 spellId_2);
 
     /// The auras of the one stat buff's other sources (SameStatRaidBuff's partners of `spellId`), written to
-    /// `partners`; their count, 0 for a spell that is none of the three sources.
+    /// `partners`; their count, 0 for a spell that is no source. Forgotten Kings, the weaker 4%, is never a partner.
     uint32 StatRaidBuffPartners(uint32 spellId, uint32 (&partners)[4]);
 
     /// Whether `spellId` gives the raid its 5% spell haste: Wrath of Air (2895), Moonkin Aura (24907) or Mind

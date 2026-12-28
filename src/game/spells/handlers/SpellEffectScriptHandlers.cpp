@@ -46,6 +46,9 @@
 #include "maps/Map.h"
 #include "economy/SkillDiscovery.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/data/SpellAuraDefines.h"
+#include "spells/data/tables/StackingTables.h"
+#include "entities/unit/UnitAuras.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/quests/QuestStatusMgr.h"
@@ -3213,6 +3216,14 @@ static SpellHandlerOutcome<void> EffectScriptGeneric69378(SpellEffectScriptConte
         return SpellHandlerOutcome<void>::Return();
     }
 
+    // the drums' 4% does not take a 5% buff of the same stats off its holder
+    for (Aura const* aura : ctx.unitTarget->Auras().GetAurasByType(SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE))
+    {
+        if (Spells::SameStatRaidBuff(72586, aura->GetId()))
+        {
+            return SpellHandlerOutcome<void>::Return();
+        }
+    }
     ctx.m_caster->CastSpell(ctx.unitTarget, 72586, true);
     return SpellHandlerOutcome<void>::Return();
 }

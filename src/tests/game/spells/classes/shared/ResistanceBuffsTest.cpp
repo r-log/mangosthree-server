@@ -389,9 +389,9 @@ TEST(SpellTables_TheNoStackRuleLetsKingsMarkOfTheWildAndTheShaleSpiderReplaceEac
 {
     // Rows of the client's ids with no icon, class options or effects: the generic rules answer false for any two of
     // them, so that only the table can make a pair of them true.
-    uint32 const rowIds[] = { 79060, 79061, 79062, 79063, 79105, 79102, 79107, 90363 };
-    static ServerSpell rows[8];
-    for (std::size_t i = 0; i < 8; ++i)
+    uint32 const rowIds[] = { 79060, 79061, 79062, 79063, 79105, 79102, 79107, 90363, 72586 };
+    static ServerSpell rows[9];
+    for (std::size_t i = 0; i < 9; ++i)
     {
         SpellEntry& row = rows[i].Entry();
         row.ID = rowIds[i];
@@ -413,6 +413,13 @@ TEST(SpellTables_TheNoStackRuleLetsKingsMarkOfTheWildAndTheShaleSpiderReplaceEac
         CHECK(sSpellMgr.IsNoStackSpellDueToSpell(mark, 90363));
         CHECK(sSpellMgr.IsNoStackSpellDueToSpell(90363, mark));
     }
+    // the drums' Forgotten Kings is the same buff as each of the three, and no other's
+    for (uint32 full : { 79060u, 79061u, 79062u, 79063u, 90363u })
+    {
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(72586, full));
+        CHECK(sSpellMgr.IsNoStackSpellDueToSpell(full, 72586));
+    }
+    CHECK(!sSpellMgr.IsNoStackSpellDueToSpell(72586, 79105));
     // the other raid buffs stand beside both
     for (uint32 other : { 79105u, 79102u, 79107u })
     {

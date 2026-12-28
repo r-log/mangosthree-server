@@ -967,6 +967,13 @@ namespace
         90363,  // Embrace of the Shale Spider
     };
 
+    /// Blessing of Forgotten Kings, the drums' 4% to the four stats. It is no pulse's partner
+    /// (StatRaidBuffPartners), so the pet's stronger aura replaces it.
+    constexpr uint32 FORGOTTEN_KINGS_AURAS[] =
+    {
+        72586,  // Blessing of Forgotten Kings
+    };
+
     /// The raid's 5% spell haste from its three sources: the Wrath of Air Totem, Moonkin Aura and a Shadowform
     /// priest's Mind Quickening. A unit's casts take one of them.
     constexpr uint32 RAID_SPELL_HASTE_AURAS[] =
@@ -1025,12 +1032,12 @@ namespace
         { 65142, EFFECT_INDEX_1 },   // Ebon Plague: the second effect triggers 40515, which the client's data lacks
     };
 
-    /// Which of the one stat buff's three sources an aura is: 1 Kings, 2 Mark of the Wild, 3 Embrace of the Shale
-    /// Spider; 0 for any other spell.
+    /// Which of the one stat buff's four sources an aura is: 1 Kings, 2 Mark of the Wild, 3 Embrace of the Shale
+    /// Spider, 4 Forgotten Kings; 0 for any other spell.
     uint32 StatRaidBuffSource(uint32 spellId)
     {
         return Holds(KINGS_AURAS, spellId) ? 1 : Holds(MARK_OF_THE_WILD_AURAS, spellId) ? 2 :
-               Holds(SHALE_SPIDER_AURAS, spellId) ? 3 : 0;
+               Holds(SHALE_SPIDER_AURAS, spellId) ? 3 : Holds(FORGOTTEN_KINGS_AURAS, spellId) ? 4 : 0;
     }
 }
 

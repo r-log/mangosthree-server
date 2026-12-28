@@ -524,6 +524,33 @@ namespace Harness
                               Num(after)));
             }
         };
+
+        /// 3650: the drums' Forgotten Kings and Embrace of the Shale Spider never stand together, and the drums leave a
+        /// holder of Blessing of Kings his stronger buff.
+        class ForgottenKingsAlone : public ItemScenario
+        {
+        public:
+            ForgottenKingsAlone() : ItemScenario("drums-forgotten-kings-stacking", 3650) {}
+
+            void Prepare() override
+            {
+                Player* spider = Stand(CLASS_WARRIOR);
+                Player* kings = Stand(CLASS_WARRIOR, 3.0f);
+                if (!spider || !kings)
+                {
+                    Verdict("spider=INVALID(spawn failed)");
+                    return;
+                }
+                spider->CastSpell(spider, 72586, true);         // Forgotten Kings
+                spider->CastSpell(spider, 90363, true);         // Embrace of the Shale Spider
+                const bool drums = spider->Auras().HasAura(72586), pet = spider->Auras().HasAura(90363);
+                kings->CastSpell(kings, 79063, true);           // Blessing of Kings
+                kings->CastSpell(kings, 69378, true);           // the drums
+                const bool full = kings->Auras().HasAura(79063), weak = kings->Auras().HasAura(72586);
+                Verdict(Judge("spider", !drums && pet, "drums " + Num(drums) + ", spider " + Num(pet)) + " | " +
+                        Judge("kings", full && !weak, "Kings " + Num(full) + ", drums " + Num(weak)));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -538,5 +565,6 @@ namespace Harness
         r.Register(new RunningWildUnderTransform());
         r.Register(new FlightFormAndLocket());
         r.Register(new QuadCoreWithoutTheSet());
+        r.Register(new ForgottenKingsAlone());
     }
 }
