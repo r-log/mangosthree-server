@@ -55,6 +55,7 @@
 #include <map>
 #include <list>
 #include "data/dbc/SharedDefines.h"
+#include "pvp/battleground/DeserterLedger.h"
 #include "maps/Map.h"
 #include "data/records/WorldStates.h"
 #include "Utilities/ObjectGuid.h"
@@ -163,7 +164,7 @@ enum BattleGroundTimeIntervals
     INVITATION_REMIND_TIME = 20000,         ///< Invitation reminder time (ms)
     INVITE_ACCEPT_WAIT_TIME = 60000,        ///< Invitation accept wait time (ms)
     TIME_TO_AUTOREMOVE = 120000,            ///< Auto-remove time (ms)
-    MAX_OFFLINE_TIME = 300,                 ///< Max offline time (secs)
+    MAX_OFFLINE_TIME = Deserter::OFFLINE_GRACE, ///< Max offline time (secs)
     RESPAWN_ONE_DAY = 86400,                ///< Respawn one day (secs)
     RESPAWN_IMMEDIATELY = 0,                ///< Respawn immediately (secs)
     BUFF_RESPAWN_TIME = 180,                ///< Buff respawn time (secs)

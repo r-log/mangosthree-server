@@ -668,6 +668,9 @@ class BattleGroundMgr
 
         BGFreeSlotQueueType BGFreeSlotQueue[MAX_BATTLEGROUND_TYPE_ID]; /**< Queue for free battleground slots. */
 
+        /// The Deserter owed to players removed while offline, collected at their next login.
+        Deserter::Ledger& Deserters() { return m_deserters; }
+
         /**
          * @brief Takes `player` out of every battleground and arena queue but `kept`.
          * @param player The player a queue has popped for, or who is entering.
@@ -836,6 +839,7 @@ class BattleGroundMgr
         // so it never actually served as a lock. Removed rather than
         // ported -- see the [Cleanup] std sync primitives commit body.
         BattleMastersMap    mBattleMastersMap; /**< Map storing battle master entries. */
+        Deserter::Ledger    m_deserters;
         CreatureBattleEventIndexesMap m_CreatureBattleEventIndexMap; /**< Map storing creature battle event indexes. */
         GameObjectBattleEventIndexesMap m_GameObjectBattleEventIndexMap; /**< Map storing game object battle event indexes. */
 

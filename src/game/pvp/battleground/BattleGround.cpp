@@ -197,7 +197,7 @@ void BattleGround::Update(uint32 diff)
         return;
     }
 
-    // remove offline players from bg after 5 minutes
+    // remove offline players from bg after the grace, and owe them Deserter for their next login
     if (!m_OfflineQueue.empty())
     {
         BattleGroundPlayerMap::iterator itr = m_Players.find(*(m_OfflineQueue.begin()));
@@ -205,6 +205,11 @@ void BattleGround::Update(uint32 diff)
         {
             if (itr->second.OfflineRemoveTime <= GameTime::GetGameTime())
             {
+                if (isBattleGround() && sGameConfig.getConfig(CONFIG_BOOL_BATTLEGROUND_CAST_DESERTER) &&
+                        (GetStatus() == STATUS_IN_PROGRESS || GetStatus() == STATUS_WAIT_JOIN))
+                {
+                    sBattleGroundMgr.Deserters().Owe(itr->first.GetRawValue(), time(NULL));
+                }
                 RemovePlayerAtLeave(itr->first, true, true);// remove player from BG
                 m_OfflineQueue.pop_front();                 // remove from offline queue
                 // do not use itr for anything, because it is erased in RemovePlayerAtLeave()

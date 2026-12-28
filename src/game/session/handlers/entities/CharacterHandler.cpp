@@ -63,6 +63,9 @@
 #include "Utilities/Util.h"
 #include "data/records/Language.h"
 #include "spells/data/SpellMgr.h"
+#include "pvp/battleground/BattleGroundMgr.h"
+#include "spells/auras/SpellAuras.h"
+#include "entities/unit/UnitAuras.h"
 #include "social/calendar/Calendar.h"
 #include "session/packets/social/LFGPackets.h"
 #include "Time/GameTime.h"
@@ -527,6 +530,22 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder* holder)
     // DEBUG_LOG("Player %s added to Map.",pCurrChar->GetName());
 
     pCurrChar->SendInitialPacketsAfterAddToMap();
+
+    // Deserter for a battleground he was removed from while offline, for what is left of its duration
+    if (SpellEntry const* deserter = sSpellStore.LookupEntry(26013))
+    {
+        uint32 const left = sBattleGroundMgr.Deserters().Collect(pCurrChar->GetObjectGuid().GetRawValue(),
+            time(NULL), uint32(GetSpellDuration(deserter) / IN_MILLISECONDS));
+        if (left && !pCurrChar->isGameMaster())
+        {
+            pCurrChar->CastSpell(pCurrChar, 26013, true);
+            if (SpellAuraHolder* holder = pCurrChar->Auras().GetSpellAuraHolder(26013))
+            {
+                holder->SetAuraDuration(int32(left * IN_MILLISECONDS));
+                holder->SendAuraUpdate(false);
+            }
+        }
+    }
 
     /* If it's the player's first login, create the cinematic flyover if enabled */
     /* Note: isFirstLogin was captured before setCinematic(1) mutated the flag */
