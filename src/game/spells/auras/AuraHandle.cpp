@@ -93,6 +93,7 @@ namespace
             }
         }
         holder.SetAuraMaxDuration(whole + carry);
+        holder.SetCarriedDuration(carry);
         holder.SetAuraDuration(whole + carry);
         return true;
     }
@@ -133,7 +134,9 @@ void Spells::SetRenewedMaxDuration(SpellAuraHolder& holder, Unit const& caster)
         // a tick still due from a longer period, left running by a renewal under more haste, is kept too
         int32 const timer = periodic->GetPeriodicTimer();
         int32 const period = int32(periodic->GetModifier()->periodictime);
-        holder.SetAuraMaxDuration(Spells::RenewedDuration(whole, timer > period ? timer + 1 : period, timer));
+        int32 const renewed = Spells::RenewedDuration(whole, timer > period ? timer + 1 : period, timer);
+        holder.SetAuraMaxDuration(renewed);
+        holder.SetCarriedDuration(renewed - whole);
     }
 }
 
@@ -427,6 +430,7 @@ void AuraHandle::Prolong(int32 ms)
     {
         m_holder.SetAuraMaxDuration(left + added);
     }
+    m_holder.RebaseTicks();
     m_holder.SendAuraUpdate(false);
 }
 
@@ -438,7 +442,9 @@ void AuraHandle::Lengthen(int32 ms)
     {
         return;
     }
+    int32 const carried = m_holder.GetCarriedDuration();
     m_holder.SetAuraMaxDuration(whole + ms);
+    m_holder.SetCarriedDuration(carried);
     m_holder.SetAuraDuration(left + ms);
     Unit* const target = m_holder.GetTarget();
     if (target && HeldBy(*target, m_holder))
@@ -449,19 +455,43 @@ void AuraHandle::Lengthen(int32 ms)
 
 void AuraHandle::ResetDuration()
 {
+    // the duration it has without the tick carried into it, and the tick due now on top of that. An aura in use is
+    // dealing its own tick (or being applied): nothing of it is due
+    int32 carry = 0;
+    for (int32 i = 0; !carry && i < MAX_EFFECT_INDEX; ++i)
+    {
+        Aura const* aura = m_holder.GetAuraByEffectIndex(SpellEffectIndex(i));
+        if (!aura || !aura->GetModifier()->periodictime || !aura->IsPeriodic() || aura->IsInUse())
+        {
+            continue;
+        }
+        int32 const timer = aura->GetPeriodicTimer();
+        carry = Spells::RenewedDuration(0, int32(aura->GetModifier()->periodictime), timer);
+    }
+
+    int32 const kept = m_holder.GetAuraMaxDuration();
+    if (kept > 0 && !m_holder.IsPermanent())
+    {
+        int32 const whole = kept - m_holder.GetCarriedDuration();
+        m_holder.SetAuraMaxDuration(whole + carry);
+        m_holder.SetCarriedDuration(carry);
+    }
     m_holder.RefreshHolder();
+    m_holder.RebaseTicks();
 }
 
 void AuraHandle::SetDuration(int32 ms)
 {
     m_holder.SetAuraMaxDuration(ms);
     m_holder.RefreshHolder();
+    m_holder.RebaseTicks();
 }
 
 void AuraHandle::RestartDuration()
 {
     if (SetWholeDuration(m_holder))
     {
+        m_holder.RebaseTicks();
         m_holder.SendAuraUpdate(false);
     }
 }
@@ -515,5 +545,6 @@ void AuraHandle::Refresh()
     }
     delete made;
 
+    m_holder.RebaseTicks();
     m_holder.SendAuraUpdate(false);
 }

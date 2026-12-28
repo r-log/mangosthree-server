@@ -483,6 +483,7 @@ static void CarryPeriodicTimers(SpellAuraHolder* holder, SpellAuraHolder* previo
         {
             holder->SetAuraMaxDuration(holder->GetAuraMaxDuration() + timeToNextTick);
             holder->SetAuraDuration(holder->GetAuraDuration() + timeToNextTick);
+            holder->SetCarriedDuration(timeToNextTick);
             lengthened = true;
         }
         aur->CarryTickTimer(timeToNextTick, aur->GetModifier()->m_auraname == SPELL_AURA_PERIODIC_DAMAGE &&

@@ -179,6 +179,13 @@ class  SpellAuraHolder
         void UpdateHolder(uint32 diff) { SetInUse(true); Update(diff); SetInUse(false); }
         void Update(uint32 diff);
         void RefreshHolder();
+        /// Each periodic aura's ticks counted again from now (Aura::RebaseTicks), for a holder just refreshed or
+        /// lengthened.
+        void RebaseTicks();
+        /// The part of the maximum duration that is the time to the due tick of the aura it was renewed over; a new
+        /// renewal does not add to it (AuraHandle::ResetDuration). SetAuraMaxDuration clears it.
+        int32 GetCarriedDuration() const { return m_carriedDuration; }
+        void SetCarriedDuration(int32 ms) { m_carriedDuration = ms; }
 
         TrackedAuraType GetTrackedAuraType() const { return m_trackedAuraType; }
         void SetTrackedAuraType(TrackedAuraType val) { m_trackedAuraType = val; }
@@ -263,6 +270,7 @@ class  SpellAuraHolder
         int32 m_maxDuration;                                // Max aura duration
         int32 m_duration;                                   // Current time
         int32 m_timeCla;                                    // Timer for power per sec calculation
+        int32 m_carriedDuration = 0;                        // GetCarriedDuration
 
         AuraRemoveMode m_removeMode: 8;                     // Store info for know remove aura reason
         DiminishingGroup m_AuraDRGroup: 8;                  // Diminishing
@@ -555,6 +563,9 @@ class  Aura
         /// where the time it has left puts it in its period (Spells::LoadedTickDelay), every later tick one saved period
         /// after the one before, and its tick number counts on so that its last tick is its tick count.
         void SetLoadedState(int32 damage, uint32 periodicTime);
+        /// The ticks counted again over the holder's maximum duration with the running timer as the next one: the ticks
+        /// dealt are those the maximum holds beyond the time left. A timer outside its period is left as it is.
+        void RebaseTicks();
 
         bool IsPositive() { return m_positive; }
         bool IsPersistent() const { return m_isPersistent; }

@@ -3055,44 +3055,34 @@ bool SpellAuraHolder::ModStackAmount(int32 num)
     return false;
 }
 
-/**
- * @brief Starts the tick count of each periodic aura of a holder again, for the duration it was just refreshed to.
- *
- * A refreshed holder lasts its whole duration from now, and each periodic aura of it counts its ticks from now as an
- * aura does that has just been applied, the next tick where the running timer puts it and every one after it a period
- * later (Spells::RebasedTicks). Without it the ticks the aura reports as dealt and as left are those of the first
- * application's duration.
- *
- * The count of dealt ticks has no setter on Aura, and a new method would mean editing SpellAuras.h, which rebuilds most
- * of the library. The aura goes through its public Aura::SetLoadedState instead, the state of an aura loaded with its
- * whole duration left: no tick dealt, the first tick a full period away, the count over the whole duration. What that
- * overwrites is put back: the amount before the done-side step (SetTickAmountBeforeDone; the amount and the period it
- * is given are the aura's own) and the running timer, which Aura::CarryTickTimer sets again as the time to the next
- * tick and the delay the count starts from (it also clears a held last tick, which no stacking spell has).
- *
- * @param holder The holder, refreshed to its maximum duration.
- */
-static void RebasePeriodicTicks(SpellAuraHolder& holder)
+void Aura::RebaseTicks()
+{
+    if (!m_isPeriodic || !m_modifier.periodictime)
+    {
+        return;
+    }
+
+    // a renewal under more haste may leave a tick running that is due later than the new period
+    Spells::RebasedTickState const state = Spells::RebasedTicks(GetAuraDuration(),
+        std::max(int32(m_modifier.periodictime), m_periodicTimer), m_periodicTimer);
+    if (!state.rebased)
+    {
+        return;
+    }
+
+    CarryTickTimer(state.firstTickDelay);
+    uint32 const all = GetAuraMaxTicks();
+    m_periodicTick = all > state.ticks ? all - state.ticks : 0;
+}
+
+void SpellAuraHolder::RebaseTicks()
 {
     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
     {
-        Aura* aur = holder.GetAuraByEffectIndex(SpellEffectIndex(i));
-        if (!aur || !aur->IsPeriodic() || !aur->GetModifier()->periodictime)
+        if (Aura* aur = m_auras[i])
         {
-            continue;
+            aur->RebaseTicks();
         }
-
-        Spells::RebasedTickState const state = Spells::RebasedTicks(holder.GetAuraMaxDuration(),
-            std::max(int32(aur->GetModifier()->periodictime), aur->GetPeriodicTimer()), aur->GetPeriodicTimer());
-        if (!state.rebased)
-        {
-            continue;
-        }
-
-        int32 const beforeDone = aur->GetTickAmountBeforeDone();
-        aur->SetLoadedState(aur->GetModifier()->m_amount, aur->GetModifier()->periodictime);
-        aur->SetTickAmountBeforeDone(beforeDone);
-        aur->CarryTickTimer(state.firstTickDelay);
     }
 }
 
@@ -3100,7 +3090,7 @@ static void RebasePeriodicTicks(SpellAuraHolder& holder)
  * @brief Sets the holder stack amount and refreshes dependent aura values.
  *
  * A stack that does not fall refreshes the holder, for the duration Spells::SetRenewedMaxDuration gives a periodic
- * one. Its periodic auras count their ticks again from the refresh with their timers running on (RebasePeriodicTicks)
+ * one. Its periodic auras count their ticks again from the refresh with their timers running on (RebaseTicks)
  * and then take the period of the caster's haste now (Spells::SetRenewedPeriods). The effects are reckoned again from
  * the caster when the stacks change, and also when they stay as they are on a holder that ticks for his power
  * (Spells::TicksForHisPower): a renewed stack at its limit takes the power he has now.
@@ -3152,7 +3142,7 @@ void SpellAuraHolder::SetStackAmount(uint32 stackAmount)
     {
         Spells::SetRenewedMaxDuration(*this, *caster);
         RefreshHolder();
-        RebasePeriodicTicks(*this);
+        RebaseTicks();
         Spells::SetRenewedPeriods(*this, *caster);
     }
     else
@@ -3525,6 +3515,7 @@ void SpellAuraHolder::RefreshHolder()
 void SpellAuraHolder::SetAuraMaxDuration(int32 duration)
 {
     m_maxDuration = duration;
+    m_carriedDuration = 0;
 
     // possible overwrite persistent state
     if (duration > 0)
