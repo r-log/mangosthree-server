@@ -742,6 +742,10 @@ void NativeBehaviour::PerformEffects(Unit& owner, std::vector<Motion::Effect> co
                 creature.LoadCreatureAddon(true);
                 break;
             case Motion::Effect::JustReachedHome:
+                if (creature.IsRegeneratingPower())
+                {
+                    creature.SetPower(POWER_MANA, creature.GetMaxPower(POWER_MANA));   // back from a fight with full mana
+                }
                 if (creature.AI())
                 {
                     creature.AI()->JustReachedHome();

@@ -1775,7 +1775,7 @@ bool Creature::LoadFromDB(uint32 guidlow, Map* map)
     }
 
     SetHealth(m_deathState == ALIVE ? curhealth : 0);
-    SetPower(POWER_MANA, data->curmana);
+    SetPower(POWER_MANA, IsRegeneratingPower() ? GetMaxPower(POWER_MANA) : data->curmana);  // mana creatures spawn full
 
     SetMeleeDamageSchool(SpellSchools(GetCreatureInfo()->DamageSchool));
 

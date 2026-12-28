@@ -1,0 +1,145 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "Harness/Scenario.h"
+#include "Harness/Harness.h"
+#include "ai/CreatureAI.h"
+#include "data/world/ObjectMgr.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Vehicle.h"
+#include "entities/player/Player.h"
+#include "entities/unit/UnitCasting.h"
+#include "entities/unit/UnitCombat.h"
+#include "maps/Map.h"
+#include "spells/pipeline/Spell.h"
+
+#include <memory>
+#include <string>
+
+/**
+ * @file ScenariosCreatureBehaviour.cpp
+ * @brief Creature mana, EventAI world rows, threat-list bottom and vehicle riders, orders 3230 to 3233.
+ */
+
+namespace Harness
+{
+    namespace
+    {
+        const uint32 KOBOLD_GEOMANCER = 476;
+        const uint32 FIREBALL = 20793;
+        const float X = -3045.2f;
+        const float Y = -437.2f;
+        const float Z = 46.1f;
+
+        std::string Num(uint32 value)
+        {
+            return std::to_string(value);
+        }
+
+        /**
+         * S3230 `creature-mana-cast`: a creature of a mana class spawns full, takes its class's player base mana, casts
+         * its EventAI Fireball (flat cost) and pays for it, and is full again when its evade brings it home.
+         */
+        class CreatureManaCast : public Scenario
+        {
+        public:
+            CreatureManaCast() : Scenario("creature-mana-cast", 3230) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* a = Spawn(KOBOLD_GEOMANCER, X, Y, Ground(X, Y, Z), 0.0f);
+                Player* p = SpawnPlayer(X + 20.0f, Y, Ground(X + 20.0f, Y, Z), 3.14159f);
+                if (!a || !p)
+                {
+                    Verdict("mana=INVALID(spawn failed)");
+                    return;
+                }
+                p->SetMaxHealth(100000);
+                p->SetHealth(100000);
+                struct St
+                {
+                    uint32 spawnMana = 0;
+                    uint32 max = 0;
+                    uint32 base = 0;
+                    uint32 table = 0;
+                    uint32 casting = 0;
+                    uint32 afterCast = 0;
+                    uint32 home = 0;
+                };
+                auto st = std::make_shared<St>();
+                st->spawnMana = a->GetPower(POWER_MANA);
+                st->max = a->GetMaxPower(POWER_MANA);
+                st->base = a->GetCreateMana();
+                st->table = a->GetCreatureInfo()->BaseManaAt(a->getLevel());
+                const ObjectGuid g = a->GetObjectGuid();
+                const ObjectGuid pg = p->GetObjectGuid();
+                At(300, [this, g, pg]()
+                {
+                    Creature* a = Get(g);
+                    Player* p = GetMap()->GetPlayer(pg);
+                    if (a && p)
+                    {
+                        a->AI()->AttackStart(p);
+                    }
+                });
+                At(1500, [this, g, st]()
+                {
+                    Creature* a = Get(g);
+                    Spell const* cast = a ? a->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
+                    st->casting = cast ? cast->m_spellInfo->ID : 0;
+                });
+                At(4500, [this, g, st]()
+                {
+                    Creature* a = Get(g);
+                    if (!a)
+                    {
+                        return;
+                    }
+                    st->afterCast = a->GetPower(POWER_MANA);
+                    // friendly, so that it does not take the player up again on the way home
+                    a->setFaction(35);
+                    a->SetPower(POWER_MANA, 10);
+                    a->AI()->EnterEvadeMode();
+                });
+                At(6000, [this, g, st]()
+                {
+                    Creature* a = Get(g);
+                    st->home = a ? a->GetPower(POWER_MANA) : 0;
+                    bool const ok = st->max > 0 && st->spawnMana == st->max && st->base == st->table && st->casting == FIREBALL &&
+                                    st->afterCast < st->max && st->home == st->max;
+                    Verdict("mana=" + Num(st->spawnMana) + "/" + Num(st->max) + ",base=" + Num(st->base) + " of " + Num(st->table) +
+                            ",casting=" + Num(st->casting) + ",afterCast=" + Num(st->afterCast) + ",home=" + Num(st->home) +
+                            (ok ? " OK" : " BUG"));
+                });
+            }
+        };
+    }
+
+    void RegisterCreatureBehaviourScenarios(Runner& r)
+    {
+        r.Register(new CreatureManaCast());
+    }
+}

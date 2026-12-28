@@ -119,5 +119,11 @@ bool Creature::IsRegeneratingHealth()
 
 bool Creature::IsRegeneratingPower()
 {
+    // The 4.0.x captures show a creature whose power is mana (paladin and mage class) spawning full and regenerating
+    // it, whatever its template flags say; a pet has its own rules.
+    if (GetPowerType() == POWER_MANA && !IsPet())
+    {
+        return true;
+    }
     return GetCreatureInfo()->RegenerateStats & REGEN_FLAG_POWER;
 }
