@@ -260,6 +260,81 @@ namespace Harness
 
             ObjectGuid m_ticker, m_smiter;
         };
+
+        /// 3644: the healing trinkets answer a heal over time tick: Fall of Mortality (also from a direct heal) and
+        /// Darkmoon Card: Tsunami; a damage over time tick sets Tsunami off not.
+        class HealingTrinketTicks : public ItemScenario
+        {
+        public:
+            HealingTrinketTicks() : ItemScenario("trinket-heal-over-time", 3644) {}
+
+            void Prepare() override
+            {
+                for (uint32 i = 0; i < 4; ++i)
+                {
+                    Player* p = Stand(CLASS_PRIEST, 3.0f * i);
+                    StagePlan plan;
+                    plan.level = 85;
+                    if (!p || !StagePlayer(*p, plan))
+                    {
+                        Verdict("renewMortality=INVALID(spawn or stage failed)");
+                        return;
+                    }
+                    p->SetHealth(p->GetMaxHealth() / 2);
+                    m_players[i] = p->GetObjectGuid();
+                }
+                Creature* camel = Spawn(2958, IP.x + 15.0f, IP.y, Ground(IP.x + 15.0f, IP.y, IP.z), 0.0f);
+                if (!camel)
+                {
+                    Verdict("renewMortality=INVALID(spawn failed)");
+                    return;
+                }
+                Silence(camel);
+                camel->SetMaxHealth(1000000);
+                camel->SetHealth(1000000);
+
+                ForcedProcs::Install();
+                Player* renewer = sPlayerRegistry.Find(m_players[0]);
+                Player* wave = sPlayerRegistry.Find(m_players[1]);
+                Player* shadow = sPlayerRegistry.Find(m_players[2]);
+                Player* direct = sPlayerRegistry.Find(m_players[3]);
+                renewer->CastSpell(renewer, 91186, true);       // the trinkets' equip auras
+                direct->CastSpell(direct, 91186, true);
+                wave->CastSpell(wave, 89183, true);
+                shadow->CastSpell(shadow, 89183, true);
+                ForcedProcs::Arm(m_players[0], 91186, true);
+                ForcedProcs::Arm(m_players[3], 91186, true);
+                renewer->CastSpell(renewer, 139, true);         // Renew
+                wave->CastSpell(wave, 139, true);
+                shadow->CastSpell(camel, 589, true);            // Shadow Word: Pain
+                direct->CastSpell(direct, 2061, true);          // Flash Heal
+                At(4000, [this]() { Report(); });
+            }
+
+        private:
+            void Report()
+            {
+                ForcedProcs::Remove();
+                Player* p[4];
+                for (uint32 i = 0; i < 4; ++i)
+                {
+                    p[i] = sPlayerRegistry.Find(m_players[i]);
+                    if (!p[i])
+                    {
+                        Verdict("renewMortality=INVALID(a player was gone)");
+                        return;
+                    }
+                }
+                const bool renew = p[0]->Auras().HasAura(91184), wave = p[1]->Auras().HasAura(89182);
+                const bool shadow = p[2]->Auras().HasAura(89182), flash = p[3]->Auras().HasAura(91184);
+                Verdict(Judge("renewMortality", renew, "Grounded Soul held " + Num(renew)) + " | " +
+                        Judge("renewTsunami", wave, "Giant Wave held " + Num(wave)) + " | " +
+                        Judge("painTsunami", !shadow, "Giant Wave held " + Num(shadow)) + " | " +
+                        Judge("flashMortality", flash, "Grounded Soul held " + Num(flash)));
+            }
+
+            ObjectGuid m_players[4];
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -268,5 +343,6 @@ namespace Harness
         r.Register(new SmartFeast());
         r.Register(new BattleFlaskRoles());
         r.Register(new VolcanoFromSpells());
+        r.Register(new HealingTrinketTicks());
     }
 }
