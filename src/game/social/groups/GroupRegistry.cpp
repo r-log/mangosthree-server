@@ -96,6 +96,43 @@ void GroupRegistry::Add(Group* group)
 void GroupRegistry::Remove(Group* group)
 {
     m_groups.erase(group->GetId());
+    m_abandoned.erase(group->GetId());
+}
+
+void GroupRegistry::Update(time_t now, OnlineCheck isOnline)
+{
+    if (now == m_lastSweep)
+    {
+        return;
+    }
+    m_lastSweep = now;
+
+    std::vector<Group*> expired;
+    for (GroupMap::value_type const& listed : m_groups)
+    {
+        Group* group = listed.second;
+        bool anyoneOnline = group->isRaidGroup() || group->isBGGroup() || group->isLFGGroup();
+        for (Group::MemberSlot const& slot : group->GetMemberSlots())
+        {
+            anyoneOnline = anyoneOnline || isOnline(slot.guid);
+        }
+
+        if (anyoneOnline)
+        {
+            m_abandoned.erase(listed.first);
+        }
+        else if (now - m_abandoned.emplace(listed.first, now).first->second >= time_t(PARTY_GRACE))
+        {
+            expired.push_back(group);
+        }
+    }
+
+    for (Group* group : expired)
+    {
+        Remove(group);
+        group->Disband(true);
+        delete group;
+    }
 }
 
 /**

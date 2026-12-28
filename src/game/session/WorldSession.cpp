@@ -811,27 +811,24 @@ void WorldSession::LogoutPlayer(bool Save)
         ///- Leave all channels before player delete...
         _player->CleanupChannels();
 
-        ///- If the player is in a group (or invited), remove him. If the group if then only 1 person, disband the group.
+        ///- If the player is invited, take the invite back. A party keeps a member who logs out.
         bool const retainLfgGroup = sLFGMgr.OnPlayerLogout(_player);
         _player->UninviteFromGroup();
 
-        // remove player from the group if he is:
-        // a) in group; b) not in raid group; c) logging out normally (not being kicked or disconnected)
-        // LFD groups keep their offline members (retail behavior).
-        if (!retainLfgGroup && _player->GetGroup() &&
-            !_player->GetGroup()->isRaidGroup() && m_Socket)
+        // a party with nobody left online is disbanded later, by GroupRegistry::Update
+        if (_player->GetGroup() && _player->GetGroup()->LogoutRemovesMember(retainLfgGroup, m_Socket != nullptr))
         {
             _player->RemoveFromGroup();
         }
 
-        ///- Send update to group
-        if (_player->GetGroup())
+        // the roster is sent once he is out of the world, so that it lists him as offline
+        Group* const group = _player->GetGroup();
+        if (group)
         {
             // a world marker belongs to the raid, not to whoever placed it, so
             // hand its dynamic object to someone still online rather than
             // letting it die with this player
-            _player->GetGroup()->ReanchorMarkersFrom(_player->GetObjectGuid());
-            _player->GetGroup()->SendUpdate();
+            group->ReanchorMarkersFrom(_player->GetObjectGuid());
         }
 
         ///- Broadcast a logout message to the player's friends
@@ -858,6 +855,10 @@ void WorldSession::LogoutPlayer(bool Save)
         }
 
         SetPlayer(NULL);                                    // deleted in Remove/DeleteFromWorld call
+        if (group)
+        {
+            group->SendUpdate();
+        }
         // The second stream belongs to the character, not the account: nothing to
         // recover until the next login opens one.
         m_secondStreamWanted = false;
