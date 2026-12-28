@@ -803,25 +803,26 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
             AddAuraToModList(aur);
         }
 
+    // a cast from an apply step, the apply hook or a boost may take the holder off again (a spell it may not stand
+    // with): its delete then waits for the next CleanupDeletedAuras
+    holder->SetBeingAdded(true);
     holder->ApplyAuraModifiers(true, true);                 // This is the place where auras are actually applied onto the target
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Holder of spell %u now is in use", holder->GetId());
 
     // if aura deleted before boosts apply ignore
     // this can be possible it it removed indirectly by triggered spell effect at ApplyModifier
-    if (holder->IsDeleted())
+    if (!holder->IsDeleted())
     {
-        return false;
+        AuraApplyContext applyCtx(m_owner, holder->GetCaster(), *holder->GetSpellProto(), AuraHandle(*holder), true);
+        if (!SpellHandlerRegistry::Game().Dispatch<AuraApplyHook>(holder->GetId(), applyCtx).IsReturn() &&
+            !holder->IsDeleted())
+        {
+            holder->HandleSpellSpecificBoosts(true);
+        }
     }
+    holder->SetBeingAdded(false);
 
-    AuraApplyContext applyCtx(m_owner, holder->GetCaster(), *holder->GetSpellProto(), AuraHandle(*holder), true);
-    if (SpellHandlerRegistry::Game().Dispatch<AuraApplyHook>(holder->GetId(), applyCtx).IsReturn())
-    {
-        return true;
-    }
-
-    holder->HandleSpellSpecificBoosts(true);
-
-    return true;
+    return !holder->IsDeleted();
 }
 
 /**
@@ -1693,7 +1694,7 @@ void UnitAuras::RemoveSpellAuraHolder(SpellAuraHolder* holder, AuraRemoveMode mo
 
     // If holder in use (removed from code that plan access to it data after return)
     // store it in holder list with delayed deletion
-    if (holder->IsInUse())
+    if (holder->IsInUse() || holder->IsBeingAdded())
     {
         holder->SetDeleted();
         DeferDelete(holder);

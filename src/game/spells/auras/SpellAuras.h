@@ -152,6 +152,11 @@ class  SpellAuraHolder
 
         void SetDeleted() { m_deleted = true; }
 
+        /// While Unit::AddSpellAuraHolder runs the holder's apply steps: a removal of it from inside one of them
+        /// defers its delete, and the add sees IsDeleted() instead of a freed holder.
+        void SetBeingAdded(bool state) { m_beingAdded = state; }
+        bool IsBeingAdded() const { return m_beingAdded; }
+
         void SetInUse(bool state)
         {
             if (state)
@@ -264,6 +269,7 @@ class  SpellAuraHolder
         bool m_isDeathPersist: 1;
         bool m_isRemovedOnShapeLost: 1;
         bool m_deleted: 1;
+        bool m_beingAdded: 1;
 
         uint32 m_in_use;                                    // > 0 while in SpellAuraHolder::ApplyModifiers call/SpellAuraHolder::Update/etc
 
