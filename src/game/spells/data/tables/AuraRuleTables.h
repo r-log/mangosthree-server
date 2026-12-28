@@ -80,6 +80,10 @@ namespace Spells
     /// whose attribute the client data lacks.
     bool RollsUnspentDamage(uint32 spellId);
 
+    /// Whether a steal of the aura `spellId`, which the client marks as not to be stolen, still takes it off its holder
+    /// and gives the thief nothing: Lava Flows' haste (65264).
+    bool StealOnlyRemoves(uint32 spellId);
+
     /// What a unit takes no aura state as: the aura states start at 1, so 0 stands for none.
     constexpr AuraState NoAuraState = AuraState(0);
 

@@ -416,3 +416,9 @@ TEST(SpellTables_TheForcedMovesAreTheFourEffectsWithoutAMechanic)
         CHECK(!Spells::IsForcedMove(effect));
     }
 }
+
+TEST(AuraRuleTables_AStealOnlyRemovesLavaFlowsHaste)
+{
+    CHECK(Spells::StealOnlyRemoves(65264));
+    CHECK(!Spells::StealOnlyRemoves(2825));
+}

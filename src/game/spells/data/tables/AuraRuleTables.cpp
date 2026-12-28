@@ -570,3 +570,8 @@ bool Spells::InterruptedByDamage(uint32 interruptFlags, uint32 procFlag)
     return (interruptFlags & AURA_INTERRUPT_FLAG_DAMAGE) ||
            ((interruptFlags & AURA_INTERRUPT_FLAG_DIRECT_DAMAGE) && !(procFlag & PROC_FLAG_ON_TAKE_PERIODIC));
 }
+
+bool Spells::StealOnlyRemoves(uint32 spellId)
+{
+    return spellId == 65264;                                // Lava Flows' haste
+}

@@ -25,6 +25,7 @@
 
 #include <utility>
 #include <algorithm>
+#include "spells/data/tables/AuraRuleTables.h"
 #include "Platform/Define.h"
 #include "Common/TimeConstants.h"
 #include "Utilities/MathDefines.h"
@@ -603,7 +604,9 @@ void Spell::EffectStealBeneficialBuff(SpellEffectEntry const* effect)
         if (holder && (1<<holder->GetSpellProto()->GetDispel()) & dispelMask)
         {
             // Need check for passive? this
-            if (holder->IsPositive() && !holder->IsPassive() && !holder->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_NOT_STEALABLE))
+            if (holder->IsPositive() && !holder->IsPassive() &&
+                (!holder->GetSpellProto()->HasAttribute(SPELL_ATTR_EX4_NOT_STEALABLE) ||
+                 Spells::StealOnlyRemoves(holder->GetId())))
             {
                 steal_list.push_back(holder);
             }
@@ -648,7 +651,14 @@ void Spell::EffectStealBeneficialBuff(SpellEffectEntry const* effect)
             {
                 SpellEntry const* spellInfo = sSpellStore.LookupEntry(j->first);
                 stolen.push_back(spellInfo->ID);
-                unitTarget->Auras().RemoveAurasDueToSpellBySteal(spellInfo->ID, j->second, m_caster);
+                if (Spells::StealOnlyRemoves(spellInfo->ID))
+                {
+                    unitTarget->Auras().RemoveAurasByCasterSpell(spellInfo->ID, j->second, AURA_REMOVE_BY_DISPEL);
+                }
+                else
+                {
+                    unitTarget->Auras().RemoveAurasDueToSpellBySteal(spellInfo->ID, j->second, m_caster);
+                }
             }
             sSpellEffectNotices.StealLog(*this, *unitTarget, stolen);
         }
