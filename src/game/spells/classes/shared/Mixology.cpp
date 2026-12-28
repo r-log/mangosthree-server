@@ -51,6 +51,17 @@ namespace
         }
         return SpellHandlerOutcome<void>::Continue();
     }
+
+    /// `Extra` more of each amount of an older flask or of a Cataclysm elixir.
+    template <int32 Extra>
+    SpellHandlerOutcome<void> MoreOfTheMixture(AuraAmountContext& ctx)
+    {
+        if (DrinksOwnMixture(ctx.target, ctx.spell))
+        {
+            ctx.amount += Extra;
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Shared::RegisterMixology(SpellHandlerRegistry& registry)
@@ -64,5 +75,28 @@ uint32 Shared::RegisterMixology(SpellHandlerRegistry& registry)
     RegisterScript<AuraAmountHook>(registry, 92725, &PrimaryStatFlask);   // Flask of Battle: the Winds
     RegisterScript<AuraAmountHook>(registry, 92730, &PrimaryStatFlask);   // Flask of Battle: the Draconic Mind
     RegisterScript<AuraAmountHook>(registry, 92731, &PrimaryStatFlask);   // Flask of Battle: Titanic Strength
-    return 9;
+
+    // The older flasks, the amounts of a 2012 theorycraft model (the normal amount, then the alchemist's)
+    RegisterScript<AuraAmountHook>(registry, 53760, &MoreOfTheMixture<64>);   // Endless Rage: attack power 180, 244
+    RegisterScript<AuraAmountHook>(registry, 53755, &MoreOfTheMixture<47>);   // the Frost Wyrm: spell power 125, 172
+    RegisterScript<AuraAmountHook>(registry, 54212, &MoreOfTheMixture<47>);   // Pure Mojo: Spirit 90, 137
+    RegisterScript<AuraAmountHook>(registry, 28519, &MoreOfTheMixture<47>);   // Mighty Restoration: Spirit 62, 109
+    RegisterScript<AuraAmountHook>(registry, 28520, &MoreOfTheMixture<40>);   // Relentless Assault: attack power 120, 160
+    RegisterScript<AuraAmountHook>(registry, 17628, &MoreOfTheMixture<23>);   // Supreme Power: spell power 70, 93
+    RegisterScript<AuraAmountHook>(registry, 28521, &MoreOfTheMixture<23>);   // Blinding Light: 80, 103
+    RegisterScript<AuraAmountHook>(registry, 28540, &MoreOfTheMixture<23>);   // Pure Death: 80, 103
+    RegisterScript<AuraAmountHook>(registry, 17627, &MoreOfTheMixture<20>);   // Distilled Wisdom: Intellect 65, 85
+
+    // Elixirs, the amounts of an era forum post
+    RegisterScript<AuraAmountHook>(registry, 79635, &MoreOfTheMixture<40>);   // the Master: rating 225, 265
+    RegisterScript<AuraAmountHook>(registry, 79631, &MoreOfTheMixture<15>);   // Prismatic: resistance
+    RegisterScript<AuraAmountHook>(registry, 79480, &MoreOfTheMixture<120>);  // Deep Earth: armor
+
+    // The other Cataclysm elixirs of 225 rating or Spirit: 40 more, by analogy with the Master's (no source names them)
+    RegisterScript<AuraAmountHook>(registry, 79474, &MoreOfTheMixture<40>);   // the Naga
+    RegisterScript<AuraAmountHook>(registry, 79477, &MoreOfTheMixture<40>);   // the Cobra
+    RegisterScript<AuraAmountHook>(registry, 79632, &MoreOfTheMixture<40>);   // Mighty Speed
+    RegisterScript<AuraAmountHook>(registry, 79481, &MoreOfTheMixture<40>);   // Impossible Accuracy
+    RegisterScript<AuraAmountHook>(registry, 79468, &MoreOfTheMixture<40>);   // Ghost Elixir
+    return 26;
 }

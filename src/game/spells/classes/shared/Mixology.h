@@ -30,14 +30,15 @@
 
 /**
  * @file Mixology.h
- * @brief What an alchemist's own Cataclysm flask gives on top of its plain amount.
+ * @brief What an alchemist's own flask or elixir gives on top of its plain amount.
  *
  * The doubled duration is the engine's rule for every flask and elixir (DrinksOwnMixture, SpellRules.h); the client
- * data holds no extra amount, so the flasks whose amount the sources give are listed here.
+ * data holds no extra amount, so the flasks and elixirs whose amount a source gives, or an analogy with one, are
+ * listed here. Flask of Stoneblood (53758) has no source and no row.
  */
 namespace Shared
 {
-    /// Registers the amount of each flask. Returns the rows registered.
+    /// Registers the amount of each flask and elixir. Returns the rows registered.
     uint32 RegisterMixology(SpellHandlerRegistry& registry);
 }
 
