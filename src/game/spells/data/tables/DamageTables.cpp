@@ -277,6 +277,11 @@ bool Spells::IsUnnoticed(uint32 spellId)
            spellId == 51699;                                // Honor Among Thieves' point: the enemy stays hidden
 }
 
+bool Spells::PiercesSchoolImmunity(uint32 spellId)
+{
+    return spellId == 88611;                                // Smoke Bomb's cloud
+}
+
 bool Spells::DrawsIntoCombat(SpellEntry const& spell)
 {
     return !spell.HasAttribute(SPELL_ATTR_EX3_NO_INITIAL_AGGRO) && !IsUnnoticed(spell.ID);

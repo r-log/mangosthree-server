@@ -54,6 +54,7 @@
 #include <vector>
 #include "spells/data/tables/AuraRuleTables.h"
 #include "spells/data/tables/ClassSpellTables.h"
+#include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/hooks/AuraApplyHook.h"
@@ -2826,6 +2827,7 @@ bool UnitAuras::IsImmuneToSpell(SpellEntry const* spellInfo, bool /*castOnSelf*/
         }
 
     if (!spellInfo->HasAttribute(SPELL_ATTR_EX_UNAFFECTED_BY_SCHOOL_IMMUNE) &&          // unaffected by school immunity
+        !Spells::PiercesSchoolImmunity(spellInfo->ID) &&
         !spellInfo->HasAttribute(SPELL_ATTR_EX_DISPEL_AURAS_ON_IMMUNITY))           // can remove immune (by dispell or immune it)
     {
         SpellImmuneList const& schoolList = m_spellImmune[IMMUNITY_SCHOOL];

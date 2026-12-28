@@ -135,6 +135,10 @@ namespace Spells
     /// an enemy (51699).
     bool IsUnnoticed(uint32 spellId);
 
+    /// Whether `spellId` lands and stays on a unit that is immune to its school: Smoke Bomb's cloud (88611), which
+    /// only marks who stands in it, so that a paladin under Divine Shield shares the cloud with the others in it.
+    bool PiercesSchoolImmunity(uint32 spellId);
+
     /// Whether a harmful hit of the spell draws its caster and its target into combat: not with the client's own
     /// attribute (SPELL_ATTR_EX3_NO_INITIAL_AGGRO), and not a spell that goes unnoticed (IsUnnoticed).
     bool DrawsIntoCombat(SpellEntry const& spell);

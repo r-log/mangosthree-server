@@ -32,6 +32,8 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/data/tables/DamageTables.h"
+#include "entities/unit/UnitAuras.h"
+#include "game/spells/classes/shaman/ShamanTestHelpers.h"
 
 #include <cstddef>
 #include <utility>
@@ -49,4 +51,21 @@ TEST(RogueSmokeBomb_TheCloudStartsNoFightAndBreaksNoStealth)
 {
     CHECK(Spells::IsUnnoticed(88611));
     CHECK(!Spells::IsUnnoticed(76577));
+}
+
+TEST(RogueSmokeBomb_TheCloudLandsOnAUnitImmuneToItsSchool)
+{
+    ShamanTests::BareCreature unit;
+    unit.Be(50249, 8);
+    unit.Auras().ApplySpellImmune(642, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_ALL, true);
+    ShamanTests::SpellRowStorage cloudRow;
+    ShamanTests::SpellRowStorage otherRow;
+    SpellEntry& cloud = const_cast<SpellEntry&>(ShamanTests::SpellRow(cloudRow, 88611));
+    SpellEntry& other = const_cast<SpellEntry&>(ShamanTests::SpellRow(otherRow, 76577));
+    cloud.SchoolMask = SPELL_SCHOOL_MASK_NORMAL;
+    other.SchoolMask = SPELL_SCHOOL_MASK_NORMAL;
+    // The immunity turns away another physical spell, not the cloud.
+    CHECK(unit.Auras().IsImmuneToSpell(&other, false));
+    CHECK(!unit.Auras().IsImmuneToSpell(&cloud, false));
+    unit.Auras().ApplySpellImmune(642, IMMUNITY_SCHOOL, SPELL_SCHOOL_MASK_ALL, false);
 }
