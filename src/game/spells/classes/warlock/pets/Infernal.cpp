@@ -81,14 +81,17 @@ namespace
                 return Warlock::GuardianAIPermit(creature->IsPet(), creature->GetEntry(), INFERNAL_CREATURE);
             }
 
-            /// On its first update the Infernal casts its Immolation at itself, triggered: a Pet takes no
-            /// creature_template_addon (Pet::Create loads none), so the addon's aura reaches only a wild Infernal.
+            /// On its first update the Infernal casts its Immolation at itself, triggered, unless its
+            /// creature_template_addon row has given it the aura: a second one would burn beside the first.
             void UpdateAI(uint32 const diff) override
             {
                 if (!m_started && m_creature->IsAlive())
                 {
                     m_started = true;
-                    m_creature->CastSpell(m_creature, INFERNAL_IMMOLATION, true);
+                    if (!m_creature->Auras().HasAura(INFERNAL_IMMOLATION))
+                    {
+                        m_creature->CastSpell(m_creature, INFERNAL_IMMOLATION, true);
+                    }
                 }
                 BaneGuardianAI::UpdateAI(diff);
             }

@@ -60,10 +60,10 @@ namespace Harness
          *  3. at 3.8 s: the Infernal's victim is read again; the step lasts 0.5 s;
          *  4. at 4.3 s: the Infernal ended (Pet::Unsummon, a guardian is never saved).
          *
-         * `infernal`: `infernal=count=<the Infernals one cast made>,immolation=<holds 19483>/<holds 39007>,owner=<1 when
+         * `infernal`: `infernal=count=<the Infernals one cast made>,immolation=<its auras of 19483>/<holds 39007>,owner=<1 when
          * his>,victim=<at 2.3 s>/<at 3.8 s>,landed=<1 when it stood within 8 yards of the point at 2.3 s>`, a victim
          * `camel1`, `camel2` (the Bane's), `none` or `other`. OK when the cast made one Infernal that holds the 4.3.4
-         * Immolation and not the old one, his, and attacked the Camel that held his Bane of Agony at both reads, though
+         * Immolation once and not the old one, his, and attacked the Camel that held his Bane of Agony at both reads, though
          * the other Camel stood where it landed (the client's text: "drawn to attack targets afflicted by your Bane of
          * Agony or Bane of Doom"). The master has the effect make one Infernal for each point of its value (the effect's
          * 50 base points and one for each level above its level 50, 85 at level 85) and the guardian attack the Camel it lands beside (BUG).
@@ -139,7 +139,7 @@ namespace Harness
                     std::vector<Creature*> const infernals = Alive(p, kInfernalEntry);
                     Pet* first = p->FindGuardianWithEntry(kInfernalEntry);
                     reads["count"] = int64(infernals.size());
-                    reads["immolation"] = Holds(first, kImmolation);
+                    reads["immolation"] = HoldersOf(first, kImmolation);
                     reads["old"] = Holds(first, kOldImmolation);
                     reads["owner"] = first && first->GetOwner() == p ? 1 : 0;
                     reads["victim"] = VictimOf(st, first);
@@ -191,6 +191,20 @@ namespace Harness
             static constexpr uint32 kSummonInfernal = 1122;
             static constexpr uint32 kBaneOfAgony = 980;
             static constexpr uint32 kInfernalEntry = 89;
+            /// How many auras of `spell` a unit holds.
+            static int64 HoldersOf(Unit const* unit, uint32 spell)
+            {
+                int64 count = 0;
+                if (unit)
+                {
+                    for (auto const& held : unit->Auras().GetSpellAuraHolderMap())
+                    {
+                        count += held.first == spell ? 1 : 0;
+                    }
+                }
+                return count;
+            }
+
             static constexpr uint32 kImmolation = 19483;        ///< the Infernal's 4.3.4 Immolation, the aura of creature_template_addon 89
             static constexpr uint32 kOldImmolation = 39007;     ///< the Infernal's 3.3.5 Immolation, the aura of the world's row before DB-W2
             static constexpr float kCamelGap = 10.0f;           ///< the second Camel's distance from the first, across his front
