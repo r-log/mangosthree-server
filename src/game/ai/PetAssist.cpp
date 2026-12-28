@@ -82,11 +82,12 @@ Unit* Pets::OwnerAttacker(Unit const& owner)
         consider(attacker);
     }
 
-    // a unit that only casts is no attacker: its harmful auras on him name it
+    // a unit that only casts is no attacker: its harmful auras on him name it; one held by a control that damage breaks
+    // is left alone
     for (Unit* caster : Spells::HarmfulAuraCasters(const_cast<Unit&>(owner)))
     {
         if (caster != &owner && caster->IsAlive() && caster->IsTargetableForAttack() &&
-            !owner.IsFriendlyTo(caster) && caster->IsVisibleForOrDetect(&owner, &owner, false))
+            !owner.IsFriendlyTo(caster) && !Spells::HeldByControlDamageBreaks(*caster) && caster->IsVisibleForOrDetect(&owner, &owner, false))
         {
             consider(caster);
         }
