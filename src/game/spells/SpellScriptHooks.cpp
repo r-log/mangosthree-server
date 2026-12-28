@@ -24,6 +24,8 @@
  */
 
 #include "spells/SpellScriptHooks.h"
+#include "maps/GridMap.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
@@ -413,6 +415,19 @@ void DummyEffectContext::EndCooldownsWhere(bool (*picks)(SpellEntry const& spell
             ++itr;
         }
     }
+}
+
+bool MayStartFlying(Unit const& owner, Unit const& at)
+{
+    Player const* player = owner.GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!player)
+    {
+        return false;
+    }
+    uint32 zone = 0;
+    uint32 area = 0;
+    at.GetTerrain()->GetZoneAndAreaId(zone, area, at.Where().X(), at.Where().Y(), at.Where().Z());
+    return player->CanStartFlyInArea(at.GetMapId(), zone, area);
 }
 
 bool CheckCastContext::InCasterRaid(Unit const& unit) const
