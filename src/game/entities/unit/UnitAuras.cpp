@@ -1320,6 +1320,13 @@ void UnitAuras::RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGu
     // strange but intended behaviour: Stolen single target auras won't be treated as single targeted
     new_holder->SetTrackedAuraType(TRACK_AURA_TYPE_NOT_TRACKED);
 
+    // the unit stolen from is never the caster: what it cast on itself is now the stealer's, what another cast on it
+    // stays that one's (retail 4.3.4 captures, build 15595)
+    ObjectGuid const newCaster = casterGuid == m_owner.GetObjectGuid() ? stealer->GetObjectGuid() : casterGuid;
+    new_holder->SetLoadedState(newCaster, ObjectGuid(), new_holder->GetStackAmount(), new_holder->GetAuraCharges(),
+                               new_max_dur, new_max_dur);
+    new_holder->SetStolen();
+
     if (stealer->Auras().AddSpellAuraHolder(new_holder))
     {
         // a stolen aura is no spell's hit, so it procs from the add on

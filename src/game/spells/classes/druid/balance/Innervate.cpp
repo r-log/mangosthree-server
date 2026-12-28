@@ -67,10 +67,11 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// The glyph pays the druid once, when he innervates another; a saved Innervate coming back at login pays nothing.
+    /// The glyph pays the druid once, when he innervates another; a saved Innervate coming back at login and a stolen
+    /// one pay nothing.
     SpellHandlerOutcome<void> InnervateApplied(AuraApplyContext& ctx)
     {
-        if (ctx.real && !ctx.target.IsLoading() && ctx.caster && ctx.caster != &ctx.target &&
+        if (ctx.real && !ctx.target.IsLoading() && !ctx.aura.Stolen() && ctx.caster && ctx.caster != &ctx.target &&
             ctx.caster->Auras().HasAura(GLYPH_OF_INNERVATE))
         {
             ctx.CastTriggeredFrom(*ctx.caster, *ctx.caster, GLYPH_MANA);

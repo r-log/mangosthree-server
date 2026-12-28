@@ -152,6 +152,10 @@ class  SpellAuraHolder
 
         void SetDeleted() { m_deleted = true; }
 
+        /// The holder is a copy a spell steal made: an apply step owed to the cast is not owed again.
+        void SetStolen() { m_stolen = true; }
+        bool IsStolen() const { return m_stolen; }
+
         /// While Unit::AddSpellAuraHolder runs the holder's apply steps: a removal of it from inside one of them
         /// defers its delete, and the add sees IsDeleted() instead of a freed holder.
         void SetBeingAdded(bool state) { m_beingAdded = state; }
@@ -270,6 +274,7 @@ class  SpellAuraHolder
         bool m_isRemovedOnShapeLost: 1;
         bool m_deleted: 1;
         bool m_beingAdded: 1;
+        bool m_stolen: 1;
 
         uint32 m_in_use;                                    // > 0 while in SpellAuraHolder::ApplyModifiers call/SpellAuraHolder::Update/etc
 

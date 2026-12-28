@@ -137,6 +137,11 @@ void Spells::SetRenewedMaxDuration(SpellAuraHolder& holder, Unit const& caster)
     }
 }
 
+bool AuraHandle::Stolen() const
+{
+    return m_holder.IsStolen();
+}
+
 uint32 AuraHandle::Charges() const
 {
     return m_holder.GetAuraCharges();

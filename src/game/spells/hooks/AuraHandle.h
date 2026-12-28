@@ -53,6 +53,7 @@ class AuraHandle
 
         /// The holder's charges; 0 when it has none.
         uint32 Charges() const;
+        bool Stolen() const;
         /// Sets the holder's charges to `charges` and tells the clients; nothing for 0 (a holder is not emptied here:
         /// DropCharge takes one away, and the engine removes a holder whose last charge went).
         void SetCharges(uint32 charges);
