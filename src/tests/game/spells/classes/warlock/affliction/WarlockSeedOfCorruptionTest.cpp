@@ -255,8 +255,9 @@ TEST(WarlockSoulburnSeed_TheDeadCasesAreGoneFromTheSourceAndTheSearchIsOneBody)
     CHECK(proc.find("27285") == std::string::npos);
     std::string const seed = GameFile("spells/classes/warlock/affliction", "SeedOfCorruption.cpp");
     CHECK(!seed.empty());
-    CHECK(seed.find("ctx.aura.Remove(AURA_REMOVE_BY_DAMAGE);\n"
-                    "        ctx.caster.CastSpell(&ctx.caster, SEED_DETONATION,") != std::string::npos);
+    std::size_t const removed = seed.find("ctx.aura.Remove(AURA_REMOVE_BY_DAMAGE);");
+    CHECK(removed != std::string::npos);
+    CHECK(seed.find("seedCaster->CastSpell(&ctx.caster, SEED_DETONATION,", removed) != std::string::npos);
 
     // The file does not name the client's second detonation row (87385).
     CHECK(seed.find("87385") == std::string::npos);
