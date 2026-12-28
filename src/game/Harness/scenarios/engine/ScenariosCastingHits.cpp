@@ -39,7 +39,8 @@
  * @file ScenariosCastingHits.cpp
  * @brief Scenarios of how a cast lands: a reflected spell (3410) an interrupted recast of an area spell (3411) and a school lock
  * against a creature's direct cast (3412) a triggered channel's slot (3413)
- * and a caller's own points on a scaled effect (3414).
+ * a caller's own points on a scaled effect (3414)
+ * and a bolt whose target becomes immune while it flies (3415).
  */
 
 namespace Harness
@@ -404,6 +405,69 @@ namespace Harness
 
             int64 m_amount = -1;
         };
+
+        /**
+         * 3415: the mage holds Impact (11103, 5% on a damaging hit) and sends a volley of triggered Fireballs at the
+         * Camel, which takes Ice Block while they fly: none of them hits, so none starts Impact (64343).
+         */
+        class EngineImmuneInFlight : public EngineReflectedAfterHit
+        {
+        public:
+            EngineImmuneInFlight() : EngineReflectedAfterHit("engine-immune-in-flight", 3415, "immune") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(5000) }; }
+            std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                prints.push_back({ 133, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 13 }, { "eff0.EffectBonusCoefficient", 1067332927 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                prints.push_back({ 11103, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 64343 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                prints.push_back({ 64343, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 12355 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                prints.push_back({ 45438, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 39 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 39 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 126 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    PutReadyAura(p, kImpact, kHoldMs);
+                    for (uint32 i = 0; i < kBolts; ++i)
+                    {
+                        p->CastSpell(camel, kFireball, true);
+                    }
+                    PutReadyAura(camel, kIceBlock, kHoldMs);
+                    return;
+                }
+                m_impact = p->Auras().HasAura(kImpactBuff) ? 1 : 0;
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 1 || m_impact < 0)
+                {
+                    return "BUG(the step did not run)";
+                }
+                std::string const value = "impact=" + std::to_string(m_impact);
+                return value + (m_impact == 0 ? "(OK: " : "(BUG: ") + "a bolt on an immune unit is no hit)";
+            }
+
+        private:
+            static constexpr uint32 kImpact = 11103;
+            static constexpr uint32 kImpactBuff = 64343;
+            static constexpr uint32 kFireball = 133;
+            static constexpr uint32 kIceBlock = 45438;
+            static constexpr uint32 kBolts = 200;
+            static constexpr int32 kHoldMs = 30000;
+
+            int m_impact = -1;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
@@ -413,5 +477,6 @@ namespace Harness
         r.Register(new EngineCreatureSchoolLock());
         r.Register(new EngineTriggeredChannel());
         r.Register(new EngineOwnPoints());
+        r.Register(new EngineImmuneInFlight());
     }
 }

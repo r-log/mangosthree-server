@@ -234,7 +234,11 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
     if (missInfo == SPELL_MISS_NONE)                        // In case spell hit target, do all effect on that target
     {
-        DoSpellHitOnUnit(unit, mask);
+        // a unit that became immune while the spell flew: the procs are told Immune, not a hit
+        if (DoSpellHitOnUnit(unit, mask))
+        {
+            missInfo = SPELL_MISS_IMMUNE;
+        }
     }
     else if (missInfo == SPELL_MISS_REFLECT)                // In case spell reflect from target, do all effect on caster (if hit)
     {
@@ -444,12 +448,13 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
  *
  * @param unit The unit that was hit.
  * @param effectMask The set of effects to process.
+ * @return True when the unit had become immune to the spell while it flew, and nothing was done.
  */
-void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
+bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 {
     if (!unit || !effectMask)
     {
-        return;
+        return false;
     }
 
     Unit* realCaster = GetAffectiveCaster();
@@ -466,7 +471,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
         }
 
         ResetEffectDamageAndHeal();
-        return;
+        return true;
     }
 
     if (Player* unitPlayer = unit->ToPlayer())
@@ -489,7 +494,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
         {
             realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
             ResetEffectDamageAndHeal();
-            return;
+            return false;
         }
 
         if (!realCaster->IsFriendlyTo(unit))
@@ -500,7 +505,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             {
                 realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
                 ResetEffectDamageAndHeal();
-                return;
+                return false;
             }
 
             // a stealth that this hit does not take off stays through both removals below
@@ -558,7 +563,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             {
                 realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
                 ResetEffectDamageAndHeal();
-                return;
+                return false;
             }
 
             // assisting case, healing and resurrection
@@ -656,7 +661,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
                 {
                     delete m_spellAuraHolder;
                     m_spellAuraHolder = NULL;
-                    return;
+                    return false;
                 }
             }
 
@@ -681,6 +686,7 @@ void Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             m_spellAuraHolder = NULL;
         }
     }
+    return false;
 }
 
 /**
