@@ -59,6 +59,13 @@ namespace MaNGOS
             }
         }
 
+        /// A kill's experience from its base: an elite gives twice, the victim's creature_template.ExperienceMultiplier
+        /// scales it (1 for anything that is not a creature), then the realm's kill rate.
+        inline uint32 ScaleKillXp(uint32 baseXp, bool elite, float creatureMultiplier, float rate)
+        {
+            return uint32((elite ? baseXp * 2 : baseXp) * creatureMultiplier * rate);
+        }
+
         /// Whether the unit of level `killerLevel` gets experience or honor for a kill of a unit of level
         /// `victimLevel` that `victimGrantsExperience` (Unit::GrantsXPAtKill): the victim's level is above the
         /// killer's gray level. Player::isHonorOrXPTarget's rule, which Unit keeps protected.
