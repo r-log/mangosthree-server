@@ -52,6 +52,16 @@ namespace
         }
     }
 
+    /// Flight Form takes Leyara's Locket's transform (101185, 101186) off.
+    void FlightFormEndsLocket(AuraApplyContext& ctx, ShapeshiftForm form)
+    {
+        if (form == FORM_FLIGHT || form == FORM_FLIGHT_EPIC)
+        {
+            ctx.RemoveAura(ctx.target, 101185);
+            ctx.RemoveAura(ctx.target, 101186);
+        }
+    }
+
     /// The mechanics that follow the forms, called in this order: append a line, never register a form spell again.
     Druid::FormWatcher const WATCHERS[] =
     {
@@ -65,6 +75,7 @@ namespace
         { NULL, NULL, &Druid::NordrassilOnLeave },
         { NULL, &Druid::SavageRoarEntered, NULL },
         { NULL, &Druid::TreeEntered, &Druid::TreeLeft },
+        { NULL, &FlightFormEndsLocket, NULL },
     };
 
     /// The form spells, before the stacking checks (`real` false) and once the holder is added.

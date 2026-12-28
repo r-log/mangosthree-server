@@ -473,6 +473,31 @@ namespace Harness
                 return int32(spell.CheckCast(true));
             }
         };
+
+        /// 3648: Flight Form ends Leyara's Locket's transform.
+        class FlightFormAndLocket : public ItemScenario
+        {
+        public:
+            FlightFormAndLocket() : ItemScenario("druid-flight-form-locket", 3648) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_DRUID);
+                StagePlan plan;
+                plan.level = 85;
+                if (!p || !StagePlayer(*p, plan))
+                {
+                    Verdict("flight=INVALID(spawn or stage failed)");
+                    return;
+                }
+                p->CastSpell(p, 101185, true);                  // Leyara's Locket
+                const bool before = p->Auras().HasAura(101185);
+                p->CastSpell(p, 33943, true);                   // Flight Form
+                const bool form = p->Auras().HasAura(33943), after = p->Auras().HasAura(101185);
+                Verdict(Judge("flight", before && form && !after, "locket before " + Num(before) + ", in the form " +
+                              Num(form) + ", locket after " + Num(after)));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -485,5 +510,6 @@ namespace Harness
         r.Register(new EggShellMana());
         r.Register(new BeltBuckleCap());
         r.Register(new RunningWildUnderTransform());
+        r.Register(new FlightFormAndLocket());
     }
 }
