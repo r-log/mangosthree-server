@@ -33,6 +33,8 @@ TEST(RaidEffectGroup_EachClasssSpellIsInItsEffectsGroup)
     CHECK_EQ(Spells::RaidEffectGroup(53290), Spells::RaidEffectGroup(8515));
     CHECK_EQ(Spells::RaidEffectGroup(55610), Spells::RaidEffectGroup(8515));
     CHECK_EQ(Spells::RaidEffectGroup(53138), Spells::RaidEffectGroup(19506));
+    CHECK_EQ(Spells::RaidEffectGroup(53137), Spells::RaidEffectGroup(19506));
+    CHECK_EQ(Spells::RaidEffectGroup(30802), Spells::RaidEffectGroup(19506));
     CHECK_EQ(Spells::RaidEffectGroup(79101), Spells::RaidEffectGroup(30808));
     CHECK_EQ(Spells::RaidEffectGroup(58567), Spells::RaidEffectGroup(8647));
     CHECK_EQ(Spells::RaidEffectGroup(91565), Spells::RaidEffectGroup(95467));

@@ -1372,8 +1372,10 @@ uint32 Spells::RaidEffectGroup(uint32 spellId)
         case 55610:                                 // Improved Icy Talons
             return 1;                               // melee and ranged attack speed
         case 19506:                                 // Trueshot Aura
-        case 30808:                                 // Unleashed Rage
-        case 53138:                                 // Abomination's Might
+        case 30802:                                 // Unleashed Rage, its two ranks
+        case 30808:
+        case 53137:                                 // Abomination's Might, its two ranks
+        case 53138:
         case 79101:                                 // Blessing of Might, its two
         case 79102:
             return 2;                               // attack power
