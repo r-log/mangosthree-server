@@ -73,6 +73,15 @@ TEST(RogueSavageCombat_TheLastingPoisons)
     }
 }
 
+TEST(RogueSavageCombat_EachRoguesDebuffStandsAndCountsOnce)
+{
+    for (uint32 spell : { 58683u, 58684u })
+    {
+        CHECK(Spells::TakenPercentCountsOnce(spell));
+    }
+    CHECK(!Spells::TakenPercentCountsOnce(1490));
+}
+
 TEST(RogueSavageCombat_ItsDebuffsStandBesideScarletFever)
 {
     for (uint32 spell : { 58683u, 58684u })

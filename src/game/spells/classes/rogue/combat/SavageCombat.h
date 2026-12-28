@@ -31,7 +31,8 @@
 /**
  * @file SavageCombat.h
  * @brief Savage Combat (51682, 58413): a target takes more physical damage while one of the rogue's lasting poisons is
- * on it.
+ * on it. Each rogue's debuff stands on its own, so that it lasts while any of them has a poison there; its percent
+ * counts once (Spells::TakenPercentCountsOnce).
  */
 
 namespace Rogue

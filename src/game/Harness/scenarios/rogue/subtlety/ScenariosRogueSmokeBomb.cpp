@@ -29,13 +29,14 @@
 #include "maps/Map.h"
 
 #include <cmath>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
 
 /**
  * @file ScenariosRogueSmokeBomb.cpp
- * @brief The scenario of Smoke Bomb's cloud (2884).
+ * @brief The scenarios of Smoke Bomb's cloud (2884), and of its pulse and two rogues' clouds (3067).
  */
 
 namespace Harness
@@ -250,8 +251,169 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3067 `rogue-smoke-clouds`: the rogue drops Smoke Bomb 3 yards to one side of a pole, over a human M there;
+         * he then steps 3 yards to the other side, where the pole takes M out of his sight (`sight`), and `behind`
+         * says whether M still holds 88611. A second rogue then drops his own cloud over M: `clouds` counts M's
+         * holders of 88611, `second` whether one is the second rogue's.
+         *
+         * BUG on the base: `start=yes,sight=blocked,behind=no,clouds=1,second=yes`. OK
+         * `start=yes,sight=blocked,behind=yes,clouds=2,second=yes`.
+         */
+        class RogueSmokeClouds : public RogueProofScenario
+        {
+        public:
+            RogueSmokeClouds() : RogueProofScenario("rogue-smoke-clouds", 3067, "rogueSmokeClouds") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kSmokeBomb }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(1200), Wait(1200), Wait(1200), Wait(kReadMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return RoguePrints(0, {
+// 76577: 49 fields, fnv 88b56b51
+{ 76577, { { "eff0.present", 1 }, { "eff0.Effect", 27 }, { "eff0.EffectAura", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.ImplicitTarget_0", 18 }, { "eff0.ImplicitTarget_1", 88 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 226 }, { "eff1.EffectAuraPeriod", 500 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 88611: 26 fields, fnv 0bc4a503
+{ 88611, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 322 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.ImplicitTarget_0", 87 }, { "eff0.ImplicitTarget_1", 8 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    });
+            }
+
+            void AfterStage(Player& p) override
+            {
+                RogueProofScenario::AfterStage(p);
+                Player* mate = FriendCaster(CLASS_ROGUE);
+                if (mate)
+                {
+                    mate->learnSpell(kSmokeBomb, false);
+                }
+                m_mate = mate ? mate->GetObjectGuid() : ObjectGuid();
+                float x = 0.0f, y = 0.0f;
+                Beside(kGap + 1.0f, x, y);
+                Player* under = SpawnPlayer(x, y, Ground(x, y, P0.z), p.Where().Facing(), CLASS_MAGE);
+                if (under)
+                {
+                    under->setFactionForRace(RACE_HUMAN);
+                    under->SetLevel(85);
+                    under->InitStatsForLevel(true);
+                }
+                m_under = under ? under->GetObjectGuid() : ObjectGuid();
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (!Mark(st, k, atRead) || !p)
+                {
+                    return;
+                }
+                Player* mate = sPlayerRegistry.Find(m_mate);
+                Player* under = sPlayerRegistry.Find(m_under);
+                if (atRead)
+                {
+                    if (k == 3)
+                    {
+                        GroupBreak(*p);
+                    }
+                    return;
+                }
+                if (!mate || !under)
+                {
+                    m_missing = true;
+                    return;
+                }
+                if (k == 0)
+                {
+                    Stand(st, *p, kGap);
+                    ReadyAgain(*p, kSmokeBomb);
+                    m_rec.Note("Smoke Bomb: " + RefusalName(int32(Strike(*p, *p, kSmokeBomb))));
+                }
+                else if (k == 1)
+                {
+                    m_value = std::string("start=") + Word(HoldsOf(*under, *p));
+                    Stand(st, *p, -kGap);
+                    bool const seen = p->GetMap()->IsInLineOfSight(
+                        under->Where().X(), under->Where().Y(), under->Where().Z() + 2.0f,
+                        p->Where().X(), p->Where().Y(), p->Where().Z() + 2.0f, p->GetPhaseMask());
+                    m_value += std::string(",sight=") + (seen ? "clear" : "blocked");
+                }
+                else if (k == 2)
+                {
+                    m_value += std::string(",behind=") + Word(HoldsOf(*under, *p));
+                    Stand(st, *mate, kGap);
+                    ReadyAgain(*mate, kSmokeBomb);
+                    m_rec.Note("second Smoke Bomb: " + RefusalName(int32(Strike(*mate, *mate, kSmokeBomb))));
+                }
+                else
+                {
+                    UnitAuras::SpellAuraHolderBounds const bounds =
+                        under->Auras().GetSpellAuraHolderBounds(kCloud);
+                    m_value += ",clouds=" + std::to_string(std::distance(bounds.first, bounds.second)) +
+                               ",second=" + Word(HoldsOf(*under, *mate));
+                    m_rec.Note(m_value);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 4))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (m_missing)
+                {
+                    return "INVALID(a player is missing)";
+                }
+                bool const ok = m_value == "start=yes,sight=blocked,behind=yes,clouds=2,second=yes";
+                return m_value + (ok ? "(OK: " : "(BUG: ") +
+                       "the pulse sees from where the bomb fell, and whoever stands in two clouds holds both)";
+            }
+
+        private:
+            /// The point `along` yards from the pole's axis toward the plain's start point, negative for its far side.
+            static void Beside(float along, float& x, float& y)
+            {
+                float const dx = P0.x - kPoleX;
+                float const dy = P0.y - kPoleY;
+                float const length = std::sqrt(dx * dx + dy * dy);
+                x = kPoleX + along * dx / length;
+                y = kPoleY + along * dy / length;
+            }
+
+            /// `who` moved to that point.
+            void Stand(St& st, Player& who, float along)
+            {
+                float x = 0.0f, y = 0.0f;
+                Beside(along, x, y);
+                who.GetMap()->PlayerRelocation(&who, x, y, Ground(x, y, P0.z), who.Where().Facing());
+                PlanExploration(st, who);
+            }
+
+            static bool HoldsOf(Unit const& unit, Unit const& caster)
+            {
+                return unit.Auras().GetSpellAuraHolder(kCloud, caster.GetObjectGuid()) != NULL;
+            }
+
+            static constexpr float kPoleX = -3112.07f;     ///< the axis of a pole on the plain
+            static constexpr float kPoleY = -234.49f;
+            static constexpr float kGap = 3.0f;
+            static constexpr uint32 kReadMs = 300;
+
+            ObjectGuid m_mate, m_under;
+            std::string m_value;
+            bool m_missing = false;
+        };
+    }
+
     void RegisterRogueSmokeBombScenarios(Runner& r)
     {
+        r.Register(new RogueSmokeClouds());
         r.Register(new RogueSmokeBomb());
     }
 }

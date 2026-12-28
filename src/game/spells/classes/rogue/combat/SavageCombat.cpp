@@ -31,6 +31,8 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/Register.h"
 
+#include <vector>
+
 namespace
 {
     uint32 const RANK_1 = 51682;
@@ -85,10 +87,20 @@ namespace
         }
         for (uint32 debuff : { Rogue::SAVAGE_COMBAT_WEAK, Rogue::SAVAGE_COMBAT_STRONG })
         {
-            SpellAuraHolder* holder = ctx.target.Auras().GetSpellAuraHolder(debuff);
-            if (holder && !HoldsLastingPoison(ctx.target, AuraHandle(*holder).CasterGuid()))
+            // the casters first: a removal changes the holders
+            std::vector<ObjectGuid> left;
+            UnitAuras::SpellAuraHolderBounds const bounds = ctx.target.Auras().GetSpellAuraHolderBounds(debuff);
+            for (auto i = bounds.first; i != bounds.second; ++i)
             {
-                ctx.RemoveAura(ctx.target, debuff);
+                ObjectGuid const rogue = AuraHandle(*i->second).CasterGuid();
+                if (!HoldsLastingPoison(ctx.target, rogue))
+                {
+                    left.push_back(rogue);
+                }
+            }
+            for (ObjectGuid const& rogue : left)
+            {
+                ctx.target.Auras().RemoveAurasByCasterSpell(debuff, rogue);
             }
         }
         return SpellHandlerOutcome<void>::Continue();

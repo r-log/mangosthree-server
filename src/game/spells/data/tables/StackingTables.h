@@ -180,6 +180,10 @@ namespace Spells
     /// auras are of these types stands per caster without the attribute (Rend, Deep Wounds, Death and Decay).
     bool AuraStandsPerCaster(uint32 auraType);
 
+    /// Whether the holders of `spellId` and of the others this names add one damage-taken percent to their unit, the
+    /// highest of them: Savage Combat's debuffs (58683, 58684), of which a unit may hold one for each rogue.
+    bool TakenPercentCountsOnce(uint32 spellId);
+
     /// Whether effect `eff` of the raid area aura `spellId` is put on a unit for each caster: what it does is a
     /// script's, for its own caster. Honor Among Thieves' dummy (51698, 51700, 51701, effect 0); its 5% crit is
     /// given once.

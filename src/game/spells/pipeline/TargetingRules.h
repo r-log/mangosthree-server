@@ -48,7 +48,7 @@ namespace Spells
     bool AimingOutInterfered(bool cloudIsHostile, bool inMeleeReach, bool sharesSpell);
 
     /// Whether a triggered cast of `spellId` keeps the point it was given, where the engine would move it to its
-    /// caster: Smoke Bomb's pulse stays where the bomb fell.
+    /// caster, and its targets are seen from that point: Smoke Bomb's pulse stays where the bomb fell.
     bool KeepsGivenPoint(uint32 spellId);
 
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at

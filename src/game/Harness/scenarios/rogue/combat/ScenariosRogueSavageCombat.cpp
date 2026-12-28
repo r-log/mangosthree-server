@@ -26,17 +26,19 @@
 #include "Harness/scenarios/rogue/RogueScenarioHelpers.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/SpellScriptQueries.h"
 
 #include <algorithm>
 #include <cstdlib>
+#include <iterator>
 #include <string>
 #include <utility>
 #include <vector>
 
 /**
  * @file ScenariosRogueSavageCombat.cpp
- * @brief The scenarios of Savage Combat (3003, 3004): the debuff while a lasting poison is on the target, and beside
- * other debuffs.
+ * @brief The scenarios of Savage Combat (3003, 3004, 3066): the debuff while a lasting poison is on the target, beside
+ * other debuffs, and with two rogues of one rank.
  */
 
 namespace Harness
@@ -482,8 +484,92 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3066 `rogue-savage-two`: a second rogue with rank 2, Deadly Poison of both on the Camel. `holders`: the
+         * holders of 58683 on it. `taken`: the physical damage it takes, in thousandths. `mate`: the amount of 58683
+         * after the second rogue's poison is off. `none`: after the first one's is off too.
+         *
+         * BUG on the base: `holders=1,taken=1040,mate=0,none=0`. OK `holders=2,taken=1040,mate=4,none=0`.
+         */
+        class RogueSavageTwo : public RogueSavageScenario
+        {
+        public:
+            RogueSavageTwo() : RogueSavageScenario("rogue-savage-two", 3066) {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1500) }; }
+
+            void AfterStage(Player& p) override
+            {
+                RogueSavageScenario::AfterStage(p);
+                Player* mate = RogueFriend();
+                if (mate)
+                {
+                    mate->learnSpell(kTalent, false);
+                }
+                m_mate = mate ? mate->GetObjectGuid() : ObjectGuid();
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!Mark(st, k, atRead) || !p || !camel)
+                {
+                    return;
+                }
+                if (atRead)
+                {
+                    GroupBreak(*p);
+                    return;
+                }
+                Player* mate = sPlayerRegistry.Find(m_mate);
+                m_staged = m_staged && mate != NULL;
+                if (!mate)
+                {
+                    return;
+                }
+                Clean(*camel);
+                PoisonFrom(*p, *camel, kDeadly, kDeadlyAura);
+                PoisonFrom(*mate, *camel, kDeadly, kDeadlyAura);
+                m_staged = m_staged && Doses(*camel, kDeadlyAura, p->GetObjectGuid()) == 1 &&
+                           Doses(*camel, kDeadlyAura, mate->GetObjectGuid()) == 1;
+                UnitAuras::SpellAuraHolderBounds const bounds = camel->Auras().GetSpellAuraHolderBounds(kSavage);
+                int64 const holders = int64(std::distance(bounds.first, bounds.second));
+                int64 const taken = int64(Spells::DamagePercentTaken(*camel, SPELL_SCHOOL_MASK_NORMAL) * 1000 + 0.5f);
+                camel->Auras().RemoveAurasByCasterSpell(kDeadlyAura, mate->GetObjectGuid());
+                int64 const without = Amount(*camel, kSavage);
+                camel->Auras().RemoveAurasByCasterSpell(kDeadlyAura, p->GetObjectGuid());
+                m_value = "holders=" + std::to_string(holders) + ",taken=" + std::to_string(taken) +
+                          ",mate=" + std::to_string(without) + ",none=" + std::to_string(Amount(*camel, kSavage));
+                m_rec.Note(m_value);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(a step did not run)";
+                }
+                if (!m_staged)
+                {
+                    return "INVALID(a poison or the second rogue did not come about)";
+                }
+                bool const ok = m_value == "holders=2,taken=1040,mate=4,none=0";
+                return m_value + (ok ? "(OK: " : "(BUG: ") +
+                       "the debuff stands while either rogue has a poison there, and its 4% counts once)";
+            }
+
+        private:
+            ObjectGuid m_mate;
+            std::string m_value;
+        };
+    }
+
     void RegisterRogueSavageCombatScenarios(Runner& r)
     {
+        r.Register(new RogueSavageTwo());
         r.Register(new RogueSavageCombat());
         r.Register(new RogueSavageMates());
     }

@@ -59,6 +59,7 @@
 #include "entities/creature/Vehicle.h"
 #include "data/world/DisableMgr.h"
 #include "spells/handlers/SpellCheckTargetHandlers.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "maps/Map.h"
 
 /**
@@ -239,7 +240,16 @@ bool Spell::CheckTarget(Unit* target, SpellEffectIndex eff)
             // Get GO cast coordinates if original caster -> GO
             if (target != m_caster)
             {
-                if (WorldObject* caster = GetCastingObject())
+                // a pulse that stays where it was aimed sees from that point, not from whoever put it there
+                if (Spells::KeepsGivenPoint(m_spellInfo->ID) && (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION))
+                {
+                    Geometry::Vector3 const point(m_targets.m_destX, m_targets.m_destY, m_targets.m_destZ);
+                    if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) && !HasLineOfSight(*target, point))
+                    {
+                        return false;
+                    }
+                }
+                else if (WorldObject* caster = GetCastingObject())
                 {
                     if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) && !HasLineOfSight(*target, *caster))
                     {

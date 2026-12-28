@@ -1406,16 +1406,24 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
     {
         47753,  // Divine Aegis
         55095,  // Frost Fever
+        58683,  // Savage Combat: each rogue's debuff goes with his own poisons, and its percent counts once
+        58684,
         73975,  // Necrotic Strike
         79140,  // Vendetta: each rogue's own mark, it raises his damage alone
         83676,  // Resistance is Futile: each hunter's watch on his own mark
         84748,  // Bandit's Guile: each rogue's insight raises his own damage alone
         88453,  // Serpent Spread's stings: another hunter's stands beside his, and the client marks 1978 alone
         88466,
+        88611,  // Smoke Bomb: a unit in two rogues' clouds is in both
         91021,  // Find Weakness: its bypass serves the rogue who put it on
     };
     static_assert(SortedBySpellId(SPELLS), "per-caster spell ids are sorted, each once");
     return spell.HasAttribute(SPELL_ATTR_EX3_STACK_PER_CASTER) || Holds(SPELLS, spell.ID);
+}
+
+bool Spells::TakenPercentCountsOnce(uint32 spellId)
+{
+    return spellId == 58683 || spellId == 58684;            // Savage Combat, both ranks
 }
 
 bool Spells::PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff)

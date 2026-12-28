@@ -217,6 +217,7 @@ float Spells::DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool mag
 {
     float multiplier = 1.0f;
     float highest = 0.0f;                           // of the magic vulnerabilities, which do not add up
+    float once = 0.0f;                              // of the auras whose percent counts once
     UnitAuras::AuraList const& takenAuras = victim.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN);
     for (UnitAuras::AuraList::const_iterator i = takenAuras.begin(); i != takenAuras.end(); ++i)
     {
@@ -228,6 +229,10 @@ float Spells::DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool mag
         if (IsMagicVulnerability((*i)->GetId()))
         {
             highest = std::max(highest, (*i)->ExactAmount());
+        }
+        else if (TakenPercentCountsOnce((*i)->GetId()))
+        {
+            once = std::max(once, (*i)->ExactAmount());
         }
         else
         {
@@ -243,7 +248,7 @@ float Spells::DamagePercentTaken(Unit const& victim, uint32 schoolMask, bool mag
             highest = std::max(highest, float(MagicVulnerabilityWithoutAura(*(*i)->GetSpellProto())));
         }
     }
-    return multiplier * ((100.0f + highest) / 100.0f);
+    return multiplier * ((100.0f + once) / 100.0f) * ((100.0f + highest) / 100.0f);
 }
 
 float Spells::NonPhysicalDamageDone(Unit const& unit, uint32 schoolMask)
