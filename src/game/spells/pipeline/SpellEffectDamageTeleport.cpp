@@ -328,7 +328,9 @@ void Spell::EffectTriggerSpell(SpellEffectEntry const* effect)
     {
         // Note: not exist spells with weapon req. and IsSpellHaveCasterSourceTargets == true
         // so this just for speedup places in else
-        caster = IsSpellWithCasterSourceTargetsOnly(spellInfo) ? unitTarget : m_caster;
+        // Snake Trap's snakes (57879) stay the cast of the trap's owner, who casts its activation: they are his, not
+        // the unit's that sprang it
+        caster = IsSpellWithCasterSourceTargetsOnly(spellInfo) && triggered_spell_id != 57879 ? unitTarget : m_caster;
     }
 
     caster->CastSpell(unitTarget, spellInfo, true, m_CastItem, NULL, m_originalCasterGUID, m_spellInfo);

@@ -31,7 +31,7 @@
 
 /**
  * @file ScenariosHunterSnakeTrap.cpp
- * @brief What Snake Trap's snakes hold and do, and the Glyph of Snake Trap (3052).
+ * @brief What Snake Trap's snakes are, hold and do, the Glyph of Snake Trap (3052) and the sprung trap (3055).
  */
 
 namespace Harness
@@ -44,11 +44,13 @@ namespace Harness
          * 1000 (Arcane Explosion 1449) does to the Viper. One Venomous Snake's next eight poison checks are forced
          * to cast: whether a poison of 25809 or 25810 (not the passive's 34655) is on the Camel 6 s later, how many of
          * them it cast. Then the snakes are ended, the Glyph of Snake Trap (56849) put on him and the trap's
-         * snakes summoned again.
+         * snakes summoned again. The Viper's owner and maximum health are read, and the Vipers and Venomous Snakes of
+         * his guardians are counted as they are ended.
          *
-         * `passives=<viper>/<venomous>,area=<damage>,poisoned=<yes|no>,casts=<count>,glyphed=<damage>`. BUG on master
-         * `passives=0/0,area=1000,poisoned=no,casts=0,glyphed=1000`; OK
-         * `passives=3/3,area=1000,poisoned=yes,casts=<1 or more>,glyphed=100`.
+         * `snakes=<vipers>/<venomous>,owner=<hunter|none>,health=<max>,passives=<viper>/<venomous>,area=<damage>,
+         * poisoned=<yes|no>,casts=<count>,glyphed=<damage>`. BUG on master, where they are no guardians of his:
+         * `snakes=0/0,owner=none,health=-1,passives=none,area=-1,poisoned=no,casts=0,glyphed=-1`; OK
+         * `snakes=4/4,owner=hunter,health=123,passives=3/3,area=1000,poisoned=yes,casts=<1 or more>,glyphed=100`.
          */
         class HunterSnakeTrapSnakes : public HunterProofScenario
         {
@@ -123,6 +125,8 @@ namespace Harness
                     Pet* venomous = p->FindGuardianWithEntry(kVenomous);
                     if (viper && venomous)
                     {
+                        m_owner = viper->GetOwnerGuid() == p->GetObjectGuid() ? "hunter" : "none";
+                        m_health = int32(viper->GetMaxHealth());
                         m_passives = std::to_string(Passives(*viper)) + "/" + std::to_string(Passives(*venomous));
                         m_area = Area(*camel, *viper);
                         st.seen[k].reads["from"] = int64(m_rec.Packets().size());
@@ -137,7 +141,7 @@ namespace Harness
                 else if (k == 3)
                 {
                     p->Combat().AttackStop();
-                    EndSnakes(*p);
+                    m_snakes = EndSnakes(*p);
                     camel->Auras().RemoveAllAuras();
                     p->CastSpell(p, kGlyph, true);
                     p->CastSpell(p, kTrapSummon, true);
@@ -156,17 +160,19 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 EndForced();
-                std::string const value = "passives=" + m_passives + ",area=" + std::to_string(m_area) +
+                std::string const value = "snakes=" + m_snakes + ",owner=" + m_owner +
+                                          ",health=" + std::to_string(m_health) + ",passives=" + m_passives +
+                                          ",area=" + std::to_string(m_area) +
                                           ",poisoned=" + m_poisoned + ",casts=" + std::to_string(m_casts) +
                                           ",glyphed=" + std::to_string(m_glyphed);
                 if (st.steps.size() != kSteps || m_area < 0 || m_glyphed < 0)
                 {
-                    return value + "(BUG: the snakes were not summoned and read)";
+                    return value + "(BUG: the snakes are no guardians of his, or were not read)";
                 }
-                bool const ok = m_passives == "3/3" && m_area == 1000 && m_poisoned == "yes" && m_casts > 0 &&
-                                m_glyphed == 100;
+                bool const ok = m_snakes == "4/4" && m_owner == "hunter" && m_health == 123 && m_passives == "3/3" &&
+                                m_area == 1000 && m_poisoned == "yes" && m_casts > 0 && m_glyphed == 100;
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "the snakes hold their passives, the Venomous Snake poisons, the glyph guards them)";
+                       "four and four of his snakes hold their passives, poison, and the glyph guards them)";
             }
 
         private:
@@ -200,27 +206,107 @@ namespace Harness
                 return info ? int32(snake.Combat().SpellDamageBonusTaken(&camel, info, 1000, SPELL_DIRECT_DAMAGE)) : -1;
             }
 
-            static void EndSnakes(Player& p)
+            /// His guardians among the snakes ended; `<vipers>/<venomous>` as there were.
+            static std::string EndSnakes(Player& p)
             {
+                std::string counts;
                 for (uint32 entry : { kViper, kVenomous })
                 {
+                    uint32 count = 0;
                     while (Pet* snake = p.FindGuardianWithEntry(entry))
                     {
                         snake->Unsummon(PET_SAVE_AS_DELETED, &p);
+                        ++count;
                     }
+                    counts += (counts.empty() ? "" : "/") + std::to_string(count);
                 }
+                return counts;
             }
 
+            std::string m_snakes = "0/0";
+            std::string m_owner = "none";
             std::string m_passives = "none";
             std::string m_poisoned = "no";
             uint32 m_casts = 0;
+            int32 m_health = -1;
             int32 m_area = -1;
             int32 m_glyphed = -1;
+        };
+
+        /**
+         * S3055 `hunter-snake-trap-sprung`: a level 85 orc hunter lays a Snake Trap (34600) by the Camel, which springs
+         * it. 3 s on, the snakes among his guardians are counted and ended.
+         *
+         * `snakes=<vipers>/<venomous>`. BUG on master `snakes=0/0`; OK `snakes=4/4`.
+         */
+        class HunterSnakeTrapSprung : public HunterProofScenario
+        {
+        public:
+            HunterSnakeTrapSprung()
+                : HunterProofScenario("hunter-snake-trap-sprung", 3055, "hunterSnakeTrapSprung") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { WaitRead(3000, 2500) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return HunterPrints({
+// 34600: 26 fields, fnv 2a8f1516
+{ 34600, { { "eff0.present", 1 }, { "eff0.Effect", 104 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 183957 }, { "eff0.EffectMiscValue_1", 2 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 57879: 49 fields, fnv 1aba4bfe
+{ 57879, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 19921 }, { "eff0.EffectMiscValue_1", 2301 }, { "eff0.EffectRadiusIndex_0", 8 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 1 }, { "eff1.Effect", 28 }, { "eff1.EffectBasePoints", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 19833 }, { "eff1.EffectMiscValue_1", 2301 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k != 0 || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (!atRead)
+                {
+                    PlaceTarget(*p, *camel, kTrapYards);
+                    ReadyCast(*p, kSnakeTrap);
+                    ArmMagicShot(*p, Combat::ForcedOutcome::Hit);
+                    p->CastSpell(p, kSnakeTrap, false);
+                    return;
+                }
+                for (uint32 entry : { 19921u, 19833u })
+                {
+                    uint32 count = 0;
+                    while (Pet* snake = p->FindGuardianWithEntry(entry))
+                    {
+                        snake->Unsummon(PET_SAVE_AS_DELETED, p);
+                        ++count;
+                    }
+                    m_snakes += (m_snakes.empty() ? "" : "/") + std::to_string(count);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                std::string const value = "snakes=" + m_snakes;
+                if (!AllStepsRan(st, 1))
+                {
+                    return value + "(BUG: the step did not run)";
+                }
+                return value + (m_snakes == "4/4" ? "(OK: " : "(BUG: ") + "the sprung trap's snakes are his)";
+            }
+
+        private:
+            static constexpr uint32 kSnakeTrap = 34600;
+            static constexpr float kTrapYards = 4.0f;
+
+            std::string m_snakes;
         };
     }
 
     void RegisterHunterSnakeTrapScenarios(Runner& r)
     {
         r.Register(new HunterSnakeTrapSnakes());
+        r.Register(new HunterSnakeTrapSprung());
     }
 }

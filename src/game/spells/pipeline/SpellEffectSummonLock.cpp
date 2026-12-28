@@ -60,6 +60,8 @@ namespace
     /// The summon properties (SummonProperties.dbc) of Mirror Image's images: friendly, with no title. The client's
     /// data gives them to four other copies too (Hallucination, Voodoo Illusion and two Doppelgangers).
     uint32 const MIRROR_IMAGE_SUMMON_PROPERTIES = 1021;
+    /// Snake Trap's snakes (57879; the one other spell of these properties, Scarab Storm 92146, is no player's).
+    uint32 const SNAKE_TRAP_SUMMON_PROPERTIES = 2301;
 
     /// The summon properties of the spells of the pets group that make guardians of the caster, not the pet he saves:
     /// Force of Nature's three treants (3097), the three of the other Force of Nature, 65861
@@ -537,8 +539,9 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
                     {
                         summonResult = DoSummonTotem(effect);
                     }
-                    // a player's images of himself: his guardians, of his level, his hit and his faction
-                    else if (prop_id == MIRROR_IMAGE_SUMMON_PROPERTIES && m_caster->GetTypeId() == TYPEID_PLAYER)
+                    // a player's images of himself and his trap's snakes: his guardians, of his level and faction
+                    else if ((prop_id == MIRROR_IMAGE_SUMMON_PROPERTIES || prop_id == SNAKE_TRAP_SUMMON_PROPERTIES) &&
+                             m_caster->GetTypeId() == TYPEID_PLAYER)
                     {
                         summonResult = DoSummonGuardian(summonPositions, summon_prop, effect, level);
                     }

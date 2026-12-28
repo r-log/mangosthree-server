@@ -32,6 +32,7 @@
 #include "combat/ForcedProcRoll.h"
 #include "data/dbc/SharedDefines.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
@@ -45,6 +46,14 @@ namespace
 
     /// What every snake holds: Deadly Poison's passive, then the pet scaling passives of hit and of crit.
     uint32 const SNAKE_PASSIVES[] = { 34657, 61017, 89446 };
+
+    /// A level 85 snake in the retail capture: 123 health, a swing of 2.4 to 3 s of its own, and hits (after the
+    /// target's armor) of 8 to 11 from a Venomous Snake and 18 to 23 from a Viper. The template is level 68 to 70.
+    uint32 const SNAKE_HEALTH = 123;
+    uint32 const SWING_MIN_MS = 2400;
+    uint32 const SWING_MAX_MS = 3000;
+    float const VENOMOUS_SNAKE_HIT[] = { 8.0f, 11.0f };
+    float const VIPER_HIT[] = { 18.0f, 23.0f };
 
     uint32 const GLYPH_OF_SNAKE_TRAP = 56849;
     uint32 const PET_AVOIDANCE = 65220;
@@ -76,8 +85,12 @@ namespace
         protected:
             bool OwnerFits(Unit const& owner) const override { return owner.getClass() == CLASS_HUNTER; }
 
-            void TakeSnapshot(Unit& owner, Pet& /*guardian*/) override
+            void TakeSnapshot(Unit& owner, Pet& guardian) override
             {
+                float const* hit = guardian.GetEntry() == VENOMOUS_SNAKE ? VENOMOUS_SNAKE_HIT : VIPER_HIT;
+                // health, mana (none), the weapon, the swing, bonus damage, attack power
+                Apply(guardian, { SNAKE_HEALTH, 0, hit[0], hit[1], urand(SWING_MIN_MS, SWING_MAX_MS), 0, 0 });
+
                 for (uint32 passive : SNAKE_PASSIVES)
                 {
                     m_creature->CastSpell(m_creature, passive, true);
