@@ -59,6 +59,9 @@ namespace Harness
             PriestMassDispel() : StagedCasterScenario("priest-mass-dispel", 3670, "massDispel", CLASS_PRIEST) {}
 
         protected:
+            PriestMassDispel(char const* name, int order, char const* verdict)
+                : StagedCasterScenario(name, order, verdict, CLASS_PRIEST) {}
+
             std::vector<std::pair<uint32, uint32> > Talents() const override
             {
                 return std::vector<std::pair<uint32, uint32> >();
@@ -133,7 +136,6 @@ namespace Harness
                        "wanted one buff off each of the ten nearest Camels and both left on the two farthest)";
             }
 
-        private:
             static constexpr uint32 kMassDispel = 32375;
             static constexpr uint32 kRenew = 139;
             static constexpr uint32 kShield = 17;
@@ -163,10 +165,59 @@ namespace Harness
                 m_rec.Note("he casts " + U(kMassDispel) + " at the first Camel's feet");
             }
         };
+
+        /**
+         * S3675 `priest-mass-dispel-shield`: Mass Dispel takes Divine Shield (642) off an enemy who stands alone. Staged:
+         * the priest and one Camel, on which the shield is put by call. He casts at its feet; 3 s later it is read.
+         *
+         * `massDispelShield`: `before=<the shield at the cast>,after=<the shield at the read>`. OK at 1 and 0.
+         */
+        class PriestMassDispelShield : public PriestMassDispel
+        {
+        public:
+            PriestMassDispelShield() : PriestMassDispel("priest-mass-dispel-shield", 3675, "massDispelShield") {}
+
+        protected:
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                return std::vector<std::pair<float, float> >();
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+            {
+                if (atRead || k >= kSteps || !target)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    PutReadyAura(target, kDivineShield, kBuffMs);
+                    CastAtPoint(p, target);
+                }
+                st.seen[k].reads["shield"] = target->Auras().HasAura(kDivineShield) ? 1 : 0;
+            }
+
+            std::string Own(St const& st) const override
+            {
+                int64 held[kSteps] = { -1, -1 };
+                for (size_t k = 0; k < kSteps && k < st.seen.size(); ++k)
+                {
+                    std::map<std::string, int64> const& reads = st.seen[k].reads;
+                    held[k] = reads.count("shield") ? reads.at("shield") : -1;
+                }
+                std::string const value = "before=" + std::to_string(held[0]) + ",after=" + std::to_string(held[1]);
+                return value + (held[0] == 1 && held[1] == 0 ? "(OK: " : "(BUG: ") +
+                       "Mass Dispel takes Divine Shield off a lone enemy)";
+            }
+
+        private:
+            static constexpr uint32 kDivineShield = 642;
+        };
     }
 
     void RegisterPriestMassDispelScenarios(Runner& r)
     {
         r.Register(new PriestMassDispel());
+        r.Register(new PriestMassDispelShield());
     }
 }

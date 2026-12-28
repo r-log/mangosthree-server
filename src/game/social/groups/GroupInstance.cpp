@@ -201,7 +201,8 @@ GroupJoinBattlegroundResult Group::CanJoinBattleGroundQueue(BattleGround const* 
     uint32 arenaTeamId = reference->GetArenaTeamId(arenaSlot);
     Team team = reference->GetTeam();
 
-    // check every member of the group to be able to join
+    // check every member of the group to be able to join; the list holds the members online
+    uint32 online = 0;
     for (GroupReference* itr = GetFirstMember(); itr != NULL; itr = itr->next())
     {
         Player* member = itr->getSource();
@@ -210,6 +211,7 @@ GroupJoinBattlegroundResult Group::CanJoinBattleGroundQueue(BattleGround const* 
         {
             return ERR_BATTLEGROUND_JOIN_FAILED;
         }
+        ++online;
         // don't allow cross-faction join as group
         if (member->GetTeam() != team)
         {
@@ -242,7 +244,7 @@ GroupJoinBattlegroundResult Group::CanJoinBattleGroundQueue(BattleGround const* 
             return ERR_BATTLEGROUND_TOO_MANY_QUEUES;        // not blizz-like
         }
     }
-    return ERR_BATTLEGROUND_NONE;
+    return online == memberscount ? ERR_BATTLEGROUND_NONE : ERR_BATTLEGROUND_JOIN_FAILED;
 }
 
 void Group::SetDungeonDifficulty(Difficulty difficulty)

@@ -39,7 +39,8 @@ namespace
     /// 34433: Shadowfiend, the fiend then summoned: it casts its scaling passive.
     SpellHandlerOutcome<void> ShadowfiendSummoned(AfterCastContext& ctx)
     {
-        if (Pet* fiend = ctx.caster.FindGuardianWithEntry(SHADOWFIEND_ENTRY))
+        Pet* fiend = ctx.caster.GetPet();
+        if (fiend && fiend->GetEntry() == SHADOWFIEND_ENTRY)
         {
             fiend->CastSpell(fiend, PRIEST_PET_SCALING, true);
         }

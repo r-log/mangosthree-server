@@ -39,6 +39,7 @@ namespace
     uint32 const MASS_DISPEL_CAST[] = { 32375 };
     uint32 const MASS_DISPEL_SPELLS[] = { 32375, 32592 };
     uint32 const MASS_DISPEL_ENEMIES = 32592;
+    uint32 const MASS_DISPEL_SHIELDS = 39897;       // takes Divine Shield and Ice Block off
 
     /// The most friendly and the most enemy targets, as the cast's tooltip and the hotfix of 2012-02-02 give them.
     std::size_t const MASS_DISPEL_TARGETS = 10;
@@ -51,10 +52,11 @@ namespace
     };
 
     /// 32375, 32592: effect 0, the dispel: at most 10 units, the ones with something to dispel first, then the
-    /// nearest to the point. 32375's effect 1 only carries 32592 to every enemy of the area: it lists none.
+    /// nearest to the point. A unit immune to the spell has nothing it can take. Effect 1 only carries the next spell
+    /// (32592, 39897) to every enemy of the area: it lists none, and the cast sends each of the two once.
     SpellHandlerOutcome<void> MassDispelTargets(SelectTargetsContext& ctx)
     {
-        if (ctx.effIndex == EFFECT_INDEX_1 && ctx.spell.ID != MASS_DISPEL_ENEMIES)
+        if (ctx.effIndex == EFFECT_INDEX_1)
         {
             ctx.targets.clear();
         }
@@ -65,8 +67,9 @@ namespace
         std::vector<Candidate> found;
         for (Unit* unit : ctx.targets)
         {
-            found.push_back({ unit, HoldsDispellableMagic(*unit, ctx.caster.IsFriendlyTo(unit)),
-                              ctx.DistanceFromDestination(*unit) });
+            bool const dispellable = !unit->IsImmuneToSpell(&ctx.spell, false) &&
+                                     HoldsDispellableMagic(*unit, ctx.caster.IsFriendlyTo(unit));
+            found.push_back({ unit, dispellable, ctx.DistanceFromDestination(*unit) });
         }
         std::stable_sort(found.begin(), found.end(), [](Candidate const& a, Candidate const& b)
         {
@@ -80,12 +83,13 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 32375: Mass Dispel: the enemy side, 32592, once, at the cast's point.
+    /// 32375: Mass Dispel: the enemy side, 32592, and the breaking of shields, 39897, once each, at the cast's point.
     SpellHandlerOutcome<void> MassDispelEnemySide(AfterCastContext& ctx)
     {
         if (ctx.hasDestination)
         {
             ctx.CastTriggeredAt(ctx.destX, ctx.destY, ctx.destZ, MASS_DISPEL_ENEMIES);
+            ctx.CastTriggeredAt(ctx.destX, ctx.destY, ctx.destZ, MASS_DISPEL_SHIELDS);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

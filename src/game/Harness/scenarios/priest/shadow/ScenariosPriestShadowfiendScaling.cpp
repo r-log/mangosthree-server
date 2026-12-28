@@ -80,7 +80,7 @@ namespace Harness
                     CastAsHandler(p, kShadowfiend, target, 1);
                     return;
                 }
-                Pet* fiend = p->FindGuardianWithEntry(kFiend);
+                Pet* fiend = p->GetPet() && p->GetPet()->GetEntry() == kFiend ? p->GetPet() : NULL;
                 SpellAuraHolder* holder = fiend ? fiend->Auras().GetSpellAuraHolder(kScaling) : NULL;
                 Aura* crit = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_0) : NULL;
                 std::map<std::string, int64>& reads = st.seen[k].reads;

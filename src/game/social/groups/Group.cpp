@@ -1390,6 +1390,24 @@ void Group::CountTheRoll(Rolls::iterator& rollI)
         return;
     }
 
+    // a member who has logged out passes, so that the item goes to one who is here
+    for (auto& vote : roll->playerVote)
+    {
+        if (sPlayerRegistry.Find(vote.first, false))
+        {
+            continue;
+        }
+        if (vote.second == ROLL_NEED && roll->totalNeed)
+        {
+            --roll->totalNeed;
+        }
+        else if ((vote.second == ROLL_GREED || vote.second == ROLL_DISENCHANT) && roll->totalGreed)
+        {
+            --roll->totalGreed;
+        }
+        vote.second = ROLL_PASS;
+    }
+
     // end of the roll
     if (roll->totalNeed > 0)
     {
