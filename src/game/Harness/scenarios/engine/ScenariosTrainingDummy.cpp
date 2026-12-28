@@ -25,8 +25,10 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "ai/CreatureAI.h"
+#include "entities/unit/UnitCombat.h"
 #include "data/records/CreatureRecords.h"
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <string>
@@ -35,7 +37,8 @@
 
 /**
  * @file ScenariosTrainingDummy.cpp
- * @brief The training dummy's scenario, order 979: a training dummy never leaves the place it stands.
+ * @brief Creatures that keep their AI: the training dummy's scenario (979), which never leaves the place it stands,
+ * and Gamon's (3764), who shouts and charges.
  */
 
 namespace Harness
@@ -264,10 +267,79 @@ namespace Harness
                 return out;
             }
         };
+
+        /**
+         * S3764 `engine-gamon-combat`: a level 85 mage kAhead yards from Gamon (6466), who keeps his AI, hurts him by
+         * one point, and the step waits kFightMs. `combat`: `shout=<1 when his SPELL_GO of Battle Shout (81219) came>,
+         * charge=<1 when that of Charge (81574) came>`. OK at `shout=1,charge=1`; a Gamon with no script reads
+         * `shout=0,charge=0`.
+         */
+        class GamonCombat : public StagedCasterScenario
+        {
+        public:
+            GamonCombat() : StagedCasterScenario("engine-gamon-combat", 3764, "combat", CLASS_MAGE) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return std::vector<std::pair<uint32, uint32> >(); }
+            uint32 TargetEntry() const override { return kGamon; }
+            bool TargetKeepsItsAI() const override { return true; }
+            float TargetDistance() const override { return kAhead; }
+            bool TakesDamage() const override { return true; }
+            std::vector<Step> Steps() const override { return { Wait(kFightMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // the passives every mage holds: Offensive State and Deep Freeze Immunity State, and what they cast
+                    // 79684: 26 fields, fnv 8068d7f8
+                    { 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 79683: 26 fields, fnv 0d0f7f9c
+                    { 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 71761: 26 fields, fnv 6b2bec1a
+                    { 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 71757: 26 fields, fnv 73f2d232
+                    { 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* p, Creature* gamon) override
+            {
+                if (atRead || !p || !gamon)
+                {
+                    return;
+                }
+                // he must outlive the elite's swings for the run
+                p->SetMaxHealth(kHealth);
+                p->SetHealth(kHealth);
+                p->Combat().DealDamage(gamon, 1, NULL, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, NULL, false);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.empty())
+                {
+                    return "BUG(no step ran)";
+                }
+                std::vector<uint32> const& cast = st.seen[0].triggered;
+                bool const shout = std::find(cast.begin(), cast.end(), kShout) != cast.end();
+                bool const charge = std::find(cast.begin(), cast.end(), kCharge) != cast.end();
+                std::string const value = std::string("shout=") + (shout ? "1" : "0") + ",charge=" + (charge ? "1" : "0");
+                return value + (shout && charge ? "(OK: " : "(BUG: ") + "he fights with Battle Shout and Charge)";
+            }
+
+        private:
+            static constexpr uint32 kGamon = 6466;
+            static constexpr uint32 kShout = 81219;
+            static constexpr uint32 kCharge = 81574;
+            static constexpr uint32 kHealth = 2000000;
+            static constexpr uint32 kFightMs = 2000;
+            static constexpr float kAhead = 25.0f;
+        };
     }
 
     void RegisterTrainingDummyScenarios(Runner& r)
     {
         r.Register(new MageFireDragonsBreathDummy());
+        r.Register(new GamonCombat());
     }
 }

@@ -40,6 +40,9 @@
 #include "entities/unit/UnitCombat.h"
 #include "spells/SpellModMgr.h"
 #include "combat/ThreatManager.h"
+#include "data/world/ObjectMgr.h"
+#include "data/stores/PetLevelInfoStore.h"
+#include "data/records/CreatureRecords.h"
 
 #include <cmath>
 #include <map>
@@ -1228,6 +1231,53 @@ namespace Harness
         private:
             static constexpr uint32 kBindingHeal = 32546;
         };
+        /**
+         * S3765 `aura-world-pet-and-skin-rows`: two world rows read from the stores. `hp14`/`mana14` are the Water
+         * Elemental's (510) level stats at 14, `rising` whether neither ever falls from level 1 to 85, `skin` the
+         * Hammerhead Shark's (5185) skinning table. OK at `hp14=55,mana14=234,rising=1,skin=1022`.
+         */
+        class WorldPetAndSkinRows : public AuraLifeScenario
+        {
+        public:
+            WorldPetAndSkinRows() : AuraLifeScenario("aura-world-pet-and-skin-rows", 3765, "worldRows") {}
+
+        protected:
+            void Measure(Player& /*p*/, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                uint32 health = 0;
+                uint32 mana = 0;
+                reads["rising"] = 1;
+                for (uint32 level = 1; level <= 85; ++level)
+                {
+                    PetLevelInfo const* info = sObjectMgr.GetPetLevelInfo(510, level);
+                    if (!info || info->health < health || info->mana < mana)
+                    {
+                        reads["rising"] = 0;
+                    }
+                    if (info)
+                    {
+                        health = info->health;
+                        mana = info->mana;
+                    }
+                    if (info && level == 14)
+                    {
+                        reads["hp14"] = info->health;
+                        reads["mana14"] = info->mana;
+                    }
+                }
+                CreatureInfo const* shark = ObjectMgr::GetCreatureTemplate(5185);
+                reads["skin"] = shark ? shark->SkinningLootId : 0;
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "hp14") == 55 && Read(reads, "mana14") == 234 && Read(reads, "rising") == 1 &&
+                     Read(reads, "skin") == 1022;
+                return Field(reads, "hp14") + "," + Field(reads, "mana14") + "," + Field(reads, "rising") + "," +
+                       Field(reads, "skin");
+            }
+        };
+
     }
 
     void RegisterAuraLifeScenarios(Runner& r)
@@ -1251,5 +1301,6 @@ namespace Harness
         r.Register(new StaminaPercentHealth());
         r.Register(new MetamorphosisCasts());
         r.Register(new BindingHealThreat());
+        r.Register(new WorldPetAndSkinRows());
     }
 }
