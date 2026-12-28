@@ -554,6 +554,55 @@ namespace
     }
 }
 
+namespace
+{
+    /**
+     * @brief Whether the class mask of any of the holder's effects takes `procSpell` for this event.
+     *
+     * The same tests the proc loop makes per effect, asked before the chance is rolled: an aura no effect of which can
+     * act on the spell draws no chance. An effect whose script or own handler decides is taken.
+     */
+    bool AnEffectTakesProcSpell(SpellAuraHolder* holder, SpellProcEventEntry const* row, SpellEntry const* procSpell,
+                                uint32 procFlag, uint32 procExtra)
+    {
+        bool const decidedElsewhere = !row && (IsCoreHandledMasteryProc(holder->GetId()) ||
+            SpellHandlerRegistry::Game().Find<CheckProcHook>(holder->GetId()) != NULL);
+        for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            Aura* aura = holder->GetAuraByEffectIndex(SpellEffectIndex(i));
+            if (!aura)
+            {
+                continue;
+            }
+            if (row && row->spellFamilyMask[i])
+            {
+                if (!procSpell->IsFitToFamilyMask(row->spellFamilyMask[i]))
+                {
+                    continue;
+                }
+                if (IsCastEndProcModifierAura(holder->GetSpellProto(), SpellEffectIndex(i), procSpell))
+                {
+                    if (holder->GetAuraCharges() > 0 && procExtra != PROC_EX_CAST_END && row->procEx == PROC_EX_NONE)
+                    {
+                        continue;
+                    }
+                }
+                else if (row->procEx == PROC_EX_NONE && procExtra == PROC_EX_CAST_END)
+                {
+                    continue;
+                }
+                return true;
+            }
+            if (decidedElsewhere || aura->CanProcFrom(procSpell, procFlag, row ? row->procEx : uint32(PROC_EX_NONE),
+                                                      procExtra, true, !row || !row->schoolMask))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
 /**
  * @brief Checks whether a proc aura may trigger for the current spell event context.
  *
@@ -653,6 +702,12 @@ bool UnitAuras::IsTriggeredAtSpellProcEvent(Unit* pVictim, SpellAuraHolder* hold
             }
         }
     }
+    // an aura no effect of which can act on the spell draws no chance
+    if (procSpell && !AnEffectTakesProcSpell(holder, spellProcEvent, procSpell, procFlag, procExtra))
+    {
+        return false;
+    }
+
     // Get chance from spell
     float chance = (float)spellProto->GetProcChance();
     // If in spellProcEvent exist custom chance, chance = spellProcEvent->customChance;
@@ -822,7 +877,8 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
     if (!triggerEntry)
     {
         // Not cast unknown spell
-        // sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u have 0 in EffectTriggered[%d], not handled custom case?",auraSpellInfo->Id,triggeredByAura->GetEffIndex());
+        sLog.outError("UnitAuras::HandleProcTriggerSpellAuraProc: Spell %u effect %d triggers nonexistent spell %u",
+                      auraSpellInfo->ID, int32(triggeredByAura->GetEffIndex()), trigger_spell_id);
         return SPELL_AURA_PROC_FAILED;
     }
 
