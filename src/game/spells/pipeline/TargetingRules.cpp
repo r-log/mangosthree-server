@@ -91,6 +91,24 @@ bool Spells::KeepsGivenPoint(uint32 spellId)
            || spellId == 73921;                             // Healing Rain's heal
 }
 
+bool Spells::SeesFromPlacedPoint(bool triggered, bool aimedAtAnother, SpellEffectEntry const& effect)
+{
+    if (!triggered || aimedAtAnother || (effect.ImplicitTarget_0 != TARGET_DYNAMIC_OBJECT_COORDINATES && effect.ImplicitTarget_0 != TARGET_SELF2))
+    {
+        return false;
+    }
+    switch (effect.ImplicitTarget_1)
+    {
+        case TARGET_ALL_ENEMY_IN_AREA:
+        case TARGET_ALL_ENEMY_IN_AREA_INSTANT:
+        case TARGET_ALL_ENEMY_IN_AREA_CHANNELED:
+        case TARGET_ALL_FRIENDLY_UNITS_IN_AREA:
+            return true;
+        default:
+            return false;
+    }
+}
+
 bool Spells::TargetsOwnGroup(uint32 implicitTarget)
 {
     return implicitTarget == TARGET_SINGLE_PARTY || implicitTarget == TARGET_SINGLE_FRIEND_2 ||
@@ -99,5 +117,6 @@ bool Spells::TargetsOwnGroup(uint32 implicitTarget)
 
 bool Spells::SeesFromAimedUnit(uint32 spellId)
 {
-    return spellId == 12355;                                // Impact's spread
+    return spellId == 12355                                 // Impact's spread
+           || spellId == 82327;                             // Holy Radiance's first heal
 }

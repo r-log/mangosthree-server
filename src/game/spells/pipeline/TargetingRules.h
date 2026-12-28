@@ -31,6 +31,7 @@
 class Map;
 class Unit;
 struct SpellEntry;
+struct SpellEffectEntry;
 
 /**
  * @file TargetingRules.h
@@ -53,6 +54,14 @@ namespace Spells
     /// caster, and its targets are seen from that point: Smoke Bomb's pulse stays where the bomb fell, and Healing
     /// Rain's heal reaches every ally in the rain whether or not the shaman sees him (era wiki, October 2011).
     bool KeepsGivenPoint(uint32 spellId);
+
+    /// Whether the units of `effect` are seen from the point the cast was given, not from its caster: a `triggered` cast
+    /// whose area lies on a placed point (its first target is the place of the caster's own area, 76, or the given
+    /// destination, 87, and its second the units around it). A pulse of Blizzard, Solar Beam or Consecration is one; an
+    /// area a player aims and casts himself, or one around a unit (`aimedAtAnother`: the cast aims at a unit other than
+    /// its caster, as Atonement's heal does), keeps the sight from its caster. It asks for no particular spell; the cast
+    /// still has to carry a destination.
+    bool SeesFromPlacedPoint(bool triggered, bool aimedAtAnother, SpellEffectEntry const& effect);
 
     /// Whether a spell whose first effect takes `implicitTarget` is aimed at a member of its caster's own group, as
     /// the 4.3.4 client asks before it sends the cast (Leap of Faith, Misdirection, Focus Magic).

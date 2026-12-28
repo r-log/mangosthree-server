@@ -103,3 +103,25 @@ TEST(TargetingRules_ACastAnAuraTriggeredWithNoProcsSpendsItsModifiersAloneAtItsE
     CHECK(Spells::ProcsAtCastEnd(107, true));
     CHECK(Spells::ProcsAtCastEnd(108, true));
 }
+
+TEST(TargetingRules_ATriggeredAreaOnAPlacedPointIsSeenFromThatPoint)
+{
+    // the effects' targets as Spell.dbc holds them: Blizzard's pulse (76, 16), Solar Beam's (87, 16), Healing Rain's
+    // heal (87, 31), Arcane Explosion (22, 15) and a cast aimed by a player at the ground (16, 0)
+    auto const effectOf = [](uint32 targetA, uint32 targetB)
+    {
+        SpellEffectEntry effect;
+        effect.ImplicitTarget_0 = targetA;
+        effect.ImplicitTarget_1 = targetB;
+        return effect;
+    };
+    CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(76, 16)));
+    CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(87, 16)));
+    CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(87, 31)));
+    CHECK(!Spells::SeesFromPlacedPoint(false, false, effectOf(87, 16)));
+    CHECK(!Spells::SeesFromPlacedPoint(true, false, effectOf(22, 15)));
+    CHECK(!Spells::SeesFromPlacedPoint(true, false, effectOf(16, 0)));
+    // Atonement's heal is aimed at the unit it heals: sight stays with the priest
+    CHECK(!Spells::SeesFromPlacedPoint(true, true, effectOf(87, 31)));
+    CHECK(Spells::SeesFromAimedUnit(82327));
+}

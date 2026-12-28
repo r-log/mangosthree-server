@@ -242,7 +242,10 @@ bool Spell::CheckTarget(Unit* target, SpellEffectIndex eff)
             if (target != m_caster)
             {
                 // a pulse that stays where it was aimed sees from that point, not from whoever put it there
-                if (Spells::KeepsGivenPoint(m_spellInfo->ID) && (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION))
+                Unit const* aimed = m_targets.getUnitTarget();
+                if ((Spells::KeepsGivenPoint(m_spellInfo->ID) ||
+                     Spells::SeesFromPlacedPoint(m_IsTriggeredSpell, aimed && aimed != m_caster, *spellEffect)) &&
+                    (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION))
                 {
                     Geometry::Vector3 const point(m_targets.m_destX, m_targets.m_destY, m_targets.m_destZ);
                     if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) && !HasLineOfSight(*target, point))

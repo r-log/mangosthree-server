@@ -632,6 +632,65 @@ namespace Harness
         };
 
         /**
+         * S3704 `area-sees-from-the-ground`: a pole on the plain (the one of the Healing Rain scenario 3027), a Camel
+         * three yards behind it from the priest and one three yards in front of it; a Blizzard pulse (42208) cast at the
+         * first Camel's place. `seen` is whether the priest and the place see each Camel, `hidden` and `shadowed` whether
+         * the pulse took health from the one behind and the one in front. OK at `priestSeesHidden=0,placeSeesHidden=1,
+         * priestSeesShadowed=1,placeSeesShadowed=0,hidden=1,shadowed=0`.
+         */
+        class AreaSightFromGround : public ProcStackScenario
+        {
+        public:
+            AreaSightFromGround() : ProcStackScenario("area-sees-from-the-ground", 3704, "areaSight") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                float const poleX = -3112.07f;              // the axis of a pole on the plain
+                float const poleY = -234.49f;
+                float const dx = poleX - p.Where().X();
+                float const dy = poleY - p.Where().Y();
+                float const length = std::sqrt(dx * dx + dy * dy);
+                auto const beside = [&](float yards)
+                {
+                    float const x = poleX + yards * dx / length;
+                    float const y = poleY + yards * dy / length;
+                    Load(x, y);
+                    return SpawnTarget(kCamel, 85, x, y, Ground(x, y, camel.Where().Z()), 0.0f);
+                };
+                Creature* behind = beside(3.0f);
+                Creature* before = beside(-3.0f);
+                if (!behind || !before)
+                {
+                    return;
+                }
+                p.CastSpell(&p, 13843, true);               // Precision: no miss at its own level
+                Geometry::Vector3 const place(behind->Where().X(), behind->Where().Y(), behind->Where().Z());
+                reads["priestSeesHidden"] = HasLineOfSight(*behind, p) ? 1 : 0;
+                reads["placeSeesHidden"] = HasLineOfSight(*behind, place) ? 1 : 0;
+                reads["priestSeesShadowed"] = HasLineOfSight(*before, p) ? 1 : 0;
+                reads["placeSeesShadowed"] = HasLineOfSight(*before, place) ? 1 : 0;
+                behind->SetHealth(behind->GetMaxHealth());
+                before->SetHealth(before->GetMaxHealth());
+                p.CastSpell(place.x, place.y, place.z, 42208, true);
+                reads["hidden"] = behind->GetHealth() < behind->GetMaxHealth() ? 1 : 0;
+                reads["shadowed"] = before->GetHealth() < before->GetMaxHealth() ? 1 : 0;
+                static_cast<TemporarySummon*>(behind)->UnSummon();
+                static_cast<TemporarySummon*>(before)->UnSummon();
+                p.Auras().RemoveAurasDueToSpell(13843);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "priestSeesHidden") == 0 && Read(reads, "placeSeesHidden") == 1 &&
+                     Read(reads, "priestSeesShadowed") == 1 && Read(reads, "placeSeesShadowed") == 0 &&
+                     Read(reads, "hidden") == 1 && Read(reads, "shadowed") == 0;
+                return Fields(reads, { "priestSeesHidden", "placeSeesHidden", "priestSeesShadowed",
+                                       "placeSeesShadowed", "hidden", "shadowed" });
+            }
+        };
+
+        /**
          * S3452 `frost-root-sent-again-on-hit`: Frost Nova's root (122) on the Camel, then at once a Smite that hits it
          * (within the half second in which no hit breaks a root); `resent` counts the aura updates naming 122 from that
          * cast. OK at `hit=1,left=1,resent=1`.
@@ -889,6 +948,7 @@ namespace Harness
         r.Register(new RaidArmor());
         r.Register(new RaidAttackPower());
         r.Register(new RaidAttackSpeed());
+        r.Register(new AreaSightFromGround());
         r.Register(new RaidBuffsReset());
         r.Register(new RaidDamageDone());
         r.Register(new AreaDamageCap());
