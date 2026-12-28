@@ -26,10 +26,12 @@
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/TemporarySummon.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "maps/Map.h"
 #include "spells/auras/SpellAuras.h"
 
 #include <cmath>
@@ -687,6 +689,116 @@ namespace Harness
         };
 
         /**
+         * S3701 `area-damage-cap`: the priest, who neither misses nor crits, casts Blizzard's pulse (42208) at the
+         * Camel's place and Hellfire's (5857) around himself at one Camel, at ten and at twelve, all within both areas;
+         * each is read as the health a Camel lost, the least and the most among them. OK when the one Camel's loss is
+         * above 0, each of ten loses the same, and each of twelve ten twelfths of it (within 1), for both spells.
+         */
+        class AreaDamageCap : public ProcStackScenario
+        {
+        public:
+            AreaDamageCap() : ProcStackScenario("area-damage-cap", 3701, "areaCap") {}
+
+        protected:
+            float TargetDistance() const override { return 5.0f; }
+            std::vector<uint32> Waits() const override { return { 500, 500, 500 }; }
+
+            void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
+            {
+                if (k == 0)
+                {
+                    m_extras.clear();
+                    int32 noCrit = -100;
+                    p.CastCustomSpell(&p, kCritAura, &noCrit, NULL, NULL, true);
+                    p.CastSpell(&p, 13843, true);               // Precision: no miss at its own level
+                }
+                uint32 const camels = k == 0 ? 1u : k == 1 ? 10u : 12u;
+                while (m_extras.size() + 1 < camels)
+                {
+                    float const x = camel.Where().X();
+                    float const y = camel.Where().Y() + 0.2f * float(m_extras.size() + 1);
+                    Creature* extra = SpawnTarget(kCamel, 85, x, y, Ground(x, y, camel.Where().Z()), 0.0f);
+                    if (!extra)
+                    {
+                        break;
+                    }
+                    m_extras.push_back(extra->GetObjectGuid());
+                }
+                std::vector<Creature*> all(1, &camel);
+                for (ObjectGuid const& guid : m_extras)
+                {
+                    if (Creature* extra = p.GetMap()->GetCreature(guid))
+                    {
+                        all.push_back(extra);
+                    }
+                }
+                std::string const at = std::to_string(camels);
+                reads["n" + at] = int64(all.size());
+                Measure(p, camel, all, 42208, false, reads["bzLow" + at], reads["bzHigh" + at]);
+                Measure(p, camel, all, 5857, true, reads["hfLow" + at], reads["hfHigh" + at]);
+                if (k == 2)
+                {
+                    for (size_t i = 1; i < all.size(); ++i)
+                    {
+                        static_cast<TemporarySummon*>(all[i])->UnSummon();
+                    }
+                    p.Auras().RemoveAurasDueToSpell(kCritAura);
+                    p.Auras().RemoveAurasDueToSpell(13843);
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "n1") == 1 && Read(reads, "n10") == 10 && Read(reads, "n12") == 12;
+                for (std::string const spell : { "bz", "hf" })
+                {
+                    int64 const one = Read(reads, (spell + "Low1").c_str());
+                    ok = ok && one > 0;
+                    for (char const* bound : { "Low", "High" })
+                    {
+                        int64 const ten = Read(reads, (spell + bound + "10").c_str());
+                        int64 const twelve = Read(reads, (spell + bound + "12").c_str());
+                        ok = ok && ten >= one - 1 && ten <= one + 1 &&
+                             twelve * 12 >= one * 10 - 12 && twelve * 12 <= one * 10 + 12;
+                    }
+                }
+                return Fields(reads, { "bzLow1", "bzLow10", "bzHigh10", "bzLow12", "bzHigh12",
+                                       "hfLow1", "hfLow10", "hfHigh10", "hfLow12", "hfHigh12" });
+            }
+
+        private:
+            /// Casts `spell` once, at himself or at the Camel's place, and keeps the least and the most health a Camel
+            /// lost to it.
+            static void Measure(Player& p, Creature& camel, std::vector<Creature*> const& all, uint32 spell,
+                                bool aroundHim, int64& low, int64& high)
+            {
+                for (Creature* target : all)
+                {
+                    target->SetHealth(target->GetMaxHealth());
+                }
+                if (aroundHim)
+                {
+                    p.CastSpell(&p, spell, true);
+                }
+                else
+                {
+                    p.CastSpell(camel.Where().X(), camel.Where().Y(), camel.Where().Z(), spell, true);
+                }
+                low = -1;
+                high = -1;
+                for (Creature* target : all)
+                {
+                    int64 const lost = int64(target->GetMaxHealth()) - int64(target->GetHealth());
+                    low = low < 0 || lost < low ? lost : low;
+                    high = lost > high ? lost : high;
+                    target->SetHealth(target->GetMaxHealth());
+                }
+            }
+
+            std::vector<ObjectGuid> m_extras;
+        };
+
+        /**
          * S3454 `meteor-fists-fires-at-each-hit`: the Camel holds Meteor Fists (66808) and swings twelve times at the
          * priest, who faces away. `landed` counts the swings that took health, `fired` the damage lines of its triggered
          * blow (66809), which may itself miss. It needs the world's proc row of 66808 to give a chance. OK when at least
@@ -735,6 +847,7 @@ namespace Harness
         r.Register(new RaidAttackSpeed());
         r.Register(new RaidBuffsReset());
         r.Register(new RaidDamageDone());
+        r.Register(new AreaDamageCap());
         r.Register(new RaidPhysicalTaken());
         r.Register(new ModifierCharge());
         r.Register(new SeedAndCorruption());

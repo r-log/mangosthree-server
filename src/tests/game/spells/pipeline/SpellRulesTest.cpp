@@ -32,6 +32,7 @@
 
 #include "support/TestHarness.h"
 
+#include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/pipeline/SpellRules.h"
 
@@ -160,4 +161,38 @@ TEST(SpellRules_TheFirstWeaponEffectWithTargetsReckonsTheHit)
     // An effect that deals no weapon damage reckons nothing.
     CHECK(!Spells::EarlierWeaponEffectReckons(effectOf(SPELL_EFFECT_APPLY_AURA, 6, 0),
                                               effectOf(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE, 6, 0)));
+}
+
+TEST(SpellRules_APlayersAreaDamageIsFullUpToTenEnemiesAndTheSameWholeAbove)
+{
+    CHECK_EQ(Spells::AreaDamageShare(1), 1.0f);
+    CHECK_EQ(Spells::AreaDamageShare(10), 1.0f);
+    CHECK_EQ(Spells::AreaDamageShare(20), 0.5f);
+    CHECK_EQ(Spells::AreaDamageShare(40), 0.25f);
+
+    // the effects are looked up by spell id; 94470 to 94472 are used by no other test of this binary
+    alignas(SpellEntry) static unsigned char rows[3][sizeof(SpellEntry)] = {};
+    SpellEntry& area = *reinterpret_cast<SpellEntry*>(rows[0]);
+    SpellEntry& chain = *reinterpret_cast<SpellEntry*>(rows[1]);
+    SpellEntry& split = *reinterpret_cast<SpellEntry*>(rows[2]);
+    static SpellEffectEntry areaDamage, areaAura, chainDamage, splitDamage;
+    auto const put = [](SpellEntry& spell, uint32 id, SpellEffectEntry& effect, uint32 index, uint32 kind, uint32 chained)
+    {
+        spell.ID = id;
+        effect.SpellID = id;
+        effect.EffectIndex = index;
+        effect.Effect = kind;
+        effect.EffectChainTargets = chained;
+        effect.ImplicitTarget_0 = TARGET_CASTER_COORDINATES;
+        effect.ImplicitTarget_1 = TARGET_ALL_ENEMY_IN_AREA;
+        AddSpellEffectEntry(&effect);
+    };
+    put(area, 94470, areaDamage, 1, SPELL_EFFECT_SCHOOL_DAMAGE, 0);
+    put(area, 94470, areaAura, 0, SPELL_EFFECT_APPLY_AURA, 0);
+    put(chain, 94471, chainDamage, 0, SPELL_EFFECT_SCHOOL_DAMAGE, 3);
+    put(split, 2812, splitDamage, 0, SPELL_EFFECT_SCHOOL_DAMAGE, 0);
+
+    CHECK_EQ(Spells::CappedAreaDamageEffects(area), uint32(1 << 1));
+    CHECK_EQ(Spells::CappedAreaDamageEffects(chain), uint32(0));
+    CHECK_EQ(Spells::CappedAreaDamageEffects(split), uint32(0));
 }

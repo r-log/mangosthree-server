@@ -612,3 +612,45 @@ bool Spells::EarlierWeaponEffectReckons(SpellEffectEntry const& earlier, SpellEf
             return false;
     }
 }
+
+uint32 Spells::CappedAreaDamageEffects(SpellEntry const& spell)
+{
+    uint32 const HOLY_WRATH = 2812;
+    uint32 const ANCIENT_FURY = 86704;
+    uint32 const NO_TARGET_LIMIT = 255;
+    uint32 const limit = spell.GetMaxAffectedTargets();
+    if ((limit && limit < NO_TARGET_LIMIT) || spell.ID == HOLY_WRATH || spell.ID == ANCIENT_FURY)
+    {
+        return 0;
+    }
+
+    uint32 mask = 0;
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+        if (!effect || effect->EffectChainTargets > 1 ||
+                !(IsAreaEffectTarget(Targets(effect->ImplicitTarget_0)) || IsAreaEffectTarget(Targets(effect->ImplicitTarget_1))))
+        {
+            continue;
+        }
+        switch (effect->Effect)
+        {
+            case SPELL_EFFECT_SCHOOL_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE:
+            case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+            case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
+            case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                mask |= 1u << i;
+                break;
+            default:
+                break;
+        }
+    }
+    return mask;
+}
+
+float Spells::AreaDamageShare(uint32 enemies)
+{
+    uint32 const FULL_DAMAGE_ENEMIES = 10;
+    return enemies > FULL_DAMAGE_ENEMIES ? float(FULL_DAMAGE_ENEMIES) / float(enemies) : 1.0f;
+}

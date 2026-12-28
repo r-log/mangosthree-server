@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellRules.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/HealTables.h"
 #include "spells/data/tables/ProcTables.h"
@@ -172,6 +173,30 @@ namespace
             unit.Auras().RemoveAurasDueToSpell(spellId);
         }
     }
+}
+
+/// The share of this hit's damage that the area damage cap leaves (Spells::AreaDamageShare), for a player's cast
+/// only. The enemies counted are every one a capped effect of the spell took, the missed ones too.
+static float AreaCapShare(Unit const* caster, SpellEntry const& spell, Spell::TargetList const& targets, uint32 targetMask)
+{
+    if (!caster || caster->GetTypeId() != TYPEID_PLAYER)
+    {
+        return 1.0f;
+    }
+    uint32 const capped = Spells::CappedAreaDamageEffects(spell) & targetMask;
+    if (!capped)
+    {
+        return 1.0f;
+    }
+    uint32 enemies = 0;
+    for (Spell::TargetList::const_iterator itr = targets.begin(); itr != targets.end(); ++itr)
+    {
+        if (itr->effectMask & capped)
+        {
+            ++enemies;
+        }
+    }
+    return Spells::AreaDamageShare(enemies);
 }
 
 /**
@@ -370,10 +395,11 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             OwnBlowArmorHold ownBlow(!heldBefore && real_caster && UnitHoldsHolder(hitUnit, m_spellInfo->ID, m_spellAuraHolder)
                                          ? m_spellAuraHolder : NULL);
             caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType, &m_scriptWord);
-            // a chain's jump or a script's share cuts the whole hit, spell power share included
-            if (m_hitMultiplier != 1.0f)
+            // a chain's jump, a script's share or the area cap cuts the whole hit, spell power share included
+            float const share = m_hitMultiplier * AreaCapShare(real_caster, *m_spellInfo, m_UniqueTargetInfo, target->effectMask);
+            if (share != 1.0f)
             {
-                damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
+                damageInfo.damage = uint32(damageInfo.damage * share);
             }
             takenInHit = Spells::DamageTakenMultiplier(*unitTarget, *caster, *m_spellInfo);
         }
@@ -850,10 +876,11 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
         if (m_damage > 0)
         {
             caster->Combat().CalculateSpellDamage(&damageInfo, m_damage, m_spellInfo, m_attackType, &m_scriptWord);
-            // a chain's jump cuts the whole hit, spell power share included
-            if (m_hitMultiplier != 1.0f)
+            // a chain's jump or the area cap cuts the whole hit, spell power share included
+            float const share = m_hitMultiplier * AreaCapShare(real_caster, *m_spellInfo, m_UniqueTargetInfo, target->effectMask);
+            if (share != 1.0f)
             {
-                damageInfo.damage = uint32(damageInfo.damage * m_hitMultiplier);
+                damageInfo.damage = uint32(damageInfo.damage * share);
             }
             target->damageTakenMultiplier = Spells::DamageTakenMultiplier(*unit, *caster, *m_spellInfo);
         }

@@ -110,6 +110,16 @@ namespace Spells
     /// Whether `earlier`, an effect before the weapon damage effect `effect` of the same spell, reckons the hit for both:
     /// the first weapon damage effect takes them all. One without targets never runs, so the next takes its place.
     bool EarlierWeaponEffectReckons(SpellEffectEntry const& earlier, SpellEffectEntry const& effect);
+
+    /// The effects of `spell`, as a mask, whose damage the area cap holds when a player deals it: direct damage (school
+    /// or weapon damage) on an area's targets, without a jump chain. 0 for a spell with its own target limit
+    /// (MaxAffectedTargets below 255, which the client's data uses for no limit) and for Holy Wrath (2812) and Ancient
+    /// Fury (86704), which divide their damage themselves.
+    uint32 CappedAreaDamageEffects(SpellEntry const& spell);
+
+    /// The share of its own damage every enemy takes when a capped area holds `enemies`: all of it up to 10, above that
+    /// 10 divided by `enemies`, so that the whole stays at 10 enemies' worth.
+    float AreaDamageShare(uint32 enemies);
 }
 
 #endif
