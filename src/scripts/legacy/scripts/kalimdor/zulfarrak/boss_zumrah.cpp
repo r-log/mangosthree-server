@@ -37,6 +37,8 @@
 #include "zulfarrak.h"
 #include "entities/unit/UnitCombat.h"
 
+#include <list>
+
 enum
 {
     SAY_INTRO                   = -1209000,
@@ -50,8 +52,8 @@ enum
     SPELL_HEALING_WAVE          = 12491,
     SPELL_SUMMON_ZOMBIES        = 10247,            // spell should be triggered by missing trap 128972
 
-    // NPC_WARD_OF_ZUMRAH       = 7785,
-    // NPC_SKELETON_OF_ZUMRAH   = 7786,
+    NPC_WARD_OF_ZUMRAH          = 7785,             // summons the skeletons
+    NPC_SKELETON_OF_ZUMRAH      = 7786,
     NPC_ZULFARRAK_ZOMBIE        = 7286,             // spawned by the graves
     NPC_ZULFARRAK_DEAD_HERO     = 7276,             // spawned by the graves
 
@@ -87,6 +89,32 @@ struct boss_zumrah : public CreatureScript
             m_uiWardOfZumrahTimer = urand(7000, 20000);
             m_uHealingWaveTimer = urand(10000, 15000);
             m_uiSpawnZombieTimer = 1000;
+
+            DespawnSummons();
+        }
+
+        /// Takes away the wards, skeletons and zombies raised near him: summons only, a creature placed in the world stays.
+        void DespawnSummons()
+        {
+            m_creature->UnsummonAllTotems();               // the wards, when the spell made them his totems
+
+            for (uint32 entry : { NPC_WARD_OF_ZUMRAH, NPC_SKELETON_OF_ZUMRAH, NPC_ZULFARRAK_ZOMBIE, NPC_ZULFARRAK_DEAD_HERO })
+            {
+                std::list<Creature*> summoned;
+                GetCreatureListWithEntryInGrid(summoned, m_creature, entry, 100.0f);
+                for (Creature* creature : summoned)
+                {
+                    if (!creature->HasStaticDBSpawnData() && !creature->IsTotem())
+                    {
+                        creature->ForcedDespawn();
+                    }
+                }
+            }
+        }
+
+        void JustDied(Unit* /*pKiller*/) override
+        {
+            DespawnSummons();
         }
 
         void Aggro(Unit* /*pWho*/) override

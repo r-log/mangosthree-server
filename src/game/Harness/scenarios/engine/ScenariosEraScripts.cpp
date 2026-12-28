@@ -239,11 +239,117 @@ namespace Harness
             std::string m_after;
             bool m_readIt = false;
         };
+
+        /**
+         * S3562 `engine-zumrah-cleans-up`: Witch Doctor Zum'rah (7271, boss_zumrah) forty yards from a level 85 human
+         * warrior, out of the nine yards at which he turns on a player. A zombie, a dead hero, a skeleton and a ward
+         * are summoned beside him; he evades (which resets his script); four more are summoned; he dies.
+         *
+         * `clean`: `raised=<standing>,reset=<standing after the evade>,again=<standing>,died=<standing after his
+         * death>`. OK at `raised=4,reset=0,again=4,died=0`; BUG `raised=4,reset=4,again=8,died=8`.
+         */
+        class EngineZumrahCleansUp : public WarriorProofScenario
+        {
+        public:
+            EngineZumrahCleansUp() : WarriorProofScenario("engine-zumrah-cleans-up", 3562, "clean") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override { return WarriorPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (!Mark(st, k, atRead) || !p)
+                {
+                    return;
+                }
+                Map* map = p->GetMap();
+                if (atRead)
+                {
+                    uint32 standing = 0;
+                    for (ObjectGuid const& guid : m_raised)
+                    {
+                        Creature* c = map->GetCreature(guid);
+                        standing += c && c->IsAlive() ? 1 : 0;
+                    }
+                    if (k < 4)
+                    {
+                        m_standing[k] = standing;
+                    }
+                    return;
+                }
+                float const x = p->Where().X() + kYards;
+                float const y = p->Where().Y();
+                float const z = p->Where().Z();
+                if (k == 0)
+                {
+                    Creature* boss = Spawn(kZumrah, x, y, z, 3.14159f);
+                    if (!boss)
+                    {
+                        return;
+                    }
+                    m_boss = boss->GetObjectGuid();
+                }
+                Creature* boss = map->GetCreature(m_boss);
+                if (!boss)
+                {
+                    return;
+                }
+                if (k == 0 || k == 2)
+                {
+                    float offset = 2.0f;
+                    for (uint32 entry : { 7286u, 7276u, 7786u, 7785u })
+                    {
+                        if (Creature* c = p->SummonCreature(entry, x + 3.0f, y + offset, z, 0.0f,
+                                                            TEMPSPAWN_TIMED_DESPAWN, kLifeMs))
+                        {
+                            m_raised.push_back(c->GetObjectGuid());
+                        }
+                        offset += 2.0f;
+                    }
+                }
+                else if (k == 1)
+                {
+                    boss->AI()->EnterEvadeMode();
+                }
+                else
+                {
+                    boss->AI()->JustDied(p);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 4))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string const value = "raised=" + U(m_standing[0]) + ",reset=" + U(m_standing[1]) +
+                                          ",again=" + U(m_standing[2]) + ",died=" + U(m_standing[3]);
+                bool const ok = m_standing[0] == 4 && m_standing[1] == 0 && m_standing[2] == 4 && m_standing[3] == 0;
+                return value + (ok ? "(OK: " : "(BUG: ") + "what he raised leaves when the fight resets and when he dies)";
+            }
+
+        private:
+            static constexpr uint32 kZumrah = 7271;
+            static constexpr float kYards = 40.0f;
+            static constexpr uint32 kStepMs = 500;
+            static constexpr uint32 kLifeMs = 60000;
+
+            ObjectGuid m_boss;
+            std::vector<ObjectGuid> m_raised;
+            uint32 m_standing[4] = { 0, 0, 0, 0 };
+        };
     }
 
     void RegisterEraScriptsScenarios(Runner& r)
     {
         r.Register(new EngineBroodAfflictionsLeaveLair());
         r.Register(new EngineZulFarrakDoorWithoutWeegli());
+        r.Register(new EngineZumrahCleansUp());
     }
 }
