@@ -33,6 +33,7 @@
 #include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
 #include "entities/motion/MotionMaster.h"
+#include "entities/motion/MoveSplineInit.h"
 #include "entities/player/Player.h"
 #include "session/WorldSession.h"
 #include "Auth/BigNumber.h"
@@ -207,4 +208,13 @@ TEST(CreatureHover_AFallsMinimumDropIsAParameter)
     const std::optional<float> byDefault = MotionMaster::FallLanding(11.2f, 10.0f, 1.0f);
     REQUIRE(byDefault.has_value());
     CHECK(Near(*byDefault, 11.0f, 0.001f));
+}
+
+// A hoverer's spline point goes a hover height over the floor; one already that high stays.
+TEST(CreatureHover_SplinePointsRunAHoverHeightUp)
+{
+    CHECK_EQ(Movement::HoverPointZ(10.0f, 10.0f, 2.0f), 12.0f);
+    CHECK_EQ(Movement::HoverPointZ(12.0f, 10.0f, 2.0f), 12.0f);
+    CHECK_EQ(Movement::HoverPointZ(30.0f, 10.0f, 2.0f), 30.0f);
+    CHECK_EQ(Movement::HoverPointZ(10.0f, std::nullopt, 2.0f), 10.0f);
 }

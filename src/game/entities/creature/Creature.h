@@ -313,6 +313,8 @@ class Creature : public Unit
         /// The z a hoverer of height `hover` stands at when placed at `z` over a floor at `floor`: lifted by `hover`
         /// when it is within `hover` of the floor, `z` when `hover` is 0 or the floor is unknown.
         static float HoverLiftedZ(float z, float floor, float hover);
+        /// A hover set while in the world lifts nothing by itself, and a corpse goes back to the spawn's ground.
+        void LiftRespawnedHoverer();
         void SetRoot(bool enable) override;
         void SetWaterWalk(bool enable) override;
 

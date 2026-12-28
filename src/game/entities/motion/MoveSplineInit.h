@@ -29,6 +29,8 @@
 #include "movement/MoveSplineInitArgs.h"
 #include "PathFinder.h"
 
+#include <optional>
+
 class Unit;
 
 namespace Movement
@@ -40,6 +42,10 @@ namespace Movement
         ToFly       = 2, // 458 = ToFly
         FlyToGround = 3, // 463 = FlyToGround
     };
+    /// Where a hoverer's spline passes over a point laid at z: a hover height above the floor under it, or z where
+    /// that is higher or no floor answers.
+    float HoverPointZ(float z, std::optional<float> floor, float hover);
+
     /**
      * @brief Initializes and launches spline movement
      *
@@ -195,6 +201,7 @@ namespace Movement
         protected:
 
             MoveSplineInitArgs args; /**< Arguments for initializing the spline movement. */
+            bool m_groundPath = false; /**< The points are a route or a patrol path, laid on the ground. */
             Unit&  unit; /**< Reference to the unit to be moved. */
     };
 
@@ -233,6 +240,7 @@ namespace Movement
      */
     inline void MoveSplineInit::MovebyPath(const PointsArray& controls, int32 path_offset)
     {
+        m_groundPath = true;
         args.path_Idx_offset = path_offset;
         args.path.assign(controls.begin(), controls.end());
     }
@@ -267,6 +275,7 @@ namespace Movement
         }
         else
         {
+            m_groundPath = false;
             args.path_Idx_offset = 0;
             args.path.resize(2);
             args.path[1] = dest;

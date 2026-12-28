@@ -26,11 +26,14 @@
 #include "MotionDriver.h"
 #include "entities/object/ObjectLookup.h"
 #include "entities/unit/Unit.h"
+#include "maps/Map.h"
 #include "data/hooks/GameConfig.h"
 #include "movement/MoveSpline.h"
 #include "entities/motion/MoveSplineInit.h"
 
+#include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace
 {
@@ -257,7 +260,16 @@ bool MotionDriver::LayLeg(Unit& owner, Motion::MoveIntent const& intent)
         // Route toward the goal through the mover's frame -- the one call behind which
         // collision, obstacle avoidance and any future deck live.
         Motion::IPathQuery* query = Query(owner);
-        const Motion::Vector3 start = Motion::FrameFor(owner).MoverPosition(owner);
+        Motion::Vector3 start = Motion::FrameFor(owner).MoverPosition(owner);
+        // A hoverer stands a hover height over the ground the route is searched on.
+        if (owner.WireFlags() & MOVEFLAG_HOVER)
+        {
+            const std::optional<float> floor = owner.GetMap()->Floor(owner.GetPhaseMask(), start.x, start.y, start.z);
+            if (floor && start.z > *floor)
+            {
+                start.z = std::max(*floor, start.z - owner.GetFloatValue(UNIT_FIELD_HOVERHEIGHT));
+            }
+        }
 
         const bool routed = query && query->Calculate(start, intent.goal,
                                                       intent.Has(Motion::MOVE_FORCE_DEST),

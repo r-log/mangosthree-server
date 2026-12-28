@@ -2044,7 +2044,7 @@ void Creature::SetDeathState(DeathState s)
         // first and let spell from *addon apply where needed.
         SetUInt32Value(UNIT_DYNAMIC_FLAGS, UNIT_DYNFLAG_NONE);
         LoadCreatureAddon(true);
-
+        LiftRespawnedHoverer();
         // Flags after LoadCreatureAddon. Any spell in *addon
         // will not be able to adjust these.
         SetUInt32Value(UNIT_NPC_FLAGS, GetCreatureInfo()->NpcFlags);

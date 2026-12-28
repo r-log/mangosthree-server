@@ -34,6 +34,7 @@
 #include "maps/Map.h"
 #include "Log/Log.h"
 #include <atomic>
+#include <optional>
 
 namespace
 {
@@ -101,6 +102,11 @@ namespace Movement
         return MOVE_RUN;
     }
 
+    float HoverPointZ(float z, std::optional<float> floor, float hover)
+    {
+        return floor && z < *floor + hover ? *floor + hover : z;
+    }
+
     /**
      * @brief Final pass of initialization that launches spline movement.
      * @return int32 duration - estimated travel time
@@ -153,6 +159,19 @@ namespace Movement
         // correct first vertex
         args.path[0] = real_position;
         args.initialOrientation = real_position.orientation;
+
+        // A route is laid on the ground and the client draws a spline mover at its points: a hoverer's points
+        // go a hover height up.
+        if (m_groundPath && !transportInfo && unit.IsInWorld() && (unit.WireFlags() & MOVEFLAG_HOVER) &&
+            !args.flags.flying && !args.flags.falling && !args.flags.parabolic)
+        {
+            float const hover = unit.GetFloatValue(UNIT_FIELD_HOVERHEIGHT);
+            for (size_t i = 1; i < args.path.size(); ++i)
+            {
+                Vector3& point = args.path[i];
+                point.z = HoverPointZ(point.z, unit.GetMap()->Floor(unit.GetPhaseMask(), point.x, point.y, point.z), hover);
+            }
+        }
 
         uint32 moveFlags = unit.WireFlags();
         if (args.walk)

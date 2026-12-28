@@ -234,6 +234,16 @@ float Creature::HoverLiftedZ(float z, float floor, float hover)
     return z;
 }
 
+void Creature::LiftRespawnedHoverer()
+{
+    if (IsInWorld() && (WireFlags() & MOVEFLAG_HOVER))
+    {
+        float const floor = GetMap()->GetHeight(GetPhaseMask(), Where().X(), Where().Y(), Where().Z());
+        float const z = HoverLiftedZ(Where().Z(), floor, GetFloatValue(UNIT_FIELD_HOVERHEIGHT));
+        GetMap()->CreatureRelocation(this, Where().X(), Where().Y(), z, Where().Facing());
+    }
+}
+
 /**
  * @brief Enables or disables hover movement behavior; a hover set before the creature enters the world lifts it by its hover height.
  *
