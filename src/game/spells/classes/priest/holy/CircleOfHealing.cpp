@@ -48,11 +48,12 @@ namespace
     /// (SelectTargetsContext::RaidOrPartyByHealthWithPets: the members of the caster's raid or party and their pets
     /// within the effect's radius of the cast's unit target, or of the caster without one, the living ones of the
     /// lowest health percent first), as many as Priest::CircleOfHealingUnits names for the caster's glyph. A creature's
-    /// cast, with no player behind it, takes itself and its pet. Its other target mode, the destination's, fills no
-    /// unit and is left as it is. The caster's removal and the cut to the spell's target limit run after it.
+    /// cast, with no player behind it, keeps the friends the area found: it is in no raid or party. Its other target
+    /// mode, the destination's, fills no unit and is left as it is. The caster's removal and the cut to the spell's
+    /// target limit run after it.
     SpellHandlerOutcome<void> CircleOfHealingTargets(SelectTargetsContext& ctx)
     {
-        if (ctx.targetMode == TARGET_ALL_FRIENDLY_UNITS_IN_AREA)
+        if (ctx.targetMode == TARGET_ALL_FRIENDLY_UNITS_IN_AREA && ctx.caster.GetCharmerOrOwnerPlayerOrPlayerItself())
         {
             ctx.RaidOrPartyByHealthWithPets(Priest::CircleOfHealingUnits(Priest::CircleOfHealingGlyph(ctx.caster)));
         }

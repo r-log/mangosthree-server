@@ -26,7 +26,7 @@
 /// Tests of priest/holy/CircleOfHealing.cpp and of the select-targets context's raid or party pick it calls: the rows
 /// the file registers, in the game's table too; the units a heal picks, 5 and the glyph's amount, read from the holder;
 /// the context's pick, which puts the engine's raid or party pick by health in place of the list (none outside a
-/// cast); and the row at each of the heal's two target modes. The units are bare creatures (update fields allocated;
+/// cast); and the row at each of the heal's two target modes, which leaves a creature's list alone. The units are bare creatures (update fields allocated;
 /// no world, map, template or AI); a creature in no group stands for itself in the engine's pick, so it is the one
 /// unit a pick finds, and its pet, found only on a map, is never found. The cast is a Spell of the test's own row,
 /// put into the spell store and taken out again, as SpellHandlerRegistryTest builds one. The glyph (55675) is put
@@ -299,7 +299,7 @@ TEST(PriestCircleOfHealing_TheContextPutsTheEnginesRaidOrPartyPickByHealthInPlac
     CHECK(sSpellStore.LookupEntry(CAST_ROW) == NULL);
 }
 
-TEST(PriestCircleOfHealing_TheRowPutsThePickInPlaceOfTheAreaAtTheAreaModeAlone)
+TEST(PriestCircleOfHealing_TheRowLeavesACreaturesAreaAsItWasFoundAtBothModes)
 {
     SpellHandlerRegistry registry;
     Priest::RegisterCircleOfHealing(registry);
@@ -315,10 +315,10 @@ TEST(PriestCircleOfHealing_TheRowPutsThePickInPlaceOfTheAreaAtTheAreaModeAlone)
         third.TakeGuid(HIGHGUID_UNIT, 50249, 3);
         third.Stand(200, 1000);
         Spell cast(&caster, row, true);
-        std::vector<Unit*> const alone{ &caster };
+        std::vector<Unit*> const found{ &other, &caster, &third };
 
-        // For both ranks: the destination's mode leaves the list as it is; the area's puts the engine's pick in place
-        // of the area's units, its caster alone; the target limit is not touched.
+        // For both ranks and both modes, a creature's cast with no player behind it keeps the units the area found,
+        // and the target limit is not touched.
         for (uint32 spellId : { CIRCLE_OF_HEALING, CIRCLE_OF_HEALING_OLD_RANK })
         {
             SpellRowStorage storage;
@@ -333,30 +333,9 @@ TEST(PriestCircleOfHealing_TheRowPutsThePickInPlaceOfTheAreaAtTheAreaModeAlone)
                                       TARGET_ALL_FRIENDLY_UNITS_IN_AREA, targets, maxTargets, &caster, &cast,
                                       CIRCLE_RADIUS);
             CHECK(registry.Dispatch<SelectTargetsHook>(spellId, area).IsContinue());
-            CHECK(UnitsOf(targets) == alone);
+            CHECK(UnitsOf(targets) == found);
             CHECK_EQ(maxTargets, uint32(0));
         }
-
-        // The row asks for 5 units, and 6 with the glyph's 1 on the caster: with the one unit a creature finds, both
-        // pick it; a dead caster leaves none.
-        StoreGlyph();
-        SpellAuraHolder* glyph = GlyphHolder(caster, 1);
-        caster.HoldAura(GLYPH_OF_CIRCLE_OF_HEALING, *glyph);
-        SpellRowStorage storage;
-        std::list<Unit*> targets{ &other, &caster };
-        uint32 maxTargets = 0;
-        SelectTargetsContext area(caster, SpellRow(storage, CIRCLE_OF_HEALING), EFFECT_INDEX_0,
-                                  TARGET_ALL_FRIENDLY_UNITS_IN_AREA, targets, maxTargets, &caster, &cast,
-                                  CIRCLE_RADIUS);
-        CHECK(registry.Dispatch<SelectTargetsHook>(CIRCLE_OF_HEALING, area).IsContinue());
-        CHECK(UnitsOf(targets) == alone);
-        caster.Die();
-        targets.assign({ &other, &caster });
-        CHECK(registry.Dispatch<SelectTargetsHook>(CIRCLE_OF_HEALING, area).IsContinue());
-        CHECK(targets.empty());
-        caster.Die(false);
-        delete glyph;
-        ForgetGlyph();
     }
     ForgetCastRow();
 }
