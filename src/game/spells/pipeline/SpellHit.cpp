@@ -270,8 +270,11 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     // Do healing and triggers
     if (m_healing)
     {
-        bool crit = real_caster &&
-                    real_caster->Combat().IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask, BASE_ATTACK, HEAL);
+        // a percent heal crits only where the heal tables say it does (Spells::PercentHealCrits)
+        bool const percentHeal = IsSpellHaveEffect(m_spellInfo, SPELL_EFFECT_HEAL_PCT);
+        bool crit = real_caster && (!percentHeal || Spells::PercentHealCrits(m_spellInfo->ID)) &&
+                    real_caster->Combat().IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask,
+                                                      percentHeal ? m_attackType : BASE_ATTACK, HEAL);
         uint32 addhealth = m_healing;
         uint32 beforeTaken = m_healingBeforeTaken > 0 ? uint32(m_healingBeforeTaken) : 0;
         if (crit)

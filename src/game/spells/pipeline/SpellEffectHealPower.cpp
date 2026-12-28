@@ -352,21 +352,9 @@ void Spell::EffectHealPct(SpellEffectEntry const* /*effect*/)
         uint32 addhealth = unitTarget->GetMaxHealth() * damage / 100;
 
         addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL);
-        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
-
-        bool const crit = Spells::PercentHealCrits(m_spellInfo->ID) &&
-                          caster->Combat().IsSpellCrit(unitTarget, m_spellInfo, m_spellSchoolMask,
-                                                       GetWeaponAttackType(m_spellInfo), HEAL);
-        if (crit)
-        {
-            addhealth = caster->Combat().SpellCriticalHealingBonus(m_spellInfo, addhealth, NULL);
-        }
-
-        uint32 absorb = 0;
-        unitTarget->Combat().CalculateHealAbsorb(addhealth, &absorb);
-
-        int32 gain = caster->Combat().DealHeal(unitTarget, addhealth - absorb, m_spellInfo, crit, absorb);
-        unitTarget->Combat().GetHostileRefManager().threatAssist(caster, float(gain) * 0.5f * sSpellMgr.GetSpellThreatMultiplier(m_spellInfo), m_spellInfo);
+        // the hit deals it, as EffectHeal's: its crit, its absorb and its procs
+        m_healingBeforeTaken += addhealth;
+        m_healing += unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
     }
 }
 
