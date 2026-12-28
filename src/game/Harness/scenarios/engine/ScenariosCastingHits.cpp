@@ -40,7 +40,8 @@
  * @brief Scenarios of how a cast lands: a reflected spell (3410) an interrupted recast of an area spell (3411) and a school lock
  * against a creature's direct cast (3412) a triggered channel's slot (3413)
  * a caller's own points on a scaled effect (3414)
- * and a bolt whose target becomes immune while it flies (3415).
+ * a bolt whose target becomes immune while it flies (3415)
+ * and diminishing returns of a stun a unit is made to cast on itself (3416).
  */
 
 namespace Harness
@@ -468,6 +469,61 @@ namespace Harness
 
             int m_impact = -1;
         };
+
+        /**
+         * 3416: the Camel casts Hammer of Justice (853) on himself twice, triggered, in the mage's name: the second
+         * stun is half as long as the first, as the mage's own would be.
+         */
+        class EngineSelfCastForAnother : public EngineReflectedAfterHit
+        {
+        public:
+            EngineSelfCastForAnother() : EngineReflectedAfterHit("engine-self-cast-for-another", 3416, "diminish") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1000) }; }
+            std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                prints.push_back({ 853, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 12 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    for (uint32 i = 0; i < 2; ++i)
+                    {
+                        camel->CastSpell(camel, kHammer, true, NULL, NULL, p->GetObjectGuid());
+                    }
+                    SpellAuraHolder* stun = camel->Auras().GetSpellAuraHolder(kHammer);
+                    m_stun = stun ? stun->GetAuraMaxDuration() : 0;
+                    camel->Auras().RemoveAurasDueToSpell(kHammer);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 1 || m_stun < 0)
+                {
+                    return "BUG(the step did not run)";
+                }
+                std::string const value = "stun=" + std::to_string(m_stun);
+                return value + (m_stun == kHalf ? "(OK: " : "(BUG: ") + "the second stun is half as long)";
+            }
+
+        private:
+            static constexpr uint32 kHammer = 853;
+            static constexpr int32 kHalf = 3000;
+
+            int32 m_stun = -1;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
@@ -478,5 +534,6 @@ namespace Harness
         r.Register(new EngineTriggeredChannel());
         r.Register(new EngineOwnPoints());
         r.Register(new EngineImmuneInFlight());
+        r.Register(new EngineSelfCastForAnother());
     }
 }

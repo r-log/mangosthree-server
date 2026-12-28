@@ -660,11 +660,17 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
             if (duration > 0)
             {
                 int32 limitduration = GetDiminishingReturnsLimitDuration(m_diminishGroup, m_spellInfo);
-                unit->Auras().ApplyDiminishingToDuration(m_diminishGroup, duration, m_caster, m_diminishLevel, limitduration, m_spellFlags & SPELL_FLAG_REFLECTED);
+                // by whom the spell is cast, not the unit it is cast through: a unit made to cast on itself
+                unit->Auras().ApplyDiminishingToDuration(m_diminishGroup, duration, realCaster ? realCaster : m_caster,
+                                                         m_diminishLevel, limitduration, m_spellFlags & SPELL_FLAG_REFLECTED);
 
                 // Fully diminished
                 if (duration == 0)
                 {
+                    if (realCaster)
+                    {
+                        realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_IMMUNE);
+                    }
                     delete m_spellAuraHolder;
                     m_spellAuraHolder = NULL;
                     return false;
