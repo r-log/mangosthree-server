@@ -244,6 +244,9 @@ void Spell::cancel()
         return;
     }
 
+    // a cast still preparing has placed nothing: the areas and objects of this spell that stand are an earlier cast's
+    bool const prepared = m_spellState != SPELL_STATE_PREPARING;
+
     // channeled spells don't display interrupted message even if they are interrupted, possible other cases with no "Interrupted" message
     bool sendInterrupt = IsChanneledSpell(m_spellInfo) ? false : true;
 
@@ -298,8 +301,11 @@ void Spell::cancel()
     }
 
     finish(false);
-    m_caster->Casting().RemoveDynObject(m_spellInfo->ID);
-    m_caster->Casting().RemoveGameObject(m_spellInfo->ID, true);
+    if (prepared)
+    {
+        m_caster->Casting().RemoveDynObject(m_spellInfo->ID);
+        m_caster->Casting().RemoveGameObject(m_spellInfo->ID, true);
+    }
 }
 
 namespace

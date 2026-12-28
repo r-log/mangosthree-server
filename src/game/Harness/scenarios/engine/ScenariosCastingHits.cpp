@@ -27,6 +27,8 @@
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
+#include "data/dbc/DBCStores.h"
+#include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
 
 #include <string>
@@ -35,7 +37,7 @@
 
 /**
  * @file ScenariosCastingHits.cpp
- * @brief Scenarios of how a cast lands: a reflected spell (3410).
+ * @brief Scenarios of how a cast lands: a reflected spell (3410) and an interrupted recast of an area spell (3411).
  */
 
 namespace Harness
@@ -54,7 +56,9 @@ namespace Harness
         class EngineReflectedAfterHit : public MageProcScenario
         {
         public:
-            EngineReflectedAfterHit() : MageProcScenario("engine-reflected-after-hit", 3410, "reflected") {}
+            EngineReflectedAfterHit() : EngineReflectedAfterHit("engine-reflected-after-hit", 3410, "reflected") {}
+            EngineReflectedAfterHit(char const* name, int order, char const* ownCategory)
+                : MageProcScenario(name, order, ownCategory) {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override
@@ -155,10 +159,84 @@ namespace Harness
 
             std::string m_chilled;
         };
+
+        /**
+         * S3411 `engine-interrupted-recast`: 3410's mage casts Flamestrike (2120) on a point twenty yards to his side,
+         * triggered; three seconds later, with that area standing, he begins a Flamestrike of his own at the same point
+         * and it is interrupted while it prepares.
+         *
+         * `area`: `before=<whether he holds the area before the recast>,after=<after the interrupt>`. OK at
+         * `before=1,after=1`. A server whose interrupted cast removes the areas of its spell answers `after=0` (BUG).
+         */
+        class EngineInterruptedRecast : public EngineReflectedAfterHit
+        {
+        public:
+            EngineInterruptedRecast() : EngineReflectedAfterHit("engine-interrupted-recast", 3411, "area") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(3000), Wait(300) }; }
+            std::vector<uint32> Spells() const override { return { kFlamestrike }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                // 2120: 49 fields, fnv 410d23b3
+                prints.push_back({ 2120, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 51 }, { "eff0.EffectBonusCoefficient", 1041596678 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 17 }, { "eff0.EffectRadiusIndex_0", 14 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 16 }, { "eff1.present", 1 }, { "eff1.Effect", 27 }, { "eff1.EffectAura", 3 }, { "eff1.EffectAuraPeriod", 2000 }, { "eff1.EffectBasePoints", 12 }, { "eff1.EffectBonusCoefficient", 1031396131 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 14 }, { "eff1.EffectRadiusIndex_1", 14 }, { "eff1.ImplicitTarget_0", 28 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (atRead || !p)
+                {
+                    return;
+                }
+                float const x = p->Where().X();
+                float const y = p->Where().Y() + 20.0f;
+                float const z = p->Where().Z();
+                if (k == 0)
+                {
+                    p->CastSpell(x, y, z, kFlamestrike, true);
+                    return;
+                }
+                SpellEntry const* flamestrike = sSpellStore.LookupEntry(kFlamestrike);
+                if (!flamestrike)
+                {
+                    return;
+                }
+                m_before = p->Casting().GetDynObject(kFlamestrike) != NULL;
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                SpellCastTargets targets;
+                targets.setDestination(x, y, z);
+                Spell* recast = new Spell(p, flamestrike, false);
+                recast->SpellStart(&targets);
+                m_preparing = p->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) == recast;
+                p->Casting().InterruptSpell(CURRENT_GENERIC_SPELL);
+                m_after = p->Casting().GetDynObject(kFlamestrike) != NULL;
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 2 || !m_preparing || !m_before)
+                {
+                    return "BUG(the area did not stand or the recast did not prepare)";
+                }
+                std::string const value = std::string("before=1,after=") + (m_after ? "1" : "0");
+                return value + (m_after ? "(OK: " : "(BUG: ") + "an interrupted recast leaves the standing area)";
+            }
+
+        private:
+            static constexpr uint32 kFlamestrike = 2120;
+
+            bool m_before = false;
+            bool m_preparing = false;
+            bool m_after = false;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
     {
         r.Register(new EngineReflectedAfterHit());
+        r.Register(new EngineInterruptedRecast());
     }
 }
