@@ -152,6 +152,12 @@ namespace Harness
             ShamanManaTideSpirit() : RestorationProofScenario("shaman-mana-tide-spirit", 1730, "spirit") {}
 
         protected:
+            ShamanManaTideSpirit(char const* name, int order, char const* category)
+                : RestorationProofScenario(name, order, category) {}
+
+            /// The timed Spirit buff put on him, and whether the totem counts it.
+            virtual uint32 Buff() const { return kHeartsong; }
+            virtual bool BuffCounts() const { return false; }
             std::vector<uint32> Spells() const override
             {
                 return { kManaTideTotemSpell };
@@ -173,7 +179,10 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 std::vector<SpellPrint> prints = RestorationPrintsFor({ kManaTideTotemSpell, kManaTide, kManaTideTick });
-                prints.insert(prints.end(), HeartsongPrints().begin(), HeartsongPrints().end());
+                if (Buff() == kHeartsong)
+                {
+                    prints.insert(prints.end(), HeartsongPrints().begin(), HeartsongPrints().end());
+                }
                 return prints;
             }
 
@@ -207,14 +216,14 @@ namespace Harness
                 {
                     // the Spirit he holds with nothing timed on him, then the timed buff, then the totem
                     int64 const before = int64(p->GetStat(STAT_SPIRIT));
-                    PutAura(p, kHeartsong, p);
+                    PutAura(p, Buff(), p);
                     int64 const after = int64(p->GetStat(STAT_SPIRIT));
                     reads["spiritBefore"] = before;
                     reads["spiritAfter"] = after;
-                    reads["buff"] = AmountOf(p, kHeartsong, EFFECT_INDEX_0);
+                    reads["buff"] = AmountOf(p, Buff(), EFFECT_INDEX_0);
                     SpellEntry const* aura = sSpellStore.LookupEntry(kManaTide);
                     reads["percent"] = aura ? int64(aura->CalculateSimpleValue(EFFECT_INDEX_0)) : -1;
-                    m_rec.Note("his Spirit " + std::to_string(before) + " before the timed buff " + U(kHeartsong) + " and " + std::to_string(after) +
+                    m_rec.Note("his Spirit " + std::to_string(before) + " before the timed buff " + U(Buff()) + " and " + std::to_string(after) +
                                " after it; the buff holds " + std::to_string(reads["buff"]) + "; Mana Tide gives " + std::to_string(reads["percent"]) +
                                " percent");
                     DropTotem(*p, kManaTideTotemSpell);
@@ -243,11 +252,18 @@ namespace Harness
                            " for a buff of " + std::to_string(buff) + ")";
                 }
                 // his Spirit less the buff's rise, 200 percent of it, truncated as the engine's integer arithmetic does
-                int64 const want = (after - buff) * percent / 100;
+                int64 const counted = BuffCounts() ? after : after - buff;
+                int64 const want = counted * percent / 100;
                 int64 const friendAmount = Kept(st, 1, "friend");
                 int64 const own = Kept(st, 1, "own");
                 bool const ok = friendAmount == want && own == want && want > 0 && want != percent;
                 std::string const value = "spirit=" + std::to_string(friendAmount) + ",own=" + std::to_string(own);
+                if (BuffCounts())
+                {
+                    return value + (ok ? "(OK: " : "(BUG: ") + "Mana Tide Totem counts Heart of Unliving's buff: " +
+                           std::to_string(percent) + " percent of his " + std::to_string(counted) + " is " +
+                           std::to_string(want) + ")";
+                }
                 std::string const detail =
                     "Mana Tide Totem gives each member " + std::to_string(percent) + " percent of the shaman's Spirit without his timed Spirit buffs (the 4.0.6 and "
                     "4.2.0 notes), here " + std::to_string(want) + " of his " + std::to_string(after - buff) + "; the master gives the flat " +
@@ -266,11 +282,36 @@ namespace Harness
 
             bool m_staged = false;
         };
+
+        /**
+         * S3576 `shaman-mana-tide-heart`: S1730 with Expansive Mind (107962, Heart of Unliving's buff) in Heartsong's
+         * place. `spirit=<the friend's 16191 amount>,own=<his own>`, both 200 percent of his Spirit with the buff in.
+         */
+        class ShamanManaTideHeart : public ShamanManaTideSpirit
+        {
+        public:
+            ShamanManaTideHeart() : ShamanManaTideSpirit("shaman-mana-tide-heart", 3576, "spirit") {}
+
+        protected:
+            uint32 Buff() const override { return 107962; }
+            bool BuffCounts() const override { return true; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = ShamanManaTideSpirit::Prints();
+                prints.push_back(
+                    // 107962: 26 fields, fnv 26e43246
+                    { 107962, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 88 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } }
+                );
+                return prints;
+            }
+        };
     }
 
     void RegisterShamanManaTideScenarios(Runner& r)
     {
         r.Register(new ShamanManaTideHealth());
         r.Register(new ShamanManaTideSpirit());
+        r.Register(new ShamanManaTideHeart());
     }
 }
