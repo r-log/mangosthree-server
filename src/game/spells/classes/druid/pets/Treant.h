@@ -35,7 +35,7 @@
  *
  * Force of Nature makes three guardians of the druid's level for 30 s, with no pet slot and no pet bar. They fight what
  * he fights, hit with his spell hit (the engine's snapshot at the summon), and their attack power follows his spell
- * power while they stand. They go when he dies.
+ * power while they stand, their swing his melee haste and their crit his nature spell crit. They go when he dies.
  */
 
 namespace Druid

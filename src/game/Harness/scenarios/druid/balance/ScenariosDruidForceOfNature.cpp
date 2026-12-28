@@ -33,7 +33,7 @@
 /**
  * @file ScenariosDruidForceOfNature.cpp
  * @brief Force of Nature's treants: how many, their numbers and the spell power they follow (2450); whom they fight and
- * when they go (2451).
+ * when they go (2451); the haste and crit they take from him (3730).
  */
 
 namespace Harness
@@ -301,9 +301,110 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3730 `druid-treants-haste-crit`: Berserking (26297, +20% haste on him alone) put on him by call, Force of Nature
+         * at the Camel; then Bloodlust (2825) on him and his nature spell crit set to 40 by call; then Force of Nature
+         * again, so that the new treants are called after the Bloodlust.
+         *
+         * `swing=<a>/<b>/<c>,crit=<own>/<a>/<b>/<c>`: a treant's swing field and its chance to crit the Camel in percent
+         * at each step (the third step reads the treants that hold no Bloodlust). OK at swing 1437/1105/1437 (1724 by
+         * 1.2; by 1.3 once more from the treant's own Bloodlust; the owner's alone again) and crit 5 plus his at each step.
+         * BUG where no treant takes his haste or crit: swing 1724/1724/1724, crit 5 throughout.
+         */
+        class DruidTreantsHasteCrit : public DruidTreantScenario
+        {
+        public:
+            DruidTreantsHasteCrit() : DruidTreantScenario("druid-treants-haste-crit", 3730, "druidTreantsHasteCrit") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { WaitRead(2500, 1500), WaitRead(2500, 1500), WaitRead(2500, 1500) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                uint32 const critField = PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_NATURE;
+                if (!atRead)
+                {
+                    if (k == 0)
+                    {
+                        Sturdy(*camel);
+                        PutAura(p, kBerserking);
+                        Summon(*p, camel->Where().X(), camel->Where().Y());
+                    }
+                    else if (k == 1)
+                    {
+                        p->CastSpell(p, kBloodlust, true);
+                        p->SetFloatValue(critField, 40.0f);
+                    }
+                    else
+                    {
+                        Summon(*p, camel->Where().X(), camel->Where().Y());
+                    }
+                    return;
+                }
+                for (Pet* treant : Treants(*p))
+                {
+                    if (k == 2 && treant->Auras().HasAura(kBloodlust))
+                    {
+                        continue;
+                    }
+                    m_swing[k] = uint32(treant->GetFloatValue(UNIT_FIELD_BASEATTACKTIME));
+                    m_crit[k] = int32(treant->Combat().GetUnitCriticalChance(BASE_ATTACK, camel) + 0.5f);
+                    m_rec.Note("treant: swing " + std::to_string(m_swing[k]) + ", crit " + std::to_string(m_crit[k]) +
+                               ", Bloodlust " + Word(treant->Auras().HasAura(kBloodlust)) + ", his crit " +
+                               std::to_string(int32(p->GetFloatValue(critField))));
+                }
+                if (k == 0)
+                {
+                    m_own = int32(p->GetFloatValue(critField));
+                }
+                if (k == 2)
+                {
+                    p->Auras().RemoveAurasDueToSpell(kBloodlust);
+                    p->Auras().RemoveAurasDueToSpell(kSated);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 3))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string const value = "swing=" + std::to_string(m_swing[0]) + "/" + std::to_string(m_swing[1]) + "/" +
+                                          std::to_string(m_swing[2]) + ",crit=" + std::to_string(m_own) + "/" +
+                                          std::to_string(m_crit[0]) + "/" + std::to_string(m_crit[1]) + "/" +
+                                          std::to_string(m_crit[2]);
+                bool const ok = m_swing[0] == 1437 && m_swing[1] == 1105 && m_swing[2] == 1437 &&
+                                m_crit[0] == 5 + m_own && m_crit[1] == 45 && m_crit[2] == 45;
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "treants take his melee haste and nature spell crit live, a raid haste buff once)";
+            }
+
+        private:
+            static constexpr uint32 kBerserking = 26297;
+            static constexpr uint32 kBloodlust = 2825;
+            static constexpr uint32 kSated = 57724;
+
+            uint32 m_swing[3] = { 0, 0, 0 };
+            int32 m_crit[3] = { 0, 0, 0 };
+            int32 m_own = 0;
+        };
+    }
+
     void RegisterDruidForceOfNatureScenarios(Runner& r)
     {
         r.Register(new DruidForceOfNature());
         r.Register(new DruidTreantsServe());
+        r.Register(new DruidTreantsHasteCrit());
     }
 }

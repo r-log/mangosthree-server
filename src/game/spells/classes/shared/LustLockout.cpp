@@ -24,6 +24,8 @@
  */
 
 #include "spells/classes/shared/LustLockout.h"
+#include "spells/classes/druid/pets/Treant.h"
+#include "spells/classes/shaman/pets/SpiritWolf.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -31,13 +33,43 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 
+#include <list>
+
 namespace
 {
+    /// The guardians of a player that a haste spell reaching him reaches too: Force of Nature's treants and the Spirit
+    /// Wolves, which follow his haste otherwise (Combat::SummonHasteFactor).
+    bool TakesRaidHaste(Unit const& guardian)
+    {
+        return guardian.GetEntry() == Druid::TREANT_ENTRY || guardian.GetEntry() == Shaman::SPIRIT_WOLF_ENTRY;
+    }
+
+    /// The yards from the caster a haste spell reaches (its effects' radius).
+    float const HASTE_RADIUS = 100.0f;
+
     /// Every haste spell of LustLockoutOf's table: of the units the engine found for an effect, drops every one that
-    /// holds a lockout (Shared::HoldsLustLockout); the rest keep the haste.
+    /// holds a lockout (Shared::HoldsLustLockout); the rest keep the haste, and each player among them brings his
+    /// treants and Spirit Wolves that stand now (one summoned later gets none of it).
     SpellHandlerOutcome<void> LustSelectTargets(SelectTargetsContext& ctx)
     {
         ctx.targets.remove_if([](Unit const* unit) { return unit && Shared::HoldsLustLockout(*unit); });
+        std::list<Unit*> guardians;
+        Unit& caster = ctx.caster;
+        for (Unit* unit : ctx.targets)
+        {
+            if (unit && unit->GetTypeId() == TYPEID_PLAYER)
+            {
+                unit->CallForAllControlledUnits([&guardians, &caster](Unit* guardian)
+                {
+                    if (TakesRaidHaste(*guardian) && guardian->IsAlive() && !Shared::HoldsLustLockout(*guardian) &&
+                        InReach(caster, *guardian, HASTE_RADIUS))
+                    {
+                        guardians.push_back(guardian);
+                    }
+                }, CONTROLLED_GUARDIANS);
+            }
+        }
+        ctx.targets.splice(ctx.targets.end(), guardians);
         return SpellHandlerOutcome<void>::Continue();
     }
 

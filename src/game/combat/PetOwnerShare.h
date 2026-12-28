@@ -80,6 +80,13 @@ namespace Combat
     /// pet whose swing takes that haste multiplies this in, and its own aura speeds it once. Defined beside its caller,
     /// Pet::UpdateOwnerScaling, in StatSystem.cpp, which reads auras.
     float HasteHeldByBoth(Unit const& pet, Unit const& owner);
+
+    /// The factor on the plain swing time of `summon`, a guardian that follows `owner`'s melee haste: the owner's
+    /// (MeleeHasteFactor) without the auras the summon's own speed its swing with (the same spell, or another of its raid
+    /// group), and without Bloodlust, Heroism, Time Warp and Ancient Hysteria, which are buffs on the summon itself. A
+    /// summon that holds such a buff is sped by its own aura once; one made after it was cast gets none of it. Defined
+    /// beside HasteHeldByBoth, in StatSystem.cpp.
+    float SummonHasteFactor(Unit const& summon, Unit const& owner);
 }
 
 #endif

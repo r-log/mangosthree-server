@@ -26,6 +26,7 @@
 #include "spells/classes/shaman/pets/SpiritWolf.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
+#include "maps/Map.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
@@ -42,7 +43,8 @@ namespace
     class SpiritWolfAI : public Shaman::AssistGuardianAI
     {
         public:
-            explicit SpiritWolfAI(Creature* wolf) : AssistGuardianAI(wolf), m_leap(Shaman::SPIRIT_WOLF_LEAP_MS)
+            explicit SpiritWolfAI(Creature* wolf)
+                : AssistGuardianAI(wolf), m_leap(Shaman::SPIRIT_WOLF_LEAP_MS), m_swingMs(0)
             {
             }
 
@@ -74,6 +76,7 @@ namespace
                                       Shaman::SpiritWolfAttackPower(owner.GetTotalAttackPowerValue(BASE_ATTACK),
                                                                     Shaman::SPIRIT_WOLF_ATTACK_POWER_SHARE, glyphShare);
                 Apply(wolf, numbers);
+                m_swingMs = numbers.swingMs;
 
                 wolf.learnSpell(Shaman::SPIRIT_WOLF_BASH, false);
                 wolf.learnSpell(Shaman::SPIRIT_WOLF_TWIN_HOWL, false);
@@ -81,10 +84,16 @@ namespace
                 wolf.CastSpell(&wolf, Shaman::SPIRIT_HUNT_AURA, true);
             }
 
-            /// Spirit Wolf Leap at the victim it cannot reach, within the leap's range, every 20 s; none while it casts or
-            /// cannot act.
+            /// Its owner's melee haste and crit, then Spirit Wolf Leap at the victim it cannot reach, within the leap's range,
+            /// every 20 s; none while it casts or cannot act.
             void Act(Unit* victim, uint32 diff) override
             {
+                Unit* owner = m_creature->GetOwner();
+                Pet* wolf = m_creature->GetMap()->GetPet(m_creature->GetObjectGuid());
+                if (owner && wolf && m_swingMs)
+                {
+                    FollowOwnersHasteAndCrit(*wolf, *owner, m_swingMs, owner->GetFloatValue(PLAYER_CRIT_PERCENTAGE));
+                }
                 m_leap.Tick(diff);
                 if (!victim || !victim->IsAlive() || m_creature->Casting().IsNonMeleeSpellCasted(false) || m_creature->CannotReact())
                 {
@@ -100,6 +109,7 @@ namespace
 
         private:
             Shaman::Cadence m_leap;                         ///< Spirit Wolf Leap's: ready from the start
+            uint32 m_swingMs;                               ///< its swing time before haste, 0 before its snapshot
     };
 
     /// 58875: Spirit Walk: before each unit it hits (the wolf and its master) takes the spell's aura and effects, the

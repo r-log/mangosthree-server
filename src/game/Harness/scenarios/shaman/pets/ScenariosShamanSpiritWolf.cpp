@@ -1040,11 +1040,116 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3731 `shaman-spirit-wolves-haste-crit`: Berserking (26297, +20% haste on him alone) put on him by call and the
+         * Camel attacked, Feral Spirit; then Bloodlust (2825) on him and his melee crit set to 40 by call; then his wolves
+         * ended and called again, after the Bloodlust.
+         *
+         * `swing=<a>/<b>/<c>,crit=<own>/<a>/<b>/<c>`: a wolf's swing field and its chance to crit the Camel in percent at
+         * each step. OK at swing 1250/961/1250 (1500 by 1.2; by 1.3 once more from the wolf's own Bloodlust; the owner's
+         * alone again) and crit 5 plus his at each step. BUG where no wolf takes his haste or crit: swing 1500 and crit 5
+         * throughout.
+         */
+        class ShamanWolvesHasteCrit : public ShamanWolfScenario
+        {
+        public:
+            ShamanWolvesHasteCrit() : ShamanWolfScenario("shaman-spirit-wolves-haste-crit", 3731, "wolfstats") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(2500), Wait(2500), Wait(2500) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 3 || !p || !camel)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (!atRead)
+                {
+                    reads["ran"] = 1;
+                    if (k == 0)
+                    {
+                        PutAura(p, kBerserking);
+                        p->Combat().Attack(camel, false);
+                        reads["cast"] = CallWolves(p, k);
+                    }
+                    else if (k == 1)
+                    {
+                        p->CastSpell(p, kBloodlust, true);
+                        p->SetFloatValue(PLAYER_CRIT_PERCENTAGE, 40.0f);
+                    }
+                    else
+                    {
+                        EndWolves(p);
+                        p->Casting().RemoveSpellCooldown(kFeralSpirit, true);
+                        reads["cast"] = CallWolves(p, k);
+                    }
+                    return;
+                }
+                reads["read"] = 1;
+                if (k == 0)
+                {
+                    m_own = int32(p->GetFloatValue(PLAYER_CRIT_PERCENTAGE));
+                }
+                for (Creature* wolf : Alive(p, kSpiritWolf))
+                {
+                    if (!wolf->IsInWorld())
+                    {
+                        continue;
+                    }
+                    m_swing[k] = uint32(wolf->GetFloatValue(UNIT_FIELD_BASEATTACKTIME));
+                    m_crit[k] = int32(wolf->Combat().GetUnitCriticalChance(BASE_ATTACK, camel) + 0.5f);
+                    m_rec.Note("wolf: swing " + std::to_string(m_swing[k]) + ", crit " + std::to_string(m_crit[k]) +
+                               ", Bloodlust " + (wolf->Auras().HasAura(kBloodlust) ? "yes" : "no") + ", his crit " +
+                               std::to_string(int32(p->GetFloatValue(PLAYER_CRIT_PERCENTAGE))));
+                }
+                if (k == 2)
+                {
+                    EndWolves(p);
+                    p->Auras().RemoveAurasDueToSpell(kBloodlust);
+                    p->Auras().RemoveAurasDueToSpell(kSated);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 3))
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                std::string const value = "swing=" + std::to_string(m_swing[0]) + "/" + std::to_string(m_swing[1]) + "/" +
+                                          std::to_string(m_swing[2]) + ",crit=" + std::to_string(m_own) + "/" +
+                                          std::to_string(m_crit[0]) + "/" + std::to_string(m_crit[1]) + "/" +
+                                          std::to_string(m_crit[2]);
+                bool const ok = m_swing[0] == 1250 && m_swing[1] == 961 && m_swing[2] == 1250 &&
+                                m_crit[0] == 5 + m_own && m_crit[1] == 45 && m_crit[2] == 45;
+                return "wolfstats=" + value + (ok ? "(OK: " : "(BUG: ") +
+                       "the wolves take his melee haste and crit live, a raid haste buff once)";
+            }
+
+        private:
+            static constexpr uint32 kBerserking = 26297;
+            static constexpr uint32 kBloodlust = 2825;
+            static constexpr uint32 kSated = 57724;
+
+            uint32 m_swing[3] = { 0, 0, 0 };
+            int32 m_crit[3] = { 0, 0, 0 };
+            int32 m_own = 0;
+        };
+    }
+
     void RegisterShamanSpiritWolfScenarios(Runner& r)
     {
         r.Register(new ShamanFeralSpirit());
         r.Register(new ShamanSpiritWalkMoved());
         r.Register(new ShamanSpiritWolvesBar());
         r.Register(new ShamanSpiritHunt());
+        r.Register(new ShamanWolvesHasteCrit());
     }
 }

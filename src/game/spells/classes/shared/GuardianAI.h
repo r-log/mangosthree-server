@@ -88,7 +88,7 @@ namespace Shared
     class AssistGuardianAI : public PetAI
     {
         public:
-            explicit AssistGuardianAI(Creature* guardian) : PetAI(guardian), m_started(false) {}
+            explicit AssistGuardianAI(Creature* guardian) : PetAI(guardian), m_started(false), m_crit(-1) {}
 
             void UpdateAI(uint32 const diff) override;
 
@@ -117,6 +117,12 @@ namespace Shared
             /// and mana stay.
             static void ApplySwing(Pet& guardian, GuardianNumbers const& numbers);
 
+            /// A guardian that takes its owner's haste and crit, live (call at each update): its swing time is
+            /// `plainSwingMs` by Combat::SummonHasteFactor, its own auras on top, and it holds `crit` percent on its
+            /// chance to crit through a client passive that carries a crit amount (110474), cast again when the
+            /// amount changes. Its damage fields keep the plain swing.
+            void FollowOwnersHasteAndCrit(Pet& guardian, Unit const& owner, uint32 plainSwingMs, float crit);
+
         private:
             /// The guardian as a Pet: the map's own, found by its guid; NULL when the map does not hold it.
             Pet* Guardian() const;
@@ -125,6 +131,7 @@ namespace Shared
             void TakeOwnersVictim(Unit& owner);
 
             bool m_started;                                 ///< the first update while alive has run
+            int32 m_crit;                                   ///< the crit amount its carrier was cast with, -1 before
     };
 }
 

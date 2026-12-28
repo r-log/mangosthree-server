@@ -24,11 +24,19 @@
  */
 
 #include "spells/classes/shared/GuardianAI.h"
+#include "combat/PetOwnerShare.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Pet.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
 #include "maps/Map.h"
+
+namespace
+{
+    /// The client passive whose first effect is a chance to crit (aura 290) with no amount of its own.
+    uint32 const CRIT_CARRIER = 110474;
+}
 
 uint32 Shared::RegisterGuardianAI(SpellHandlerRegistry& /*registry*/)
 {
@@ -90,6 +98,21 @@ void Shared::AssistGuardianAI::ApplySwing(Pet& guardian, GuardianNumbers const& 
     if (guardian.CanModifyStats())
     {
         guardian.UpdateDamagePhysical(BASE_ATTACK);
+    }
+}
+
+void Shared::AssistGuardianAI::FollowOwnersHasteAndCrit(Pet& guardian, Unit const& owner, uint32 plainSwingMs,
+                                                        float crit)
+{
+    uint32 const swingMs = uint32(float(plainSwingMs) * Combat::SummonHasteFactor(guardian, owner) + 0.5f);
+    guardian.SetAttackTime(BASE_ATTACK, swingMs);
+
+    int32 const amount = int32(crit);
+    if (amount != m_crit || !guardian.Auras().HasAura(CRIT_CARRIER))
+    {
+        m_crit = amount;
+        guardian.Auras().RemoveAurasDueToSpell(CRIT_CARRIER);
+        guardian.CastCustomSpell(&guardian, CRIT_CARRIER, &amount, NULL, NULL, true);
     }
 }
 

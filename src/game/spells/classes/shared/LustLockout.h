@@ -37,7 +37,7 @@ class Unit;
  *        own lockout on every unit it hastes, and none of them hastes a unit that holds any of their lockouts.
  *
  * LustLockout.cpp registers two scripts under each haste spell: at the target hook, the units that hold a lockout
- * leave the effect's list; at the aura-apply hook, a unit the haste lands on casts the spell's lockout on itself,
+ * leave the effect's list and each player's treants and Spirit Wolves join it; at the aura-apply hook, a unit the haste lands on casts the spell's lockout on itself,
  * unless it holds a lockout already.
  */
 

@@ -42,7 +42,7 @@
  * (DB-SW1's world update): an AssistGuardianAI (FireElemental.h) that takes a share of its owner's attack power (30
  * percent, a ruling, and the glyph's 30 on top: SpiritWolfAttackPower) at that first update, has no totem to leave with,
  * leaps behind an enemy it cannot reach (Spirit Wolf Leap, 58867, every 20 s), and attacks the unit its owner fights,
- * else acts as PetAI does.
+ * else acts as PetAI does. While it stands, its swing follows its owner's melee haste and its crit his melee crit.
  *
  * Spirit Hunt (58877) is a passive aura of the wolf: each of its melee hits heals it and its master for 150 percent of
  * the damage dealt (58879, cast by the wolf, at each of the two).

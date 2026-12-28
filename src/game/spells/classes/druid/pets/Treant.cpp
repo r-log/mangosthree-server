@@ -57,7 +57,8 @@ namespace
     double const TREANT_SPELL_POWER_SHARE = 0.57;
 
     /// The treant's AI: the shared guardian AI. It is chosen for a Pet of creature 1964 made by 33831. Armour and the
-    /// critical chance are the engine's and the creature's own.
+    /// critical chance are the engine's and the creature's own, the latter with its druid's nature spell crit on top
+    /// and the swing by his melee haste (AssistGuardianAI::FollowOwnersHasteAndCrit).
     class TreantAI : public Shared::AssistGuardianAI
     {
         public:
@@ -91,7 +92,7 @@ namespace
                 }
             }
 
-            /// The attack power follows the druid's spell power.
+            /// The attack power follows the druid's spell power, the swing his melee haste and the crit his spell crit.
             void Act(Unit* /*victim*/, uint32 /*diff*/) override
             {
                 Unit* owner = m_creature->GetOwner();
@@ -106,6 +107,8 @@ namespace
                     m_spellPower = spellPower;
                     ApplySwing(*treant, Druid::TreantNumbers(spellPower, treant->getLevel()));
                 }
+                FollowOwnersHasteAndCrit(*treant, *owner, TREANT_SWING_MS,
+                                         owner->GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_NATURE));
             }
 
         private:

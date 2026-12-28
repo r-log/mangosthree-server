@@ -26,6 +26,9 @@
 #include <cmath>
 #include "Utilities/Errors.h"
 #include <algorithm>
+#include <iterator>
+#include <map>
+#include <utility>
 #include <vector>
 #include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
@@ -41,6 +44,7 @@
 #include "spells/hooks/AuraAmountHook.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/StackingTables.h"
 #include "spells/data/tables/SummonPetTables.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/talents/TalentMgr.h"
@@ -1553,6 +1557,26 @@ namespace
                                            SPELL_AURA_HASTE_ALL, SPELL_AURA_MOD_MELEE_ATTACK_SPEED,
                                            SPELL_AURA_MOD_ATTACKSPEED_2 };
 
+    /// The haste buffs a whole raid takes, its guardians among them: Bloodlust, Heroism, Time Warp, Ancient Hysteria.
+    uint32 const RAID_HASTE_BUFFS[] = { 2825, 32182, 80353, 90355 };
+
+    /// Whether `unit` holds an aura that speeds its swing, of `spellId` or of its raid group `group` (0 for none).
+    bool HoldsSwingHaste(Unit const& unit, uint32 spellId, uint32 group)
+    {
+        for (AuraType type : SWING_HASTE_AURAS)
+        {
+            for (Aura const* aura : unit.Auras().GetAurasByType(type))
+            {
+                if (aura->GetModifier()->m_amount > 0 &&
+                    (aura->GetId() == spellId || (group && Spells::RaidEffectGroup(aura->GetId()) == group)))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /// The auras that haste a unit's casts, which its cast haste field holds.
     AuraType const CAST_HASTE_AURAS[] = { SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, SPELL_AURA_HASTE_ALL,
                                           SPELL_AURA_HASTE_SPELLS };
@@ -1586,6 +1610,40 @@ float Combat::HasteHeldByBoth(Unit const& pet, Unit const& owner)
             {
                 factor *= (100.0f + float(amount)) / 100.0f;
             }
+        }
+    }
+    return factor;
+}
+
+float Combat::SummonHasteFactor(Unit const& summon, Unit const& owner)
+{
+    float factor = MeleeHasteFactor(owner);
+    for (AuraType type : SWING_HASTE_AURAS)
+    {
+        // of one raid group's auras only the strongest counts on the owner
+        std::map<uint32, float> groups;
+        for (Aura const* aura : owner.Auras().GetAurasByType(type))
+        {
+            float const amount = aura->ExactAmount();
+            uint32 const group = Spells::RaidEffectGroup(aura->GetId());
+            bool const raidBuff = std::find(std::begin(RAID_HASTE_BUFFS), std::end(RAID_HASTE_BUFFS), aura->GetId()) !=
+                                  std::end(RAID_HASTE_BUFFS);
+            if (amount <= 0.0f || (!raidBuff && !HoldsSwingHaste(summon, aura->GetId(), group)))
+            {
+                continue;
+            }
+            if (group)
+            {
+                groups[group] = std::max(groups[group], amount);
+            }
+            else
+            {
+                factor *= (100.0f + amount) / 100.0f;
+            }
+        }
+        for (std::pair<uint32 const, float> const& strongest : groups)
+        {
+            factor *= (100.0f + strongest.second) / 100.0f;
         }
     }
     return factor;
