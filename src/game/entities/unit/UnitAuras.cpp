@@ -752,6 +752,17 @@ bool UnitAuras::AddSpellAuraHolder(SpellAuraHolder* holder)
 
                 if (removed)
                 {
+                    // the removal erases the entry; one it left (the unit holds no aura of his any more) goes here,
+                    // or the loop would come to it for ever
+                    auto const left = scTargets.equal_range(itr_spellEntry);
+                    for (auto entry = left.first; entry != left.second; ++entry)
+                    {
+                        if (entry->second == itr_targetGuid)
+                        {
+                            scTargets.erase(entry);
+                            break;
+                        }
+                    }
                     itr = scTargets.begin();                // list can be chnaged at remove aura
                     continue;
                 }
