@@ -499,6 +499,7 @@ namespace Harness
                 Player* p = Stand(CLASS_DRUID);
                 StagePlan plan;
                 plan.level = 85;
+                plan.spells = { 34090, 90267 };                 // flying, and the licence for the old world
                 if (!p || !StagePlayer(*p, plan))
                 {
                     Verdict("flight=INVALID(spawn or stage failed)");
