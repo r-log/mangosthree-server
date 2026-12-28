@@ -36,14 +36,15 @@ class Unit;
  * @file Chakra.h
  * @brief Chakra, the Holy talent (14751), and the three states it puts the priest into: the leaves of Chakra.cpp.
  *
- * Chakra.cpp registers five rows. Chakra's aura holds one charge and no duration. Its check-proc row keeps it for the
+ * Chakra.cpp registers seven rows. Chakra's aura holds one charge and no duration. Its check-proc row keeps it for the
  * events of the eight spells its client text names, by id (ChakraStateOf), and drops it for every other event, so
  * Prayer of Mending's heal (33110), which a bounce casts for the priest, never spends it (the hotfix of 2010-12-20).
  * At the hit of such a spell its proc row puts the priest into the state the spell names: Serenity (81208) for Heal,
  * Flash Heal, Greater Heal and Binding Heal; Sanctuary (81206, with its Renew half, 81207) for Prayer of Healing and
  * Prayer of Mending; Chastise (81209) for Smite and Mind Spike. He loses the auras of the two other states and casts
  * those of the state he does not hold yet (ChakraStateAuras), and the engine spends Chakra's charge. A state lasts
- * until the next one. The states' modifiers, Sanctuary's cut of Circle of Healing's cooldown and the Holy Word swaps
+ * until the next one. The Holy Word swaps of Serenity and Sanctuary need Revelations (88627): their aura-apply rows
+ * take the swap off the state of a priest without it. The states' modifiers, Sanctuary's cut of Circle of Healing's cooldown and the Holy Word swaps
  * (their aura 332 effects) are the states' own effects in the client's data.
  *
  * Serenity's check-proc row keeps its holder for the four direct heals that enter it, by id, and drops it for every
@@ -60,7 +61,7 @@ namespace Priest
 {
     /// Registers Chakra's rows on `registry`: the check-proc and proc rows of Chakra (14751), the check-proc row of
     /// Serenity (81208), the dummy-effect row of Serenity's refresh (81585, a script effect) and the aura-remove row
-    /// of Sanctuary (81206); answers 5, the rows registered.
+    /// of Sanctuary (81206) and the aura-apply rows of Serenity and Sanctuary; answers 7, the rows registered.
     uint32 RegisterChakra(SpellHandlerRegistry& registry);
 
     /// The state the hit of `spellId` puts a priest who holds Chakra into: Serenity (81208) for Heal (2050), Flash

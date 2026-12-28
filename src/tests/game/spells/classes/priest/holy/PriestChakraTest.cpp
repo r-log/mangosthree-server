@@ -34,6 +34,7 @@
 
 #include "support/TestHarness.h"
 #include "spells/classes/priest/holy/Chakra.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CheckProcHook.h"
@@ -239,13 +240,16 @@ namespace
     }
 }
 
-TEST(PriestChakra_TheFileHoldsItsFiveRowsInTheGame)
+TEST(PriestChakra_TheFileHoldsItsSevenRowsInTheGame)
 {
-    // Five rows: Chakra at the check-proc and proc hooks, Serenity at the check-proc hook, its refresh at the
-    // dummy-effect hook and Sanctuary at the aura-remove hook; no default.
+    // Seven rows: Chakra at the check-proc and proc hooks, Serenity at the check-proc hook, its refresh at the
+    // dummy-effect hook, Sanctuary at the aura-remove hook and both at the aura-apply hook; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterChakra(registry), uint32(5));
-    CHECK_EQ(registry.Count(), std::size_t(5));
+    CHECK_EQ(Priest::RegisterChakra(registry), uint32(7));
+    CHECK_EQ(registry.Count(), std::size_t(7));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(2));
+    CHECK(registry.Find<AuraApplyHook>(SERENITY) != NULL);
+    CHECK(registry.Find<AuraApplyHook>(SANCTUARY) != NULL);
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(1));

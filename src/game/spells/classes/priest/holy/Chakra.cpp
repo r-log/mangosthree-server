@@ -26,6 +26,7 @@
 #include "spells/classes/priest/holy/Chakra.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CheckProcHook.h"
@@ -45,6 +46,9 @@ namespace
     uint32 const SANCTUARY = 81206;
     uint32 const SANCTUARY_RENEW = 81207;
     uint32 const CHASTISE = 81209;
+
+    /// Revelations, the talent the Holy Words of Serenity and Sanctuary need.
+    uint32 const REVELATIONS = 88627;
 
     /// Every state's auras, the order the proc takes the other states' off in.
     uint32 const STATE_AURAS[] = { SANCTUARY, SANCTUARY_RENEW, SERENITY, CHASTISE };
@@ -144,6 +148,18 @@ namespace
         return SpellHandlerOutcome<void>::Return();
     }
 
+    /// 81208 and 81206: the Holy Word the state puts in place of Chastise (its effect 2) is Revelations': without the
+    /// talent the effect goes off the state as it lands, and Chastise stays Chastise. A state loaded at login is left
+    /// as it was saved.
+    SpellHandlerOutcome<void> StateApplied(AuraApplyContext& ctx)
+    {
+        if (ctx.real && !ctx.target.IsLoading() && !ctx.target.Auras().HasAura(REVELATIONS))
+        {
+            ctx.aura.RemoveEffect(EFFECT_INDEX_2);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
     /// 81206: Sanctuary: when it is taken off the priest (a new state, a cancel, his death), its Renew half (81207)
     /// goes with it; not when a new Sanctuary of his replaces it (AURA_REMOVE_BY_STACK). The holder's boosts run after
     /// it.
@@ -164,6 +180,8 @@ uint32 Priest::RegisterChakra(SpellHandlerRegistry& registry)
     rows += RegisterRanks<CheckProcHook>(registry, SERENITY_IDS, &SerenityCheckProc);
     rows += RegisterRanks<DummyEffectHook>(registry, SERENITY_REFRESH_IDS, &SerenityRefreshEffect);
     rows += RegisterRanks<AuraRemoveHook>(registry, SANCTUARY_IDS, &SanctuaryRemoved);
+    rows += RegisterRanks<AuraApplyHook>(registry, SERENITY_IDS, &StateApplied);
+    rows += RegisterRanks<AuraApplyHook>(registry, SANCTUARY_IDS, &StateApplied);
     return rows;
 }
 
