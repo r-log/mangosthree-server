@@ -83,6 +83,8 @@ namespace Harness
                 }
                 p->SetMaxHealth(100000);
                 p->SetHealth(100000);
+                // It sees the player at once and would run at him, and a step ends its cast: it casts where it stands.
+                a->SetRoot(true);
                 struct St
                 {
                     uint32 spawnMana = 0;
