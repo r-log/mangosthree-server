@@ -149,7 +149,9 @@ namespace
     /// The kinds of warlock aura that share an icon in the client's data, which the old stacking case told apart by
     /// icon: a Corruption (icon 313), a Seed of Corruption (1932), an Unstable Affliction (2039), a Bane of Agony or
     /// Curse of Agony (544), a Bane of Doom (91), Shadowflame (3317), Siphon Life (152), Drain Life (546) and the
-    /// auras of Metamorphosis (3314).
+    /// auras of Metamorphosis (3314). The last four share no icon but one effect, a percent of the casting time, which the
+    /// rule of equal effects within a family would make replace each other: Backdraft, Empowered Imp, Backlash and
+    /// Shadow Trance.
     enum StackingKind
     {
         KIND_NONE = 0,
@@ -161,7 +163,11 @@ namespace
         KIND_SHADOWFLAME,
         KIND_SIPHON_LIFE,
         KIND_DRAIN_LIFE,
-        KIND_METAMORPHOSIS
+        KIND_METAMORPHOSIS,
+        KIND_BACKDRAFT,
+        KIND_EMPOWERED_IMP,
+        KIND_BACKLASH,
+        KIND_SHADOW_TRANCE
     };
 
     /// A spell and its kind.
@@ -186,13 +192,15 @@ namespace
 
     /// The spells of the warlock's family that a unit can hold (an aura effect, not passive) whose icon is one the old
     /// stacking case named. The two kinds the case tested for a visual (Corruption and Seed) are held only by spells
-    /// with one: the Soulburn marks of icon 1932 (93312, 93313) have none and are no Seed here.
+    /// with one: the Soulburn marks of icon 1932 (93312, 93313) have none and are no Seed here. The four buffs that cut
+    /// a casting time are named beside them.
     constexpr KindRow WARLOCK_STACKING_KINDS[] =
     {
         { 172, KIND_CORRUPTION },           // Corruption
         { 603, KIND_DOOM },                 // Bane of Doom
         { 689, KIND_DRAIN_LIFE },           // Drain Life
         { 980, KIND_AGONY },                // Bane of Agony
+        { 17941, KIND_SHADOW_TRANCE },      // Shadow Trance
         { 18376, KIND_CORRUPTION },         // Corruption, a creature's
         { 18671, KIND_AGONY },              // Curse of Agony, a creature's
         { 21068, KIND_CORRUPTION },         // Corruption, a creature's
@@ -206,6 +214,7 @@ namespace
         { 32863, KIND_SEED },               // Seed of Corruption, a creature's
         { 34438, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction, a creature's
         { 34439, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction, a creature's
+        { 34936, KIND_BACKLASH },           // Backlash
         { 35183, KIND_UNSTABLE_AFFLICTION },// Unstable Affliction, a creature's
         { 35195, KIND_SIPHON_LIFE },        // Siphon Life, a creature's DoT
         { 36123, KIND_SEED },               // Seed of Corruption, a creature's
@@ -218,9 +227,13 @@ namespace
         { 41988, KIND_CORRUPTION },         // Corruption, a creature's
         { 44141, KIND_SEED },               // Seed of Corruption, a creature's
         { 47241, KIND_METAMORPHOSIS },      // Metamorphosis
+        { 47283, KIND_EMPOWERED_IMP },      // Empowered Imp
         { 47782, KIND_CORRUPTION },         // Corruption, a creature's
         { 47960, KIND_SHADOWFLAME },        // Shadowflame
         { 50027, KIND_SIPHON_LIFE },        // Tug Soul, a creature's DoT of Siphon Life's icon
+        { 54274, KIND_BACKDRAFT },          // Backdraft, first rank
+        { 54276, KIND_BACKDRAFT },          // Backdraft, second rank
+        { 54277, KIND_BACKDRAFT },          // Backdraft, third rank
         { 54501, KIND_DOOM },               // Consume Shadows, the Voidwalker's, of Bane of Doom's icon
         { 54817, KIND_METAMORPHOSIS },      // Metamorphosis' companion aura
         { 54879, KIND_METAMORPHOSIS },      // Metamorphosis' companion aura
@@ -236,6 +249,13 @@ namespace
     };
 
     static_assert(SortedBySpellId(WARLOCK_STACKING_KINDS), "warlock stacking kind rows are sorted by spell id, each once");
+
+    /// Whether a kind is a warlock's buff that cuts the casting time of his next spells.
+    bool CutsCastTime(StackingKind kind)
+    {
+        return kind == KIND_BACKDRAFT || kind == KIND_EMPOWERED_IMP || kind == KIND_BACKLASH ||
+               kind == KIND_SHADOW_TRANCE;
+    }
 
     /// What a kind of aura answers beside another kind, in either order; none when the rules name no such pair.
     Spells::WarlockStacking AnswerForKinds(StackingKind a, StackingKind b)
@@ -273,6 +293,12 @@ namespace
         }
         // Metamorphosis' auras among themselves, a spell beside itself included
         if (a == KIND_METAMORPHOSIS && b == KIND_METAMORPHOSIS)
+        {
+            return Spells::WARLOCK_STACKING_STACK;
+        }
+        // Two different buffs that cut a casting time: each keeps its own charges. Since the hotfix of February 2011 a
+        // Shadow Bolt made instant by Shadow Trance leaves Backdraft's charge, so the two are held together
+        if (a != b && CutsCastTime(a) && CutsCastTime(b))
         {
             return Spells::WARLOCK_STACKING_STACK;
         }
@@ -1199,6 +1225,14 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         53426,
         // A pet's Intervene, as Shell Shield (26064)
         53476,
+        // Nether Protection's six school buffs share one icon: each guards against its own school, and a warlock hit by
+        // two schools holds both
+        54370,
+        54371,
+        54372,
+        54373,
+        54374,
+        54375,
         // Frost Breath, as Lightning Breath (24844)
         54644,
         // Venom Web Spray, as Web (4167)

@@ -656,6 +656,27 @@ TEST(SpellTables_BaneOfHavocAndItsTrackerStandTogetherInEitherOrder)
     CHECK(sSpellStore.LookupEntry(kBaneOfHavoc) == NULL);
 }
 
+// The warlock's buffs that cut a casting time have one same effect in one family; the table answers before the rule of
+// equal effects would. Two ranks of Backdraft, and a buff beside itself, are left to the other rules.
+TEST(SpellTables_TheWarlocksCastTimeBuffsStandTogether)
+{
+    uint32 const buffs[] = { 17941, 34936, 47283, 54277 };
+    for (uint32 one : buffs)
+    {
+        for (uint32 other : buffs)
+        {
+            CHECK_EQ(int(Spells::WarlockStackingAnswer(one, other)),
+                     int(one == other ? Spells::WARLOCK_STACKING_NONE : Spells::WARLOCK_STACKING_STACK));
+        }
+        CHECK_EQ(int(Spells::WarlockStackingAnswer(one, 172)), int(Spells::WARLOCK_STACKING_NONE));
+    }
+    CHECK_EQ(int(Spells::WarlockStackingAnswer(54274, 54277)), int(Spells::WARLOCK_STACKING_NONE));
+    for (uint32 school = 54370; school <= 54375; ++school)
+    {
+        CHECK(Spells::StandsBesideIconMates(school));
+    }
+}
+
 TEST(SpellTables_TheMagesArmorsAndPolymorphsAreClassifiedById)
 {
     for (uint32 spellId : { 6117u, 7302u, 30482u, 35915u, 35917u, 36881u, 79563u })
