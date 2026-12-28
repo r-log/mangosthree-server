@@ -481,14 +481,15 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
  */
 bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 {
-    if (!unit || !effectMask)
+    if (!unit)
     {
         return false;
     }
 
     Unit* realCaster = GetAffectiveCaster();
 
-    // Recheck immune (only for delayed spells)
+    // Recheck immune (only for delayed spells). A spell of damage alone has no effect left here, as its damage was
+    // reckoned at launch, and the unit takes none of it either.
     float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
     if (speed && (
                 unit->Auras().IsImmunedToDamage(GetSpellSchoolMask(m_spellInfo)) ||
@@ -501,6 +502,11 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
         ResetEffectDamageAndHeal();
         return true;
+    }
+
+    if (!effectMask)
+    {
+        return false;
     }
 
     if (Player* unitPlayer = unit->ToPlayer())
