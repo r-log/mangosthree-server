@@ -2616,7 +2616,7 @@ bool ObjectMgr::IsVendorItemValid(bool isTemplate, char const* tableName, uint32
 
     if (!isTemplate)
     {
-        if (tItems && tItems->GetItem(item_id))
+        if (tItems && tItems->FindItem(item_id))
         {
             if (problems)
             {
