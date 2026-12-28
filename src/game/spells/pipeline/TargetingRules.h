@@ -75,6 +75,10 @@ namespace Spells
     /// triggered and that starts no procs (`modifiersOnly`), where a spell modifier alone spends its charge.
     bool ProcsAtCastEnd(uint32 auraType, bool modifiersOnly);
 
+    /// Whether the other targets of `spellId` are seen from the unit it was aimed at, not from its caster: Impact's
+    /// spread from the stunned target.
+    bool SeesFromAimedUnit(uint32 spellId);
+
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
     /// `target`.
     bool TargetingInterfered(Unit const& caster, Unit const& target);

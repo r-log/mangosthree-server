@@ -95,3 +95,8 @@ bool Spells::TargetsOwnGroup(uint32 implicitTarget)
     return implicitTarget == TARGET_SINGLE_PARTY || implicitTarget == TARGET_SINGLE_FRIEND_2 ||
            implicitTarget == TARGET_AREAEFFECT_PARTY_AND_CLASS;
 }
+
+bool Spells::SeesFromAimedUnit(uint32 spellId)
+{
+    return spellId == 12355;                                // Impact's spread
+}

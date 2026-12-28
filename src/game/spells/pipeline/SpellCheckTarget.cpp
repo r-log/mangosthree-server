@@ -249,6 +249,14 @@ bool Spell::CheckTarget(Unit* target, SpellEffectIndex eff)
                         return false;
                     }
                 }
+                else if (Spells::SeesFromAimedUnit(m_spellInfo->ID) && m_targets.getUnitTarget() &&
+                         target != m_targets.getUnitTarget())
+                {
+                    if (!HasLineOfSight(*target, *m_targets.getUnitTarget()))
+                    {
+                        return false;
+                    }
+                }
                 else if (WorldObject* caster = GetCastingObject())
                 {
                     if (!m_spellInfo->HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS) && !HasLineOfSight(*target, *caster))
