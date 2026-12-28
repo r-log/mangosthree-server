@@ -463,6 +463,7 @@ Spell::Spell(Unit* caster, SpellEntry const* info, bool triggered, ObjectGuid or
 
     // determine reflection
     m_canReflect = CanBeReflected(*m_spellInfo);
+    m_summonedEffects = 0;
 
     m_spellFlags = SPELL_FLAG_NORMAL;
 

@@ -417,6 +417,18 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
         return;
     }
 
+    // an area summon at a point summons once for the cast, not once for each unit its area finds there
+    if (IsAreaEffectTarget(Targets(effect->ImplicitTarget_0)) && !effect->ImplicitTarget_1 &&
+        (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION))
+    {
+        uint8 const bit = uint8(1 << effect->EffectIndex);
+        if (m_summonedEffects & bit)
+        {
+            return;
+        }
+        m_summonedEffects |= bit;
+    }
+
     uint32 prop_id = effect->EffectMiscValue_1;
     SummonPropertiesEntry const *summon_prop = sSummonPropertiesStore.LookupEntry(prop_id);
     if (!summon_prop)

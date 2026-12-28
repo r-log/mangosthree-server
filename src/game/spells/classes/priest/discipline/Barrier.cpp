@@ -142,11 +142,10 @@ namespace
             bool m_standing;        ///< a barrier 62618 made that has not gone
     };
 
-    /// 62618: Power Word: Barrier, at the targets of its effect: the summon's effect, whose targets are the units
-    /// friendly to the priest within 7 yards of the point and which summons once for each of them, takes the priest
-    /// alone, so that each cast summons once at the point, whoever stands there (BarrierSummonCount makes that summon
-    /// one barrier). Return(): the list is final.
-    /// Any other effect keeps its list.
+    /// 62618: Power Word: Barrier, at the targets of its effect: the summon's effect keeps the units friendly to the
+    /// priest within 7 yards of the point, and takes the priest when none stands there, so that the cast always summons
+    /// (the engine summons an area summon once, and BarrierSummonCount makes that summon one barrier). Return(): the
+    /// list is final. Any other effect keeps its list.
     SpellHandlerOutcome<void> BarrierSummonTargets(SelectTargetsContext& ctx)
     {
         SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
@@ -154,8 +153,10 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        ctx.targets.clear();
-        ctx.targets.push_back(&ctx.caster);
+        if (ctx.targets.empty())
+        {
+            ctx.targets.push_back(&ctx.caster);
+        }
         return SpellHandlerOutcome<void>::Return();
     }
 

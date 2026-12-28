@@ -26,7 +26,7 @@
 /// Tests of priest/discipline/Barrier.cpp: the three rows the file registers, in the game's table too, with the
 /// barrier's creature AI and its permit; the creature the AI takes; the trigger spells a tick of the barrier's aura
 /// casts with the glyph and without it; how long a barrier stands; the summon's targets, which the select-targets row
-/// cuts to the priest alone; the summon's value, which the effect-value row makes one barrier; the tick row, which
+/// gives the priest when it has no unit; the summon's value, which the effect-value row makes one barrier; the tick row, which
 /// lets the ward cast and holds the glyph's cast without a priest; a barrier no cast made, which does nothing; and the
 /// ward and the glyph's healing, which share the barrier's icon and stand together on one unit
 /// (SpellMgr::IsNoStackSpellDueToSpell). The effects the rows read (62618's summon, 81781's two periodic triggers) are
@@ -251,7 +251,7 @@ TEST(PriestBarrier_TheBarrierStandsWhileItHasLifeAndItsPriest)
     CHECK(!Priest::BarrierStands(0, false));
 }
 
-TEST(PriestBarrier_TheSummonTakesThePriestAloneAndAnEffectWithoutDataKeepsItsTargets)
+TEST(PriestBarrier_TheSummonKeepsItsUnitsOrTakesThePriestAndAnEffectWithoutDataKeepsItsTargets)
 {
     StoreBarrierEffects();
     SpellRowStorage row;
@@ -265,15 +265,16 @@ TEST(PriestBarrier_TheSummonTakesThePriestAloneAndAnEffectWithoutDataKeepsItsTar
     second.Stand(CAMEL, 12);
     uint32 maxTargets = 0;
 
-    // Two friendly units at the point: the summon takes the priest alone, and the list is final.
+    // Two friendly units at the point: the summon keeps them, and the list is final.
     std::list<Unit*> friends;
     friends.push_back(&first);
     friends.push_back(&second);
     SelectTargetsContext crowded(priest, barrierSpell, EFFECT_INDEX_0, TARGET_ALL_FRIENDLY_UNITS_IN_AREA, friends,
                                  maxTargets);
     CHECK(game.Dispatch<SelectTargetsHook>(BARRIER_SPELL, crowded).IsReturn());
-    REQUIRE(friends.size() == std::size_t(1));
-    CHECK(friends.front() == &priest);
+    REQUIRE(friends.size() == std::size_t(2));
+    CHECK(friends.front() == &first);
+    CHECK(friends.back() == &second);
     CHECK_EQ(maxTargets, uint32(0));
 
     // No unit at the point: the summon still takes the priest, so that it runs once.
