@@ -126,7 +126,7 @@ TEST(UnitComboActions_ACreatureAddsNoComboPoints)
     std::vector<uint32> const targetFields = target.Fields();
     std::vector<uint32> const reactives = creature.Reactives();
     CHECK(!fields.empty());
-    CHECK_EQ(reactives[REACTIVE_OVERPOWER], uint32(REACTIVE_TIMER_START));
+    CHECK_EQ(reactives[REACTIVE_OVERPOWER], uint32(5000));
 
     unit.AddComboPoints(&target, 1);
     unit.AddComboPoints(&target, 5);
