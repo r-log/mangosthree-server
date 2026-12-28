@@ -513,6 +513,10 @@ void Player::SetRegularAttackTime()
                 SetAttackTime(WeaponAttackType(i), BASE_ATTACK_TIME);
             }
         }
+        else
+        {
+            SetAttackTime(WeaponAttackType(i), BASE_ATTACK_TIME);   // bare hands: not a form's swing time
+        }
     }
 }
 
