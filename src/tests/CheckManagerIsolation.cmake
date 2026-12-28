@@ -192,6 +192,7 @@ set(OWNER_FILES
     entities/player/social/PlayerChannel.cpp
     entities/player/social/PlayerChat.cpp
     entities/player/social/PlayerReputation.cpp             # decoupling D4k: drives social/ReputationMgr
+    entities/player/social/Championing.h
     social/friends/SocialMgr.h                      # decoupling D4k: the global over every list; drives social/SocialList
     social/friends/SocialMgr.cpp                    # decoupling D4k: the global over every list; drives social/SocialList
     entities/player/world/PlayerMovement.cpp

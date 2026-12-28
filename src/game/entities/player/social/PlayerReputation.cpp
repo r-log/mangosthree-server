@@ -24,6 +24,7 @@
  */
 
 #include "entities/player/Player.h"
+#include "entities/player/social/Championing.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -283,27 +284,42 @@ void Player::RewardReputation(Unit* pVictim, float rate)
     uint32 repFaction1 = Rep->repfaction1;
     uint32 repFaction2 = Rep->repfaction2;
 
-    // Championning tabard reputation system
-    // Aura 57818 is a hidden aura common to tabards allowing championning.
+    // Championing: aura 57818 is common to every tabard that champions. A capital city tabard counts in every
+    // five-man dungeon; in an Outland one it adds the city to the dungeon's own factions instead of replacing them.
+    uint32 addedFaction = 0;
     if (pVictim->GetMap()->IsNonRaidDungeon() && Auras().HasAura(57818))
     {
         MapEntry const* storedMap = sMapStore.LookupEntry(GetMapId());
         InstanceTemplate const* instance = ObjectMgr::GetInstanceTemplate(GetMapId());
-        Item const* pItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_TABARD);
-        if (storedMap && instance && pItem)
+        uint32 champion = 0;
+        for (Championing::Capital const& capital : Championing::CAPITALS)
         {
-            ItemPrototype const* pProto = pItem->GetProto();// Checked on load
-            // The required MinLevel for the tabard to work is related to the item level of the tabard
-            if ((instance->levelMin + 1 >= pProto->ItemLevel || !GetMap()->IsRegularDifficulty())
-                    // For ItemLevel == 75 (or 85) need to check expansion
-                    && (pProto->ItemLevel == 75 && storedMap->Expansion() == EXPANSION_WOTLK))
+            if (Auras().HasAura(capital.spell))
             {
-                if (uint32 tabardFactionID = pItem->GetProto()->RequiredReputationFaction)
-                {
-                    repFaction1 = tabardFactionID;
-                    repFaction2 = tabardFactionID;
-                }
+                champion = capital.faction;
             }
+        }
+
+        if (champion && storedMap && storedMap->Expansion() == EXPANSION_TBC)
+        {
+            addedFaction = champion;
+            champion = 0;
+        }
+        else if (!champion && storedMap && instance)
+        {
+            Item const* pItem = m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_TABARD);
+            ItemPrototype const* pProto = pItem ? pItem->GetProto() : NULL;
+            if (pProto && Championing::FactionTabardCounts(pProto->ItemLevel, storedMap->Expansion() == EXPANSION_WOTLK,
+                    instance->levelMin, !GetMap()->IsRegularDifficulty(), pVictim->getLevel()))
+            {
+                champion = pProto->RequiredReputationFaction;
+            }
+        }
+
+        if (champion)
+        {
+            repFaction1 = champion;
+            repFaction2 = Rep->team_dependent ? champion : 0;
         }
     }
 
@@ -348,6 +364,17 @@ void Player::RewardReputation(Unit* pVictim, float rate)
             {
                 ModifyReputation(team2_factionEntry, donerep2 / 2);
             }
+        }
+    }
+
+    if (addedFaction)
+    {
+        bool const horde = Rep->team_dependent && GetTeam() == HORDE;
+        FactionEntry const* added = sFactionStore.LookupEntry(addedFaction);
+        if (added && uint32(GetReputationMgr().GetRank(added)) <= (horde ? Rep->reputation_max_cap2 : Rep->reputation_max_cap1))
+        {
+            ModifyReputation(added, int32(CalculateReputationGain(REPUTATION_SOURCE_KILL,
+                horde ? Rep->repvalue2 : Rep->repvalue1, addedFaction, pVictim->getLevel()) * rate));
         }
     }
 }
