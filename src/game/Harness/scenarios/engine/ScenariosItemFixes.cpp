@@ -1,0 +1,119 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "Harness/Scenario.h"
+#include "Harness/Harness.h"
+#include "entities/player/Player.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "entities/unit/Unit.h"
+#include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
+#include "data/world/ObjectMgr.h"
+
+#include <cstdio>
+#include <string>
+
+// Items, trades and general spells (orders 3640-3669). Every one declares a player.
+namespace Harness
+{
+    namespace
+    {
+        const Pt IP = { -3122.6f, -261.3f, 46.0f };
+
+        std::string Num(uint32 v)
+        {
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%u", v);
+            return buf;
+        }
+
+        std::string Judge(char const* name, bool ok, std::string const& seen)
+        {
+            return std::string(name) + (ok ? "=OK(" : "=BUG(") + seen + ")";
+        }
+
+        class ItemScenario : public Scenario
+        {
+        public:
+            ItemScenario(char const* name, int order) : Scenario(name, order) {}
+            bool UsesPlayer() const override { return true; }
+
+        protected:
+            Player* Stand(uint8 classId = CLASS_WARRIOR, float offset = 0.0f)
+            {
+                return SpawnPlayer(IP.x + offset, IP.y, Ground(IP.x + offset, IP.y, IP.z), 0.0f, classId);
+            }
+        };
+
+        /// 3640: an alchemist's mastery on Cataclysm recipes: over 300 casts a Potion Master gets extra potions, and an
+        /// Elixir Master extra elixirs and flasks, but no extra potion.
+        class AlchemyMasteries : public ItemScenario
+        {
+        public:
+            AlchemyMasteries() : ItemScenario("alchemy-cataclysm-masteries", 3640) {}
+
+            void Prepare() override
+            {
+                Player* potions = Stand(CLASS_WARRIOR);
+                Player* elixirs = Stand(CLASS_WARRIOR, 2.0f);
+                if (!potions || !elixirs)
+                {
+                    Verdict("potion=INVALID(spawn failed)");
+                    return;
+                }
+                potions->learnSpell(28675, false);              // Potion Master
+                elixirs->learnSpell(28677, false);              // Elixir Master
+                const uint32 potion = Extras(potions, 80496, 58146);
+                const uint32 wrongMaster = Extras(elixirs, 80496, 58146);
+                const uint32 elixir = Extras(elixirs, 80497, 58148);
+                const uint32 flask = Extras(elixirs, 80719, 58085);
+                Verdict(Judge("potion", potion > 0, "crafts with extras " + Num(potion) + " of 300") + " | " +
+                        Judge("elixirMasterPotion", wrongMaster == 0, "crafts with extras " + Num(wrongMaster)) + " | " +
+                        Judge("elixir", elixir > 0, "crafts with extras " + Num(elixir) + " of 300") + " | " +
+                        Judge("flask", flask > 0, "crafts with extras " + Num(flask) + " of 300"));
+            }
+
+        private:
+            /// How many of 300 crafts of `recipe` gave more than the one `item` the recipe makes.
+            static uint32 Extras(Player* p, uint32 recipe, uint32 item)
+            {
+                uint32 extras = 0;
+                for (uint32 craft = 0; craft < 300; ++craft)
+                {
+                    p->CastSpell(p, recipe, true);
+                    const uint32 held = p->GetInventoryMgr().GetItemCount(item);
+                    extras += held > 1 ? 1 : 0;
+                    p->DestroyItemCount(item, held, true);
+                }
+                return extras;
+            }
+        };
+    }
+
+    void RegisterItemFixesScenarios(Runner& r)
+    {
+        r.Register(new AlchemyMasteries());
+    }
+}
