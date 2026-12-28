@@ -36,6 +36,7 @@
 #include "data/world/ObjectMgr.h"
 #include "social/guilds/Guild.h"
 #include "social/guilds/GuildMgr.h"
+#include "social/groups/Group.h"
 #include "Database/DatabaseEnv.h"
 #include "data/hooks/WorldBroadcast.h"
 #include "data/hooks/GameConfig.h"
@@ -341,6 +342,27 @@ void AchievementMgr::LoadFromDB(std::vector<LoginAchievementRow> const& achievem
     }
 }
 
+namespace
+{
+    /// What the earners of one realm first share. A kill's: the instance it happened in, else the group; a reach
+    /// realm first is one character's.
+    uint64 RealmFirstClaimOf(Player const& player, AchievementEntry const& achievement)
+    {
+        if (achievement.Flags & ACHIEVEMENT_FLAG_REALM_FIRST_KILL)
+        {
+            if (player.IsInWorld() && player.GetMap()->Instanceable())
+            {
+                return (uint64(1) << 62) | (uint64(player.GetMapId()) << 32) | player.GetInstanceId();
+            }
+            if (Group const* group = player.GetGroup())
+            {
+                return (uint64(2) << 62) | group->GetId();
+            }
+        }
+        return player.GetGUIDLow();
+    }
+}
+
 void AchievementMgr::SendAchievementEarned(AchievementEntry const* achievement)
 {
     if (GetPlayer()->GetSession()->PlayerLoading())
@@ -531,7 +553,8 @@ void AchievementMgr::DoFailedTimedAchievementCriterias()
             progress->timedCriteriaFailed = true;
             SendCriteriaUpdate(criteria->ID, progress);
 
-            // Remove failed progress
+            // Remove failed progress, its saved row with it: it would load and fail again at every login
+            AchievementRepository::DeleteProgress(GetPlayer()->GetGUIDLow(), criteria->ID);
             m_criteriaProgress.erase(pro_iter);
         }
 
@@ -1849,8 +1872,9 @@ bool AchievementMgr::IsCompletedCriteria(AchievementCriteriaEntry const* achieve
 
     if (achievement->Flags & (ACHIEVEMENT_FLAG_REALM_FIRST_REACH | ACHIEVEMENT_FLAG_REALM_FIRST_KILL))
     {
-        // someone on this realm has already completed that achievement
-        if (sAchievementMgr.IsRealmCompleted(achievement))
+        // someone else on this realm has already completed that achievement
+        if (!sAchievementMgr.IsRealmFirstOpenTo(achievement, m_player->GetGUIDLow(),
+                                                RealmFirstClaimOf(*m_player, *achievement)))
         {
             return false;
         }
@@ -2110,17 +2134,24 @@ void AchievementMgr::CompletedAchievement(AchievementEntry const* achievement)
         return;
     }
 
+    // the realm first is claimed before anything is said of it: two maps may finish it at once
+    if (achievement->Flags & (ACHIEVEMENT_FLAG_REALM_FIRST_REACH | ACHIEVEMENT_FLAG_REALM_FIRST_KILL))
+    {
+        if (!sAchievementMgr.ClaimRealmFirst(achievement, GetPlayer()->GetGUIDLow(),
+                                             RealmFirstClaimOf(*GetPlayer(), *achievement)))
+        {
+            return;
+        }
+    }
+    else
+    {
+        sAchievementMgr.SetRealmCompleted(achievement, GetPlayer()->GetGUIDLow());
+    }
+
     SendAchievementEarned(achievement);
     CompletedAchievementData& ca =  m_completedAchievements[achievement->ID];
     ca.date = time(NULL);
     ca.changed = true;
-
-    // don't insert for ACHIEVEMENT_FLAG_REALM_FIRST_KILL since otherwise only the first group member would reach that achievement
-    // TODO: where do set this instead?
-    if (!(achievement->Flags & ACHIEVEMENT_FLAG_REALM_FIRST_KILL))
-    {
-        sAchievementMgr.SetRealmCompleted(achievement, GetPlayer()->GetGUIDLow());
-    }
 
     UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_ACHIEVEMENT);
 

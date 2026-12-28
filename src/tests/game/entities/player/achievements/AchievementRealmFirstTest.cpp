@@ -187,6 +187,63 @@ TEST(AchievementRealmFirst_ClearingAnotherCharacterChangesNothing)
     CHECK(mgr.IsRealmCompleted(&s_ordinary));
 }
 
+// A kill's claim lets the rest of its group in and shuts every other one out; the holder's own realm first
+// stays open to him.
+TEST(AchievementRealmFirst_OneClaimTakesIt)
+{
+    SeededAchievements seeded;
+    AchievementGlobalMgr mgr;
+    CHECK(mgr.IsRealmFirstOpenTo(&s_realmFirstKill, 7, 100));
+
+    CHECK(mgr.ClaimRealmFirst(&s_realmFirstKill, 7, 100));
+    CHECK(mgr.IsRealmCompleted(&s_realmFirstKill));
+    CHECK(mgr.ClaimRealmFirst(&s_realmFirstKill, 8, 100));
+    CHECK(!mgr.ClaimRealmFirst(&s_realmFirstKill, 9, 200));
+    CHECK(!mgr.IsRealmFirstOpenTo(&s_realmFirstKill, 9, 200));
+    CHECK(mgr.IsRealmFirstOpenTo(&s_realmFirstKill, 7, 200));
+
+    mgr.ClearRealmCompletedBy(7);
+    mgr.ClearRealmCompletedBy(8);
+    CHECK(mgr.ClaimRealmFirst(&s_realmFirstKill, 9, 200));
+}
+
+// The holder of a realm first still reads its criteria as completed.
+TEST(AchievementRealmFirst_TheHoldersCriteriaStayCompleted)
+{
+    SeededAchievements seeded;
+    CharacterDb db;
+    WorldSession session(1, "client", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    RealmFirstHolder player(session);
+    sAchievementMgr.SetRealmCompleted(&s_realmFirst, player.GetGUIDLow());
+
+    CHECK(player.GetAchievementMgr().IsCompletedCriteria(&s_criteria, &s_realmFirst));
+    sAchievementMgr.ClearRealmCompletedBy(player.GetGUIDLow());
+}
+
+// A failed timed criterion's saved row goes with it.
+TEST(AchievementTimedCriteria_TheFailedRowIsDeleted)
+{
+    SeededAchievements seeded;
+    CharacterDb db;
+    WorldSession session(1, "client", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    RealmFirstHolder player(session);
+    s_criteria.referredAchievement = kOrdinary;
+    s_criteria.timeLimit = 60;
+
+    std::vector<LoginCriteriaProgressRow> criteria(1);
+    criteria[0].criteria = kCriteria;
+    criteria[0].counter = 1;
+    criteria[0].date = 1300000000;
+    player.GetAchievementMgr().LoadFromDB(std::vector<LoginAchievementRow>(), criteria);
+    db.RunQueued();
+    db.async.executed.clear();
+
+    player.GetAchievementMgr().DoFailedTimedAchievementCriterias();
+    REQUIRE(db.RunQueued() == size_t(1));
+    CHECK(db.async.executed[0].find("DELETE FROM `character_achievement_progress`") != std::string::npos);
+    s_criteria.timeLimit = 0;
+}
+
 // The startup load marks every saved achievement completed and counts the saved holders of the realm
 // firsts, asking only for the realm firsts' holders.
 TEST(AchievementRealmFirst_TheStartupLoadCountsTheSavedHolders)

@@ -210,6 +210,9 @@ state_allow(achievement src/game/persistence/characters/achievements/Achievement
 state_allow(achievement src/tests/game/persistence/characters/achievements/AchievementRepositoryTest.cpp
     WHY "unit test that observes the repository's statements through a fake connection (checks the statements, runs nothing itself)"
     NAMES character_achievement character_achievement_progress)
+state_allow(achievement src/tests/game/entities/player/achievements/AchievementRealmFirstTest.cpp
+    WHY "unit test that observes the failed timed criterion's DELETE through a fake connection (checks the statement, runs nothing itself)"
+    NAMES character_achievement_progress)
 state_allow(achievement src/game/persistence/characters/CharacterDeleteRepository.cpp
     WHY "whole-character delete (CharacterDeleteRepository::DeleteEveryRowOf)"
     NAMES character_achievement character_achievement_progress)

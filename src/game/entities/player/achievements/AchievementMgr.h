@@ -340,6 +340,12 @@ class AchievementGlobalMgr
         bool IsRealmCompleted(AchievementEntry const* achievement) const;
         /// Marks `achievement` completed on the realm; a realm first counts `holderGuid` among its holders.
         void SetRealmCompleted(AchievementEntry const* achievement, uint32 holderGuid);
+        /// Takes the realm first `achievement` for `holderGuid` under `claim` (what its earners share: the kill's
+        /// instance or group, else the holder), or joins the claim that holds it. False when another claim does.
+        /// One step, so two maps cannot both take it.
+        bool ClaimRealmFirst(AchievementEntry const* achievement, uint32 holderGuid, uint64 claim);
+        /// Whether `holderGuid` under `claim` may still earn the realm first: it is free, his, or his claim's.
+        bool IsRealmFirstOpenTo(AchievementEntry const* achievement, uint32 holderGuid, uint64 claim) const;
         /// `holderGuid` no longer holds `achievement`; a realm first left with no holder can be earned again.
         void ClearRealmCompleted(AchievementEntry const* achievement, uint32 holderGuid);
         /// `holderGuid` no longer holds any achievement; each realm first left with no holder can be earned again.
@@ -369,7 +375,9 @@ class AchievementGlobalMgr
         /// The characters holding each realm first, by achievement.
         typedef std::map<uint32, std::set<uint32> > RealmFirstHolders;
         RealmFirstHolders m_realmFirstHolders;
-        /// Guards the two above; nothing else is locked while it is held.
+        /// The claim that took each realm first since startup; one taken before has none and stays closed.
+        std::map<uint32, uint64> m_realmFirstClaims;
+        /// Guards the three above; nothing else is locked while it is held.
         mutable std::mutex m_realmCompletedLock;
 
         AchievementRewardsMap       m_achievementRewards;

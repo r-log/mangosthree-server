@@ -31,6 +31,7 @@
 #include "Platform/Define.h"
 #include "Common/Locales.h"
 #include <string>
+#include <map>
 #include "AchievementMgr.h"
 #include "Log/Log.h"
 #include "data/dbc/DBCStores.h"
@@ -113,6 +114,40 @@ void AchievementGlobalMgr::SetRealmCompleted(AchievementEntry const* achievement
     }
 }
 
+bool AchievementGlobalMgr::ClaimRealmFirst(AchievementEntry const* achievement, uint32 holderGuid, uint64 claim)
+{
+    std::lock_guard<std::mutex> guard(m_realmCompletedLock);
+    if (!m_allCompletedAchievements.insert(achievement->ID).second)
+    {
+        std::map<uint32, uint64>::const_iterator itr = m_realmFirstClaims.find(achievement->ID);
+        if (itr == m_realmFirstClaims.end() || itr->second != claim)
+        {
+            return false;
+        }
+    }
+    m_realmFirstClaims[achievement->ID] = claim;
+    m_realmFirstHolders[achievement->ID].insert(holderGuid);
+    return true;
+}
+
+bool AchievementGlobalMgr::IsRealmFirstOpenTo(AchievementEntry const* achievement, uint32 holderGuid, uint64 claim) const
+{
+    std::lock_guard<std::mutex> guard(m_realmCompletedLock);
+    if (m_allCompletedAchievements.find(achievement->ID) == m_allCompletedAchievements.end())
+    {
+        return true;
+    }
+
+    RealmFirstHolders::const_iterator holders = m_realmFirstHolders.find(achievement->ID);
+    if (holders != m_realmFirstHolders.end() && holders->second.count(holderGuid))
+    {
+        return true;
+    }
+
+    std::map<uint32, uint64>::const_iterator itr = m_realmFirstClaims.find(achievement->ID);
+    return itr != m_realmFirstClaims.end() && itr->second == claim;
+}
+
 void AchievementGlobalMgr::ClearRealmCompleted(AchievementEntry const* achievement, uint32 holderGuid)
 {
     std::lock_guard<std::mutex> guard(m_realmCompletedLock);
@@ -123,6 +158,7 @@ void AchievementGlobalMgr::ClearRealmCompleted(AchievementEntry const* achieveme
     }
 
     m_allCompletedAchievements.erase(itr->first);
+    m_realmFirstClaims.erase(itr->first);
     m_realmFirstHolders.erase(itr);
 }
 
@@ -138,6 +174,7 @@ void AchievementGlobalMgr::ClearRealmCompletedBy(uint32 holderGuid)
         }
 
         m_allCompletedAchievements.erase(itr->first);
+        m_realmFirstClaims.erase(itr->first);
         itr = m_realmFirstHolders.erase(itr);
     }
 }
