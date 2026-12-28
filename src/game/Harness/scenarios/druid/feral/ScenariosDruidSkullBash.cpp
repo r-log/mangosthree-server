@@ -32,7 +32,8 @@
 
 /**
  * @file ScenariosDruidSkullBash.cpp
- * @brief Skull Bash (2417): the charge at the target and the interrupt of its cast, in Cat and in Bear Form.
+ * @brief Skull Bash (2417): the charge at the target and the interrupt of its cast, in Cat and in Bear Form; and Feral
+ * Charge (Cat) of a rooted druid (3684).
  */
 
 namespace Harness
@@ -296,10 +297,102 @@ namespace Harness
                        (Kept(st, step, "near") == 1 ? "near" : "far");
             }
         };
+
+        /**
+         * S3684 `druid-feral-charge-rooted`: a level 85 druid who knows Feral Charge (Cat) (49376) in Cat Form, the Camel
+         * fifteen yards ahead of him. Step 0: he is rooted by call (45334) and casts the charge as the client does; then
+         * he leaves the form and shifts back into it, which has not freed a druid of a root since patch 4.0.6, the root is
+         * taken off by call, and he casts it again. Read 1 s later: how far he stands from the Camel.
+         *
+         * `feralRooted`: `rooted=<refused|spent>,shifted=<free|rooted>,leap=<energy the second charge took>/<near|far>`.
+         * OK at `rooted=refused,shifted=rooted,leap=10/near`. BUG with no check of the root: `rooted=spent`.
+         */
+        class DruidFeralChargeRooted : public DruidProofScenario
+        {
+        public:
+            DruidFeralChargeRooted() : DruidProofScenario("druid-feral-charge-rooted", 3684, "feralRooted") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kCatCharge }; }
+            float TargetDistance() const override { return kStartYards; }
+            bool TakesDamage() const override { return true; }
+            std::vector<SpellPrint> Prints() const override { return SkullBashPrints(); }
+            std::vector<Step> Steps() const override { return { WaitRead(1500, 1000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                PlanExploration(st, *camel);
+                PlanExploration(st, *p);
+                if (atRead)
+                {
+                    m_near = (camel->Where().Pos() - p->Where().Pos()).magnitude() < kNearYards;
+                    return;
+                }
+                m_staged = EnterForm(*p, kCat);
+                HoldInCombat(*p, *camel);
+                PutAura(p, kRoot, camel);
+                m_staged = m_staged && p->Blocked(Motion::ReasonRooted);
+                m_rootedCost = Leap(*p, *camel);
+                EnterForm(*p, 0);
+                SwapForm(*p, kCat);
+                m_freed = !p->Blocked(Motion::ReasonRooted);
+                p->Auras().RemoveAurasDueToSpell(kRoot);
+                m_freeCost = Leap(*p, *camel);
+                m_rec.Note("rooted the charge took " + std::to_string(m_rootedCost) + " energy; shifted he is " +
+                           (m_freed ? "free" : "rooted") + "; with the root gone it took " + std::to_string(m_freeCost));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(the step did not run)";
+                }
+                if (!m_staged)
+                {
+                    return "INVALID(he was not in Cat Form or not rooted)";
+                }
+                std::string const value = std::string("rooted=") + (m_rootedCost ? "spent" : "refused") +
+                                          ",shifted=" + (m_freed ? "free" : "rooted") + ",leap=" +
+                                          std::to_string(m_freeCost) + "/" + (m_near ? "near" : "far");
+                bool const ok = value == "rooted=refused,shifted=rooted,leap=10/near";
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "a rooted druid cannot leap at his target, and shifting does not free him)";
+            }
+
+        private:
+            static constexpr uint32 kCatCharge = 49376;
+            static constexpr uint32 kRoot = 45334;          ///< Feral Charge Effect: a root alone
+            static constexpr float kStartYards = 15.0f;
+            static constexpr float kNearYards = 7.0f;
+
+            /// The charge cast at the Camel with full energy and its cooldown cleared; the energy it took.
+            int64 Leap(Player& p, Creature& camel)
+            {
+                SetEnergy(p, p.GetMaxPower(POWER_ENERGY));
+                ReadyCast(p, kCatCharge);
+                uint32 const before = p.GetPower(POWER_ENERGY);
+                CastAsClient(&p, kCatCharge, &camel, 1);
+                p.Combat().AttackStop();
+                return int64(before) - int64(p.GetPower(POWER_ENERGY));
+            }
+
+            bool m_staged = false;
+            bool m_freed = false;
+            bool m_near = false;
+            int64 m_rootedCost = -1;
+            int64 m_freeCost = -1;
+        };
     }
 
     void RegisterDruidSkullBashScenarios(Runner& r)
     {
         r.Register(new DruidSkullBash());
+        r.Register(new DruidFeralChargeRooted());
     }
 }
