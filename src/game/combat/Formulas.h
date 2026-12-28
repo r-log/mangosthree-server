@@ -31,6 +31,7 @@
 #include "Log/Log.h"
 #include "data/hooks/GameConfig.h"
 #include "entities/creature/Creature.h"
+#include "data/records/CreatureRecords.h"
 #include "maps/GridMap.h"
 #include "combat/GrayLevel.h"
 
