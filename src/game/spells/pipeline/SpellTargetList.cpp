@@ -46,6 +46,7 @@
 
 #include <cmath>
 #include "spells/pipeline/Spell.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/pipeline/TargetingRules.h"
 #include "combat/Rage.h"
 #include "Database/DatabaseEnv.h"
@@ -817,4 +818,16 @@ void Spell::AddItemTarget(Item* pitem, SpellEffectIndex effIndex)
     target.item       = pitem;
     target.effectMask = (1 << effIndex);
     m_UniqueItemInfo.push_back(target);
+}
+
+void Spells::FlagForPvPAttack(Unit const& attacker, Unit const& victim)
+{
+    Player* owner = const_cast<Unit&>(attacker).GetCharmerOrOwnerPlayerOrPlayerItself();
+    Player const* target = victim.GetCharmerOrOwnerPlayerOrPlayerItself();
+    if (!owner || !target || owner == target || !target->IsPvP() || owner->IsInDuelWith(target))
+    {
+        return;
+    }
+    owner->UpdatePvP(true);
+    owner->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
 }

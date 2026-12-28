@@ -30,6 +30,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "maps/Map.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/PetDeathHook.h"
 #include "spells/hooks/Register.h"
@@ -138,7 +139,8 @@ namespace
             bool m_standing;    ///< a summon of a growth made it and it has not gone
     };
 
-    /// 81281 and 81288: the enemies beyond the yards of the text go from the area of the data.
+    /// 81281 and 81288: the enemies beyond the yards of the text go from the area of the data. The ground is the
+    /// druid's doing, though a creature casts the slow: a slow on a unit flagged for PvP flags him.
     SpellHandlerOutcome<void> GrowthReach(SelectTargetsContext& ctx)
     {
         Unit const& growth = ctx.caster;
@@ -146,6 +148,10 @@ namespace
         {
             return !growth.Where().WithinDist(enemy->Where(), Druid::GROWTH_YARDS);
         });
+        for (Unit const* enemy : ctx.targets)
+        {
+            Spells::FlagForPvPAttack(growth, *enemy);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 

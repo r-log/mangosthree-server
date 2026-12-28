@@ -234,6 +234,11 @@ namespace Spells
     /// Whether the combo points `unit` holds stand on `target`; false for a unit that is no player or holds none.
     bool ComboPointsOn(Unit const& unit, Unit const& target);
 
+    /// What a player's cast at a unit flagged for PvP does to him, for an effect a unit of his works on its own: the
+    /// player who owns `attacker` (or is it) is flagged when the player who owns `victim` (or is it) is flagged and the
+    /// two are not duelling, and loses what entering PvP combat ends. Nothing for any other pair.
+    void FlagForPvPAttack(Unit const& attacker, Unit const& victim);
+
     /// The unit the combo points of `unit` stand on; NULL for a unit that is no player or has none.
     Unit* ComboTargetOf(Unit const& unit);
 

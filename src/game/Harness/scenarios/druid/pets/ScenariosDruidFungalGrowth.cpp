@@ -89,11 +89,12 @@ namespace Harness
          * `near=<the slow on the near Camel 2 s after>,far=<on the far one>,lasts=<20 when the near one is still slowed
          * 19 s after and no longer 24 s after; 0 when it never was; -1 otherwise>,combat=<the near Camel is in
          * combat>,rank1=<the slow with rank 1>,prowler=<the slow on the hostile druid>,stealth=<he keeps Prowl>,
-         * grounds=<growths standing after the two mushrooms of rank 1>`. OK at
-         * `near=-50,far=0,lasts=20,combat=no,rank1=-25,prowler=-50,stealth=yes,grounds=2`:
+         * grounds=<growths standing after the two mushrooms of rank 1>,
+         * flagged=<he is flagged for PvP once the growth has slowed the hostile druid, who is flagged>`. OK at
+         * `near=-50,far=0,lasts=20,combat=no,rank1=-25,prowler=-50,stealth=yes,grounds=2,flagged=yes`:
          * the client's text, "within 8 yards" slowed by 50% or 25% for 20 s, one growth a mushroom; it starts no combat
          * and shows no stealth. BUG where a mushroom leaves nothing:
-         * `near=0,far=0,lasts=0,combat=no,rank1=0,prowler=0,stealth=yes,grounds=0`.
+         * `near=0,far=0,lasts=0,combat=no,rank1=0,prowler=0,stealth=yes,grounds=0,flagged=no`.
          */
         class DruidFungalGrowth : public DruidGrowthScenario
         {
@@ -182,7 +183,7 @@ namespace Harness
                 else if (atRead && k == 0)
                 {
                     reads["staged"] = Near(*p) && Far(*p) && Prowling() && p->IsHostileTo(Spawned(m_prowler)) &&
-                                      Around(*p, kMushroom).size() == 1;
+                                      !p->IsPvP() && Around(*p, kMushroom).size() == 1;
                 }
                 else if (atRead && k == 1)
                 {
@@ -194,6 +195,7 @@ namespace Harness
                     reads["stealth"] = Prowling() ? 1 : 0;
                     Player* prowler = Spawned(m_prowler);
                     reads["prowler"] = prowler ? Slow(*prowler) : 1;
+                    reads["flagged"] = p->IsPvP() ? 1 : 0;
                 }
                 else if (atRead && (k == 2 || k == 3))
                 {
@@ -229,9 +231,10 @@ namespace Harness
                                           ",rank1=" + std::to_string(Kept(st, 5, "near")) +
                                           ",prowler=" + std::to_string(Kept(st, 1, "prowler")) +
                                           ",stealth=" + Word(Kept(st, 1, "stealth") == 1) +
-                                          ",grounds=" + std::to_string(Kept(st, 5, "grounds"));
+                                          ",grounds=" + std::to_string(Kept(st, 5, "grounds")) +
+                                          ",flagged=" + Word(Kept(st, 1, "flagged") == 1);
                 bool const ok = value ==
-                    "near=-50,far=0,lasts=20,combat=no,rank1=-25,prowler=-50,stealth=yes,grounds=2";
+                    "near=-50,far=0,lasts=20,combat=no,rank1=-25,prowler=-50,stealth=yes,grounds=2,flagged=yes";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "each mushroom leaves 20 s of slow within 8 yards, with no combat and no stealth shown)";
             }
@@ -275,6 +278,7 @@ namespace Harness
                     prowler->InitStatsForLevel(true);
                     p.SetFFAPvP(true);
                     prowler->SetFFAPvP(true);
+                    prowler->UpdatePvP(true, true);
                     EnterForm(*prowler, kCat);
                     prowler->CastSpell(prowler, kProwl, true);
                 }
