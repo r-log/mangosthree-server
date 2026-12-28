@@ -668,7 +668,8 @@ namespace Harness
                 ForcedProcs::Install();
                 ForcedProcs::Arm(m_camel, 122, true);
                 p->CastSpell(camel, 122, true);                 // Frost Nova's root
-                p->CastSpell(camel, 17, true);                  // Power Word: Shield on the rooted unit
+                int32 const absorbs = 100000;
+                camel->CastCustomSpell(camel, 17, &absorbs, NULL, NULL, true);   // the rooted unit's Power Word: Shield
                 p->CastSpell(camel, 589, true);                 // Shadow Word: Pain
                 At(4500, [this]() { Report(); });
             }

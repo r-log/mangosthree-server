@@ -512,7 +512,8 @@ namespace Harness
          * S3578 `priest-leap-of-faith-vehicle`: Leap of Faith at a friendly Camel that rides a demolisher (28094) the
          * priest owns. One step.
          *
-         * `leapVehicle=boarded=<1 or 0>,aura=<92572 held after the cast>`. OK at `boarded=1,aura=0`; BUG at `aura=1`.
+         * `leapVehicle=boarded=<1 or 0>,aura=<92572 held after the cast>`. OK at `boarded=1,aura=0`; BUG at `aura=1`. A guard: the
+         * server before the rule refused him for the line of sight to his seat.
          */
         class PriestLeapOfFaithVehicle : public StagedCasterScenario
         {

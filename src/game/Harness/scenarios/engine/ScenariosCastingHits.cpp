@@ -422,7 +422,7 @@ namespace Harness
             EngineImmuneInFlight() : EngineReflectedAfterHit("engine-immune-in-flight", 3415, "immune") {}
 
         protected:
-            std::vector<Step> Steps() const override { return { Wait(5000) }; }
+            std::vector<Step> Steps() const override { return { WaitRead(5000, 4500) }; }
             std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
 
             std::vector<SpellPrint> Prints() const override
@@ -453,6 +453,7 @@ namespace Harness
                     return;
                 }
                 m_impact = p->Auras().HasAura(kImpactBuff) ? 1 : 0;
+                m_hit = camel->GetHealth() < camel->GetMaxHealth() ? 1 : 0;
             }
 
             std::string Own(St const& st) const override
@@ -461,8 +462,8 @@ namespace Harness
                 {
                     return "BUG(the step did not run)";
                 }
-                std::string const value = "impact=" + std::to_string(m_impact);
-                return value + (m_impact == 0 ? "(OK: " : "(BUG: ") + "a bolt on an immune unit is no hit)";
+                std::string const value = "impact=" + std::to_string(m_impact) + ",hit=" + std::to_string(m_hit);
+                return value + (m_impact == 0 && m_hit == 0 ? "(OK: " : "(BUG: ") + "a bolt on an immune unit is no hit)";
             }
 
         private:
@@ -474,6 +475,7 @@ namespace Harness
             static constexpr int32 kHoldMs = 30000;
 
             int m_impact = -1;
+            int m_hit = -1;
         };
 
         /**
@@ -541,7 +543,7 @@ namespace Harness
             EnginePassengerCast() : EngineReflectedAfterHit("engine-passenger-cast", 3417, "vehicle") {}
 
         protected:
-            std::vector<Step> Steps() const override { return { Wait(1500) }; }
+            std::vector<Step> Steps() const override { return { WaitRead(1800, 1200) }; }
             std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
 
             std::vector<SpellPrint> Prints() const override
