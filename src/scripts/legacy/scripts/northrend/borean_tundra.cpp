@@ -1405,7 +1405,7 @@ void AddSC_borean_tundra()
     s->RegisterSelf();
     s = new aura_red_dragonblood();
     s->RegisterSelf();
-    s = new spell_capture_trigger();
+    s = new aura_spell_drake_subdued();
     s->RegisterSelf();
     s = new aura_reinforced_net();
     s->RegisterSelf();

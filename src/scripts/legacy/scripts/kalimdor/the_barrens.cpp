@@ -1382,7 +1382,11 @@ struct kolkar_invader : public CreatureScript
         {
             if (!m_creature->getVictim())
             {
-                Creature* pCreature = GetClosestCreatureWithEntry(m_creature, NPC_HORDE_DEFENDER |  NPC_HORDE_AXE_THROWER , 38.0f);
+                Creature* pCreature = GetClosestCreatureWithEntry(m_creature, NPC_HORDE_DEFENDER, 38.0f);
+                if (!pCreature)
+                {
+                    pCreature = GetClosestCreatureWithEntry(m_creature, NPC_HORDE_AXE_THROWER, 38.0f);
+                }
                 if (!pCreature && m_bCreatureFound)
                 {
                     m_creature->GetMotionMaster()->MoveTargetedHome();

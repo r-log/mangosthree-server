@@ -222,7 +222,7 @@ struct npc_manaforge_control_console : public CreatureScript
                     }
                     if ((pAdd = m_creature->SummonCreature(NPC_SUNFURY_TECH, 2952.91f, 2191.20f, 165.32f, 0.22f, TEMPSPAWN_TIMED_OOC_DESPAWN, 120000)))
                     {
-                        pAdd->GetMotionMaster()->MovePoint(0, 2060.01f, 2185.27f, 164.67f);
+                        pAdd->GetMotionMaster()->MovePoint(0, 2960.01f, 2185.27f, 164.67f);
                     }
                     m_uiWaveTimer = 15000;
                     break;
@@ -244,7 +244,7 @@ struct npc_manaforge_control_console : public CreatureScript
                     }
                     else
                     {
-                        if ((pAdd = m_creature->SummonCreature(NPC_ARA_TECH, 3099.59f, 4049.30f, 194.22f, 0.05f, TEMPSPAWN_TIMED_OOC_DESPAWN, 120000)))
+                        if ((pAdd = m_creature->SummonCreature(NPC_ARA_TECH, 3999.59f, 4049.30f, 194.22f, 0.05f, TEMPSPAWN_TIMED_OOC_DESPAWN, 120000)))
                         {
                             pAdd->GetMotionMaster()->MovePoint(0, 4028.01f, 4035.17f, 193.59f);
                         }

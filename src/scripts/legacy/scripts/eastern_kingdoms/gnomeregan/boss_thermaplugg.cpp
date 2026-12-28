@@ -76,6 +76,11 @@ struct boss_thermaplugg : public CreatureScript
         boss_thermapluggAI(Creature* pCreature) : ScriptedAI(pCreature)
         {
             m_pInstance = (ScriptedInstance*)pCreature->GetInstanceData();
+
+            for (uint8 i = 0; i < MAX_GNOME_FACES; ++i)
+            {
+                m_asBombFaces[i].m_bActivated = false;   // Aggro fills the faces; GetAIInformation reads them before
+            }
         }
 
         ScriptedInstance* m_pInstance;

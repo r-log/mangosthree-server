@@ -635,7 +635,8 @@ struct npc_cork_gizelton : public CreatureScript
                 {
                     case 209:
                         uiQuestStatus = 2;
-                        // First Ambush
+                        break;
+                    // First Ambush
                     case 218:
                         if (Creature* pRigger = GetClosestCreatureWithEntry(m_creature, NPC_RIGGER_GIZELTON, 100.0f))
                         {
@@ -727,12 +728,12 @@ struct npc_cork_gizelton : public CreatureScript
         }
     };
 
-    CreatureAI* GetAI_npc_cork_gizelton(Creature* pCreature)
+    CreatureAI* GetAI(Creature* pCreature) override
     {
         return new npc_cork_gizeltonAI(pCreature);
     }
 
-    bool QuestAccept_npc_cork_gizelton(Player* pPlayer, Creature* pCreature, const Quest* pQuest)
+    bool OnQuestAccept(Player* pPlayer, Creature* pCreature, const Quest* pQuest) override
     {
         if (pQuest->GetQuestId() == QUEST_BODYGUARD_TO_HIRE)
         {
@@ -771,12 +772,12 @@ struct npc_rigger_gizelton : public CreatureScript
         void Reset() override {}
     };
 
-    CreatureAI* GetAI_npc_rigger_gizelton(Creature* pCreature)
+    CreatureAI* GetAI(Creature* pCreature) override
     {
         return new npc_rigger_gizeltonAI(pCreature);
     }
 
-    bool QuestAccept_npc_rigger_gizelton(Player* pPlayer, Creature* pCreature, const Quest* pQuest)
+    bool OnQuestAccept(Player* pPlayer, Creature* pCreature, const Quest* pQuest) override
     {
         if (pQuest->GetQuestId() == QUEST_GIZELTON_CARAVAN)
         {
