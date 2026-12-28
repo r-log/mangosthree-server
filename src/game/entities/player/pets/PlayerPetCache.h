@@ -194,6 +194,9 @@ class PlayerPetCache
         /// `WHERE owner = X AND (slot = PET_SAVE_AS_CURRENT OR slot > PET_SAVE_LAST_STABLE_SLOT)`
         PetCacheRow const* FindCurrentOrUnslotted() const;
 
+        /// The pet of type `petType` in slots 0 to `highSlot` that was saved dead, the last one saved when more are.
+        PetCacheRow const* FindLastDead(uint8 petType, uint32 highSlot) const;
+
         /// `WHERE owner = X AND id = P AND slot >= lowSlot AND slot <= highSlot`
         PetCacheRow const* FindByIdInSlotRange(uint32 petId, uint32 lowSlot, uint32 highSlot) const;
 

@@ -380,6 +380,18 @@ bool Pet::LoadPetFromDB(Player* owner, uint32 petentry, uint32 petnumber, bool c
     return true;
 }
 
+uint32 Pet::DeadPetNumberOf(Player& owner)
+{
+    if (owner.GetPetGuid() || owner.GetPetMgr().GetTemporaryUnsummonedPetNumber())
+    {
+        return 0;
+    }
+
+    PetCacheRow const* row = owner.GetPetCache().FindLastDead(uint8(HUNTER_PET), uint32(PET_SLOT_LAST_ACTIVE_SLOT));
+    CreatureInfo const* info = row ? ObjectMgr::GetCreatureTemplate(row->entry) : NULL;
+    return info && info->isTameable(owner.CanTameExoticPets()) ? row->id : 0;
+}
+
 /**
  * @brief Saves the pet to the database using the specified save mode.
  *

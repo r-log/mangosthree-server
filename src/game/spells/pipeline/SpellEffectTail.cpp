@@ -124,9 +124,21 @@ void Spell::EffectSummonDeadPet(SpellEffectEntry const* /*effect*/)
         return;
     }
     Pet* pet = _player->GetPet();
-    if (!pet)
+    bool const corpseGone = !pet;
+    if (corpseGone)
     {
-        return;
+        // his dead pet comes back from its row, dead and beside him, and is revived like one whose corpse still lies
+        uint32 const petNumber = Pet::DeadPetNumberOf(*_player);
+        if (!petNumber)
+        {
+            return;
+        }
+        pet = new Pet;
+        if (!pet->LoadPetFromDB(_player, 0, petNumber, true))
+        {
+            delete pet;
+            return;
+        }
     }
     if (pet->IsAlive())
     {
@@ -150,7 +162,11 @@ void Spell::EffectSummonDeadPet(SpellEffectEntry const* /*effect*/)
 
     pet->AIM_Initialize();
 
-    // _player->PetSpellInitialize(); -- action bar not removed at death and not required send at revive
+    // the action bar is not removed at death, so a revive sends none; a pet loaded dead has sent the bar of a dead one
+    if (corpseGone)
+    {
+        _player->PetSpellInitialize();
+    }
     pet->SavePetToDB(PET_SAVE_AS_CURRENT);
 }
 

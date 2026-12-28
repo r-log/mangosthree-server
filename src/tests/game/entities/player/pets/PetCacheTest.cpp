@@ -370,6 +370,34 @@ TEST(PetCache_EveryWriteSettersMirrorIsVisibleToTheNextLookup)
     CHECK_EQ(cache.RowCount(), size_t(5));
 }
 
+TEST(PetCache_TheLastDeadPetIsTheOneSavedDeadLatestInACallPetSlot)
+{
+    PlayerPetCache cache;
+    Seed(cache);
+    uint8 const hunter = uint8(HUNTER_PET);
+    uint32 const lastSlot = uint32(PET_SLOT_LAST_ACTIVE_SLOT);
+    CHECK(cache.FindLastDead(hunter, lastSlot) == NULL);        // all six live
+
+    // A stabled dead pet is none of them, however late it was saved.
+    PetCacheRow dead = MakeRow(kStabled, kStableEntry, 7, "Snapper");
+    dead.curHealth = 0;
+    dead.saveTime = 2000;
+    cache.SetRow(dead);
+    CHECK(cache.FindLastDead(hunter, lastSlot) == NULL);
+
+    dead = MakeRow(kSlotFour, kTuskEntry, 4, "Tusk");
+    dead.curHealth = 0;
+    dead.saveTime = 1500;
+    cache.SetRow(dead);
+    dead = MakeRow(kCurrent, kSharedEntry, uint32(PET_SAVE_AS_CURRENT), "Grimjaw");
+    dead.curHealth = 0;
+    dead.saveTime = 1000;
+    cache.SetRow(dead);
+    REQUIRE(cache.FindLastDead(hunter, lastSlot) != NULL);
+    CHECK_EQ(cache.FindLastDead(hunter, lastSlot)->id, kSlotFour);
+    CHECK(cache.FindLastDead(uint8(SUMMON_PET), lastSlot) == NULL);
+}
+
 TEST(PetCache_AnEmptyCacheAnswersEveryLookupTheWayAMissingRowDid)
 {
     // The case a Player that never went through a login holder is in: a character being

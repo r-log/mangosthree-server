@@ -126,6 +126,21 @@ PetCacheRow const* PlayerPetCache::FindCurrentOrUnslotted() const
     return NULL;
 }
 
+PetCacheRow const* PlayerPetCache::FindLastDead(uint8 petType, uint32 highSlot) const
+{
+    PetCacheRow const* last = NULL;
+    for (RowMap::const_iterator itr = m_rows.begin(); itr != m_rows.end(); ++itr)
+    {
+        PetCacheRow const& row = itr->second;
+        if (row.petType == petType && row.slot <= highSlot && !row.curHealth && (!last || row.saveTime > last->saveTime))
+        {
+            last = &row;
+        }
+    }
+
+    return last;
+}
+
 PetCacheRow const* PlayerPetCache::FindByIdInSlotRange(uint32 petId, uint32 lowSlot, uint32 highSlot) const
 {
     PetCacheRow const* row = FindById(petId);

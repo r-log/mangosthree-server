@@ -32,7 +32,8 @@
 /**
  * @file ScenariosHunterPetKept.cpp
  * @brief What a hunter's pet keeps: its passives when it is saved while out (2704) and when it is revived after a load
- * (2706), its health by its pet type and level (2705) and what a point of stamina gives it (2707).
+ * (2706), its health by its pet type and level (2705) and what a point of stamina gives it (2707); Revive Pet with the
+ * corpse gone (3683).
  */
 
 namespace Harness
@@ -270,6 +271,82 @@ namespace Harness
         };
 
         /**
+         * S3683 `hunter-revive-pet-no-corpse`: a cat dies, and its corpse goes as it does when its time is up. The
+         * hunter then casts Revive Pet (982).
+         *
+         * `alive=<pet out after the cast>,health=<percent of its maximum>,near=<within 5 yards of him>`. OK at
+         * `alive=1,health=15,near=1`; `alive=0` where the cast needs the corpse.
+         */
+        class HunterRevivePetNoCorpse : public StagedHunterPetScenario
+        {
+        public:
+            HunterRevivePetNoCorpse()
+                : StagedHunterPetScenario("hunter-revive-pet-no-corpse", 3683, "hunterRevivePetNoCorpse") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kActMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = HunterPrints();
+                AppendPetPrints(prints, FAMILY_CAT);
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (!p || k >= 2)
+                {
+                    return;
+                }
+                if (k == 0 && !atRead)
+                {
+                    PetPlan plan;
+                    if (Pet* pet = BuildHunterPet(*p, plan))
+                    {
+                        pet->SetDeathState(JUST_DIED);
+                        pet->SetHealth(0);
+                        pet->Unsummon(PET_SAVE_AS_CURRENT, p);      // as Pet::Update ends a corpse; saved in the first slot
+                        m_buried = !PetOf(*p);
+                    }
+                }
+                else if (k == 1 && !atRead)
+                {
+                    p->CastSpell(p, kRevivePet, true);              // at once: the cast time is not the question
+                }
+                else if (k == 1)
+                {
+                    Pet* pet = PetOf(*p);
+                    bool const alive = pet && pet->IsAlive();
+                    uint32 const health = alive ? (pet->GetHealth() * 100 + pet->GetMaxHealth() / 2) / pet->GetMaxHealth() : 0;
+                    bool const near5 = alive && p->Where().DistanceTo(pet->Where()) < 5.0f;
+                    m_line = std::string("alive=") + (alive ? "1" : "0") + ",health=" + std::to_string(health) +
+                             ",near=" + (near5 ? "1" : "0");
+                    m_rec.Note(m_line);
+                    EndSavedPet(*p);
+                }
+            }
+
+            std::string Own(St const& /*st*/) const override
+            {
+                EndForced();
+                if (!m_buried || m_line.empty())
+                {
+                    return "INVALID(the cat was not built and buried)";
+                }
+                bool const ok = m_line == "alive=1,health=15,near=1";
+                return m_line + (ok ? "(OK: " : "(BUG: ") + "Revive Pet needs no corpse and brings the pet to the hunter)";
+            }
+
+        private:
+            static constexpr uint32 kActMs = 1500;
+            static constexpr uint32 kRevivePet = 982;
+
+            std::string m_line;
+            bool m_buried = false;
+        };
+
+        /**
          * S2707 `hunter-pet-stamina-buff`: a full cat takes 100 stamina more.
          *
          * `gain=<maximum health more>,full=<0|1>`. OK at `gain=1470,full=1`: 14 a point, x 1.05 of the family's
@@ -314,5 +391,6 @@ namespace Harness
         r.Register(new HunterPetHealthTypes());
         r.Register(new HunterPetRevivedPassives());
         r.Register(new HunterPetStaminaBuff());
+        r.Register(new HunterRevivePetNoCorpse());
     }
 }

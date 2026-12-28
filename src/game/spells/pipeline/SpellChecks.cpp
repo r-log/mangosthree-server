@@ -1240,6 +1240,11 @@ SpellCastResult Spell::CheckCast(bool strict)
                 Creature* pet = m_caster->GetPet();
                 if (!pet)
                 {
+                    // a dead pet whose corpse is gone is revived all the same
+                    if (casterPlayer && Pet::DeadPetNumberOf(*casterPlayer))
+                    {
+                        break;
+                    }
                     return SPELL_FAILED_NO_PET;
                 }
 

@@ -222,6 +222,10 @@ class Pet : public Creature
         /// branch fired, so subsequent re-saves know which slot to write
         /// back to.
         bool LoadPetFromDB(Player* owner, uint32 petentry = 0, uint32 petnumber = 0, bool current = false, int32 slot = -1);
+
+        /// The number of the dead hunter's pet of `owner` whose corpse is gone, which Revive Pet brings back beside him;
+        /// 0 with none, with a pet out or put away for now, or for a beast he can no longer keep.
+        static uint32 DeadPetNumberOf(Player& owner);
         void SavePetToDB(PetSaveMode mode);
         void Unsummon(PetSaveMode mode, Unit* owner = NULL);
 
