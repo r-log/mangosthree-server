@@ -509,3 +509,10 @@ TEST(PeriodicTiming_ASavedAuraKeepsItsPhase)
     CHECK_EQ(Spells::LoadedTickDelay(7200, 2400), int32(2400));
     CHECK_EQ(Spells::LoadedTickDelay(-1, 2400), int32(2400));
 }
+
+TEST(PeriodicTiming_GiftOfTheNaaruHealsAShareOfTheTargetsHealth)
+{
+    // 20 percent of 100000 health over 15 s at 3000 ms: five ticks of 4000
+    CHECK_EQ(Spells::ShareOfHealthTick(100000, 20, 5), int32(4000));
+    CHECK_EQ(Spells::ShareOfHealthTick(100000, 20, 0), int32(0));
+}

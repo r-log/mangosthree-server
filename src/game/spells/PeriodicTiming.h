@@ -161,6 +161,10 @@ namespace Spells
      */
     int32 LoadedTickDelay(int32 remaining, int32 period);
 
+    /// The tick of a heal of `percent` of `maxHealth` spread over `ticks` ticks (Gift of the Naaru); 0 for no ticks or
+    /// no percent.
+    int32 ShareOfHealthTick(uint32 maxHealth, int32 percent, uint32 ticks);
+
     /**
      * @brief How many ticks a periodic aura deals over its duration.
      *

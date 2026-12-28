@@ -51,6 +51,7 @@
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Pet.h"
+#include "spells/PeriodicTiming.h"
 #include "spells/data/tables/StackingTables.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
@@ -220,20 +221,22 @@ void Aura::HandlePeriodicHeal(bool apply, bool /*Real*/)
             return;
         }
 
-        // Gift of the Naaru (have diff spellfamilies)
+        // Gift of the Naaru (have diff spellfamilies): "$s2% of their total health over $d" and no bonus of the
+        // caster's (SPELL_ATTR_EX3_NO_DONE_BONUS); effect 0 holds a placeholder
         if (GetSpellProto()->SpellIconID == 329 && GetSpellProto()->SpellVisualID[0] == 7625)
         {
-            int32 ap = int32(0.22f * caster->GetTotalAttackPowerValue(BASE_ATTACK));
-            int32 holy = caster->Combat().SpellBaseDamageBonusDone(GetSpellSchoolMask(GetSpellProto()));
-            if (holy < 0)
+            int32 const period = GetSpellProto()->GetSpellEffect(GetEffIndex())->EffectAuraPeriod;
+            int32 const ticks = period > 0 ? GetSpellDuration(GetSpellProto()) / period : 0;
+            SpellEffectEntry const* share = GetSpellProto()->GetSpellEffect(EFFECT_INDEX_1);
+            if (ticks > 0 && share)
             {
-                holy = 0;
+                m_modifier.m_amount = Spells::ShareOfHealthTick(target->GetMaxHealth(), share->CalculateSimpleValue(),
+                                                               uint32(ticks));
             }
-            holy = int32(holy * 377 / 1000);
-            m_modifier.m_amount += ap > holy ? ap : holy;
+            return;
         }
         // Lifeblood
-        else if (GetSpellProto()->SpellIconID == 3088 && GetSpellProto()->SpellVisualID[0] == 8145)
+        if (GetSpellProto()->SpellIconID == 3088 && GetSpellProto()->SpellVisualID[0] == 8145)
         {
             int32 healthBonus = int32(0.0032f * caster->GetMaxHealth());
             m_modifier.m_amount += healthBonus;
@@ -279,11 +282,6 @@ void Aura::HandlePeriodicDamage(bool apply, bool Real)
 
         Unit* caster = GetCaster();
         if (!caster)
-        {
-            return;
-        }
-
-        if (!spellProto->GetSpellClassOptions())
         {
             return;
         }

@@ -118,6 +118,15 @@ namespace Spells
         return ticksAtApply ? 0 : period;
     }
 
+    int32 ShareOfHealthTick(uint32 maxHealth, int32 percent, uint32 ticks)
+    {
+        if (!ticks || percent <= 0)
+        {
+            return 0;
+        }
+        return int32(uint64(maxHealth) * uint32(percent) / (100ull * ticks));
+    }
+
     int32 LoadedTickDelay(int32 remaining, int32 period)
     {
         if (period <= 0 || remaining <= 0 || remaining % period == 0)
