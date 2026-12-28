@@ -24,6 +24,9 @@
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
+#include "Time/GameTime.h"
+#include "entities/player/PlayerRegistry.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Vehicle.h"
 #include "entities/motion/MotionMaster.h"
@@ -44,6 +47,7 @@
  * against a creature's direct cast (3412) a triggered channel's slot (3413)
  * a caller's own points on a scaled effect (3414)
  * a bolt whose target becomes immune while it flies (3415)
+ * a bolt whose target is friendly again while it flies (3681)
  * diminishing returns of a stun a unit is made to cast on itself (3416)
  * and a passenger's cast while his vehicle drives (3417).
  */
@@ -606,6 +610,119 @@ namespace Harness
             float m_fromX = 0.0f;
             std::string m_read;
         };
+
+        /**
+         * S3681 `engine-duel-end-in-flight`: a level 85 human paladin with no talents and a friend of his group (a
+         * paladin, level 85). Step 0: a duel between the two as the duel effect makes it, he casts a volley of
+         * triggered Fireballs (damage alone, a flying bolt) at the friend and the duel ends (DUEL_FLED) before any
+         * lands. Step 1: the friend's health read against its maximum.
+         *
+         * `duelEnd`: `duel=<whether it started and ended>,hurt=<whether the friend lost health>`. OK at
+         * `duel=1,hurt=0`. A server that lets a bolt of damage alone land after the duel reads `hurt=1` (BUG).
+         */
+        class EngineDuelEndInFlight : public PaladinScenarios::PaladinProofScenario
+        {
+        public:
+            EngineDuelEndInFlight()
+                : PaladinScenarios::PaladinProofScenario("engine-duel-end-in-flight", 3681, "duelEnd") {}
+
+        protected:
+            void AfterStage(Player& /*p*/) override
+            {
+                m_friend = ObjectGuid();
+                m_duel = m_hurt = -1;
+                if (Player* mate = FriendCaster(CLASS_PALADIN, kLevel))
+                {
+                    m_friend = mate->GetObjectGuid();
+                }
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kFlightMs), Wait(kEndMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PaladinScenarios::PaladinPrints(
+                {
+                { 133, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 13 }, { "eff0.EffectBonusCoefficient", 1067332927 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 9 }, { "eff0.EffectRealPointsPerLevel", 1058642330 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                Player* mate = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
+                if (!p || !mate)
+                {
+                    return;
+                }
+                if (k == 0 && !atRead)
+                {
+                    mate->SetHealth(mate->GetMaxHealth());
+                    if (!StartDuel(*p, *mate))
+                    {
+                        return;
+                    }
+                    p->SetInFront(mate);
+                    for (uint32 i = 0; i < kBolts; ++i)
+                    {
+                        p->CastSpell(mate, kFireball, true);
+                    }
+                    p->DuelComplete(DUEL_FLED);
+                    m_duel = !p->duel && !mate->duel ? 1 : 0;
+                }
+                else if (k == 1 && !atRead)
+                {
+                    m_hurt = mate->GetHealth() < mate->GetMaxHealth() ? 1 : 0;
+                    GroupBreak(*p);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kSteps) || m_duel < 0 || m_hurt < 0)
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                std::string const value = "duel=" + std::to_string(m_duel) + ",hurt=" + std::to_string(m_hurt);
+                return value + (m_duel == 1 && m_hurt == 0 ? "(OK: " : "(BUG: ") +
+                       "a bolt in flight when a duel ends does not land)";
+            }
+
+        private:
+            static constexpr uint32 kFireball = 133;
+            static constexpr uint32 kBolts = 100;
+            static constexpr uint32 kLevel = 85;
+            static constexpr size_t kSteps = 2;
+            static constexpr uint32 kFlightMs = 2000;
+            static constexpr uint32 kEndMs = 500;
+
+            /// A duel between the two as Spells' duel effect makes it, already counted down; whether they are in it.
+            static bool StartDuel(Player& p, Player& foe)
+            {
+                if (p.duel || foe.duel)
+                {
+                    return false;
+                }
+                time_t const now = GameTime::GetGameTime();
+                for (Player* each : { &p, &foe })
+                {
+                    each->duel = new DuelInfo;
+                    each->duel->initiator = &p;
+                    each->duel->opponent = each == &p ? &foe : &p;
+                    each->duel->startTime = now;
+                    each->duel->startTimer = now;
+                }
+                return p.IsInDuelWith(&foe) && foe.IsInDuelWith(&p);
+            }
+
+            ObjectGuid m_friend;
+            int m_duel = -1;
+            int m_hurt = -1;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
@@ -618,5 +735,6 @@ namespace Harness
         r.Register(new EngineImmuneInFlight());
         r.Register(new EngineSelfCastForAnother());
         r.Register(new EnginePassengerCast());
+        r.Register(new EngineDuelEndInFlight());
     }
 }

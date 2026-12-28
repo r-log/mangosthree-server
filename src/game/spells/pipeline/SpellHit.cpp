@@ -506,6 +506,17 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
     if (!effectMask)
     {
+        // A bolt of damage alone has its damage still to land, so it takes the two rechecks below too: a target turned
+        // non-attackable while it flew, and one that is friendly again after a duel's end. Nothing else of the hit is
+        // done for it here.
+        if (speed > 0.0f && realCaster && realCaster != unit &&
+                ((unit->HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_NON_ATTACKABLE) &&
+                  unit->GetCharmerOrOwnerGuid() != m_caster->GetObjectGuid()) ||
+                 (realCaster->IsFriendlyTo(unit) && !IsPositiveSpell(m_spellInfo->ID))))
+        {
+            realCaster->Combat().SendSpellMiss(unit, m_spellInfo->ID, SPELL_MISS_EVADE);
+            ResetEffectDamageAndHeal();
+        }
         return false;
     }
 
