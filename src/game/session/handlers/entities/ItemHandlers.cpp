@@ -417,36 +417,33 @@ void ItemHandlers::HandleItemRefundInfoRequest(WorldSession& session, WorldPacke
 
     ItemPrototype const* proto = item->GetProto();
 
-    // Calculate remaining refund time (2 hours from purchase)
+    // The client counts the two hours of a refund from this: the played time at which the item was made.
     uint32 createPlayedTime = item->GetUInt32Value(ITEM_FIELD_CREATE_PLAYED_TIME);
-    uint32 curPlayedTime = session.GetPlayer()->GetTotalPlayedTime();
-    uint32 maxRefundTime = 2 * HOUR;
-    uint32 remainingTime = 0;
-    if (curPlayedTime - createPlayedTime < maxRefundTime)
-    {
-        remainingTime = maxRefundTime - (curPlayedTime - createPlayedTime);
-    }
 
-    // Send SMSG_SET_ITEM_PURCHASE_DATA
-    // 5 currency slots + 5 item slots in extended cost structure
-    WorldPacket data(SMSG_SET_ITEM_PURCHASE_DATA, 8 + 4 + 4 * 5 * 2 + 4 * 5 * 2 + 4);
-    data << itemGuid;
-    data << uint32(remainingTime);
-
-    // Currency/token costs (from extended cost, 5 slots)
-    for (uint32 i = 0; i < 5; ++i)
-    {
-        data << uint32(0);                                  // currency id
-        data << uint32(0);                                  // currency count
-    }
+    WorldPacket data(SMSG_SET_ITEM_PURCHASE_DATA, 1 + 8 + 4 + 4 * 5 * 2 + 4 * 5 * 2 + 4 + 4);
+    data.WriteGuidMask<3, 5, 7, 6, 2, 4, 0, 1>(itemGuid);
+    data.WriteGuidBytes<7>(itemGuid);
+    data << uint32(createPlayedTime);
 
     // Item costs (from extended cost, 5 slots)
     for (uint32 i = 0; i < 5; ++i)
     {
-        data << uint32(0);                                  // item id
         data << uint32(0);                                  // item count
+        data << uint32(0);                                  // item id
     }
 
+    data.WriteGuidBytes<6, 4, 3, 2>(itemGuid);
+
+    // Currency/token costs (from extended cost, 5 slots)
+    for (uint32 i = 0; i < 5; ++i)
+    {
+        data << uint32(0);                                  // currency count
+        data << uint32(0);                                  // currency id
+    }
+
+    data.WriteGuidBytes<1, 5>(itemGuid);
+    data << uint32(0);                                      // flags
+    data.WriteGuidBytes<0>(itemGuid);
     data << uint32(proto->BuyPrice);                        // money cost
 
     session.SendPacket(&data);
