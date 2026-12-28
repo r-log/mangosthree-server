@@ -109,7 +109,6 @@ void BuildGroupListPacket(WorldPacket& packet, Group const& group, Group::Member
         packet << uint8(group.GetLootThreshold());          // loot threshold
         packet << uint8(group.GetDungeonDifficulty());      // Dungeon Difficulty
         packet << uint8(group.GetRaidDifficulty());         // Raid Difficulty
-        packet << uint8(0);                                 // 3.3, dynamic difficulty?
     }
 }
 
