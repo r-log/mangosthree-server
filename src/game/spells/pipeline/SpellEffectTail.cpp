@@ -968,8 +968,6 @@ void Spell::EffectBind(SpellEffectEntry const* effect)
 
 void Spell::EffectRestoreItemCharges(SpellEffectEntry const* effect)
 {
-    Player* const targetPlayer = unitTarget ? unitTarget->ToPlayer() : NULL;
-
     Player* player = unitTarget ? unitTarget->ToPlayer() : NULL;
     if (!player)
     {
@@ -986,7 +984,7 @@ void Spell::EffectRestoreItemCharges(SpellEffectEntry const* effect)
     Item* item;
     if (itemProto->ItemLimitCategory)
     {
-        item = targetPlayer->GetInventoryMgr().GetItemByLimitedCategory(itemProto->ItemLimitCategory);
+        item = player->GetInventoryMgr().GetItemByLimitedCategory(itemProto->ItemLimitCategory);
     }
     else
     {
