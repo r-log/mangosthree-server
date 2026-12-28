@@ -46,13 +46,14 @@ namespace Mage
         uint32 periodMs;                            ///< the time between ticks, as the aura holds it
         float lowHealthMultiplier = 1.0f;           ///< multiplies the share; 0 or below leaves it as it is
         float heldMastery = 1.0f;                   ///< divides the share; 0 or below leaves it as it is
-        float resilienceKept = 1.0f;                ///< divides Ignite's share; 0 or below leaves it as it is
+        float resilienceKept = 1.0f;                ///< divides the share; 0 or below leaves it as it is
     };
 
     /// Combustion's tick: the per-second damage of the shares summed (each `tick * 1000 / periodMs`, times the share's
-    /// `lowHealthMultiplier` and divided by its `heldMastery`), plus Ignite's share when `ignite` is given, which holds
-    /// no mastery and takes no low-health multiplier, and is divided by its `resilienceKept`: its hit has lost that to
-    /// resilience already, and Combustion's ticks lose it again.
+    /// `lowHealthMultiplier` and divided by its `heldMastery` and its `resilienceKept`), plus Ignite's share when `ignite` is given, which holds
+    /// no mastery and takes no low-health multiplier, and is divided by its `resilienceKept`. `resilienceKept` is
+    /// for a share of a hit (Ignite's, Frostfire Bolt's), which has lost that to resilience already: Combustion's ticks
+    /// lose it again.
     /// Truncated to an integer once, after the sum. A share with a period of 0 adds nothing, and a sum below 0 is 0.
     /// Defined in Combustion.cpp.
     int32 CombustionTick(DotShare const* shares, size_t count, DotShare const* ignite);

@@ -90,6 +90,11 @@ namespace
             mods->ApplySpellMod(COMBUSTION_DOT, SPELLMOD_DOT, flashburn, true);
         }
 
+        // the ticks of 83853 take the resilience of a player caster's target, which the hits behind Ignite's and Frostfire
+        // Bolt's ticks have taken already
+        float const resilienceKept = ctx.caster.GetTypeId() == TYPEID_PLAYER && ctx.target != &ctx.caster
+            ? 1.0f - float(ctx.target->Combat().GetDamageReduction(10000)) / 10000.0f : 1.0f;
+
         std::vector<PeriodicDamageView> found;
         std::vector<Mage::DotShare> shares;
         FindPeriodicDamage(*ctx.target, caster, COMBUSTION_SHARES, sizeof(COMBUSTION_SHARES) / sizeof(COMBUSTION_SHARES[0]),
@@ -122,6 +127,7 @@ namespace
                 {
                     share.tick = view.amountBeforeDone;
                     share.heldMastery = 1.0f;
+                    share.resilienceKept = resilienceKept;
                 }
             }
             shares.push_back(share);
@@ -134,11 +140,7 @@ namespace
         {
             ignite.tick = found[0].amountBeforeDone;
             ignite.periodMs = found[0].periodMs;
-            // the ticks of 83853 take a player caster's target's resilience, which Ignite's hit has taken
-            if (ctx.caster.GetTypeId() == TYPEID_PLAYER && ctx.target != &ctx.caster)
-            {
-                ignite.resilienceKept = 1.0f - float(ctx.target->Combat().GetDamageReduction(10000)) / 10000.0f;
-            }
+            ignite.resilienceKept = resilienceKept;
         }
 
         int32 const tick = Mage::CombustionTick(shares.empty() ? NULL : &shares[0], shares.size(), hasIgnite ? &ignite : NULL);
@@ -159,7 +161,8 @@ int32 Mage::CombustionTick(DotShare const* shares, size_t count, DotShare const*
         {
             double const multiplier = shares[i].lowHealthMultiplier > 0.0f ? double(shares[i].lowHealthMultiplier) : 1.0;
             double const held = shares[i].heldMastery > 0.0f ? double(shares[i].heldMastery) : 1.0;
-            perSecond += double(shares[i].tick) * 1000.0 / double(shares[i].periodMs) * multiplier / held;
+            double const kept = shares[i].resilienceKept > 0.0f ? double(shares[i].resilienceKept) : 1.0;
+            perSecond += double(shares[i].tick) * 1000.0 / double(shares[i].periodMs) * multiplier / held / kept;
         }
     }
     if (ignite && ignite->periodMs)

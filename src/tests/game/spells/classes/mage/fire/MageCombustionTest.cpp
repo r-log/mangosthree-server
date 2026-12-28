@@ -256,6 +256,14 @@ TEST(MageScripts_CombustionTickBuildsLivingBombAndPyroblastFromSpellPowerAndMast
     CHECK_EQ(Mage::CombustionTick(divided, 1, NULL), int32(408));
 }
 
+TEST(MageScripts_CombustionTickGivesBackWhatResilienceTookFromFrostfireBoltsHit)
+{
+    // 900 over 3 s is 300 a second; the hit behind it kept 0.6 of itself: 500.
+    Mage::DotShare glyphed[] = { { 900, 3000 } };
+    glyphed[0].resilienceKept = 0.6f;
+    CHECK_EQ(Mage::CombustionTick(glyphed, 1, NULL), int32(500));
+}
+
 TEST(MageScripts_CombustionTickOverTheUnhastedPeriodNotTheHastedOne)
 {
     // Each share is over the spell's own 3000 ms, whatever period a hasted aura ticks at: 900 and 1500 over 3 s.
