@@ -545,7 +545,8 @@ bool Creature::UpdateEntry(uint32 Entry, Team team, const CreatureData* data /*=
     SetAttackTime(OFF_ATTACK, attackTimer - attackTimer / 4);
     SetAttackTime(RANGED_ATTACK, GetCreatureInfo()->RangedBaseAttackTime);
 
-    uint32 unitFlags = GetCreatureInfo()->UnitFlags;
+    // only a corpse that someone tapped is skinnable, whatever the template says
+    uint32 unitFlags = GetCreatureInfo()->UnitFlags & ~UNIT_FLAG_SKINNABLE;
     uint32 unitFlags2 = GetCreatureInfo()->UnitFlags2;
 
     // we may need to append or remove additional flags
