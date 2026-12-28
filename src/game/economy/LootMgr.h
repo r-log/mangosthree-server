@@ -192,6 +192,7 @@ struct Loot
             m_questItems.clear();
             gold = 0;
             unlootedCount = 0;
+            loot_type = LOOT_CORPSE;
             m_LootValidatorRefManager.clearReferences();
         }
 
