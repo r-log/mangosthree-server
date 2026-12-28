@@ -34,6 +34,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "game/spells/classes/shaman/ShamanTestHelpers.h"
 #include "spells/hooks/DamageDoneHook.h"
+#include "spells/hooks/EffectValueHook.h"
 
 #include <cstddef>
 #include <vector>
@@ -125,13 +126,13 @@ TEST(ShamanChainHeal_RiptideAddsItsPercentToEveryHitOfAChainThatConsumedIt)
     CHECK(Shaman::RiptideChainHealMultiplier(true, -5) == 1.0f);
 }
 
-TEST(ShamanChainHeal_TheFileHoldsItsDoneRowOnChainHealInTheGame)
+TEST(ShamanChainHeal_TheFileHoldsItsRowsOnChainHealInTheGame)
 {
-    // Chain Heal's heal-done row (Riptide's bonus, Nature's Blessing on a unit holding the shaman's Earth Shield), on
-    // every hit of the chain
+    // Chain Heal's effect-value row (one roll a cast) and its heal-done row (Riptide's bonus, Nature's Blessing on a unit
+    // holding the shaman's Earth Shield), on every hit of the chain
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shaman::RegisterChainHeal(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Shaman::RegisterChainHeal(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK(registry.Find<DamageDoneHook>(1064) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
@@ -195,4 +196,35 @@ TEST(ShamanChainHeal_ACallWithNoCastLeavesNoWordAndConsumesNothing)
     CHECK(registry.Dispatch<DamageDoneHook>(1064, ctx).IsContinue());
     CHECK_EQ(ctx.CastWord(), 0);
     CHECK(done == 1.5f);
+}
+
+TEST(ShamanChainHeal_EveryJumpHealsFromTheFirstHitsRoll)
+{
+    SpellHandlerRegistry registry;
+    Shaman::RegisterChainHeal(registry);
+    BareCreature caster;
+    caster.Be(50249, 4);
+    BareCreature victim;
+    victim.Be(50249, 5);
+    SpellRowStorage storage;
+    SpellEntry const& heal = SpellRow(storage, 1064);
+
+    // the first hit rolled 1000 and keeps it; the next rolls 1040 and 990 are thrown away
+    int32 word = 0;
+    int32 first = 1000;
+    EffectValueContext primary(caster, &victim, heal, EFFECT_INDEX_0, first, NULL, &word);
+    registry.Dispatch<EffectValueHook>(1064, primary);
+    float done = 1.0f;
+    DamageDoneContext primaryDone(caster, victim, heal, HEAL, done, &word);
+    registry.Dispatch<DamageDoneHook>(1064, primaryDone);
+    int32 second = 1040;
+    EffectValueContext jump(caster, &victim, heal, EFFECT_INDEX_0, second, NULL, &word);
+    registry.Dispatch<EffectValueHook>(1064, jump);
+    int32 third = 990;
+    EffectValueContext last(caster, &victim, heal, EFFECT_INDEX_0, third, NULL, &word);
+    registry.Dispatch<EffectValueHook>(1064, last);
+
+    CHECK_EQ(first, 1000);
+    CHECK_EQ(second, 1000);
+    CHECK_EQ(third, 1000);
 }
