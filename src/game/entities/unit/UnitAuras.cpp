@@ -26,6 +26,7 @@
 #include "Utilities/Errors.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/SpecSwitchAuras.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"
@@ -1153,6 +1154,33 @@ void UnitAuras::RemoveAura(uint32 spellId, SpellEffectIndex effindex, Aura* exce
         {
             ++iter;
         }
+    }
+}
+
+void UnitAuras::RemoveOwnClassBuffs(uint32 classFamily)
+{
+    std::vector<uint32> leaving;
+    for (auto const& held : GetSpellAuraHolderMap())
+    {
+        SpellEntry const* spell = held.second->GetSpellProto();
+        SpecSwitchAura const aura =
+        {
+            uint32(spell->GetSpellFamilyName()),
+            held.second->GetCasterGuid() == m_owner.GetObjectGuid(),
+            !held.second->GetCastItemGuid().IsEmpty(),
+            IsPassiveSpell(spell),
+            IsSpellHaveAura(spell, SPELL_AURA_MOD_SHAPESHIFT),
+            IsPositiveSpell(spell->ID)
+        };
+        if (LeavesAtSpecSwitch(aura, classFamily))
+        {
+            leaving.push_back(spell->ID);
+        }
+    }
+
+    for (uint32 spellId : leaving)
+    {
+        RemoveAurasByCasterSpell(spellId, m_owner.GetObjectGuid());
     }
 }
 

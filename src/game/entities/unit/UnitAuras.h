@@ -384,6 +384,12 @@ class UnitAuras
          * @param mode reason for removal
          */
         void RemoveAurasByCasterSpell(uint32 spellId, ObjectGuid casterGuid, AuraRemoveMode mode = AURA_REMOVE_BY_DEFAULT);
+        /**
+         * Takes off the unit the buffs of the spell family \p classFamily it cast on itself, as a specialization switch
+         * does (LeavesAtSpecSwitch, SpecSwitchAuras.h).
+         * @param classFamily the spell family of the unit's class
+         */
+        void RemoveOwnClassBuffs(uint32 classFamily);
         void RemoveAurasDueToSpellBySteal(uint32 spellId, ObjectGuid casterGuid, Unit* stealer);
         /**
          * Removes all \ref Aura s caused by a certain spell because it was canceled.

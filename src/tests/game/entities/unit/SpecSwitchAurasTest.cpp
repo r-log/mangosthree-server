@@ -23,13 +23,13 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// The auras a specialization switch takes (entities/player/talents/SpecSwitchAuras.h), on the retail 4.3.4 switch of a
+/// The auras a specialization switch takes (entities/unit/SpecSwitchAuras.h), on the retail 4.3.4 switch of a
 /// priest: his own class buffs go; an item's aura, another family's, another caster's, a passive, a shape and a harmful
 /// aura stay.
 
 #include "support/TestHarness.h"
 
-#include "entities/player/talents/SpecSwitchAuras.h"
+#include "entities/unit/SpecSwitchAuras.h"
 
 namespace
 {
