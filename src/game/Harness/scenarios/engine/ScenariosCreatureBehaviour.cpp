@@ -142,7 +142,8 @@ namespace Harness
                     a->SetPower(POWER_MANA, 10);
                     a->AI()->EnterEvadeMode();
                 });
-                At(7700, [this, g, st]()
+                // before it casts Frost Armor again, a second after its return
+                At(6800, [this, g, st]()
                 {
                     Creature* a = Get(g);
                     st->home = a ? a->GetPower(POWER_MANA) : 0;
