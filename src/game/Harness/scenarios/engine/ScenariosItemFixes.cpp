@@ -25,6 +25,8 @@
 
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
+#include "Harness/ForcedSeams.h"
+#include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/Unit.h"
@@ -202,6 +204,62 @@ namespace Harness
                 return Judge(name, seen == amount, "flask " + Num(flask) + " amount " + Num(seen));
             }
         };
+
+        /// 3643: Darkmoon Card: Volcano answers a damage over time tick and a direct spell hit alike.
+        class VolcanoFromSpells : public ItemScenario
+        {
+        public:
+            VolcanoFromSpells() : ItemScenario("trinket-volcano-spell-damage", 3643) {}
+
+            void Prepare() override
+            {
+                Player* ticker = Stand(CLASS_PRIEST);
+                Player* smiter = Stand(CLASS_PRIEST, 3.0f);
+                Creature* first = Spawn(2958, IP.x + 10.0f, IP.y, Ground(IP.x + 10.0f, IP.y, IP.z), 0.0f);
+                Creature* second = Spawn(2958, IP.x + 10.0f, IP.y + 4.0f, Ground(IP.x + 10.0f, IP.y + 4.0f, IP.z), 0.0f);
+                StagePlan plan;
+                plan.level = 85;
+                if (!ticker || !smiter || !first || !second || !StagePlayer(*ticker, plan) || !StagePlayer(*smiter, plan))
+                {
+                    Verdict("tick=INVALID(spawn or stage failed)");
+                    return;
+                }
+                for (Creature* camel : { first, second })
+                {
+                    Silence(camel);
+                    camel->SetMaxHealth(1000000);
+                    camel->SetHealth(1000000);
+                }
+                m_ticker = ticker->GetObjectGuid();
+                m_smiter = smiter->GetObjectGuid();
+                ForcedProcs::Install();
+                ticker->CastSpell(ticker, 89088, true);         // the trinket's equip aura
+                smiter->CastSpell(smiter, 89088, true);
+                ForcedProcs::Arm(m_ticker, 89088, true);
+                ForcedProcs::Arm(m_smiter, 89088, true);
+                ticker->CastSpell(first, 589, true);            // Shadow Word: Pain, ticks only
+                smiter->CastSpell(second, 585, true);           // Smite
+                At(4000, [this]() { Report(); });
+            }
+
+        private:
+            void Report()
+            {
+                Player* ticker = sPlayerRegistry.Find(m_ticker);
+                Player* smiter = sPlayerRegistry.Find(m_smiter);
+                ForcedProcs::Remove();
+                if (!ticker || !smiter)
+                {
+                    Verdict("tick=INVALID(a player was gone)");
+                    return;
+                }
+                const bool tick = ticker->Auras().HasAura(89091), hit = smiter->Auras().HasAura(89091);
+                Verdict(Judge("tick", tick, "Volcanic Destruction held " + Num(tick)) + " | " +
+                        Judge("hit", hit, "Volcanic Destruction held " + Num(hit)));
+            }
+
+            ObjectGuid m_ticker, m_smiter;
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -209,5 +267,6 @@ namespace Harness
         r.Register(new AlchemyMasteries());
         r.Register(new SmartFeast());
         r.Register(new BattleFlaskRoles());
+        r.Register(new VolcanoFromSpells());
     }
 }
