@@ -681,8 +681,8 @@ namespace Harness
      * the first holds, and the aura is then taken off by call (UnitAuras::RemoveAurasDueToSpell). Then
      * the cougar raises the priest family's creature stances on itself -- Defensive Stance 41101
      * and Defensive Stance 53790, each applied, applied again and taken off -- which is how the
-     * scenario reaches Aura::HandleAuraDummy's warrior labels (SpellAuraDummy.cpp:402 and :421 at
-     * apply, :704 and :864 in the removal block).
+     * scenario reaches Aura::HandleAuraDummy's warrior labels (at apply and in its removal
+     * block).
      *
      * Web qualifies: its two SpellEffect rows are an APPLY_AURA MOD_ROOT at A=6 and a
      * TRIGGER_SPELL of 11920 (Net Guard, a 20 s DUMMY aura with no label anywhere) at A=6; no SD3

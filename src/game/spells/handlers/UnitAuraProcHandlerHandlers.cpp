@@ -65,7 +65,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric18765(DummyA
 
     ctx.triggered_spell_id = 26654;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Twisted Reflection (boss spell)
 }
 
 /// 21063: Twisted Reflection: triggers 21064
@@ -73,7 +72,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric21063(DummyA
 {
     ctx.triggered_spell_id = 21064;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Unstable Power
 }
 
 /// 24658: Unstable Power: a proc spell other than 24659 removes one stack of 24659
@@ -86,7 +84,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric24658(DummyA
     // Need remove one 24659 aura
     ctx.unit->Auras().RemoveAuraHolderFromStack(24659);
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-// Restless Strength
 }
 
 /// 24661: Restless Strength: removes one stack of 24662
@@ -95,7 +92,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric24661(DummyA
     // Need remove one 24662 aura
     ctx.unit->Auras().RemoveAuraHolderFromStack(24662);
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-// Adaptive Warding (Frostfire Regalia set)
 }
 
 /// 28764: Adaptive Warding: with Mage Armor on the unit, triggers the ward of the proc spell's school on the unit
@@ -142,7 +138,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric28764(DummyA
 
     ctx.target = ctx.unit;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Obsidian Armor (Justice Bearer`s Pauldrons shoulder)
 }
 
 /// 27539: Obsidian Armor: triggers the resistance of the proc spell's school on the unit
@@ -169,7 +164,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric27539(DummyA
 
     ctx.target = ctx.unit;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Mana Leech (Passive) (Priest Pet Aura)
 }
 
 /// 28305: Mana Leech (Passive): triggers 34650 on the owner
@@ -184,7 +178,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric28305(DummyA
 
     ctx.triggered_spell_id = 34650;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Divine purpose
 }
 
 /// 31871, 31872: absent from the client's spell data: at the aura's chance, removes every stun aura from the victim
@@ -211,7 +204,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric31871(DummyA
         }
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-// Mark of Malice
 }
 
 /// 33493: Mark of Malice: at the last charge, triggers 33494 on the unit
@@ -226,7 +218,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric33493(DummyA
     ctx.target = ctx.unit;
     ctx.triggered_spell_id = 33494;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Vampiric Aura (boss spell)
 }
 
 /// 38196: Vampiric Aura: triggers 31285 on the unit for three times the damage
@@ -241,6 +232,8 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric38196(DummyA
     ctx.triggered_spell_id = 31285;
     ctx.target = ctx.unit;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
+}
+
 // Aura of Madness (Darkmoon Card: Madness trinket)
 //=====================================================
 // 39511 Sociopath: +35 strength (Paladin, Rogue, Druid, Warrior)
@@ -253,7 +246,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric38196(DummyA
 // 41011 Martyr Complex: +35 stamina (All classes)
 // 41406 Dementia: Every 5 seconds either gives you +5% damage/healing. (Druid, Shaman, Priest, Warlock, Mage, Paladin)
 // 41409 Dementia: Every 5 seconds either gives you -5% damage/healing. (Druid, Shaman, Priest, Warlock, Mage, Paladin)
-}
 
 /// 39446: Aura of Madness: a player triggers a random buff of its class on itself, and sometimes says a line
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric39446(DummyAuraProcContext& ctx)
@@ -305,9 +297,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric39446(DummyA
         ctx.unit->Say("This is Madness!", LANG_UNIVERSAL);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Sunwell Exalted Caster Neck (Shattered Sun Pendant of Acumen neck)
-// cast 45479 Light's Wrath if Exalted by Aldor
-// cast 45429 Arcane Bolt if Exalted by Scryers
 }
 
 /// 45481: Sunwell Exalted Caster Neck: a player exalted with the Aldor (932) triggers 45479 on itself, else one exalted
@@ -351,9 +340,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric45481(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-// Sunwell Exalted Melee Neck (Shattered Sun Pendant of Might neck)
-// cast 45480 Light's Strength if Exalted by Aldor
-// cast 45428 Arcane Strike if Exalted by Scryers
 }
 
 /// 45482: Sunwell Exalted Melee Neck: a player exalted with the Aldor (932) triggers 45480 on itself, else one exalted
@@ -379,9 +365,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric45482(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-// Sunwell Exalted Tank Neck (Shattered Sun Pendant of Resolve neck)
-// cast 45431 Arcane Insight if Exalted by Aldor
-// cast 45432 Light's Ward if Exalted by Scryers
 }
 
 /// 45483: Sunwell Exalted Tank Neck: a player exalted with the Aldor (932) triggers 45432 on itself, else one exalted
@@ -408,9 +391,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric45483(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-// Sunwell Exalted Healer Neck (Shattered Sun Pendant of Restoration neck)
-// cast 45478 Light's Salvation if Exalted by Aldor
-// cast 45430 Arcane Surge if Exalted by Scryers
 }
 
 /// 45484: Sunwell Exalted Healer Neck: a player exalted with the Aldor (932) triggers 45478 on itself, else one exalted
@@ -436,17 +416,12 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric45484(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
-/*
-// Sunwell Exalted Caster Neck (??? neck)
-// cast ??? Light's Wrath if Exalted by Aldor
-// cast ??? Arcane Bolt if Exalted by Scryers*/
 }
 
 /// 46569: Sunwell Exalted Caster Neck: fails
 static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric46569(DummyAuraProcContext& /*ctx*/)
 {
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);          // old unused version
-// Vampiric Touch (generic, used by some boss)
 }
 
 /// 52723, 60501: Vampiric Touch: triggers 52724 on the unit for half the damage
@@ -456,7 +431,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric52723(DummyA
     ctx.basepoints[0] = ctx.damage / 2;
     ctx.target = ctx.unit;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Shadowfiend Death (Gain mana if pet dies with Glyph of Shadowfiend)
 }
 
 /// 57989: Shadowfiend Death: the player owner casts 58227 on itself
@@ -471,7 +445,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric57989(DummyA
     // Glyph of Shadowfiend (need cast as self cast for owner, no hidden cooldown)
     owner->CastSpell(owner, 58227, true, ctx.castItem, ctx.triggeredByAura);
     return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
-// Kill Command, pet aura
 }
 
 /// 63305: Grim Reprisal: a creature caster becomes entry 33943 and casts 64017; triggers 64039 for the damage
@@ -498,7 +471,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric65932(DummyA
 {
     ctx.triggered_spell_id = 65934;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Earth Shield
 }
 
 /// 66063: Earth Shield: triggers 66064
@@ -506,7 +478,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric66063(DummyA
 {
     ctx.triggered_spell_id = 66064;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Meteor Fists
 }
 
 /// 66725, 68161: Meteor Fists: triggers 66765
@@ -514,7 +485,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric66725(DummyA
 {
     ctx.triggered_spell_id = 66765;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Meteor Fists
 }
 
 /// 66808, 68160: Meteor Fists: triggers 66809
@@ -522,7 +492,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric66808(DummyA
 {
     ctx.triggered_spell_id = 66809;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Shiny Shard of the Scale - Equip Effect
 }
 
 /// 69739: Shiny Shard of the Scale - Equip Effect: triggers 69734 after a positive spell, else 69730
@@ -531,7 +500,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric69739(DummyA
     // Cauterizing Heal or Searing Flame
     ctx.triggered_spell_id = (ctx.procFlag & PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL) ? 69734 : 69730;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Purified Shard of the Scale - Equip Effect
 }
 
 /// 69755: Purified Shard of the Scale - Equip Effect: triggers 69733 after a positive spell, else 69729
@@ -540,7 +508,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric69755(DummyA
     // Cauterizing Heal or Searing Flame
     ctx.triggered_spell_id = (ctx.procFlag & PROC_FLAG_SUCCESSFUL_POSITIVE_SPELL) ? 69733 : 69729;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Item - Shadowmourne Legendary
 }
 
 /// 71903: Item - Shadowmourne Legendary: at the aura's chance, triggers Soul Fragment (71905) with its visuals; at a
@@ -574,7 +541,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric71903(DummyA
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_OK);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Blood Link
 }
 
 /// 72178: Blood Link: triggers 72195
@@ -612,7 +578,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric2
     //    trigger_spell_id = 14822; break;
     ctx.trigger_spell_id = 23781;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// case 24949: break;                   // Defensive State 2 (DND)
 }
 
 /// one body for 3 labels: 27522, 40336: Mana Drain Trigger; 46939: Black Bow of the Betrayer: a living unit casts 29471
@@ -644,7 +609,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric3
     ctx.target = ctx.unit;
     ctx.trigger_spell_id = 22588;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// case 33207: break;                       // Gossip NPC Periodic - Fidget
 }
 
 /// 33896: Desperate Defense: triggers 33898
@@ -652,31 +616,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric3
 {
     ctx.trigger_spell_id = 33898;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// case 34082: break;                   // Advantaged State (DND)
-// case 34783: break:                   // Spell Reflection
-// case 35205: break:                   // Vanish
-// case 35321: break;                   // Gushing Wound
-// case 36096: break:                   // Spell Reflection
-// case 36207: break:                   // Steal Weapon
-// case 36576: break:                   // Shaleskin (Shaleskin Flayer, Shaleskin Ripper) 30023 trigger
-// case 37030: break;                   // Chaotic Temperament
-// case 38363: break;                   // Gushing Wound
-// case 39215: break;                   // Gushing Wound
-// case 40250: break;                   // Improved Duration
-// case 40329: break;                   // Demo Shout Sensor
-// case 40364: break;                   // Entangling Roots Sensor
-// case 41054: break;                   // Copy Weapon
-//    trigger_spell_id = 41055; break;
-// case 41248: break;                   // Consuming Strikes
-//    trigger_spell_id = 41249; break;
-// case 42730: break:                   // Woe Strike
-// case 43453: break:                   // Rune Ward
-// case 43504: break;                   // Alterac Valley OnKill Proc Aura
-// case 44326: break:                   // Pure Energy Passive
-// case 44526: break;                   // Hate Monster (Spar) (30 sec)
-// case 44527: break;                   // Hate Monster (Spar Buddy) (30 sec)
-// case 44819: break;                   // Hate Monster (Spar Buddy) (>30% Health)
-// case 44820: break;                   // Hate Monster (Spar) (<30%)
 }
 
 /// 45057: Evasive Maneuvers: fails unless the damage leaves the unit below the aura's percent of its maximum health;
@@ -689,8 +628,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric4
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// case 45903: break:                   // Offensive State
-// case 46146: break:                   // [PH] Ahune  Spanky Hands
 }
 
 /// 43820: Charm of the Witch Doctor: makes the victim the target, with base points of the aura's second effect value as
@@ -701,19 +638,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric4
     ctx.basepoints[0] = ctx.pVictim->GetCreateHealth() * ctx.auraSpellInfo->CalculateSimpleValue(EFFECT_INDEX_1) / 100;
     ctx.target = ctx.pVictim;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// case 45205: break;                   // Copy Offhand Weapon
-// case 45343: break;                   // Dark Flame Aura
-// case 47300: break;                   // Dark Flame Aura
-// case 48876: break;                   // Beast's Mark
-//    trigger_spell_id = 48877; break;
-// case 49059: break;                   // Horde, Hate Monster (Spar Buddy) (>30% Health)
-// case 50051: break;                   // Ethereal Pet Aura
-// case 50689: break;                   // Blood Presence (Rank 1)
-// case 50844: break;                   // Blood Mirror
-// case 52856: break;                   // Charge
-// case 54072: break;                   // Knockback Ball Passive
-// case 54476: break;                   // Blood Presence
-// case 54775: break;                   // Abandon Vehicle on Poly
 }
 
 /// 57345: Darkmoon Card: Greatness: triggers 60229, 60233, 60234 or 60235 by the highest of the unit's strength,
@@ -742,14 +666,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcGeneric5
         ctx.trigger_spell_id = 60235;
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// case 55580: break:                       // Mana Link
-// case 57587: break:                       // Steal Ranged ()
-// case 57594: break;                       // Copy Ranged Weapon
-// case 59237: break;                       // Beast's Mark
-//    trigger_spell_id = 59233; break;
-// case 59288: break;                       // Infra-Green Shield
-// case 59532: break;                       // Abandon Passengers on Poly
-// case 59735: break:                       // Woe Strike
 }
 
 /// 64148: Diminsh Power: the aura's caster stops its spells other than melee, and the proc ends
@@ -864,7 +780,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
     // Cast positive spell on enemy target
     ctx.target = ctx.pVictim;
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Combo points add triggers (need add combopoint only for main target, and after possible combopoints reset)
 }
 
 /// 15250: Setup: fails unless the victim is the unit's own victim
@@ -875,7 +790,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();                                   // continue normal case
-// Finishing moves that add combo points
 }
 
 /// 70802: Mayhem: adds the spell to the unit's current spell as a triggered spell, and the proc ends; fails without a
@@ -898,7 +812,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
 {
     ctx.basepoints[0] = int32(ctx.unit->GetTotalAttackPowerValue(BASE_ATTACK) * ctx.triggerAmount / 100);
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Enlightenment (trigger only from mana cost spells)
 }
 
 /// 35095: Enlightenment: fails unless the proc spell costs mana
@@ -910,7 +823,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Demonic Pact
 }
 
 /// 48090: absent from the client's spell data: for a player owner, the first two base points are the percent its talent
@@ -948,7 +860,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         }
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Astral Shift
 }
 
 /// 52179: Astral Shift: fails unless a proc spell with a stun, fear or silence mechanic hit or crit another unit
@@ -965,7 +876,6 @@ static SpellHandlerOutcome<SpellAuraProcResult> ProcTriggerSpellAuraProcTriggere
         return SpellHandlerOutcome<SpellAuraProcResult>::Return(SPELL_AURA_PROC_FAILED);
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
-// Burning Determination
 }
 
 /// 54748: absent from the client's spell data: fails unless a proc spell has an interrupt or silence mechanic

@@ -147,8 +147,7 @@ namespace Harness
         }
 
         // A creature's own cooldown model: the stored keys of the spell map and of the category
-        // map, never their values -- the spell map holds the wall-clock end, the category map the
-        // wall-clock start.
+        // map, never their values: both maps hold the time on the wall clock at which a cooldown ends.
         Creature const* c = unit->ToCreature();
         if (m_watch.creatureCooldowns && c)
         {

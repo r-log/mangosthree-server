@@ -51,7 +51,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgDivideAmongTargets(SpellEffectSc
 
     ctx.damage /= count;                    // divide to all targets
     return SpellHandlerOutcome<void>::Continue();
-// percent from health with min
 }
 
 /// 25599: Thundercrash: the damage is half the target's health, at least 200
@@ -63,7 +62,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgThundercrash(SpellEffectSchoolDm
         ctx.damage = 200;
     }
     return SpellHandlerOutcome<void>::Continue();
-// Intercept (warrior spell trigger)
 }
 
 /// 61491: Intercept: the damage gains 12% of the caster's attack power
@@ -71,7 +69,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgIntercept(SpellEffectSchoolDmgCo
 {
     ctx.damage += uint32(ctx.m_caster->GetTotalAttackPowerValue(BASE_ATTACK) * 0.12f);
     return SpellHandlerOutcome<void>::Continue();
-// percent max target health
 }
 
 /// 29142: Eyesore Blaster; 35139: Throw Boom's Doom; 49882: Leviroth Self-Impale; 55269: Deathly Stare: the
@@ -80,7 +77,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgPercentOfMaxHealth(SpellEffectSc
 {
     ctx.damage = ctx.damage * ctx.unitTarget->GetMaxHealth() / 100;
     return SpellHandlerOutcome<void>::Continue();
-// Lightning Strike
 }
 
 /// 37841: Lightning Strike: a player target under Repolarized Magneto Sphere (37830) is given the kill credit of
@@ -93,8 +89,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgLightningStrike(SpellEffectSchoo
         targetPlayer->KilledMonsterCredit(21910);
     }
     return SpellHandlerOutcome<void>::Continue();
-// Cataclysmic Bolt
-// Cataclysmic Bolt
 }
 
 /// 38441: Cataclysmic Bolt: the damage is half the target's maximum health
@@ -102,7 +96,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgCataclysmicBolt(SpellEffectSchoo
 {
     ctx.damage = ctx.unitTarget->GetMaxHealth() / 2;
     return SpellHandlerOutcome<void>::Continue();
-// Touch the Nightmare
 }
 
 /// 50341: Touch the Nightmare: the third effect's damage is 30% of the target's maximum health
@@ -113,7 +106,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgTouchTheNightmare(SpellEffectSch
         ctx.damage = int32(ctx.unitTarget->GetMaxHealth() * 0.3f);
     }
     return SpellHandlerOutcome<void>::Continue();
-// Tympanic Tantrum
 }
 
 /// 62775: Tympanic Tantrum: the damage is a tenth of the target's maximum health
@@ -121,7 +113,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgTympanicTantrum(SpellEffectSchoo
 {
     ctx.damage = ctx.unitTarget->GetMaxHealth() / 10;
     return SpellHandlerOutcome<void>::Continue();
-// Hand of Rekoning (name not have typos ;) )
 }
 
 /// 67485: Hand of Reckoning, absent from the client's spell data: the damage gains half the caster's attack
@@ -130,7 +121,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgHandOfReckoning(SpellEffectSchoo
 {
     ctx.damage += uint32(0.5f * ctx.m_caster->GetTotalAttackPowerValue(BASE_ATTACK));
     return SpellHandlerOutcome<void>::Continue();
-// Magic Bane normal (Forge of Souls - Bronjahm)
 }
 
 /// 68793: Magic's Bane: the damage gains half the target's maximum mana, at most 10000 in all
@@ -139,7 +129,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgMagicBaneNormal(SpellEffectSchoo
     ctx.damage += uint32(ctx.unitTarget->GetMaxPower(POWER_MANA) / 2);
     ctx.damage = std::min(ctx.damage, 10000);
     return SpellHandlerOutcome<void>::Continue();
-// Magic Bane heroic (Forge of Souls - Bronjahm)
 }
 
 /// 69050: Magic's Bane, the heroic rank: the damage gains half the target's maximum mana, at most 15000 in all
@@ -239,7 +228,6 @@ static SpellHandlerOutcome<void> EffectTeleportUnitsDimensionalRipperEverlook(Sp
         }
     }
     return SpellHandlerOutcome<void>::Return();
-// Ultrasafe Transporter: Toshley's Station
 }
 
 /// 36941: Toshley's Station Transporter: after the teleport, half the time the caster casts one of seven
@@ -296,7 +284,6 @@ static SpellHandlerOutcome<void> EffectTeleportUnitsUltrasafeTransporter(SpellEf
         }
     }
     return SpellHandlerOutcome<void>::Return();
-// Dimensional Ripper - Area 52
 }
 
 /// 36890: Area52 Transporter: after the teleport, half the time the caster casts one of four malfunctions at
