@@ -34,6 +34,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AbsorbHook.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraAmountHook.h"
 #include "entities/creature/Creature.h"
 #include "spells/auras/SpellAuras.h"
@@ -94,11 +95,13 @@ namespace
     }
 }
 
-TEST(DeathKnightAntiMagicShell_TheFileHoldsAnAuraAmountAndAnAbsorbRowInTheGame)
+TEST(DeathKnightAntiMagicShell_TheFileHoldsAnAuraAmountAnAbsorbAndAnAuraApplyRowInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(DeathKnight::RegisterAntiMagicShell(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(DeathKnight::RegisterAntiMagicShell(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(registry.CountAt(AuraApplyHook::Key), std::size_t(1));
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(AuraApplyHook::Key), uint32(48707))));
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(AbsorbHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();

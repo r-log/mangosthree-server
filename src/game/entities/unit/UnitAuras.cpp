@@ -2914,7 +2914,7 @@ bool UnitAuras::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIn
         // Check for immune to application of harmful magical effects
         AuraList const& immuneAuraApply = GetAurasByType(SPELL_AURA_MOD_IMMUNE_AURA_APPLY_SCHOOL);
         if (!immuneAuraApply.empty() &&
-            spellInfo->GetDispel() == DISPEL_MAGIC &&       // Magic debuff)
+            (spellInfo->GetDispel() == DISPEL_MAGIC || Spells::IsTrapGroundAura(spellInfo->ID)) &&  // Magic debuff
             !IsPositiveEffect(spellInfo, index))            // Harmful
         {
             // Check school

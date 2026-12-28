@@ -27,7 +27,9 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AbsorbHook.h"
+#include "spells/data/tables/AuraRuleTables.h"
 #include "spells/hooks/AuraAmountHook.h"
+#include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
 
 #include <algorithm>
@@ -56,6 +58,19 @@ namespace
             }
         }
         return false;
+    }
+
+    /// The shell going on takes off the trap auras the knight stands in; it keeps them off while it holds.
+    SpellHandlerOutcome<void> AntiMagicShellShedsTraps(AuraApplyContext& ctx)
+    {
+        if (ctx.real)
+        {
+            for (uint32 trapAura : Spells::TRAP_GROUND_AURAS)
+            {
+                ctx.RemoveAura(ctx.target, trapAura);
+            }
+        }
+        return SpellHandlerOutcome<void>::Continue();
     }
 
     /// The share is effect 0's amount (Magic Suppression already in it), the pool effect 1's. The row does the whole
@@ -92,6 +107,7 @@ uint32 DeathKnight::RegisterAntiMagicShell(SpellHandlerRegistry& registry)
     uint32 rows = 0;
     rows += RegisterScript<AuraAmountHook>(registry, ANTI_MAGIC_SHELL, &AntiMagicShellPool) ? 1 : 0;
     rows += RegisterScript<AbsorbHook>(registry, ANTI_MAGIC_SHELL, &AntiMagicShellAbsorbs) ? 1 : 0;
+    rows += RegisterScript<AuraApplyHook>(registry, ANTI_MAGIC_SHELL, &AntiMagicShellShedsTraps) ? 1 : 0;
     return rows;
 }
 

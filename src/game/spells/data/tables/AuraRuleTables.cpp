@@ -559,3 +559,8 @@ bool Spells::ProcMaskTakesSpell(SpellEntry const& spell, ClassFamilyMask const& 
     }
     return mask.IsFitToFamilyMask(classOptions->SpellClassMask);
 }
+
+bool Spells::IsTrapGroundAura(uint32 spellId)
+{
+    return std::find(std::begin(TRAP_GROUND_AURAS), std::end(TRAP_GROUND_AURAS), spellId) != std::end(TRAP_GROUND_AURAS);
+}

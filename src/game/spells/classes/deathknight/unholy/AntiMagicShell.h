@@ -40,7 +40,7 @@
 
 namespace DeathKnight
 {
-    /// Registers the shell's aura-amount and absorb rows on `registry`; answers 2, the rows registered.
+    /// Registers the shell's aura-amount, absorb and aura-apply rows on `registry`; answers 3, the rows registered.
     uint32 RegisterAntiMagicShell(SpellHandlerRegistry& registry);
 
     /// Anti-Magic Shell, and the energize it casts at the knight (effect 0: runic power, in tenths).

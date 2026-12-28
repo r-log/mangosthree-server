@@ -47,6 +47,13 @@ namespace Spells
     /// names the family its mask is of nowhere, so both are compared by the mask alone.
     bool ProcMaskTakesSpell(SpellEntry const& spell, ClassFamilyMask const& mask, uint32 auraFamily, bool modifierAura,
                             bool hasProcRow);
+
+    /// The ground auras of the hunter's two traps, Ice Trap (13810) and Explosive Trap (13812): harmful magic that
+    /// carries no magic dispel type, which what keeps harmful magic off a unit keeps off too.
+    uint32 const TRAP_GROUND_AURAS[] = { 13810, 13812 };
+
+    /// Whether `spellId` is one of TRAP_GROUND_AURAS.
+    bool IsTrapGroundAura(uint32 spellId);
 }
 
 /// Whether a modifier aura gets exactly one charge when it applies.
