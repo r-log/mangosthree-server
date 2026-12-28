@@ -53,6 +53,7 @@
 #include "Log/Log.h"
 #include "data/hooks/GameConfig.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/GameEventMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "entities/player/Player.h"
 #include "entities/creature/Pet.h"
@@ -2572,6 +2573,12 @@ SpellCastResult Spell::CheckItems()
         if (!proto)
         {
             return SPELL_FAILED_ITEM_NOT_FOUND;
+        }
+
+        // Darkmoon Firework (74142) is used while the Darkmoon Faire runs
+        if (itemid == 74142 && !IsHolidayActive(HolidayIds(proto->HolidayId)))
+        {
+            return SPELL_FAILED_NOT_HERE;
         }
 
         if (proto->Flags & ITEM_FLAG_ENCHANT_SCROLL)

@@ -66,6 +66,7 @@
 #include "pvp/battleground/BattleGroundMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/unit/UnitAuras.h"
+#include "session/HolidayItems.h"
 #include "social/calendar/Calendar.h"
 #include "session/packets/social/LFGPackets.h"
 #include "Time/GameTime.h"
@@ -546,6 +547,9 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder* holder)
             }
         }
     }
+
+    // a holiday that ended while the character was away takes its containers now
+    RemoveEndedHolidayItems(*pCurrChar);
 
     /* If it's the player's first login, create the cinematic flyover if enabled */
     /* Note: isFirstLogin was captured before setCinematic(1) mutated the flag */

@@ -37,6 +37,8 @@
 #include "entities/unit/UnitCasting.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/GameEventMgr.h"
+#include "app/GameEventScheduler.h"
 #include "entities/player/PlayerRegistry.h"
 
 #include <cstdio>
@@ -551,6 +553,62 @@ namespace Harness
                         Judge("kings", full && !weak, "Kings " + Num(full) + ", drums " + Num(weak)));
             }
         };
+
+        /// 3651: a holiday's reward container leaves the bags when its holiday ends, and the Darkmoon Firework is not
+        /// used outside the Faire.
+        class HolidayItemsEnd : public ItemScenario
+        {
+        public:
+            HolidayItemsEnd() : ItemScenario("holiday-items-end", 3651) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_WARRIOR);
+                Item* chest = p ? Give(*p, 54535) : NULL;       // Keg-Shaped Treasure Chest, Brewfest
+                Item* firework = p ? Give(*p, 74142) : NULL;    // Darkmoon Firework
+                SpellEntry const* launch = sSpellStore.LookupEntry(103740);
+                if (!chest || !firework || !launch)
+                {
+                    Verdict("chest=INVALID(spawn or items failed)");
+                    return;
+                }
+                const bool brewfest = sGameEventMgr.IsActiveEvent(26), faire = sGameEventMgr.IsActiveEvent(75);
+                if (!brewfest)
+                {
+                    sGameEventScheduler.StartEvent(26);
+                }
+                sGameEventScheduler.StopEvent(26);
+                if (faire)
+                {
+                    sGameEventScheduler.StopEvent(75);
+                }
+                const uint32 held = p->GetInventoryMgr().GetItemCount(54535, true);
+                Spell spell(p, launch, false, ObjectGuid(), NULL);
+                spell.m_CastItem = firework;
+                const int32 lit = int32(spell.CheckCast(true));
+                if (brewfest)
+                {
+                    sGameEventScheduler.StartEvent(26);
+                }
+                if (faire)
+                {
+                    sGameEventScheduler.StartEvent(75);
+                }
+                Verdict(Judge("chest", held == 0, "chests held after Brewfest " + Num(held)) + " | " +
+                        Judge("firework", lit == SPELL_FAILED_NOT_HERE, "cast result " + std::to_string(lit)));
+            }
+
+        private:
+            static Item* Give(Player& p, uint32 entry)
+            {
+                ItemPosCountVec dest;
+                if (p.CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, 1) != EQUIP_ERR_OK)
+                {
+                    return NULL;
+                }
+                return p.StoreNewItem(dest, entry, true);
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -566,5 +624,6 @@ namespace Harness
         r.Register(new FlightFormAndLocket());
         r.Register(new QuadCoreWithoutTheSet());
         r.Register(new ForgottenKingsAlone());
+        r.Register(new HolidayItemsEnd());
     }
 }

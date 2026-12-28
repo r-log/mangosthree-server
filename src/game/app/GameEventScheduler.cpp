@@ -39,6 +39,8 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/gameobject/GameObject.h"
 #include "data/records/Language.h"
+#include "session/HolidayItems.h"
+#include "entities/player/PlayerRegistry.h"
 #include "Log/Log.h"
 #include "maps/MapManager.h"
 #include "social/mail/MassMailMgr.h"
@@ -178,6 +180,8 @@ void GameEventScheduler::UnApplyEvent(uint16 event_id)
     UpdateEventQuests(event_id, false);
     UpdateWorldStates(event_id, false);
     SendEventMails(event_nid);
+    // the ended holiday's containers leave the players who are on
+    sPlayerRegistry.ForEach([](Player* player) { RemoveEndedHolidayItems(*player); });
 }
 
 /**
