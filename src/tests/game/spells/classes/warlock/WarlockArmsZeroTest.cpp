@@ -51,6 +51,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/creature/Creature.h"
+#include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/unit/UnitAuras.h"
@@ -102,6 +103,12 @@ namespace
                 SetGuidValue(UNIT_FIELD_SUMMON, ObjectGuid());
             }
 
+            // The creature at `health`, which the Seed's count reads: a bare creature has none.
+            void SetHealthTo(uint32 health)
+            {
+                SetUInt32Value(UNIT_FIELD_HEALTH, health);
+            }
+
             // The creature made a demon of the entry `entry`.
             void SetEntryTo(uint32 entry)
             {
@@ -150,12 +157,10 @@ namespace
         SpellAuraProcResult result;
     };
 
-    ProcAnswer OnProc(uint32 spellId, BareCreature& owner, BareCreature* victim, SpellEffectIndex index, int32 amount,
-                      uint32 damage)
+    ProcAnswer OnProcHeld(SpellAuraHolder& holder, uint32 spellId, BareCreature& owner, BareCreature* victim,
+                          SpellEffectIndex index, int32 amount, uint32 damage)
     {
         SpellRowStorage auraRow;
-        HolderStorage storage;
-        SpellAuraHolder& holder = EmptyHolder(storage);
         SpellCooldownMgr cooldowns;
         OnProcContext ctx(owner, victim, SpellRow(auraRow, spellId), index, AuraHandle(holder), NULL,
                           PROC_FLAG_SUCCESSFUL_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, damage, amount, ObjectGuid(), 0,
@@ -169,6 +174,13 @@ namespace
             CHECK(outcome.IsContinue());
         }
         return answer;
+    }
+
+    ProcAnswer OnProc(uint32 spellId, BareCreature& owner, BareCreature* victim, SpellEffectIndex index, int32 amount,
+                      uint32 damage)
+    {
+        HolderStorage storage;
+        return OnProcHeld(EmptyHolder(storage), spellId, owner, victim, index, amount, damage);
     }
 
     // What the dummy-effect row of `spellId` answered for effect `index` aimed at `target` (NULL for none): 1 for Return,
@@ -495,6 +507,7 @@ TEST(WarlockArmsZero_TheSeedRowsCountEffectOneAndLeaveTheDoTToTheEngine)
 {
     BareCreature seeded;
     BareCreature other;
+    seeded.SetHealthTo(100000);
 
     // Effect 0, the periodic damage, and effect 2: the row continues, so the engine's own rule for the effect stands.
     for (uint32 spellId : { SEED, CREATURE_SEEDS[0], CREATURE_SEEDS[2] })
@@ -515,12 +528,25 @@ TEST(WarlockArmsZero_TheSeedRowsCountEffectOneAndLeaveTheDoTToTheEngine)
     }
 
     // At the threshold: the detonation is cast (the empty spell store refuses it here), OK.
-    for (uint32 spellId : { SEED, CREATURE_SEEDS[0], CREATURE_SEEDS[2] })
+    for (uint32 spellId : { CREATURE_SEEDS[0], CREATURE_SEEDS[2] })
     {
         ProcAnswer const detonated = OnProc(spellId, seeded, &other, EFFECT_INDEX_1, 2033, 2033);
         CHECK(detonated.returned);
         CHECK_EQ(int(detonated.result), int(SPELL_AURA_PROC_OK));
     }
+
+    // The warlock's Seed asks its holder for its caster, so it is a holder of the seeded unit's own, in its holder map:
+    // the Seed is taken off, and a caster who is in no world casts nothing.
+    SpellRowStorage seedRow;
+    SpellEntry const& seed = SpellRow(seedRow, SEED);
+    sSpellStore.SetEntry(SEED, const_cast<SpellEntry*>(&seed));
+    SpellAuraHolder* holder = new SpellAuraHolder(&seed, &seeded, NULL, NULL, NULL);
+    seeded.Auras().AddHolder(SEED, holder);
+    ProcAnswer const detonated = OnProcHeld(*holder, SEED, seeded, &other, EFFECT_INDEX_1, 2033, 2033);
+    CHECK(detonated.returned);
+    CHECK_EQ(int(detonated.result), int(SPELL_AURA_PROC_OK));
+    CHECK(!seeded.Auras().HasAura(SEED));
+    sSpellStore.SetEntry(SEED, NULL);
 }
 
 TEST(WarlockArmsZero_FelSynergyHealsAFractionOfTheDamageAndFailsForAWarlockWithNoPet)
