@@ -385,6 +385,8 @@ namespace Harness
                 }
                 uint32 const native = stranger->getFaction();
                 stranger->setFaction(kOrcFaction);
+                // the place may have flagged him, and a flagged enemy is no friend to either build
+                stranger->UpdatePvP(false, true);
                 reads["flagged"] = stranger->IsPvP();
                 Spell spell(&p, heal, true);
                 Spell::UnitList found;
