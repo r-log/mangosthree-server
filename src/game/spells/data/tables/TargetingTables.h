@@ -69,7 +69,7 @@ uint32 ViewerDisplayId(uint32 creatureEntry, uint32 display, bool friendlyToSumm
 uint32 AuraTargetLimit(uint32 spellId);
 
 /// Whether the units that carry `spellId` from one caster are listed with him, with no limit, so that they can be
-/// counted: Rejuvenation (774).
+/// counted: Rejuvenation (774) and the tier 10 set's jumped one (70691).
 bool AuraTargetsCounted(uint32 spellId);
 
 /// The aura that lifts the target limit of `spellId` while its caster holds it; 0 for none.

@@ -29,7 +29,9 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
-#include "entities/unit/UnitCombat.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 #include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/hooks/AuraHandle.h"
@@ -37,6 +39,9 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
+
+#include <iterator>
+#include <list>
 
 namespace
 {
@@ -48,6 +53,7 @@ namespace
     uint32 const MALORNE_HARMFUL = 37295;
     uint32 const TIER6_TRINKET = 40442;
     uint32 const TIER10_FOUR_PIECES = 70664;
+    uint32 const REJUVENATION = 774;
     /// The Rejuvenation of the jump: 15 s, a value of 1 and no coefficient of its own. Its implicit targets are the
     /// friends around the unit that casts it.
     uint32 const JUMPED_REJUVENATION = 70691;
@@ -144,8 +150,31 @@ namespace
         return Cast(ctx, &ctx.caster, buff);
     }
 
-    /// The healed unit casts the jumped Rejuvenation (70691) on a friend of its own near it, as the druid's cast; it
-    /// ticks for what the Rejuvenation that healed ticks for.
+    /// A random friend of `from` within `radius` that it sees and that holds neither Rejuvenation nor the jumped one of
+    /// `druid`: the set's text says a new target. NULL when none is left.
+    Unit* NewTargetNear(Unit& from, ObjectGuid const& druid, float radius)
+    {
+        std::list<Unit*> friends;
+        MaNGOS::AnyFriendlyUnitInObjectRangeCheck check(&from, radius);
+        MaNGOS::UnitListSearcher<MaNGOS::AnyFriendlyUnitInObjectRangeCheck> searcher(friends, check);
+        Cell::VisitAllObjects(&from, searcher, radius);
+        friends.remove_if([&from, &druid](Unit* unit)
+        {
+            return unit == &from || !HasLineOfSight(from, *unit) ||
+                   unit->Auras().GetSpellAuraHolder(REJUVENATION, druid) ||
+                   unit->Auras().GetSpellAuraHolder(JUMPED_REJUVENATION, druid);
+        });
+        if (friends.empty())
+        {
+            return NULL;
+        }
+        std::list<Unit*>::iterator picked = friends.begin();
+        std::advance(picked, urand(0, uint32(friends.size()) - 1));
+        return *picked;
+    }
+
+    /// The healed unit casts the jumped Rejuvenation (70691) on a friend near it that has none of the druid's, as the
+    /// druid's cast; it ticks for what the Rejuvenation that healed ticks for.
     ProcOutcome Tier10Jump(OnProcContext& ctx)
     {
         if (!ctx.procSpell || !ctx.victim || ctx.caster.GetTypeId() != TYPEID_PLAYER)
@@ -165,7 +194,7 @@ namespace
         }
         ctx.caster.GetSpellMods()->ApplySpellMod(ctx.procSpell->ID, SPELLMOD_RADIUS, radius);
 
-        Unit* second = ctx.victim->Combat().SelectRandomFriendlyTarget(ctx.victim, radius);
+        Unit* second = NewTargetNear(*ctx.victim, ctx.caster.GetObjectGuid(), radius);
         if (!second)
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
