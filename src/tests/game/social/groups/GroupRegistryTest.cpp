@@ -231,3 +231,47 @@ TEST(Group_APartyKeepsAMemberWhoLogsOut)
     CHECK(!registry.Find(11)->LogoutRemovesMember(true, true));
     CHECK(!registry.Find(11)->LogoutRemovesMember(false, false));
 }
+
+TEST(Group_TheLeadPassesToAnOnlineMemberWhenTheLeaderLogsOut)
+{
+    InstalledGroupRegistry groups;
+    GroupRegistry& registry = groups.registry;
+    ListTwo(registry, 12, GROUPTYPE_NORMAL);
+    ListTwo(registry, 13, GROUPTYPE_RAID);
+    ListTwo(registry, 14, GROUPTYPE_LFD);
+    ObjectGuid const leader(HIGHGUID_PLAYER, kLeaderGuidLow);
+    ObjectGuid const mate(HIGHGUID_PLAYER, kMateGuidLow);
+    Group::LeaderFitness const online = [](ObjectGuid const&) { return 1; };
+    Group::LeaderFitness const offline = [](ObjectGuid const&) { return 0; };
+
+    CHECK(registry.Find(12)->LeaderAfterLogout(leader, online) == mate);
+    CHECK(registry.Find(13)->LeaderAfterLogout(leader, online) == mate);
+    // nobody else online, another member's logout, and a finder group pass nothing
+    CHECK(registry.Find(12)->LeaderAfterLogout(leader, offline).IsEmpty());
+    CHECK(registry.Find(12)->LeaderAfterLogout(mate, online).IsEmpty());
+    CHECK(registry.Find(14)->LeaderAfterLogout(leader, online).IsEmpty());
+}
+
+TEST(Group_TheLeadGoesToTheDungeonsMembersFirstThenToAnAssistant)
+{
+    InstalledGroupRegistry groups;
+    GroupRegistry& registry = groups.registry;
+    ListTwo(registry, 15, GROUPTYPE_RAID);
+    Group& raid = *registry.Find(15);
+    ObjectGuid const leader(HIGHGUID_PLAYER, kLeaderGuidLow);
+    uint32 const kAssistantLow = 4103;
+    CharacterCacheEntry third;
+    third.guid        = ObjectGuid(HIGHGUID_PLAYER, kAssistantLow);
+    third.accountId   = 43;
+    third.name        = "Assistant";
+    third.race        = RACE_HUMAN;
+    third.playerClass = CLASS_MAGE;
+    third.level       = 85;
+    sCharacterCache.Add(third);
+    CHECK(raid.LoadMemberFromDB(kAssistantLow, 0, true));
+    ObjectGuid const assistant(HIGHGUID_PLAYER, kAssistantLow);
+    ObjectGuid const mate(HIGHGUID_PLAYER, kMateGuidLow);
+
+    CHECK(raid.LeaderAfterLogout(leader, [](ObjectGuid const&) { return 1; }) == assistant);
+    CHECK(raid.LeaderAfterLogout(leader, [mate](ObjectGuid const& who) { return who == mate ? 2 : 1; }) == mate);
+}

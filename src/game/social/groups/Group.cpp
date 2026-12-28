@@ -892,6 +892,47 @@ void Group::ChangeLeader(ObjectGuid guid)
     SendUpdate();
 }
 
+ObjectGuid Group::LeaderAfterLogout(ObjectGuid const& leaving, LeaderFitness const& fitness) const
+{
+    ObjectGuid next;
+    if (leaving != m_leaderGuid || isBGGroup() || isLFGGroup())
+    {
+        return next;
+    }
+
+    int best = 0;
+    for (member_citerator slot = m_memberSlots.begin(); slot != m_memberSlots.end(); ++slot)
+    {
+        int const fit = slot->guid == leaving ? 0 : fitness(slot->guid);
+        int const rank = fit > 0 ? fit * 2 + (slot->assistant ? 1 : 0) : 0;
+        if (rank > best)
+        {
+            best = rank;
+            next = slot->guid;
+        }
+    }
+    return next;
+}
+
+void Group::PassLeadOnLogout(Player const& leaving)
+{
+    // a lead passed to somebody outside would take the dungeon's bind from the group
+    Map const* dungeon = leaving.FindMap();
+    if (dungeon && !dungeon->Instanceable())
+    {
+        dungeon = NULL;
+    }
+    ObjectGuid const next = LeaderAfterLogout(leaving.GetObjectGuid(), [dungeon](ObjectGuid const& member)
+    {
+        Player const* player = sPlayerRegistry.Find(member);
+        return !player ? 0 : (dungeon && player->FindMap() == dungeon ? 2 : 1);
+    });
+    if (next)
+    {
+        ChangeLeader(next);
+    }
+}
+
 /**
  * @brief Disbands the group, removes all members, and clears persistent state.
  *

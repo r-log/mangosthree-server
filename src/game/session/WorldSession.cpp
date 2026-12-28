@@ -821,6 +821,15 @@ void WorldSession::LogoutPlayer(bool Save)
             _player->RemoveFromGroup();
         }
 
+        // the lead passes on at once; from a battleground, also that of the party he came with
+        for (Group* const led : { _player->GetGroup(), _player->GetOriginalGroup() })
+        {
+            if (led)
+            {
+                led->PassLeadOnLogout(*_player);
+            }
+        }
+
         // the roster is sent once he is out of the world, so that it lists him as offline
         Group* const group = _player->GetGroup();
         if (group)

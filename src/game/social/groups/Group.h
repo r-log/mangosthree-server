@@ -71,6 +71,7 @@
 
 #include <map>
 #include <vector>
+#include <functional>
 
 struct ItemPrototype;
 
@@ -320,6 +321,14 @@ class Group
         bool   AddMember(ObjectGuid guid, const char* name);
         uint32 RemoveMember(ObjectGuid guid, uint8 method); // method: 0=just remove, 1=kick
         void   ChangeLeader(ObjectGuid guid);
+        /// How fit a member is to lead now: 0 offline, 1 online, 2 online in the dungeon the leader leaves from.
+        typedef std::function<int(ObjectGuid const& member)> LeaderFitness;
+        /// Who leads once `leaving` has logged out: the fittest other member, a raid's assistant before the rest, then
+        /// the first in the list. Empty when `leaving` does not lead, when nobody else is online, and for a
+        /// battleground's or the finder's group.
+        ObjectGuid LeaderAfterLogout(ObjectGuid const& leaving, LeaderFitness const& fitness) const;
+        /// Passes the lead at once when its leader logs out, so that somebody can invite and remove members.
+        void   PassLeadOnLogout(Player const& leaving);
         void   SetLootMethod(LootMethod method)
         {
             m_lootMethod = method;
