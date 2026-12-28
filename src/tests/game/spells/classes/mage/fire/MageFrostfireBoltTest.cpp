@@ -36,6 +36,7 @@
 #include "spells/hooks/AfterHitHook.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/PreHitHook.h"
 
 #include <cstddef>
 
@@ -227,6 +228,30 @@ TEST(MageScripts_FrostfireBoltsCallBeforeTheAddTakesTheGlyphedSlowOffAndCapsTheU
     CHECK_EQ(withoutGlyph->GetStackCap(), uint32(1));
     delete withoutGlyph;
     CHECK(target.Auras().GetSpellAuraHolderMap().empty());
+}
+
+TEST(MageScripts_FrostfireBoltsHitPutsNoPeriodicEffectOnWithoutTheGlyph)
+{
+    SpellHandlerRegistry registry;
+    RegisterMageScripts(registry);
+    SpellRowStorage row;
+    BareCreature target;
+
+    // Without the glyph the hit drops effect 2, so a target that refuses the slow gets no holder of the bolt.
+    BareCreature plain;
+    uint32 effects = 0x7;
+    PreHitContext plainHit(plain, target, SpellRow(row, kFrostfireBolt), NULL, &effects);
+    registry.Dispatch<PreHitHook>(kFrostfireBolt, plainHit);
+    CHECK_EQ(effects, uint32(0x3));
+
+    // With it the hit keeps its three effects.
+    BareCreature glyphed;
+    HolderStorage glyph;
+    glyphed.HoldAura(kGlyphOfFrostfire, EmptyHolder(glyph));
+    effects = 0x7;
+    PreHitContext glyphedHit(glyphed, target, SpellRow(row, kFrostfireBolt), NULL, &effects);
+    registry.Dispatch<PreHitHook>(kFrostfireBolt, glyphedHit);
+    CHECK_EQ(effects, uint32(0x7));
 }
 
 TEST(MageScripts_FrostfireBoltsHolderWithoutASlowRunsOut)
