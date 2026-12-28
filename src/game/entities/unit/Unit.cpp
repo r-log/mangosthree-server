@@ -502,8 +502,9 @@ void Unit::SendHeartBeat()
  * @param triggeredByAura The aura that triggered the cast, if any.
  * @param originalCaster The original caster GUID.
  * @param triggeredBy The triggering spell entry, if any.
+ * @return False when a spell was refused as its cast began; an unknown one is logged and not counted as refused.
  */
-void Unit::CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
+bool Unit::CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
 {
     SpellEntry const* spellInfo = sSpellStore.LookupEntry(spellId);
 
@@ -517,10 +518,10 @@ void Unit::CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castIte
         {
             sLog.outError("CastSpell: unknown spell id %i by caster: %s", spellId, GetGuidStr().c_str());
         }
-        return;
+        return true;
     }
 
-    CastSpell(Victim, spellInfo, triggered, castItem, triggeredByAura, originalCaster, triggeredBy);
+    return CastSpell(Victim, spellInfo, triggered, castItem, triggeredByAura, originalCaster, triggeredBy);
 }
 
 /**
@@ -533,8 +534,9 @@ void Unit::CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castIte
  * @param triggeredByAura The aura that triggered the cast, if any.
  * @param originalCaster The original caster GUID.
  * @param triggeredBy The triggering spell entry, if any.
+ * @return False when a spell was refused as its cast began; an unknown one is logged and not counted as refused.
  */
-void Unit::CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
+bool Unit::CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
 {
     if (!spellInfo)
     {
@@ -546,7 +548,7 @@ void Unit::CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, 
         {
             sLog.outError("CastSpell: unknown spell by caster: %s", GetGuidStr().c_str());
         }
-        return;
+        return true;
     }
 
     if (castItem)
@@ -589,7 +591,7 @@ void Unit::CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, 
         }
 
     spell->m_CastItem = castItem;
-    spell->SpellStart(&targets, triggeredByAura);
+    return spell->SpellStart(&targets, triggeredByAura) == SPELL_CAST_OK;
 }
 
 /**
@@ -605,8 +607,9 @@ void Unit::CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, 
  * @param triggeredByAura The aura that triggered the cast, if any.
  * @param originalCaster The original caster GUID.
  * @param triggeredBy The triggering spell entry, if any.
+ * @return False when a spell was refused as its cast began; an unknown one is logged and not counted as refused.
  */
-void Unit::CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
+bool Unit::CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
 {
     SpellEntry const* spellInfo = sSpellStore.LookupEntry(spellId);
 
@@ -620,10 +623,10 @@ void Unit::CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32
         {
             sLog.outError("CastCustomSpell: unknown spell id %i by caster: %s", spellId, GetGuidStr().c_str());
         }
-        return;
+        return true;
     }
 
-    CastCustomSpell(Victim, spellInfo, bp0, bp1, bp2, triggered, castItem, triggeredByAura, originalCaster, triggeredBy);
+    return CastCustomSpell(Victim, spellInfo, bp0, bp1, bp2, triggered, castItem, triggeredByAura, originalCaster, triggeredBy);
 }
 
 /**
@@ -639,8 +642,9 @@ void Unit::CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32
  * @param triggeredByAura The aura that triggered the cast, if any.
  * @param originalCaster The original caster GUID.
  * @param triggeredBy The triggering spell entry, if any.
+ * @return False when a spell was refused as its cast began; an unknown one is logged and not counted as refused.
  */
-void Unit::CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
+bool Unit::CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem, Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
 {
     if (!spellInfo)
     {
@@ -652,7 +656,7 @@ void Unit::CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 cons
         {
             sLog.outError("CastCustomSpell: unknown spell by caster: %s", GetGuidStr().c_str());
         }
-        return;
+        return true;
     }
 
     if (castItem)
@@ -701,7 +705,7 @@ void Unit::CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 cons
             targets.setSource(caster->Where().X(), caster->Where().Y(), caster->Where().Z());
         }
 
-    spell->SpellStart(&targets, triggeredByAura);
+    return spell->SpellStart(&targets, triggeredByAura) == SPELL_CAST_OK;
 }
 
 // used for scripting

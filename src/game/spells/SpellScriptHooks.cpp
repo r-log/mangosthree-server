@@ -27,6 +27,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "entities/object/ObjectLookup.h"
 #include "entities/object/WorldObjectNotices.h"
 #include "data/dbc/DBCStores.h"
@@ -108,12 +109,13 @@ namespace
     }
 
     /// `from` casts `spellId` at `to`, triggered; a non-zero entry of `basePoints` replaces that effect's value.
-    void CastTriggeredSpell(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints, Item* castItem,
+    /// False when the cast was refused.
+    bool CastTriggeredSpell(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints, Item* castItem,
                             Aura* triggeredByAura, ObjectGuid originalCaster, SpellEntry const* triggeredBy)
     {
         if (basePoints && (basePoints[EFFECT_INDEX_0] || basePoints[EFFECT_INDEX_1] || basePoints[EFFECT_INDEX_2]))
         {
-            from.CastCustomSpell(&to, spellId,
+            return from.CastCustomSpell(&to, spellId,
                                  basePoints[EFFECT_INDEX_0] ? &basePoints[EFFECT_INDEX_0] : NULL,
                                  basePoints[EFFECT_INDEX_1] ? &basePoints[EFFECT_INDEX_1] : NULL,
                                  basePoints[EFFECT_INDEX_2] ? &basePoints[EFFECT_INDEX_2] : NULL,
@@ -121,7 +123,7 @@ namespace
         }
         else
         {
-            from.CastSpell(&to, spellId, true, castItem, triggeredByAura, originalCaster, triggeredBy);
+            return from.CastSpell(&to, spellId, true, castItem, triggeredByAura, originalCaster, triggeredBy);
         }
     }
 
@@ -438,9 +440,21 @@ void DummyEffectContext::RemoveAura(Unit& from, uint32 spellId)
     from.Auras().RemoveAurasDueToSpell(spellId);
 }
 
+namespace
+{
+    /// `spell`, the trigger to name for a cast of `spellId` made as `spell` hits or at a point: none when the cast
+    /// would take `spell`'s missile speed for its own, having none.
+    SpellEntry const* TriggerWithoutItsSpeed(SpellEntry const& spell, uint32 spellId)
+    {
+        SpellEntry const* made = sSpellStore.LookupEntry(spellId);
+        return made && Spells::BorrowsMissileSpeed(spell, *made) ? NULL : &spell;
+    }
+}
+
 void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
-    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
+    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(),
+                       TriggerWithoutItsSpeed(spell, spellId));
 }
 
 bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraSpellId, SpellEffectIndex auraEffect,
@@ -451,7 +465,8 @@ bool AfterHitContext::CastTriggeredByAura(Unit& to, uint32 spellId, uint32 auraS
 
 void AfterHitContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints)
 {
-    CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, caster.GetObjectGuid(), &spell);
+    CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, caster.GetObjectGuid(),
+                       TriggerWithoutItsSpeed(spell, spellId));
 }
 
 void AfterHitContext::CastTriggeredKeepingCooldowns(Unit& to, uint32 spellId)
@@ -662,7 +677,7 @@ void PeriodicTickContext::LoseHealth(uint32 loss)
 
 void AfterCastContext::CastTriggeredAt(float x, float y, float z, uint32 spellId)
 {
-    caster.CastSpell(x, y, z, spellId, true, NULL, NULL, ObjectGuid(), &spell);
+    caster.CastSpell(x, y, z, spellId, true, NULL, NULL, ObjectGuid(), TriggerWithoutItsSpeed(spell, spellId));
 }
 
 void AfterCastContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
@@ -977,7 +992,10 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
         return false;
     }
 
-    CastTriggeredSpell(caster, to, spellId, basePoints, CastItem(), m_triggeredByAura, ObjectGuid(), NULL);
+    if (!CastTriggeredSpell(caster, to, spellId, basePoints, CastItem(), m_triggeredByAura, ObjectGuid(), NULL))
+    {
+        return false;
+    }
 
     if (playerCooldown)
     {

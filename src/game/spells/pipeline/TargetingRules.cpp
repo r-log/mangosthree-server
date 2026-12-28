@@ -25,7 +25,13 @@
 
 #include "spells/pipeline/TargetingRules.h"
 
+#include "data/dbc/DBCStructure.h"
 #include "data/dbc/SharedDefines.h"
+
+bool Spells::BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made)
+{
+    return trigger.Speed > 0.0f && made.Speed == 0.0f;
+}
 
 bool Spells::TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bool sharesSpell)
 {

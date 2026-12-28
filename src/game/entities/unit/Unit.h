@@ -1101,7 +1101,7 @@ class Unit : public WorldObject
          * \see SpellCastTargets
          * \todo What's the original caster?
          */
-        void CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        bool CastSpell(Unit* Victim, uint32 spellId, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
         /**
          * Casts a spell simple and square, outputs some debugging info for some reasons, ie: if the
          * spellInfo is NULL it is logged and the function won't do anything. If the spell is triggered
@@ -1129,7 +1129,7 @@ class Unit : public WorldObject
          * \todo What's the original caster?
          * \todo Document the spell linked
          */
-        void CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        bool CastSpell(Unit* Victim, SpellEntry const* spellInfo, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
         /**
          * Does pretty much the same thing as \ref Unit::CastSpell but uses the three bp0-bp2 variables
          * to change the \ref Spell s \ref Spell::m_currentBasePoints for the different
@@ -1152,7 +1152,7 @@ class Unit : public WorldObject
          * @param triggeredBy the \ref SpellEntry that triggered this cast, if any
          * \todo What's the original caster?
          */
-        void CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        bool CastCustomSpell(Unit* Victim, uint32 spellId, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
         /**
          * Same idea for this one as for \ref Unit::CastCustomSpell with a change to the spellid being
          * exchanged for a \ref SpellEntry instead
@@ -1173,7 +1173,7 @@ class Unit : public WorldObject
          * @param triggeredBy the \ref SpellEntry that triggered this cast, if any
          * \todo What's the original caster?
          */
-        void CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
+        bool CastCustomSpell(Unit* Victim, SpellEntry const* spellInfo, int32 const* bp0, int32 const* bp1, int32 const* bp2, bool triggered, Item* castItem = NULL, Aura* triggeredByAura = NULL, ObjectGuid originalCaster = ObjectGuid(), SpellEntry const* triggeredBy = NULL);
         /**
          * Same idea as for \ref Unit::CastSpell, but with the parameters x, y, z telling the
          * destination and source of the \ref SpellCastTargets depending on if the

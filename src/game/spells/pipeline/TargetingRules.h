@@ -29,6 +29,7 @@
 #include "Platform/Define.h"
 
 class Unit;
+struct SpellEntry;
 
 /**
  * @file TargetingRules.h
@@ -54,6 +55,10 @@ namespace Spells
     /// Whether a spell whose first effect takes `implicitTarget` is aimed at a member of its caster's own group, as
     /// the 4.3.4 client asks before it sends the cast (Leap of Faith, Misdirection, Focus Magic).
     bool TargetsOwnGroup(uint32 implicitTarget);
+
+    /// Whether a triggered cast of `made` would take the missile speed of `trigger` for its own, having none: a cast
+    /// made as `trigger` hits, or at a point, names no trigger then, its missile having flown.
+    bool BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made);
 
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
     /// `target`.

@@ -27,6 +27,8 @@
 
 #include "support/TestHarness.h"
 
+#include "data/dbc/DBCStructure.h"
+
 #include "spells/pipeline/TargetingRules.h"
 
 TEST(TargetingRules_AHostileCasterOutOfReachIsRefused)
@@ -68,4 +70,17 @@ TEST(TargetingRules_OnlyTheSmokeCloudsPulseKeepsItsPoint)
     CHECK(Spells::KeepsGivenPoint(88611));
     CHECK(!Spells::KeepsGivenPoint(76577));
     CHECK(!Spells::KeepsGivenPoint(81269));
+}
+
+TEST(TargetingRules_OnlyASpeedlessCastWouldBorrowItsTriggersMissileSpeed)
+{
+    // two bare Spell.dbc rows, neither in the store
+    alignas(SpellEntry) static unsigned char rows[2][sizeof(SpellEntry)] = {};
+    SpellEntry& missile = *reinterpret_cast<SpellEntry*>(rows[0]);
+    SpellEntry& instant = *reinterpret_cast<SpellEntry*>(rows[1]);
+    missile.Speed = 24.0f;
+    CHECK(Spells::BorrowsMissileSpeed(missile, instant));
+    CHECK(!Spells::BorrowsMissileSpeed(instant, instant));
+    CHECK(!Spells::BorrowsMissileSpeed(missile, missile));
+    CHECK(!Spells::BorrowsMissileSpeed(instant, missile));
 }
