@@ -4375,7 +4375,20 @@ void Player::ApplyEquipCooldown(Item* pItem)
  */
 float Player::GetReputationPriceDiscount(Creature const* pCreature) const
 {
-    return GetReputationPriceDiscount(pCreature->getFactionTemplateEntry());
+    FactionTemplateEntry const* factionTemplate = pCreature->getFactionTemplateEntry();
+
+    // Best Deals Anywhere (69044): the exalted discount from any vendor whose faction keeps a reputation.
+    // Flight costs are charged by the faction template alone and get no such discount.
+    if (factionTemplate && Auras().HasAura(69044))
+    {
+        FactionEntry const* faction = sFactionStore.LookupEntry(factionTemplate->Faction);
+        if (faction && faction->ReputationIndex >= 0)
+        {
+            return 1.0f - 0.05f * (REP_EXALTED - REP_NEUTRAL);
+        }
+    }
+
+    return GetReputationPriceDiscount(factionTemplate);
 }
 
 float Player::GetReputationPriceDiscount(FactionTemplateEntry const* factionTemplate) const

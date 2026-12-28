@@ -464,7 +464,7 @@ bool Player::ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc 
 
     if (npc)
     {
-        float discount = GetReputationPriceDiscount(npc);
+        float discount = GetReputationPriceDiscount(npc->getFactionTemplateEntry());
 
         totalcost = uint32(ceil(totalcost * discount));
         firstcost = uint32(ceil(firstcost * discount));
