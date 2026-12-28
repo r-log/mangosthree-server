@@ -675,6 +675,14 @@ void UnitCasting::InterruptSpell(CurrentSpellTypes spellType, bool withDelayed, 
 {
     MANGOS_ASSERT(uint32(spellType) < CURRENT_MAX_SPELL);
 
+    // a ritual's helper channels in his fields alone: what would break his channel clears them
+    if (spellType == CURRENT_CHANNELED_SPELL && !m_currentSpells[spellType] && m_owner.GetTypeId() == TYPEID_PLAYER &&
+        m_owner.GetChannelObjectGuid().IsGameObject())
+    {
+        m_owner.SetChannelObjectGuid(ObjectGuid());
+        m_owner.SetUInt32Value(UNIT_CHANNEL_SPELL, 0);
+    }
+
     if (m_currentSpells[spellType] && (withDelayed || m_currentSpells[spellType]->getState() != SPELL_STATE_DELAYED))
     {
         // send autorepeat cancel message for autorepeat spells

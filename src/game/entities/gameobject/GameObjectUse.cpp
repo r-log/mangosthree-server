@@ -46,7 +46,9 @@
 #include "Utilities/Util.h"
 #include "data/hooks/DbScriptHooks.h"
 #include "data/hooks/ScriptHooks.h"
+#include <map>
 #include <memory>
+#include <utility>
 #include "entities/player/PlayerRegistry.h"
 #include "social/groups/Group.h"
 #include "maps/GridMap.h"
@@ -568,6 +570,17 @@ void GameObject::Use(Unit* user)
                 spellCaster = player;
             }
 
+            // a ritual its owner cast counts a helper only while he channels at it
+            bool const channelled = owner && !info->summoningRitual.animSpell;
+            if (channelled)
+            {
+                DropStoppedRitualHelpers();
+                if (!BeginRitualChannel(*player))
+                {
+                    return;
+                }
+            }
+
             AddUniqueUse(player);
 
             if (info->summoningRitual.animSpell)
@@ -607,6 +620,8 @@ void GameObject::Use(Unit* user)
             {
                 owner->Casting().FinishSpell(CURRENT_CHANNELED_SPELL);
             }
+
+            EndRitualChannels();
 
             // can be deleted now, if
             if (!info->summoningRitual.ritualPersistent)
@@ -829,4 +844,82 @@ void GameObject::Use(Unit* user)
     targets.setUnitTarget(user);
 
     spell->SpellStart(&targets);
+}
+
+/**
+ * @brief Makes a player channel at this ritual: its spell and this object in his channel fields.
+ *
+ * @return False when he already does, so that one helper counts once.
+ */
+bool GameObject::BeginRitualChannel(Player& helper)
+{
+    if (m_ritualHelpers.count(helper.GetObjectGuid()))
+    {
+        return false;
+    }
+
+    // what he was casting or channelling ends, as it does when a channel starts
+    helper.Casting().InterruptNonMeleeSpells(false);
+    helper.SetChannelObjectGuid(GetObjectGuid());
+    helper.SetUInt32Value(UNIT_CHANNEL_SPELL, GetSpellId());
+    m_ritualHelpers[helper.GetObjectGuid()] =
+        Geometry::Vector3(helper.Where().X(), helper.Where().Y(), helper.Where().Z());
+    return true;
+}
+
+/**
+ * @brief Takes out of the ritual every helper who moved, fell, died, lost control, left the map or stopped channelling.
+ */
+void GameObject::DropStoppedRitualHelpers()
+{
+    for (std::map<ObjectGuid, Geometry::Vector3>::iterator itr = m_ritualHelpers.begin(); itr != m_ritualHelpers.end();)
+    {
+        Player* helper = GetMap()->GetPlayer(itr->first);
+        Geometry::Vector3 const& stood = itr->second;
+        bool const channels = helper && helper->IsAlive() && !helper->CannotReact() &&
+                              !helper->ClientStatus().HasMovementFlag(MOVEFLAG_FALLING) &&
+                              helper->Where().X() == stood.x && helper->Where().Y() == stood.y &&
+                              helper->Where().Z() == stood.z && helper->GetChannelObjectGuid() == GetObjectGuid() &&
+                              helper->GetUInt32Value(UNIT_CHANNEL_SPELL) == GetSpellId() &&
+                              !helper->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (channels)
+        {
+            ++itr;
+            continue;
+        }
+
+        if (helper)
+        {
+            EndRitualChannel(*helper);
+        }
+        m_UniqueUsers.erase(itr->first);
+        itr = m_ritualHelpers.erase(itr);
+    }
+}
+
+/**
+ * @brief Clears a helper's channel fields when they still point at this ritual.
+ */
+void GameObject::EndRitualChannel(Player& helper)
+{
+    if (helper.GetChannelObjectGuid() == GetObjectGuid())
+    {
+        helper.SetChannelObjectGuid(ObjectGuid());
+        helper.SetUInt32Value(UNIT_CHANNEL_SPELL, 0);
+    }
+}
+
+/**
+ * @brief Ends the channel of every helper: the ritual is complete or its object goes.
+ */
+void GameObject::EndRitualChannels()
+{
+    for (std::pair<ObjectGuid const, Geometry::Vector3> const& entry : m_ritualHelpers)
+    {
+        if (Player* helper = GetMap()->GetPlayer(entry.first))
+        {
+            EndRitualChannel(*helper);
+        }
+    }
+    m_ritualHelpers.clear();
 }

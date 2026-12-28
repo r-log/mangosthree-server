@@ -31,6 +31,9 @@
 #include "Harness/SpellScenario.h"
 #include "Harness/StagedCasterScenario.h"
 #include "entities/creature/Creature.h"
+#include "entities/gameobject/GameObject.h"
+#include "social/groups/Group.h"
+#include "maps/GridMap.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
@@ -76,7 +79,8 @@
 
 /**
  * @file ScenariosMageRitualOfRefreshment.cpp
- * @brief Scenarios mirroring `spells/classes/mage/arcane/RitualOfRefreshment.cpp`: MageRitualOfRefreshment (1122).
+ * @brief Scenarios mirroring `spells/classes/mage/arcane/RitualOfRefreshment.cpp`: MageRitualOfRefreshment (1122)
+ * and the helpers of its portal (3760).
  */
 
 namespace Harness
@@ -102,7 +106,9 @@ namespace Harness
     class MageRitualOfRefreshment : public MageProcScenario
     {
     public:
-        MageRitualOfRefreshment() : MageProcScenario("mage-ritual-of-refreshment", 1122, "ritual") {}
+        MageRitualOfRefreshment() : MageRitualOfRefreshment("mage-ritual-of-refreshment", 1122, "ritual") {}
+        MageRitualOfRefreshment(char const* name, int order, char const* ownCategory)
+            : MageProcScenario(name, order, ownCategory) {}
 
     protected:
         std::vector<std::pair<uint32, uint32> > Talents() const override { return { { 9166, 0 } }; }
@@ -198,7 +204,7 @@ namespace Harness
                    ")";
         }
 
-    private:
+    protected:
         static constexpr uint32 kRitual = 43987;
         static constexpr uint32 kCakePortal = 207388;
         static constexpr uint32 kPortals[] = { 186811, 207385, kCakePortal };
@@ -206,6 +212,8 @@ namespace Harness
         static constexpr uint32 kReadMs = 500;
         static constexpr uint32 kEndMs = 1000;
         static constexpr size_t kSteps = 1;
+
+    private:
 
         /// The key under which ReadOwn keeps the count of the portal `entry`.
         static std::string PortalKey(uint32 entry)
@@ -221,8 +229,162 @@ namespace Harness
         }
     };
 
+    /**
+     * S3760 `mage-refreshment-helpers`: 1122's mage and two priests of level 85 in one in-memory group with him. He casts
+     * the ritual, then the priests use the portal (207388, three participants with him). A helper counts only while he
+     * channels at it.
+     *
+     * Steps, each read kReadMs after its act:
+     *  0. the ritual cast;
+     *  1. priest A uses the portal, and uses it again;
+     *  2. A is moved kStepYards (Map::PlayerRelocation), then priest B uses the portal;
+     *  3. B casts Inner Fire (588), then A uses the portal again;
+     *  4. B uses the portal again.
+     * `helpers`: `two=<participants>/<A's channel spell>,walked=<participants>/<tables>,cast=<participants>/<tables>,
+     * done=<tables>`, a table being a Refreshment Table (207387) within kPortalRange yards of the mage. OK at
+     * `two=2/92827,walked=2/0,cast=2/0,done=1`. A server that counts a helper at his click answers
+     * `two=2/0,walked=0/1` (BUG).
+     */
+    class MageRefreshmentHelpers : public MageRitualOfRefreshment
+    {
+    public:
+        MageRefreshmentHelpers() : MageRitualOfRefreshment("mage-refreshment-helpers", 3760, "helpers") {}
+
+        void Prepare() override
+        {
+            m_party.reset();
+            m_helpers[0] = ObjectGuid();
+            m_helpers[1] = ObjectGuid();
+            MageRitualOfRefreshment::Prepare();
+        }
+
+    protected:
+        void AfterStage(Player& p) override
+        {
+            m_party.reset(new Group());
+            p.SetGroup(m_party.get(), 0);
+            for (uint32 i = 0; i < 2; ++i)
+            {
+                float const y = P0.y + kHelperOffset * float(i + 1);
+                Player* mate = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_PRIEST);
+                if (!mate)
+                {
+                    m_rec.Note("a priest did not spawn");
+                    return;
+                }
+                mate->SetLevel(85);
+                mate->InitStatsForLevel(true);
+                mate->SetGroup(m_party.get(), 0);
+                m_helpers[i] = mate->GetObjectGuid();
+            }
+        }
+
+        std::vector<Step> Steps() const override
+        {
+            return { SelfAura(kRitual, kEndMs), Wait(kEndMs), Wait(kEndMs), Wait(kEndMs), Wait(kEndMs) };
+        }
+
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
+        {
+            Player* a = sPlayerRegistry.Find(m_helpers[0]);
+            Player* b = sPlayerRegistry.Find(m_helpers[1]);
+            GameObject* portal = Nearest(*p, kCakePortal);
+            std::map<std::string, int64>& reads = st.seen[k].reads;
+            if (!atRead)
+            {
+                if (!a || !b || !portal)
+                {
+                    return;
+                }
+                if (k == 1)
+                {
+                    portal->Use(a);
+                    portal->Use(a);
+                }
+                else if (k == 2)
+                {
+                    uint32 const area = a->GetMap()->GetTerrain()->GetAreaId(a->Where().X(), a->Where().Y(), a->Where().Z());
+                    if (area)
+                    {
+                        st.plan.exploredAreas.insert(area);
+                    }
+                    a->GetMap()->PlayerRelocation(a, a->Where().X() + kStepYards, a->Where().Y(), a->Where().Z(),
+                                                  a->Where().Facing());
+                    portal->Use(b);
+                }
+                else if (k == 3)
+                {
+                    b->CastSpell(b, kInnerFire, false);
+                    portal->Use(a);
+                }
+                else if (k == 4)
+                {
+                    portal->Use(b);
+                }
+                return;
+            }
+            reads["count"] = portal ? int64(portal->GetUniqueUseCount()) : 0;
+            reads["channel"] = a ? int64(a->GetUInt32Value(UNIT_CHANNEL_SPELL)) : -1;
+            reads["tables"] = Nearest(*p, kTable) ? 1 : 0;
+            m_rec.Note("step " + U(k) + ": participants " + std::to_string(reads["count"]) + ", A's channel spell " +
+                       std::to_string(reads["channel"]) + ", tables " + std::to_string(reads["tables"]));
+            if (k + 1 == st.steps.size())
+            {
+                // the group ends before the players are taken out of the world
+                for (Player* member : { a, b, p })
+                {
+                    if (member)
+                    {
+                        member->SetGroup(NULL);
+                    }
+                }
+                m_party.reset();
+            }
+        }
+
+        std::string Own(St const& st) const override
+        {
+            if (st.steps.size() != 5)
+            {
+                return "BUG(" + U(st.steps.size()) + " steps, 5 wanted)";
+            }
+            std::string const value = "two=" + Read(st, 1, "count") + "/" + Read(st, 1, "channel") + ",walked=" +
+                                      Read(st, 2, "count") + "/" + Read(st, 2, "tables") + ",cast=" +
+                                      Read(st, 3, "count") + "/" + Read(st, 3, "tables") + ",done=" +
+                                      Read(st, 4, "tables");
+            bool const ok = value == "two=2/92827,walked=2/0,cast=2/0,done=1";
+            return value + (ok ? "(OK: " : "(BUG: ") + "a helper counts only while he channels at the portal)";
+        }
+
+    private:
+        static constexpr uint32 kInnerFire = 588;
+        static constexpr uint32 kTable = 207387;
+        static constexpr float kHelperOffset = 2.0f;
+        static constexpr float kStepYards = 2.0f;
+
+        static std::string Read(St const& st, size_t k, char const* name)
+        {
+            std::map<std::string, int64>::const_iterator i = st.seen[k].reads.find(name);
+            return i == st.seen[k].reads.end() ? std::string("unread") : std::to_string(i->second);
+        }
+
+        static GameObject* Nearest(Player& p, uint32 entry)
+        {
+            std::list<GameObject*> found;
+            MaNGOS::GameObjectEntryInPosRangeCheck check(p, entry, p.Where().X(), p.Where().Y(), p.Where().Z(),
+                                                         kPortalRange);
+            MaNGOS::GameObjectListSearcher<MaNGOS::GameObjectEntryInPosRangeCheck> searcher(found, check);
+            Cell::VisitGridObjects(&p, searcher, kPortalRange);
+            return found.empty() ? NULL : found.front();
+        }
+
+        std::unique_ptr<Group> m_party;
+        ObjectGuid m_helpers[2];
+    };
+
     void RegisterMageRitualOfRefreshmentScenarios(Runner& r)
     {
         r.Register(new MageRitualOfRefreshment());
+        r.Register(new MageRefreshmentHelpers());
     }
 }

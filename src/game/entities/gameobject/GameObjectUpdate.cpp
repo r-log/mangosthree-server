@@ -61,6 +61,8 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
         return;
     }
 
+    DropStoppedRitualHelpers();
+
     switch (m_lootState)
     {
         case GO_NOT_READY:

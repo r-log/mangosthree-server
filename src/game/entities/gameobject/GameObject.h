@@ -65,6 +65,7 @@
 #include "economy/LootMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Utilities/EventProcessor.h"
+#include <map>
 #include <memory>
 
 class GameObjectAI;
@@ -102,6 +103,7 @@ enum CapturePointSliderValue
 class Unit;
 class GameObjectModel;
 #include "Geometry/Quat.h"
+#include "Geometry/Vector3.h"
 
 struct GameObjectDisplayInfoEntry;
 
@@ -234,6 +236,7 @@ class GameObject : public WorldObject
             m_useTimes = 0;
             m_firstUser.Clear();
             m_UniqueUsers.clear();
+            EndRitualChannels();
         }
 
         void AddUniqueUse(Player* player);
@@ -350,6 +353,15 @@ class GameObject : public WorldObject
         std::unique_ptr<GameObjectAI> m_AI;
 
     private:
+        // a ritual's helpers channel at it until it is complete or the object goes
+        bool BeginRitualChannel(Player& helper);
+        void DropStoppedRitualHelpers();
+        void EndRitualChannel(Player& helper);
+        void EndRitualChannels();
+
+        // the helpers of a ritual its owner cast, and where each stood when he began
+        std::map<ObjectGuid, Geometry::Vector3> m_ritualHelpers;
+
         void SwitchDoorOrButton(bool activate, bool alternative = false);
         void TickCapturePoint();
         void UpdateModel();                                 // updates model in case displayId were changed
