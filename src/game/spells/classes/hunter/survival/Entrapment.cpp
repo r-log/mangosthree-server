@@ -35,10 +35,14 @@ namespace
 
     typedef SpellHandlerOutcome<SpellAuraProcResult> ProcOutcome;
 
-    /// The end of the trap's cast alone: a hit of the trap would root again, and whoever walks in later.
+    /// Snake Trap's summon of its snakes: the trap's owner casts it after the trap's activation.
+    uint32 const SNAKE_TRAP_SNAKES = 57879;
+
+    /// The end of the trap's cast alone: a hit of the trap would root again, and whoever walks in later; so would the
+    /// end of Snake Trap's summon, which follows the end of its activation.
     ProcOutcome EntrapmentProc(OnProcContext& ctx)
     {
-        if (!(ctx.procEx & PROC_EX_CAST_END))
+        if (!(ctx.procEx & PROC_EX_CAST_END) || (ctx.procSpell && ctx.procSpell->ID == SNAKE_TRAP_SNAKES))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_CANT_TRIGGER);
         }

@@ -24,9 +24,11 @@
  */
 
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
+#include "Harness/scenarios/hunter/survival/HunterSurvivalPrints.h"
 #include "entities/creature/Pet.h"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
@@ -234,10 +236,12 @@ namespace Harness
         };
 
         /**
-         * S3055 `hunter-snake-trap-sprung`: a level 85 orc hunter lays a Snake Trap (34600) by the Camel, which springs
-         * it. 3 s on, the snakes among his guardians are counted and ended.
+         * S3055 `hunter-snake-trap-sprung`: a level 85 orc hunter with Entrapment 2/2 (19387) lays a Snake Trap (34600)
+         * by the Camel, which springs it. 3 s on, casts of Entrapment's root (64803) are counted, and the snakes among
+         * his guardians are counted and ended.
          *
-         * `snakes=<vipers>/<venomous>`. BUG on master `snakes=0/0`; OK `snakes=4/4`.
+         * `snakes=<vipers>/<venomous>,roots=<casts>`. BUG on master `snakes=0/0,roots=1`; OK `snakes=4/4,roots=1`. The
+         * root count is a guard: the summon of the snakes, now the hunter's cast, must not start Entrapment again.
          */
         class HunterSnakeTrapSprung : public HunterProofScenario
         {
@@ -246,17 +250,14 @@ namespace Harness
                 : HunterProofScenario("hunter-snake-trap-sprung", 3055, "hunterSnakeTrapSprung") {}
 
         protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return TreeTalents(kSurvival, { kEntrapment });
+            }
+
             std::vector<Step> Steps() const override { return { WaitRead(3000, 2500) }; }
 
-            std::vector<SpellPrint> Prints() const override
-            {
-                return HunterPrints({
-// 34600: 26 fields, fnv 2a8f1516
-{ 34600, { { "eff0.present", 1 }, { "eff0.Effect", 104 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 183957 }, { "eff0.EffectMiscValue_1", 2 }, { "eff0.EffectRadiusIndex_0", 7 }, { "eff0.ImplicitTarget_0", 47 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
-// 57879: 49 fields, fnv 1aba4bfe
-{ 57879, { { "eff0.present", 1 }, { "eff0.Effect", 28 }, { "eff0.EffectBasePoints", 4 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 19921 }, { "eff0.EffectMiscValue_1", 2301 }, { "eff0.EffectRadiusIndex_0", 8 }, { "eff0.ImplicitTarget_0", 32 }, { "eff1.present", 1 }, { "eff1.Effect", 28 }, { "eff1.EffectBasePoints", 4 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 19833 }, { "eff1.EffectMiscValue_1", 2301 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
-                });
-            }
+            std::vector<SpellPrint> Prints() const override { return HunterEntrapmentPrints(); }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
@@ -270,9 +271,11 @@ namespace Harness
                     PlaceTarget(*p, *camel, kTrapYards);
                     ReadyCast(*p, kSnakeTrap);
                     ArmMagicShot(*p, Combat::ForcedOutcome::Hit);
+                    st.seen[k].reads["from"] = int64(m_rec.Packets().size());
                     p->CastSpell(p, kSnakeTrap, false);
                     return;
                 }
+                m_roots = CastsSince(m_rec, size_t(Kept(st, k, "from")), *p, kEntrapmentRoot);
                 for (uint32 entry : { 19921u, 19833u })
                 {
                     uint32 count = 0;
@@ -288,19 +291,23 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 EndForced();
-                std::string const value = "snakes=" + m_snakes;
+                std::string const value = "snakes=" + m_snakes + ",roots=" + std::to_string(m_roots);
                 if (!AllStepsRan(st, 1))
                 {
                     return value + "(BUG: the step did not run)";
                 }
-                return value + (m_snakes == "4/4" ? "(OK: " : "(BUG: ") + "the sprung trap's snakes are his)";
+                bool const ok = m_snakes == "4/4" && m_roots == 1;
+                return value + (ok ? "(OK: " : "(BUG: ") + "the sprung trap's snakes are his and it roots once)";
             }
 
         private:
             static constexpr uint32 kSnakeTrap = 34600;
+            static constexpr uint32 kEntrapment = 19387;
+            static constexpr uint32 kEntrapmentRoot = 64803;
             static constexpr float kTrapYards = 4.0f;
 
             std::string m_snakes;
+            uint32 m_roots = 0;
         };
     }
 
