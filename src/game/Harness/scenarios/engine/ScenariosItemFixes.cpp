@@ -249,10 +249,11 @@ namespace Harness
                 ForcedProcs::Install();
                 ticker->CastSpell(ticker, 89088, true);         // the trinket's equip aura
                 smiter->CastSpell(smiter, 89088, true);
-                ForcedProcs::Arm(m_ticker, 89088, true);
-                ForcedProcs::Arm(m_smiter, 89088, true);
                 ticker->CastSpell(first, 589, true);            // Shadow Word: Pain, ticks only
                 smiter->CastSpell(second, 585, true);           // Smite
+                // armed after the casts: putting a periodic on draws a chance that buys nothing (no damage yet)
+                ForcedProcs::Arm(m_ticker, 89088, true);
+                ForcedProcs::Arm(m_smiter, 89088, true);
                 At(4000, [this]() { Report(); });
             }
 
