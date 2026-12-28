@@ -640,7 +640,8 @@ namespace Harness
                     return;
                 }
                 hostile->setFaction(14);                        // Monster: hostile to players and their pets
-                p->Mount(14584, 0);
+                // a mount spell's call: without one this is the taxi's, which takes the pet out of the world
+                p->Mount(14584, 458);                           // Brown Horse
                 CreatureCreatureRelocationWorker(hostile, pet);
                 const bool mounted = hostile->getVictim() == pet;
                 p->Unmount();
