@@ -660,7 +660,7 @@ TEST(SpellTables_BaneOfHavocAndItsTrackerStandTogetherInEitherOrder)
 // equal effects would. Two ranks of Backdraft, and a buff beside itself, are left to the other rules.
 TEST(SpellTables_TheWarlocksCastTimeBuffsStandTogether)
 {
-    uint32 const buffs[] = { 17941, 34936, 47283, 54277 };
+    uint32 const buffs[] = { 17941, 34936, 47283, 54277, 88448 };
     for (uint32 one : buffs)
     {
         for (uint32 other : buffs)

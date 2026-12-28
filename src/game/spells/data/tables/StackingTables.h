@@ -77,7 +77,7 @@ namespace Spells
     /// with a bane, a Shadowflame with a bane, and the auras of Metamorphosis with each other, but a Corruption does not
     /// stand with a Seed of Corruption; the Siphon Life DoTs of creatures stand with Drain Life; and two pairs the generic
     /// rule of one icon would make one replace the other stand: Aftermath's daze (18118) with its stun (85387) and Bane of
-    /// Havoc (80240) with its tracker (85466). Backdraft, Empowered Imp, Backlash and Shadow Trance, which cut the casting
+    /// Havoc (80240) with its tracker (85466). Backdraft, Empowered Imp, Backlash, Shadow Trance and Demonic Rebirth, which cut the casting
     /// time of the warlock's next spells by one same effect, stand with each other; two ranks of Backdraft do not.
     WarlockStacking WarlockStackingAnswer(uint32 spellId_1, uint32 spellId_2);
 

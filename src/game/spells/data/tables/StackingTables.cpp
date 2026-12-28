@@ -149,9 +149,9 @@ namespace
     /// The kinds of warlock aura that share an icon in the client's data, which the old stacking case told apart by
     /// icon: a Corruption (icon 313), a Seed of Corruption (1932), an Unstable Affliction (2039), a Bane of Agony or
     /// Curse of Agony (544), a Bane of Doom (91), Shadowflame (3317), Siphon Life (152), Drain Life (546) and the
-    /// auras of Metamorphosis (3314). The last four share no icon but one effect, a percent of the casting time, which the
-    /// rule of equal effects within a family would make replace each other: Backdraft, Empowered Imp, Backlash and
-    /// Shadow Trance.
+    /// auras of Metamorphosis (3314). The last five share no icon but one effect, a percent of the casting time, which the
+    /// rule of equal effects within a family would make replace each other: Backdraft, Empowered Imp, Backlash, Shadow
+    /// Trance and Demonic Rebirth.
     enum StackingKind
     {
         KIND_NONE = 0,
@@ -167,7 +167,8 @@ namespace
         KIND_BACKDRAFT,
         KIND_EMPOWERED_IMP,
         KIND_BACKLASH,
-        KIND_SHADOW_TRANCE
+        KIND_SHADOW_TRANCE,
+        KIND_DEMONIC_REBIRTH
     };
 
     /// A spell and its kind.
@@ -192,7 +193,7 @@ namespace
 
     /// The spells of the warlock's family that a unit can hold (an aura effect, not passive) whose icon is one the old
     /// stacking case named. The two kinds the case tested for a visual (Corruption and Seed) are held only by spells
-    /// with one: the Soulburn marks of icon 1932 (93312, 93313) have none and are no Seed here. The four buffs that cut
+    /// with one: the Soulburn marks of icon 1932 (93312, 93313) have none and are no Seed here. The five buffs that cut
     /// a casting time are named beside them.
     constexpr KindRow WARLOCK_STACKING_KINDS[] =
     {
@@ -245,6 +246,7 @@ namespace
         { 71112, KIND_AGONY },              // Curse of Agony, a creature's
         { 82811, KIND_CORRUPTION },         // Corrupted Dreams, a creature's DoT of Corruption's icon
         { 87389, KIND_CORRUPTION },         // Corruption, the spell Soulburn: Seed of Corruption spreads
+        { 88448, KIND_DEMONIC_REBIRTH },    // Demonic Rebirth
         { 89420, KIND_DRAIN_LIFE },         // Drain Life, under Soulburn
     };
 
@@ -254,7 +256,7 @@ namespace
     bool CutsCastTime(StackingKind kind)
     {
         return kind == KIND_BACKDRAFT || kind == KIND_EMPOWERED_IMP || kind == KIND_BACKLASH ||
-               kind == KIND_SHADOW_TRANCE;
+               kind == KIND_SHADOW_TRANCE || kind == KIND_DEMONIC_REBIRTH;
     }
 
     /// What a kind of aura answers beside another kind, in either order; none when the rules name no such pair.
