@@ -162,6 +162,12 @@ namespace Spells
     /// them; the list says why for each.
     bool StandsBesideIconMates(uint32 spellId);
 
+    /// Whether the two are different effects that only share an icon, in either order, and stand together
+    /// (SpellMgr::IsNoStackSpellDueToSpell): the Archangel marker and Blessed Recovery; Spell Warding and the tier 8
+    /// healer's Disciplined Power; Power Word: Barrier's ward and Divine Guardian; the two Soulburn marks; Flame Orb's
+    /// visual and its snare; Entrapment's roots and Entangling Roots; Eclipse (Lunar) and a Gravity Well's auras.
+    bool UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2);
+
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
     /// (93402), Lifebloom (33763) and the Tree of Life's (94447), Rejuvenation (774) and the tier 10 set's jumped one
     /// (70691), and every two of Serpent Sting (1978) and Serpent Spread's stings (88453, 88466). His own takes the

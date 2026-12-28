@@ -1328,6 +1328,34 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
     return Holds(SPELLS, spellId);
 }
 
+bool Spells::UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2)
+{
+    static constexpr struct
+    {
+        uint32 first;
+        uint32 second;
+    } PAIRS[] =                                     // each pair shares an icon
+    {
+        { 87154, 27813 }, { 87154, 27817 }, { 87154, 27818 },   // the Archangel marker, Blessed Recovery
+        { 91724, 64911 },                                       // Spell Warding, Disciplined Power
+        { 81782, 70940 },                                       // Power Word: Barrier, Divine Guardian
+        { 93312, 93313 },                                       // the two Soulburn marks
+        { 82733, 82736 },                                       // Flame Orb's visual, its snare
+        { 19185, 339 }, { 19185, 19975 }, { 64803, 339 }, { 64803, 19975 },    // Entrapment, Entangling Roots
+        { 48518, 79244 }, { 48518, 79245 }, { 48518, 79332 },   // Eclipse (Lunar), Gravity Well
+        { 48518, 79333 }, { 48518, 92475 },
+    };
+    for (auto const& pair : PAIRS)
+    {
+        if ((spellId_1 == pair.first && spellId_2 == pair.second) ||
+            (spellId_1 == pair.second && spellId_2 == pair.first))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
 {
     // Serpent Sting and Serpent Spread's two
