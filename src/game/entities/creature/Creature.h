@@ -593,6 +593,8 @@ class Creature : public Unit
         float m_respawnradius;
 
         CreatureSubtype m_subtype;                          // set in Creatures subclasses for fast it detect without dynamic_cast use
+        /// Out of combat, and neither charmed nor owned.
+        bool IsAtRest() const { return !IsInCombat() && !GetCharmerOrOwnerGuid(); }
         void RegeneratePower();
         void RegenerateHealth();
         CreatureMovementType m_defaultMovementType;

@@ -347,6 +347,80 @@ namespace Harness
                 });
             }
         };
+
+        /**
+         * S3741 `creature-rest-refill`: a level 85 mage creature out of combat is set to 1 health and no mana. `health`
+         * and `mana` are the ticks that fill it, `ms` the time from the first to the last of them. OK at
+         * `health=3,mana=3` with `ms` 1800 to 2200: a third of each a second. A third every 2 s reads `ms` near 4000.
+         */
+        class CreatureRestRefill : public Scenario
+        {
+        public:
+            CreatureRestRefill() : Scenario("creature-rest-refill", 3741) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* a = Spawn(INCINDERELLA, X, Y, Ground(X, Y, Z), 0.0f);
+                Player* p = SpawnPlayer(X + 45.0f, Y, Ground(X + 45.0f, Y, Z), 0.0f);
+                if (!a || !p)
+                {
+                    Verdict("health=INVALID(spawn failed)");
+                    return;
+                }
+                struct St
+                {
+                    uint32 health = 1;
+                    uint32 mana = 0;
+                    uint32 healthTicks = 0;
+                    uint32 manaTicks = 0;
+                    uint32 firstMs = 0;
+                    uint32 lastMs = 0;
+                };
+                auto st = std::make_shared<St>();
+                const ObjectGuid g = a->GetObjectGuid();
+                At(1000, [this, g]()
+                {
+                    if (Creature* a = Get(g))
+                    {
+                        a->SetHealth(1);
+                        a->SetPower(POWER_MANA, 0);
+                    }
+                });
+                for (uint32 ms = 1100; ms <= 9000; ms += 100)
+                {
+                    At(ms, [this, g, st, ms]()
+                    {
+                        Creature* a = Get(g);
+                        if (!a)
+                        {
+                            return;
+                        }
+                        bool const healed = a->GetHealth() > st->health;
+                        bool const filled = a->GetPower(POWER_MANA) > st->mana;
+                        st->healthTicks += healed ? 1 : 0;
+                        st->manaTicks += filled ? 1 : 0;
+                        if (healed || filled)
+                        {
+                            st->firstMs = st->firstMs ? st->firstMs : ms;
+                            st->lastMs = ms;
+                        }
+                        st->health = a->GetHealth();
+                        st->mana = a->GetPower(POWER_MANA);
+                    });
+                }
+                At(9200, [this, g, st]()
+                {
+                    Creature* a = Get(g);
+                    bool const full = a && !a->IsInCombat() && a->GetHealth() == a->GetMaxHealth() &&
+                                      a->GetPower(POWER_MANA) == a->GetMaxPower(POWER_MANA);
+                    uint32 const ms = st->lastMs - st->firstMs;
+                    bool const ok = full && st->healthTicks == 3 && st->manaTicks == 3 && ms >= 1800 && ms <= 2200;
+                    Verdict("health=" + Num(st->healthTicks) + ",mana=" + Num(st->manaTicks) + ",ms=" + Num(ms) +
+                            ",full=" + Num(full ? 1 : 0) + (ok ? " OK" : " BUG"));
+                });
+            }
+        };
     }
 
     void RegisterCreatureBehaviourScenarios(Runner& r)
@@ -356,5 +430,6 @@ namespace Harness
         r.Register(new BottomAggro());
         r.Register(new VehicleRiderSeen());
         r.Register(new CreatureManaRegen());
+        r.Register(new CreatureRestRefill());
     }
 }

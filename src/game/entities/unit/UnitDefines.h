@@ -535,6 +535,7 @@ enum IgnoreUnitState
 
 // Regeneration defines
 #define REGEN_TIME_FULL         2000                        // This determines how often regen value is computed
+#define REGEN_TIME_AT_REST      1000                        // The same for a creature of its own that is out of combat
 #define REGEN_TIME_PRECISE      500                         // Used in Spell::CheckPower for precise regeneration in spell cast time
 #define REGEN_TIME_HOLY_POWER   10000                       // This determines how often holy power regen is processed
 

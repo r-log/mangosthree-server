@@ -25,6 +25,7 @@
 
 #include "Utilities/Errors.h"
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <sstream>
 #include <string>
@@ -910,19 +911,12 @@ void Creature::StopGroupLoot()
  */
 void Creature::RegenerateAll(uint32 update_diff)
 {
-    if (m_regenTimer > 0)
+    // at rest a creature of its own regains a third of its health and mana a second
+    uint32 const period = IsAtRest() ? REGEN_TIME_AT_REST : REGEN_TIME_FULL;
+    m_regenTimer = std::min(m_regenTimer, period);
+    if (m_regenTimer > update_diff)
     {
-        if (update_diff >= m_regenTimer)
-        {
-            m_regenTimer = 0;
-        }
-        else
-        {
-            m_regenTimer -= update_diff;
-        }
-    }
-    if (m_regenTimer != 0)
-    {
+        m_regenTimer -= update_diff;
         return;
     }
 
@@ -933,7 +927,7 @@ void Creature::RegenerateAll(uint32 update_diff)
 
     RegeneratePower();
 
-    m_regenTimer = REGEN_TIME_FULL;
+    m_regenTimer = period;
 }
 
 /**
@@ -971,7 +965,7 @@ void Creature::RegeneratePower()
             }
             else
             {
-                addValue = maxValue / 3.0f;
+                addValue = std::ceil(maxValue / 3.0f);
             }
             break;
         case POWER_ENERGY:
@@ -1009,6 +1003,11 @@ void Creature::RegeneratePower()
     if (powerType == POWER_MANA && IsInCombat() && Combat::CreatureCombatManaRegen(*this) > 0.0f)
     {
         addValue = Combat::CarryWholePoints(addValue, m_manaRegenCarry);
+    }
+
+    if (powerType != POWER_MANA && IsAtRest())
+    {
+        addValue *= float(REGEN_TIME_AT_REST) / REGEN_TIME_FULL;    // the amounts above are those of a full tick
     }
 
     ModifyPower(powerType, int32(addValue));
@@ -1050,7 +1049,7 @@ void Creature::RegenerateHealth()
     }
     else
     {
-        addvalue = maxValue / 3;
+        addvalue = (maxValue + 2) / 3;                      // rounded up: full in three ticks
     }
 
     ModifyHealth(addvalue);
