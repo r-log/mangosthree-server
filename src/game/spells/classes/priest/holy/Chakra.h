@@ -44,7 +44,8 @@ class Unit;
  * Prayer of Mending; Chastise (81209) for Smite and Mind Spike. He loses the auras of the two other states and casts
  * those of the state he does not hold yet (ChakraStateAuras), and the engine spends Chakra's charge. A state lasts
  * until the next one. The Holy Word swaps of Serenity and Sanctuary need Revelations (88627): their aura-apply rows
- * take the swap off the state of a priest without it. The states' modifiers, Sanctuary's cut of Circle of Healing's cooldown and the Holy Word swaps
+ * take the swap off the state of a priest without it. The states' modifiers, Sanctuary's cut of Circle of Healing's
+ * cooldown and the Holy Word swaps
  * (their aura 332 effects) are the states' own effects in the client's data.
  *
  * Serenity's check-proc row keeps its holder for the four direct heals that enter it, by id, and drops it for every

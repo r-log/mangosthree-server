@@ -631,8 +631,8 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
                 if (row->healEffect >= 0 && row->healEffect < MAX_EFFECT_INDEX && outcome.heal >= 0)
                 {
                     Unit* caster = preventing->GetCaster();
-                    basePoints[row->healEffect] = caster ? Combat::CappedSaveHeal(outcome.heal, caster->GetMaxHealth(),
-                                                                                  row->casterHealCapPercent) : outcome.heal;
+                    basePoints[row->healEffect] = !caster ? outcome.heal
+                        : Combat::CappedSaveHeal(outcome.heal, caster->GetMaxHealth(), row->casterHealCapPercent);
                     slots[row->healEffect] = &basePoints[row->healEffect];
                 }
                 m_owner.CastCustomSpell(&m_owner, row->followUpSpell, slots[0], slots[1], slots[2], true, NULL, preventing);

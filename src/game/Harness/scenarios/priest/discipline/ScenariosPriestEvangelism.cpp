@@ -921,7 +921,8 @@ namespace Harness
                 const int64 againMarker = PriestScenarios::KeptOf(st, 2, "marker");
                 const int32 last = CastFailedResult(3, kArchangel);
                 const bool energized = Triggered(st.seen[3], kMana);
-                const bool ok = dispellable == 1 && stackType == 0 && beforeStacks == 1 && beforeMarker == 1 && afterStacks == 0 &&
+                const bool ok = dispellable == 1 && stackType == 0 && beforeStacks == 1 && beforeMarker == 1 &&
+                    afterStacks == 0 &&
                                 afterMarker == 0 && refused == int32(SPELL_FAILED_CASTER_AURASTATE) &&
                                 againStacks == 1 && againMarker == 1 && last < 0 && energized;
                 const std::string value =

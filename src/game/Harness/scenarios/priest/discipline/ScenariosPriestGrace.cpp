@@ -44,7 +44,8 @@ namespace Harness
     namespace
     {
         /**
-         * S3007 `priest-grace-heal`: the priest's Heal (2050) gives his target a stack of his Grace (77613). Retail 4.3.4:
+         * S3007 `priest-grace-heal`: the priest's Heal (2050) gives his target a stack of his Grace (77613). Retail
+         * 4.3.4:
          * Grace's talent (47517) procs off Heal as off Flash Heal, Greater Heal and Penance. Staged: a level 85 human
          * priest with Grace 2, Heal learned, the Camel his friend (his faction by call) at half its health. Steps: a
          * wait at which he casts Heal at the Camel as the client does, and a wait long enough for the cast to land.
@@ -58,7 +59,8 @@ namespace Harness
             PriestGraceHeal() : StagedCasterScenario("priest-grace-heal", 3007, "graceHeal", CLASS_PRIEST) {}
 
         protected:
-            std::vector<std::pair<uint32, uint32> > Talents() const override { return { { kGraceTalent, kGraceRankIndex } }; }
+            std::vector<std::pair<uint32, uint32> > Talents() const override { return { { kGraceTalent,
+                kGraceRankIndex } }; }
             std::vector<uint32> Spells() const override { return { kHeal }; }
             bool Heals() const override { return true; }
             std::vector<Step> Steps() const override { return { Wait(kCastMs), Wait(kCastMs) }; }

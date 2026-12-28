@@ -83,12 +83,12 @@ namespace Harness
          * 589.
          *
          * `holderReady`: `hit=<A>/10,command=<c>,area=<a>,copy=<y>`, where <A> is how many of the ten Frost Novas left
-         * its root standing READY on the Camel after the hit, <c> is 1 when he holds Focused Will (45242) after the Camel's
-         * hit, else 0, <a> is 1 when the friend's holder of 49868 is READY, else 0 (0 too when he holds none), and <y>
-         * is 1 when the copy's holder on the second Camel is READY, else 0 (0 too when there is none). OK when the line
-         * is `hit=10/10,command=1,area=1,copy=1`. The detail names the states read, as numbers (0 CREATED, 1 READY,
-         * 2 REMOVING, -1 no holder). On a tree where a holder is not marked when it lands the value depends on the
-         * heap (BUG whenever a part reads unready), so it is recorded, not compared.
+         * its root standing READY on the Camel after the hit, <c> is 1 when he holds Focused Will (45242) after the
+         * Camel's hit, else 0, <a> is 1 when the friend's holder of 49868 is READY, else 0 (0 too when he holds none),
+         * and <y> is 1 when the copy's holder on the second Camel is READY, else 0 (0 too when there is none). OK when
+         * the line is `hit=10/10,command=1,area=1,copy=1`. The detail names the states read, as numbers (0 CREATED, 1
+         * READY, 2 REMOVING, -1 no holder). On a tree where a holder is not marked when it lands the value depends on
+         * the heap (BUG whenever a part reads unready), so it is recorded, not compared.
          */
         class PriestHolderReady : public StagedCasterScenario
         {

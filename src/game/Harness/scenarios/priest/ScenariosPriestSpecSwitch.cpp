@@ -47,13 +47,15 @@ namespace Harness
          * (Player::ActivateSpec, as Activate Specialization does). Retail 4.3.4 (build 15595) takes both off him.
          *
          * `specBuffs`: `before=<588 held>/<79105 held>,after=<588 held>/<79105 held>`, each 1 or 0, read right before
-         * and right after the switch. OK when the line is `before=1/1,after=0/0`; before the change the switch left both
+         * and right after the switch. OK when the line is `before=1/1,after=0/0`; before the change the switch left
+         * both
          * (`after=1/1`).
          */
         class PriestSpecSwitchBuffs : public StagedCasterScenario
         {
         public:
-            PriestSpecSwitchBuffs() : StagedCasterScenario("priest-spec-switch-buffs", 3005, "specBuffs", CLASS_PRIEST) {}
+            PriestSpecSwitchBuffs() : StagedCasterScenario("priest-spec-switch-buffs", 3005, "specBuffs",
+                CLASS_PRIEST) {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override

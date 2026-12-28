@@ -47,9 +47,10 @@ namespace Harness
         /**
          * S3006 `priest-guardian-spirit-cap`: the save of a friend whose half health is more than twice the priest's.
          * Retail 4.3.4: Guardian Spirit heals "50% of their maximum health" and at most 200% of the priest's own
-         * maximum health. Staged: a level 85 human priest, no talents; the Camel is his friend (his faction by call) with
-         * kHealthMultiple times his maximum health and 1 health. Steps: a wait, at which Guardian Spirit (47788) is put
-         * on the Camel as the GM aura command puts it with him as its caster and a blow of its health reaches the save
+         * maximum health. Staged: a level 85 human priest, no talents; the Camel is his friend (his faction by call)
+         * with kHealthMultiple times his maximum health and 1 health. Steps: a wait, at which Guardian Spirit (47788)
+         * is put on the Camel as the GM aura command puts it with him as its caster and a blow of its health reaches
+         * the save
          * (UnitCombat::CalculateDamageAbsorbAndResist), which casts 48153.
          *
          * `guardianCap`: `healPct=<the health the Camel gained, in percent of the priest's maximum health, rounded>,
@@ -59,7 +60,8 @@ namespace Harness
         class PriestGuardianSpiritCap : public StagedCasterScenario
         {
         public:
-            PriestGuardianSpiritCap() : StagedCasterScenario("priest-guardian-spirit-cap", 3006, "guardianCap", CLASS_PRIEST) {}
+            PriestGuardianSpiritCap() : StagedCasterScenario("priest-guardian-spirit-cap", 3006, "guardianCap",
+                CLASS_PRIEST) {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override

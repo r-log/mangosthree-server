@@ -39,7 +39,8 @@ namespace
     uint32 const LEAP_OF_FAITH_AURA = 92572;
     uint32 const LEAP_OF_FAITH_FRONT = 92833;
     /// The auras named Carrying Winds in the client's data.
-    uint32 const CARRYING_WINDS[] = { 106663, 106664, 106668, 106670, 106672, 106674, 106676, 106678, 109961, 109962, 109963 };
+    uint32 const CARRYING_WINDS[] = { 106663, 106664, 106668, 106670, 106672, 106674, 106676, 106678, 109961, 109962,
+        109963 };
 
     /// The yards ahead of the priest where Leap of Faith's jump lands: the radius of 92833's effect 0 in the client's
     /// data (radius index 16, 1 yard), whose second target is a point in front of its caster; 0 when the store lacks

@@ -43,8 +43,9 @@ namespace Harness
     namespace
     {
         /**
-         * S3009 `priest-desperate-prayer-echo`: a Holy priest's Desperate Prayer (19236, a percent heal) leaves his Echo
-         * of Light (77489) on him, as every other heal of his does. Staged: a level 85 human priest with Divine Fury 1
+         * S3009 `priest-desperate-prayer-echo`: a Holy priest's Desperate Prayer (19236, a percent heal) leaves his
+         * Echo of Light (77489) on him, as every other heal of his does. Staged: a level 85 human priest with Divine
+         * Fury 1
          * (which names the Holy tree) and the mastery spell (86475), at a quarter of his health. One wait, at which he
          * casts Desperate Prayer at himself as the client does; read a wait later.
          *
@@ -54,7 +55,8 @@ namespace Harness
         class PriestDesperatePrayerEcho : public StagedCasterScenario
         {
         public:
-            PriestDesperatePrayerEcho() : StagedCasterScenario("priest-desperate-prayer-echo", 3009, "desperateEcho", CLASS_PRIEST) {}
+            PriestDesperatePrayerEcho() : StagedCasterScenario("priest-desperate-prayer-echo", 3009, "desperateEcho",
+                CLASS_PRIEST) {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override { return { { kDivineFury, 0 } }; }

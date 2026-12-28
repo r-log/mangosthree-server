@@ -44,19 +44,21 @@ namespace Harness
     namespace
     {
         /**
-         * S3008 `priest-chakra-holy-word-swap`: Serenity (81208) and Sanctuary (81206) swap Chastise for their Holy Word
-         * by their effect 2, which a priest without Revelations (88627) is not to have. Staged: a level 85 human priest,
-         * no talents. One wait, at which the state is put on him as the GM aura command puts it and its effect 2 read,
-         * the state taken off, and both repeated once Revelations is put on him the same way.
+         * S3008 `priest-chakra-holy-word-swap`: Serenity (81208) and Sanctuary (81206) swap Chastise for their Holy
+         * Word by their effect 2, which a priest without Revelations (88627) is not to have. Staged: a level 85 human
+         * priest, no talents. One wait, at which the state is put on him as the GM aura command puts it and its effect
+         * 2 read, the state taken off, and both repeated once Revelations is put on him the same way.
          *
-         * `holyWordSwap`: `serenity=<without>/<with>,sanctuary=<without>/<with>`, each 1 when the state holds its effect
-         * 2, else 0. OK when serenity=0/1,sanctuary=0/1; before the change the effect stood without the talent too
+         * `holyWordSwap`: `serenity=<without>/<with>,sanctuary=<without>/<with>`, each 1 when the state holds its
+         * effect 2, else 0. OK when serenity=0/1,sanctuary=0/1; before the change the effect stood without the talent
+         * too
          * (1/1).
          */
         class PriestHolyWordSwap : public StagedCasterScenario
         {
         public:
-            PriestHolyWordSwap() : StagedCasterScenario("priest-chakra-holy-word-swap", 3008, "holyWordSwap", CLASS_PRIEST) {}
+            PriestHolyWordSwap() : StagedCasterScenario("priest-chakra-holy-word-swap", 3008, "holyWordSwap",
+                CLASS_PRIEST) {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override
