@@ -34,13 +34,16 @@
  *
  * The client's text reads "Soulburn: Instant cast": Soulburn's first effect takes the whole cast time off Soul Fire,
  * and the cast uses Soulburn up (the retail 4.3.4 sniff, build 15595, 2012-05-28, packets 182484 to 182486: Soulburn
- * gone in the update that starts an instant Soul Fire). SoulFire.cpp registers one row, the cast-start row of 6353.
+ * gone in the update that starts an instant Soul Fire). With Empowered Imp held too, Soulburn stays: the buff alone
+ * makes the cast instant. A Soul Fire that took a cast time leaves Empowered Imp on the warlock. SoulFire.cpp
+ * registers the cast-start row of 6353 and the check-proc row of 47283.
  * The Destruction wave adds Soul Fire's other rows to this file.
  */
 
 namespace Warlock
 {
-    /// Registers Soul Fire's row on `registry`: the cast-start row of 6353; answers 1, the rows registered.
+    /// Registers Soul Fire's rows on `registry`: the cast-start row of 6353 and the check-proc row of Empowered Imp
+    /// (47283); answers 2, the rows registered.
     uint32 RegisterSoulFire(SpellHandlerRegistry& registry);
 }
 

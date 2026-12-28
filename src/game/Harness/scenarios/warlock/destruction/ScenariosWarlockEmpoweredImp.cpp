@@ -202,11 +202,9 @@ namespace Harness
          * The claim (the Warlock issue's left item and #954: "Empowered Imp's buff landing during a Soul Fire cast is used up by
          * that cast here (hotfix 2010-12-13 says not)"): a buff that lands after the cast has begun is not used by that cast, so
          * that it stands after it with its charge and the next Soul Fire is instant: OK at `afterCast=held/1,second=0,afterSecond=gone` (the last read shows the charge was used by the second, instant cast, so
-         * that a buff that never loses its charge, as at a world without 22.16.028's row for 47283, does not read OK). The
-         * head drops the charge of a modifier aura at the cast end of any spell its mask names (`SpellAuras.cpp`
-         * Aura::CanProcFrom takes a cast-end event for a modifier aura with charges; `UnitAuraProcs.cpp` drops it), which
-         * the cast that began before the buff came is: `afterCast=gone/0,second=4000,afterSecond=gone` (BUG expected; the master reads the same
-         * code).
+         * that a buff that never loses its charge, as at a world without 22.16.028's row for 47283, does not read OK).
+         * SoulFire.cpp's check-proc row of 47283 keeps the buff from a Soul Fire that took a cast time. Without that row
+         * the cast that began before the buff came takes its charge: `afterCast=gone/0,second=4000,afterSecond=gone`.
          */
         class WarlockEmpoweredImpMidCast : public WarlockImpTalentsScenario
         {
@@ -285,8 +283,7 @@ namespace Harness
                                           ",afterSecond=" + (afterSecond == 1 ? "held" : "gone");
                 std::string const detail =
                     "Empowered Imp's buff (" + U(kEmpoweredImpBuff) + ") that lands after a Soul Fire (" + U(kSoulFire) + ") has begun to cast is not used up by that cast "
-                    "(the hotfix of 2010-12-13 as the issue words it): it stands after it with its charge and the next Soul Fire is instant; the code takes the charge at the cast "
-                    "end of any spell the buff's mask names";
+                    "(the hotfix of 2010-12-13 as the issue words it): it stands after it with its charge and the next Soul Fire is instant";
                 return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 

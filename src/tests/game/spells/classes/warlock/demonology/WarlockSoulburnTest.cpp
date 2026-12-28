@@ -43,6 +43,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/CastStartHook.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
@@ -68,6 +69,7 @@ namespace
     uint32 const CIRCLE_SUMMON = 48018;
     uint32 const CIRCLE_TELEPORT = 48020;
     uint32 const CIRCLE_REACH = 62388;
+    uint32 const EMPOWERED_IMP = 47283;
 
     // A creature with its update fields allocated and no world, map, template or AI.
     class BareCreature : public Creature
@@ -134,13 +136,13 @@ namespace
     }
 
     // The auras the tests hold, with only their ids in the spell store.
-    uint32 const STORED[] = { SOULBURN, SOULBURN_DUMMY, CIRCLE_SUMMON, CIRCLE_REACH };
-    ServerSpell s_rows[4];
+    uint32 const STORED[] = { SOULBURN, SOULBURN_DUMMY, CIRCLE_SUMMON, CIRCLE_REACH, EMPOWERED_IMP };
+    ServerSpell s_rows[5];
 
-    // Puts the four spells into the spell store.
+    // Puts the spells into the spell store.
     void StoreRows()
     {
-        for (uint32 i = 0; i < 4; ++i)
+        for (uint32 i = 0; i < 5; ++i)
         {
             s_rows[i].Entry().ID = STORED[i];
             sSpellStore.SetEntry(STORED[i], &s_rows[i].Entry());
@@ -250,19 +252,19 @@ namespace
     }
 }
 
-TEST(WarlockSoulburn_TheFilesHoldTheirFifteenRowsInTheGame)
+TEST(WarlockSoulburn_TheFilesHoldTheirSixteenRowsInTheGame)
 {
-    // Soulburn: the after-cast and aura-remove rows of 74434; the summons: five cast-start rows; Soul Fire: one;
+    // Soulburn: the after-cast and aura-remove rows of 74434; the summons: five cast-start rows; Soul Fire: two;
     // Healthstone: effect-value and cast-start rows of 6262, the aura-amount row of 79437 and the dummy-effect row of
     // 6201 (WL28); the circle: the periodic-tick and aura-remove rows of 48018 and the after-cast row of 48020. No
     // default.
     SpellHandlerRegistry registry;
     CHECK_EQ(Warlock::RegisterSoulburn(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterSummonDemon(registry), uint32(5));
-    CHECK_EQ(Warlock::RegisterSoulFire(registry), uint32(1));
+    CHECK_EQ(Warlock::RegisterSoulFire(registry), uint32(2));
     CHECK_EQ(Warlock::RegisterHealthstone(registry), uint32(4));
     CHECK_EQ(Warlock::RegisterDemonicCircle(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(15));
+    CHECK_EQ(registry.Count(), std::size_t(16));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(AfterCastHook::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(AuraRemoveHook::Key), std::size_t(2));
@@ -271,6 +273,7 @@ TEST(WarlockSoulburn_TheFilesHoldTheirFifteenRowsInTheGame)
     CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(1));
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 spellId : { SOULBURN, CIRCLE_TELEPORT })
@@ -403,6 +406,27 @@ TEST(WarlockSoulburn_EachSummonAndSoulFireUseSoulburnUpWhenTheyBegin)
         CastBegins(warlock, HEALTHSTONE);
         CHECK(warlock.Auras().HasAura(SOULBURN_DUMMY));
         warlock.Auras().RemoveAurasDueToSpell(SOULBURN_DUMMY);
+    }
+    ForgetRows();
+}
+
+TEST(WarlockSoulburn_SoulFireWithEmpoweredImpHeldLeavesSoulburn)
+{
+    StoreRows();
+    {
+        BareCreature warlock;
+        Hold(SOULBURN, warlock);
+        Hold(SOULBURN_DUMMY, warlock);
+        Hold(EMPOWERED_IMP, warlock);
+        CastBegins(warlock, SOUL_FIRE);
+        CHECK(warlock.Auras().HasAura(SOULBURN));
+        CHECK(warlock.Auras().HasAura(SOULBURN_DUMMY));
+
+        // With the buff gone the next Soul Fire uses Soulburn up.
+        warlock.Auras().RemoveAurasDueToSpell(EMPOWERED_IMP);
+        CastBegins(warlock, SOUL_FIRE);
+        CHECK(!warlock.Auras().HasAura(SOULBURN));
+        CHECK(!warlock.Auras().HasAura(SOULBURN_DUMMY));
     }
     ForgetRows();
 }

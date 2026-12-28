@@ -26,6 +26,9 @@
 #include "spells/classes/warlock/Warlock.h"
 #include "combat/GrayLevel.h"
 #include "entities/unit/Unit.h"
+#include "data/dbc/DBCStructure.h"
+#include "entities/unit/UnitCasting.h"
+#include "spells/pipeline/Spell.h"
 #include "spells/hooks/AuraRemoveHook.h"
 
 namespace Warlock
@@ -66,4 +69,10 @@ bool Warlock::KillPaysAtRemoval(AuraRemoveContext const& ctx)
     bool const yieldsReward = MaNGOS::XP::YieldsExperienceOrHonor(ctx.caster->getLevel(), ctx.target.getLevel(),
                                                                   ctx.target.GrantsXPAtKill());
     return KillPays(ctx.mode, true, yieldsReward);
+}
+
+bool Warlock::CastHadTime(Unit const& caster, SpellEntry const& spell)
+{
+    Spell const* cast = caster.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    return cast && cast->m_spellInfo->ID == spell.ID && cast->GetCastTime() > 0;
 }

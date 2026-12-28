@@ -33,6 +33,8 @@
 #include <vector>
 
 struct AuraRemoveContext;
+struct SpellEntry;
+class Unit;
 
 /**
  * @file Warlock.h
@@ -79,6 +81,10 @@ namespace Warlock
     /// Unit::GrantsXPAtKill of the units). The target is read only once the removal is a death and the caster a
     /// player, so any other removal asks nothing of it.
     bool KillPaysAtRemoval(AuraRemoveContext const& ctx);
+
+    /// Whether the cast of `spell` that `caster` is finishing took a cast time: the spell in his generic slot is that
+    /// spell and was given one when it began. An instant cast of it answers false, whether the slot holds it or not.
+    bool CastHadTime(Unit const& caster, SpellEntry const& spell);
 }
 
 #endif

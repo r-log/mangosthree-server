@@ -190,11 +190,9 @@ namespace Harness
          *
          * `backdraftbolt`: `backdraftbolt=cast=<the cast time in ms>,charges=<before>/<after>`. The claim (the hotfix of
          * 2011-02-18 named in the Warlock issue's left list: an instant Shadow Bolt from Shadow Trance does not take a
-         * Backdraft charge) reads OK at `cast=0,charges=3/3`: the bolt is instant and the buff keeps its three charges. The
-         * head takes a charge at the cast end of every spell its class mask names, whatever the cast time (`SpellAuras.cpp`
-         * Aura::CanProcFrom accepts a cast-end event for a modifier aura with charges, and `UnitAuraProcs.cpp` drops
-         * the charge): `cast=0,charges=3/2` (BUG expected; the master reads the same code). The retail hotfix has no
-         * measured case, so the OK line is the claim as the issue words it.
+         * Backdraft charge) reads OK at `cast=0,charges=3/3`: the bolt is instant and the buff keeps its three charges.
+         * Backdraft.cpp's check-proc row refuses the instant bolt; without it the charge is taken at the cast end:
+         * `cast=0,charges=3/2`. The retail hotfix has no measured case, so the OK line is the claim as the issue words it.
          */
         class WarlockBackdraftInstantShadowBolt : public WarlockProofScenario
         {
@@ -263,7 +261,7 @@ namespace Harness
                 std::string const value = "backdraftbolt=cast=" + U(path.castTime) + ",charges=" + std::to_string(before) + "/" + std::to_string(after);
                 std::string const detail =
                     "an instant Shadow Bolt (" + U(kShadowBolt) + ", made so by Shadow Trance, " + U(kShadowTrance) + ") leaves Backdraft's buff (" + U(kBuff) +
-                    ") its three charges (the hotfix of 2011-02-18 as the issue words it); the code takes a charge at the cast end of any spell the buff's mask names";
+                    ") its three charges (the hotfix of 2011-02-18 as the issue words it)";
                 return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 
