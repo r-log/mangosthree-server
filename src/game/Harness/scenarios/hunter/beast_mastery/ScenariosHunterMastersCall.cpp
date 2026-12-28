@@ -43,12 +43,13 @@ namespace Harness
          * S2622 `hunter-masters-call-and-faerie-fire`: a level 85 orc hunter, his pet, a friend and a
          * Camel. Three steps:
          *  - the friend rooted: Master's Call on him;
-         *  - the pet rooted: Master's Call on the friend again (a rooted pet cannot charge, so this one reads the pet;
-         *    the Camel's roots hold one target at a time);
+         *  - the pet rooted and the friend snared (Hamstring 1715; the Camel's roots hold one target at a time):
+         *    Master's Call on the friend again;
          *  - Faerie Fire on the Camel, then the pet's Demoralizing Roar put on it and taken off: the Faerie Fire state.
          *
-         * `friend=<free|rooted>:<ms of 54216>,pet=<free|rooted>:<ms of 62305>,faerie=<kept|lost>`. OK at
-         * `friend=free:4000,pet=free:4000,faerie=kept`.
+         * `friend=<free|rooted>:<ms of 54216>,pet=<free|rooted>:<ms of 62305>,both=<free|snared>:<ms of 54216>,
+         * faerie=<kept|lost>`. BUG on master `both=snared:-1` (the rooted pet never charges); OK at
+         * `friend=free:4000,pet=free:4000,both=free:4000,faerie=kept`.
          */
         class HunterMastersCall : public HunterProofScenario
         {
@@ -81,6 +82,8 @@ namespace Harness
 { 50256, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 79 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 1 }, { "eff0.EffectRadiusIndex_1", 14 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 339: 26 fields, fnv 73d36d68
 { 339, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 26 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 1715: 26 fields, fnv 5ca4e43e
+{ 1715, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 });
             }
 
@@ -105,13 +108,17 @@ namespace Harness
                 {
                     m_friendRead = Freed(*m_friend, kMastersCallImmunity);
                 }
-                else if (k == 1)
+                else if (k == 1 && m_friend)
                 {
                     m_petRead = Freed(*pet, kPetImmunity);
+                    SpellAuraHolder const* freed = m_friend->Auras().GetSpellAuraHolder(kMastersCallImmunity);
+                    m_bothRead = std::string(Holds(m_friend, kHamstring) ? "snared" : "free") + ":" +
+                                 std::to_string(freed ? freed->GetAuraMaxDuration() : -1);
                 }
                 else if (k == 2)
                 {
-                    m_value = "friend=" + m_friendRead + ",pet=" + m_petRead + ",faerie=" + m_faerieRead;
+                    m_value = "friend=" + m_friendRead + ",pet=" + m_petRead + ",both=" + m_bothRead +
+                              ",faerie=" + m_faerieRead;
                     m_rec.Note(m_value);
                     GroupBreak(*p);
                 }
@@ -128,7 +135,7 @@ namespace Harness
                 {
                     return m_value + "(BUG: a root or the Faerie Fire state was not staged)";
                 }
-                bool const ok = m_value == "friend=free:4000,pet=free:4000,faerie=kept";
+                bool const ok = m_value == "friend=free:4000,pet=free:4000,both=free:4000,faerie=kept";
                 std::string const detail = "Master's Call frees the friend and the pet for 4 s and Faerie Fire's "
                                            "state stays";
                 return m_value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
@@ -141,6 +148,7 @@ namespace Harness
             static constexpr uint32 kFaerieFire = 91565;
             static constexpr uint32 kDemoralizingRoar = 50256;
             static constexpr uint32 kRoots = 339;           ///< Entangling Roots
+            static constexpr uint32 kHamstring = 1715;      ///< a snare
             static constexpr uint32 kPetEntry = 510;        ///< a creature with pet level stats
             static constexpr uint32 kActMs = 1500;
             static constexpr size_t kSteps = 3;
@@ -179,6 +187,8 @@ namespace Harness
                     m_friend->Auras().RemoveAurasDueToSpell(kMastersCallImmunity);
                     PutAura(&pet, kRoots, &camel);
                     m_staged = m_staged && Holds(&pet, kRoots);
+                    PutAura(m_friend, kHamstring, &camel);
+                    m_staged = m_staged && Holds(m_friend, kHamstring);
                     ReadyCast(p, kMastersCall);
                     p.CastSpell(m_friend, kMastersCall, false);
                 }
@@ -197,6 +207,7 @@ namespace Harness
             bool m_staged = true;
             std::string m_friendRead = "unread";
             std::string m_petRead = "unread";
+            std::string m_bothRead = "unread";
             std::string m_faerieRead = "unread";
             std::string m_value;
         };

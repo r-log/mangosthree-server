@@ -32,8 +32,8 @@
  * @file MastersCall.h
  * @brief Master's Call (53271): what MastersCall.cpp registers.
  *
- * The pet casts the spell the first effect's value names (54216) on the cast's target; the second effect, aimed at
- * the pet, has it cast 62305 on itself. Without a pet, nothing.
+ * The pet casts 62305 on itself, then the spell the first effect's value names (54216) on the cast's target: a rooted
+ * pet is freed before it charges. The second effect, aimed at the pet, does nothing more. Without a pet, nothing.
  */
 
 namespace Hunter

@@ -42,13 +42,10 @@ namespace
             Pet* pet = ctx.caster.GetPet();
             if (pet && ctx.target)
             {
+                // a rooted pet cannot charge to the friend: it frees itself before it goes
+                pet->CastSpell(pet, PET_IMMUNITY, true);
                 pet->CastSpell(ctx.target, ctx.spell.CalculateSimpleValue(ctx.effIndex), true);
             }
-        }
-        else if (ctx.target)
-        {
-            // the second effect's target is the pet
-            ctx.target->CastSpell(ctx.target, PET_IMMUNITY, true);
         }
         return SpellHandlerOutcome<void>::Return();
     }
