@@ -34,8 +34,9 @@
 #include <vector>
 
 /**
- * @file ScenariosDruidNaturesBounty.cpp
- * @brief Nature's Bounty: Nourish's cast time with Rejuvenation on three units (2553).
+ * @file ScenariosDruidSharedAuras.cpp
+ * @brief Auras that pass from one holder to the next, or stay: Faerie Fire between two druids, Malorne's mana, the
+ * jumped Rejuvenation, Nature's Bounty's buff, Nature's Swiftness and Lifebloom in Tree of Life (3035).
  */
 
 namespace Harness
@@ -47,14 +48,16 @@ namespace Harness
          * (17076), a second druid and a priest. He puts two Faerie Fires (770) on the Camel and the second druid one
          * more; he holds Malorne's two bonuses (37288, 37295), their chances forced, and casts Healing Touch and
          * Moonfire; he counts his Rejuvenations with one of them a jumped one (70691) and then loses the talent; with
-         * Nature's Swiftness (17116) and Predator's Swiftness (69369) both on him he casts Healing Touch as his client
-         * does; his Lifebloom on the second druid becomes Tree of Life's (94447) 1.4 s later.
+         * Nature's Swiftness (17116) and Predator's Swiftness (69369) both on him he casts Healing Touch, and with both
+         * on him again Entangling Roots at the Camel, as his client does; his
+         * Lifebloom on the second druid becomes Tree of Life's (94447) 1.4 s later.
          *
          * `faerie=<stacks>/<whose: first or second>,mana=<mana gained by a Healing Touch>/<by a
          * Moonfire>,jump=<units the cast 70691 reached>/<96206 held with it as the third unit>,talent=<96206 held once
-         * 17076 is gone>,swift=<17116 held after the Healing Touch>/<69369 held>,tick=<carried or new>(<ms to the old
+         * 17076 is gone>,swift=<17116 held or spent after the Healing
+         * Touch>/<after the Entangling Roots>,tick=<carried or new>(<ms to the old
          * Lifebloom's next tick>/<ms to the new one's>)`. OK at
-         * `faerie=3/second,mana=yes/yes,jump=1/yes,talent=no,swift=held/spent,tick=carried(...)`.
+         * `faerie=3/second,mana=yes/yes,jump=1/yes,talent=no,swift=spent/held,tick=carried(...)`.
          */
         class DruidSharedAuras : public DruidProofScenario
         {
@@ -72,7 +75,7 @@ namespace Harness
 
             std::vector<uint32> KitSpells() const override
             {
-                return { kRejuvenation, kHealingTouch, kLifebloom, kFaerieFire, kMoonfire };
+                return { kRejuvenation, kHealingTouch, kLifebloom, kFaerieFire, kMoonfire, kRoots };
             }
 
             std::vector<Step> Steps() const override { return { Wait(kPartMs), Wait(kActMs) }; }
@@ -155,7 +158,7 @@ namespace Harness
                     Faerie(*p, *camel);
                     Malorne(*p, *camel);
                     Bounty(*p);
-                    Swiftness(*p);
+                    Swiftness(*p, *camel);
                     p->CastSpell(m_second, kLifebloom, true);
                 }
                 else
@@ -181,12 +184,13 @@ namespace Harness
                 bool const ok = value.compare(0, std::string(kWanted).size(), kWanted) == 0;
                 return value + (ok ? "(OK: " : "(BUG: ") + "a second druid takes Faerie Fire's stacks over, the "
                        "Malorne mana comes from any spell, the jumped Rejuvenation counts, the talent takes its buff "
-                       "with it, Predator's Swiftness keeps Nature's and the Lifebloom keeps its tick)";
+                       "with it, Predator's Swiftness keeps Nature's for what gets no bonus and the Lifebloom keeps "
+                       "its tick)";
             }
 
         private:
             static constexpr char const* kWanted =
-                "faerie=3/second,mana=yes/yes,jump=1/yes,talent=no,swift=held/spent,tick=carried";
+                "faerie=3/second,mana=yes/yes,jump=1/yes,talent=no,swift=spent/held,tick=carried";
             static constexpr uint32 kRejuvenation = 774;
             static constexpr uint32 kJumped = 70691;
             static constexpr uint32 kHealingTouch = 5185;
@@ -201,6 +205,7 @@ namespace Harness
             static constexpr uint32 kMalorneHarmful = 37295;
             static constexpr uint32 kSwiftness = 17116;
             static constexpr uint32 kPredator = 69369;
+            static constexpr uint32 kRoots = 339;
             static constexpr size_t kSteps = 2;
             static constexpr uint32 kPartMs = 1400;         ///< past Lifebloom's first tick, short of its second
             static constexpr uint32 kActMs = 1500;
@@ -292,21 +297,34 @@ namespace Harness
                 m_rec.Note("jump=" + m_jump + " talent=" + m_talent);
             }
 
-            void Swiftness(Player& p)
+            void Swiftness(Player& p, Creature& camel)
+            {
+                std::string const heal = Instant(p, p, kHealingTouch);
+                m_swift = heal + "/" + Instant(p, camel, kRoots);
+                camel.Auras().RemoveAurasDueToSpell(kRoots);
+                m_rec.Note("swift=" + m_swift);
+            }
+
+            /// Whether 17116 is held or spent once he has cast `spell` at `target` as his client does with 17116 and
+            /// 69369 both on him.
+            std::string Instant(Player& p, Unit& target, uint32 spell)
             {
                 p.CastSpell(&p, kSwiftness, true);
                 p.CastSpell(&p, kPredator, true);
                 m_staged = m_staged && p.Auras().HasAura(kSwiftness) && p.Auras().HasAura(kPredator);
                 p.SetHealth(p.GetMaxHealth() / 10);
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
-                ReadyAgain(p, kHealingTouch);
-                p.CastSpell(&p, kHealingTouch, false);
-                m_swift = std::string(p.Auras().HasAura(kSwiftness) ? "held" : "spent") + "/" +
-                          (p.Auras().HasAura(kPredator) ? "held" : "spent");
+                ReadyAgain(p, spell);
+                DropForced();
+                Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                p.CastSpell(&target, spell, false);
+                DropForced();
+                std::string const left = p.Auras().HasAura(kSwiftness) ? "held" : "spent";
+                m_staged = m_staged && !p.Auras().HasAura(kPredator);
                 p.Casting().InterruptNonMeleeSpells(false);
                 p.Auras().RemoveAurasDueToSpell(kSwiftness);
                 p.Auras().RemoveAurasDueToSpell(kPredator);
-                m_rec.Note("swift=" + m_swift);
+                return left;
             }
 
             /// The milliseconds to the next tick of the periodic effect of `spell` he holds on the second druid; -1

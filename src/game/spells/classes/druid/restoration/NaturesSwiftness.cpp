@@ -45,13 +45,29 @@ namespace
     /// Predator's Swiftness, the feral buff that makes the next Nature spell instant.
     uint32 const PREDATORS_SWIFTNESS = 69369;
 
+    /// Whether an effect of `swiftness` other than the cast-time one reaches `spell`: the healing bonus.
+    bool GivesMoreThanTheCastTime(SpellEntry const& swiftness, SpellEntry const& spell)
+    {
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectEntry const* effect = swiftness.GetSpellEffect(SpellEffectIndex(i));
+            if (effect && effect->EffectMiscValue_0 != SPELLMOD_CASTING_TIME &&
+                spell.IsFitToFamilyMask(swiftness.GetEffectSpellClassMask(SpellEffectIndex(i))))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /// Continue, never Return(true): the engine's class mask and cast-end rule still run.
     SpellHandlerOutcome<bool> NaturesSwiftnessCheck(CheckProcContext& ctx)
     {
-        // a spell Predator's Swiftness makes instant spends that alone
+        // a spell Predator's Swiftness makes instant spends this charge only when it takes the healing bonus too
         SpellEntry const* predator = sSpellStore.LookupEntry(PREDATORS_SWIFTNESS);
         if (predator && ctx.procSpell && ctx.owner.Auras().HasAura(PREDATORS_SWIFTNESS) &&
-            sSpellMgr.IsSpellCanAffectSpell(predator, ctx.procSpell))
+            sSpellMgr.IsSpellCanAffectSpell(predator, ctx.procSpell) &&
+            !GivesMoreThanTheCastTime(ctx.spell, *ctx.procSpell))
         {
             return SpellHandlerOutcome<bool>::Return(false);
         }

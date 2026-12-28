@@ -36,7 +36,8 @@ struct SpellEntry;
  *
  * The charge goes only with a druid spell the aura changes: the engine's class mask refuses the druid spells it does
  * not change, the row refuses everything else (a potion, a trinket) and Entangling Roots while they are instant anyway,
- * Nature's Grasp's included.
+ * Nature's Grasp's included. A spell Predator's Swiftness (69369) has made instant spends it only when it takes the
+ * healing bonus too.
  */
 
 namespace Druid
