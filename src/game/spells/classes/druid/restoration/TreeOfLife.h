@@ -48,9 +48,6 @@ namespace Druid
 
     /// Tree of Life left: both passives go.
     void TreeLeft(AuraRemoveContext& ctx, ShapeshiftForm form);
-
-    /// The stacks of the Lifebloom cast over one of `held` stacks of the other: one more, at most `limit`; 0 for 0.
-    uint32 MovedStacks(uint32 held, uint32 limit);
 }
 
 #endif

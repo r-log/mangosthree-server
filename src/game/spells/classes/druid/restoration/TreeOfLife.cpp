@@ -24,6 +24,7 @@
  */
 
 #include "spells/classes/druid/restoration/TreeOfLife.h"
+#include "spells/classes/shared/ArmorDebuffs.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "spells/SpellScriptQueries.h"
@@ -31,7 +32,6 @@
 #include "spells/hooks/AuraRemoveHook.h"
 #include "spells/hooks/Register.h"
 
-#include <algorithm>
 
 namespace
 {
@@ -64,7 +64,7 @@ namespace
         }
         else if (word && !ctx.target.IsLoading())
         {
-            ctx.aura.SetStacks(Druid::MovedStacks(uint32(word), ctx.spell.GetStackAmount()));
+            ctx.aura.SetStacks(Shared::MovedStacks(uint32(word), ctx.spell.GetStackAmount()));
             word = 0;
         }
         return Outcome::Continue();
@@ -96,9 +96,4 @@ void Druid::TreeLeft(AuraRemoveContext& ctx, ShapeshiftForm form)
             ctx.RemoveAura(ctx.target, passive);
         }
     }
-}
-
-uint32 Druid::MovedStacks(uint32 held, uint32 limit)
-{
-    return held ? std::min(held + 1, limit) : 0;
 }

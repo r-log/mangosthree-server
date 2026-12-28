@@ -23,21 +23,27 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#ifndef MANGOSSERVER_SPELLS_CLASSES_DRUID_BALANCE_FAERIEFIRE_H
-#define MANGOSSERVER_SPELLS_CLASSES_DRUID_BALANCE_FAERIEFIRE_H
+#ifndef MANGOSSERVER_SPELLS_CLASSES_SHARED_ARMORDEBUFFS_H
+#define MANGOSSERVER_SPELLS_CLASSES_SHARED_ARMORDEBUFFS_H
 
-#include "spells/classes/druid/Druid.h"
+#include "spells/classes/shared/Shared.h"
 
 /**
- * @file FaerieFire.h
- * @brief Faerie Fire's debuff (91565): a unit holds one, whichever druid's, and another druid's cast takes its stacks
- * over and adds one.
+ * @file ArmorDebuffs.h
+ * @brief The stacking armor debuffs a unit holds once, whoever casts them: Sunder Armor (58567), Faerie Fire (91565)
+ * and the debuffs of the hunter pets' Corrosive Spit (95466, cast by 35387) and Tear Armor (95467, cast by 50498).
+ *
+ * Another caster's application takes the standing holder's place; it takes that holder's stacks and one more, and its
+ * caster owns it.
  */
 
-namespace Druid
+namespace Shared
 {
-    /// Registers the AuraApply row of 91565; answers 1.
-    uint32 RegisterFaerieFire(SpellHandlerRegistry& registry);
+    /// Registers the AuraApply rows of 58567, 91565, 95466 and 95467; answers 4.
+    uint32 RegisterArmorDebuffs(SpellHandlerRegistry& registry);
+
+    /// The stacks of a holder that takes the place of one of `held` stacks: one more, at most `limit`; 0 for 0.
+    uint32 MovedStacks(uint32 held, uint32 limit);
 }
 
 #endif

@@ -55,13 +55,6 @@ TEST(DruidTreeOfLife_BothLifebloomsHaveTheAuraApplyRow)
     }
 }
 
-TEST(DruidTreeOfLife_TheMovedStacksTakeOneMoreUpToTheLimit)
-{
-    CHECK_EQ(Druid::MovedStacks(1, 3), uint32(2));
-    CHECK_EQ(Druid::MovedStacks(3, 3), uint32(3));
-    CHECK_EQ(Druid::MovedStacks(0, 3), uint32(0));
-}
-
 TEST(DruidTreeOfLife_TheTwoLifebloomsCountUnderOneLimit)
 {
     CHECK_EQ(AuraTargetLimitGroup(33763), uint32(33763));

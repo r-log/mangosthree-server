@@ -23,27 +23,29 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-#include "spells/classes/druid/balance/FaerieFire.h"
-#include "spells/classes/druid/restoration/TreeOfLife.h"
+#include "spells/classes/shared/ArmorDebuffs.h"
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/hooks/AuraApplyHook.h"
 #include "spells/hooks/Register.h"
 
+#include <algorithm>
+
 namespace
 {
-    uint32 const FAERIE_FIRE = 91565;
+    /// Sunder Armor, Faerie Fire, Corrosive Spit, Tear Armor.
+    uint32 const ARMOR_DEBUFFS[] = { 58567, 91565, 95466, 95467 };
 
-    /// Another druid's debuff gives way to the new one (the generic rule for a debuff one unit holds once), whose
-    /// caster owns it: before the stacking checks the old stacks are read, and once the new holder is on, it takes them
-    /// and one more. The same druid's cast stacks on his own holder, which the engine does.
-    SpellHandlerOutcome<void> FaerieFireMoves(AuraApplyContext& ctx)
+    /// Another caster's holder gives way to the new one (the generic rule for a debuff one unit holds once): before
+    /// the stacking checks its stacks are read, and once the new holder is on, it takes them and one more. The same
+    /// caster's cast stacks on his own holder, which the engine does.
+    SpellHandlerOutcome<void> ArmorDebuffMoves(AuraApplyContext& ctx)
     {
         int32& word = ctx.aura.ScriptWord(EFFECT_INDEX_0);
         if (!ctx.real)
         {
-            SpellAuraHolder* held = ctx.target.Auras().GetSpellAuraHolder(FAERIE_FIRE);
+            SpellAuraHolder* held = ctx.target.Auras().GetSpellAuraHolder(ctx.spell.ID);
             if (held && AuraHandle(*held).CasterGuid() != ctx.aura.CasterGuid())
             {
                 word = int32(AuraHandle(*held).Stacks());
@@ -51,14 +53,19 @@ namespace
         }
         else if (word && !ctx.target.IsLoading())
         {
-            ctx.aura.SetStacks(Druid::MovedStacks(uint32(word), ctx.spell.GetStackAmount()));
+            ctx.aura.SetStacks(Shared::MovedStacks(uint32(word), ctx.spell.GetStackAmount()));
             word = 0;
         }
         return SpellHandlerOutcome<void>::Continue();
     }
 }
 
-uint32 Druid::RegisterFaerieFire(SpellHandlerRegistry& registry)
+uint32 Shared::RegisterArmorDebuffs(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<AuraApplyHook>(registry, FAERIE_FIRE, &FaerieFireMoves) ? 1 : 0;
+    return RegisterRanks<AuraApplyHook>(registry, ARMOR_DEBUFFS, &ArmorDebuffMoves);
+}
+
+uint32 Shared::MovedStacks(uint32 held, uint32 limit)
+{
+    return held ? std::min(held + 1, limit) : 0;
 }
