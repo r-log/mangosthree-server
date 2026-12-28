@@ -353,7 +353,8 @@ namespace Harness
         };
 
         /// 3645: Corrupted Egg Shell's mana: two equal priests start empty, one's shield stands on a third unit; her ticks
-        /// give her 420 mana more than the other each, and cancelling the shield gives her 5040 at once.
+        /// give her 420 mana more than the other each. The shield's end gives her 5040 at once: cancelled, used up by damage
+        /// or run out; one that is replaced gives none.
         class EggShellMana : public ItemScenario
         {
         public:
@@ -392,11 +393,33 @@ namespace Harness
                     return;
                 }
                 const int32 ticked = int32(wearer->GetPower(POWER_MANA)) - int32(control->GetPower(POWER_MANA));
-                const uint32 before = wearer->GetPower(POWER_MANA);
+                wearer->SetPower(POWER_MANA, 0);
                 friendUnit->Auras().RemoveAurasDueToSpellByCancel(91296);
-                const int32 lump = int32(wearer->GetPower(POWER_MANA)) - int32(before);
+                const uint32 lump = wearer->GetPower(POWER_MANA);
+                Renew(*wearer, *friendUnit);
+                friendUnit->SetMaxHealth(100000);
+                friendUnit->SetHealth(100000);
+                friendUnit->EnvironmentalDamage(DAMAGE_LAVA, 50000);
+                const bool broken = !friendUnit->Auras().HasAura(91296) && friendUnit->IsAlive();
+                const uint32 used = wearer->GetPower(POWER_MANA);
+                Renew(*wearer, *friendUnit);
+                friendUnit->Auras().RemoveAurasDueToSpell(91296, NULL, AURA_REMOVE_BY_EXPIRE);
+                const uint32 ranOut = wearer->GetPower(POWER_MANA);
+                Renew(*wearer, *friendUnit);
+                friendUnit->Auras().RemoveAurasDueToSpell(91296, NULL, AURA_REMOVE_BY_STACK);
+                const uint32 replaced = wearer->GetPower(POWER_MANA);
                 Verdict(Judge("ticks", ticked >= 835 && ticked <= 845, "mana above the other priest " + std::to_string(ticked)) + " | " +
-                        Judge("cancel", lump == 5040, "mana given " + std::to_string(lump)));
+                        Judge("cancel", lump == 5040, "mana given " + std::to_string(lump)) + " | " +
+                        Judge("usedUp", broken && used == 5040, "broken " + Num(broken) + ", mana given " + std::to_string(used)) + " | " +
+                        Judge("ranOut", ranOut == 5040, "mana given " + std::to_string(ranOut)) + " | " +
+                        Judge("replaced", replaced == 0, "mana given " + std::to_string(replaced)));
+            }
+
+            /// A new shield of the wearer on the friend, her mana at 0 again.
+            static void Renew(Player& wearer, Player& friendUnit)
+            {
+                wearer.CastSpell(&friendUnit, 91296, true);
+                wearer.SetPower(POWER_MANA, 0);
             }
 
             ObjectGuid m_wearer, m_control, m_friend;

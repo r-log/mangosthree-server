@@ -32,12 +32,12 @@
 
 namespace
 {
-    /// A shield's aura and the two spells that give its wearer mana (the shield's text): one a tick, one when cancelled.
+    /// A shield's aura and the two spells that give its wearer mana (the shield's text): one a tick, one when it ends.
     struct Shell
     {
         uint32 aura;
         uint32 tick;
-        uint32 cancel;
+        uint32 end;
     };
 
     Shell const SHELLS[] = { { 91296, 91306, 91305 }, { 91308, 91311, 91310 } };
@@ -57,12 +57,15 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// A shield cancelled by hand, not broken and not run out: the lump.
-    SpellHandlerOutcome<void> EggShellCancelled(AuraRemoveContext& ctx)
+    /// A shield that ended: taken off by hand, used up, run out or dispelled. The lump. One replaced by a new one, or
+    /// gone with its holder's death, logout or map, gives none.
+    SpellHandlerOutcome<void> EggShellEnded(AuraRemoveContext& ctx)
     {
-        if (ctx.mode == AURA_REMOVE_BY_CANCEL && ctx.caster)
+        bool const ended = ctx.mode == AURA_REMOVE_BY_CANCEL || ctx.mode == AURA_REMOVE_BY_SHIELD_BREAK ||
+                           ctx.mode == AURA_REMOVE_BY_EXPIRE || ctx.mode == AURA_REMOVE_BY_DISPEL;
+        if (ended && ctx.caster)
         {
-            ctx.CastTriggeredFrom(*ctx.caster, *ctx.caster, ShellOf(ctx.spell.ID).cancel);
+            ctx.CastTriggeredFrom(*ctx.caster, *ctx.caster, ShellOf(ctx.spell.ID).end);
         }
         return SpellHandlerOutcome<void>::Continue();
     }
@@ -73,7 +76,7 @@ uint32 Shared::RegisterEggShell(SpellHandlerRegistry& registry)
     for (Shell const& shell : SHELLS)
     {
         RegisterScript<PeriodicTickHook>(registry, shell.aura, &EggShellTick);
-        RegisterScript<AuraRemoveHook>(registry, shell.aura, &EggShellCancelled);
+        RegisterScript<AuraRemoveHook>(registry, shell.aura, &EggShellEnded);
     }
     return 4;
 }

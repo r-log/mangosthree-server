@@ -31,11 +31,11 @@
 /**
  * @file EggShell.h
  * @brief Corrupted Egg Shell's mana: a tick's worth to the wearer while the shield stands, and the lump when the shield
- *        is cancelled.
+ *        ends.
  */
 namespace Shared
 {
-    /// Registers the tick and the cancel of the normal and the heroic shield. Returns the rows registered.
+    /// Registers the tick and the end of the normal and the heroic shield. Returns the rows registered.
     uint32 RegisterEggShell(SpellHandlerRegistry& registry);
 }
 
