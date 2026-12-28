@@ -170,8 +170,8 @@ namespace Spells
 
     /// The raid buff or debuff that `spellId` is one class's way of giving, or 0: of one group's auras of one aura type
     /// on a unit only the strongest counts, and all of them stay on it (spells/auras/RaidEffects.h). The groups are
-    /// melee and ranged attack speed, attack power percent, armor percent, physical damage done percent and magic
-    /// resistance. Haste is in no group.
+    /// melee and ranged attack speed, attack power percent, armor percent, physical damage done percent, magic
+    /// resistance and the raid's damage done percent. Haste is in no group.
     uint32 RaidEffectGroup(uint32 spellId);
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire

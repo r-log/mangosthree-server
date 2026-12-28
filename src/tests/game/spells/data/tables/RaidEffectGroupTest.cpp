@@ -48,6 +48,15 @@ TEST(RaidEffectGroup_EachClasssSpellIsInItsEffectsGroup)
     CHECK_EQ(Spells::RaidEffectGroup(49016), uint32(0));
 }
 
+TEST(RaidEffectGroup_TheRaidsDamageBuffsCountOnce)
+{
+    // Communion's (the Retribution Aura overflow), Ferocious Inspiration and Arcane Tactics
+    CHECK(Spells::RaidEffectGroup(75447) != 0);
+    CHECK_EQ(Spells::RaidEffectGroup(82930), Spells::RaidEffectGroup(75447));
+    CHECK_EQ(Spells::RaidEffectGroup(63531), Spells::RaidEffectGroup(75447));
+    CHECK(Spells::RaidEffectGroup(75447) != Spells::RaidEffectGroup(1490));
+}
+
 TEST(RaidEffectGroup_PhysicalVulnerabilityCountsOnce)
 {
     for (uint32 spell : { 81325u, 81326u, 30069u, 30070u, 50518u, 55749u, 58683u, 58684u })

@@ -1384,6 +1384,10 @@ uint32 Spells::RaidEffectGroup(uint32 spellId)
         case 85547:                                 // Jinx: Curse of the Elements, its two
         case 86105:
             return 5;                               // magic resistance
+        case 63531:                                 // Retribution Aura Overflow (Communion's percent)
+        case 75447:                                 // Ferocious Inspiration
+        case 82930:                                 // Arcane Tactics
+            return 6;                               // damage done
         default:
             return 0;
     }
