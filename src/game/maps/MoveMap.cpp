@@ -403,6 +403,7 @@ namespace MMAP
         {
             sLog.outError("MMAP:loadMap: Bad header or data in mmap %04u%02i%02i.mmtile", mapId, filenameTileX, filenameTileY);
             fclose(file);
+            dtFree(data);
             return false;
         }
 
