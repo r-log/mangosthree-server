@@ -317,6 +317,37 @@ TEST(MotionBehaviour_PointLaidOnwardMovesAtActivationWithoutAStop)
     CHECK(!n.stop);
 }
 
+TEST(MotionBehaviour_PointOverARunningLegMovesAtActivationWithoutAStop)
+{
+    PointBehaviour b(PointTo(10.0f, 0.0f, 0.0f));
+    Sight running = Free();
+    running.status.traveling = true;
+    Step a = b.Activate(running, g_svc);
+    CHECK(!a.stop);
+    CHECK(a.apply);
+    CHECK(a.intent.act == MoveIntent::Act::Move);
+    CHECK_EQ(a.intent.goal.x, 10.0f);
+
+    // The charge keeps its stop and lays its contact point on the first tick.
+    PointBehaviour::Params c = PointTo(0.0f, 0.0f, 0.0f, 0);
+    c.target = 1;
+    PointBehaviour charge(c);
+    Step k = charge.Activate(running, g_svc);
+    CHECK(k.stop);
+    CHECK(!k.apply);
+}
+
+TEST(MotionBehaviour_PointReplacedByAPointKeepsTheSpline)
+{
+    PointBehaviour b(PointTo(1.0f, 2.0f, 3.0f));
+    Sight s = Free();
+    s.pointNext = true;
+    CHECK(!b.Finish(FinishReason::Superseded, s, g_svc).interrupt);
+    s.canMove = false;                                   // the next point lays no leg: the old one is cut
+    CHECK(b.Finish(FinishReason::Superseded, s, g_svc).interrupt);
+    CHECK(b.Finish(FinishReason::Blocked, Free(), g_svc).stop);
+}
+
 TEST(MotionBehaviour_PointActivationUnderCanNotReactDoesNothing)
 {
     PointBehaviour b(PointTo(10.0f, 0.0f, 0.0f));

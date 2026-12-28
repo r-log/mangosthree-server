@@ -169,6 +169,7 @@ namespace Motion
         bool       combatMovementHeld = false; ///< UNIT_STAT_NO_COMBAT_MOVEMENT
         bool       swimming = false;     ///< MOVEFLAG_SWIMMING
         bool       canFlyHint = false;   ///< a creature's Creature::CanFly(): the drift test adds the height term for fliers, as the generator's did
+        bool       pointNext = false;   ///< a finish only: the selection is now a point, which lays its own leg over this one
         bool       suspended = false;   ///< Suspend() ran since the last Activate/Resume: the shell skips a finish's interrupt, and a native's displacing clear along with it (the generators' Interrupt carried the clear)
     };
 

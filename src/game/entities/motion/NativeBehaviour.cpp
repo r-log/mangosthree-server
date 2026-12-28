@@ -483,7 +483,9 @@ Motion::FinishReason NativeBehaviour::EndReason(Unit& owner) const
 void NativeBehaviour::Finish(Unit& owner, Motion::FinishReason why)
 {
     m_unit = &owner;
-    PerformOutcome(owner, m_native->Finish(why, See(owner, false), *this));
+    Motion::Sight sight = See(owner, false);
+    sight.pointNext = owner.GetMotionMaster()->ActiveKind() == Motion::Kind::Point;
+    PerformOutcome(owner, m_native->Finish(why, sight, *this));
 }
 
 /**

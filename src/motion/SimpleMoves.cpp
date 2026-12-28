@@ -34,7 +34,8 @@ namespace Motion
     Step PointBehaviour::Activate(Sight const& sight, Services& /*svc*/)
     {
         // The generator's Initialize: under CAN_NOT_REACT | NOT_MOVE it returned at once;
-        // otherwise StopMoving (unless onward), both roaming bits, and the leg laid on the first tick.
+        // otherwise both roaming bits. A point over a running leg (or an onward one) lays its own leg at
+        // once, with no stop; the charge and a point from standstill lay theirs on the first tick.
         Step s;
         if (!sight.canReact || !sight.canMove)
         {
@@ -42,7 +43,7 @@ namespace Motion
         }
         s.roaming = Roaming::SetBoth;
         s.resetLeg = true;
-        if (m_p.onward)
+        if (m_p.onward || (sight.status.traveling && !m_p.target))
         {
             // A leg that replaces a running one: laid now from the live point, with no stop first.
             m_laid = m_p.goal;
@@ -149,8 +150,14 @@ namespace Motion
         o.roaming = Roaming::ClearBoth;
         if (Displacing(why))
         {
-            o.interrupt = true;   // the shell skips it for a behaviour already suspended
+            // The shell skips it for a behaviour already suspended. A point that takes the leg over
+            // replaces the spline itself, unless it cannot move and so lays none.
+            o.interrupt = !(sight.pointNext && sight.canReact && sight.canMove);
             return o;             // no finalizer for a displaced point: no inform, no assistance
+        }
+        if (why == FinishReason::Blocked && !m_p.target)
+        {
+            o.stop = true;   // a refused leg over a running one leaves the old spline flying
         }
         if (m_p.assist)
         {
