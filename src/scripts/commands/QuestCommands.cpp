@@ -262,8 +262,8 @@ bool ChatHandler::HandleQuestCompleteCommand(char* args)
     // If the quest requires reputation to complete
     if (uint32 repFaction = pQuest->GetRepObjectiveFaction())
     {
-        uint32 repValue = pQuest->GetRepObjectiveValue();
-        uint32 curRep = player->GetReputationMgr().GetReputation(repFaction);
+        int32 const repValue = pQuest->GetRepObjectiveValue();
+        int32 const curRep = player->GetReputationMgr().GetReputation(repFaction);
         if (curRep < repValue)
             if (FactionEntry const* factionEntry = sFactionStore.LookupEntry(repFaction))
             {

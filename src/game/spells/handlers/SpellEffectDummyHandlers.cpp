@@ -2679,7 +2679,7 @@ static SpellHandlerOutcome<void> EffectDummyGenericRuneOfCinderglacierRazorice(S
 }
 
 /// 53475: Set Oracle Faction Friendly; 53487: Set Wolvar Faction Honored; 54015: Set Oracle Faction Honored: on the
-/// first effect, a player caster whose base reputation with the faction the first effect's base points name is below
+/// first effect, a player caster whose reputation with the faction the first effect's base points name is below
 /// the second effect's base points has that reputation set to them; the effect ends
 static SpellHandlerOutcome<void> EffectDummyGenericSetOracleWolvarFaction(SpellEffectDummyGenericContext& ctx)
 {
@@ -2703,9 +2703,9 @@ static SpellHandlerOutcome<void> EffectDummyGenericSetOracleWolvarFaction(SpellE
             return SpellHandlerOutcome<void>::Return();
         }
 
-        // Set rep to baserep + basepoints (expecting spillover for oposite faction -> become hated)
+        // Set the standing to the base points (expecting spillover for the opposite faction, which becomes hated)
         // Not when player already has equal or higher rep with this faction
-        if (pPlayer->GetReputationMgr().GetBaseReputation(factionEntry) < rep_change)
+        if (pPlayer->GetReputationMgr().GetReputation(factionEntry) < rep_change)
         {
             pPlayer->SetReputation(factionEntry, rep_change);
         }
