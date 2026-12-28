@@ -249,6 +249,34 @@ namespace Harness
                 return Field(reads, "healed");
             }
         };
+
+        /**
+         * S3504 `melee-taken-attacker-school`: the Camel's melee school set to fire, the priest holding Curse of the
+         * Elements (1490: magic damage taken +8%): the taken step of a 1000 swing of the Camel at him. OK at
+         * `taken=1080`; a build that reads the victim's own school reads 1000.
+         */
+        class SwingSchoolTaken : public AmountScenario
+        {
+        public:
+            SwingSchoolTaken() : AmountScenario("melee-taken-attacker-school", 3504, "swingSchool") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                camel.SetMeleeDamageSchool(SPELL_SCHOOL_FIRE);
+                PutAura(&p, 1490, &camel);
+                reads["curse"] = p.Auras().HasAura(1490);
+                reads["taken"] = p.Combat().MeleeDamageBonusTaken(&camel, 1000, BASE_ATTACK);
+                p.Auras().RemoveAurasDueToSpell(1490);
+                camel.SetMeleeDamageSchool(SPELL_SCHOOL_NORMAL);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "curse") == 1 && Read(reads, "taken") == 1080;
+                return Field(reads, "taken");
+            }
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -257,5 +285,6 @@ namespace Harness
         r.Register(new ResistedCritical());
         r.Register(new FlaggedDonePercent());
         r.Register(new HealFraction());
+        r.Register(new SwingSchoolTaken());
     }
 }
