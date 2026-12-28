@@ -35,8 +35,8 @@
  *
  * Seed of Corruption's second effect is a dummy aura whose amount is the damage its unit may still take (the client's
  * data gives the threshold; 2,033 since patch 4.1.0): every hit the seeded unit takes lowers it, and the hit that reaches
- * it, or that takes the unit's life, takes the Seed off the unit and makes the unit cast the detonation (27285) for the
- * Seed's caster. The creatures' Seeds (32863, 36123, 38252, 39367, 44141, 70388) count the same, with no clause for the
+ * it, or that takes the unit's life, takes the Seed off the unit and makes the Seed's caster cast the detonation (27285)
+ * at the unit. The creatures' Seeds (32863, 36123, 38252, 39367, 44141, 70388) count the same, with no clause for the
  * unit's death, and cast their own detonation (32865). SeedOfCorruption.cpp registers an on-proc row for each (the rule
  * the engine's dummy-proc handler held for the family).
  *

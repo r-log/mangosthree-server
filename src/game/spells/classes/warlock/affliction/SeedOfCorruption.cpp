@@ -105,14 +105,18 @@ namespace
         }
 
         // The Seed is taken off the seeded unit before the detonation is cast, so that the detonation's own damage cannot
-        // reach it again: its removal is the damage's (AURA_REMOVE_BY_DAMAGE, which SeedEnds reads). Then the seeded unit
-        // casts the detonation, triggered, for the Seed's caster (the original caster). It is cast as the engine's proc
-        // of this aura cast it, with no triggering aura: a cast that names the Seed's aura would hand the detonation the
-        // Seed's flight speed (28 yards a second) and its triggering spell, and so delay its hits on the units around.
-        ObjectGuid const seedCaster = ctx.aura.CasterGuid();
+        // reach it again: its removal is the damage's (AURA_REMOVE_BY_DAMAGE, which SeedEnds reads). Then the Seed's
+        // caster casts the detonation, triggered, at the seeded unit (the client's area then lies around that unit), as
+        // retail's packets name him. It names no triggering aura: a cast that names the Seed's aura would hand the
+        // detonation the Seed's flight speed (28 yards a second) and its triggering spell, and so delay its hits on the
+        // units around. A caster who is no longer in the seeded unit's world casts nothing.
+        Unit* const seedCaster = ctx.aura.Caster();
         Item* const item = ctx.CastItem();
         ctx.aura.Remove(AURA_REMOVE_BY_DAMAGE);
-        ctx.caster.CastSpell(&ctx.caster, SEED_DETONATION, true, item, NULL, seedCaster);
+        if (seedCaster && seedCaster->IsInWorld() && seedCaster->GetMap() == ctx.caster.GetMap())
+        {
+            seedCaster->CastSpell(&ctx.caster, SEED_DETONATION, true, item);
+        }
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 

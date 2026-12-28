@@ -333,11 +333,113 @@ namespace Harness
             static constexpr uint32 kEnd = 2;
             static constexpr size_t kSteps = 3;
         };
+
+        /**
+         * S3021 `warlock-seed-detonation-caster`: who casts a Seed of Corruption's detonation (27285). The warlock of the
+         * Seed scenarios (3000 spell power, three Camels, B and C 8 yards to either side of A) casts Seed of Corruption at A;
+         * when it has landed, its threshold (the amount of its second effect's aura) is set to 1 by call, so that his next
+         * damage on A, a Shadow Bolt, detonates it.
+         *
+         * `detonation`: `detonation=caster=<the caster SMSG_SPELL_GO of 27285 names: self, or target for the seeded unit>,
+         * hits=<the damage logs of 27285 he dealt>`. OK at `caster=self,hits=3`. The base names the seeded unit, with the
+         * warlock as the original caster: `caster=target,hits=3` (BUG).
+         */
+        class WarlockSeedDetonationCaster : public WarlockSoulburnSeedScenario
+        {
+        public:
+            WarlockSeedDetonationCaster() : WarlockSoulburnSeedScenario("warlock-seed-detonation-caster", 3021, "detonation") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kLandMs), Wait(kBoltWaitMs), Wait(kLastMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override { return SeedPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kDetonationSteps || atRead)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                reads["ran"] = 1;
+                if (k == 0)
+                {
+                    reads["cast"] = Cast(p, kSeed, camel, k);
+                    m_rec.Note("he casts Seed of Corruption at A: cast " + U(uint32(reads["cast"])));
+                }
+                else if (k == kBoltAt)
+                {
+                    SpellAuraHolder* holder = camel->Auras().GetSpellAuraHolder(kSeed, p->GetObjectGuid());
+                    Aura* dummy = holder ? holder->GetAuraByEffectIndex(EFFECT_INDEX_1) : NULL;
+                    reads["seeded"] = dummy ? 1 : 0;
+                    if (dummy)
+                    {
+                        dummy->GetModifier()->m_amount = 1;
+                    }
+                    camel->SetHealth(camel->GetMaxHealth());
+                    reads["cast"] = Cast(p, kShadowBolt, camel, k);
+                    m_rec.Note(std::string("A ") + (dummy ? "holds his Seed, its threshold set to 1 by call" : "holds no Seed of his") +
+                               "; he casts Shadow Bolt at A: cast " + U(uint32(reads["cast"])));
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (Kept(st, 0, "ran") != 1 || Kept(st, 1, "ran") != 1 || Kept(st, 2, "ran") != 1)
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                std::string caster = "none";
+                size_t hits = 0;
+                for (uint32 k = 0; k < kDetonationSteps; ++k)
+                {
+                    hits += HitAmounts(k, kDetonation).size();
+                    std::vector<std::string> const windows = StepWindows(k);
+                    for (size_t w = 0; w < windows.size(); ++w)
+                    {
+                        std::vector<Recorder::Seen const*> const gos = m_rec.SeenIn(windows[w], SMSG_SPELL_GO);
+                        for (size_t i = 0; i < gos.size(); ++i)
+                        {
+                            std::string text;
+                            uint32 spell = 0;
+                            if (gos[i]->payload.empty() ||
+                                !Trace::DecodeSpellCast(true, &gos[i]->payload[0], gos[i]->payload.size(), m_rec.Roles(), text) ||
+                                sscanf(text.c_str(), "spell=%u", &spell) != 1 || spell != kDetonation)
+                            {
+                                continue;
+                            }
+                            size_t const at = text.find(" caster=");
+                            if (at != std::string::npos)
+                            {
+                                caster = text.substr(at + 8, text.find(' ', at + 8) - at - 8);
+                            }
+                        }
+                    }
+                }
+                std::string const value = "detonation=caster=" + caster + ",hits=" + U(uint32(hits));
+                bool const ok = Kept(st, kBoltAt, "seeded") == 1 && caster == "self" && hits == 3;
+                std::string const detail =
+                    "Seed of Corruption's detonation (" + U(kDetonation) + ") is the warlock's cast, as retail's packets name him, and hits the seeded unit and the "
+                    "two beside it";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kLandMs = 3000;       ///< the Seed's 2 s cast and its flight
+            static constexpr uint32 kBoltWaitMs = 4500;   ///< Shadow Bolt's 3 s cast and its flight
+            static constexpr uint32 kLastMs = 600;
+            static constexpr uint32 kBoltAt = 1;
+            static constexpr size_t kDetonationSteps = 3;
+        };
     }
 
     void RegisterWarlockSeedOfCorruptionScenarios(Runner& r)
     {
         r.Register(new WarlockSeedOverwritten());
         r.Register(new WarlockSeedThresholdFlat());
+        r.Register(new WarlockSeedDetonationCaster());
     }
 }

@@ -38,7 +38,7 @@ namespace
         5857,   // Hellfire's tick, cast by the channel's aura at each unit around the warlock
         12484,  // Chilled, cast by Ice Shards' first rank at each unit the mage's Blizzard hits
         12485,  // Chilled, cast by Ice Shards' second rank at each unit the mage's Blizzard hits
-        27285,  // Seed of Corruption's detonation, cast by the seeded unit for the warlock once it has taken the Seed's damage
+        27285,  // Seed of Corruption's detonation, cast by the warlock once the seeded unit has taken the Seed's damage
         34913,  // Molten Armor's hit, cast by the armor's aura at the unit that struck the mage
         42223,  // Rain of Fire's tick, cast by the channel's aura at each unit in its area
         44461,  // Living Bomb's explosion, cast for the mage by the bomb's aura when it runs out
