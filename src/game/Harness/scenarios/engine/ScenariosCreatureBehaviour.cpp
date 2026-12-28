@@ -84,8 +84,9 @@ namespace Harness
                 }
                 p->SetMaxHealth(100000);
                 p->SetHealth(100000);
-                // It sees the player at once and would run at him, and a step ends its cast: it casts where it stands.
-                a->SetRoot(true);
+                // Friendly at first: its script tells it to stand and cast (row 47601) only while it is out of combat.
+                uint32 const native = a->getFaction();
+                a->setFaction(35);
                 struct St
                 {
                     uint32 spawnMana = 0;
@@ -103,16 +104,18 @@ namespace Harness
                 st->table = a->GetCreatureInfo()->BaseManaAt(a->getLevel());
                 const ObjectGuid g = a->GetObjectGuid();
                 const ObjectGuid pg = p->GetObjectGuid();
-                At(300, [this, g, pg]()
+                At(2000, [this, g, pg, native]()
                 {
                     Creature* a = Get(g);
                     Player* p = GetMap()->GetPlayer(pg);
                     if (a && p)
                     {
+                        a->setFaction(native);
+                        a->SetPower(POWER_MANA, a->GetMaxPower(POWER_MANA));    // its Frost Armor has cost it some
                         a->AI()->AttackStart(p);
                     }
                 });
-                At(1500, [this, g, st]()
+                At(3200, [this, g, st]()
                 {
                     Creature* a = Get(g);
                     Spell const* cast = a ? a->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) : NULL;
@@ -126,7 +129,7 @@ namespace Harness
                             victim ? uint32(a->AI()->CanCastSpell(victim, sSpellStore.LookupEntry(FIREBALL), false)) : 99);
                     }
                 });
-                At(4500, [this, g, st]()
+                At(6200, [this, g, st]()
                 {
                     Creature* a = Get(g);
                     if (!a)
@@ -139,7 +142,7 @@ namespace Harness
                     a->SetPower(POWER_MANA, 10);
                     a->AI()->EnterEvadeMode();
                 });
-                At(6000, [this, g, st]()
+                At(7700, [this, g, st]()
                 {
                     Creature* a = Get(g);
                     st->home = a ? a->GetPower(POWER_MANA) : 0;
