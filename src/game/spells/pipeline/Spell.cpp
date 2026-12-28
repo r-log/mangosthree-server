@@ -472,6 +472,7 @@ Spell::Spell(Unit* caster, SpellEntry const* info, bool triggered, ObjectGuid or
 bool Spell::CanBeReflected(SpellEntry const& spellInfo)
 {
     bool reflects = false;
+    bool aimsAtOne = false;                                 // an area spell is not reflected
     if (spellInfo.GetDmgClass() != SPELL_DAMAGE_CLASS_MAGIC || spellInfo.HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED))
     {
         return reflects;
@@ -491,8 +492,10 @@ bool Spell::CanBeReflected(SpellEntry const& spellInfo)
         {
             break;
         }
+        aimsAtOne = aimsAtOne || !(IsAreaEffectTarget(Targets(spellEffect->ImplicitTarget_0)) ||
+                                   IsAreaEffectTarget(Targets(spellEffect->ImplicitTarget_1)));
     }
-    return reflects;
+    return reflects && aimsAtOne;
 }
 
 Spell::~Spell()
