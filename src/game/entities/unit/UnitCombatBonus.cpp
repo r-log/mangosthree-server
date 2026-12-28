@@ -276,6 +276,7 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
     {
         SpellEquippedItemsEntry const* spellEquip = (*i)->GetSpellProto()->GetSpellEquippedItems();
         if (((*i)->GetModifier()->m_miscvalue & GetSpellSchoolMask(spellProto)) &&
+            !Spells::RaidEffectOutdone(**i) &&
             (!spellEquip || (spellEquip->EquippedItemClass == -1 &&
             // -1 == any item class (not wand then)
             spellEquip->EquippedItemInvTypes == 0)))
@@ -1136,6 +1137,7 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
             // the school has to fit with the intrinsic spell school AND with the weapon damage school (essential for
             // non-physical hits); a damage over time with no physical school takes its own school's alone
             if (Combat::DonePercentFitsSchool((*i)->GetModifier()->m_miscvalue, schoolMask, m_owner.GetMeleeDamageSchoolMask(), damagetype == DOT) &&
+                !Spells::RaidEffectOutdone(**i) &&
                 (((*i)->GetSpellProto()->GetEquippedItemClass()) == -1 ||                 // general, weapon independent
                 (pWeapon && pWeapon->IsFitToSpellRequirements((*i)->GetSpellProto()))))  // OR used weapon fits aura requirements
             {

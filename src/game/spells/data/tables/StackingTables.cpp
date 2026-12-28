@@ -1356,6 +1356,44 @@ bool Spells::UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2)
     return false;
 }
 
+uint32 Spells::RaidEffectGroup(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 8515:                                  // Windfury Totem
+        case 53290:                                 // Hunting Party
+        case 55610:                                 // Improved Icy Talons
+            return 1;                               // melee and ranged attack speed
+        case 19506:                                 // Trueshot Aura
+        case 30808:                                 // Unleashed Rage
+        case 53138:                                 // Abomination's Might
+        case 79101:                                 // Blessing of Might, its two
+        case 79102:
+            return 2;                               // attack power
+        case 8647:                                  // Expose Armor
+        case 58567:                                 // Sunder Armor
+        case 91565:                                 // Faerie Fire
+        case 95466:                                 // Corrosive Spit
+        case 95467:                                 // Tear Armor
+            return 3;                               // armor
+        case 99:                                    // Demoralizing Roar
+        case 702:                                   // Curse of Weakness
+        case 1160:                                  // Demoralizing Shout
+        case 24423:                                 // Demoralizing Screech
+        case 26017:                                 // Vindication
+        case 50256:                                 // Demoralizing Roar, a pet's
+        case 81130:                                 // Scarlet Fever, its two
+        case 96265:
+            return 4;                               // physical damage done
+        case 1490:                                  // Curse of the Elements
+        case 85547:                                 // Jinx: Curse of the Elements, its two
+        case 86105:
+            return 5;                               // magic resistance
+        default:
+            return 0;
+    }
+}
+
 bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
 {
     // Serpent Sting and Serpent Spread's two
@@ -1452,7 +1490,10 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
 
 bool Spells::TakenPercentCountsOnce(uint32 spellId)
 {
-    return spellId == 58683 || spellId == 58684;            // Savage Combat, both ranks
+    return spellId == 58683 || spellId == 58684 ||    // Savage Combat, both ranks
+           spellId == 81325 || spellId == 81326 ||    // Brittle Bones
+           spellId == 30069 || spellId == 30070 ||    // Blood Frenzy
+           spellId == 50518 || spellId == 55749;      // Ravage, Acid Spit
 }
 
 bool Spells::PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff)

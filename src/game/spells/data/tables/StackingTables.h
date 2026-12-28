@@ -168,6 +168,12 @@ namespace Spells
     /// visual and its snare; Entrapment's roots and Entangling Roots; Eclipse (Lunar) and a Gravity Well's auras.
     bool UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2);
 
+    /// The raid buff or debuff that `spellId` is one class's way of giving, or 0: of one group's auras of one aura type
+    /// on a unit only the strongest counts, and all of them stay on it (spells/auras/RaidEffects.h). The groups are
+    /// melee and ranged attack speed, attack power percent, armor percent, physical damage done percent and magic
+    /// resistance. Haste is in no group.
+    uint32 RaidEffectGroup(uint32 spellId);
+
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
     /// (93402), Lifebloom (33763) and the Tree of Life's (94447), Rejuvenation (774) and the tier 10 set's jumped one
     /// (70691), and every two of Serpent Sting (1978) and Serpent Spread's stings (88453, 88466). His own takes the
@@ -188,7 +194,8 @@ namespace Spells
     bool AuraStandsPerCaster(uint32 auraType);
 
     /// Whether the holders of `spellId` and of the others this names add one damage-taken percent to their unit, the
-    /// highest of them: Savage Combat's debuffs (58683, 58684), of which a unit may hold one for each rogue.
+    /// highest of them: the physical vulnerability debuffs, Savage Combat's (58683, 58684, one for each rogue), Brittle
+    /// Bones', Blood Frenzy's, Ravage and Acid Spit.
     bool TakenPercentCountsOnce(uint32 spellId);
 
     /// Whether effect `eff` of the raid area aura `spellId` is put on a unit for each caster: what it does is a

@@ -58,6 +58,7 @@
 #include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/auras/RaidEffects.h"
 #include "Utilities/Singleton.h"
 #include "Utilities/Util.h"
 #include "maps/grid/GridNotifiersImpl.h"
@@ -467,11 +468,14 @@ void Aura::HandleAuraModResistance(bool apply, bool /*Real*/)
     {
         if (m_modifier.m_miscvalue & int32(1 << x))
         {
-            GetTarget()->HandleStatModifier(UnitMods(UNIT_MOD_RESISTANCE_START + x), TOTAL_VALUE, float(m_modifier.m_amount), apply);
-            if (GetTarget()->GetTypeId() == TYPEID_PLAYER || GetTarget()->IsPet())
+            Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [this, x](float amount, bool on)
             {
-                GetTarget()->ApplyResistanceBuffModsMod(SpellSchools(x), m_positive, float(m_modifier.m_amount), apply);
-            }
+                GetTarget()->HandleStatModifier(UnitMods(UNIT_MOD_RESISTANCE_START + x), TOTAL_VALUE, amount, on);
+                if (GetTarget()->GetTypeId() == TYPEID_PLAYER || GetTarget()->IsPet())
+                {
+                    GetTarget()->ApplyResistanceBuffModsMod(SpellSchools(x), m_positive, amount, on);
+                }
+            });
         }
     }
 }
@@ -519,12 +523,15 @@ void Aura::HandleModResistancePercent(bool apply, bool /*Real*/)
     {
         if (m_modifier.m_miscvalue & int32(1 << i))
         {
-            target->HandleStatModifier(UnitMods(UNIT_MOD_RESISTANCE_START + i), TOTAL_PCT, float(m_modifier.m_amount), apply);
-            if (target->GetTypeId() == TYPEID_PLAYER || target->IsPet())
+            Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [target, i](float amount, bool on)
             {
-                target->ApplyResistanceBuffModsPercentMod(SpellSchools(i), true, float(m_modifier.m_amount), apply);
-                target->ApplyResistanceBuffModsPercentMod(SpellSchools(i), false, float(m_modifier.m_amount), apply);
-            }
+                target->HandleStatModifier(UnitMods(UNIT_MOD_RESISTANCE_START + i), TOTAL_PCT, amount, on);
+                if (target->GetTypeId() == TYPEID_PLAYER || target->IsPet())
+                {
+                    target->ApplyResistanceBuffModsPercentMod(SpellSchools(i), true, amount, on);
+                    target->ApplyResistanceBuffModsPercentMod(SpellSchools(i), false, amount, on);
+                }
+            });
         }
     }
 }
@@ -1363,8 +1370,11 @@ void Aura::HandleModAttackSpeed(bool apply, bool /*Real*/)
 void Aura::HandleModMeleeSpeedPct(bool apply, bool /*Real*/)
 {
     Unit* target = GetTarget();
-    target->ApplyAttackTimePercentMod(BASE_ATTACK, float(m_modifier.m_amount), apply);
-    target->ApplyAttackTimePercentMod(OFF_ATTACK, float(m_modifier.m_amount), apply);
+    Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [target](float amount, bool on)
+    {
+        target->ApplyAttackTimePercentMod(BASE_ATTACK, amount, on);
+        target->ApplyAttackTimePercentMod(OFF_ATTACK, amount, on);
+    });
 }
 
 /**
@@ -1375,7 +1385,11 @@ void Aura::HandleModMeleeSpeedPct(bool apply, bool /*Real*/)
  */
 void Aura::HandleAuraModRangedHaste(bool apply, bool /*Real*/)
 {
-    GetTarget()->ApplyAttackTimePercentMod(RANGED_ATTACK, float(m_modifier.m_amount), apply);
+    Unit* target = GetTarget();
+    Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [target](float amount, bool on)
+    {
+        target->ApplyAttackTimePercentMod(RANGED_ATTACK, amount, on);
+    });
 }
 
 /**
@@ -1427,7 +1441,11 @@ void Aura::HandleAuraModRangedAttackPower(bool apply, bool /*Real*/)
 void Aura::HandleAuraModAttackPowerPercent(bool apply, bool /*Real*/)
 {
     // UNIT_FIELD_ATTACK_POWER_MULTIPLIER = multiplier - 1
-    GetTarget()->HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_PCT, float(m_modifier.m_amount), apply);
+    Unit* target = GetTarget();
+    Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [target](float amount, bool on)
+    {
+        target->HandleStatModifier(UNIT_MOD_ATTACK_POWER, TOTAL_PCT, amount, on);
+    });
 }
 
 /**
@@ -1444,7 +1462,11 @@ void Aura::HandleAuraModRangedAttackPowerPercent(bool apply, bool /*Real*/)
     }
 
     // UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER = multiplier - 1
-    GetTarget()->HandleStatModifier(UNIT_MOD_ATTACK_POWER_RANGED, TOTAL_PCT, float(m_modifier.m_amount), apply);
+    Unit* target = GetTarget();
+    Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [target](float amount, bool on)
+    {
+        target->HandleStatModifier(UNIT_MOD_ATTACK_POWER_RANGED, TOTAL_PCT, amount, on);
+    });
 }
 
 void Aura::HandleAuraModAttackPowerOfArmor(bool /*apply*/, bool Real)
@@ -1605,9 +1627,12 @@ void Aura::HandleModDamagePercentDone(bool apply, bool Real)
         // apply generic physical damage bonuses including wand case
         if (!equippedItems || equippedItems->EquippedItemClass == -1 || target->GetTypeId() != TYPEID_PLAYER)
         {
-            target->HandleStatModifier(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT, amount, apply);
-            target->HandleStatModifier(UNIT_MOD_DAMAGE_OFFHAND, TOTAL_PCT, amount, apply);
-            target->HandleStatModifier(UNIT_MOD_DAMAGE_RANGED, TOTAL_PCT, amount, apply);
+            Spells::StepRaidEffect(*this, amount, apply, [target](float percent, bool on)
+            {
+                target->HandleStatModifier(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT, percent, on);
+                target->HandleStatModifier(UNIT_MOD_DAMAGE_OFFHAND, TOTAL_PCT, percent, on);
+                target->HandleStatModifier(UNIT_MOD_DAMAGE_RANGED, TOTAL_PCT, percent, on);
+            });
         }
         else
         {
@@ -1616,7 +1641,10 @@ void Aura::HandleModDamagePercentDone(bool apply, bool Real)
         // For show in client
         if (target->GetTypeId() == TYPEID_PLAYER)
         {
-            target->ApplyModSignedFloatValue(PLAYER_FIELD_MOD_DAMAGE_DONE_PCT, amount / 100.0f, apply);
+            Spells::StepRaidEffect(*this, amount, apply, [target](float percent, bool on)
+            {
+                target->ApplyModSignedFloatValue(PLAYER_FIELD_MOD_DAMAGE_DONE_PCT, percent / 100.0f, on);
+            });
         }
     }
 

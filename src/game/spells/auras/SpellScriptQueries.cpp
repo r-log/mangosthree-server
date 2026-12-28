@@ -37,6 +37,7 @@
 #include "entities/unit/UnitAuras.h"
 
 #include <algorithm>
+#include <cmath>
 
 size_t FindPeriodicDamage(Unit const& target, ObjectGuid const& caster, uint32 const* spellIds, size_t count,
                           std::vector<PeriodicDamageView>& out)
@@ -572,4 +573,32 @@ std::vector<Unit*> Spells::HarmfulAuraCasters(Unit& unit)
         }
     }
     return casters;
+}
+
+bool Spells::RaidEffectOutdone(Aura const& aura)
+{
+    uint32 const group = Spells::RaidEffectGroup(aura.GetId());
+    if (!group)
+    {
+        return false;
+    }
+
+    float const own = std::fabs(aura.ExactAmount());
+    bool before = true;
+    for (Aura* listed : aura.GetTarget()->Auras().GetAurasByType(aura.GetModifier()->m_auraname))
+    {
+        if (listed == &aura)
+        {
+            before = false;
+        }
+        else if (Spells::RaidEffectGroup(listed->GetId()) == group)
+        {
+            float const strength = std::fabs(listed->ExactAmount());
+            if (strength > own || (before && strength == own))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }

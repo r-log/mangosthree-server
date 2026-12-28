@@ -35,6 +35,7 @@
 #include <cstddef>
 #include <vector>
 
+class Aura;
 class Unit;
 struct SpellEntry;
 
@@ -166,6 +167,10 @@ namespace Spells
 
     /// The caster of each harmful aura on `unit` that can still be found, once per aura.
     std::vector<Unit*> HarmfulAuraCasters(Unit& unit);
+
+    /// Whether another aura of `aura`'s raid group (Spells::RaidEffectGroup) and type on its target counts in its
+    /// place: a stronger one, or an equal one listed before it. For the sums that read the aura list itself.
+    bool RaidEffectOutdone(Aura const& aura);
 
     /**
      * @brief Whether a harmful spell of an owner that lands on a unit counts as the owner's attack on it for the
