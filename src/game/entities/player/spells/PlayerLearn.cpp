@@ -109,6 +109,21 @@ void Player::resetSpells()
 
     learnDefaultSpells();
     learnQuestRewardedSpells();
+
+    // and what comes with the skill lines, which a login or a level up would give back
+    std::vector<uint32> skills;
+    for (SkillStatusMap::const_iterator itr = mSkillStatus.begin(); itr != mSkillStatus.end(); ++itr)
+    {
+        if (itr->second.uState != SKILL_DELETED)
+        {
+            skills.push_back(itr->first);
+        }
+    }
+    for (uint32 skill : skills)
+    {
+        learnSkillRewardedSpells(skill, GetPureSkillValue(skill));
+    }
+    LearnSkillLevelSpells(*this);
 }
 
 /**
