@@ -2384,6 +2384,8 @@ uint32 SpellMgr::GetProfessionSpellMinLevel(uint32 spellId)
         case SKILL_MINING:
         case SKILL_SKINNING:
             return s2l[rank][0];
+        case SKILL_ARCHAEOLOGY:                                 // no rank is taught below level 20
+            return std::max<uint32>(20, s2l[rank][1]);
         default:
             return s2l[rank][1];
     }
