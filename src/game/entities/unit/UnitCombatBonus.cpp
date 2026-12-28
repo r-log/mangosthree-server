@@ -794,13 +794,14 @@ float Combat::HealingFromHealthPctMultiplier(Unit const& caster, Unit const& vic
  * Calculates caster part of healing spell bonuses,
  * also includes different bonuses dependent from target auras
  */
-uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, int32 healamount, DamageEffectType damagetype, uint32 stack, int32* castWord)
+uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellProto, int32 healamount, DamageEffectType damagetype, uint32 stack, int32* castWord, float* uncut)
 {
+    // `uncut` receives the done heal with its fraction, for the taken step (SpellHealingBonusTaken)
     // For totems get healing bonus from owner (statue isn't totem in fact)
     if (m_owner.GetTypeId() == TYPEID_UNIT && m_owner.IsTotem() && ((Totem*)&m_owner)->GetTotemType() != TOTEM_STATUE)
         if (Unit* owner = m_owner.GetOwner())
         {
-            return owner->Combat().SpellHealingBonusDone(pVictim, spellProto, healamount, damagetype, stack, castWord);
+            return owner->Combat().SpellHealingBonusDone(pVictim, spellProto, healamount, damagetype, stack, castWord, uncut);
         }
 
     // No heal amount for this class spells, unless the table makes the heal a spell heal, nor for a heal the table
@@ -808,6 +809,10 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
     if (Spells::HealRuleDamageClass(spellProto->ID, spellProto->GetDmgClass()) == SPELL_DAMAGE_CLASS_NONE ||
         Spells::HealTakesNoDoneBonus(spellProto->ID))
     {
+        if (uncut)
+        {
+            *uncut = float(std::max(healamount, 0));
+        }
         return healamount < 0 ? 0 : healamount;
     }
 
@@ -886,6 +891,10 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
         modOwner->ApplySpellMod(spellProto->ID, damagetype == DOT ? SPELLMOD_DOT : SPELLMOD_DAMAGE, heal);
     }
 
+    if (uncut)
+    {
+        *uncut = std::max(heal, 0.0f);
+    }
     return heal < 0 ? 0 : uint32(heal);
 }
 
@@ -893,7 +902,7 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
  * Calculates target part of healing spell bonuses,
  * will be called on each tick for periodic damage over time auras
  */
-uint32 UnitCombat::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spellProto, int32 healamount, DamageEffectType damagetype, uint32 stack)
+uint32 UnitCombat::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spellProto, float healamount, DamageEffectType damagetype, uint32 stack)
 {
     // Healing taken percent, which a heal the table names ignores
     float TakenTotalMod = 1.0f;
@@ -907,8 +916,8 @@ uint32 UnitCombat::SpellHealingBonusTaken(Unit* pCaster, SpellEntry const* spell
     // No heal amount for this class spells, unless the table makes the heal a spell heal
     if (Spells::HealRuleDamageClass(spellProto->ID, spellProto->GetDmgClass()) == SPELL_DAMAGE_CLASS_NONE)
     {
-        healamount = int32(healamount * TakenTotalMod);
-        return healamount < 0 ? 0 : healamount;
+        float const taken = healamount * TakenTotalMod;
+        return taken < 0 ? 0 : uint32(taken);
     }
 
     // Healing Done

@@ -324,14 +324,16 @@ void Spell::EffectHeal(SpellEffectEntry const* /*effect*/)
         }
 
         // the cast's word reaches the heal-done rows (Chain Heal's reads what its first target held)
-        addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL, 1, &m_scriptWord);
+        float done = 0.0f;
+        addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL, 1, &m_scriptWord, &done);
         // a chain's jump cuts the whole done amount, spell power share included
         if (m_hitMultiplier != 1.0f)
         {
             addhealth = int32(addhealth * m_hitMultiplier);
+            done *= m_hitMultiplier;
         }
         m_healingBeforeTaken += addhealth;
-        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
+        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, done, HEAL);
 
         m_healing += addhealth;
     }
@@ -350,10 +352,11 @@ void Spell::EffectHealPct(SpellEffectEntry const* /*effect*/)
 
         uint32 addhealth = unitTarget->GetMaxHealth() * damage / 100;
 
-        addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL);
+        float done = 0.0f;
+        addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, addhealth, HEAL, 1, NULL, &done);
         // the hit deals it, as EffectHeal's: its crit, its absorb and its procs
         m_healingBeforeTaken += addhealth;
-        m_healing += unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
+        m_healing += unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, done, HEAL);
     }
 }
 
@@ -374,8 +377,9 @@ void Spell::EffectHealMechanical(SpellEffectEntry const* /*effect*/)
             return;
         }
 
-        uint32 addhealth = caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, damage, HEAL);
-        addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, addhealth, HEAL);
+        float done = 0.0f;
+        caster->Combat().SpellHealingBonusDone(unitTarget, m_spellInfo, damage, HEAL, 1, NULL, &done);
+        uint32 const addhealth = unitTarget->Combat().SpellHealingBonusTaken(caster, m_spellInfo, done, HEAL);
 
         uint32 absorb = 0;
         unitTarget->Combat().CalculateHealAbsorb(addhealth, &absorb);

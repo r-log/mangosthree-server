@@ -213,6 +213,42 @@ namespace Harness
                 return Field(reads, "damage") + "," + Field(reads, "heal") + "," + Field(reads, "melee");
             }
         };
+
+        /**
+         * S3503 `heal-done-fraction`: the priest holds Avenging Wrath (31884: healing done +20%) and Guardian Spirit
+         * (47788: healing taken +60%) and heals himself for a cast value of 1004 of Heal on Kill (18984: no
+         * coefficient), from 1 health and with no chance to crit. The done heal is 1204.8. OK at `healed=1927`
+         * (1204.8 x 1.6 cut once); a build that cuts the done heal first reads 1926.
+         */
+        class HealFraction : public AmountScenario
+        {
+        public:
+            HealFraction() : AmountScenario("heal-done-fraction", 3503, "healFraction") {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                PutAura(&p, 31884);
+                PutAura(&p, 47788);
+                reads["auras"] = p.Auras().HasAura(31884) && p.Auras().HasAura(47788);
+                uint16 const sheet = uint16(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_HOLY);
+                float const crit = p.GetFloatValue(sheet);
+                p.SetFloatValue(sheet, -100.0f);
+                p.SetHealth(1);
+                int32 value = 1004;
+                p.CastCustomSpell(&p, 18984, &value, NULL, NULL, true);
+                reads["healed"] = int64(p.GetHealth()) - 1;
+                p.SetFloatValue(sheet, crit);
+                p.Auras().RemoveAurasDueToSpell(31884);
+                p.Auras().RemoveAurasDueToSpell(47788);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "auras") == 1 && Read(reads, "healed") == 1927;
+                return Field(reads, "healed");
+            }
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
@@ -220,5 +256,6 @@ namespace Harness
         r.Register(new TwoSchoolResist());
         r.Register(new ResistedCritical());
         r.Register(new FlaggedDonePercent());
+        r.Register(new HealFraction());
     }
 }
