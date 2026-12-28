@@ -207,6 +207,27 @@ TEST(AchievementRealmFirst_OneClaimTakesIt)
     CHECK(mgr.ClaimRealmFirst(&s_realmFirstKill, 9, 200));
 }
 
+// The realm first of a deleted character stays taken: its row passes to guid 0, and no later character, not even one
+// that is given the same guid, finds it open. An achievement he does not hold is left alone.
+TEST(AchievementRealmFirst_ADeletedHoldersStaysTaken)
+{
+    SeededAchievements seeded;
+    CharacterDb db;
+    AchievementGlobalMgr mgr;
+    mgr.SetRealmCompleted(&s_realmFirst, 7);
+
+    mgr.KeepRealmFirstsOf(8);
+    CHECK_EQ(db.RunQueued(), size_t(0));
+    mgr.KeepRealmFirstsOf(7);
+    REQUIRE(db.RunQueued() == size_t(1));
+    CHECK(db.async.executed[0].find("SET `guid` = 0 WHERE `guid` = 7") != std::string::npos);
+
+    CHECK(mgr.IsRealmCompleted(&s_realmFirst));
+    CHECK(!mgr.IsRealmFirstOpenTo(&s_realmFirst, 7, 7));
+    mgr.ClearRealmCompletedBy(7);
+    CHECK(mgr.IsRealmCompleted(&s_realmFirst));
+}
+
 // The holder of a realm first still reads its criteria as completed.
 TEST(AchievementRealmFirst_TheHoldersCriteriaStayCompleted)
 {

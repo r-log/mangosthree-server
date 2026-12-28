@@ -52,6 +52,17 @@ namespace AchievementRepository
         return row;
     }
 
+    /// The ids as an SQL list, comma between them.
+    static std::string ListOf(std::vector<uint32> const& achievements)
+    {
+        std::string ids;
+        for (uint32 achievement : achievements)
+        {
+            ids += (ids.empty() ? "" : ",") + std::to_string(achievement);
+        }
+        return ids;
+    }
+
     std::vector<AchievementHolderRow> QueryHolders(std::vector<uint32> const& achievements)
     {
         if (achievements.empty())
@@ -59,12 +70,7 @@ namespace AchievementRepository
             return std::vector<AchievementHolderRow>();
         }
 
-        std::string ids;
-        for (uint32 achievement : achievements)
-        {
-            ids += (ids.empty() ? "" : ",") + std::to_string(achievement);
-        }
-
+        std::string const ids = ListOf(achievements);
         QueryResult* result = CharacterDatabase.PQuery("SELECT `achievement`, `guid` FROM `character_achievement` WHERE `achievement` IN (%s)", ids.c_str());
         return ReadRows<AchievementHolderRow>(result, ReadAchievementHolder);
     }
@@ -80,6 +86,16 @@ namespace AchievementRepository
     {
         QueryResult* result = CharacterDatabase.Query("SELECT DISTINCT `criteria` FROM `character_achievement_progress`");
         return ReadRows<AchievementCriteriaProgressRow>(result, ReadAchievementCriteriaProgress);
+    }
+
+    void PassToRealm(uint32 guid, std::vector<uint32> const& achievements)
+    {
+        if (achievements.empty())
+        {
+            return;
+        }
+        CharacterDatabase.PExecute("UPDATE IGNORE `character_achievement` SET `guid` = 0 WHERE `guid` = %u AND `achievement` IN (%s)",
+                                   guid, ListOf(achievements).c_str());
     }
 
     void DeleteAllOf(uint32 guid)

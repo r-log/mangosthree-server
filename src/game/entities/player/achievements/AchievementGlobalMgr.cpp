@@ -179,6 +179,23 @@ void AchievementGlobalMgr::ClearRealmCompletedBy(uint32 holderGuid)
     }
 }
 
+void AchievementGlobalMgr::KeepRealmFirstsOf(uint32 holderGuid)
+{
+    std::vector<uint32> held;
+    {
+        std::lock_guard<std::mutex> guard(m_realmCompletedLock);
+        for (RealmFirstHolders::value_type& holders : m_realmFirstHolders)
+        {
+            if (holders.second.erase(holderGuid))
+            {
+                holders.second.insert(0);
+                held.push_back(holders.first);
+            }
+        }
+    }
+    AchievementRepository::PassToRealm(holderGuid, held);
+}
+
 void AchievementGlobalMgr::LoadAchievementCriteriaList()
 {
     if (sAchievementCriteriaStore.GetNumRows() == 0)

@@ -350,6 +350,9 @@ class AchievementGlobalMgr
         void ClearRealmCompleted(AchievementEntry const* achievement, uint32 holderGuid);
         /// `holderGuid` no longer holds any achievement; each realm first left with no holder can be earned again.
         void ClearRealmCompletedBy(uint32 holderGuid);
+        /// `holderGuid`'s character is being deleted: the realm firsts it holds stay taken for good. Their rows and
+        /// their place among the holders pass to guid 0, which no character has. Joins the delete's transaction.
+        void KeepRealmFirstsOf(uint32 holderGuid);
 
         void LoadAchievementCriteriaList();
         void LoadAchievementCriteriaRequirements();

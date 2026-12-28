@@ -3135,6 +3135,7 @@ void Player::DeleteFromDBFromHolder(std::unique_ptr<SqlQueryHolder> holder, Obje
                 }
             }
 
+            sAchievementMgr.KeepRealmFirstsOf(lowguid);
             CharacterDeleteRepository::DeleteEveryRowOf(lowguid);
             CharacterTransaction::Commit();
 

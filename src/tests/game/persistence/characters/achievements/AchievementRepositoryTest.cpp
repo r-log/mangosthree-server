@@ -118,6 +118,8 @@ TEST(AchievementRepository_Writes)
     Db db(CharacterDatabase);
     {
         TickGuard::Scope scope;
+        AchievementRepository::PassToRealm(42, std::vector<uint32>());
+        AchievementRepository::PassToRealm(42, std::vector<uint32>{457, 1415});
         AchievementRepository::DeleteAllOf(42);
         AchievementRepository::ReplaceCompleted(42, 6, 1700000000);
         AchievementRepository::DeleteCompleted(42, 7);
@@ -125,9 +127,10 @@ TEST(AchievementRepository_Writes)
         AchievementRepository::InsertProgress(42, 100, 3, 1700000001, 1600000002);
         CHECK_EQ(TickGuard::Violations(), 0u);
         CHECK_EQ(db.query.executed.size(), size_t(0));
-        CHECK_EQ(CharacterDatabase.GetDelayQueueDepth(), size_t(6));
+        CHECK_EQ(CharacterDatabase.GetDelayQueueDepth(), size_t(7));
     }
     CheckLines(db.Take(), {
+        "UPDATE IGNORE `character_achievement` SET `guid` = 0 WHERE `guid` = 42 AND `achievement` IN (457,1415)",
         "DELETE FROM `character_achievement` WHERE `guid` = 42",
         "DELETE FROM `character_achievement_progress` WHERE `guid` = 42",
         "DELETE FROM `character_achievement` WHERE `guid` = '42' AND `achievement` = '6'",

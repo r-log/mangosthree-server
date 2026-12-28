@@ -64,6 +64,10 @@ namespace AchievementRepository
     /// Selects every criteria some character has progress in, once each.
     std::vector<AchievementCriteriaProgressRow> QueryProgressCriteria();
 
+    /// Moves a character's rows of `achievements` to guid 0, the realm's own; a row guid 0 has already stays where it
+    /// is. Nothing for an empty list.
+    void PassToRealm(uint32 guid, std::vector<uint32> const& achievements);
+
     /// Deletes a character's achievements and criteria progress, in one transaction.
     void DeleteAllOf(uint32 guid);
 
