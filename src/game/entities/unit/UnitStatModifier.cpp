@@ -78,7 +78,8 @@ bool Unit::HandleStatModifier(UnitMods unitMod, UnitModifierType modifierType, f
             }
 
             val = (100.0f + amount) / 100.0f;
-            m_auraModifiersGroup[unitMod][modifierType] *= apply ? val : (1.0f / val);
+            m_auraModifiersGroup[unitMod][modifierType] = apply ? m_auraModifiersGroup[unitMod][modifierType] * val :
+                WithoutStatFactor(m_auraModifiersGroup[unitMod][modifierType], val);
             break;
 
         default:

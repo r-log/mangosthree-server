@@ -29,6 +29,7 @@
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
 
+#include <cmath>
 #include <list>
 
 /**
@@ -550,5 +551,19 @@ enum PowerDefaults
 };
 
 #define MAX_OBJECT_SLOT 5
+
+/**
+ * @brief A product of percent factors with one factor taken off again.
+ *
+ * Dividing a float product by a factor can leave it a last bit short (100 percent reads 99.999994), which cuts 1 from a
+ * stat read as a whole number, so the quotient is rounded to six decimals.
+ *
+ * @param product The product of the factors applied.
+ * @param factor The factor to take off; not 0.
+ */
+inline float WithoutStatFactor(float product, float factor)
+{
+    return float(std::round(double(product) / double(factor) * 1000000.0) / 1000000.0);
+}
 
 #endif
