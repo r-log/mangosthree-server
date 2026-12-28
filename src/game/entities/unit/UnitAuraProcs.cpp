@@ -40,6 +40,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "spells/auras/SpellAuras.h"
 #include "entities/creature/Creature.h"
 #include "social/groups/Group.h"
@@ -1180,14 +1181,17 @@ SpellAuraProcResult UnitAuras::HandleInvisibilityAuraProc(Unit* /*pVictim*/, uin
  * @param procSpell The spell responsible for the event, if any.
  * @param absorb The part of the hit's damage the victim's absorbs took.
  * @param healBeforeTaken A direct heal's points after crit, before the healed unit's taken modifiers.
+ * @param modifiersOnly The attacker's spell modifier auras alone proc, as they spend their charges.
  */
 void UnitAuras::ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procExtra, uint32 amount,
-                              WeaponAttackType attType, SpellEntry const* procSpell, uint32 absorb, uint32 healBeforeTaken)
+                              WeaponAttackType attType, SpellEntry const* procSpell, uint32 absorb, uint32 healBeforeTaken,
+                              bool modifiersOnly)
 {
     // Not much to do if no flags are set.
     if (procAttacker)
     {
-        ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, absorb, healBeforeTaken);
+        ProcDamageAndSpellFor(false, pVictim, procAttacker, procExtra, attType, procSpell, amount, absorb, healBeforeTaken,
+                              modifiersOnly);
     }
     // Now go on with a victim's events'n'auras
     // Not much to do if no flags are set or there is no victim
@@ -1318,7 +1322,7 @@ uint32 createProcExtendMask(SpellNonMeleeDamage* damageInfo, SpellMissInfo missC
  */
 void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
                                  WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb,
-                                 uint32 healBeforeTaken)
+                                 uint32 healBeforeTaken, bool modifiersOnly)
 {
     // For melee/ranged based attack need update skills and set some Aura states
     if (!(procExtra & PROC_EX_CAST_END) && procFlag & MELEE_BASED_TRIGGER_MASK)
@@ -1471,6 +1475,11 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
 
                 SpellEffectEntry const* spellEffect = triggeredByHolder->GetSpellProto()->GetSpellEffect(SpellEffectIndex(i));
                 if (!spellEffect)
+                {
+                    continue;
+                }
+
+                if (!Spells::ProcsAtCastEnd(spellEffect->EffectAura, modifiersOnly))
                 {
                     continue;
                 }

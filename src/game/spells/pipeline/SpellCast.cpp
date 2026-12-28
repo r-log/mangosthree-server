@@ -521,6 +521,8 @@ void Spell::cast(bool skipCheck)
     {
         procTarget = m_caster;
     }
+    // a cast an aura triggered that starts no procs at its hits starts none as it ends, but spends its modifiers' charges
+    bool const silent = m_triggeredByAuraSpell && !m_canTrigger;
     // the cast-end procs are the caster's, or his owner's when he casts for that owner
     Unit& procOwner = Spells::CastEndProcOwner(*m_caster, GetAffectiveCaster());
 
@@ -554,7 +556,8 @@ void Spell::cast(bool skipCheck)
         // 0 victim proc since there is no victim proc dependent on successfull cast for caster
         // the modifiers it takes off the proc owner stay with this spell for its hits
         SpellModMgr::KeepScope keep(procOwner.GetSpellMods(), m_spellInfo->ID, m_keptSpellMods);
-        procOwner.Auras().ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo);
+        procOwner.Auras().ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo,
+                                                0, 0, silent);
     }
     else
     {
@@ -562,7 +565,8 @@ void Spell::cast(bool skipCheck)
 
         {
             SpellModMgr::KeepScope keep(procOwner.GetSpellMods(), m_spellInfo->ID, m_keptSpellMods);
-            procOwner.Auras().ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo);
+            procOwner.Auras().ProcDamageAndSpell(procTarget, m_procAttacker, 0, PROC_EX_CAST_END, 0, m_attackType, m_spellInfo,
+                                                    0, 0, silent);
         }
 
         // Immediate spell, no big deal

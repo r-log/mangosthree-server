@@ -71,6 +71,10 @@ namespace Spells
     /// Counts one accepted combat resurrection against the encounter running on `map`, if one is.
     void CountBattleResurrection(Map& map);
 
+    /// Whether an aura of `auraType` procs at a cast's end: any aura does, except at the end of a cast that an aura
+    /// triggered and that starts no procs (`modifiersOnly`), where a spell modifier alone spends its charge.
+    bool ProcsAtCastEnd(uint32 auraType, bool modifiersOnly);
+
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
     /// `target`.
     bool TargetingInterfered(Unit const& caster, Unit const& target);

@@ -149,7 +149,7 @@ class UnitAuras
          */
         void ProcDamageAndSpell(Unit* pVictim, uint32 procAttacker, uint32 procVictim, uint32 procEx, uint32 amount,
                                 WeaponAttackType attType = BASE_ATTACK, SpellEntry const* procSpell = NULL,
-                                uint32 absorb = 0, uint32 healBeforeTaken = 0);
+                                uint32 absorb = 0, uint32 healBeforeTaken = 0, bool modifiersOnly = false);
         /**
          * Same as for UnitAuras::ProcDamageAndSpell
          * @param isVictim whether the target is considered the victim or not
@@ -165,7 +165,7 @@ class UnitAuras
          */
         void ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procFlag, uint32 procExtra,
                                    WeaponAttackType attType, SpellEntry const* procSpell, uint32 damage, uint32 absorb,
-                                   uint32 healBeforeTaken = 0);
+                                   uint32 healBeforeTaken = 0, bool modifiersOnly = false);
 
         /**
          * Returns the proc chance for one weapon, if the \ref BASE_ATTACK is ready then the

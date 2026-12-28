@@ -29,6 +29,7 @@
 #include "data/dbc/SharedDefines.h"
 #include "maps/InstanceData.h"
 #include "maps/Map.h"
+#include "spells/data/SpellAuraDefines.h"
 
 bool Spells::BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made)
 {
@@ -67,6 +68,11 @@ void Spells::CountBattleResurrection(Map& map)
     {
         ++data->m_battleResurrections;
     }
+}
+
+bool Spells::ProcsAtCastEnd(uint32 auraType, bool modifiersOnly)
+{
+    return !modifiersOnly || auraType == SPELL_AURA_ADD_FLAT_MODIFIER || auraType == SPELL_AURA_ADD_PCT_MODIFIER;
 }
 
 bool Spells::TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bool sharesSpell)

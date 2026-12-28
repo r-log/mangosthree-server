@@ -92,3 +92,12 @@ TEST(TargetingRules_ARaidBossAttemptTakesOneCombatResurrectionOfTenAndThreeOfTwe
     CHECK_EQ(Spells::BattleResurrectionLimit(40), uint32(0));
     CHECK_EQ(Spells::BattleResurrectionLimit(5), uint32(0));
 }
+
+TEST(TargetingRules_ACastAnAuraTriggeredWithNoProcsSpendsItsModifiersAloneAtItsEnd)
+{
+    CHECK(Spells::ProcsAtCastEnd(42, false));
+    CHECK(!Spells::ProcsAtCastEnd(42, true));
+    CHECK(!Spells::ProcsAtCastEnd(4, true));
+    CHECK(Spells::ProcsAtCastEnd(107, true));
+    CHECK(Spells::ProcsAtCastEnd(108, true));
+}
