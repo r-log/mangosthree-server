@@ -510,10 +510,11 @@ TEST(SpellProcEventRows_HitKindAcceptedForRowsWithoutTheBitRefusesAMissAndAnAske
 
 TEST(SpellProcEventRows_HitKindAcceptedTakesACritThatAbsorbsTookWhole)
 {
-    // With no damage, a critical hit passes only when absorbs took it: with no extra requirement, and with a row that
-    // asks for crits.
+    // With no damage, a critical hit passes only when absorbs took it and the row asks for crits alone. An aura that
+    // takes any hit refuses it: Gouge, with no row, would end on a hit that dealt nothing.
     uint32 const absorbedCrit = PROC_EX_CRITICAL_HIT | PROC_EX_ABSORB;
-    CHECK(SpellMgr::HitKindAccepted(PROC_EX_NONE, absorbedCrit, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NONE, absorbedCrit, false));
+    CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT, absorbedCrit, false));
     CHECK(SpellMgr::HitKindAccepted(PROC_EX_CRITICAL_HIT, absorbedCrit, false));
     CHECK(!SpellMgr::HitKindAccepted(PROC_EX_NONE, PROC_EX_CRITICAL_HIT, false));
     CHECK(!SpellMgr::HitKindAccepted(PROC_EX_CRITICAL_HIT, PROC_EX_CRITICAL_HIT, false));

@@ -58,11 +58,12 @@ TEST(SpellTables_TheChillsLivingBombsExplosionMoltenArmorsHitTheTwoPriestHitsAnd
         CHECK(TriggeredCastStartsProcs(spellId));
     }
 
-    // The paladin's five self heals the talents' auras cast: Enlightened Judgements' two ranks (87188, 87189) and
     // Divine Hymn's heal, so Echo of Light and a critical heal's Divine Aegis follow it; its channel starts none here
     CHECK(TriggeredCastStartsProcs(64844));
     CHECK(TriggeredCastStartsProcsOf(64844, 0));
     CHECK(!TriggeredCastStartsProcs(64843));
+
+    // The paladin's five self heals the talents' auras cast: Enlightened Judgements' two ranks (87188, 87189) and
     // Protector of the Innocent's three (94286, 94288, 94289); the talents' own ranks and the heals they copy do not
     for (uint32 spellId : { 87188u, 87189u, 94286u, 94288u, 94289u })
     {
