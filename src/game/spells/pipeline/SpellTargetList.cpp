@@ -618,6 +618,7 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     {
         if (targetGUID == ihit->targetGUID)                 // Found in list
         {
+            ihit->selectedMask |= 1 << effIndex;
             if (!immuned)
             {
                 ihit->effectMask |= 1 << effIndex;          // Add only effect mask if not immuned
@@ -632,6 +633,7 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     TargetInfo target;
     target.targetGUID = targetGUID;                         // Store target GUID
     target.effectMask = immuned ? 0 : (1 << effIndex);      // Store index of effect if not immuned
+    target.selectedMask = 1 << effIndex;
     target.processed  = false;                              // Effects not applied on target
 
     // Calculate hit result

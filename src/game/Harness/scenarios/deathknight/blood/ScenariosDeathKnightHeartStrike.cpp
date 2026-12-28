@@ -46,10 +46,11 @@ namespace Harness
          * S2322 `deathknight-heart-strike-targets`: a two-hander and three Camels without armor in reach, one behind
          * the other across his front, so that Heart Strike's chain takes them in that order. It is cast triggered three
          * times, no critical strike, each Camel's loss in percent of the first one's: `clean`; `sick`, one disease of
-         * his own on the second Camel; `dodge`, the second Camel dodging it.
+         * his own on the second Camel; `dodge`, the second Camel dodging it; `first`, the first Camel dodging it, the
+         * percents then of the clean cast's first loss.
          *
-         * OK at `clean=100/75/56,sick=100/86/56,dodge=100/0/75`: each target takes three quarters of the one before it
-         * that was hit, and its own diseases count for it alone.
+         * OK at `clean=100/75/56,sick=100/86/56,dodge=100/0/56,first=0/75/56`: each target takes the share of its place
+         * in line, three quarters of the place before it, hit or not, and its own diseases count for it alone.
          */
         class DeathKnightHeartStrike : public DeathKnightProofScenario
         {
@@ -96,9 +97,11 @@ namespace Harness
                 {
                     return;
                 }
-                m_clean = Line(*p, camels, false, false);
-                m_sick = Line(*p, camels, true, false);
-                m_dodge = Line(*p, camels, false, true);
+                m_clean = Line(*p, camels, false, kNone);
+                int64 const whole = m_first;                // the clean cast's loss of the first Camel
+                m_sick = Line(*p, camels, true, kNone);
+                m_dodge = Line(*p, camels, false, 1);
+                m_missedFirst = Line(*p, camels, false, 0, whole);
                 m_done = true;
             }
 
@@ -113,10 +116,12 @@ namespace Harness
                 {
                     return "INVALID(his two-hander did not hold)";
                 }
-                std::string const value = "clean=" + m_clean + ",sick=" + m_sick + ",dodge=" + m_dodge;
-                bool const ok = value == "clean=100/75/56,sick=100/86/56,dodge=100/0/75";
+                std::string const value = "clean=" + m_clean + ",sick=" + m_sick + ",dodge=" + m_dodge +
+                                          ",first=" + m_missedFirst;
+                bool const ok = value == "clean=100/75/56,sick=100/86/56,dodge=100/0/56,first=0/75/56";
                 std::string const detail = "Heart Strike's second target takes 75% and the third 56.25%, a disease "
-                                           "raises its own target's share alone, and a dodged target lowers no other";
+                                           "raises its own target's share alone, and a dodged target keeps its place "
+                                           "in line";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -127,9 +132,11 @@ namespace Harness
             static constexpr uint32 kCamels = 3;
             static constexpr uint32 kActMs = 1500;
             static constexpr size_t kSteps = 1;
+            static constexpr uint32 kNone = kCamels;        ///< no Camel dodges
 
-            /// One Heart Strike at the first Camel: each Camel's loss in percent of the first one's, joined by `/`.
-            std::string Line(Player& p, Creature* const (&camels)[kCamels], bool sick, bool dodge)
+            /// One Heart Strike at the first Camel, `dodger` of them dodging it: each Camel's loss in percent of
+            /// `whole`, or of the first one's when `whole` is 0, joined by `/`.
+            std::string Line(Player& p, Creature* const (&camels)[kCamels], bool sick, uint32 dodger, int64 whole = 0)
             {
                 for (Creature* camel : camels)
                 {
@@ -152,7 +159,7 @@ namespace Harness
                 {
                     // the rolls are asked in the order of the targets
                     Force(p, Combat::ForcedRoll::SpecialHit,
-                          dodge && i == 1 ? Combat::ForcedOutcome::Dodge : Combat::ForcedOutcome::Hit);
+                          i == dodger ? Combat::ForcedOutcome::Dodge : Combat::ForcedOutcome::Hit);
                     Force(p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
                     Force(p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
                 }
@@ -165,15 +172,18 @@ namespace Harness
                     lost.push_back(int64(kCamelHealth) - int64(camel->GetHealth()));
                 }
                 m_rec.Note("Heart Strike's damage on the three Camels: " + Slashed(lost));
+                m_first = lost[0];
+                int64 const of = whole > 0 ? whole : lost[0];
                 std::vector<int64> percent;
                 for (int64 damage : lost)
                 {
-                    percent.push_back(lost[0] > 0 ? (damage * 100 + lost[0] / 2) / lost[0] : -1);
+                    percent.push_back(of > 0 ? (damage * 100 + of / 2) / of : -1);
                 }
                 return Slashed(percent);
             }
 
-            std::string m_clean, m_sick, m_dodge;
+            std::string m_clean, m_sick, m_dodge, m_missedFirst;
+            int64 m_first = 0;                              ///< the last Line's loss of the first Camel
             bool m_hands = false;
             bool m_done = false;
         };

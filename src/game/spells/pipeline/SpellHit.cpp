@@ -198,6 +198,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     Unit* unit = m_caster->GetObjectGuid() == target->targetGUID ? m_caster : ObjectLookup::GetUnit(*m_caster, target->targetGUID);
     if (!unit)
     {
+        PassChainPlace(*target, false);                     // a target gone keeps its place in a chain
         return;
     }
 
@@ -288,6 +289,9 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
             }
         }
     }
+
+    // hit, missed, dodged, parried, resisted or immune: the next target of a chain takes the next place's share
+    PassChainPlace(*target, false);
 
     // a hit whose interrupt effect stopped a spell its target was casting tells the procs so
     uint32 const interruptEx = m_hitInterruptedCast ? uint32(PROC_EX_INTERRUPT) : uint32(PROC_EX_NONE);
@@ -675,22 +679,7 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
     {
         if (effectMask & (1 << effectNumber))
         {
-            SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(SpellEffectIndex(effectNumber));
             HandleEffects(unit, NULL, NULL, SpellEffectIndex(effectNumber), m_damageMultipliers[effectNumber]);
-            if (m_applyMultiplierMask & (1 << effectNumber))
-            {
-                // Get multiplier
-                float multiplier = spellEffect ? spellEffect->EffectChainAmplitude : 1.0f;
-                // Apply multiplier mods
-                if (realCaster)
-                {
-                    if (SpellModMgr* modOwner = realCaster->GetSpellMods())
-                    {
-                        modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_EFFECT_PAST_FIRST, multiplier);
-                    }
-                }
-                m_damageMultipliers[effectNumber] *= multiplier;
-            }
         }
     }
 
@@ -824,6 +813,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
     Unit* unit = m_caster->GetObjectGuid() == target->targetGUID ? m_caster : ObjectLookup::GetUnit(*m_caster, target->targetGUID);
     if (!unit)
     {
+        PassChainPlace(*target, true);                      // a target gone keeps its place in a chain
         return;
     }
 
@@ -853,22 +843,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
         {
             if (mask & (1 << effectNumber) && IsEffectHandledOnDelayedSpellLaunch(m_spellInfo, SpellEffectIndex(effectNumber)))
             {
-                SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(SpellEffectIndex(effectNumber));
                 HandleEffects(unit, NULL, NULL, SpellEffectIndex(effectNumber), m_damageMultipliers[effectNumber]);
-                if (m_applyMultiplierMask & (1 << effectNumber))
-                {
-                    // Get multiplier
-                    float multiplier = spellEffect ? spellEffect->EffectChainAmplitude : 1.0f;
-                    // Apply multiplier mods
-                    if (real_caster)
-                    {
-                        if (SpellModMgr* modOwner = real_caster->GetSpellMods())
-                        {
-                            modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_EFFECT_PAST_FIRST, multiplier);
-                        }
-                    }
-                    m_damageMultipliers[effectNumber] *= multiplier;
-                }
             }
         }
 
@@ -886,6 +861,44 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
 
     target->damage = damageInfo.damage;
     target->HitInfo = damageInfo.HitInfo;
+    PassChainPlace(*target, true);
+}
+
+/**
+ * @brief Moves the chain effects' multipliers past one target of the list.
+ *
+ * A chain's cut goes by the target's place in line, not by who was hit: every target an effect selected moves that
+ * effect's multiplier once, whether the spell landed on it or it missed, dodged, parried, resisted, reflected or was
+ * immune (a 2012 theorycraft model reckons it so). An effect of a bolt that is computed at its launch moves there, any
+ * other at the target's hit.
+ *
+ * @param target The target whose place is passed.
+ * @param atLaunch True from the launch of a bolt, false from the hit.
+ */
+void Spell::PassChainPlace(TargetInfo const& target, bool atLaunch)
+{
+    // the speed Spell::cast and the hit tell a bolt by
+    float const speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed
+                                                                             : m_spellInfo->Speed;
+    Unit* const realCaster = GetAffectiveCaster();
+    for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* spellEffect = m_spellInfo->GetSpellEffect(SpellEffectIndex(i));
+        if (!spellEffect || !(m_applyMultiplierMask & target.selectedMask & (1 << i)) ||
+            (speed > 0.0f && IsEffectHandledOnDelayedSpellLaunch(m_spellInfo, SpellEffectIndex(i))) != atLaunch)
+        {
+            continue;
+        }
+        float multiplier = spellEffect->EffectChainAmplitude;
+        if (realCaster)
+        {
+            if (SpellModMgr* modOwner = realCaster->GetSpellMods())
+            {
+                modOwner->ApplySpellMod(m_spellInfo->ID, SPELLMOD_EFFECT_PAST_FIRST, multiplier);
+            }
+        }
+        m_damageMultipliers[i] *= multiplier;
+    }
 }
 
 /**

@@ -683,7 +683,6 @@ class Spell
         //*****************************************
         // Spell target subsystem
         //*****************************************
-        // Targets store structures and data
         struct TargetInfo
         {
             ObjectGuid targetGUID;
@@ -694,6 +693,7 @@ class Spell
             SpellMissInfo missCondition: 8;
             SpellMissInfo reflectResult: 8;
             uint8  effectMask: 8;
+            uint8  selectedMask = 0;                    // effects whose targets it is among, immune ones too
             bool   processed: 1;
         };
         uint8 m_needAliveTargetMask;                        // Mask req. alive targets
@@ -729,6 +729,7 @@ class Spell
         void DoAllEffectOnTarget(TargetInfo* target);
         void HandleDelayedSpellLaunch(TargetInfo* target);
         void InitializeDamageMultipliers();
+        void PassChainPlace(TargetInfo const& target, bool atLaunch);  // chain multipliers, one place on
         void ResetEffectDamageAndHeal();
         bool DoSpellHitOnUnit(Unit* unit, uint32 effectMask);   // true: the unit became immune while it flew
         void DoAllEffectOnTarget(GOTargetInfo* target);
@@ -752,9 +753,8 @@ class Spell
         bool m_keepsSwingTimers = false;                    // the caster held an aura that keeps his swing timers for this spell when its cast ended
         bool m_keepsComboPoints = false;                    // Spell::finish leaves the combo points (KeepComboPoints)
 
-        // if need this can be replaced by Aura copy
-        // we can't store original aura link to prevent access to deleted auras
-        // and in same time need aura data and after aura deleting.
+        // the entry, not the aura: an aura may be deleted while the spell still needs its data (a copy of the aura
+        // could serve too)
         SpellEntry const* m_triggeredByAuraSpell;
 
     private:
