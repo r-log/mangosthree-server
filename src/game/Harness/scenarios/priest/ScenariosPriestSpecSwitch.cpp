@@ -29,6 +29,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "social/groups/Group.h"
 
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
