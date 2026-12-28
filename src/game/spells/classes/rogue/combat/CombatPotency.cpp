@@ -46,7 +46,7 @@ namespace
 
 bool Rogue::StartsCombatPotency(uint32 spellId, bool offHand)
 {
-    return spellId ? spellId == Rogue::MAIN_GAUCHE_STRIKE : offHand;
+    return offHand || spellId == Rogue::MAIN_GAUCHE_STRIKE;
 }
 
 uint32 Rogue::RegisterCombatPotency(SpellHandlerRegistry& registry)

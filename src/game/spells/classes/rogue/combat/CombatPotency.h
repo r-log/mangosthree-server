@@ -39,7 +39,8 @@
 
 namespace Rogue
 {
-    /// Whether a landed event starts Combat Potency: a white off-hand swing (`spellId` 0) or Main Gauche's strike.
+    /// Whether a landed event starts Combat Potency: one made with the off hand, a white swing (`spellId` 0) or an
+    /// ability whose client data asks for the off-hand weapon, or Main Gauche's strike.
     bool StartsCombatPotency(uint32 spellId, bool offHand);
 
     /// Registers the three ranks' rows on `registry`; answers 3, the rows registered.

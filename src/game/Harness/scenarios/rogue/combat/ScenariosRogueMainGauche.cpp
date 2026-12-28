@@ -177,15 +177,17 @@ namespace Harness
          * swing; (main) a white main-hand swing with the mastery off him; (gauche) a white main-hand swing that starts
          * Main Gauche's strike; (spree) Killing Spree's off-hand hit cast by hand. (poison) Instant Poison on the main
          * hand and one strike cast by hand: its damage lines.
+         *
+         * OK `off=1,main=0,gauche=1,spree=1,poison=1`.
          */
         class RogueCombatPotency : public RoguePartsScenario
         {
         public:
             RogueCombatPotency()
                 : RoguePartsScenario("rogue-combat-potency", 2995, "rogueCombatPotency", 5,
-                                     "off=1,main=0,gauche=1,spree=0,poison=1",
-                                     "Combat Potency comes from white off-hand swings and Main Gauche's strike, and "
-                                     "the strike puts the main hand's poison on") {}
+                                     "off=1,main=0,gauche=1,spree=1,poison=1",
+                                     "Combat Potency comes from off-hand swings and strikes and Main Gauche's strike, "
+                                     "and that strike puts the main hand's poison on") {}
 
         protected:
             std::vector<std::pair<uint32, uint32> > Talents() const override

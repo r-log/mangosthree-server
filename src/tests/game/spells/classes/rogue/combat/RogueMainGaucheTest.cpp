@@ -136,14 +136,14 @@ TEST(RogueCombatPotency_HasARowForEachRank)
     }
 }
 
-TEST(RogueCombatPotency_AWhiteOffHandSwingAndMainGauchesStrikeStartIt)
+TEST(RogueCombatPotency_OffHandStrikesAndMainGauchesStrikeStartIt)
 {
     CHECK(Rogue::StartsCombatPotency(0, true));
     CHECK(!Rogue::StartsCombatPotency(0, false));
     CHECK(Rogue::StartsCombatPotency(86392, false));
-    // an off-hand ability (Killing Spree's, Shiv's strike) or a main-hand one does not
-    CHECK(!Rogue::StartsCombatPotency(57842, true));
-    CHECK(!Rogue::StartsCombatPotency(5940, true));
+    // off-hand abilities (Killing Spree's, Shiv's strike) do, a main-hand one does not
+    CHECK(Rogue::StartsCombatPotency(57842, true));
+    CHECK(Rogue::StartsCombatPotency(5940, true));
     CHECK(!Rogue::StartsCombatPotency(1752, false));
 }
 
