@@ -182,8 +182,11 @@ namespace Harness
                 }
                 else if (atRead && k == 0)
                 {
-                    reads["staged"] = Near(*p) && Far(*p) && Prowling() && p->IsHostileTo(Spawned(m_prowler)) &&
-                                      !p->IsPvP() && Around(*p, kMushroom).size() == 1;
+                    Need(Near(*p) && Far(*p), "both Camels");
+                    Need(Prowling(), "the prowler in Prowl");
+                    Need(Spawned(m_prowler) && p->IsHostileTo(Spawned(m_prowler)), "the prowler hostile");
+                    Need(!p->IsPvP(), "the druid unflagged");
+                    Need(Around(*p, kMushroom).size() == 1, "one mushroom");
                 }
                 else if (atRead && k == 1)
                 {
@@ -217,9 +220,14 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 EndForced();
-                if (!AllStepsRan(st, 6) || Kept(st, 0, "staged") != 1 || Kept(st, 4, "mushrooms") != 2)
+                if (!AllStepsRan(st, 6))
                 {
-                    return "INVALID(a step did not run, or the mushrooms, a Camel or the prowler were not staged)";
+                    return "INVALID(a step did not run)";
+                }
+                Need(Kept(st, 4, "mushrooms") == 2, "two mushrooms of rank 1");
+                if (!m_missed.empty())
+                {
+                    return "INVALID(did not hold:" + m_missed + ")";
                 }
                 bool const at19 = Kept(st, 2, "near") != 0;
                 bool const at24 = Kept(st, 3, "near") != 0;
@@ -253,6 +261,15 @@ namespace Harness
             ObjectGuid m_near;
             ObjectGuid m_far;
             ObjectGuid m_prowler;
+            mutable std::string m_missed;   ///< the parts of the stage that did not hold, each in brackets
+
+            void Need(bool held, char const* part) const
+            {
+                if (!held)
+                {
+                    m_missed += std::string(" [") + part + "]";
+                }
+            }
 
             void Plant(Player& p)
             {
@@ -279,6 +296,8 @@ namespace Harness
                     p.SetFFAPvP(true);
                     prowler->SetFFAPvP(true);
                     prowler->UpdatePvP(true, true);
+                    // the flag the growth must put on him is not on him yet, wherever he stands
+                    p.UpdatePvP(false, true);
                     EnterForm(*prowler, kCat);
                     prowler->CastSpell(prowler, kProwl, true);
                 }

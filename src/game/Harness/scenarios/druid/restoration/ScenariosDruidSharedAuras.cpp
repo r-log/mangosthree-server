@@ -50,7 +50,7 @@ namespace Harness
          * Moonfire; he counts his Rejuvenations with one of them a jumped one (70691) and then loses the talent; with
          * Nature's Swiftness (17116) and Predator's Swiftness (69369) both on him he casts Healing Touch, and with both
          * on him again Entangling Roots at the Camel, as his client does; his
-         * Lifebloom on the second druid becomes Tree of Life's (94447) 1.4 s later.
+         * Lifebloom on the second druid becomes Tree of Life's (94447) 1.4 s later, cast once he has taken that form.
          *
          * `faerie=<stacks>/<whose: first or second>,mana=<mana gained by a Healing Touch>/<by a
          * Moonfire>,jump=<units the cast 70691 reached>/<96206 held with it as the third unit>,talent=<96206 held once
@@ -83,6 +83,12 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return DruidPrints({
+// 33891: 49 fields, fnv 571e79d4
+{ 33891, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 36 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 77 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 17 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 81098: 49 fields, fnv 4a78d7be
+{ 81098, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 10 }, { "eff0.EffectSpellClassMask.Flags", 1 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 94447 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 68719476736 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+// 5420: 49 fields, fnv 96c2f7bc
+{ 5420, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 136 }, { "eff0.EffectBasePoints", 15 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.EffectSpellClassMask.Flags", 288230444871188560 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 101 }, { "eff2.EffectBasePoints", 120 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 1 }, { "eff2.EffectSpellClassMask.Flags", 288230444871188560 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
 // 16833: 49 fields, fnv 59b4dba3
 { 16833, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 108 }, { "eff0.EffectBasePoints", -10 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 14 }, { "eff0.EffectSpellClassMask.Flags", 527769339428864 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 107 }, { "eff1.EffectBasePoints", 3000 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 1 }, { "eff1.EffectSpellClassMask.Flags", 281474976710656 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 17076: 49 fields, fnv 1a668190
@@ -149,6 +155,7 @@ namespace Harness
                     m_second = FriendCaster(CLASS_DRUID);
                     m_priest = FriendCaster(CLASS_PRIEST);
                 }
+                Need(m_second && m_priest, "the second druid and the priest");
                 if (!m_second || !m_priest)
                 {
                     return;
@@ -175,9 +182,9 @@ namespace Harness
                 {
                     return "BUG(a step did not run)";
                 }
-                if (!m_staged || m_tick.empty())
+                if (!m_missed.empty() || m_tick.empty())
                 {
-                    return "INVALID(a player did not spawn, or an aura the stage casts did not hold)";
+                    return "INVALID(did not hold:" + m_missed + ")";
                 }
                 std::string const value = "faerie=" + m_faerie + ",mana=" + m_mana + ",jump=" + m_jump + ",talent=" +
                                           m_talent + ",swift=" + m_swift + ",tick=" + m_tick;
@@ -218,7 +225,15 @@ namespace Harness
             std::string m_talent;
             std::string m_swift;
             std::string m_tick;
-            bool m_staged = true;
+            std::string m_missed;       ///< the parts of the stage that did not hold, each in brackets
+
+            void Need(bool held, char const* part)
+            {
+                if (!held)
+                {
+                    m_missed += std::string(" [") + part + "]";
+                }
+            }
 
             /// His `spell` on `target`, every magic hit roll of it landing.
             void Landing(Player& p, Unit& target, uint32 spell)
@@ -238,9 +253,9 @@ namespace Harness
                 Landing(p, camel, kFaerieFire);
                 Landing(*m_second, camel, kFaerieFire);
                 SpellAuraHolder* debuff = camel.Auras().GetSpellAuraHolder(kFaerieDebuff);
+                Need(debuff != NULL, "Faerie Fire's debuff on the Camel");
                 if (!debuff)
                 {
-                    m_staged = false;
                     return;
                 }
                 m_faerie = std::to_string(debuff->GetStackAmount()) + "/" +
@@ -253,7 +268,7 @@ namespace Harness
                 for (uint32 bonus : { kMalorneHelpful, kMalorneHarmful })
                 {
                     p.CastSpell(&p, bonus, true);
-                    m_staged = m_staged && p.Auras().HasAura(bonus);
+                    Need(p.Auras().HasAura(bonus), "a Malorne bonus on him");
                 }
                 SetMana(p, 100);
                 ForceProcs(p, kMalorneHelpful, true);
@@ -284,17 +299,29 @@ namespace Harness
                     reached += unit->Auras().GetSpellAuraHolder(kJumped, his) ? 1 : 0;
                 }
                 m_jump = std::to_string(reached) + "/" + Word(p.Auras().HasAura(kBountyBuff));
-                p.CastSpell(m_priest, kRejuvenation, true);
+                // the talent part starts from three plain Rejuvenations, whatever the jump left
+                Unrejuvenate(around);
+                for (Unit* unit : around)
+                {
+                    p.CastSpell(unit, kRejuvenation, true);
+                }
                 bool const before = p.Auras().HasAura(kBountyBuff);
                 p.removeSpell(kBounty3, false, false);
                 m_talent = Word(p.Auras().HasAura(kBountyBuff));
-                m_staged = m_staged && before && !p.HasSpell(kBounty3);
-                for (Unit* unit : around)
+                Need(before, "96206 with Rejuvenation on three");
+                Need(!p.HasSpell(kBounty3), "Nature's Bounty unlearned");
+                Unrejuvenate(around);
+                m_rec.Note("jump=" + m_jump + " talent=" + m_talent);
+            }
+
+            /// Rejuvenation and the jumped one off each of `units`.
+            static void Unrejuvenate(Unit* const (&units)[3])
+            {
+                for (Unit* unit : units)
                 {
                     unit->Auras().RemoveAurasDueToSpell(kRejuvenation);
                     unit->Auras().RemoveAurasDueToSpell(kJumped);
                 }
-                m_rec.Note("jump=" + m_jump + " talent=" + m_talent);
             }
 
             void Swiftness(Player& p, Creature& camel)
@@ -311,7 +338,7 @@ namespace Harness
             {
                 p.CastSpell(&p, kSwiftness, true);
                 p.CastSpell(&p, kPredator, true);
-                m_staged = m_staged && p.Auras().HasAura(kSwiftness) && p.Auras().HasAura(kPredator);
+                Need(p.Auras().HasAura(kSwiftness) && p.Auras().HasAura(kPredator), "17116 and 69369 on him");
                 p.SetHealth(p.GetMaxHealth() / 10);
                 p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
                 ReadyAgain(p, spell);
@@ -320,7 +347,8 @@ namespace Harness
                 p.CastSpell(&target, spell, false);
                 DropForced();
                 std::string const left = p.Auras().HasAura(kSwiftness) ? "held" : "spent";
-                m_staged = m_staged && !p.Auras().HasAura(kPredator);
+                Need(!p.Auras().HasAura(kPredator),
+                     spell == kRoots ? "the Entangling Roots cast" : "the Healing Touch cast");
                 p.Casting().InterruptNonMeleeSpells(false);
                 p.Auras().RemoveAurasDueToSpell(kSwiftness);
                 p.Auras().RemoveAurasDueToSpell(kPredator);
@@ -338,10 +366,13 @@ namespace Harness
 
             void Lifebloom(Player& p)
             {
+                // 94447 is cast in Tree of Life only (its caster aura, 33891)
+                Need(EnterForm(p, kTree), "Tree of Life");
                 int32 const before = NextTick(p, kLifebloom);
                 p.CastSpell(m_second, kTreeLifebloom, true);
                 int32 const after = NextTick(p, kTreeLifebloom);
-                m_staged = m_staged && before > 0 && after > 0;
+                Need(before > 0, "the old Lifebloom's tick");
+                Need(after > 0, "the Tree of Life's Lifebloom");
                 m_tick = std::string(before == after ? "carried" : "new") + "(" + std::to_string(before) + "/" +
                          std::to_string(after) + ")";
                 m_rec.Note("tick=" + m_tick);
