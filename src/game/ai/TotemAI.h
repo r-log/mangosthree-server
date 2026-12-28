@@ -57,6 +57,9 @@ class TotemAI : public CreatureAI
         explicit TotemAI(Creature* c);
 
         void MoveInLineOfSight(Unit*) override;
+
+        /// Whether the totem shoots at a unit: its last update chose one to cast at.
+        bool ShootsAUnit() const override { return !i_victimGuid.IsEmpty(); }
         void AttackStart(Unit*) override;
         void EnterEvadeMode() override;
         bool IsVisible(Unit*) const override;

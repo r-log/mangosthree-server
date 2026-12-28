@@ -92,9 +92,20 @@ inline bool CreaturesLeaveAlone(Unit const& unit)
     return unit.isPassiveToHostile() && unit.GetOwnerGuid().IsPlayer();
 }
 
+/// Whether `observer` passes `unit` by on sight: a player's totem that shoots nothing draws no creature that fights
+/// nothing. A creature already fighting, and a totem that shoots, are seen as any unit is.
+inline bool PassesTotemBy(Creature const& observer, Creature& unit)
+{
+    if (observer.IsInCombat() || !unit.IsTotem() || !unit.GetOwnerGuid().IsPlayer())
+    {
+        return false;
+    }
+    return !unit.AI() || !unit.AI()->ShootsAUnit();
+}
+
 inline void CreatureCreatureRelocationWorker(Creature* c1, Creature* c2)
 {
-    if (!CreaturesLeaveAlone(*c2) && !c1->LostControl())
+    if (!CreaturesLeaveAlone(*c2) && !PassesTotemBy(*c1, *c2) && !c1->LostControl())
     {
         if (c1->AI() && !c1->IsInEvadeMode() && !c1->AI()->CanIgnoreForRelocationNotify(c2) && c1->AI()->IsVisible(c2))
         {
@@ -102,7 +113,7 @@ inline void CreatureCreatureRelocationWorker(Creature* c1, Creature* c2)
         }
     }
 
-    if (!CreaturesLeaveAlone(*c1) && !c2->LostControl())
+    if (!CreaturesLeaveAlone(*c1) && !PassesTotemBy(*c2, *c1) && !c2->LostControl())
     {
         if (c2->AI() && !c2->IsInEvadeMode() && !c2->AI()->CanIgnoreForRelocationNotify(c1) && c2->AI()->IsVisible(c1))
         {

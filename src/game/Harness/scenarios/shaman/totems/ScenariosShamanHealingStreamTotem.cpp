@@ -366,9 +366,106 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3735 `shaman-idle-totem-unseen`: Healing Stream Totem (5394) dropped and moved 25 yards behind him, then a
+         * hostile Camel with the AI of its template 10 yards beyond the totem, 35 yards from him.
+         *
+         * `sight=<staged>/<victim>`: whether the Camel would attack on sight (it may initiate, is hostile to the totem and
+         * sees it), and its victim 2 s after it stands there. OK at `sight=1/none`: a totem that shoots nothing draws no
+         * idle creature. BUG where the Camel attacks it: `sight=1/totem`.
+         */
+        class ShamanIdleTotemUnseen : public ShamanProofScenario
+        {
+        public:
+            ShamanIdleTotemUnseen() : ShamanProofScenario("shaman-idle-totem-unseen", 3735, "sight") {}
+
+        protected:
+            bool Heals() const override { return true; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsFor({ kHealingStreamTotemSpell, kHealingStream, 52041, kHealingStreamHeal });
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(1500), Wait(3000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= 2 || !p)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (!atRead)
+                {
+                    reads["ran"] = 1;
+                    if (k == 0)
+                    {
+                        DropTotem(*p, kHealingStreamTotemSpell);
+                        return;
+                    }
+                    Totem* totem = FirstTotem(*p);
+                    if (!totem)
+                    {
+                        return;
+                    }
+                    totem->SetMaxHealth(1000000);
+                    totem->SetHealth(1000000);
+                    float const x = P0.x - kBehindYards;
+                    p->GetMap()->CreatureRelocation(totem, x, P0.y, Ground(x, P0.y, P0.z), PlayerFacing());
+                    float const mobX = x - kMobYards;
+                    Creature* mob = SpawnTarget(kCamel, 85, mobX, P0.y, Ground(mobX, P0.y, P0.z), PlayerFacing());
+                    if (mob)
+                    {
+                        mob->setFaction(14);
+                        mob->AIM_Initialize();
+                        m_mob = mob->GetObjectGuid();
+                    }
+                    return;
+                }
+                reads["read"] = 1;
+                if (k == 0)
+                {
+                    return;
+                }
+                Creature* mob = p->GetMap()->GetCreature(m_mob);
+                Totem* totem = FirstTotem(*p);
+                if (mob && totem)
+                {
+                    m_staged = mob->CanInitiateAttack() && mob->IsHostileTo(totem) && mob->AI()->IsVisible(totem);
+                    Unit const* victim = mob->getVictim();
+                    m_victim = !victim ? "none" : victim == totem ? "totem" : "other";
+                }
+                EndTotems(p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 2))
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                std::string const value = "sight=" + std::to_string(m_staged ? 1 : 0) + "/" + m_victim;
+                bool const ok = value == "sight=1/none";
+                return value + (ok ? "(OK: " : "(BUG: ") + "a totem that shoots nothing draws no idle creature)";
+            }
+
+        private:
+            static constexpr float kBehindYards = 25.0f;
+            static constexpr float kMobYards = 10.0f;
+
+            ObjectGuid m_mob;
+            bool m_staged = false;
+            std::string m_victim = "unread";
+        };
+    }
+
     void RegisterShamanHealingStreamTotemScenarios(Runner& r)
     {
         r.Register(new ShamanHealingStreamTick());
         r.Register(new ShamanHealingStreamGlyph());
+        r.Register(new ShamanIdleTotemUnseen());
     }
 }

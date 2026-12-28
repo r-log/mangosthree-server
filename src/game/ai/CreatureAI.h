@@ -345,6 +345,9 @@ class CreatureAI
          */
         virtual bool IsVisible(Unit* /*pWho*/) const { return false; }
 
+        /// Whether the creature shoots at a unit of itself, with no victim of its own; only a totem does.
+        virtual bool ShootsAUnit() const { return false; }
+
         // Called when victim entered water and creature can not enter water
         // TODO: rather unused
         virtual bool canReachByRangeAttack(Unit*) { return false; }
