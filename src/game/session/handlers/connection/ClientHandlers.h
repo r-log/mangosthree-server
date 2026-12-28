@@ -31,7 +31,7 @@ class WorldSession;
 
 /// The requests of the client program itself: its account data saved and asked for, the account
 /// data times, the realm split state, the UI time, hotfixed item records and the taxi benchmark
-/// mode, and the violence level. Static entry points the opcode table binds, each borrowing the
+/// mode, the violence level, the reason of a dropped connection and the replies of its time code. Static entry points the opcode table binds, each borrowing the
 /// session for one call and storing nothing.
 struct ClientHandlers
 {
@@ -44,6 +44,9 @@ struct ClientHandlers
         static void HandleRequestHotfix(WorldSession& session, WorldPacket& recv_data);
         static void HandleSetTaxiBenchmark(WorldSession& session, WorldPacket& recv_data);
         static void HandleViolenceLevel(WorldSession& session, WorldPacket& recv_data);
+        static void HandleLogDisconnect(WorldSession& session, WorldPacket& recv_data);
+        static void HandleTimeAdjustmentResponse(WorldSession& session, WorldPacket& recv_data);
+        static void HandleTimeSyncResponseFailed(WorldSession& session, WorldPacket& recv_data);
 };
 
 #endif

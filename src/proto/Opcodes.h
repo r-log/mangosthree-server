@@ -679,7 +679,7 @@ enum OpcodesList
     SMSG_BATTLEFIELD_LIST                                 = 0x71B5, // 4.3.4 15595
     CMSG_BATTLEFIELD_JOIN                                 = 0x123F,
     SMSG_FORCE_SET_VEHICLE_REC_ID                         = 0x1240,
-    CMSG_SET_VEHICLE_REC_ID_ACK                           = 0x1241,
+    CMSG_SET_VEHICLE_REC_ID_ACK                           = 0x3108, // 4.3.4 15595
     CMSG_TAXICLEARNODE                                    = 0x1242,
     CMSG_TAXIENABLENODE                                   = 0x1243,
     CMSG_ITEM_TEXT_QUERY                                  = 0x2406, // 4.3.4 15595
@@ -1498,6 +1498,11 @@ enum OpcodesList
     CMSG_REQUEST_CEMETERY_LIST                            = 0x720A, // 4.3.4 15595
     SMSG_REQUEST_CEMETERY_LIST_RESPONSE                   = 0x30A7, // 4.3.4 15595
     CMSG_SET_PREFERRED_CEMETERY                           = 0x311E, // 4.3.4 15595
+    CMSG_LOG_DISCONNECT                                   = 0x446D, // 4.3.4 15595
+    CMSG_ENABLE_NAGLE                                     = 0x4449, // 4.3.4 15595
+    CMSG_USED_FOLLOW                                      = 0x7912, // 4.3.4 15595
+    CMSG_TIME_ADJUSTMENT_RESPONSE                         = 0x3818, // 4.3.4 15595
+    CMSG_TIME_SYNC_RESPONSE_FAILED                        = 0x710A, // 4.3.4 15595
 };
 
 // Don't forget to change this value and add opcode name to OpcodeTable.cpp when you

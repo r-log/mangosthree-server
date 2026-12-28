@@ -749,7 +749,6 @@ void InitializeOpcodes()
     OPCODE(SMSG_BATTLEFIELD_LIST,                        STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     //OPCODE(CMSG_BATTLEFIELD_JOIN,                        STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(SMSG_FORCE_SET_VEHICLE_REC_ID,                STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
-    //OPCODE(CMSG_SET_VEHICLE_REC_ID_ACK,                  STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     //OPCODE(CMSG_TAXICLEARNODE,                           STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(CMSG_TAXIENABLENODE,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     OPCODE(CMSG_ITEM_TEXT_QUERY,                         STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemHandlers::HandleItemTextQuery             );
@@ -1523,6 +1522,15 @@ void InitializeOpcodes()
     OPCODE(CMSG_REQUEST_CEMETERY_LIST,                   STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &DeathHandlers::HandleRequestCemeteryList      );
     OPCODE(SMSG_REQUEST_CEMETERY_LIST_RESPONSE,          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(CMSG_SET_PREFERRED_CEMETERY,                  STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &DeathHandlers::HandleSetPreferredCemetery     );
+
+    // Requests with no server reaction. Why the client drops its connection (a uint32 reason), its request for
+    // Nagle's algorithm, a use of /follow, its two time replies, and its acknowledgement of a vehicle id.
+    OPCODE(CMSG_LOG_DISCONNECT,                          STATUS_AUTHED,   PROCESS_INPLACE,      &ClientHandlers::HandleLogDisconnect           );
+    OPCODE(CMSG_ENABLE_NAGLE,                            STATUS_AUTHED,   PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    OPCODE(CMSG_USED_FOLLOW,                             STATUS_LOGGEDIN, PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    OPCODE(CMSG_TIME_ADJUSTMENT_RESPONSE,                STATUS_LOGGEDIN, PROCESS_INPLACE,      &ClientHandlers::HandleTimeAdjustmentResponse  );
+    OPCODE(CMSG_TIME_SYNC_RESPONSE_FAILED,               STATUS_LOGGEDIN, PROCESS_INPLACE,      &ClientHandlers::HandleTimeSyncResponseFailed  );
+    OPCODE(CMSG_SET_VEHICLE_REC_ID_ACK,                  STATUS_LOGGEDIN, PROCESS_INPLACE,      &VehicleHandlers::HandleSetVehicleRecIdAck     );
 
     // #1029: the help frame's own reports (the client sends these where it used to send CMSG_BUG and CMSG_COMPLAIN, which it still sends for other reports).
     OPCODE(CMSG_SUPPORT_TICKET_SUBMIT_BUG,               STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleSupportTicketSubmitBug  );

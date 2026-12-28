@@ -245,3 +245,42 @@ void ClientHandlers::HandleViolenceLevel(WorldSession& /*session*/, WorldPacket&
     uint8 level;
     recv_data >> level;
 }
+
+/**
+ * @brief Takes why the client drops its connection (CMSG_LOG_DISCONNECT): a reason, only logged.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void ClientHandlers::HandleLogDisconnect(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    uint32 reason;
+    recv_data >> reason;
+
+    DEBUG_LOG("Client drops its connection, reason %u", reason);
+}
+
+/**
+ * @brief Takes the client's reply to a clock adjustment (CMSG_TIME_ADJUSTMENT_RESPONSE), only logged.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void ClientHandlers::HandleTimeAdjustmentResponse(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    uint32 first, second;
+    recv_data >> first >> second;
+
+    DEBUG_LOG("Client answered a time adjustment: %u %u", first, second);
+}
+
+/**
+ * @brief Takes the client's failed time sync (CMSG_TIME_SYNC_RESPONSE_FAILED), only logged.
+ *
+ * @param recv_data The received opcode packet.
+ */
+void ClientHandlers::HandleTimeSyncResponseFailed(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    uint32 value;
+    recv_data >> value;
+
+    DEBUG_LOG("Client could not answer a time sync: %u", value);
+}

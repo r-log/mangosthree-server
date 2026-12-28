@@ -247,3 +247,10 @@ void VehicleHandlers::HandleRequestVehicleNextSeat(WorldSession& /*session*/, Wo
 
         // ToDo
 }
+
+void VehicleHandlers::HandleSetVehicleRecIdAck(WorldSession& /*session*/, WorldPacket& recv_data)
+{
+    // the client's movement info with the vehicle id it took: nothing waits for it
+    DEBUG_LOG("WORLD: Received opcode CMSG_SET_VEHICLE_REC_ID_ACK");
+    recv_data.rfinish();
+}

@@ -41,6 +41,7 @@ struct VehicleHandlers
         static void HandleChangeSeatsOnControlledVehicle(WorldSession& session, WorldPacket& recvPacket);
         static void HandleRequestVehiclePrevSeat(WorldSession& session, WorldPacket& recv_data);
         static void HandleRequestVehicleNextSeat(WorldSession& session, WorldPacket& recv_data);
+        static void HandleSetVehicleRecIdAck(WorldSession& session, WorldPacket& recv_data);
         static void HandleRideVehicleInteract(WorldSession& session, WorldPacket& recvPacket);
         static void HandleEjectPassenger(WorldSession& session, WorldPacket& recvPacket);
 };

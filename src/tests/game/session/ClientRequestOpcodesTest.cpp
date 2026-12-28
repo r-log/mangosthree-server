@@ -47,3 +47,35 @@ TEST(OpcodeDispatch_CooldownAndCemeteryRequestsAreBound)
     CHECK_EQ(opcodeTable[CMSG_REQUEST_CEMETERY_LIST].status, STATUS_LOGGEDIN);
     CHECK_EQ(opcodeTable[CMSG_SET_PREFERRED_CEMETERY].status, STATUS_LOGGEDIN);
 }
+
+TEST(OpcodeDispatch_RequestsWithNoReactionAreBoundAndRead)
+{
+    InitializeOpcodes();
+
+    CHECK(opcodeTable[CMSG_ENABLE_NAGLE].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK(opcodeTable[CMSG_USED_FOLLOW].handler == &OpcodeThunk<&WorldSession::Handle_NULL>);
+    CHECK_EQ(opcodeTable[CMSG_LOG_DISCONNECT].status, STATUS_AUTHED);
+    CHECK_EQ(opcodeTable[CMSG_ENABLE_NAGLE].status, STATUS_AUTHED);
+    CHECK_EQ(opcodeTable[CMSG_SET_VEHICLE_REC_ID_ACK].status, STATUS_LOGGEDIN);
+
+    WorldSession session(1, "dispatch", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
+    WorldPacket disconnect(CMSG_LOG_DISCONNECT, 4);
+    disconnect << uint32(14);
+    opcodeTable[CMSG_LOG_DISCONNECT].handler(session, disconnect);
+    CHECK_EQ(disconnect.rpos(), disconnect.size());
+
+    WorldPacket adjustment(CMSG_TIME_ADJUSTMENT_RESPONSE, 8);
+    adjustment << uint32(1) << uint32(2);
+    opcodeTable[CMSG_TIME_ADJUSTMENT_RESPONSE].handler(session, adjustment);
+    CHECK_EQ(adjustment.rpos(), adjustment.size());
+
+    WorldPacket failed(CMSG_TIME_SYNC_RESPONSE_FAILED, 4);
+    failed << uint32(3);
+    opcodeTable[CMSG_TIME_SYNC_RESPONSE_FAILED].handler(session, failed);
+    CHECK_EQ(failed.rpos(), failed.size());
+
+    WorldPacket vehicle(CMSG_SET_VEHICLE_REC_ID_ACK, 4);
+    vehicle << uint32(4);
+    opcodeTable[CMSG_SET_VEHICLE_REC_ID_ACK].handler(session, vehicle);
+    CHECK_EQ(vehicle.rpos(), vehicle.size());
+}
