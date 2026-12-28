@@ -538,7 +538,8 @@ void QuestHandlers::HandlePushQuestToParty(WorldSession& session, WorldPacket& r
 
     DEBUG_LOG("WORLD: Received opcode CMSG_PUSHQUESTTOPARTY quest = %u", questId);
 
-    if (Quest const* pQuest = sObjectMgr.GetQuestTemplate(questId))
+    // only a sharable quest the sender is on can be pushed
+    if (Quest const* pQuest = session.GetPlayer()->CanShareQuest(questId) ? sObjectMgr.GetQuestTemplate(questId) : NULL)
     {
         if (Group* pGroup = session.GetPlayer()->GetGroup())
         {

@@ -258,6 +258,59 @@ namespace Harness
                 Verdict(out);
             }
         };
+
+        /**
+         * S3615 `quest-push-gates`: a grouped player pushes to his partner a quest that cannot be shared (27473), a
+         * sharable one he is not on (2158), and the same one once he is on it. OK: the partner is offered it only the
+         * third time.
+         */
+        class QuestPushGates : public OneStepScenario
+        {
+        public:
+            QuestPushGates() : OneStepScenario("quest-push-gates", 3615) {}
+
+        protected:
+            void Read(Player& p) override
+            {
+                Player* partner = SpawnPlayer(P0.x, P0.y + 3.0f, Ground(P0.x, P0.y + 3.0f, P0.z), 0.0f);
+                Quest const* sharable = sObjectMgr.GetQuestTemplate(2158);
+                Quest const* unsharable = sObjectMgr.GetQuestTemplate(27473);
+                if (!partner || !sharable || !unsharable)
+                {
+                    Verdict("INVALID(partner or quest missing)");
+                    return;
+                }
+                std::unique_ptr<Group> group(new Group());
+                p.SetGroup(group.get(), 0);
+                partner->SetGroup(group.get(), 0);
+
+                const bool canTake = partner->CanTakeQuest(sharable, false) && partner->CanTakeQuest(unsharable, false);
+                const bool offeredUnsharable = Push(p, *partner, 27473);
+                const bool offeredNotHeld = Push(p, *partner, 2158);
+                p.AddQuest(sharable, NULL);
+                const bool offeredHeld = Push(p, *partner, 2158);
+
+                p.SetGroup(NULL);
+                partner->SetGroup(NULL);
+                char out[120];
+                snprintf(out, sizeof(out), "questpush=%s(cantake=%d,unsharable=%d,notheld=%d,held=%d)",
+                    canTake && !offeredUnsharable && !offeredNotHeld && offeredHeld ? "OK" : "BUG",
+                    canTake ? 1 : 0, offeredUnsharable ? 1 : 0, offeredNotHeld ? 1 : 0, offeredHeld ? 1 : 0);
+                Verdict(out);
+            }
+
+        private:
+            /// Pushes `quest` and answers whether the partner was offered it, clearing the offer.
+            static bool Push(Player& p, Player& partner, uint32 quest)
+            {
+                WorldPacket packet(CMSG_PUSHQUESTTOPARTY, 4);
+                packet << uint32(quest);
+                QuestHandlers::HandlePushQuestToParty(*SessionOf(p), packet);
+                const bool offered = !partner.GetDividerGuid().IsEmpty();
+                partner.ClearDividerGuid();
+                return offered;
+            }
+        };
     }
 
     void RegisterSystemsScenarios(Runner& r)
@@ -267,5 +320,6 @@ namespace Harness
         r.Register(new ArenaWinConquest());
         r.Register(new TextEmoteFlood());
         r.Register(new LootOwnFaction());
+        r.Register(new QuestPushGates());
     }
 }
