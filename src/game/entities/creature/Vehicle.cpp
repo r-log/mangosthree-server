@@ -289,7 +289,9 @@ void VehicleInfo::UnBoardPassenger(WorldObject* passenger)
     // it.
     if (passenger->Where().X() == seatPose.X() && passenger->Where().Y() == seatPose.Y() && passenger->Where().Z() == seatPose.Z())
     {
-        passenger->Place().MoveTo(m_owner->Where().X(), m_owner->Where().Y(), m_owner->Where().Z(), m_owner->Where().Facing());
+        float ox, oy, oz, oo;
+        CalculateGlobalPositionOf(0.0f, 0.0f, 0.0f, 0.0f, ox, oy, oz, oo);
+        passenger->Place().MoveTo(ox, oy, oz, oo);
     }
 
     UpdateGlobalPositionOf(passenger, seatPose.X(), seatPose.Y(), seatPose.Z(), seatPose.Facing());
@@ -611,7 +613,9 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
 
         Movement::MoveSplineInit init(*passenger);
         // ToDo: Set proper unboard coordinates
-        init.MoveTo(m_owner->Where().X(), m_owner->Where().Y(), m_owner->Where().Z());
+        float ox, oy, oz, oo;
+        CalculateGlobalPositionOf(0.0f, 0.0f, 0.0f, 0.0f, ox, oy, oz, oo);
+        init.MoveTo(ox, oy, oz);
         init.SetExitVehicle();
         init.Launch();
 
@@ -772,13 +776,21 @@ void VehicleInfo::CalculateGlobalPositionOf(float lx, float ly, float lz, float 
 {
     // A seat offset carried into the world by the vehicle's own basis -- the one place a
     // local-to-world composition IS legitimate, because a vehicle is a grid unit whose
-    // pose the server actually owns (unlike a global transport's hull).
-    const Geometry::Vector3 world =
-        m_owner->Where().Basis().localToWorld(Geometry::Vector3(lx, ly, lz));
+    // pose the server actually owns (unlike a global transport's hull). A vehicle that rides
+    // another one stands at its seat pose there, so its carrier composes the rest.
+    TransportInfo const* carried = m_owner->GetTransportInfo();
+    const bool riding = carried && carried->IsOnVehicle();
+    Geometry::Placement const& base = riding ? carried->Seat() : m_owner->Where();
+    const Geometry::Vector3 world = base.Basis().localToWorld(Geometry::Vector3(lx, ly, lz));
     gx = world.x;
     gy = world.y;
     gz = world.z;
-    go = Geometry::Placement::NormalizeOrientation(lo + m_owner->Where().Facing());
+    go = Geometry::Placement::NormalizeOrientation(lo + base.Facing());
+
+    if (riding)
+    {
+        static_cast<Unit*>(carried->GetTransport())->GetVehicleInfo()->CalculateGlobalPositionOf(gx, gy, gz, go, gx, gy, gz, go);
+    }
 }
 
 void VehicleInfo::RemoveAccessoriesFromMap()
