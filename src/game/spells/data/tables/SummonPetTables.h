@@ -42,13 +42,24 @@ namespace Spells
 {
     /// Whether the pet a summon spell of `spellId` makes for a player takes the Assist stance (REACT_ASSIST) in place of
     /// Defensive, and starts its attack on the cast's unit target at once (Spell::DoSummonPet), for a newly made pet
-    /// and for one loaded from its saved row; and whether the guardian such a spell makes takes the Assist stance in
-    /// place of Aggressive (Spell::DoSummonGuardian) and starts its attack on what its summoner attacks or has
+    /// and for one loaded from its saved row; and whether the guardian such a spell makes (Spell::DoSummonGuardian)
+    /// starts its attack on what its summoner attacks or has
     /// selected (Spell::EffectSummonType). The Shadowfiend's summon (34433), which the client's data gives a target
     /// to attack and patch 4.2.0 gives the Assist stance, and the Retribution form of Guardian of Ancient Kings
     /// (86698), whose guardian patch 4.2.0 sets to Assist as well. A death knight's rune weapon (49028) and bloodworm
     /// (50452) attack what he attacks too. The pet or guardian of any other summon keeps its stance.
     bool SummonedPetAssists(uint32 spellId);
+
+    /// The stance the guardian a spell of `spellId` summons starts in, when neither its creature's passive flag nor a
+    /// creature that does not fight by itself decides it: Aggressive for the Earth and Fire Elementals (33663, 32982)
+    /// and the snakes of Snake Trap (57879); Defensive for the Infernal (1122) and the Doomguard (60478), whose own AI
+    /// picks the Bane target; Passive for the Holy and Protection forms of Guardian of Ancient Kings (86669, 86659);
+    /// Assist for any other (patch 4.2.0 leaves no pet bar an Aggressive button). The number is the stance's ReactStates.
+    uint32 GuardianSummonStance(uint32 spellId);
+
+    /// Whether the pet or guardian a spell of `spellId` summons keeps the target it attacks while that target lives,
+    /// whatever its owner turns to: the Shadowfiend (34433) and the Gargoyle (49206).
+    bool StaysOnItsTarget(uint32 spellId);
 
     /// Whether the summon a spell of `spellId` makes stands in front of its caster when the spell is cast at the caster
     /// himself, whatever he attacks or has selected: the three forms of Guardian of Ancient Kings (86659, 86669,

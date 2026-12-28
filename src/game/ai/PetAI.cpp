@@ -39,10 +39,12 @@
 #include "Utilities/Util.h"
 #include "entities/motion/MotionMaster.h"
 #include "PetAssist.h"
+#include "spells/data/tables/SummonPetTables.h"
 #include "data/records/CreatureRecords.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
+#include "entities/unit/UnitAuras.h"
 
 /**
  * @brief Determines whether PetAI can control the given creature.
@@ -226,7 +228,7 @@ void PetAI::UpdateAI(const uint32 diff)
 
     if (!m_pet->isControlled())
     {
-        m_creature->SelectHostileTarget();
+        UpdateTaunt();
     }
 
     // Creature pets and guardians will always look in threat list for victim
@@ -652,6 +654,33 @@ void PetAI::UpdateAllies()
  *
  * @param victim The unit the owner attacked.
  */
+void PetAI::UpdateTaunt()
+{
+    bool const taunted = m_creature->Auras().HasAuraType(SPELL_AURA_MOD_TAUNT);
+    if (taunted && !m_taunted)
+    {
+        Unit* current = m_creature->getVictim();
+        m_beforeTaunt = current ? current->GetObjectGuid() : ObjectGuid();
+    }
+
+    m_creature->SelectHostileTarget();
+
+    if (!taunted && m_taunted)
+    {
+        Unit* target = m_creature->GetMap()->GetUnit(m_beforeTaunt);
+        if (!target || !target->IsAlive() || !target->IsTargetableForAttack())
+        {
+            Unit* owner = m_creature->GetCharmerOrOwner();
+            target = owner ? owner->getAttackerForHelper() : NULL;
+        }
+        if (target && target != m_creature->getVictim())
+        {
+            AttackStart(target);
+        }
+    }
+    m_taunted = taunted;
+}
+
 void PetAI::OwnerAttacked(Unit* victim)
 {
     CharmInfo* charmInfo = m_creature->GetCharmInfo();
@@ -663,6 +692,11 @@ void PetAI::OwnerAttacked(Unit* victim)
     }
 
     Unit* current = m_creature->getVictim();
+    if (current && current->IsAlive() && Spells::StaysOnItsTarget(m_creature->GetUInt32Value(UNIT_CREATED_BY_SPELL)))
+    {
+        return;
+    }
+
     if (!current)
     {
         AttackStart(victim);

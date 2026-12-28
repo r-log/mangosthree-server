@@ -39,9 +39,9 @@
  * The 4.3.4 client's text of Summon Infernal and Summon Doomguard reads "drawn to attack targets afflicted by your Bane
  * of Agony or Bane of Doom". BaneGuardianAI is a pet's AI (PetAI: it follows its owner, assists him and melees) that
  * chooses its attacks so: the nearest unit within 40 yards that holds the owner's Bane of Agony or Bane of Doom, else
- * the owner's victim, else what PetAI does. A guardian starts on the Aggressive stance, so with no Bane holder and no
- * victim of its owner PetAI has it attack the first hostile unit it sees (as a pet on Aggressive does), and follow its
- * owner only when it sees none; it does not "follow him" before it looks. The Infernal's AIName is InfernalAI
+ * the owner's victim, else what PetAI does. It starts on the Defensive stance, so with no Bane holder and no victim of
+ * its owner PetAI has it follow him and answer what attacks him; it does not "follow him" before it looks for a Bane.
+ * The Infernal's AIName is InfernalAI
  * (DB-W2's world update).
  * Infernal.cpp registers that AI, and one row of Summon Infernal 1122: its summon effect's value is 85 at level 85 (the
  * effect's 50 base points and one for each level above its level 50), which Spell::EffectSummonType reads as a count, so
@@ -86,7 +86,7 @@ namespace Warlock
         GUARDIAN_KEEPS_VICTIM,                              ///< it goes on attacking the unit it attacks
         GUARDIAN_TAKES_BANE_TARGET,                         ///< it attacks the nearest unit that holds its owner's Bane
         GUARDIAN_TAKES_OWNERS_VICTIM,                       ///< it attacks the unit its owner attacks
-        GUARDIAN_FOLLOWS                                    ///< nothing of its own to attack: PetAI chooses (on Aggressive the first hostile unit it sees, else it follows its owner)
+        GUARDIAN_FOLLOWS                                    ///< nothing of its own to attack: PetAI chooses (Defensive: it follows its owner)
     };
 
     /// The guardian's choice at an update: it keeps a victim that holds its owner's Bane; else takes the nearest unit

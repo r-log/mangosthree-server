@@ -34,6 +34,7 @@
 #include "spells/auras/SpellAuras.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/data/tables/SummonPetTables.h"
+#include "entities/unit/UnitDefines.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -301,4 +302,29 @@ TEST(SpellTables_TheGhoulsEightStrikesAreNotItsSpellsToLearn)
     {
         CHECK(!Spells::GhoulStrike(spellId));
     }
+}
+
+TEST(SpellTables_AGuardianStartsOnTheStanceOfItsSummonAndAssistsByDefault)
+{
+    for (uint32 spellId : { 32982u, 33663u, 57879u })
+    {
+        CHECK_EQ(uint32(Spells::GuardianSummonStance(spellId)), uint32(REACT_AGGRESSIVE));
+    }
+    for (uint32 spellId : { 1122u, 60478u })
+    {
+        CHECK_EQ(uint32(Spells::GuardianSummonStance(spellId)), uint32(REACT_DEFENSIVE));
+    }
+    for (uint32 spellId : { 86659u, 86669u })
+    {
+        CHECK_EQ(uint32(Spells::GuardianSummonStance(spellId)), uint32(REACT_PASSIVE));
+    }
+    // Force of Nature, Raise Dead, Gargoyle, Feral Spirit, the rune weapon and an id no table holds
+    for (uint32 spellId : { 33831u, 46585u, 49206u, 51533u, 49028u, 12345u })
+    {
+        CHECK_EQ(uint32(Spells::GuardianSummonStance(spellId)), uint32(REACT_ASSIST));
+    }
+
+    CHECK(Spells::StaysOnItsTarget(34433));
+    CHECK(Spells::StaysOnItsTarget(49206));
+    CHECK(!Spells::StaysOnItsTarget(51533));
 }

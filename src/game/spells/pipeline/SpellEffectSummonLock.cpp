@@ -918,13 +918,9 @@ bool Spell::DoSummonGuardian(CreatureSummonPositions& list, SummonPropertiesEntr
             {
                 charmInfo->SetReactState(REACT_DEFENSIVE);
             }
-            else if (Spells::SummonedPetAssists(m_spellInfo->ID))
-            {
-                charmInfo->SetReactState(REACT_ASSIST);
-            }
             else
             {
-                charmInfo->SetReactState(REACT_AGGRESSIVE);
+                charmInfo->SetReactState(ReactStates(Spells::GuardianSummonStance(m_spellInfo->ID)));
             }
         }
 

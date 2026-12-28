@@ -178,6 +178,30 @@ bool Spells::SummonedPetAssists(uint32 spellId)
     return Holds(SUMMONS_OF_ASSISTING_PETS, spellId);
 }
 
+uint32 Spells::GuardianSummonStance(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 32982:     // Fire Elemental
+        case 33663:     // Earth Elemental
+        case 57879:     // Snake Trap
+            return 2;       // REACT_AGGRESSIVE
+        case 1122:      // Summon Infernal
+        case 60478:     // Summon Doomguard
+            return 1;       // REACT_DEFENSIVE
+        case 86659:     // Guardian of Ancient Kings, the Protection form
+        case 86669:     // Guardian of Ancient Kings, the Holy form
+            return 0;       // REACT_PASSIVE
+        default:
+            return 3;       // REACT_ASSIST
+    }
+}
+
+bool Spells::StaysOnItsTarget(uint32 spellId)
+{
+    return spellId == 34433 || spellId == 49206;    // Shadowfiend, Summon Gargoyle
+}
+
 bool Spells::SummonsBeforeCaster(uint32 spellId)
 {
     return Holds(SUMMONS_BEFORE_THEIR_CASTER, spellId);

@@ -66,6 +66,13 @@ class PetAI : public CreatureAI
         GuidSet m_AllySet;
         uint32 m_updateAlliesTimer;
 
+        /// A guardian's target selection: a taunt turns it, and once the taunt ends it goes back to the unit it was on,
+        /// or else to what its owner fights.
+        void UpdateTaunt();
+
+        bool m_taunted = false;                             ///< a taunt was on the guardian at its last update
+        ObjectGuid m_beforeTaunt;                           ///< its victim when that taunt came
+
         ObjectGuid m_assistCandidate;                       ///< the owner's new target an Assist pet may switch to
         uint32 m_assistHeldMs;                              ///< how long the owner has attacked the candidate
 };

@@ -265,7 +265,7 @@ void Warlock::BaneGuardianAI::ChooseTarget(Unit& owner)
             AttackStart(ownerVictim);
             break;
         case GUARDIAN_KEEPS_VICTIM:
-        case GUARDIAN_FOLLOWS:                              // PetAI chooses: on Aggressive the first hostile unit it sees, else it follows
+        case GUARDIAN_FOLLOWS:                              // PetAI chooses: Defensive, it follows
             break;
     }
 }
