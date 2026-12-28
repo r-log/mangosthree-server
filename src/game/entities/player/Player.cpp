@@ -6013,9 +6013,15 @@ void Player::UpdateArmorSpecializations()
             continue;
         }
 
-        // recalculate modifier depending on current tree
+        // recalculate modifier depending on current tree; an unchanged Stamina amount taken off and put back would cost health
+        int32 const amount = Combat().CalculateSpellDamage(this, spellProto, EFFECT_INDEX_0);
+        if (amount == aura->GetModifier()->m_amount)
+        {
+            continue;
+        }
+
         aura->ApplyModifier(false, false);
-        aura->GetModifier()->m_amount = Combat().CalculateSpellDamage(this, spellProto, EFFECT_INDEX_0);
+        aura->GetModifier()->m_amount = amount;
         aura->ApplyModifier(true, false);
     }
 }

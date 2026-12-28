@@ -1141,6 +1141,61 @@ namespace Harness
     namespace
     {
         /**
+         * S3766 `aura-plate-stamina-kept`: a protection warrior in full plate, at full health under Plate
+         * Specialization (86535: Stamina +5%), has his armor specializations read again, as each item swap does.
+         * `amount` is the aura's percent, `lost` the health it cost. OK at `amount=5,lost=0`.
+         */
+        class PlateStaminaKept : public AuraLifeScenario
+        {
+        public:
+            PlateStaminaKept() : AuraLifeScenario("aura-plate-stamina-kept", 3766, "plateStamina", CLASS_WARRIOR) {}
+
+        protected:
+            /// One rank of the first protection talent, which names the tree.
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
+                {
+                    TalentEntry const* talent = sTalentStore.LookupEntry(i);
+                    if (talent && talent->TabID == kProtection && talent->TierID == 0)
+                    {
+                        return { { talent->ID, 0 } };
+                    }
+                }
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                for (uint32 item : kPlate)
+                {
+                    GiveItem(&p, item);
+                }
+                p.learnSpell(kPlateSpecialization, false);
+                p.UpdateArmorSpecializations();
+                Aura* aura = p.Auras().GetAura(kProtectionStamina, EFFECT_INDEX_0);
+                reads["amount"] = aura ? aura->GetModifier()->m_amount : -1;
+                p.SetHealth(p.GetMaxHealth());
+                p.UpdateArmorSpecializations();
+                reads["lost"] = int64(p.GetMaxHealth()) - int64(p.GetHealth());
+                p.SetHealth(p.GetMaxHealth());
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "amount") == 5 && Read(reads, "lost") == 0;
+                return Field(reads, "amount") + "," + Field(reads, "lost");
+            }
+
+        private:
+            static constexpr uint32 kProtection = 845;
+            static constexpr uint32 kPlateSpecialization = 86526;
+            static constexpr uint32 kProtectionStamina = 86535;
+            /// Head, shoulders, chest, waist, legs, feet, wrists and hands.
+            static constexpr uint32 kPlate[] = { 8142, 8144, 8157, 8140, 8162, 8141, 8137, 8139 };
+        };
+
+        /**
          * S3762 `aura-metamorphosis-casts`: a warlock in Metamorphosis (47241, whose boosts put on 54879) asks
          * Spell::CheckCast of his spells. `refused` names those of Summon Infernal (1122), Demon Soul (77801), Shadow
          * Ward (6229), Nether Ward (91711), Dark Intent (80398) and Soul Swap: Exhale (86213) it refuses for his form
@@ -1300,6 +1355,7 @@ namespace Harness
         r.Register(new BoldManaFraction());
         r.Register(new StaminaPercentHealth());
         r.Register(new MetamorphosisCasts());
+        r.Register(new PlateStaminaKept());
         r.Register(new BindingHealThreat());
         r.Register(new WorldPetAndSkinRows());
     }
