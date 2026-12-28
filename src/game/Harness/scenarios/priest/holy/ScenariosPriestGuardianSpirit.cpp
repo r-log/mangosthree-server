@@ -68,6 +68,7 @@ namespace Harness
             {
                 return std::vector<std::pair<uint32, uint32> >();
             }
+            bool Heals() const override { return true; }
             std::vector<Step> Steps() const override { return { Wait(kStepMs) }; }
 
             std::vector<SpellPrint> Prints() const override
