@@ -85,7 +85,13 @@ namespace
                     return;
                 }
                 SpellEntry const* claw = sSpellStore.LookupEntry(DeathKnight::GHOUL_CLAW);
-                if (!claw || m_creature->GetPower(POWER_ENERGY) < Spell::CalculatePowerCost(claw, m_creature))
+                if (!claw)
+                {
+                    return;
+                }
+                // a spell to ask with: a cost takes the owner's modifiers only with one
+                Spell const asked(m_creature, claw, false);
+                if (m_creature->GetPower(POWER_ENERGY) < Spell::CalculatePowerCost(claw, m_creature, &asked))
                 {
                     return;
                 }

@@ -95,7 +95,9 @@ CanCastResult CreatureAI::CanCastSpell(Unit* pTarget, const SpellEntry* pSpell, 
         }
 
         // Check for power (also done by Spell::CheckCast())
-        if (m_creature->GetPower((Powers)pSpell->PowerType) < Spell::CalculatePowerCost(pSpell, m_creature))
+        // a spell to ask with: a cost takes the caster's modifiers only with one
+        Spell const asked(m_creature, pSpell, false);
+        if (m_creature->GetPower((Powers)pSpell->PowerType) < Spell::CalculatePowerCost(pSpell, m_creature, &asked))
         {
             return CAST_FAIL_POWER;
         }

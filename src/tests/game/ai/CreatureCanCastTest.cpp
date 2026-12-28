@@ -62,8 +62,11 @@ namespace
         categories[preventionType].PreventionType = preventionType;
         sSpellCategoriesStore.SetEntry(categoriesId, &categories[preventionType]);
 
-        SpellRowStorage storage = {};
-        SpellEntry* spell = reinterpret_cast<SpellEntry*>(storage.bytes);
+        // in the store, as the cost check asks for; the store keeps the row for the rest of the run
+        static SpellRowStorage rows[8] = {};
+        SpellEntry* spell = reinterpret_cast<SpellEntry*>(rows[preventionType].bytes);
+        spell->ID = categoriesId;
+        sSpellStore.SetEntry(categoriesId, spell);
         spell->CategoriesID = categoriesId;
         spell->AttributesExB = SPELL_ATTR_EX2_IGNORE_LOS;
 
