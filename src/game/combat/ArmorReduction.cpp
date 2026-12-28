@@ -47,6 +47,10 @@ namespace Combat
             {
                 maxArmorPen += 4.5f * 85 * (victimLevel - 59);
             }
+            if (victimLevel > 80)
+            {
+                maxArmorPen += 20.0f * 85 * (victimLevel - 80);
+            }
             // Cap ignored armor to this value
             maxArmorPen = std::min(((armor + maxArmorPen) / 3), armor);
             // Also, armor penetration is limited to 100% since 3.1.2, before greater values did
@@ -64,6 +68,11 @@ namespace Combat
         if (levelModifier > 59)
         {
             levelModifier = levelModifier + (4.5f * (levelModifier - 59));
+        }
+        // The client's armor formula adds a second term above 80
+        if (attackerLevel > 80)
+        {
+            levelModifier += 20.0f * (attackerLevel - 80);
         }
 
         float tmpvalue = 0.1f * armor / (8.5f * levelModifier + 40);

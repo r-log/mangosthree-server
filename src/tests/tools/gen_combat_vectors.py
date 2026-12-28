@@ -200,6 +200,9 @@ def armor_reduced_damage(damage, victim_armor, target_resistance_mod, is_player,
             # is uint32 and wraps below level 59, exactly as the original does.
             max_armor_pen = f32(max_armor_pen
                                 + f32(f32(f32(4.5) * 85) * f32(u32(victim_level - 59))))
+        if victim_level > 80:
+            max_armor_pen = f32(max_armor_pen
+                                + f32(f32(f32(20.0) * 85) * f32(u32(victim_level - 80))))
         # maxArmorPen = std::min(((armor + maxArmorPen) / 3), armor);
         third = f32(f32(armor + max_armor_pen) / 3)
         out.clamp_edge(third, armor, not third < armor)   # fired = the min took `armor`
@@ -220,6 +223,9 @@ def armor_reduced_damage(damage, victim_armor, target_resistance_mod, is_player,
     if level_modifier > 59:
         # levelModifier = levelModifier + (4.5f * (levelModifier - 59));
         level_modifier = f32(level_modifier + f32(f32(4.5) * f32(level_modifier - 59)))
+    # if (attackerLevel > 80) { levelModifier += 20.0f * (attackerLevel - 80); }
+    if attacker_level > 80:
+        level_modifier = f32(level_modifier + f32(f32(20.0) * f32(attacker_level - 80)))
 
     # float tmpvalue = 0.1f * armor / (8.5f * levelModifier + 40);
     tmpvalue = f32(f32(f32(0.1) * armor) / f32(f32(f32(8.5) * level_modifier) + 40))
@@ -964,6 +970,10 @@ def l1_candidates():
     for damage in (1, 2, 1001, 2000000000):
         out.append((damage, 40, -50, False, 60, 60, 0.0))        # armour 40 - 50 = -10
         out.append((damage, 0, -1, False, 85, 85, 0.0))          # armour 0 - 1 = -1
+    # both sides of the level-80 term, the level-85 Camel of 11224 armour and the level-88 boss
+    for level in (80, 81, 85, 88):
+        out.append((100000, 11224, 0, False, level, level, 0.0))
+        out.append((100000, 11977, 0, True, level, level, 100.0))
     # the player branch: penetration percent x the attacker/victim level pairs, so both
     # `getLevel() > 59` arms and the uint32 wrap at victimLevel < 59 are exercised
     for pct in (0.0, 25.0, 150.0):
