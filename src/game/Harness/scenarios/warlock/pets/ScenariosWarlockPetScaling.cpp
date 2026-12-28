@@ -186,13 +186,14 @@ namespace Harness
                     // 28176: 72 fields, fnv 19479195
                     { 28176, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 13 }, { "eff0.EffectBasePoints", 50 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 126 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 4 }, { "eff1.EffectBasePoints", 3 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectSpellClassMask.Flags", 4295491592 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 332 }, { "eff2.EffectBasePoints", 6112 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectSpellClassMask.Flags2", 2147483648 }, { "eff2.ImplicitTarget_0", 1 }, { "eff2.EffectIndex", 2 } } },
                 };
+                prints.push_back({ 2825, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 192 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectRadiusIndex_0", 12 }, { "eff0.ImplicitTarget_0", 56 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 61 }, { "eff1.EffectBasePoints", 30 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectRadiusIndex_0", 12 }, { "eff1.ImplicitTarget_0", 56 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 65 }, { "eff2.EffectBasePoints", 30 }, { "eff2.EffectBonusCoefficient", 1065353216 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectRadiusIndex_0", 12 }, { "eff2.ImplicitTarget_0", 56 }, { "eff2.EffectIndex", 2 } } });
                 AppendDemonPrints(prints, DEMON_FELHUNTER);
                 return prints;
             }
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kStepMs), SelfAura(kFelArmor, kStepMs), Wait(kStepMs) };
+                return { Wait(kStepMs), SelfAura(kFelArmor, kStepMs), Wait(kStepMs), Wait(kStepMs) };
             }
 
             void ReadOwn(St& /*st*/, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
@@ -212,6 +213,15 @@ namespace Harness
                         PutAura(p, kSpellHaste);
                         m_rec.Note("his cast haste raised by call: " + U(kSpellHaste) + " put on him, his cast haste " +
                                    std::to_string(Millionths(p->GetFloatValue(UNIT_MOD_CAST_HASTE))) + " millionths");
+                    }
+                    if (k == kLusted)
+                    {
+                        PutAura(p, kBloodlust);
+                        if (Pet* demon = p->GetPet())
+                        {
+                            PutAura(demon, kBloodlust);
+                        }
+                        m_rec.Note("Bloodlust (" + U(kBloodlust) + ") put on him and his demon by call");
                     }
                     return;
                 }
@@ -260,17 +270,24 @@ namespace Harness
                 int64 const swingAfter = int64(hasted.demon.swing) -
                                          int64(SwingTime(templateSwing, hasted.owner.castHaste));
 
+                // Bloodlust on both: the demon's swing takes it once, as its owner's cast haste holds it
+                Moment const& lusted = m_moments[kLusted];
+                int64 const swingLusted = int64(lusted.demon.swing) -
+                                          int64(SwingTime(templateSwing, lusted.owner.castHaste));
+
                 // what the differences are worth: the warlock's numbers moved where the scenario moved them
                 bool const setup = owner.spellPower > 0 && owner.castHaste < 1.0f && owner.penetration < 0 &&
                                    armored.owner.spellPower > owner.spellPower &&
                                    hasted.owner.castHaste < armored.owner.castHaste && templateSwing > 0;
                 bool const ok = setup && health == 0 && mana == 0 && attackPower == 0 && spellDamage == 0 && haste == 0 &&
                                 swing == 0 && crit == 0 && penetration == 0 && demon.holders == 6 && armorAttack == 0 &&
-                                armorDamage == 0 && hasteAfter == 0 && swingAfter == 0;
+                                armorDamage == 0 && hasteAfter == 0 && swingAfter == 0 &&
+                                swingLusted >= -1 && swingLusted <= 1;
                 std::string const value = "scaling=" + S(health) + "/" + S(mana) + "/" + S(attackPower) + "/" + S(spellDamage) +
                                           "/" + S(haste) + "/" + S(swing) + "/" + S(crit) + "/" + S(penetration) +
                                           ",holders=" + U(demon.holders) + "/6,refresh=" + S(armorAttack) + "/" +
-                                          S(armorDamage) + "/" + S(hasteAfter) + "/" + S(swingAfter);
+                                          S(armorDamage) + "/" + S(hasteAfter) + "/" + S(swingAfter) +
+                                          ",lust=" + S(swingLusted);
                 char shares[160];
                 snprintf(shares, sizeof(shares), "base health plus %.4f of his maximum health and base mana plus %.4f of his maximum mana",
                          HealthShare(kFelhunterEntry), ManaShare(kFelhunterEntry));
@@ -288,10 +305,12 @@ namespace Harness
             static constexpr uint32 kFelArmor = 28176;
             static constexpr uint32 kSpellHaste = 44605;        ///< "Spell Haste": aura 65, casting speed +10% for 30 s
             static constexpr uint32 kFelArmorReadMs = 800;
-            static constexpr size_t kSteps = 3;
+            static constexpr uint32 kBloodlust = 2825;
+            static constexpr size_t kSteps = 4;
             static constexpr uint32 kBefore = 0;
             static constexpr uint32 kArmored = 1;
             static constexpr uint32 kHasted = 2;
+            static constexpr uint32 kLusted = 3;
 
             std::vector<Moment> m_moments;
         };
