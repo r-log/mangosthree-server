@@ -436,7 +436,7 @@ void Aura::HandleAuraModResistanceExclusive(bool apply, bool /*Real*/)
         std::vector<int32> others;
         for (UnitAuras::AuraList::const_iterator itr = exclusive.begin(); itr != exclusive.end(); ++itr)
         {
-            if (*itr != this && ((*itr)->GetModifier()->m_miscvalue & int32(1 << x)))
+            if (*itr != this && (*itr)->IsApplied() && ((*itr)->GetModifier()->m_miscvalue & int32(1 << x)))
             {
                 others.push_back((*itr)->GetModifier()->m_amount);
             }

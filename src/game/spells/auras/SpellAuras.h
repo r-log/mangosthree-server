@@ -567,6 +567,8 @@ class  Aura
         /// dealt are those the maximum holds beyond the time left. A timer outside its period is left as it is.
         void RebaseTicks();
 
+        /// Whether the aura's amount is on its target now: false before its apply and once it is being removed.
+        bool IsApplied() const { return m_applied; }
         bool IsPositive() { return m_positive; }
         bool IsPersistent() const { return m_isPersistent; }
         bool IsAreaAura() const { return m_isAreaAura; }
@@ -661,6 +663,7 @@ class  Aura
         bool m_isPersistent: 1;
 
         uint32 m_in_use;                                    // > 0 while in Aura::ApplyModifier call/Aura::Update/etc
+        bool m_applied = false;                             // IsApplied
 
         SpellAuraHolder* const m_spellAuraHolder;
     private:

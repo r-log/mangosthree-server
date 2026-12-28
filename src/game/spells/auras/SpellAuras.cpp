@@ -1353,6 +1353,7 @@ void MaNGOS::DynamicObjectUpdater::VisitHelper(Unit* target)
  */
 void Aura::ApplyModifier(bool apply, bool Real)
 {
+    m_applied = apply;
     AuraType aura = m_modifier.m_auraname;
 
     GetHolder()->SetInUse(true);
