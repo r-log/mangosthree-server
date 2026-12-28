@@ -71,6 +71,8 @@ namespace Harness
 
             void Act(Pet& pet, Creature& camel, uint32 /*k*/) override
             {
+                // an instant ability asks for the roll as its cast ends and again at its hit
+                ForceProc(pet, kBloodthirsty, true);
                 ForceProc(pet, kBloodthirsty, true);
                 SetPetFocus(pet, 100);
                 pet.m_CreatureSpellCooldowns.clear();
@@ -86,6 +88,7 @@ namespace Harness
                 m_line = std::string("bite=") + (pet.Auras().HasAura(kHeal) ? "yes" : "no");
                 pet.Auras().RemoveAurasDueToSpell(kHeal);
                 DropForcedProcs();
+                ForceProc(pet, kBloodthirsty, true);
                 ForceProc(pet, kBloodthirsty, true);
                 pet.GetCharmInfo()->GetGlobalCooldownMgr().CancelGlobalCooldown(sSpellStore.LookupEntry(kGrowl));
                 pet.CastSpell(&camel, kGrowl, false);

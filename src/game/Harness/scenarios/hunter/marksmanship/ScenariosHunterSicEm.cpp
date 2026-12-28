@@ -55,7 +55,8 @@ namespace Harness
          * from 100 focus after another critical Arcane Shot, `used` whether that Claw took the buff, `next` what the
          * next Claw takes. Then the cat learns Wild Hunt (62762): `wild` is a Claw with the buff, `wildPlain` the next.
          *
-         * OK at `arcane=1,steady=0,normal=0,cost=0,used=1,next=25,wild=25,wildPlain=50`; BUG without the talent's
+         * OK at `arcane=1,steady=0,normal=0,cost=0,used=1,next=25,wild=0,wildPlain=50` (Wild
+         * Hunt adds no focus to an attack that costs none); BUG without the talent's
          * reader: `arcane=0,steady=0,normal=0,cost=25,used=0,next=25,wild=50,wildPlain=50`.
          */
         class HunterSicEm : public StagedHunterPetScenario
@@ -190,7 +191,7 @@ namespace Harness
                 {
                     value += (n ? "," : "") + std::string(names[n]) + "=" + std::to_string(m_reads[n]);
                 }
-                bool const ok = value == "arcane=1,steady=0,normal=0,cost=0,used=1,next=25,wild=25,wildPlain=50";
+                bool const ok = value == "arcane=1,steady=0,normal=0,cost=0,used=1,next=25,wild=0,wildPlain=50";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "a critical Arcane Shot makes the next Basic Attack free, Wild Hunt's part apart)";
             }

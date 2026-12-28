@@ -219,6 +219,7 @@ namespace Harness
             int32 spellDamage = 0;
             float castHaste = 1.0f;
             uint32 swing = 0;
+            uint32 swingNow = 0;        ///< the swing time with its own haste auras in it, as the client is told it
             int32 crit = 0;
             int32 penetration = 0;
             uint32 holders = 0;
@@ -242,6 +243,7 @@ namespace Harness
             read.spellDamage = demon->Combat().SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_SHADOW);
             read.castHaste = demon->GetFloatValue(UNIT_MOD_CAST_HASTE);
             read.swing = demon->GetAttackTime(BASE_ATTACK);
+            read.swingNow = uint32(demon->GetFloatValue(UNIT_FIELD_BASEATTACKTIME) + 0.5f);
             read.crit = demon->Auras().GetTotalAuraModifier(SPELL_AURA_MOD_ALL_CRIT_CHANCE);
             read.penetration = demon->Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SPELL_SCHOOL_MASK_MAGIC);
             for (uint32 spell : kScalingPassives)

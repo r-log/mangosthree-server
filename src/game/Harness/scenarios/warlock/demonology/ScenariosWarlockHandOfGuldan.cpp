@@ -342,8 +342,8 @@ namespace Harness
          * left before>/<after>,ticks=<the ticks it had made before>/<after>,reset=<1 when the time left after is at least
          * 20 s>`. OK when the whole duration before is 21,000 (the text of Cremation, "your Hand of Gul'dan has a 50/100%
          * chance to refresh the duration of your Immolate", and the 2011-02-08 hotfix: to the 21 s that Inferno gives),
-         * the time left before is at most 16,000, the time left after is at least 20,000 and the ticks made are kept (not
-         * fewer than before, and at least one), as the refresh keeps the tick that is due. The master (at the wave's
+         * the time left before is at most 16,000, the time left after is at least 20,000 and the ticks made, at least one
+         * before, are counted from 0 again, as the refreshed Immolate has all its ticks before it. The master (at the wave's
          * world, whose proc row casts 89603, which does nothing there) leaves the time left under 16,000 (BUG).
          */
         class WarlockCremation : public WarlockGuldanScenario
@@ -476,7 +476,7 @@ namespace Harness
                 bool const held = Kept(st, kHandStep, "before.held") == 1 && Kept(st, kEndStep, "after.held") == 1;
                 bool const reset = leftAfter >= kResetMs;
                 bool const ok = ran && held && Kept(st, kWaitStep, "landed.whole") == kWholeMs && wholeBefore == kWholeMs && leftBefore <= kBeforeMaxMs && reset &&
-                                ticksBefore >= 1 && ticksAfter >= ticksBefore;
+                                ticksBefore >= 1 && ticksAfter == 0;
 
                 std::string const value = "cremation=whole=" + std::to_string(Round(wholeBefore)) + "/" + std::to_string(Round(wholeAfter)) + ",left=" +
                                           std::to_string(Round(leftBefore)) + "/" + std::to_string(Round(leftAfter)) + ",ticks=" + std::to_string(ticksBefore) + "/" +
@@ -484,7 +484,7 @@ namespace Harness
                 std::string const detail =
                     "a Hand of Gul'dan (" + U(kHand) + ") at a Camel that holds his Immolate (" + U(kImmolate) + ") with Cremation rank 2 (" + U(kCremationRank2) +
                     "), a chance of 100, makes the Immolate last its whole duration again, the 21 s his Inferno (" + U(kInferno) + ") gives, plus the time to the tick that "
-                    "was due, so that at least 20 s are left 0.4 s after the hit, with the ticks it had made kept; the master's proc casts the script spell (" +
+                    "was due, so that at least 20 s are left 0.4 s after the hit, with its ticks counted anew; the master's proc casts the script spell (" +
                     U(kCremationScript) + ") and nothing refreshes it, so that under 16 s are left";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }

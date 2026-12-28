@@ -94,7 +94,7 @@ namespace Harness
          * the engine's own spell modifiers hold at the cast (the Purification of the stage adds to the same percent: a heal
          * under the buff is the plain heal times (the stage's percent + 30) over the stage's percent, which is 1.24 and not 1.30
          * while Purification stands): the heal lies in the plain range scaled by that ratio (two points each side), and the cost
-         * is exactly the plain cost less the cut. Riptide's amount is the plain one scaled by the ratio of its periodic
+         * is the plain cost less the cut, of which his other cost percents take at most a twentieth. Riptide's amount is the plain one scaled by the ratio of its periodic
          * percents within two points; Healing Rain's first tick lies in its own plain range scaled by its percents with the
          * carrier (96300) standing, which holds the percent 30 for the rain; and a rain cast with no buff afterwards heals in the
          * plain range and the carrier is gone.
@@ -269,9 +269,11 @@ namespace Harness
                 int64 const hi = Kept(st, 0, "waveHigh");
                 std::string wave = "other";
                 bool const costPlain = buffCost >= plainCost - 1 && buffCost <= plainCost + 1;
-                // exactly the plain cost less the cut: Greater Healing Wave costs more than the cut (33 percent of base mana against
-                // 13.5), where Healing Wave (9 percent) would be clamped to 0 by the engine
-                bool const costCut = cut > 0 && plainCost > cut && buffCost == plainCost - cut;
+                // the plain cost less the cut, itself cut by the percent his other cost modifiers take off (the flat comes
+                // first): Greater Healing Wave costs more than the cut (33 percent of base mana against 13.5), where Healing
+                // Wave (9 percent) would cost nothing
+                int64 const taken = plainCost - buffCost;
+                bool const costCut = cut > 0 && plainCost > cut && taken <= cut + 1 && taken * 100 >= cut * 95;
                 bool const healPlain = buffWave.found && InBand(int64(buffWave.amount), lo, hi, 1, 1);
                 bool const healBuffed = buffWave.found && modBuff - modPlain == rankPercent && modPlain > 0 && InBand(int64(buffWave.amount), lo, hi, modBuff, modPlain);
                 if (plainWave.found && InBand(int64(plainWave.amount), lo, hi, 1, 1))

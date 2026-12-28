@@ -274,7 +274,8 @@ namespace Harness
                       Kept(st, kLandedStep, "held") == 1 && Kept(st, kLandedStep, "charges") == 1;
                 CastPath const one = CastPathOf(kCastingStep);
                 CastPath const two = CastPathOf(kSecondStep);
-                ran = ran && one.go == kSoulFire && one.castTime == kSoulFireCastMs && two.go == kSoulFire;
+                // the first cast begins in its step and has gone off before the second, which could not start in it
+                ran = ran && one.start == kSoulFire && one.castTime == kSoulFireCastMs && two.go == kSoulFire;
                 int64 const held = Kept(st, kSecondStep, "held");
                 int64 const charges = Kept(st, kSecondStep, "charges");
                 int64 const afterSecond = Kept(st, kEndStep, "held");

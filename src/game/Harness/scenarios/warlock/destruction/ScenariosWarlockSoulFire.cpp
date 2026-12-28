@@ -55,13 +55,9 @@ namespace Harness
          *  4. at 12.8 s: Emberstorm put on him again beside the buff (put afresh), then Soul Fire; 3.0 s;
          *  5. at 15.8 s: the step marks the end.
          *
-         * `softfire`: `softfire=<none>/<Emberstorm>/<Decimation>/<both>`, the cast times in ms. This pins the head's value (the
-         * order of a flat and a percent modifier of one operation is the engine's, not the client's data): OK at
-         * `4000/3000/2400/1400`, the modifiers applying to the one base together (`SpellModMgr.cpp` ApplySpellMod: the base
-         * plus the base times the summed percent plus the summed flat, 4000 + 4000 x -40 / 100 - 1000; the Warlock issue's
-         * left item and #943's first item: "1,400 ms here, 1,800 by that order" for the model that applies the flat first,
-         * (4000 - 1000) x 0.6). Whether retail casts it in 1,800 ms is not proven by this line. The master reads the same
-         * function: the line is the same on both trees.
+         * `softfire`: `softfire=<none>/<Emberstorm>/<Decimation>/<both>`, the cast times in ms. OK at
+         * `4000/3000/2400/1800`: the 4.3.4 client reckons a spell's flat modifiers first and the percent on the sum,
+         * (4000 - 1000) x 0.6. BUG with the percent taken of the base alone, `4000/3000/2400/1400`.
          */
         class WarlockSoulFireCastTimeOrder : public WarlockProofScenario
         {
@@ -129,12 +125,11 @@ namespace Harness
                     ran = ran && Kept(st, k, "cast") == int64(kSoulFire);
                 }
                 uint32 const none = CastTime(0), ember = CastTime(1), decimation = CastTime(2), both = CastTime(3);
-                bool const ok = ran && none == 4000 && ember == 3000 && decimation == 2400 && both == 1400;
+                bool const ok = ran && none == 4000 && ember == 3000 && decimation == 2400 && both == 1800;
                 std::string const value = "softfire=" + U(none) + "/" + U(ember) + "/" + U(decimation) + "/" + U(both);
                 std::string const detail =
                     "Soul Fire (" + U(kSoulFire) + ", 4000 ms) is cast in 3000 ms under Emberstorm's flat -1000 (" + U(kEmberstorm) + "), 2400 under Decimation's -40 percent (" +
-                    U(kDecimation) + ") and 1400 under both, the percent of the base and the flat added to it together (4000 - 1600 - 1000), as SpellModMgr applies them; "
-                    "a model that takes the flat first reads 1800; what retail casts is not proven here";
+                    U(kDecimation) + ") and 1800 under both, the flat first and the percent on the sum, as the client reckons them";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

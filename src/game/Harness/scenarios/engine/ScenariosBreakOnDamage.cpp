@@ -96,6 +96,7 @@ namespace Harness
             static int64 PutControl(Player& p, Creature& camel, uint32 spell, int32 ageMs)
             {
                 p.Auras().RemoveAurasDueToSpell(spell);
+                p.Auras().ClearDiminishings();          // the fourth in a row would find him immune
                 p.CastSpell(&p, spell, true, NULL, NULL, camel.GetObjectGuid());
                 SpellAuraHolder* holder = p.Auras().GetSpellAuraHolder(spell);
                 if (!holder)

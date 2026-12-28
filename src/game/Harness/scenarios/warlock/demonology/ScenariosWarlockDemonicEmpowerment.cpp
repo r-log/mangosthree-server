@@ -75,12 +75,11 @@ namespace Harness
          * health after, percent of its maximum>,voidwalker=<its maximum health after over before, thousandths>/<54443's whole duration,
          * ms>/<its effect 1 amount>/<its effect 0 amount>,succubus=<54436 held>/<an invisibility aura held>,felhunter=<the Slow held
          * before>/<after>,felguard=<54508's whole duration, ms>/<1 when it is immune to Axe Toss' stun effect (89766 effect 0)>/<the
-         * miscvalue of its effect 1>,scaled=<demons holding 34947 before their cast>/5`. OK at `imp=<h>=<h>/<p>,voidwalker=1200/20000/20/<h>=<h>,
+         * miscvalue of its effect 1>,scaled=<demons holding 34947 before their cast>/5`. OK at `imp=<h>=<h>/<p>,voidwalker=1200/20000/20/20,
          * succubus=1/1,felhunter=1/0,felguard=15000/1/23,scaled=5/5`: the Imp's heal equal to 30 percent of its maximum health (within 1;
          * the percent after is printed, not judged: its maximum health moves with its passives); the Voidwalker's maximum health up 20
-         * percent (within a thousandth) for 20 s with 20 percent threat; the effect 0 amount is the converted health:
-         * `AuraIncreaseHealthPercent` sets it to the maximum health at the apply x 20 / 100, which is judged equal to maxBefore x 20 /
-         * 100 and printed with it as `<read>=<wanted>`; the Succubus invisible; the Felhunter's magic Slow dispelled; the Felguard
+         * percent (within a thousandth) for 20 s with 20 percent threat; the effect 0 amount is
+         * the client's 20: `AuraIncreaseHealthPercent` raises the maximum by that percent; the Succubus invisible; the Felhunter's magic Slow dispelled; the Felguard
          * immune to stun for 15 s with the turn immunity (mechanic 23). The Succubus' "removes all stuns" has no data effect and is
          * not read. Units: percent, thousandths, milliseconds. The master reads the same rows: the line is the same on both trees.
          */
@@ -293,14 +292,14 @@ namespace Harness
                 int64 const impHeal = Kept(st, 2, "heal"), impPercent = Kept(st, 2, "percent");
                 int64 const impWanted = Kept(st, 1, "maxBefore") * 30 / 100;
                 int64 const ratio = Permille(Kept(st, 4, "maxAfter"), Kept(st, 3, "maxBefore"));
-                int64 const health = Kept(st, 4, "health"), wantedHealth = Kept(st, 3, "maxBefore") * 20 / 100;
+                int64 const health = Kept(st, 4, "health");
                 ok = ok && impWanted > 0 && impHeal >= impWanted - 1 && impHeal <= impWanted + 1 &&
-                     ratio >= 1199 && ratio <= 1201 && Kept(st, 4, "whole") == 20000 && Kept(st, 4, "amount") == 20 && health == wantedHealth && wantedHealth > 0 &&
+                     ratio >= 1199 && ratio <= 1201 && Kept(st, 4, "whole") == 20000 && Kept(st, 4, "amount") == 20 && health == 20 &&
                      Kept(st, 6, "buff") == 1 && Kept(st, 6, "invisible") == 1;
                 bool const felhunter = Kept(st, 7, "slowBefore") == 1 && Kept(st, 8, "slowAfter") == 0;
                 bool const felguard = Kept(st, 10, "whole") == 15000 && Kept(st, 10, "immune") == 1 && Kept(st, 10, "misc") == 23;
                 std::string const value = "empowerdemons=imp=" + std::to_string(impHeal) + "=" + std::to_string(impWanted) + "/" + std::to_string(impPercent) + ",voidwalker=" + std::to_string(ratio) + "/" + std::to_string(Kept(st, 4, "whole")) + "/" +
-                                          std::to_string(Kept(st, 4, "amount")) + "/" + std::to_string(health) + "=" + std::to_string(wantedHealth) + ",succubus=" + std::to_string(Kept(st, 6, "buff")) + "/" + std::to_string(Kept(st, 6, "invisible")) +
+                                          std::to_string(Kept(st, 4, "amount")) + "/" + std::to_string(health) + ",succubus=" + std::to_string(Kept(st, 6, "buff")) + "/" + std::to_string(Kept(st, 6, "invisible")) +
                                           ",felhunter=" + std::to_string(Kept(st, 7, "slowBefore")) + "/" + std::to_string(Kept(st, 8, "slowAfter")) +
                                           ",felguard=" + std::to_string(Kept(st, 10, "whole")) + "/" + std::to_string(Kept(st, 10, "immune")) + "/" + std::to_string(Kept(st, 10, "misc")) +
                                           ",scaled=" + std::to_string(scaled) + "/5";

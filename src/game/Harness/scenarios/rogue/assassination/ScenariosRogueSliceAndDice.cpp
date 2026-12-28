@@ -216,7 +216,8 @@ namespace Harness
          * (9 s, 6 s); 2 s later he kills a Camel of his level. The line is the amount of Deadly Momentum (84590) and
          * the milliseconds left of the two right after the kill.
          *
-         * OK at `crit=40,slice=9000,recup=6000`. BUG on the base: `crit=40,slice=7000,recup=4000`.
+         * OK at `crit=40,slice=9000,recup=7000` (Recuperate keeps the tick that is due in 1 s and has its whole 6 s after
+         * it). BUG on the base: `crit=40,slice=7000,recup=4000`.
          */
         class RogueDeadlyMomentum : public RogueProofScenario
         {
@@ -279,7 +280,7 @@ namespace Harness
                 {
                     return "INVALID(a buff's cast or the kill did not hold)";
                 }
-                bool const ok = m_value == "crit=40,slice=9000,recup=6000";
+                bool const ok = m_value == "crit=40,slice=9000,recup=7000";
                 return m_value + (ok ? "(OK: " : "(BUG: ") +
                        "a kill that starts Deadly Momentum gives Slice and Dice and Recuperate their whole time again)";
             }

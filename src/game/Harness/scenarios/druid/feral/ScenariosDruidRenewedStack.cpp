@@ -48,9 +48,9 @@ namespace Harness
          *
          * `third=<amount of effect 0 after the third cast>,fourth=<after the fourth>,stacks=<stacks then>,tick=<kept
          * when the time to the next tick is what it was before the fourth cast, else moved>`. OK at
-         * `third=315,fourth=426,stacks=3,tick=kept` (each amount within 1): 3 x 69 + 3 x .00369 of the attack power,
-         * where each application's share is cut to a whole number (36 of 36.9, 73 of 73.8).
-         * At the base (BUG) `third=315,fourth=315,stacks=3,tick=kept`.
+         * `third=317,fourth=428,stacks=3,tick=kept` (each amount within 1): 3 x 69 + 3 x .00369 of the attack power,
+         * the share cut to a whole number once for all the stacks (110 of 110.7, 221 of 221.4).
+         * At the base (BUG) `third=317,fourth=317,stacks=3,tick=kept`.
          */
         class DruidLacerateRenewed : public DruidProofScenario
         {
@@ -138,8 +138,8 @@ namespace Harness
             static constexpr uint32 kLacerate = 33745;
             static constexpr uint32 kStacks = 3;
             static constexpr int32 kPower = 10000;
-            static constexpr int32 kThird = 315;
-            static constexpr int32 kFourth = 426;
+            static constexpr int32 kThird = 317;
+            static constexpr int32 kFourth = 428;
             static constexpr uint32 kTimer = 1234;          ///< no whole period, so a restarted tick shows
             static constexpr uint32 kCamelHealth = 50000000;
             static constexpr uint32 kActMs = 1500;

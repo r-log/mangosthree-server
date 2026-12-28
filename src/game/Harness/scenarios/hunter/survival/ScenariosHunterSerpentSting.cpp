@@ -177,7 +177,7 @@ namespace Harness
                 }
                 else if (k == 1 || k == 4)
                 {
-                    // the shot is off now and lands within the second
+                    // the shot is off soon and lands before the read
                     if (!atRead)
                     {
                         m_before = Left(*camel, *p) - Left(*camel, *mate);
@@ -238,8 +238,8 @@ namespace Harness
             static constexpr uint32 kBows = 264;
             static constexpr int32 kWholeMs = 15000;
             static constexpr uint32 kPeriodMs = 3000;       ///< the sting's tick period
-            static constexpr uint32 kCobraCastMs = 1500;    ///< Cobra Shot's cast, triggered too
-            static constexpr uint32 kLandMs = 1000;         ///< a shot has landed this long after its cast
+            static constexpr uint32 kCobraCastMs = 1500;    ///< inside Cobra Shot's cast of 2000 ms, triggered too
+            static constexpr uint32 kLandMs = 1400;         ///< from there to a read after the shot has landed
             static constexpr uint32 kSecondMs = 4500;       ///< a new sting's age at the second Cobra Shot
             static constexpr uint32 kRunOutMs = 18000;      ///< the lengthened sting has run out
             static constexpr uint32 kRecastMs = 5000;

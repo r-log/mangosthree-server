@@ -272,7 +272,7 @@ namespace Harness
 
                 // Bloodlust on both: the demon's swing takes it once, as its owner's cast haste holds it
                 Moment const& lusted = m_moments[kLusted];
-                int64 const swingLusted = int64(lusted.demon.swing) -
+                int64 const swingLusted = int64(lusted.demon.swingNow) -
                                           int64(SwingTime(templateSwing, lusted.owner.castHaste));
 
                 // what the differences are worth: the warlock's numbers moved where the scenario moved them
