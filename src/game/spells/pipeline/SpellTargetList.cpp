@@ -68,6 +68,31 @@
 #include "data/world/DisableMgr.h"
 #include "maps/Map.h"
 #include "entities/unit/UnitCombat.h"
+#include "maps/grid/GridDefines.h"
+#include "movement/MoveSpline.h"
+
+namespace
+{
+    /// A moving creature's placement trails its spline: an area spell centres on where the spline has it now.
+    void CatchUpWithSpline(WorldObject* caster)
+    {
+        if (caster->GetTypeId() != TYPEID_UNIT || !caster->IsInWorld())
+        {
+            return;
+        }
+        Unit* unit = static_cast<Unit*>(caster);
+        if (unit->movespline->Finalized() || unit->IsBoarded())
+        {
+            return;
+        }
+        Movement::Location const live = unit->movespline->ComputePosition();
+        // A cast can come from inside a grid visit, where a change of cell would break the list being walked.
+        if (MaNGOS::ComputeCellPair(live.x, live.y) == MaNGOS::ComputeCellPair(unit->Where().X(), unit->Where().Y()))
+        {
+            unit->SetPosition(live.x, live.y, live.z, live.orientation);
+        }
+    }
+}
 
 /**
  * @brief Builds the spell target lists for each active effect.
@@ -75,6 +100,11 @@
 void Spell::FillTargetMap()
 {
     // TODO: ADD the correct target FILLS!!!!!!
+
+    if (IsAreaOfEffectSpell(m_spellInfo))
+    {
+        CatchUpWithSpline(m_caster);
+    }
 
     UnitList tmpUnitLists[MAX_EFFECT_INDEX];                // Stores the temporary Target Lists for each effect
     uint8 effToIndex[MAX_EFFECT_INDEX] = {0, 1, 2};         // Helper array, to link to another tmpUnitList, if the targets for both effects match
