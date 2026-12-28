@@ -2010,11 +2010,11 @@ SpellCastResult Spell::CheckCasterAuras() const
     {
         prevented_reason = SPELL_FAILED_FLEEING;
     }
-    else if (unitflag & UNIT_FLAG_SILENCED && m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_SILENCE)
+    else if (unitflag & UNIT_FLAG_SILENCED && (m_spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_SILENCE))
     {
         prevented_reason = SPELL_FAILED_SILENCED;
     }
-    else if (m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY &&
+    else if ((m_spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_PACIFY) &&
              (unitflag & UNIT_FLAG_PACIFIED || m_caster->Auras().HasAuraType(SPELL_AURA_DISABLE_ATTACKING)))
     {
         prevented_reason = SPELL_FAILED_PACIFIED;
@@ -2091,11 +2091,17 @@ SpellCastResult Spell::CheckCasterAuras() const
                         case SPELL_AURA_MOD_PACIFY:
                         case SPELL_AURA_MOD_PACIFY_SILENCE:
                         case SPELL_AURA_DISABLE_ATTACKING:
-                            if ( m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY)
+                            // a spell of both kinds says silenced while he is, else pacified
+                            if ((unitflag & UNIT_FLAG_SILENCED) &&
+                                (m_spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_SILENCE))
+                            {
+                                return SPELL_FAILED_SILENCED;
+                            }
+                            if (m_spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_PACIFY)
                             {
                                 return SPELL_FAILED_PACIFIED;
                             }
-                            else if ( m_spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_SILENCE)
+                            if (m_spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_SILENCE)
                             {
                                 return SPELL_FAILED_SILENCED;
                             }

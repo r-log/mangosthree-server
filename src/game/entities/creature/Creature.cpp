@@ -2262,11 +2262,11 @@ SpellEntry const* Creature::ReachWithSpellAttack(Unit* pVictim)
         {
             continue;
         }
-        if (spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_SILENCE && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SILENCED))
+        if ((spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_SILENCE) && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SILENCED))
         {
             continue;
         }
-        if (spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
+        if ((spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_PACIFY) && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
         {
             continue;
         }
@@ -2332,11 +2332,11 @@ SpellEntry const* Creature::ReachWithSpellCure(Unit* pVictim)
         {
             continue;
         }
-        if (spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_SILENCE && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SILENCED))
+        if ((spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_SILENCE) && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SILENCED))
         {
             continue;
         }
-        if (spellInfo->GetPreventionType() == SPELL_PREVENTION_TYPE_PACIFY && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
+        if ((spellInfo->GetPreventionType() & SPELL_PREVENTION_TYPE_PACIFY) && HasFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_PACIFIED))
         {
             continue;
         }

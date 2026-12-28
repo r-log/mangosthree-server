@@ -1723,6 +1723,7 @@ enum SpellDmgClass
     SPELL_DAMAGE_CLASS_RANGED   = 3
 };
 
+// a set of bits: the client data also holds 3 and 7, which carry both, so a value is read with &
 enum SpellPreventionType
 {
     SPELL_PREVENTION_TYPE_NONE      = 0,
