@@ -29,6 +29,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/auras/SpellAuras.h"
+#include "spells/pipeline/Spell.h"
 #include "entities/creature/Pet.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/unit/CharmInfo.h"
@@ -1137,6 +1138,63 @@ namespace Harness
     namespace
     {
         /**
+         * S3762 `aura-metamorphosis-casts`: a warlock in Metamorphosis (47241, whose boosts put on 54879) asks
+         * Spell::CheckCast of his spells. `refused` names those of Summon Infernal (1122), Demon Soul (77801), Shadow
+         * Ward (6229), Nether Ward (91711), Dark Intent (80398) and Soul Swap: Exhale (86213) it refuses for his form
+         * (SPELL_FAILED_NOT_SHAPESHIFT), `mount` whether it so refuses Felsteed (5784). OK at `refused=none,mount=1`.
+         */
+        class MetamorphosisCasts : public AuraLifeScenario
+        {
+        public:
+            MetamorphosisCasts() : AuraLifeScenario("aura-metamorphosis-casts", 3762, "demonCasts", CLASS_WARLOCK) {}
+
+        protected:
+            void Measure(Player& p, Creature& /*camel*/, St const& /*st*/, Reads& reads) override
+            {
+                PutAura(&p, kMetamorphosis);
+                reads["form"] = p.GetShapeshiftForm();
+                for (uint32 spell : kSpells)
+                {
+                    reads["spell" + std::to_string(spell)] = Refused(p, spell);
+                }
+                reads["mount"] = Refused(p, kFelsteed);
+                p.Auras().RemoveAurasDueToSpell(kMetamorphosis);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                std::string refused;
+                for (uint32 spell : kSpells)
+                {
+                    if (Read(reads, "spell" + std::to_string(spell)) != 0)
+                    {
+                        refused += (refused.empty() ? "" : "+") + std::to_string(spell);
+                    }
+                }
+                ok = refused.empty() && Read(reads, "mount") == 1 && Read(reads, "form") == FORM_METAMORPHOSIS;
+                return "refused=" + (refused.empty() ? std::string("none") : refused) + "," + Field(reads, "mount") +
+                       "," + Field(reads, "form");
+            }
+
+        private:
+            static constexpr uint32 kSpells[] = { 1122, 77801, 6229, 91711, 80398, 86213 };
+            static constexpr uint32 kFelsteed = 5784;
+            static constexpr uint32 kMetamorphosis = 47241;
+
+            static int64 Refused(Player& p, uint32 id)
+            {
+                SpellEntry const* info = sSpellStore.LookupEntry(id);
+                if (!info)
+                {
+                    return -1;
+                }
+                Spell spell(&p, info, false);
+                spell.m_targets.setUnitTarget(&p);
+                return spell.CheckCast(true) == SPELL_FAILED_NOT_SHAPESHIFT;
+            }
+        };
+
+        /**
          * S3763 `aura-binding-heal-threat`: the priest, at 1 health and on a Camel's threat list, heals himself with
          * Binding Heal (32546), triggered, so both heals land on him. `perPoint` is the threat the Camel gains for a
          * point of health gained, in thousandths. OK at `perPoint=250`; without the `spell_threat` row it reads 500.
@@ -1191,6 +1249,7 @@ namespace Harness
         r.Register(new FullHealthTickLog());
         r.Register(new BoldManaFraction());
         r.Register(new StaminaPercentHealth());
+        r.Register(new MetamorphosisCasts());
         r.Register(new BindingHealThreat());
     }
 }

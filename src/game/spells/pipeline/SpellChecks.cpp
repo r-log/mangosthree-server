@@ -148,8 +148,12 @@ SpellCastResult Spell::CheckCast(bool strict)
     // for now, ignore triggered spells
     if (strict && !m_IsTriggeredSpell)
     {
-        // Ignore form req aura
-        if (!m_caster->Auras().HasAffectedAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, m_spellInfo))
+        // Ignore form req aura; Metamorphosis' passive (54879) lifts the restriction for every spell of its family, as
+        // its class mask ends before many of them
+        SpellAuraHolder const* demonForm = m_caster->Auras().GetSpellAuraHolder(54879);
+        bool const demonsOwn = demonForm &&
+            demonForm->GetSpellProto()->GetSpellFamilyName() == m_spellInfo->GetSpellFamilyName();
+        if (!demonsOwn && !m_caster->Auras().HasAffectedAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, m_spellInfo))
         {
             // Cannot be used in this stance/form
             SpellCastResult shapeError = GetErrorAtShapeshiftedCast(m_spellInfo, m_caster->GetShapeshiftForm());
