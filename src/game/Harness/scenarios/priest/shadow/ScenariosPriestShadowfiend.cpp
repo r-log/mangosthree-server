@@ -28,6 +28,7 @@
 #include "Opcodes.h"
 #include "entities/unit/CharmInfo.h"
 #include "entities/creature/Pet.h"
+#include "entities/player/pets/PlayerPetCache.h"
 
 #include <map>
 #include <string>
@@ -133,6 +134,13 @@ namespace Harness
                     reads["pet"] = pet ? 1 : 0;
                     reads["state"] = pet && pet->GetCharmInfo() ? int64(pet->GetCharmInfo()->GetReactState()) : -1;
                     reads["victim"] = pet && pet->getVictim() == target ? 1 : 0;
+                    int64 saved = 0;
+                    for (auto const& row : p->GetPetCache().Rows())
+                    {
+                        saved += row.second.entry == kShadowfiendEntry ? 1 : 0;
+                    }
+                    reads["saved"] = saved;
+                    m_rec.Note("his saved pet rows of the Shadowfiend's entry " + Shown(saved));
                     m_rec.Note(std::string("right after the Shadowfiend: ") + (pet ? "his pet" : "no pet of his") + ", its stance " +
                                Shown(reads["state"]) + ", the Camel its victim " + Shown(reads["victim"]));
                 }
@@ -173,21 +181,23 @@ namespace Harness
                 const int64 victim = Kept(st, kCast, "victim");
                 const int64 stays = Kept(st, kStay, "stays");
                 const int64 ended = Kept(st, kEnd, "ended");
+                const int64 saved = Kept(st, kCast, "saved");
 
                 const bool ok = pet == 1 && state == assist && bar == assist && bars >= 1 &&
-                                attacks >= 1 && victim == 1 && stays == 1 && ended == 1;
+                                attacks >= 1 && victim == 1 && stays == 1 && ended == 1 && saved == 0;
                 const std::string value = "pet=" + Shown(pet) + ",state=" + Shown(state) + ",bar=" + Shown(bar) + "x" + Shown(bars) +
                                           ",attack=" + Shown(attacks) + ",victim=" + Shown(victim) + ",stays=" + Shown(stays) +
-                                          ",ended=" + Shown(ended);
+                                          ",ended=" + Shown(ended) + ",saved=" + Shown(saved);
                 const std::string detail =
                     "wanted the pet made, its stance Assist (" + Shown(assist) + ") in its charm info and in the pet bar the " +
                     "summon sent, at least one SMSG_ATTACKSTART of the pet at the Camel, the Camel its victim right after " +
-                    "the cast and still while it lives, and no pet of his after the end";
+                    "the cast and still while it lives, no pet of his after the end, and no saved pet row of it";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kShadowfiend = 34433;
+            static constexpr uint32 kShadowfiendEntry = 19668;
             static constexpr float kCamelYards = 20.0f;
             static constexpr uint32 kSetupMs = 900;
             static constexpr uint32 kCastMs = 2400;

@@ -398,6 +398,12 @@ void Pet::SavePetToDB(PetSaveMode mode)
         return;
     }
 
+    // a pet on a timer is never the character's saved or current pet, so the pet it stands in for stays the current one
+    if (isTemporarySummoned() && mode != PET_SAVE_AS_DELETED)
+    {
+        return;
+    }
+
     // not save not player pets
     if (!GetOwnerGuid().IsPlayer())
     {
