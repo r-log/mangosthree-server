@@ -297,7 +297,8 @@ DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effInd
  * @brief Gets an owned dynamic object by spell id.
  *
  * @param spellId The spell identifier.
- * @param forgotten A unit that every dynamic object of the spell forgets.
+ * @param forgotten A unit that lost the spell's aura: every dynamic object of the spell forgets it, and one that still
+ * reaches it asks it again at its next pulse.
  * @return The first matching dynamic object, or NULL if none exists.
  */
 DynamicObject* UnitCasting::GetDynObject(uint32 spellId, Unit* forgotten)
@@ -318,7 +319,7 @@ DynamicObject* UnitCasting::GetDynObject(uint32 spellId, Unit* forgotten)
             {
                 return dynObj;
             }
-            dynObj->RemoveAffected(forgotten);
+            dynObj->ForgetAffected(forgotten);
             if (!first)
             {
                 first = dynObj;

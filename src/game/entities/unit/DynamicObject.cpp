@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "spells/GroundAuras.h"
 #include "Platform/Define.h"
 #include "entities/object/UpdateMask.h"
 #include "data/hooks/GameConfig.h"
@@ -222,6 +223,11 @@ void DynamicObject::Update(uint32 /*update_diff*/, uint32 p_time)
         deleteThis = true;
     }
 
+    if (Spells::GroundPulses(m_pulseClock, p_time))
+    {
+        m_awaiting.clear();
+    }
+
     // have radius and work as persistent effect
     if (m_radius)
     {
@@ -234,6 +240,21 @@ void DynamicObject::Update(uint32 /*update_diff*/, uint32 p_time)
     {
         caster->Casting().RemoveDynObjectWithGUID(GetObjectGuid());
         Delete();
+    }
+}
+
+/**
+ * @brief Drops a unit that lost this ground's aura from those it affects; one still inside waits for the next pulse.
+ *
+ * @param unit The unit.
+ */
+void DynamicObject::ForgetAffected(Unit* unit)
+{
+    m_affected.erase(unit->GetObjectGuid());
+    // one that left the area is asked at once if he walks back in
+    if (IsInEffectRange(unit))
+    {
+        m_awaiting.insert(unit->GetObjectGuid());
     }
 }
 

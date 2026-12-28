@@ -33,9 +33,10 @@
  * @file GroundAuras.h
  * @brief When a ground effect (a DynamicObject: Flamestrike, Ice Trap, Desecration) gives a unit in it its aura.
  *
- * The ground asks again and again for as long as it lies there. In a retail 4.3.4 capture an Ice Trap's slow came back
- * within a second on a rogue whose trinket had freed him and on a druid who had used Dash, both still inside, and an
- * Explosive Trap was refused by a death knight's Anti-Magic Shell every 1.2 seconds while he stood in it.
+ * The ground asks a unit that walks into it at once. A unit that lost the aura and stayed inside is asked again at the
+ * ground's next pulse: in a retail 4.3.4 capture an Ice Trap's slow came back 968 ms after a rogue's trinket freed him
+ * and 250 ms after a druid used Dash, both still inside, and an Explosive Trap was refused by a death knight's
+ * Anti-Magic Shell every 1.2 seconds while he stood in it.
  */
 
 namespace Spells
@@ -52,6 +53,26 @@ namespace Spells
     constexpr bool GroundGivesAgain(AuraRemoveMode mode)
     {
         return mode != AURA_REMOVE_BY_STACK && mode != AURA_REMOVE_BY_EXPIRE;
+    }
+
+    /// The time between two pulses of a ground, counted from when it was laid.
+    constexpr uint32 kGroundPulseMs = 1000;
+
+    /**
+     * @brief Runs a ground's pulse clock on by `diffMs`.
+     *
+     * @param clockMs The time since the last pulse; kept by the caller and wound back at a pulse.
+     * @return True if the ground pulses now.
+     */
+    constexpr bool GroundPulses(uint32& clockMs, uint32 diffMs)
+    {
+        clockMs += diffMs;
+        if (clockMs < kGroundPulseMs)
+        {
+            return false;
+        }
+        clockMs %= kGroundPulseMs;
+        return true;
     }
 
     /**

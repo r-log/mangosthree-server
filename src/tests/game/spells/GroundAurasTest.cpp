@@ -30,6 +30,20 @@
 
 #include "spells/GroundAuras.h"
 
+TEST(GroundAuras_AGroundPulsesOnceASecondOfItsOwnClock)
+{
+    uint32 clock = 0;
+    CHECK(!Spells::GroundPulses(clock, 400));
+    CHECK(!Spells::GroundPulses(clock, 599));
+    CHECK(Spells::GroundPulses(clock, 1));
+    CHECK_EQ(clock, uint32(0));
+    // an update longer than a pulse pulses once and keeps the phase
+    CHECK(Spells::GroundPulses(clock, 1250));
+    CHECK_EQ(clock, uint32(250));
+    CHECK(!Spells::GroundPulses(clock, 749));
+    CHECK(Spells::GroundPulses(clock, 1));
+}
+
 TEST(GroundAuras_AnAuraTakenOffComesBack)
 {
     // a trinket, the Glyph of Polymorph, Cloak of Shadows, an immunity that has ended

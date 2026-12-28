@@ -61,6 +61,9 @@ class DynamicObject : public WorldObject
         bool IsAffecting(Unit* unit) const { return m_affected.find(unit->GetObjectGuid()) != m_affected.end(); }
         void AddAffected(Unit* unit) { m_affected.insert(unit->GetObjectGuid()); }
         void RemoveAffected(Unit* unit) { m_affected.erase(unit->GetObjectGuid()); }
+        /// The unit lost the aura: it is affected no longer, and one still inside is asked again at the next pulse.
+        void ForgetAffected(Unit* unit);
+        bool AwaitsPulse(Unit* unit) const { return m_awaiting.find(unit->GetObjectGuid()) != m_awaiting.end(); }
         void Delay(int32 delaytime);
 
         bool IsHostileTo(Unit const* unit) const override;
@@ -105,6 +108,8 @@ class DynamicObject : public WorldObject
         float m_radius;                                     // radius apply persistent effect, 0 = no persistent effect
         bool m_positive;
         GuidSet m_affected;
+        GuidSet m_awaiting;                                 // units that lost the aura, until the next pulse
+        uint32 m_pulseClock = 0;                            // ms since the last pulse
 
         /// The vessel this effect rides, or an empty guid for an ordinary world effect.
         ObjectGuid m_transportGuid;

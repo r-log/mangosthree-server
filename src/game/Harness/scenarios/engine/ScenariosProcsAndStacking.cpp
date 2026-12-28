@@ -513,6 +513,48 @@ namespace Harness
             }
         };
 
+        /**
+         * S3700 `ground-aura-back-at-next-pulse`: the priest lays an Ice Trap's ground (13810) under the Camel; 1.1 s
+         * later its slow is taken off the Camel by call (`before` 1 if he held it). `soon` is whether he holds it half a
+         * second after that, `later` one second after that, the Camel inside all along. OK at `before=1,soon=0,later=1`.
+         */
+        class GroundAuraPulse : public ProcStackScenario
+        {
+        public:
+            GroundAuraPulse() : ProcStackScenario("ground-aura-back-at-next-pulse", 3700, "groundPulse") {}
+
+        protected:
+            std::vector<uint32> Waits() const override { return { 1100, 500, 1000, 100 }; }
+
+            void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
+            {
+                switch (k)
+                {
+                    case 0:
+                        p.CastSpell(camel.Where().X(), camel.Where().Y(), camel.Where().Z(), 13810, true);
+                        break;
+                    case 1:
+                        reads["before"] = Held(camel, 13810);
+                        camel.Auras().RemoveAurasDueToSpell(13810);
+                        break;
+                    case 2:
+                        reads["soon"] = Held(camel, 13810);
+                        break;
+                    default:
+                        reads["later"] = Held(camel, 13810);
+                        p.Casting().RemoveDynObject(13810);
+                        camel.Auras().RemoveAurasDueToSpell(13810);
+                        break;
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "before") == 1 && Read(reads, "soon") == 0 && Read(reads, "later") == 1;
+                return Fields(reads, { "before", "soon", "later" });
+            }
+        };
+
         /// S3449 `cloak-of-shadows-immunity`: the priest casts Cloak of Shadows (31224) on himself; the duration of the
         /// immunity (81549) it then gives, -1 for none. OK at `immunityMs=1000`.
         class CloakImmunity : public ProcStackScenario
@@ -963,5 +1005,6 @@ namespace Harness
         r.Register(new FrostRootResent());
         r.Register(new ElunesWrath());
         r.Register(new MeteorFists());
+        r.Register(new GroundAuraPulse());
     }
 }
