@@ -888,6 +888,41 @@ void DamageTakenContext::CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId,
     CastTriggeredSpell(from, to, spellId, basePoints, NULL, NULL, ObjectGuid(), NULL);
 }
 
+namespace
+{
+    /// The hits being held, the innermost last; one list to a thread, as each map runs on one.
+    thread_local std::vector<std::pair<Unit const*, uint32> > pendingHits;
+}
+
+Spells::PendingHit::PendingHit(Unit const& victim, uint32 damage)
+{
+    pendingHits.push_back(std::make_pair(&victim, damage));
+}
+
+Spells::PendingHit::~PendingHit()
+{
+    pendingHits.pop_back();
+}
+
+uint32 Spells::PendingHit::On(Unit const& victim)
+{
+    uint32 pending = 0;
+    for (std::size_t i = 0; i < pendingHits.size(); ++i)
+    {
+        if (pendingHits[i].first == &victim)
+        {
+            pending += pendingHits[i].second;
+        }
+    }
+    return pending;
+}
+
+uint32 DamageTakenContext::HealthBeforeHit() const
+{
+    uint32 const pending = Spells::PendingHit::On(victim);
+    return victim.GetHealth() > pending ? victim.GetHealth() - pending : 0;
+}
+
 std::vector<uint32> Spells::DamageTakenSpells(SpellHandlerRegistry const& registry)
 {
     std::vector<uint32> ids;

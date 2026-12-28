@@ -71,6 +71,7 @@
 #include "combat/HostileRefManager.h"
 #include "combat/DamageInfo.h"
 #include "entities/unit/UnitCombat.h"
+#include "spells/hooks/DamageTakenHook.h"
 
 #include <algorithm>
 
@@ -360,21 +361,26 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         procEx = createProcExtendMask(&damageInfo, missInfo) | interruptEx;
         procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
 
-        // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
-        if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
+        // the hit is not yet off the health while its procs deal their own damage
         {
-            caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim,
-                                       procEx, damageInfo.damage, m_attackType, m_spellInfo, damageInfo.absorb);
-        }
+            Spells::PendingHit pending(*unitTarget, damageInfo.damage);
 
-        // trigger weapon enchants for weapon based spells; exclude spells that stop attack, because may break CC
-        if (casterPlayer && m_spellInfo->GetEquippedItemClass() == ITEM_CLASS_WEAPON &&
-            !m_spellInfo->HasAttribute(SPELL_ATTR_STOP_ATTACK_TARGET))
-        {
-            casterPlayer->CastItemCombatSpell(unitTarget, m_attackType);
-        }
+            // Do triggers for unit (reflect triggers passed on hit phase for correct drop charge)
+            if (m_canTrigger && missInfo != SPELL_MISS_REFLECT)
+            {
+                caster->Auras().ProcDamageAndSpell(unitTarget, real_caster ? procAttacker : uint32(PROC_FLAG_NONE), procVictim,
+                                           procEx, damageInfo.damage, m_attackType, m_spellInfo, damageInfo.absorb);
+            }
 
-        caster->Combat().DealSpellDamage(&damageInfo, true);
+            // trigger weapon enchants for weapon based spells; exclude spells that stop attack, because may break CC
+            if (casterPlayer && m_spellInfo->GetEquippedItemClass() == ITEM_CLASS_WEAPON &&
+                !m_spellInfo->HasAttribute(SPELL_ATTR_STOP_ATTACK_TARGET))
+            {
+                casterPlayer->CastItemCombatSpell(unitTarget, m_attackType);
+            }
+
+            caster->Combat().DealSpellDamage(&damageInfo, true);
+        }
 
         if (missInfo != SPELL_MISS_REFLECT)
         {

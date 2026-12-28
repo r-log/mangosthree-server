@@ -56,7 +56,7 @@ namespace
     {
         Unit& knight = ctx.victim;
         if (&ctx.attacker == &knight ||
-            !DeathKnight::FallsBelow(knight.GetHealth(), knight.GetMaxHealth(), ctx.damage, HEALTH_PERCENT))
+            !DeathKnight::FallsBelow(ctx.HealthBeforeHit(), knight.GetMaxHealth(), ctx.damage, HEALTH_PERCENT))
         {
             return SpellHandlerOutcome<void>::Continue();
         }

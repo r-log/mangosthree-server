@@ -60,6 +60,8 @@ struct DamageTakenContext
     /// `from` casts `spellId` at `to`, triggered, with no trigger spell and no triggering aura...
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
 
+    uint32 HealthBeforeHit() const;                 // his health, less the hit that started the proc dealing this one
+
     Unit& victim;                                   ///< the unit hit, which holds the aura
     Unit& attacker;                                 ///< the unit that hit him
     SpellEntry const& spell;                        ///< the spell of the aura the row is keyed by
@@ -79,6 +81,15 @@ struct DamageTakenHook
 
 namespace Spells
 {
+    class PendingHit                                // a reckoned hit held, not yet off the health, while its procs deal damage
+    {
+        public:
+            PendingHit(Unit const& victim, uint32 damage);
+            ~PendingHit();
+
+            static uint32 On(Unit const& victim);   // what is pending on `victim`, over every hit being held
+    };
+
     /// The spell ids that hold a DamageTaken row in `registry`, ascending.
     std::vector<uint32> DamageTakenSpells(SpellHandlerRegistry const& registry);
 

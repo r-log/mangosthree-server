@@ -66,6 +66,7 @@
 #include "combat/HostileRefManager.h"
 #include "combat/ThreatManager.h"
 #include "combat/DamageInfo.h"
+#include "spells/hooks/DamageTakenHook.h"
 
 #include <list>
 #include <math.h>
@@ -264,6 +265,7 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     }
     // Send log damage message to client
     SendAttackStateUpdate(&damageInfo);
+    Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // until the health falls below
     m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
                        damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
     if (damageInfo.hitOutCome != MELEE_HIT_EVADE && damageInfo.hitOutCome != MELEE_HIT_MISS &&

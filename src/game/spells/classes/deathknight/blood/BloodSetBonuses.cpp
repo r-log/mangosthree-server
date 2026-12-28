@@ -96,7 +96,7 @@ namespace
     SpellHandlerOutcome<void> KissOfDeath(DamageTakenContext& ctx)
     {
         if (&ctx.attacker == &ctx.victim ||
-            !DeathKnight::FallsBelow(ctx.victim.GetHealth(), ctx.victim.GetMaxHealth(), ctx.damage,
+            !DeathKnight::FallsBelow(ctx.HealthBeforeHit(), ctx.victim.GetMaxHealth(), ctx.damage,
                                      uint32(ctx.aura.Amount(EFFECT_INDEX_0))))
         {
             return SpellHandlerOutcome<void>::Continue();

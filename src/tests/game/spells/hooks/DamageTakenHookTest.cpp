@@ -394,3 +394,18 @@ TEST(DamageTakenHook_ChangeAmountTakesTheModifierOffWritesTheAmountAndPutsItOnAg
 
     delete holder;
 }
+
+TEST(DamageTakenHook_AHitStillPendingCountsAgainstTheHealthAProcsDamageSees)
+{
+    BareCreature victim(1);
+    BareCreature other(2);
+    victim.SetUInt32Value(UNIT_FIELD_HEALTH, 310);
+    other.SetUInt32Value(UNIT_FIELD_HEALTH, 310);
+    CHECK_EQ(Spells::PendingHit::On(victim), uint32(0));
+    {
+        Spells::PendingHit strike(victim, 9);
+        Spells::PendingHit onAnother(other, 100);
+        CHECK_EQ(Spells::PendingHit::On(victim), uint32(9));
+    }
+    CHECK_EQ(Spells::PendingHit::On(victim), uint32(0));
+}
