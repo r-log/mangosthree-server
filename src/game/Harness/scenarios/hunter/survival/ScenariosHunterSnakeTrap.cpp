@@ -240,8 +240,8 @@ namespace Harness
          * by the Camel, which springs it. 3 s on, casts of Entrapment's root (64803) are counted, and the snakes among
          * his guardians are counted and ended.
          *
-         * `snakes=<vipers>/<venomous>,roots=<casts>`. BUG on master `snakes=0/0,roots=1`; OK `snakes=4/4,roots=1`. The
-         * root count is a guard: the summon of the snakes, now the hunter's cast, must not start Entrapment again.
+         * `snakes=<vipers>/<venomous>,roots=<casts>`. BUG `snakes=0/0,roots=2`; OK `snakes=4/4,roots=1`. The root count
+         * is no guard of its own: it reads 2 before the snakes are the hunter's and 1 after.
          */
         class HunterSnakeTrapSprung : public HunterProofScenario
         {

@@ -270,7 +270,7 @@ namespace Harness
                     p.CastSpell(&p, bonus, true);
                     Need(p.Auras().HasAura(bonus), "a Malorne bonus on him");
                 }
-                SetMana(p, 100);
+                SetMana(p, 1);                      // a percentage: room for the mana to show
                 ForceProcs(p, kMalorneHelpful, true);
                 uint32 mana = p.GetPower(POWER_MANA);
                 p.CastSpell(&p, kHealingTouch, true);
@@ -336,6 +336,8 @@ namespace Harness
             /// 69369 both on him.
             std::string Instant(Player& p, Unit& target, uint32 spell)
             {
+                // the spell spent before this one left 17116 on cooldown
+                ReadyAgain(p, kSwiftness);
                 p.CastSpell(&p, kSwiftness, true);
                 p.CastSpell(&p, kPredator, true);
                 Need(p.Auras().HasAura(kSwiftness) && p.Auras().HasAura(kPredator), "17116 and 69369 on him");

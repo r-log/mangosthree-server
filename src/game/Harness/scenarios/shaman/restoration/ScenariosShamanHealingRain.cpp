@@ -394,7 +394,7 @@ namespace Harness
          *
          * `rainground`: `rainground=old=<heals of the first friend after the second cast>,new=<heals of the second>`. OK at
          * `old=0` and `new` 5 or more (the recast keeps the tick's phase): the ticks go to the newest ground. The base ticks
-         * at the older ground while it stands, `old=4,new=1` (BUG).
+         * at the older ground while it stands, `old=5,new=0` (BUG).
          */
         class ShamanHealingRainNewest : public ShamanProofScenario
         {
