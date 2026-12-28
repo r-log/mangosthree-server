@@ -110,7 +110,7 @@ class PlayerSession
         virtual void SendPetitionQueryOpcode(ObjectGuid petitionguid) = 0;
         virtual void SendPetitionShowList(ObjectGuid guid) = 0;
         virtual void SendBattlegGroundList(ObjectGuid guid, BattleGroundTypeId bgTypeId) = 0;
-        virtual void SendTradeStatus(TradeStatus status) = 0;
+        virtual void SendTradeStatus(TradeStatus status, uint32 inventoryResult = 0) = 0;
         virtual void SendUpdateTrade(bool trader_state = true) = 0;
         virtual void SendCancelTrade() = 0;
         virtual void SendEnchantmentLog(ObjectGuid targetGuid, ObjectGuid casterGuid, uint32 itemId, uint32 enchantId) = 0;

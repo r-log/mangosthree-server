@@ -144,7 +144,10 @@ void TradeData::SetMoney(uint64 money)
 
     if (money > m_player->GetMoney())
     {
-        m_player->GetSession()->SendTradeStatus(TRADE_STATUS_CLOSE_WINDOW);
+        // the client closes its trade window on a failure, so the trade ends on both sides
+        Player* player = m_player;
+        player->GetSession()->SendTradeStatus(TRADE_STATUS_FAILED, EQUIP_ERR_NOT_ENOUGH_MONEY);
+        player->TradeCancel(false);                         // deletes this trade data
         return;
     }
 

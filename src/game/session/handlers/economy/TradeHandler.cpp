@@ -36,7 +36,7 @@
  *
  * @param status The trade status payload to send.
  */
-void WorldSession::SendTradeStatus(TradeStatus status)
+void WorldSession::SendTradeStatus(TradeStatus status, uint32 inventoryResult)
 {
     WorldPacket data(SMSG_TRADE_STATUS, 4 + 8);
 
@@ -63,7 +63,7 @@ void WorldSession::SendTradeStatus(TradeStatus status)
             break;
         }
         case TRADE_STATUS_CURRENCY_NOT_TRADEABLE:
-        case TRADE_STATUS_CLOSE_WINDOW:
+        case TRADE_STATUS_NOT_ENOUGH_CURRENCY:
         {
             data << uint32(0);
             data << uint32(0);
@@ -73,7 +73,7 @@ void WorldSession::SendTradeStatus(TradeStatus status)
         {
             data.WriteBit(false);                           // failure for you
             data << uint32(0);                              // item id
-            data << uint32(0);                              // inventory result
+            data << uint32(inventoryResult);
             break;
         }
         default:

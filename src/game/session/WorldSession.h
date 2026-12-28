@@ -531,7 +531,7 @@ class WorldSession final : public PlayerSession
 
         void SendBattlegGroundList(ObjectGuid guid, BattleGroundTypeId bgTypeId) override;
 
-        void SendTradeStatus(TradeStatus status) override;
+        void SendTradeStatus(TradeStatus status, uint32 inventoryResult = 0) override;
         void SendUpdateTrade(bool trader_state = true) override;
         void SendCancelTrade() override;
 
