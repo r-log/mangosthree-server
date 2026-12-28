@@ -97,25 +97,25 @@ TEST(SpellTables_TheThreeFormsOfGuardianOfAncientKingsSummonInFrontOfTheirCaster
     CHECK_EQ(rows, uint32(3));
 }
 
-TEST(SpellTables_TheHunterWarlockAndGhoulScalingPassivesAreTheOnlyPetScalingPassives)
+TEST(SpellTables_TheHunterWarlockGhoulAndMageScalingPassivesAreTheOnlyPetScalingPassives)
 {
     for (uint32 spellId : { 34947u, 34956u, 34957u, 34958u, 61013u, 89953u, 51996u, 54566u, 61697u, 110474u,
-                            34902u, 34903u, 34904u, 61017u, 89446u })
+                            34902u, 34903u, 34904u, 61017u, 89446u, 89764u })
     {
         CHECK(Spells::PetScalingPassive(spellId));
     }
 
-    // The scaling passive of the mage's elemental (89764), Kindred Spirits (88680), the
+    // Kindred Spirits (88680), the
     // demons' two shared passives (35695, 35697), Glyph of Voidwalker (56247), the ids beside the ten and an id no
     // table holds are none.
-    for (uint32 spellId : { 89764u, 88680u, 35695u, 35697u, 56247u, 34901u, 34905u, 34946u, 34948u, 34955u, 34959u,
+    for (uint32 spellId : { 88680u, 35695u, 35697u, 56247u, 34901u, 34905u, 34946u, 34948u, 34955u, 34959u,
                             61012u, 61014u, 61018u, 89445u, 89952u, 89954u, 51995u, 54567u, 61696u, 110473u, 12345u,
                             0u })
     {
         CHECK(!Spells::PetScalingPassive(spellId));
     }
 
-    // The table holds exactly its fifteen rows.
+    // The table holds exactly its sixteen rows.
     uint32 rows = 0;
     for (uint32 spellId = 0; spellId < 1000000; ++spellId)
     {
@@ -124,7 +124,7 @@ TEST(SpellTables_TheHunterWarlockAndGhoulScalingPassivesAreTheOnlyPetScalingPass
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(15));
+    CHECK_EQ(rows, uint32(16));
 }
 
 TEST(SpellTables_TheFifteenPassivesAHuntersModifiersFillAreTheOnlyOnesTheTableNames)
@@ -151,7 +151,7 @@ TEST(SpellTables_TheFifteenPassivesAHuntersModifiersFillAreTheOnlyOnesTheTableNa
             ++rows;
         }
     }
-    CHECK_EQ(rows, uint32(15));
+    CHECK_EQ(rows, uint32(16));
 }
 
 TEST(SpellTables_TheFiveTamedPetPassivesOfTheDemonsAreTheOnlyDemonMasteryPassives)
@@ -284,7 +284,7 @@ TEST(SpellTables_AFamilyLearnsASkillLineSpellWithTheFourPassiveBitsOrANamedScali
     }
 
     // The hunter pet's five.
-    for (uint32 spellId : { 34902u, 34903u, 34904u, 61017u, 89446u })
+    for (uint32 spellId : { 34902u, 34903u, 34904u, 61017u, 89446u, 89764u })
     {
         CHECK(Spells::LearnedAsFamilyPassive(0x1c0, spellId));
     }

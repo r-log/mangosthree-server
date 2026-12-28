@@ -1600,14 +1600,14 @@ float Combat::HasteHeldByBoth(Unit const& pet, Unit const& owner)
  * carry the sniffed demons' five digits), the cast speed following the haste's change and the swing damage reckoned
  * again. A hunter's pet takes its owner's cast haste as a demon does, and its main-hand swing time is every hunter
  * pet's 2000 ms by that haste times the haste both hold from one spell (Combat::HasteHeldByBoth), its own percents on
- * top. A ghoul and a hunter's pet keep their health full across the re-apply; a hurt ghoul's moves by the change of
+ * top. A mage's Water Elemental takes his cast haste as a demon does. A ghoul and a hunter's pet keep their health full across the re-apply; a hurt ghoul's moves by the change of
  * the maximum, a hurt hunter pet keeps its percentage (Combat::PetHealthKept), and its focus. Nothing
  * for any other pet; a guardian (the Infernal, the Doomguard) keeps the
  * amounts it was cast with.
  */
 void Pet::UpdateOwnerScaling()
 {
-    if (!FollowsOwnerByPassives())
+    if (!ScalesFromOwner())
     {
         return;
     }
@@ -1713,8 +1713,8 @@ void Pet::UpdateOwnerScaling()
         }
     }
     bool const hunterPet = getPetType() == HUNTER_PET;
-    float const ownerHaste = hunterPet || IsWarlockDemon() ? owner->GetFloatValue(UNIT_MOD_CAST_HASTE)
-                                                           : Combat::MeleeHasteFactor(*owner);
+    bool const takesCastHaste = hunterPet || IsWarlockDemon() || owner->getClass() == CLASS_MAGE;
+    float const ownerHaste = takesCastHaste ? owner->GetFloatValue(UNIT_MOD_CAST_HASTE) : Combat::MeleeHasteFactor(*owner);
     float const haste = ownerHaste * slowed;
     float const had = GetFloatValue(UNIT_MOD_CAST_HASTE);
     if (haste != had && haste > 0.0f && had > 0.0f)

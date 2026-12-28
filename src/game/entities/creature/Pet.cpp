@@ -1133,7 +1133,7 @@ void Pet::LearnPetPassives()
         for (PetFamilySpellsSet::const_iterator petSet = petStore->second.begin(); petSet != petStore->second.end(); ++petSet)
         {
             // the scaling passives are a following pet's: no other pet of their families learns them
-            if (Spells::PetScalingPassive(*petSet) && !FollowsOwnerByPassives())
+            if (Spells::PetScalingPassive(*petSet) && !ScalesFromOwner())
             {
                 continue;
             }

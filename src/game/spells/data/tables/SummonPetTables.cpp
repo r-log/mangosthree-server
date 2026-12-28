@@ -61,7 +61,7 @@ namespace
     static_assert(SortedBySpellId(SUMMONS_BEFORE_THEIR_CASTER), "summon-before-caster ids are sorted, each once");
 
     /// The scaling passives of the pets that follow their owner: "Hunter Pet Scaling 01" to "05", "Warlock Pet Scaling
-    /// 01" to "06" and "Death Knight Pet Scaling 01" to "03" and "05" in the client's data.
+    /// 01" to "06", "Death Knight Pet Scaling 01" to "03" and "05" and "Mage Pet Scaling 05" in the client's data.
     constexpr uint32 PET_SCALING_PASSIVES[] =
     {
         34902,  // hunter 01: maximum health, attack power, spell damage
@@ -77,6 +77,7 @@ namespace
         61017,  // hunter 04: hit, spell hit, expertise
         61697,  // death knight 03: hit, spell hit
         89446,  // hunter 05: crit, haste, spell penetration
+        89764,  // mage 05: crit, haste, spell penetration
         89953,  // 06: crit, haste, spell penetration
         110474, // death knight 05: crit, spell penetration
     };

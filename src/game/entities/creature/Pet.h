@@ -303,6 +303,14 @@ class Pet : public Creature
         /// player's pet, a warlock's demon, or a death knight player's summoned ghoul
         /// (Combat::PetFollowsOwnerByPassives).
         bool FollowsOwnerByPassives() const;
+        /// Whether the pet learns scaling passives and follows its owner's haste: FollowsOwnerByPassives, and a mage
+        /// player's summoned pet (the Water Elemental), whose other numbers come from its own base and his share.
+        bool ScalesFromOwner() const
+        {
+            Unit const* owner = GetOwner();
+            return FollowsOwnerByPassives() || (getPetType() == SUMMON_PET && owner &&
+                   owner->GetTypeId() == TYPEID_PLAYER && owner->getClass() == CLASS_MAGE);
+        }
         /// Such a pet follows its owner: each scaling passive's aura amounts are reckoned again as at its cast
         /// (the AuraAmount rows of the passive) and the aura that holds a different amount is applied again in place,
         /// one aura update sent for each such passive; and the demon's cast haste is its owner's, its swing time its
