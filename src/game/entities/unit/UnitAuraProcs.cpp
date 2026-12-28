@@ -48,6 +48,8 @@
 #include "spells/data/tables/ClassSpellTables.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/ProcTables.h"
+#include "spells/data/tables/AuraRuleTables.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
@@ -435,38 +437,10 @@ pAuraProcHandler AuraProcHandler[TOTAL_AURAS] =
 
 namespace
 {
+    /// Whether the holder is one damage breaks (Spells::BreaksOnDamage, of a negative one).
     bool BreaksOnDamage(SpellAuraHolder const& holder)
     {
-        if (holder.IsPositive())
-        {
-            return false;
-        }
-
-        if (holder.GetSpellProto()->GetAuraInterruptFlags() & (AURA_INTERRUPT_FLAG_DAMAGE | AURA_INTERRUPT_FLAG_DAMAGE2))
-        {
-            return true;
-        }
-
-        for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-        {
-            Aura const* aura = holder.GetAuraByEffectIndex(SpellEffectIndex(i));
-            if (!aura)
-            {
-                continue;
-            }
-
-            // a confuse, a stun or a pacify breaks on damage through its charges or its interrupt flags; any other
-            // aura through the handler that removes it on damage
-            AuraType const type = aura->GetModifier()->m_auraname;
-            bool const crowdControl =
-                type == SPELL_AURA_MOD_CONFUSE || type == SPELL_AURA_MOD_STUN || type == SPELL_AURA_MOD_PACIFY;
-            if (crowdControl ? holder.GetAuraCharges() > 0 : AuraProcHandler[type] == &UnitAuras::HandleRemoveByDamageProc)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return !holder.IsPositive() && Spells::BreaksOnDamage(*holder.GetSpellProto());
     }
 
     /// Which auras of a damage-taken type apply to a hit: any of them, those whose misc value is a school of the hit,
@@ -1152,10 +1126,16 @@ SpellAuraProcResult UnitAuras::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint3
         // in the first half second after the aura landed (the retail 4.3.4 sniff, build 15595); a permanent holder is
         // past it
         int32 const maxDuration = triggeredByAura->GetAuraMaxDuration();
-        int32 const age = maxDuration > 0 ? maxDuration - triggeredByAura->GetAuraDuration() : kBreakWindowMs;
+        int32 const age = maxDuration > 0 ? triggeredByAura->GetHolder()->GetAuraAge() : kBreakWindowMs;
         float const chance = BreakOnDamageChance(damage, m_owner.GetMaxHealth(), age);
         if (!Combat::ProcChanceLands(m_owner.GetObjectGuid(), spellInfo->ID, chance))
         {
+            // a freeze that a spell or tick hit leaves on the unit is sent again (the retail 4.3.4 sniff, build 15595)
+            if (procSpell && (type == SPELL_AURA_MOD_ROOT || type == SPELL_AURA_MOD_STUN) &&
+                (GetSpellSchoolMask(spellInfo) & SPELL_SCHOOL_MASK_FROST))
+            {
+                triggeredByAura->GetHolder()->SendAuraUpdate(false);
+            }
             return SPELL_AURA_PROC_FAILED;
         }
     }
@@ -1419,7 +1399,7 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
             const SpellEntry* se = itr->second->GetSpellProto();
 
             // check if the aura is interruptible by damage and if its not just added by this spell (spell who is responsible for this damage is procSpell)
-            if (se->GetAuraInterruptFlags() & AURA_INTERRUPT_FLAG_DAMAGE &&
+            if (Spells::InterruptedByDamage(se->GetAuraInterruptFlags(), procFlag) &&
                 (!procSpell || (procSpell->ID != se->ID && DamageBreaksAuras(procSpell->AttributesExD))))
             {
                 DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "ProcDamageAndSpell: Added Spell %u to 'remove aura due to spell' list! Reason: Damage received.", se->ID);

@@ -156,7 +156,8 @@ namespace Spells
     /**
      * @brief Whether an aura of the spell is taken off its holder by damage the holder takes.
      *
-     * True for a spell with an aura effect when its aura interrupt flags hold AURA_INTERRUPT_FLAG_DAMAGE, and for one
+     * True for a spell with an aura effect when its aura interrupt flags hold AURA_INTERRUPT_FLAG_DAMAGE, for one
+     * that procs on such a hit and holds AURA_INTERRUPT_FLAG_DAMAGE2, and for one
      * that procs on a hit that deals damage (spell_proc_event's proc flags when its row names some, else the spell's
      * own) with an aura the damage proc removes (UnitAuras::HandleRemoveByDamageProc): a confuse, a fear, a root, a
      * pacify-silence, or a stun that has charges or that CountsPreventedDamage selects. A fear, a root, a

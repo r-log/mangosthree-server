@@ -3521,6 +3521,7 @@ void SpellAuraHolder::Update(uint32 diff)
  */
 void SpellAuraHolder::RefreshHolder()
 {
+    m_ageKeptMs = 0;
     SetAuraDuration(GetAuraMaxDuration());
     SendAuraUpdate(false);
 }

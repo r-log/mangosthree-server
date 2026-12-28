@@ -269,6 +269,7 @@ void AuraHandle::Shorten(int32 ms)
     }
     int32 const rest = left > ms ? left - ms : 0;
     bool const timed = (m_holder.GetAuraFlags() & AFLAG_DURATION) != 0;
+    m_holder.KeepAge();
     m_holder.SetAuraMaxDuration(rest);
     m_holder.SetAuraDuration(rest);
     if (timed)
@@ -285,6 +286,7 @@ void AuraHandle::Extend(int32 ms)
     {
         return;
     }
+    m_holder.KeepAge();
     m_holder.SetAuraMaxDuration(left + ms);
     m_holder.SetAuraDuration(left + ms);
     m_holder.SendAuraUpdate(false);

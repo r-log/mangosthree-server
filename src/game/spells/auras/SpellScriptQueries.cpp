@@ -434,6 +434,10 @@ bool Spells::BreaksOnDamage(SpellEntry const& spell)
         {
             continue;
         }
+        if (interruptFlags & AURA_INTERRUPT_FLAG_DAMAGE2)
+        {
+            return true;
+        }
         switch (effect->EffectAura)
         {
             case SPELL_AURA_MOD_CONFUSE:

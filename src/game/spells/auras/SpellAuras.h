@@ -195,6 +195,11 @@ class  SpellAuraHolder
         void SetAuraMaxDuration(int32 duration);
         int32 GetAuraDuration() const { return m_duration; }
         void SetAuraDuration(int32 duration) { m_duration = duration; }
+        /// How long the holder has stood: what has run of its duration, with what had run of the durations a script's
+        /// shortening or lengthening replaced (KeepAge). 0 again after RefreshHolder.
+        int32 GetAuraAge() const { return m_ageKeptMs + m_maxDuration - m_duration; }
+        /// Keeps the run time of the present duration before it is replaced.
+        void KeepAge() { m_ageKeptMs += m_maxDuration - m_duration; }
 
         uint8 GetAuraSlot() const { return m_auraSlot; }
         void SetAuraSlot(uint8 slot) { m_auraSlot = slot; }
@@ -271,6 +276,7 @@ class  SpellAuraHolder
         int32 m_duration;                                   // Current time
         int32 m_timeCla;                                    // Timer for power per sec calculation
         int32 m_carriedDuration = 0;                        // GetCarriedDuration
+        int32 m_ageKeptMs = 0;                              // run time of the durations replaced (GetAuraAge)
 
         AuraRemoveMode m_removeMode: 8;                     // Store info for know remove aura reason
         DiminishingGroup m_AuraDRGroup: 8;                  // Diminishing

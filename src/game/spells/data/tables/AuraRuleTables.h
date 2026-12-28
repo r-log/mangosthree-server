@@ -54,6 +54,10 @@ namespace Spells
 
     /// Whether `spellId` is one of TRAP_GROUND_AURAS.
     bool IsTrapGroundAura(uint32 spellId);
+
+    /// Whether damage of an event of `procFlag` takes off an aura of `interruptFlags`: any damage one marked
+    /// AURA_INTERRUPT_FLAG_DAMAGE, and all but a periodic tick one marked AURA_INTERRUPT_FLAG_DIRECT_DAMAGE.
+    bool InterruptedByDamage(uint32 interruptFlags, uint32 procFlag);
 }
 
 /// Whether a modifier aura gets exactly one charge when it applies.

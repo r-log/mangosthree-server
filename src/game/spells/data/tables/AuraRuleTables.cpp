@@ -564,3 +564,9 @@ bool Spells::IsTrapGroundAura(uint32 spellId)
 {
     return std::find(std::begin(TRAP_GROUND_AURAS), std::end(TRAP_GROUND_AURAS), spellId) != std::end(TRAP_GROUND_AURAS);
 }
+
+bool Spells::InterruptedByDamage(uint32 interruptFlags, uint32 procFlag)
+{
+    return (interruptFlags & AURA_INTERRUPT_FLAG_DAMAGE) ||
+           ((interruptFlags & AURA_INTERRUPT_FLAG_DIRECT_DAMAGE) && !(procFlag & PROC_FLAG_ON_TAKE_PERIODIC));
+}
