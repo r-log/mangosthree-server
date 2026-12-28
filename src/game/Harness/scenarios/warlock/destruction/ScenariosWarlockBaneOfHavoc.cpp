@@ -24,6 +24,7 @@
  */
 
 #include "Harness/StagedWarlockScenario.h"
+#include "entities/player/talents/TalentMgr.h"
 #include "Harness/scenarios/warlock/WarlockScenarioHelpers.h"
 
 #include <algorithm>
@@ -36,7 +37,7 @@
 /**
  * @file ScenariosWarlockBaneOfHavoc.cpp
  * @brief Bane of Havoc's scenario: Bane of Havoc (80240) on a Destruction warlock, with Camels A and B.
- * Orders 1366 and 1388 (the bane after a resurrection).
+ * Orders 1366, 1388 (the bane after a resurrection) and 3572 (the bane after a specialization switch).
  */
 
 namespace Harness
@@ -417,11 +418,106 @@ namespace Harness
             static constexpr uint32 kCamelA = 0;
             static constexpr uint32 kCamelB = 1;
         };
+
+        /**
+         * S3572 `warlock-bane-of-havoc-spec`: the same warlock as 1366, who learns the Destruction talents down to Bane of
+         * Havoc's (10962), puts the bane on Camel B and switches to a second, empty specialization, all in one act.
+         *
+         * `havocspec`: `havocspec=before=<1 when B holds 80240>,after=<1 when B holds it after the switch>/<1 when he holds
+         * the tracker 85466>`. OK `before=1,after=0/0`; BUG `before=1,after=1/1` (the bane outlived its talent).
+         */
+        class WarlockBaneOfHavocSpec : public WarlockHavocWardsScenario
+        {
+        public:
+            WarlockBaneOfHavocSpec() : WarlockHavocWardsScenario("warlock-bane-of-havoc-spec", 3572, "havocspec") {}
+
+        protected:
+            std::vector<std::pair<float, float> > ExtraTargets() const override
+            {
+                return { { 0.0f, kBesideYards } };
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(kActMs), Wait(kEndMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return PrintsWith({ kBaneOfHavoc, kHavocTracker, kHavocCopy });
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= kSteps)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                Creature* const b = Get(st.targets[kCamelB]);
+                if (k != 0 || !b)
+                {
+                    return;
+                }
+                // (talent id, rank index): five points a tier down to the talent's own, the sixth
+                static constexpr uint32 kChain[][2] =
+                {
+                    { 10938, 2 }, { 10936, 2 }, { 10960, 1 }, { 11197, 1 }, { 11181, 1 }, { 11196, 1 }, { 10940, 1 },
+                    { 10978, 2 }, { 10948, 0 }, { 11182, 1 }, { 10970, 1 }, { 10980, 0 }, { 10962, 0 }
+                };
+                bool learnt = true;
+                for (uint32 const (&talent)[2] : kChain)
+                {
+                    learnt = p->LearnTalent(talent[0], talent[1]) && learnt;
+                }
+                reads["learnt"] = p->HasSpell(kBaneOfHavoc) ? 1 : 0;
+                m_rec.Note(std::string("the talents down to Bane of Havoc learnt: ") + (reads["learnt"] ? "yes" : "no") +
+                           (learnt ? "" : " (one refused, as a rank he already has)"));
+                ObjectGuid const own = p->GetObjectGuid();
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                CastAsHandler(p, kBaneOfHavoc, b, 1);
+                ReadHolder(reads, b, kBaneOfHavoc, own, "before");
+                p->UpdateSpecCount(2);
+                p->ActivateSpec(1);
+                ReadHolder(reads, b, kBaneOfHavoc, own, "bane");
+                ReadHolder(reads, p, kHavocTracker, own, "trk");
+                m_rec.Note("after the switch to specialization " + U(p->GetTalentMgr().ActiveSpec()) + ": B's bane " +
+                           HolderOf(b, kBaneOfHavoc) + ", his tracker " + HolderOf(p, kHavocTracker));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kSteps || Kept(st, 0, "ran") != 1 || Kept(st, 0, "learnt") != 1)
+                {
+                    return "BUG(a step did not run or the talent was not learnt)";
+                }
+                int64 const before = Kept(st, 0, "before.held");
+                int64 const bane = Kept(st, 0, "bane.held");
+                int64 const tracker = Kept(st, 0, "trk.held");
+                bool const ok = before == 1 && bane == 0 && tracker == 0;
+                std::string const value = "havocspec=before=" + std::to_string(before) + ",after=" + std::to_string(bane) +
+                                          "/" + std::to_string(tracker);
+                std::string const detail =
+                    "Bane of Havoc (" + U(kBaneOfHavoc) + ") leaves its target when he switches to a specialization "
+                    "without its talent, and the tracker (" + U(kHavocTracker) + ") with it";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kActMs = 1000;
+            static constexpr uint32 kEndMs = 500;
+            static constexpr size_t kSteps = 2;
+            static constexpr uint32 kCamelB = 1;
+        };
     }
 
     void RegisterWarlockBaneOfHavocScenarios(Runner& r)
     {
         r.Register(new WarlockBaneOfHavoc());
         r.Register(new WarlockBaneOfHavocResurrected());
+        r.Register(new WarlockBaneOfHavocSpec());
     }
 }
