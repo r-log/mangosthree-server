@@ -34,6 +34,7 @@
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 
 namespace
 {
@@ -58,7 +59,7 @@ namespace
     }
 
     /// Power Word: Barrier's creature, the barrier. On its first update a barrier that 62618 made takes its life,
-    /// 62618's duration; its summoner, when he is on its map, as its owner and its creator, and his faction as its
+    /// 62618's duration; the health 62618's summon value names at its priest's level (BarrierSummonCount); its summoner, when he is on its map, as its owner and its creator, and his faction as its
     /// own, so that the casts of its aura take the units friendly to him; and it channels 81781 at itself. On every
     /// update it counts its life down, and it goes (Priest::BarrierStands) when the life has run out or its priest is
     /// dead or not on its map. A barrier no cast of 62618 made does nothing. It attacks nothing, moves nowhere and
@@ -124,6 +125,14 @@ namespace
                 m_creature->SetOwnerGuid(priest->GetObjectGuid());
                 m_creature->SetCreatorGuid(priest->GetObjectGuid());
                 m_creature->setFaction(priest->getFaction());
+                uint32 const health = uint32(priest->Combat().CalculateSpellDamage(
+                    priest, sSpellStore.LookupEntry(BARRIER_SPELL[0]), EFFECT_INDEX_0));
+                if (health > 0)
+                {
+                    m_creature->SetCreateHealth(health);
+                    m_creature->SetMaxHealth(health);
+                    m_creature->SetHealth(health);
+                }
                 m_creature->CastSpell(m_creature, BARRIER_AURA[0], false);
             }
 

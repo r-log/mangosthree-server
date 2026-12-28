@@ -575,9 +575,10 @@ namespace Harness
          *     and both holders read at once;
          *  3. both holders read again, kStepMs later: the barrier's channel has cast 81782 again by then.
          *
-         * `barrierDome`: `flags2=<the barrier's field>/<its template's>,ward=<1 when the Camel held 81782 before>,
+         * `barrierDome`: `flags2=<the barrier's field>/<its template's>,health=<its maximum health>,ward=<1 when the Camel held 81782 before>,
          * put=<81782>/<70940 held on the Camel right after the put, 1 or 0>,settled=<81782>/<70940 at step 3>`. OK
-         * when the barrier's field reads 34 (#953: retail's UnitFlags2 for the dome), the Camel held the ward before,
+         * when the barrier's field reads 34 (#953: retail's UnitFlags2 for the dome), its maximum health reads 21225 (retail
+         * 4.3.4; before the change the template's 12439), the Camel held the ward before,
          * and the ward and Divine Guardian are both held right after the put and at step 3 (put=1/1,settled=1/1).
          * The two spells share SpellIconID 3837. Where no pair rule names them, the generic equal-icon rule
          * (SpellMgr::IsNoStackSpellDueToSpell, then UnitAuras::RemoveNoStackAurasDueToAuraHolder) makes the later
@@ -676,6 +677,7 @@ namespace Harness
                     Creature* dome = barriers.empty() ? NULL : barriers.front();
                     reads["flags2"] = dome ? int64(dome->GetUInt32Value(UNIT_FIELD_FLAGS_2)) : -1;
                     reads["template"] = dome ? int64(dome->GetCreatureInfo()->UnitFlags2) : -1;
+                    reads["health"] = dome ? int64(dome->GetMaxHealth()) : -1;
                     reads["wardBefore"] = friendly->Auras().HasAura(kWard) ? 1 : 0;
                     PutAura(friendly, kDivineGuardian, friendly);
                     reads["wardPut"] = friendly->Auras().HasAura(kWard) ? 1 : 0;
@@ -702,19 +704,21 @@ namespace Harness
                 }
                 const int64 flags2 = Kept(st, 1, "flags2");
                 const int64 templ = Kept(st, 1, "template");
+                const int64 health = Kept(st, 1, "health");
                 const int64 before = Kept(st, 1, "wardBefore");
                 const int64 wardPut = Kept(st, 1, "wardPut");
                 const int64 guardianPut = Kept(st, 1, "guardianPut");
                 const int64 ward = Kept(st, 2, "ward");
                 const int64 guardian = Kept(st, 2, "guardian");
-                const bool ok = Kept(st, 0, "friendly") == 1 && Kept(st, 0, "summoned") >= 1 && flags2 == kRetailFlags2 &&
+                const bool ok = Kept(st, 0, "friendly") == 1 && Kept(st, 0, "summoned") >= 1 && flags2 == kRetailFlags2 && health == kRetailHealth &&
                                 before == 1 && wardPut == 1 && guardianPut == 1 && ward == 1 && guardian == 1;
                 const std::string value =
-                    "flags2=" + std::to_string(flags2) + "/" + std::to_string(templ) + ",ward=" + std::to_string(before) +
+                    "flags2=" + std::to_string(flags2) + "/" + std::to_string(templ) +
+                    ",health=" + std::to_string(health) + ",ward=" + std::to_string(before) +
                     ",put=" + std::to_string(wardPut) + "/" + std::to_string(guardianPut) + ",settled=" +
                     std::to_string(ward) + "/" + std::to_string(guardian);
                 return value + (ok ? "(OK: " : "(BUG: ") + "wanted flags2=" + std::to_string(kRetailFlags2) +
-                       " (retail's, #953), the ward held before, and " + U(kWard) + " and " + U(kDivineGuardian) +
+                       " (retail's, #953), health=" + std::to_string(kRetailHealth) + " (retail's), the ward held before, and " + U(kWard) + " and " + U(kDivineGuardian) +
                        " held together right after the put and at step 3: put=1/1,settled=1/1)";
             }
 
@@ -724,6 +728,7 @@ namespace Harness
             static constexpr uint32 kWard = 81782;
             static constexpr uint32 kDivineGuardian = 70940;
             static constexpr int64 kRetailFlags2 = 34;
+            static constexpr int64 kRetailHealth = 21225;
             static constexpr float kFriendYards = 3.0f;
             static constexpr float kSearchYards = 30.0f;
             static constexpr uint32 kStepMs = 1000;
