@@ -242,7 +242,7 @@ void BuildSpellStartPacket(WorldPacket& packet, Spell const& spell, uint32 castF
     packet << uint8(spell.m_cast_count);                            // pending spell cast
     packet << uint32(spell.m_spellInfo->ID);                        // spellId
     packet << uint32(castFlags);                              // cast flags
-    packet << uint32(spell.GetTimer());                                // delay?
+    packet << uint32(0);                                      // castFlagsEx; 0x1 keeps the client from starting a cooldown
     packet << uint32(spell.GetCastTime());                             // cast time
 
     WriteCastTargets(packet, spell.m_targets);
@@ -318,7 +318,7 @@ void BuildSpellGoPacket(WorldPacket& packet, Spell const& spell, uint32 castFlag
     packet << uint8(spell.m_cast_count);                            // pending spell cast?
     packet << uint32(spell.m_spellInfo->ID);                        // spellId
     packet << uint32(castFlags);                              // cast flags
-    packet << uint32(spell.GetTimer());
+    packet << uint32(0);                                      // castFlagsEx; 0x1 keeps the client from starting a cooldown
     packet << uint32(GameTime::GetGameTimeMS());              // timestamp
 
     WriteSpellGoTargets(packet, targets);
