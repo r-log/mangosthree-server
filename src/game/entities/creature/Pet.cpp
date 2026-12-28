@@ -1100,6 +1100,12 @@ bool Pet::Create(uint32 guidlow, CreatureCreatePos& cPos, CreatureInfo const* ci
         SetPowerType(POWER_FOCUS);
     }
 
+    // a summoned creature holds its template's addon auras; a beast a hunter can tame is his pet's, which holds none
+    if (!cinfo->isTameable(true))
+    {
+        LoadCreatureAddon(false);
+    }
+
     return true;
 }
 
