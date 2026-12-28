@@ -2213,7 +2213,9 @@ void UnitAuras::ModifyAuraState(AuraState flag, bool apply)
                 for (UnitAuras::SpellAuraHolderMap::iterator itr = tAuras.begin(); itr != tAuras.end();)
                 {
                     SpellEntry const* spellProto = (*itr).second->GetSpellProto();
-                    if (AuraState(spellProto->GetCasterAuraState()) == flag)
+                    // only what the unit cast itself: the state the spell asks for is its caster's
+                    if (AuraState(spellProto->GetCasterAuraState()) == flag &&
+                        itr->second->GetCasterGuid() == m_owner.GetObjectGuid())
                     {
                         RemoveSpellAuraHolder(itr->second);
                         itr = tAuras.begin();
