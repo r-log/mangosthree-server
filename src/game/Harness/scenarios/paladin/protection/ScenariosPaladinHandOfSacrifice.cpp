@@ -32,8 +32,9 @@
 
 /**
  * @file ScenariosPaladinHandOfSacrifice.cpp
- * @brief The scenario of Hand of Sacrifice (2062): the Hand ends once the damage it moved to the paladin reaches his
- * maximum health, the 100 percent of its second effect, and not before.
+ * @brief The scenarios of Hand of Sacrifice: the Hand ends once the damage it moved to the paladin reaches his
+ * maximum health, the 100 percent of its second effect, and not before (2062); that damage breaks a Polymorph on him
+ * (3577).
  */
 
 namespace Harness
@@ -258,8 +259,115 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3577 `paladin-sacrifice-polymorph`: S2062's stage, two steps. 0: Hand of Sacrifice (6940) at the friend as
+         * the cast handler makes it. 1: Polymorph (118) is put on the paladin by call and the Camel's white swing, a
+         * plain hit of 20000, lands on the friend.
+         *
+         * `sacrificepoly=moved=<the health the paladin lost>,sheep=<Polymorph held before the swing>/<after it>`. OK
+         * when damage moved and `sheep=1/0`; BUG at `sheep=1/1`.
+         */
+        class PaladinSacrificePolymorph : public PaladinProofScenario
+        {
+        public:
+            PaladinSacrificePolymorph() : PaladinProofScenario("paladin-sacrifice-polymorph", 3577, "handOfSacrifice") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kHandOfSacrifice }; }
+
+            bool TakesDamage() const override { return true; }
+
+            void AfterStage(Player& /*p*/) override
+            {
+                m_friend = ObjectGuid();
+                if (Player* mate = FriendCaster(CLASS_PRIEST, 85))
+                {
+                    m_friend = mate->GetObjectGuid();
+                }
+            }
+
+            std::vector<Step> Steps() const override { return { Wait(1000), Wait(1000) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = HandOfSacrificePrints();
+                prints.push_back(
+                    // 118: 49 fields, fnv ffbe2272
+                    { 118, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 56 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 16372 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } }
+                );
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 2)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (atRead)
+                {
+                    DropForced();
+                    if (k == 1 && p)
+                    {
+                        GroupBreak(*p);
+                    }
+                    return;
+                }
+                Player* const mate = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
+                if (!p || !camel || !mate)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    ReadyAgain(*p, kHandOfSacrifice);
+                    SetMana(*p, p->GetMaxPower(POWER_MANA));
+                    CastAsHandler(p, kHandOfSacrifice, mate, uint8(k + 1));
+                    return;
+                }
+                StageMaxHealth(*p, 30000);
+                StageMaxHealth(*mate, 800000);
+                NoArmor(*mate);
+                CamelDamage(*camel, 20000);
+                PutAura(p, 118, camel);
+                m_before = Holds(p, 118);
+                DropForced();
+                Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
+                uint32 const health = p->GetHealth();
+                camel->Combat().AttackerStateUpdate(mate);
+                m_moved = int64(health) - int64(p->GetHealth());
+                m_after = Holds(p, 118);
+                DropForced();
+                m_rec.Note("he lost " + std::to_string(m_moved) + "; Polymorph on him before " +
+                           std::to_string(m_before) + ", after " + std::to_string(m_after));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                std::string const value = "sacrificepoly=moved=" + std::to_string(m_moved) + ",sheep=" +
+                                          std::to_string(m_before) + "/" + std::to_string(m_after);
+                bool const ok = AllStepsRan(st, 2) && m_moved > 0 && m_before == 1 && m_after == 0;
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "the damage Hand of Sacrifice moves to the paladin breaks a mage's Polymorph on him)";
+            }
+
+        private:
+            static constexpr uint32 kHandOfSacrifice = 6940;
+
+            ObjectGuid m_friend;
+            int64 m_moved = 0;
+            int m_before = 0;
+            int m_after = 0;
+        };
+    }
+
     void RegisterPaladinHandOfSacrificeScenarios(Runner& r)
     {
         r.Register(new PaladinHandOfSacrifice());
+        r.Register(new PaladinSacrificePolymorph());
     }
 }

@@ -174,6 +174,11 @@ namespace Spells
     /// transferred $s2% of their maximum health". NoSplitDamageCap (-1) for every other spell, which has none.
     int32 SplitDamageCapEffect(uint32 spellId);
 
+    /// Whether damage that the split-damage aura of `splitSpellId` moves to its caster takes off him an aura of dispel
+    /// type `dispel` and mechanic `mechanic`: Hand of Sacrifice (6940) breaks a mage's Polymorph, in all its forms,
+    /// magic where a shaman's Hex of the same mechanic is a curse.
+    bool SplitDamageBreaks(uint32 splitSpellId, uint32 dispel, uint32 mechanic);
+
     /// The damage a split-damage holder has moved once `moved` more of it is moved to its caster: the word `word` plus
     /// `moved`, held to the most a word holds.
     int32 SplitDamageWord(int32 word, uint32 moved);

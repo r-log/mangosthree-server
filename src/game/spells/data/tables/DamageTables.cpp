@@ -320,6 +320,11 @@ int32 Spells::SplitDamageCapEffect(uint32 spellId)
     return row != end && row->spellId == spellId ? row->effect : NoSplitDamageCap;
 }
 
+bool Spells::SplitDamageBreaks(uint32 splitSpellId, uint32 dispel, uint32 mechanic)
+{
+    return splitSpellId == 6940 && dispel == DISPEL_MAGIC && mechanic == MECHANIC_POLYMORPH;
+}
+
 int32 Spells::SplitDamageWord(int32 word, uint32 moved)
 {
     int64 const total = int64(word) + int64(moved);

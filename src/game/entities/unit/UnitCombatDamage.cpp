@@ -599,6 +599,21 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
 
             CleanDamage cleanDamage = CleanDamage(splitted, BASE_ATTACK, MELEE_HIT_NORMAL);
             pCaster->Combat().DealDamage(caster, splitted, &cleanDamage, DIRECT_DAMAGE, schoolMask, splitSpell, false);
+
+            // the split damage runs no procs, which would end the controls that damage ends
+            std::vector<uint32> broken;
+            for (Aura const* control : caster->Auras().GetAurasByType(SPELL_AURA_MOD_CONFUSE))
+            {
+                SpellEntry const* held = control->GetSpellProto();
+                if (splitted && Spells::SplitDamageBreaks(splitSpell->ID, held->GetDispel(), held->GetMechanic()))
+                {
+                    broken.push_back(held->ID);
+                }
+            }
+            for (uint32 spellId : broken)
+            {
+                caster->Auras().RemoveAurasDueToSpell(spellId);
+            }
         }
 
         for (std::vector<std::pair<uint32, ObjectGuid> >::const_iterator reached = capReached.begin();

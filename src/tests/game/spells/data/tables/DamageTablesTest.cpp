@@ -638,3 +638,12 @@ TEST(SpellTables_StealthAndShadowDanceAreTheOnlyFormsThatStandTogether)
     }
     CHECK_EQ(pairs, uint32(2));
 }
+
+TEST(DamageTables_HandOfSacrificesDamageBreaksAMagesPolymorphOnly)
+{
+    CHECK(Spells::SplitDamageBreaks(6940, DISPEL_MAGIC, MECHANIC_POLYMORPH));
+    // Another split-damage spell, a shaman's Hex (a curse) of the same mechanic, and magic of another mechanic.
+    CHECK(!Spells::SplitDamageBreaks(19236, DISPEL_MAGIC, MECHANIC_POLYMORPH));
+    CHECK(!Spells::SplitDamageBreaks(6940, DISPEL_CURSE, MECHANIC_POLYMORPH));
+    CHECK(!Spells::SplitDamageBreaks(6940, DISPEL_MAGIC, MECHANIC_ROOT));
+}
