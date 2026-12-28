@@ -77,8 +77,7 @@ namespace
         return SpellHandlerOutcome<void>::Continue();
     }
 
-    /// 88448: the buff's check-proc row. Its one charge falls at a cast end the proc path accepts, and the cast end of
-    /// a spell with no class options passes the engine's class-mask check (Aura::CanProcFrom): for the five summons
+    /// 88448: the buff's check-proc row. Its one charge falls at a cast end the proc path accepts: for the five summons
     /// the engine's check decides (Continue), every other spell and an event with none are refused
     /// (Warlock::DemonicRebirthTakes). Never Return(true), which would bar the cast end.
     SpellHandlerOutcome<bool> BuffCheckProc(CheckProcContext& ctx)

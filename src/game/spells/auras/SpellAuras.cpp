@@ -1410,15 +1410,11 @@ bool Aura::CanProcFrom(SpellEntry const* spell, uint32 /*procFlag*/, uint32 Even
     }
     else
     {
-        // SpellFamilyName check is performed in SpellMgr::IsSpellProcEventCanTriggeredBy and it is done once for whole holder
-        // note: SpellFamilyName is not checked if no spell_proc_event is defined
-        SpellClassOptionsEntry const* classOpt = spell->GetSpellClassOptions();
-        if (!classOpt)
-        {
-            return true;
-        }
-
-        return mask.IsFitToFamilyMask(classOpt->SpellClassMask);
+        // a row's SpellFamilyName is checked once for the whole holder, in SpellMgr::IsSpellProcEventCanTriggeredBy
+        AuraType const auraName = GetModifier()->m_auraname;
+        return Spells::ProcMaskTakesSpell(*spell, mask, GetSpellProto()->GetSpellFamilyName(),
+                                          auraName == SPELL_AURA_ADD_FLAT_MODIFIER || auraName == SPELL_AURA_ADD_PCT_MODIFIER,
+                                          sSpellMgr.GetSpellProcEvent(GetId()) != NULL);
     }
 }
 

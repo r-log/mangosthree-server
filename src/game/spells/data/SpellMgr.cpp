@@ -2266,6 +2266,13 @@ bool SpellMgr::IsNoStackSpellDueToSpell(uint32 spellId_1, uint32 spellId_2) cons
 
 bool SpellMgr::IsSpellCanAffectSpell(SpellEntry const* spellInfo_1, SpellEntry const* spellInfo_2) const
 {
+    // a class family's mask names spells of that family only
+    if (spellInfo_1->GetSpellFamilyName() &&
+        spellInfo_1->GetSpellFamilyName() != spellInfo_2->GetSpellFamilyName())
+    {
+        return false;
+    }
+
     for (int i = 0; i < MAX_EFFECT_INDEX; ++i)
     {
         ClassFamilyMask mask = spellInfo_1->GetEffectSpellClassMask(SpellEffectIndex(i));

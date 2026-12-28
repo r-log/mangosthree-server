@@ -28,6 +28,7 @@
 
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
+#include "data/dbc/DBCStructure.h"
 
 #include <cstddef>
 
@@ -36,6 +37,17 @@
  * @brief What an aura does when it is made and while it holds: charges, stacks, diminishing returns, the aura
  *        state a holder sets, durations and the exclusive resistance sums.
  */
+
+namespace Spells
+{
+    /// Whether the class mask of a proc aura's effect takes `spell`. A spell without class options is in no mask: a
+    /// spell modifier aura (`modifierAura`) takes none, so its charge stays; any other proc aura takes it as before.
+    /// Without a spell_proc_event row (`hasProcRow` false) a mask of a class family names spells of that family only:
+    /// the same bits in another family are another spell. A row has its own family test, and a generic aura (an item's)
+    /// names the family its mask is of nowhere, so both are compared by the mask alone.
+    bool ProcMaskTakesSpell(SpellEntry const& spell, ClassFamilyMask const& mask, uint32 auraFamily, bool modifierAura,
+                            bool hasProcRow);
+}
 
 /// Whether a modifier aura gets exactly one charge when it applies.
 bool IsOneChargeModifierAura(uint32 spellId);

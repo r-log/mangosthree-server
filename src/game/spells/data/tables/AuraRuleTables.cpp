@@ -544,3 +544,18 @@ bool Spells::IsDaze(uint32 spellId)
 {
     return Holds(DAZES, spellId);
 }
+
+bool Spells::ProcMaskTakesSpell(SpellEntry const& spell, ClassFamilyMask const& mask, uint32 auraFamily,
+                                bool modifierAura, bool hasProcRow)
+{
+    SpellClassOptionsEntry const* classOptions = spell.GetSpellClassOptions();
+    if (!classOptions)
+    {
+        return !modifierAura;
+    }
+    if (!hasProcRow && auraFamily && classOptions->SpellClassSet != auraFamily)
+    {
+        return false;
+    }
+    return mask.IsFitToFamilyMask(classOptions->SpellClassMask);
+}
