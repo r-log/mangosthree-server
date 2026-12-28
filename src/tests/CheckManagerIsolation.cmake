@@ -200,6 +200,7 @@ set(OWNER_FILES
     entities/player/world/PlayerWorldNotices.cpp
     entities/player/world/PlayerZone.cpp
     entities/player/world/PlayerAreaTrigger.cpp
+    entities/player/world/InstanceEntry.h
     entities/player/world/PlayerInstance.cpp
     entities/player/world/PlayerVisibility.cpp
     entities/player/world/PlayerRest.cpp

@@ -25,6 +25,7 @@
 
 #include "Utilities/Errors.h"
 #include "entities/player/Player.h"
+#include "entities/player/world/InstanceEntry.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -237,8 +238,9 @@ AreaLockStatus Player::GetAreaTriggerLockStatus(AreaTrigger const* at, Difficult
             return AREA_LOCKSTATUS_INSTANCE_IS_FULL;
         }
 
-        // In Combat check
-        if (map && map->GetInstanceData() && map->GetInstanceData()->IsEncounterInProgress())
+        // In Combat check: only a raid closes its door during a fight
+        if (map && map->GetInstanceData() &&
+                InstanceEntry::FightClosesDoor(mapEntry->IsRaid(), map->GetInstanceData()->IsEncounterInProgress()))
         {
             return AREA_LOCKSTATUS_ZONE_IN_COMBAT;
         }
