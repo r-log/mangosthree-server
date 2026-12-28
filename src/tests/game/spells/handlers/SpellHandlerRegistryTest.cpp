@@ -31,7 +31,7 @@
 /// EffectSchoolDMG's, EffectTriggerSpell's, the two of EffectTeleportUnits, the generic and five family switches of
 /// EffectDummy, the four of SpellAuraPeriodic.cpp, the fourteen of SpellAuras.cpp and the generic and five family
 /// switches of EffectScriptEffect, GetSpellAllowedInLocationError's, and the dummy-aura switches of
-/// SpellDamageBonusTaken, SpellHealingBonusDone and MeleeDamageBonusTaken, the generic and four family
+/// SpellDamageBonusTaken and MeleeDamageBonusTaken, the generic and four family
 /// switches of HandleDummyAuraProc and the two of
 /// HandleProcTriggerSpellAuraProc) are checked for their keys, their defaults and their contexts,
 /// and run where a body needs no live Unit (the quest-tame labels, the removal labels on a mode that keeps them off the
@@ -1760,7 +1760,6 @@ namespace
                 registry.Find<SpellEffectScriptPotionSite>(spellId) != NULL) ||
                (skips(SpellAllowedInLocationSite::Key) && registry.Find<SpellAllowedInLocationSite>(spellId) != NULL) ||
                (skips(SpellDamageTakenSite::Key) && registry.Find<SpellDamageTakenSite>(spellId) != NULL) ||
-               (skips(SpellHealingDoneSite::Key) && registry.Find<SpellHealingDoneSite>(spellId) != NULL) ||
                (skips(MeleeDamageTakenSite::Key) && registry.Find<MeleeDamageTakenSite>(spellId) != NULL) ||
                (skips(DummyAuraProcGenericSite::Key) &&
                 registry.Find<DummyAuraProcGenericSite>(spellId) != NULL) ||
@@ -5654,7 +5653,6 @@ TEST(SpellMgrHandlers_TheLocationBodiesAnswerForNoPlayer)
 namespace
 {
     uint32 const SPELL_DAMAGE_TAKEN_IDS[] = { 45182 };
-    uint32 const SPELL_HEALING_DONE_IDS[] = { 34246, 60779 };
     uint32 const MELEE_DAMAGE_TAKEN_IDS[] = { 45182 };
 
     // A dummy aura's storage with its modifier's misc value and amount set, standing in a list as a unit's auras do.
@@ -5773,18 +5771,17 @@ namespace
 
 TEST(UnitSpellBonusHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 1, 2 and 1 labels at three sites and no default: 4 rows and 4 keys, none twice.
+    // 1 and 1 labels at two sites and no default: 2 rows and 2 keys, none twice.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(4));
-    CHECK_EQ(registry.Count(), std::size_t(4));
+    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SpellDamageTakenSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(SpellHealingDoneSite::Key), std::size_t(2));
     CHECK_EQ(registry.CountAt(MeleeDamageTakenSite::Key), std::size_t(1));
 
     // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(4));
-    CHECK_EQ(registry.Count(), std::size_t(4));
+    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
@@ -5792,27 +5789,20 @@ TEST(UnitSpellBonusHandlers_TheTableRegistersEveryRowOnce)
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK_EQ(game.CountAt(SpellDamageTakenSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, SpellDamageTakenSite::Key));
-    CHECK_EQ(game.CountAt(SpellHealingDoneSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellHealingDoneSite::Key));
     CHECK_EQ(game.CountAt(MeleeDamageTakenSite::Key),
              SpellHandlerGolden::RowsWithClassScripts(registry, MeleeDamageTakenSite::Key));
 }
 
-TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
+TEST(UnitSpellBonusHandlers_TheTwoSitesHoldTheirLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     RegisterUnitSpellBonusHandlers(registry);
 
-    // The spell site's 1 label in 1 body, the healing site's 2 in 1, the melee site's 1 in 1; no default.
+    // The spell site's 1 label in 1 body, the melee site's 1 in 1; no default.
     CheckSiteLabels<SpellDamageTakenSite>(registry, SPELL_DAMAGE_TAKEN_IDS, 1);
-    CheckSiteLabels<SpellHealingDoneSite>(registry, SPELL_HEALING_DONE_IDS, 1);
     CheckSiteLabels<MeleeDamageTakenSite>(registry, MELEE_DAMAGE_TAKEN_IDS, 1);
     CHECK(registry.FindDefault<SpellDamageTakenSite>() == NULL);
-    CHECK(registry.FindDefault<SpellHealingDoneSite>() == NULL);
     CHECK(registry.FindDefault<MeleeDamageTakenSite>() == NULL);
-
-    // Each run's labels have one body.
-    CHECK(registry.Find<SpellHealingDoneSite>(60779) == registry.Find<SpellHealingDoneSite>(34246));
 
     // Cheating Death, the one id both damage-taken sites hold, is a key at those two and no other. Sanctuary (20911)
     // and 25899 are keys at neither: Sanctuary's own aura 87 reduces the damage, and 25899 is not in the client data.
@@ -5831,7 +5821,6 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
     }
 
     // Given any partner, every site the id's entry lists is skipped; a site the entry does not list still counts.
-    CHECK(!HeldByAnotherSite(game, SpellDamageTakenSite::Key, 45182, SpellHealingDoneSite::Key));
     SpellHandlerRegistry unlisted;
     CHECK(unlisted.Register<SpellDamageTakenSite>(45182, [](SpellDamageTakenContext&)
     {
@@ -5842,9 +5831,9 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
         return SpellHandlerOutcome<void>::Continue();
     }));
     CHECK(!HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 45182, MeleeDamageTakenSite::Key));
-    CHECK(unlisted.Register<SpellHealingDoneSite>(45182, [](SpellHealingDoneContext&)
+    CHECK(unlisted.Register<SpellAllowedInLocationSite>(45182, [](SpellAllowedInLocationContext&)
     {
-        return SpellHandlerOutcome<void>::Continue();
+        return SpellHandlerOutcome<SpellCastResult>::Continue();
     }));
     CHECK(HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 45182, MeleeDamageTakenSite::Key));
 
@@ -5852,18 +5841,12 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
     // labels of the other two sites.
     BonusAura aura(SPELL_SCHOOL_MASK_NORMAL, 100);
     float mod = 1.0f;
-    int32 total = 5;
     SpellDamageTakenContext spellCtx(NULL, BonusSpell(1), mod, aura.i);
-    SpellHealingDoneContext healCtx(NULL, total, aura.i);
     MeleeDamageTakenContext meleeCtx(NULL, mod, aura.i);
     for (uint32 spellId : { 12345u, 66063u, 34246u })
     {
         CHECK(game.Dispatch<SpellDamageTakenSite>(spellId, spellCtx).IsMiss());
         CHECK(game.Dispatch<MeleeDamageTakenSite>(spellId, meleeCtx).IsMiss());
-    }
-    for (uint32 spellId : { 12345u, 66063u, 45182u, 20911u, 47580u })
-    {
-        CHECK(game.Dispatch<SpellHealingDoneSite>(spellId, healCtx).IsMiss());
     }
     for (uint32 spellId : { 20911u, 25899u })
     {
@@ -5872,7 +5855,6 @@ TEST(UnitSpellBonusHandlers_TheThreeSitesHoldTheirLabelsAndNoDefault)
     }
     CHECK(game.Dispatch<MeleeDamageTakenSite>(47580, meleeCtx).IsMiss());
     CHECK_EQ(mod, 1.0f);
-    CHECK_EQ(total, int32(5));
 }
 
 TEST(UnitSpellBonusHandlers_TheContextsAliasTheirLocals)
@@ -5897,15 +5879,6 @@ TEST(UnitSpellBonusHandlers_TheContextsAliasTheirLocals)
     spellProto = BonusSpell(1);                                 // the parameter is read where it stands
     CHECK(spellCtx.spellProto == BonusSpell(1));
 
-    // The healing site: `this`, the flat bonus and the iterator.
-    int32 DoneTotal = 3;
-    SpellHealingDoneContext healCtx(self, DoneTotal, i);
-    CHECK(healCtx.unit == self);
-    CHECK(&healCtx.DoneTotal == &DoneTotal);
-    CHECK(&healCtx.i == &i);
-    healCtx.DoneTotal += 4;
-    CHECK_EQ(DoneTotal, int32(7));
-
     // The melee site: `this`, the percentage and the iterator.
     float TakenPercent = 1.0f;
     MeleeDamageTakenContext meleeCtx(self, TakenPercent, i);
@@ -5918,7 +5891,6 @@ TEST(UnitSpellBonusHandlers_TheContextsAliasTheirLocals)
     // The loop's step moves the aura every context reads.
     ++i;
     CHECK(*spellCtx.i == FakeAura(1));
-    CHECK(*healCtx.i == FakeAura(1));
     CHECK(*meleeCtx.i == FakeAura(1));
 }
 
@@ -5961,31 +5933,6 @@ TEST(UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount)
     uint32 const ids[] = { 45182, 20911 };
     CHECK_EQ(RunSpellDamageTakenSite(&creature, noOptions, ids, auras), 1.0f);
     CHECK_EQ(RunSpellDamageTakenSite(&player, noOptions, ids, auras), 0.5f);
-}
-
-TEST(UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount)
-{
-    // Each idol adds its aura's amount divided by 7, in whole numbers, to the flat bonus; the aura is left as it was.
-    struct HealingCase
-    {
-        uint32 spellId;
-        int32 amount;
-        int32 result;
-    };
-    HealingCase const cases[] =
-    {
-        { 34246, 70, 20 }, { 60779, 70, 20 }, { 34246, 13, 11 }, { 60779, 6, 10 }, { 34246, -14, 8 },
-    };
-    for (HealingCase const& one : cases)
-    {
-        BonusAura aura(0, one.amount);
-        AuraStorage const before = aura.storage;
-        int32 DoneTotal = 10;
-        SpellHealingDoneContext ctx(NULL, DoneTotal, aura.i);
-        CHECK(SpellHandlerRegistry::Game().Dispatch<SpellHealingDoneSite>(one.spellId, ctx).IsContinue());
-        CHECK_EQ(DoneTotal, one.result);
-        CHECK_EQ(BitsThatDiffer(aura.storage, before), 0);
-    }
 }
 
 namespace
@@ -6678,8 +6625,8 @@ namespace
         return at == std::string::npos ? text : text.substr(at);
     }
 
-    /// Builds one of the five contexts that hold a unit over `unit`: 0 the dummy proc's, 1 the proc trigger's, 2 the
-    /// spell damage taken's, 3 the melee damage taken's, 4 the healing done's.
+    /// Builds one of the four contexts that hold a unit over `unit`: 0 the dummy proc's, 1 the proc trigger's, 2 the
+    /// spell damage taken's, 3 the melee damage taken's.
     void BuildContext(int which, Unit* unit)
     {
         SpellCooldownMgr cooldowns;
@@ -6724,12 +6671,6 @@ namespace
                 MeleeDamageTakenContext ctx(unit, mod, i);
                 break;
             }
-            case 4:
-            {
-                int32 total = 0;
-                SpellHealingDoneContext ctx(unit, total, i);
-                break;
-            }
             default:
                 break;
         }
@@ -6757,7 +6698,7 @@ TEST(Unit_TheSpellSeamCheckPassesOutsideTheMapPhaseAndOnTheThreadUpdatingTheUnit
             MapPhase::Scope deck(OtherMap());
         }
         CHECK_EQ(ViolationsOf([&]() { unit.AssertSpellSeamOwner(); }), 0u);
-        for (int which = 0; which < 5; ++which)
+        for (int which = 0; which < 4; ++which)
         {
             CHECK_EQ(ViolationsOf([&]() { BuildContext(which, &unit); }), 0u);
         }
@@ -6818,9 +6759,9 @@ TEST(UnitSiteContexts_EachContextThatHoldsTheUnitChecksItWhenBuilt)
     // No scope is open on this thread, so the check counts without looking up the unit's vessel.
     REQUIRE(!MapPhase::UpdatesAMap());
 
-    // Built on a thread that updates no map, this one or another, each of the five counts one violation; with no
+    // Built on a thread that updates no map, this one or another, each of the four counts one violation; with no
     // unit, none.
-    for (int which = 0; which < 5; ++which)
+    for (int which = 0; which < 4; ++which)
     {
         CHECK_EQ(ViolationsOnAnotherThread([&]() { BuildContext(which, &unit); }), 1u);
         CHECK_EQ(ViolationsOf([&]() { BuildContext(which, &unit); }), 1u);

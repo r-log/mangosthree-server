@@ -109,9 +109,6 @@ enum SpellHandlerSite
     SPELL_HANDLER_SITE_SPELL_ALLOWED_IN_LOCATION = 60,
     /// `UnitCombat::SpellDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
     SPELL_HANDLER_SITE_UNIT_SPELL_DAMAGE_TAKEN = 61,
-    /// `UnitCombat::SpellHealingBonusDone`, Lifebloom, the loop over the owner's dummy auras: its
-    /// `switch ((*i)->GetId())`.
-    SPELL_HANDLER_SITE_UNIT_SPELL_HEALING_DONE = 62,
     /// `UnitCombat::MeleeDamageBonusTaken`, the loop over the dummy auras: its `switch ((*i)->GetId())`.
     SPELL_HANDLER_SITE_UNIT_MELEE_DAMAGE_TAKEN = 63,
     /// `UnitAuras::HandleDummyAuraProc`, SPELLFAMILY_GENERIC's `switch (dummySpell->ID)`.

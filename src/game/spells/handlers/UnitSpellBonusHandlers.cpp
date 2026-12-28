@@ -43,14 +43,6 @@ static SpellHandlerOutcome<void> SpellDamageTakenCheatingDeath(SpellDamageTakenC
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 34246: Increased Lifebloom Periodic, 60779: Idol of Lush Moss: Lifebloom's flat bonus gains a seventh of the
-/// aura's amount
-static SpellHandlerOutcome<void> SpellHealingDoneLifebloomIdols(SpellHealingDoneContext& ctx)
-{
-    ctx.DoneTotal += (*ctx.i)->GetModifier()->m_amount / 7;
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 45182: Cheating Death: on a player, melee damage taken scales by the aura's amount if its school mask has physical
 static SpellHandlerOutcome<void> MeleeDamageTakenCheatingDeath(MeleeDamageTakenContext& ctx)
 {
@@ -91,19 +83,12 @@ uint32 RegisterUnitSpellBonusHandlers(SpellHandlerRegistry& registry)
         { 45182, &SpellDamageTakenCheatingDeath },
     };
 
-    static UnitSpellBonusRow<SpellHealingDoneSite> const spellHealingDone[] =
-    {
-        { 34246, &SpellHealingDoneLifebloomIdols },
-        { 60779, &SpellHealingDoneLifebloomIdols },
-    };
-
     static UnitSpellBonusRow<MeleeDamageTakenSite> const meleeDamageTaken[] =
     {
         { 45182, &MeleeDamageTakenCheatingDeath },
     };
 
     uint32 rows = RegisterUnitSpellBonusRows(registry, spellDamageTaken);
-    rows += RegisterUnitSpellBonusRows(registry, spellHealingDone);
     rows += RegisterUnitSpellBonusRows(registry, meleeDamageTaken);
     return rows;
 }

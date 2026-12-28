@@ -36,7 +36,7 @@ struct SpellEntry;
 
 /**
  * @file UnitSpellBonusHandlers.h
- * @brief The three dummy-aura sites of `Unit`'s spell and melee bonus functions in the spell handler registry.
+ * @brief The two dummy-aura sites of `Unit`'s spell and melee bonus functions in the spell handler registry.
  *
  * The handlers are file-static functions in UnitSpellBonusHandlers.cpp; this header holds what the registry and
  * tests see.
@@ -72,34 +72,6 @@ struct SpellDamageTakenSite
     typedef SpellDamageTakenContext Context;
 };
 
-/// What the bodies of `UnitCombat::SpellHealingBonusDone`'s Lifebloom dummy-aura switch read: the unit, the flat bonus
-/// they add to and the aura the loop stands at. Built, it checks that this thread owns the unit
-/// (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
-struct SpellHealingDoneContext
-{
-    SpellHealingDoneContext(Unit* thisUnit, int32& doneTotalLocal, std::list<Aura*>::const_iterator const& auraIterator)
-        : unit(thisUnit), DoneTotal(doneTotalLocal), i(auraIterator)
-    {
-        if (unit)
-        {
-            unit->AssertSpellSeamOwner();
-        }
-    }
-
-    Unit* const unit;                               ///< `this` in the case bodies
-    int32& DoneTotal;                               ///< the function's local `int32 DoneTotal`, which bodies set
-    std::list<Aura*>::const_iterator const& i;      ///< the loop's iterator over the owner's dummy auras
-};
-
-/// `UnitCombat::SpellHealingBonusDone`, Lifebloom, the loop over the owner's dummy auras: its `switch ((*i)->GetId())`.
-/// A label adds to the flat bonus; a miss goes on to the loop's next aura.
-struct SpellHealingDoneSite
-{
-    static constexpr uint32 Key = SPELL_HANDLER_SITE_UNIT_SPELL_HEALING_DONE;
-    typedef void Value;
-    typedef SpellHealingDoneContext Context;
-};
-
 /// What the bodies of `UnitCombat::MeleeDamageBonusTaken`'s dummy-aura switch read: the unit, the percentage they
 /// scale and the aura the loop stands at. Built, it checks that this thread owns the unit
 /// (`Unit::AssertSpellSeamOwner`); a context with no unit checks nothing.
@@ -129,7 +101,7 @@ struct MeleeDamageTakenSite
     typedef MeleeDamageTakenContext Context;
 };
 
-/// Registers every handler of the three dummy-aura sites on `registry` (defined in UnitSpellBonusHandlers.cpp).
+/// Registers every handler of the two dummy-aura sites on `registry` (defined in UnitSpellBonusHandlers.cpp).
 /// Returns the number of rows it registered; a row whose key was taken does not change the table, so a caller
 /// that registers on an empty table and finds fewer keys than rows has a duplicate.
 uint32 RegisterUnitSpellBonusHandlers(SpellHandlerRegistry& registry);

@@ -38,6 +38,7 @@ that merely reads a site's key is rebuilt.
 | 54 | Spell::EffectScriptEffect's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
 | 55 | Spell::EffectScriptEffect's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
 | 58 | Spell::EffectScriptEffect's SPELLFAMILY_DEATHKNIGHT site | Retired with the death knight's last switch case. |
+| 62 | UnitCombat::SpellHealingBonusDone's Lifebloom dummy-aura site | Retired with its two idol rows, which no item carries. |
 | 65 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_MAGE site | Retired with the mage's last case there. |
 | 66 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_WARLOCK site | Retired with the warlock's last switch case. |
 | 67 | UnitAuras::HandleDummyAuraProc's SPELLFAMILY_PRIEST site | Retired with the priest's last switch case. |
