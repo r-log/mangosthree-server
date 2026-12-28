@@ -25,6 +25,7 @@
 
 #include "TrainerPackets.h"
 #include "WorldPacket.h"
+#include "Opcodes.h"
 #include "data/records/CreatureRecords.h"
 
 void AppendTrainerSpell(WorldPacket& packet, TrainerSpell const& spell, uint8 state, uint32 cost, uint8 reqLevel)
@@ -40,4 +41,19 @@ void AppendTrainerSpell(WorldPacket& packet, TrainerSpell const& spell, uint8 st
         packet << uint32(spell.reqAbility[i]);
     }
     packet << uint32(0);
+}
+
+void BuildTrainerBuySucceededPacket(WorldPacket& packet, ObjectGuid trainer, uint32 spellId)
+{
+    packet.Initialize(SMSG_TRAINER_BUY_SUCCEEDED, 8 + 4);
+    packet << trainer;
+    packet << uint32(spellId);
+}
+
+void BuildTrainerBuyFailedPacket(WorldPacket& packet, ObjectGuid trainer, uint32 spellId, TrainerBuyFailure reason)
+{
+    packet.Initialize(SMSG_TRAINER_BUY_FAILED, 8 + 4 + 4);
+    packet << trainer;
+    packet << uint32(spellId);
+    packet << uint32(reason);
 }

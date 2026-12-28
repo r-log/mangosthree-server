@@ -280,10 +280,8 @@ void WorldSession::SendBindPoint(Creature* npc)
     // send spell for bind 3286 bind magic
     npc->CastSpell(_player, 3286, true);                    // Bind
 
-    WorldPacket data(SMSG_TRAINER_SERVICE, 16);
-    data << npc->GetObjectGuid();
-    data << uint32(3286);                                   // Bind
-    data << uint32(2);
+    WorldPacket data;
+    BuildTrainerBuySucceededPacket(data, npc->GetObjectGuid(), 3286);
     SendPacket(&data);
 
     _player->PlayerTalkClass->CloseGossip();

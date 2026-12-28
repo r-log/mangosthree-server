@@ -534,7 +534,7 @@ enum OpcodesList
     CMSG_TRAINER_LIST                                     = 0x2336, // 4.3.4 15595
     SMSG_TRAINER_LIST                                     = 0x4414, // 4.3.4 15595
     CMSG_TRAINER_BUY_SPELL                                = 0x4415, // 4.3.4 15595
-    SMSG_TRAINER_SERVICE                                  = 0x6A05, // 4.3.4 15595
+    SMSG_TRAINER_BUY_SUCCEEDED                            = 0x6A05, // 4.3.4 15595
     SMSG_TRAINER_BUY_FAILED                               = 0x0004, // 4.3.4 15595
     CMSG_BINDER_ACTIVATE                                  = 0x4006, // 4.3.4 15595
     SMSG_PLAYERBINDERROR                                  = 0x6A24, // 4.3.4 15595

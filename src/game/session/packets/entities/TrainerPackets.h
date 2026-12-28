@@ -27,6 +27,7 @@
 #define MANGOS_H_TRAINERPACKETS
 
 #include "Platform/Define.h"
+#include "Utilities/ObjectGuid.h"
 
 struct TrainerSpell;
 class WorldPacket;
@@ -35,5 +36,20 @@ class WorldPacket;
 /// its state, cost and required level, the required skill and rank, the three required abilities and the
 /// required talent tree.
 void AppendTrainerSpell(WorldPacket& packet, TrainerSpell const& spell, uint8 state, uint32 cost, uint8 reqLevel);
+
+/// The reason of a refused trainer purchase, as the client prints it.
+enum TrainerBuyFailure
+{
+    TRAINER_BUY_UNAVAILABLE      = 0,
+    TRAINER_BUY_NOT_ENOUGH_MONEY = 1,
+    TRAINER_BUY_NOT_ENOUGH_SKILL = 2
+};
+
+/// Initializes `packet` as the answer to a purchase that succeeded: the trainer and the spell.
+void BuildTrainerBuySucceededPacket(WorldPacket& packet, ObjectGuid trainer, uint32 spellId);
+
+/// Initializes `packet` as the answer to a refused purchase: the trainer, the spell and the reason
+/// (Wow.exe 0x55EF20).
+void BuildTrainerBuyFailedPacket(WorldPacket& packet, ObjectGuid trainer, uint32 spellId, TrainerBuyFailure reason);
 
 #endif

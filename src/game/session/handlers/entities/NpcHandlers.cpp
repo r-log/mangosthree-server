@@ -53,6 +53,7 @@
 #include "persistence/characters/pets/PetRepository.h"
 #include "session/packets/social/GuildBankPackets.h"
 #include "session/packets/spells/SpellVisualPackets.h"
+#include "session/packets/entities/TrainerPackets.h"
 #include "entities/player/pets/PlayerPetCache.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/CharmInfo.h"
@@ -60,13 +61,20 @@
 
 namespace
 {
-    /// Answers a trainer purchase: the trainer, the spell asked for and the purchase state.
+    /// Answers a trainer purchase by its state: 2 it succeeded, 0 the money is short, anything else
+    /// the spell is not to be had.
     void SendTrainerService(WorldSession& session, ObjectGuid trainer, uint32 spellId, uint32 state)
     {
-        WorldPacket data(SMSG_TRAINER_SERVICE, 16);
-        data << trainer;
-        data << uint32(spellId);
-        data << uint32(state);
+        WorldPacket data;
+        if (state == 2)
+        {
+            BuildTrainerBuySucceededPacket(data, trainer, spellId);
+        }
+        else
+        {
+            BuildTrainerBuyFailedPacket(data, trainer, spellId,
+                                        state == 0 ? TRAINER_BUY_NOT_ENOUGH_MONEY : TRAINER_BUY_UNAVAILABLE);
+        }
         session.SendPacket(&data);
     }
 }

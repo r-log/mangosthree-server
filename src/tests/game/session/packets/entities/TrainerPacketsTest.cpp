@@ -29,6 +29,7 @@
 #include "WorldPacket.h"
 #include "data/records/CreatureRecords.h"
 #include "session/packets/entities/TrainerPackets.h"
+#include "Opcodes.h"
 
 TEST(TrainerPackets_SpellHoldsEveryFieldTheClientReads)
 {
@@ -55,4 +56,33 @@ TEST(TrainerPackets_SpellHoldsEveryFieldTheClientReads)
     CHECK_EQ(ability[2], 5487u);
     CHECK_EQ(talentTree, 0u);
     CHECK_EQ(packet.rpos(), packet.size());
+}
+
+TEST(TrainerPackets_PurchaseThatSucceededIsTheTrainerAndTheSpell)
+{
+    WorldPacket packet;
+    BuildTrainerBuySucceededPacket(packet, ObjectGuid(uint64(0xF130195B000020AFULL)), 17251);
+
+    CHECK_EQ(packet.GetOpcode(), uint16(SMSG_TRAINER_BUY_SUCCEEDED));
+    CHECK_EQ(packet.size(), size_t(12));
+    ObjectGuid trainer;
+    uint32 spellId = 0;
+    packet >> trainer >> spellId;
+    CHECK_EQ(trainer.GetRawValue(), uint64(0xF130195B000020AFULL));
+    CHECK_EQ(spellId, 17251u);
+}
+
+TEST(TrainerPackets_RefusedPurchaseIsTheTrainerTheSpellAndTheReason)
+{
+    WorldPacket packet;
+    BuildTrainerBuyFailedPacket(packet, ObjectGuid(uint64(0xF130195B000020AFULL)), 17251, TRAINER_BUY_NOT_ENOUGH_MONEY);
+
+    CHECK_EQ(packet.GetOpcode(), uint16(SMSG_TRAINER_BUY_FAILED));
+    CHECK_EQ(packet.size(), size_t(16));
+    ObjectGuid trainer;
+    uint32 spellId = 0, reason = 0;
+    packet >> trainer >> spellId >> reason;
+    CHECK_EQ(trainer.GetRawValue(), uint64(0xF130195B000020AFULL));
+    CHECK_EQ(spellId, 17251u);
+    CHECK_EQ(reason, 1u);
 }
