@@ -112,9 +112,15 @@ namespace Harness
             static uint32 Extras(Player* p, uint32 recipe, uint32 item)
             {
                 uint32 extras = 0;
-                for (uint32 craft = 0; craft < 300; ++craft)
+                SpellEntry const* info = sSpellStore.LookupEntry(recipe);
+                for (uint32 craft = 0; info && craft < 300; ++craft)
                 {
-                    p->CastSpell(p, recipe, true);
+                    // a craft has a cast time, a triggered one too: made at once, the item is there to be counted
+                    Spell* spell = new Spell(p, info, true);
+                    spell->m_freeAndInstant = true;
+                    SpellCastTargets targets;
+                    targets.setUnitTarget(p);
+                    spell->SpellStart(&targets);
                     const uint32 held = p->GetInventoryMgr().GetItemCount(item);
                     extras += held > 1 ? 1 : 0;
                     p->DestroyItemCount(item, held, true);
