@@ -31,6 +31,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/player/PlayerRegistry.h"
 
 #include <cstdio>
 #include <string>
@@ -110,10 +111,64 @@ namespace Harness
                 return extras;
             }
         };
+
+        /// 3641: a Cataclysm feast feeds each eater the buff of his role: the Broiled Dragon Feast gives a warrior
+        /// Strength and a priest Intellect, the Seafood Magnifique Feast a protection warrior dodge.
+        class SmartFeast : public ItemScenario
+        {
+        public:
+            SmartFeast() : ItemScenario("feast-smart-food", 3641) {}
+
+            void Prepare() override
+            {
+                Player* arms = Stand(CLASS_WARRIOR);
+                Player* priest = Stand(CLASS_PRIEST, 2.0f);
+                Player* tank = Stand(CLASS_WARRIOR, 4.0f);
+                StagePlan plan;
+                plan.level = 85;
+                plan.primaryTree = 845;                         // Protection
+                if (!arms || !priest || !tank || !StagePlayer(*tank, plan))
+                {
+                    Verdict("warrior=INVALID(spawn or stage failed)");
+                    return;
+                }
+                m_arms = arms->GetObjectGuid();
+                m_priest = priest->GetObjectGuid();
+                m_tank = tank->GetObjectGuid();
+                arms->CastSpell(arms, 87763, true);             // what the feast object casts on its user
+                priest->CastSpell(priest, 87763, true);
+                tank->CastSpell(tank, 87806, true);
+                At(11000, [this]() { Report(); });
+            }
+
+        private:
+            void Report()
+            {
+                Player* arms = sPlayerRegistry.Find(m_arms);
+                Player* priest = sPlayerRegistry.Find(m_priest);
+                Player* tank = sPlayerRegistry.Find(m_tank);
+                if (!arms || !priest || !tank)
+                {
+                    Verdict("warrior=INVALID(a player was gone)");
+                    return;
+                }
+                Verdict(Fed("warrior", arms, 87556) + " | " + Fed("priest", priest, 87558) + " | " +
+                        Fed("tank", tank, 87554));
+            }
+
+            static std::string Fed(char const* name, Player* p, uint32 wellFed)
+            {
+                const bool held = p->Auras().HasAura(wellFed);
+                return Judge(name, held, "Well Fed " + Num(wellFed) + " held " + Num(held));
+            }
+
+            ObjectGuid m_arms, m_priest, m_tank;
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
     {
         r.Register(new AlchemyMasteries());
+        r.Register(new SmartFeast());
     }
 }
