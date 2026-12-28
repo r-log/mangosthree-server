@@ -80,7 +80,6 @@ src/game/Harness/scenarios/shaman/enhancement/ScenariosShamanFlametongueWeapon.c
 src/game/Harness/scenarios/shaman/enhancement/ScenariosShamanFrozenPower.cpp utility
 src/game/Harness/scenarios/shaman/pets/ScenariosShamanSpiritWolf.cpp algorithm
 src/game/Harness/scenarios/shaman/restoration/ScenariosShamanHealKit.cpp utility
-src/game/Harness/scenarios/shaman/restoration/ScenariosShamanHealingRain.cpp cmath
 src/game/Harness/scenarios/shaman/restoration/ScenariosShamanHealingRain.cpp utility
 src/game/Harness/scenarios/shaman/restoration/ScenariosShamanRestorationTalentKit.cpp utility
 src/game/Harness/scenarios/shaman/restoration/ScenariosShamanResurgence.cpp algorithm

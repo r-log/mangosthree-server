@@ -65,9 +65,11 @@ TEST(TargetingRules_APartyMemberTargetIsOfTheCastersGroup)
     CHECK(!Spells::TargetsOwnGroup(21));
 }
 
-TEST(TargetingRules_OnlyTheSmokeCloudsPulseKeepsItsPoint)
+TEST(TargetingRules_TheSmokeCloudsPulseAndHealingRainsHealKeepTheirPoint)
 {
     CHECK(Spells::KeepsGivenPoint(88611));
+    CHECK(Spells::KeepsGivenPoint(73921));                  // Healing Rain's heal sees from the rain
+    CHECK(!Spells::KeepsGivenPoint(73920));
     CHECK(!Spells::KeepsGivenPoint(76577));
     CHECK(!Spells::KeepsGivenPoint(81269));
 }

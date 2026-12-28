@@ -50,7 +50,8 @@ namespace Spells
     bool AimingOutInterfered(bool cloudIsHostile, bool inMeleeReach, bool sharesSpell);
 
     /// Whether a triggered cast of `spellId` keeps the point it was given, where the engine would move it to its
-    /// caster, and its targets are seen from that point: Smoke Bomb's pulse stays where the bomb fell.
+    /// caster, and its targets are seen from that point: Smoke Bomb's pulse stays where the bomb fell, and Healing
+    /// Rain's heal reaches every ally in the rain whether or not the shaman sees him (era wiki, October 2011).
     bool KeepsGivenPoint(uint32 spellId);
 
     /// Whether a spell whose first effect takes `implicitTarget` is aimed at a member of its caster's own group, as

@@ -91,7 +91,7 @@ namespace
     /// 73920 holder, effect 1's script word, for the done row of each heal this cast makes. The hook runs before
     /// Spell::FillTargetMap drops the units Spell::CheckTarget refuses, so the count applies the same line-of-sight test
     /// CheckTarget applies to this spell (SpellCheckTarget.cpp: unless the spell ignores line of sight, a target other
-    /// than the caster must pass HasLineOfSight(target, caster), the caster being the casting object here). The dead, a
+    /// than the caster must be seen from the point of the rain, Spells::KeepsGivenPoint). The dead, a
     /// null entry and the shaman's totems are not counted (a totem is no ally of the rule: Chain Heal's jump skips it
     /// too); pets and the shaman himself are. The engine still heals a totem that stands in the area, unchanged. The
     /// list is the engine's. A shaman with no 73920 holder of his own (a heal cast alone) writes nothing.
@@ -102,6 +102,8 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
         bool const ignoresSight = ctx.spell.HasAttribute(SPELL_ATTR_EX2_IGNORE_LOS);
+        // where the heal was cast; with no area standing (a heal cast alone) no point is known and he looks himself
+        DynamicObject* area = ctx.caster.Casting().GetDynObject(HEALING_RAIN, EFFECT_INDEX_0);
         int32 allies = 0;
         for (std::list<Unit*>::const_iterator i = ctx.targets.begin(); i != ctx.targets.end(); ++i)
         {
@@ -110,7 +112,9 @@ namespace
             {
                 continue;
             }
-            if (unit != &ctx.caster && !ignoresSight && !HasLineOfSight(*unit, ctx.caster))
+            if (unit != &ctx.caster && !ignoresSight &&
+                !(area ? HasLineOfSight(*unit, Geometry::Vector3(area->Where().X(), area->Where().Y(), area->Where().Z()))
+                       : HasLineOfSight(*unit, ctx.caster)))
             {
                 continue;
             }

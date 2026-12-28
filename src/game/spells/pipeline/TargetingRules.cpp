@@ -87,7 +87,8 @@ bool Spells::AimingOutInterfered(bool cloudIsHostile, bool inMeleeReach, bool sh
 
 bool Spells::KeepsGivenPoint(uint32 spellId)
 {
-    return spellId == 88611;                                // the pulse of Smoke Bomb's cloud
+    return spellId == 88611                                 // the pulse of Smoke Bomb's cloud
+           || spellId == 73921;                             // Healing Rain's heal
 }
 
 bool Spells::TargetsOwnGroup(uint32 implicitTarget)

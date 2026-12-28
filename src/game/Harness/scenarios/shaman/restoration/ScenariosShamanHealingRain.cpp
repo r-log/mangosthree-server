@@ -28,6 +28,7 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/player/PlayerRegistry.h"
 
+#include <cmath>
 #include <cstdio>
 #include <map>
 #include <string>
@@ -36,7 +37,7 @@
 /**
  * @file ScenariosShamanHealingRain.cpp
  * @brief Healing Rain (1662): the area that heals the allies in it every 2 s for 10 s, in full up to six allies and
- * each for six N-ths of the tick with N past six.
+ * each for six N-ths of the tick with N past six, seen from the rain and not from the shaman.
  */
 
 namespace Harness
@@ -59,6 +60,40 @@ namespace Harness
                 { 75173, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 580 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 4 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
             };
             return prints;
+        }
+
+        /// One heal log of the heal: the 0-based step whose windows hold it, the unit healed, the heal with what was absorbed
+        /// and whether it crit.
+        struct Heal
+        {
+            uint32 step = 0;
+            uint64 target = 0;
+            int64 amount = 0;
+            bool crit = false;
+        };
+
+        /// Every heal log of `self`'s 73921 in the steps' windows, in order, out of `packets`.
+        std::vector<Heal> HealLogs(std::vector<Recorder::Seen> const& packets, uint64 self)
+        {
+            std::vector<Heal> out;
+            for (size_t i = 0; i < packets.size(); ++i)
+            {
+                unsigned int number = 0;
+                Trace::SpellHealLog log;
+                if (packets[i].opcode == SMSG_SPELLHEALLOG && !packets[i].payload.empty() &&
+                    sscanf(packets[i].window.c_str(), "step%u", &number) == 1 && number > 0 &&
+                    Trace::ReadSpellHealLog(&packets[i].payload[0], packets[i].payload.size(), log) && log.spell == 73921 &&
+                    log.caster == self)
+                {
+                    Heal heal;
+                    heal.step = number - 1;
+                    heal.target = log.target;
+                    heal.amount = int64(log.heal) + int64(log.absorb);
+                    heal.crit = log.critical != 0;
+                    out.push_back(heal);
+                }
+            }
+            return out;
         }
 
         /**
@@ -188,7 +223,7 @@ namespace Harness
                 {
                     return "BUG(staging: the steps did not all run, or the friends were not all spawned)";
                 }
-                std::vector<Heal> const logs = HealLogs(st.player.GetRawValue());
+                std::vector<Heal> const logs = HealLogs(m_rec.Packets(), st.player.GetRawValue());
                 int64 const low = Kept(st, 0, "low");
                 int64 const high = Kept(st, 0, "high");
                 uint32 ticks[kSteps][kFriends] = {};
@@ -349,41 +384,107 @@ namespace Harness
                            " thousandths), his done percents " + std::to_string(reads["doneThousandths"]) + " thousandths, the modifiers' " +
                            std::to_string(reads["modPercent"]) + " percent; the whole tick's band " + std::to_string(reads["low"]) + " to " + std::to_string(reads["high"]));
             }
+        };
 
-            /// One heal log of the heal: the 0-based step whose windows hold it, the unit healed, the heal with what was absorbed
-            /// and whether it crit.
-            struct Heal
-            {
-                uint32 step = 0;
-                uint64 target = 0;
-                int64 amount = 0;
-                bool crit = false;
-            };
+        /**
+         * S3027 `shaman-healing-rain-sight`: the shaman of S1662 on the plain, a pole beside him (the one of the Ring of
+         * Frost scenario), and one friend, a level 85 human mage at half health, behind the pole from him. One step of
+         * 12.5 s: Healing Rain cast at the friend's place, triggered.
+         *
+         * `rainsight`: `rainsight=sight=<he sees the friend>/<the rain's point sees him>,heals=<the friend's heals>`. OK at
+         * `sight=0/1,heals=6`: the heal is seen from the rain, not from the shaman (era wiki, October 2011: "regardless of
+         * line of sight or distance to the casting shaman"). BUG `sight=0/1,heals=0`.
+         */
+        class ShamanHealingRainSight : public ShamanProofScenario
+        {
+        public:
+            ShamanHealingRainSight() : ShamanProofScenario("shaman-healing-rain-sight", 3027, "rainsight") {}
 
-            /// Every heal log of `self`'s 73921 in the steps' windows, in order.
-            std::vector<Heal> HealLogs(uint64 self) const
+        protected:
+            std::vector<uint32> Spells() const override { return { 73920 }; }
+            bool Heals() const override { return true; }
+
+            void AfterStage(Player& p) override
             {
-                std::vector<Heal> out;
-                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
-                for (size_t i = 0; i < packets.size(); ++i)
+                ShamanProofScenario::AfterStage(p);
+                m_friend = ObjectGuid();
+                float x = 0.0f;
+                float y = 0.0f;
+                Behind(x, y);
+                Load(x, y);
+                if (Player* mage = SpawnPlayer(x, y, Ground(x, y, P0.z), PlayerFacing(), CLASS_MAGE))
                 {
-                    unsigned int number = 0;
-                    Trace::SpellHealLog log;
-                    if (packets[i].opcode == SMSG_SPELLHEALLOG && !packets[i].payload.empty() &&
-                        sscanf(packets[i].window.c_str(), "step%u", &number) == 1 && number > 0 &&
-                        Trace::ReadSpellHealLog(&packets[i].payload[0], packets[i].payload.size(), log) && log.spell == kHeal &&
-                        log.caster == self)
-                    {
-                        Heal heal;
-                        heal.step = number - 1;
-                        heal.target = log.target;
-                        heal.amount = int64(log.heal) + int64(log.absorb);
-                        heal.crit = log.critical != 0;
-                        out.push_back(heal);
-                    }
+                    mage->SetLevel(85);
+                    mage->InitStatsForLevel(true);
+                    mage->SetHealth(mage->GetMaxHealth() / 2);
+                    m_friend = mage->GetObjectGuid();
                 }
-                return out;
             }
+
+            std::vector<Step> Steps() const override { return { Wait(kRainMs) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), HealingRainPrints().begin(), HealingRainPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                Player* mage = m_friend ? sPlayerRegistry.Find(m_friend) : NULL;
+                if (k != 0 || atRead || !mage)
+                {
+                    return;
+                }
+                float const x = mage->Where().X();
+                float const y = mage->Where().Y();
+                float const z = mage->Where().Z();
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                reads["casterSees"] = HasLineOfSight(*mage, *p) ? 1 : 0;
+                reads["pointSees"] = HasLineOfSight(*mage, Geometry::Vector3(x, y, z)) ? 1 : 0;
+                mage->SetHealth(mage->GetMaxHealth() / 2);
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                p->CastSpell(x, y, z, 73920, true);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 1) || !m_friend)
+                {
+                    return "BUG(staging: the step did not run, or the friend was not spawned)";
+                }
+                uint32 heals = 0;
+                std::vector<Heal> const logs = HealLogs(m_rec.Packets(), st.player.GetRawValue());
+                for (size_t h = 0; h < logs.size(); ++h)
+                {
+                    heals += logs[h].target == m_friend.GetRawValue() ? 1 : 0;
+                }
+                int64 const casterSees = Kept(st, 0, "casterSees");
+                int64 const pointSees = Kept(st, 0, "pointSees");
+                std::string const value = "sight=" + std::to_string(casterSees) + "/" + std::to_string(pointSees) + ",heals=" + U(heals);
+                bool const ok = casterSees == 0 && pointSees == 1 && heals == 6;
+                return value + (ok ? "(OK: " : "(BUG: ") +
+                       "a friend in Healing Rain but behind a pole from the shaman takes all six heals)";
+            }
+
+        private:
+            static constexpr uint32 kRainMs = 12500;
+            static constexpr float kPoleX = -3112.07f;              ///< the axis of a pole on the plain
+            static constexpr float kPoleY = -234.49f;
+            static constexpr float kBehindYards = 3.0f;             ///< the friend's yards beyond the pole's axis
+
+            /// The point kBehindYards beyond the pole's axis on the line from him.
+            static void Behind(float& x, float& y)
+            {
+                float const dx = kPoleX - P0.x;
+                float const dy = kPoleY - P0.y;
+                float const length = std::sqrt(dx * dx + dy * dy);
+                x = kPoleX + kBehindYards * dx / length;
+                y = kPoleY + kBehindYards * dy / length;
+            }
+
+            ObjectGuid m_friend;
         };
 
         /**
@@ -497,5 +598,6 @@ namespace Harness
     {
         r.Register(new ShamanHealingRain());
         r.Register(new ShamanHealingRainNewest());
+        r.Register(new ShamanHealingRainSight());
     }
 }
