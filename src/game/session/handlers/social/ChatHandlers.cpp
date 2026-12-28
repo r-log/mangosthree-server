@@ -910,6 +910,9 @@ void ChatHandlers::HandleTextEmote(WorldSession& session, WorldPacket& recv_data
         return;
     }
 
+    // text emotes count toward the chat flood mute, as say and yell do
+    session.GetPlayer()->UpdateSpeakTime();
+
     uint32 emote_id = em->EmoteID;
 
     switch (emote_id)

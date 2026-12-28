@@ -191,6 +191,35 @@ namespace Harness
                 Verdict(out);
             }
         };
+
+        /**
+         * S3613 `text-emote-flood`: 30 text emotes in one step. OK: the chat is muted by the end of them.
+         */
+        class TextEmoteFlood : public OneStepScenario
+        {
+        public:
+            TextEmoteFlood() : OneStepScenario("text-emote-flood", 3613) {}
+
+        protected:
+            void Read(Player& p) override
+            {
+                WorldSession* session = SessionOf(p);
+                const bool speakBefore = p.CanSpeak();
+                for (uint32 i = 0; i < 30; ++i)
+                {
+                    WorldPacket packet(CMSG_TEXT_EMOTE, 16);
+                    packet << uint32(101);                   // EmotesText: wave
+                    packet << uint32(0);
+                    packet << ObjectGuid();
+                    ChatHandlers::HandleTextEmote(*session, packet);
+                }
+                const bool speakAfter = p.CanSpeak();
+                char out[80];
+                snprintf(out, sizeof(out), "emoteflood=%s(could=%d,can=%d)", speakBefore && !speakAfter ? "OK" : "BUG",
+                    speakBefore ? 1 : 0, speakAfter ? 1 : 0);
+                Verdict(out);
+            }
+        };
     }
 
     void RegisterSystemsScenarios(Runner& r)
@@ -198,5 +227,6 @@ namespace Harness
         r.Register(new GoblinBestDeals());
         r.Register(new BattlegroundPopLeavesQueues());
         r.Register(new ArenaWinConquest());
+        r.Register(new TextEmoteFlood());
     }
 }
