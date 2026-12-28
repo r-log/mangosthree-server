@@ -971,7 +971,7 @@ void Spell::EffectSummonObject(SpellEffectEntry const* effect)
  *
  * @param effect Unused effect index.
  */
-void Spell::EffectResurrect(SpellEffectEntry const* /*effect*/)
+void Spell::EffectResurrect(SpellEffectEntry const* effect)
 {
     Player* unitTargetPlayer = unitTarget ? unitTarget->ToPlayer() : NULL;
     if (!unitTargetPlayer)
@@ -998,7 +998,11 @@ void Spell::EffectResurrect(SpellEffectEntry const* /*effect*/)
     }
 
     uint32 health = pTarget->GetMaxHealth() * damage / 100;
-    uint32 mana   = pTarget->GetMaxPower(POWER_MANA) * damage / 100;
+    // Glyph of Soulstone raises the health a Soulstone gives, not the mana: a warlock's resurrection takes the mana
+    // from the effect's own value
+    int32 const manaPct = m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_WARLOCK
+                          ? m_spellInfo->CalculateSimpleValue(SpellEffectIndex(effect->EffectIndex)) : damage;
+    uint32 mana   = pTarget->GetMaxPower(POWER_MANA) * manaPct / 100;
 
     pTarget->setResurrectRequestData(m_caster->GetObjectGuid(), m_caster->GetMapId(), m_caster->Where().X(), m_caster->Where().Y(), m_caster->Where().Z(), health, mana);
     SendResurrectRequest(pTarget);
@@ -1324,7 +1328,10 @@ void Spell::EffectSelfResurrect(SpellEffectEntry const* effect)
         health = uint32(damage / 100.0f * unitTarget->GetMaxHealth());
         if (unitTarget->GetMaxPower(POWER_MANA) > 0)
         {
-            mana = uint32(damage / 100.0f * unitTarget->GetMaxPower(POWER_MANA));
+            // the mana is the effect's misc value where it holds one (Use Soulstone's 30), which no modifier of the
+            // health (Glyph of Soulstone) raises
+            int32 const manaPct = effect->EffectMiscValue_0 > 0 ? effect->EffectMiscValue_0 : damage;
+            mana = uint32(manaPct / 100.0f * unitTarget->GetMaxPower(POWER_MANA));
         }
     }
 

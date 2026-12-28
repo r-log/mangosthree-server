@@ -333,11 +333,119 @@ namespace Harness
                 };
             }
         };
+
+        /**
+         * S3022 `warlock-soulstone-glyph`: Glyph of Soulstone (56231, +40) on a level 85 warlock's two resurrections. He holds
+         * the glyph (put on him by call as a passive aura). The Camel strikes a friend, a level 85 mage, dead and he casts
+         * the resurrection a Soulstone casts on a dead target (95750), triggered; the friend accepts it. Then the Camel strikes
+         * him dead and he casts Use Soulstone (3026), triggered, as the client's request to resurrect himself does.
+         *
+         * `soulstoneglyph`: `soulstoneglyph=ally=<the friend's health>/<mana>,self=<his health>/<mana>`, each in thousandths of
+         * the maximum, read right after. OK at `ally=700/300,self=700/300`: the glyph's text names the health alone (30 + 40
+         * percent), the mana stays 30 percent. The base raises the mana too: `ally=700/700,self=700/700` (BUG).
+         */
+        class WarlockSoulstoneGlyph : public WarlockSoulstoneRebirthScenario
+        {
+        public:
+            WarlockSoulstoneGlyph() : WarlockSoulstoneRebirthScenario("warlock-soulstone-glyph", 3022, "soulstoneglyph") {}
+
+        protected:
+            void AfterStage(Player& p) override
+            {
+                WarlockSoulstoneRebirthScenario::AfterStage(p);
+                PutAura(&p, kGlyphOfSoulstone);
+                m_friend = ObjectGuid();
+                float const y = P0.y + kSide;
+                if (Player* mage = SpawnPlayer(P0.x, y, Ground(P0.x, y, P0.z), PlayerFacing(), CLASS_MAGE))
+                {
+                    m_friend = mage->GetObjectGuid();
+                    mage->SetLevel(kLevel);
+                    mage->InitStatsForLevel(true);
+                }
+                m_rec.Note(std::string("Glyph of Soulstone put on him by call: ") + (p.Auras().HasAura(kGlyphOfSoulstone) ? "held" : "not held") +
+                           "; the friend " + (m_friend ? "spawned" : "was not spawned"));
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(kStepMs), Wait(kStepMs) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = StagingPrints();
+                std::vector<SpellPrint> const more = Pick({ kResurrection });
+                prints.insert(prints.end(), more.begin(), more.end());
+                // 56231: 26 fields, fnv 8a666e8d
+                prints.push_back({ 56231, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 107 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 8 }, { "eff0.EffectSpellClassMask.Flags", 288230376151711744 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                // 3026: 26 fields, fnv d14c164d
+                prints.push_back({ 3026, { { "eff0.present", 1 }, { "eff0.Effect", 94 }, { "eff0.EffectBasePoints", 30 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 30 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kGlyphSteps || atRead)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                reads["ran"] = 1;
+                Player* who = k == 0 ? (m_friend ? sPlayerRegistry.Find(m_friend) : NULL) : p;
+                if (!who)
+                {
+                    m_rec.Note("the friend was not spawned; nothing is done");
+                    return;
+                }
+                CamelStrikes(camel, who);
+                reads["dead"] = who->IsAlive() ? 0 : 1;
+                p->CastSpell(who, k == 0 ? kResurrection : kUseSoulstone, true);
+                if (k == 0 && who->isRessurectRequested())
+                {
+                    who->ResurectUsingRequestData();
+                }
+                reads["health"] = Permille(int64(who->GetHealth()), int64(who->GetMaxHealth()));
+                reads["mana"] = Permille(int64(who->GetPower(POWER_MANA)), int64(who->GetMaxPower(POWER_MANA)));
+                m_rec.Note(std::string(k == 0 ? "the friend" : "he") + " was struck dead and resurrected: health " + std::to_string(reads["health"]) +
+                           " and mana " + std::to_string(reads["mana"]) + " thousandths");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.steps.size() != kGlyphSteps)
+                {
+                    return "BUG(" + U(st.steps.size()) + " steps, " + U(uint32(kGlyphSteps)) + " wanted)";
+                }
+                bool ok = true;
+                std::string value = "soulstoneglyph=";
+                for (uint32 k = 0; k < kGlyphSteps; ++k)
+                {
+                    value += std::string(k ? ",self=" : "ally=") + std::to_string(Kept(st, k, "health")) + "/" + std::to_string(Kept(st, k, "mana"));
+                    ok = ok && Kept(st, k, "dead") == 1 && Kept(st, k, "health") == kHealth && Kept(st, k, "mana") == kMana;
+                }
+                std::string const detail = "Glyph of Soulstone (" + U(kGlyphOfSoulstone) + ") raises the health a Soulstone gives to 70 percent and leaves the mana at 30";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr uint32 kGlyphOfSoulstone = 56231;
+            static constexpr uint32 kResurrection = 95750;  ///< RESURRECT, 30 percent: what a Soulstone casts on a dead target
+            static constexpr uint32 kUseSoulstone = 3026;   ///< SELF_RESURRECT, 30 percent health, 30 percent mana
+            static constexpr int64 kHealth = 700;
+            static constexpr int64 kMana = 300;
+            static constexpr uint32 kLevel = 85;
+            static constexpr float kSide = 4.0f;
+            static constexpr uint32 kStepMs = 1500;
+            static constexpr size_t kGlyphSteps = 2;
+
+            ObjectGuid m_friend;
+        };
     }
 
     void RegisterWarlockSoulstoneScenarios(Runner& r)
     {
         r.Register(new WarlockSoulstoneDeadAlly());
         r.Register(new WarlockCreateSoulstone());
+        r.Register(new WarlockSoulstoneGlyph());
     }
 }
