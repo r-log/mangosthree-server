@@ -27,6 +27,7 @@
 #include "entities/creature/Creature.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
 #include "spells/pipeline/Spell.h"
 
 #include <cstdio>
@@ -96,11 +97,10 @@ namespace Harness
                             PutReadyAura(camel, kShield, kBuffMs);
                         }
                     }
-                    Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);     // no enemy is missed
+                    p->Combat().m_modSpellHitChance += 100.0f;          // no Camel is missed
                     CastAtPoint(p, target);
                     return;
                 }
-                DropForced();
                 int64 nearLeft = 0;
                 int64 farLeft = 0;
                 for (size_t i = 0; i < st.targets.size(); ++i)
