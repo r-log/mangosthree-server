@@ -601,16 +601,10 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     }
 
     // Check for effect immune skip if immuned
-    bool const onSelf = pVictim == m_caster;
+    // A unit casting at itself for another caster (another's aura or script, or a game object) keeps its immunities:
+    // only its own spell is a self-cast.
+    bool const onSelf = pVictim == m_caster && m_originalCasterGUID == pVictim->GetObjectGuid();
     bool immuned = pVictim->IsImmuneToSpellEffect(m_spellInfo, effIndex, onSelf);
-
-    // another's aura or a game object makes its unit cast a forced move at itself: the original caster tells whose the
-    // move is. Asked of the unit's auras, which leaves what onSelf means to the Creature and Totem tests as it was.
-    if (!immuned && onSelf && m_originalCasterGUID != pVictim->GetObjectGuid() &&
-        Spells::IsForcedMove(spellEffect->Effect))
-    {
-        immuned = pVictim->Auras().IsImmuneToSpellEffect(m_spellInfo, effIndex, false);
-    }
 
     if (pVictim->IsTotem() && (m_spellFlags & SPELL_FLAG_REDIRECTED))
     {
@@ -644,6 +638,13 @@ void Spell::AddUnitTarget(Unit* pVictim, SpellEffectIndex effIndex)
     target.missCondition = m_triggeredBySpellInfo && Spells::FollowsItsTrigger(m_spellInfo->ID)
                            ? SPELL_MISS_NONE
                            : m_caster->Combat().SpellHitResult(pVictim, m_spellInfo, m_canReflect, SpellHitFor::Cast);
+
+    // The hit roll counts the unit's own cast of it as a self-cast.
+    if (pVictim == m_caster && !onSelf && target.missCondition == SPELL_MISS_NONE &&
+        !m_spellInfo->HasAttribute(SPELL_ATTR_UNAFFECTED_BY_INVULNERABILITY) && pVictim->IsImmuneToSpell(m_spellInfo, false))
+    {
+        target.missCondition = SPELL_MISS_IMMUNE;
+    }
 
     // spell fly from visual cast object
     WorldObject* affectiveObject = GetAffectiveCasterObject();

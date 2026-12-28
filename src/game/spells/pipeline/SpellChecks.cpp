@@ -464,7 +464,7 @@ SpellCastResult Spell::CheckCast(bool strict)
         }
 
         if (IsPositiveSpell(m_spellInfo->ID))
-            if (target->IsImmuneToSpell(m_spellInfo, target == m_caster))
+            if (target->IsImmuneToSpell(m_spellInfo, target == m_caster && m_originalCasterGUID == m_caster->GetObjectGuid()))
             {
                 return SPELL_FAILED_TARGET_AURASTATE;
             }

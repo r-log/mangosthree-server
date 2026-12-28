@@ -67,7 +67,8 @@ namespace
         {
             return SpellHandlerOutcome<void>::Continue();
         }
-        if (ctx.target.IsImmuneToSpell(freezeSpell, false))
+        if (ctx.target.IsImmuneToSpell(freezeSpell, false) ||
+            ctx.target.IsImmuneToSpellEffect(freezeSpell, EFFECT_INDEX_0, false))
         {
             ctx.ShowImmune(ctx.target, freeze);
             return SpellHandlerOutcome<void>::Continue();

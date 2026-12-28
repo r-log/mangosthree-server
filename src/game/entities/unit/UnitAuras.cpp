@@ -2840,8 +2840,7 @@ bool UnitAuras::IsImmuneToSpell(SpellEntry const* spellInfo, bool /*castOnSelf*/
  *
  * @param spellInfo The spell entry to test.
  * @param index The effect index.
- * @param castOnSelf Whether the unit casts the spell at itself: an immunity to a forced move does not refuse it.
- *                   For a forced move whose original caster is another, Spell::AddUnitTarget asks again without it.
+ * @param castOnSelf Whether the unit casts its own spell at itself: an immunity to a forced move does not refuse it.
  * @return True if the effect is immune; otherwise, false.
  */
 bool UnitAuras::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIndex index, bool castOnSelf) const
@@ -2856,7 +2855,7 @@ bool UnitAuras::IsImmuneToSpellEffect(SpellEntry const* spellInfo, SpellEffectIn
     uint32 effect = spellEffect->Effect;
     SpellImmuneList const& effectList = m_spellImmune[IMMUNITY_EFFECT];
     // a forced move the unit casts at itself (its boots or launcher) is no movement from an external source; who the
-    // original caster is, Spell::AddUnitTarget asks
+    // original caster is, Spell::AddUnitTarget tells
     bool const ownMove = castOnSelf && Spells::IsForcedMove(effect);
     for (SpellImmuneList::const_iterator itr = effectList.begin(); itr != effectList.end(); ++itr)
         if (itr->type == effect && !ownMove)

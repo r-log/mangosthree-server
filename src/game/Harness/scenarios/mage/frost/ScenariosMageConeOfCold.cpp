@@ -109,6 +109,8 @@ namespace Harness
         MageFrostImprovedConeOfCold() : MageProcScenario("mage-frost-improved-coc", 1014, "freeze") {}
 
     protected:
+        MageFrostImprovedConeOfCold(char const* name, uint32 order) : MageProcScenario(name, order, "freeze") {}
+
         std::vector<std::pair<uint32, uint32> > Talents() const override
         {
             return { { 11157, 2 }, { 11158, 1 }, { 11325, 1 } };
@@ -335,8 +337,45 @@ namespace Harness
         }
     };
 
+    /**
+     * S3384 `mage-frost-improved-coc-state-immune`: S1014 with Camel 2 immune to the root state (aura 26) as well as
+     * Camel 4 to the root mechanic. OK at `rooted=1+3` and `immune=2+4`: Camel 2 shows Immune and holds no freeze.
+     */
+    class MageFrostImprovedConeOfColdStateImmune : public MageFrostImprovedConeOfCold
+    {
+    public:
+        MageFrostImprovedConeOfColdStateImmune() : MageFrostImprovedConeOfCold("mage-frost-improved-coc-state-immune", 3384) {}
+
+    protected:
+        void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
+        {
+            if (k == 0 && !atRead && st.targets.size() > 1)
+            {
+                if (Creature* camel = Get(st.targets[1]))
+                {
+                    camel->Auras().ApplySpellImmune(0, IMMUNITY_STATE, SPELL_AURA_MOD_ROOT, true);
+                    m_rec.Note("Camel 2 made immune to the root state");
+                }
+            }
+            MageFrostImprovedConeOfCold::ReadOwn(st, k, atRead, p, target);
+        }
+
+        std::string Own(St const& st) const override
+        {
+            // S1014 words its own reads `BUG(<value>: ...` here; the value alone is judged again.
+            std::string value = MageFrostImprovedConeOfCold::Own(st);
+            if (value.compare(0, 4, "BUG(") == 0)
+            {
+                value = value.substr(4, value.find(": ") - 4);
+            }
+            bool const ok = value.find("rooted=1+3,") != std::string::npos && value.find("immune=2+4,") != std::string::npos;
+            return (ok ? "OK(" : "BUG(") + value + ")";
+        }
+    };
+
     void RegisterMageConeOfColdScenarios(Runner& r)
     {
         r.Register(new MageFrostImprovedConeOfCold());
+        r.Register(new MageFrostImprovedConeOfColdStateImmune());
     }
 }
