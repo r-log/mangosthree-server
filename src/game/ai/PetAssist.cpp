@@ -50,14 +50,13 @@ bool Pets::AssistSwitchDue(uint32 heldMs, uint32 switchAfterMs)
 
 bool Pets::HeldBack(Unit& attacker)
 {
-    Creature* creature = attacker.ToCreature();
-    CharmInfo* charmInfo = creature ? creature->GetCharmInfo() : NULL;
+    CharmInfo* charmInfo = attacker.GetTypeId() == TYPEID_UNIT ? attacker.GetCharmInfo() : NULL;
     if (!charmInfo)
     {
         return false;
     }
     Pet* pet = ToPet(&attacker);
-    if (pet ? !pet->isControlled() && !pet->IsCommanded() : !creature->IsCharmed())
+    if (pet ? !pet->isControlled() && !pet->IsCommanded() : !attacker.IsCharmed())
     {
         return false;
     }

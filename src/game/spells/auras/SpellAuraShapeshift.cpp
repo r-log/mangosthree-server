@@ -279,7 +279,7 @@ static uint32 FormModel(Unit& target, SpellShapeshiftFormEntry const& ssEntry)
         // i will asume that creatures will always take the defined model from the dbc
         // since no field in creature_templates describes wether an alliance or
         // horde modelid should be used at shapeshifting
-        if (!target.ToPlayer())
+        if (target.GetTypeId() != TYPEID_PLAYER)
         {
             modelid = ssEntry.CreatureDisplayID_0;
         }
