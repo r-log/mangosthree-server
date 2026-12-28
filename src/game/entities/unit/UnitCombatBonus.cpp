@@ -88,6 +88,14 @@ namespace
         int32 const physicalDamageDone = (schoolMask & SPELL_SCHOOL_MASK_NORMAL) ? PhysicalDamageDone(caster, weapon) : 0;
         return Combat::SpellPowerBenefit(schoolMask, schoolSpellPower, physicalDamageDone);
     }
+
+    /// Whether `caster`'s `spell` takes no percent damage done and no percent healing done: a player or a pet with a
+    /// spell that carries SPELL_ATTR_EX3_NO_DONE_BONUS, as the 4.3.4 client values such a spell.
+    bool TakesNoDonePercent(Unit const& caster, SpellEntry const* spell)
+    {
+        return (caster.GetTypeId() == TYPEID_PLAYER || caster.IsPet()) &&
+               spell->HasAttribute(SPELL_ATTR_EX3_NO_DONE_BONUS);
+    }
 }
 
 /** Adds the spell power share and the attack power share of one hit or tick to `total`
@@ -256,8 +264,12 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
     // the unit's kind: a creature's elite rank rate
     DoneTotalMod *= m_owner.SpellDamageRankFactor();
 
+    // a player's or a pet's spell with SPELL_ATTR_EX3_NO_DONE_BONUS takes no percent damage done, as no healing done
+    // percent either
+    bool const noDonePercent = TakesNoDonePercent(m_owner, spellProto);
+
     UnitAuras::AuraList const& mModDamagePercentDone = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
-    for (UnitAuras::AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)
+    for (UnitAuras::AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end() && !noDonePercent; ++i)
     {
         SpellEquippedItemsEntry const* spellEquip = (*i)->GetSpellProto()->GetSpellEquippedItems();
         if (((*i)->GetModifier()->m_miscvalue & GetSpellSchoolMask(spellProto)) &&
@@ -805,8 +817,9 @@ uint32 UnitCombat::SpellHealingBonusDone(Unit* pVictim, SpellEntry const* spellP
     int32  DoneTotal = 0;
 
     // Healing done percent
+    bool const noDonePercent = TakesNoDonePercent(m_owner, spellProto);
     UnitAuras::AuraList const& mHealingDonePct = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_HEALING_DONE_PERCENT);
-    for (UnitAuras::AuraList::const_iterator i = mHealingDonePct.begin(); i != mHealingDonePct.end(); ++i)
+    for (UnitAuras::AuraList::const_iterator i = mHealingDonePct.begin(); i != mHealingDonePct.end() && !noDonePercent; ++i)
     {
         DoneTotalMod *= (100.0f + (*i)->GetModifier()->m_amount) / 100.0f;
     }
@@ -1099,7 +1112,11 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     float DonePercent = doneParts.DonePercent;
 
     // ..done pct, already included in weapon damage based spells
-    if (!isWeaponDamageBasedSpell)
+    if (spellProto && TakesNoDonePercent(m_owner, spellProto))
+    {
+        // none: the spell carries SPELL_ATTR_EX3_NO_DONE_BONUS
+    }
+    else if (!isWeaponDamageBasedSpell)
     {
         UnitAuras::AuraList const& mModDamagePercentDone = m_owner.Auras().GetAurasByType(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE);
         for (UnitAuras::AuraList::const_iterator i = mModDamagePercentDone.begin(); i != mModDamagePercentDone.end(); ++i)

@@ -176,11 +176,49 @@ namespace Harness
             static constexpr uint32 kResistance = 64;
             static constexpr uint32 kTries = 50;
         };
+
+        /**
+         * S3502 `damage-flagged-spell-done-percent`: the priest holds Avenging Wrath (31884: all damage and healing done
+         * +20%) and reckons 1000 of Mark of Kaz'rogal's damage (31463) and of Divine Touch's heal (63544), both with
+         * SPELL_ATTR_EX3_NO_DONE_BONUS, and 1000 of a melee-class damage spell that carries it too (78043). OK at
+         * `damage=1000,heal=1000,melee=1000`; a build that gives them the percents reads 1200 in each.
+         */
+        class FlaggedDonePercent : public AmountScenario
+        {
+        public:
+            FlaggedDonePercent() : AmountScenario("damage-flagged-spell-done-percent", 3502, "donePercent") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                SpellEntry const* mark = sSpellStore.LookupEntry(31463);
+                SpellEntry const* touch = sSpellStore.LookupEntry(63544);
+                SpellEntry const* rend = sSpellStore.LookupEntry(78043);
+                if (!mark || !touch || !rend)
+                {
+                    return;
+                }
+                PutAura(&p, 31884);
+                reads["wrath"] = p.Auras().HasAura(31884);
+                reads["damage"] = p.Combat().SpellDamageBonusDone(&camel, mark, 1000, SPELL_DIRECT_DAMAGE);
+                reads["heal"] = p.Combat().SpellHealingBonusDone(&p, touch, 1000, HEAL);
+                reads["melee"] = p.Combat().MeleeDamageBonusDone(&camel, 1000, BASE_ATTACK, rend, SPELL_DIRECT_DAMAGE);
+                p.Auras().RemoveAurasDueToSpell(31884);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "wrath") == 1 && Read(reads, "damage") == 1000 && Read(reads, "heal") == 1000 &&
+                     Read(reads, "melee") == 1000;
+                return Field(reads, "damage") + "," + Field(reads, "heal") + "," + Field(reads, "melee");
+            }
+        };
     }
 
     void RegisterAmountsScenarios(Runner& r)
     {
         r.Register(new TwoSchoolResist());
         r.Register(new ResistedCritical());
+        r.Register(new FlaggedDonePercent());
     }
 }
