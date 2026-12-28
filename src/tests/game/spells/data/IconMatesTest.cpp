@@ -61,7 +61,7 @@ TEST(IconMates_TheDefaultIconNamesNoFamily)
 TEST(IconMates_UnrelatedPairsStandTogetherInBothOrders)
 {
     uint32 const pairs[][2] = { { 87154, 27813 }, { 91724, 64911 }, { 81782, 70940 }, { 93312, 93313 },
-                                { 82733, 82736 }, { 19185, 339 }, { 64803, 19975 }, { 48518, 79244 } };
+                                { 82733, 82736 }, { 19185, 339 }, { 64803, 19975 }, { 48518, 79244 }, { 2120, 88148 } };
     for (auto const& pair : pairs)
     {
         CHECK(Spells::UnrelatedIconMates(pair[0], pair[1]));
@@ -69,4 +69,6 @@ TEST(IconMates_UnrelatedPairsStandTogetherInBothOrders)
     }
     CHECK(!Spells::UnrelatedIconMates(93312, 93312));
     CHECK(!Spells::UnrelatedIconMates(339, 19975));
+    CHECK(!Spells::UnrelatedIconMates(2120, 2120));
+    CHECK(!Spells::UnrelatedIconMates(88148, 88148));
 }

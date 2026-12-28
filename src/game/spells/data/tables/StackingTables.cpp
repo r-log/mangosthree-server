@@ -1370,6 +1370,7 @@ bool Spells::UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2)
         { 81782, 70940 },                                       // Power Word: Barrier, Divine Guardian
         { 93312, 93313 },                                       // the two Soulburn marks
         { 82733, 82736 },                                       // Flame Orb's visual, its snare
+        { 2120, 88148 },                                        // Flamestrike, the free one of Blast Wave
         { 19185, 339 }, { 19185, 19975 }, { 64803, 339 }, { 64803, 19975 },    // Entrapment, Entangling Roots
         { 48518, 79244 }, { 48518, 79245 }, { 48518, 79332 },   // Eclipse (Lunar), Gravity Well
         { 48518, 79333 }, { 48518, 92475 },
