@@ -68,7 +68,14 @@ struct KeptSpellMod
     bool mastery;
 };
 
-typedef std::vector<KeptSpellMod> KeptSpellMods;
+/// What a spell keeps of its caster's modifiers: those its cast end took off him (the list itself), and the spells whose
+/// cast-time modifiers he held when the cast started (SpellModMgr::NoteCastStart).
+struct KeptSpellMods : std::vector<KeptSpellMod>
+{
+    using std::vector<KeptSpellMod>::vector;
+    std::vector<uint32> castTimeSpells;
+    bool noted = false;                                     ///< castTimeSpells was taken
+};
 
 /// One effect bit of a modifier's class mask and the sum the client is told for it.
 struct SpellModValue
@@ -151,6 +158,13 @@ class SpellModMgr
         };
 
         void Change(SpellModEntry const& entry, bool apply, SpellModChangedSink const& report);
+
+        /// Notes in `into` the spells whose cast-time modifiers are listed now, as a cast starts.
+        void NoteCastStart(KeptSpellMods& into) const;
+        /// Whether, inside a KeepScope, `spellId` holds a cast-time modifier that was not listed when the scope's spell
+        /// started to cast: the cast did not have it, so its end spends none of it. A refresh or a new stack of a buff
+        /// that stood at the start is still spent. False where no start was noted.
+        bool CameDuringTheCast(uint32 spellId) const;
         template <class T> T ApplySpellMod(uint32 spellId, SpellModOp op, T& basevalue, bool masteryOnly = false);
         /// Whether a modifier of `aura` is listed.
         bool Holds(Aura const* aura) const;

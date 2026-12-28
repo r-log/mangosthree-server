@@ -1429,6 +1429,16 @@ void UnitAuras::ProcDamageAndSpellFor(bool isVictim, Unit* pTarget, uint32 procF
             continue;
         }
 
+        // a cast spends a cast-time or instant-cast buff only if the buff stood when the cast started
+        if (!isVictim && procExtra == PROC_EX_CAST_END)
+        {
+            SpellModMgr const* mods = m_owner.GetSpellMods();
+            if (mods && mods->CameDuringTheCast(itr->second->GetId()))
+            {
+                continue;
+            }
+        }
+
         CheckProcContext checkProcCtx(m_owner, pTarget, *itr->second->GetSpellProto(), AuraHandle(*itr->second), procSpell,
                                       procFlag, procExtra, damage, absorb);
         SpellHandlerOutcome<bool> checkProc = SpellHandlerRegistry::Game().Dispatch<CheckProcHook>(itr->second->GetId(), checkProcCtx);

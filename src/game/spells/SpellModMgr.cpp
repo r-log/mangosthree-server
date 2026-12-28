@@ -31,6 +31,7 @@
 #include <algorithm>
 #include <limits>
 #include <type_traits>
+#include <vector>
 
 void SpellModMgr::Change(SpellModEntry const& entry, bool apply, SpellModChangedSink const& report)
 {
@@ -254,6 +255,37 @@ template <class T> T SpellModMgr::ApplySpellMod(uint32 spellId, SpellModOp op, T
 template int32 SpellModMgr::ApplySpellMod<int32>(uint32 spellId, SpellModOp op, int32& basevalue, bool masteryOnly);
 template uint32 SpellModMgr::ApplySpellMod<uint32>(uint32 spellId, SpellModOp op, uint32& basevalue, bool masteryOnly);
 template float SpellModMgr::ApplySpellMod<float>(uint32 spellId, SpellModOp op, float& basevalue, bool masteryOnly);
+
+void SpellModMgr::NoteCastStart(KeptSpellMods& into) const
+{
+    into.castTimeSpells.clear();
+    for (SpellModEntry const& entry : m_mods[SPELLMOD_CASTING_TIME])
+    {
+        into.castTimeSpells.push_back(entry.spellId);
+    }
+    into.noted = true;
+}
+
+bool SpellModMgr::CameDuringTheCast(uint32 spellId) const
+{
+    if (!m_keepInto || !m_keepInto->noted)
+    {
+        return false;
+    }
+    std::vector<uint32> const& held = m_keepInto->castTimeSpells;
+    if (std::find(held.begin(), held.end(), spellId) != held.end())
+    {
+        return false;
+    }
+    for (SpellModEntry const& entry : m_mods[SPELLMOD_CASTING_TIME])
+    {
+        if (entry.spellId == spellId)
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 SpellModMgr::KeepScope::KeepScope(SpellModMgr* mgr, uint32 spellId, KeptSpellMods& into)
     : m_mgr(mgr), m_previousSpell(0), m_previousInto(NULL)

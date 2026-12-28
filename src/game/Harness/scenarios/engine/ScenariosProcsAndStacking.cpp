@@ -30,6 +30,7 @@
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
 #include "maps/Map.h"
 #include "spells/auras/SpellAuras.h"
@@ -662,6 +663,49 @@ namespace Harness
         };
 
         /**
+         * S3703 `maelstrom-gained-mid-cast`: the priest begins a Lightning Bolt (403); 0.7 s into it he is given a
+         * Maelstrom Weapon (53817); after it ends `mid` is whether he still holds the buff. He casts Lightning Bolt again
+         * and `after` is whether he holds it once that one ended. OK at `casting=1,mid=1,after=0`.
+         */
+        class MaelstromMidCast : public ProcStackScenario
+        {
+        public:
+            MaelstromMidCast() : ProcStackScenario("maelstrom-gained-mid-cast", 3703, "maelstromMid") {}
+
+        protected:
+            std::vector<uint32> Waits() const override { return { 700, 3000, 3000, 100 }; }
+
+            void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
+            {
+                p.SetPower(POWER_MANA, p.GetMaxPower(POWER_MANA));
+                switch (k)
+                {
+                    case 0:
+                        p.CastSpell(&camel, 403, false);
+                        break;
+                    case 1:
+                        reads["casting"] = p.Casting().IsNonMeleeSpellCasted(false) ? 1 : 0;
+                        PutReadyAura(&p, 53817, kAuraMs);
+                        break;
+                    case 2:
+                        reads["mid"] = Held(p, 53817);
+                        p.CastSpell(&camel, 403, false);
+                        break;
+                    default:
+                        reads["after"] = Held(p, 53817);
+                        p.Auras().RemoveAurasDueToSpell(53817);
+                        break;
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "casting") == 1 && Read(reads, "mid") == 1 && Read(reads, "after") == 0;
+                return Fields(reads, { "casting", "mid", "after" });
+            }
+        };
+
+        /**
          * S3453 `elunes-wrath-spent-by-starfire`: Elune's Wrath (64823) on the priest, who casts Starfire (2912) at the
          * Camel. It needs the world's proc row of 64823 to give a chance. OK at `put=1,left=0`.
          */
@@ -851,6 +895,7 @@ namespace Harness
         r.Register(new RaidPhysicalTaken());
         r.Register(new ModifierCharge());
         r.Register(new SeedAndCorruption());
+        r.Register(new MaelstromMidCast());
         r.Register(new ShellAndTraps());
         r.Register(new CloakImmunity());
         r.Register(new IconPairs());

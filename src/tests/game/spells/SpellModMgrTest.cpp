@@ -947,3 +947,34 @@ TEST(SpellModMgr_EmptySinkAsserts)
     mgr.Change(mod.Entry(true, SPELLMOD_DAMAGE), true, SpellModChangedSink());
     testing::ReportFailure(__FILE__, __LINE__, "the empty spell modifier sink passed the assertion");
 }
+
+TEST(SpellModMgr_ACastTimeBuffThatLandsDuringTheCastIsNotItsToSpend)
+{
+    SeedStores();
+    SpellModMgr mgr;
+    Recorder recorder;
+    FakeModifier standing(-100, kBit1, 1);
+    FakeModifier landed(-100, kBit1, 2);
+    FakeModifier crit(5, kBit1, 3);
+    mgr.Change(standing.Named(17941, 0, false, SPELLMOD_CASTING_TIME), true, recorder.Sink());
+
+    KeptSpellMods kept;
+    mgr.NoteCastStart(kept);
+    mgr.Change(landed.Named(34936, 0, false, SPELLMOD_CASTING_TIME), true, recorder.Sink());
+    mgr.Change(crit.Named(57531, 0, true, SPELLMOD_CRITICAL_CHANCE), true, recorder.Sink());
+
+    // outside the cast's end nothing is asked
+    CHECK(!mgr.CameDuringTheCast(34936));
+    {
+        SpellModMgr::KeepScope keep(&mgr, kSpellMage, kept);
+        CHECK(mgr.CameDuringTheCast(34936));
+        CHECK(!mgr.CameDuringTheCast(17941));
+        // a modifier of another operation is no cast-time buff
+        CHECK(!mgr.CameDuringTheCast(57531));
+    }
+
+    // a cast whose start noted nothing holds nothing back
+    KeptSpellMods never;
+    SpellModMgr::KeepScope keep(&mgr, kSpellMage, never);
+    CHECK(!mgr.CameDuringTheCast(34936));
+}

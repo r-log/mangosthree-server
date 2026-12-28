@@ -195,6 +195,12 @@ void Spell::Prepare()
     // Prepare data for triggers
     prepareDataForTriggerSystem();
 
+    // a cast-time buff that lands while the cast runs is not spent by it (SpellModMgr::CameDuringTheCast)
+    if (SpellModMgr const* mods = Spells::CastEndProcOwner(*m_caster, GetAffectiveCaster()).GetSpellMods())
+    {
+        mods->NoteCastStart(m_keptSpellMods);
+    }
+
     // calculate cast time (calculated after first CheckCast check to prevent charge counting for first CheckCast fail)
     // a copied spell goes off at once; a channel keeps its own timing
     m_casttime = m_freeAndInstant && !IsChanneledSpell(m_spellInfo) ? 0 : GetSpellCastTime(m_spellInfo, this);
