@@ -70,6 +70,13 @@ enum AchievementFactionFlags
     ACHIEVEMENT_FACTION_FLAG_ALLIANCE = 0x00000001,
 };
 
+/// The condition types of AchievementCriteriaEntry::moreRequirement the server reads.
+enum AchievementCriteriaMoreRequirement
+{
+    ACHIEVEMENT_CRITERIA_REQUIRES_RACE      = 25,
+    ACHIEVEMENT_CRITERIA_REQUIRES_CLASS     = 26,
+};
+
 enum AchievementFlags
 {
     ACHIEVEMENT_FLAG_NONE                   = 0x00000000,

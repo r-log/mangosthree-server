@@ -130,6 +130,19 @@ AchievementMgr::~AchievementMgr()
 {
 }
 
+bool IsCriteriaForRaceAndClass(AchievementCriteriaEntry const& criteria, uint8 race, uint8 classId)
+{
+    for (uint32 i = 0; i < 3; ++i)
+    {
+        if ((criteria.moreRequirement[i] == ACHIEVEMENT_CRITERIA_REQUIRES_RACE && criteria.moreRequirementValue[i] != race) ||
+                (criteria.moreRequirement[i] == ACHIEVEMENT_CRITERIA_REQUIRES_CLASS && criteria.moreRequirementValue[i] != classId))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 void AchievementMgr::Reset()
 {
     for (CompletedAchievementMap::const_iterator iter = m_completedAchievements.begin(); iter != m_completedAchievements.end(); ++iter)
@@ -393,9 +406,6 @@ static const uint32 achievIdForDungeon[][4] =
     { 0,         false,     false,  false }
 };
 
-static const uint32 achievIdByClass[MAX_CLASSES] = { 0, 459, 465 , 462, 458, 464, 461, 467, 460, 463, 0, 466 };
-static const uint32 achievIdByRace[MAX_RACES]    = { 0, 1408, 1410, 1407, 1409, 1413, 1411, 1404, 1412, 0, 1405, 1406 };
-
 /*
  * this function will be called whenever the user might have done a timed-criteria relevant action, or by scripting side?
  */
@@ -430,6 +440,12 @@ void AchievementMgr::StartTimedAchievementCriteria(AchievementCriteriaTypes type
         if ((achievement->Faction == ACHIEVEMENT_FACTION_FLAG_HORDE    && GetPlayer()->GetTeam() != HORDE) ||
                 (achievement->Faction == ACHIEVEMENT_FACTION_FLAG_ALLIANCE && GetPlayer()->GetTeam() != ALLIANCE))
             continue;
+
+        // a guild's achievement: no single character earns it or counts towards it
+        if (achievement->Flags & ACHIEVEMENT_FLAG_GUILD)
+        {
+            continue;
+        }
 
         // don't update already completed criteria
         if (IsCompletedCriteria(achievementCriteria, achievement))
@@ -546,6 +562,12 @@ void AchievementMgr::UpdateAchievementCriteria(AchievementCriteriaTypes type, ui
         if ((achievement->Faction == ACHIEVEMENT_FACTION_FLAG_HORDE    && GetPlayer()->GetTeam() != HORDE) ||
                 (achievement->Faction == ACHIEVEMENT_FACTION_FLAG_ALLIANCE && GetPlayer()->GetTeam() != ALLIANCE))
             continue;
+
+        // a guild's achievement: no single character earns it or counts towards it
+        if (achievement->Flags & ACHIEVEMENT_FLAG_GUILD)
+        {
+            continue;
+        }
 
         // don't update already completed criteria
         if (IsCompletedCriteria(achievementCriteria, achievement))
@@ -703,34 +725,7 @@ void AchievementMgr::UpdateAchievementCriteria(AchievementCriteriaTypes type, ui
             }
             case ACHIEVEMENT_CRITERIA_TYPE_REACH_LEVEL:
             {
-                bool ok = true;
-
-                // skip wrong class achievements
-                for (uint8 i = 1; i < MAX_CLASSES; ++i)
-                {
-                    if (achievIdByClass[i] == achievement->ID && i != GetPlayer()->getClass())
-                    {
-                        ok = false;
-                        break;
-                    }
-                }
-
-                if (!ok)
-                {
-                    continue;
-                }
-
-                // skip wrong race achievements
-                for (uint8 i = 1; i < MAX_RACES; ++i)
-                {
-                    if (achievIdByRace[i] == achievement->ID && i != GetPlayer()->getRace())
-                    {
-                        ok = false;
-                        break;
-                    }
-                }
-
-                if (!ok)
+                if (!IsCriteriaForRaceAndClass(*achievementCriteria, GetPlayer()->getRace(), GetPlayer()->getClass()))
                 {
                     continue;
                 }
@@ -2109,7 +2104,8 @@ void AchievementMgr::SetCriteriaProgress(AchievementCriteriaEntry const* criteri
 void AchievementMgr::CompletedAchievement(AchievementEntry const* achievement)
 {
     DETAIL_LOG("AchievementMgr::CompletedAchievement(%u)", achievement->ID);
-    if (achievement->Flags & ACHIEVEMENT_FLAG_COUNTER || m_completedAchievements.find(achievement->ID) != m_completedAchievements.end())
+    if (achievement->Flags & (ACHIEVEMENT_FLAG_COUNTER | ACHIEVEMENT_FLAG_GUILD) ||
+            m_completedAchievements.find(achievement->ID) != m_completedAchievements.end())
     {
         return;
     }

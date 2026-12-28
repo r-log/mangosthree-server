@@ -518,8 +518,8 @@ struct AchievementCriteriaEntry
     uint32  timeLimit;                                      // 14       m_timer_time time limit in seconds
     uint32  showOrder;                                      // 15       m_ui_order  also used in achievement shift-links as index in state bitmask
     //uint32 unk2;                                          // 16
-    //uint32 moreRequirement[3];                            // 17-19
-    //uint32 moreRequirementValue[3];                       // 20-22
+    uint32  moreRequirement[3];                             // 17-19    m_criteria_type, an AchievementCriteriaMoreRequirement
+    uint32  moreRequirementValue[3];                        // 20-22    m_criteria_asset
 
     // helpers
     bool IsExplicitlyStartedTimedCriteria() const

@@ -268,6 +268,10 @@ typedef std::unordered_map<uint32, CompletedAchievementData> CompletedAchievemen
 class Unit;
 class Player;
 
+/// Whether a character of `race` and `classId` is one the criteria counts: Achievement_Criteria.dbc's race and class
+/// requirements, which a level criterion names.
+bool IsCriteriaForRaceAndClass(AchievementCriteriaEntry const& criteria, uint8 race, uint8 classId);
+
 class AchievementMgr
 {
     public:
