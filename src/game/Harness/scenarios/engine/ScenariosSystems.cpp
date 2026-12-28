@@ -169,7 +169,7 @@ namespace Harness
                         sBattleGroundMgr.m_BattleGroundQueues[queue].RemovePlayer(p.GetObjectGuid(), true);
                     }
                 }
-                delete bg;
+                // nobody is in the battleground or invited to it now: it deletes itself at its map's next update
                 Verdict(out);
             }
         };
