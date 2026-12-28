@@ -37,7 +37,8 @@
 
 /**
  * @file ScenariosCastingHits.cpp
- * @brief Scenarios of how a cast lands: a reflected spell (3410) and an interrupted recast of an area spell (3411).
+ * @brief Scenarios of how a cast lands: a reflected spell (3410) an interrupted recast of an area spell (3411) and a school lock
+ * against a creature's direct cast (3412).
  */
 
 namespace Harness
@@ -232,11 +233,74 @@ namespace Harness
             bool m_preparing = false;
             bool m_after = false;
         };
+
+        /**
+         * S3412 `engine-creature-school-lock`: 3410's Camel casts Lizard Bolt (5401, nature) at the mage with the
+         * direct CastSpell a script makes, is interrupted, then has its nature school locked and casts again.
+         *
+         * `lock`: `free=<whether the first cast began>,locked=<the second>`. OK at `free=1,locked=0`. A server that asks
+         * the lock only of a creature's AI and its pet casts begins the second too (BUG).
+         */
+        class EngineCreatureSchoolLock : public EngineReflectedAfterHit
+        {
+        public:
+            EngineCreatureSchoolLock() : EngineReflectedAfterHit("engine-creature-school-lock", 3412, "lock") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(300) }; }
+            std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                // 5401: 26 fields, fnv c00b735e
+                prints.push_back({ 5401, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 7 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1068708659 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* p, Creature* camel) override
+            {
+                if (atRead || !p || !camel)
+                {
+                    return;
+                }
+                m_free = Begins(*camel, *p);
+                camel->ProhibitSpellSchool(SPELL_SCHOOL_MASK_NATURE, kLockMs);
+                m_locked = Begins(*camel, *p);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 1 || m_free != 1)
+                {
+                    return "BUG(the Camel's cast did not begin unlocked)";
+                }
+                std::string const value = std::string("free=1,locked=") + (m_locked ? "1" : "0");
+                return value + (m_locked == 0 ? "(OK: " : "(BUG: ") + "a locked school casts nothing)";
+            }
+
+        private:
+            /// 1 when a direct cast of the bolt at `p` begins, which is then interrupted; 0 when it does not.
+            static int32 Begins(Creature& camel, Player& p)
+            {
+                camel.CastSpell(&p, kLizardBolt, false);
+                int32 const begun = camel.Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL) ? 1 : 0;
+                camel.Casting().InterruptSpell(CURRENT_GENERIC_SPELL);
+                return begun;
+            }
+
+            static constexpr uint32 kLizardBolt = 5401;
+            static constexpr uint32 kLockMs = 10000;
+
+            int32 m_free = -1;
+            int32 m_locked = -1;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
     {
         r.Register(new EngineReflectedAfterHit());
         r.Register(new EngineInterruptedRecast());
+        r.Register(new EngineCreatureSchoolLock());
     }
 }

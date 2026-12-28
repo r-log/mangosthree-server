@@ -110,6 +110,13 @@ SpellCastResult Spell::PreCastCheck(Aura* triggeredByAura /*= NULL*/)
         return SPELL_FAILED_SPELL_IN_PROGRESS;
     }
 
+    // the lock an interrupt put on a creature's school holds for a script's cast, not only for its AI's and its pet's
+    Creature const* casterCreature = m_caster->ToCreature();
+    if (!m_IsTriggeredSpell && casterCreature && casterCreature->IsSpellSchoolLocked(GetSpellSchoolMask(m_spellInfo)))
+    {
+        return SPELL_FAILED_NOT_READY;
+    }
+
     SpellCastResult result = CheckCast(true);
     if (result != SPELL_CAST_OK && !IsAutoRepeat())         // always cast autorepeat dummy for triggering
     {
