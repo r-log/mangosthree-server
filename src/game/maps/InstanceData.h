@@ -98,6 +98,9 @@ class InstanceData
         // This is to prevent players from entering during boss encounters.
         virtual bool IsEncounterInProgress() const { return false; };
 
+        // the combat resurrections accepted in the running encounter; the map starts the count anew between encounters
+        uint32 m_battleResurrections = 0;
+
         // Called when a player successfully enters the instance (after really added to map)
         virtual void OnPlayerEnter(Player*) {}
 

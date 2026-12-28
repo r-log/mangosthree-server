@@ -1066,6 +1066,10 @@ void Map::Update(const uint32& t_diff)
     if (i_data)
     {
         i_data->Update(t_diff);
+        if (!i_data->IsEncounterInProgress())
+        {
+            i_data->m_battleResurrections = 0;
+        }
     }
 
     m_weatherSystem->UpdateWeathers(t_diff);

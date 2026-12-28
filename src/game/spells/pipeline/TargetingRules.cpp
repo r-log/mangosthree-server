@@ -27,10 +27,46 @@
 
 #include "data/dbc/DBCStructure.h"
 #include "data/dbc/SharedDefines.h"
+#include "maps/InstanceData.h"
+#include "maps/Map.h"
 
 bool Spells::BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made)
 {
     return trigger.Speed > 0.0f && made.Speed == 0.0f;
+}
+
+uint32 Spells::BattleResurrectionLimit(uint32 raidSize)
+{
+    switch (raidSize)
+    {
+        case 10:
+            return 1;
+        case 25:
+            return 3;
+        default:
+            return 0;
+    }
+}
+
+bool Spells::BattleResurrectionsSpent(Map& map)
+{
+    InstanceData const* data = map.IsRaid() ? map.GetInstanceData() : NULL;
+    if (!data || !data->IsEncounterInProgress())
+    {
+        return false;
+    }
+
+    uint32 const limit = BattleResurrectionLimit(map.GetMaxPlayers());
+    return limit && data->m_battleResurrections >= limit;
+}
+
+void Spells::CountBattleResurrection(Map& map)
+{
+    InstanceData* data = map.IsRaid() ? map.GetInstanceData() : NULL;
+    if (data && data->IsEncounterInProgress())
+    {
+        ++data->m_battleResurrections;
+    }
 }
 
 bool Spells::TargetingInterfered(bool holds, bool hostile, bool inMeleeReach, bool sharesSpell)

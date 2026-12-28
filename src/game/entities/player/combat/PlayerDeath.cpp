@@ -539,4 +539,5 @@ void Player::setResurrectRequestData(ObjectGuid guid, uint32 mapId, float X, flo
     m_resurrectZ = Z;
     m_resurrectHealth = health;
     m_resurrectMana = mana;
+    m_resurrectIsBattle = false;
 }

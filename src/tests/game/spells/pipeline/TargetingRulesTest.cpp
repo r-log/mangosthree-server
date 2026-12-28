@@ -84,3 +84,11 @@ TEST(TargetingRules_OnlyASpeedlessCastWouldBorrowItsTriggersMissileSpeed)
     CHECK(!Spells::BorrowsMissileSpeed(missile, missile));
     CHECK(!Spells::BorrowsMissileSpeed(instant, missile));
 }
+
+TEST(TargetingRules_ARaidBossAttemptTakesOneCombatResurrectionOfTenAndThreeOfTwentyFive)
+{
+    CHECK_EQ(Spells::BattleResurrectionLimit(10), uint32(1));
+    CHECK_EQ(Spells::BattleResurrectionLimit(25), uint32(3));
+    CHECK_EQ(Spells::BattleResurrectionLimit(40), uint32(0));
+    CHECK_EQ(Spells::BattleResurrectionLimit(5), uint32(0));
+}

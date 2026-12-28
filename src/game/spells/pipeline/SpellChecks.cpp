@@ -527,6 +527,13 @@ SpellCastResult Spell::CheckCast(bool strict)
     }
 
     // a cast that has begun is ended by the move itself (Spell::update)
+    // a raid boss attempt takes so many combat resurrections (Spells::BattleResurrectionLimit), and no more
+    if (m_spellInfo->HasAttribute(SPELL_ATTR_EX3_UNK4) && m_caster->IsInWorld() &&
+        Spells::BattleResurrectionsSpent(*m_caster->GetMap()))
+    {
+        return SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED;
+    }
+
     if (strict && casterPlayer && ForbiddenOnTheMove(*casterPlayer))
     {
         return SPELL_FAILED_MOVING;

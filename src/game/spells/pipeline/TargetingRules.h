@@ -28,6 +28,7 @@
 
 #include "Platform/Define.h"
 
+class Map;
 class Unit;
 struct SpellEntry;
 
@@ -59,6 +60,16 @@ namespace Spells
     /// Whether a triggered cast of `made` would take the missile speed of `trigger` for its own, having none: a cast
     /// made as `trigger` hits, or at a point, names no trigger then, its missile having flown.
     bool BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made);
+
+    /// How many combat resurrections a raid of `raidSize` takes in one attempt at a boss: 1 of 10, 3 of 25, and 0
+    /// (no limit) for any other size.
+    uint32 BattleResurrectionLimit(uint32 raidSize);
+
+    /// Whether the encounter running on `map` has had its raid's limit of combat resurrections.
+    bool BattleResurrectionsSpent(Map& map);
+
+    /// Counts one accepted combat resurrection against the encounter running on `map`, if one is.
+    void CountBattleResurrection(Map& map);
 
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
     /// `target`.

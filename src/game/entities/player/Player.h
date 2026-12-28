@@ -1397,6 +1397,9 @@ class Player : public Unit
         // Clear resurrect request data
         void clearResurrectRequestData() { setResurrectRequestData(ObjectGuid(), 0, 0.0f, 0.0f, 0.0f, 0, 0); }
 
+        // Whether the pending request is a combat resurrection, which a raid boss attempt limits
+        bool m_resurrectIsBattle = false;
+
         // Check if resurrect is requested by a specific GUID
         bool isRessurectRequestedBy(ObjectGuid guid) const { return m_resurrectGuid == guid; }
 

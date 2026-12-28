@@ -87,6 +87,7 @@ void Spell::EffectResurrectNew(SpellEffectEntry const* effect)
     uint32 health = damage;
     uint32 mana = effect->EffectMiscValue_0;
     pTarget->setResurrectRequestData(m_caster->GetObjectGuid(), m_caster->GetMapId(), m_caster->Where().X(), m_caster->Where().Y(), m_caster->Where().Z(), health, mana);
+    pTarget->m_resurrectIsBattle = m_spellInfo->HasAttribute(SPELL_ATTR_EX3_UNK4);
     SendResurrectRequest(pTarget);
 }
 

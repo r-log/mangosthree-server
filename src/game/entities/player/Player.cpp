@@ -6153,6 +6153,7 @@ void Player::setResurrectRequestData(Unit* caster, uint32 health, uint32 mana)
     m_resurrectHealth = health;
     m_resurrectMana = mana;
     m_resurrectToGhoul = false;
+    m_resurrectIsBattle = false;
 }
 
 // we can use this to prepare data in case we have to resurrect player in ghoul form

@@ -42,6 +42,9 @@
 #include "data/world/Cemeteries.h"
 #include "data/hooks/TerrainFacts.h"
 #include "session/packets/maps/MapPackets.h"
+#include "maps/Map.h"
+#include "entities/object/ObjectLookup.h"
+#include "spells/pipeline/TargetingRules.h"
 
 void DeathHandlers::HandleRepopRequest(WorldSession& session, WorldPacket& recv_data)
 {
@@ -158,6 +161,19 @@ void DeathHandlers::HandleResurrectResponse(WorldSession& session, WorldPacket& 
     if (!session.GetPlayer()->isRessurectRequestedBy(guid))
     {
         return;
+    }
+
+    if (session.GetPlayer()->m_resurrectIsBattle)
+    {
+        // counted as it is accepted, on the map of the one who offers it
+        Unit* giver = ObjectLookup::GetUnit(*session.GetPlayer(), guid);
+        Map* map = giver ? giver->GetMap() : session.GetPlayer()->GetMap();
+        if (Spells::BattleResurrectionsSpent(*map))
+        {
+            session.GetPlayer()->clearResurrectRequestData();
+            return;
+        }
+        Spells::CountBattleResurrection(*map);
     }
 
     session.GetPlayer()->ResurectUsingRequestData();                // will call spawncorpsebones

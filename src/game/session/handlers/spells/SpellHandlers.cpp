@@ -51,6 +51,8 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
+#include "maps/Map.h"
+#include "spells/pipeline/TargetingRules.h"
 
 #include <map>
 
@@ -860,6 +862,16 @@ void SpellHandlers::HandleSelfRes(WorldSession& session, WorldPacket& /*recv_dat
         SpellEntry const* spellInfo = sSpellStore.LookupEntry(session.GetPlayer()->GetUInt32Value(PLAYER_SELF_RES_SPELL));
         if (spellInfo)
         {
+            // a Soulstone's self-resurrection is a combat resurrection; Reincarnation's is not
+            if (spellInfo->ID == GetSoulstoneResurrectionSpell(20707))
+            {
+                Map& map = *session.GetPlayer()->GetMap();
+                if (Spells::BattleResurrectionsSpent(map))
+                {
+                    return;
+                }
+                Spells::CountBattleResurrection(map);
+            }
             session.GetPlayer()->CastSpell(session.GetPlayer(), spellInfo, false);
         }
 
