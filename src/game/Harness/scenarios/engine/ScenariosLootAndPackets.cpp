@@ -450,7 +450,8 @@ namespace Harness
     {
         /// 3295: an alchemist who knows a flask's recipe gets 80 more of its stat for two hours; a flask whose recipe
         /// they do not know gives what anyone gets. An older flask and an elixir whose recipes they know give their
-        /// own extra (47 spell power on the Frost Wyrm's 125, 40 mastery rating on the Master's 225), and an older
+        /// own extra (47 spell power on the Frost Wyrm's 125, 650 health on Stoneblood's 1300, 40 mastery rating on the
+        /// Master's 225), and an older
         /// flask they cannot brew gives the normal amount.
         class OwnFlask : public LootScenario
         {
@@ -468,11 +469,13 @@ namespace Harness
                 p->learnSpell(80723, false);                    // the recipe of Titanic Strength
                 p->learnSpell(53901, false);                    // the recipe of the Frost Wyrm
                 p->learnSpell(80497, false);                    // the recipe of the Master
+                p->learnSpell(53902, false);                    // the recipe of Stoneblood
                 std::string verdict = Drink(p, "known", 79472, 380, 7200000);
                 verdict += " | " + Drink(p, "unknown", 79470, 300, 3600000);
                 verdict += " | " + Drink(p, "olderKnown", 53755, 172, 7200000);
                 verdict += " | " + Drink(p, "olderUnknown", 53760, 180, 3600000);
                 verdict += " | " + Drink(p, "elixirKnown", 79635, 265, 7200000);
+                verdict += " | " + Drink(p, "healthKnown", 53758, 1950, 7200000);
                 Verdict(verdict);
             }
 

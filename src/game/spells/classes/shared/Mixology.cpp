@@ -78,6 +78,7 @@ uint32 Shared::RegisterMixology(SpellHandlerRegistry& registry)
 
     // The older flasks, the amounts of a 2012 theorycraft model (the normal amount, then the alchemist's)
     RegisterScript<AuraAmountHook>(registry, 53760, &MoreOfTheMixture<64>);   // Endless Rage: attack power 180, 244
+    RegisterScript<AuraAmountHook>(registry, 53758, &MoreOfTheMixture<650>);  // Stoneblood: health 1300, 1950 (players' measure since 3.1)
     RegisterScript<AuraAmountHook>(registry, 53755, &MoreOfTheMixture<47>);   // the Frost Wyrm: spell power 125, 172
     RegisterScript<AuraAmountHook>(registry, 54212, &MoreOfTheMixture<47>);   // Pure Mojo: Spirit 90, 137
     RegisterScript<AuraAmountHook>(registry, 28519, &MoreOfTheMixture<47>);   // Mighty Restoration: Spirit 62, 109
@@ -98,5 +99,5 @@ uint32 Shared::RegisterMixology(SpellHandlerRegistry& registry)
     RegisterScript<AuraAmountHook>(registry, 79632, &MoreOfTheMixture<40>);   // Mighty Speed
     RegisterScript<AuraAmountHook>(registry, 79481, &MoreOfTheMixture<40>);   // Impossible Accuracy
     RegisterScript<AuraAmountHook>(registry, 79468, &MoreOfTheMixture<40>);   // Ghost Elixir
-    return 26;
+    return 27;
 }

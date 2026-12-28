@@ -34,14 +34,12 @@
 TEST(Mixology_EveryFlaskAndElixirWithAnExtraAmountHoldsOneRow)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Shared::RegisterMixology(registry), uint32(26));
-    CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(26));
+    CHECK_EQ(Shared::RegisterMixology(registry), uint32(27));
+    CHECK_EQ(registry.CountAt(AuraAmountHook::Key), std::size_t(27));
     // older flasks, then Cataclysm elixirs
-    for (uint32 spellId : { 53760u, 53755u, 54212u, 28519u, 28520u, 17628u, 28521u, 28540u, 17627u, 79635u, 79631u,
+    for (uint32 spellId : { 53760u, 53758u, 53755u, 54212u, 28519u, 28520u, 17628u, 28521u, 28540u, 17627u, 79635u, 79631u,
                             79480u, 79474u, 79477u, 79632u, 79481u, 79468u })
     {
         CHECK(registry.Find<AuraAmountHook>(spellId) != NULL);
     }
-    // Flask of Stoneblood: no source gives the alchemist's amount
-    CHECK(registry.Find<AuraAmountHook>(53758) == NULL);
 }
