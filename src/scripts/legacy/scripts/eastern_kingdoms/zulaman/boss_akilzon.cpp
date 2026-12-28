@@ -174,7 +174,7 @@ struct boss_akilzon : public CreatureScript
                 {
                     if (DoCastSpellIfCan(pTarget, SPELL_STATIC_DISRUPTION) == CAST_OK)
                     {
-                        m_uiStaticDisruptTimer = urand(7000, 14000);
+                        m_uiStaticDisruptTimer = 12000;
                     }
                 }
             }

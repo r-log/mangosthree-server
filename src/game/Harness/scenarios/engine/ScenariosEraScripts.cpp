@@ -344,6 +344,94 @@ namespace Harness
             std::vector<ObjectGuid> m_raised;
             uint32 m_standing[4] = { 0, 0, 0, 0 };
         };
+
+        /**
+         * S3563 `engine-akilzon-static-disruption`: Akil'zon (23574, boss_akilzon) fights a level 85 human warrior,
+         * with the Camel second on his threat list (Static Disruption is cast at a target other than the first). Both
+         * are kept at full health; his casts of Static Disruption (43622) are read every half second for 47 seconds,
+         * before his first Electrical Storm.
+         *
+         * `disruption`: `casts=<n>,gaps=<ms between the casts>`. OK when at least three casts follow one another by 11.5
+         * to 14.5 seconds every time (12 seconds, plus a cast it waits for); BUG when a gap is outside that, as with
+         * one drawn from 7 to 14 seconds.
+         */
+        class EngineAkilzonStaticDisruption : public WarriorProofScenario
+        {
+        public:
+            EngineAkilzonStaticDisruption() : WarriorProofScenario("engine-akilzon-static-disruption", 3563, "disruption") {}
+
+        protected:
+            bool TakesDamage() const override { return true; }
+
+            std::vector<Step> Steps() const override { return std::vector<Step>(kPolls, Wait(kPollMs)); }
+
+            std::vector<SpellPrint> Prints() const override { return WarriorPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!Mark(st, k, atRead) || !p || !camel || atRead)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    Creature* boss = Spawn(kAkilzon, p->Where().X() + 4.0f, p->Where().Y(), p->Where().Z(), 3.14159f);
+                    if (!boss)
+                    {
+                        return;
+                    }
+                    m_boss = boss->GetObjectGuid();
+                    camel->setFaction(p->getFaction());             // a second enemy of his
+                    boss->AI()->AttackStart(p);
+                    boss->Combat().AddThreat(p, 1000000.0f);
+                    boss->Combat().AddThreat(camel, 1.0f);
+                    boss->Combat().SetInCombatWith(camel);
+                }
+                Creature* boss = p->GetMap()->GetCreature(m_boss);
+                if (!boss || !boss->IsAlive())
+                {
+                    return;
+                }
+                p->SetHealth(p->GetMaxHealth());
+                camel->SetHealth(camel->GetMaxHealth());
+
+                Spell const* cast = boss->Casting().GetCurrentSpell(CURRENT_GENERIC_SPELL);
+                bool const disrupting = cast && cast->m_spellInfo->ID == kStaticDisruption;
+                if (disrupting && !m_disrupting)
+                {
+                    m_starts.push_back(k * kPollMs);
+                }
+                m_disrupting = disrupting;
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, kPolls))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string gaps;
+                bool ok = m_starts.size() >= 3;
+                for (size_t i = 1; i < m_starts.size(); ++i)
+                {
+                    uint32 const gap = m_starts[i] - m_starts[i - 1];
+                    gaps += (i > 1 ? " " : "") + U(gap);
+                    ok = ok && gap >= 11500 && gap <= 14500;
+                }
+                std::string const value = "casts=" + U(uint32(m_starts.size())) + ",gaps=" + gaps;
+                return value + (ok ? "(OK: " : "(BUG: ") + "Akil'zon casts Static Disruption every twelve seconds)";
+            }
+
+        private:
+            static constexpr uint32 kAkilzon = 23574;
+            static constexpr uint32 kStaticDisruption = 43622;
+            static constexpr uint32 kPollMs = 500;
+            static constexpr uint32 kPolls = 94;
+
+            ObjectGuid m_boss;
+            std::vector<uint32> m_starts;
+            bool m_disrupting = false;
+        };
     }
 
     void RegisterEraScriptsScenarios(Runner& r)
@@ -351,5 +439,6 @@ namespace Harness
         r.Register(new EngineBroodAfflictionsLeaveLair());
         r.Register(new EngineZulFarrakDoorWithoutWeegli());
         r.Register(new EngineZumrahCleansUp());
+        r.Register(new EngineAkilzonStaticDisruption());
     }
 }
