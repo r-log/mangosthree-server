@@ -1904,7 +1904,11 @@ int32 UnitCombat::CalculateSpellDamage(Unit const* target, SpellEntry const* spe
         gtScalingEntry = sGtSpellScalingStore.LookupEntry(gtSpellScalingId);
     }
 
-    if (gtScalingEntry)
+    if (gtScalingEntry && effBasePoints && *effBasePoints != spellEffect->EffectBasePoints)
+    {
+        basePoints = *effBasePoints;                        // a caller's own points replace the scaled value
+    }
+    else if (gtScalingEntry)
     {
         float Scale = gtScalingEntry->value;
         if (uint32(scalingEntry->CastTimeMax) > 0 && uint32(scalingEntry->CastTimeMaxLevel) > level)

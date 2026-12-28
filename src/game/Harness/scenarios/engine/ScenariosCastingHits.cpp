@@ -38,7 +38,8 @@
 /**
  * @file ScenariosCastingHits.cpp
  * @brief Scenarios of how a cast lands: a reflected spell (3410) an interrupted recast of an area spell (3411) and a school lock
- * against a creature's direct cast (3412) and a triggered channel's slot (3413).
+ * against a creature's direct cast (3412) a triggered channel's slot (3413)
+ * and a caller's own points on a scaled effect (3414).
  */
 
 namespace Harness
@@ -352,6 +353,57 @@ namespace Harness
 
             int64 m_slot = -1;
         };
+
+        /// 3414: the mage casts Commanding Shout on himself with 1234 points of his own for its scaled Stamina effect.
+        class EngineOwnPoints : public EngineReflectedAfterHit
+        {
+        public:
+            EngineOwnPoints() : EngineReflectedAfterHit("engine-own-points", 3414, "points") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { Wait(1000) }; }
+            std::vector<uint32> Spells() const override { return std::vector<uint32>(); }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = EngineReflectedAfterHit::Prints();
+                prints.push_back({ 469, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 29 }, { "eff0.EffectBasePoints", 1080 }, { "eff0.EffectBonusCoefficient", 1065353216 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMiscValue_0", 2 }, { "eff0.EffectRadiusIndex_0", 10 }, { "eff0.ImplicitTarget_0", 56 }, { "eff1.present", 1 }, { "eff1.Effect", 64 }, { "eff1.EffectBasePoints", 100 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectTriggerSpell", 92049 }, { "eff1.ImplicitTarget_0", 1 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
+                return prints;
+            }
+
+            void ReadOwn(St& /*st*/, uint32 /*k*/, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (!p)
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    int32 const points = kPoints;
+                    p->CastCustomSpell(p, kShout, &points, NULL, NULL, true);
+                    return;
+                }
+                Aura const* stamina = p->Auras().GetAura(kShout, EFFECT_INDEX_0);
+                m_amount = stamina ? int64(stamina->GetModifier()->m_amount) : 0;
+                p->Auras().RemoveAurasDueToSpell(kShout);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.size() != 1 || m_amount < 0)
+                {
+                    return "BUG(the step did not run)";
+                }
+                std::string const value = "stamina=" + std::to_string(m_amount);
+                return value + (m_amount == kPoints ? "(OK: " : "(BUG: ") + "the caster's own points are the amount)";
+            }
+
+        private:
+            static constexpr uint32 kShout = 469;
+            static constexpr int32 kPoints = 1234;
+
+            int64 m_amount = -1;
+        };
     }
 
     void RegisterCastingHitsScenarios(Runner& r)
@@ -360,5 +412,6 @@ namespace Harness
         r.Register(new EngineInterruptedRecast());
         r.Register(new EngineCreatureSchoolLock());
         r.Register(new EngineTriggeredChannel());
+        r.Register(new EngineOwnPoints());
     }
 }

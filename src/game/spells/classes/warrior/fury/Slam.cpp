@@ -52,10 +52,10 @@ namespace
         return cast && cast->m_spellInfo && Warrior::SlamUsedBloodsurge(cast->m_spellInfo->ID, cast->GetCastTime());
     }
 
-    /// 1464 (Slam), its first effect, the dummy effect at the target: the caster casts the hit at the target with the
-    /// dummy's value as the hit's first effect, triggered (50782; 50783 when Bloodsurge made the cast instant), and
+    /// 1464 (Slam), its first effect, the dummy effect at the target: the caster casts the hit at the target,
+    /// triggered, with the hit's own values (50782; 50783 when Bloodsurge made the cast instant), and
     /// with Single-Minded Fury and a fitting weapon in each hand the off-hand hit after it (81101; 97992 under
-    /// Bloodsurge), with the same points; the effect ends, with no target as with one. Bloodsurge and the hands are
+    /// Bloodsurge); the effect ends, with no target as with one. Bloodsurge and the hands are
     /// read once, before the first hit.
     SpellHandlerOutcome<void> SlamDummy(DummyEffectContext& ctx)
     {
@@ -74,11 +74,11 @@ namespace
                             Warrior::SlamStrikesWithBothHands(true, HandFits(ctx.caster, BASE_ATTACK, *requirement),
                                                               HandFits(ctx.caster, OFF_ATTACK, *requirement));
             }
-            int32 const points[MAX_EFFECT_INDEX] = { ctx.value, 0, 0 };
-            ctx.CastTriggered(*ctx.target, Warrior::SlamHitFor(bloodsurge), points);
+            // the hits keep their own values: the dummy's is not their first effect's
+            ctx.CastTriggered(*ctx.target, Warrior::SlamHitFor(bloodsurge));
             if (bothHands)
             {
-                ctx.CastTriggered(*ctx.target, Warrior::SlamOffHitFor(bloodsurge), points);
+                ctx.CastTriggered(*ctx.target, Warrior::SlamOffHitFor(bloodsurge));
             }
         }
         return SpellHandlerOutcome<void>::Return();
