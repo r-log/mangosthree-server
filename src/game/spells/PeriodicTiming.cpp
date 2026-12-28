@@ -118,6 +118,15 @@ namespace Spells
         return ticksAtApply ? 0 : period;
     }
 
+    int32 LoadedTickDelay(int32 remaining, int32 period)
+    {
+        if (period <= 0 || remaining <= 0 || remaining % period == 0)
+        {
+            return period;
+        }
+        return remaining % period;
+    }
+
     uint32 TickCount(int32 duration, int32 period, int32 firstTickDelay)
     {
         if (period <= 0 || duration <= 0 || duration < firstTickDelay)

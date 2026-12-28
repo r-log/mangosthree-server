@@ -150,6 +150,18 @@ namespace Spells
     int32 FirstTickDelay(int32 period, bool ticksAtApply);
 
     /**
+     * @brief The time from a load from the database to the first tick of an aura saved in the middle of a period.
+     *
+     * The time to the next tick is not saved: the last tick of a hasted or refreshed aura falls at its expiry, so the
+     * ticks lie whole periods before it.
+     *
+     * @param remaining The duration the aura has left, in milliseconds.
+     * @param period The period the aura was saved with, in milliseconds.
+     * @return `remaining % period`; `period` when that is 0, and for an aura that does not run out.
+     */
+    int32 LoadedTickDelay(int32 remaining, int32 period);
+
+    /**
      * @brief How many ticks a periodic aura deals over its duration.
      *
      * @param duration The aura's maximum duration, in milliseconds.

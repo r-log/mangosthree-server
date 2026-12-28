@@ -499,3 +499,13 @@ TEST(PeriodicTiming_ARenewalUnderMoreHasteKeepsTheRunningTickAndTicksAtTheNewPer
     CHECK_EQ(Spells::TimeToNextTick(1, 2558, 900, 0, 0), 2558);
     CHECK_EQ(Spells::TickCount(held, 2558, 900), uint32(7));
 }
+
+TEST(PeriodicTiming_ASavedAuraKeepsItsPhase)
+{
+    // 9000 ms left at a 2400 ms period: ticks fall 1800, 4200, 6600 and 9000 ms after the load, four of them
+    CHECK_EQ(Spells::LoadedTickDelay(9000, 2400), int32(1800));
+    CHECK_EQ(Spells::TickCount(9000, 2400, Spells::LoadedTickDelay(9000, 2400)), uint32(4));
+    // saved on a tick, or without an end: a whole period
+    CHECK_EQ(Spells::LoadedTickDelay(7200, 2400), int32(2400));
+    CHECK_EQ(Spells::LoadedTickDelay(-1, 2400), int32(2400));
+}

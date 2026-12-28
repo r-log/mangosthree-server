@@ -830,8 +830,8 @@ void Aura::SetLoadedState(int32 damage, uint32 periodicTime)
     m_modifier.periodictime = periodicTime;
     m_heldTicks = 0;
     m_tickBeforeCarried = false;
-    const bool ticksAtApply = GetSpellProto()->HasAttribute(SPELL_ATTR_EX5_START_PERIODIC_AT_APPLY);
-    m_firstTickDelay = Spells::FirstTickDelay(int32(periodicTime), ticksAtApply);
+    // the phase it was saved in: an aura that ticks at its apply does not tick again at the load
+    m_firstTickDelay = Spells::LoadedTickDelay(GetAuraDuration(), int32(periodicTime));
     m_periodicTimer = m_firstTickDelay;
 
     if (uint32 maxticks = GetAuraMaxTicks())

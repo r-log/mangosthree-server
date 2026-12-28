@@ -552,8 +552,8 @@ class  Aura
         uint32 GetStackAmount() const { return GetHolder()->GetStackAmount(); }
 
         /// An aura loaded from the database takes the amount and the period it was saved with; its first tick comes
-        /// one saved period after the load, or at the load for an aura that ticks at its apply, every later tick one
-        /// saved period after the one before, and its tick number counts on so that its last tick is its tick count.
+        /// where the time it has left puts it in its period (Spells::LoadedTickDelay), every later tick one saved period
+        /// after the one before, and its tick number counts on so that its last tick is its tick count.
         void SetLoadedState(int32 damage, uint32 periodicTime);
 
         bool IsPositive() { return m_positive; }
