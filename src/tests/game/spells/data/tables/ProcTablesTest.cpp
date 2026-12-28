@@ -281,3 +281,10 @@ TEST(SpellTables_TheProcRankTablesAnswerTheirSwitchesLiveRowsAndNoOthers)
         CHECK(!IsBlazingSpeedRank(spellId));
     }
 }
+
+TEST(SpellTables_DrainLifesAndTheFerociousBiteGlyphsHealsStartNoProcs)
+{
+    CHECK(Spells::CastStartsNoProcs(89653));
+    CHECK(Spells::CastStartsNoProcs(101024));
+    CHECK(!Spells::CastStartsNoProcs(689));
+}
