@@ -257,11 +257,12 @@ void UnitCasting::RemoveAllDynObjects()
  * @param effIndex The effect index.
  * @param holder A unit that holds the aura: only a dynamic object that reaches it matches, and every one of the spell
  *               effect that does not reach it forgets it.
- * @return The first matching dynamic object, or NULL if none does.
+ * @return Without `holder` the newest matching dynamic object, with it the first that reaches it; NULL if none does.
  */
 DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effIndex, Unit* holder)
 {
     DynamicObject* reaching = NULL;
+    DynamicObject* newest = NULL;
     for (GuidList::iterator i = m_dynObjGUIDs.begin(); i != m_dynObjGUIDs.end();)
     {
         DynamicObject* dynObj = m_owner.GetMap()->GetDynamicObject(*i);
@@ -275,9 +276,10 @@ DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effInd
         {
             if (!holder)
             {
-                return dynObj;
+                // the list is in the order the grounds were made
+                newest = dynObj;
             }
-            if (!InReach(*holder, *dynObj, dynObj->GetRadius()))
+            else if (!InReach(*holder, *dynObj, dynObj->GetRadius()))
             {
                 dynObj->RemoveAffected(holder);
             }
@@ -288,7 +290,7 @@ DynamicObject* UnitCasting::GetDynObject(uint32 spellId, SpellEffectIndex effInd
         }
         ++i;
     }
-    return reaching;
+    return holder ? reaching : newest;
 }
 
 /**

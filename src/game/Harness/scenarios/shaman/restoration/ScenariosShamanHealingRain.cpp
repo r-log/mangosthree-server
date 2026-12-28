@@ -385,10 +385,111 @@ namespace Harness
                 return out;
             }
         };
+
+        /**
+         * S3023 `shaman-healing-rain-newest`: two Healing Rain (73920) grounds standing at once, as after a cooldown reset.
+         * The shaman of S1662 and two friends, level 85 mages: one at the first point, one at the second, 25 yards apart, each
+         * at half health. Steps: the first cast at the first point (triggered); a second later, his cooldown removed by call,
+         * the second cast at the second point; 12 s more.
+         *
+         * `rainground`: `rainground=old=<heals of the first friend after the second cast>,new=<heals of the second>`. OK at
+         * `old=0,new=6`: the ticks go to the newest ground. The base ticks at the older ground while it stands (BUG).
+         */
+        class ShamanHealingRainNewest : public ShamanProofScenario
+        {
+        public:
+            ShamanHealingRainNewest() : ShamanProofScenario("shaman-healing-rain-newest", 3023, "rainground") {}
+
+        protected:
+            std::vector<uint32> Spells() const override { return { 73920 }; }
+            bool Heals() const override { return true; }
+
+            void AfterStage(Player& p) override
+            {
+                ShamanProofScenario::AfterStage(p);
+                m_friends.clear();
+                for (size_t i = 0; i < 2; ++i)
+                {
+                    float const x = P0.x + float(i) * kApart;
+                    float const y = P0.y + kAhead;
+                    Load(x, y);
+                    if (Player* mage = SpawnPlayer(x, y, Ground(x, y, P0.z), PlayerFacing(), CLASS_MAGE))
+                    {
+                        mage->SetLevel(85);
+                        mage->InitStatsForLevel(true);
+                        mage->SetHealth(mage->GetMaxHealth() / 2);
+                        m_friends.push_back(mage->GetObjectGuid());
+                    }
+                }
+                m_rec.Note(U(uint32(m_friends.size())) + " of 2 friends spawned");
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(1000), Wait(12500) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), HealingRainPrints().begin(), HealingRainPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (k >= 2 || atRead)
+                {
+                    return;
+                }
+                st.seen[k].reads["ran"] = 1;
+                p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
+                p->Casting().RemoveSpellCooldown(73920, true);
+                float const x = P0.x + float(k) * kApart;
+                float const y = P0.y + kAhead;
+                p->CastSpell(x, y, Ground(x, y, P0.z), 73920, true);
+                m_rec.Note(std::string("he casts Healing Rain at the ") + (k ? "second" : "first") + " point");
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 2) || m_friends.size() != 2)
+                {
+                    return "BUG(staging: the steps did not all run, or the friends were not all spawned)";
+                }
+                uint32 heals[2] = {};
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = 0; i < packets.size(); ++i)
+                {
+                    unsigned int number = 0;
+                    Trace::SpellHealLog log;
+                    if (packets[i].opcode == SMSG_SPELLHEALLOG && !packets[i].payload.empty() &&
+                        sscanf(packets[i].window.c_str(), "step%u", &number) == 1 && number == 2 &&
+                        Trace::ReadSpellHealLog(&packets[i].payload[0], packets[i].payload.size(), log) && log.spell == 73921)
+                    {
+                        for (size_t f = 0; f < 2; ++f)
+                        {
+                            heals[f] += log.target == m_friends[f].GetRawValue() ? 1 : 0;
+                        }
+                    }
+                }
+                std::string const value = "rainground=old=" + U(heals[0]) + ",new=" + U(heals[1]);
+                bool const ok = heals[0] == 0 && heals[1] == 6;
+                std::string const detail = "with two Healing Rain grounds standing, the ticks heal at the newest";
+                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+            }
+
+        private:
+            static constexpr float kApart = 25.0f;
+            static constexpr float kAhead = 20.0f;
+
+            std::vector<ObjectGuid> m_friends;
+        };
     }
 
     void RegisterShamanHealingRainScenarios(Runner& r)
     {
         r.Register(new ShamanHealingRain());
+        r.Register(new ShamanHealingRainNewest());
     }
 }

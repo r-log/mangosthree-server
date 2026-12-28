@@ -158,7 +158,7 @@ class UnitCasting
          */
         void SetObjectSlotGuid(uint8 slot, ObjectGuid guid) { m_ObjectSlotGuid[slot] = guid; }
 
-        /// The first of the unit's grounds of `spellId` and `effIndex`; NULL when it has none. With `holder`, the first
+        /// The newest of the unit's grounds of `spellId` and `effIndex`; NULL when it has none. With `holder`, the first
         /// that reaches it, NULL when none does, and each one that does not reach it forgets it, so that it can apply
         /// the aura again when the holder comes back.
         DynamicObject* GetDynObject(uint32 spellId, SpellEffectIndex effIndex, Unit* holder = NULL);
