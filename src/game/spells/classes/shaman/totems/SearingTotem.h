@@ -41,7 +41,7 @@
  * target enemies that are afflicted by your Flame Shock or Stormstrike effects" (patch 4.0.1). That it fires only once
  * its owner is in combat (or, once it has fought, while a creature holds the totem itself) is a ruling, the evidence
  * medium. No order between the two auras is settled, so the nearest
- * holder of either is the victim.
+ * holder of either is the victim; with none, the unit the owner has targeted comes before the nearest.
  */
 
 class Unit;
@@ -57,10 +57,12 @@ namespace Shaman
     bool SearingPrefers(Unit const& unit, ObjectGuid owner);
 
     /// The victim of a Searing Totem of `owner`, out of `candidates`, the units it may attack in reach, nearest
-    /// first, and its victim now (`current`, NULL for none). None while the owner is out of combat; else the first
-    /// candidate that holds the owner's Flame Shock or Stormstrike; else the current victim; else the nearest
-    /// candidate; NULL for none of them.
-    Unit* ChooseSearingVictim(bool ownerInCombat, std::vector<Unit*> const& candidates, ObjectGuid owner, Unit* current);
+    /// first, its victim now (`current`, NULL for none) and the unit the owner has targeted, when it is one of the
+    /// candidates (`ownerTarget`, else NULL). None while the owner is out of combat; else the first candidate that
+    /// holds the owner's Flame Shock or Stormstrike; else the owner's target; else the current victim; else the
+    /// nearest candidate; NULL for none of them.
+    Unit* ChooseSearingVictim(bool ownerInCombat, std::vector<Unit*> const& candidates, ObjectGuid owner, Unit* current,
+                              Unit* ownerTarget = NULL);
 }
 
 #endif

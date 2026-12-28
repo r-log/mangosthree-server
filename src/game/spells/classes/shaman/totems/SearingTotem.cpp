@@ -92,7 +92,16 @@ namespace
                 candidates.push_back(entry.second);
             }
         }
-        return Shaman::ChooseSearingVictim(inCombat, candidates, owner.GetObjectGuid(), current);
+        Unit* ownerTarget = NULL;
+        for (Unit* candidate : candidates)
+        {
+            if (candidate->GetObjectGuid() == owner.GetSelectionGuid())
+            {
+                ownerTarget = candidate;
+                break;
+            }
+        }
+        return Shaman::ChooseSearingVictim(inCombat, candidates, owner.GetObjectGuid(), current, ownerTarget);
     }
 }
 
@@ -107,7 +116,8 @@ bool Shaman::SearingPrefers(Unit const& unit, ObjectGuid owner)
     return unit.Auras().GetSpellAuraHolder(FLAME_SHOCK, owner) != NULL || unit.Auras().GetSpellAuraHolder(STORMSTRIKE, owner) != NULL;
 }
 
-Unit* Shaman::ChooseSearingVictim(bool ownerInCombat, std::vector<Unit*> const& candidates, ObjectGuid owner, Unit* current)
+Unit* Shaman::ChooseSearingVictim(bool ownerInCombat, std::vector<Unit*> const& candidates, ObjectGuid owner, Unit* current,
+                                  Unit* ownerTarget)
 {
     if (!ownerInCombat)
     {
@@ -119,6 +129,10 @@ Unit* Shaman::ChooseSearingVictim(bool ownerInCombat, std::vector<Unit*> const& 
         {
             return candidate;
         }
+    }
+    if (ownerTarget)
+    {
+        return ownerTarget;
     }
     if (current)
     {

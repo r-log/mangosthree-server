@@ -525,9 +525,92 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3736 `shaman-searing-owner-target`: the stage of 1625. He attacks Camel A (10 yards), then has Camel B (15
+         * yards) targeted, and Searing Totem is dropped; after its bolts his Flame Shock goes on A.
+         *
+         * `aim=<bolts at A>:<at B>/<at A>:<at B>`. OK when the first step's bolts all hit B (his target, with no Flame
+         * Shock or Stormstrike anywhere) and the last bolt of the second hits A (the holder before the target). BUG where
+         * the totem keeps to the nearer A in the first step.
+         */
+        class ShamanSearingOwnerTarget : public SearingScenario
+        {
+        public:
+            ShamanSearingOwnerTarget() : SearingScenario("shaman-searing-owner-target", 3736, "aim") {}
+
+        protected:
+            std::vector<std::pair<float, float> > ExtraTargets() const override { return { { 5.0f, 0.0f } }; }
+
+            std::vector<Step> Steps() const override { return { Wait(7000), Wait(7000), Wait(1000) }; }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = PrintsFor({});
+                prints.insert(prints.end(), TargetPrints().begin(), TargetPrints().end());
+                return prints;
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camelA) override
+            {
+                if (k >= 3)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["read"] = 1;
+                    return;
+                }
+                reads["ran"] = 1;
+                Creature* camelB = st.targets.size() > 1 ? Get(st.targets[1]) : NULL;
+                if (!camelA || !camelB)
+                {
+                    return;
+                }
+                if (k == 0)
+                {
+                    AttackCamel(*p, *camelA);
+                    p->SetSelectionGuid(camelB->GetObjectGuid());
+                    DropTotem(*p, kSearingTotemSpell);
+                    return;
+                }
+                std::vector<Bolt> const bolts = BoltsIn(st, k - 1);
+                reads["a"] = HitsOn(bolts, 0);
+                reads["b"] = HitsOn(bolts, 1);
+                reads["last"] = LastCamel(bolts);
+                m_rec.Note("the bolts of step " + U(k) + ": " + std::to_string(bolts.size()) + ", at A " +
+                           std::to_string(reads["a"]) + ", at B " + std::to_string(reads["b"]) + "; the last at " +
+                           Named(reads["last"]));
+                if (k == 1)
+                {
+                    PutAura(camelA, kFlameShock, p);
+                    return;
+                }
+                EndTotems(p);
+                camelA->Auras().RemoveAurasDueToSpell(kFlameShock);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (!AllStepsRan(st, 3))
+                {
+                    return "BUG(the steps did not all run)";
+                }
+                bool const ok = Kept(st, 1, "a") == 0 && Kept(st, 1, "b") >= 2 && Kept(st, 2, "last") == 0;
+                return "aim=" + std::to_string(Kept(st, 1, "a")) + ":" + std::to_string(Kept(st, 1, "b")) + "/" +
+                       std::to_string(Kept(st, 2, "a")) + ":" + std::to_string(Kept(st, 2, "b")) +
+                       (ok ? "(OK: " : "(BUG: ") + "his Flame Shock or Stormstrike first, then his target, then the nearest)";
+            }
+        };
+    }
+
     void RegisterShamanSearingTotemScenarios(Runner& r)
     {
         r.Register(new ShamanSearingTarget());
         r.Register(new ShamanSearingCombatRange());
+        r.Register(new ShamanSearingOwnerTarget());
     }
 }

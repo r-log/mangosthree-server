@@ -329,6 +329,12 @@ TEST(ShamanSearingTotem_TheVictimIsNoneOutOfCombatAHolderOverANearerUnitAndTheVi
     CHECK(Shaman::ChooseSearingVictim(true, withHolder, kOwner, NULL) == &shockedFarthest);
     CHECK(Shaman::ChooseSearingVictim(true, withHolder, kOwner, &closest) == &shockedFarthest);
 
+    // The owner's target comes before the victim the totem has and the nearest, and after a holder; none out of combat.
+    CHECK(Shaman::ChooseSearingVictim(true, clean, kOwner, NULL, &middle) == &middle);
+    CHECK(Shaman::ChooseSearingVictim(true, clean, kOwner, &closest, &farthest) == &farthest);
+    CHECK(Shaman::ChooseSearingVictim(true, withHolder, kOwner, NULL, &middle) == &shockedFarthest);
+    CHECK(Shaman::ChooseSearingVictim(false, clean, kOwner, NULL, &middle) == NULL);
+
     // The holder is the owner's: for the totem of another shaman nothing is marked, the nearest again.
     CHECK(Shaman::ChooseSearingVictim(true, withHolder, kOtherShaman, NULL) == &closest);
     CHECK(Shaman::ChooseSearingVictim(true, withHolder, ObjectGuid(HIGHGUID_PLAYER, uint32(94303)), NULL) == &closest);
