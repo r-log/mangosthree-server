@@ -862,3 +862,10 @@ void Spells::FlagForPvPAttack(Unit const& attacker, Unit const& victim)
     owner->UpdatePvP(true);
     owner->Auras().RemoveAurasWithInterruptFlags(AURA_INTERRUPT_FLAG_ENTER_PVP_COMBAT);
 }
+
+bool Spells::Duelling(Unit const& one, Unit const& other)
+{
+    Player const* const first = one.GetCharmerOrOwnerPlayerOrPlayerItself();
+    Player const* const second = other.GetCharmerOrOwnerPlayerOrPlayerItself();
+    return first && second && first->IsInDuelWith(second);
+}

@@ -74,6 +74,10 @@ namespace Mage
     /// row's rankHitTalent, its hitSpell otherwise. Defined in Orb.cpp.
     uint32 OrbHitSpellFor(OrbSpells const& spells, Unit const& owner);
 
+    /// Whether an orb of `owner` may go after `target`: not a PvP-flagged one while `owner` is not flagged himself,
+    /// unless the two duel or both stand in free-for-all PvP; anyone with no owner. Defined in Orb.cpp.
+    bool OrbMayEngage(Unit const* owner, Unit const& target);
+
     /// The closest of `candidates` to `from` that an orb may strike: alive, not a critter, not polymorphed, and one
     /// `sees` accepts; NULL when none. Defined in Orb.cpp.
     Unit* ClosestOrbTarget(WorldObject const& from, std::list<Unit*> const& candidates,

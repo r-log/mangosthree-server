@@ -546,6 +546,27 @@ TEST(MageOrb_TheScanKeepsTheClosestEnemyTheOrbMayStrike)
     CHECK(Mage::ClosestOrbTarget(orb, std::list<Unit*>(), seesAll) == NULL);
 }
 
+TEST(MageOrb_AnUnflaggedMagesOrbLeavesTheFlaggedAlone)
+{
+    OrbTestCreature mage;
+    OrbTestCreature enemy;
+    // Neither flagged, and no owner to ask.
+    CHECK(Mage::OrbMayEngage(&mage, enemy));
+    enemy.SetByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_PVP);
+    CHECK(Mage::OrbMayEngage(NULL, enemy));
+
+    // The enemy flagged and the mage not: left alone. Once the mage is flagged too, it is a target.
+    CHECK(!Mage::OrbMayEngage(&mage, enemy));
+    mage.SetByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_PVP);
+    CHECK(Mage::OrbMayEngage(&mage, enemy));
+
+    // Both in free-for-all PvP need no PvP flag of the mage's.
+    mage.RemoveByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_PVP);
+    mage.SetByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_FFA_PVP);
+    enemy.SetByteFlag(UNIT_FIELD_BYTES_2, 1, UNIT_BYTE2_FLAG_FFA_PVP);
+    CHECK(Mage::OrbMayEngage(&mage, enemy));
+}
+
 TEST(MageOrb_AnOrbOwnedByItsMageTakesTheUnitsHeMayAttack)
 {
     // The area fill keeps, for a player-controlled caster, every unit not friendly to it, and for any other caster only

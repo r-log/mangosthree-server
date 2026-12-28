@@ -79,6 +79,9 @@ namespace Spells
     /// spread from the stunned target.
     bool SeesFromAimedUnit(uint32 spellId);
 
+    /// Whether the players behind the two units duel each other.
+    bool Duelling(Unit const& one, Unit const& other);
+
     /// Both rules over the holders of the two units: whether `caster` may not aim a spell or a ranged attack at
     /// `target`.
     bool TargetingInterfered(Unit const& caster, Unit const& target);

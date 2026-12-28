@@ -31,6 +31,7 @@
 #include "spells/SpellScriptQueries.h"
 #include "ai/CreatureAI.h"
 #include "entities/creature/Creature.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "maps/Map.h"
 #include "maps/GridMap.h"
 #include "entities/motion/MotionMaster.h"
@@ -106,12 +107,14 @@ namespace
     }
 
     /// 82734, 84718: the orb's scan: of the enemies within its radius keeps the closest one the orb may strike and sees
-    /// (Mage::KeepClosestOrbTarget), or none. Sight is taken from the enemy to the orb, as the hit's target check takes
+    /// (Mage::KeepClosestOrbTarget), or none; a PvP-flagged one is not seen for a summoner who is not
+    /// (Mage::OrbMayEngage). Sight is taken from the enemy to the orb, as the hit's target check takes
     /// it (Spell::CheckTarget).
     SpellHandlerOutcome<void> OrbScanTargets(SelectTargetsContext& ctx)
     {
-        Mage::KeepClosestOrbTarget(ctx.caster, ctx.targets,
-            [&ctx](Unit const& unit) { return HasLineOfSight(unit, ctx.caster); });
+        Unit const* const owner = ctx.caster.GetOwner();
+        Mage::KeepClosestOrbTarget(ctx.caster, ctx.targets, [&ctx, owner](Unit const& unit)
+            { return Mage::OrbMayEngage(owner, unit) && HasLineOfSight(unit, ctx.caster); });
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -556,6 +559,15 @@ uint32 Mage::OrbHitSpellFor(OrbSpells const& spells, Unit const& owner)
         return spells.rankHitSpell;
     }
     return spells.hitSpell;
+}
+
+bool Mage::OrbMayEngage(Unit const* owner, Unit const& target)
+{
+    if (!owner || !target.IsPvP() || owner->IsPvP() || (owner->IsFFAPvP() && target.IsFFAPvP()))
+    {
+        return true;
+    }
+    return Spells::Duelling(*owner, target);
 }
 
 Unit* Mage::ClosestOrbTarget(WorldObject const& from, std::list<Unit*> const& candidates,
