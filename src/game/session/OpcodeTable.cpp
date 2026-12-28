@@ -1517,6 +1517,13 @@ void InitializeOpcodes()
     OPCODE(SMSG_REFORGE_RESULT,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(SMSG_START_TIMER,                             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
 
+    // The client's category cooldown modifiers, and the graveyards of the world map with the one the player prefers.
+    OPCODE(CMSG_REQUEST_CATEGORY_COOLDOWNS,              STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &SpellHandlers::HandleRequestCategoryCooldowns );
+    OPCODE(SMSG_CATEGORY_COOLDOWN,                       STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(CMSG_REQUEST_CEMETERY_LIST,                   STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &DeathHandlers::HandleRequestCemeteryList      );
+    OPCODE(SMSG_REQUEST_CEMETERY_LIST_RESPONSE,          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(CMSG_SET_PREFERRED_CEMETERY,                  STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &DeathHandlers::HandleSetPreferredCemetery     );
+
     // #1029: the help frame's own reports (the client sends these where it used to send CMSG_BUG and CMSG_COMPLAIN, which it still sends for other reports).
     OPCODE(CMSG_SUPPORT_TICKET_SUBMIT_BUG,               STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleSupportTicketSubmitBug  );
     OPCODE(CMSG_SUGGESTION_SUBMIT,                       STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TicketHandlers::HandleSuggestionSubmit        );

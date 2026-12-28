@@ -236,3 +236,13 @@ TEST(CooldownPackets_TheInstalledCutCallbackSendsTheGoldenPacket)
     REQUIRE(second.sent.size() == 1u);
     CHECK_STR(second.sent[0], "6016:b4b900003c00a50000ff00010cfeffff");
 }
+
+// SMSG_CATEGORY_COOLDOWN (0x71B6): the count in 23 bits (padded to 00 00 02 for one), then per category its
+// id and the milliseconds taken off: category 1176 by 900000.
+TEST(CooldownPackets_CategoryCooldownBytes)
+{
+    WorldPacket packet;
+    BuildCategoryCooldownPacket(packet, { { 1176, 900000 } });
+    CHECK_EQ(packet.GetOpcode(), uint16(0x71B6));
+    CHECK_STR(testing::BytesToHex(packet.contents(), packet.size()), "00000298040000a0bb0d00");
+}

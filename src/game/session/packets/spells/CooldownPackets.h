@@ -28,6 +28,8 @@
 
 #include "spells/CooldownFacts.h"
 
+#include <map>
+
 class WorldPacket;
 
 /// Initializes `packet` as the client's cooldown event: the spell id, then the owner's guid.
@@ -40,5 +42,9 @@ void BuildClearCooldownsPacket(WorldPacket& packet, CooldownsClearedFact const& 
 /// Initializes `packet` as the client's cut of a running cooldown: the spell id, the owner's guid,
 /// then the signed milliseconds the client moves the cooldown's end by.
 void BuildModifyCooldownPacket(WorldPacket& packet, CooldownModifiedFact const& fact);
+
+/// Initializes `packet` as the client's category cooldown modifiers: the count in 23 bits, then per
+/// category of `reductions` its id and the milliseconds the client takes off its cooldown.
+void BuildCategoryCooldownPacket(WorldPacket& packet, std::map<uint32, int32> const& reductions);
 
 #endif

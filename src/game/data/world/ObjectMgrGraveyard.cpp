@@ -48,8 +48,10 @@
 #include "DisableMgr.h"
 
 #include <limits>
+#include <utility>
 #include "persistence/world/maps/MapDataRepository.h"
 #include "data/stores/GraveyardStore.h"
+#include "data/world/Cemeteries.h"
 
 /**
  * @brief Loads graveyard to zone links from the database.
@@ -317,4 +319,35 @@ void ObjectMgr::SetGraveYardLinkTeam(uint32 id, uint32 zoneId, Team team)
     // Link expected but not exist.
     sLog.outErrorDb("ObjectMgr::SetGraveYardLinkTeam called for safeLoc %u, zoneId %u, but no graveyard link for this found in database.", id, zoneId);
     AddGraveYardLink(id, zoneId, team);                     // Add to prevent further error message and correct mechanismn
+}
+
+bool Cemeteries::Serves(uint32 safeLocId, uint32 zoneId, Team team)
+{
+    GraveYardData const* link = sObjectMgr.FindGraveYardData(safeLocId, zoneId);
+    return link && (link->team == TEAM_BOTH_ALLOWED || link->team == team);
+}
+
+std::vector<uint32> Cemeteries::OfZone(uint32 zoneId, Team team, uint32 idBound)
+{
+    std::vector<uint32> cemeteries;
+    for (uint32 id = 1; id < idBound; ++id)
+    {
+        if (Serves(id, zoneId, team))
+        {
+            cemeteries.push_back(id);
+        }
+    }
+    return cemeteries;
+}
+
+WorldSafeLocsEntry const* Cemeteries::Choose(WorldSafeLocsEntry const* closest,
+                                             std::pair<uint32, uint32> const& preferred, uint32 lowGuid,
+                                             uint32 zoneId, Team team)
+{
+    if (preferred.first != lowGuid || !Serves(preferred.second, zoneId, team))
+    {
+        return closest;
+    }
+    WorldSafeLocsEntry const* chosen = sWorldSafeLocsStore.LookupEntry(preferred.second);
+    return chosen ? chosen : closest;
 }

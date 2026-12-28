@@ -27,6 +27,8 @@
 #include "Opcodes.h"
 #include "WorldPacket.h"
 
+#include <map>
+
 void BuildCooldownEventPacket(WorldPacket& packet, CooldownEventFact const& fact)
 {
     packet.Initialize(SMSG_COOLDOWN_EVENT, (4 + 8));
@@ -59,4 +61,16 @@ void BuildModifyCooldownPacket(WorldPacket& packet, CooldownModifiedFact const& 
     packet << uint32(fact.spellId);
     packet << fact.owner;
     packet << int32(fact.deltaMs);
+}
+
+void BuildCategoryCooldownPacket(WorldPacket& packet, std::map<uint32, int32> const& reductions)
+{
+    packet.Initialize(SMSG_CATEGORY_COOLDOWN, 3 + reductions.size() * 8);
+    packet.WriteBits(reductions.size(), 23);
+    packet.FlushBits();
+    for (auto const& reduction : reductions)
+    {
+        packet << uint32(reduction.first);
+        packet << int32(reduction.second);
+    }
 }

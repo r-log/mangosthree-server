@@ -28,6 +28,8 @@
 
 #include "maps/MapNotices.h"
 
+#include <vector>
+
 class WorldPacket;
 
 /// Initializes `packet` as the notice that the client is bound to its instance for good: 0.
@@ -38,6 +40,10 @@ void BuildEncounterFramePacket(WorldPacket& packet, uint32 type, ObjectGuid sour
 /// Initializes `packet` as the weather `state` at the intensity `grade`: the state, the grade as a
 /// float, then 0.
 void BuildWeatherPacket(WorldPacket& packet, WeatherState state, float grade);
+
+/// Initializes `packet` as the answer to the world map's graveyard request: a clear bit (the list was
+/// not asked for by a gossip), the count in 24 bits, then the graveyard ids.
+void BuildCemeteryListPacket(WorldPacket& packet, std::vector<uint32> const& cemeteries);
 
 /// The map's notices, each built here and sent through the map's own sends to its players.
 class SessionMapNotices : public MapNotices

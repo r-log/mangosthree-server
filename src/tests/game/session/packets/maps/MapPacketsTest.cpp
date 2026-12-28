@@ -85,3 +85,12 @@ TEST(MapPackets_WeatherBytes)
     BuildWeatherPacket(packet, WEATHER_STATE_FINE, 0.0f);
     CHECK_STR(Hex(packet), "2904:000000000000000000");
 }
+
+// SMSG_REQUEST_CEMETERY_LIST_RESPONSE (0x30A7): a clear bit and the count 2 in 24 bits (25 bits, padded to
+// 00 00 01 00), then the ids.
+TEST(MapPackets_CemeteryListBytes)
+{
+    WorldPacket packet;
+    BuildCemeteryListPacket(packet, { 32, 649 });
+    CHECK_STR(Hex(packet), "30a7:000001002000000089020000");
+}

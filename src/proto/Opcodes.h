@@ -1493,6 +1493,11 @@ enum OpcodesList
     CMSG_VALIDATE_TIMER                                   = 0x7202, // 4.3.4 15595
     CMSG_CHAT_UNREGISTER_ALL_ADDON_PREFIXES               = 0x3D54, // 4.3.4 15595
     CMSG_CANCEL_QUEUED_SPELL                              = 0x7B1C, // 4.3.4 15595
+    CMSG_REQUEST_CATEGORY_COOLDOWNS                       = 0x7102, // 4.3.4 15595
+    SMSG_CATEGORY_COOLDOWN                                = 0x71B6, // 4.3.4 15595
+    CMSG_REQUEST_CEMETERY_LIST                            = 0x720A, // 4.3.4 15595
+    SMSG_REQUEST_CEMETERY_LIST_RESPONSE                   = 0x30A7, // 4.3.4 15595
+    CMSG_SET_PREFERRED_CEMETERY                           = 0x311E, // 4.3.4 15595
 };
 
 // Don't forget to change this value and add opcode name to OpcodeTable.cpp when you

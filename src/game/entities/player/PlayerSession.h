@@ -34,6 +34,7 @@
 
 #include <ctime>
 #include <string>
+#include <utility>
 #include <vector>
 
 class Creature;
@@ -70,6 +71,8 @@ class PlayerSession
         virtual bool isLogingOut() const = 0;
         time_t MuteTime() const { return m_muteTime; }
         void SetMuteTime(time_t muteTime) { m_muteTime = muteTime; }
+        /// The graveyard a character chose on the world map: its low guid and the graveyard's id.
+        std::pair<uint32, uint32> preferredCemetery{0, 0};
 
         // The units this client moves, and its clock.
         virtual Motion::Authority& Movers() = 0;

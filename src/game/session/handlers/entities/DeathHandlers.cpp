@@ -39,6 +39,9 @@
 #include "pvp/battleground/BattleGround.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "data/world/Cemeteries.h"
+#include "data/hooks/TerrainFacts.h"
+#include "session/packets/maps/MapPackets.h"
 
 void DeathHandlers::HandleRepopRequest(WorldSession& session, WorldPacket& recv_data)
 {
@@ -178,6 +181,10 @@ void DeathHandlers::HandleReturnToGraveyard(WorldSession& session, WorldPacket& 
     else
     {
         ClosestGrave = sObjectMgr.GetClosestGraveYard(pPlayer->GetCorpse()->Where().X(), pPlayer->GetCorpse()->Where().Y(), pPlayer->GetCorpse()->Where().Z(), pPlayer->GetCorpse()->GetMapId(), pPlayer->GetTeam());
+        uint32 const zone = sTerrainFacts.ZoneId(pPlayer->GetCorpse()->GetMapId(), pPlayer->GetCorpse()->Where().X(),
+                                                 pPlayer->GetCorpse()->Where().Y(), pPlayer->GetCorpse()->Where().Z());
+        ClosestGrave = Cemeteries::Choose(ClosestGrave, session.preferredCemetery, pPlayer->GetGUIDLow(), zone,
+                                          pPlayer->GetTeam());
     }
 
     // if no grave found, stay at the current location
@@ -223,4 +230,26 @@ void DeathHandlers::HandleHearthandResurrect(WorldSession& session, WorldPacket&
     session.GetPlayer()->BuildPlayerRepop();
     session.GetPlayer()->ResurrectPlayer(100);
     session.GetPlayer()->TeleportToHomebind();
+}
+
+void DeathHandlers::HandleRequestCemeteryList(WorldSession& session, WorldPacket& /*recv_data*/)
+{
+    Player* player = session.GetPlayer();
+
+    uint32 mapId = 0;
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    player->GetWorldAnchor(mapId, x, y, z);
+
+    WorldPacket data;
+    BuildCemeteryListPacket(data, Cemeteries::OfZone(sTerrainFacts.ZoneId(mapId, x, y, z), player->GetTeam(),
+                                                     sWorldSafeLocsStore.GetNumRows()));
+    session.SendPacket(&data);
+}
+
+void DeathHandlers::HandleSetPreferredCemetery(WorldSession& session, WorldPacket& recv_data)
+{
+    uint32 safeLocId = 0;
+    recv_data >> safeLocId;
+
+    session.preferredCemetery = { session.GetPlayer()->GetGUIDLow(), safeLocId };
 }

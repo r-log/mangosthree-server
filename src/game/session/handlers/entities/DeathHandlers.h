@@ -30,8 +30,8 @@ class WorldPacket;
 class WorldSession;
 
 /// The client's death and resurrection opcodes: the spirit released, the corpse reclaimed, a
-/// resurrection offer answered, the ghost sent to its graveyard, and the hearth and resurrect of an
-/// area that allows it. Static entry points the opcode table binds, each borrowing the session for
+/// resurrection offer answered, the ghost sent to its graveyard, the hearth and resurrect of an
+/// area that allows it, and the world map's graveyard list and preference. Static entry points the opcode table binds, each borrowing the session for
 /// one call and storing nothing.
 struct DeathHandlers
 {
@@ -41,6 +41,8 @@ struct DeathHandlers
         static void HandleResurrectResponse(WorldSession& session, WorldPacket& recv_data);
         static void HandleReturnToGraveyard(WorldSession& session, WorldPacket& recv_data);
         static void HandleHearthandResurrect(WorldSession& session, WorldPacket& recv_data);
+        static void HandleRequestCemeteryList(WorldSession& session, WorldPacket& recv_data);
+        static void HandleSetPreferredCemetery(WorldSession& session, WorldPacket& recv_data);
 };
 
 #endif

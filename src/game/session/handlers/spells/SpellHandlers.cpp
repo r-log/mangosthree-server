@@ -44,11 +44,15 @@
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "entities/player/PlayerConditions.h"
 #include "session/handlers/spells/CastTargetsReader.h"
+#include "session/packets/spells/CooldownPackets.h"
+#include "spells/data/SpellAuraDefines.h"
 #include "entities/player/Player.h"
 #include "social/groups/Group.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
+
+#include <map>
 
 namespace
 {
@@ -1002,5 +1006,19 @@ void SpellHandlers::HandleGetMirrorImageData(WorldSession& session, WorldPacket&
         }
     }
 
+    session.SendPacket(&data);
+}
+
+void SpellHandlers::HandleRequestCategoryCooldowns(WorldSession& session, WorldPacket& /*recv_data*/)
+{
+    // per spell category the milliseconds the player's auras take off its cooldown (their amounts are negative)
+    std::map<uint32, int32> reductions;
+    for (Aura const* aura : session.GetPlayer()->Auras().GetAurasByType(SPELL_AURA_MOD_SPELL_CATEGORY_COOLDOWN))
+    {
+        reductions[aura->GetModifier()->m_miscvalue] -= aura->GetModifier()->m_amount;
+    }
+
+    WorldPacket data;
+    BuildCategoryCooldownPacket(data, reductions);
     session.SendPacket(&data);
 }

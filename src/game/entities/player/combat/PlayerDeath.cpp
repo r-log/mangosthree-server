@@ -47,6 +47,8 @@
 #include "maps/GridMap.h"
 #include "entities/player/PlayerSession.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "data/world/Cemeteries.h"
+#include "data/hooks/TerrainFacts.h"
 
 #include <cmath>
 
@@ -375,6 +377,13 @@ void Player::RepopAtGraveyard()
     else
     {
         ClosestGrave = sObjectMgr.GetClosestGraveYard(graveX, graveY, graveZ, graveMap, GetTeam());
+
+        // a released spirit goes to the graveyard it prefers when this zone has it
+        if (!IsAlive())
+        {
+            ClosestGrave = Cemeteries::Choose(ClosestGrave, GetSession()->preferredCemetery, GetGUIDLow(),
+                                              sTerrainFacts.ZoneId(graveMap, graveX, graveY, graveZ), GetTeam());
+        }
     }
 
     // stop countdown until repop

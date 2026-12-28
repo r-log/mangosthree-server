@@ -35,6 +35,8 @@
 #include "session/packets/chat/LocalizedPackets.h"
 #include "session/packets/chat/MessageChatPacket.h"
 
+#include <vector>
+
 namespace
 {
     /// Builds a creature template's yell in one locale, as the spawn it names.
@@ -165,5 +167,17 @@ void SessionMapNotices::MonsterYell(Map const& map, CreatureInfo const& cinfo, i
     for (Map::PlayerList::const_iterator itr = pList.begin(); itr != pList.end(); ++itr)
     {
         say_do(itr->getSource());
+    }
+}
+
+void BuildCemeteryListPacket(WorldPacket& packet, std::vector<uint32> const& cemeteries)
+{
+    packet.Initialize(SMSG_REQUEST_CEMETERY_LIST_RESPONSE, 4 + cemeteries.size() * 4);
+    packet.WriteBit(false);
+    packet.WriteBits(cemeteries.size(), 24);
+    packet.FlushBits();
+    for (uint32 id : cemeteries)
+    {
+        packet << uint32(id);
     }
 }

@@ -58,6 +58,7 @@ struct SpellHandlers
         static void HandleSelfRes(WorldSession& session, WorldPacket& recv_data);
         static void HandleSpellClick(WorldSession& session, WorldPacket& recv_data);
         static void HandleGetMirrorImageData(WorldSession& session, WorldPacket& recv_data);
+        static void HandleRequestCategoryCooldowns(WorldSession& session, WorldPacket& recv_data);
 
         /// Stages the wrapped item's gift-row read; the item tests drive it.
         static void QueueOpenWrappedItemRead(uint32 accountId, proto::SessionId sessionId,
