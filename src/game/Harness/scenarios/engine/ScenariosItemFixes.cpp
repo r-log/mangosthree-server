@@ -438,6 +438,41 @@ namespace Harness
                 return int32(spell.CheckCast(true));
             }
         };
+
+        /// 3647: a rider may start Running Wild as himself and not while a transform is on him.
+        class RunningWildUnderTransform : public ItemScenario
+        {
+        public:
+            RunningWildUnderTransform() : ItemScenario("running-wild-transform", 3647) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(CLASS_WARRIOR);
+                StagePlan plan;
+                plan.level = 85;
+                plan.spells = { 33388, 33391, 34090 };          // the riding skill
+                SpellEntry const* wild = sSpellStore.LookupEntry(87840);
+                if (!p || !wild || !StagePlayer(*p, plan))
+                {
+                    Verdict("plain=INVALID(spawn or stage failed)");
+                    return;
+                }
+                const int32 plain = Check(*p, *wild);
+                p->CastSpell(p, 101185, true);                  // Leyara's Locket, a transform
+                const int32 changed = Check(*p, *wild);
+                Verdict(Judge("plain", plain == SPELL_CAST_OK, "cast result " + std::to_string(plain)) + " | " +
+                        Judge("transformed", changed == SPELL_FAILED_NOT_SHAPESHIFT,
+                              "cast result " + std::to_string(changed)));
+            }
+
+        private:
+            static int32 Check(Player& p, SpellEntry const& info)
+            {
+                Spell spell(&p, &info, false);
+                spell.m_targets.setUnitTarget(&p);
+                return int32(spell.CheckCast(true));
+            }
+        };
     }
 
     void RegisterItemFixesScenarios(Runner& r)
@@ -449,5 +484,6 @@ namespace Harness
         r.Register(new HealingTrinketTicks());
         r.Register(new EggShellMana());
         r.Register(new BeltBuckleCap());
+        r.Register(new RunningWildUnderTransform());
     }
 }
