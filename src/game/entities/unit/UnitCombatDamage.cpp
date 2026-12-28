@@ -159,7 +159,17 @@ int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 s
     {
         penetration = casterPlayer->GetSpellPenetrationItemMod();
     }
-    return EffectiveResistance(int32(victim.GetResistance(GetFirstSchoolInMask(SpellSchoolMask(schoolMask)))),
+    // a spell of two schools meets the lower of the victim's resistances in them
+    int32 lowest = -1;
+    for (uint32 school = SPELL_SCHOOL_HOLY; school < MAX_SPELL_SCHOOL; ++school)
+    {
+        if (schoolMask & (1 << school))
+        {
+            int32 const held = int32(victim.GetResistance(SpellSchools(school)));
+            lowest = lowest < 0 ? held : std::min(lowest, held);
+        }
+    }
+    return EffectiveResistance(std::max(lowest, 0),
                                caster.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_TARGET_RESISTANCE, SpellSchoolMask(schoolMask)),
                                penetration);
 }

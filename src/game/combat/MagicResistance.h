@@ -77,8 +77,8 @@ namespace Combat
     /// not.
     bool IsDamageOnlyEffect(uint32 effect, uint32 aura);
 
-    /// The resistance `victim` shows a spell of `caster` in the first school of `schoolMask`: its resistance there,
-    /// plus the caster's target-resistance auras, less a player caster's spell penetration from items, at least 0
+    /// The resistance `victim` shows a spell of `caster` in the magic schools of `schoolMask`: its lowest resistance
+    /// among them, plus the caster's target-resistance auras, less a player caster's spell penetration from items, at least 0
     /// (EffectiveResistance). Defined with UnitCombat::CalculateDamageAbsorbAndResist
     /// (entities/unit/UnitCombatDamage.cpp), whose resist step and the magic hit roll's resist roll both read it.
     int32 ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 schoolMask);

@@ -1,0 +1,136 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+#include "Harness/scenarios/priest/PriestScenarioHelpers.h"
+#include "combat/MagicResistance.h"
+#include "entities/creature/Creature.h"
+#include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
+
+#include <map>
+#include <string>
+#include <vector>
+
+/**
+ * @file ScenariosAmounts.cpp
+ * @brief The scenarios of how much a blow or a heal is worth (3500 on): resistance, the done and taken steps, the
+ * shields and the threat that follow a blow.
+ */
+
+namespace Harness
+{
+    using namespace PriestScenarios;
+
+    namespace
+    {
+        typedef std::map<std::string, int64> Reads;
+
+        /// A level 85 human priest with no talents and a Camel ten yards ahead. One step: the whole measurement is made
+        /// at its act (Measure), by call, and the verdict is read from what it kept (Judge).
+        class AmountScenario : public PriestAbsorbScenario
+        {
+        public:
+            AmountScenario(char const* name, int order, char const* ownCategory)
+                : PriestAbsorbScenario(name, order, ownCategory) {}
+
+        protected:
+            bool Heals() const override { return true; }
+            bool TakesDamage() const override { return true; }
+            std::vector<Step> Steps() const override { return { Wait(1000) }; }
+            std::vector<SpellPrint> Prints() const override { return std::vector<SpellPrint>(); }
+
+            virtual void Measure(Player& p, Creature& camel, Reads& reads) = 0;
+
+            /// The measured values as `value`, and in `ok` whether they are the wanted ones.
+            virtual std::string Judge(Reads const& reads, bool& ok) const = 0;
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k == 0 && !atRead && p && camel)
+                {
+                    Measure(*p, *camel, st.seen[0].reads);
+                    st.seen[0].reads["measured"] = 1;
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (Kept(st, 0, "measured") != 1)
+                {
+                    return "INVALID(the step did not run)";
+                }
+                bool ok = false;
+                std::string const value = Judge(st.seen[0].reads, ok);
+                return value + (ok ? "(OK)" : "(BUG)");
+            }
+
+            static int64 Read(Reads const& reads, char const* name)
+            {
+                Reads::const_iterator i = reads.find(name);
+                return i == reads.end() ? -2 : i->second;
+            }
+
+            static std::string Field(Reads const& reads, char const* name)
+            {
+                return std::string(name) + "=" + Shown(Read(reads, name));
+            }
+        };
+
+        /**
+         * S3500 `damage-two-school-resist`: the Camel's fire resistance set to 200 and its frost resistance to 100, then
+         * the other way round; the resistance it shows the priest's spell of both schools (Frostfire) is read each time.
+         * OK at `fireHigh=100,frostHigh=100`; a build that reads the first school of the mask reads `fireHigh=200`.
+         */
+        class TwoSchoolResist : public AmountScenario
+        {
+        public:
+            TwoSchoolResist() : AmountScenario("damage-two-school-resist", 3500, "resist") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                uint32 const mask = SPELL_SCHOOL_MASK_FIRE | SPELL_SCHOOL_MASK_FROST;
+                camel.SetResistance(SPELL_SCHOOL_FIRE, 200);
+                camel.SetResistance(SPELL_SCHOOL_FROST, 100);
+                reads["fireHigh"] = Combat::ResistanceAgainst(camel, p, mask);
+                camel.SetResistance(SPELL_SCHOOL_FIRE, 100);
+                camel.SetResistance(SPELL_SCHOOL_FROST, 200);
+                reads["frostHigh"] = Combat::ResistanceAgainst(camel, p, mask);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "fireHigh") == 100 && Read(reads, "frostHigh") == 100;
+                return Field(reads, "fireHigh") + "," + Field(reads, "frostHigh");
+            }
+        };
+    }
+
+    void RegisterAmountsScenarios(Runner& r)
+    {
+        r.Register(new TwoSchoolResist());
+    }
+}
