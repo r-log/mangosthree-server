@@ -389,7 +389,10 @@ void NativeBehaviour::Suspend(Unit& owner)
     m_suspended = true;
     Motion::Step step = m_native->Suspend();
     Motion::Sight sight = See(owner, false);
-    sight.pointNext = owner.GetMotionMaster()->ActiveKind() == Motion::Kind::Point;
+    // A block suspends the selected behaviour itself, a point too: that one lays no new leg. The block's flags are not
+    // published yet here, so the Sight alone would not tell.
+    sight.pointNext = owner.GetMotionMaster()->ActiveKind() == Motion::Kind::Point &&
+                      !owner.GetMotionMaster()->IsSelectedSequence(m_seq);
     if (Motion::PointTakesTheLeg(sight))
     {
         step.interrupt = false;   // the point's own leg replaces the running one, with no stop first

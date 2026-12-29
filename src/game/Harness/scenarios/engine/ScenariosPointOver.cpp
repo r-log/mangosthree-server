@@ -33,8 +33,10 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <vector>
 
-// A move to a point over a chase or a wander: it replaces the running spline without a stop first.
+// A move to a point over a chase or a wander: it replaces the running spline without a stop first. A point that is
+// itself blocked has its spline cut.
 namespace Harness
 {
     namespace
@@ -135,8 +137,70 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// Wolves on their way to a point, two by a move and one by a charge, are each stunned or possessed from a script
+        /// source. Its verdict is `cut=OK|BUG(stunned,possessed,charge)`, each 1 where the block ended the running spline.
+        class ABlockedPointIsCut : public Scenario
+        {
+        public:
+            ABlockedPointIsCut() : Scenario("a-blocked-point-is-cut", 3879) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                std::vector<ObjectGuid> guids;
+                for (uint32 i = 0; i < 3; ++i)
+                {
+                    const float y = POINT_Y + 10.0f * float(i);
+                    Creature* wolf = Spawn(POINT_WOLF, POINT_X, y, Ground(POINT_X, y, POINT_Z), 0.0f);
+                    if (!wolf) { Verdict("cut=INVALID(spawn failed)"); return; }
+                    Silence(wolf);
+                    guids.push_back(wolf->GetObjectGuid());
+                }
+
+                At(300, [this, guids]()
+                {
+                    for (uint32 i = 0; i < 3; ++i)
+                    {
+                        Creature* wolf = Get(guids[i]); if (!wolf) { return; }
+                        const float x = wolf->Where().X() - 30.0f, y = wolf->Where().Y();
+                        if (i == 2)
+                        {
+                            wolf->GetMotionMaster()->MoveCharge(x, y, Ground(x, y, POINT_Z), 10.0f);
+                        }
+                        else
+                        {
+                            wolf->GetMotionMaster()->MovePoint(1, x, y, Ground(x, y, POINT_Z), false);
+                        }
+                    }
+                });
+                At(800, [this, guids]()
+                {
+                    std::string read;
+                    bool ok = true;
+                    for (uint32 i = 0; i < 3; ++i)
+                    {
+                        Creature* wolf = Get(guids[i]);
+                        if (!wolf || wolf->movespline->Finalized()) { Verdict("cut=INVALID(a wolf is not on its way)"); return; }
+                        const Motion::Inhibition what = i == 1 ? Motion::Inhibition::Possessed : Motion::Inhibition::Stunned;
+                        const uint64 source = Motion::InhibitSource(Motion::SourceDomain::Script, wolf->GetObjectGuid().GetCounter(), 3879);
+                        wolf->GetMotionMaster()->Inhibit(what, source);
+                        const bool cut = wolf->movespline->Finalized();
+                        ok = ok && cut;
+                        read += (i ? "," : "") + std::string(cut ? "1" : "0");
+                        wolf->GetMotionMaster()->Uninhibit(what, source);
+                    }
+                    Verdict(std::string("cut=") + (ok ? "OK" : "BUG") + "(" + read + ")");
+                });
+            }
+        };
+    }
+
     void RegisterPointOverScenarios(Runner& r)
     {
+        r.Register(new ABlockedPointIsCut());
         r.Register(new PointReplacesAMoveWithoutAStop());
     }
 }
