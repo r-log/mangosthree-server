@@ -698,7 +698,8 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30918(SpellEffectScriptConte
 /// Karazhan - Chess NPC Action: Melee Attack: Warchief Blackhand
 static SpellHandlerOutcome<void> EffectScriptGenericChessMeleeAttack(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget)
+    // The cone takes every unit in it: the board's squares and the piece's own side are no targets.
+    if (!ctx.unitTarget || !ctx.m_caster->IsHostileTo(ctx.unitTarget))
     {
         return SpellHandlerOutcome<void>::Return();
     }
