@@ -487,7 +487,7 @@ namespace Harness
                     }
                     npc = NULL;
                 }
-                Item* worn = p->GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_CHEST);
+                Item* worn = WearChest(p);
                 if (!costId || !npc || !worn)
                 {
                     return "transmog=INVALID(no cost, transmogrifier or worn item)";
@@ -499,8 +499,7 @@ namespace Harness
                 for (uint32 id = 1; id < 100000 && tried < 200; ++id)
                 {
                     ItemPrototype const* proto = ObjectMgr::GetItemPrototype(id);
-                    if (!proto || proto->Class != ITEM_CLASS_ARMOR || proto->InventoryType != INVTYPE_CHEST ||
-                        proto->DisplayInfoID == worn->GetProto()->DisplayInfoID)
+                    if (!proto || !ClothChest(*proto) || proto->DisplayInfoID == worn->GetProto()->DisplayInfoID)
                     {
                         continue;
                     }
@@ -526,6 +525,37 @@ namespace Harness
             }
 
         private:
+            /// A cloth chest whose look can be taken and changed: stats on the template and no flag against it.
+            static bool ClothChest(ItemPrototype const& proto)
+            {
+                return proto.Class == ITEM_CLASS_ARMOR && proto.SubClass == ITEM_SUBCLASS_ARMOR_CLOTH &&
+                       proto.InventoryType == INVTYPE_CHEST && proto.Quality >= ITEM_QUALITY_UNCOMMON &&
+                       proto.Quality <= ITEM_QUALITY_EPIC && proto.ItemStat[0].ItemStatValue > 0 &&
+                       proto.Bonding == BIND_WHEN_EQUIPPED &&
+                       !(proto.Flags2 & (ITEM_FLAG2_HORDE_ONLY | ITEM_FLAG2_ALLIANCE_ONLY |
+                                         ITEM_FLAG2_CANNOT_BE_TRANSMOGRIFIED | ITEM_FLAG2_CANNOT_TRANSMOGRIFY_OTHERS));
+            }
+
+            /// The first such chest he can wear, in the place of the plain one he starts with, which takes no look.
+            static Item* WearChest(Player* p)
+            {
+                p->SetLevel(85);
+                if (p->GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_CHEST))
+                {
+                    p->DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_CHEST, true);
+                }
+                for (uint32 id = 1; id < 100000; ++id)
+                {
+                    ItemPrototype const* proto = ObjectMgr::GetItemPrototype(id);
+                    uint16 dest = 0;
+                    if (proto && ClothChest(*proto) && p->CanEquipNewItem(NULL_SLOT, dest, id, false) == EQUIP_ERR_OK)
+                    {
+                        return p->EquipNewItem(dest, id, true);
+                    }
+                }
+                return NULL;
+            }
+
             /// CMSG_TRANSMOGRIFY_ITEMS with one look for the chest.
             static void Look(Player* p, ObjectGuid npc, Item const* source)
             {
