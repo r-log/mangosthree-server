@@ -1904,7 +1904,7 @@ int32 UnitCombat::CalculateSpellDamage(Unit const* target, SpellEntry const* spe
     {
         if (target && IsAuraApplyEffect(spellProto, effect_index) && IsPositiveEffect(spellProto, effect_index))
         {
-            level = target->getLevel();
+            level = std::min(level, target->getLevel());    // a buff takes the lower of the two
         }
 
         uint32 gtSpellScalingId = level - 1;

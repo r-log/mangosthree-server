@@ -254,6 +254,42 @@ namespace Harness
                 return Fields(reads, { "healed", "full" });
             }
         };
+
+        /**
+         * S3854 `aura-scaled-buff-lower-level`: the amount the priest's Battle Shout (6673) would have on the Camel,
+         * the priest at level 83 and the Camel at 84 (above him) and then at 76 (below him). A buff scaled by level
+         * takes the lower of the two: 465 (level 83; the Camel's own level would give 505) and 133 (level 76).
+         */
+        class BuffAtTheLowerLevel : public ProcStackScenario
+        {
+        public:
+            BuffAtTheLowerLevel() : ProcStackScenario("aura-scaled-buff-lower-level", 3854, "scaledBuffLevel") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                SpellEntry const* shout = sSpellStore.LookupEntry(6673);
+                if (!shout)
+                {
+                    return;
+                }
+                uint32 const own = p.getLevel();
+                uint32 const camels = camel.getLevel();
+                p.SetLevel(83);
+                camel.SetLevel(84);
+                reads["higher"] = p.Combat().CalculateSpellDamage(&camel, shout, EFFECT_INDEX_0);
+                camel.SetLevel(76);
+                reads["lower"] = p.Combat().CalculateSpellDamage(&camel, shout, EFFECT_INDEX_0);
+                camel.SetLevel(camels);
+                p.SetLevel(own);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "higher") == 465 && Read(reads, "lower") == 133;
+                return Fields(reads, { "higher", "lower" });
+            }
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
@@ -262,5 +298,6 @@ namespace Harness
         r.Register(new RetributionOverflows());
         r.Register(new IconPairsOfTwoCasters());
         r.Register(new HealAfterTheHit());
+        r.Register(new BuffAtTheLowerLevel());
     }
 }
