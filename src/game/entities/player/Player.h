@@ -488,7 +488,7 @@ class Player : public Unit
 
 
         // Player communication methods
-        void Say(const std::string& text, const uint32 language) override;
+        void Say(const std::string& text, const uint32 language);
         void Yell(const std::string& text, const uint32 language);
         void TextEmote(const std::string& text);
 

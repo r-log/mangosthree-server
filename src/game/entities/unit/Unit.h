@@ -1688,12 +1688,6 @@ class Unit : public WorldObject
 
     public:
         /**
-         * Says a text in a language to the units in say range; the Aura of Madness proc has a player
-         * say "This is Madness!".
-         * Does nothing here; Player sends the say message to the players in its listen range.
-         */
-        virtual void Say(const std::string& /*text*/, const uint32 /*language*/) { }
-        /**
          * @return the guid of the unit this unit has selected, which the Shattered Sun pendant's
          * proc strikes when there is no victim: an empty guid here; Player returns its selection
          */
