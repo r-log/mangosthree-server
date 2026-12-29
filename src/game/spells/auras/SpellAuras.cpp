@@ -1886,6 +1886,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
+            Spells::AfterDamageCasts after(*target);
             {
                 Spells::PendingHit pending(*target, pdamage);    // while its procs deal damage
                 pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
@@ -1986,6 +1987,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
+            Spells::AfterDamageCasts after(*target);
             {
                 Spells::PendingHit pending(*target, pdamage);    // while its procs deal damage
                 pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
@@ -2395,6 +2397,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
+            Spells::AfterDamageCasts after(*damageInfo.target);
             {
                 Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
                 pCaster->Auras().ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,

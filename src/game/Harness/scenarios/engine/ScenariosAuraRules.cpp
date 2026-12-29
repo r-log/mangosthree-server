@@ -32,6 +32,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "social/groups/Group.h"
 #include "spells/auras/SpellAuras.h"
+#include "Opcodes.h"
 
 #include <algorithm>
 #include <memory>
@@ -215,6 +216,44 @@ namespace Harness
                 return Fields(reads, { "own", "other", "charge", "typhoon" });
             }
         };
+
+        /**
+         * S3853 `aura-heal-of-a-hit-lands-after-it`: the priest, at full health, holds Earth Shield (974) of his own;
+         * the Camel swings at him until a charge heals (379). OK at `healed=1,full=1`: the heal comes once the swing is
+         * off his health, so he ends at full health again (a heal cast before the damage is wasted on a full unit).
+         */
+        class HealAfterTheHit : public ProcStackScenario
+        {
+        public:
+            HealAfterTheHit() : ProcStackScenario("aura-heal-of-a-hit-lands-after-it", 3853, "healAfterTheHit") {}
+
+        protected:
+            /// Away from the Camel, so that he neither parries nor blocks its swing.
+            float PlayerFacing() const override { return M_PI_F; }
+
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&p, 974, kAuraMs);
+                reads["healed"] = 0;
+                for (uint32 swing = 0; swing < 20 && !reads["healed"]; ++swing)
+                {
+                    p.SetHealth(p.GetMaxHealth());
+                    size_t const from = m_rec.Packets().size();
+                    camel.Combat().AttackerStateUpdate(&p);
+                    // a heal log: the target's and the caster's packed guids, the spell
+                    reads["healed"] = CountNaming(from, SMSG_SPELLHEALLOG, 2, 0, 379);
+                }
+                reads["full"] = p.GetHealth() == p.GetMaxHealth() ? 1 : 0;
+                p.Auras().RemoveAurasDueToSpell(974);
+                p.SetHealth(p.GetMaxHealth());
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "healed") == 1 && Read(reads, "full") == 1;
+                return Fields(reads, { "healed", "full" });
+            }
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
@@ -222,5 +261,6 @@ namespace Harness
         r.Register(new BladestormRefusals());
         r.Register(new RetributionOverflows());
         r.Register(new IconPairsOfTwoCasters());
+        r.Register(new HealAfterTheHit());
     }
 }

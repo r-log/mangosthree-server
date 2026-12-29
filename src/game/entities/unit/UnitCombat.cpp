@@ -265,6 +265,7 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     }
     // Send log damage message to client
     SendAttackStateUpdate(&damageInfo);
+    Spells::AfterDamageCasts after(*damageInfo.target);     // a heal a proc of his holds lands after the damage
     {
         Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
         m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,

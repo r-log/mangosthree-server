@@ -78,7 +78,8 @@ namespace
 
     /// 974 effect 0, on a proc: the holder casts the heal 379 at himself with the shield's amount, as the aura's
     /// caster's heal (the trigger is this aura). The proc cooldown of the shield's proc row (3 seconds) is kept on 379
-    /// for a player holder; a heal refused by it fails the proc, so no charge falls. The engine drops the charge.
+    /// for a player holder; a heal refused by it fails the proc, so no charge falls. The engine drops the charge. The
+    /// heal of a hit is cast once the hit is off the health (the sniff's heals follow the lowered health).
     ProcOutcome EarthShieldProc(OnProcContext& ctx)
     {
         if (ctx.effIndex != EFFECT_INDEX_0)
@@ -86,8 +87,8 @@ namespace
             return ProcOutcome::Continue();
         }
         int32 const points[MAX_EFFECT_INDEX] = { ctx.triggerAmount, 0, 0 };
-        return ProcOutcome::Return(ctx.CastTriggered(ctx.caster, EARTH_SHIELD_HEAL, points) ? SPELL_AURA_PROC_OK
-                                                                                            : SPELL_AURA_PROC_FAILED);
+        return ProcOutcome::Return(ctx.CastTriggeredAfterHit(EARTH_SHIELD_HEAL, points) ? SPELL_AURA_PROC_OK
+                                                                                      : SPELL_AURA_PROC_FAILED);
     }
 }
 

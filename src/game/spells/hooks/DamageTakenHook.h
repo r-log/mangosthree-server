@@ -29,11 +29,13 @@
 #include "SeamOwner.h"
 #include "AuraHandle.h"
 #include "HookKeys.h"
+#include "data/dbc/DBCEnums.h"
 
 #include <vector>
 
 struct SpellEntry;
 class Unit;
+class Aura;
 
 class SpellHandlerRegistry;
 
@@ -88,6 +90,29 @@ namespace Spells
             ~PendingHit();
 
             static uint32 On(Unit const& victim);   // what is pending on `victim`, over every hit being held
+    };
+
+    class AfterDamageCasts      ///< around a hit: what a proc holds here is cast when it ends, if the victim lives
+    {
+        public:
+            explicit AfterDamageCasts(Unit& victim);
+            ~AfterDamageCasts();
+            AfterDamageCasts(AfterDamageCasts const&) = delete;
+            AfterDamageCasts& operator=(AfterDamageCasts const&) = delete;
+
+            static bool Hold(Unit& victim, Aura& aura, uint32 spellId, int32 const* basePoints);    ///< false: cast now
+
+        private:
+            struct Cast
+            {
+                Aura* aura;
+                uint32 spellId;
+                int32 basePoints[MAX_EFFECT_INDEX];
+            };
+
+            Unit& m_victim;
+            std::vector<Cast> m_casts;
+            AfterDamageCasts* m_outer;
     };
 
     /// The spell ids that hold a DamageTaken row in `registry`, ascending.

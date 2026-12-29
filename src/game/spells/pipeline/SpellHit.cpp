@@ -414,7 +414,9 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         procEx = createProcExtendMask(&damageInfo, missInfo) | interruptEx;
         procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
 
-        // the hit is not yet off the health while its procs deal their own damage
+        // the hit is not yet off the health while its procs deal their own damage; a heal a proc of the target's holds
+        // is cast after it
+        Spells::AfterDamageCasts after(*unitTarget);
         {
             Spells::PendingHit pending(*unitTarget, damageInfo.damage);
 

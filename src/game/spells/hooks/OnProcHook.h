@@ -79,6 +79,7 @@ struct OnProcContext
     void CastTriggeredFrom(Unit& from, Unit& to, uint32 spellId, int32 const* basePoints = NULL);
     void CastTriggeredFor(Unit& from, Unit& to, Unit& giver, uint32 spellId, int32 const* basePoints);
     void CastAfterFinish(Unit& to, uint32 spellId); ///< triggered, once the running cast has spent its points; else now
+    bool CastTriggeredAfterHit(uint32 spellId, int32 const* basePoints);    ///< at the holder, once its hit is dealt
     Unit* ComboTarget() const;          ///< the unit the caster's combo points stand on; NULL for none and no player
     bool WaitsForFinish(uint32 spellId) const; ///< whether the running cast already holds `spellId` for its finish
     bool KeepComboPoints(uint32 finisher); ///< the running `finisher` spends no points; false when another runs

@@ -943,6 +943,51 @@ uint32 Spells::PendingHit::On(Unit const& victim)
     return pending;
 }
 
+namespace
+{
+    /// The innermost scope of a hit being dealt; one chain to a thread.
+    thread_local Spells::AfterDamageCasts* afterDamage = NULL;
+}
+
+Spells::AfterDamageCasts::AfterDamageCasts(Unit& victim) : m_victim(victim), m_outer(afterDamage)
+{
+    afterDamage = this;
+}
+
+Spells::AfterDamageCasts::~AfterDamageCasts()
+{
+    afterDamage = m_outer;
+    for (Cast& cast : m_casts)
+    {
+        if (m_victim.IsAlive() && m_victim.IsInWorld())
+        {
+            CastTriggeredSpell(m_victim, m_victim, cast.spellId, cast.basePoints, NULL, cast.aura, ObjectGuid(), NULL);
+        }
+        cast.aura->GetHolder()->SetInUse(false);
+        cast.aura->SetInUse(false);
+    }
+}
+
+bool Spells::AfterDamageCasts::Hold(Unit& victim, Aura& aura, uint32 spellId, int32 const* basePoints)
+{
+    for (AfterDamageCasts* scope = afterDamage; scope; scope = scope->m_outer)
+    {
+        if (&scope->m_victim == &victim)
+        {
+            Cast cast = { &aura, spellId, { 0, 0, 0 } };
+            for (int32 i = 0; basePoints && i < MAX_EFFECT_INDEX; ++i)
+            {
+                cast.basePoints[i] = basePoints[i];
+            }
+            aura.SetInUse(true);                    // the proc may take the holder's last charge before the cast
+            aura.GetHolder()->SetInUse(true);
+            scope->m_casts.push_back(cast);
+            return true;
+        }
+    }
+    return false;
+}
+
 uint32 DamageTakenContext::HealthBeforeHit() const
 {
     uint32 const pending = Spells::PendingHit::On(victim);
@@ -1058,6 +1103,24 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
         return false;
     }
 
+    if (playerCooldown)
+    {
+        m_cooldowns.AddProcCooldown(spellId, getMSTime(), cooldown);
+    }
+    return true;
+}
+
+bool OnProcContext::CastTriggeredAfterHit(uint32 spellId, int32 const* basePoints)
+{
+    bool const playerCooldown = cooldown && caster.GetTypeId() == TYPEID_PLAYER;
+    if (playerCooldown && (m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime())))
+    {
+        return false;
+    }
+    if (!m_triggeredByAura || !Spells::AfterDamageCasts::Hold(caster, *m_triggeredByAura, spellId, basePoints))
+    {
+        return CastTriggered(caster, spellId, basePoints);
+    }
     if (playerCooldown)
     {
         m_cooldowns.AddProcCooldown(spellId, getMSTime(), cooldown);
