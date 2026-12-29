@@ -72,6 +72,27 @@
 #include "entities/player/PlayerSession.h"
 #include "entities/player/inventory/InventoryMgr.h"
 
+/// The area spells of the player's zone, area and everywhere, after his quest state changed: `onlyApply` puts the
+/// ones now allowed on him, otherwise the ones no longer allowed are taken off too. The player must be on a map.
+static void ReconcileQuestAreaSpells(Player* player, bool onlyApply)
+{
+    uint32 zone, area;
+    player->GetTerrain()->GetZoneAndAreaId(zone, area, player->Where().X(), player->Where().Y(), player->Where().Z());
+    uint32 const places[] = { zone, area, 0 };
+    for (uint32 i = 0; i < 3; ++i)
+    {
+        if (i == 1 && area == zone)
+        {
+            continue;
+        }
+        SpellAreaForAreaMapBounds saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(places[i]);
+        for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
+        {
+            ApplyOrRemoveSpellIfCan(*itr->second, player, zone, area, onlyApply, SpellAreaConditionCheckFor(player));
+        }
+    }
+}
+
 /**
  * @brief GetQuestTemplate as the lookup the quest status manager takes.
  *
@@ -813,26 +834,7 @@ void Player::AddQuest(Quest const* pQuest, Object* questGiver)
     AdjustQuestReqItemCount(pQuest, questStatusData);
 
     // Some spells applied at quest activation
-    uint32 zone, area;
-    GetTerrain()->GetZoneAndAreaId(zone, area, Where().X(), Where().Y(), Where().Z());
-    SpellAreaForAreaMapBounds saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(zone);
-    for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
-    {
-        ApplyOrRemoveSpellIfCan(*itr->second, this, zone, area, true, SpellAreaConditionCheckFor(this));
-    }
-    if (area != zone)
-    {
-        saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(area);
-        for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
-        {
-            ApplyOrRemoveSpellIfCan(*itr->second, this, zone, area, true, SpellAreaConditionCheckFor(this));
-        }
-    }
-    saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(0);
-    for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
-    {
-        ApplyOrRemoveSpellIfCan(*itr->second, this, zone, area, true, SpellAreaConditionCheckFor(this));
-    }
+    ReconcileQuestAreaSpells(this, true);
 
     UpdateForQuestWorldObjects();
 
@@ -1106,26 +1108,7 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
     // auras to reconcile, so skip this block when the player is no longer mapped.
     if (FindMap())
     {
-        uint32 zone, area;
-        GetTerrain()->GetZoneAndAreaId(zone, area, Where().X(), Where().Y(), Where().Z());
-        SpellAreaForAreaMapBounds saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(zone);
-        for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
-        {
-            ApplyOrRemoveSpellIfCan(*itr->second, this, zone, area, false, SpellAreaConditionCheckFor(this));
-        }
-        if (area != zone)
-        {
-            saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(area);
-            for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
-            {
-                ApplyOrRemoveSpellIfCan(*itr->second, this, zone, area, false, SpellAreaConditionCheckFor(this));
-            }
-        }
-        saBounds = sSpellMgr.GetSpellAreaForAreaMapBounds(0);
-        for (SpellAreaForAreaMap::const_iterator itr = saBounds.first; itr != saBounds.second; ++itr)
-        {
-            ApplyOrRemoveSpellIfCan(*itr->second, this, zone, area, false, SpellAreaConditionCheckFor(this));
-        }
+        ReconcileQuestAreaSpells(this, false);
     }
 
     // resend quests status directly

@@ -284,6 +284,17 @@ TEST(OpcodeValues_client_requests_of_1029_match_the_client)
     CHECK_EQ(int(CMSG_GUILD_SET_ACHIEVEMENT_TRACKING),       0x1027);
 }
 
+TEST(OpcodeValues_five_client_requests_the_enum_had_wrong)
+{
+    // Each value is the slot the client's send router names in src/proto/OpcodeSlots.inc. The collision cheat carries
+    // a movement block and is ignored.
+    CHECK_EQ(int(MSG_MOVE_TELEPORT_CHEAT),          0x3A10);   // SLOT(0x3A10, 1, 0)
+    CHECK_EQ(int(MSG_MOVE_TOGGLE_COLLISION_CHEAT),  0x7B04);   // SLOT(0x7B04, 1, 0)
+    CHECK_EQ(int(CMSG_OPENING_CINEMATIC),           0x0A16);   // SLOT(0x0A16, 1, 0)
+    CHECK_EQ(int(CMSG_MINIGAME_MOVE),               0x2A34);   // SLOT(0x2A34, 1, 0)
+    CHECK_EQ(int(CMSG_SUSPEND_COMMS_ACK),           0x4469);   // SLOT(0x4469, 0, 0)
+}
+
 TEST(OpcodeValues_old_bug_and_complaint_values_still_have_their_senders)
 {
     // The client still sends 0x4035 (a bug text with its type, the writer at 0x4D1833) and 0x0427 (a

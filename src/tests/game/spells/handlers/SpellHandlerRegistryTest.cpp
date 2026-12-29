@@ -91,7 +91,7 @@
 ///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
@@ -134,7 +134,7 @@
 ///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
@@ -174,7 +174,7 @@
 ///                            SpellTargetingHandlers_TheMaxTargetsAndRadiusSitesHoldTheirLabelsAndNoDefault,
 ///                            SpellEffectObjectCombatHandlers_TheQuestCompleteSiteHoldsItsLabelAndNoDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportPostSiteHoldsItsThreeLabelsAndNoDefault,
@@ -202,7 +202,7 @@
 ///                            SpellChecksHandlers_TheCastAuraDummySiteHoldsItsOneLabelAndTheDefault,
 ///                            SpellCheckTargetHandlers_TheTargetSiteHoldsItsThreeLabelsAndTheDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
-///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageBodiesSetTheDamageFromTheUnits,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellSiteHoldsItsFourLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheTeleportRecallSiteHoldsItsThreeLabelsAndNoDefault,
@@ -263,7 +263,7 @@
 ///                            SpellCheckTargetHandlers_TheTargetContextAliasesTheCasterAndTheTarget,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageSiteHoldsItsSixLabelsAndNoDefault,
 ///                            SpellEffectSkillEnchantPetHandlers_TheWeaponDamageContextAliasesTheSpell,
-///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
+///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageBodiesSetTheDamageFromTheUnits,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageContextAliasesTheSpell,
 ///                            SpellEffectDamageTeleportHandlers_TheTriggerSpellContextAliasesTheSpell,
@@ -299,7 +299,7 @@
 ///                            SpellMgrHandlers_TheLocationBodiesAnswerForNoPlayer,
 ///                            UnitAuraProcHandlerHandlers_TheGuardsEndTheProcBeforeTheUnitIsRead,
 ///                            UnitAuraProcHandlerHandlers_TheProcTriggerGuardsEndTheProcBeforeTheUnitIsRead
-///   a damage value changed   SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault,
+///   a damage value changed   SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault,
 ///                            SpellEffectDamageTeleportHandlers_TheSchoolDamageBodiesSetTheDamageFromTheUnits,
 ///                            UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount,
 ///                            UnitSpellBonusHandlers_TheLifebloomIdolsAddASeventhOfTheAmount,
@@ -3137,10 +3137,10 @@ namespace
         109184
     };
 
-    // The thirteen other school-damage labels, in the switch's order.
+    // The twelve other school-damage labels, in the switch's order.
     uint32 const SCHOOL_DAMAGE_OTHER_IDS[] =
     {
-        25599, 61491, 29142, 35139, 49882, 55269, 37841, 38441, 50341, 62775, 67485, 68793, 69050
+        25599, 61491, 29142, 35139, 49882, 55269, 37841, 38441, 50341, 62775, 68793, 69050
     };
 
     // The trigger-spell, recall and post-teleport labels, in the switches' order.
@@ -3148,19 +3148,19 @@ namespace
     uint32 const TELEPORT_RECALL_IDS[] = { 48129, 60320, 60321 };
     uint32 const TELEPORT_POST_IDS[] = { 23442, 36941, 36890 };
 
-    // The file registers 73 + 4 + 3 + 3 rows and no default.
-    uint32 const DAMAGE_TELEPORT_ROWS = 83;
+    // The file registers 72 + 4 + 3 + 3 rows and no default.
+    uint32 const DAMAGE_TELEPORT_ROWS = 82;
 }
 
-TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLabelsAndNoDefault)
+TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyTwoLabelsAndNoDefault)
 {
     SpellHandlerRegistry registry;
     CHECK_EQ(RegisterSpellEffectDamageTeleportHandlers(registry), DAMAGE_TELEPORT_ROWS);
     CHECK_EQ(registry.Count(), std::size_t(DAMAGE_TELEPORT_ROWS));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellEffectSchoolDmgSite::Key), std::size_t(73));
+    CHECK_EQ(registry.CountAt(SpellEffectSchoolDmgSite::Key), std::size_t(72));
 
-    // 73 labels, eleven bodies: the sixty divided-damage ids share one, the four percent-of-health ids another;
+    // 72 labels, ten bodies: the sixty divided-damage ids share one, the four percent-of-health ids another;
     // every other label has its own. Intercept 20253, whose damage takes Spell.dbc's attack-power coefficient, has no
     // row.
     typedef SpellHandler<SpellEffectSchoolDmgSite>::Function SchoolDamageBody;
@@ -3177,12 +3177,12 @@ TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageSiteHoldsItsSeventyThreeLa
         CHECK(registry.Find<SpellEffectSchoolDmgSite>(spellId) == percent);
     }
     std::set<SchoolDamageBody> bodies = { divide, intercept, percent };
-    for (uint32 spellId : { 25599u, 37841u, 38441u, 50341u, 62775u, 67485u, 68793u, 69050u })
+    for (uint32 spellId : { 25599u, 37841u, 38441u, 50341u, 62775u, 68793u, 69050u })
     {
         bodies.insert(registry.Find<SpellEffectSchoolDmgSite>(spellId));
     }
     CHECK(bodies.count(NULL) == 0);
-    CHECK_EQ(bodies.size(), std::size_t(11));
+    CHECK_EQ(bodies.size(), std::size_t(10));
 
     // No default: an id with no row finds nothing, and its dispatch is a miss, so the family's case goes on to its
     // own `break;` with nothing changed.
@@ -3313,11 +3313,6 @@ TEST(SpellEffectDamageTeleportHandlers_TheSchoolDamageBodiesSetTheDamageFromTheU
     damage = 9;
     CHECK(game.Dispatch<SpellEffectSchoolDmgSite>(50341, ctx).IsContinue());
     CHECK_EQ(damage, int32(9));
-
-    // Hand of Reckoning: the damage gains half the caster's attack power.
-    damage = 100;
-    CHECK(game.Dispatch<SpellEffectSchoolDmgSite>(67485, ctx).IsContinue());
-    CHECK_EQ(damage, int32(600));
 
     // Magic's Bane: the target has no mana to add, so the damage stands up to the cap, 10000 and 15000 heroic.
     damage = 4000;

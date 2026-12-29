@@ -293,12 +293,11 @@ namespace Harness
                 return rend;
             }
 
-            /// Rage to the most, a hit armed for Rend's cast and, for `lands`, the answer of the first tick's chance.
+            /// Rage to the most, a hit armed for Rend's cast and its bleed and the first tick's chance answered `lands`.
             static void PrepareRend(Player& p, bool lands)
             {
                 SetRage(p, 1000);
-                DropForced();
-                Force(p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                ForceCleanHits(p, 2);
                 DropForcedProcs();
                 ForceProc(p, kTasteForBlood, lands);
             }

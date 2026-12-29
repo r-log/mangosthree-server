@@ -2027,10 +2027,10 @@ SpellCastResult Spell::CheckCasterAuras() const
     uint32 unitflag = m_caster->GetUInt32Value(UNIT_FIELD_FLAGS);     // Get unit state
     if (unitflag & UNIT_FLAG_STUNNED)
     {
-        // Pain Suppression (have SPELL_ATTR_EX5_USABLE_WHILE_STUNNED that must be used only with glyph)
-        if (m_spellInfo->GetSpellFamilyName() == SPELLFAMILY_PRIEST && m_spellInfo->SpellIconID == 2178)
+        // Pain Suppression and Guardian Spirit hold SPELL_ATTR_EX5_USABLE_WHILE_STUNNED for Glyph of Desperation only
+        if (m_spellInfo->ID == 33206 || m_spellInfo->ID == 47788)
         {
-            if (!m_caster->Auras().HasAura(63248))                  // Glyph of Pain Suppression
+            if (!m_caster->Auras().HasAura(63248))                  // Glyph of Desperation
             {
                 spellUsableWhileStunned = false;
             }

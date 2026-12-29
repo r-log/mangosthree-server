@@ -264,7 +264,9 @@ namespace Harness
                         PutAura(p, kCharge65156, p);
                         m_rec.Note("65156 put on him by call (his Charge did not cast it): " + HolderOf(p, kCharge65156));
                     }
-                    Arm(*p);
+                    // Rend rolls twice: the cast and its bleed
+                    SetRage(*p, 1000);
+                    ForceCleanHits(*p, 2);
                 }
                 else if (k == 2)
                 {

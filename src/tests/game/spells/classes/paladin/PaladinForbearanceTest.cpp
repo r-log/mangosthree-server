@@ -60,25 +60,14 @@ namespace
     uint32 const kRows[] = { kDivineShield, kHandOfProtection, kLayOnHands };
 }
 
-TEST(PaladinForbearance_PlaceForbearanceCastsForbearanceThenItsCompanionAura)
+// The casts themselves are read by scenario 2030: the unit tests' spell store holds neither spell.
+TEST(PaladinForbearance_TheCastListIsForbearanceThenItsCompanionAura)
 {
     CHECK_EQ(Paladin::FORBEARANCE, uint32(25771));
     CHECK_EQ(Paladin::FORBEARANCE_MARKER, uint32(61988));
     CHECK_EQ(std::size(Paladin::FORBEARANCE_CASTS), std::size_t(2));
     CHECK_EQ(Paladin::FORBEARANCE_CASTS[0], Paladin::FORBEARANCE);
     CHECK_EQ(Paladin::FORBEARANCE_CASTS[1], Paladin::FORBEARANCE_MARKER);
-
-    // The body runs both casts at the hit unit and answers nothing to the engine: the unit tests' spell store holds
-    // neither spell, so no holder lands on either unit.
-    BareCreature paladin;
-    paladin.Be(50249, 3);
-    BareCreature target;
-    target.Be(50249, 2);
-    SpellRowStorage row;
-    PreHitContext hit(paladin, target, SpellRow(row, kDivineShield), NULL);
-    Paladin::PlaceForbearance(hit);
-    CHECK(paladin.Auras().GetSpellAuraHolderMap().empty());
-    CHECK(target.Auras().GetSpellAuraHolderMap().empty());
 }
 
 TEST(PaladinForbearance_TheThreeSpellsEachHoldOnePreHitRowInTheGameAndTheGolden)

@@ -62,7 +62,6 @@
 #include <utility>
 #include "Platform/Define.h"
 #include <string>
-#include <map>
 #include <set>
 #include <ctime>
 #include <memory>
@@ -76,7 +75,6 @@
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/Timer.h"
 
-#include <list>
 
 // Decoupling D3: the movement kernel is held by pointer and named through Mobility.h, the one
 // motion header the shell may include; State, Kinematics and Emission are
@@ -105,7 +103,6 @@ struct ItemCallbacks;
 
 class Aura;
 class SpellAuraHolder;
-class SpellCooldownMgr;
 class HostileReference;
 class Creature;
 class CreatureAI;
@@ -114,8 +111,6 @@ class SpellModMgr;
 class UnitAuras;
 class UnitCombat;
 class UnitCasting;
-class DynamicObject;
-class GameObject;
 class Item;
 class Pet;
 class PetAura;

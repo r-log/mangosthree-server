@@ -115,14 +115,6 @@ static SpellHandlerOutcome<void> EffectSchoolDmgTympanicTantrum(SpellEffectSchoo
     return SpellHandlerOutcome<void>::Continue();
 }
 
-/// 67485: Hand of Reckoning, absent from the client's spell data: the damage gains half the caster's attack
-/// power
-static SpellHandlerOutcome<void> EffectSchoolDmgHandOfReckoning(SpellEffectSchoolDmgContext& ctx)
-{
-    ctx.damage += uint32(0.5f * ctx.m_caster->GetTotalAttackPowerValue(BASE_ATTACK));
-    return SpellHandlerOutcome<void>::Continue();
-}
-
 /// 68793: Magic's Bane: the damage gains half the target's maximum mana, at most 10000 in all
 static SpellHandlerOutcome<void> EffectSchoolDmgMagicBaneNormal(SpellEffectSchoolDmgContext& ctx)
 {
@@ -423,7 +415,6 @@ uint32 RegisterSpellEffectDamageTeleportHandlers(SpellHandlerRegistry& registry)
         { 38441, &EffectSchoolDmgCataclysmicBolt },
         { 50341, &EffectSchoolDmgTouchTheNightmare },
         { 62775, &EffectSchoolDmgTympanicTantrum },
-        { 67485, &EffectSchoolDmgHandOfReckoning },
         { 68793, &EffectSchoolDmgMagicBaneNormal },
         { 69050, &EffectSchoolDmgMagicBaneHeroic },
     };

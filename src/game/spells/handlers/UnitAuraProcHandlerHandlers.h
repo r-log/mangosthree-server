@@ -30,6 +30,8 @@
 #include "spells/handlers/SpellHandlerSite.h"
 #include "entities/unit/Unit.h"
 
+class SpellCooldownMgr;
+
 /**
  * @file UnitAuraProcHandlerHandlers.h
  * @brief The per-spell switches of `Unit`'s aura proc handlers in the spell handler registry.

@@ -1,6 +1,6 @@
 # Opcode denylist -- generated 2026-08-31
 #
-# 35 opcode names whose value disagrees with every independent 4.3.4
+# 31 opcode names whose value disagrees with every independent 4.3.4
 # source, and which nothing currently builds or dispatches. They are inert
 # TODAY. Adopting one without correcting its value ships a silent no-op:
 # an SMSG the client discards, or a CMSG handler that never runs.
@@ -18,9 +18,6 @@ SMSG_PETGODMODE                                0x101E  0x2E36
 SMSG_REFER_A_FRIEND_EXPIRED                    0x101F  0x4934
 SMSG_GODMODE                                   0x1024  0x0405
 SMSG_GAMESPEED_SET                             0x1048  0x4E34
-MSG_MOVE_TELEPORT_CHEAT                        0x10C7  0x3A10
-MSG_MOVE_TOGGLE_COLLISION_CHEAT                0x10DA  0x7B04
-CMSG_OPENING_CINEMATIC                         0x10FA  0x0A16
 SMSG_RWHOIS                                    0x11FF  0x2437
 SMSG_GM_PLAYER_INFO                            0x1231  0x4A15
 SMSG_FORCE_SET_VEHICLE_REC_ID                  0x1240  0x70A1
@@ -47,4 +44,3 @@ SMSG_NOTIFY_DEST_LOC_SPELL_CAST                0x148F  0x6204
 SMSG_SERVER_INFO_RESPONSE                      0x14A2  0x74B5
 SMSG_BATTLEGROUND_INFO_THROTTLED               0x14A7  0x34B2
 SMSG_DEBUG_SERVER_GEO                          0x14FD  0x0235
-CMSG_SUSPEND_COMMS_ACK                         0x1511  0x4469

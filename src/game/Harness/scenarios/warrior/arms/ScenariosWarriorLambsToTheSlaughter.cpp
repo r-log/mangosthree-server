@@ -180,7 +180,8 @@ namespace Harness
                 if (k == 0)
                 {
                     SetRage(*p, 1000);
-                    ForceCleanHit(*p);
+                    // Rend rolls twice: the cast and its bleed
+                    ForceCleanHits(*p, 2);
                 }
                 else if (k == 3 || k == 4 || k == 5)
                 {

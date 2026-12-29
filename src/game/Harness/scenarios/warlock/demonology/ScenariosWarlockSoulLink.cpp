@@ -178,7 +178,6 @@ namespace Harness
             static constexpr uint32 kLink = 0;
             static constexpr uint32 kRead = 1;
             static constexpr uint32 kStrike = 2;
-            static constexpr uint32 kEnd = 3;
             static constexpr size_t kSteps = 4;
         };
 
@@ -310,7 +309,6 @@ namespace Harness
             static constexpr uint32 kLink = 0;
             static constexpr uint32 kRead = 1;
             static constexpr uint32 kStrike = 2;
-            static constexpr uint32 kEnd = 3;
             static constexpr size_t kSteps = 4;
         };
     }

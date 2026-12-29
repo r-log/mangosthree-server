@@ -575,8 +575,6 @@ class Spell
         void FillRaidOrPartyManaPriorityTargets(UnitList& targetUnitMap, Unit* member, Unit* center, float radius, uint32 count, bool raid, bool withPets, bool withcaster);
         void FillRaidOrPartyHealthPriorityTargets(UnitList& targetUnitMap, Unit* member, Unit* center, float radius, uint32 count, bool raid, bool withPets, bool withcaster);
 
-        void SetSelfContainer(Spell** pCurrentContainer) { m_selfContainer = pCurrentContainer; }
-        Spell** GetSelfContainer() { return m_selfContainer; }
 
     protected:
         bool HasGlobalCooldown();
@@ -596,7 +594,6 @@ class Spell
         // e.g. damage around area spell trigered by victim aura and da,age emeies of aura caster
         Unit* m_originalCaster;                             // cached pointer for m_originalCaster, updated at Spell::UpdatePointers()
 
-        Spell** m_selfContainer;                            // pointer to our spell container (if applicable)
         uint8 m_summonedEffects;                            // the area-aimed summon effects already run, by index
 
         // Spell data

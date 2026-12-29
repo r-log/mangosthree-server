@@ -459,18 +459,6 @@ void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
         return;
     }
 
-    // bg reward have some special in code work
-    bool bg_mark = false;
-    switch (m_spellInfo->ID)
-    {
-        case SPELL_WG_MARK_VICTORY:
-        case SPELL_WG_MARK_DEFEAT:
-            bg_mark = true;
-            break;
-        default:
-            break;
-    }
-
     uint32 num_to_add = damage;
 
     if (num_to_add < 1)
@@ -543,13 +531,10 @@ void Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
         }
 
         // send info to the client
-        player->SendNewItem(pItem, num_to_add, true, !bg_mark);
+        player->SendNewItem(pItem, num_to_add, true, true);
 
         // we succeeded in creating at least one item, so a levelup is possible
-        if (!bg_mark)
-        {
-            player->UpdateCraftSkill(m_spellInfo->ID);
-        }
+        player->UpdateCraftSkill(m_spellInfo->ID);
     }
 }
 
