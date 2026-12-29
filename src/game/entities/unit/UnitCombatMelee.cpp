@@ -478,7 +478,7 @@ void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss
                 uint32 targetHealth = m_owner.GetHealth();
                 uint32 overkill = damage > targetHealth ? damage - targetHealth : 0;
 
-                sCombatNotices.DamageShield(*pVictim, m_owner, i_spellProto->ID, damage, overkill, i_spellProto->SchoolMask, resist);
+                sCombatNotices.DamageShield(*pVictim, m_owner, i_spellProto->ID, damage, overkill, i_spellProto->SchoolMask, absorb);
 
                 pVictim->Combat().DealDamage(&m_owner, damage, 0, SPELL_DIRECT_DAMAGE, GetSpellSchoolMask(i_spellProto), i_spellProto, true);
 
