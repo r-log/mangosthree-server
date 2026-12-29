@@ -222,7 +222,7 @@ void BuildSpellHealLogPacket(WorldPacket& packet, Unit const& healer, Unit const
     packet << uint8(0);                                     // unused in client?
 }
 
-void BuildSpellDamageShieldPacket(WorldPacket& packet, Unit const& victim, Unit const& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 resist)
+void BuildSpellDamageShieldPacket(WorldPacket& packet, Unit const& victim, Unit const& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 absorb)
 {
     packet.Initialize(SMSG_SPELLDAMAGESHIELD, 8 + 8 + 4 + 4 + 4 + 4);
     packet << victim.GetObjectGuid();
@@ -231,7 +231,7 @@ void BuildSpellDamageShieldPacket(WorldPacket& packet, Unit const& victim, Unit 
     packet << uint32(damage);                               // Damage
     packet << uint32(overkill);                             // Overkill
     packet << uint32(schoolMask);
-    packet << uint32(resist);                               // Resist
+    packet << uint32(absorb);                               // Absorbed
 }
 
 void BuildThreatUpdatePacket(WorldPacket& packet, Unit const& owner)
@@ -338,10 +338,10 @@ void SessionCombatNotices::HealSpellLog(Unit& healer, Unit& victim, uint32 spell
     healer.SendMessageToSet(&data, true);
 }
 
-void SessionCombatNotices::DamageShield(Unit& victim, Unit& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 resist)
+void SessionCombatNotices::DamageShield(Unit& victim, Unit& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 absorb)
 {
     WorldPacket data;
-    BuildSpellDamageShieldPacket(data, victim, attacker, spellId, damage, overkill, schoolMask, resist);
+    BuildSpellDamageShieldPacket(data, victim, attacker, spellId, damage, overkill, schoolMask, absorb);
     victim.SendMessageToSet(&data, true);
 }
 

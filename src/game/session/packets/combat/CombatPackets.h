@@ -53,8 +53,8 @@ void BuildAttackerStateUpdatePacket(WorldPacket& packet, CalcDamageInfo const& d
 /// overheal, the absorbed amount, the critical flag, then 0.
 void BuildSpellHealLogPacket(WorldPacket& packet, Unit const& healer, Unit const& victim, uint32 spellId, uint32 damage, uint32 overHeal, bool critical, uint32 absorb);
 /// Initializes `packet` as `victim`'s damage shield striking `attacker`: both guids, the spell, the
-/// damage, the overkill, the school, then the resisted amount.
-void BuildSpellDamageShieldPacket(WorldPacket& packet, Unit const& victim, Unit const& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 resist);
+/// damage, the overkill, the school, then the absorbed amount.
+void BuildSpellDamageShieldPacket(WorldPacket& packet, Unit const& victim, Unit const& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 absorb);
 /// Initializes `packet` as `owner`'s threat list: its packed guid, the count, then each unit's packed
 /// guid and threat.
 void BuildThreatUpdatePacket(WorldPacket& packet, Unit const& owner);
@@ -78,7 +78,7 @@ class SessionCombatNotices : public CombatNotices
         void SpellDamageResist(Unit& caster, Unit& target, uint32 spellId) override;
         void AttackStateUpdate(Unit& source, CalcDamageInfo const& damageInfo) override;
         void HealSpellLog(Unit& healer, Unit& victim, uint32 spellId, uint32 damage, uint32 overHeal, bool critical, uint32 absorb) override;
-        void DamageShield(Unit& victim, Unit& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 resist) override;
+        void DamageShield(Unit& victim, Unit& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 absorb) override;
         void ThreatUpdate(Unit& owner) override;
         void HighestThreatUpdate(Unit& owner, HostileReference& highest) override;
         void ThreatClear(Unit& owner) override;

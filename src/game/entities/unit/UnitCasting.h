@@ -159,6 +159,9 @@ class UnitCasting
          */
         void SetObjectSlotGuid(uint8 slot, ObjectGuid guid) { m_ObjectSlotGuid[slot] = guid; }
 
+        /// The priest's standing Lightwell, so that a new one takes it away; empty before his first.
+        ObjectGuid m_lightwellGuid;
+
         /// The newest of the unit's grounds of `spellId` and `effIndex`; NULL when it has none. With `holder`, the first
         /// that reaches it, NULL when none does, and each one that does not reach it forgets it, so that it can apply
         /// the aura again when the holder comes back.

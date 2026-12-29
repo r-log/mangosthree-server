@@ -134,6 +134,8 @@ UnitCombat::~UnitCombat()
 
 void UnitCombat::Update(uint32 update_diff)
 {
+    m_spellAttacker.Tick(update_diff);
+
     if (CanHaveThreatList())
     {
         GetThreatManager().UpdateForClient(update_diff);

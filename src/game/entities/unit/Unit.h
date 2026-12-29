@@ -2240,6 +2240,10 @@ class Unit : public WorldObject
         void CastSpell(float x, float y, float z, SpellEntry const* spell, TR triggered);
 };
 
+/// A moving unit's placement trails its spline by up to 400 ms: puts it where the spline has it now, when that is in the
+/// same grid cell, so that it can be called inside a grid visit.
+void CatchUpWithSpline(Unit& unit);
+
 template<typename Func>
 void Unit::CallForAllControlledUnits(Func const& func, uint32 controlledMask)
 {

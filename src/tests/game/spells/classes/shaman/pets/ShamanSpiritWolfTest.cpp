@@ -186,12 +186,12 @@ TEST(ShamanSpiritWolf_AWolfLeapsOnlyWhenTheLeapIsReadyAndTheVictimIsBeyondReachA
     CHECK(!Shaman::WolfLeaps(10.0f, 3.0f, false));                      // the 20 s are not over
 }
 
-TEST(ShamanSpiritWolf_OnlyFeralSpiritsPropertiesMakeCommandedGuardians)
+TEST(ShamanSpiritWolf_OnlyFeralSpiritsAndForceOfNaturesPropertiesMakeCommandedGuardians)
 {
-    // 51533's text puts the wolves "under the command of the Shaman"; Force of Nature's treants (3097) are sent "to
-    // attack enemy targets" and keep no bar (the user's ruling 4).
+    // 51533's text puts the wolves "under the command of the Shaman"; a 2012 wiki says Force of Nature (3097) makes a
+    // pet bar appear. No other properties do.
     CHECK(Spells::CommandedPetsGroup(FERAL_SPIRIT_PROPERTIES));
-    CHECK(!Spells::CommandedPetsGroup(FORCE_OF_NATURE_PROPERTIES));
+    CHECK(Spells::CommandedPetsGroup(FORCE_OF_NATURE_PROPERTIES));
     for (uint32 other : { 0u, 1u, 61u, 121u, 647u, 1021u, 1160u, 1162u, 1562u })
     {
         CHECK(!Spells::CommandedPetsGroup(other));

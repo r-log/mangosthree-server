@@ -696,6 +696,7 @@ class Spell
             uint32 HitInfo;
             uint32 damage;
             float damageTakenMultiplier = 0.0f;         // the target's, as `damage` took it; 0 when none was computed
+            float lowHealthMultiplier = 0.0f;           // the caster's at the target's low health, likewise
             SpellMissInfo missCondition: 8;
             SpellMissInfo reflectResult: 8;
             uint8  effectMask: 8;

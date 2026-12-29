@@ -38,8 +38,7 @@ struct SpellEntry;
  * @file UnitSpellBonusHandlers.h
  * @brief The two dummy-aura sites of `Unit`'s spell and melee bonus functions in the spell handler registry.
  *
- * The handlers are file-static functions in UnitSpellBonusHandlers.cpp; this header holds what the registry and
- * tests see.
+ * The two sites have no row: this header holds what the dispatching loops and the tests see.
  */
 
 /// What the bodies of `UnitCombat::SpellDamageBonusTaken`'s dummy-aura switch read: the unit, the spell, the
@@ -100,10 +99,5 @@ struct MeleeDamageTakenSite
     typedef void Value;
     typedef MeleeDamageTakenContext Context;
 };
-
-/// Registers every handler of the two dummy-aura sites on `registry` (defined in UnitSpellBonusHandlers.cpp).
-/// Returns the number of rows it registered; a row whose key was taken does not change the table, so a caller
-/// that registers on an empty table and finds fewer keys than rows has a duplicate.
-uint32 RegisterUnitSpellBonusHandlers(SpellHandlerRegistry& registry);
 
 #endif

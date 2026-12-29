@@ -159,9 +159,12 @@ namespace
             mods->ApplySpellMod(FROSTFIRE_BOLT_SPELL, SPELLMOD_DOT, mastery, true);
         }
         // the hit before the caster's bonus at the target's low health and the target's damage-taken effects, which each
-        // tick of the DoT takes again; the flat taken bonus stays in
-        float const lowHealth = Spells::LowHealthDamageMultiplier(ctx.caster, ctx.target, ctx.spell);
-        float const taken = Spells::DamageTakenMultiplier(ctx.target, ctx.caster, ctx.spell);
+        // tick of the DoT takes again; the flat taken bonus stays in. Divided by the multipliers the hit took, not
+        // those of its landing: the bolt's damage is reckoned at its launch
+        float const lowHealth = Mage::IgniteHitMultiplier(
+            ctx.lowHealthInHit, Spells::LowHealthDamageMultiplier(ctx.caster, ctx.target, ctx.spell));
+        float const taken = Mage::IgniteHitMultiplier(
+            ctx.takenInHit, Spells::DamageTakenMultiplier(ctx.target, ctx.caster, ctx.spell));
         uint32 const hit = Mage::ShareBase(ctx.amount + ctx.absorbed, lowHealth * taken);
         aura.SetAmount(dot.effIndex, Mage::FrostfireGlyphTick(hit, uint32(percent), ticks, aura.Stacks(), mastery));
         aura.SetAmountBeforeDone(dot.effIndex, Mage::FrostfireGlyphTick(hit, uint32(percent), ticks, aura.Stacks(), 1.0f));

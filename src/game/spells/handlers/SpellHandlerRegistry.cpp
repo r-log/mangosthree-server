@@ -40,7 +40,6 @@
 #include "spells/handlers/AurasHandlers.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/handlers/SpellMgrHandlers.h"
-#include "spells/handlers/UnitSpellBonusHandlers.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "spells/classes/deathknight/DeathKnight.h"
 #include "spells/classes/druid/Druid.h"
@@ -95,7 +94,6 @@ SpellHandlerRegistry const& SpellHandlerRegistry::Game()
         rows += RegisterAurasHandlers(built);
         rows += RegisterSpellEffectScriptHandlers(built);
         rows += RegisterSpellMgrHandlers(built);
-        rows += RegisterUnitSpellBonusHandlers(built);
         rows += RegisterUnitAuraProcHandlerHandlers(built);
         rows += RegisterClassScripts(built);
         MANGOS_ASSERT(rows == built.Count() + built.CountDefaults()); // no key and no default registered twice

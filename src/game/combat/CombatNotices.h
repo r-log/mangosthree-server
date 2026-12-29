@@ -63,8 +63,8 @@ class CombatNotices
         /// and `absorb` of it absorbed; `critical` for a critical heal.
         virtual void HealSpellLog(Unit& healer, Unit& victim, uint32 spellId, uint32 damage, uint32 overHeal, bool critical, uint32 absorb);
         /// `victim`'s damage shield, the spell `spellId` of the school `schoolMask`, struck `attacker`
-        /// for `damage`, `overkill` of it beyond the attacker's health, with `resist` resisted.
-        virtual void DamageShield(Unit& victim, Unit& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 resist);
+        /// for `damage`, `overkill` of it beyond the attacker's health, with `absorb` absorbed.
+        virtual void DamageShield(Unit& victim, Unit& attacker, uint32 spellId, uint32 damage, uint32 overkill, uint32 schoolMask, uint32 absorb);
         /// `owner`'s threat list, told to the units around it but not to itself.
         virtual void ThreatUpdate(Unit& owner);
         /// `owner`'s threat list with `highest` at its top, told to the units around it but not to itself.

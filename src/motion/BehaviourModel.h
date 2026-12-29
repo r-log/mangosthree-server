@@ -169,9 +169,16 @@ namespace Motion
         bool       combatMovementHeld = false; ///< UNIT_STAT_NO_COMBAT_MOVEMENT
         bool       swimming = false;     ///< MOVEFLAG_SWIMMING
         bool       canFlyHint = false;   ///< a creature's Creature::CanFly(): the drift test adds the height term for fliers, as the generator's did
-        bool       pointNext = false;   ///< a finish only: the selection is now a point, which lays its own leg over this one
+        bool       pointNext = false;   ///< a finish or a mask: the selection is now a point, which lays its own leg over this one
         bool       suspended = false;   ///< Suspend() ran since the last Activate/Resume: the shell skips a finish's interrupt, and a native's displacing clear along with it (the generators' Interrupt carried the clear)
     };
+
+    /// Whether the point now selected takes the running leg over: it replaces the spline itself, unless it cannot move and
+    /// so lays none. A move it displaces or masks then sends no stop of its own.
+    inline bool PointTakesTheLeg(Sight const& sight)
+    {
+        return sight.pointNext && sight.canReact && sight.canMove;
+    }
 
     /// The roaming latch pair (the presence and its leg) the wander, the patrol and the point
     /// family (the point, the fly-or-land, the assistance run, the charge) write: the shell performs

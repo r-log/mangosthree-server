@@ -152,7 +152,7 @@ namespace Motion
         {
             // The shell skips it for a behaviour already suspended. A point that takes the leg over
             // replaces the spline itself, unless it cannot move and so lays none.
-            o.interrupt = !(sight.pointNext && sight.canReact && sight.canMove);
+            o.interrupt = !PointTakesTheLeg(sight);
             return o;             // no finalizer for a displaced point: no inform, no assistance
         }
         if (why == FinishReason::Blocked && !m_p.target)

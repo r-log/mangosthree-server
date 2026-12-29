@@ -74,7 +74,7 @@ void CombatNotices::HealSpellLog(Unit& /*healer*/, Unit& /*victim*/, uint32 /*sp
 {
 }
 
-void CombatNotices::DamageShield(Unit& /*victim*/, Unit& /*attacker*/, uint32 /*spellId*/, uint32 /*damage*/, uint32 /*overkill*/, uint32 /*schoolMask*/, uint32 /*resist*/)
+void CombatNotices::DamageShield(Unit& /*victim*/, Unit& /*attacker*/, uint32 /*spellId*/, uint32 /*damage*/, uint32 /*overkill*/, uint32 /*schoolMask*/, uint32 /*absorb*/)
 {
 }
 

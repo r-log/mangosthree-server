@@ -197,7 +197,7 @@ class Pet : public Creature
         void setPetType(PetType type) { m_petType = type; }
         bool isControlled() const { return getPetType() == SUMMON_PET || getPetType() == HUNTER_PET; }
         bool isTemporarySummoned() const { return m_duration > 0; }
-        /// Whether the owner commands this guardian from a pet bar (Feral Spirit's wolves: summon properties 1161): it is
+        /// Whether the owner commands this guardian from a pet bar (Feral Spirit's wolves 1161, Force of Nature's treants 3097): it is
         /// no controlled pet, but its action bar, its commands and its spells are sent to its owner and obeyed.
         bool IsCommanded() const { return m_commanded; }
         /// Whether the pet is a guardian or a protector: no pet slot, its numbers written at its summon or by its AI.

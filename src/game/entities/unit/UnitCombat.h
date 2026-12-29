@@ -50,6 +50,16 @@ struct SpellPeriodicAuraLogInfo;
 /// a death knight's, which Rune Strike's window spell (56817) gives 10 s, and Overpower's, 5 s.
 uint32 ReactiveWindowMs(ReactiveType reactive, uint8 unitClass);
 
+/// The caster whose spell last did direct damage to a unit, kept 5 s (retail's own time is not known) for the owner's
+/// Defensive pet (Pets::OwnerAttacker): a caster that neither swings nor leaves an aura would not wake it.
+struct RecentSpellAttacker
+{
+    void Note(ObjectGuid attacker) { guid = attacker; ms = 5000; }
+    ObjectGuid Get() const { return ms ? guid : ObjectGuid(); }
+    void Tick(uint32 diff) { ms -= diff < ms ? diff : ms; }
+    ObjectGuid guid = {}; uint32 ms = 0;
+};
+
 class UnitCombat
 {
     public:
@@ -115,6 +125,8 @@ class UnitCombat
          * \see GetFloatValue
          */
         uint32 m_extraAttacks;
+
+        RecentSpellAttacker m_spellAttacker;
 
         /**
          * Tries to attack a Unit/Player, also makes sure to stop attacking the current target

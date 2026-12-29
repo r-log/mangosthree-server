@@ -3086,6 +3086,20 @@ void Unit::UpdateSplineMovement(uint32 t_diff)
     }
 }
 
+void CatchUpWithSpline(Unit& unit)
+{
+    if (!unit.IsInWorld() || unit.movespline->Finalized() || unit.IsBoarded())
+    {
+        return;
+    }
+    Movement::Location const live = unit.movespline->ComputePosition();
+    // A change of cell would break the list a grid visit is walking.
+    if (MaNGOS::ComputeCellPair(live.x, live.y) == MaNGOS::ComputeCellPair(unit.Where().X(), unit.Where().Y()))
+    {
+        unit.SetPosition(live.x, live.y, live.z, live.orientation);
+    }
+}
+
 /**
  * @brief Disables spline movement flags and interrupts the current spline.
  */

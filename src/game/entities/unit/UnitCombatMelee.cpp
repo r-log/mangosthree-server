@@ -458,14 +458,18 @@ void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss
                 SpellEntry const* i_spellProto = (*i)->GetSpellProto();
 
                 // The shield's amount takes its caster's done bonus (his spell power by the effect's coefficient and
-                // his damage done percents), read at each hit; the attacker's taken step is not added. Only a caster
-                // on the victim's map is read (GetCaster finds a player anywhere, and another map's thread owns him):
-                // else the base amount
+                // his damage done percents), read at each hit. Only a caster on the victim's map is read (GetCaster
+                // finds a player anywhere, and another map's thread owns him): else the base amount
                 Unit* shieldCaster = (*i)->GetCaster();
-                if (shieldCaster && shieldCaster->IsInWorld() && shieldCaster->GetMap() == pVictim->GetMap())
+                bool const casterHere = shieldCaster && shieldCaster->IsInWorld() && shieldCaster->GetMap() == pVictim->GetMap();
+                if (casterHere)
                 {
                     damage = shieldCaster->Combat().SpellDamageBonusDone(&m_owner, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
                 }
+
+                // the attacker's damage-taken modifiers (in retail a 6% Recuperate shows on the shield's hits)
+                damage = m_owner.Combat().SpellDamageBonusTaken(casterHere ? shieldCaster : pVictim, i_spellProto, damage,
+                                                                SPELL_DIRECT_DAMAGE);
 
                 // Calculate absorb and resist for damage shield
                 uint32 absorb = 0;
@@ -478,7 +482,7 @@ void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss
                 uint32 targetHealth = m_owner.GetHealth();
                 uint32 overkill = damage > targetHealth ? damage - targetHealth : 0;
 
-                sCombatNotices.DamageShield(*pVictim, m_owner, i_spellProto->ID, damage, overkill, i_spellProto->SchoolMask, resist);
+                sCombatNotices.DamageShield(*pVictim, m_owner, i_spellProto->ID, damage, overkill, i_spellProto->SchoolMask, absorb);
 
                 pVictim->Combat().DealDamage(&m_owner, damage, 0, SPELL_DIRECT_DAMAGE, GetSpellSchoolMask(i_spellProto), i_spellProto, true);
 

@@ -358,11 +358,11 @@ namespace Harness
          * S2938 `rogue-cheat-death` (a guard): a level 85 orc rogue of the Subtlety tree with Cheat Death rank 3, his
          * maximum health 100000, and a Camel whose blows are dealt by call, without armour or resilience. At half
          * health a blow of twice his health (`floor`: his health in percent; `shield`: the duration of 45182 in ms) and
-         * a blow of 1000 less what Cheating Death takes off a melee blow (`taken`). After 45182 has ended, whether a
+         * a blow of 1000: what he loses of it (`taken`) and what Cheating Death absorbs (`absorbed`). After 45182 has ended, whether a
          * second deadly blow at half health would kill him (`again`: asked of the absorbs, not dealt). Then, the wait
          * between two saves cleared, the first deadly blow at 5% health (`low`: his health after it, in percent).
          *
-         * OK at `floor=10,shield=3000,taken=200,again=dead,low=5` on both trees.
+         * OK at `floor=10,shield=3000,taken=200,absorbed=800,again=dead,low=5` on both trees.
          */
         class RogueCheatDeath : public RogueProofScenario
         {
@@ -412,8 +412,10 @@ namespace Harness
                     SpellAuraHolder const* holder = p->Auras().GetSpellAuraHolder(kCheatingDeath);
                     reads["shield"] = holder ? holder->GetAuraMaxDuration() : 0;
                     uint32 const blow = p->Combat().MeleeDamageBonusTaken(camel, kSmallBlow, BASE_ATTACK);
-                    reads["taken"] =
-                        StagedWarriorScenario::BlowAt(*camel, *p, blow, SPELL_SCHOOL_MASK_NORMAL, true).lost;
+                    StagedWarriorScenario::HitRead const struck =
+                        StagedWarriorScenario::BlowAt(*camel, *p, blow, SPELL_SCHOOL_MASK_NORMAL, true);
+                    reads["taken"] = struck.lost;
+                    reads["absorbed"] = struck.absorbed;
                     m_rec.Note("the deadly blow left " + std::to_string(reads["floor"]) + "%, Cheating Death " +
                                std::to_string(reads["shield"]) + " ms; of a blow of 1000 he lost " +
                                std::to_string(reads["taken"]));
@@ -449,9 +451,10 @@ namespace Harness
                 std::string const value = "floor=" + std::to_string(Kept(st, 0, "floor")) +
                                           ",shield=" + std::to_string(Kept(st, 0, "shield")) +
                                           ",taken=" + std::to_string(Kept(st, 0, "taken")) +
+                                          ",absorbed=" + std::to_string(Kept(st, 0, "absorbed")) +
                                           ",again=" + (Kept(st, 1, "dead") == 1 ? "dead" : "saved") +
                                           ",low=" + std::to_string(Kept(st, 1, "low"));
-                bool const ok = value == "floor=10,shield=3000,taken=200,again=dead,low=5";
+                bool const ok = value == "floor=10,shield=3000,taken=200,absorbed=800,again=dead,low=5";
                 return value + (ok ? "(OK: " : "(BUG: ") +
                        "a deadly blow leaves him 10 percent and 3 s of 80 percent less damage, once in 90 s; below 10 "
                        "percent he keeps what he has)";

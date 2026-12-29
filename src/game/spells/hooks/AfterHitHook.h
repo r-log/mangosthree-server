@@ -99,6 +99,8 @@ struct AfterHitContext
     uint32 resisted;                                ///< the part resisted; 0 for a heal
     bool heal;                                      ///< true for a heal, false for damage
     uint32 overheal;                                ///< the part of a heal the target had no room for; 0 for damage
+    float takenInHit = 0.0f;                        ///< the damage-taken multiplier the damage took; 0 when unknown
+    float lowHealthInHit = 0.0f;                    ///< the caster's low-health multiplier it took; 0 when unknown
 
 private:
     int32* m_castWord;                              ///< the cast's shared word (Spell::m_scriptWord)

@@ -1810,7 +1810,6 @@ namespace
         { 58418, { SpellEffectDummyGenericSite::Key, SpellEffectScriptGenericSite::Key } },
         { 58420, { SpellEffectDummyGenericSite::Key, SpellEffectScriptGenericSite::Key } },
         { 63122, { AuraDummyApplyGenericSite::Key, SpellEffectScriptGenericSite::Key } },
-        { 45182, { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key } },
         { 24658, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
         { 24661, { DummyAuraProcGenericSite::Key, AuraDummyApplyRemoveGenericSite::Key } },
         { 74452, { SpellEffectDummyGenericSite::Key, SpellMaxTargetsGenericSite::Key } },
@@ -4365,17 +4364,6 @@ namespace
         CHECK(game.FindDefault<Site>() == registry.FindDefault<Site>());
         CHECK(registry.Find<Site>(12345) == NULL);
     }
-
-    /// A creature whose type id reads player, so a body that takes a player's trigger target takes it for one; its
-    /// movement flags are clear, so it stands still.
-    class StandingPlayerShape : public ValuedCreature
-    {
-        public:
-            StandingPlayerShape()
-            {
-                m_objectTypeId = TYPEID_PLAYER;
-            }
-    };
 }
 
 TEST(AurasHandlers_TheTriggerSpellBranchSitesHoldTheirLabelsAndDefaults)
@@ -5652,29 +5640,6 @@ TEST(SpellMgrHandlers_TheLocationBodiesAnswerForNoPlayer)
 
 namespace
 {
-    uint32 const SPELL_DAMAGE_TAKEN_IDS[] = { 45182 };
-    uint32 const MELEE_DAMAGE_TAKEN_IDS[] = { 45182 };
-
-    // A dummy aura's storage with its modifier's misc value and amount set, standing in a list as a unit's auras do.
-    struct BonusAura
-    {
-        AuraStorage storage;
-        std::list<Aura*> auras;
-        std::list<Aura*>::const_iterator i;
-
-        BonusAura(int32 miscValue, int32 amount) : storage()
-        {
-            Aura* aura = reinterpret_cast<Aura*>(storage.bytes);
-            aura->GetModifier()->m_miscvalue = miscValue;
-            aura->GetModifier()->m_amount = amount;
-            auras.push_back(aura);
-            i = auras.begin();
-        }
-
-        BonusAura(BonusAura const&) = delete;
-        BonusAura& operator=(BonusAura const&) = delete;
-    };
-
     uint32 const BONUS_OPTIONS_DEATH = 92101;
     uint32 const BONUS_OPTIONS_OTHER = 92102;
     SpellClassOptionsEntry s_bonusOptions[2];
@@ -5701,160 +5666,6 @@ namespace
         return row;
     }
 
-    // One damage-taken label on one aura: the unit, the spell, the aura's misc value and amount, whether the body
-    // takes the loop's next aura, and the multiplier it leaves from 2.
-    struct DamageTakenCase
-    {
-        uint32 spellId;
-        Unit* unit;
-        SpellEntry const* spell;
-        int32 miscValue;
-        int32 amount;
-        bool loopContinue;
-        float result;
-    };
-
-    // The spell site answers each case's outcome and multiplier, and the aura's storage is left as it was.
-    template <std::size_t N>
-    void CheckSpellDamageTaken(DamageTakenCase const (&cases)[N])
-    {
-        for (DamageTakenCase const& one : cases)
-        {
-            BonusAura aura(one.miscValue, one.amount);
-            AuraStorage const before = aura.storage;
-            float TakenTotalMod = 2.0f;
-            SpellDamageTakenContext ctx(one.unit, one.spell, TakenTotalMod, aura.i);
-            SpellHandlerOutcome<void> outcome =
-                SpellHandlerRegistry::Game().Dispatch<SpellDamageTakenSite>(one.spellId, ctx);
-            CHECK(one.loopContinue ? outcome.IsLoopContinue() : outcome.IsContinue());
-            CHECK_EQ(TakenTotalMod, one.result);
-            CHECK_EQ(BitsThatDiffer(aura.storage, before), 0);
-        }
-    }
-
-    // The melee site answers each case's outcome and percentage, and the aura's storage is left as it was.
-    template <std::size_t N>
-    void CheckMeleeDamageTaken(DamageTakenCase const (&cases)[N])
-    {
-        for (DamageTakenCase const& one : cases)
-        {
-            BonusAura aura(one.miscValue, one.amount);
-            AuraStorage const before = aura.storage;
-            float TakenPercent = 2.0f;
-            MeleeDamageTakenContext ctx(one.unit, TakenPercent, aura.i);
-            SpellHandlerOutcome<void> outcome =
-                SpellHandlerRegistry::Game().Dispatch<MeleeDamageTakenSite>(one.spellId, ctx);
-            CHECK(one.loopContinue ? outcome.IsLoopContinue() : outcome.IsContinue());
-            CHECK_EQ(TakenPercent, one.result);
-            CHECK_EQ(BitsThatDiffer(aura.storage, before), 0);
-        }
-    }
-
-    // The shape the spell site takes where its switch stood, over auras whose ids are given beside them: each aura
-    // dispatches, and a LoopContinue goes on to the next aura as the end of the loop body does.
-    float RunSpellDamageTakenSite(Unit* unit, SpellEntry const* spellProto, uint32 const* ids,
-                                  std::list<Aura*> const& auras)
-    {
-        float TakenTotalMod = 1.0f;
-        uint32 const* id = ids;
-        for (std::list<Aura*>::const_iterator i = auras.begin(); i != auras.end(); ++i, ++id)
-        {
-            SpellDamageTakenContext ctx(unit, spellProto, TakenTotalMod, i);
-            if (SpellHandlerRegistry::Game().Dispatch<SpellDamageTakenSite>(*id, ctx).IsLoopContinue())
-            {
-                continue;
-            }
-        }
-        return TakenTotalMod;
-    }
-}
-
-TEST(UnitSpellBonusHandlers_TheTableRegistersEveryRowOnce)
-{
-    // 1 and 1 labels at two sites and no default: 2 rows and 2 keys, none twice.
-    SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(SpellDamageTakenSite::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(MeleeDamageTakenSite::Key), std::size_t(1));
-
-    // Registering again on the same table changes nothing: every key is taken.
-    CHECK_EQ(RegisterUnitSpellBonusHandlers(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-
-    // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
-    // class scripts' alone.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK_EQ(game.CountAt(SpellDamageTakenSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, SpellDamageTakenSite::Key));
-    CHECK_EQ(game.CountAt(MeleeDamageTakenSite::Key),
-             SpellHandlerGolden::RowsWithClassScripts(registry, MeleeDamageTakenSite::Key));
-}
-
-TEST(UnitSpellBonusHandlers_TheTwoSitesHoldTheirLabelsAndNoDefault)
-{
-    SpellHandlerRegistry registry;
-    RegisterUnitSpellBonusHandlers(registry);
-
-    // The spell site's 1 label in 1 body, the melee site's 1 in 1; no default.
-    CheckSiteLabels<SpellDamageTakenSite>(registry, SPELL_DAMAGE_TAKEN_IDS, 1);
-    CheckSiteLabels<MeleeDamageTakenSite>(registry, MELEE_DAMAGE_TAKEN_IDS, 1);
-    CHECK(registry.FindDefault<SpellDamageTakenSite>() == NULL);
-    CHECK(registry.FindDefault<MeleeDamageTakenSite>() == NULL);
-
-    // Cheating Death, the one id both damage-taken sites hold, is a key at those two and no other. Sanctuary (20911)
-    // and 25899 are keys at neither: Sanctuary's own aura 87 reduces the damage, and 25899 is not in the client data.
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    for (uint32 spellId : { 20911u, 25899u })
-    {
-        CHECK(game.Find<SpellDamageTakenSite>(spellId) == NULL);
-        CHECK(game.Find<MeleeDamageTakenSite>(spellId) == NULL);
-    }
-    for (uint32 spellId : MELEE_DAMAGE_TAKEN_IDS)
-    {
-        CHECK(HeldByAnotherSite(game, SpellDamageTakenSite::Key, spellId));
-        CHECK(!HeldByAnotherSite(game, SpellDamageTakenSite::Key, spellId, MeleeDamageTakenSite::Key));
-        CHECK(HeldByAnotherSite(game, MeleeDamageTakenSite::Key, spellId));
-        CHECK(!HeldByAnotherSite(game, MeleeDamageTakenSite::Key, spellId, SpellDamageTakenSite::Key));
-    }
-
-    // Given any partner, every site the id's entry lists is skipped; a site the entry does not list still counts.
-    SpellHandlerRegistry unlisted;
-    CHECK(unlisted.Register<SpellDamageTakenSite>(45182, [](SpellDamageTakenContext&)
-    {
-        return SpellHandlerOutcome<void>::Continue();
-    }));
-    CHECK(unlisted.Register<MeleeDamageTakenSite>(45182, [](MeleeDamageTakenContext&)
-    {
-        return SpellHandlerOutcome<void>::Continue();
-    }));
-    CHECK(!HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 45182, MeleeDamageTakenSite::Key));
-    CHECK(unlisted.Register<SpellAllowedInLocationSite>(45182, [](SpellAllowedInLocationContext&)
-    {
-        return SpellHandlerOutcome<SpellCastResult>::Continue();
-    }));
-    CHECK(HeldByAnotherSite(unlisted, SpellDamageTakenSite::Key, 45182, MeleeDamageTakenSite::Key));
-
-    // An id the switch never held answers Miss and leaves the multiplier: 12345, Earth Shield's dummy aura, and the
-    // labels of the other two sites.
-    BonusAura aura(SPELL_SCHOOL_MASK_NORMAL, 100);
-    float mod = 1.0f;
-    SpellDamageTakenContext spellCtx(NULL, BonusSpell(1), mod, aura.i);
-    MeleeDamageTakenContext meleeCtx(NULL, mod, aura.i);
-    for (uint32 spellId : { 12345u, 66063u, 34246u })
-    {
-        CHECK(game.Dispatch<SpellDamageTakenSite>(spellId, spellCtx).IsMiss());
-        CHECK(game.Dispatch<MeleeDamageTakenSite>(spellId, meleeCtx).IsMiss());
-    }
-    for (uint32 spellId : { 20911u, 25899u })
-    {
-        CHECK(game.Dispatch<SpellDamageTakenSite>(spellId, spellCtx).IsMiss());
-        CHECK(game.Dispatch<MeleeDamageTakenSite>(spellId, meleeCtx).IsMiss());
-    }
-    CHECK(game.Dispatch<MeleeDamageTakenSite>(47580, meleeCtx).IsMiss());
-    CHECK_EQ(mod, 1.0f);
 }
 
 TEST(UnitSpellBonusHandlers_TheContextsAliasTheirLocals)
@@ -5892,47 +5703,6 @@ TEST(UnitSpellBonusHandlers_TheContextsAliasTheirLocals)
     ++i;
     CHECK(*spellCtx.i == FakeAura(1));
     CHECK(*meleeCtx.i == FakeAura(1));
-}
-
-TEST(UnitSpellBonusHandlers_TheDamageTakenBodiesScaleByTheAurasAmount)
-{
-    ValuedCreature creature;
-    StandingPlayerShape player;
-    SpellEntry const* noOptions = BonusSpell(0);
-    int32 const physical = SPELL_SCHOOL_MASK_NORMAL;
-    int32 const fire = SPELL_SCHOOL_MASK_FIRE;
-
-    // Cheating Death scales a player's multiplier for a physical aura; a creature takes the loop's next aura, and a
-    // magic aura leaves it for either.
-    DamageTakenCase const spellCases[] =
-    {
-        { 45182, &player, noOptions, physical, -50, false, 1.0f },
-        { 45182, &player, noOptions, fire, -50, false, 2.0f },
-        { 45182, &creature, noOptions, physical, -50, true, 2.0f },
-        { 45182, &creature, noOptions, fire, -50, false, 2.0f },
-    };
-    CheckSpellDamageTaken(spellCases);
-
-    // The melee site's labels read the same, with no spell.
-    DamageTakenCase const meleeCases[] =
-    {
-        { 45182, &player, NULL, physical, -50, false, 1.0f },
-        { 45182, &player, NULL, fire, -50, false, 2.0f },
-        { 45182, &creature, NULL, physical, -50, true, 2.0f },
-        { 45182, &creature, NULL, fire, -50, false, 2.0f },
-    };
-    CheckMeleeDamageTaken(meleeCases);
-
-    // Where the switch stood, a creature's Cheating Death goes on to the next aura, which a label of this site would
-    // still scale; Sanctuary (20911) is no label, so its aura leaves the multiplier as it was.
-    BonusAura cheating(physical, -50);
-    BonusAura sanctuary(0, -75);
-    std::list<Aura*> auras;
-    auras.push_back(*cheating.i);
-    auras.push_back(*sanctuary.i);
-    uint32 const ids[] = { 45182, 20911 };
-    CHECK_EQ(RunSpellDamageTakenSite(&creature, noOptions, ids, auras), 1.0f);
-    CHECK_EQ(RunSpellDamageTakenSite(&player, noOptions, ids, auras), 0.5f);
 }
 
 namespace
@@ -6265,8 +6035,8 @@ TEST(UnitAuraProcHandlerHandlers_HeldByAnotherSiteSeesTheSitesPartners)
 {
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     // Sanctuary (20911) and 25899 are keys at no site: the client's own aura 87 of Sanctuary reduces the damage taken
-    // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death is the one id both
-    // damage-taken sites hold: given either site as the partner, the other is skipped too.
+    // and 25899 is not in the data, so neither has a dummy aura for a label to read. Cheating Death (45182) is none
+    // either: it is an absorb (CalculateDamageAbsorbAndResist).
     for (uint32 spellId : { 20911u, 25899u })
     {
         CHECK(game.Find<SpellDamageTakenSite>(spellId) == NULL);
@@ -6274,22 +6044,8 @@ TEST(UnitAuraProcHandlerHandlers_HeldByAnotherSiteSeesTheSitesPartners)
         CHECK(!HeldByAnotherSite(game, SpellDamageTakenSite::Key, spellId));
         CHECK(!HeldByAnotherSite(game, MeleeDamageTakenSite::Key, spellId));
     }
-    uint32 const cheatingDeathSites[] = { SpellDamageTakenSite::Key, MeleeDamageTakenSite::Key };
-    CHECK(SharedWith(45182, SpellDamageTakenSite::Key) == MeleeDamageTakenSite::Key);
-    CHECK(SharedWith(45182, MeleeDamageTakenSite::Key) == SpellDamageTakenSite::Key);
-    for (uint32 site : cheatingDeathSites)
-    {
-        CHECK(HeldByAnotherSite(game, site, 45182));
-        for (uint32 partner : cheatingDeathSites)
-        {
-            CHECK(ListedWith(45182, site, partner));
-            if (partner != site)
-            {
-                CHECK(!HeldByAnotherSite(game, site, 45182, partner));
-            }
-        }
-    }
-    CHECK(!ListedWith(45182, SpellDamageTakenSite::Key, DummyAuraProcGenericSite::Key));
+    CHECK(game.Find<SpellDamageTakenSite>(45182) == NULL);
+    CHECK(game.Find<MeleeDamageTakenSite>(45182) == NULL);
 }
 
 namespace

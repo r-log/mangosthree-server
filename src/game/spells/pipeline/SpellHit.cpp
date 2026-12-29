@@ -380,12 +380,14 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         // Fill base damage struct (unitTarget - is real spell target)
         SpellNonMeleeDamage damageInfo(caster, unitTarget, m_spellInfo->ID, m_spellSchoolMask);
         float takenInHit = 0.0f;
+        float lowHealthInHit = 0.0f;
 
         if (speed > 0.0f)
         {
             damageInfo.damage = m_damage;
             damageInfo.HitInfo = target->HitInfo;
             takenInHit = target->damageTakenMultiplier;
+            lowHealthInHit = target->lowHealthMultiplier;
         }
         // Add bonuses and fill damageInfo struct
         else
@@ -403,6 +405,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
                 damageInfo.damage = uint32(damageInfo.damage * share);
             }
             takenInHit = Spells::DamageTakenMultiplier(*unitTarget, *caster, *m_spellInfo);
+            lowHealthInHit = Spells::LowHealthDamageMultiplier(*caster, *unitTarget, *m_spellInfo);
         }
 
         unitTarget->Combat().CalculateAbsorbResistBlock(caster, &damageInfo, m_spellInfo);
@@ -438,11 +441,18 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         caster->Combat().DealSpellDamage(&damageInfo, true);
 
+        if (caster != unitTarget && (damageInfo.damage || damageInfo.absorb))
+        {
+            unitTarget->Combat().m_spellAttacker.Note(caster->GetObjectGuid());
+        }
+
         if (missInfo != SPELL_MISS_REFLECT)
         {
             AfterHitContext afterDamageCtx(*caster, *unitTarget, *m_spellInfo, damageInfo.damage,
                                            (damageInfo.HitInfo & SPELL_HIT_TYPE_CRIT) != 0, damageInfo.absorb,
                                            damageInfo.resist, false, &m_scriptWord);
+            afterDamageCtx.takenInHit = takenInHit;
+            afterDamageCtx.lowHealthInHit = lowHealthInHit;
             SpellHandlerRegistry::Game().Dispatch<AfterHitHook>(m_spellInfo->ID, afterDamageCtx);
         }
     }
@@ -884,6 +894,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
                 damageInfo.damage = uint32(damageInfo.damage * share);
             }
             target->damageTakenMultiplier = Spells::DamageTakenMultiplier(*unit, *caster, *m_spellInfo);
+            target->lowHealthMultiplier = Spells::LowHealthDamageMultiplier(*caster, *unit, *m_spellInfo);
         }
     }
 

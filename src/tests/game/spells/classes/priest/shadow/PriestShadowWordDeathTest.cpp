@@ -558,13 +558,12 @@ TEST(PriestShadowWordDeath_TheFilesHoldTheirRowsInTheGameAndTheDamageTakenSiteHo
 
     // Site 61: Pain and Suffering's victim-side handler and its three rows are gone, so the damage-taken site has no
     // row for either rank or for the 3.3.5 third rank, and Shadow Word: Death's damage taken is the engine's alone;
-    // the row of Cheating Death (45182) is still there, and the two Sanctuary labels (20911, 25899) are gone.
+    // Cheating Death (45182, an absorb) has no row, and the two Sanctuary labels (20911, 25899) are gone.
     for (uint32 spellId : { PAIN_AND_SUFFERING_RANK_1, PAIN_AND_SUFFERING_RANK_2, PAIN_AND_SUFFERING_OLD_RANK_3,
-                            20911u, 25899u })
+                            20911u, 25899u, 45182u })
     {
         CHECK(game.Find<SpellDamageTakenSite>(spellId) == NULL);
     }
-    CHECK(game.Find<SpellDamageTakenSite>(45182) != NULL);
 }
 
 TEST(PriestShadowWordDeath_TheMasochismRowAnswersFromTheEventAndTheTalentsPercentOfTheOwnersMaximumHealth)

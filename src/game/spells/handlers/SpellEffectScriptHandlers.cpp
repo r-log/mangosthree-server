@@ -698,7 +698,13 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30918(SpellEffectScriptConte
 /// Karazhan - Chess NPC Action: Melee Attack: Warchief Blackhand
 static SpellHandlerOutcome<void> EffectScriptGenericChessMeleeAttack(SpellEffectScriptContext& ctx)
 {
-    if (!ctx.unitTarget)
+    // The cone takes every unit in it: the board's squares and the piece's own side are no targets. The sides are the
+    // pieces' template factions: a piece a player controls wears the player's faction. A player has no template.
+    CreatureInfo const* piece = ObjectMgr::GetCreatureTemplate(ctx.m_caster->GetEntry());
+    CreatureInfo const* other = ctx.unitTarget ? ObjectMgr::GetCreatureTemplate(ctx.unitTarget->GetEntry()) : NULL;
+    FactionTemplateEntry const* own = piece ? sFactionTemplateStore.LookupEntry(piece->FactionAlliance) : NULL;
+    FactionTemplateEntry const* theirs = other ? sFactionTemplateStore.LookupEntry(other->FactionAlliance) : NULL;
+    if (!own || !theirs || !own->IsHostileTo(*theirs))
     {
         return SpellHandlerOutcome<void>::Return();
     }
