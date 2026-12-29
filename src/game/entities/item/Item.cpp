@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include <algorithm>
 #include <cmath>
 #include "Utilities/Errors.h"
 #include <cassert>
@@ -1141,51 +1142,12 @@ uint32 Item::GetScriptId() const
     return sScriptNameStore.GetBoundScriptId(SCRIPTED_ITEM, GetEntry());
 }
 
+// The sell price, at least `minimumPrice`: what reforging and transmogrifying charge. The 4.3.4 client takes the stored
+// price of an item flagged ITEM_FLAG2_HAS_NORMAL_PRICE and of one that is neither a weapon nor armour; for the others it
+// works a price out of the item price tables, which the server does not load, so the stored one stands in there too.
 uint32 Item::GetSpecialPrice(ItemPrototype const* proto, uint32 minimumPrice /*= 10000*/)
 {
-    uint32 cost = 0;
-
-    if (proto->Flags2 & ITEM_FLAG2_HAS_NORMAL_PRICE)
-    {
-        cost = proto->SellPrice;
-    }
-    else
-    {
-        bool normalPrice = true;
-        //cost = Item::GetSellPrice(proto, normalPrice);
-        cost = proto->SellPrice;
-
-        if (!normalPrice)
-        {
-            if (proto->BuyCount <= 1)
-            {
-                ItemClassEntry const* classEntry = sItemClassStore.LookupEntry(proto->Class);
-                if (classEntry)
-                {
-                    cost *= classEntry->PriceModifier;
-                }
-                else
-                {
-                    cost = 0;
-                }
-            }
-            else
-            {
-                cost /= 4 * proto->BuyCount;
-            }
-        }
-        else
-        {
-            cost = proto->SellPrice;
-        }
-    }
-
-    if (cost < minimumPrice)
-    {
-        cost = minimumPrice;
-    }
-
-    return cost;
+    return std::max(proto->SellPrice, minimumPrice);
 }
 
 int32 Item::GetReforgableStat(ItemModType statType) const
@@ -1247,18 +1209,11 @@ int32 Item::GetReforgableStat(ItemModType statType) const
                 {
                     if (enchant->Effect[f] == ITEM_ENCHANTMENT_TYPE_STAT && enchant->EffectArg[f] == statType)
                     {
-                        for (int k = 0; k < 3; ++k)
-                        {
-                            if (randomProp->Enchantment[k] == enchant->ID)
-                            {
-                                return int32(enchant->EffectPointsMin[k]);
-                            }
-                        }
+                        return int32(enchant->EffectPointsMin[f]);
                     }
                 }
             }
         }
-
     }
     return 0;
 }

@@ -39,6 +39,8 @@
 #include "entities/item/Item.h"
 #include "entities/object/UpdateData.h"
 #include "entities/player/inventory/InventoryMgr.h"
+#include "entities/item/ReforgeRules.h"
+#include "session/packets/entities/ReforgePackets.h"
 
 /**
  * @brief Splits part of an item stack into another destination slot.
@@ -476,71 +478,66 @@ void ItemHandlers::HandleItemTextQuery(WorldSession& session, WorldPacket& recv_
     session.SendPacket(&data);
 }
 
+/*
+ * The reforger's window: a reforge of one stat of an item into another, or with reforge id 0 its removal.
+ * The whole request is checked before anything changes; every request is answered.
+ */
 void ItemHandlers::HandleReforgeItem(WorldSession& session, WorldPacket& recvData)
 {
-    uint32 slot, reforgeEntry;
-    ObjectGuid guid;
-    uint32 bag;
+    ReforgeRequest const request = ReadReforgeRequest(recvData);
     Player* player = session.GetPlayer();
 
-    recvData >> reforgeEntry >> slot >> bag;
-    recvData.ReadGuidMask<2, 6, 3, 4, 1, 0, 7, 5>(guid);
-    recvData.ReadGuidBytes<2, 3, 6, 4, 1, 0, 7, 5>(guid);
-
-    if (!player->GetNPCIfCanInteractWith(guid, UNIT_NPC_FLAG_REFORGER))
+    if (!player->GetNPCIfCanInteractWith(request.npc, UNIT_NPC_FLAG_REFORGER))
     {
-        sLog.outDebug("WORLD: HandleReforgeItemOpcode - Unit (GUID: %s) not found or player can't interact with it.", guid.GetString().c_str());
+        DEBUG_LOG("HandleReforgeItem: %s can't interact with %s", player->GetGuidStr().c_str(), request.npc.GetString().c_str());
         session.SendReforgeResult(false);
         return;
     }
 
-    Item* item = player->GetInventoryMgr().GetItemByPos(bag, slot);
-    if (!item)
+    // the item is one the player wears or carries: not in the bank, the buyback or a trade
+    uint8 const bag = uint8(request.bag);
+    uint8 const slot = uint8(request.slot);
+    Item* item = nullptr;
+    if (request.bag <= 0xFF && request.slot < NULL_SLOT &&
+        (InventoryMgr::IsEquipmentPos(bag, slot) || InventoryMgr::IsInventoryPos(bag, slot)))
     {
-        sLog.outDebug("WORLD: HandleReforgeItemOpcode - Player (Guid: %s) tried to reforge an invalid/non-existant item.", player->GetGuidStr().c_str());
+        item = player->GetInventoryMgr().GetItemByPos(bag, slot);
+    }
+    if (!item || item->IsInTrade())
+    {
+        DEBUG_LOG("HandleReforgeItem: %s has no item to reforge at bag %u slot %u", player->GetGuidStr().c_str(), request.bag, request.slot);
         session.SendReforgeResult(false);
         return;
     }
 
-    if (!reforgeEntry)
+    if (!request.reforgeId)
     {
-        // Reset the item
-        if (item->IsEquipped())
-        {
-            player->ApplyReforgeEnchantment(item, false);
-        }
-
+        player->ApplyEnchantment(item, REFORGE_ENCHANTMENT_SLOT, false);
         item->ClearEnchantment(REFORGE_ENCHANTMENT_SLOT);
         session.SendReforgeResult(true);
         return;
     }
 
-    ItemReforgeEntry const* stats = sItemReforgeStore.LookupEntry(reforgeEntry);
-    if (!stats)
+    // a reforged item has to be restored first
+    ItemReforgeEntry const* reforge = sItemReforgeStore.LookupEntry(request.reforgeId);
+    if (!reforge || item->GetEnchantmentId(REFORGE_ENCHANTMENT_SLOT) ||
+        ReforgeRules::Check(item->GetProto()->ItemLevel, item->GetReforgableStat(ItemModType(reforge->Source_stat)),
+                            item->GetReforgableStat(ItemModType(reforge->FinalStat)), *reforge) != ReforgeRules::Refusal::None)
     {
-        sLog.outDebug("WORLD: HandleReforgeItemOpcode - Player (Guid: %s) tried to reforge an item with invalid reforge entry (%u).", player->GetGuidStr().c_str(), reforgeEntry);
+        DEBUG_LOG("HandleReforgeItem: %s may not reforge item %u as %u", player->GetGuidStr().c_str(), item->GetEntry(), request.reforgeId);
         session.SendReforgeResult(false);
         return;
     }
 
-    if (!item->GetReforgableStat(ItemModType(stats->Source_stat)) || item->GetReforgableStat(ItemModType(stats->FinalStat))) // Cheating, you cant reforge to a stat that the item already has, nor reforge from a stat that the item does not have
-    {
-        session.SendReforgeResult(false);
-        return;
-    }
-
-    if (player->GetMoney() < uint64(item->GetSpecialPrice()))   // cheating
+    uint32 const cost = ReforgeRules::Cost(item->GetProto()->SellPrice);
+    if (player->GetMoney() < uint64(cost))
     {
         session.SendReforgeResult(false);
         return;
     }
 
-    player->ModifyMoney(-int64(item->GetSpecialPrice()));
-    item->SetEnchantment(REFORGE_ENCHANTMENT_SLOT, reforgeEntry, 0, 0);
+    player->ModifyMoney(-int64(cost));
+    item->SetEnchantment(REFORGE_ENCHANTMENT_SLOT, request.reforgeId, 0, 0);
+    player->ApplyEnchantment(item, REFORGE_ENCHANTMENT_SLOT, true);
     session.SendReforgeResult(true);
-
-    if (item->IsEquipped())
-    {
-        player->ApplyReforgeEnchantment(item, true);
-    }
 }
