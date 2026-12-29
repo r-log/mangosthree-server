@@ -156,6 +156,7 @@ void Corpse::SaveToDB()
 
     // prevent DB data inconsistence problems and duplicates
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(GetOwnerGuid().GetCounter());
     DeleteFromDB();
 
     CorpseRow row;

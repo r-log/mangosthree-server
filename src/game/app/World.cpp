@@ -119,6 +119,7 @@
 #include "Common/Version.h"
 #include "Time/UpdateTime.h"
 #include "Time/GameTime.h"
+#include "session/SaveFailure.h"
 #include <cstdarg>
 
 #include <iostream>
@@ -1646,6 +1647,9 @@ void World::InitResultQueue()
  */
 void World::UpdateResultQueue()
 {
+    // Ahead of the results: a failed save ran before any read queued behind it.
+    SaveFailure::DisconnectFailed();
+
     // process async result queues
     DatabaseLifecycle::ProcessCharacterResults();
     DatabaseLifecycle::ProcessWorldResults();

@@ -29,6 +29,7 @@
 #include <string>
 #include "Common/TimeConstants.h"
 #include <algorithm>
+#include <vector>
 #include "Threading/Threading.h"
 #include "Utilities/Errors.h"
 #include "DatabaseEnv.h"
@@ -676,6 +677,38 @@ bool Database::CommitTransaction()
     // add SqlTransaction to the async queue
     m_threadBody->Delay((*m_TransStorage)->detach());
     return true;
+}
+
+void Database::AddTransactionOwner(uint32 owner)
+{
+    if (CanDelayWork() && (*m_TransStorage)->get())
+    {
+        (*m_TransStorage)->get()->AddOwner(owner);
+    }
+}
+
+bool Database::PendingTransactionHasOwner(uint32 owner)
+{
+    if (!CanDelayWork() || !(*m_TransStorage)->get())
+    {
+        return false;
+    }
+    std::vector<uint32> const& owners = (*m_TransStorage)->get()->Owners();
+    return std::find(owners.begin(), owners.end(), owner) != owners.end();
+}
+
+void Database::ReportFailedTransaction(std::vector<uint32> const& owners)
+{
+    LOCK_GUARD guard(m_failedGuard);
+    m_failedOwners.insert(owners.begin(), owners.end());
+}
+
+std::vector<uint32> Database::TakeFailedTransactionOwners()
+{
+    LOCK_GUARD guard(m_failedGuard);
+    std::vector<uint32> owners(m_failedOwners.begin(), m_failedOwners.end());
+    m_failedOwners.clear();
+    return owners;
 }
 
 bool Database::CommitTransactionDirect()

@@ -99,6 +99,21 @@ SqlTransaction::~SqlTransaction()
  */
 bool SqlTransaction::ExecuteLocked(SqlConnection* conn)
 {
+    if (Run(conn))
+    {
+        return true;
+    }
+
+    // Only told: whoever runs the characters takes the list and acts on his own thread.
+    if (!m_owners.empty())
+    {
+        conn->DB().ReportFailedTransaction(m_owners);
+    }
+    return false;
+}
+
+bool SqlTransaction::Run(SqlConnection* conn)
+{
     if (m_queue.empty())
     {
         return true;

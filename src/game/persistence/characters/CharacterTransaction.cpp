@@ -26,9 +26,12 @@
 #include "CharacterTransaction.h"
 #include "Database/DatabaseEnv.h"
 
+#include <vector>
+
 namespace CharacterTransaction
 {
     static thread_local bool s_discarding = false;
+    static thread_local uint32 s_dropped = 0;       ///< the character whose saves are dropped, 0 none
 
     void Begin()
     {
@@ -37,7 +40,7 @@ namespace CharacterTransaction
 
     void Commit()
     {
-        if (s_discarding)
+        if (s_discarding || (s_dropped && CharacterDatabase.PendingTransactionHasOwner(s_dropped)))
         {
             CharacterDatabase.RollbackTransaction();
             return;
@@ -49,6 +52,26 @@ namespace CharacterTransaction
     void Rollback()
     {
         CharacterDatabase.RollbackTransaction();
+    }
+
+    void Carries(uint32 characterGuid)
+    {
+        CharacterDatabase.AddTransactionOwner(characterGuid);
+    }
+
+    std::vector<uint32> TakeFailed()
+    {
+        return CharacterDatabase.TakeFailedTransactionOwners();
+    }
+
+    Dropping::Dropping(uint32 characterGuid) : m_before(s_dropped)
+    {
+        s_dropped = characterGuid;
+    }
+
+    Dropping::~Dropping()
+    {
+        s_dropped = m_before;
     }
 
     Discarding::Discarding() : m_before(s_discarding)

@@ -26,6 +26,7 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
+#include <set>
 #include <unordered_map>
 #include <functional>
 #include <vector>
@@ -439,6 +440,15 @@ class Database
          * @return bool
          */
         bool RollbackTransaction();
+
+        /// Names a character whose state this thread's pending transaction writes. Nothing without one.
+        void AddTransactionOwner(uint32 owner);
+        /// Whether this thread's pending transaction names him.
+        bool PendingTransactionHasOwner(uint32 owner);
+        /// Called for a transaction with owners that did not commit, on the thread that ran it.
+        void ReportFailedTransaction(std::vector<uint32> const& owners);
+        /// The owners of the transactions that failed since the last call, each once.
+        std::vector<uint32> TakeFailedTransactionOwners();
         /**
          * @brief for sync transaction execution
          *
@@ -793,6 +803,9 @@ class Database
          *
          */
         typedef std::lock_guard<LOCK_TYPE> LOCK_GUARD;
+
+        LOCK_TYPE m_failedGuard;
+        std::set<uint32> m_failedOwners;    ///< under m_failedGuard: the delay thread adds, TakeFailedTransactionOwners empties
 
         mutable LOCK_TYPE m_stmtGuard; /**< TODO */
 

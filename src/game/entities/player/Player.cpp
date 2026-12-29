@@ -4587,6 +4587,7 @@ void Player::AutoUnequipOffhandIfNeed()
     {
         MoveItemFromInventory(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND, true);
         CharacterTransaction::Begin();
+        CharacterTransaction::Carries(GetGUIDLow());
         offItem->DeleteFromInventoryDB();                   // deletes item from character's inventory
         offItem->SaveToDB();                                // recursive and not have transaction guard into self, item not in inventory and can be save standalone
         CharacterTransaction::Commit();

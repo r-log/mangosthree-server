@@ -174,8 +174,11 @@ class FakeConnection final : public SqlConnection
             Enter();
             Record(sql);
             Leave();
-            return true;
+            return failPrefix.empty() || std::string(sql).rfind(failPrefix, 0) != 0;
         }
+
+        /// A statement starting with this fails; empty, none does.
+        std::string failPrefix;
 
         /// With recordTransactions, a transaction's bounds are recorded among the statements.
         bool BeginTransaction() override { return Bound("BEGIN"); }

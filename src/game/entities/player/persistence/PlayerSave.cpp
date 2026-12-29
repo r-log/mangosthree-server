@@ -114,6 +114,7 @@ void Player::SaveToDB()
     outDebugStatsValues();
 
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(GetGUIDLow());
 
     CharacterSaveRow row;
     row.guid = GetGUIDLow();
@@ -330,6 +331,8 @@ void Player::SaveInventoryAndGoldToDB()
  */
 void Player::SaveGoldToDB()
 {
+    // Every transaction that moves a character's items or money comes through here or SaveToDB.
+    CharacterTransaction::Carries(GetGUIDLow());
     CharacterSaveRepository::SetMoney(GetMoney(), GetGUIDLow());
 }
 

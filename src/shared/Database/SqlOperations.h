@@ -125,6 +125,7 @@ class SqlTransaction : public SqlOperation
 {
     private:
         std::vector<SqlOperation* > m_queue; /**< TODO */
+        std::vector<uint32> m_owners;       ///< the characters whose state it writes
 
     public:
         /**
@@ -145,6 +146,10 @@ class SqlTransaction : public SqlOperation
          */
         void DelayExecute(SqlOperation* sql) { m_queue.push_back(sql); }
 
+        /// Names a character whose state this writes, so that a failure can be told of him.
+        void AddOwner(uint32 owner) { m_owners.push_back(owner); }
+        std::vector<uint32> const& Owners() const { return m_owners; }
+
         /**
          * @brief
          *
@@ -152,6 +157,10 @@ class SqlTransaction : public SqlOperation
          * @return bool
          */
         bool ExecuteLocked(SqlConnection* conn) override;
+
+    private:
+        /// BEGIN, each statement and COMMIT; false once it has been rolled back.
+        bool Run(SqlConnection* conn);
 };
 
 /**
