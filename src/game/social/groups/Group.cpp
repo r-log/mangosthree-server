@@ -235,6 +235,10 @@ bool Group::Create(ObjectGuid guid, const char* name)
 
     if (!AddMember(guid, name))
     {
+        if (!isBGGroup())
+        {
+            CharacterTransaction::Rollback();
+        }
         return false;
     }
 

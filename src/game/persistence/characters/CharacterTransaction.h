@@ -37,7 +37,8 @@ namespace CharacterTransaction
 {
     /// Opens a transaction on the character database. With one open already it joins that one, so
     /// that a step which saves on its own can be made part of a larger whole.
-    void Begin();
+    /// The two arguments name the caller, for the log of one that is left open.
+    void Begin(char const* file = __builtin_FILE(), int line = __builtin_LINE());
 
     /// Commits the transaction Begin opened. The Commit of a Begin that joined only leaves it.
     void Commit();
@@ -48,6 +49,11 @@ namespace CharacterTransaction
     /// Names a character whose state the open transaction writes. A transaction that fails at the
     /// database is then told of him by TakeFailed. Nothing without an open transaction.
     void Carries(uint32 characterGuid);
+
+    /// For the end of a thread's turn of the tick, where none may be open: one that is, which
+    /// would take in every later write of this thread and never send it, is logged and committed.
+    /// Returns whether there was one.
+    bool CloseLeaked();
 
     /// Gives the open transaction something to run if it fails at the database: for what memory
     /// holds outside the characters it names. Nothing without an open transaction.

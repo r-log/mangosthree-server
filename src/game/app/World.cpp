@@ -120,6 +120,7 @@
 #include "Time/UpdateTime.h"
 #include "Time/GameTime.h"
 #include "session/SaveFailure.h"
+#include "persistence/characters/CharacterTransaction.h"
 #include <cstdarg>
 
 #include <iostream>
@@ -1172,6 +1173,8 @@ void World::Update(uint32 diff)
 
     // And last, but not least handle the issued cli commands
     ProcessCliCommands();
+
+    CharacterTransaction::CloseLeaked();
 
     // cleanup unused GridMap objects as well as VMaps
     sTerrainMgr.Update(diff);

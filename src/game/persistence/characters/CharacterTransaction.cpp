@@ -26,6 +26,7 @@
 #include "CharacterTransaction.h"
 #include "Database/DatabaseEnv.h"
 #include "Utilities/Errors.h"
+#include "Log/Log.h"
 
 #include <functional>
 #include <vector>
@@ -35,14 +36,18 @@ namespace CharacterTransaction
     static thread_local bool s_discarding = false;
     static thread_local uint32 s_dropped = 0;       ///< the character whose saves are dropped, 0 none
     static thread_local uint32 s_joined = 0;        ///< the Begins that joined the open transaction
+    static thread_local char const* s_file = nullptr;   ///< who opened it, none for a repository's own
+    static thread_local int s_line = 0;
 
-    void Begin()
+    void Begin(char const* file, int line)
     {
         if (CharacterDatabase.HasPendingTransaction())
         {
             ++s_joined;
             return;
         }
+        s_file = file;
+        s_line = line;
         CharacterDatabase.BeginTransaction();
     }
 
@@ -53,6 +58,7 @@ namespace CharacterTransaction
             --s_joined;
             return;
         }
+        s_file = nullptr;
 
         if (s_discarding || (s_dropped && CharacterDatabase.PendingTransactionHasOwner(s_dropped)))
         {
@@ -66,6 +72,7 @@ namespace CharacterTransaction
     void Rollback()
     {
         MANGOS_ASSERT(!s_joined);
+        s_file = nullptr;
         CharacterDatabase.RollbackTransaction();
     }
 
@@ -77,6 +84,19 @@ namespace CharacterTransaction
     std::vector<uint32> TakeFailed()
     {
         return CharacterDatabase.TakeFailedTransactionOwners();
+    }
+
+    bool CloseLeaked()
+    {
+        if (!CharacterDatabase.HasPendingTransaction())
+        {
+            return false;
+        }
+        sLog.outError("A character database transaction was left open (opened at %s line %d, %u joined): committed now",
+                      s_file ? s_file : "unknown", s_file ? s_line : 0, s_joined);
+        s_joined = 0;
+        Commit();
+        return true;
     }
 
     void OnFailure(std::function<void()> undo)
