@@ -1706,14 +1706,6 @@ class Unit : public WorldObject
 
     protected:
         /**
-         * The raid member Prayer of Mending jumps to next.
-         * @param radius the distance the member stands within
-         * @return a player's answer, through the group callbacks its session installed: a random other
-         * member of its group within the radius that is not invisible and not hostile to it, or NULL;
-         * NULL for a unit that is not a player
-         */
-        Player* GetNextRandomRaidMember(float radius);
-        /**
          * Casts the passive spells this unit knows whose caster aura state is the flag; ModifyAuraState
          * calls it on a player when it sets that aura state.
          * @param flag the aura state set

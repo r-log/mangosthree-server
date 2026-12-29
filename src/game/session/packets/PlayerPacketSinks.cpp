@@ -151,7 +151,6 @@ void InstallPlayerPacketSinks(Player& player)
     GroupCallbacks group = GroupCallbacksFor<GroupCallbacks>(&player);
     Player* owner = &player;
     group.groupVisibleFor = [owner](Player const* viewer) { return IsGroupVisible(*owner, viewer); };
-    group.nextRandomRaidMember = [owner](float radius) { return RandomRaidMemberNear(*owner, radius); };
     player.SetGroupCallbacks(group);
     player.SetSpellModSink(FactToSession(&player, &BuildSpellModifierPacket));
 }

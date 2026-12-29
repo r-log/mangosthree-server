@@ -27,9 +27,9 @@
 /// which mark each fact's flag on the player's group update mask and an aura fact's slot on the
 /// player or on the fact's pet, only while the player is in a group; the assertions on a callback
 /// no session installed and on a unit that holds no callbacks; a unit that is not a player
-/// holding none; and the two questions Unit asks of a player's group (whether another player sees
-/// it through its stealth, and a random raid member near it), which a creature answers with false
-/// and NULL and a player asks through its callbacks.
+/// holding none; and the question Unit asks of a player's group (whether another player sees it
+/// through its stealth), which a creature answers with false and a player asks through its
+/// callbacks.
 
 #include "support/TestHarness.h"
 #include "Auth/BigNumber.h"
@@ -91,23 +91,21 @@ namespace
             using Unit::m_groupCallbacks;
     };
 
-    /// A bare Creature; the two group questions are public here.
+    /// A bare Creature; the group question is public here.
     class QuestionedCreature : public Creature
     {
         public:
             using Unit::IsGroupVisibleFor;
-            using Unit::GetNextRandomRaidMember;
 
             QuestionedCreature() : Creature(CREATURE_SUBTYPE_GENERIC) { }
     };
 
-    /// A player with its update fields allocated, on a session with no socket, in no world; the two
-    /// group questions are public here.
+    /// A player with its update fields allocated, on a session with no socket, in no world; the group
+    /// question is public here.
     class QuestionedPlayer : public Player
     {
         public:
             using Unit::IsGroupVisibleFor;
-            using Unit::GetNextRandomRaidMember;
 
             explicit QuestionedPlayer(WorldSession& session) : Player(&session)
             {
@@ -304,48 +302,38 @@ TEST(GroupUpdateFacts_NoCallbacksAssert)
     testing::ReportFailure(__FILE__, __LINE__, "a unit holding no group callbacks passed the assertion");
 }
 
-// A unit that is not a player has no group: nobody sees it through its stealth, and it has no raid
-// member to jump to.
-TEST(GroupUpdateFacts_ACreatureAnswersTheGroupQuestionsWithNoGroup)
+// A unit that is not a player has no group: nobody sees it through its stealth.
+TEST(GroupUpdateFacts_ACreatureAnswersTheGroupQuestionWithNoGroup)
 {
     QuestionedCreature creature;
 
     CHECK(!creature.IsGroupVisibleFor(NULL));
-    CHECK(creature.GetNextRandomRaidMember(0.0f) == NULL);
-    CHECK(creature.GetNextRandomRaidMember(40.0f) == NULL);
 }
 
-// A player asks the two questions of the group callbacks it holds, with the viewer and the radius,
-// and returns their answers.
-TEST(GroupUpdateFacts_APlayerAsksTheGroupQuestionsOfItsCallbacks)
+// A player asks the question of the group callbacks it holds, with the viewer, and returns their
+// answer.
+TEST(GroupUpdateFacts_APlayerAsksTheGroupQuestionOfItsCallbacks)
 {
     WorldSession session(1, "group", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
     QuestionedPlayer player(session);
-    QuestionedPlayer* viewer = &player;
     std::vector<Player const*> viewers;
-    std::vector<float> radii;
 
     GroupCallbacks callbacks;
     callbacks.groupVisibleFor = [&](Player const* p) { viewers.push_back(p); return p != NULL; };
-    callbacks.nextRandomRaidMember = [&](float radius) { radii.push_back(radius); return radius > 30.0f ? viewer : NULL; };
     player.SetGroupCallbacks(callbacks);
 
     CHECK(player.IsGroupVisibleFor(&player));
     CHECK(!player.IsGroupVisibleFor(NULL));
-    CHECK(player.GetNextRandomRaidMember(40.0f) == &player);
-    CHECK(player.GetNextRandomRaidMember(20.0f) == NULL);
 
     CHECK(viewers == std::vector<Player const*>({&player, NULL}));
-    CHECK(radii == std::vector<float>({40.0f, 20.0f}));
 }
 
-// The group's answers for a player in no group: under the default visibility setting it sees
-// itself and nobody else in its group, and it has no raid member near it.
-TEST(GroupUpdateFacts_APlayerInNoGroupHasOnlyItselfToSeeAndNoRaidMember)
+// The group's answer for a player in no group: under the default visibility setting it sees
+// itself and nobody else in its group.
+TEST(GroupUpdateFacts_APlayerInNoGroupHasOnlyItselfToSee)
 {
     WorldSession session(1, "alone", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
     QuestionedPlayer player(session);
 
     CHECK(IsGroupVisible(player, &player));
-    CHECK(RandomRaidMemberNear(player, 40.0f) == NULL);
 }
