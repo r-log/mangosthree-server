@@ -29,7 +29,6 @@
 #include "entities/creature/Creature.h"
 #include "maps/Map.h"
 #include "data/dbc/DBCStores.h"
-#include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 #include "spells/hooks/SelectTargetsHook.h"
@@ -44,9 +43,6 @@ namespace
     uint32 const BARRIER_GLYPH_SPELL = 90785;
     uint32 const GLYPH_OF_POWER_WORD_BARRIER = 55689;
 
-    /// The barriers one summon of 62618 makes.
-    int32 const BARRIER_SUMMONS = 1;
-
     /// The name the barrier's creature AI is registered under.
     char const* const BARRIER_AI = "BarrierAI";
 
@@ -59,7 +55,7 @@ namespace
     }
 
     /// Power Word: Barrier's creature, the barrier. On its first update a barrier that 62618 made takes its life,
-    /// 62618's duration; the health 62618's summon value names at its priest's level (BarrierSummonCount); its
+    /// 62618's duration; the health 62618's summon value names at its priest's level; its
     /// summoner, when he is on its map, as its owner and its creator, and his faction as its
     /// own, so that the casts of its aura take the units friendly to him; and it channels 81781 at itself. On every
     /// update it counts its life down, and it goes (Priest::BarrierStands) when the life has run out or its priest is
@@ -144,7 +140,7 @@ namespace
 
     /// 62618: Power Word: Barrier, at the targets of its effect: the summon's effect keeps the units friendly to the
     /// priest within 7 yards of the point, and takes the priest when none stands there, so that the cast always summons
-    /// (the engine summons an area summon once, and BarrierSummonCount makes that summon one barrier). Return(): the
+    /// (the engine summons an area summon once, and one barrier: a scaled value is no count). Return(): the
     /// list is final. Any other effect keeps its list.
     SpellHandlerOutcome<void> BarrierSummonTargets(SelectTargetsContext& ctx)
     {
@@ -158,17 +154,6 @@ namespace
             ctx.targets.push_back(&ctx.caster);
         }
         return SpellHandlerOutcome<void>::Return();
-    }
-
-    /// 62618: Power Word: Barrier, at the value of its effect: the summon's value, which the spell's scaling row
-    /// raises with the priest's level (22.456 times the level's scaling value: 21225 at level 85, the barrier's health
-    /// on retail), is the number of creatures the summon makes (Spell::EffectSummonType); it becomes one
-    /// (Priest::BarrierSummonValue), so that the summon makes one barrier. Any other effect keeps its value.
-    SpellHandlerOutcome<void> BarrierSummonCount(EffectValueContext& ctx)
-    {
-        SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
-        ctx.value = Priest::BarrierSummonValue(effect ? effect->Effect : 0, ctx.value);
-        return SpellHandlerOutcome<void>::Continue();
     }
 
     /// 81781: the barrier's aura, on each tick of either of its periodic triggers: the tick casts its trigger spell
@@ -203,11 +188,6 @@ bool Priest::BarrierStands(int32 lifeMs, bool priest)
     return lifeMs > 0 && priest;
 }
 
-int32 Priest::BarrierSummonValue(uint32 effect, int32 value)
-{
-    return effect == SPELL_EFFECT_SUMMON ? BARRIER_SUMMONS : value;
-}
-
 uint32 Priest::RegisterBarrier(SpellHandlerRegistry& registry)
 {
     CreatureAIRegistry& ais = CreatureAIRepository::Instance();
@@ -217,7 +197,6 @@ uint32 Priest::RegisterBarrier(SpellHandlerRegistry& registry)
     }
 
     uint32 rows = RegisterRanks<SelectTargetsHook>(registry, BARRIER_SPELL, &BarrierSummonTargets);
-    rows += RegisterRanks<EffectValueHook>(registry, BARRIER_SPELL, &BarrierSummonCount);
     rows += RegisterRanks<PeriodicTickHook>(registry, BARRIER_AURA, &BarrierTick);
     return rows;
 }

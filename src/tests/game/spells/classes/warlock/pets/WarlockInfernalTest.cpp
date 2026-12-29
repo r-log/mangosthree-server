@@ -26,7 +26,6 @@
 /// Tests of the leaves of the warlock's infernal (pets/Infernal.cpp).
 
 #include "support/TestHarness.h"
-#include "spells/hooks/EffectValueHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/data/SpellMgr.h"
@@ -62,23 +61,12 @@ namespace
 
 TEST(WarlockGuardians_TheFilesHoldTheirRowsAndRegisterTheirAIs)
 {
-    // The Infernal: the effect-value row of 1122; the Doomguard: no row. Each file registers its creature AI by the name
+    // Neither the Infernal nor the Doomguard has a row. Each file registers its creature AI by the name
     // the world's AIName column gives its creature.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warlock::RegisterInfernal(registry), uint32(1));
+    CHECK_EQ(Warlock::RegisterInfernal(registry), uint32(0));
     CHECK_EQ(Warlock::RegisterDoomguard(registry), uint32(0));
-    CHECK_EQ(registry.Count(), std::size_t(1));
-    CHECK_EQ(registry.CountDefaults(), std::size_t(0));
-    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
-    CHECK(registry.Find<EffectValueHook>(SUMMON_INFERNAL) != NULL);
-
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    CHECK(game.Find<EffectValueHook>(SUMMON_INFERNAL) == registry.Find<EffectValueHook>(SUMMON_INFERNAL));
-
-    // Summon Doomguard (18540, 60478) and the Banes hold none of the Infernal's rows.
-    CHECK(game.Find<EffectValueHook>(18540) == NULL);
-    CHECK(game.Find<EffectValueHook>(60478) == NULL);
-    CHECK(game.Find<EffectValueHook>(BANE_OF_DOOM) == NULL);
+    CHECK_EQ(registry.Count(), std::size_t(0));
 
     CreatureAIRegistry& ais = CreatureAIRepository::Instance();
     CHECK(ais.HasItem("InfernalAI"));
@@ -87,7 +75,7 @@ TEST(WarlockGuardians_TheFilesHoldTheirRowsAndRegisterTheirAIs)
     // A second registration adds neither AI again.
     std::size_t const known = ais.GetRegisteredItems().size();
     SpellHandlerRegistry again;
-    CHECK_EQ(Warlock::RegisterInfernal(again), uint32(1));
+    CHECK_EQ(Warlock::RegisterInfernal(again), uint32(0));
     CHECK_EQ(Warlock::RegisterDoomguard(again), uint32(0));
     CHECK_EQ(ais.GetRegisteredItems().size(), known);
 }
@@ -169,18 +157,6 @@ TEST(WarlockGuardians_TheBaneTargetComesBeforeTheOwnersVictim)
     CHECK(Warlock::ChooseGuardianTarget(true, false, false, false) == Warlock::GUARDIAN_KEEPS_VICTIM);
     CHECK(Warlock::ChooseGuardianTarget(false, false, false, true) == Warlock::GUARDIAN_TAKES_OWNERS_VICTIM);
     CHECK(Warlock::ChooseGuardianTarget(false, false, false, false) == Warlock::GUARDIAN_FOLLOWS);
-}
-
-TEST(WarlockGuardians_ACastOfSummonInfernalMakesOneInfernal)
-{
-    // The summon effect's value (85 at level 85: the effect's 50 base points and one for each level above its level 50) is a count to the
-    // summon, so it is one whatever it is; the trigger effect of Infernal Awakening keeps its value.
-    CHECK_EQ(Warlock::InfernalSummonValue(SPELL_EFFECT_SUMMON, 85), 1);
-    CHECK_EQ(Warlock::InfernalSummonValue(SPELL_EFFECT_SUMMON, 51), 1);
-    CHECK_EQ(Warlock::InfernalSummonValue(SPELL_EFFECT_SUMMON, 0), 1);
-    CHECK_EQ(Warlock::InfernalSummonValue(SPELL_EFFECT_TRIGGER_SPELL, 85), 85);
-    CHECK_EQ(Warlock::InfernalSummonValue(SPELL_EFFECT_TRIGGER_SPELL, 0), 0);
-    CHECK_EQ(Warlock::InfernalSummonValue(0, 7), 7);
 }
 
 TEST(WarlockGuardians_OnlyAGuardianPetTakesTheGuardianAIs)

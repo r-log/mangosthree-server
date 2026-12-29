@@ -28,17 +28,12 @@
 #include "maps/grid/GridNotifiers.h"
 #include "maps/grid/GridNotifiersImpl.h"
 #include "maps/grid/CellImpl.h"
-#include "spells/hooks/EffectValueHook.h"
-#include "spells/hooks/Register.h"
 
 #include <cmath>
 #include <list>
 
 namespace
 {
-    /// Summon Infernal.
-    uint32 const INFERNAL_SPELL[] = { 1122 };
-
     /// The Infernal's creature.
     uint32 const INFERNAL_CREATURE = 89;
 
@@ -56,9 +51,6 @@ namespace
     /// Bane of Doom and Bane of Agony.
     uint32 const BANE_OF_DOOM = 603;
     uint32 const BANE_OF_AGONY = 980;
-
-    /// The Infernals one cast of 1122 makes.
-    int32 const INFERNAL_SUMMONS = 1;
 
     /// The name the Infernal's creature AI is registered under: creature_template 89's AIName.
     char const* const INFERNAL_AI = "InfernalAI";
@@ -99,15 +91,6 @@ namespace
         private:
             bool m_started;     ///< the first update has run
     };
-
-    /// 1122: Summon Infernal, at the value of each effect: the summon effect's value is the number of guardians it makes
-    /// (Spell::EffectSummonType), so it becomes one; its other effect (the trigger of Infernal Awakening) keeps its value.
-    SpellHandlerOutcome<void> InfernalSummonCount(EffectValueContext& ctx)
-    {
-        SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
-        ctx.value = Warlock::InfernalSummonValue(effect ? effect->Effect : 0, ctx.value);
-        return SpellHandlerOutcome<void>::Continue();
-    }
 }
 
 bool Warlock::IsGuardianBane(uint32 spellId)
@@ -144,11 +127,6 @@ Warlock::GuardianChoice Warlock::ChooseGuardianTarget(bool hasVictim, bool victi
         return GUARDIAN_KEEPS_VICTIM;
     }
     return ownerHasVictim ? GUARDIAN_TAKES_OWNERS_VICTIM : GUARDIAN_FOLLOWS;
-}
-
-int32 Warlock::InfernalSummonValue(uint32 effect, int32 value)
-{
-    return effect == SPELL_EFFECT_SUMMON ? INFERNAL_SUMMONS : value;
 }
 
 int Warlock::GuardianAIPermit(bool isPet, uint32 entry, uint32 guardianEntry)
@@ -273,7 +251,7 @@ void Warlock::BaneGuardianAI::ChooseTarget(Unit& owner)
     }
 }
 
-uint32 Warlock::RegisterInfernal(SpellHandlerRegistry& registry)
+uint32 Warlock::RegisterInfernal(SpellHandlerRegistry& /*registry*/)
 {
     CreatureAIRegistry& ais = CreatureAIRepository::Instance();
     if (!ais.HasItem(INFERNAL_AI))
@@ -281,5 +259,5 @@ uint32 Warlock::RegisterInfernal(SpellHandlerRegistry& registry)
         (new CreatureAIFactory<InfernalAI>(INFERNAL_AI))->RegisterSelf();
     }
 
-    return RegisterRanks<EffectValueHook>(registry, INFERNAL_SPELL, &InfernalSummonCount);
+    return 0;
 }

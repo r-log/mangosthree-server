@@ -127,14 +127,20 @@ namespace Spells
     {
         return propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
     }
+
+    /// The summon properties whose effect value is a health or a spell id, not a count of creatures.
+    bool ValueIsNoCount(uint32 propertiesId)
+    {
+        return propertiesId == 1381 || propertiesId == 3003 || propertiesId == 3140 || propertiesId == 3141;
+    }
 }
 
 static_assert(Spells::kTotemSummonTitle == UNITNAME_SUMMON_TITLE_TOTEM, "the leaf's totem title is the client's");
 
-uint32 Spells::SummonPositionCount(int32 value, uint32 title, uint32 propertiesId)
+uint32 Spells::SummonPositionCount(int32 value, uint32 title, uint32 propertiesId, bool grows)
 {
-    if (title == kTotemSummonTitle || propertiesId == kTotemSummonPropertiesBattlestand ||
-        propertiesId == kTotemSummonPropertiesAntiMagicZone)
+    if (grows || title == kTotemSummonTitle || propertiesId == kTotemSummonPropertiesBattlestand ||
+        propertiesId == kTotemSummonPropertiesAntiMagicZone || ValueIsNoCount(propertiesId))
     {
         return 1;
     }
@@ -444,7 +450,10 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
     }
 
     // Expected Amount: TODO - there are quite some exceptions (like engineering dragonlings..); a totem is one
-    uint32 amount = Spells::SummonPositionCount(damage, summon_prop->Title, prop_id);
+    SpellScalingEntry const* scaling = m_spellInfo->GetSpellScaling();
+    bool const grows = effect->EffectRealPointsPerLevel != 0.0f ||
+                       (scaling && scaling->IsScalableEffect(SpellEffectIndex(effect->EffectIndex)));
+    uint32 amount = Spells::SummonPositionCount(damage, summon_prop->Title, prop_id, grows);
 
     // basepoints of SUMMON_PROP_GROUP_VEHICLE is often a spellId, set amount to 1
     if ((summon_prop->Control == SUMMON_PROP_GROUP_VEHICLE || (prop_id == 1961)) || summon_prop->Control == SUMMON_PROP_GROUP_UNCONTROLLABLE_VEHICLE || summon_prop->Control == SUMMON_PROP_GROUP_CONTROLLABLE)

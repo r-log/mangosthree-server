@@ -68,8 +68,11 @@ namespace Spells
     /// none), carries the totem's health in its value, 3,888 for Fire Elemental Totem and 7,400 for Earth Elemental Totem, not
     /// a count. Properties 61 (guardians, totems and statues mixed) keep the value: the engine reads that summon's
     /// creature to tell a totem from a guardian after the list is laid out.
+    /// Nor is a value that grows with the caster's level or with the spell's scaling row (`grows`: Summon Infernal,
+    /// the dragonlings, Power Word: Barrier), nor the value of properties 3140, 1381, 3003 and 3141, which is a health
+    /// or a spell id: those summon one.
     /// `value` is the effect's value, `title` the properties' title and `propertiesId` their id.
-    uint32 SummonPositionCount(int32 value, uint32 title, uint32 propertiesId);
+    uint32 SummonPositionCount(int32 value, uint32 title, uint32 propertiesId, bool grows = false);
 
     /// Whether a summon effect makes a totem, the way Spell::EffectSummonType routes it to Spell::DoSummonTotem: a
     /// wild or friendly summon of the totem title, of properties 121 and 647 (title none), or of properties 61 (title

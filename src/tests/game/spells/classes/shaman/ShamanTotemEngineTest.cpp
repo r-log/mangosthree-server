@@ -98,3 +98,18 @@ TEST(ShamanTotemEngine_CallOfTheElementsPaysATotemOnlyWhenTheCasterHoldsItsCost)
     // A totem that costs nothing is paid for with no mana at all.
     CHECK(Totem::CallOfTheElementsCharge(0, 0));
 }
+
+TEST(SummonPositions_AValueThatIsNoCountSummonsOne)
+{
+    // a value that grows with the level or the scaling row (Summon Infernal's 85, Power Word: Barrier's 21225)
+    CHECK_EQ(Spells::SummonPositionCount(85, UNITNAME_SUMMON_TITLE_MINION, 711, true), uint32(1));
+    CHECK_EQ(Spells::SummonPositionCount(21225, UNITNAME_SUMMON_TITLE_NONE, 3149, true), uint32(1));
+    // the properties whose value is a health or a spell id
+    for (uint32 properties : { 1381u, 3003u, 3140u, 3141u })
+    {
+        CHECK_EQ(Spells::SummonPositionCount(10000, UNITNAME_SUMMON_TITLE_NONE, properties), uint32(1));
+    }
+    // a real count stays (VanCleef's Allies)
+    CHECK_EQ(Spells::SummonPositionCount(2, UNITNAME_SUMMON_TITLE_GUARDIAN, 1021, false), uint32(2));
+}
+

@@ -23,10 +23,10 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of priest/discipline/Barrier.cpp: the three rows the file registers, in the game's table too, with the
+/// Tests of priest/discipline/Barrier.cpp: the two rows the file registers, in the game's table too, with the
 /// barrier's creature AI and its permit; the creature the AI takes; the trigger spells a tick of the barrier's aura
 /// casts with the glyph and without it; how long a barrier stands; the summon's targets, which the select-targets row
-/// gives the priest when it has no unit; the summon's value, which the effect-value row makes one barrier; the tick row, which
+/// gives the priest when it has no unit; the tick row, which
 /// lets the ward cast and holds the glyph's cast without a priest; a barrier no cast made, which does nothing; and the
 /// ward and the glyph's healing, which share the barrier's icon and stand together on one unit
 /// (SpellMgr::IsNoStackSpellDueToSpell). The effects the rows read (62618's summon, 81781's two periodic triggers) are
@@ -37,7 +37,6 @@
 #include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/Barrier.h"
 #include "spells/hooks/AuraHandle.h"
-#include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/SelectTargetsHook.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
@@ -169,35 +168,30 @@ namespace
     }
 }
 
-TEST(PriestBarrier_TheFileHoldsItsThreeRowsAndTheBarriersAIInTheGame)
+TEST(PriestBarrier_TheFileHoldsItsTwoRowsAndTheBarriersAIInTheGame)
 {
-    // Power Word: Barrier at the select-targets and effect-value hooks and the barrier's aura at the periodic-tick
-    // hook: three rows, three keys, no default, each the game's body too.
+    // Power Word: Barrier at the select-targets hook and the barrier's aura at the periodic-tick hook: two rows, two
+    // keys, no default, each the game's body too.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterBarrier(registry), uint32(3));
-    CHECK_EQ(registry.Count(), std::size_t(3));
+    CHECK_EQ(Priest::RegisterBarrier(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SelectTargetsHook::Key), std::size_t(1));
-    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
     CHECK(registry.Find<SelectTargetsHook>(BARRIER_SPELL) != NULL);
-    CHECK(registry.Find<EffectValueHook>(BARRIER_SPELL) != NULL);
     CHECK(registry.Find<PeriodicTickHook>(BARRIER_AURA) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<SelectTargetsHook>(BARRIER_SPELL) == registry.Find<SelectTargetsHook>(BARRIER_SPELL));
-    CHECK(game.Find<EffectValueHook>(BARRIER_SPELL) == registry.Find<EffectValueHook>(BARRIER_SPELL));
     CHECK(game.Find<PeriodicTickHook>(BARRIER_AURA) == registry.Find<PeriodicTickHook>(BARRIER_AURA));
 
     // The ward, the glyph's spell and the glyph hold no row of the file; neither spell holds the other's rows.
     for (uint32 spellId : { BARRIER_WARD, BARRIER_GLYPH_SPELL, GLYPH_OF_POWER_WORD_BARRIER })
     {
         CHECK(registry.Find<SelectTargetsHook>(spellId) == NULL);
-        CHECK(registry.Find<EffectValueHook>(spellId) == NULL);
         CHECK(registry.Find<PeriodicTickHook>(spellId) == NULL);
     }
     CHECK(registry.Find<PeriodicTickHook>(BARRIER_SPELL) == NULL);
     CHECK(registry.Find<SelectTargetsHook>(BARRIER_AURA) == NULL);
-    CHECK(registry.Find<EffectValueHook>(BARRIER_AURA) == NULL);
 
     // The barrier's AI is chosen by its permit for the barrier's creature alone, and registering again keeps the one
     // factory.
@@ -345,39 +339,6 @@ TEST(PriestBarrier_ABarrierNoCastMadeDoesNothing)
     CHECK(barrier.GetCreatorGuid().IsEmpty());
     CHECK_EQ(barrier.getFaction(), uint32(0));
     delete ai;
-}
-
-TEST(PriestBarrier_TheSummonsValueIsOneBarrierAndEveryOtherValueStays)
-{
-    // The summon: one barrier, whatever the value the spell's scaling gave it (21225 at level 85) and also from 0.
-    CHECK_EQ(Priest::BarrierSummonValue(SPELL_EFFECT_SUMMON, 21225), int32(1));
-    CHECK_EQ(Priest::BarrierSummonValue(SPELL_EFFECT_SUMMON, 0), int32(1));
-
-    // Any other kind of effect, or none, keeps its value.
-    CHECK_EQ(Priest::BarrierSummonValue(SPELL_EFFECT_APPLY_AURA, 21225), int32(21225));
-    CHECK_EQ(Priest::BarrierSummonValue(0, 5), int32(5));
-}
-
-TEST(PriestBarrier_TheEffectValueRowMakesTheSummonOneBarrierAndLeavesAnEffectWithoutData)
-{
-    StoreBarrierEffects();
-    SpellRowStorage row;
-    SpellEntry const& barrierSpell = SpellRow(row, BARRIER_SPELL);
-    SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
-    BarrierTestCreature priest;
-    priest.Stand(CAMEL, 40);
-
-    // Effect 0, the summon, valued 21225 by the spell's scaling at level 85: one barrier.
-    int32 value = 21225;
-    EffectValueContext summon(priest, &priest, barrierSpell, EFFECT_INDEX_0, value);
-    CHECK(game.Dispatch<EffectValueHook>(BARRIER_SPELL, summon).IsContinue());
-    CHECK_EQ(value, int32(1));
-
-    // An effect the data does not hold keeps its value.
-    int32 other = 21225;
-    EffectValueContext none(priest, &priest, barrierSpell, EFFECT_INDEX_1, other);
-    CHECK(game.Dispatch<EffectValueHook>(BARRIER_SPELL, none).IsContinue());
-    CHECK_EQ(other, int32(21225));
 }
 
 // The ward (81782) and the glyph's healing (90785) stand together on one unit. The rows are the client's shapes, built
