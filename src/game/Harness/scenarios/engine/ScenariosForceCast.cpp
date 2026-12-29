@@ -208,6 +208,7 @@ namespace Harness
                 return std::vector<std::pair<uint32, uint32> >();
             }
             float TargetDistance() const override { return 3.0f; }
+            bool TakesDamage() const override { return true; }  // 72039 and the area 72038 strike him
 
             std::vector<Step> Steps() const override
             {
