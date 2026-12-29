@@ -25,8 +25,8 @@
 
 #include "Harness/StagedHunterPet.h"
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
+#include "Utilities/WorldClock.h"
 
-#include <chrono>
 #include <cmath>
 #include <initializer_list>
 #include <string>
@@ -68,8 +68,7 @@ namespace Harness
 
             static int64 NowMs()
             {
-                return int64(std::chrono::duration_cast<std::chrono::milliseconds>(
-                    std::chrono::system_clock::now().time_since_epoch()).count());
+                return WorldClock::NowUnixMs();
             }
 
             /// The milliseconds left until a stored end: above 10^11 it is in milliseconds, below in seconds.

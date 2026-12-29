@@ -38,6 +38,7 @@
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/LaunchHook.h"
 #include "spells/hooks/Register.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -103,7 +104,7 @@ namespace
         }
         int32 const seconds = ctx.victim.Combat().CalculateSpellDamage(&ctx.victim, &ctx.spell, EFFECT_INDEX_1);
         // the gate is 105582's cooldown, asked last, so that a hit that does not cross leaves it alone
-        DeathKnight::StartsOnceEvery(ctx.victim.Casting().GetSpellCooldownMgr(), KISS_OF_DEATH, time(NULL),
+        DeathKnight::StartsOnceEvery(ctx.victim.Casting().GetSpellCooldownMgr(), KISS_OF_DEATH, WorldClock::NowUnixMs(),
                                      uint32(seconds), [&ctx]()
         {
             ctx.CastTriggeredFrom(ctx.victim, ctx.victim, KISS_OF_DEATH);

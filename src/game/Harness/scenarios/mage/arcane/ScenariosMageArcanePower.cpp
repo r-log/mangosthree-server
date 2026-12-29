@@ -135,7 +135,7 @@ namespace Harness
      * five cooldown reads>,shield=<seconds left after 5>/<5's cost>:<11's cost>`. OK at power x1.20/x1.20 (within
      * kRatioSlack) @cost110/15000, refused CASTER_AURASTATE/CASTER_AURASTATE, pom 1, gcd 0,1500,1500,0,0/0, explosion
      * 1250,1041,1000,1000,1000,1000/x1.300 (under Slow the second rank's 1.0 s stays: a rule that slowed it would give
-     * 1300), quick none,none, flows 90000/90000/135000/120000/10000, shield 10 (9 when a wall-clock second turned) with
+     * 1300), quick none,none, flows 90000/90000/135000/120000/10000, shield 10 (9 when a clock second turned) with
      * equal costs (0 and 0).
      */
     class MageArcaneCooldowns : public MageArcaneProofScenario

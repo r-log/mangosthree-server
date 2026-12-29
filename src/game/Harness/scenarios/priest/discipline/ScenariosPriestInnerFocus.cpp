@@ -29,6 +29,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -69,8 +70,8 @@ namespace Harness
          *     cooldown read; his health at half and his mana at its maximum, then his Greater Heal, the mana it takes
          *     read the same way;
          *  4. kGreaterMs later, once the Greater Heal landed: Inner Focus's cooldown read; then its cooldown taken off
-         *     him by call (UnitCasting::RemoveSpellCooldown), since the stepped clock never runs out a cooldown that
-         *     ends on time(NULL), and his Inner Focus again;
+         *     him by call (UnitCasting::RemoveSpellCooldown), since the steps do not outlast it, and his Inner Focus
+         *     again;
          *  5. his health at half and his mana at its maximum, then his Greater Heal, the mana it takes read the same
          *     way;
          *  6. kGreaterMs later, once that Greater Heal landed: Inner Focus and its cooldown read.
@@ -86,7 +87,7 @@ namespace Harness
          * step 5's windows, the order of Inner Focus's cooldown event and its cut: event+cut, cut+event, event, cut,
          * none>,heals=<the spell of the SMSG_SPELL_GO of step 2's cast>/<of step 3's>/<of step 5's>`. A running
          * cooldown is one whose time left is above 0 and within Inner Focus's recovery in the client's data; the times
-         * the store holds are on the wall clock and are never written. OK at focus=up/gone, cost=0/<above 0>,
+         * the store holds are absolute and are never written. OK at focus=up/gone, cost=0/<above 0>,
          * immune=96267's duration in the client's data, soul=1000 x 89489's effect 0 value,
          * cooldown=held/running/running, cut=92295's effect 0 value, told=<-1000 x that>/<the same>, again=gone/0/cut,
          * order=event+cut and heals=2061/2060/2060.
@@ -305,7 +306,7 @@ namespace Harness
             static constexpr int64 kCut = 4;
             static constexpr int64 kWhole = 5;
 
-            time_t m_end = 0;                   ///< Inner Focus's stored end at step 3, on the wall clock; never
+            time_t m_end = 0;                   ///< Inner Focus's stored end at step 3, an absolute time; never
                                                 ///< written
 
             /// What ReadOwn kept of step k under `name`; -2 when the step was not read.
@@ -356,7 +357,7 @@ namespace Harness
                 }
             }
 
-            /// The seconds Inner Focus's cooldown has left in his store and its stored end, on the wall clock; the
+            /// The seconds Inner Focus's cooldown has left in his store and its stored end; the
             /// left time -1 when it holds none.
             static std::pair<time_t, time_t> Left(Player* p)
             {
@@ -366,7 +367,7 @@ namespace Harness
                 {
                     return std::make_pair(time_t(-1), time_t(0));
                 }
-                return std::make_pair(itr->second.end - time(NULL), itr->second.end);
+                return std::make_pair(time_t((itr->second.endMs - WorldClock::NowUnixMs() + 999) / 1000), time_t(itr->second.endMs / 1000));
             }
 
             /// Inner Focus's recovery in the client's data, in seconds; 0 when the store lacks it.

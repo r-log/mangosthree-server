@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -319,17 +320,17 @@ namespace Harness
             {
                 ReadyAgain(p, kGuardian);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 CastAsHandler(&p, kGuardian, &p, uint8(k + 1));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(kGuardian);
                 if (entry == stored.end())
                 {
                     return 0;
                 }
-                int64 const upTo = int64(entry->second.end) - int64(before);
-                int64 const from = int64(entry->second.end) - int64(after);
+                int64 const upTo = (entry->second.endMs - before) / 1000;
+                int64 const from = (entry->second.endMs - after) / 1000;
                 return (from <= kCooldownSeconds && kCooldownSeconds <= upTo) ? kCooldownSeconds : upTo;
             }
 

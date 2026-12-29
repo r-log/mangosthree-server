@@ -95,7 +95,7 @@ namespace Harness
      *  1. Blink at B: Improved Blink gives him 46989;
      *  2. a wait, read at B+3.2 s, after 46989's 3 s;
      *  3. Sprint (2983) cast by him at himself, triggered, at S = B+3.6 s, its cooldown taken off first (Blink's
-     *     category cooldown, which the stepped clock never runs out, holds it);
+     *     category cooldown, still running, holds it);
      *  4. Sprint again at S+1 s, its cooldown taken off first, so that only the marker can refuse it
      *     (SPELL_FAILED_CASTER_AURASTATE);
      *  5. a wait, read at S+8.5 s, after Sprint's 8 s;

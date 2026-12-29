@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstdlib>
 #include <ctime>
@@ -313,7 +314,7 @@ namespace Harness
             {
                 SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator held = stored.find(spell);
-                return held == stored.end() ? -1 : int64(held->second.end) - int64(time(NULL));
+                return held == stored.end() ? -1 : (held->second.endMs - WorldClock::NowUnixMs()) / 1000;
             }
 
             /// The percent `with` is of `without` as the line prints it: `wanted` when `with` is within kSlack of
@@ -328,7 +329,7 @@ namespace Harness
                 return std::to_string(without ? (with * 100 + without / 2) / without : 0);
             }
 
-            /// `wanted` when `seconds` is within a second of it (the stored cooldown is read against a wall clock that
+            /// `wanted` when `seconds` is within a second of it (the stored cooldown is read against the clock, which
             /// may turn between the cast and the read), else `seconds`.
             static std::string SecondsText(int64 seconds, int64 wanted)
             {

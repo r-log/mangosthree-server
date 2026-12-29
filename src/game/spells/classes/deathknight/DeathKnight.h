@@ -85,9 +85,9 @@ namespace DeathKnight
     bool FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent);
     /// A talent's or set bonus's "once every `seconds`", held in the cooldown store of `spell`, the spell it starts,
     /// which is saved: unlike a script word it holds over a login, a respec and a change of armour. While `spell` is
-    /// on no cooldown in `store` at `now`, `start` runs and then the cooldown is written (a triggered cast is refused
+    /// on no cooldown in `store` at `nowMs` (WorldClock::NowUnixMs()), `start` runs and then the cooldown is written (a triggered cast is refused
     /// under its own cooldown, so not before). Answers whether `start` ran.
-    bool StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, time_t now, uint32 seconds,
+    bool StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, int64 nowMs, uint32 seconds,
                          std::function<void()> const& start);
 }
 

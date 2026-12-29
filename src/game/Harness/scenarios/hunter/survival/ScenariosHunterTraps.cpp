@@ -245,7 +245,7 @@ namespace Harness
          *
          * `combat=<the reads, a tenth of a second apart, that saw no 3355 on the Camel before the first that did|none>,
          * calm=<the same>`. A trap is ready at its first map update and looks for an enemy from the next one, so the calm
-         * one reads 1. BUG `combat=none,calm=1`: the trap laid in combat waited on the wall clock, which the stepped run
+         * one reads 1. BUG `combat=none,calm=1`: the trap laid in combat waited on a clock which the stepped run
          * does not move. OK `combat=10,calm=1`; either count may be one read off with the map update's phase.
          */
         class HunterTrapArming : public HunterProofScenario

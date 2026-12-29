@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/rogue/RogueScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -223,10 +224,10 @@ namespace Harness
 
             void Cool(Player& p)
             {
-                m_base = time(NULL);
+                m_base = WorldClock::NowUnixMs();
                 for (size_t n = 0; n < kCooled; ++n)
                 {
-                    p.Casting().GetSpellCooldownMgr().AddSpellCooldown(CooledSpell(n), 0, m_base + CooledSeconds(n));
+                    p.Casting().GetSpellCooldownMgr().AddSpellCooldown(CooledSpell(n), 0, m_base + int64(CooledSeconds(n)) * 1000);
                 }
             }
 
@@ -236,7 +237,7 @@ namespace Harness
                 std::vector<int64> taken;
                 for (size_t n = 0; n < kCooled; ++n)
                 {
-                    time_t const left = p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(CooledSpell(n), m_base);
+                    int64 const left = p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(CooledSpell(n), m_base) / 1000;
                     taken.push_back(int64(CooledSeconds(n)) - int64(left));
                 }
                 bool const same = taken[0] == taken[1] && taken[0] == taken[2] && taken[0] == taken[3];
@@ -265,7 +266,7 @@ namespace Harness
                 }
             }
 
-            time_t m_base = 0;
+            int64 m_base = 0;
             size_t m_from = 0;
             uint32 m_packets = 0;
             bool m_staged = false;

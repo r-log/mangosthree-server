@@ -27,6 +27,7 @@
 #include "Opcodes.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -82,8 +83,8 @@ namespace Harness
          * yards ahead, B, C and D four yards apart: nothing here needs them close). Each step lasts 732 ms: the first four cast a
          * Flame Shock (8050) at one Camel each, triggered, so that the four shocks tick 732 ms apart and no two ticks of a 3 s
          * period land in one step (a step is shorter than a quarter of the period); every step, after reading the one before,
-         * puts Lava Burst's (51505) 8 s cooldown on him by call (the store runs on time(NULL), which the harness does not
-         * advance: a cooldown is never over by itself). The read of the step before, at the next step's act: whether the cooldown
+         * puts Lava Burst's (51505) 8 s cooldown on him by call. The read of the step before, at the next step's act:
+         * whether the cooldown
          * is gone, how many cuts of it (SMSG_MODIFY_COOLDOWN of 51505, which the proc's cut sends once for each proc that finds the
          * cooldown running) its windows hold and how many Flame Shock ticks (SMSG_PERIODICAURALOG of 8050). The notice
          * (77762) is a triggered dummy with no visual and no aura: it sends no packet, so the cut packet is the proc's evidence.
@@ -181,7 +182,7 @@ namespace Harness
                     }
                 }
                 // Lava Burst's cooldown, 8 s from now.
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kLavaBurst, 0, time(NULL) + kCooldownSeconds);
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kLavaBurst, 0, WorldClock::NowUnixMs() + int64(kCooldownSeconds) * 1000);
                 reads["armed"] = p->HasSpellCooldown(kLavaBurst) ? 1 : 0;
             }
 

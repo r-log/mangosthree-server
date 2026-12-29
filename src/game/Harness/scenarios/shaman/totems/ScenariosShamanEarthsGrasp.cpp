@@ -71,8 +71,8 @@ namespace Harness
          * A, both about 4 to 7 yards from the totem (it stands 3 yards from him), and the distant one 20 yards ahead, beyond the
          * root's 10 yards. He drops one totem with no rank of Earth's Grasp first; then the talent is put on him by call with him
          * as its caster: rank 2 (51485) first, rank 1 (51483) after. Each Earthbind Totem is his triggered cast of its summon (2484, whose totem casts 64695 as its second
-         * spell); the summon's cooldown is taken off him by call before each drop (the store runs on time(NULL), which the harness
-         * does not advance), and each totem is ended once it is read. A drop is read at the step after it, 2 s later (the root lasts 5 s).
+         * spell); the summon's cooldown is taken off him by call before each drop
+         * and each totem is ended once it is read. A drop is read at the step after it, 2 s later (the root lasts 5 s).
          * Steps, each a wait whose act is named:
          *  1. no rank held; Earthbind Totem dropped;
          *  2. the drop read (no root wanted); the totem ended and the roots taken off; rank 2 put on him; Earthbind Totem

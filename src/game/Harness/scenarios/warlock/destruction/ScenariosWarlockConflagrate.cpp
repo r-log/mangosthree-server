@@ -362,7 +362,7 @@ namespace Harness
          *  1. at 0.3 s: Immolate at A, a cast of about 1.6 s; the step lasts 6 s;
          *  2. at 6.3 s: A's Immolate read, then Conflagrate at A; the step lasts 3 s;
          *  3. at 9.3 s: Shadowflame (47897) cast at B, a cone of 10 yards that strikes A as well; the step lasts 3 s;
-         *  4. at 12.3 s: Conflagrate's cooldown taken off him by call (the stepped clock never runs out a cooldown), what B
+         *  4. at 12.3 s: Conflagrate's cooldown taken off him by call (it is still running), what B
          *     holds read (his Shadowflame's damage over time, no Immolate, the Conflagrate state), then Conflagrate at B; the
          *     step lasts 2.5 s;
          *  5. at 14.8 s: the step marks the end.

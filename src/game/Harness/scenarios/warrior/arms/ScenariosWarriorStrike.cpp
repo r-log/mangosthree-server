@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -129,9 +130,9 @@ namespace Harness
                 reads["rage"] = int64(p->GetPower(POWER_RAGE));
                 Aura const* passive = p->Auras().GetAura(kBattleStancePassive, EFFECT_INDEX_0);
                 reads["percent"] = passive ? int64(passive->GetModifier()->m_amount) : 0;
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 reads["cast"] = int64(CastAsHandler(p, kStrike, camel, uint8(k + 1)));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 p->Combat().AttackStop();
                 SpellEntry const* info = sSpellStore.LookupEntry(kStrike);
                 reads["left"] = int64(p->GetPower(POWER_RAGE));

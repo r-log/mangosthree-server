@@ -49,6 +49,7 @@
 #include "spells/classes/warlock/demonology/ManaFeed.h"
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "game/spells/classes/warlock/WarlockTestHelpers.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -233,7 +234,7 @@ TEST(WarlockProcTalents_ImpendingDoomsRowCutsMetamorphosisAtAHitAndAtNothingElse
     // Metamorphosis runs, 180 s from now.
     s_cuts.clear();
     SpellCooldownMgr cooldowns;
-    time_t const end = time(NULL) + 180;
+    int64 const end = WorldClock::NowUnixMs() + 180 * 1000;
     cooldowns.AddSpellCooldown(METAMORPHOSIS, 0, end);
 
     // The second effect and the end of a cast are no proc: nothing cut, nothing told.
@@ -241,26 +242,26 @@ TEST(WarlockProcTalents_ImpendingDoomsRowCutsMetamorphosisAtAHitAndAtNothingElse
              int(SPELL_AURA_PROC_CANT_TRIGGER));
     CHECK_EQ(int(ImpendingDoomProc(warlock, cooldowns, EFFECT_INDEX_0, PROC_EX_CAST_END, true)),
              int(SPELL_AURA_PROC_CANT_TRIGGER));
-    CHECK_EQ(int64(cooldowns.GetSpellCooldownDelay(METAMORPHOSIS, 0)), int64(end));
+    CHECK_EQ(int64(cooldowns.GetSpellCooldownDelayMs(METAMORPHOSIS, 0)), int64(end));
     CHECK(s_cuts.empty());
 
     // A hit: the 15 s off the store and the client told the exact cut.
     CHECK_EQ(int(ImpendingDoomProc(warlock, cooldowns, EFFECT_INDEX_0, PROC_EX_NORMAL_HIT, true)), int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(cooldowns.GetSpellCooldownDelay(METAMORPHOSIS, 0)), int64(end - CUT_SECONDS));
+    CHECK_EQ(int64(cooldowns.GetSpellCooldownDelayMs(METAMORPHOSIS, 0)), int64(end - CUT_SECONDS * 1000));
     REQUIRE(s_cuts.size() == 1u);
     CHECK_EQ(s_cuts[0].spellId, METAMORPHOSIS);
     CHECK_EQ(s_cuts[0].deltaMs, int32(-15000));
 
     // A critical hit cuts as well.
     CHECK_EQ(int(ImpendingDoomProc(warlock, cooldowns, EFFECT_INDEX_0, PROC_EX_CRITICAL_HIT, true)), int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(cooldowns.GetSpellCooldownDelay(METAMORPHOSIS, 0)), int64(end - 2 * CUT_SECONDS));
+    CHECK_EQ(int64(cooldowns.GetSpellCooldownDelayMs(METAMORPHOSIS, 0)), int64(end - 2 * CUT_SECONDS * 1000));
     CHECK_EQ(s_cuts.size(), std::size_t(2));
 
     // A cooldown with less than the cut left ends; a ready Metamorphosis has nothing to cut (FAILED, nothing told).
     SpellCooldownMgr nearlyReady;
-    nearlyReady.AddSpellCooldown(METAMORPHOSIS, 0, time(NULL) + 10);
+    nearlyReady.AddSpellCooldown(METAMORPHOSIS, 0, WorldClock::NowUnixMs() + 10 * 1000);
     CHECK_EQ(int(ImpendingDoomProc(warlock, nearlyReady, EFFECT_INDEX_0, PROC_EX_NORMAL_HIT, true)), int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(nearlyReady.GetSpellCooldownDelay(METAMORPHOSIS, 0)), int64(0));
+    CHECK_EQ(int64(nearlyReady.GetSpellCooldownDelayMs(METAMORPHOSIS, 0)), int64(0));
     CHECK_EQ(s_cuts.size(), std::size_t(3));
     SpellCooldownMgr ready;
     CHECK_EQ(int(ImpendingDoomProc(warlock, ready, EFFECT_INDEX_0, PROC_EX_NORMAL_HIT, true)), int(SPELL_AURA_PROC_FAILED));
@@ -270,6 +271,6 @@ TEST(WarlockProcTalents_ImpendingDoomsRowCutsMetamorphosisAtAHitAndAtNothingElse
     SpellCooldownMgr running;
     running.AddSpellCooldown(METAMORPHOSIS, 0, end);
     CHECK_EQ(int(ImpendingDoomProc(warlock, running, EFFECT_INDEX_0, PROC_EX_NORMAL_HIT, false)), int(SPELL_AURA_PROC_FAILED));
-    CHECK_EQ(int64(running.GetSpellCooldownDelay(METAMORPHOSIS, 0)), int64(end));
+    CHECK_EQ(int64(running.GetSpellCooldownDelayMs(METAMORPHOSIS, 0)), int64(end));
     ForgetRank();
 }

@@ -72,7 +72,7 @@ namespace Harness
          * off first (each cast is made as the cast handler makes it, CastAsHandler; a refusal is read from the step's
          * own SMSG_CAST_FAILED), the Camel's health set to its maximum before each Hammer of Wrath. Only the cooldowns
          * of the spell cast are taken off: Sanctified Wrath's own cooldown (57318, 180 s, started by every cast,
-         * triggered ones too) is never cleared by the scenario, and the stepped clock never runs it out:
+         * triggered ones too) is never cleared by the scenario, and it outlasts the steps:
          *  - 0: Avenging Wrath at himself: its holder and Sanctified Wrath's aura (57318) on him;
          *  - 1: Hammer of Wrath at the Camel at full health, his plain hit armed: taken or refused;
          *  - 2: a wait of 21 s, past Avenging Wrath's 20 s;

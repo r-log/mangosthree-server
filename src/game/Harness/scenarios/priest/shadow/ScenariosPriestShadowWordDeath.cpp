@@ -234,7 +234,7 @@ namespace Harness
          *  8. within the lockout's 6 s a third: refused, the cooldown running;
          *  9. a wait: the Camel's health set by call to kKillHealth, which the hit exceeds;
          * 10. Shadow Word: Death, its cooldown taken off him first: it kills the Camel, which yields experience.
-         * The cooldown store runs on time(NULL), which the stepped clock does not advance: a cooldown is taken off him
+         * The cooldown store runs on the stepped clock: a cooldown still running is taken off him
          * by call where the step needs it, and the cooldown the glyph ends is read from the store at the step, where
          * Player::HasSpellCooldown answers it.
          *

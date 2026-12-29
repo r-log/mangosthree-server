@@ -47,6 +47,7 @@
 #include "session/WorldSession.h"
 #include "session/packets/PlayerPacketSinks.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -181,11 +182,11 @@ TEST(UnitCooldownActions_ACreatureEndsNoCooldown)
 {
     CooledUnit creature;
     UnitCasting& casting = creature.Casting();
-    time_t const now = time(NULL);
-    time_t const end = now + 3600;
+    int64 const now = WorldClock::NowUnixMs();
+    int64 const end = now + 3600 * 1000;
 
     casting.GetSpellCooldownMgr().AddSpellCooldown(kSpell, 0, end);
-    creature._AddCreatureSpellCooldown(kSpell, end * IN_MILLISECONDS);
+    creature._AddCreatureSpellCooldown(kSpell, end);
     // The category holds the stored spell, so a removal that reached the manager would end it.
     sSpellCategoryStore[kCategory].insert(kSpell);
 
@@ -210,7 +211,7 @@ TEST(UnitCooldownActions_APlayersOneSpellClearSendsTheBytesOfItsClearCooldown)
     InstallPlayerPacketSinks(player);
 
     player.SendClearCooldown(kSpell, &player);
-    player.Casting().GetSpellCooldownMgr().AddSpellCooldown(kSpell, 0, time(NULL) + 3600);
+    player.Casting().GetSpellCooldownMgr().AddSpellCooldown(kSpell, 0, WorldClock::NowUnixMs() + 3600 * 1000);
     player.Casting().RemoveSpellCooldown(kSpell, true);
     player.Casting().RemoveSpellCooldown(kSpell);
 

@@ -71,8 +71,8 @@ namespace Harness
          *  - 2 (61 s): his health at 21000, 10 s after the absorb: the hit leaves 19000, 19 percent, below the line,
          *    but the proc cooldown holds: no absorb;
          *  - 3 (3 s): his health at 21000, 61 s after step 2, the proc cooldown and the stored cooldown of 96263
-         *    cleared by call (the 60 s of the world database's row run on a clock the stepped harness does not run
-         *    out): the hit leaves 19000: the absorb again.
+         *    cleared by call (the 60 s of the world database's row outlast the steps): the hit leaves 19000: the absorb
+         *    again.
          * The absorb is 1 and 2.8 of his attack power (the 4.3.4 text of 85285: "absorbs ${(($96263m1+$96263M1)/2)+
          * ($AP*2.8)}", the share a spell_bonus_data row of 96263 holds), the larger of his melee and ranged attack
          * power read at the act, cut to an integer as the engine cuts it: judged within 5 percent and 5 points of
@@ -140,8 +140,8 @@ namespace Harness
                 p->Auras().RemoveAurasDueToSpell(kAbsorb);
                 if (k == kClearedStep)
                 {
-                    // the proc cooldown (a minute, the world row's) and the stored cooldown of the absorb run on clocks
-                    // the stepped harness does not advance: taken off by call, as 61 s would
+                    // the proc cooldown (a minute, the world row's) and the stored cooldown of the absorb run on the stepped
+                    // clock, which these steps do not carry a minute on: taken off by call, as 61 s would
                     p->Casting().GetSpellCooldownMgr().RemoveProcCooldown(kAbsorb);
                     p->Casting().RemoveSpellCooldown(kAbsorb, true);
                 }

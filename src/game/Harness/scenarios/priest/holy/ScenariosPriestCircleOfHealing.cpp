@@ -68,8 +68,8 @@ namespace Harness
          *     kSelfPercent, friend i kFriendPercent + i x kFriendStep, the pet kPetPercent, the least, and the Camel
          *     kCamelPercent) and each unit's health percent read; his mana set to its maximum; his Circle of Healing at
          *     himself through the cast handler's calls; the units holding his Echo of Light (77489) read;
-         *  2. his cooldown of Circle of Healing taken off by call, standing in for the 10 s of the wall clock
-         *     (time(NULL)) the stepped world does not move, so the cast does not depend on how much of it passed; Glyph
+         *  2. his cooldown of Circle of Healing taken off by call, standing in for what is left of its 10 s, so the
+         *     cast does not depend on how much of it passed; Glyph
          *     of Circle of Healing put on him as the GM aura command puts it and its effect 0 amount read; the healths
          *     set and read as in step 1; his mana set to its maximum; his Circle of Healing at himself through the cast
          *     handler's calls; the units holding his Echo read;
@@ -175,8 +175,8 @@ namespace Harness
                     PutAura(p, kGlyph, p);
                     Aura const* glyph = p->Auras().GetDummyAura(kGlyph);
                     reads["glyph"] = glyph ? int64(glyph->GetModifier()->m_amount) : 0;
-                    m_rec.Note("his cooldown of " + U(kCircleOfHealing) + " taken off by call, for the 10 s of " +
-                               "time(NULL) the stepped world does not move; " + U(kGlyph) + " put on him: " +
+                    m_rec.Note("his cooldown of " + U(kCircleOfHealing) + " taken off by call, for what is left of its " +
+                               "10 s; " + U(kGlyph) + " put on him: " +
                                HolderOf(p, kGlyph) + ", its effect 0 amount " + std::to_string(reads["glyph"]));
                     CastCircle(reads, k, p, target);
                 }

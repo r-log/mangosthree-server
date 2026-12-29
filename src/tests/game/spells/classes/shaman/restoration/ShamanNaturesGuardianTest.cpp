@@ -38,6 +38,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "game/spells/classes/shaman/ShamanTestHelpers.h"
 #include "support/SpellHandlerGolden.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -158,7 +159,7 @@ TEST(ShamanNaturesGuardian_TheSecondEffectHoldsTheThresholdAndItsRowContinues)
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_1, 1000, cooldowns), -1);
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_2, 1000, cooldowns), -1);
     CHECK(shaman.Auras().GetSpellAuraHolderMap().empty());
-    CHECK(!cooldowns.HasSpellCooldown(NATURES_GUARDIAN_HEALTH, time(NULL)));
+    CHECK(!cooldowns.HasSpellCooldown(NATURES_GUARDIAN_HEALTH, WorldClock::NowUnixMs()));
 }
 
 TEST(ShamanNaturesGuardian_AFiringHitInsideTheCooldownOf31616IsAFailedProcWithNothingCast)
@@ -172,7 +173,7 @@ TEST(ShamanNaturesGuardian_AFiringHitInsideTheCooldownOf31616IsAFailedProcWithNo
     BareCreature attacker;
     attacker.Be(50249, 8);
     SpellCooldownMgr cooldowns;
-    cooldowns.AddSpellCooldown(NATURES_GUARDIAN_HEALTH, 0, time(NULL) + 30);
+    cooldowns.AddSpellCooldown(NATURES_GUARDIAN_HEALTH, 0, WorldClock::NowUnixMs() + 30 * 1000);
     // A hit that takes more than all his health fires the rule, and the store holds 31616 on cooldown: the row fails
     // before it cuts any threat or casts anything
     CHECK_EQ(ProcAnswer(registry, shaman, attacker, EFFECT_INDEX_0, 1000, cooldowns), 0);

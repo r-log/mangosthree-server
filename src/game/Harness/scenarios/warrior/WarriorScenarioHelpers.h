@@ -784,7 +784,7 @@ namespace Harness
             /// The cooldown of `spell` in milliseconds, from the stored entry's end and the clock read before and after
             /// the cast (the cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the
             /// longer of the two; -1 for none. No wall-clock value is kept or printed.
-            static int64 StoredCooldownMsOf(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds);
+            static int64 StoredCooldownMsOf(Player& p, uint32 spell, int64 before, int64 after, int64 wantSeconds);
 
             /// The heal logs of `spell` on him in step k's windows, in order: the amount each log tells (the whole heal
             /// the engine reckoned, what it healed and what overflowed: SendHealSpellLog's first amount).

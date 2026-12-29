@@ -165,8 +165,8 @@ namespace Harness
          *  4. a wait: his mana set to half again, then the second shield used up, 5 s after the first break, inside
          *     the 12 s recovery time of Rapture's energize (47755), which his cooldown store refuses;
          *  5. a wait, kLockoutWaitMs later: a third shield put on him as in step 3;
-         *  6. a wait: 47755's cooldown taken off him by call, standing in for the 12 s of the wall clock (time(NULL))
-         *     the stepped world does not move, then the third shield used up as in step 4, 13 s after the first break.
+         *  6. a wait: 47755's cooldown taken off him by call, standing in for what is left of its 12 s, then the third
+         *     shield used up as in step 4, 13 s after the first break.
          *
          * `shieldAmount`: `amount=<the shield's effect 0 amount right after step 1's put>,shown=<the effect 0 amount
          * of the last SMSG_AURA_UPDATE of 17 for him in step 1's windows; none>,heal=<the first 56160 heal log he
@@ -273,8 +273,8 @@ namespace Harness
                     if (k == kLastBreakStep)
                     {
                         p->Casting().RemoveSpellCooldown(kRaptureEnergize);
-                        m_rec.Note("his cooldown of " + U(kRaptureEnergize) + " taken off by call, for the 12 s of "
-                                   "time(NULL) the stepped world does not move; stored keys [" + CooldownKeys(p) + "]");
+                        m_rec.Note("his cooldown of " + U(kRaptureEnergize) + " taken off by call, for what is left of its "
+                                   "12 s; stored keys [" + CooldownKeys(p) + "]");
                     }
                     const int64 before = AmountOf(p, kShield);
                     p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA) / 2);

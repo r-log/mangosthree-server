@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -200,9 +201,9 @@ namespace Harness
                 ReadyAgain(p, kDeathWish);
                 SetRage(p, kRageBefore);
                 int64 const stepBefore = TakenStepOf(p, camel);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 CastAsHandler(&p, kDeathWish, &p, uint8(k + 1));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 reads["held"] = Holds(&p, kDeathWish);
                 reads["rage"] = int64(kRageBefore) - int64(p.GetPower(POWER_RAGE));
                 reads["ms"] = HolderMsOf(&p, kDeathWish);

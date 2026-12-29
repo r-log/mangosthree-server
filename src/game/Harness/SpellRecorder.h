@@ -70,8 +70,8 @@ namespace Harness
      *    clock (-1 for a permanent aura);
      *  - `<role>.slot.<nn>`: the visible aura slots, each as the spell its holder carries;
      *  - for a player, the id set `<role>.cooldowns`: the stored keys of the cooldown manager's map
-     *    (its GetSpellCooldownMap), never HasSpellCooldown -- whose answer reads the
-     *    wall clock the stepped world does not move.
+     *    (its GetSpellCooldownMap), never HasSpellCooldown -- whose answer depends on how far
+     *    the scenario has stepped.
      *  - for a creature, when the watch asks for it (SpellWatch::creatureCooldowns), the id sets
      *    `<role>.creatureSpellCooldowns` and `<role>.creatureCategoryCooldowns`: the stored keys
      *    of the two maps the pet and charm cast paths write (Creature::AddCreatureSpellCooldown),

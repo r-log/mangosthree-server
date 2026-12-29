@@ -29,6 +29,7 @@
 #include "session/WorldSession.h"
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -253,7 +254,7 @@ namespace Harness
                 }
                 for (uint32 other : found->second)
                 {
-                    int64 const ms = other == spell ? -1 : StoredCooldownMsOf(p, other, time_t(before), time_t(after), wantSeconds);
+                    int64 const ms = other == spell ? -1 : StoredCooldownMsOf(p, other, before, after, wantSeconds);
                     if (ms >= 0)
                     {
                         return ms;
@@ -271,7 +272,7 @@ namespace Harness
                 HoldInCombat(p, *camel);
                 SetRage(p, kMaxRage);
                 ReadyAgain(p, spell);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 if (spell == kHeroicLeap)
                 {
                     float const x = p.Where().X() + kLeapYards;
@@ -290,7 +291,7 @@ namespace Harness
                     reads["cast"] = int64(CastAsHandler(&p, spell, spell == kIntercept ? static_cast<Unit*>(camel) : static_cast<Unit*>(&p),
                                                         uint8(k + 1)));
                 }
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 reads["before"] = int64(before);
                 reads["after"] = int64(after);
                 reads["ms"] = StoredCooldownMsOf(p, spell, before, after, wantSeconds);

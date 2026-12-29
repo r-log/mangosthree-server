@@ -64,8 +64,7 @@ namespace Harness
          * 20 percent), the mastery passive (HolyMasteryKit) and Flash of Light, Holy Light, Divine Light and Holy
          * Radiance taught; a mage of his group 8 yards to his left at half its health, and the Camel three yards
          * ahead. Nine steps, each acting at its start with his mana full and the cast made as the cast handler makes
-         * it (CastAsHandler), and read at its end (the stepped clock never runs a stored cooldown out, so a cooldown a
-         * cast started is still in his store at the read):
+         * it (CastAsHandler), and read at its end (the stored cooldown a cast started is read before it runs out):
          *  - 0: Flash of Light at the mage, the roll of 88821 forced to land (ForceProc, twice: see below); read: 88819
          *    held (`gain`);
          *  - 1: Holy Shock at the mage; read: no cooldown stored (`free`) and 88819 gone;

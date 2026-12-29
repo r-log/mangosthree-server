@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -138,9 +139,9 @@ namespace Harness
                         SetRage(*p, kMaxRage);
                         ReadyAgain(*p, kIntercept);
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
-                        time_t const before = time(NULL);
+                        int64 const before = WorldClock::NowUnixMs();
                         reads["cast"] = int64(CastAsHandler(p, kIntercept, camel, uint8(k + 1)));
-                        time_t const after = time(NULL);
+                        int64 const after = WorldClock::NowUnixMs();
                         reads["interceptMs"] = StoredCooldownMsOf(*p, kIntercept, before, after, kInterceptSeconds);
                         reads["interceptOn"] = p->HasSpellCooldown(kIntercept) ? 1 : 0;
                         m_rec.Note("his Intercept at the Camel: cast " + std::to_string(reads["cast"]) + ", stored " +
@@ -159,9 +160,9 @@ namespace Harness
                     default:
                     {
                         ReadyAgain(*p, kHeroicFury);
-                        time_t const before = time(NULL);
+                        int64 const before = WorldClock::NowUnixMs();
                         reads["cast"] = int64(CastAsHandler(p, kHeroicFury, p, uint8(k + 1)));
-                        time_t const after = time(NULL);
+                        int64 const after = WorldClock::NowUnixMs();
                         reads["rootedAfter"] = Holds(p, kFrostNova);
                         reads["snaredAfter"] = Holds(p, kHamstring);
                         reads["interceptOn"] = p->HasSpellCooldown(kIntercept) ? 1 : 0;

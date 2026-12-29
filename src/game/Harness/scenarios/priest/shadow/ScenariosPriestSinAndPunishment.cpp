@@ -26,6 +26,7 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -70,9 +71,8 @@ namespace Harness
          *  6. a wait: the Shadowfiend's stored end read and the cooldown put again by call;
          *  7. Mind Flay with the crit aura at -100 (no tick crits);
          *  8. a wait: the stored end read, every judgement made.
-         * The cooldown store runs on time(NULL), which the stepped clock does not advance: the cooldown is put by call
-         * and read by call, and a cut is the difference between the end put and the end stored, which time does not
-         * change.
+         * The cooldown is put by call and read by call, and a cut is the difference between the end put and the end
+         * stored, which time does not change.
          *
          * `sinAndPunishment`: `vt=<his Vampiric Touch on the first Camel before the dispel>/<after>,backlash=<hits of
          * 64085 he dealt in the dispel's step>,fear=<87204 on H>/<S>/<U>/<the first Camel>,cut=<seconds off the
@@ -214,7 +214,7 @@ namespace Harness
                 {
                     PutShadowfiend(p);
                     seen.reads["end0"] = ShadowfiendEnd(p);
-                    // the stored end is wall-clock time: the trace names only whether one is stored, the cuts below are differences
+                    // the stored end is an absolute time: the trace names only whether one is stored, the cuts below are differences
                     m_rec.Note("his Shadowfiend's cooldown put for " + U(kShadowfiendSeconds) + " s: an end stored " +
                                Shown(seen.reads["end0"] > 0 ? 1 : 0));
                 }
@@ -315,18 +315,19 @@ namespace Harness
                 return !holder ? 0 : holder->GetCasterGuid() == priest ? 1 : 2;
             }
 
-            /// The end the Shadowfiend's cooldown holds in his store, on the wall clock; 0 when it holds none.
+            /// The end the Shadowfiend's cooldown holds in his store, an absolute time; 0 when it holds none.
             static int64 ShadowfiendEnd(Player* p)
             {
                 SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kShadowfiend);
-                return itr == cooldowns.end() ? 0 : int64(itr->second.end);
+                return itr == cooldowns.end() ? 0 : int64(itr->second.endMs) / 1000;
             }
 
             /// The Shadowfiend's cooldown put in his store for kShadowfiendSeconds, as a cast puts it.
             static void PutShadowfiend(Player* p)
             {
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, time(NULL) + time_t(kShadowfiendSeconds));
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, 
+                    WorldClock::NowUnixMs() + int64(kShadowfiendSeconds) * 1000);
             }
 
             /// The judgements that read the logs, made at the last step: the hits of the backlash in the dispel's step

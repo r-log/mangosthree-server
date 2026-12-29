@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
+#include "Utilities/WorldClock.h"
 
 #include <cmath>
 #include <ctime>
@@ -153,9 +154,9 @@ namespace Harness
                 HoldInCombat(p, camel);
                 ReadyAgain(p, kRagingBlow);
                 SetRage(p, uint32(kCostRage));
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 reads["cast"] = int64(CastAsHandler(&p, kRagingBlow, &camel, uint8(k + 1)));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 p.Combat().AttackStop();
                 SpellEntry const* info = sSpellStore.LookupEntry(kRagingBlow);
                 reads["rage"] = kCostRage - int64(p.GetPower(POWER_RAGE));

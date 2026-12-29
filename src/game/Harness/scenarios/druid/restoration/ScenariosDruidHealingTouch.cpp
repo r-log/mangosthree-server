@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/druid/DruidScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <string>
 #include <vector>
@@ -44,7 +45,7 @@ namespace Harness
          * twice.
          *
          * `cut=<seconds off the staged cooldown after the first>/<after the second>`, read from the end his cooldown
-         * store holds, so that the wall clock does not count. OK at `cut=10/20`: 10 s a cast. BUG on a tree with no
+         * store holds, so that the time between the casts does not count. OK at `cut=10/20`: 10 s a cast. BUG on a tree with no
          * rule for the glyph: `cut=0/0`.
          */
         class DruidGlyphOfHealingTouch : public DruidProofScenario
@@ -84,7 +85,7 @@ namespace Harness
                     return;
                 }
                 p->CastSpell(p, kGlyph, true);
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kSwiftness, 0, time(NULL) + kStagedSeconds);
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kSwiftness, 0, WorldClock::NowUnixMs() + int64(kStagedSeconds) * 1000);
                 int64 const end = CooldownEnd(*p);
                 p->CastSpell(p, kHealingTouch, true);
                 int64 const first = end - CooldownEnd(*p);
@@ -122,7 +123,7 @@ namespace Harness
             {
                 SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator const found = stored.find(kSwiftness);
-                return found == stored.end() ? 0 : int64(found->second.end);
+                return found == stored.end() ? 0 : int64(found->second.endMs) / 1000;
             }
         };
     }

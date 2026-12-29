@@ -362,7 +362,7 @@ namespace Harness
                 st.seen[k].reads["staged"] = Holds(&p, kWildhide) && (k != 2 || Holds(&p, kLunar)) ? 1 : 0;
                 if (k)
                 {
-                    ReadyAgain(p, kWildhideEnergy);         // its own 6 s recovery runs on the wall clock
+                    ReadyAgain(p, kWildhideEnergy);         // its own 6 s recovery may still run
                 }
                 int64 hurt = CritSwing(p, camel);
                 if (k == 0)

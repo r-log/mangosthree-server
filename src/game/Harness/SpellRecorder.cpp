@@ -132,8 +132,8 @@ namespace Harness
             s.values[key] = i->second ? U(i->second->GetId()) : std::string("empty");
         }
 
-        // A player's cooldowns: the stored keys, never HasSpellCooldown (which compares the end
-        // with time(NULL), a clock the stepped world does not move). `auto const&`: the map's
+        // A player's cooldowns: the stored keys, never HasSpellCooldown (its answer depends on how far
+        // the scenario has stepped). `auto const&`: the map's
         // type is a row type of the state-ownership gate, and nothing here needs to spell it.
         if (Player* player = unit->ToPlayer())
         {

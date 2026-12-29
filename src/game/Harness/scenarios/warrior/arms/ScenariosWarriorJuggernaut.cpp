@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "spells/SpellModMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -209,7 +210,7 @@ namespace Harness
                         PutAura(p, kBloodFrenzy, p);
                         m_rec.Note("Juggernaut's " + U(kJuggernaut) + " put on him by call, he the caster: " + HolderOf(p, kJuggernaut) +
                                    "; Blood Frenzy rank 2's " + U(kBloodFrenzy) + ": " + HolderOf(p, kBloodFrenzy));
-                        reads["clock"] = int64(time(NULL));
+                        reads["clock"] = int64(WorldClock::NowUnix());
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                     }
                     else if (k == 1 || k == 5)
@@ -227,10 +228,10 @@ namespace Harness
                         // step 1's Charge put its category (1219) on 96215 too
                         p->Casting().RemoveSpellCooldown(kInterceptChargeCooldown, true);
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
-                        reads["clockBefore"] = int64(time(NULL));
+                        reads["clockBefore"] = int64(WorldClock::NowUnix());
                         reads["cast"] = CastAsHandler(p, kIntercept, camel, uint8(k + 1)) ? 1 : 0;
                         reads["sharedCd"] = int64(p->GetSpellCooldownDelay(kCharge));
-                        reads["clockAfter"] = int64(time(NULL));
+                        reads["clockAfter"] = int64(WorldClock::NowUnix());
                         m_rec.Note("he is in " + StanceName(p->GetShapeshiftForm()) + " stance; his " + U(kIntercept) +
                                    " at the second Camel; Charge's cooldown in seconds: " + std::to_string(reads["sharedCd"]));
                     }
@@ -251,7 +252,7 @@ namespace Harness
                 reads["charges"] = charge ? int64(charge->GetAuraCharges()) : -1;
                 if (k == 1)
                 {
-                    reads["clock"] = int64(time(NULL));
+                    reads["clock"] = int64(WorldClock::NowUnix());
                     reads["interceptCd"] = int64(p->GetSpellCooldownDelay(kIntercept));
                     reads["cooldown96216"] = p->HasSpellCooldown(kJuggernautCooldown) ? 1 : 0;
                     m_rec.Note(std::string("after Charge: 65156 ") + HolderOf(p, kCharge65156) + ", Intercept's cooldown " +
@@ -389,7 +390,7 @@ namespace Harness
 
             /// Whether a stored cooldown read as `delay` seconds is `want`: a read taken a second late, which the wall
             /// clock moving between `before` and `after` allows, is `want` less one (the cooldown store and its read
-            /// both take time(NULL)).
+            /// both take WorldClock::NowUnixMs()).
             static bool DelayIs(int64 delay, int64 want, int64 before, int64 after)
             {
                 return delay == want || (delay == want - 1 && after > before);

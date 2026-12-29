@@ -55,7 +55,7 @@ namespace Harness
          *     handler's calls (PetCastAsHandler); the step lasts 3.0 s;
          *  3. at 3.8 s: Corruption (172), Bane of Agony (980) and Immolate (348) put on the second Camel by call, with
          *     the warlock as their caster (PutAura), the Felhunter's cooldown of Shadow Bite taken off it by call (the
-         *     cooldown store runs on time(NULL), which the harness does not advance), the Felhunter set down 2 yards from
+         *     steps do not outlast it), the Felhunter set down 2 yards from
          *     the second Camel and Shadow Bite cast at it; the step lasts 3.0 s;
          *  4. at 6.8 s: Power Word: Fortitude's aura (79104) put on the first Camel by call, the Felhunter and the
          *     warlock set to half of their health, the Felhunter's cooldowns of Devour Magic taken off it, the Felhunter

@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -80,9 +81,9 @@ namespace Harness
          * (UnitCombat::SetInCombatState cancelled a non-combat spell still in its own cast, which sent SMSG_CAST_FAILED 42, the
          * interrupt, after the GO), so it reads `second=result42` (BUG): a BUG/OK pair, not OK on both trees; the Arms wave's Juggernaut
          * script (the crit charge of 65156, the shared cooldown of 96216) builds on the lift. `accepted` is the cast's own SMSG_SPELL_GO with no SMSG_CAST_FAILED of Charge
-         * in the step's windows, whatever Charge casts in turn. The cooldown's store and its read both take the raw time(NULL)
-         * (Unit.cpp:1342, Player.h:2198), so a 12 is the same 13 s read a second tick later and is taken as 13 only when the
-         * clock has moved between the step's start and the read; a 12 with the clock still is a real 12 s cooldown (BUG).
+         * in the step's windows, whatever Charge casts in turn. The cooldown is kept in milliseconds on the server's
+         * clock and read in seconds rounded up; a 12 is taken as 13 only when the clock second has moved between the
+         * step's start and the read, and a 12 with the clock still is a real 12 s cooldown (BUG).
          */
         class WarriorChargeInCombat : public WarriorProofScenario
         {
@@ -130,10 +131,10 @@ namespace Harness
                 m_rec.Note(std::string("he is ") + (reads["inCombat"] ? "in combat" : "not in combat") + " and in " +
                            StanceName(p->GetShapeshiftForm()) + " stance; his " + U(kCharge) + " at the Camel");
                 PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
-                reads["clockBefore"] = int64(time(NULL));
+                reads["clockBefore"] = int64(WorldClock::NowUnix());
                 reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;
                 reads["cooldown"] = int64(p->GetSpellCooldownDelay(kCharge));
-                reads["clockAfter"] = int64(time(NULL));
+                reads["clockAfter"] = int64(WorldClock::NowUnix());
                 m_rec.Note("his cooldown of Charge, in seconds: " + std::to_string(reads["cooldown"]));
             }
 

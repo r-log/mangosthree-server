@@ -53,8 +53,8 @@ namespace Harness
          *  1. at 0.3 s: Demon Soul at himself; the step lasts 3.0 s;
          *  2. at 3.3 s: which powers he holds and the whole duration of the Felhunter's are read, the Felhunter's power
          *     taken off him by call, the Felhunter ended by call and an Imp built in its place (the demon scaling scenarios'
-         *     way), Demon Soul's cooldown taken off him by call (the cooldown store runs on the wall clock, which the
-         *     harness does not advance) and Demon Soul cast again; the step lasts 3.0 s;
+         *     way), Demon Soul's cooldown taken off him by call (it is still running) and Demon Soul cast again; the step
+         *     lasts 3.0 s;
          *  3. at 6.3 s: which powers he holds and the whole duration of the Imp's are read; the step marks the end.
          *
          * `soul`: `soul=felhunter=<his demon's creature entry>:<the powers he held, joined by +>/<the whole duration of

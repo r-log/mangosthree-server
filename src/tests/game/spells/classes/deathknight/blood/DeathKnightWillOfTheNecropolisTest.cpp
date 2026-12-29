@@ -140,15 +140,15 @@ TEST(DeathKnight_StartsOnceEvery_TheCooldownStoreHoldsTheGate)
     {
         ++started;
     };
-    time_t const now = 1000;
+    int64 const now = 1000000;
 
     CHECK(DeathKnight::StartsOnceEvery(store, 81162, now, 45, start));
     CHECK(store.HasSpellCooldown(81162, now));
-    CHECK(!DeathKnight::StartsOnceEvery(store, 81162, now + 44, 45, start));
+    CHECK(!DeathKnight::StartsOnceEvery(store, 81162, now + 44999, 45, start));
     CHECK_EQ(started, 1u);
     // another spell's gate is its own
-    CHECK(DeathKnight::StartsOnceEvery(store, 105582, now + 44, 45, start));
-    CHECK(DeathKnight::StartsOnceEvery(store, 81162, now + 45, 45, start));
+    CHECK(DeathKnight::StartsOnceEvery(store, 105582, now + 44999, 45, start));
+    CHECK(DeathKnight::StartsOnceEvery(store, 81162, now + 45000, 45, start));
     CHECK_EQ(started, 3u);
 }
 
@@ -157,9 +157,9 @@ TEST(DeathKnight_StartsOnceEvery_WritesTheCooldownAfterTheStart)
     // a triggered cast is refused under its own cooldown, so the start must find none
     SpellCooldownMgr store;
     bool cooling = true;
-    DeathKnight::StartsOnceEvery(store, 81162, 1000, 45, [&store, &cooling]()
+    DeathKnight::StartsOnceEvery(store, 81162, 1000000, 45, [&store, &cooling]()
     {
-        cooling = store.HasSpellCooldown(81162, 1000);
+        cooling = store.HasSpellCooldown(81162, 1000000);
     });
     CHECK(!cooling);
 }

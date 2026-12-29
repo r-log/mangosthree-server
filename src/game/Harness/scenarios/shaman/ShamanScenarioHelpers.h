@@ -832,7 +832,7 @@ namespace Harness
          * healing power, his mastery points and a unit's health and maximum in the act that heals, never a stage constant.
          * Every scenario on this stage prints the holders the stage puts on him (StageHolderPrints: 16213, 77226, 95862,
          * 16179) beside the crit aura and what it stages. His heals are triggered casts, each in the act of a wait step;
-         * what an act did is read in the windows of its step. A cooldown the harness's stepped clock never runs out is
+         * what an act did is read in the windows of its step. A cooldown still running is
          * taken off by call, with a note.
          */
         class RestorationProofScenario : public ShamanProofScenario

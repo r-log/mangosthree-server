@@ -27,6 +27,7 @@
 #include "Harness/scenarios/paladin/protection/ProtectionPathPrints.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cmath>
 #include <ctime>
@@ -264,17 +265,17 @@ namespace Harness
             {
                 ReadyAgain(p, spell);
                 SetMana(p, p.GetMaxPower(POWER_MANA));
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 CastAsHandler(&p, spell, target ? target : &p, count);
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(spell);
                 if (entry == stored.end())
                 {
                     return 0;
                 }
-                int64 const upTo = int64(entry->second.end) - int64(before);
-                int64 const from = int64(entry->second.end) - int64(after);
+                int64 const upTo = (entry->second.endMs - before) / 1000;
+                int64 const from = (entry->second.endMs - after) / 1000;
                 return (from <= want && want <= upTo) ? want : upTo;
             }
 

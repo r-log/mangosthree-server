@@ -175,7 +175,7 @@ namespace Harness
          *
          * `retributionKit`: `crusade=x<strike>/x<verdict>,buff=<amount>/x<Holy Light>/<spent or held>,rule=<added
          * with>/<added without>,favor=cd<seconds>/hof<ms>,twohand=x<swing>/x<judgement>,sheath=sp<percent of attack
-         * power>pct/hit<chance>` (a seconds value of 179 reads 180: the wall clock turns). OK at
+         * power>pct/hit<chance>` (a seconds value of 179 reads 180: the clock second turns). OK at
          * `crusade=x1.30/x1.30,buff=300/x4.00/spent,rule=15/0,favor=cd180/hof10000,twohand=x1.25/x1.00,
          * sheath=sp30pct/hit8` (one line) on both trees: every talent here works on the client's data and nothing in
          * PL13 moves it. INVALID when the spellbook refuses a cast, a read-back of a talent put on again differs from

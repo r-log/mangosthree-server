@@ -95,7 +95,7 @@ namespace Harness
                 PutAura(p, kHastyHearth);
                 p->Casting().AddSpellAndCategoryCooldowns(hearth, kHearthstoneItem);
                 st.seen[k].reads["left"] =
-                    int64(p->Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(kHearthstone, time(NULL)));
+                    int64(p->GetSpellCooldownDelay(kHearthstone));
             }
 
             std::string Own(St const& st) const override

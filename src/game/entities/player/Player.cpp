@@ -108,6 +108,7 @@
 #include "combat/Energy.h"
 #include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "entities/player/world/PlayerTransfer.h"
 #include "entities/player/interaction/TradeData.h"
 #include "entities/unit/UnitCombat.h"
@@ -4018,7 +4019,7 @@ void Player::ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs)
 {
     // last check 4.3.4
     std::vector<SpellCooldownTime> cooldowns;
-    time_t curTime = time(NULL);
+    int64 const curTime = WorldClock::NowUnixMs();
     for (PlayerSpellMap::const_iterator itr = m_spells.begin(); itr != m_spells.end(); ++itr)
     {
         if (itr->second.state == PLAYERSPELL_REMOVED)
@@ -4035,13 +4036,13 @@ void Player::ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs)
             continue;
         }
 
-        if ((idSchoolMask & GetSpellSchoolMask(spellInfo)) && GetSpellCooldownDelay(unSpellId) < unTimeMs)
+        if ((idSchoolMask & GetSpellSchoolMask(spellInfo)) && Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(unSpellId, curTime) < int64(unTimeMs))
         {
             SpellCooldownTime cooldown;
             cooldown.spellId = unSpellId;
             cooldown.remainingMs = unTimeMs;                // in m.secs
             cooldowns.push_back(cooldown);
-            Casting().GetSpellCooldownMgr().AddSpellCooldown(unSpellId, 0, curTime + unTimeMs / IN_MILLISECONDS);
+            Casting().GetSpellCooldownMgr().AddSpellCooldown(unSpellId, 0, curTime + unTimeMs);
         }
     }
     sWorldObjectNotices.SpellCooldownsTold(*this, GetObjectGuid(), 0x0, cooldowns);
@@ -4362,7 +4363,8 @@ void Player::ApplyEquipCooldown(Item* pItem)
             continue;
         }
 
-        Casting().GetSpellCooldownMgr().AddSpellCooldown(spellData.SpellId, pItem->GetEntry(), time(NULL) + 30);
+        int64 const now = WorldClock::NowUnixMs();
+        Casting().GetSpellCooldownMgr().ExtendSpellCooldown(spellData.SpellId, pItem->GetEntry(), now, now + 30000);
 
         sPlayerSpellNotices.ItemCooldownStarted(*this, pItem->GetObjectGuid(), spellData.SpellId);
     }

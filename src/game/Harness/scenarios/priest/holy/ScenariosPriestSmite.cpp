@@ -50,7 +50,7 @@ namespace Harness
          * spell power; the Camel ten yards ahead. Precision is put on him before each cast and his spell crit is held at
          * -kCritAuraPoints, so that nothing he casts misses or crits. Steps, each a cast at the Camel through the cast
          * handler's calls, CastEveryMs (4100 ms) apart. Holy Fire's cast takes 2 s and its damage over time lasts 7 s,
-         * and its 10 s category cooldown is read on wall time, so step 3 has its cooldown taken off by call first:
+         * and its 10 s category cooldown may still be running, so step 3 has its cooldown taken off by call first:
          *  1. Holy Fire (acts at 300 ms, lands at 2300, its damage over time runs to 9300);
          *  2. Smite, no glyph: its damage D1 (lands at 5900, read at 8000, inside the damage over time);
          *  3. Holy Fire again, cooldown cleared, which has the damage over time again (acts at 8500, lands at 10500,

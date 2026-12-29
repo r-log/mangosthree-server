@@ -57,6 +57,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/ClientCallbacks.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "combat/DamageInfo.h"
 #include "UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
@@ -780,7 +781,7 @@ SpellAuraProcResult UnitAuras::HandleDummyAuraProc(Unit* pVictim, uint32 damage,
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, WorldClock::NowUnixMs()) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -879,7 +880,7 @@ SpellAuraProcResult UnitAuras::HandleProcTriggerSpellAuraProc(Unit* pVictim, uin
         return outcome.GetValue();
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(trigger_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(trigger_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(trigger_spell_id, WorldClock::NowUnixMs()) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(trigger_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }
@@ -974,7 +975,7 @@ SpellAuraProcResult UnitAuras::HandleOverrideClassScriptAuraProc(Unit* pVictim, 
         return SPELL_AURA_PROC_FAILED;
     }
 
-    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, time(NULL)) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
+    if (cooldown && m_owner.GetTypeId() == TYPEID_PLAYER && (m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(triggered_spell_id, WorldClock::NowUnixMs()) || m_owner.Casting().GetSpellCooldownMgr().HasProcCooldown(triggered_spell_id, getMSTime())))
     {
         return SPELL_AURA_PROC_FAILED;
     }

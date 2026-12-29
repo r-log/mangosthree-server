@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cmath>
 #include <ctime>
@@ -87,21 +88,20 @@ namespace Harness
          * two-hander (3.6 s) in his hands held to one damage, and a Camel three yards ahead. Six steps 2.5 s apart,
          * each acting at its start with his cooldowns of the spell it casts, its category's and the global cooldown
          * taken off first, his mana full and every roll made a plain hit; each cast is made as the cast handler makes
-         * it, once, and the whole seconds his cooldown store holds for the spells it names are read at once, against
-         * the clock second read before the cast (the store keeps whole seconds from the wall clock, which the stepped
-         * harness does not run). The clock second is read again after the reads: when the two match, the cast stored
-         * its cooldown in that second and the end less it is exact; when they differ the step reads INVALID, with no
-         * second cast (a scenario never casts again until a value lands):
-         *  - 1: no haste: Crusader Strike; its entry and Divine Storm's (the category 1264 both hold, 4500 ms: 4 s);
+         * it, once, and the ms his cooldown store holds for the spells it names are read at once, against the clock
+         * read before the cast. The clock is read again after the reads: when the two match, the cast stored its
+         * cooldown at that ms and the end less it is exact; when they differ the step reads INVALID, with no second
+         * cast (a scenario never casts again until a value lands):
+         *  - 1: no haste: Crusader Strike; its entry and Divine Storm's (the category 1264 both hold, 4500 ms);
          *  - 2: the melee haste aura Savagery (5515: 20 percent) cast on him by call, the main hand's hasted attack
          *    time over its unhasted one read in hundredths (83) and his cast haste (100: untouched); Crusader Strike
-         *    again; the same two entries (4 s); the melee haste taken off him after the read;
+         *    again; the same two entries (4500 ms); the melee haste taken off him after the read;
          *  - 3: the cast haste aura Spell Haste (44605, by call at 20 percent) on him, his cast haste
          *    (UNIT_MOD_CAST_HASTE) read in hundredths (83); Crusader Strike; the same two entries (4500 ms at 0.8333 is
-         *    3750 ms: 3 s);
-         *  - 4: the cast haste on him still: Divine Storm cast at himself, its entry and Crusader Strike's (3 s);
+         *    3750 ms);
+         *  - 4: the cast haste on him still: Divine Storm cast at himself, its entry and Crusader Strike's (3750 ms);
          *  - 5: Seal of Truth entered and Judgement (8000 ms, outside the talent's mask) cast with the haste on him:
-         *    its entry (8 s); the haste taken off him after the read.
+         *    its entry (8000 ms); the haste taken off him after the read.
          * The 15595 client scales the cooldown it shows by the cast-haste field, not by the attack time; haste rating
          * and the raid's haste raise both.
          * No packet carries a cast's cooldown (the 4.3.4 client reckons its own: Spell::SendSpellCooldown stores the
@@ -109,12 +109,13 @@ namespace Harness
          *
          * `sanctityOfBattle`: `plain=<Crusader Strike>/<Divine Storm>,melee<hundredths>=<Crusader Strike>/<Divine
          * Storm>,cast<hundredths>=<Crusader Strike>/<Divine Storm>,ds=<Divine Storm>/<Crusader Strike>,
-         * judgement=<seconds>`. OK at `plain=4/4,melee83=4/4,cast83=3/3,ds=3/3,judgement=8` (one line): his cast
-         * haste shortens the cooldown of both spells and the category they share, haste of his swings alone does not,
-         * and a spell outside the mask keeps its own. An engine that reads the attack time gives the two the other way
-         * round: `plain=4/4,melee83=3/3,cast83=4/4,ds=4/4,judgement=8` (BUG). INVALID when a cast was refused,
-         * the clock second turned during a cast (a rare step: the run is read again), the haste did not hold or the
-         * plain cooldowns are not the 4 s the data gives.
+         * judgement=<ms>`. OK at `plain=4500/4500,melee83=4500/4500,cast83=3750/3750,ds=3750/3750,judgement=8000`
+         * (one line): his cast haste shortens the cooldown of both spells and the category they share, haste of his
+         * swings alone does not, and a spell outside the mask keeps its own. An engine that reads the attack time gives
+         * the two the other way round:
+         * `plain=4500/4500,melee83=3750/3750,cast83=4500/4500,ds=4500/4500,judgement=8000` (BUG). INVALID when a cast
+         * was refused, the clock turned during a cast (a rare step: the run is read again), the haste did not hold or
+         * the plain cooldowns are not the 4500 ms the data gives.
          */
         class PaladinSanctityOfBattle : public PaladinSealScenario
         {
@@ -251,7 +252,7 @@ namespace Harness
                     }
                     if (Kept(st, attempt.step, "first") == -2 || Kept(st, attempt.step, "second") == -2)
                     {
-                        return "INVALID(the clock second turned during the cast of step " + U(attempt.step) + ")";
+                        return "INVALID(the clock turned during the cast of step " + U(attempt.step) + ")";
                     }
                     if (Kept(st, attempt.step, "first") == -1 || Kept(st, attempt.step, "second") == -1)
                     {
@@ -274,29 +275,28 @@ namespace Harness
                            std::to_string(Kept(st, kStormStep, "cast haste")) + " and " +
                            std::to_string(Kept(st, kControlStep, "cast haste")) + ")";
                 }
-                if (Kept(st, kPlainStep, "first") != kPlainSeconds || Kept(st, kPlainStep, "second") != kPlainSeconds)
+                if (Kept(st, kPlainStep, "first") != kPlainMs || Kept(st, kPlainStep, "second") != kPlainMs)
                 {
                     return "INVALID(the plain cooldowns are " + std::to_string(Kept(st, kPlainStep, "first")) + "/" +
-                           std::to_string(Kept(st, kPlainStep, "second")) + " seconds, not the " +
-                           U(uint32(kPlainSeconds)) + " the data gives)";
+                           std::to_string(Kept(st, kPlainStep, "second")) + " ms, not the " +
+                           U(uint32(kPlainMs)) + " the data gives)";
                 }
 
                 std::string const value =
                     "plain=" + Pair(st, kPlainStep) + ",melee" + std::to_string(melee) + "=" +
                     Pair(st, kMeleeStep) + ",cast" + std::to_string(cast) + "=" + Pair(st, kCastStep) +
                     ",ds=" + Pair(st, kStormStep) + ",judgement=" + std::to_string(Kept(st, kControlStep, "first"));
-                bool const ok = Kept(st, kMeleeStep, "first") == kPlainSeconds &&
-                                Kept(st, kMeleeStep, "second") == kPlainSeconds &&
-                                Kept(st, kCastStep, "first") == kHastedSeconds &&
-                                Kept(st, kCastStep, "second") == kHastedSeconds &&
-                                Kept(st, kStormStep, "first") == kHastedSeconds &&
-                                Kept(st, kStormStep, "second") == kHastedSeconds &&
-                                Kept(st, kControlStep, "first") == kJudgementSeconds;
+                bool const ok = Kept(st, kMeleeStep, "first") == kPlainMs &&
+                                Kept(st, kMeleeStep, "second") == kPlainMs &&
+                                Kept(st, kCastStep, "first") == kHastedMs &&
+                                Kept(st, kCastStep, "second") == kHastedMs &&
+                                Kept(st, kStormStep, "first") == kHastedMs &&
+                                Kept(st, kStormStep, "second") == kHastedMs &&
+                                Kept(st, kControlStep, "first") == kJudgementMs;
                 std::string const detail =
                     "his cast haste (at " + std::to_string(cast) + " hundredths) shortens the cooldown of Crusader "
-                    "Strike and Divine Storm and the category they share from 4500 ms to 3750 (stored as " +
-                    U(uint32(kHastedSeconds)) + " s, from " + U(uint32(kPlainSeconds)) + "), haste of his swings alone "
-                    "does not, and Judgement's 8 s stay as they are";
+                    "Strike and Divine Storm and the category they share from 4500 ms to 3750, haste of his swings "
+                    "alone does not, and Judgement's 8000 ms stay as they are";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
@@ -315,20 +315,20 @@ namespace Harness
                 reads["cast haste"] = int64(std::lround(p.GetFloatValue(UNIT_MOD_CAST_HASTE) * 100.0f));
             }
 
-            /// The whole seconds `p`'s store holds for `spell` against the clock second `at`; -1 when it holds none.
-            static int64 StoredLeft(Player& p, uint32 spell, time_t at)
+            /// The ms `p`'s store holds for `spell` after the clock's `atMs`; -1 when it holds none.
+            static int64 StoredLeft(Player& p, uint32 spell, int64 atMs)
             {
                 SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator held = stored.find(spell);
-                return held == stored.end() ? -1 : int64(held->second.end) - int64(at);
+                return held == stored.end() ? -1 : held->second.endMs - atMs;
             }
 
             /// `spell` cast once at `at` as the cast handler takes it (its cooldown, its category's and the global
             /// cooldown off first), then the store's entries for `firstSpell` and `secondSpell` read against the clock
-            /// second read before the cast, kept as `first` and `second`. The cast stores its cooldown with the
-            /// `time(NULL)` it reads inside the cast (UnitCasting::AddSpellAndCategoryCooldowns): when the clock second
-            /// read after the reads is the one read before the cast, that is the cast's own second and the end less it
-            /// is the whole seconds stored, exactly; when it turned, both stay -2 (INVALID) and nothing is cast again.
+            /// read before the cast, kept as `first` and `second`. The cast stores its cooldown with the
+            /// `WorldClock::NowUnixMs()` it reads inside the cast (UnitCasting::AddSpellAndCategoryCooldowns): when the
+            /// clock read after the reads is the one read before the cast, that is the cast's own and the end less it
+            /// is the ms stored, exactly; when it turned, both stay -2 (INVALID) and nothing is cast again.
             void CastAndStore(Player& p, Unit& at, uint32 k, uint32 spell, uint32 firstSpell, uint32 secondSpell,
                               std::map<std::string, int64>& reads)
             {
@@ -336,11 +336,11 @@ namespace Harness
                 reads["second"] = -2;
                 ReadyCast(p, spell);
                 ArmSealRolls(p);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 reads["cast"] = CastAsHandler(&p, spell, &at, uint8(k + 1)) ? 1 : 0;
                 int64 const first = StoredLeft(p, firstSpell, before);
                 int64 const second = StoredLeft(p, secondSpell, before);
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 p.Combat().AttackStop();
                 if (before == after)
                 {
@@ -360,11 +360,10 @@ namespace Harness
             static constexpr int64 kHastedHundredths = 83;
             static constexpr uint32 kCrusaderStrike = 35395;
             static constexpr uint32 kDivineStorm = 53385;
-            /// The whole seconds of Crusader Strike's and Divine Storm's 4500 ms plain and at 0.8333 (3750 ms), and
-            /// Judgement's 8000 ms.
-            static constexpr int64 kPlainSeconds = 4;
-            static constexpr int64 kHastedSeconds = 3;
-            static constexpr int64 kJudgementSeconds = 8;
+            /// Crusader Strike's and Divine Storm's cooldown plain and at 0.8333, and Judgement's, in ms.
+            static constexpr int64 kPlainMs = 4500;
+            static constexpr int64 kHastedMs = 3750;
+            static constexpr int64 kJudgementMs = 8000;
             static constexpr float kReachYards = 8.0f;
             static constexpr uint32 kCamelHealth = 3000000;
             static constexpr uint32 kStepMs = 2500;

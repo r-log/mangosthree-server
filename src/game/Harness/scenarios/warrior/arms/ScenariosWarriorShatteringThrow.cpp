@@ -69,8 +69,8 @@ namespace Harness
          *     the cast (1.5 s) and the flight of the weapon; the removal is the throw's own after-cast row and runs when the
          *     cast is over;
          *  2. a wait whose act reads the paladin's Divine Shield, puts Ice Block (45438) on the mage by call, he its caster,
-         *     and casts the throw at him, its cooldown taken off first (a cooldown stored on the wall clock never runs out
-         *     on the stepped clock); the step lasts 3.5 s;
+         *     and casts the throw at him, its cooldown taken off first (it may still be
+         *     running); the step lasts 3.5 s;
          *  3. a wait whose act reads nothing and casts the throw at the Camel, its cooldown taken off first, a plain hit
          *     forced and rage at its maximum: the throw's own hit, which Divine Shield and Ice Block refuse; the step
          *     lasts 3.5 s;

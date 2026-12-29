@@ -93,7 +93,7 @@ namespace Harness
      * wait whose act sends the pet's Freeze as the 4.3.4 client's pet bar sends a cast at a point (PetCastAtPoint):
      *  1. at a point twenty yards to A's other side, where no unit stands within Freeze's eight yards;
      *  2. at the point between A and B, three yards from each, the pet's cooldown of Freeze taken off by call first
-     *     (the stepped clock never runs out a cooldown that ends on time(NULL)).
+     *     (it is still running).
      * Each read, 300 ms after the act, keeps which Camels hold Freeze and the frozen state, and his Fingers of Frost
      * (44544) stacks; the last read ends the pet.
      *

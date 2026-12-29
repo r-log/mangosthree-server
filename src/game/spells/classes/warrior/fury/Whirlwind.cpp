@@ -33,8 +33,7 @@ namespace
     uint32 const MS_PER_SECOND = 1000;
 
     /// 1680 (Whirlwind), once the cast is over: the main hand hit four enemies or more, so the caster's cooldown of
-    /// Whirlwind is cut by the third effect's seconds (his store rounds the cut up to whole seconds, his client is told
-    /// the exact cut).
+    /// Whirlwind is cut by the third effect's seconds (in his store and at his client).
     SpellHandlerOutcome<void> WhirlwindAfterCast(AfterCastContext& ctx)
     {
         uint32 const cut = Warrior::WhirlwindCut(ctx.spell.CalculateSimpleValue(EFFECT_INDEX_2), ctx.enemiesHit);

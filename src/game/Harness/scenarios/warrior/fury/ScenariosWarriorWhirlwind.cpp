@@ -134,7 +134,7 @@ namespace Harness
                     }
                     if (k == 1 || k == 2)
                     {
-                        // the cooldown as the cast's own act left it: the cut has run, no wall second has passed
+                        // the cooldown as the cast's own act left it: the cut has run, the clock has not moved
                         reads["cooldown"] = int64(p->GetSpellCooldownDelay(kWhirlwind));
                         m_rec.Note("after cast " + std::to_string(k) + ": Whirlwind's cooldown " + std::to_string(reads["cooldown"]) + " s");
                     }

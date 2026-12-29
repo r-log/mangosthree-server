@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -315,13 +316,13 @@ namespace Harness
             /// Whether his Colossus Smash is still on cooldown in his store.
             static bool SmashOnCooldown(Player& p)
             {
-                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kColossusSmash, time(NULL));
+                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kColossusSmash, WorldClock::NowUnixMs());
             }
 
             /// The cooldown of Colossus Smash in milliseconds, from the stored entry's end and the clock read before
             /// and after the cast (the cast takes no second): the whole 20 s when it fits both, else the longer of the
             /// two; -1 for none. No wall-clock value is kept or printed.
-            static int64 StoredCooldownMs(Player& p, time_t before, time_t after)
+            static int64 StoredCooldownMs(Player& p, int64 before, int64 after)
             {
                 auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(kColossusSmash);
@@ -329,8 +330,8 @@ namespace Harness
                 {
                     return -1;
                 }
-                int64 const upTo = int64(entry->second.end) - int64(before);
-                int64 const from = int64(entry->second.end) - int64(after);
+                int64 const upTo = (entry->second.endMs - before) / 1000;
+                int64 const from = (entry->second.endMs - after) / 1000;
                 return (from <= kSmashCooldownSeconds && kSmashCooldownSeconds <= upTo) ? kSmashCooldownSeconds * 1000 : upTo * 1000;
             }
 
@@ -347,9 +348,9 @@ namespace Harness
                 {
                     ForceProc(p, kSuddenDeathRank2, false);
                 }
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 uint32 const cast = CastAsHandler(&p, kColossusSmash, &camel, uint8(k + 1));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 reads["cast"] = int64(cast);
                 reads["cooldown"] = StoredCooldownMs(p, before, after);
                 DropForcedProcs();

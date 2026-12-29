@@ -30,14 +30,14 @@
 
 TEST(CreatureCooldown_APetsEndKeepsItsMilliseconds)
 {
-    CHECK_EQ(Creature::CooldownEnd(1000500, 6411, false), time_t(1006911));
-    CHECK_EQ(Creature::CooldownEnd(1000500, 0, false), time_t(1000500));
+    CHECK_EQ(Creature::CooldownEnd(1000500, 6411, false), int64(1006911));
+    CHECK_EQ(Creature::CooldownEnd(1000500, 0, false), int64(1000500));
 }
 
 TEST(CreatureCooldown_AnotherCreaturesEndFallsOnAWholeSecond)
 {
-    CHECK_EQ(Creature::CooldownEnd(1000500, 6411, true), time_t(1006000));
-    CHECK_EQ(Creature::CooldownEnd(1000999, 0, true), time_t(1000000));
+    CHECK_EQ(Creature::CooldownEnd(1000500, 6411, true), int64(1006000));
+    CHECK_EQ(Creature::CooldownEnd(1000999, 0, true), int64(1000000));
 }
 
 TEST(CreatureCooldown_ASavedEndIsRoundedUpToSeconds)

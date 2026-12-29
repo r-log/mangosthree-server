@@ -71,6 +71,7 @@
 #include "entities/player/inventory/ItemCallbacks.h"
 #include "combat/HostileRefManager.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "combat/DamageInfo.h"
 
 #include <math.h>
@@ -678,7 +679,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
         DeathPreventionRow const* row = chosen.second;
         SpellAuraHolder* holder = preventing->GetHolder();
 
-        const time_t now = time(NULL);
+        const int64 now = WorldClock::NowUnixMs();
         const bool locked = row->lockoutSeconds && m_owner.Casting().GetSpellCooldownMgr().HasSpellCooldown(row->followUpSpell, now);
         if (!locked && (row->chanceEffect < 0 || roll_chance_i(DeathPreventionAmount(holder, row->chanceEffect, 100))))
         {
@@ -715,7 +716,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
             }
             if (row->lockoutSeconds)
             {
-                m_owner.Casting().GetSpellCooldownMgr().AddSpellCooldown(row->followUpSpell, 0, now + row->lockoutSeconds);
+                m_owner.Casting().GetSpellCooldownMgr().AddSpellCooldown(row->followUpSpell, 0, now + int64(row->lockoutSeconds) * IN_MILLISECONDS);
             }
         }
     }

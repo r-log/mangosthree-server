@@ -26,6 +26,7 @@
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "Opcodes.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <map>
 #include <string>
@@ -286,9 +287,9 @@ namespace Harness
             void CastSweepingStrikes(Player& p, std::map<std::string, int64>& reads)
             {
                 SetRage(p, 1000);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 uint32 const cast = CastAsHandler(&p, kSweepingStrikes, &p, 1);
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 SpellAuraHolder* const holder = p.Auras().GetSpellAuraHolder(kSweepingStrikes);
                 reads["cast"] = int64(cast);
                 reads["spent"] = int64(1000) - int64(p.GetPower(POWER_RAGE));
@@ -299,8 +300,8 @@ namespace Harness
                 int64 cooldown = -1;
                 if (entry != stored.end())
                 {
-                    int64 const upTo = int64(entry->second.end) - int64(before);
-                    int64 const from = int64(entry->second.end) - int64(after);
+                    int64 const upTo = (entry->second.endMs - before) / 1000;
+                    int64 const from = (entry->second.endMs - after) / 1000;
                     cooldown = (from <= kCooldownSeconds && kCooldownSeconds <= upTo) ? kCooldownSeconds * 1000 : upTo * 1000;
                 }
                 reads["cooldown"] = cooldown;

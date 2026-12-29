@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -152,7 +153,7 @@ namespace Harness
         /// The cooldown of `spell` in milliseconds, from the stored entry's end and the clock read before and after the
         /// cast (the cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the longer of
         /// the two; -1 for none. No wall-clock value is kept or printed.
-        int64 StoredCooldownMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
+        int64 StoredCooldownMs(Player& p, uint32 spell, int64 before, int64 after, int64 wantSeconds)
         {
             auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
             auto const entry = stored.find(spell);
@@ -160,8 +161,8 @@ namespace Harness
             {
                 return -1;
             }
-            int64 const upTo = int64(entry->second.end) - int64(before);
-            int64 const from = int64(entry->second.end) - int64(after);
+            int64 const upTo = (entry->second.endMs - before) / 1000;
+            int64 const from = (entry->second.endMs - after) / 1000;
             return (from <= wantSeconds && wantSeconds <= upTo) ? wantSeconds * 1000 : upTo * 1000;
         }
 
@@ -362,8 +363,8 @@ namespace Harness
 
             /// His cast of `spell` at `target` as the cast handler takes it, in combat with the Camel with his rage
             /// full (a cast regenerates first, and rage decays out of combat), the spell made ready first (its
-            /// cooldown, its category's and the global cooldown: each is stored on a clock the stepped harness never
-            /// runs out), a plain hit armed first when `cleanHit` (what no roll took is dropped after). The stored
+            /// cooldown, its category's and the global cooldown: one may still be running), a plain hit armed first when
+            /// `cleanHit` (what no roll took is dropped after). The stored
             /// cooldown the cast made, in milliseconds, counted from `wantSeconds` seconds; -1 when it stored none.
             int64 CastReady(Player& p, Creature& camel, uint32 spell, Unit* target, uint32 k, int64 wantSeconds,
                             bool cleanHit)
@@ -375,9 +376,9 @@ namespace Harness
                 {
                     ForceCleanHit(p);
                 }
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 uint32 const cast = CastAsHandler(&p, spell, target, uint8(k + 1));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 p.Combat().AttackStop();
                 DropForced();
                 m_rec.Note("his cast of " + U(spell) + ": the handler took " + U(cast));

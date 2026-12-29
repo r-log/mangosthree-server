@@ -43,6 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "game/spells/classes/priest/PriestTestHelpers.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <ctime>
@@ -78,10 +79,10 @@ namespace
     }
 
     // The end the store holds for `spellId`; 0 when it holds none.
-    time_t StoredEnd(SpellCooldownMgr const& cooldowns, uint32 spellId)
+    int64 StoredEnd(SpellCooldownMgr const& cooldowns, uint32 spellId)
     {
         SpellCooldowns::const_iterator itr = cooldowns.GetSpellCooldownMap().find(spellId);
-        return itr == cooldowns.GetSpellCooldownMap().end() ? 0 : itr->second.end;
+        return itr == cooldowns.GetSpellCooldownMap().end() ? 0 : itr->second.endMs;
     }
 
     // The cuts the proc reported to the priest's client, in order.
@@ -252,16 +253,16 @@ TEST(PriestVampiric_SinAndPunishmentsProcRowCutsTheShadowfiendsCooldownByTheRank
     // 10 s, and each tells his client the exact cut.
     s_cuts.clear();
     SpellCooldownMgr cooldowns;
-    time_t const end = time(NULL) + 300;
+    int64 const end = WorldClock::NowUnixMs() + 300 * 1000;
     cooldowns.AddSpellCooldown(SHADOWFIEND, 0, end);
     CHECK_EQ(int(SinProc(registry, priest, cooldowns, SIN_AND_PUNISHMENT_RANK_1, EFFECT_INDEX_1, MIND_FLAY, DEALT_TICK,
                          PROC_EX_CRITICAL_HIT)),
              int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 5));
+    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 5000));
     CHECK_EQ(int(SinProc(registry, priest, cooldowns, SIN_AND_PUNISHMENT_RANK_2, EFFECT_INDEX_1, MIND_FLAY, DEALT_TICK,
                          PROC_EX_CRITICAL_HIT)),
              int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 15));
+    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 15000));
     REQUIRE(s_cuts.size() == 2u);
     CHECK_EQ(s_cuts[0].spellId, SHADOWFIEND);
     CHECK_EQ(s_cuts[0].deltaMs, int32(-5000));
@@ -282,7 +283,7 @@ TEST(PriestVampiric_SinAndPunishmentsProcRowCutsTheShadowfiendsCooldownByTheRank
     CHECK_EQ(int(SinProc(registry, priest, cooldowns, SIN_AND_PUNISHMENT_RANK_2, EFFECT_INDEX_0, MIND_FLAY, DEALT_TICK,
                          PROC_EX_CRITICAL_HIT)),
              int(SPELL_AURA_PROC_FAILED));
-    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 15));
+    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 15000));
     CHECK_EQ(s_cuts.size(), std::size_t(2));
 
     // While the Shadowfiend is ready there is nothing to cut: the proc is still OK and tells no client.
@@ -299,6 +300,6 @@ TEST(PriestVampiric_SinAndPunishmentsProcRowCutsTheShadowfiendsCooldownByTheRank
                          PROC_EX_CRITICAL_HIT)),
              int(SPELL_AURA_PROC_OK));
     CHECK_EQ(int64(StoredEnd(cooldowns, MIND_BLAST)), int64(end));
-    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 20));
+    CHECK_EQ(int64(StoredEnd(cooldowns, SHADOWFIEND)), int64(end - 20000));
     ForgetRanks();
 }

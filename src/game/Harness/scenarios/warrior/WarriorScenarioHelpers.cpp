@@ -32,7 +32,7 @@ namespace Harness
 {
     namespace WarriorScenarios
     {
-        int64 WarriorBloodthirstScenario::StoredCooldownMsOf(Player& p, uint32 spell, time_t before, time_t after,
+        int64 WarriorBloodthirstScenario::StoredCooldownMsOf(Player& p, uint32 spell, int64 before, int64 after,
                                                              int64 wantSeconds)
         {
             auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
@@ -41,8 +41,8 @@ namespace Harness
             {
                 return -1;
             }
-            int64 const upTo = int64(entry->second.end) - int64(before);
-            int64 const from = int64(entry->second.end) - int64(after);
+            int64 const upTo = (entry->second.endMs - before) / 1000;
+            int64 const from = (entry->second.endMs - after) / 1000;
             return (from <= wantSeconds && wantSeconds <= upTo) ? wantSeconds * 1000 : upTo * 1000;
         }
     }

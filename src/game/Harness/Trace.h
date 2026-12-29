@@ -191,7 +191,7 @@ namespace Harness
         /// switch's notice, PlayerItemStorage.cpp:289-293; a pet's load, PetSpells.cpp:64-87): the
         /// owner's raw guid as a role, the flags byte, then each (spell, milliseconds) to the end.
         /// The school lockout's and the weapon switch's milliseconds are durations; a pet load's
-        /// are what a stored cooldown has left on the wall clock, and no harness pet is loaded.
+        /// are what a stored cooldown has left, and no harness pet is loaded.
         bool DecodeSpellCooldown(uint8 const* data, size_t size, Roles const& roles, std::string& out);
         /// SMSG_COOLDOWN_EVENT (BuildCooldownEventPacket, CooldownPackets.cpp:32-34, from the fact
         /// SpellCooldownMgr::SendCooldownEvent reports): the spell and the owner's raw guid as a role.
@@ -278,7 +278,7 @@ namespace Harness
         /// form of BuildPetActionBarClearedPacket): the unit's raw guid as a role, then -- unless the payload
         /// ends there (the empty form) -- the head, the ten action-bar words, the spell list and its
         /// count, recorded as `rest=<n>` and its FNV, and the cooldown count, which must be 0: the
-        /// entries a pet's own form can carry hold the wall clock's remaining times, and a payload
+        /// entries a pet's own form can carry hold the clock's remaining times, and a payload
         /// with any is refused.
         bool DecodePetSpells(uint8 const* data, size_t size, Roles const& roles, std::string& out);
 

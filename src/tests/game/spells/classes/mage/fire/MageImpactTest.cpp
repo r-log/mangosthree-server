@@ -40,6 +40,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitCasting.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <ctime>
@@ -122,8 +123,8 @@ TEST(MageScripts_ImpactClearsFireBlastsCooldownWhenItsProcTriggerEffectProcs)
         s_cleared.insert(s_cleared.end(), fact.spellIds.begin(), fact.spellIds.end());
     };
     mage.SetCooldownSinks(sinks);
-    time_t const now = time(NULL);
-    mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8);
+    int64 const now = WorldClock::NowUnixMs();
+    mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8 * 1000);
     CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(2136, now));
 
     // An effect other than the proc-trigger one goes on to its handler and leaves the cooldown.
@@ -136,7 +137,7 @@ TEST(MageScripts_ImpactClearsFireBlastsCooldownWhenItsProcTriggerEffectProcs)
     // spell, the Impact buff (64343), which the test's spell store does not hold: the proc fails there.
     for (uint32 spellId : IMPACT_IDS)
     {
-        mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8);
+        mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(2136, 0, now + 8 * 1000);
         s_cleared.clear();
         SpellHandlerOutcome<SpellAuraProcResult> const proc =
             Proc(registry, mage, spellId, EFFECT_INDEX_0, EmptyHolder(storage), NULL, PROC_EX_NORMAL_HIT, 0);

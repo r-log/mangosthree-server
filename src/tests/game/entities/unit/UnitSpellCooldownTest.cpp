@@ -35,6 +35,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <type_traits>
@@ -58,24 +59,24 @@ namespace
 TEST(UnitSpellCooldown_AUnitHoldsADefaultConstructedManager)
 {
     CooldownProbe probe;
-    time_t const now = time(NULL);
+    int64 const now = WorldClock::NowUnixMs();
 
     CHECK(probe.Casting().GetSpellCooldownMgr().GetSpellCooldownMap().empty());
     CHECK(!probe.Casting().GetSpellCooldownMgr().HasSpellCooldown(kUnitSpell, now));
-    CHECK_EQ(probe.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(kUnitSpell, now), time_t(0));
+    CHECK_EQ(probe.Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(kUnitSpell, now), int64(0));
 }
 
 TEST(UnitSpellCooldown_ACreaturesOwnCooldownsAreUntouched)
 {
     CooldownProbe probe;
-    time_t const now = time(NULL);
-    time_t const end = now + 3600;
+    int64 const now = WorldClock::NowUnixMs();
+    int64 const end = now + 3600 * 1000;
 
     probe.Casting().GetSpellCooldownMgr().AddSpellCooldown(kUnitSpell, 0, end);
     CHECK(!probe.HasSpellCooldown(kUnitSpell));
     CHECK_EQ(probe.GetCreatureSpellCooldownDelay(kUnitSpell), uint32(0));
 
-    probe._AddCreatureSpellCooldown(kCreatureSpell, end * IN_MILLISECONDS);
+    probe._AddCreatureSpellCooldown(kCreatureSpell, end);
     CHECK(probe.HasSpellCooldown(kCreatureSpell));
     CHECK(probe.GetCreatureSpellCooldownDelay(kCreatureSpell) > uint32(3500));
 

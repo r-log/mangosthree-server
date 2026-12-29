@@ -87,7 +87,7 @@ namespace Harness
      * Piercing Ice 3 and Shatter 2 name the Frost tree, Time Warp is learned, and the pet is built for him after he is
      * staged, kPetOffset yards to his side. Steps, a cast read kReadMs after it, any other kSwingReadMs after it:
      *  1. Time Warp at T;
-     *  2. Time Warp again at T+2 s, its cooldown taken off first (the stepped clock never runs it out);
+     *  2. Time Warp again at T+2 s, its cooldown taken off first (the steps do not outlast it);
      *  3. his Time Warp and 4. his Temporal Displacement cancelled by call (UnitAuras::RemoveAurasDueToSpellByCancel); the
      *     pet keeps both;
      *  5. Sated cast by him at himself, triggered;

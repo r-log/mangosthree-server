@@ -159,7 +159,7 @@ namespace Harness
          *  3. at 3.0 s: his Felhunter ended by call (EndSummonedDemon: a summon over a demon would save it as a row of its
          *     own), then Summon Imp, begun with Soulburn gone;
          *  4. at 9.5 s, after a cast of 6 s: his Imp ended by call, Soulburn's cooldown taken off him by call (45 s, which
-         *     the stepped clock does not run down), Soulburn again;
+         *     the steps do not outlast), Soulburn again;
          *  5. at 10.5 s: Soul Fire at the Camel, with Soulburn up;
          *  6. at 12.5 s: Soul Fire again, begun with Soulburn gone;
          *  7. at 17.5 s: the Camel's health read once more.
@@ -363,7 +363,7 @@ namespace Harness
          * client's gtOCTBaseHPByClass for class 9, whoever uses the stone), Glyph of Healthstone gives 30 percent more,
          * and with Soulburn the user holds 79437, 20 percent more maximum health for 8 s, with Soulburn gone. A level 85
          * human warlock with no talents and 3 Soul Shards; his health is set to half of his maximum by call before each
-         * use and the stone's cooldown taken off him by call (the stepped clock does not run it down); the stone's spell
+         * use and the stone's cooldown taken off him by call (the steps do not outlast it); the stone's spell
          * is cast through the cast handler (the item's use would fire achievement 812's USE_ITEM criteria, which the
          * closure does not model). Steps, each a wait whose act is named:
          *  1. at 0.3 s: Create Healthstone (6201), a cast of 3 s;
