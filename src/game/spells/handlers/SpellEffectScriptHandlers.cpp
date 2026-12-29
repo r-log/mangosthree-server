@@ -26,6 +26,8 @@
 
 #include "spells/handlers/SpellEffectScriptHandlers.h"
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
 #include "spells/pipeline/Spell.h"
 #include "Common/TimeConstants.h"
 #include "Geometry/Vector3.h"
@@ -689,6 +691,25 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30918(SpellEffectScriptConte
     return SpellHandlerOutcome<void>::Continue();
 }
 
+/// Whether `other` is a chess piece of the side against `piece`'s. The sides are the templates' factions: a piece a
+/// player controls wears the player's faction. A player has no template, and a board square's side is against neither.
+static bool IsEnemyChessPiece(Unit const& piece, Unit const& other)
+{
+    CreatureInfo const* ownInfo = ObjectMgr::GetCreatureTemplate(piece.GetEntry());
+    CreatureInfo const* otherInfo = ObjectMgr::GetCreatureTemplate(other.GetEntry());
+    FactionTemplateEntry const* own = ownInfo ? sFactionTemplateStore.LookupEntry(ownInfo->FactionAlliance) : NULL;
+    FactionTemplateEntry const* theirs = otherInfo ? sFactionTemplateStore.LookupEntry(otherInfo->FactionAlliance) : NULL;
+    return own && theirs && own->IsHostileTo(*theirs);
+}
+
+/// The pieces' melee spells hit one unit of a cone that takes every unit in it: only the other side's pieces are left to
+/// pick from, so that the square an enemy stands on does not take its place.
+static SpellHandlerOutcome<void> ChessMeleeTargets(SelectTargetsContext& ctx)
+{
+    ctx.targets.remove_if([&ctx](Unit* unit) { return !IsEnemyChessPiece(ctx.caster, *unit); });
+    return SpellHandlerOutcome<void>::Continue();
+}
+
 /// one body for 12 labels: 37142 and 37143: Karazhan - Chess NPC Action: Melee Attack: Conjured Water Elemental, 37147:
 /// Karazhan - Chess NPC Action: Melee Attack: Human Cleric, 37149: Karazhan - Chess NPC Action: Melee Attack: Human
 /// Conjurer, 37150: Karazhan - Chess NPC Action: Melee Attack: King Llane, 37220: Karazhan - Chess NPC Action: Melee
@@ -698,13 +719,7 @@ static SpellHandlerOutcome<void> EffectScriptGeneric30918(SpellEffectScriptConte
 /// Karazhan - Chess NPC Action: Melee Attack: Warchief Blackhand
 static SpellHandlerOutcome<void> EffectScriptGenericChessMeleeAttack(SpellEffectScriptContext& ctx)
 {
-    // The cone takes every unit in it: the board's squares and the piece's own side are no targets. The sides are the
-    // pieces' template factions: a piece a player controls wears the player's faction. A player has no template.
-    CreatureInfo const* piece = ObjectMgr::GetCreatureTemplate(ctx.m_caster->GetEntry());
-    CreatureInfo const* other = ctx.unitTarget ? ObjectMgr::GetCreatureTemplate(ctx.unitTarget->GetEntry()) : NULL;
-    FactionTemplateEntry const* own = piece ? sFactionTemplateStore.LookupEntry(piece->FactionAlliance) : NULL;
-    FactionTemplateEntry const* theirs = other ? sFactionTemplateStore.LookupEntry(other->FactionAlliance) : NULL;
-    if (!own || !theirs || !own->IsHostileTo(*theirs))
+    if (!ctx.unitTarget)
     {
         return SpellHandlerOutcome<void>::Return();
     }
@@ -3493,6 +3508,13 @@ static uint32 RegisterSpellEffectScriptRows(SpellHandlerRegistry& registry, Spel
 
 uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
 {
+    uint32 chess = 0;                   // counted as the tables' rows are: offered, taken or not
+    for (uint32 melee : { 32227, 32228, 37142, 37143, 37147, 37149, 37150, 37220, 37337, 37339, 37345, 37348 })
+    {
+        RegisterScript<SelectTargetsHook>(registry, melee, &ChessMeleeTargets);
+        ++chess;
+    }
+
     static SpellEffectScriptRow<SpellEffectScriptGenericSite> const generic[] =
     {
         { 8856, &EffectScriptGeneric8856 },
@@ -3788,5 +3810,5 @@ uint32 RegisterSpellEffectScriptHandlers(SpellHandlerRegistry& registry)
 
     uint32 rows = RegisterSpellEffectScriptRows(registry, generic);
     rows += RegisterSpellEffectScriptRows(registry, potion);
-    return rows;
+    return rows + chess;
 }

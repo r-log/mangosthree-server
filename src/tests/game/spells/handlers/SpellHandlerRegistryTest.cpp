@@ -4823,21 +4823,22 @@ namespace
 
 TEST(SpellEffectScriptHandlers_TheTableRegistersEveryRowOnce)
 {
-    // 285 labels at two sites: 285 rows and keys, none twice. The generic and potion switches hold 282 and 3. The
+    // 285 labels at two sites and the chess melee spells' 12 target hooks: 297 rows and keys, none twice. The generic and
+    // potion switches hold 282 and 3. The
     // priest's and the hunter's switches are gone: Pain and Suffering's 47948 and Invigoration's 53412 are hook rows,
     // and their defaults did nothing.
     // The warlock's switch is gone: its ten labels were Create Healthstone's eight (seven of them absent from the client's
     // data), Demonic Empowerment and 63521 (absent); the warlock files hold the two that exist, 6201 and 47193.
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(285));
-    CHECK_EQ(registry.Count(), std::size_t(285));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(297));
+    CHECK_EQ(registry.Count(), std::size_t(297));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(SpellEffectScriptGenericSite::Key), std::size_t(282));
     CHECK_EQ(registry.CountAt(SpellEffectScriptPotionSite::Key), std::size_t(3));
 
     // Registering again on the same table changes nothing: every key and default is taken.
-    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(285));
-    CHECK_EQ(registry.Count(), std::size_t(285));
+    CHECK_EQ(RegisterSpellEffectScriptHandlers(registry), uint32(297));
+    CHECK_EQ(registry.Count(), std::size_t(297));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
 
     // The game's table holds these with the other files' rows and defaults; its sites hold this file's rows and the
