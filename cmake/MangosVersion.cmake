@@ -32,6 +32,13 @@ set(rev_date   "1970-01-01 00:00:00 +0000")
 set(rev_branch "Archived")
 string(TIMESTAMP rev_year "%Y" UTC)
 
+# A build with no repository beside it (the container build) is told its commit.
+if(MANGOS_REVISION)
+    string(SUBSTRING "${MANGOS_REVISION}" 0 12 rev_hash)
+    set(rev_date   "${MANGOS_REVISION_DATE}")
+    set(rev_branch "release")
+endif()
+
 if(NOT WITHOUT_GIT AND GIT_EXECUTABLE)
     execute_process(
         COMMAND "${GIT_EXECUTABLE}" describe --long --match init --dirty=+ --abbrev=12 --always

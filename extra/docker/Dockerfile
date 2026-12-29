@@ -1,40 +1,46 @@
 # syntax=docker/dockerfile:1
-# MaNGOS Three -- one build, two images.
+# MaNGOS Three -- one build, two images and the Linux download.
 #
 #   docker build -f extra/docker/Dockerfile --target mangosd -t mangosthree-mangosd .
 #   docker build -f extra/docker/Dockerfile --target realmd  -t mangosthree-realmd  .
+#   docker build -f extra/docker/Dockerfile --target package --output pkg .
 #
-# Both servers are compiled once in the `build` stage; each runtime target copies only
-# what it needs. Every apt step is a single layer without `apt-get upgrade`: the package
-# index and the packages are fetched together, so a mirror mid-sync cannot break the
-# build later from a stale cached index (which is what took the old images down).
-# The `build-deps` stage is the toolchain alone, so CI caches it apart from the compile.
+# Everything is compiled once in the `build` stage, for the processor the build runs on
+# (x86-64 or 64-bit ARM); each target copies what it needs. The `build-deps` stage is the
+# toolchain alone, so CI caches it apart from the compile.
+#
+# The compile runs on AlmaLinux 8 for its old glibc (2.28): what is linked there starts on
+# every distribution with that glibc or a newer one. The compiler is not old: gcc-toolset
+# links the newer parts of its C++ library into the binary.
 
-FROM ubuntu:22.04 AS build-deps
-ARG DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential clang cmake ninja-build ca-certificates \
-        libbz2-dev libmysqlclient-dev zlib1g-dev \
-    && rm -rf /var/lib/apt/lists/*
+FROM almalinux:8 AS build-deps
+SHELL ["/bin/bash", "-c"]
+RUN dnf -y install dnf-plugins-core \
+    && dnf config-manager --set-enabled powertools \
+    && dnf -y module enable mysql:8.0 \
+    && dnf -y install --setopt=install_weak_deps=False \
+        gcc-toolset-13-gcc-c++ gcc-toolset-13-binutils cmake ninja-build \
+        bzip2-devel mysql-devel zlib-devel \
+    && dnf clean all
 
 FROM build-deps AS build
-# The release this image is built for, such as 0.24.3; empty for any other build.
+# The release this build is for, such as 0.24.3, and its commit; empty for any other build.
 ARG RELEASE_VERSION=
+ARG REVISION=
+ARG REVISION_DATE=
 WORKDIR /src
 COPY . .
-# The two servers only -- deliberately NOT the same feature set as the Linux CI build,
-# which additionally builds the tools (BUILD_TOOLS=1) and the test suite (WITH_TESTS=1).
-# Neither belongs in a runtime image: the extractor runs against a game client, not a
-# server, and the tests are CI's business. CI is what proves this source tree compiles
-# and passes; this stage only has to produce the two daemons.
-# WITHOUT_GIT because .dockerignore excludes .git; the OCI revision label carries the
-# commit instead. CONF_INSTALL_DIR is explicit because its default `../etc` resolves to
-# /etc when the prefix is /mangos.
-RUN cmake -S . -B build -G Ninja \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-        -DCMAKE_INSTALL_PREFIX=/mangos -DCONF_INSTALL_DIR=/mangos/etc -DWITHOUT_GIT=1 \
-        -DBUILD_MANGOSD=1 -DBUILD_REALMD=1 -DBUILD_TOOLS=0 \
+# No tests here: CI's own jobs prove that this source tree compiles and passes.
+# WITHOUT_GIT because .dockerignore excludes .git. The rpath is the old kind (DT_RPATH), which
+# also serves the libraries that a bundled library needs.
+RUN source /opt/rh/gcc-toolset-13/enable \
+    && cmake -S . -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DRELEASE_DEBUG_INFO=OFF \
+        -DCMAKE_INSTALL_PREFIX=/mangos -DCONF_INSTALL_DIR=. \
+        -DCMAKE_INSTALL_RPATH='$ORIGIN/lib:$ORIGIN/../lib' \
+        -DCMAKE_EXE_LINKER_FLAGS='-Wl,--disable-new-dtags' \
+        -DWITHOUT_GIT=1 -DMANGOS_REVISION="$REVISION" -DMANGOS_REVISION_DATE="$REVISION_DATE" \
+        -DBUILD_MANGOSD=1 -DBUILD_REALMD=1 -DBUILD_TOOLS=1 \
         -DSCRIPT_LIB_SD3=1 -DPCH=1 \
         -DMANGOS_VERSION_PATCH="$(v=${RELEASE_VERSION##*.}; echo "${v:-0}")" \
     && cmake --build build --parallel \
@@ -46,12 +52,17 @@ RUN cmake -S . -B build -G Ninja \
            if nm --defined-only "$bin" | grep -E ' (CRYPTO_malloc|EVP_MD_CTX_new|BN_new|ERR_get_error)$'; then \
                echo "$bin carries a static copy of the removed crypto library" >&2; exit 1; \
            fi; \
-       done
+       done \
+    && bash extra/docker/bundle-linux.sh /mangos
+
+# The download: the servers, the tools and the libraries they need, in one flat folder.
+FROM scratch AS package
+COPY --from=build /mangos /
 
 FROM ubuntu:22.04 AS runtime-base
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libmysqlclient21 libbz2-1.0 zlib1g ca-certificates tzdata gosu \
+        ca-certificates tzdata gosu \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -g 1000 mangos \
     && useradd -u 1000 -g mangos -d /mangos -s /usr/sbin/nologin mangos \
@@ -61,20 +72,21 @@ ENV TZ=Etc/UTC \
     MANGOS_DATA_DIR=/mangos/data \
     MANGOS_LOGS_DIR=/mangos/logs
 COPY --chmod=755 extra/docker/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY --from=build /mangos/lib /mangos/bin/lib
 VOLUME ["/mangos/etc", "/mangos/data", "/mangos/logs"]
 WORKDIR /mangos/bin
 ENTRYPOINT ["docker-entrypoint.sh"]
 
 FROM runtime-base AS mangosd
-COPY --from=build --chown=mangos:mangos /mangos/bin/mangosd /mangos/bin/
-COPY --from=build /mangos/etc/mangosd.conf.dist /mangos/etc/ahbot.conf.dist /mangos/dist/
+COPY --from=build --chown=mangos:mangos /mangos/mangosd /mangos/bin/
+COPY --from=build /mangos/mangosd.conf.dist /mangos/ahbot.conf.dist /mangos/dist/
 RUN if ldd /mangos/bin/mangosd | grep 'not found'; then echo 'mangosd: unresolved shared libraries' >&2; exit 1; fi
 EXPOSE 8085
 CMD ["mangosd"]
 
 FROM runtime-base AS realmd
-COPY --from=build --chown=mangos:mangos /mangos/bin/realmd /mangos/bin/
-COPY --from=build /mangos/etc/realmd.conf.dist /mangos/dist/
+COPY --from=build --chown=mangos:mangos /mangos/realmd /mangos/bin/
+COPY --from=build /mangos/realmd.conf.dist /mangos/dist/
 RUN if ldd /mangos/bin/realmd | grep 'not found'; then echo 'realmd: unresolved shared libraries' >&2; exit 1; fi
 EXPOSE 3724
 CMD ["realmd"]

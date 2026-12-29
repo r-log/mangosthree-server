@@ -30,6 +30,8 @@ these environment variables (only when set): `MANGOS_LOGIN_DB`, `MANGOS_WORLD_DB
    reachable IP (the default `127.0.0.1` only works on the same machine).
 
 Configs are in `./etc` after the first start; edit them and `docker compose restart mangosd`.
+The images are built for x86-64 and for 64-bit ARM; Docker picks the right one by itself.
+
 Update: `docker compose pull && docker compose up -d`. Pin a version with `MANGOS_TAG=0.24.0`.
 Attach to the world console: `docker attach mangosthree-mangosd-1` (detach with `Ctrl-P Ctrl-Q`).
 

@@ -29,16 +29,24 @@ env:
 
 jobs:
   build:
-    name: Build and publish images
-    runs-on: ubuntu-latest
+    name: Build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+            package: x64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            package: arm64
     permissions:
       contents: read
       packages: write
     env:
-      BUILD_ARGS: ${{ inputs.version && format('RELEASE_VERSION={0}', inputs.version) || '' }}
-      CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server,mode=min' || '' }}
-      DEPS_CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server-deps,mode=max' || '' }}
+      DEPS_CACHE_TO: ${{ github.event_name != 'pull_request' && format('type=gha,scope=server-deps-{0},mode=max', matrix.arch) || '' }}
 
     steps:
       - name: Checkout repository
@@ -46,12 +54,18 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Image names
+      - name: Names
         id: names
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "mangosd=$REGISTRY/$owner/mangosthree-mangosd" >> "$GITHUB_OUTPUT"
           echo "realmd=$REGISTRY/$owner/mangosthree-realmd" >> "$GITHUB_OUTPUT"
+          echo "date=$(git show -s --format=%ci HEAD)" >> "$GITHUB_OUTPUT"
+          version="g${GITHUB_SHA::7}"
+          if [ -n "$RELEASE_VERSION" ]; then version="v$RELEASE_VERSION"; fi
+          echo "package=MangosThree-$version-linux-${{ matrix.package }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e
@@ -70,9 +84,7 @@ jobs:
         with:
           images: ${{ steps.names.outputs.mangosd }}
           flavor: latest=false
-          tags: |
-            type=ref,event=branch,enable=${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
-            type=sha,prefix=sha-
+          tags: type=sha,prefix=sha-,suffix=-${{ matrix.arch }}
 
       - name: Tags for realmd
         id: meta-realmd
@@ -80,9 +92,7 @@ jobs:
         with:
           images: ${{ steps.names.outputs.realmd }}
           flavor: latest=false
-          tags: |
-            type=ref,event=branch,enable=${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
-            type=sha,prefix=sha-
+          tags: type=sha,prefix=sha-,suffix=-${{ matrix.arch }}
 
       - name: Build the dependency stage
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
@@ -90,11 +100,10 @@ jobs:
           context: .
           file: extra/docker/Dockerfile
           target: build-deps
-          platforms: linux/amd64
           push: false
           outputs: type=cacheonly
           provenance: false
-          cache-from: type=gha,scope=server-deps
+          cache-from: type=gha,scope=server-deps-${{ matrix.arch }}
           cache-to: ${{ env.DEPS_CACHE_TO }}
 
       - name: Build mangosd image
@@ -103,16 +112,16 @@ jobs:
           context: .
           file: extra/docker/Dockerfile
           target: mangosd
-          build-args: ${{ env.BUILD_ARGS }}
-          platforms: linux/amd64
+          build-args: |
+            RELEASE_VERSION=${{ inputs.version }}
+            REVISION=${{ github.sha }}
+            REVISION_DATE=${{ steps.names.outputs.date }}
+          provenance: false
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
-          provenance: false
           tags: ${{ steps.meta-mangosd.outputs.tags }}
           labels: ${{ steps.meta-mangosd.outputs.labels }}
-          cache-from: |
-            type=gha,scope=server-deps
-            type=gha,scope=server
+          cache-from: type=gha,scope=server-deps-${{ matrix.arch }}
 
       - name: Build realmd image
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
@@ -120,17 +129,30 @@ jobs:
           context: .
           file: extra/docker/Dockerfile
           target: realmd
-          build-args: ${{ env.BUILD_ARGS }}
-          platforms: linux/amd64
+          build-args: |
+            RELEASE_VERSION=${{ inputs.version }}
+            REVISION=${{ github.sha }}
+            REVISION_DATE=${{ steps.names.outputs.date }}
+          provenance: false
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
-          provenance: false
           tags: ${{ steps.meta-realmd.outputs.tags }}
           labels: ${{ steps.meta-realmd.outputs.labels }}
-          cache-from: |
-            type=gha,scope=server-deps
-            type=gha,scope=server
-          cache-to: ${{ env.CACHE_TO }}
+          cache-from: type=gha,scope=server-deps-${{ matrix.arch }}
+
+      - name: Build the Linux package
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
+        with:
+          context: .
+          file: extra/docker/Dockerfile
+          target: package
+          build-args: |
+            RELEASE_VERSION=${{ inputs.version }}
+            REVISION=${{ github.sha }}
+            REVISION_DATE=${{ steps.names.outputs.date }}
+          provenance: false
+          outputs: type=local,dest=pkg/${{ steps.names.outputs.package }}
+          cache-from: type=gha,scope=server-deps-${{ matrix.arch }}
 
       - name: Smoke-test images
         env:
@@ -178,3 +200,62 @@ jobs:
           }
           check "$MANGOSD_IMAGE" mangosd
           check "$REALMD_IMAGE" realmd
+
+      - name: Smoke-test the Linux package
+        env:
+          PACKAGE: ${{ steps.names.outputs.package }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: bash ./.github/apps/ci/smoke-linux.sh "pkg/$PACKAGE" "$RELEASE_VERSION"
+
+      - name: Pack the Linux package
+        env:
+          PACKAGE: ${{ steps.names.outputs.package }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          {
+            echo "MaNGOS Three (Cataclysm 4.3.4) Linux ${{ matrix.package }} build"
+            echo "Version:   ${RELEASE_VERSION:-development}"
+            echo "Commit:    $GITHUB_SHA"
+            echo "Built:     $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo
+            echo "Runs on any distribution with glibc 2.28 or newer. Copy mangosd.conf.dist to mangosd.conf"
+            echo "and realmd.conf.dist to realmd.conf, set the *DatabaseInfo lines, extract the client data"
+            echo "with tools/mep, and start ./realmd and ./mangosd from this folder."
+          } > "pkg/$PACKAGE/RELEASE.txt"
+          chmod 755 "pkg/$PACKAGE"
+          tar --owner=0 --group=0 -C pkg -czf "$PACKAGE.tar.gz" "$PACKAGE"
+          ls -l "$PACKAGE.tar.gz"
+
+      - name: Upload the Linux package
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ${{ steps.names.outputs.package }}
+          path: ${{ steps.names.outputs.package }}.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  images:
+    name: Join the images
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e
+
+      - name: Log in to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: One tag for both processors
+        run: |
+          for daemon in mangosd realmd; do
+            image="$REGISTRY/${GITHUB_REPOSITORY_OWNER,,}/mangosthree-$daemon:sha-${GITHUB_SHA::7}"
+            docker buildx imagetools create --tag "$image" "$image-amd64" "$image-arm64"
+          done

@@ -82,15 +82,15 @@ if(POSITION EQUAL -1)
 endif()
 require_cache_size("core_windows_build.yml" "${WINDOWS_CI_CODE}" "CCACHE_MAXSIZE")
 
-# The Docker cache keeps the final image layers only (mode=min on the server scope). The compile
-# layer follows `COPY . .`, so its key changes with every commit and it never hits; exporting it
-# (mode=max) put 1.8 GB of the repository's 10 GB cache budget into every push. The apt layers have
-# a scope of their own (server-deps), the only place for mode=max. The smoke test is what proves
+# The Docker cache keeps the toolchain layers only. The compile layer follows `COPY . .`, so its key
+# changes with every commit and it never hits; exporting it (mode=max) put 1.8 GB of the repository's
+# 10 GB cache budget into every push. The toolchain has a scope for each processor
+# (server-deps-<arch>), the only place for mode=max. The smoke test is what proves
 # the images start, so the step keeps its name.
-string(REPLACE "scope=server-deps,mode=max" "" DOCKER_CI_NO_DEPS "${DOCKER_CI_CODE}")
+string(REPLACE "scope=server-deps-{0},mode=max" "" DOCKER_CI_NO_DEPS "${DOCKER_CI_CODE}")
 string(FIND "${DOCKER_CI_NO_DEPS}" "mode=max" POSITION)
 if(NOT POSITION EQUAL -1)
-  message(FATAL_ERROR "docker_build.yml exports mode=max outside the server-deps scope: the compile layer never hits and costs 1.8 GB of the cache budget (only 'scope=server-deps,mode=max' may use mode=max)")
+  message(FATAL_ERROR "docker_build.yml exports mode=max outside the server-deps scope: the compile layer never hits and costs 1.8 GB of the cache budget (only 'scope=server-deps-{0},mode=max' may use mode=max)")
 endif()
 string(FIND "${DOCKER_CI_CODE}" "name: Smoke-test images" POSITION)
 if(POSITION EQUAL -1)

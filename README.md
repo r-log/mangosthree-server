@@ -37,17 +37,19 @@ can pass on one and fail on the other. We do love green builds, and working thin
 Downloads
 ---------
 * Every `master` push that passes all the checks is published as a [release][61] with its own number;
-  the [newest one][63] has the Windows zip. Each release names the database versions it needs.
+  the [newest one][63] has a download for Windows, for Linux and for Linux on ARM. Each release names the database versions it needs.
 * The last number counts up by itself (`v0.24.0`, `v0.24.1`, ...). The middle one goes up when
   something big is finished: `MANGOS_VERSION_SERIES` in `CMakeLists.txt`.
 
 The Windows zip is self-contained (server, tools, the MySQL client with the OpenSSL libraries it brings for itself -- nothing of ours links them --
 the VC++ runtime and the debug symbols that make crash logs readable); no redistributable install is needed.
+The two Linux downloads (`linux-x64`, `linux-arm64`) hold the same servers and tools with the libraries they need in `lib/`,
+and run on any distribution with glibc 2.28 or newer.
 
 Docker
 ------
 Images `ghcr.io/r-log/mangosthree-mangosd` and `ghcr.io/r-log/mangosthree-realmd` are published
-with the tags `sha-<commit>` and the version numbers of releases (`0.24.0`, `0.24`,
+for x86-64 and 64-bit ARM with the tags `sha-<commit>` and the version numbers of releases (`0.24.0`, `0.24`,
 `latest`). `extra/docker/` holds a compose stack that runs them with MariaDB; see
 [`extra/docker/README.md`](extra/docker/README.md).
 

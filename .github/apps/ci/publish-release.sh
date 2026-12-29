@@ -1,22 +1,27 @@
 #!/usr/bin/env bash
-# Publishes one release for GITHUB_SHA. Usage: publish-release.sh <version> <zip>
+# Publishes one release for GITHUB_SHA. Usage: publish-release.sh <version> <folder of packages>
 #
-# The release stays a draft until the zip is attached and the images carry the
+# The release stays a draft until the packages are attached and the images carry the
 # version, so a cancelled run leaves no half release: publishing the draft is what
 # creates the tag.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 version=$1
-zip=$2
+dist=$2
 tag="v$version"
+windows="$dist/MangosThree-$tag-win64.zip"
+linux="$dist/MangosThree-$tag-linux-x64.tar.gz"
+arm="$dist/MangosThree-$tag-linux-arm64.tar.gz"
 series="${version%.*}"
 sha7=${GITHUB_SHA::7}
 images="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mangosthree"
 
 fail() { echo "::error::$*" >&2; exit 1; }
 
-[ -f "$zip" ] || fail "no package at $zip"
+for package in "$windows" "$linux" "$arm"; do
+  [ -f "$package" ] || fail "no package at $package"
+done
 
 # Forward only: a re-run of an old commit publishes nothing.
 if previous=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>&1); then
@@ -76,13 +81,27 @@ fi
   fi
   echo "## Downloads"
   echo
-  echo "| Asset | SHA-256 |"
+  url="https://github.com/$GH_REPO/releases/download/$tag"
+  echo "| Your system | Take this |"
   echo "|---|---|"
-  echo "| \`$(basename "$zip")\` | \`$(sha256sum "$zip" | cut -d' ' -f1)\` |"
-  echo
-  echo "Docker images: \`$images-mangosd:$version\`, \`$images-realmd:$version\` (also \`:$series\` and \`:latest\`)."
+  echo "| Windows, 64-bit | [$(basename "$windows")]($url/$(basename "$windows")) |"
+  echo "| Linux, 64-bit Intel or AMD | [$(basename "$linux")]($url/$(basename "$linux")) |"
+  echo "| Linux, 64-bit ARM (Raspberry Pi 4 and 5, ARM servers) | [$(basename "$arm")]($url/$(basename "$arm")) |"
+  echo "| Docker, Intel, AMD or ARM | \`$images-mangosd:$version\` and \`$images-realmd:$version\` (also \`:$series\` and \`:latest\`) |"
   echo
   echo "**Windows:** extract, copy \`mangosd.conf.dist\` to \`mangosd.conf\` and \`realmd.conf.dist\` to \`realmd.conf\`, set the \`*DatabaseInfo\` lines, run \`realmd.exe\` and \`mangosd.exe\`. No Visual C++ redistributable needed; crash logs (with symbols) land in the Crashes folder."
+  echo
+  echo "**Linux:** unpack with \`tar xzf\`, copy and set the same two files, run \`./realmd\` and \`./mangosd\` from that folder. It runs on any distribution with glibc 2.28 or newer (Debian 10, Ubuntu 20.04, RHEL 8, Fedora 29 and later); nothing has to be installed for it."
+  echo
+  echo "Every package has the servers and, in \`tools\`, the extractor for the client data. You also need a MySQL or MariaDB server."
+  echo
+  echo "<details><summary>SHA-256</summary>"
+  echo
+  echo "\`\`\`"
+  (cd "$dist" && sha256sum "$(basename "$windows")" "$(basename "$linux")" "$(basename "$arm")")
+  echo "\`\`\`"
+  echo
+  echo "</details>"
 } > notes.md
 
 # The draft a cancelled run left behind.
@@ -91,7 +110,8 @@ for id in $drafts; do
   gh api -X DELETE "repos/$GH_REPO/releases/$id"
 done
 
-gh release create "$tag" --draft --target "$GITHUB_SHA" --title "MangosThree $tag" --notes-file notes.md "$zip"
+gh release create "$tag" --draft --target "$GITHUB_SHA" --title "MangosThree $tag" --notes-file notes.md \
+  "$windows" "$linux" "$arm"
 for daemon in mangosd realmd; do
   docker buildx imagetools create \
     --tag "$images-$daemon:$version" --tag "$images-$daemon:$series" --tag "$images-$daemon:latest" \

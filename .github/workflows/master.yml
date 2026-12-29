@@ -77,10 +77,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download package
+      - name: Download packages
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
-          name: ${{ needs.windows.outputs.artifact }}
+          pattern: MangosThree-v*
+          merge-multiple: true
           path: dist
 
       - name: Set up Docker Buildx
@@ -94,4 +95,4 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish
-        run: bash ./.github/apps/ci/publish-release.sh "$VERSION" "dist/${{ needs.windows.outputs.artifact }}.zip"
+        run: bash ./.github/apps/ci/publish-release.sh "$VERSION" dist
