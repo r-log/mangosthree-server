@@ -39,9 +39,10 @@
  * of Kings (79062, 79063), Mark of the Wild (79060, 79061) and Embrace of the Shale Spider (90363) give half of it,
  * the whole number below. The level is the buffed unit's, a caster below it too (the retail 4.3.4 sniff,
  * build 15595, 2012-05-28: Shadow Protection 195, 182 and 100 at units of level 85, 84 and 75; Blessing of Kings 97,
- * 91, 41, 30 and 16 at 85, 84, 72, 61 and 33, and 53 at 76 from a caster of level 75). The client data holds a scaled amount for each of them (Resistance
- * Aura and Shadow Protection a coefficient of the level 85 value, 461 and 145 at 85), which the rows replace; an aura
- * with no caster keeps the amount its data gives.
+ * 91, 41, 30 and 16 at 85, 84, 72, 61 and 33, and 53 at 76 from a caster of level 75). That last one, a caster below the
+ * unit, was captured for Blessing of Kings alone; the other rows follow the same rule by inference. The client data
+ * holds a scaled amount for each of them (Resistance Aura and Shadow Protection a coefficient of the level 85 value,
+ * 461 and 145 at 85), which the rows replace; an aura with no caster keeps the amount its data gives.
  *
  * ResistanceBuffs.cpp registers one aura-amount row on the effect each text names, and the dummy-effect row of Mark
  * of the Wild's cast spell (1126). Only the highest resistance aura of
