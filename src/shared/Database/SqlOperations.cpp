@@ -105,9 +105,9 @@ bool SqlTransaction::ExecuteLocked(SqlConnection* conn)
     }
 
     // Only told: whoever runs the characters takes the list and acts on his own thread.
-    if (!m_owners.empty())
+    if (!m_owners.empty() || !m_undos.empty())
     {
-        conn->DB().ReportFailedTransaction(m_owners);
+        conn->DB().ReportFailedTransaction(m_owners, std::move(m_undos));
     }
     return false;
 }

@@ -28,27 +28,36 @@
 
 #include "Platform/Define.h"
 
+#include <functional>
 #include <vector>
 
 /// Opens and commits a transaction on the character database around writes that the game issues
 /// one repository call at a time, so they still reach the database as one queued item.
 namespace CharacterTransaction
 {
-    /// Opens a transaction on the character database.
+    /// Opens a transaction on the character database. With one open already it joins that one, so
+    /// that a step which saves on its own can be made part of a larger whole.
     void Begin();
 
-    /// Commits the transaction Begin opened.
+    /// Commits the transaction Begin opened. The Commit of a Begin that joined only leaves it.
     void Commit();
 
-    /// Drops the transaction Begin opened, and every write queued into it.
+    /// Drops the transaction Begin opened, and every write queued into it. Not for one that joined.
     void Rollback();
 
     /// Names a character whose state the open transaction writes. A transaction that fails at the
     /// database is then told of him by TakeFailed. Nothing without an open transaction.
     void Carries(uint32 characterGuid);
 
+    /// Gives the open transaction something to run if it fails at the database: for what memory
+    /// holds outside the characters it names. Nothing without an open transaction.
+    void OnFailure(std::function<void()> undo);
+
     /// The characters of the transactions that failed since the last call.
     std::vector<uint32> TakeFailed();
+
+    /// The undos of the transactions that failed since the last call. The world thread runs them.
+    std::vector<std::function<void()>> TakeFailureUndos();
 
     /// While one lives, Commit drops the transaction instead of sending it, on this thread. For the
     /// harness alone, whose players have no rows to write.

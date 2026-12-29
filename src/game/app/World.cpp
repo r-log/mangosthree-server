@@ -1647,7 +1647,8 @@ void World::InitResultQueue()
  */
 void World::UpdateResultQueue()
 {
-    // Ahead of the results: a failed save ran before any read queued behind it.
+    // Ahead of the results: a failed save ran before any read queued behind it. Until this runs,
+    // up to one tick after the failure, memory still holds what was not written.
     SaveFailure::DisconnectFailed();
 
     // process async result queues

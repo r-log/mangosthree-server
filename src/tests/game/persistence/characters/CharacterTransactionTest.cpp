@@ -31,6 +31,7 @@
 #include "Database/DatabaseEnv.h"
 #include "persistence/characters/CharacterTransaction.h"
 
+#include <utility>
 #include <vector>
 
 namespace
@@ -100,4 +101,45 @@ TEST(CharacterTransaction_DroppingDropsThatCharacterAlone)
     db.Write(42, 0, "DELETE FROM `corpse`");
     CharacterDatabase.ExecuteQueuedForTest();
     CHECK_EQ(db.async.executed.size(), size_t(8));
+}
+
+TEST(CharacterTransaction_AFailureRunsItsUndoAndASuccessDoesNot)
+{
+    Db db;
+    db.async.failPrefix = "BROKEN";
+    int failed = 0;
+    int sent = 0;
+    for (auto const& [statement, count] : { std::make_pair("BROKEN", &failed), std::make_pair("DELETE FROM `corpse`", &sent) })
+    {
+        CharacterTransaction::Begin();
+        CharacterTransaction::OnFailure([count = count] { ++*count; });
+        CharacterDatabase.PExecute("%s", statement);
+        CharacterTransaction::Commit();
+    }
+    CharacterDatabase.ExecuteQueuedForTest();
+    for (auto const& undo : CharacterTransaction::TakeFailureUndos())
+    {
+        undo();
+    }
+    CHECK_EQ(failed, 1);
+    CHECK_EQ(sent, 0);
+    // Handed out once.
+    CHECK(CharacterTransaction::TakeFailureUndos().empty());
+}
+
+TEST(CharacterTransaction_ABeginInsideOneJoinsIt)
+{
+    Db db;
+    db.async.failPrefix = "BROKEN";
+    CharacterTransaction::Begin();
+    CharacterTransaction::Carries(42);
+    // A step that saves on its own, made part of the whole.
+    db.Write(43, 0, "DELETE FROM `corpse`");
+    CharacterDatabase.ExecuteQueuedForTest();
+    CHECK(db.async.executed.empty());
+    CharacterDatabase.PExecute("BROKEN");
+    CharacterTransaction::Commit();
+    CharacterDatabase.ExecuteQueuedForTest();
+    // The one failure is both characters'.
+    CHECK(CharacterTransaction::TakeFailed() == std::vector<uint32>({ 42, 43 }));
 }

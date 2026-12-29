@@ -25,21 +25,35 @@
 
 #include "CharacterTransaction.h"
 #include "Database/DatabaseEnv.h"
+#include "Utilities/Errors.h"
 
+#include <functional>
 #include <vector>
 
 namespace CharacterTransaction
 {
     static thread_local bool s_discarding = false;
     static thread_local uint32 s_dropped = 0;       ///< the character whose saves are dropped, 0 none
+    static thread_local uint32 s_joined = 0;        ///< the Begins that joined the open transaction
 
     void Begin()
     {
+        if (CharacterDatabase.HasPendingTransaction())
+        {
+            ++s_joined;
+            return;
+        }
         CharacterDatabase.BeginTransaction();
     }
 
     void Commit()
     {
+        if (s_joined)
+        {
+            --s_joined;
+            return;
+        }
+
         if (s_discarding || (s_dropped && CharacterDatabase.PendingTransactionHasOwner(s_dropped)))
         {
             CharacterDatabase.RollbackTransaction();
@@ -51,6 +65,7 @@ namespace CharacterTransaction
 
     void Rollback()
     {
+        MANGOS_ASSERT(!s_joined);
         CharacterDatabase.RollbackTransaction();
     }
 
@@ -62,6 +77,16 @@ namespace CharacterTransaction
     std::vector<uint32> TakeFailed()
     {
         return CharacterDatabase.TakeFailedTransactionOwners();
+    }
+
+    void OnFailure(std::function<void()> undo)
+    {
+        CharacterDatabase.AddTransactionUndo(std::move(undo));
+    }
+
+    std::vector<std::function<void()>> TakeFailureUndos()
+    {
+        return CharacterDatabase.TakeFailedTransactionUndos();
     }
 
     Dropping::Dropping(uint32 characterGuid) : m_before(s_dropped)

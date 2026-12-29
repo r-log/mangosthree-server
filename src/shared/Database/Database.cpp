@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include <iterator>
 #include <functional>
 #include <mutex>
 #include <cassert>
@@ -697,10 +698,32 @@ bool Database::PendingTransactionHasOwner(uint32 owner)
     return std::find(owners.begin(), owners.end(), owner) != owners.end();
 }
 
-void Database::ReportFailedTransaction(std::vector<uint32> const& owners)
+bool Database::HasPendingTransaction()
+{
+    return CanDelayWork() && (*m_TransStorage)->get();
+}
+
+void Database::AddTransactionUndo(std::function<void()> undo)
+{
+    if (HasPendingTransaction())
+    {
+        (*m_TransStorage)->get()->AddUndo(std::move(undo));
+    }
+}
+
+void Database::ReportFailedTransaction(std::vector<uint32> const& owners, std::vector<std::function<void()>> undos)
 {
     LOCK_GUARD guard(m_failedGuard);
     m_failedOwners.insert(owners.begin(), owners.end());
+    std::move(undos.begin(), undos.end(), std::back_inserter(m_failedUndos));
+}
+
+std::vector<std::function<void()>> Database::TakeFailedTransactionUndos()
+{
+    LOCK_GUARD guard(m_failedGuard);
+    std::vector<std::function<void()>> undos;
+    undos.swap(m_failedUndos);
+    return undos;
 }
 
 std::vector<uint32> Database::TakeFailedTransactionOwners()

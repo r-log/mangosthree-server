@@ -26,6 +26,7 @@
 #ifndef MANGOS_H_SQLOPERATIONS
 #define MANGOS_H_SQLOPERATIONS
 
+#include <functional>
 #include <utility>
 #include "Platform/Define.h"
 #include "Utilities/Util.h"
@@ -126,6 +127,7 @@ class SqlTransaction : public SqlOperation
     private:
         std::vector<SqlOperation* > m_queue; /**< TODO */
         std::vector<uint32> m_owners;       ///< the characters whose state it writes
+        std::vector<std::function<void()>> m_undos;    ///< what takes memory back if it fails
 
     public:
         /**
@@ -149,6 +151,9 @@ class SqlTransaction : public SqlOperation
         /// Names a character whose state this writes, so that a failure can be told of him.
         void AddOwner(uint32 owner) { m_owners.push_back(owner); }
         std::vector<uint32> const& Owners() const { return m_owners; }
+
+        /// Takes what runs if it fails, for memory that is not read from the database again by itself.
+        void AddUndo(std::function<void()> undo) { m_undos.push_back(std::move(undo)); }
 
         /**
          * @brief

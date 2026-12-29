@@ -31,9 +31,16 @@
 #include "entities/player/PlayerRegistry.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "Log/Log.h"
+#include <functional>
 
 void SaveFailure::DisconnectFailed()
 {
+    // What a failed transaction changed outside its characters is taken back first.
+    for (std::function<void()> const& undo : CharacterTransaction::TakeFailureUndos())
+    {
+        undo();
+    }
+
     for (uint32 guidLow : CharacterTransaction::TakeFailed())
     {
         ObjectGuid const guid(HIGHGUID_PLAYER, guidLow);
