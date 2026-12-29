@@ -56,13 +56,13 @@ TEST(ItemTemplateRepository_ItemTemplates)
 {
     Db db;
     db.query.Answer("SELECT `entry`", FakeRows{
-        FakeRow{"1000", "1.5", "2.5", "3.5", "4.5", "5.5", "1006", "1007", "1008", "1009", "1010", "1011", "1012"},
+        FakeRow{"1000", "1.5", "2.5", "3.5", "4.5", "5.5", "1006", "1007", "1008", "1009", "1010", "1011"},
         FakeRow{"2000"},
     });
     TableRead<ItemTemplateRow> read = ItemTemplateRepository::QueryItemTemplates();
     CHECK(read.status == TableReadStatus::Loaded);
     REQUIRE(db.query.executed.size() == 1);
-    CHECK_STR(db.query.executed[0], "SELECT `entry`, `spellppmRate_1`, `spellppmRate_2`, `spellppmRate_3`, `spellppmRate_4`, `spellppmRate_5`, `MaxDurability`, `RequiredDisenchantSkill`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `ExtraFlags` FROM `item_template`");
+    CHECK_STR(db.query.executed[0], "SELECT `entry`, `spellppmRate_1`, `spellppmRate_2`, `spellppmRate_3`, `spellppmRate_4`, `spellppmRate_5`, `MaxDurability`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `ExtraFlags` FROM `item_template`");
     REQUIRE(read.rows.size() == 2);
     ItemTemplateRow const& row = read.rows[0];
     CHECK_EQ(row.entry, 1000u);
@@ -72,12 +72,11 @@ TEST(ItemTemplateRepository_ItemTemplates)
     CHECK(row.spellPpmRate[3] == 4.5f);
     CHECK(row.spellPpmRate[4] == 5.5f);
     CHECK_EQ(row.maxDurability, 1006u);
-    CHECK_EQ(row.requiredDisenchantSkill, 1007u);
-    CHECK_EQ(row.disenchantId, 1008u);
-    CHECK_EQ(row.foodType, 1009u);
-    CHECK_EQ(row.minMoneyLoot, 1010u);
-    CHECK_EQ(row.maxMoneyLoot, 1011u);
-    CHECK_EQ(row.extraFlags, 1012u);
+    CHECK_EQ(row.disenchantId, 1007u);
+    CHECK_EQ(row.foodType, 1008u);
+    CHECK_EQ(row.minMoneyLoot, 1009u);
+    CHECK_EQ(row.maxMoneyLoot, 1010u);
+    CHECK_EQ(row.extraFlags, 1011u);
     CHECK_EQ(read.rows[1].entry, 2000u);
     CHECK_EQ(read.rows[1].extraFlags, 0u);
 }
@@ -244,7 +243,7 @@ TEST(ItemTemplateRepository_NoRowsAnswerEmptyOrUnreadable)
         TableRead<ItemTemplateRow> read = ItemTemplateRepository::QueryItemTemplates();
         CHECK(read.status == TableReadStatus::Empty);
         REQUIRE(db.query.executed.size() == 2);
-        CHECK_STR(db.query.executed[1], "SELECT COUNT(*) FROM (SELECT `entry`, `spellppmRate_1`, `spellppmRate_2`, `spellppmRate_3`, `spellppmRate_4`, `spellppmRate_5`, `MaxDurability`, `RequiredDisenchantSkill`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `ExtraFlags` FROM `item_template`) AS probe");
+        CHECK_STR(db.query.executed[1], "SELECT COUNT(*) FROM (SELECT `entry`, `spellppmRate_1`, `spellppmRate_2`, `spellppmRate_3`, `spellppmRate_4`, `spellppmRate_5`, `MaxDurability`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `ExtraFlags` FROM `item_template`) AS probe");
     }
     {
         Db db;

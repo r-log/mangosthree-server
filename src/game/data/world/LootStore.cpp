@@ -36,6 +36,8 @@
 #include "spells/data/SpellMgr.h"
 #include "data/stores/GameObjectTemplateStore.h"
 
+#include <iterator>
+
 static eConfigFloatValues const qualityToRate[MAX_ITEM_QUALITY] =
 {
     CONFIG_FLOAT_RATE_DROP_ITEM_POOR,                       // ITEM_QUALITY_POOR
@@ -799,6 +801,11 @@ void LoadLootTemplates_Disenchant()
     for (LootIdSet::const_iterator itr = ids_setUsed.begin(); itr != ids_setUsed.end(); ++itr)
     {
         ids_set.erase(*itr);
+    }
+    // a list of one of the client's disenchant brackets stands whether or not an item falls in it
+    for (LootIdSet::iterator itr = ids_set.begin(); itr != ids_set.end();)
+    {
+        itr = sItemDisenchantLootStore.LookupEntry(*itr) ? ids_set.erase(itr) : std::next(itr);
     }
     // output error for any still listed (not referenced from appropriate table) ids
     LootTemplates_Disenchant.ReportUnusedIds(ids_set);

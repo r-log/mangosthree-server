@@ -44,7 +44,7 @@ namespace
     {
         TEMPLATE_COL_ENTRY          = 0,    // entry
         TEMPLATE_COL_MAX_DURABILITY = 6,    // MaxDurability
-        TEMPLATE_COLUMN_COUNT       = 13
+        TEMPLATE_COLUMN_COUNT       = 12
     };
 
     /// `item_sparse`'s columns, by the live table's names and positions (134 of them, in the

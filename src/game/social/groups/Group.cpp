@@ -99,7 +99,7 @@ void Roll::CalculateCommonVoteMask(uint32 max_enchanting_skill)
         m_commonVoteMask = RollVoteMask(m_commonVoteMask & ~ROLL_VOTE_MASK_NEED);
     }
 
-    if (!itemProto->DisenchantID || uint32(itemProto->RequiredDisenchantSkill) > max_enchanting_skill)
+    if (!itemProto->DisenchantID || uint32(itemProto->DisenchantSkill) > max_enchanting_skill)
     {
         m_commonVoteMask = RollVoteMask(m_commonVoteMask & ~ROLL_VOTE_MASK_DISENCHANT);
     }

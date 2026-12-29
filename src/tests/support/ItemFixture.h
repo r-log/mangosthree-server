@@ -134,7 +134,7 @@ namespace ItemFixture
     /// Every prototype the fixture loads, in row order.
     std::vector<Prototype> const& Prototypes();
 
-    /// The `item_template` row for one prototype: all 13 columns in table order, as strings.
+    /// The `item_template` row for one prototype: all 12 columns in table order, as strings.
     FakeRow TemplateRow(Prototype const& proto);
 
     /// The `item_sparse` row for one prototype: all 134 columns in table order, as strings.

@@ -48,12 +48,11 @@ namespace ItemTemplateRepository
         row.spellPpmRate[3] = fields[4].GetFloat();
         row.spellPpmRate[4] = fields[5].GetFloat();
         row.maxDurability = fields[6].GetUInt32();
-        row.requiredDisenchantSkill = fields[7].GetUInt32();
-        row.disenchantId = fields[8].GetUInt32();
-        row.foodType = fields[9].GetUInt32();
-        row.minMoneyLoot = fields[10].GetUInt32();
-        row.maxMoneyLoot = fields[11].GetUInt32();
-        row.extraFlags = fields[12].GetUInt32();
+        row.disenchantId = fields[7].GetUInt32();
+        row.foodType = fields[8].GetUInt32();
+        row.minMoneyLoot = fields[9].GetUInt32();
+        row.maxMoneyLoot = fields[10].GetUInt32();
+        row.extraFlags = fields[11].GetUInt32();
         return row;
     }
 
@@ -199,8 +198,8 @@ namespace ItemTemplateRepository
 
     TableRead<ItemTemplateRow> QueryItemTemplates()
     {
-        // the columns in table order, 0 to 12
-        return ReadWorldTable<ItemTemplateRow>("SELECT `entry`, `spellppmRate_1`, `spellppmRate_2`, `spellppmRate_3`, `spellppmRate_4`, `spellppmRate_5`, `MaxDurability`, `RequiredDisenchantSkill`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `ExtraFlags` FROM `item_template`", ReadRow);
+        // the columns in table order, 0 to 11
+        return ReadWorldTable<ItemTemplateRow>("SELECT `entry`, `spellppmRate_1`, `spellppmRate_2`, `spellppmRate_3`, `spellppmRate_4`, `spellppmRate_5`, `MaxDurability`, `DisenchantID`, `FoodType`, `minMoneyLoot`, `maxMoneyLoot`, `ExtraFlags` FROM `item_template`", ReadRow);
     }
 
     TableRead<ItemSparseRow> QueryItemSparse()

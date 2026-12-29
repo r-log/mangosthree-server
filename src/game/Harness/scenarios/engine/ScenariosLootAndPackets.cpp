@@ -170,7 +170,7 @@ namespace Harness
                 for (uint32 id = 1; id < 60000 && !entry; ++id)
                 {
                     ItemPrototype const* proto = ObjectMgr::GetItemPrototype(id);
-                    if (proto && proto->DisenchantID == 1)
+                    if (proto && proto->DisenchantID == 4)
                     {
                         entry = id;
                     }
@@ -178,7 +178,7 @@ namespace Harness
                 Item* item = entry ? Give(p, entry, 1) : NULL;
                 if (!item)
                 {
-                    return "disenchant=INVALID(no item of disenchant id 1 stored)";
+                    return "disenchant=INVALID(no item of disenchant id 4 stored)";
                 }
                 const ObjectGuid guid = item->GetObjectGuid();
                 p->SendLoot(guid, LOOT_DISENCHANTING);
