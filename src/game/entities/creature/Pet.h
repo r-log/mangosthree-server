@@ -360,6 +360,8 @@ class Pet : public Creature
         void _SaveSpellCooldowns(PlayerPetCache& cache);
         void _LoadAuras(uint32 timediff, PlayerPetCache const& cache);
         void _SaveAuras(PlayerPetCache& cache);
+        /// a saved aura's amount holds its bonuses already, so putting it on again takes none
+        bool IsLoading() const override { return m_loadingAuras; }
         void _LoadSpells(PlayerPetCache const& cache);
         void _SaveSpells(PlayerPetCache& cache);
 
@@ -450,6 +452,7 @@ class Pet : public Creature
         int32   m_petSlot;                                  ///< character_pet.slot value: 0..PET_SLOT_LAST_ACTIVE_SLOT for Cata Call Pet 1..N; -1 when unassigned. Read via GetSlot().
         uint64  m_auraUpdateMask;
         bool    m_loading;
+        bool    m_loadingAuras;                             ///< true while _LoadAuras puts the saved auras on
 
         DeclinedName* m_declinedname;
 

@@ -213,6 +213,7 @@ void Pet::_SaveSpells(PlayerPetCache& cache)
 void Pet::_LoadAuras(uint32 timediff, PlayerPetCache const& cache)
 {
     Auras().RemoveAllAuras();
+    m_loadingAuras = true;
 
     // Decoupling D7e: `SELECT caster_guid, item_guid, spell, ... FROM pet_aura WHERE guid = P`,
     // cached with the character and in the same primary-key order the SELECT returned.
@@ -323,6 +324,7 @@ void Pet::_LoadAuras(uint32 timediff, PlayerPetCache const& cache)
             }
         }
     }
+    m_loadingAuras = false;
 }
 
 /**

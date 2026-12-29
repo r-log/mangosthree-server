@@ -1729,7 +1729,7 @@ class Unit : public WorldObject
          * @return whether this unit's session is still loading it: AddSpellAuraHolder then adds an
          * aura to it while it is dead, IsVisibleForOrDetect does not see it by its transport, and
          * the periodic auras, the cast result and some spell effects skip what they send; false
-         * here; Player asks its session
+         * here; Player asks its session, Pet answers true while its saved auras load
          */
         virtual bool IsLoading() const { return false; }
         /**
