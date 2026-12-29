@@ -244,6 +244,21 @@ namespace
         return hull ? hull->Vessel() : NULL;
     }
 
+    /// A rider's placement holds its seat numbers until its vehicle moves: the block's position is the seat carried
+    /// into the world by the vehicle.
+    void ComposeRiderPosition(Unit const& rider, MovementUpdate& out)
+    {
+        TransportInfo const* ride = rider.GetTransportInfo();
+        Map* map = ride && ride->IsOnVehicle() ? rider.FindMap() : NULL;
+        Unit* carrier = map ? map->GetUnit(ride->GetTransportGuid()) : NULL;
+        if (carrier && carrier->GetVehicleInfo())
+        {
+            Geometry::Placement const& seat = ride->Seat();
+            carrier->GetVehicleInfo()->CalculateGlobalPositionOf(seat.X(), seat.Y(), seat.Z(), seat.Facing(),
+                                                                 out.x, out.y, out.z, out.facing);
+        }
+    }
+
     /// Whether `viewer` sees the unit that summoned `creature`, found on the creature's map, as a friend
     /// (SeesAsFriend); false when no such unit is on it.
     bool FriendlyToSummoner(Creature const& creature, Player const& viewer)
@@ -322,6 +337,10 @@ void Object::CaptureMovementUpdate(uint16 updateFlags, MovementUpdate& out) cons
         out.y = object->Where().Y();
         out.z = object->Where().Z();
         out.facing = object->Where().Facing();
+        if (isType(TYPEMASK_UNIT))
+        {
+            ComposeRiderPosition(*(Unit const*)this, out);
+        }
     }
 
     if (updateFlags & UPDATEFLAG_HAS_ATTACKING_TARGET)

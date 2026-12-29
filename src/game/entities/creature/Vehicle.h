@@ -146,12 +146,14 @@ class VehicleInfo
         /// seat instead.
         bool IsSeatAvailableFor(Unit* passenger, uint8 seat) const;
 
+        /// The world pose of a seat pose local to this vehicle (a rider's), through its own carrier when it rides one.
+        void CalculateGlobalPositionOf(float lx, float ly, float lz, float lo, float& gx, float& gy, float& gz, float& go) const;
+
     private:
         void BoardPassenger(WorldObject* passenger, Geometry::Placement const& seatPose, uint8 seat);
         void UnBoardPassenger(WorldObject* passenger);
 
         void UpdateGlobalPositionOf(WorldObject* passenger, float lx, float ly, float lz, float lo) const;
-        void CalculateGlobalPositionOf(float lx, float ly, float lz, float lo, float& gx, float& gy, float& gz, float& go) const;
 
         // Internal use to calculate the boarding position
         void CalculateBoardingPositionOf(float gx, float gy, float gz, float go, float& lx, float& ly, float& lz, float& lo) const;
