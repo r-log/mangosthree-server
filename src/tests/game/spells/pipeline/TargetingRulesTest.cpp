@@ -98,19 +98,58 @@ TEST(TargetingRules_ATriggerWhoseOnlyTargetIsTheDestinationCastsThere)
     CHECK(!Spells::TriggersAtDestination(effect));
 }
 
-TEST(TargetingRules_AForceCastsSpellThatAimsAtAUnitAimsAtTheCaster)
+namespace
 {
-    SpellEffectEntry effect;
-    effect.ImplicitTarget_0 = 25;
-    effect.ImplicitTarget_1 = 0;
-    CHECK(Spells::AimsAtAnotherUnit(effect));               // Ride Vehicle, the Wyrmrest Defender mount
-    effect.ImplicitTarget_0 = 1;
-    effect.ImplicitTarget_1 = 25;
-    CHECK(Spells::AimsAtAnotherUnit(effect));
-    effect.ImplicitTarget_1 = 0;
-    CHECK(!Spells::AimsAtAnotherUnit(effect));              // the unit casts it at itself
-    effect.ImplicitTarget_0 = 21;                           // Leap of Faith's aura
-    CHECK(!Spells::AimsAtAnotherUnit(effect));
+    /// Puts one effect of `spell` into the effect store.
+    void AddEffect(SpellEntry const& spell, uint32 index, uint32 kind, uint32 aura, uint32 target, uint32 trigger)
+    {
+        SpellEffectEntry* effect = new SpellEffectEntry();
+        effect->SpellID = spell.ID;
+        effect->EffectIndex = index;
+        effect->Effect = kind;
+        effect->EffectAura = aura;
+        effect->ImplicitTarget_0 = target;
+        effect->EffectTriggerSpell = trigger;
+        AddSpellEffectEntry(effect);
+    }
+}
+
+TEST(TargetingRules_OnlyARideAimsAtTheForceCasterAndOnlyASummonOrABurstKeepsIt)
+{
+    // bare Spell.dbc rows of ids no client spell has; their effects in the effect store
+    alignas(SpellEntry) static unsigned char rows[6][sizeof(SpellEntry)] = {};
+    SpellEntry* spells[6];
+    for (uint32 i = 0; i < 6; ++i)
+    {
+        spells[i] = reinterpret_cast<SpellEntry*>(rows[i]);
+        spells[i]->ID = 4000030 + i;
+    }
+    SpellEntry& ride = *spells[0];                          // Wyrmrest Defender's mount
+    SpellEntry& immunity = *spells[1];                      // an aura on a unit it is given (Grip's immunity)
+    SpellEntry& summon = *spells[2];
+    SpellEntry& burst = *spells[3];                         // the enemies of an area
+    SpellEntry& debuff = *spells[4];                        // on itself, then bursts
+    SpellEntry& friendly = *spells[5];                      // the friends around the caster
+    AddEffect(ride, 0, 6, 236, 25, 0);
+    AddEffect(immunity, 0, 6, 77, 25, 0);
+    AddEffect(summon, 0, 28, 0, 87, 0);
+    AddEffect(burst, 0, 2, 0, 15, 0);
+    AddEffect(debuff, 0, 6, 23, 1, burst.ID);
+    AddEffect(friendly, 0, 2, 0, 30, 0);
+    sSpellStore.SetEntry(burst.ID, &burst);
+
+    CHECK(Spells::AimsAtTheForceCaster(ride));
+    CHECK(!Spells::AimsAtTheForceCaster(immunity));
+    CHECK(!Spells::AimsAtTheForceCaster(burst));
+
+    CHECK(!Spells::KeepsTheForceCaster(ride));
+    CHECK(!Spells::KeepsTheForceCaster(immunity));
+    CHECK(!Spells::KeepsTheForceCaster(friendly));
+    CHECK(Spells::KeepsTheForceCaster(summon));
+    CHECK(Spells::KeepsTheForceCaster(burst));
+    CHECK(Spells::KeepsTheForceCaster(debuff));
+
+    sSpellStore.SetEntry(burst.ID, NULL);
 }
 
 TEST(TargetingRules_OnlyASpeedlessCastWouldBorrowItsTriggersMissileSpeed)

@@ -91,10 +91,18 @@ namespace Spells
     /// SPELL_EFFECT_TRIGGER_MISSILE names it), the flight being over, unless it jumps at its cast, a jump that waits.
     float FlightSpeed(SpellEntry const& made, SpellEntry const* trigger);
 
-    /// Whether a force cast's trigger spell, by its effect `effect`, needs a unit other than the one that casts it
-    /// (implicit target 25, any unit): the unit a force cast hits then casts it at the force cast's original caster
-    /// instead of at itself. A reading of the data; no capture of such a cast.
-    bool AimsAtAnotherUnit(SpellEffectEntry const& effect);
+    /// Whether the unit a force cast hits casts `made` at the force cast's original caster instead of at itself: `made`
+    /// puts the ride aura (236) on a unit it is given (implicit target 25 or 6), so the unit hit is the rider and the
+    /// original caster the vehicle (Wyrmrest Defender, Constrict). Every other spell goes on the unit hit (Grip's
+    /// immunity on the hooked player, items, parachutes, teleports).
+    bool AimsAtTheForceCaster(SpellEntry const& made);
+
+    /// Whether `made`, forced on a unit, keeps the force cast's original caster; any other is the cast of the unit hit
+    /// alone (retail 4.3.4 sends the aura a force cast leaves as cast by its target: 5 of 5 Leaps of Faith; a kept
+    /// caster boards the rider's vehicle on itself and judges a friendly area by the boss's side). Our judgement, no
+    /// capture: a summon (the original caster's AI hears of it) and a spell aimed at the enemies of an area (15, 16),
+    /// itself or through a spell it goes on to trigger (the debuff that bursts on the raid), keep it.
+    bool KeepsTheForceCaster(SpellEntry const& made);
 
     /// How many combat resurrections a raid of `raidSize` takes in one attempt at a boss: 1 of 10, 3 of 25, and 0
     /// (no limit) for any other size.

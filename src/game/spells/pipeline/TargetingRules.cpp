@@ -25,6 +25,7 @@
 
 #include "spells/pipeline/TargetingRules.h"
 
+#include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "data/dbc/SharedDefines.h"
 #include "maps/InstanceData.h"
@@ -36,9 +37,61 @@ bool Spells::BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& ma
     return trigger.Speed > 0.0f && made.Speed == 0.0f;
 }
 
-bool Spells::AimsAtAnotherUnit(SpellEffectEntry const& effect)
+namespace
 {
-    return effect.ImplicitTarget_0 == TARGET_DUELVSPLAYER || effect.ImplicitTarget_1 == TARGET_DUELVSPLAYER;
+    /// Whether `spell`, or one it triggers within `depth` steps, aims at the enemies of an area.
+    bool BurstsOnEnemies(SpellEntry const& spell, uint32 depth)
+    {
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectEntry const* effect = spell.GetSpellEffect(SpellEffectIndex(i));
+            if (!effect)
+            {
+                continue;
+            }
+            for (uint32 target : { effect->ImplicitTarget_0, effect->ImplicitTarget_1 })
+            {
+                if (target == TARGET_ALL_ENEMY_IN_AREA || target == TARGET_ALL_ENEMY_IN_AREA_INSTANT)
+                {
+                    return true;
+                }
+            }
+            SpellEntry const* next =
+                depth && effect->EffectTriggerSpell ? sSpellStore.LookupEntry(effect->EffectTriggerSpell) : NULL;
+            if (next && BurstsOnEnemies(*next, depth - 1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+bool Spells::AimsAtTheForceCaster(SpellEntry const& made)
+{
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = made.GetSpellEffect(SpellEffectIndex(i));
+        if (effect && effect->EffectAura == SPELL_AURA_CONTROL_VEHICLE &&
+            (effect->ImplicitTarget_0 == TARGET_DUELVSPLAYER || effect->ImplicitTarget_0 == TARGET_CHAIN_DAMAGE))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Spells::KeepsTheForceCaster(SpellEntry const& made)
+{
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* effect = made.GetSpellEffect(SpellEffectIndex(i));
+        if (effect && effect->Effect == SPELL_EFFECT_SUMMON)
+        {
+            return true;
+        }
+    }
+    return BurstsOnEnemies(made, 3);
 }
 
 bool Spells::JumpsAtTheCast(SpellEntry const& spell, SpellEffectEntry const& effect)

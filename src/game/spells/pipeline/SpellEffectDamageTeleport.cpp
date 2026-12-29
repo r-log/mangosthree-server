@@ -249,27 +249,28 @@ void Spell::EffectForceCast(SpellEffectEntry const* effect)
         return;
     }
 
-    // the unit hit casts it, at itself unless the spell needs another unit; the original caster stays the cast's
-    Unit* target = unitTarget;
-    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    // Kologarn's Stone Grip (62166, 63981) stays uncast: its squeeze (64290, 64292) has no end and kills, and nothing
+    // releases a gripped player yet (the cancel spell 65594 has no handler, and the absorbs 64224 and 64225, whose
+    // breaking would, have no usable script target)
+    if (m_spellInfo->ID == 62166 || m_spellInfo->ID == 63981)
     {
-        SpellEffectEntry const* other = spellInfo->GetSpellEffect(SpellEffectIndex(i));
-        if (other && Spells::AimsAtAnotherUnit(*other) && GetAffectiveCaster())
-        {
-            target = GetAffectiveCaster();
-            break;
-        }
+        return;
     }
+
+    // the unit hit casts it, at itself unless it is a ride on the force caster
+    Unit* caster = GetAffectiveCaster();
+    Unit* target = caster && Spells::AimsAtTheForceCaster(*spellInfo) ? caster : unitTarget;
+    ObjectGuid const original = Spells::KeepsTheForceCaster(*spellInfo) ? m_originalCasterGUID : ObjectGuid();
     // the force cast's missile has flown
     SpellEntry const* trigger = Spells::BorrowsMissileSpeed(*m_spellInfo, *spellInfo) ? NULL : m_spellInfo;
     if (effect->Effect == SPELL_EFFECT_FORCE_CAST_WITH_VALUE)
     {
         int32 bp = damage;
-        unitTarget->CastCustomSpell(target, spellInfo, &bp, &bp, &bp, true, NULL, NULL, m_originalCasterGUID, trigger);
+        unitTarget->CastCustomSpell(target, spellInfo, &bp, &bp, &bp, true, NULL, NULL, original, trigger);
     }
     else
     {
-        unitTarget->CastSpell(target, spellInfo, true, NULL, NULL, m_originalCasterGUID, trigger);
+        unitTarget->CastSpell(target, spellInfo, true, NULL, NULL, original, trigger);
     }
 }
 
