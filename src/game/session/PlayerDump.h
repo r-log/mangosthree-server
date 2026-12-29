@@ -67,6 +67,8 @@ enum DumpTableType
     DTT_PET_DECL,     ///< <- pet guids                     // character_pet_declinedname
 
     DTT_VOID_STORAGE, ///< Void storage rows (playerGuid)    // character_void_storage
+
+    DTT_ITEM_REFUND,  ///< Refund rights (playerGuid, item guids) -> character_item_refund
 };
 
 /**

@@ -46,6 +46,7 @@ class SessionInventoryNotices : public InventoryNotices
         void MailResult(Player const& player, uint32 mailId, MailResponseType action, MailResponseResult error, uint32 equipError, uint32 itemGuid, uint32 itemCount) override;
         void MailReceived(Player const& player) override;
         void ItemBought(Player const& player, ObjectGuid vendor, uint32 vendorSlot, uint32 remaining, uint32 count) override;
+        void RefundEnded(Player const& player, ObjectGuid item) override;
 };
 
 #endif

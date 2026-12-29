@@ -321,6 +321,14 @@ bool Player::BuyItemFromVendorSlot(ObjectGuid vendorGuid, uint32 vendorslot, uin
         return false;
     }
 
+    // An item bought for an extended cost may be returned: one that does not stack, so that it is
+    // still the thing bought when it comes back.
+    if (crItem->ExtendedCost && (pProto->Flags & ITEM_FLAG_REFUNDABLE) && pProto->GetMaxStackSize() == 1 && totalCount == 1)
+    {
+        pItem->SetUInt32Value(ITEM_FIELD_CREATE_PLAYED_TIME, GetTotalPlayedTime());
+        pItem->SetRefund({ GetGUIDLow(), GetTotalPlayedTime(), price, crItem->ExtendedCost });
+    }
+
     uint32 new_count = pCreature->UpdateVendorItemCurrentCount(crItem, totalCount);
 
     sInventoryNotices.ItemBought(*this, pCreature->GetObjectGuid(), vendorslot, crItem->maxcount > 0 ? new_count : 0xFFFFFFFF, count);

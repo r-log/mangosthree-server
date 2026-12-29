@@ -183,6 +183,8 @@ void SpellHandlers::HandleUseItem(WorldSession& session, WorldPacket& recvPacket
         }
     }
 
+    pItem->EndRefund();                                     // a used item may have given something
+
     // check also  BIND_WHEN_PICKED_UP and BIND_QUEST_ITEM for .additem or .additemset case by GM (not binded at adding to inventory)
     if (pItem->GetProto()->Bonding == BIND_WHEN_USE || pItem->GetProto()->Bonding == BIND_WHEN_PICKED_UP || pItem->GetProto()->Bonding == BIND_QUEST_ITEM)
     {
@@ -294,6 +296,8 @@ void SpellHandlers::HandleOpenItem(WorldSession& session, WorldPacket& recvPacke
             return;
         }
     }
+
+    pItem->EndRefund();                                     // an opened item gives what is in it
 
     if (pItem->HasFlag(ITEM_FIELD_FLAGS, ITEM_DYNFLAG_WRAPPED))// wrapped?
     {

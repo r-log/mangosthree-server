@@ -201,6 +201,7 @@ namespace ItemRepository
         CharacterDatabase.PExecute("DELETE FROM `mail_items` WHERE `item_guid` >= '%u'", firstUnusedGuid);
         CharacterDatabase.PExecute("DELETE FROM `auction` WHERE `itemguid` >= '%u'", firstUnusedGuid);
         CharacterDatabase.PExecute("DELETE FROM `guild_bank_item` WHERE `item_guid` >= '%u'", firstUnusedGuid);
+        CharacterDatabase.PExecute("DELETE FROM `character_item_refund` WHERE `itemGuid` >= '%u'", firstUnusedGuid);
         CharacterDatabase.CommitTransaction();
     }
 

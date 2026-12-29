@@ -1326,6 +1326,7 @@ enum OpcodesList
     CMSG_GET_ITEM_PURCHASE_DATA                           = 0x2206, // 4.3.4 15595
     CMSG_ITEM_PURCHASE_REFUND                             = 0x6134, // 4.3.4 15595
     SMSG_ITEM_PURCHASE_REFUND_RESULT                      = 0x5DB1, // 4.3.4 15595
+    SMSG_ITEM_EXPIRE_PURCHASE_REFUND                      = 0x1CA0, // 4.3.4 15595
     CMSG_CORPSE_TRANSPORT_QUERY                           = 0x6205, // 4.3.4 15595
     SMSG_CORPSE_TRANSPORT_QUERY                           = 0x0E35, // 4.3.4 15595
     CMSG_UNUSED5                                          = 0x14B9,

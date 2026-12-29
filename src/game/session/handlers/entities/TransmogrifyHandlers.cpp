@@ -162,6 +162,7 @@ void TransmogrifyHandlers::HandleTransmogrifyItems(WorldSession& session, WorldP
             change.target->SetEnchantment(TRANSMOGRIFY_ENCHANTMENT_SLOT, change.source->GetEntry(), 0, 0);
             change.target->SetBinding(true);
             change.source->SetBinding(true);
+            change.source->EndRefund();                     // its look has been used
             change.source->SetState(ITEM_CHANGED, player);
         }
         else

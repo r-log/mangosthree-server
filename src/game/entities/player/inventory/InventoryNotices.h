@@ -71,6 +71,8 @@ class InventoryNotices
         /// `player` is told it bought `count` from `vendor`'s slot `vendorSlot`, which has `remaining` left
         /// (0xFFFFFFFF for no limit).
         virtual void ItemBought(Player const& player, ObjectGuid vendor, uint32 vendorSlot, uint32 remaining, uint32 count);
+        /// `player` is told its right to return `item` has ended.
+        virtual void RefundEnded(Player const& player, ObjectGuid item);
 
         /// The installed notices, or the base when none are installed.
         static InventoryNotices& Installed();

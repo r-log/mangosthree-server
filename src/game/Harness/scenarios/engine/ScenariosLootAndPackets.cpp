@@ -38,7 +38,7 @@
 #include "economy/LootMgr.h"
 #include "session/WorldSession.h"
 #include "session/handlers/economy/LootHandlers.h"
-#include "session/handlers/entities/ItemHandlers.h"
+#include "session/handlers/economy/ItemRefundHandlers.h"
 #include "session/handlers/entities/NpcHandlers.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
@@ -360,7 +360,9 @@ namespace Harness
                 {
                     WorldPacket data(CMSG_GET_ITEM_PURCHASE_DATA, 8);
                     data << item->GetObjectGuid();
-                    ItemHandlers::HandleItemRefundInfoRequest(*SessionOf(*p), data);
+                    // The data is told for a purchase that still holds its refund right.
+                    item->SetRefund({ p->GetGUIDLow(), p->GetTotalPlayedTime(), 100, 3872 });
+                    ItemRefundHandlers::HandlePurchaseData(*SessionOf(*p), data);
                     purchase = Purchase(m_rec.SeenIn("purchase", SMSG_SET_ITEM_PURCHASE_DATA), item->GetObjectGuid());
                 }
                 m_rec.End();

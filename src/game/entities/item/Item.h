@@ -59,9 +59,19 @@
 #include "entities/object/Object.h"
 #include "economy/LootMgr.h"
 #include "data/world/ItemPrototype.h"
+#include <optional>
 
 struct SpellEntry;
 class Bag;
+
+/// The right to return an item bought for an extended cost, as long as the item holds it.
+struct ItemRefund
+{
+    uint32 buyer = 0;           ///< the buyer's character guid
+    uint32 playedTime = 0;      ///< the buyer's total played time at the purchase
+    uint64 money = 0;           ///< the money paid
+    uint32 extendedCost = 0;    ///< the ItemExtendedCost.db2 entry paid
+};
 struct ItemInstanceRow;
 struct LoginItemLootRow;
 class Unit;
@@ -250,6 +260,15 @@ class Item : public Object
         void SetInTrade(bool b = true) { mb_in_trade = b; }
         bool IsInTrade() const { return mb_in_trade; }
 
+        /// The right to return the item for what was paid: NULL once it has ended.
+        ItemRefund const* GetRefund() const { return m_refund ? &*m_refund : NULL; }
+        /// Grants the right to a purchase; it is saved with the item.
+        void SetRefund(ItemRefund const& refund) { m_refund = refund; m_refundUnsaved = true; }
+        /// Takes a saved right back at load.
+        void LoadRefund(ItemRefund const& refund) { m_refund = refund; }
+        /// Ends the right for good: its row is deleted and the owner's client told. Nothing without one.
+        void EndRefund();
+
         bool IsFitToSpellRequirements(SpellEntry const* spellInfo) const;
         bool IsTargetValidForItemUse(Unit* pUnitTarget);
         bool IsLimitedToAnotherMapOrZone(uint32 cur_mapId, uint32 cur_zoneId) const;
@@ -355,6 +374,8 @@ class Item : public Object
         int16 uQueuePos;
         bool mb_in_trade;                                   // true if item is currently in trade-window
         ItemLootUpdateState m_lootState;
+        std::optional<ItemRefund> m_refund;
+        bool m_refundUnsaved = false;
 };
 
 #endif

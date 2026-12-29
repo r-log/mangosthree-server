@@ -166,6 +166,7 @@ set(OWNER_FILES
     entities/player/spells/RuneService.cpp                  # a unit's runes for code that holds no character
     entities/player/spells/PlayerSpellCooldown.cpp          # decoupling D4k: drives spells/SpellCooldownMgr
     entities/player/inventory/PlayerItem.cpp
+    entities/player/inventory/PlayerItemRefund.cpp
     entities/player/inventory/InventoryNotices.h
     entities/player/inventory/InventoryNotices.cpp
     entities/player/inventory/PlayerItemApply.cpp

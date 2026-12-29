@@ -397,61 +397,6 @@ void ItemHandlers::HandleReadItem(WorldSession& session, WorldPacket& recv_data)
     }
 }
 
-void ItemHandlers::HandleItemRefundInfoRequest(WorldSession& session, WorldPacket& recv_data)
-{
-    DEBUG_LOG("WORLD: CMSG_GET_ITEM_PURCHASE_DATA");
-
-    ObjectGuid itemGuid;
-    recv_data >> itemGuid;
-
-    Item* item = session.GetPlayer()->GetInventoryMgr().GetItemByGuid(itemGuid);
-
-    if (!item)
-    {
-        DEBUG_LOG("Item refund: item not found!");
-        return;
-    }
-
-    if (!(item->GetProto()->Flags & ITEM_FLAG_REFUNDABLE))
-    {
-        DEBUG_LOG("Item refund: item not refundable!");
-        return;
-    }
-
-    ItemPrototype const* proto = item->GetProto();
-
-    // The client counts the two hours of a refund from this: the played time at which the item was made.
-    uint32 createPlayedTime = item->GetUInt32Value(ITEM_FIELD_CREATE_PLAYED_TIME);
-
-    WorldPacket data(SMSG_SET_ITEM_PURCHASE_DATA, 1 + 8 + 4 + 4 * 5 * 2 + 4 * 5 * 2 + 4 + 4);
-    data.WriteGuidMask<3, 5, 7, 6, 2, 4, 0, 1>(itemGuid);
-    data.WriteGuidBytes<7>(itemGuid);
-    data << uint32(createPlayedTime);
-
-    // Item costs (from extended cost, 5 slots)
-    for (uint32 i = 0; i < 5; ++i)
-    {
-        data << uint32(0);                                  // item count
-        data << uint32(0);                                  // item id
-    }
-
-    data.WriteGuidBytes<6, 4, 3, 2>(itemGuid);
-
-    // Currency/token costs (from extended cost, 5 slots)
-    for (uint32 i = 0; i < 5; ++i)
-    {
-        data << uint32(0);                                  // currency count
-        data << uint32(0);                                  // currency id
-    }
-
-    data.WriteGuidBytes<1, 5>(itemGuid);
-    data << uint32(0);                                      // flags
-    data.WriteGuidBytes<0>(itemGuid);
-    data << uint32(proto->BuyPrice);                        // money cost
-
-    session.SendPacket(&data);
-}
-
 /*
  * Handles the packet sent by the client when requesting information about item text.
  *

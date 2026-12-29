@@ -43,7 +43,6 @@ struct ItemHandlers
         static void HandleAutoEquipItem(WorldSession& session, WorldPacket& recv_data);
         static void HandleDestroyItem(WorldSession& session, WorldPacket& recv_data);
         static void HandleReadItem(WorldSession& session, WorldPacket& recv_data);
-        static void HandleItemRefundInfoRequest(WorldSession& session, WorldPacket& recv_data);
         static void HandleItemTextQuery(WorldSession& session, WorldPacket& recv_data);
         static void HandleReforgeItem(WorldSession& session, WorldPacket& recv_data);
 };
