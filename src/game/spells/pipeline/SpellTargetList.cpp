@@ -71,29 +71,6 @@
 #include "maps/grid/GridDefines.h"
 #include "movement/MoveSpline.h"
 
-namespace
-{
-    /// A moving creature's placement trails its spline: an area spell centres on where the spline has it now.
-    void CatchUpWithSpline(WorldObject* caster)
-    {
-        if (caster->GetTypeId() != TYPEID_UNIT || !caster->IsInWorld())
-        {
-            return;
-        }
-        Unit* unit = static_cast<Unit*>(caster);
-        if (unit->movespline->Finalized() || unit->IsBoarded())
-        {
-            return;
-        }
-        Movement::Location const live = unit->movespline->ComputePosition();
-        // A cast can come from inside a grid visit, where a change of cell would break the list being walked.
-        if (MaNGOS::ComputeCellPair(live.x, live.y) == MaNGOS::ComputeCellPair(unit->Where().X(), unit->Where().Y()))
-        {
-            unit->SetPosition(live.x, live.y, live.z, live.orientation);
-        }
-    }
-}
-
 /**
  * @brief Builds the spell target lists for each active effect.
  */
@@ -101,9 +78,10 @@ void Spell::FillTargetMap()
 {
     // TODO: ADD the correct target FILLS!!!!!!
 
-    if (IsAreaOfEffectSpell(m_spellInfo))
+    // An area spell centres on where its caster is now.
+    if (IsAreaOfEffectSpell(m_spellInfo) && m_caster->GetTypeId() == TYPEID_UNIT)
     {
-        CatchUpWithSpline(m_caster);
+        m_caster->CatchUpWithSpline();
     }
 
     UnitList tmpUnitLists[MAX_EFFECT_INDEX];                // Stores the temporary Target Lists for each effect

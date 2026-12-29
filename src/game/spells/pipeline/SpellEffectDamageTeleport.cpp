@@ -387,6 +387,9 @@ void Spell::EffectJump(SpellEffectEntry const* effect)
         return;
     }
 
+    // The leg is measured from where a moving jumper is now.
+    m_caster->CatchUpWithSpline();
+
     // Init dest coordinates
     float x, y, z, o;
     if (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION)

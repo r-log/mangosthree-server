@@ -34,18 +34,28 @@
 #include "maps/Map.h"
 #include "movement/MoveSpline.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <memory>
 #include <optional>
 #include <string>
 
-// Where a creature is: the hover height of its spline and of its respawn, and the centre of an area spell it casts on the move.
+// Where a creature is: the hover height of its spline and of its respawn, and the centre of an area spell it casts on the move,
+// the start of its jump and the ground auras that read it.
 namespace Harness
 {
     namespace
     {
         const uint32 HOVER_WOLF = 69;
+
+        /// The distance from the placement to where the running spline has the creature.
+        float SplineLead(Creature* c)
+        {
+            const Movement::Location live = c->movespline->ComputePosition();
+            const float dx = live.x - c->Where().X(), dy = live.y - c->Where().Y();
+            return std::sqrt(dx * dx + dy * dy);
+        }
         const float HOVER_HEIGHT = 3.0f;
         const float HOVER_X = -3122.6f, HOVER_Y = -261.3f, HOVER_Z = 46.0f;
 
@@ -81,9 +91,9 @@ namespace Harness
                     At(t, [this, g, st, ARCANE_EXPLOSION, kAreaLag, kAreaCaught]()
                     {
                         Creature* c = Get(g); if (!c || c->movespline->Finalized()) { return; }
-                        const float before = Behind(c);
+                        const float before = SplineLead(c);
                         c->CastSpell(c, ARCANE_EXPLOSION, true);
-                        const float after = Behind(c);
+                        const float after = SplineLead(c);
                         st->late += before >= kAreaLag ? 1 : 0;
                         st->caught += before >= kAreaLag && after <= kAreaCaught ? 1 : 0;
                         char text[48];
@@ -98,14 +108,101 @@ namespace Harness
                     Verdict(std::string("centre=") + word + "(" + st->read + " )");
                 });
             }
+        };
 
-        private:
-            /// The distance from the placement to where the running spline has the creature.
-            static float Behind(Creature* c)
+        /// A wolf runs 25 yd inside one grid cell and, with its placement 0.7 yd or more behind its spline, casts Jump
+        /// Jets (4336, a jump to a point, no travel time). Its verdict is `start=OK|BUG(before>after)`, the placement behind
+        /// the spline before and after the cast in yards: OK within 0.3 yd after it.
+        class JumpStartsWhereTheRunnerIs : public Scenario
+        {
+        public:
+            JumpStartsWhereTheRunnerIs() : Scenario("jump-starts-where-the-runner-is", 3875) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
             {
-                const Movement::Location live = c->movespline->ComputePosition();
-                const float dx = live.x - c->Where().X(), dy = live.y - c->Where().Y();
-                return std::sqrt(dx * dx + dy * dy);
+                const uint32 JUMP_JETS = 4336;
+                const float x = HOVER_X - 12.0f;
+                Creature* a = Spawn(HOVER_WOLF, x, HOVER_Y, Ground(x, HOVER_Y, HOVER_Z), 0.0f);
+                if (!a) { Verdict("start=INVALID(spawn failed)"); return; }
+                Silence(a);
+                const ObjectGuid g = a->GetObjectGuid();
+                auto read = std::make_shared<std::string>();
+
+                At(500, [this, g, x]()
+                {
+                    Creature* c = Get(g); if (!c) { return; }
+                    c->GetMotionMaster()->MovePoint(1, x - 25.0f, HOVER_Y, Ground(x - 25.0f, HOVER_Y, HOVER_Z), true);
+                });
+                for (uint32 t = 1000; t <= 1700; t += 100)
+                {
+                    At(t, [this, g, read, JUMP_JETS]()
+                    {
+                        Creature* c = Get(g); if (!c || !read->empty() || c->movespline->Finalized()) { return; }
+                        const float before = SplineLead(c);
+                        if (before < 0.7f) { return; }
+                        const float toX = c->Where().X() - 8.0f;
+                        c->CastSpell(toX, HOVER_Y, Ground(toX, HOVER_Y, HOVER_Z), JUMP_JETS, true);
+                        const float after = SplineLead(c);
+                        char text[64];
+                        snprintf(text, sizeof(text), "start=%s(%.2f>%.2f)", after <= 0.3f ? "OK" : "BUG", before, after);
+                        *read = text;
+                    });
+                }
+                At(2000, [this, read]() { Verdict(read->empty() ? "start=INVALID(never 0.7 yd behind)" : *read); });
+            }
+        };
+
+        /// A second wolf puts a Flamestrike (2120) on the ground beside the way of a runner of its own side, which stays
+        /// inside one grid cell. Its verdict is `ground=OK|BUG(yards)`: the furthest the runner's placement was read behind
+        /// its spline while the ground stood, OK within 1 yd (one world step), BUG near the 400 ms of the spline's updates.
+        class GroundAuraReadsWhereTheRunnerIs : public Scenario
+        {
+        public:
+            GroundAuraReadsWhereTheRunnerIs() : Scenario("ground-aura-reads-where-the-runner-is", 3876) {}
+            /// No player, but its place is among the player scenarios: the queue refuses one after them that holds none.
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                const uint32 FLAMESTRIKE = 2120;
+                const float x = HOVER_X - 12.0f, atX = x - 12.0f;
+                Creature* runner = Spawn(HOVER_WOLF, x, HOVER_Y, Ground(x, HOVER_Y, HOVER_Z), 0.0f);
+                Creature* caster = Spawn(HOVER_WOLF, atX, HOVER_Y + 6.0f, Ground(atX, HOVER_Y + 6.0f, HOVER_Z), 0.0f);
+                if (!runner || !caster) { Verdict("ground=INVALID(spawn failed)"); return; }
+                Silence(runner);
+                Silence(caster);
+                const ObjectGuid r = runner->GetObjectGuid();
+                const ObjectGuid k = caster->GetObjectGuid();
+                struct St { float worst = 0.0f; uint32 reads = 0; };
+                auto st = std::make_shared<St>();
+
+                At(300, [this, k, atX, FLAMESTRIKE]()
+                {
+                    Creature* c = Get(k); if (!c) { return; }
+                    c->CastSpell(atX, HOVER_Y, Ground(atX, HOVER_Y, HOVER_Z), FLAMESTRIKE, true);
+                });
+                At(500, [this, r, x]()
+                {
+                    Creature* c = Get(r); if (!c) { return; }
+                    c->GetMotionMaster()->MovePoint(1, x - 25.0f, HOVER_Y, Ground(x - 25.0f, HOVER_Y, HOVER_Z), true);
+                });
+                for (uint32 t = 1000; t <= 2500; t += 100)
+                {
+                    At(t, [this, r, st]()
+                    {
+                        Creature* c = Get(r); if (!c || c->movespline->Finalized()) { return; }
+                        st->worst = std::max(st->worst, SplineLead(c));
+                        ++st->reads;
+                    });
+                }
+                At(3000, [this, st]()
+                {
+                    char text[48];
+                    snprintf(text, sizeof(text), "ground=%s(%.2f)", st->worst <= 1.0f ? "OK" : "BUG", st->worst);
+                    Verdict(st->reads >= 8 ? std::string(text) : std::string("ground=INVALID(too few reads)"));
+                });
             }
         };
 
@@ -269,5 +366,7 @@ namespace Harness
         r.Register(new AreaCastCentresOnTheRunner());
         r.Register(new RiderLeavesANestedVehicle());
         r.Register(new MechanicImmuneRootsOnlyItself());
+        r.Register(new JumpStartsWhereTheRunnerIs());
+        r.Register(new GroundAuraReadsWhereTheRunnerIs());
     }
 }
