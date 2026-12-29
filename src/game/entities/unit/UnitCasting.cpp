@@ -579,7 +579,6 @@ void UnitCasting::SetCurrentCastedSpell(Spell* pSpell, bool triggeredChannel)
         {
             m_currentSpells[CURRENT_CHANNELED_SPELL] = pSpell;
             pSpell->SetReferencedFromCurrent(true);
-            pSpell->SetSelfContainer(&m_currentSpells[CURRENT_CHANNELED_SPELL]);
         }
         return;
     }
@@ -660,10 +659,6 @@ void UnitCasting::SetCurrentCastedSpell(Spell* pSpell, bool triggeredChannel)
     // set new current spell
     m_currentSpells[CSpellType] = pSpell;
     pSpell->SetReferencedFromCurrent(true);
-
-    pSpell->SetSelfContainer(&(m_currentSpells[pSpell->GetCurrentContainer()]));
-    // previous and faulty version of the following code. If the above proves to work, then delete this instruction
-    //   pSpell->m_selfContainer = &(m_currentSpells[pSpell->GetCurrentContainer()]);
 }
 
 /**

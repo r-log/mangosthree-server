@@ -105,15 +105,7 @@ class UnitCombat
          */
         bool CanUseEquippedWeapon(WeaponAttackType attackType) const;
 
-        /**
-         * Returns the combined combat reach of two mobs. Can be seen as a radius.
-         * @param pVictim The other unit to add the range for
-         * @param forMeleeRange Whether we should return the combined reach for melee or not
-         * @param flat_mod Increases the returned reach by this value.
-         * @return The combined values of UNIT_FIELD_COMBATREACH for both this unit and the pVictim.
-         * \see EUnitFields
-         * \see GetFloatValue
-         */
+        /// Extra attacks still owed to this unit, swung after its next white swing
         uint32 m_extraAttacks;
 
         /**
@@ -344,11 +336,6 @@ class UnitCombat
          */
         void DealSpellDamage(SpellNonMeleeDamage* damageInfo, bool durabilityLoss);
 
-        // WotLK-era crit-specific resilience helper. Cata 4.0.1 collapsed
-        // crit-damage resilience into the single damage-reduction path; this
-        // method is retained for any legacy callers but should not be invoked
-        // from new code on a 4.3.4 server.
-        uint32 GetCritDamageReduction(uint32 damage) const { return GetCombatRatingDamageReduction(CR_RESILIENCE_DAMAGE_TAKEN, 2.2f, 33.0f, damage); }
         // Cata 4.0.1: linear rate of 1.0 against the DBC-driven rating bonus
         // (gtCombatRatings.dbc, ~95.79 rating per 1% at L85). The WotLK-era
         // 2.0f multiplier double-counted the conversion table.
