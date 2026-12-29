@@ -28,6 +28,12 @@
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellScriptQueries.h"
 
+#include "entities/unit/CharmInfo.h"
+#include "session/handlers/entities/PetHandlers.h"
+#include "session/WorldSession.h"
+#include "Opcodes.h"
+#include "WorldPacket.h"
+
 #include <string>
 #include <utility>
 #include <vector>
@@ -36,7 +42,7 @@
  * @file ScenariosDruidForceOfNature.cpp
  * @brief Force of Nature's treants: how many, their numbers and the spell power they follow (2450); whom they fight and
  * when they go (2451); the haste and crit they take from him (3730);
- * the area damage his summons take (3732).
+ * the area damage his summons take (3732); their command bar (3874).
  */
 
 namespace Harness
@@ -489,8 +495,101 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /**
+         * S3874 `druid-treants-bar`: Force of Nature (33831, triggered) at the Camel; then the client's Passive
+         * reaction sent with the guid of the bar he was sent.
+         *
+         * `bar=<yes|no>,passive=<n>`: whether the last SMSG_PET_SPELLS names one of the treants, and the treants on
+         * Passive after the action. OK at `bar=yes,passive=3`; BUG where no bar is sent: `bar=no,passive=0`.
+         */
+        class DruidTreantsBar : public DruidTreantScenario
+        {
+        public:
+            DruidTreantsBar() : DruidTreantScenario("druid-treants-bar", 3874, "druidTreantsBar") {}
+
+        protected:
+            std::vector<Step> Steps() const override { return { WaitRead(2500, 1500), WaitRead(1500, 1000) }; }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                if (k == 0 && !atRead)
+                {
+                    Sturdy(*camel);
+                    Summon(*p, camel->Where().X(), camel->Where().Y());
+                }
+                else if (k == 0)
+                {
+                    uint64 const guid = LastBarGuid();
+                    for (Pet* treant : Treants(*p))
+                    {
+                        m_bar = m_bar || (guid && treant->GetObjectGuid().GetRawValue() == guid);
+                    }
+                    if (m_bar)
+                    {
+                        WorldPacket packet(CMSG_PET_ACTION, 8 + 4 + 8 + 4 * 3);
+                        packet << ObjectGuid(guid);
+                        packet << uint32(MAKE_UNIT_ACTION_BUTTON(REACT_PASSIVE, ACT_REACTION));
+                        packet << ObjectGuid();
+                        packet << float(0.0f) << float(0.0f) << float(0.0f);
+                        PetHandlers::HandlePetAction(*SessionOf(*p), packet);
+                        m_rec.Note("the Passive reaction sent with the bar's guid");
+                    }
+                }
+                else if (!atRead)
+                {
+                    for (Pet* treant : Treants(*p))
+                    {
+                        CharmInfo* info = treant->GetCharmInfo();
+                        m_passive += info && info->HasReactState(REACT_PASSIVE) ? 1 : 0;
+                    }
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 2))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string const value = std::string("bar=") + Word(m_bar) + ",passive=" + std::to_string(m_passive);
+                bool const ok = m_bar && m_passive == 3;
+                return value + (ok ? "(OK: " : "(BUG: ") + "he commands the treants from a pet bar)";
+            }
+
+        private:
+            /// The guid the last SMSG_PET_SPELLS names (its first eight bytes); 0 when none came.
+            uint64 LastBarGuid() const
+            {
+                uint64 guid = 0;
+                for (Recorder::Seen const& seen : m_rec.Packets())
+                {
+                    if (seen.opcode == SMSG_PET_SPELLS && seen.payload.size() >= 8)
+                    {
+                        guid = 0;
+                        for (size_t b = 0; b < 8; ++b)
+                        {
+                            guid |= uint64(seen.payload[b]) << (8 * b);
+                        }
+                    }
+                }
+                return guid;
+            }
+
+            bool m_bar = false;
+            uint32 m_passive = 0;
+        };
+    }
+
     void RegisterDruidForceOfNatureScenarios(Runner& r)
     {
+        r.Register(new DruidTreantsBar());
         r.Register(new DruidForceOfNature());
         r.Register(new DruidTreantsServe());
         r.Register(new DruidTreantsHasteCrit());

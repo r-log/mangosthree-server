@@ -119,13 +119,14 @@ namespace
 }
 
 /// Whether the guardians a summon of the pets group makes are commanded by their summoner from a pet bar: Feral Spirit's
-/// wolves (1161: 51533's text puts them "under the command of the Shaman") and not Force of Nature's treants (3097:
-/// "to attack enemy targets"), which no capture shows with a bar.
+/// wolves (1161: 51533's text puts them "under the command of the Shaman") and Force of Nature's treants (3097: a 2012
+/// wiki says the cast makes a pet bar appear, to choose whom they fight). The client's data gives the two properties the
+/// same control, title, slot and flags.
 namespace Spells
 {
     bool CommandedPetsGroup(uint32 propertiesId)
     {
-        return propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES;
+        return propertiesId == FERAL_SPIRIT_SUMMON_PROPERTIES || propertiesId == FORCE_OF_NATURE_SUMMON_PROPERTIES;
     }
 }
 
@@ -936,7 +937,7 @@ bool Spell::DoSummonGuardian(CreatureSummonPositions& list, SummonPropertiesEntr
             }
         }
 
-        // Feral Spirit's wolves are commanded from a pet bar: the commands, the reactions and the three spells reach them
+        // Feral Spirit's wolves and the treants are commanded from a pet bar: the commands and reactions reach them
         if (commanded)
         {
             spawnCreature->SetCommanded(true);
