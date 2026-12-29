@@ -158,7 +158,7 @@ namespace Spells
     /// Whether `spellId` is an aura that stands beside every other aura of its icon
     /// (SpellMgr::IsNoStackSpellDueToSpell):
     /// Unholy Frenzy (49016), Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing
-    /// Rain (73920), Vengeance (76691), Solar Beam's silence (81261), Burning Blood (98957) and
+    /// Rain (73920), Vengeance (76691), the stuns and dazes of icon 15 (7922, 20253, 22703, 61391, 91797), Solar Beam's silence (81261), Burning Blood (98957) and
     /// Vampiric Brood (105588), a hunter's traps, slows and Camouflage watch (80326) and some of his pets' auras among
     /// them; the list says why for each.
     bool StandsBesideIconMates(uint32 spellId);
@@ -166,7 +166,9 @@ namespace Spells
     /// Whether the two are different effects that only share an icon, in either order, and stand together
     /// (SpellMgr::IsNoStackSpellDueToSpell): the Archangel marker and Blessed Recovery; Spell Warding and the tier 8
     /// healer's Disciplined Power; Power Word: Barrier's ward and Divine Guardian; the two Soulburn marks; Flame Orb's
-    /// visual and its snare; Entrapment's roots and Entangling Roots; Eclipse (Lunar) and a Gravity Well's auras.
+    /// visual and its snare; Entrapment's roots and Entangling Roots; Eclipse (Lunar) and a Gravity Well's auras; and the
+    /// pairs the 4.3.4 sniffs hold on one unit (Cone of Cold and its improved freeze, Frostfire Bolt and Permafrost and
+    /// the others the list names).
     bool UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2);
 
     /// The raid buff or debuff that `spellId` is one class's way of giving, or 0: of one group's auras of one aura type
@@ -178,7 +180,7 @@ namespace Spells
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
     /// (93402), Lifebloom (33763) and the Tree of Life's (94447), Rejuvenation (774) and the tier 10 set's jumped one
     /// (70691), every two of Serpent Sting (1978) and Serpent Spread's stings (88453, 88466), and a Corruption with a
-    /// Seed of Corruption (27243). His own takes the other off and another caster's stays
+    /// Seed of Corruption (27243), and Pyroblast (11366) with Pyroblast! (92315). His own takes the other off and another caster's stays
     /// (UnitAuras::RemoveNoStackAurasDueToAuraHolder). False for every other pair, a spell beside itself included.
     bool SharesCastersSlot(uint32 spellId_1, uint32 spellId_2);
 

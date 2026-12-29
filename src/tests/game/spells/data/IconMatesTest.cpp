@@ -72,3 +72,22 @@ TEST(IconMates_UnrelatedPairsStandTogetherInBothOrders)
     CHECK(!Spells::UnrelatedIconMates(2120, 2120));
     CHECK(!Spells::UnrelatedIconMates(88148, 88148));
 }
+
+TEST(IconMates_TheStunsOfOneIconAndThePairsSeenTogetherStand)
+{
+    for (uint32 spell : { 7922u, 20253u, 22703u, 61391u, 91797u })
+    {
+        CHECK(Spells::StandsBesideIconMates(spell));
+    }
+    uint32 const pairs[][2] = { { 120, 83301 }, { 120, 83302 }, { 44614, 68391 }, { 1953, 46989 }, { 57821, 63510 },
+                                { 2584, 44535 }, { 65211, 65212 }, { 109860, 109861 } };
+    for (auto const& pair : pairs)
+    {
+        CHECK(Spells::UnrelatedIconMates(pair[0], pair[1]));
+        CHECK(Spells::UnrelatedIconMates(pair[1], pair[0]));
+    }
+
+    // Pyroblast and Pyroblast!: one a mage, so another mage's stands beside his (SharesCastersSlot)
+    CHECK(Spells::SharesCastersSlot(11366, 92315));
+    CHECK(Spells::SharesCastersSlot(92315, 11366));
+}

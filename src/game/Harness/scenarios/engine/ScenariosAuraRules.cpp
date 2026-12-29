@@ -178,11 +178,49 @@ namespace Harness
             std::unique_ptr<Group> m_group;
             ObjectGuid m_plain, m_communion;
         };
+
+        /**
+         * S3852 `aura-icon-pairs-stay-apart`: the priest and the Camel stand in for two casters on the Camel. His
+         * Pyroblast (11366) then his Pyroblast! (92315), then the Camel's Pyroblast; then his Charge Stun (7922) and the
+         * Camel's Typhoon (61391). OK at `own=1,other=2,charge=1,typhoon=1`: his own Pyroblast! takes his Pyroblast
+         * off, another caster's stands beside it, and two stuns of one icon both stand.
+         */
+        class IconPairsOfTwoCasters : public ProcStackScenario
+        {
+        public:
+            IconPairsOfTwoCasters() : ProcStackScenario("aura-icon-pairs-stay-apart", 3852, "iconPairsStayApart") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                PutReadyAura(&camel, 11366, kAuraMs, &p);
+                PutReadyAura(&camel, 92315, kAuraMs, &p);
+                reads["own"] = Held(camel, 11366) + Held(camel, 92315);
+                PutReadyAura(&camel, 11366, kAuraMs, &camel);
+                reads["other"] = Held(camel, 11366) + Held(camel, 92315);
+                PutReadyAura(&camel, 7922, kAuraMs, &p);
+                PutReadyAura(&camel, 61391, kAuraMs, &camel);
+                reads["charge"] = Held(camel, 7922);
+                reads["typhoon"] = Held(camel, 61391);
+                for (uint32 spell : { 11366u, 92315u, 7922u, 61391u })
+                {
+                    camel.Auras().RemoveAurasDueToSpell(spell);
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "own") == 1 && Read(reads, "other") == 2 && Read(reads, "charge") == 1 &&
+                     Read(reads, "typhoon") == 1;
+                return Fields(reads, { "own", "other", "charge", "typhoon" });
+            }
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
     {
         r.Register(new BladestormRefusals());
         r.Register(new RetributionOverflows());
+        r.Register(new IconPairsOfTwoCasters());
     }
 }

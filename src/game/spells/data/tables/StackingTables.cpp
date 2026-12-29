@@ -1185,6 +1185,10 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         4167,
         // Concussive Shot: Concussive Barrage (35101) and other classes' stuns and slows share its icon (15)
         5116,
+        // Charge Stun, Intercept, Infernal Awakening, Typhoon's daze and a ghoul's Monstrous Blow: the stuns and slows of
+        // different classes and pets that share icon 15, as Concussive Shot (the retail 4.3.4 sniffs hold Charge Stun
+        // beside Typhoon on one unit)
+        7922,
         // Immolation Trap shares its icon (678) with a shaman's Flame Shock
         13797,
         // Ice Trap shares its icon (193) with a mage's Frost Nova and Freeze
@@ -1193,6 +1197,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         13812,
         // Nature's Grace shares its icon (10) with its minute's marker (93432), which it casts
         16886,
+        20253,                                          // Intercept, as Charge Stun (7922)
+        22703,                                          // Infernal Awakening, as Charge Stun (7922)
         // Wyvern Sting's damage, as Black Arrow (3674)
         24131,
         // Lightning Breath shares its icon (62) with Frost Breath (54644) and a druid's Innervate
@@ -1252,6 +1258,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         // are not listed, so that one Scarlet Fever still replaces the other
         58683,
         58684,
+        // Typhoon's daze, as Charge Stun (7922)
+        61391,
         // Killing Spree's bonus, as Killing Spree (51690)
         61851,
         // Earthquake: its knock-down (77505) lands beside the area's aura on an enemy
@@ -1317,6 +1325,8 @@ bool Spells::StandsBesideIconMates(uint32 spellId)
         90327,
         // Snatch shares its icon (168) with the Nature's Grasp of a druid it disarms
         91644,
+        // A ghoul's Monstrous Blow, as Charge Stun (7922)
+        91797,
         // Eclipse (Solar)'s visual shares its icon with the aura that puts Sunfire on Moonfire's button (94338), which
         // comes right after it
         93430,
@@ -1374,6 +1384,16 @@ bool Spells::UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2)
         { 19185, 339 }, { 19185, 19975 }, { 64803, 339 }, { 64803, 19975 },    // Entrapment, Entangling Roots
         { 48518, 79244 }, { 48518, 79245 }, { 48518, 79332 },   // Eclipse (Lunar), Gravity Well
         { 48518, 79333 }, { 48518, 92475 },
+        // the retail 4.3.4 sniffs hold each of these (or its other rank) on one unit
+        { 120, 83301 }, { 120, 83302 },                         // Cone of Cold, Improved Cone of Cold's freeze
+        { 44614, 68391 },                                       // Frostfire Bolt, Permafrost
+        { 1953, 46989 },                                        // Blink, Improved Blink's haste
+        { 57821, 63510 },                                       // Champion of the Kirin Tor, a paladin's overflow
+        { 2584, 44535 }, { 2584, 69759 }, { 44535, 69759 },     // Waiting to Resurrect, Spirit Heal
+        { 65211, 65212 },                                       // Wither, its periodic aura
+        { 41054, 45205 },                                       // Copy Weapon, Copy Offhand Weapon
+        { 93971, 93972 },                                       // Sunflower, Singing Sunflower
+        { 109860, 109861 },                                     // Beast Fury, Fury of the Beast
     };
     for (auto const& pair : PAIRS)
     {
@@ -1442,6 +1462,11 @@ bool Spells::SharesCastersSlot(uint32 spellId_1, uint32 spellId_2)
     StackingKind const first = KindOf(spellId_1);
     StackingKind const second = KindOf(spellId_2);
     if ((first == KIND_CORRUPTION && second == KIND_SEED) || (first == KIND_SEED && second == KIND_CORRUPTION))
+    {
+        return true;
+    }
+    // Pyroblast and the Pyroblast! of Hot Streak: one damage over time a mage, another mage's stands
+    if ((spellId_1 == 11366 && spellId_2 == 92315) || (spellId_1 == 92315 && spellId_2 == 11366))
     {
         return true;
     }
