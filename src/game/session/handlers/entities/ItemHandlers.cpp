@@ -38,6 +38,7 @@
 #include "entities/player/Player.h"
 #include "entities/item/Item.h"
 #include "entities/object/UpdateData.h"
+#include "entities/player/interaction/TradeData.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/item/ReforgeRules.h"
 #include "session/packets/entities/ReforgePackets.h"
@@ -503,7 +504,8 @@ void ItemHandlers::HandleReforgeItem(WorldSession& session, WorldPacket& recvDat
     {
         item = player->GetInventoryMgr().GetItemByPos(bag, slot);
     }
-    if (!item || item->IsInTrade())
+    TradeData const* trade = player->GetTradeData();
+    if (!item || (trade && trade->HasItem(item->GetObjectGuid())))
     {
         DEBUG_LOG("HandleReforgeItem: %s has no item to reforge at bag %u slot %u", player->GetGuidStr().c_str(), request.bag, request.slot);
         session.SendReforgeResult(false);

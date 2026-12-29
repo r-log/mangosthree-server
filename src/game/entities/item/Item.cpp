@@ -443,46 +443,68 @@ int32 Item::GenerateItemRandomPropertyId(uint32 item_id)
  */
 void Item::SetItemRandomProperties(int32 randomPropId)
 {
-    if (!randomPropId)
+    bool const known = randomPropId > 0 ? sItemRandomPropertiesStore.LookupEntry(randomPropId) != nullptr
+                                        : randomPropId && sItemRandomSuffixStore.LookupEntry(-randomPropId);
+    if (!known)
     {
         return;
     }
 
-    if (randomPropId > 0)
+    bool changed = GetItemRandomPropertyId() != randomPropId;
+    if (changed)
     {
-        ItemRandomPropertiesEntry const* item_rand = sItemRandomPropertiesStore.LookupEntry(randomPropId);
-        if (item_rand)
-        {
-            if (GetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID) != int32(item_rand->ID))
-            {
-                SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, item_rand->ID);
-                SetState(ITEM_CHANGED);
-            }
-            for (uint32 i = PROP_ENCHANTMENT_SLOT_1; i < PROP_ENCHANTMENT_SLOT_4; ++i)
-            {
-                SetEnchantment(EnchantmentSlot(i), item_rand->Enchantment[i - PROP_ENCHANTMENT_SLOT_1], 0, 0);
-            }
-        }
+        SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, randomPropId);
     }
-    else
+    if (randomPropId < 0 && UpdateItemSuffixFactor())
     {
-        ItemRandomSuffixEntry const* item_rand = sItemRandomSuffixStore.LookupEntry(-randomPropId);
-        if (item_rand)
-        {
-            if (GetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID) != -int32(item_rand->ID) ||
-                    !GetItemSuffixFactor())
-            {
-                SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, -int32(item_rand->ID));
-                UpdateItemSuffixFactor();
-                SetState(ITEM_CHANGED);
-            }
+        changed = true;
+    }
+    if (WriteRandomEnchantments() || changed)
+    {
+        SetState(ITEM_CHANGED);
+    }
+}
 
-            for (uint32 i = PROP_ENCHANTMENT_SLOT_0; i < PROP_ENCHANTMENT_SLOT_4; ++i)
-            {
-                SetEnchantment(EnchantmentSlot(i), item_rand->Enchantment[i - PROP_ENCHANTMENT_SLOT_0], 0, 0);
-            }
+bool Item::WriteRandomEnchantments()
+{
+    int32 const id = GetItemRandomPropertyId();
+    ItemRandomPropertiesEntry const* property = id > 0 ? sItemRandomPropertiesStore.LookupEntry(id) : nullptr;
+    ItemRandomSuffixEntry const* suffix = id < 0 ? sItemRandomSuffixStore.LookupEntry(-id) : nullptr;
+    if (!property && !suffix)
+    {
+        return false;
+    }
+
+    // a suffix fills the slots from the first one, a property (at most three enchantments) from the second
+    uint32 const first = suffix ? PROP_ENCHANTMENT_SLOT_0 : PROP_ENCHANTMENT_SLOT_1;
+    bool changed = false;
+    for (uint32 slot = first; slot < MAX_ENCHANTMENT_SLOT; ++slot)
+    {
+        uint32 const enchant = suffix ? suffix->Enchantment[slot - first] : property->Enchantment[slot - first];
+        if (GetEnchantmentId(EnchantmentSlot(slot)) != enchant)
+        {
+            uint32 const field = ITEM_FIELD_ENCHANTMENT_1_1 + slot * MAX_ENCHANTMENT_OFFSET;
+            SetUInt32Value(field + ENCHANTMENT_ID_OFFSET, enchant);
+            SetUInt32Value(field + ENCHANTMENT_DURATION_OFFSET, 0);
+            SetUInt32Value(field + ENCHANTMENT_CHARGES_OFFSET, 0);
+            changed = true;
         }
     }
+    return changed;
+}
+
+uint32 Item::GetRandomSuffixAmount(uint32 enchantId) const
+{
+    int32 const id = GetItemRandomPropertyId();
+    ItemRandomSuffixEntry const* suffix = id < 0 ? sItemRandomSuffixStore.LookupEntry(-id) : nullptr;
+    for (uint32 k = 0; suffix && k < 5; ++k)
+    {
+        if (suffix->Enchantment[k] == enchantId)
+        {
+            return suffix->AllocationPct[k] * GetItemSuffixFactor() / 10000;
+        }
+    }
+    return 0;
 }
 
 bool Item::UpdateItemSuffixFactor()
@@ -1154,64 +1176,26 @@ int32 Item::GetReforgableStat(ItemModType statType) const
 {
     ItemPrototype const* proto = GetProto();
     for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+    {
         if (proto->ItemStat[i].ItemStatType == statType)
         {
             return proto->ItemStat[i].ItemStatValue;
         }
-
-    int32 randomPropId = GetItemRandomPropertyId();
-    if (!randomPropId)
-    {
-        return 0;
     }
 
-    if (randomPropId < 0)
+    // the property itself says what it gives, as for the client: not the enchantment slots it was written to
+    int32 const id = GetItemRandomPropertyId();
+    ItemRandomPropertiesEntry const* property = id > 0 ? sItemRandomPropertiesStore.LookupEntry(id) : nullptr;
+    ItemRandomSuffixEntry const* suffix = id < 0 ? sItemRandomSuffixStore.LookupEntry(-id) : nullptr;
+    for (uint32 k = 0; (property || suffix) && k < 5; ++k)
     {
-        ItemRandomSuffixEntry const* randomSuffix = sItemRandomSuffixStore.LookupEntry(-randomPropId);
-        if (!randomSuffix)
+        uint32 const enchantId = suffix ? suffix->Enchantment[k] : property->Enchantment[k];
+        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
+        for (uint32 f = 0; enchant && f < 3; ++f)
         {
-            return 0;
-        }
-
-        for (uint32 e = PROP_ENCHANTMENT_SLOT_0; e <= PROP_ENCHANTMENT_SLOT_4; ++e)
-        {
-            if (SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(GetEnchantmentId(EnchantmentSlot(e))))
+            if (enchant->Effect[f] == ITEM_ENCHANTMENT_TYPE_STAT && enchant->EffectArg[f] == uint32(statType))
             {
-                for (uint32 f = 0; f < 3; ++f)
-                {
-                    if (enchant->Effect[f] == ITEM_ENCHANTMENT_TYPE_STAT && enchant->EffectArg[f] == statType)
-                    {
-                        for (int k = 0; k < 5; ++k)
-                        {
-                            if (randomSuffix->Enchantment[k] == enchant->ID)
-                            {
-                                return int32((randomSuffix->AllocationPct[k] * GetItemSuffixFactor()) / 10000);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    else
-    {
-        ItemRandomPropertiesEntry const* randomProp = sItemRandomPropertiesStore.LookupEntry(randomPropId);
-        if (!randomProp)
-        {
-            return 0;
-        }
-
-        for (uint32 e = PROP_ENCHANTMENT_SLOT_0; e <= PROP_ENCHANTMENT_SLOT_4; ++e)
-        {
-            if (SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(GetEnchantmentId(EnchantmentSlot(e))))
-            {
-                for (uint32 f = 0; f < 3; ++f)
-                {
-                    if (enchant->Effect[f] == ITEM_ENCHANTMENT_TYPE_STAT && enchant->EffectArg[f] == statType)
-                    {
-                        return int32(enchant->EffectPointsMin[f]);
-                    }
-                }
+                return suffix ? int32(GetRandomSuffixAmount(enchantId)) : int32(enchant->EffectPointsMin[f]);
             }
         }
     }

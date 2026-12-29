@@ -319,6 +319,12 @@ bool Item::LoadFromDB(uint32 guidLow, ItemInstanceRow const& instance, ObjectGui
         }
     }
 
+    // a weapon taken from the main hand once lost some of its random enchantments
+    if (WriteRandomEnchantments())
+    {
+        need_save = true;
+    }
+
     // Remove bind flag for items vs NO_BIND set
     if (IsSoulBound() && proto->Bonding == NO_BIND)
     {

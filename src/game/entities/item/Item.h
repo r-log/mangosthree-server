@@ -279,6 +279,10 @@ class Item : public Object
         uint32 GetItemSuffixFactor() const { return GetUInt32Value(ITEM_FIELD_PROPERTY_SEED); }
         void SetItemRandomProperties(int32 randomPropId);
         bool UpdateItemSuffixFactor();
+        /// Writes the enchantments of the item's random property or suffix to their slots; true if one was missing.
+        bool WriteRandomEnchantments();
+        /// What the item's random suffix gives through this enchantment, 0 if the suffix does not hold it.
+        uint32 GetRandomSuffixAmount(uint32 enchantId) const;
         static int32 GenerateItemRandomPropertyId(uint32 item_id);
         void SetEnchantment(EnchantmentSlot slot, uint32 id, uint32 duration, uint32 charges, ObjectGuid casterGuid = ObjectGuid());
         void SetEnchantmentDuration(EnchantmentSlot slot, uint32 duration);

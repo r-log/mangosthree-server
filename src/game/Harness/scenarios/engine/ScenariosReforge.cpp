@@ -151,7 +151,11 @@ namespace Harness
                 }
                 m_player->SetMoney(kPurse);
                 SessionOf(*m_player)->SetSocketlessSink(&ReforgeScenario::Heard, this);
-                std::string const body = Run(*m_player);
+                std::string body = Run(*m_player);
+                if (m_stuck)
+                {
+                    body = "moves=INVALID(" + std::to_string(m_stuck) + " did not happen) | " + body;
+                }
                 SessionOf(*m_player)->SetSocketlessSink(nullptr, nullptr);
                 Verdict(body);
             }
@@ -167,12 +171,30 @@ namespace Harness
                     return proto.ItemLevel >= low && proto.ItemLevel <= high && !proto.RandomProperty &&
                            !proto.RandomSuffix && TemplateStat(proto, kCrit) > 0 && TemplateStat(proto, kHaste) > 0 &&
                            !TemplateStat(proto, kHit) && !TemplateStat(proto, kMastery) && !TemplateStat(proto, kSpirit);
-                });
+                }, low < ReforgeRules::MIN_ITEM_LEVEL ? 28000 : 50000);
             }
 
-            Item* Wear(Player& p, std::function<bool(ItemPrototype const&)> const& fits)
+            /// The first free place of the backpack, as a position.
+            static uint16 Pack(Player& p)
             {
-                for (uint32 entry = 50000; entry <= kLastItemEntry; ++entry)
+                uint8 slot = INVENTORY_SLOT_ITEM_START;
+                while (slot < INVENTORY_SLOT_ITEM_END && p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                {
+                    ++slot;
+                }
+                return (INVENTORY_SLOT_BAG_0 << 8) | slot;
+            }
+
+            /// The player's own move of the item; a move that does not happen is counted, and every verdict asks for none.
+            void Move(Player& p, Item& item, uint16 to)
+            {
+                p.SwapItem(item.GetPos(), to);
+                m_stuck += item.GetPos() != to;
+            }
+
+            Item* Wear(Player& p, std::function<bool(ItemPrototype const&)> const& fits, uint32 first = 50000)
+            {
+                for (uint32 entry = first; entry <= kLastItemEntry; ++entry)
                 {
                     ItemPrototype const* proto = sObjectMgr.GetItemPrototype(entry);
                     if (!proto || (proto->InventoryType != INVTYPE_FINGER && proto->InventoryType != INVTYPE_NECK &&
@@ -241,14 +263,17 @@ namespace Harness
 
             static void Heard(void* context, WorldPacket const& packet)
             {
-                if (packet.GetOpcode() == SMSG_REFORGE_RESULT && packet.size())
+                if (packet.GetOpcode() == SMSG_REFORGE_RESULT)
                 {
-                    static_cast<ReforgeScenario*>(context)->m_answer = (packet.contents()[0] & 0x80) ? 1 : 0;
+                    WorldPacket sent(packet);
+                    sent.FlushBits();                       // as the session does before it sends
+                    static_cast<ReforgeScenario*>(context)->m_answer = (sent.contents()[0] & 0x80) ? 1 : 0;
                 }
             }
 
             Player* m_player = nullptr;
             int m_answer = -1;
+            uint32 m_stuck = 0;
         };
 
         /// 3800: a worn item's crit reforged into mastery moves exactly the client's amounts and costs its price.
@@ -341,16 +366,16 @@ namespace Harness
                     return "moved=INVALID(no item)";
                 }
                 uint16 const worn = item->GetPos();
-                uint16 const pack = (INVENTORY_SLOT_BAG_0 << 8) | INVENTORY_SLOT_ITEM_START;
+                uint16 const pack = Pack(p);
                 Sheet const reforged = [&] { Ask(p, m_toMastery->ID, *item); return Sheet::Of(p); }();
-                p.SwapItem(worn, pack);
+                Move(p, *item, pack);
                 Sheet const bare = Sheet::Of(p);
-                p.SwapItem(pack, worn);
+                Move(p, *item, worn);
                 bool const again = Sheet::Of(p) == reforged;
                 // the same moves with the item restored give the numbers to compare with
                 Ask(p, 0, *item);
                 Sheet const plain = Sheet::Of(p);
-                p.SwapItem(worn, pack);
+                Move(p, *item, pack);
                 Sheet const plainBare = Sheet::Of(p);
                 return Judge("moved", again && bare == plainBare && !(reforged == plain),
                              "back on " + N(again) + ", nothing left behind " + N(bare == plainBare));
@@ -372,14 +397,18 @@ namespace Harness
                     return "login=INVALID(no item)";
                 }
                 Sheet const plain = Sheet::Of(p);
+                p._RemoveAllItemMods();
+                Sheet const bare = Sheet::Of(p);
+                p._ApplyAllItemMods();
                 Ask(p, m_toMastery->ID, *item);
                 Sheet const reforged = Sheet::Of(p);
                 p._RemoveAllItemMods();
+                bool const off = Sheet::Of(p) == bare;
                 p._ApplyAllItemMods();
                 bool const kept = Sheet::Of(p) == reforged;
                 Ask(p, 0, *item);
                 bool const restored = Sheet::Of(p) == plain;
-                return Judge("login", kept && restored, "kept " + N(kept) + ", restored " + N(restored));
+                return Judge("login", off && kept && restored, "off " + N(off) + ", kept " + N(kept) + ", restored " + N(restored));
             }
         };
 
@@ -433,12 +462,12 @@ namespace Harness
                     return "carried=INVALID(no item)";
                 }
                 uint16 const worn = item->GetPos();
-                uint16 const pack = (INVENTORY_SLOT_BAG_0 << 8) | INVENTORY_SLOT_ITEM_START;
+                uint16 const pack = Pack(p);
                 Sheet const plain = Sheet::Of(p);
-                p.SwapItem(worn, pack);
+                Move(p, *item, pack);
                 Sheet const bare = Sheet::Of(p);
                 bool const taken = Ask(p, m_toMastery->ID, *item) == 1 && Sheet::Of(p) == bare;
-                p.SwapItem(pack, worn);
+                Move(p, *item, worn);
                 ReforgeRules::Amounts const a = Expected(*item);
                 bool const on = CritToMastery(plain, Sheet::Of(p), a.removed, a.added);
                 return Judge("carried", taken && on, "unworn unchanged " + N(taken) + ", worn " + N(on));
@@ -453,7 +482,14 @@ namespace Harness
 
             std::string Run(Player& p) override
             {
-                int32 const suffix = CritSuffix();
+                // the crit is the suffix's first, and then its fourth enchantment
+                return Try(p, "first", 0) + " | " + Try(p, "fourth", 3) + " | " + MainHand(p);
+            }
+
+        private:
+            std::string Try(Player& p, char const* name, uint32 place)
+            {
+                ItemRandomSuffixEntry const* suffix = CritSuffix(place);
                 Item* item = Wear(p, [](ItemPrototype const& proto)
                 {
                     return proto.ItemLevel >= ReforgeRules::MIN_ITEM_LEVEL && proto.RandomSuffix &&
@@ -461,47 +497,87 @@ namespace Harness
                 });
                 if (!item || !suffix)
                 {
-                    return "suffix=INVALID(no item or suffix)";
+                    return std::string(name) + "=INVALID(no item or suffix)";
                 }
                 uint16 const worn = item->GetPos();
-                uint16 const pack = (INVENTORY_SLOT_BAG_0 << 8) | INVENTORY_SLOT_ITEM_START;
-                p.SwapItem(worn, pack);
-                item->SetItemRandomProperties(-suffix);
-                p.SwapItem(pack, worn);
+                uint16 const pack = Pack(p);
+                Move(p, *item, pack);
+                item->SetItemRandomProperties(-int32(suffix->ID));
+                Sheet const bare = Sheet::Of(p);
+                Move(p, *item, worn);
                 Sheet const plain = Sheet::Of(p);
-                int32 const crit = item->GetReforgableStat(ITEM_MOD_CRIT_RATING);
+                int32 const crit = int32(suffix->AllocationPct[place] * item->GetItemSuffixFactor() / 10000);
+                bool const given = crit > 0 && plain.ratings[CR_CRIT_MELEE] - bare.ratings[CR_CRIT_MELEE] == crit;
                 ReforgeRules::Amounts const a = ReforgeRules::Moved(crit, m_toMastery->Source_multiplier,
                                                                     m_toMastery->FinalMultiplier);
                 bool const moved = Ask(p, m_toMastery->ID, *item) == 1 && CritToMastery(plain, Sheet::Of(p), a.removed, a.added);
                 bool const back = Ask(p, 0, *item) == 1 && Sheet::Of(p) == plain;
-                return Judge("suffix", crit > 0 && moved && back, "item " + N(item->GetEntry()) + " suffix " + N(suffix) +
-                             ", crit " + N(crit) + ", moved " + N(moved) + ", back " + N(back));
+                std::string const seen = "item " + N(item->GetEntry()) + " suffix " + N(suffix->ID) + ", crit " + N(crit) +
+                                         ", given " + N(given) + ", moved " + N(moved) + ", back " + N(back);
+                p.DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
+                return Judge(name, given && moved && back, seen);
             }
 
-        private:
-            /// A suffix that gives crit and no mastery.
-            static int32 CritSuffix()
+            /// A weapon keeps every enchantment of its suffix, and its reforge, when it leaves the main hand.
+            std::string MainHand(Player& p)
+            {
+                ItemRandomSuffixEntry const* suffix = CritSuffix(3);
+                p.DestroyItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND, true);
+                uint16 dest = 0;
+                Item* item = nullptr;
+                for (uint32 entry = 50000; suffix && !item && entry <= kLastItemEntry; ++entry)
+                {
+                    ItemPrototype const* proto = sObjectMgr.GetItemPrototype(entry);
+                    if (proto && proto->Class == ITEM_CLASS_WEAPON && proto->RandomSuffix &&
+                        proto->ItemLevel >= ReforgeRules::MIN_ITEM_LEVEL && !TemplateStat(*proto, kCrit) &&
+                        !TemplateStat(*proto, kMastery) &&
+                        p.CanEquipNewItem(EQUIPMENT_SLOT_MAINHAND, dest, entry, false) == EQUIP_ERR_OK)
+                    {
+                        item = p.EquipNewItem(dest, entry, true);
+                    }
+                }
+                if (!item)
+                {
+                    return "mainhand=INVALID(no weapon or suffix)";
+                }
+                uint16 const worn = item->GetPos();
+                uint16 const pack = Pack(p);
+                Move(p, *item, pack);
+                item->SetItemRandomProperties(-int32(suffix->ID));
+                Move(p, *item, worn);
+                Sheet const plain = Sheet::Of(p);
+                bool const asked = Ask(p, m_toMastery->ID, *item) == 1;
+                Sheet const reforged = Sheet::Of(p);
+                Move(p, *item, pack);
+                bool const whole = item->GetEnchantmentId(PROP_ENCHANTMENT_SLOT_3) == suffix->Enchantment[3];
+                Move(p, *item, worn);
+                bool const again = Sheet::Of(p) == reforged && !(reforged == plain);
+                return Judge("mainhand", worn == ((INVENTORY_SLOT_BAG_0 << 8) | EQUIPMENT_SLOT_MAINHAND) && asked && whole && again,
+                             "item " + N(item->GetEntry()) + ", whole " + N(whole) + ", back on " + N(again));
+            }
+
+            /// A suffix that gives crit through its enchantment `place` alone, and no mastery.
+            static ItemRandomSuffixEntry const* CritSuffix(uint32 place)
             {
                 for (uint32 id = 0; id < sItemRandomSuffixStore.GetNumRows(); ++id)
                 {
                     ItemRandomSuffixEntry const* suffix = sItemRandomSuffixStore.LookupEntry(id);
-                    bool crit = false;
-                    bool mastery = false;
-                    for (uint32 k = 0; suffix && k < 5; ++k)
+                    bool fits = suffix != nullptr;
+                    for (uint32 k = 0; fits && k < 5; ++k)
                     {
                         SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(suffix->Enchantment[k]);
-                        if (enchant && enchant->Effect[0] == ITEM_ENCHANTMENT_TYPE_STAT)
-                        {
-                            crit = crit || (enchant->EffectArg[0] == kCrit && suffix->AllocationPct[k]);
-                            mastery = mastery || enchant->EffectArg[0] == kMastery;
-                        }
+                        bool const crit = enchant && enchant->Effect[0] == ITEM_ENCHANTMENT_TYPE_STAT &&
+                                          enchant->EffectArg[0] == kCrit && suffix->AllocationPct[k];
+                        bool const mastery = enchant && enchant->Effect[0] == ITEM_ENCHANTMENT_TYPE_STAT &&
+                                             enchant->EffectArg[0] == kMastery;
+                        fits = crit == (k == place) && !mastery;
                     }
-                    if (crit && !mastery)
+                    if (fits)
                     {
-                        return int32(id);
+                        return suffix;
                     }
                 }
-                return 0;
+                return nullptr;
             }
         };
 
@@ -570,7 +646,7 @@ namespace Harness
                 uint64 const money = p.GetMoney();
                 int const wrongNpc = Ask(p, m_toMastery->ID, bag, slot, camel->GetObjectGuid());
                 int const noNpc = Ask(p, m_toMastery->ID, bag, slot, ObjectGuid());
-                int const empty = Ask(p, m_toMastery->ID, INVENTORY_SLOT_BAG_0, INVENTORY_SLOT_ITEM_START, npc);
+                int const empty = Ask(p, m_toMastery->ID, INVENTORY_SLOT_BAG_0, uint8(Pack(p)), npc);
                 int const wrapped = Ask(p, m_toMastery->ID, bag + 256, slot + 256, npc);
                 int const noBag = Ask(p, m_toMastery->ID, INVENTORY_SLOT_BAG_START, 0, npc);
                 bool const unchanged = !Enchant(*item) && p.GetMoney() == money && Sheet::Of(p) == before;
