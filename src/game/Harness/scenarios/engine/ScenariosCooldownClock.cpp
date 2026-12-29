@@ -30,6 +30,7 @@
 
 #include "Harness/StagedCasterScenario.h"
 #include "Utilities/WorldClock.h"
+#include "entities/item/Item.h"
 #include "entities/player/Player.h"
 #include "spells/SpellCooldownMgr.h"
 
@@ -193,11 +194,86 @@ namespace Harness
             static constexpr uint32 kFrostNova = 122;
             static constexpr uint32 kFrostbolt = 116;
         };
+        /**
+         * S3942 `engine-cooldown-equip`: a level 85 human mage puts on Energy Cloak (9397, use spell 5405), which starts
+         * 30 s on that spell; then 5405 is given 120 s by call and the cloak is put on again
+         * (Player::ApplyEquipCooldown), then 10 s and again.
+         *
+         * `equip`: `<ms left after putting it on>/<after 120 s held>/<after 10 s held>`. OK at `30000/120000/30000`:
+         * putting an item on starts 30 s and never shortens a longer cooldown.
+         */
+        class EngineCooldownEquip : public StagedCasterScenario
+        {
+        public:
+            EngineCooldownEquip()
+                : StagedCasterScenario("engine-cooldown-equip", 3942, "equip", CLASS_MAGE) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(600) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 5405: 26 fields, fnv 3e48a6cf
+{ 5405, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 389 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 21 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (atRead || !p)
+                {
+                    return;
+                }
+                Item* cloak = GiveItem(p, kEnergyCloak);
+                if (!cloak || !cloak->IsEquipped())
+                {
+                    return;
+                }
+                SpellCooldownMgr& cooldowns = p->Casting().GetSpellCooldownMgr();
+                int64 const now = WorldClock::NowUnixMs();
+                st.seen[k].reads["on"] = cooldowns.GetSpellCooldownDelayMs(kReplenishMana, now);
+                cooldowns.AddSpellCooldown(kReplenishMana, kEnergyCloak, now + 120000);
+                p->ApplyEquipCooldown(cloak);
+                st.seen[k].reads["long"] = cooldowns.GetSpellCooldownDelayMs(kReplenishMana, now);
+                cooldowns.AddSpellCooldown(kReplenishMana, kEnergyCloak, now + 10000);
+                p->ApplyEquipCooldown(cloak);
+                st.seen[k].reads["short"] = cooldowns.GetSpellCooldownDelayMs(kReplenishMana, now);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.empty() || !st.seen[0].reads.count("on"))
+                {
+                    return "INVALID(the step did not run or the cloak was not put on)";
+                }
+                int64 const on = st.seen[0].reads.find("on")->second;
+                int64 const held = st.seen[0].reads.find("long")->second;
+                int64 const again = st.seen[0].reads.find("short")->second;
+                std::string const value =
+                    std::to_string(on) + "/" + std::to_string(held) + "/" + std::to_string(again);
+                return value + (on == 30000 && held == 120000 && again == 30000 ? "(OK: " : "(BUG: ") +
+                       "putting an item on starts 30 s and never shortens a longer cooldown)";
+            }
+
+        private:
+            static constexpr uint32 kEnergyCloak = 9397;
+            static constexpr uint32 kReplenishMana = 5405;
+        };
     }
 
     void RegisterCooldownClockScenarios(Runner& r)
     {
         r.Register(new EngineCooldownClock());
         r.Register(new EngineCooldownLockout());
+        r.Register(new EngineCooldownEquip());
     }
 }
