@@ -27,8 +27,14 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCombat.h"
+#include "social/groups/Group.h"
+#include "spells/auras/SpellAuras.h"
 
+#include <algorithm>
+#include <memory>
 #include <string>
 
 /**
@@ -80,10 +86,103 @@ namespace Harness
                 return info && p.IsImmuneToSpell(info, false) ? 1 : 0;
             }
         };
+
+        /**
+         * S3851 `aura-retribution-overflow-two-paladins`: the priest in one group with two paladins beside him. The
+         * first, without Communion, casts Retribution Aura Overflow (63531) at itself; a second later the other, who
+         * holds Communion (31876), does. The priest is read after the area has pulsed. OK at `holders=2,percent=3`
+         * (with one holder for both paladins the priest keeps the first's 0 percent).
+         */
+        class RetributionOverflows : public ProcStackScenario
+        {
+        public:
+            RetributionOverflows() : ProcStackScenario("aura-retribution-overflow-two-paladins", 3851, "retributionOverflows") {}
+
+        protected:
+            std::vector<uint32> Waits() const override { return { 1500, 1500, 1500 }; }
+
+            void Act(uint32 k, Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                if (k == 0)
+                {
+                    m_group.reset(new Group());
+                    p.SetGroup(m_group.get(), 0);
+                    m_plain = Paladin(p, 2.0f);
+                    m_communion = Paladin(p, -2.0f);
+                    if (Player* plain = sPlayerRegistry.Find(m_plain))
+                    {
+                        plain->CastSpell(plain, kOverflow, true);
+                    }
+                }
+                else if (k == 1)
+                {
+                    if (Player* communion = sPlayerRegistry.Find(m_communion))
+                    {
+                        PutReadyAura(communion, kCommunion, kAuraMs);
+                        communion->CastSpell(communion, kOverflow, true);
+                    }
+                }
+                else
+                {
+                    reads["holders"] = 0;
+                    reads["percent"] = 0;
+                    UnitAuras::SpellAuraHolderBounds const bounds = p.Auras().GetSpellAuraHolderBounds(kOverflow);
+                    for (UnitAuras::SpellAuraHolderMap::const_iterator i = bounds.first; i != bounds.second; ++i)
+                    {
+                        ++reads["holders"];
+                        if (Aura* aura = i->second->GetAuraByEffectIndex(EFFECT_INDEX_1))
+                        {
+                            reads["percent"] = std::max<int64>(reads["percent"], aura->GetModifier()->m_amount);
+                        }
+                    }
+                    for (ObjectGuid guid : { m_plain, m_communion })
+                    {
+                        if (Player* paladin = sPlayerRegistry.Find(guid))
+                        {
+                            paladin->Auras().RemoveAurasDueToSpell(kOverflow);
+                            paladin->Auras().RemoveAurasDueToSpell(kCommunion);
+                            paladin->SetGroup(NULL);
+                        }
+                    }
+                    p.Auras().RemoveAurasDueToSpell(kOverflow);
+                    p.SetGroup(NULL);
+                }
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "holders") == 2 && Read(reads, "percent") == 3;
+                return Fields(reads, { "holders", "percent" });
+            }
+
+        private:
+            /// A level 85 paladin `aside` yards from the priest, in his group.
+            ObjectGuid Paladin(Player& p, float aside)
+            {
+                float const x = p.Where().X();
+                float const y = p.Where().Y() + aside;
+                Player* paladin = SpawnPlayer(x, y, Ground(x, y, p.Where().Z()), PlayerFacing(), CLASS_PALADIN);
+                if (!paladin)
+                {
+                    return ObjectGuid();
+                }
+                paladin->SetLevel(85);
+                paladin->InitStatsForLevel(true);
+                paladin->SetGroup(m_group.get(), 0);
+                return paladin->GetObjectGuid();
+            }
+
+            static constexpr uint32 kOverflow = 63531;
+            static constexpr uint32 kCommunion = 31876;                 ///< adds 3 to the overflow's second effect
+
+            std::unique_ptr<Group> m_group;
+            ObjectGuid m_plain, m_communion;
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
     {
         r.Register(new BladestormRefusals());
+        r.Register(new RetributionOverflows());
     }
 }

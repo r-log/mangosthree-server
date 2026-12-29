@@ -186,7 +186,8 @@ namespace Spells
     /// data says so (SPELL_ATTR_EX3_STACK_PER_CASTER, on 136 spells: Renew, Rejuvenation, Serpent Sting, Haunt and
     /// Colossus Smash among them), or the spell is one of five without that attribute: Divine Aegis (47753), Frost
     /// Fever (55095), whose slow counts once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp), Necrotic Strike
-    /// (73975) and Serpent Spread's two stings (88453, 88466).
+    /// (73975) and Serpent Spread's two stings (88453, 88466); and Retribution Aura Overflow (63531), whose percent
+    /// comes from the casting paladin's Communion.
     bool StandsPerCaster(SpellEntry const& spell);
 
     /// Whether an aura of `auraType` stands on a unit beside the same spell's aura from another caster: damage, healing
@@ -201,7 +202,7 @@ namespace Spells
 
     /// Whether effect `eff` of the raid area aura `spellId` is put on a unit for each caster: what it does is a
     /// script's, for its own caster. Honor Among Thieves' dummy (51698, 51700, 51701, effect 0); its 5% crit is
-    /// given once.
+    /// given once. And both effects of Retribution Aura Overflow (63531), each paladin's with his own amount.
     bool PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff);
 
     /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells

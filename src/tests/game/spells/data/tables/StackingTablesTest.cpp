@@ -1279,6 +1279,16 @@ TEST(SpellTables_ThePaladinsSealsBlessingsHandsJudgementsAndAurasAreClassifiedBy
     CHECK_EQ(counts[4], uint32(5));
 }
 
+TEST(SpellTables_RetributionAurasOverflowIsPulsedForEachPaladin)
+{
+    // The overflow's percent is the casting paladin's Communion's, 0 without it: each paladin's stands on a unit, and
+    // the raid effect group counts the highest once
+    CHECK(Spells::PulseStandsPerCaster(63531, EFFECT_INDEX_0));
+    CHECK(Spells::PulseStandsPerCaster(63531, EFFECT_INDEX_1));
+    CHECK(!Spells::PulseStandsPerCaster(63510, EFFECT_INDEX_0));
+    CHECK_EQ(Spells::RaidEffectGroup(63531), uint32(6));
+}
+
 TEST(SpellTables_RetributionAuraStandsBesideAnotherPaladinsOverflowPlaceholder)
 {
     // Retribution Aura (7294) and Retribution Aura Overflow (63531) share icon 555: they stand together, either order

@@ -1518,6 +1518,7 @@ bool Spells::StandsPerCaster(SpellEntry const& spell)
         55095,  // Frost Fever
         58683,  // Savage Combat: each rogue's debuff goes with his own poisons, and its percent counts once
         58684,
+        63531,  // Retribution Aura Overflow: one with no Communion (0%) keeps no other paladin's 3% off
         73975,  // Necrotic Strike
         79140,  // Vendetta: each rogue's own mark, it raises his damage alone
         83676,  // Resistance is Futile: each hunter's watch on his own mark
@@ -1548,7 +1549,9 @@ bool Spells::PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff)
         51701,
     };
     static_assert(SortedBySpellId(SPELLS), "per-caster pulse ids are sorted, each once");
-    return eff == EFFECT_INDEX_0 && Holds(SPELLS, spellId);
+    // both effects of Retribution Aura Overflow: each paladin's holds his own percent, and the raid counts the
+    // highest once (RaidEffectGroup)
+    return spellId == 63531 || (eff == EFFECT_INDEX_0 && Holds(SPELLS, spellId));
 }
 
 bool Spells::AuraStandsPerCaster(uint32 auraType)
