@@ -72,7 +72,10 @@ namespace
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
-        if (!roll_chance_i(Shaman::OverloadChance(ctx.triggerAmount, procSpell)))
+        // the mastery's amount with its fraction, while the event's whole amount still stands for it
+        float const exact = ctx.aura.ExactAmount(EFFECT_INDEX_0);
+        float const amount = int32(exact) == ctx.triggerAmount ? exact : float(ctx.triggerAmount);
+        if (!roll_chance_f(Shaman::OverloadChance(amount, procSpell)))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }
@@ -107,11 +110,11 @@ uint32 Shaman::OverloadCopyOf(uint32 spellId)
     }
 }
 
-int32 Shaman::OverloadChance(int32 amount, uint32 spellId)
+float Shaman::OverloadChance(float amount, uint32 spellId)
 {
     if (!OverloadCopyOf(spellId))
     {
         return 0;
     }
-    return spellId == CHAIN_LIGHTNING ? amount / CHAIN_LIGHTNING_OVERLOAD_SHARE : amount;
+    return spellId == CHAIN_LIGHTNING ? amount / float(CHAIN_LIGHTNING_OVERLOAD_SHARE) : amount;
 }

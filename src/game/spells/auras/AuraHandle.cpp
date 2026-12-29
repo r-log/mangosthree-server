@@ -169,6 +169,12 @@ int32 AuraHandle::Amount(SpellEffectIndex eff) const
     return aura ? aura->GetModifier()->m_amount : 0;
 }
 
+float AuraHandle::ExactAmount(SpellEffectIndex eff) const
+{
+    Aura const* aura = m_holder.GetAuraByEffectIndex(eff);
+    return aura ? aura->ExactAmount() : 0.0f;
+}
+
 Aura* AuraHandle::Effect(SpellEffectIndex eff) const
 {
     return m_holder.GetAuraByEffectIndex(eff);

@@ -24,6 +24,7 @@
  */
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 #include <vector>
 #include "entities/unit/Unit.h"
@@ -716,13 +717,13 @@ void UnitCombat::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* 
         // A special attack or a spell-class hit rolls the critical block as a white swing does: it doubles the blocked
         // part. A fixture's forced roll (null outside a harness run) asks first, and is told the chance in hundredths
         // of a percent. With no chance the roll takes no draw (the white swing's own roll always draws).
-        int32 const criticalBlockChance = Combat::CriticalBlockChance(m_owner, *pCaster);
+        float const criticalBlockChance = Combat::CriticalBlockChance(m_owner, *pCaster);
         Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
         bool const criticalBlock =
             Combat::TakeForcedOutcome(pCaster->GetObjectGuid(), m_owner.GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
-                                      forcedBlock, criticalBlockChance * 100)
+                                      forcedBlock, int32(std::lround(criticalBlockChance * 100.0f)))
                 ? forcedBlock == Combat::ForcedOutcome::Crit
-                : (criticalBlockChance > 0 && roll_chance_i(criticalBlockChance));
+                : (criticalBlockChance > 0.0f && roll_chance_f(criticalBlockChance));
         if (criticalBlock)
         {
             damageInfo->blocked = uint32(std::min<uint64>(uint64(damageInfo->blocked) * 2, damageInfo->damage));

@@ -158,6 +158,13 @@ TEST(MageScripts_FrostburnShatterAndIceLanceMultiplyTheDamageOnceEachForAFrozenT
         CHECK(Near(value, v.expected));
     }
 
+    // A mastery's fraction counts: an amount of 5.9 multiplies by 1.059.
+    AuraHandle(*frostburnHolder).SetExactAmount(EFFECT_INDEX_0, 5.9f);
+    float fraction = 1.0f;
+    DamageDoneContext exactAmount(frostMage, victim, SpellRow(row, 133), SPELL_DIRECT_DAMAGE, fraction);
+    CHECK(registry.Dispatch<DamageDoneHook>(133, exactAmount).IsContinue());
+    CHECK(Near(fraction, 1.059f));
+
     // A Frostburn of no amount (a mage without the Mastery passive) multiplies nothing.
     AuraHandle(*frostburnHolder).SetAmount(EFFECT_INDEX_0, 0);
     float none = 1.0f;

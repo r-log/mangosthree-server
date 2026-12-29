@@ -580,6 +580,16 @@ std::vector<Unit*> Spells::HarmfulAuraCasters(Unit& unit)
     return casters;
 }
 
+float Spells::MasteryFractions(Unit const& unit, uint32 type)
+{
+    float fractions = 0.0f;
+    for (Aura const* aura : unit.Auras().GetAurasByType(AuraType(type)))
+    {
+        fractions += aura->ExactAmount() - float(aura->GetModifier()->m_amount);
+    }
+    return fractions;
+}
+
 bool Spells::RaidEffectOutdone(Aura const& aura)
 {
     uint32 const group = Spells::RaidEffectGroup(aura.GetId());

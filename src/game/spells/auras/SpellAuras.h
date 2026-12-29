@@ -505,11 +505,14 @@ class  Aura
         /// SetModifierValue for an aura that may be listed already: a listed one is listed again, so that the sums
         /// and the client's packet carry the value.
         void RelistModifierValue(float value);
-        /// The aura types a mastery writes with their fraction: a damage percent (79) and a damage percent by the
-        /// spell's mechanic (276).
+        /// The aura types a mastery writes with their fraction: a damage percent (79), a damage percent by the spell's
+        /// mechanic (276), by the caster's mana (356), the critical block chance (253) and a dummy (4) that a script
+        /// reads.
         static bool KeepsMasteryFraction(AuraType type)
         {
-            return type == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE || type == SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC;
+            return type == SPELL_AURA_MOD_DAMAGE_PERCENT_DONE || type == SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC ||
+                   type == SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER || type == SPELL_AURA_MOD_BLOCK_CRIT_CHANCE ||
+                   type == SPELL_AURA_DUMMY;
         }
         /// What those types (KeepsMasteryFraction) are read with: `modifierValue`, the mastery's value with its
         /// fraction, while it still stands for `amount`; else `amount`, which a script may have written since. Other

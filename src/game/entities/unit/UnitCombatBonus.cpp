@@ -310,7 +310,7 @@ uint32 UnitCombat::SpellDamageBonusDone(Unit* pVictim, SpellEntry const* spellPr
             {
                 if (GetSpellSchoolMask(spellProto) & (*itr)->GetModifier()->m_miscvalue)
                 {
-                    DoneTotalMod *= (100.0f + (*itr)->GetModifier()->m_amount * powerPct) / 100.0f;
+                    DoneTotalMod *= (100.0f + (*itr)->ExactAmount() * powerPct) / 100.0f;
                 }
             }
         }

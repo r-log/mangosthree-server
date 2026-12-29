@@ -173,6 +173,10 @@ namespace Spells
     /// place: a stronger one, or an equal one listed before it. For the sums that read the aura list itself.
     bool RaidEffectOutdone(Aura const& aura);
 
+    /// What the whole amounts of `unit`'s auras of `type` leave out of their total: the fractions a mastery holds
+    /// (Aura::ExactAmount). Added to GetTotalAuraModifier for a total with its fraction.
+    float MasteryFractions(Unit const& unit, uint32 type);
+
     /**
      * @brief Whether a harmful spell of an owner that lands on a unit counts as the owner's attack on it for the
      * owner's Assist pet: it does unless the spell deals no damage (DealsDamage) and breaks on damage (BreaksOnDamage).

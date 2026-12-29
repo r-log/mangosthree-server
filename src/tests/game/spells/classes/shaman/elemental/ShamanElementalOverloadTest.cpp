@@ -114,16 +114,17 @@ TEST(ShamanElementalOverload_EachOriginalHasItsCopyAndNoOtherSpellHasOne)
 
 TEST(ShamanElementalOverload_TheChanceIsTheAmountAndAThirdOfItForChainLightning)
 {
-    CHECK_EQ(Shaman::OverloadChance(105, 403), 105);
-    CHECK_EQ(Shaman::OverloadChance(105, 51505), 105);
-    CHECK_EQ(Shaman::OverloadChance(105, 421), 35);
-    // The third rounds down: 16 percent is 5 on each Chain Lightning target.
-    CHECK_EQ(Shaman::OverloadChance(16, 421), 5);
-    CHECK_EQ(Shaman::OverloadChance(0, 421), 0);
+    CHECK_EQ(Shaman::OverloadChance(105.0f, 403), 105.0f);
+    CHECK_EQ(Shaman::OverloadChance(105.0f, 51505), 105.0f);
+    CHECK_EQ(Shaman::OverloadChance(105.0f, 421), 35.0f);
+    // The mastery's fraction is kept, on the whole amount and on Chain Lightning's third.
+    CHECK_EQ(Shaman::OverloadChance(17.5f, 403), 17.5f);
+    CHECK_EQ(Shaman::OverloadChance(16.0f, 421), 16.0f / 3.0f);
+    CHECK_EQ(Shaman::OverloadChance(0.0f, 421), 0.0f);
     // A spell with no copy rolls nothing.
     for (uint32 spellId : { 45284u, 45297u, 77451u, 61882u, 0u })
     {
-        CHECK_EQ(Shaman::OverloadChance(105, spellId), 0);
+        CHECK_EQ(Shaman::OverloadChance(105.0f, spellId), 0.0f);
     }
 }
 
@@ -183,9 +184,9 @@ TEST(ShamanElementalOverload_AMasteryOfNothingNeverRollsAndASureChanceCastsTheCo
     {
         CHECK_EQ(ProcAnswer(registry, owner, &victim, EFFECT_INDEX_0, spellId, 0), int(SPELL_AURA_PROC_FAILED));
     }
-    // Chain Lightning's third of 2 percent is 0: it never lands. An amount past 100 always lands (the unit's cast of a
+    // Chain Lightning's third of 0 percent is 0: it never lands. An amount past 100 always lands (the unit's cast of a
     // spell the store lacks returns before it touches a map).
-    CHECK_EQ(ProcAnswer(registry, owner, &victim, EFFECT_INDEX_0, 421, 2), int(SPELL_AURA_PROC_FAILED));
+    CHECK_EQ(ProcAnswer(registry, owner, &victim, EFFECT_INDEX_0, 421, 0), int(SPELL_AURA_PROC_FAILED));
     for (uint32 spellId : { 403u, 51505u })
     {
         CHECK_EQ(ProcAnswer(registry, owner, &victim, EFFECT_INDEX_0, spellId, 1000), int(SPELL_AURA_PROC_OK));

@@ -24,6 +24,7 @@
  */
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 #include "Utilities/MathDefines.h"
 #include "entities/unit/Unit.h"
@@ -228,13 +229,13 @@ void UnitCombat::CalculateMeleeDamage(Unit* pVictim, CalcDamageInfo* damageInfo,
             // and the excess of its avoidance above 100% while Shield Block is up). A fixture's forced critical block
             // (null outside a harness run) asks first: a forced Crit doubles it and any other forced kind does not; the
             // ask tells the chance, in hundredths of a percent. Unforced, the roll draws as before.
-            int32 const criticalBlockChance = Combat::CriticalBlockChance(*pVictim, m_owner);
+            float const criticalBlockChance = Combat::CriticalBlockChance(*pVictim, m_owner);
             Combat::ForcedOutcome forcedBlock = Combat::ForcedOutcome::Hit;
             bool const criticalBlock =
                 Combat::TakeForcedOutcome(m_owner.GetObjectGuid(), pVictim->GetObjectGuid(), Combat::ForcedRoll::CriticalBlock,
-                                          forcedBlock, criticalBlockChance * 100)
+                                          forcedBlock, int32(std::lround(criticalBlockChance * 100.0f)))
                     ? forcedBlock == Combat::ForcedOutcome::Crit
-                    : roll_chance_i(criticalBlockChance);
+                    : roll_chance_f(criticalBlockChance);
             if (criticalBlock)
             {
                 damageInfo->blocked_amount *= 2;
