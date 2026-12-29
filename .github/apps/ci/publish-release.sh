@@ -26,21 +26,13 @@ elif [[ "$previous" == *"HTTP 404"* ]]; then
 else
   fail "cannot read the latest release: $previous"
 fi
-count=0
-: > commits.txt
 if [ -n "$previous" ]; then
-  # The first line is the state, the second the count, the rest one line a commit.
-  # An @name in a commit title would notify that account.
-  gh api "repos/$GH_REPO/compare/$previous...$GITHUB_SHA?per_page=100" --jq \
-    '.status, .total_commits, (.commits[].commit.message | split("\n")[0] | gsub("@"; "@\u200b") | "* " + .)' > compare.txt
-  status=$(sed -n 1p compare.txt)
+  status=$(gh api "repos/$GH_REPO/compare/$previous...$GITHUB_SHA?per_page=1" --jq .status)
   case "$status" in
     ahead) ;;
     identical|behind) echo "::notice::$previous already holds $sha7; nothing to publish"; exit 0 ;;
     *) fail "$sha7 does not follow $previous (compare: $status)" ;;
   esac
-  count=$(sed -n 2p compare.txt)
-  sed 1,2d compare.txt > commits.txt
 fi
 
 if out=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq .object.sha 2>&1); then
@@ -61,6 +53,11 @@ database() {
 world=$(database WORLD)
 character=$(database CHAR)
 realm=$(database REALMD)
+changes=""
+if [ -n "$previous" ]; then
+  changes=$(cd "$root" && python3 .github/apps/ci/release_changes.py "$previous" "$GITHUB_SHA" \
+            "https://github.com/$GH_REPO/compare/$previous...$tag")
+fi
 
 {
   echo "Built from [\`$sha7\`](https://github.com/$GH_REPO/commit/$GITHUB_SHA) after every check passed."
@@ -74,13 +71,7 @@ realm=$(database REALMD)
   if [ -n "$previous" ]; then
     echo "## Changes since $previous"
     echo
-    if [ "$count" -le 100 ]; then
-      cat commits.txt
-      echo
-      echo "[All changes](https://github.com/$GH_REPO/compare/$previous...$tag)"
-    else
-      echo "$count commits: [all changes](https://github.com/$GH_REPO/compare/$previous...$tag)"
-    fi
+    echo "$changes"
     echo
   fi
   echo "## Downloads"
