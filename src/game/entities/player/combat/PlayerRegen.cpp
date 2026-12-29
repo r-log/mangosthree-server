@@ -36,6 +36,7 @@
 #include "Utilities/Util.h"
 #include "entities/player/achievements/AchievementMgr.h"
 #include "entities/player/spells/RuneMgr.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DB2Stores.h"
@@ -60,6 +61,11 @@ static float RangedHasteSpeed(Player const& player)
         std::set<uint32> counted;
         for (Aura const* aura : player.Auras().GetAurasByType(type))
         {
+            // of a raid group's hastes only the strongest counts (Spells::RaidEffectGroup)
+            if (Spells::RaidEffectOutdone(*aura))
+            {
+                continue;
+            }
             speed *= RuneMgr::HasteFactorOnce(counted, aura->GetId(),
                                               type == SPELL_AURA_MOD_MELEE_RANGED_HASTE && !aura->GetHolder()->IsPassive(),
                                               aura->GetModifier()->m_amount);

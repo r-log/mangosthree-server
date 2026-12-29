@@ -35,6 +35,7 @@
 #include "Opcodes.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 
@@ -290,6 +291,57 @@ namespace Harness
                 return Fields(reads, { "higher", "lower" });
             }
         };
+
+        /**
+         * S3855 `aura-frenzy-and-bloodlust`: Unholy Frenzy (49016, 20%) and Bloodlust (2825, 30%) on the priest, both
+         * stay and only the stronger haste counts. His main hand's swing time and the haste speed his runes and energy
+         * would follow, each in thousandths of the bare one, with: Frenzy alone; Bloodlust on it; Bloodlust gone; then
+         * Bloodlust first and Frenzy on it; both gone. OK at
+         * `weak=833,both=769,left=833,other=769,held=2,speedBoth=1300,speedLeft=1200,end=1000`.
+         */
+        class FrenzyAndBloodlust : public ProcStackScenario
+        {
+        public:
+            FrenzyAndBloodlust() : ProcStackScenario("aura-frenzy-and-bloodlust", 3855, "frenzyAndBloodlust") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                double const swing = p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
+                double const speed = p.MeleeHasteSpeed();
+                auto swingNow = [&]() { return int64(std::llround(p.GetFloatValue(UNIT_FIELD_BASEATTACKTIME) * 1000.0 / swing)); };
+                auto speedNow = [&]() { return int64(std::llround(p.MeleeHasteSpeed() * 1000.0 / speed)); };
+
+                PutDivided(p, 49016, p, 1);
+                reads["weak"] = swingNow();
+                PutDivided(p, 2825, p, 1);
+                reads["both"] = swingNow();
+                reads["speedBoth"] = speedNow();
+                p.Auras().RemoveAurasDueToSpell(2825);
+                reads["left"] = swingNow();
+                reads["speedLeft"] = speedNow();
+                p.Auras().RemoveAurasDueToSpell(49016);
+
+                PutDivided(p, 2825, p, 1);
+                PutDivided(p, 49016, p, 1);
+                reads["other"] = swingNow();
+                reads["held"] = Held(p, 2825) + Held(p, 49016);
+                p.Auras().RemoveAurasDueToSpell(49016);
+                p.Auras().RemoveAurasDueToSpell(2825);
+                reads["end"] = swingNow();
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                auto within = [&](char const* name, int64 wanted)
+                {
+                    return Read(reads, name) >= wanted - 1 && Read(reads, name) <= wanted + 1;
+                };
+                ok = within("weak", 833) && within("both", 769) && within("left", 833) && within("other", 769) &&
+                     Read(reads, "held") == 2 && within("speedBoth", 1300) && within("speedLeft", 1200) && within("end", 1000);
+                return Fields(reads, { "weak", "both", "left", "other", "held", "speedBoth", "speedLeft", "end" });
+            }
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
@@ -299,5 +351,6 @@ namespace Harness
         r.Register(new IconPairsOfTwoCasters());
         r.Register(new HealAfterTheHit());
         r.Register(new BuffAtTheLowerLevel());
+        r.Register(new FrenzyAndBloodlust());
     }
 }

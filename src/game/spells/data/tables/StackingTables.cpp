@@ -1445,6 +1445,12 @@ uint32 Spells::RaidEffectGroup(uint32 spellId)
         case 75447:                                 // Ferocious Inspiration
         case 82930:                                 // Arcane Tactics
             return 6;                               // damage done
+        case 2825:                                  // Bloodlust
+        case 32182:                                 // Heroism
+        case 49016:                                 // Unholy Frenzy
+        case 80353:                                 // Time Warp
+        case 90355:                                 // Ancient Hysteria
+            return 7;                               // melee and ranged haste
         default:
             return 0;
     }

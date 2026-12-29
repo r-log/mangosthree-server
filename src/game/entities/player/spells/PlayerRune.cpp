@@ -39,6 +39,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/auras/SpellAuras.h"
 
 #include <algorithm>
@@ -66,6 +67,11 @@ float Player::MeleeHasteSpeed() const
         std::set<uint32> counted;
         for (Aura const* aura : Auras().GetAurasByType(type))
         {
+            // of a raid group's hastes only the strongest counts (Spells::RaidEffectGroup)
+            if (Spells::RaidEffectOutdone(*aura))
+            {
+                continue;
+            }
             speed *= RuneMgr::HasteFactorOnce(counted, aura->GetId(),
                                               type == SPELL_AURA_MOD_MELEE_RANGED_HASTE && !aura->GetHolder()->IsPassive(),
                                               aura->GetModifier()->m_amount);
