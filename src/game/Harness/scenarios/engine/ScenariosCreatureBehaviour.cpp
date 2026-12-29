@@ -47,7 +47,7 @@
  * @file ScenariosCreatureBehaviour.cpp
  * @brief Creature mana, EventAI world rows, threat-list bottom and vehicle riders, orders 3230 to 3233;
  * a creature's mana regeneration in combat and at rest, orders 3740 and 3741; Flameseer's Staff and the world rows of
- * experience and money, orders 3742 and 3743.
+ * experience and money, orders 3742 and 74 (it has no player, so it runs before those that do).
  */
 
 namespace Harness
@@ -484,14 +484,14 @@ namespace Harness
         };
 
         /**
-         * S3743 `creature-kill-reward-rows`: the experience multipliers, in hundredths, of Irestone Rumbler, Blackscale
+         * S74 `creature-kill-reward-rows`: the experience multipliers, in hundredths, of Irestone Rumbler, Blackscale
          * Raider, Blackscale Mistress and Gnash, and the most copper of the four Firelands creatures, each in both raid
          * sizes. OK at `xp=25/50/50/150,copper=823/823/783/783/525/525/693/693`.
          */
         class KillRewardRows : public Scenario
         {
         public:
-            KillRewardRows() : Scenario("creature-kill-reward-rows", 3743) {}
+            KillRewardRows() : Scenario("creature-kill-reward-rows", 74) {}
 
             void Prepare() override
             {

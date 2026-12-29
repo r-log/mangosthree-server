@@ -60,7 +60,7 @@ namespace Harness
         }
 
         /**
-         * S74 `engine-legacy-value-rule`: a level 85 human warrior in Battle Stance and a Camel three yards ahead of him. One
+         * S75 `engine-legacy-value-rule`: a level 85 human warrior in Battle Stance and a Camel three yards ahead of him. One
          * step acts (the other only reads at its end), at 0.3 s, and every judged value is a read of
          * UnitCombat::CalculateSpellDamage, with no cast and no hit roll between:
          *  1. 40 reads of Spark's first effect (32110: a Nature damage effect of base points 2 and die sides 3) by the Camel on
@@ -91,7 +91,7 @@ namespace Harness
         class EngineLegacyValueRule : public WarriorProofScenario
         {
         public:
-            EngineLegacyValueRule() : WarriorProofScenario("engine-legacy-value-rule", 74, "legacyValue") {}
+            EngineLegacyValueRule() : WarriorProofScenario("engine-legacy-value-rule", 75, "legacyValue") {}
 
         protected:
             std::vector<Step> Steps() const override
