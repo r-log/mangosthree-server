@@ -434,13 +434,18 @@ void AuctionHandlers::HandleAuctionRemoveItem(WorldSession& session, WorldPacket
         return;
     }
 
+    // player doesn't have enough money, maybe message needed
+    if (auction->bid && pl->GetMoney() < auction->GetAuctionCut())
+    {
+        return;
+    }
+
+    // The mails, the auction's deletion and the cut are saved together.
+    CharacterTransaction::Begin();
+
     if (auction->bid)                                       // If we have a bid, we have to send him the money he paid
     {
         uint64 auctionCut = auction->GetAuctionCut();
-        if (pl->GetMoney() < auctionCut)                    // player doesn't have enough money, maybe message needed
-        {
-            return;
-        }
 
         if (auction->bidder)                                // if auction have real existed bidder send mail
         {
@@ -461,7 +466,6 @@ void AuctionHandlers::HandleAuctionRemoveItem(WorldSession& session, WorldPacket
     // inform player, that auction is removed
     session.SendAuctionCommandResult(auction, AUCTION_REMOVED, AUCTION_OK);
     // Now remove the auction
-    CharacterTransaction::Begin();
     auction->DeleteFromDB();
     pl->SaveInventoryAndGoldToDB();
     CharacterTransaction::Commit();
