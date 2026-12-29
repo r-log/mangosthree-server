@@ -42,7 +42,8 @@
  * @file ScenariosDruidForceOfNature.cpp
  * @brief Force of Nature's treants: how many, their numbers and the spell power they follow (2450); whom they fight and
  * when they go (2451); the haste and crit they take from him (3730);
- * the area damage his summons take (3732); their command bar (3874).
+ * the area damage his summons take (3732); a raid haste buff of their own beside a weaker one of his (3858); their
+ * command bar (3874).
  */
 
 namespace Harness
@@ -414,6 +415,91 @@ namespace Harness
     namespace
     {
         /**
+         * S3858 `aura-guardian-haste-with-the-raids`: the druid's Force of Nature treants; then Unholy Frenzy (49016,
+         * 20%) put on him by call and Bloodlust (2825, 30%) cast, which reaches them too; then the treants' own
+         * Bloodlust taken off.
+         *
+         * `swing=<a>/<b>/<c>`: a treant's swing field at each step. OK at 1724/1326/1437: its plain swing; by its own
+         * Bloodlust alone, his Frenzy of the same group adding nothing; by his Frenzy.
+         */
+        class DruidTreantsRaidHaste : public DruidTreantScenario
+        {
+        public:
+            DruidTreantsRaidHaste()
+                : DruidTreantScenario("aura-guardian-haste-with-the-raids", 3858, "guardianRaidHaste") {}
+
+        protected:
+            std::vector<Step> Steps() const override
+            {
+                return { WaitRead(2500, 1500), WaitRead(2500, 1500), WaitRead(2500, 1500) };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (!p || !camel || !Mark(st, k, atRead))
+                {
+                    return;
+                }
+                if (!atRead)
+                {
+                    if (k == 0)
+                    {
+                        Sturdy(*camel);
+                        Summon(*p, camel->Where().X(), camel->Where().Y());
+                    }
+                    else if (k == 1)
+                    {
+                        PutAura(p, kUnholyFrenzy);
+                        p->CastSpell(p, kBloodlust, true);
+                    }
+                    else
+                    {
+                        for (Pet* treant : Treants(*p))
+                        {
+                            treant->Auras().RemoveAurasDueToSpell(kBloodlust);
+                        }
+                    }
+                    return;
+                }
+                for (Pet* treant : Treants(*p))
+                {
+                    m_swing[k] = uint32(treant->GetFloatValue(UNIT_FIELD_BASEATTACKTIME));
+                    m_rec.Note("treant: swing " + std::to_string(m_swing[k]) + ", Bloodlust " +
+                               Word(treant->Auras().HasAura(kBloodlust)));
+                }
+                if (k == 2)
+                {
+                    p->Auras().RemoveAurasDueToSpell(kUnholyFrenzy);
+                    p->Auras().RemoveAurasDueToSpell(kBloodlust);
+                    p->Auras().RemoveAurasDueToSpell(kSated);
+                }
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 3))
+                {
+                    return "BUG(a step did not run)";
+                }
+                std::string const value = "swing=" + std::to_string(m_swing[0]) + "/" + std::to_string(m_swing[1]) + "/" +
+                                          std::to_string(m_swing[2]);
+                bool const ok = m_swing[0] == 1724 && m_swing[1] == 1326 && m_swing[2] == 1437;
+                return value + (ok ? "(OK: " : "(BUG: ") + "of a raid group's hastes only the stronger counts)";
+            }
+
+        private:
+            static constexpr uint32 kUnholyFrenzy = 49016;
+            static constexpr uint32 kBloodlust = 2825;
+            static constexpr uint32 kSated = 57724;
+
+            uint32 m_swing[3] = { 0, 0, 0 };
+        };
+    }
+
+    namespace
+    {
+        /**
          * S3732 `druid-summons-avoidance`: Force of Nature, the images of Mirror Image (58833) and Shadowfiend (34433)
          * called by him by call, and the share of an area attack each takes, of the Camel's and of his own, read by call.
          *
@@ -590,6 +676,7 @@ namespace Harness
     void RegisterDruidForceOfNatureScenarios(Runner& r)
     {
         r.Register(new DruidTreantsBar());
+        r.Register(new DruidTreantsRaidHaste());
         r.Register(new DruidForceOfNature());
         r.Register(new DruidTreantsServe());
         r.Register(new DruidTreantsHasteCrit());

@@ -27,7 +27,6 @@
 #include "Harness/scenarios/engine/ProcStackScenario.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
-#include "entities/creature/Pet.h"
 #include "entities/player/GenderModel.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
@@ -509,90 +508,6 @@ namespace Harness
                 return camel.GetHealth() < camel.GetMaxHealth() ? 1 : 0;
             }
         };
-
-
-        /**
-         * S3858 `aura-guardian-haste-with-the-raids`: the priest's Force of Nature treants follow his haste. With
-         * Unholy Frenzy (49016, 20%) on him and Bloodlust (2825, 30%) cast, which reaches them too, a treant's swing is
-         * sped by its own Bloodlust alone (`with`); its Bloodlust taken off, by his Frenzy (`without`). Each in
-         * thousandths of its swing before either. OK at `treants=1,with=769,without=833`.
-         */
-        class GuardianRaidHaste : public ProcStackScenario
-        {
-        public:
-            GuardianRaidHaste() : ProcStackScenario("aura-guardian-haste-with-the-raids", 3858, "guardianRaidHaste") {}
-
-        protected:
-            std::vector<uint32> Waits() const override { return { 1500, 1500, 1500, 1500 }; }
-
-            void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
-            {
-                if (k == 0)
-                {
-                    float const x = camel.Where().X();
-                    float const y = camel.Where().Y();
-                    p.CastSpell(x, y, Ground(x, y, P0.z), 33831, true);
-                    return;
-                }
-                std::vector<Pet*> const treants = Treants(p);
-                if (treants.empty())
-                {
-                    reads["treants"] = 0;
-                    return;
-                }
-                double const swing = treants.front()->GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
-                if (k == 1)
-                {
-                    reads["treants"] = 1;
-                    m_plain = swing;
-                    PutDivided(p, 49016, p, 1);
-                    p.CastSpell(&p, 2825, true);
-                    return;
-                }
-                int64 const sped = m_plain > 0.0 ? int64(std::llround(swing * 1000.0 / m_plain)) : -1;
-                if (k == 2)
-                {
-                    reads["with"] = sped;
-                    for (Pet* treant : treants)
-                    {
-                        treant->Auras().RemoveAurasDueToSpell(2825);
-                    }
-                    return;
-                }
-                reads["without"] = sped;
-                p.Auras().RemoveAurasDueToSpell(2825);
-                p.Auras().RemoveAurasDueToSpell(49016);
-            }
-
-            std::string Judge(Reads const& reads, bool& ok) const override
-            {
-                auto within = [&](char const* name, int64 wanted)
-                {
-                    return Read(reads, name) >= wanted - 1 && Read(reads, name) <= wanted + 1;
-                };
-                ok = Read(reads, "treants") == 1 && within("with", 769) && within("without", 833);
-                return Fields(reads, { "treants", "with", "without" });
-            }
-
-        private:
-            /// His living treants (entry 1964).
-            static std::vector<Pet*> Treants(Player& p)
-            {
-                std::vector<Pet*> found;
-                p.CallForAllControlledUnits([&found](Unit* unit)
-                {
-                    Pet* pet = unit->GetEntry() == 1964 && unit->IsAlive()
-                                   ? unit->GetMap()->GetPet(unit->GetObjectGuid()) : NULL;
-                    if (pet)
-                    {
-                        found.push_back(pet);
-                    }
-                }, CONTROLLED_GUARDIANS);
-                return found;
-            }
-
-            double m_plain = 0.0;
-        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
@@ -605,6 +520,5 @@ namespace Harness
         r.Register(new FrenzyAndBloodlust());
         r.Register(new GenderChangeInAForm());
         r.Register(new FrontAreaCentre());
-        r.Register(new GuardianRaidHaste());
     }
 }
