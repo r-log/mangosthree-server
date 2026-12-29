@@ -52,8 +52,9 @@ namespace Pets
     /// a commanded guardian, a charmed creature) on the Passive stance, or a pet still coming back to him on Follow.
     bool HeldBack(Unit& attacker);
 
-    /// The unit a Defensive or Assist pet with no victim attacks for its owner: of the units that attack him and those
-    /// that hold a harmful aura on him (a caster who never swings), the nearest one to him; NULL when none is.
+    /// The unit a Defensive or Assist pet with no victim attacks for its owner: of the units that attack him, those
+    /// that hold a harmful aura on him (a caster who never swings) and the one whose spell last damaged him a moment
+    /// ago, the nearest one to him; NULL when none is.
     Unit* OwnerAttacker(Unit const& owner);
 }
 

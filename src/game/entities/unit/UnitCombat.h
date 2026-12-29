@@ -116,6 +116,12 @@ class UnitCombat
          */
         uint32 m_extraAttacks;
 
+        /// A unit's spell hit this one with direct damage: kept for SPELL_ATTACKER_MS, for the owner's Defensive pet
+        /// (Pets::OwnerAttacker), which a caster that neither swings nor leaves an aura would not wake.
+        void NoteSpellAttacker(ObjectGuid attacker);
+        /// The unit NoteSpellAttacker last named, empty once its time has passed.
+        ObjectGuid GetSpellAttacker() const { return m_spellAttackerMs ? m_spellAttacker : ObjectGuid(); }
+
         /**
          * Tries to attack a Unit/Player, also makes sure to stop attacking the current target
          * if we're already attacking someone.
@@ -726,6 +732,11 @@ class UnitCombat
         Unit& m_owner;
 
         uint32 m_CombatTimer;
+
+        /// How long a spell's direct damage keeps its caster an attacker; retail's own time is not known.
+        static uint32 const SPELL_ATTACKER_MS = 5000;
+        ObjectGuid m_spellAttacker;
+        uint32 m_spellAttackerMs = 0;
 
         // Manage all Units threatening us
         std::unique_ptr<ThreatManager> m_threatManager;
