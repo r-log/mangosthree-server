@@ -51,6 +51,7 @@ TEST(MageScripts_FrostburnShatterAndIceLanceMultiplyTheDamageOnceEachForAFrozenT
     StoreAuras(shatterOne, kShatterRankOne, 2, 10);
     StoreAuras(shatterTwo, kShatterRankTwo, 2, 20);
     SpellEntry const* frostburn = StoreAuras(frostburnRow, kFrostburn, 1, 5);
+    frostburnRow.spell.effect.EffectAura = SPELL_AURA_DUMMY;    // as in the client's data; it keeps a mastery's fraction
     StoreAuras(iceLanceRow, kIceLance, 2, 100);
 
     BareCreature plain;

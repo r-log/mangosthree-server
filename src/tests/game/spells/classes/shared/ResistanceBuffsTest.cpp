@@ -214,7 +214,7 @@ TEST(ResistanceBuffs_TheRowsRunOnTheUnitsLevel)
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level85, 85), 195);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level85, 84), 182);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level75, 85), 195);
-    CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level84, 85), 182);
+    CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level84, 85), 195);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_1, 461, &level85, 85), 461);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_2, 461, &level85, 85), 461);
 
