@@ -114,12 +114,12 @@ namespace
     }
 }
 
-TEST(TargetingRules_OnlyARideAimsAtTheForceCasterAndOnlyASummonOrABurstKeepsIt)
+TEST(TargetingRules_OnlyARideAimsAtTheForceCasterAndASummonAGroundAreaOrABurstKeepsIt)
 {
     // bare Spell.dbc rows of ids no client spell has; their effects in the effect store
-    alignas(SpellEntry) static unsigned char rows[6][sizeof(SpellEntry)] = {};
-    SpellEntry* spells[6];
-    for (uint32 i = 0; i < 6; ++i)
+    alignas(SpellEntry) static unsigned char rows[7][sizeof(SpellEntry)] = {};
+    SpellEntry* spells[7];
+    for (uint32 i = 0; i < 7; ++i)
     {
         spells[i] = reinterpret_cast<SpellEntry*>(rows[i]);
         spells[i]->ID = 4000030 + i;
@@ -130,12 +130,14 @@ TEST(TargetingRules_OnlyARideAimsAtTheForceCasterAndOnlyASummonOrABurstKeepsIt)
     SpellEntry& burst = *spells[3];                         // the enemies of an area
     SpellEntry& debuff = *spells[4];                        // on itself, then bursts
     SpellEntry& friendly = *spells[5];                      // the friends around the caster
+    SpellEntry& puddle = *spells[6];                        // an area aura on the ground
     AddEffect(ride, 0, 6, 236, 25, 0);
     AddEffect(immunity, 0, 6, 77, 25, 0);
     AddEffect(summon, 0, 28, 0, 87, 0);
     AddEffect(burst, 0, 2, 0, 15, 0);
     AddEffect(debuff, 0, 6, 23, 1, burst.ID);
     AddEffect(friendly, 0, 2, 0, 30, 0);
+    AddEffect(puddle, 0, 27, 3, 18, 0);
     sSpellStore.SetEntry(burst.ID, &burst);
 
     CHECK(Spells::AimsAtTheForceCaster(ride));
@@ -146,6 +148,7 @@ TEST(TargetingRules_OnlyARideAimsAtTheForceCasterAndOnlyASummonOrABurstKeepsIt)
     CHECK(!Spells::KeepsTheForceCaster(immunity));
     CHECK(!Spells::KeepsTheForceCaster(friendly));
     CHECK(Spells::KeepsTheForceCaster(summon));
+    CHECK(Spells::KeepsTheForceCaster(puddle));
     CHECK(Spells::KeepsTheForceCaster(burst));
     CHECK(Spells::KeepsTheForceCaster(debuff));
 
