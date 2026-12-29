@@ -108,6 +108,7 @@ struct PetCacheAura
     int32  maxDuration;
     int32  remainTime;
     uint32 effIndexMask;
+    int32  amountBeforeBonus[3];     ///< -1 when the effect has none
 
     PetCacheAura()
         : casterGuid(0), itemGuid(0), spell(0), stackCount(0), remainCharges(0),
@@ -117,6 +118,7 @@ struct PetCacheAura
         {
             basePoints[i] = 0;
             periodicTime[i] = 0;
+            amountBeforeBonus[i] = -1;
         }
     }
 };

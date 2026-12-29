@@ -410,7 +410,7 @@ void Player::_LoadAuras(std::vector<LoginAuraRow> const& rows, uint32 timediff)
                 }
 
                 Aura* aura = CreateAura(spellproto, SpellEffectIndex(i), NULL, holder, this);
-                aura->SetLoadedState(damage[i], periodicTime[i]);
+                aura->SetLoadedState(damage[i], periodicTime[i], row.amountBeforeBonus[i]);
                 holder->AddAura(aura, SpellEffectIndex(i));
             }
 
@@ -883,6 +883,7 @@ void Player::_LoadPetCache(SqlQueryHolder* holder)
         {
             aura.basePoints[i]   = row.basePoints[i];
             aura.periodicTime[i] = row.periodicTime[i];
+            aura.amountBeforeBonus[i] = row.amountBeforeBonus[i];
         }
         aura.maxDuration  = row.maxDuration;
         aura.remainTime   = row.remainTime;

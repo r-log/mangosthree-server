@@ -116,6 +116,8 @@ struct CharacterAuraSaveRow
     int32 maxDuration = 0;
     int32 remainTime = 0;
     uint32 effIndexMask = 0;
+    /// A damage over time's tick before its bonuses, -1 when the effect has none.
+    int32 amountBeforeBonus[CHARACTER_AURA_ROW_EFFECTS] = { -1, -1, -1 };
 };
 
 /// A raid-frame profile's saved row, in the order of the INSERT's columns after the owner.

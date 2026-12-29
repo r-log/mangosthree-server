@@ -826,10 +826,10 @@ uint32 Aura::GetAuraMaxTicks() const
                                  m_lastTick);
 }
 
-void Aura::SetLoadedState(int32 damage, uint32 periodicTime)
+void Aura::SetLoadedState(int32 damage, uint32 periodicTime, int32 beforeBonus)
 {
     m_modifier.m_amount = damage;
-    m_tickAmountBeforeDone = damage;
+    m_tickAmountBeforeDone = beforeBonus >= 0 ? beforeBonus : damage;
     m_modifier.periodictime = periodicTime;
     m_heldTicks = 0;
     m_tickBeforeCarried = false;

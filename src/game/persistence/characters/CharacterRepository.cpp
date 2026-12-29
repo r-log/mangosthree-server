@@ -208,7 +208,7 @@ namespace CharacterRepository
                                  "`health`, `power1`, `power2`, `power3`, `power4`, `power5`, `specCount`, `activeSpec`, `exploredZones`, `equipmentCache`, `knownTitles`, `actionBars`, `slot`, `createdDate` FROM `characters` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADGROUP,           "SELECT `groupId` FROM group_member WHERE `memberGuid` ='%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADBOUNDINSTANCES,  "SELECT `id`, `permanent`, `map`, `difficulty`, `resettime` FROM `character_instance` LEFT JOIN `instance` ON `instance` = `id` WHERE `guid` = '%u'", guid);
-        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADAURAS,           "SELECT `caster_guid`,`item_guid`,`spell`,`stackcount`,`remaincharges`,`basepoints0`,`basepoints1`,`basepoints2`,`periodictime0`,`periodictime1`,`periodictime2`,`maxduration`,`remaintime`,`effIndexMask` FROM `character_aura` WHERE `guid` = '%u'", guid);
+        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADAURAS,           "SELECT `caster_guid`,`item_guid`,`spell`,`stackcount`,`remaincharges`,`basepoints0`,`basepoints1`,`basepoints2`,`periodictime0`,`periodictime1`,`periodictime2`,`maxduration`,`remaintime`,`effIndexMask`,`amountbeforebonus0`,`amountbeforebonus1`,`amountbeforebonus2` FROM `character_aura` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADSPELLS,          "SELECT `spell`,`active`,`disabled` FROM `character_spell` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADQUESTSTATUS,     "SELECT `quest`,`status`,`rewarded`,`explored`,`timer`,`mobcount1`,`mobcount2`,`mobcount3`,`mobcount4`,`itemcount1`,`itemcount2`,`itemcount3`,`itemcount4`,`itemcount5`,`itemcount6` FROM `character_queststatus` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADDAILYQUESTSTATUS, "SELECT `quest` FROM `character_queststatus_daily` WHERE `guid` = '%u'", guid);
@@ -248,7 +248,7 @@ namespace CharacterRepository
         // on the pet id, so they reach the character through `character_pet`. Each is ordered by
         // pet and then by its own key, so every pet's rows arrive in key order.
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADPETS,            "SELECT `id`, `entry`, `owner`, `modelid`, `level`, `exp`, `Reactstate`, `slot`, `name`, `renamed`, `curhealth`, `curmana`, `abdata`, `savetime`, `resettalents_cost`, `resettalents_time`, `CreatedBySpell`, `PetType` FROM `character_pet` WHERE `owner` = '%u' ORDER BY `id`", guid);
-        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADPETAURAS,        "SELECT `pet_aura`.`guid`, `pet_aura`.`caster_guid`, `pet_aura`.`item_guid`, `pet_aura`.`spell`, `pet_aura`.`stackcount`, `pet_aura`.`remaincharges`, `pet_aura`.`basepoints0`, `pet_aura`.`basepoints1`, `pet_aura`.`basepoints2`, `pet_aura`.`periodictime0`, `pet_aura`.`periodictime1`, `pet_aura`.`periodictime2`, `pet_aura`.`maxduration`, `pet_aura`.`remaintime`, `pet_aura`.`effIndexMask` FROM `pet_aura` JOIN `character_pet` ON `pet_aura`.`guid` = `character_pet`.`id` WHERE `character_pet`.`owner` = '%u' ORDER BY `pet_aura`.`guid`, `pet_aura`.`caster_guid`, `pet_aura`.`item_guid`, `pet_aura`.`spell`", guid);
+        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADPETAURAS,        "SELECT `pet_aura`.`guid`, `pet_aura`.`caster_guid`, `pet_aura`.`item_guid`, `pet_aura`.`spell`, `pet_aura`.`stackcount`, `pet_aura`.`remaincharges`, `pet_aura`.`basepoints0`, `pet_aura`.`basepoints1`, `pet_aura`.`basepoints2`, `pet_aura`.`periodictime0`, `pet_aura`.`periodictime1`, `pet_aura`.`periodictime2`, `pet_aura`.`maxduration`, `pet_aura`.`remaintime`, `pet_aura`.`effIndexMask`, `pet_aura`.`amountbeforebonus0`, `pet_aura`.`amountbeforebonus1`, `pet_aura`.`amountbeforebonus2` FROM `pet_aura` JOIN `character_pet` ON `pet_aura`.`guid` = `character_pet`.`id` WHERE `character_pet`.`owner` = '%u' ORDER BY `pet_aura`.`guid`, `pet_aura`.`caster_guid`, `pet_aura`.`item_guid`, `pet_aura`.`spell`", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADPETSPELLS,       "SELECT `pet_spell`.`guid`, `pet_spell`.`spell`, `pet_spell`.`active` FROM `pet_spell` JOIN `character_pet` ON `pet_spell`.`guid` = `character_pet`.`id` WHERE `character_pet`.`owner` = '%u' ORDER BY `pet_spell`.`guid`, `pet_spell`.`spell`", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADPETSPELLCOOLDOWNS, "SELECT `pet_spell_cooldown`.`guid`, `pet_spell_cooldown`.`spell`, `pet_spell_cooldown`.`time` FROM `pet_spell_cooldown` JOIN `character_pet` ON `pet_spell_cooldown`.`guid` = `character_pet`.`id` WHERE `character_pet`.`owner` = '%u' ORDER BY `pet_spell_cooldown`.`guid`, `pet_spell_cooldown`.`spell`", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADPETDECLINEDNAMES, "SELECT `id`, `genitive`, `dative`, `accusative`, `instrumental`, `prepositional` FROM `character_pet_declinedname` WHERE `owner` = '%u' ORDER BY `id`", guid);
@@ -787,6 +787,10 @@ namespace CharacterRepository
         row.maxDuration = fields[11].GetInt32();
         row.remainTime = fields[12].GetInt32();
         row.effIndexMask = fields[13].GetUInt32();
+        for (int i = 0; i < LOGIN_AURA_ROW_EFFECTS; ++i)
+        {
+            row.amountBeforeBonus[i] = fields[i + 14].GetInt32();
+        }
         return row;
     }
 
@@ -1013,6 +1017,10 @@ namespace CharacterRepository
         row.maxDuration = fields[12].GetInt32();
         row.remainTime = fields[13].GetInt32();
         row.effIndexMask = fields[14].GetUInt32();
+        for (int i = 0; i < LOGIN_AURA_ROW_EFFECTS; ++i)
+        {
+            row.amountBeforeBonus[i] = fields[i + 15].GetInt32();
+        }
         return row;
     }
 

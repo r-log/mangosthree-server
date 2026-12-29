@@ -123,3 +123,25 @@ TEST(SpellAuras_ARenewedAuraThatTicksAtItsApplyKeepsThatTickAndTheCarriedOne)
     CHECK_EQ(dot->GetAuraTicks(), loaded + 1);
     delete holder;
 }
+
+TEST(SpellAuras_ALoadedDamageOverTimeKeepsItsAmountBeforeTheBonuses)
+{
+    // Saved at 500 a tick with the bonuses, 400 before them: what a re-application carries is the 400. A row saved
+    // without the amount (-1) gives the saved tick, as before.
+    SpellEntry const* spell = StoreRenewedDot();
+    UnplacedCreature unit;
+    SpellAuraHolder* holder = new SpellAuraHolder(spell, &unit, NULL, NULL, NULL);
+    int32 basePoints = 500;
+    holder->AddAura(CreateAura(spell, EFFECT_INDEX_0, &basePoints, holder, &unit), EFFECT_INDEX_0);
+    holder->SetAuraMaxDuration(2000);
+    holder->SetAuraDuration(2000);
+    Aura* dot = holder->GetAuraByEffectIndex(EFFECT_INDEX_0);
+
+    dot->SetLoadedState(500, 1000, 400);
+    CHECK_EQ(dot->GetModifier()->m_amount, int32(500));
+    CHECK_EQ(dot->GetTickAmountBeforeDone(), int32(400));
+
+    dot->SetLoadedState(500, 1000, -1);
+    CHECK_EQ(dot->GetTickAmountBeforeDone(), int32(500));
+    delete holder;
+}

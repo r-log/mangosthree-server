@@ -408,6 +408,10 @@ void Player::_SaveAuras()
                     row.basePoints[i] = aur->GetModifier()->m_amount;
                     row.periodicTime[i] = aur->GetModifier()->periodictime;
                     row.effIndexMask |= (1 << i);
+                    if (aur->GetModifier()->m_auraname == SPELL_AURA_PERIODIC_DAMAGE)
+                    {
+                        row.amountBeforeBonus[i] = aur->GetTickAmountBeforeDone();
+                    }
                 }
             }
 

@@ -151,6 +151,7 @@ TEST(CharacterSaveRepository_Writes)
     auras[0].maxDuration = 15000;
     auras[0].remainTime = 12000;
     auras[0].effIndexMask = 1;
+    auras[0].amountBeforeBonus[0] = 20;
     std::vector<CUFProfileSaveRow> profiles(1);
     profiles[0].id = 0;
     profiles[0].name = "Raid";
@@ -192,8 +193,9 @@ TEST(CharacterSaveRepository_Writes)
         "DELETE FROM `character_action` WHERE `guid` = '42' AND `button` = '3' AND `spec` = '0'",
         "DELETE FROM `character_aura` WHERE `guid` = '42'",
         "INSERT INTO `character_aura` (`guid`, `caster_guid`, `item_guid`, `spell`, `stackcount`, `remaincharges`, "
-        "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`) "
-        "VALUES ('42', '9', '0', '774', '1', '2', '30', '0', '0', '3000', '0', '0', '15000', '12000', '1')",
+        "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`, "
+        "`amountbeforebonus0`, `amountbeforebonus1`, `amountbeforebonus2`) "
+        "VALUES ('42', '9', '0', '774', '1', '2', '30', '0', '0', '3000', '0', '0', '15000', '12000', '1', '20', '-1', '-1')",
         "DELETE FROM `character_aura` WHERE `guid` = '43'",
         "DELETE FROM `character_cuf_profiles` WHERE `guid` = '42'",
         "INSERT INTO `character_cuf_profiles` (`guid`,`id`,`name`,`frameHeight`,`frameWidth`,`sortBy`,"

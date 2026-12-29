@@ -546,7 +546,7 @@ class  Aura
         time_t GetAuraApplyTime() const { return m_applyTime; }
         uint32 GetAuraTicks() const { return m_periodicTick; }
         /// A periodic damage aura's tick amount before its caster's done-side step at the apply, or as a script last wrote
-        /// it (SetTickAmountBeforeDone); the amount itself for an aura loaded from the database or not applied yet.
+        /// it (SetTickAmountBeforeDone); the amount itself for an aura not applied yet, or loaded with none saved.
         int32 GetTickAmountBeforeDone() const { return m_tickAmountBeforeDone; }
         /// Writes the tick amount before the done-side step; the aura's amount is not changed.
         void SetTickAmountBeforeDone(int32 amount) { m_tickAmountBeforeDone = amount; }
@@ -571,7 +571,8 @@ class  Aura
         /// An aura loaded from the database takes the amount and the period it was saved with; its first tick comes
         /// where the time it has left puts it in its period (Spells::LoadedTickDelay), every later tick one saved period
         /// after the one before, and its tick number counts on so that its last tick is its tick count.
-        void SetLoadedState(int32 damage, uint32 periodicTime);
+        /// `beforeBonus`: the tick amount before the bonuses as saved (GetTickAmountBeforeDone), -1 when none was.
+        void SetLoadedState(int32 damage, uint32 periodicTime, int32 beforeBonus = -1);
         /// The ticks counted again over the holder's maximum duration with the running timer as the next one: the ticks
         /// dealt are those the maximum holds beyond the time left. A timer outside its period is left as it is.
         void RebaseTicks();

@@ -344,6 +344,8 @@ struct LoginAuraRow
     int32 maxDuration = 0;
     int32 remainTime = 0;
     uint32 effIndexMask = 0;
+    /// A damage over time's tick before its bonuses, -1 when the effect has none.
+    int32 amountBeforeBonus[LOGIN_AURA_ROW_EFFECTS] = { -1, -1, -1 };
 };
 
 /// The login's `characters` row: the columns the load reads, the stored powers as one array.
@@ -463,6 +465,8 @@ struct LoginPetAuraRow
     int32 maxDuration = 0;
     int32 remainTime = 0;
     uint32 effIndexMask = 0;
+    /// A damage over time's tick before its bonuses, -1 when the effect has none.
+    int32 amountBeforeBonus[LOGIN_AURA_ROW_EFFECTS] = { -1, -1, -1 };
 };
 
 /// One `pet_spell` row of the login.

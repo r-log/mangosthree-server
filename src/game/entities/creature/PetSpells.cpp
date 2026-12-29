@@ -305,7 +305,7 @@ void Pet::_LoadAuras(uint32 timediff, PlayerPetCache const& cache)
                 }
 
                 Aura* aura = CreateAura(spellproto, SpellEffectIndex(i), NULL, holder, this);
-                aura->SetLoadedState(damage[i], periodicTime[i]);
+                aura->SetLoadedState(damage[i], periodicTime[i], cached.amountBeforeBonus[i]);
                 holder->AddAura(aura, SpellEffectIndex(i));
             }
 
@@ -380,12 +380,14 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
         {
             int32  damage[MAX_EFFECT_INDEX];
             uint32 periodicTime[MAX_EFFECT_INDEX];
+            int32  beforeBonus[MAX_EFFECT_INDEX];
             uint32 effIndexMask = 0;
 
             for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
             {
                 damage[i] = 0;
                 periodicTime[i] = 0;
+                beforeBonus[i] = -1;
 
                 if (Aura* aur = holder->GetAuraByEffectIndex(SpellEffectIndex(i)))
                 {
@@ -398,6 +400,10 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
                     damage[i] = aur->GetModifier()->m_amount;
                     periodicTime[i] = aur->GetModifier()->periodictime;
                     effIndexMask |= (1 << i);
+                    if (aur->GetModifier()->m_auraname == SPELL_AURA_PERIODIC_DAMAGE)
+                    {
+                        beforeBonus[i] = aur->GetTickAmountBeforeDone();
+                    }
                 }
             }
 
@@ -416,6 +422,7 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
             {
                 row.basePoints[i]   = damage[i];
                 row.periodicTime[i] = periodicTime[i];
+                row.amountBeforeBonus[i] = beforeBonus[i];
             }
             row.maxDuration  = holder->GetAuraMaxDuration();
             row.remainTime   = holder->GetAuraDuration();
@@ -437,6 +444,7 @@ void Pet::_SaveAuras(PlayerPetCache& cache)
             {
                 cached.basePoints[i]   = damage[i];
                 cached.periodicTime[i] = periodicTime[i];
+                cached.amountBeforeBonus[i] = beforeBonus[i];
             }
             cached.maxDuration  = holder->GetAuraMaxDuration();
             cached.remainTime   = holder->GetAuraDuration();
