@@ -34,6 +34,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/creature/Vehicle.h"
+#include "maps/GridMap.h"
 #include "maps/Map.h"
 #include "Opcodes.h"
 
@@ -181,7 +182,8 @@ namespace Harness
 
         /**
          * S3834 `engine-force-cast-caster`: a level 85 human priest and a Camel 3 yards in front of him, made hostile
-         * and given 100000 health by call. Three steps, each a wait:
+         * and given 100000 health and no armour (41067 is physical damage) by call. Three steps, each a wait, step 1 read after
+         * its bolt has landed and step 2 after 72039's 4.5 second cast, which a triggered cast keeps:
          *  1. he casts 41065, triggered, at the Camel: a force cast with a value (141) of 41067, which the Camel casts at
          *     itself and the friends around it, the value as its damage;
          *  2. the Camel casts 72039, triggered, at him: a force cast of 72038, an area on the caster's friends, which
@@ -209,7 +211,7 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                return { Wait(kStepMs), Wait(kStepMs), Wait(kStepMs) };
+                return { WaitRead(kStepMs, kBoltReadMs), WaitRead(kCastStepMs, kCastReadMs), Wait(kStepMs) };
             }
 
             std::vector<SpellPrint> Prints() const override
@@ -239,11 +241,18 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (!atRead)
                 {
+                    // the knockback and the boarding move him a few yards, which explores the ground he stands on
+                    if (uint32 area = p->GetMap()->GetTerrain()->GetAreaId(p->Where().X(), p->Where().Y(),
+                                                                           p->Where().Z()))
+                    {
+                        st.plan.exploredAreas.insert(area);
+                    }
                     if (k < 2)
                     {
                         target->setFaction(kHostile);
                         target->SetMaxHealth(kCamelHealth);
                         target->SetHealth(kCamelHealth);
+                        target->SetArmor(0);
                         if (k == 0)
                         {
                             p->CastSpell(target, kForceValue, true);
@@ -320,6 +329,9 @@ namespace Harness
             static constexpr uint32 kCamelHealth = 100000;
             static constexpr uint32 kValue = 3237;
             static constexpr uint32 kStepMs = 2000;
+            static constexpr uint32 kBoltReadMs = 1500;
+            static constexpr uint32 kCastReadMs = 5500;     ///< past the 4.5 seconds of 72039
+            static constexpr uint32 kCastStepMs = 6000;
             static constexpr size_t kSteps = 3;
             ObjectGuid m_vehicle;       ///< the raised Demolisher
         };
