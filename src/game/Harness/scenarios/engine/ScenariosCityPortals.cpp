@@ -122,7 +122,7 @@ namespace Harness
         };
     }
 
-    void RegisterCityPortalScenarios(Runner& r)
+    void RegisterCityPortalsScenarios(Runner& r)
     {
         r.Register(new CityPortals());
     }
