@@ -226,11 +226,12 @@ namespace Harness
          * S3853 `aura-heal-of-a-hit-lands-after-it`: the priest holds Earth Shield (974) of his own and the Camel's
          * swing at him is forced to hit; each step is one such swing, four seconds apart (the heal 379 has a three
          * second proc cooldown).
-         *  0. at full health: the heal comes once the swing is off his health (`healed`, and `full` again);
+         *  0. at full health: the heal comes once the swing is off his health, so not all of it is overheal (`healed`,
+         *     `landed`);
          *  1. with two extra attacks on the Camel: the heal comes before the second swing is made (`early`);
          *  2. the shield at its last charge: it heals and is gone (`last`, `gone`);
          *  3. at 1 health: he dies and no heal comes (`dead`, `lethal`), and he is raised again.
-         * OK at `healed=1,full=1,early=1,last=1,gone=1,dead=1,lethal=0`.
+         * OK at `healed=1,landed=1,early=1,last=1,gone=1,dead=1,lethal=0`.
          */
         class HealAfterTheHit : public ProcStackScenario
         {
@@ -240,6 +241,8 @@ namespace Harness
         protected:
             /// Away from the Camel, so that he neither parries nor blocks its swing.
             float PlayerFacing() const override { return M_PI_F; }
+            /// The last step's swing kills him.
+            bool Dies() const override { return true; }
 
             std::vector<uint32> Waits() const override { return { 4000, 4000, 4000, 4000 }; }
 
@@ -269,7 +272,7 @@ namespace Harness
                 if (k == 0)
                 {
                     reads["healed"] = heals;
-                    reads["full"] = p.GetHealth() == p.GetMaxHealth() ? 1 : 0;
+                    reads["landed"] = HealLanded(from) ? 1 : 0;
                 }
                 else if (k == 1)
                 {
@@ -296,13 +299,31 @@ namespace Harness
 
             std::string Judge(Reads const& reads, bool& ok) const override
             {
-                ok = Read(reads, "healed") == 1 && Read(reads, "full") == 1 && Read(reads, "early") == 1 &&
+                ok = Read(reads, "healed") == 1 && Read(reads, "landed") == 1 && Read(reads, "early") == 1 &&
                      Read(reads, "last") == 1 && Read(reads, "gone") == 1 && Read(reads, "dead") == 1 &&
                      Read(reads, "lethal") == 0;
-                return Fields(reads, { "healed", "full", "early", "last", "gone", "dead", "lethal" });
+                return Fields(reads, { "healed", "landed", "early", "last", "gone", "dead", "lethal" });
             }
 
         private:
+            /// Whether a heal of 379 recorded from index `from` restored health: cast before the swing is off a full
+            /// health it would be all overheal.
+            bool HealLanded(size_t from) const
+            {
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    Trace::SpellHealLog log;
+                    if (packets[i].opcode == SMSG_SPELLHEALLOG && !packets[i].payload.empty() &&
+                        Trace::ReadSpellHealLog(&packets[i].payload[0], packets[i].payload.size(), log) &&
+                        log.spell == 379)
+                    {
+                        return log.overheal < log.heal;
+                    }
+                }
+                return false;
+            }
+
             /// The swings' packets recorded from index `from` before the first heal of 379; -1 when none healed.
             int64 SwingsBeforeTheHeal(size_t from) const
             {
