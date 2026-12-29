@@ -29,6 +29,7 @@
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Pet.h"
+#include "entities/player/GenderModel.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "data/records/Language.h"
@@ -1260,7 +1261,7 @@ bool ChatHandler::HandleModifyGenderCommand(char* args)
     player->SetUInt16Value(PLAYER_BYTES_3, 0, uint16(gender) | (player->GetDrunkValue() & 0xFFFE));
 
     // Change display ID
-    player->InitDisplayIds();
+    PlayerModel::RefreshForGender(*player);
 
     char const* gender_full = gender ? "female" : "male";
 

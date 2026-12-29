@@ -47,11 +47,12 @@ namespace
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
 
-    /// The seed's proc: its holder casts the bloom on himself; a cast an aura triggers is that aura's caster's.
+    /// The seed's proc: its holder casts the bloom on himself, once the hit it answers is off his health; a cast an
+    /// aura triggers is that aura's caster's.
     ProcOutcome BloomSeed(OnProcContext& ctx)
     {
         int32 points[MAX_EFFECT_INDEX] = { ctx.triggerAmount, 0, 0 };
-        if (!ctx.CastTriggered(ctx.caster, BLOOM, points))
+        if (!ctx.CastTriggeredAfterHit(BLOOM, points))
         {
             return ProcOutcome::Return(SPELL_AURA_PROC_FAILED);
         }

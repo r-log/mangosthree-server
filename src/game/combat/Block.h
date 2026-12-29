@@ -53,11 +53,11 @@ namespace Combat
     /// 100, and 0 when the sum is 100 or less. The four are percents of one roll's table.
     float ShieldBlockExcess(float miss, float dodge, float parry, float block);
 
-    /// The chance, in whole percent, that a block of `attacker`'s hit on `victim` is a critical block: the total of the
+    /// The chance, in percent, that a block of `attacker`'s hit on `victim` is a critical block: the total of the
     /// victim's critical block auras (aura 253) plus, while he holds an aura of a spell Spells::ExcessToCriticalBlock
     /// names, the whole percent of ShieldBlockExcess of the four chances the white roll is given: the attacker's miss
     /// chance against him (UnitCombat::MeleeMissChanceCalc, main hand) and his dodge, parry and block chances.
-    int32 CriticalBlockChance(Unit const& victim, Unit const& attacker);
+    float CriticalBlockChance(Unit const& victim, Unit const& attacker);
 }
 
 #endif

@@ -69,7 +69,7 @@ TEST(DeathKnightPillarOfFrost_PillarRefusesTheGripAndItsGlyphTheLossOfControl)
     }
 
     // Bladestorm keeps its rule, and a spell outside the table its own mask
-    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733), uint32(1729));
+    CHECK_EQ(Spells::CastImmunityMaskOf(46924, 1733), uint32(1729));
     CHECK_EQ(Spells::ImmunityMaskOf(49039, 1887), uint32(1887));
 }
 

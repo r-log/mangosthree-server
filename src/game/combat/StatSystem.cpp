@@ -1624,6 +1624,7 @@ float Combat::SummonHasteFactor(Unit const& summon, Unit const& owner)
     {
         // of one raid group's auras only the strongest counts on the owner
         std::map<uint32, float> groups;
+        std::map<uint32, float> kept;           // and the strongest of each group that the summon is not sped by
         for (Aura const* aura : owner.Auras().GetAurasByType(type))
         {
             float const amount = aura->ExactAmount();
@@ -1632,6 +1633,10 @@ float Combat::SummonHasteFactor(Unit const& summon, Unit const& owner)
                                   std::end(RAID_HASTE_BUFFS);
             if (amount <= 0.0f || (!raidBuff && !HoldsSwingHaste(summon, aura->GetId(), group)))
             {
+                if (group && amount > 0.0f)
+                {
+                    kept[group] = std::max(kept[group], amount);
+                }
                 continue;
             }
             if (group)
@@ -1645,7 +1650,9 @@ float Combat::SummonHasteFactor(Unit const& summon, Unit const& owner)
         }
         for (std::pair<uint32 const, float> const& strongest : groups)
         {
-            factor *= (100.0f + strongest.second) / 100.0f;
+            // with the group's strongest taken away, a weaker one he holds counts on him again
+            float const left = std::min(kept[strongest.first], strongest.second);
+            factor *= (100.0f + strongest.second) / (100.0f + left);
         }
     }
     return factor;

@@ -24,7 +24,9 @@
  */
 
 #include "spells/classes/paladin/retribution/EyeForAnEye.h"
+#include "data/dbc/DBCStores.h"
 #include "entities/unit/Unit.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "spells/hooks/Register.h"
 
@@ -61,11 +63,23 @@ namespace
         }
         return ProcOutcome::Return(SPELL_AURA_PROC_OK);
     }
+
+    /// 9799, 25988: "all magical attacks against you". The proc mask of a hit by a spell of no damage class is the
+    /// harmful magic one too, so the class of the hit's spell is asked here.
+    SpellHandlerOutcome<bool> EyeForAnEyeCheckProc(CheckProcContext& ctx)
+    {
+        if (ctx.procSpell && ctx.procSpell->GetDmgClass() != SPELL_DAMAGE_CLASS_MAGIC)
+        {
+            return SpellHandlerOutcome<bool>::Return(false);
+        }
+        return SpellHandlerOutcome<bool>::Continue();
+    }
 }
 
 uint32 Paladin::RegisterEyeForAnEye(SpellHandlerRegistry& registry)
 {
-    return RegisterRanks<OnProcHook>(registry, EYE_FOR_AN_EYE_RANKS, &EyeForAnEyeProc);
+    return RegisterRanks<OnProcHook>(registry, EYE_FOR_AN_EYE_RANKS, &EyeForAnEyeProc) +
+           RegisterRanks<CheckProcHook>(registry, EYE_FOR_AN_EYE_RANKS, &EyeForAnEyeCheckProc);
 }
 
 int32 Paladin::EyeForAnEyeDamage(uint32 damage, int32 percent, uint32 maxHealth)

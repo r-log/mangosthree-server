@@ -1966,15 +1966,9 @@ struct SpellEffectEntry
 
     int32 CalculateSimpleValue() const { return EffectBasePoints; }
 
-    uint32 GetRadiusIndex() const
-    {
-        if (EffectRadiusIndex_0 != 0)
-        {
-            return EffectRadiusIndex_0;
-        }
-
-        return EffectRadiusIndex_1;
-    }
+    /// The SpellRadius.dbc row of the effect's radius: the first, else the second; the second for an effect whose
+    /// spell's own text prints it ($A) where the two differ.
+    uint32 GetRadiusIndex() const;
 };
 
 // SpellEquippedItems.dbc

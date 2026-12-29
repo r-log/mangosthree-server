@@ -564,7 +564,7 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
     damage *= holder->GetStackAmount();
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Aura: construct Spellid : %u, Aura : %u Target : %d Damage : %d", spellproto->ID, m_spellEffect->EffectAura, m_spellEffect->ImplicitTarget_0, damage);
 
-    // a mechanic immunity mask is the one the table gives the spell (Bladestorm's leaves out the disarm)
+    // a mechanic immunity mask is the one the table gives the spell (Bladestorm's is the one its text names)
     int32 miscValue = m_spellEffect->EffectMiscValue_0;
     if (m_spellEffect->EffectAura == SPELL_AURA_MECHANIC_IMMUNITY_MASK)
     {
@@ -1892,6 +1892,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
+            Spells::AfterDamageCasts after(*target);
             {
                 Spells::PendingHit pending(*target, pdamage);    // while its procs deal damage
                 pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
@@ -1995,6 +1996,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
+            Spells::AfterDamageCasts after(*target);
             {
                 Spells::PendingHit pending(*target, pdamage);    // while its procs deal damage
                 pCaster->Auras().ProcDamageAndSpell(target, procAttacker, procVictim, procEx, pdamage, BASE_ATTACK, spellProto,
@@ -2404,6 +2406,7 @@ void Aura::PeriodicTick()
                 procVictim |= PROC_FLAG_TAKEN_ANY_DAMAGE;
             }
 
+            Spells::AfterDamageCasts after(*damageInfo.target);
             {
                 Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
                 pCaster->Auras().ProcDamageAndSpell(damageInfo.target, procAttacker, procVictim, procEx, damageInfo.damage,

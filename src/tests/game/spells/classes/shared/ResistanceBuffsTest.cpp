@@ -27,7 +27,7 @@
 /// the file registers (ten aura-amount rows, in the game's table and the golden too); the table of the spells and the
 /// effect each holds; the level formula (the leaf at the levels of the retail 4.3.4 sniff, build 15595, 2012-05-28, and
 /// halved); the rows run on bare creatures (update fields allocated; no world, map, template or AI), the amount being
-/// the formula at the lower of the caster's and the unit's level; Spells::HighestExclusive and Spells::ExclusiveChange
+/// the formula at the unit's level; Spells::HighestExclusive and Spells::ExclusiveChange
 /// (the highest-only rule of Aura::HandleAuraModResistanceExclusive: one effect, two, a negative, a removal);
 /// Spells::SameStatRaidBuff (Blessing of Kings, Mark of the Wild and Embrace of the Shale Spider, each pair both ways), and
 /// the no-stack rule that reads it. Scenarios 2008 to 2011 record the rule in play.
@@ -203,17 +203,17 @@ TEST(ResistanceBuffs_TheAmountIsTheClientsLevelFormulaAndHalved)
     }
 }
 
-TEST(ResistanceBuffs_TheRowsRunOnTheLowerOfTheCastersAndTheUnitsLevel)
+TEST(ResistanceBuffs_TheRowsRunOnTheUnitsLevel)
 {
     uint32 const level85 = 85;
     uint32 const level75 = 75;
     uint32 const level84 = 84;
 
-    // Resistance Aura (effect 0, 1.04 of the level 85 value in the data): the formula at the lower level; nothing but
+    // Resistance Aura (effect 0, 1.04 of the level 85 value in the data): the formula at the unit's level; nothing but
     // the amount the data gives at another effect
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level85, 85), 195);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level85, 84), 182);
-    CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level75, 85), 100);
+    CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level75, 85), 195);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_0, 461, &level84, 85), 182);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_1, 461, &level85, 85), 461);
     CHECK_EQ(AmountOf(19891, EFFECT_INDEX_2, 461, &level85, 85), 461);
@@ -226,7 +226,7 @@ TEST(ResistanceBuffs_TheRowsRunOnTheLowerOfTheCastersAndTheUnitsLevel)
     CHECK_EQ(AmountOf(8185, EFFECT_INDEX_0, 30, &level85, 85), 195);
     CHECK_EQ(AmountOf(8185, EFFECT_INDEX_0, 30, &level85, 84), 182);
     CHECK_EQ(AmountOf(20043, EFFECT_INDEX_0, 45, &level85, 85), 195);
-    CHECK_EQ(AmountOf(20043, EFFECT_INDEX_0, 45, &level75, 85), 100);
+    CHECK_EQ(AmountOf(20043, EFFECT_INDEX_0, 45, &level75, 85), 195);
 
     // Blessing of Kings, Mark of the Wild and Embrace of the Shale Spider: the whole half, at effect 1 only (effect 0
     // is the stat percent, which stays the data's)
@@ -234,7 +234,8 @@ TEST(ResistanceBuffs_TheRowsRunOnTheLowerOfTheCastersAndTheUnitsLevel)
     {
         CHECK_EQ(AmountOf(spellId, EFFECT_INDEX_1, 269, &level85, 85), 97);
         CHECK_EQ(AmountOf(spellId, EFFECT_INDEX_1, 269, &level85, 84), 91);
-        CHECK_EQ(AmountOf(spellId, EFFECT_INDEX_1, 269, &level75, 85), 50);
+        CHECK_EQ(AmountOf(spellId, EFFECT_INDEX_1, 269, &level75, 85), 97);
+        CHECK_EQ(AmountOf(spellId, EFFECT_INDEX_1, 269, &level75, 76), 53);
         CHECK_EQ(AmountOf(spellId, EFFECT_INDEX_0, 5, &level85, 85), 5);
     }
 

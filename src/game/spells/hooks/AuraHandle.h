@@ -61,6 +61,7 @@ class AuraHandle
         bool DropCharge();
         /// The amount of the holder's aura at `eff`; 0 when the holder has no aura there.
         int32 Amount(SpellEffectIndex eff) const;
+        float ExactAmount(SpellEffectIndex eff) const;  ///< Amount with a mastery's fraction (Aura::ExactAmount)
         /// Whether the holder has an aura at `eff`.
         bool HasEffect(SpellEffectIndex eff) const;
         /// Writes the amount of the holder's aura at `eff`, when there is one, without applying the aura again.

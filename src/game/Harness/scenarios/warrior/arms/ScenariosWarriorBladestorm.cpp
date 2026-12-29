@@ -638,7 +638,7 @@ namespace Harness
          * he is read, and at 8400 ms, with the aura run out on both trees, a fresh Bladestorm is cast, and 500 ms after
          * it the Camel casts Hamstring (1715, mechanic 11) and Frost Nova (122, a root) at him. The disarm is not among
          * the mechanics Bladestorm makes him immune to ("cannot be stopped unless killed or disarmed";
-         * Spells::ImmunityMaskOf takes it out of the data's mask 1733), and the aura ends at the tick after the disarm
+         * the mask Spells::ImmunityMaskOf gives it holds no disarm), and the aura ends at the tick after the disarm
          * lands (the retail 4.3.4 sniff, build 15595, 2012-05-28: the disarm 109 ms in, the aura gone at 999 ms, the
          * second tick): the whirlwinds of that tick are never cast. The snare and the root stay immune.
          *

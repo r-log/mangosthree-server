@@ -44,8 +44,17 @@ TEST(RaidEffectGroup_EachClasssSpellIsInItsEffectsGroup)
     CHECK(Spells::RaidEffectGroup(8515) != 0);
     CHECK(Spells::RaidEffectGroup(8515) != Spells::RaidEffectGroup(19506));
     CHECK(Spells::RaidEffectGroup(58567) != Spells::RaidEffectGroup(99));
-    CHECK_EQ(Spells::RaidEffectGroup(2825), uint32(0));     // haste is in no group
-    CHECK_EQ(Spells::RaidEffectGroup(49016), uint32(0));
+    // Bloodlust, Heroism, Time Warp, Ancient Hysteria and Unholy Frenzy: one haste
+    for (uint32 spell : { 2825u, 32182u, 80353u, 90355u })
+    {
+        CHECK_EQ(Spells::RaidEffectGroup(spell), Spells::RaidEffectGroup(49016));
+    }
+    CHECK(Spells::RaidEffectGroup(49016) != 0);
+    CHECK(Spells::RaidEffectGroup(49016) != Spells::RaidEffectGroup(8515));
+    for (uint32 spell : { 48265u, 50887u })                 // Unholy Presence and Icy Talons still multiply
+    {
+        CHECK_EQ(Spells::RaidEffectGroup(spell), uint32(0));
+    }
 }
 
 TEST(RaidEffectGroup_TheRaidsDamageBuffsCountOnce)

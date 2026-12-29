@@ -77,7 +77,7 @@ namespace
         }
         if (SpellAuraHolder* holder = ctx.caster.Auras().GetSpellAuraHolder(FROSTBURN))
         {
-            ctx.doneTotalMod *= (100.0f + AuraHandle(*holder).Amount(EFFECT_INDEX_0)) / 100.0f;
+            ctx.doneTotalMod *= (100.0f + AuraHandle(*holder).ExactAmount(EFFECT_INDEX_0)) / 100.0f;
         }
         if (ctx.spell.ID == FROSTBOLT)
         {

@@ -28,10 +28,12 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "spells/SpellScriptQueries.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "spells/data/tables/DamageTables.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -69,12 +71,14 @@ float Combat::ShieldBlockExcess(float miss, float dodge, float parry, float bloc
     return sum > 100.0f ? sum - 100.0f : 0.0f;
 }
 
-int32 Combat::CriticalBlockChance(Unit const& victim, Unit const& attacker)
+float Combat::CriticalBlockChance(Unit const& victim, Unit const& attacker)
 {
-    int32 chance = victim.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
+    // a mastery's amount holds a fraction the total of whole amounts drops
+    float chance = float(victim.Auras().GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE)) +
+                   Spells::MasteryFractions(victim, SPELL_AURA_MOD_BLOCK_CRIT_CHANCE);
     if (HoldsExcessToCriticalBlock(victim))
     {
-        chance += int32(ShieldBlockExcess(attacker.Combat().MeleeMissChanceCalc(&victim, BASE_ATTACK),
+        chance += std::floor(ShieldBlockExcess(attacker.Combat().MeleeMissChanceCalc(&victim, BASE_ATTACK),
                                           victim.Combat().GetUnitDodgeChance(), victim.Combat().GetUnitParryChance(),
                                           victim.Combat().GetUnitBlockChance()));
     }

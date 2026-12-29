@@ -1338,9 +1338,12 @@ void Aura::HandleModMeleeRangedSpeedPct(bool apply, bool Real)
         return;
     }
     Unit* target = GetTarget();
-    target->ApplyAttackTimePercentMod(BASE_ATTACK, float(m_modifier.m_amount), apply);
-    target->ApplyAttackTimePercentMod(OFF_ATTACK, float(m_modifier.m_amount), apply);
-    target->ApplyAttackTimePercentMod(RANGED_ATTACK, float(m_modifier.m_amount), apply);
+    Spells::StepRaidEffect(*this, float(m_modifier.m_amount), apply, [target](float amount, bool on)
+    {
+        target->ApplyAttackTimePercentMod(BASE_ATTACK, amount, on);
+        target->ApplyAttackTimePercentMod(OFF_ATTACK, amount, on);
+        target->ApplyAttackTimePercentMod(RANGED_ATTACK, amount, on);
+    });
 }
 
 void Aura::HandleModCombatSpeedPct(bool apply, bool /*Real*/)

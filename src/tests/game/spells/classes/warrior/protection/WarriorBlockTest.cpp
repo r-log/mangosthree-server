@@ -105,5 +105,5 @@ TEST(WarriorBlock_AUnitWithNoCriticalBlockAuraAndNoShieldBlockHasNoCriticalBlock
 {
     BareCreature victim;
     BareCreature attacker;
-    CHECK_EQ(Combat::CriticalBlockChance(victim, attacker), int32(0));
+    CHECK_EQ(Combat::CriticalBlockChance(victim, attacker), 0.0f);
 }

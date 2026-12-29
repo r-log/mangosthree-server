@@ -158,7 +158,7 @@ namespace Spells
     /// Whether `spellId` is an aura that stands beside every other aura of its icon
     /// (SpellMgr::IsNoStackSpellDueToSpell):
     /// Unholy Frenzy (49016), Vampiric Blood (55233), Stoneclaw Totem's absorb (55277), Earthquake (61882), Healing
-    /// Rain (73920), Vengeance (76691), Solar Beam's silence (81261), Burning Blood (98957) and
+    /// Rain (73920), Vengeance (76691), the stuns and dazes of icon 15 (7922, 20253, 22703, 61391, 91797), Solar Beam's silence (81261), Burning Blood (98957) and
     /// Vampiric Brood (105588), a hunter's traps, slows and Camouflage watch (80326) and some of his pets' auras among
     /// them; the list says why for each.
     bool StandsBesideIconMates(uint32 spellId);
@@ -166,19 +166,22 @@ namespace Spells
     /// Whether the two are different effects that only share an icon, in either order, and stand together
     /// (SpellMgr::IsNoStackSpellDueToSpell): the Archangel marker and Blessed Recovery; Spell Warding and the tier 8
     /// healer's Disciplined Power; Power Word: Barrier's ward and Divine Guardian; the two Soulburn marks; Flame Orb's
-    /// visual and its snare; Entrapment's roots and Entangling Roots; Eclipse (Lunar) and a Gravity Well's auras.
+    /// visual and its snare; Entrapment's roots and Entangling Roots; Eclipse (Lunar) and a Gravity Well's auras; and the
+    /// pairs the 4.3.4 sniffs hold on one unit (Cone of Cold and its improved freeze, Frostfire Bolt and Permafrost and
+    /// the others the list names).
     bool UnrelatedIconMates(uint32 spellId_1, uint32 spellId_2);
 
     /// The raid buff or debuff that `spellId` is one class's way of giving, or 0: of one group's auras of one aura type
     /// on a unit only the strongest counts, and all of them stay on it (spells/auras/RaidEffects.h). The groups are
     /// melee and ranged attack speed, attack power percent, armor percent, physical damage done percent, magic
-    /// resistance and the raid's damage done percent. Haste is in no group.
+    /// resistance, the raid's damage done percent and the melee and ranged haste of Bloodlust, its like and Unholy
+    /// Frenzy (aura 192; no other haste is in a group).
     uint32 RaidEffectGroup(uint32 spellId);
 
     /// Whether two spells share one slot of their caster on a unit, in either order: Moonfire (8921) and Sunfire
     /// (93402), Lifebloom (33763) and the Tree of Life's (94447), Rejuvenation (774) and the tier 10 set's jumped one
     /// (70691), every two of Serpent Sting (1978) and Serpent Spread's stings (88453, 88466), and a Corruption with a
-    /// Seed of Corruption (27243). His own takes the other off and another caster's stays
+    /// Seed of Corruption (27243), and Pyroblast (11366) with Pyroblast! (92315). His own takes the other off and another caster's stays
     /// (UnitAuras::RemoveNoStackAurasDueToAuraHolder). False for every other pair, a spell beside itself included.
     bool SharesCastersSlot(uint32 spellId_1, uint32 spellId_2);
 
@@ -186,7 +189,8 @@ namespace Spells
     /// data says so (SPELL_ATTR_EX3_STACK_PER_CASTER, on 136 spells: Renew, Rejuvenation, Serpent Sting, Haunt and
     /// Colossus Smash among them), or the spell is one of five without that attribute: Divine Aegis (47753), Frost
     /// Fever (55095), whose slow counts once (OtherCastersHolderCarries, SpellAuraPeriodic.cpp), Necrotic Strike
-    /// (73975) and Serpent Spread's two stings (88453, 88466).
+    /// (73975) and Serpent Spread's two stings (88453, 88466); and Retribution Aura Overflow (63531), whose percent
+    /// comes from the casting paladin's Communion.
     bool StandsPerCaster(SpellEntry const& spell);
 
     /// Whether an aura of `auraType` stands on a unit beside the same spell's aura from another caster: damage, healing
@@ -201,7 +205,7 @@ namespace Spells
 
     /// Whether effect `eff` of the raid area aura `spellId` is put on a unit for each caster: what it does is a
     /// script's, for its own caster. Honor Among Thieves' dummy (51698, 51700, 51701, effect 0); its 5% crit is
-    /// given once.
+    /// given once. And both effects of Retribution Aura Overflow (63531), each paladin's with his own amount.
     bool PulseStandsPerCaster(uint32 spellId, SpellEffectIndex eff);
 
     /// Whether two spells held on one unit are a death knight pair that stands together, in either order: two spells

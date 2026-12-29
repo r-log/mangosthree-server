@@ -54,8 +54,8 @@ namespace Shaman
     uint32 OverloadCopyOf(uint32 spellId);
 
     /// The chance in percent that a hit of `spellId` makes a copy, for a mastery whose amount is `amount`: the amount,
-    /// and a third of it (rounded down) for Chain Lightning; 0 for a spell with no copy.
-    int32 OverloadChance(int32 amount, uint32 spellId);
+    /// and a third of it for Chain Lightning; 0 for a spell with no copy.
+    float OverloadChance(float amount, uint32 spellId);
 }
 
 #endif

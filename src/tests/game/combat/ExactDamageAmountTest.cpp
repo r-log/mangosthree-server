@@ -64,6 +64,10 @@ TEST(ExactDamageAmount_OnlyTheTwoDamagePercentsKeepAMasterysFraction)
 {
     CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE));
     CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_MOD_DAMAGE_DONE_BY_MECHANIC));
+    // Mana Adept, Critical Block, and the dummies of Frostburn and Elemental Overload
+    CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_MOD_DAMAGE_DONE_FROM_PCT_POWER));
+    CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_MOD_BLOCK_CRIT_CHANCE));
+    CHECK(Aura::KeepsMasteryFraction(SPELL_AURA_DUMMY));
     CHECK(!Aura::KeepsMasteryFraction(SPELL_AURA_MOD_MECHANIC_DAMAGE_TAKEN_PERCENT));
     CHECK(!Aura::KeepsMasteryFraction(SPELL_AURA_ADD_PCT_MODIFIER));
 }
