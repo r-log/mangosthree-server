@@ -268,6 +268,7 @@ namespace Harness
             ObjectGuid player;
             ObjectGuid target;
             std::vector<ObjectGuid> targets;            ///< every Camel, `target` first
+            std::map<ObjectGuid, uint32> setHealth;     ///< what a TargetHealth step set, until the Camel fights
             std::string templateOk;
             uint32 levelSet = 0;
             bool noReachLevel = false;
@@ -466,6 +467,9 @@ namespace Harness
         /// Releases what HoldOtherTargets held, right after the cast: answers "<Camel>:<remove mode>" for each holder
         /// the cast removed, comma-separated, "" when it removed none, and notes every held one.
         std::string ReleaseOtherTargets(std::vector<std::pair<uint32, SpellAuraHolder*> > const& held, uint32 spell);
+
+        /// Sets the health a TargetHealth step gave a Camel again: out of combat it regains a third a second.
+        void KeepSetHealth(St& st);
 
         void RunStep(St& st, uint32 k);
 

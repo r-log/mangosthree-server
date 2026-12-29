@@ -185,15 +185,15 @@ namespace Harness
         protected:
             std::vector<uint32> KitSpells() const override { return { kChannel }; }
 
-            std::vector<Step> Steps() const override { return { Wait(kChannelMs) }; }
+            std::vector<Step> Steps() const override { return { Wait(kChannelMs), Wait(kReadMs) }; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
             {
-                if (k >= 1 || !Mark(st, k, atRead) || !p)
+                if (k >= 2 || !Mark(st, k, atRead) || !p || atRead)
                 {
                     return;
                 }
-                if (atRead)
+                if (k == 1)                                     // the channel is over
                 {
                     m_read = AnnouncedCasts(m_rec, m_from, kPulse);
                     return;
@@ -204,7 +204,7 @@ namespace Harness
 
             std::string Own(St const& st) const override
             {
-                if (!AllStepsRan(st, 1))
+                if (!AllStepsRan(st, 2))
                 {
                     return "BUG(the step did not run)";
                 }
@@ -220,6 +220,7 @@ namespace Harness
             static constexpr uint32 kChannel = 740;
             static constexpr uint32 kPulses = 4;
             static constexpr uint32 kChannelMs = 9000;
+            static constexpr uint32 kReadMs = 1500;
 
             size_t m_from = 0;
             AnnouncedCasts m_read;
