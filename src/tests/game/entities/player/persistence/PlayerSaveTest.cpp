@@ -38,6 +38,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "persistence/characters/CharacterRepository.h"
 #include "session/WorldSession.h"
+#include "session/packets/PlayerPacketSinks.h"
 #include "spells/auras/SpellAuras.h"
 
 #include <string>
@@ -100,7 +101,7 @@ namespace
             }
     };
 
-    /// A player with its update fields allocated, on a session with no socket, in no world.
+    /// A player with its update fields and its session's callbacks, on a session with no socket, in no world.
     class BarePlayer : public Player
     {
         public:
@@ -109,6 +110,7 @@ namespace
 
             explicit BarePlayer(WorldSession& session) : Player(&session)
             {
+                InstallPlayerPacketSinks(*this);
                 Object::_Create(1, 0, HIGHGUID_PLAYER);
             }
 

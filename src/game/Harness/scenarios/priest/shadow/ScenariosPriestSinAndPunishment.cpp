@@ -326,7 +326,7 @@ namespace Harness
             /// The Shadowfiend's cooldown put in his store for kShadowfiendSeconds, as a cast puts it.
             static void PutShadowfiend(Player* p)
             {
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, 
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0,
                     WorldClock::NowUnixMs() + int64(kShadowfiendSeconds) * 1000);
             }
 
