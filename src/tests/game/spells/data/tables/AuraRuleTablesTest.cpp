@@ -244,17 +244,29 @@ TEST(SpellTables_HuntersMarkIsLimitOnlyAndHoldsAPlayerForThirtySeconds)
     CHECK_EQ(Spells::PvpDurationLimitMs(88691), int32(0));
 }
 
-TEST(SpellTables_BladestormsMechanicImmunityMaskLeavesOutTheDisarmAndUnlistedSpellsKeepTheirMask)
+TEST(SpellTables_BladestormsImmunityMaskIsWhatItsTextNamesAndUnlistedSpellsKeepTheirMask)
 {
-    // Bladestorm (46924) holds the mask 1733 (mechanics 1, 3, 7, 8, 10 and 11 by bit 1 << (mechanic - 1)): the table
-    // takes the disarm (mechanic 3, bit 4) out of it, "cannot be stopped unless killed or disarmed"
-    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733), uint32(1729));
-    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) & (1u << (MECHANIC_DISARM - 1)), uint32(0));
+    // Bladestorm (46924) holds the number 1733, which names no stun, fear or polymorph: the table gives every
+    // mechanic of loss of control and movement impairment, without the disarm ("unless killed or disarmed")
+    uint32 const lossOfControl = uint32(IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK);
+    uint32 const disarm = 1u << (MECHANIC_DISARM - 1);
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733), lossOfControl);
+    for (uint32 mechanic : { MECHANIC_STUN, MECHANIC_FEAR, MECHANIC_POLYMORPH, MECHANIC_ROOT, MECHANIC_SNARE })
+    {
+        CHECK(Spells::ImmunityMaskOf(46924, 1733) & (1u << (mechanic - 1)));
+    }
+    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) & disarm, uint32(0));
 
-    // Every other bit of it stays, and a mask without the bit stays whole
-    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1733) | (1u << (MECHANIC_DISARM - 1)), uint32(1733));
-    CHECK_EQ(Spells::ImmunityMaskOf(46924, 1729), uint32(1729));
-    CHECK_EQ(Spells::ImmunityMaskOf(46924, 0), uint32(0));
+    // the creature copies and Whirlpool stop for nothing but death
+    for (uint32 spellId : { 67541u, 69652u, 78732u })
+    {
+        CHECK_EQ(Spells::ImmunityMaskOf(spellId, 1733), lossOfControl | disarm);
+    }
+
+    // the cast check lets none of them be cast from a stun: it keeps the data's number (46924's less the disarm)
+    CHECK_EQ(Spells::CastImmunityMaskOf(46924, 1733), uint32(1729));
+    CHECK_EQ(Spells::CastImmunityMaskOf(67541, 1733), uint32(1733));
+    CHECK_EQ(Spells::CastImmunityMaskOf(61851, 1733), lossOfControl);
 
     // Another spell keeps the mask the data holds, the disarm bit and all: Berserker Rage (18499), Every Man for Himself
     // (59752), Shield Wall (871) and an id no table holds

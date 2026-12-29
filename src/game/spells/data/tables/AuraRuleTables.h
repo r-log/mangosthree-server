@@ -120,13 +120,18 @@ namespace Spells
     bool SetsNoEnrageState(uint32 spellId);
 
     /// The mechanics a spell's mechanic immunity mask effect (SPELL_AURA_MECHANIC_IMMUNITY_MASK) makes its holder immune
-    /// to, given the mask `dataMask` the effect holds in the client data: Bladestorm's (46924) 1733 without the disarm
-    /// bit (mechanic 3), as its 4.3.4 text reads "cannot be stopped unless killed or disarmed"; Pillar of Frost's
-    /// (51271) the grip alone; the glyphed Pillar of Frost's (90259) the mechanics of loss of control (assumed: not
-    /// silence, disarm, snares or roots); Killing Spree's (61851) every mechanic of loss of control and of movement
-    /// impairment; the data's own mask for every other spell. The aura's modifier and the cast
-    /// check of a caster holding the spell both read it.
+    /// to, given the number `dataMask` the effect holds in the client data: for Bladestorm (46924) every mechanic of
+    /// loss of control and of movement impairment, as its 4.3.4 text reads "cannot be stopped unless killed or
+    /// disarmed", and for its creature copies (67541, 69652) and Whirlpool (78732), "unless killed", the disarm as
+    /// well; Pillar of Frost's (51271) the grip alone; the glyphed Pillar of Frost's (90259) the mechanics of loss of
+    /// control (assumed: not silence, disarm, snares or roots); Killing Spree's (61851) every mechanic of loss of
+    /// control and of movement impairment; the data's own mask for every other spell. The aura's modifier reads it.
     uint32 ImmunityMaskOf(uint32 spellId, uint32 dataMask);
+
+    /// The mechanics the cast check of a caster lets `spellId` be cast through: ImmunityMaskOf's, except for the
+    /// Bladestorms above, whose immunities hold once they run but give no cast from a stun or a fear: the data's
+    /// number (less the disarm for 46924).
+    uint32 CastImmunityMaskOf(uint32 spellId, uint32 dataMask);
 
     /// The diminishing-returns group the table names for a spell, DIMINISHING_NONE for any other: Dragon's Breath (31661,
     /// 35250, 37289) and Glyph of Dragon's Breath (56373), Shackle Undead (9484, 40135) and Glyph of Shackle Undead

@@ -35,6 +35,8 @@
 
 namespace
 {
+    uint32 const BLADESTORM = 46924;
+
     /// The modifier auras that get exactly one charge.
     constexpr uint32 ONE_CHARGE_MODIFIER_AURAS[] =
     {
@@ -423,18 +425,26 @@ bool Spells::SetsNoEnrageState(uint32 spellId)
 
 uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
 {
-    // Aura 147's number in the data is not a mask of mechanics for these three, which hold the mask their text gives
+    // Aura 147's number in the data is not a mask of mechanics for these, which hold the mask their text gives
     struct MaskRow
     {
         uint32 spellId;
         uint32 mask;
     };
-    static constexpr MaskRow MASKS[] =                  // sorted by spell id
+    uint32 const LOSS_OF_CONTROL = uint32(IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK);
+    // the creatures' Bladestorms and Whirlpool "cannot be stopped unless killed": the disarm too
+    uint32 const UNLESS_KILLED = LOSS_OF_CONTROL | (1u << (MECHANIC_DISARM - 1));
+    static MaskRow const MASKS[] =                      // sorted by spell id
     {
+        // Bladestorm: no fear, no remorse, not stopped "unless killed or disarmed"
+        { BLADESTORM, LOSS_OF_CONTROL },
         // Pillar of Frost: the grip, which Death Grip carries (knock backs and pulls are refused by effect)
         { 51271, 1u << (MECHANIC_GRIP - 1) },
         // Killing Spree's freedom from loss of control and from what hinders movement; not silence or disarm
-        { 61851, uint32(IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK) },
+        { 61851, LOSS_OF_CONTROL },
+        { 67541, UNLESS_KILLED },                       // Bladestorm (creature)
+        { 69652, UNLESS_KILLED },                       // Bladestorm (creature)
+        { 78732, UNLESS_KILLED },                       // Whirlpool (creature)
         // the glyphed Pillar of Frost's loss of control; not silence, disarm, snare or root
         { 90259, (1u << (MECHANIC_CHARM - 1)) | (1u << (MECHANIC_DISORIENTED - 1)) | (1u << (MECHANIC_FEAR - 1)) |
                  (1u << (MECHANIC_SLEEP - 1)) | (1u << (MECHANIC_STUN - 1)) | (1u << (MECHANIC_FREEZE - 1)) |
@@ -449,11 +459,24 @@ uint32 Spells::ImmunityMaskOf(uint32 spellId, uint32 dataMask)
             return row.mask;
         }
     }
+    return dataMask;
+}
 
-    // Bladestorm: the mask names the disarm (mechanic 3, bit 1 << 2), which the 15595 text leaves out of what it ignores
-    uint32 const BLADESTORM = 46924;
-    uint32 const DISARM_BIT = 1u << (MECHANIC_DISARM - 1);
-    return spellId == BLADESTORM ? (dataMask & ~DISARM_BIT) : dataMask;
+uint32 Spells::CastImmunityMaskOf(uint32 spellId, uint32 dataMask)
+{
+    // A Bladestorm's immunities hold while it runs; its cast is no way out of a stun or a fear, so the cast check
+    // keeps the data's number (less the disarm for the warrior's)
+    switch (spellId)
+    {
+        case BLADESTORM:
+            return dataMask & ~(1u << (MECHANIC_DISARM - 1));
+        case 67541:
+        case 69652:
+        case 78732:
+            return dataMask;
+        default:
+            return ImmunityMaskOf(spellId, dataMask);
+    }
 }
 
 DiminishingGroup Spells::DiminishingGroupOf(uint32 spellId)

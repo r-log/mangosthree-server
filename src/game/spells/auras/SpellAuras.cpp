@@ -563,7 +563,7 @@ Aura::Aura(SpellEntry const* spellproto, SpellEffectIndex eff, int32* currentBas
     damage *= holder->GetStackAmount();
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Aura: construct Spellid : %u, Aura : %u Target : %d Damage : %d", spellproto->ID, m_spellEffect->EffectAura, m_spellEffect->ImplicitTarget_0, damage);
 
-    // a mechanic immunity mask is the one the table gives the spell (Bladestorm's leaves out the disarm)
+    // a mechanic immunity mask is the one the table gives the spell (Bladestorm's is the one its text names)
     int32 miscValue = m_spellEffect->EffectMiscValue_0;
     if (m_spellEffect->EffectAura == SPELL_AURA_MECHANIC_IMMUNITY_MASK)
     {
