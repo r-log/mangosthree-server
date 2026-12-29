@@ -81,6 +81,10 @@ namespace
     /// no part of a blow, and DealDamage looks for it at a priest's killing blow to start the form (27827).
     uint32 const SPIRIT_OF_REDEMPTION_TALENT = 20711;
 
+    /// Cheating Death, the rogue's after a save by Cheat Death: a dummy aura whose amount is the percent, below zero, of
+    /// every hit and tick a player holding it absorbs.
+    uint32 const CHEATING_DEATH = 45182;
+
     /// Spirit of Redemption's form: the priest who holds it takes no damage (DealDamage) but the form's own end.
     uint32 const SPIRIT_OF_REDEMPTION_FORM = 27827;
 
@@ -230,6 +234,16 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
     }
 
     int32 RemainingDamage = damage - *resist;
+
+    // Cheating Death takes its part before the shields: retail 4.3.4 logs 80% of every hit and tick as absorbed
+    if (m_owner.GetTypeId() == TYPEID_PLAYER)
+    {
+        if (Aura const* cheating = m_owner.Auras().GetAura(CHEATING_DEATH, EFFECT_INDEX_0))
+        {
+            int32 const percent = std::min(std::max(-cheating->GetModifier()->m_amount, 0), 100);
+            RemainingDamage -= int32(int64(RemainingDamage) * percent / 100);
+        }
+    }
 
     // Get unit state (need for some absorb check)
     uint32 unitflag = m_owner.GetUInt32Value(UNIT_FIELD_FLAGS);
