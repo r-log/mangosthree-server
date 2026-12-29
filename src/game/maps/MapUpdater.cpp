@@ -34,6 +34,7 @@
 #include "Database/DatabaseEnv.h"
 #include "Database/TickGuard.h"
 #include "Log/Log.h"
+#include "persistence/characters/CharacterTransaction.h"
 #include <exception>
 #include <mutex>
 #include <thread>
@@ -202,6 +203,9 @@ void MapUpdater::workerLoop()
             sLog.outError("MapUpdater: map %u update threw a non-standard exception; "
                           "this tick is lost", task.first->GetId());
         }
+
+        // Nothing of this map's turn may stay open: this thread's later writes would go into it.
+        CharacterTransaction::CloseLeaked();
 
         {
             std::lock_guard<std::mutex> guard(m_mutex);

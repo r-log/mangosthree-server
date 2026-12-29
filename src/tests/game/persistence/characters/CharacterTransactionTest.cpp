@@ -143,3 +143,21 @@ TEST(CharacterTransaction_ABeginInsideOneJoinsIt)
     // The one failure is both characters'.
     CHECK(CharacterTransaction::TakeFailed() == std::vector<uint32>({ 42, 43 }));
 }
+
+TEST(CharacterTransaction_OneLeftOpenIsClosedAndSent)
+{
+    Db db;
+    CHECK(!CharacterTransaction::CloseLeaked());
+    CharacterTransaction::Begin();
+    CharacterTransaction::Begin();      // joined, and neither is committed
+    CharacterDatabase.PExecute("DELETE FROM `corpse`");
+    CHECK(CharacterTransaction::CloseLeaked());
+    CharacterDatabase.ExecuteQueuedForTest();
+    size_t const sent = db.async.executed.size();
+    CHECK(sent > 0);
+    // The thread's next writes are sent again.
+    db.Write(42, 0, "DELETE FROM `corpse`");
+    CharacterDatabase.ExecuteQueuedForTest();
+    CHECK(db.async.executed.size() > sent);
+    CHECK(!CharacterTransaction::CloseLeaked());
+}

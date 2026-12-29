@@ -25,7 +25,7 @@
 
 /**
  * @file ScenariosItemRefund.cpp
- * @brief The return of an item bought for an extended cost (3910 to 3919), through the opcode table.
+ * @brief The return of an item bought for an extended cost (3910 to 3918), through the opcode table.
  *
  * One purchase goes through a vendor's own buy; the others put the right on an item as a loaded row does. The
  * character database is not written: every transaction is dropped. A relog is not played.

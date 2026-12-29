@@ -49,6 +49,20 @@
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
 
+namespace
+{
+    /// Tells a member whose request a closed bank turns away.
+    bool RefusedAsClosed(WorldSession& session, Guild const& guild)
+    {
+        if (!guild.IsBankFrozen())
+        {
+            return false;
+        }
+        session.SendNotification("The guild bank is closed until the server restarts.");
+        return true;
+    }
+}
+
 void GuildHandlers::HandleGuildQuery(WorldSession& session, WorldPacket& recvPacket)
 {
     DEBUG_LOG("WORLD: Received opcode CMSG_GUILD_QUERY");
@@ -1228,7 +1242,7 @@ void GuildHandlers::HandleGuildBankDepositMoney(WorldSession& session, WorldPack
         return;
     }
 
-    if (pGuild->IsBankFrozen())
+    if (RefusedAsClosed(session, *pGuild))
     {
         return;
     }
@@ -1296,6 +1310,11 @@ void GuildHandlers::HandleGuildBankWithdrawMoney(WorldSession& session, WorldPac
         return;
     }
 
+    if (RefusedAsClosed(session, *pGuild))
+    {
+        return;
+    }
+
     pGuild->BeginBankTransaction();
 
     if (!pGuild->MemberMoneyWithdraw(money, session.GetPlayer()->GetGUIDLow()))
@@ -1344,7 +1363,7 @@ void GuildHandlers::HandleGuildBankSwapItems(WorldSession& session, WorldPacket&
     }
 
     Guild* pGuild = sGuildMgr.GetGuildById(GuildId);
-    if (!pGuild || pGuild->IsBankFrozen())
+    if (!pGuild || RefusedAsClosed(session, *pGuild))
     {
         recv_data.rfinish();                                // prevent additional spam at rejected packet
         return;
@@ -1475,10 +1494,18 @@ void GuildHandlers::HandleGuildBankBuyTab(WorldSession& session, WorldPacket& re
         return;
     }
 
-    // Go on with creating tab
+    if (RefusedAsClosed(session, *pGuild))
+    {
+        return;
+    }
+
+    // Go on with creating tab: the tab and its price are saved together.
+    pGuild->BeginBankTransaction();
     pGuild->CreateNewBankTab();
     session.GetPlayer()->ModifyMoney(-int64(TabCost));
+    session.GetPlayer()->SaveGoldToDB();
     pGuild->SetBankRightsAndSlots(session.GetPlayer()->GetRank(), TabId, GUILD_BANK_RIGHT_FULL, WITHDRAW_SLOT_UNLIMITED, true);
+    CharacterTransaction::Commit();
     BroadcastGuildRoster(*pGuild);                                       // broadcast for tab rights update
     SendGuildBankTabsInfo(session, *pGuild);
 }

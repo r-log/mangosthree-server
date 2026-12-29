@@ -135,8 +135,8 @@ TEST(GuildBankRepository_SingleWrites)
     CheckLines(db.Take(), {
         "UPDATE `guild_bank_tab` SET `TabName`='Mats',`TabIcon`='INV_Box_01' WHERE `guildid`='3' AND `TabId`='1'",
         "UPDATE `guild_bank_tab` SET `TabText`='Raid mats only' WHERE `guildid`='3' AND `TabId`='1'",
-        "UPDATE `guild` SET `BankMoney`=`BankMoney`+'125000' WHERE `guildid`='3'",
-        "UPDATE `guild` SET `BankMoney`=`BankMoney`-'500' WHERE `guildid`='3'",
+        "UPDATE `guild` SET `BankMoney`=`BankMoney`+125000 WHERE `guildid`='3'",
+        "UPDATE `guild` SET `BankMoney`=`BankMoney`-500 WHERE `guildid`='3'",
         "UPDATE `guild_member` SET `BankRemMoney`='500' WHERE `guildid`='3' AND `guid`='7'",
         "UPDATE `guild_member` SET `BankResetTimeTab2`='28333333', `BankRemSlotsTab2`='10' WHERE `guildid`='3' AND `guid`='7'",
         "UPDATE `guild_member` SET `BankResetTimeMoney`='28333333', `BankRemMoney`='1000' WHERE `guildid`='3' AND `guid`='7'",
