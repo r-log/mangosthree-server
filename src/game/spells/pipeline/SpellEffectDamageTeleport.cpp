@@ -29,6 +29,7 @@
 #include <algorithm>
 #include "Database/DatabaseEnv.h"
 #include "spells/pipeline/SpellEffectNotices.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "Log/Log.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -325,6 +326,13 @@ void Spell::EffectTriggerSpell(SpellEffectEntry const* effect)
         // Note: not exist spells with weapon req. and IsSpellHaveCasterSourceTargets == true
         // so this just for speedup places in else
         caster = IsSpellWithCasterSourceTargetsOnly(spellInfo) ? unitTarget : m_caster;
+    }
+
+    // the unit target of such an effect is only the caster standing in for the point
+    if (Spells::TriggersAtDestination(*effect) && (m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION))
+    {
+        m_caster->CastSpell(m_targets.m_destX, m_targets.m_destY, m_targets.m_destZ, spellInfo, true, m_CastItem, NULL, m_originalCasterGUID, m_spellInfo);
+        return;
     }
 
     caster->CastSpell(unitTarget, spellInfo, true, m_CastItem, NULL, m_originalCasterGUID, m_spellInfo);

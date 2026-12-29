@@ -55,6 +55,15 @@ namespace Spells
     /// Rain's heal reaches every ally in the rain whether or not the shaman sees him (era wiki, October 2011).
     bool KeepsGivenPoint(uint32 spellId);
 
+    /// Whether an area around the spell's destination (first target 87, second 8) lies around the caster instead: the
+    /// cast has no point, or it is a triggered one aimed at a unit, whose point is only that unit's place. A triggered
+    /// cast given a bare point (a boulder's or a cannon's impact) keeps it, as does one KeepsGivenPoint names.
+    bool AreaFallsOnCaster(bool hasPoint, bool triggered, bool aimedAtUnit, uint32 spellId);
+
+    /// Whether the spell that `effect` triggers is cast at the destination of the triggering cast, not at a unit: the
+    /// effect's only target is that destination (87), as in Summon Infernal's Infernal Awakening.
+    bool TriggersAtDestination(SpellEffectEntry const& effect);
+
     /// Whether the units of `effect` are seen from the point the cast was given, not from its caster: a `triggered` cast
     /// whose area lies on a placed point (its first target is the place of the caster's own area, 76, or the given
     /// destination, 87, and its second the units around it). A pulse of Blizzard, Solar Beam or Consecration is one; an

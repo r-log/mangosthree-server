@@ -74,6 +74,29 @@ TEST(TargetingRules_TheSmokeCloudsPulseAndHealingRainsHealKeepTheirPoint)
     CHECK(!Spells::KeepsGivenPoint(81269));
 }
 
+TEST(TargetingRules_AnImpactKeepsThePointItsMissileFlewTo)
+{
+    CHECK(!Spells::AreaFallsOnCaster(true, true, false, 65045));    // given a bare point
+    CHECK(Spells::AreaFallsOnCaster(true, true, true, 65045));      // aimed at a unit
+    CHECK(Spells::AreaFallsOnCaster(false, true, false, 65045));    // no point at all
+    CHECK(Spells::AreaFallsOnCaster(false, false, true, 65045));
+    CHECK(!Spells::AreaFallsOnCaster(true, false, true, 65045));    // a player's own cast at a point
+    CHECK(!Spells::AreaFallsOnCaster(true, true, true, 88611));
+}
+
+TEST(TargetingRules_ATriggerWhoseOnlyTargetIsTheDestinationCastsThere)
+{
+    SpellEffectEntry effect;
+    effect.ImplicitTarget_0 = 87;
+    effect.ImplicitTarget_1 = 0;
+    CHECK(Spells::TriggersAtDestination(effect));           // Summon Infernal's second effect, Hurl Boulder's third
+    effect.ImplicitTarget_1 = 31;
+    CHECK(!Spells::TriggersAtDestination(effect));          // the units around it
+    effect.ImplicitTarget_0 = 1;
+    effect.ImplicitTarget_1 = 0;
+    CHECK(!Spells::TriggersAtDestination(effect));
+}
+
 TEST(TargetingRules_OnlyASpeedlessCastWouldBorrowItsTriggersMissileSpeed)
 {
     // two bare Spell.dbc rows, neither in the store
@@ -118,6 +141,7 @@ TEST(TargetingRules_ATriggeredAreaOnAPlacedPointIsSeenFromThatPoint)
     CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(76, 16)));
     CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(87, 16)));
     CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(87, 31)));
+    CHECK(Spells::SeesFromPlacedPoint(true, false, effectOf(87, 8)));       // the flames of Hurl Boulder (65045)
     CHECK(!Spells::SeesFromPlacedPoint(false, false, effectOf(87, 16)));
     CHECK(!Spells::SeesFromPlacedPoint(true, false, effectOf(22, 15)));
     CHECK(!Spells::SeesFromPlacedPoint(true, false, effectOf(16, 0)));

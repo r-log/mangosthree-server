@@ -91,6 +91,16 @@ bool Spells::KeepsGivenPoint(uint32 spellId)
            || spellId == 73921;                             // Healing Rain's heal
 }
 
+bool Spells::AreaFallsOnCaster(bool hasPoint, bool triggered, bool aimedAtUnit, uint32 spellId)
+{
+    return !hasPoint || (triggered && aimedAtUnit && !KeepsGivenPoint(spellId));
+}
+
+bool Spells::TriggersAtDestination(SpellEffectEntry const& effect)
+{
+    return effect.ImplicitTarget_0 == TARGET_SELF2 && effect.ImplicitTarget_1 == TARGET_NONE;
+}
+
 bool Spells::SeesFromPlacedPoint(bool triggered, bool aimedAtAnother, SpellEffectEntry const& effect)
 {
     if (!triggered || aimedAtAnother || (effect.ImplicitTarget_0 != TARGET_DYNAMIC_OBJECT_COORDINATES && effect.ImplicitTarget_0 != TARGET_SELF2))
@@ -99,6 +109,7 @@ bool Spells::SeesFromPlacedPoint(bool triggered, bool aimedAtAnother, SpellEffec
     }
     switch (effect.ImplicitTarget_1)
     {
+        case TARGET_AREAEFFECT_CUSTOM:
         case TARGET_ALL_ENEMY_IN_AREA:
         case TARGET_ALL_ENEMY_IN_AREA_INSTANT:
         case TARGET_ALL_ENEMY_IN_AREA_CHANNELED:

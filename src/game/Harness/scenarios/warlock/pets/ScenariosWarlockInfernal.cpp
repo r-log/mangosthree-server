@@ -426,13 +426,9 @@ namespace Harness
          * holder or none>`. OK at `landing=1/<1 or more>/2000,near=0/none`: the effect falls where the Infernal lands and
          * only there ("An infernal falls from the sky, dealing $s1 Fire damage to all targets, stunning them for $d", the
          * spell's text; "stunning all enemy targets in the area" of 1122; #913's capture 34454-34487, the issue's To
-         * prove 3). BUG expected on both trees: 22703's targets are 87, which `data/dbc/SharedDefines.h:1635` names
-         * TARGET_SELF2 and the engine takes as the caster himself (`SpellTargetList.cpp:270-275`, `SpellTargeting.cpp:292-294`):
-         * `EffectTriggerSpell` makes the warlock cast 22703 at himself (`SpellEffectDamageTeleport.cpp:533`), the destination
-         * is his own position (22703's Targets 0x40, `entities/unit/Unit.cpp:659-664`) and the 10 yard area is centred on him
-         * (`SpellTargeting.cpp:726`, `Spell.h:896-904`). The line then reads `landing=0/0/none,near=1/<damage>/2000`. In 4.3.4's
-         * client data 87 is DEST_DEST, the spell's destination; treating it as the caster is engine-wide (87's other users:
-         * `spells/data/SpellMgr.cpp:1308`, `:1320`), filed on #941.
+         * prove 3). 1122's effect 1 has the spell's destination (87) for its only target, so 22703 is cast at that point
+         * (Spells::TriggersAtDestination); a server that casts it at the warlock reads
+         * `landing=0/0/none,near=1/<damage>/2000`.
          */
         class WarlockInfernalAwakening : public WarlockGuardiansScenario
         {
@@ -563,7 +559,7 @@ namespace Harness
                                           ",near=" + U(hits[1]) + "/" + (nearStun == 1 ? std::to_string(nearWhole) : std::string("none"));
                 std::string const detail =
                     "the Infernal's Awakening (" + U(kAwakening) + ") hits and stuns the Camel at the landing point for 2,000 ms and not the Camel five yards from the warlock; "
-                    "the engine takes the effect's target 87 (the spell's destination) as the caster, so the area is his (#941)";
+                    "1122's trigger effect has the spell's destination (87) for its only target";
                 return ok ? value + "(OK: " + detail + ")" : "BUG(" + value + "; " + detail + ")";
             }
 

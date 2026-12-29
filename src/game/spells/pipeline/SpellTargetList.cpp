@@ -312,9 +312,10 @@ void Spell::FillTargetMap()
                             SetTargetMap(SpellEffectIndex(i), spellEffect->ImplicitTarget_0, tmpUnitLists[i /*==effToIndex[i]*/]);
                             break;
                         case TARGET_AREAEFFECT_CUSTOM:
-                            // triggered spells get dest point from default target set, ignore it unless kept
-                            if (!(m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) ||
-                                (m_IsTriggeredSpell && !Spells::KeepsGivenPoint(m_spellInfo->ID)))
+                            // a triggered cast aimed at a unit has that unit's place for its point, ignore it unless kept
+                            if (Spells::AreaFallsOnCaster((m_targets.m_targetMask & TARGET_FLAG_DEST_LOCATION) != 0,
+                                                          m_IsTriggeredSpell, m_targets.getUnitTarget() != NULL,
+                                                          m_spellInfo->ID))
                                 if (WorldObject* castObject = GetCastingObject())
                                 {
                                     m_targets.setDestination(castObject->Where().X(), castObject->Where().Y(), castObject->Where().Z());

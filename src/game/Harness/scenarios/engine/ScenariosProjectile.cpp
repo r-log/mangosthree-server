@@ -64,11 +64,13 @@ namespace Harness
          * the far cougar's place as the 4.3.4 client sends a cast at a point with a trajectory, and half a second later,
          * the boulder in flight, his client reports a hit (opcode 0x0E24, handed to the row of the opcode table): in 3780
          * at the near cougar, in 3781 15 yards past the aimed point. The boulder's damage (62307, 20 yards about the
-         * point) is read from his damage logs.
+         * point) and that of the flames it starts there (65045, 15 yards about the same point) are read from his damage
+         * logs.
          *
          * `projectile`: `near=<damage logs of 62307 on the near cougar>,aimed=<on the far one>,told=<opcode 0x2616 the
-         * priest got>,own=<0x2616 he got>`. 3780 is OK at `near=1,aimed=0,told=1,own=0` (a server that takes no report
-         * reads `near=0,aimed=1,told=0,own=0`); 3781 is OK at `near=0,aimed=1,told=0,own=0`.
+         * priest got>,own=<0x2616 he got>,flames=<damage logs of 65045 on the near cougar>/<on the far one>/<on the
+         * warrior and the priest>`. 3780 is OK at `near=1,aimed=0,told=1,own=0,flames=1/0/0` (a server that takes no
+         * report reads `near=0,aimed=1,told=0,own=0`); 3781 is OK at `near=0,aimed=1,told=0,own=0,flames=0/1/0`.
          */
         class ProjectileScenario : public SpellScenario
         {
@@ -103,7 +105,6 @@ namespace Harness
                 plan.spells.insert(kBoulder);
                 plan.casts.insert(kBoulder);
                 plan.dealsDamage = true;
-                plan.takesDamage = true;                        // the flames 62307 starts (65045) reach him and the priest
                 std::string templateOk;
                 if (!Qualify(prints, { kCougar }, plan, templateOk))
                 {
@@ -179,7 +180,7 @@ namespace Harness
                     st->reported = true;
                     m_rec.Open("report+tick");
                 });
-                At(5000, [this, st]()
+                At(6500, [this, st]()
                 {
                     m_rec.End();
                     if (Player* mate = sPlayerRegistry.Find(st->mate))
@@ -192,7 +193,7 @@ namespace Harness
                         Verdict(Invalid("the harness player was gone at the verdict"));
                         return;
                     }
-                    uint32 nearHits = 0, aimedHits = 0, own = 0;
+                    uint32 nearHits = 0, aimedHits = 0, own = 0, nearFlames = 0, aimedFlames = 0, ownFlames = 0;
                     for (Recorder::Seen const& seen : m_rec.Packets())
                     {
                         own += seen.opcode == kAnswer ? 1 : 0;
@@ -200,17 +201,26 @@ namespace Harness
                         uint32 spell = 0, damage = 0, overkill = 0;
                         if (seen.opcode != SMSG_SPELLNONMELEEDAMAGELOG || seen.payload.empty() ||
                             !Trace::ReadSpellDamage(&seen.payload[0], seen.payload.size(), target, attacker, spell, damage,
-                                                    overkill) || spell != kBlast)
+                                                    overkill) || (spell != kBlast && spell != kFlames))
                         {
+                            continue;
+                        }
+                        if (spell == kFlames)
+                        {
+                            nearFlames += target == st->nearby.GetRawValue() ? 1 : 0;
+                            aimedFlames += target == st->aimed.GetRawValue() ? 1 : 0;
+                            ownFlames += target == st->player.GetRawValue() || target == st->mate.GetRawValue() ? 1 : 0;
                             continue;
                         }
                         nearHits += target == st->nearby.GetRawValue() ? 1 : 0;
                         aimedHits += target == st->aimed.GetRawValue() ? 1 : 0;
                     }
                     std::string const value = "near=" + U(nearHits) + ",aimed=" + U(aimedHits) + ",told=" + U(m_told) +
-                                              ",own=" + U(own);
+                                              ",own=" + U(own) + ",flames=" + U(nearFlames) + "/" + U(aimedFlames) +
+                                              "/" + U(ownFlames);
                     bool const ok = st->cast && st->reported && own == 0 && nearHits == (m_moves ? 1u : 0u) &&
-                                    aimedHits == (m_moves ? 0u : 1u) && m_told == (m_moves ? 1u : 0u);
+                                    aimedHits == (m_moves ? 0u : 1u) && m_told == (m_moves ? 1u : 0u) &&
+                                    nearFlames == nearHits && aimedFlames == aimedHits && ownFlames == 0;
                     std::string const detail = std::string(ok ? "OK" : "BUG") + "(" + value + "; cast " +
                                                (st->cast ? "sent" : "not sent") + ", report " +
                                                (st->reported ? "sent " : "not sent ") + U(uint32(m_reportYards)) +
@@ -225,6 +235,7 @@ namespace Harness
         private:
             static constexpr uint32 kBoulder = 62306;
             static constexpr uint32 kBlast = 62307;
+            static constexpr uint32 kFlames = 65045;
             static constexpr uint32 kCougar = 2961;
             static constexpr uint16 kReport = 0x0E24;
             static constexpr uint16 kAnswer = 0x2616;
