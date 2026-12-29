@@ -60,7 +60,7 @@ namespace
                 ammoInventoryType = pItem->GetProto()->InventoryType;
                 if (ammoInventoryType == INVTYPE_THROWN)
                 {
-                    ammoDisplayID = pItem->GetProto()->DisplayInfoID;
+                    ammoDisplayID = pItem->GetVisibleProto()->DisplayInfoID;
                 }
                 else
                 {

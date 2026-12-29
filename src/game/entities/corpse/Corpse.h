@@ -58,6 +58,8 @@
 
 struct CorpseDataRow;
 
+class Item;
+
 /// @brief Corpse type enumeration.
 ///
 /// Indicates what state the corpse is in and under what resurrection rules.
@@ -101,6 +103,8 @@ class Corpse : public WorldObject
 
         bool Create(uint32 guidlow);
         bool Create(uint32 guidlow, Player* owner);
+        /// Writes what the body wears in an equipment slot: the item as others saw it.
+        void SetEquipment(uint8 slot, Item const& item);
 
         void SaveToDB();
         bool LoadFromDB(uint32 guid, CorpseDataRow const& row);

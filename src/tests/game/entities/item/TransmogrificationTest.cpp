@@ -29,8 +29,14 @@
 
 #include "support/TestHarness.h"
 #include "support/ItemFixture.h"
+#include "data/dbc/DBCStores.h"
+#include "data/stores/ServerSpellStore.h"
 #include "data/world/ItemPrototype.h"
 #include "entities/item/Transmogrification.h"
+#include "persistence/characters/inventory/ItemRepository.h"
+#include "spells/data/SpellAuraDefines.h"
+
+#include <sstream>
 
 #include <memory>
 
@@ -74,6 +80,67 @@ namespace
         ItemPrototype const from = Proto(1, ITEM_CLASS_WEAPON, fromSub, fromType);
         ItemPrototype const onto = Proto(2, ITEM_CLASS_WEAPON, ontoSub, ontoType);
         return Code(Transmogrification::CanTransmogrify(With(from), With(onto)));
+    }
+
+    uint32 const kStatEnchant = 990601;
+    uint32 const kOtherEnchant = 990602;
+    uint32 const kStatProperty = 990611;
+    uint32 const kOtherProperty = 990612;
+    uint32 const kStatSuffix = 990621;
+    uint32 const kProcSpell = 990631;
+    uint32 const kProcWithValueSpell = 990632;
+    uint32 const kPlainSpell = 990633;
+
+    /// Random properties, a random suffix and their enchantments in the DBC stores, for the scope.
+    class SeededRandomStats
+    {
+        public:
+            SeededRandomStats()
+            {
+                m_stat.ID = kStatEnchant;
+                m_stat.Effect[2] = ITEM_ENCHANTMENT_TYPE_STAT;
+                m_other.ID = kOtherEnchant;
+                m_other.Effect[0] = ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL;
+                m_statProperty.ID = kStatProperty;
+                m_statProperty.Enchantment[1] = kStatEnchant;
+                m_otherProperty.ID = kOtherProperty;
+                m_otherProperty.Enchantment[0] = kOtherEnchant;
+                m_suffix.ID = kStatSuffix;
+                m_suffix.Enchantment[0] = kStatEnchant;
+                sSpellItemEnchantmentStore.SetEntry(kStatEnchant, &m_stat);
+                sSpellItemEnchantmentStore.SetEntry(kOtherEnchant, &m_other);
+                sItemRandomPropertiesStore.SetEntry(kStatProperty, &m_statProperty);
+                sItemRandomPropertiesStore.SetEntry(kOtherProperty, &m_otherProperty);
+                sItemRandomSuffixStore.SetEntry(kStatSuffix, &m_suffix);
+            }
+
+            ~SeededRandomStats()
+            {
+                sItemRandomSuffixStore.SetEntry(kStatSuffix, NULL);
+                sItemRandomPropertiesStore.SetEntry(kOtherProperty, NULL);
+                sItemRandomPropertiesStore.SetEntry(kStatProperty, NULL);
+                sSpellItemEnchantmentStore.SetEntry(kOtherEnchant, NULL);
+                sSpellItemEnchantmentStore.SetEntry(kStatEnchant, NULL);
+            }
+
+        private:
+            SpellItemEnchantmentEntry m_stat = {};
+            SpellItemEnchantmentEntry m_other = {};
+            ItemRandomPropertiesEntry m_statProperty = {};
+            ItemRandomPropertiesEntry m_otherProperty = {};
+            ItemRandomSuffixEntry m_suffix = {};
+    };
+
+    /// A spell applying `aura`, in the stores for the rest of the run: an added effect cannot be taken out again.
+    void SeedAuraSpell(ServerSpell& spell, uint32 id, AuraType aura)
+    {
+        spell.Entry().ID = id;
+        spell.effect.SpellID = id;
+        spell.effect.EffectIndex = EFFECT_INDEX_0;
+        spell.effect.Effect = SPELL_EFFECT_APPLY_AURA;
+        spell.effect.EffectAura = aura;
+        sSpellStore.SetEntry(id, &spell.Entry());
+        AddSpellEffectEntry(&spell.effect);
     }
 }
 
@@ -175,6 +242,63 @@ TEST(Transmogrification_AnItemsStatsAreItsStatsScalingOrProcs)
     CHECK(Transmogrification::ItemHasStats(proto, 0));
 }
 
+TEST(Transmogrification_ARandomPropertyOrSuffixGivesStats)
+{
+    SeededRandomStats const seeded;
+    ItemPrototype const proto = Chest(1);
+    CHECK(Transmogrification::ItemHasStats(proto, int32(kStatProperty)));
+    CHECK(!Transmogrification::ItemHasStats(proto, int32(kOtherProperty)));
+    CHECK(Transmogrification::ItemHasStats(proto, -int32(kStatSuffix)));
+    CHECK(!Transmogrification::ItemHasStats(proto, int32(kStatSuffix)));    // no property has that id
+    CHECK(!Transmogrification::ItemHasStats(proto, -int32(kStatProperty))); // nor a suffix that one
+}
+
+TEST(Transmogrification_AnEquippedSpellThatProcsGivesStats)
+{
+    static ServerSpell proc;
+    static ServerSpell procWithValue;
+    static ServerSpell plain;
+    SeedAuraSpell(proc, kProcSpell, SPELL_AURA_PROC_TRIGGER_SPELL);                     // 42
+    SeedAuraSpell(procWithValue, kProcWithValueSpell, SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE);    // 231
+    SeedAuraSpell(plain, kPlainSpell, SPELL_AURA_MOD_STAT);
+
+    ItemPrototype proto = Chest(1);
+    proto.Spells[0].SpellTrigger = ITEM_SPELLTRIGGER_ON_EQUIP;
+    proto.Spells[0].SpellId = kProcSpell;
+    CHECK(Transmogrification::ItemHasStats(proto, 0));
+    proto.Spells[0].SpellId = kProcWithValueSpell;
+    CHECK(Transmogrification::ItemHasStats(proto, 0));
+    proto.Spells[0].SpellId = kPlainSpell;
+    CHECK(!Transmogrification::ItemHasStats(proto, 0));
+}
+
+TEST(Transmogrification_ThePriceIsTheSellPriceAndAtLeastTheMinimum)
+{
+    ItemPrototype proto = Chest(1);
+    proto.SellPrice = 25000;
+    CHECK_EQ(Item::GetSpecialPrice(&proto), 25000u);
+    proto.SellPrice = 400;
+    CHECK_EQ(Item::GetSpecialPrice(&proto), 10000u);
+    proto.SellPrice = 0;
+    CHECK_EQ(Item::GetSpecialPrice(&proto), 10000u);
+}
+
+TEST(Transmogrification_AnItemThatDoesNotBindStaysBoundOverALoad)
+{
+    std::unique_ptr<Item> const cloth = ItemFixture::MakeItem(ItemFixture::kClothEntry);
+    cloth->SetBinding(true);
+    std::ostringstream data;
+    for (uint16 i = 0; i < cloth->GetValuesCount(); ++i)
+    {
+        data << cloth->GetUInt32Value(i) << " ";
+    }
+    ItemInstanceRow row;
+    row.data = data.str();
+    Item loaded;
+    CHECK(loaded.LoadFromDB(cloth->GetGUIDLow(), row, ObjectGuid()));
+    CHECK(loaded.IsSoulBound());
+}
+
 TEST(Transmogrification_TheSameLookAsOwnOrShownIsSameAppearance)
 {
     CHECK(Transmogrification::IsSameAppearance(10, 10, 20));
@@ -191,4 +315,21 @@ TEST(Transmogrification_TheSlotShowsTheSourceAndBindsByNoEnchant)
     CHECK_EQ(sword->GetVisibleEntry(), 12345u);
     CHECK_EQ(sword->GetEntry(), ItemFixture::kSwordEntry);
     CHECK(!sword->IsBoundByEnchant());
+}
+
+TEST(Transmogrification_OthersSeeTheSourcesPrototypeAndDisplay)
+{
+    ItemFixture::OwnedInventory inventory;
+    Item* const sword = ItemFixture::Place(inventory.mgr, INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND,
+                                           ItemFixture::MakeItem(ItemFixture::kSwordEntry), ObjectGuid());
+    CHECK_EQ(sword->GetVisibleProto()->ItemId, ItemFixture::kSwordEntry);
+    CHECK_EQ(inventory.mgr.GetItemDisplayIdInSlot(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND), 20001u);
+
+    uint32 const slot = ITEM_FIELD_ENCHANTMENT_1_1 + TRANSMOGRIFY_ENCHANTMENT_SLOT * MAX_ENCHANTMENT_OFFSET;
+    sword->SetUInt32Value(slot, ItemFixture::kHelmEntry);
+    CHECK_EQ(sword->GetVisibleProto()->ItemId, ItemFixture::kHelmEntry);
+    CHECK_EQ(inventory.mgr.GetItemDisplayIdInSlot(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND), 30001u);
+
+    sword->SetUInt32Value(slot, 12345);                                     // no such item
+    CHECK_EQ(sword->GetVisibleProto()->ItemId, ItemFixture::kSwordEntry);
 }

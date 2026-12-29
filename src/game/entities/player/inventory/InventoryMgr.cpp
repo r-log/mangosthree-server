@@ -362,7 +362,7 @@ uint32 InventoryMgr::GetItemDisplayIdInSlot(uint8 bag, uint8 slot) const
         return 0;
     }
 
-    return pItem->GetProto()->DisplayInfoID;
+    return pItem->GetVisibleProto()->DisplayInfoID;
 }
 
 /**

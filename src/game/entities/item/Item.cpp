@@ -327,6 +327,12 @@ ItemPrototype const* Item::GetProto() const
     return ObjectMgr::GetItemPrototype(GetEntry());
 }
 
+ItemPrototype const* Item::GetVisibleProto() const
+{
+    ItemPrototype const* proto = ObjectMgr::GetItemPrototype(GetVisibleEntry());
+    return proto ? proto : GetProto();
+}
+
 /**
  * @brief Gets the owning player of this item.
  *

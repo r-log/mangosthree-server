@@ -26,6 +26,7 @@
 #include "Utilities/Errors.h"
 #include <sstream>
 #include "Corpse.h"
+#include "entities/item/Item.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "CorpseManager.h"
@@ -137,6 +138,12 @@ bool Corpse::Create(uint32 guidlow, Player* owner)
     m_grid = MaNGOS::ComputeGridPair(Where().X(), Where().Y());
 
     return true;
+}
+
+void Corpse::SetEquipment(uint8 slot, Item const& item)
+{
+    ItemPrototype const* proto = item.GetVisibleProto();
+    SetUInt32Value(CORPSE_FIELD_ITEM + slot, proto->DisplayInfoID | (proto->InventoryType << 24));
 }
 
 /**

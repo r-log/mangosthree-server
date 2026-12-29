@@ -25,10 +25,11 @@
 
 #include "TransmogrifyHandlers.h"
 
-#include "data/world/ObjectMgr.h"
+#include "data/world/ItemPrototype.h"
 #include "entities/item/Item.h"
 #include "entities/item/Transmogrification.h"
 #include "entities/player/Player.h"
+#include "entities/player/interaction/TradeData.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "Log/Log.h"
 #include "session/WorldSession.h"
@@ -55,19 +56,26 @@ namespace
         return look;
     }
 
+    /// Whether the player's open trade holds the item, in a slot to be traded or the one that is not.
+    bool IsOffered(Player const& player, Item const& item)
+    {
+        TradeData const* trade = player.GetTradeData();
+        return trade && trade->HasItem(item.GetObjectGuid());
+    }
+
     /// The source an entry names, when its appearance may go on `target`; NULL otherwise.
     Item* CheckSource(Player& player, Item const& target, TransmogrifyEntry const& entry)
     {
         Item* source = entry.source ? player.GetInventoryMgr().GetItemByGuid(entry.source) : NULL;
         // not from the bank, and not while it is offered in a trade: the binding would not stop that trade
-        if (!source || source->GetEntry() != entry.itemId || InventoryMgr::IsBankPos(source->GetPos()) || source->IsInTrade())
+        if (!source || source->GetEntry() != entry.itemId || InventoryMgr::IsBankPos(source->GetPos()) ||
+            IsOffered(player, *source))
         {
             return NULL;
         }
 
-        ItemPrototype const* shown = ObjectMgr::GetItemPrototype(target.GetVisibleEntry());
         if (Transmogrification::IsSameAppearance(source->GetProto()->DisplayInfoID, target.GetProto()->DisplayInfoID,
-                                                 shown ? shown->DisplayInfoID : 0))
+                                                 target.GetVisibleProto()->DisplayInfoID))
         {
             return NULL;
         }
@@ -117,7 +125,7 @@ void TransmogrifyHandlers::HandleTransmogrifyItems(WorldSession& session, WorldP
         slots |= 1u << entry.slot;
 
         Item* target = player->GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, uint8(entry.slot));
-        if (!target)
+        if (!target || IsOffered(*player, *target))
         {
             return;
         }

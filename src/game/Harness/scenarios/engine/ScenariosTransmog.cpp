@@ -32,16 +32,21 @@
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/corpse/Corpse.h"
 #include "entities/creature/Creature.h"
 #include "entities/item/Item.h"
+#include "entities/item/Transmogrification.h"
 #include "entities/player/Player.h"
+#include "entities/player/interaction/TradeData.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "session/OpcodeTable.h"
 #include "session/WorldSession.h"
+#include "entities/unit/UnitAuras.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 
+#include <cstring>
 #include <functional>
 #include <set>
 #include <sstream>
@@ -74,12 +79,12 @@ namespace Harness
 
         /// The template of an item a warrior can use, that takes and gives appearances: stats on the template, no
         /// random property, no flag against it.
-        bool Plain(ItemPrototype const& proto)
+        bool Plain(ItemPrototype const& proto, uint32 bonding = BIND_WHEN_EQUIPPED)
         {
             return proto.Quality >= 2 && proto.Quality <= 4 && proto.ItemStat[0].ItemStatValue > 0 &&
                    !proto.ScalingStatDistribution && !proto.RandomProperty && !proto.RandomSuffix && !proto.MaxCount &&
                    !proto.Duration && !proto.RequiredSkill && !proto.RequiredReputationFaction && !proto.RequiredSpell &&
-                   proto.RequiredLevel <= 85 && proto.Bonding == BIND_WHEN_EQUIPPED &&
+                   proto.RequiredLevel <= 85 && proto.Bonding == bonding &&
                    !(proto.Flags2 & (ITEM_FLAG2_HORDE_ONLY | ITEM_FLAG2_ALLIANCE_ONLY |
                                      ITEM_FLAG2_CANNOT_BE_TRANSMOGRIFIED | ITEM_FLAG2_CANNOT_TRANSMOGRIFY_OTHERS));
         }
@@ -95,6 +100,42 @@ namespace Harness
         {
             return Plain(proto) && proto.Class == ITEM_CLASS_WEAPON && proto.SubClass == kSwordSubclass &&
                    proto.InventoryType == INVTYPE_WEAPON;
+        }
+
+        // what a change costs: the worn item's sell price, at least a gold piece
+        uint64 const kMinimum = 10000;
+
+        bool DearMailChest(ItemPrototype const& proto) { return MailChest(proto) && proto.SellPrice > kMinimum; }
+        bool DearSword(ItemPrototype const& proto) { return Sword(proto) && proto.SellPrice > kMinimum; }
+        bool CheapSword(ItemPrototype const& proto)
+        {
+            return Sword(proto) && proto.SellPrice > 0 && proto.SellPrice < kMinimum;
+        }
+
+        bool Neck(ItemPrototype const& proto)
+        {
+            return Plain(proto) && proto.Class == ITEM_CLASS_ARMOR && proto.InventoryType == INVTYPE_NECK;
+        }
+
+        /// A legendary one-handed sword that is a good source but for its quality.
+        bool LegendarySword(ItemPrototype const& proto)
+        {
+            return proto.Quality == ITEM_QUALITY_LEGENDARY && proto.Class == ITEM_CLASS_WEAPON &&
+                   proto.SubClass == kSwordSubclass && proto.InventoryType == INVTYPE_WEAPON && proto.RequiredLevel <= 85 &&
+                   Transmogrification::ItemHasStats(proto, 0) && !(proto.Flags2 & ITEM_FLAG2_HORDE_ONLY);
+        }
+
+        /// What the rules say of the source on the worn item, the source taken as `proto`.
+        bool Fitting(ItemPrototype const& proto, Item const* worn)
+        {
+            Transmogrification::Look source;
+            source.proto = &proto;
+            source.hasStats = Transmogrification::ItemHasStats(proto, 0);
+            Transmogrification::Look target;
+            target.proto = worn->GetProto();
+            target.hasStats = Transmogrification::ItemHasStats(*target.proto, worn->GetItemRandomPropertyId());
+            target.soulbound = worn->IsSoulBound();
+            return Transmogrification::CanTransmogrify(source, target) == Transmogrification::Refusal::None;
         }
 
         class TransmogScenario : public Scenario
@@ -213,8 +254,6 @@ namespace Harness
             {
                 return p->GetUInt32Value(PLAYER_VISIBLE_ITEM_1_ENTRYID + slot * 2);
             }
-            static uint64 Price(Item const* worn) { return Item::GetSpecialPrice(worn->GetProto()); }
-
             /// The primary stats, armour, health and attack power, which no look may change.
             static std::string StatsOf(Player const* p)
             {
@@ -259,9 +298,9 @@ namespace Harness
                 Player* p = Stand();
                 if (!p) { return; }
                 ObjectGuid const npc = Transmogrifier(p);
-                Item* chest = Give(p, MailChest, true);
+                Item* chest = Give(p, DearMailChest, true);
                 Item* chestLook = Give(p, MailChest, false);
-                Item* sword = Give(p, Sword, true);
+                Item* sword = Give(p, CheapSword, true);
                 Item* swordLook = Give(p, Sword, false);
                 if (!npc || !chest || !chestLook || !sword || !swordLook)
                 {
@@ -270,10 +309,12 @@ namespace Harness
                 }
                 bool const unbound = !chestLook->IsSoulBound() && !swordLook->IsSoulBound();
                 std::string const stats = StatsOf(p);
-                uint64 const price = Price(chest) + Price(sword);
+                // the chest sells for more than the minimum, the sword for less
+                uint64 const price = chest->GetProto()->SellPrice + 10000;
                 Send(p, npc, { Use(chestLook, EQUIPMENT_SLOT_CHEST), Use(swordLook, EQUIPMENT_SLOT_MAINHAND) });
                 uint64 const paid = kPurse - p->GetMoney();
-                Verdict(Judge("cost", paid == price && price >= 20000, "paid " + N(paid) + " of " + N(price)) + " | " +
+                std::string const others = SeenByOthers(p, chest, chestLook, sword, swordLook);
+                Verdict(Judge("cost", paid == price, "paid " + N(paid) + " of " + N(price)) + " | " + others + " | " +
                         Judge("slot9", Look(chest) == chestLook->GetEntry() && Look(sword) == swordLook->GetEntry(),
                               N(Look(chest)) + "," + N(Look(sword))) + " | " +
                         Judge("shown", Shown(p, EQUIPMENT_SLOT_CHEST) == chestLook->GetEntry() &&
@@ -283,6 +324,62 @@ namespace Harness
                               "the sources unbound before " + N(unbound)) + " | " +
                         Judge("stats", StatsOf(p) == stats, stats + " then " + StatsOf(p)));
             }
+
+        private:
+            static void Heard(void* context, WorldPacket const& packet)
+            {
+                if (packet.GetOpcode() == SMSG_MIRRORIMAGE_DATA && packet.size())
+                {
+                    static_cast<Change*>(context)->m_image.assign(packet.contents(), packet.contents() + packet.size());
+                }
+            }
+
+            /// The chest display of the player's mirror image (Clone Caster, 45204, on a creature beside him) and the
+            /// chest and main hand fields of a body of his. The body is not saved or added to the world.
+            std::string SeenByOthers(Player* p, Item const* chest, Item const* chestLook, Item const* sword,
+                                     Item const* swordLook)
+            {
+                Creature* image = Spawn(54441, TP.x - 2.0f, TP.y, Ground(TP.x - 2.0f, TP.y, TP.z), 0.0f);
+                if (!image)
+                {
+                    return "image=INVALID(no creature)";
+                }
+                p->CastSpell(image, 45204, true);
+                SessionOf(*p)->SetSocketlessSink(&Change::Heard, this);
+                WorldPacket ask(CMSG_GET_MIRRORIMAGE_DATA, 12);
+                ask << image->GetObjectGuid() << uint32(0);
+                opcodeTable[CMSG_GET_MIRRORIMAGE_DATA].handler(*SessionOf(*p), ask);
+                SessionOf(*p)->SetSocketlessSink(nullptr, nullptr);
+
+                // the packet ends with eleven display ids, from the head: the chest is the fourth
+                uint32 shown = 0;
+                if (m_image.size() >= 11 * sizeof(uint32))
+                {
+                    std::memcpy(&shown, &m_image[m_image.size() - 8 * sizeof(uint32)], sizeof(uint32));
+                }
+
+                Corpse body;
+                body.Create(1);
+                for (uint8 slot : { EQUIPMENT_SLOT_CHEST, EQUIPMENT_SLOT_MAINHAND })
+                {
+                    if (Item const* item = p->GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                    {
+                        body.SetEquipment(slot, *item);
+                    }
+                }
+                uint32 const onChest = body.GetUInt32Value(CORPSE_FIELD_ITEM + EQUIPMENT_SLOT_CHEST);
+                uint32 const inHand = body.GetUInt32Value(CORPSE_FIELD_ITEM + EQUIPMENT_SLOT_MAINHAND);
+                auto field = [](Item const* look)
+                {
+                    return look->GetProto()->DisplayInfoID | (look->GetProto()->InventoryType << 24);
+                };
+                return Judge("image", shown == chestLook->GetProto()->DisplayInfoID &&
+                                      shown != chest->GetProto()->DisplayInfoID, "shows " + N(shown)) + " | " +
+                       Judge("corpse", onChest == field(chestLook) && inHand == field(swordLook) && inHand != field(sword),
+                             N(onChest) + "," + N(inHand));
+            }
+
+            std::vector<uint8> m_image;
         };
 
         /// 3811: undo is free and brings the old look back, stats unmoved; an undo of an item with no look is refused.
@@ -388,22 +485,31 @@ namespace Harness
                 ObjectGuid const npc = Transmogrifier(p);
                 Item* chest = Give(p, MailChest, true);
                 Item* sword = Give(p, Sword, true);
-                Item* legendary = Give(p, [](ItemPrototype const& proto)
-                {
-                    return proto.Quality == ITEM_QUALITY_LEGENDARY && proto.Class == ITEM_CLASS_WEAPON &&
-                           proto.RequiredLevel <= 85;
-                }, false);
+                Item* legendary = Give(p, LegendarySword, false);
                 Item* cloth = Give(p, [](ItemPrototype const& proto)
                 {
                     return Plain(proto) && Chest(proto, ITEM_SUBCLASS_ARMOR_CLOTH);
                 }, false);
                 Item* barred = Give(p, [](ItemPrototype const& proto)
                 {
-                    return MailChest(proto) && !(proto.AllowableClass & (1 << (CLASS_WARRIOR - 1)));
+                    // an item of some classes only binds when it is picked up
+                    return Plain(proto, BIND_WHEN_PICKED_UP) && Chest(proto, ITEM_SUBCLASS_ARMOR_MAIL) &&
+                           !(proto.AllowableClass & (1 << (CLASS_WARRIOR - 1)));
                 }, false, false);
                 if (!npc || !chest || !sword || !legendary || !cloth || !barred)
                 {
-                    Verdict("setup=INVALID(no transmogrifier or items)");
+                    Verdict("setup=INVALID(there: npc " + std::to_string(bool(npc)) + ", chest " + std::to_string(chest != NULL) +
+                            ", sword " + std::to_string(sword != NULL) + ", legendary " + std::to_string(legendary != NULL) +
+                            ", cloth " + std::to_string(cloth != NULL) + ", barred " + std::to_string(barred != NULL) + ")");
+                    return;
+                }
+                // only its quality, and the flag every legendary weapon carries with it, may refuse the sword
+                ItemPrototype epic = *legendary->GetProto();
+                epic.Quality = ITEM_QUALITY_EPIC;
+                epic.Flags2 &= ~uint32(ITEM_FLAG2_CANNOT_TRANSMOGRIFY_OTHERS);
+                if (!Fitting(epic, sword))
+                {
+                    Verdict("setup=INVALID(the legendary source fails another rule)");
                     return;
                 }
                 std::vector<Item*> const worn = { chest, sword };
@@ -458,16 +564,19 @@ namespace Harness
                 ObjectGuid const npc = Transmogrifier(p);
                 Item* chest = Give(p, MailChest, true);
                 Item* own = Give(p, MailChest, false);
-                if (!npc || !chest || !own)
+                Item* neck = Give(p, Neck, true);
+                Item* neckLook = Give(p, Neck, false);
+                if (!npc || !chest || !own || !neck || !neckLook || !Fitting(*neckLook->GetProto(), neck))
                 {
                     Verdict("setup=INVALID(no transmogrifier or items)");
                     return;
                 }
-                std::vector<Item*> const worn = { chest };
+                std::vector<Item*> const worn = { chest, neck };
                 Ask const good = Use(own, EQUIPMENT_SLOT_CHEST);
+                // a slot past 255 reaches the worn chest where only its low byte is read
                 Verdict(Refused("twice", p, npc, { good, good }, worn, own) + " | " +
-                        Refused("neck", p, npc, { good, Use(own, EQUIPMENT_SLOT_NECK) }, worn, own) + " | " +
-                        Refused("farSlot", p, npc, { good, Use(own, 200) }, worn, own) + " | " +
+                        Refused("neck", p, npc, { good, Use(neckLook, EQUIPMENT_SLOT_NECK) }, worn, neckLook) + " | " +
+                        Refused("farSlot", p, npc, { Use(own, 256 + EQUIPMENT_SLOT_CHEST) }, worn, own) + " | " +
                         Refused("bare", p, npc, { good, Use(own, EQUIPMENT_SLOT_MAINHAND) }, worn, own) + " | " +
                         Refused("thirteen", p, npc, std::vector<Ask>(13, good), worn, own));
             }
@@ -484,16 +593,16 @@ namespace Harness
                 Player* p = Stand();
                 if (!p) { return; }
                 ObjectGuid const npc = Transmogrifier(p);
-                Item* chest = Give(p, MailChest, true);
+                Item* chest = Give(p, DearMailChest, true);
                 Item* chestLook = Give(p, MailChest, false);
-                Item* sword = Give(p, Sword, true);
+                Item* sword = Give(p, CheapSword, true);
                 Item* swordLook = Give(p, Sword, false);
                 if (!npc || !chest || !chestLook || !sword || !swordLook)
                 {
                     Verdict("setup=INVALID(no transmogrifier or items)");
                     return;
                 }
-                p->SetMoney(Price(chest) + Price(sword) - 1);
+                p->SetMoney(chest->GetProto()->SellPrice + 10000 - 1);
                 Verdict(Refused("sum", p, npc, { Use(chestLook, EQUIPMENT_SLOT_CHEST), Use(swordLook, EQUIPMENT_SLOT_MAINHAND) },
                                 { chest, sword }, chestLook));
             }
@@ -517,6 +626,13 @@ namespace Harness
                     Verdict("setup=INVALID(no reforger or items)");
                     return;
                 }
+                // the reforger is in reach and serves him: only the flag can refuse it
+                if (!p->GetNPCIfCanInteractWith(reforger->GetObjectGuid(), UNIT_NPC_FLAG_NONE) ||
+                    reforger->HasFlag(UNIT_NPC_FLAGS, UNIT_NPC_FLAG_TRANSMOGRIFIER))
+                {
+                    Verdict("setup=INVALID(the reforger is out of reach or transmogrifies)");
+                    return;
+                }
                 std::vector<Ask> const asks = { Use(own, EQUIPMENT_SLOT_CHEST) };
                 Verdict(Refused("noFlag", p, reforger->GetObjectGuid(), asks, { chest }, own) + " | " +
                         Refused("noNpc", p, ObjectGuid(), asks, { chest }, own));
@@ -534,15 +650,15 @@ namespace Harness
                 Player* p = Stand();
                 if (!p) { return; }
                 ObjectGuid const npc = Transmogrifier(p);
-                Item* main = Give(p, Sword, true);
-                Item* off = Give(p, Sword, true);
+                Item* main = Give(p, DearSword, true);
+                Item* off = Give(p, CheapSword, true);
                 Item* source = Give(p, Sword, false);
                 if (!npc || !main || !off || !source || off->GetSlot() != EQUIPMENT_SLOT_OFFHAND)
                 {
                     Verdict("setup=INVALID(no transmogrifier or two worn swords)");
                     return;
                 }
-                uint64 const price = Price(main) + Price(off);
+                uint64 const price = main->GetProto()->SellPrice + 10000;
                 Send(p, npc, { Use(source, EQUIPMENT_SLOT_MAINHAND), Use(source, EQUIPMENT_SLOT_OFFHAND) });
                 Verdict(Judge("both", Look(main) == source->GetEntry() && Look(off) == source->GetEntry() &&
                                       kPurse - p->GetMoney() == price,
@@ -550,7 +666,8 @@ namespace Harness
             }
         };
 
-        /// 3819: a source in the bank or offered in a trade is refused.
+        /// 3819: a source in the bank or offered in a trade is refused, and so is a worn item offered for no trade.
+        /// The trade is a real one with a second player, opened and filled by the trade packets.
         class SourceElsewhere : public TransmogScenario
         {
         public:
@@ -559,7 +676,8 @@ namespace Harness
             void Prepare() override
             {
                 Player* p = Stand();
-                if (!p) { return; }
+                Player* other = p ? Stand(3.0f) : NULL;
+                if (!other) { return; }
                 ObjectGuid const npc = Transmogrifier(p);
                 Item* chest = Give(p, MailChest, true);
                 Item* own = Give(p, MailChest, false);
@@ -568,17 +686,53 @@ namespace Harness
                     Verdict("setup=INVALID(no transmogrifier or items)");
                     return;
                 }
-                own->SetInTrade(true);
+
+                if (!Offer(p, other, 0, own))
+                {
+                    Verdict("setup=INVALID(the source did not reach the trade)");
+                    return;
+                }
                 std::string const traded = Refused("inTrade", p, npc, { Use(own, EQUIPMENT_SLOT_CHEST) }, { chest }, own);
-                own->SetInTrade(false);
+                CancelTrade(p);
+
+                if (!Offer(p, other, TRADE_SLOT_NONTRADED, chest))
+                {
+                    Verdict("setup=INVALID(the worn item did not reach the trade)");
+                    return;
+                }
+                std::string const worn = Refused("wornInTrade", p, npc, { Use(own, EQUIPMENT_SLOT_CHEST) }, { chest }, own);
+                CancelTrade(p);
+
                 p->SwapItem(own->GetPos(), uint16((INVENTORY_SLOT_BAG_0 << 8) | BANK_SLOT_ITEM_START));
                 if (!InventoryMgr::IsBankPos(own->GetPos()))
                 {
                     Verdict("setup=INVALID(the source did not reach the bank)");
                     return;
                 }
-                Verdict(traded + " | " +
+                Verdict(traded + " | " + worn + " | " +
                         Refused("inBank", p, npc, { Use(own, EQUIPMENT_SLOT_CHEST) }, { chest }, own));
+            }
+
+        private:
+            /// Opens a trade with `other` and puts the item in the trade slot; true if the trade holds it.
+            static bool Offer(Player* p, Player* other, uint8 tradeSlot, Item const* item)
+            {
+                ObjectGuid const guid = other->GetObjectGuid();
+                WorldPacket open(CMSG_INITIATE_TRADE, 9);
+                open.WriteGuidMask<0, 3, 5, 1, 4, 6, 7, 2>(guid);
+                open.WriteGuidBytes<7, 4, 3, 5, 1, 2, 6, 0>(guid);
+                opcodeTable[CMSG_INITIATE_TRADE].handler(*SessionOf(*p), open);
+
+                WorldPacket put(CMSG_SET_TRADE_ITEM, 3);
+                put << uint8(item->GetSlot()) << uint8(tradeSlot) << uint8(item->GetBagSlot());
+                opcodeTable[CMSG_SET_TRADE_ITEM].handler(*SessionOf(*p), put);
+                return p->GetTradeData() && p->GetTradeData()->HasItem(item->GetObjectGuid());
+            }
+
+            static void CancelTrade(Player* p)
+            {
+                WorldPacket cancel(CMSG_CANCEL_TRADE, 0);
+                opcodeTable[CMSG_CANCEL_TRADE].handler(*SessionOf(*p), cancel);
             }
         };
     }

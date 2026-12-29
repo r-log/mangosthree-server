@@ -616,7 +616,7 @@ void TradeHandlers::HandleInitiateTrade(WorldSession& session, WorldPacket& recv
         return;
     }
 
-    if (pOther->GetSocial()->HasIgnore(session.GetPlayer()->GetObjectGuid()))
+    if (pOther->GetSocial() && pOther->GetSocial()->HasIgnore(session.GetPlayer()->GetObjectGuid()))
     {
         session.SendTradeStatus(TRADE_STATUS_IGNORE_YOU);
         return;
