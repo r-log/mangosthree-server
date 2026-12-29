@@ -121,6 +121,7 @@ void EnchantHandlers::HandleWrapItem(WorldSession& session, WorldPacket& recv_da
 
     item->EndRefund();
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(session.GetPlayer()->GetGUIDLow());
     ItemRepository::InsertGift(item->GetOwnerGuid().GetCounter(), item->GetGUIDLow(), item->GetEntry(), item->GetUInt32Value(ITEM_FIELD_FLAGS));
     item->SetEntry(gift->GetEntry());
 

@@ -279,6 +279,7 @@ void VoidStorageHandlers::HandleSwap(WorldSession& session, WorldPacket& recvDat
         }
 
         CharacterTransaction::Begin();
+        CharacterTransaction::Carries(player->GetGUIDLow());
         VoidStorageRepository::SetSlot(request.item, request.slot);
         if (other)
         {

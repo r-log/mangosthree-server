@@ -27,13 +27,15 @@
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 
+#include "persistence/characters/CharacterTransaction.h"
 #include <sstream>
 
 namespace PetRepository
 {
     void PromoteToCurrent(uint32 ownerId, uint32 petNumber, uint32 currentSlot, uint32 notInSlot)
     {
-        CharacterDatabase.BeginTransaction();
+        CharacterTransaction::Begin();
+        CharacterTransaction::Carries(ownerId);
 
         static SqlStatementID id_1;
         static SqlStatementID id_2;
@@ -44,7 +46,7 @@ namespace PetRepository
         stmt = CharacterDatabase.CreateStatement(id_2, "UPDATE `character_pet` SET `slot` = ? WHERE `owner` = ? AND `id` = ?");
         stmt.PExecute(currentSlot, ownerId, petNumber);
 
-        CharacterDatabase.CommitTransaction();
+        CharacterTransaction::Commit();
     }
 
     void DeletePet(uint32 ownerId, uint32 petNumber)
@@ -234,7 +236,8 @@ namespace PetRepository
 
     void Rename(uint32 ownerId, uint32 petNumber, std::string const& name, PetDeclinedNameRow const* declined)
     {
-        CharacterDatabase.BeginTransaction();
+        CharacterTransaction::Begin();
+        CharacterTransaction::Carries(ownerId);
         if (declined)
         {
             static SqlStatementID delDeclinedName;
@@ -264,7 +267,7 @@ namespace PetRepository
         update.addUInt32(ownerId);
         update.addUInt32(petNumber);
         update.Execute();
-        CharacterDatabase.CommitTransaction();
+        CharacterTransaction::Commit();
     }
 
     void ReplaceStarterPet(StarterPet pet, uint32 petNumber, uint32 ownerId)
