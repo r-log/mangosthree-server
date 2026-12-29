@@ -24,6 +24,7 @@
  */
 
 #include "GuildRepository.h"
+#include "persistence/characters/CharacterTransaction.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 
@@ -155,7 +156,7 @@ namespace GuildRepository
 
     void Create(GuildRow const& row)
     {
-        CharacterDatabase.BeginTransaction();
+        CharacterTransaction::Begin();
         CharacterDatabase.PExecute("DELETE FROM `guild_member` WHERE `guildid`='%u'", row.id);
 
         static SqlStatementID insGuild;
@@ -175,7 +176,7 @@ namespace GuildRepository
         insert.addUInt32(row.backgroundColor);
         insert.addUInt64(row.bankMoney);
         insert.Execute();
-        CharacterDatabase.CommitTransaction();
+        CharacterTransaction::Commit();
     }
 
     void SetMotd(uint32 guildId, std::string const& motd)
@@ -297,12 +298,12 @@ namespace GuildRepository
 
     void DeleteRank(uint32 guildId, uint32 rankId)
     {
-        CharacterDatabase.BeginTransaction();
+        CharacterTransaction::Begin();
         CharacterDatabase.PExecute("DELETE FROM `guild_rank` WHERE `rid` ='%u' AND `guildid` ='%u'", rankId, guildId);
         CharacterDatabase.PExecute("DELETE FROM `guild_bank_right` WHERE `rid` ='%u' AND `guildid` ='%u'", rankId, guildId);
         CharacterDatabase.PExecute("UPDATE `guild_rank` SET `rid` = `rid` - 1 WHERE `rid` > '%u' AND `guildid` ='%u'", rankId, guildId);
         CharacterDatabase.PExecute("UPDATE `guild_bank_right` SET `rid` = `rid` - 1 WHERE `rid` > '%u' AND `guildid` ='%u'", rankId, guildId);
-        CharacterDatabase.CommitTransaction();
+        CharacterTransaction::Commit();
     }
 
     void ReplaceBankRight(uint32 guildId, uint32 tabId, uint32 rankId, uint32 right, uint32 slotsPerDay)

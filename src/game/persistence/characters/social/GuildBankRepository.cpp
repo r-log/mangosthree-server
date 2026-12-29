@@ -24,6 +24,7 @@
  */
 
 #include "GuildBankRepository.h"
+#include "persistence/characters/CharacterTransaction.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 
@@ -83,10 +84,10 @@ namespace GuildBankRepository
 
     void CreateTab(uint32 guildId, uint32 tabId)
     {
-        CharacterDatabase.BeginTransaction();
+        CharacterTransaction::Begin();
         CharacterDatabase.PExecute("DELETE FROM `guild_bank_tab` WHERE `guildid`='%u' AND `TabId`='%u'", guildId, tabId);
         CharacterDatabase.PExecute("INSERT INTO `guild_bank_tab` (`guildid`,`TabId`) VALUES ('%u','%u')", guildId, tabId);
-        CharacterDatabase.CommitTransaction();
+        CharacterTransaction::Commit();
     }
 
     void SetTabInfo(uint32 guildId, uint32 tabId, std::string const& name, std::string const& icon)
@@ -127,7 +128,7 @@ namespace GuildBankRepository
     void AddBankMoney(uint32 guildId, int64 amount)
     {
         // The column is unsigned: the sign goes into the statement.
-        CharacterDatabase.PExecute("UPDATE `guild` SET `BankMoney`=`BankMoney`%c'" UI64FMTD "' WHERE `guildid`='%u'",
+        CharacterDatabase.PExecute("UPDATE `guild` SET `BankMoney`=`BankMoney`%c" UI64FMTD " WHERE `guildid`='%u'",
                                    amount < 0 ? '-' : '+', uint64(amount < 0 ? -amount : amount), guildId);
     }
 
