@@ -46,7 +46,7 @@ namespace Version
 {
     // Three phrasings of one answer, so that no caller assembles its own:
     //
-    //   GetRelease()     "Mangos Three 0.22.0"
+    //   GetRelease()     "Mangos Three 0.24.3"
     //   GetRevision()    "a1b2c3 2026-09-20 12:00:00 +0000 (master branch)"
     //   GetFullVersion() both; what --version prints
     char const* GetRelease();

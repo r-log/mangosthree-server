@@ -6,10 +6,7 @@ alt="GitHub last commit" border=0 valign="top"/>][62]
 [<img alt="Downloads on GitHub" src="https://img.shields.io/github/downloads/r-log/mangosthree-server/total.svg?style=flat-square" border=0 valign="top"/>][61]
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<B>Build Status:</b>
- Linux: [<img src='https://github.com/r-log/mangosthree-server/actions/workflows/core_linux_build.yml/badge.svg' border=0 valign="middle">][10]
- Windows: [<img src='https://github.com/r-log/mangosthree-server/actions/workflows/core_windows_build.yml/badge.svg' border=0 valign="middle">][11]
- Docker: [<img src='https://github.com/r-log/mangosthree-server/actions/workflows/docker_build.yml/badge.svg' border=0 valign="middle">][12]
- Codestyle: [<img src='https://github.com/r-log/mangosthree-server/actions/workflows/core_codestyle.yml/badge.svg' border=0 valign="middle">][13]
+ Master: [<img src='https://github.com/r-log/mangosthree-server/actions/workflows/master.yml/badge.svg' border=0 valign="middle">][10]
  <br><b>Community:</b>
 [<img src='https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat' border=0 valign="middle"/>][14]
 [<img src='https://img.shields.io/discord/286167585270005763.svg' border=0 valign="middle"/>][9]
@@ -33,16 +30,16 @@ namely [patch 4.3.4][4].
 The code is **C++17**, built strictly (GNU extensions off; the C parts are C11).
 
 Every push is built by GitHub Actions with **both GCC and Clang** on Linux, with **MSVC** on
-Windows, and as Docker images, as the badges above show. The two compilers are not
+Windows, and as Docker images, as the badge above shows. The two compilers are not
 redundant: their standard libraries do not leak the same headers, so a missing `#include`
 can pass on one and fail on the other. We do love green builds, and working things.
 
 Downloads
 ---------
-* **Nightly** — every successful `master` build replaces the [nightly pre-release][63]; the
-  Windows zip is always at
-  `https://github.com/r-log/mangosthree-server/releases/download/nightly/MangosThree-nightly-win64.zip`.
-* **Releases** — version tags (`v0.22.x`) publish a [release][61] with generated notes.
+* Every `master` push that passes all the checks is published as a [release][61] with its own number;
+  the [newest one][63] has the Windows zip. Each release names the database versions it needs.
+* The last number counts up by itself (`v0.24.0`, `v0.24.1`, ...). The middle one goes up when
+  something big is finished: `MANGOS_VERSION_SERIES` in `CMakeLists.txt`.
 
 The Windows zip is self-contained (server, tools, the MySQL client with the OpenSSL libraries it brings for itself -- nothing of ours links them --
 the VC++ runtime and the debug symbols that make crash logs readable); no redistributable install is needed.
@@ -50,7 +47,7 @@ the VC++ runtime and the debug symbols that make crash logs readable); no redist
 Docker
 ------
 Images `ghcr.io/r-log/mangosthree-mangosd` and `ghcr.io/r-log/mangosthree-realmd` are published
-with the tags `nightly`, `sha-<commit>`, and the version numbers of releases (`0.22.0`, `0.22`,
+with the tags `sha-<commit>` and the version numbers of releases (`0.24.0`, `0.24`,
 `latest`). `extra/docker/` holds a compose stack that runs them with MariaDB; see
 [`extra/docker/README.md`](extra/docker/README.md).
 
@@ -193,10 +190,7 @@ World of Warcraft, and all related art, images, and lore are copyright [Blizzard
 [7]: http://www.cppreference.com/ "C / C++ reference"
 [8]: https://github.com/mangos/MaNGOS/blob/master/mangosFamily.md "The MaNGOS family of Icons"
 [9]: https://discord.gg/fPxMjHS8xs "Our community hub on Discord"
-[10]: https://github.com/r-log/mangosthree-server/actions/workflows/core_linux_build.yml "GitHub Actions - Linux build status"
-[11]: https://github.com/r-log/mangosthree-server/actions/workflows/core_windows_build.yml "GitHub Actions - Windows build status"
-[12]: https://github.com/r-log/mangosthree-server/actions/workflows/docker_build.yml "GitHub Actions - Docker build status"
-[13]: https://github.com/r-log/mangosthree-server/actions/workflows/core_codestyle.yml "GitHub Actions - Codestyle checks"
+[10]: https://github.com/r-log/mangosthree-server/actions/workflows/master.yml "GitHub Actions - checks and release of master"
 [14]: http://makeapullrequest.com "Show PR's Welcome Icon"
 [15]: https://www.getmangos.eu/wiki "Mangos Wiki"
 [16]: https://www.getmangos.eu/bug-tracker/mangos-three/ "Mangos Online tracker"
@@ -226,4 +220,4 @@ World of Warcraft, and all related art, images, and lore are copyright [Blizzard
 [60]: https://github.com/r-log/mangosthree-server/releases/latest
 [61]: https://github.com/r-log/mangosthree-server/releases
 [62]: https://github.com/r-log/mangosthree-server/commits/master
-[63]: https://github.com/r-log/mangosthree-server/releases/tag/nightly
+[63]: https://github.com/r-log/mangosthree-server/releases/latest

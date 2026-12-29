@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 FROM build-deps AS build
+# The release this image is built for, such as 0.24.3; empty for any other build.
+ARG RELEASE_VERSION=
 WORKDIR /src
 COPY . .
 # The two servers only -- deliberately NOT the same feature set as the Linux CI build,
@@ -34,6 +36,7 @@ RUN cmake -S . -B build -G Ninja \
         -DCMAKE_INSTALL_PREFIX=/mangos -DCONF_INSTALL_DIR=/mangos/etc -DWITHOUT_GIT=1 \
         -DBUILD_MANGOSD=1 -DBUILD_REALMD=1 -DBUILD_TOOLS=0 \
         -DSCRIPT_LIB_SD3=1 -DPCH=1 \
+        -DMANGOS_VERSION_PATCH="$(v=${RELEASE_VERSION##*.}; echo "${v:-0}")" \
     && cmake --build build --parallel \
     && cmake --install build \
     && for bin in /mangos/bin/mangosd /mangos/bin/realmd; do \

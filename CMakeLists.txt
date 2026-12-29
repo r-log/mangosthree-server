@@ -2,7 +2,12 @@ cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-project(MaNGOS VERSION 0.22.0 LANGUAGES C CXX)
+# The release number. Raise the series by hand when something big is finished; the release
+# build counts the patch number up by itself (.github/apps/ci/next-version.sh).
+set(MANGOS_VERSION_SERIES "0.24")
+set(MANGOS_VERSION_PATCH "0" CACHE STRING "Patch number of the release, set by the release build")
+
+project(MaNGOS VERSION ${MANGOS_VERSION_SERIES}.${MANGOS_VERSION_PATCH} LANGUAGES C CXX)
 
 if(CMAKE_BINARY_DIR STREQUAL CMAKE_SOURCE_DIR)
     message(FATAL_ERROR

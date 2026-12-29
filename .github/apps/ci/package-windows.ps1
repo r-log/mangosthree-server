@@ -116,6 +116,9 @@ foreach ($exe in 'realmd.exe', 'mangosd.exe') {
     $out = & (Join-Path $staging $exe) --version 2>&1
     if ($LASTEXITCODE -ne 0 -or -not $out) { throw "$exe --version failed (exit $LASTEXITCODE): $out" }
     Write-Host "    $exe --version -> $out"
+    if ($Version -match '^v(\d+\.\d+\.\d+)$' -and "$out" -notlike "* $($Matches[1]) (*") {
+        throw "$exe says '$out', not the release $($Matches[1])"
+    }
 }
 $psi = [System.Diagnostics.ProcessStartInfo]::new()
 $psi.FileName = Join-Path $staging 'mangosd.exe'

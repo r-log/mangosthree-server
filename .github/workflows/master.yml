@@ -1,0 +1,97 @@
+name: Master
+
+# Every push to master runs the four checks under one version number, and when all of
+# them pass, that build is published as the release of that number. A newer push cancels
+# the run before it, so the number is taken by one run at a time.
+on:
+  push:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: master
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+
+      - name: Next version
+        id: next
+        run: |
+          version=$(bash ./.github/apps/ci/next-version.sh)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  codestyle:
+    name: Codestyle
+    uses: ./.github/workflows/core_codestyle.yml
+
+  linux:
+    name: Linux
+    uses: ./.github/workflows/core_linux_build.yml
+
+  windows:
+    name: Windows
+    needs: version
+    uses: ./.github/workflows/core_windows_build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  docker:
+    name: Docker
+    needs: version
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker_build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    name: Publish release
+    needs: [ version, codestyle, linux, windows, docker ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+
+      - name: Download package
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: ${{ needs.windows.outputs.artifact }}
+          path: dist
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e
+
+      - name: Log in to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish
+        run: bash ./.github/apps/ci/publish-release.sh "$VERSION" "dist/${{ needs.windows.outputs.artifact }}.zip"

@@ -1,10 +1,10 @@
 # Running MaNGOS Three with Docker
 
-Two images are published for every push to `master` and for every release:
+Two images are published for every release, which is every push to `master` that passes the checks:
 
 | Image | Tags |
 |---|---|
-| `ghcr.io/r-log/mangosthree-mangosd` | `nightly` (latest master build), `sha-<commit>`, `0.22.0`, `0.22`, `latest` |
+| `ghcr.io/r-log/mangosthree-mangosd` | `latest`, `0.24.0`, `0.24`, `sha-<commit>` |
 | `ghcr.io/r-log/mangosthree-realmd` | same |
 
 Both run as the unprivileged user `mangos` (uid 1000). Configuration lives in `/mangos/etc`,
@@ -30,7 +30,7 @@ these environment variables (only when set): `MANGOS_LOGIN_DB`, `MANGOS_WORLD_DB
    reachable IP (the default `127.0.0.1` only works on the same machine).
 
 Configs are in `./etc` after the first start; edit them and `docker compose restart mangosd`.
-Update: `docker compose pull && docker compose up -d`. Pin a version with `MANGOS_TAG=0.22.0`.
+Update: `docker compose pull && docker compose up -d`. Pin a version with `MANGOS_TAG=0.24.0`.
 Attach to the world console: `docker attach mangosthree-mangosd-1` (detach with `Ctrl-P Ctrl-Q`).
 
 ## Building locally

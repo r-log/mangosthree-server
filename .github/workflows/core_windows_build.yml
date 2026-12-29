@@ -1,9 +1,18 @@
 name: Windows Build (MSVC)
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        description: The release number the build carries, such as 0.24.3
+        type: string
+        default: ''
+    outputs:
+      artifact:
+        description: The name of the uploaded package
+        value: ${{ jobs.build.outputs.artifact }}
   push:
-    branches: [ master, united, devel ]
-    tags: [ 'v*' ]
+    branches: [ united, devel ]
   pull_request:
     branches: [ master, united, devel ]
     paths-ignore:
@@ -23,9 +32,7 @@ jobs:
       group: windows-build-${{ github.ref }}
       cancel-in-progress: true
     outputs:
-      version: ${{ steps.version.outputs.version }}
       artifact: ${{ steps.version.outputs.artifact }}
-      sha256: ${{ steps.package.outputs.sha256 }}
 
     env:
       BUILD_DIR: ${{ github.workspace }}\..\build-msvc
@@ -111,20 +118,20 @@ jobs:
       - name: Compute version
         id: version
         shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
         run: |
           sha7=${GITHUB_SHA::7}
-          default_branch='${{ github.event.repository.default_branch }}'
-          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-            push:refs/tags/*) version="$GITHUB_REF_NAME" ;;
-            pull_request:*)   version="pr${{ github.event.pull_request.number }}-g$sha7" ;;
-            push:refs/heads/*)
-              if [ "$GITHUB_REF_NAME" = "$default_branch" ]; then
-                version="nightly-$(date -u +%Y%m%d)-g$sha7"
-              else
-                version="${GITHUB_REF_NAME//\//-}-g$sha7"
-              fi ;;
-            *)                version="${GITHUB_REF_NAME//\//-}-g$sha7" ;;
-          esac
+          patch=""
+          if [ -n "$RELEASE_VERSION" ]; then
+            version="v$RELEASE_VERSION"
+            patch="${RELEASE_VERSION##*.}"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            version="pr${{ github.event.pull_request.number }}-g$sha7"
+          else
+            version="${GITHUB_REF_NAME//\//-}-g$sha7"
+          fi
+          echo "patch=$patch" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "artifact=MangosThree-$version-win64" >> "$GITHUB_OUTPUT"
           echo "Version: $version"
@@ -148,6 +155,7 @@ jobs:
             '-DWITH_TESTS=1',
             '-DWITH_CRYPTO_TESTS=1',
             '-DWITH_NET_TESTS=0',
+            '-DMANGOS_VERSION_PATCH=${{ steps.version.outputs.patch || '0' }}',
             '-DSCRIPT_LIB_SD3=1',
             '-DPCH=1'
           )
@@ -256,7 +264,7 @@ jobs:
           name: ${{ steps.version.outputs.artifact }}
           path: ${{ steps.package.outputs.zip }}
           if-no-files-found: error
-          retention-days: ${{ startsWith(github.ref, 'refs/tags/') && 90 || 14 }}
+          retention-days: 14
 
       - name: Verify the working tree is clean
         shell: bash
@@ -264,193 +272,5 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             echo "::error::the build modified the source tree"
             git status --porcelain
-            exit 1
-          fi
-
-  nightly:
-    name: Publish nightly
-    needs: build
-    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    concurrency:
-      group: nightly-publish
-      cancel-in-progress: false
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-
-    steps:
-      - name: Download package
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          name: ${{ needs.build.outputs.artifact }}
-          path: dist
-
-      - name: Publish rolling nightly release
-        shell: bash
-        run: |
-          set -euo pipefail
-          version='${{ needs.build.outputs.version }}'
-          zip=MangosThree-nightly-win64.zip
-          mv "dist/MangosThree-$version-win64.zip" "dist/$zip"
-          sha=$(sha256sum "dist/$zip" | cut -d' ' -f1)
-          sha7=${GITHUB_SHA::7}
-          images="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mangosthree"
-          stamp=$(date -u '+%Y-%m-%d %H:%M UTC')
-          branch='${{ github.event.repository.default_branch }}'
-
-          lookup() {
-            local out
-            if out=$(gh api "repos/$GH_REPO/git/ref/tags/nightly" --jq .object.sha 2>&1); then
-              if [[ ! "$out" =~ ^[0-9a-f]{40}$ ]]; then
-                echo "::error::the nightly tag lookup answered '$out'"
-                exit 1
-              fi
-              current="$out"
-            elif [[ "$out" == *"HTTP 404"* ]]; then
-              current=""
-            else
-              echo "::error::cannot read the nightly tag: $out"
-              exit 1
-            fi
-          }
-
-          lookup
-          if [ -z "$current" ]; then
-            if ! out=$(gh api -X POST "repos/$GH_REPO/git/refs" -f ref=refs/tags/nightly -f sha="$GITHUB_SHA" 2>&1); then
-              if [[ "$out" != *"Reference already exists"* && "$out" != *"HTTP 422"* ]]; then
-                echo "::error::cannot create the nightly tag: $out"
-                exit 1
-              fi
-              lookup
-              if [ -z "$current" ]; then
-                echo "::error::the nightly tag create answered '$out' but the tag cannot be found"
-                exit 1
-              fi
-            fi
-          fi
-          if [ -n "$current" ]; then
-            status=$(gh api "repos/$GH_REPO/compare/$current...$GITHUB_SHA" --jq .status)
-            case "$status" in
-              ahead|identical) ;;
-              *) echo "::notice::nightly already points at ${current::7} ($status of this commit); nothing to do"; exit 0 ;;
-            esac
-            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/nightly" -f sha="$GITHUB_SHA" -F force=true > /dev/null
-          fi
-
-          cat > body.md <<BODY
-          Rolling build of \`$branch\` at [\`$sha7\`](https://github.com/$GH_REPO/commit/$GITHUB_SHA) — $stamp. Replaced on every successful \`$branch\` build; the download URL never changes.
-
-          | Asset | SHA-256 |
-          |---|---|
-          | \`$zip\` | \`$sha\` |
-
-          **Docker images for this commit** (present once its Docker workflow has finished): \`$images-mangosd:sha-$sha7\`, \`$images-realmd:sha-$sha7\`. The \`:nightly\` tags follow the latest successful \`$branch\` Docker build independently of this zip.
-
-          **Windows:** extract, copy \`mangosd.conf.dist\` to \`mangosd.conf\` and \`realmd.conf.dist\` to \`realmd.conf\`, set the \`*DatabaseInfo\` lines, run \`realmd.exe\` and \`mangosd.exe\`. No Visual C++ redistributable needed; crash logs (with symbols) land in the Crashes folder.
-          BODY
-
-          if out=$(gh api "repos/$GH_REPO/releases/tags/nightly" --jq .id 2>&1); then
-            if [[ ! "$out" =~ ^[0-9]+$ ]]; then
-              echo "::error::the release nightly lookup answered '$out'"
-              exit 1
-            fi
-            gh release edit nightly --prerelease --latest=false --title "Nightly build" --notes-file body.md
-            gh release upload nightly "dist/$zip" --clobber
-          elif [[ "$out" == *"HTTP 404"* ]]; then
-            gh release create nightly --prerelease --latest=false --title "Nightly build" --notes-file body.md "dist/$zip"
-          else
-            echo "::error::cannot read the release nightly: $out"
-            exit 1
-          fi
-          echo "Published nightly for $sha7"
-
-  release:
-    name: Publish release
-    needs: build
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-
-    steps:
-      - name: Download package
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with:
-          name: ${{ needs.build.outputs.artifact }}
-          path: dist
-
-      - name: Publish release
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          zip="dist/MangosThree-$tag-win64.zip"
-          sha=$(sha256sum "$zip" | cut -d' ' -f1)
-          version="${tag#v}"
-          images="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mangosthree"
-
-          if out=$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name 2>&1); then
-            if [[ ! "$out" =~ ^v[0-9] ]]; then
-              echo "::error::the latest release lookup answered '$out'"
-              exit 1
-            fi
-            prev="$out"
-          elif [[ "$out" == *"HTTP 404"* ]]; then
-            prev=""
-          else
-            echo "::error::cannot read the latest release: $out"
-            exit 1
-          fi
-          prerelease=false; case "$tag" in *-*) prerelease=true ;; esac
-          latest=false
-          if [ "$prerelease" = false ]; then
-            if [ -z "$prev" ] || [ "$(printf '%s\n' "$prev" "$tag" | sort -V | tail -n1)" = "$tag" ]; then
-              latest=true
-            fi
-          fi
-
-          args=(-f tag_name="$tag")
-          [ -n "$prev" ] && args+=(-f previous_tag_name="$prev")
-          gh api -X POST "repos/$GH_REPO/releases/generate-notes" "${args[@]}" --jq .body > notes.md
-          extra=""
-          [ "$latest" = true ] && extra=' (also `:latest`)'
-          cat >> notes.md <<NOTES
-
-          | Asset | SHA-256 |
-          |---|---|
-          | \`MangosThree-$tag-win64.zip\` | \`$sha\` |
-
-          Docker images: \`$images-mangosd:$version\`, \`$images-realmd:$version\`$extra
-          NOTES
-
-          flags=(--verify-tag --title "MangosThree $tag" --notes-file notes.md "--latest=$latest")
-          [ "$prerelease" = true ] && flags+=(--prerelease)
-          if out=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .id 2>&1); then
-            if [[ ! "$out" =~ ^[0-9]+$ ]]; then
-              echo "::error::the release $tag lookup answered '$out'"
-              exit 1
-            fi
-            target=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
-            if [ "$target" != "$GITHUB_SHA" ]; then
-              echo "::error::release $tag exists for ${target::7}, not for ${GITHUB_SHA::7}"; exit 1
-            fi
-            gh release upload "$tag" "$zip" --clobber
-            editflags=(--title "MangosThree $tag" --notes-file notes.md "--latest=$latest")
-            [ "$prerelease" = true ] && editflags+=(--prerelease)
-            gh release edit "$tag" "${editflags[@]}"
-            echo "Refreshed existing release $tag"
-          elif [[ "$out" == *"HTTP 404"* ]]; then
-            gh release create "$tag" "${flags[@]}" "$zip"
-            echo "Published $tag (latest=$latest, prerelease=$prerelease)"
-          else
-            echo "::error::cannot read the release $tag: $out"
             exit 1
           fi

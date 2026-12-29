@@ -1,9 +1,14 @@
 name: Docker Build
 
 on:
+  workflow_call:
+    inputs:
+      version:
+        description: The release number the build carries, such as 0.24.3
+        type: string
+        default: ''
   push:
-    branches: [ master, united, devel ]
-    tags: [ 'v*' ]
+    branches: [ united, devel ]
   pull_request:
     branches: [ master, united, devel ]
     paths:
@@ -31,7 +36,7 @@ jobs:
       contents: read
       packages: write
     env:
-      GH_TOKEN: ${{ github.token }}
+      BUILD_ARGS: ${{ inputs.version && format('RELEASE_VERSION={0}', inputs.version) || '' }}
       CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server,mode=min' || '' }}
       DEPS_CACHE_TO: ${{ github.event_name != 'pull_request' && 'type=gha,scope=server-deps,mode=max' || '' }}
 
@@ -47,50 +52,6 @@ jobs:
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           echo "mangosd=$REGISTRY/$owner/mangosthree-mangosd" >> "$GITHUB_OUTPUT"
           echo "realmd=$REGISTRY/$owner/mangosthree-realmd" >> "$GITHUB_OUTPUT"
-
-      - name: Decide mutable version tags
-        id: guard
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          is_latest=false; minor_latest=false
-          case "$tag" in
-            *-*) ;;
-            *)
-              if out=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>&1); then
-                if [[ ! "$out" =~ ^v[0-9] ]]; then
-                  echo "::error::the latest release lookup answered '$out'"
-                  exit 1
-                fi
-                latest="$out"
-              elif [[ "$out" == *"HTTP 404"* ]]; then
-                latest=""
-              else
-                echo "::error::cannot read the latest release: $out"
-                exit 1
-              fi
-              if [ -z "$latest" ] || [ "$(printf '%s\n' "$latest" "$tag" | sort -V | tail -n1)" = "$tag" ]; then
-                is_latest=true
-              fi
-              prefix="${tag%.*}."
-              if out=$(gh release list --exclude-pre-releases --exclude-drafts --limit 200 --json tagName --jq '.[].tagName' 2>&1); then
-                if [ -n "$out" ] && grep -qvE '^v[0-9]' <<< "$out"; then
-                  echo "::error::the release list answered '$out'"
-                  exit 1
-                fi
-              else
-                echo "::error::cannot read the release list: $out"
-                exit 1
-              fi
-              top=$( { printf '%s\n' "$out"; echo "$tag"; } \
-                     | grep -F "$prefix" | sort -V | tail -n1 )
-              [ "$top" = "$tag" ] && minor_latest=true
-              ;;
-          esac
-          echo "is_latest=$is_latest" >> "$GITHUB_OUTPUT"
-          echo "minor_latest=$minor_latest" >> "$GITHUB_OUTPUT"
-          echo "latest=$is_latest minor=$minor_latest"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e
@@ -110,12 +71,8 @@ jobs:
           images: ${{ steps.names.outputs.mangosd }}
           flavor: latest=false
           tags: |
-            type=raw,value=nightly,enable={{is_default_branch}}
             type=ref,event=branch,enable=${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
             type=sha,prefix=sha-
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}},enable=${{ steps.guard.outputs.minor_latest == 'true' }}
-            type=raw,value=latest,enable=${{ steps.guard.outputs.is_latest == 'true' }}
 
       - name: Tags for realmd
         id: meta-realmd
@@ -124,12 +81,8 @@ jobs:
           images: ${{ steps.names.outputs.realmd }}
           flavor: latest=false
           tags: |
-            type=raw,value=nightly,enable={{is_default_branch}}
             type=ref,event=branch,enable=${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
             type=sha,prefix=sha-
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}},enable=${{ steps.guard.outputs.minor_latest == 'true' }}
-            type=raw,value=latest,enable=${{ steps.guard.outputs.is_latest == 'true' }}
 
       - name: Build the dependency stage
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a
@@ -150,6 +103,7 @@ jobs:
           context: .
           file: extra/docker/Dockerfile
           target: mangosd
+          build-args: ${{ env.BUILD_ARGS }}
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
@@ -166,6 +120,7 @@ jobs:
           context: .
           file: extra/docker/Dockerfile
           target: realmd
+          build-args: ${{ env.BUILD_ARGS }}
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           load: ${{ github.event_name == 'pull_request' }}
@@ -181,6 +136,7 @@ jobs:
         env:
           MANGOSD_IMAGE: ${{ fromJSON(steps.meta-mangosd.outputs.json).tags[0] }}
           REALMD_IMAGE: ${{ fromJSON(steps.meta-realmd.outputs.json).tags[0] }}
+          RELEASE_VERSION: ${{ inputs.version }}
           PUSHED: ${{ github.event_name != 'pull_request' }}
           EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -215,6 +171,10 @@ jobs:
                 echo "::error::$daemon --version ended with '$version', not a release and a revision"
                 exit 1 ;;
             esac
+            if [ -n "$RELEASE_VERSION" ] && [[ "$version" != *" $RELEASE_VERSION ("* ]]; then
+              echo "::error::$daemon --version ended with '$version', not the release $RELEASE_VERSION"
+              exit 1
+            fi
           }
           check "$MANGOSD_IMAGE" mangosd
           check "$REALMD_IMAGE" realmd

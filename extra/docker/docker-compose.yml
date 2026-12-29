@@ -27,7 +27,7 @@ services:
       start_period: 30s
 
   realmd:
-    image: ghcr.io/r-log/mangosthree-realmd:${MANGOS_TAG:-nightly}
+    image: ghcr.io/r-log/mangosthree-realmd:${MANGOS_TAG:-latest}
     restart: unless-stopped
     depends_on:
       db:
@@ -41,7 +41,7 @@ services:
       - ./logs:/mangos/logs
 
   mangosd:
-    image: ghcr.io/r-log/mangosthree-mangosd:${MANGOS_TAG:-nightly}
+    image: ghcr.io/r-log/mangosthree-mangosd:${MANGOS_TAG:-latest}
     restart: unless-stopped
     depends_on:
       db:

@@ -1,9 +1,9 @@
 name: Linux Build (GCC + Clang + aarch64)
 
 on:
+  workflow_call:
   push:
-    branches: [ master, united, devel ]
-    tags: [ 'v*' ]
+    branches: [ united, devel ]
   pull_request:
     branches: [ master, united, devel ]
     paths-ignore:

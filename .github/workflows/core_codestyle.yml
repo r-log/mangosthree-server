@@ -4,8 +4,9 @@ permissions:
   contents: read
 
 on:
+  workflow_call:
   push:
-    branches: [master, united, devel]
+    branches: [united, devel]
   pull_request:
     branches: [master, united, devel]
 
