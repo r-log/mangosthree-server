@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosLegacyValueRule.cpp
- * @brief The scenario of the legacy spell value rule (74): what UnitCombat::CalculateSpellDamage gives a legacy effect,
+ * @brief The scenario of the legacy spell value rule (75): what UnitCombat::CalculateSpellDamage gives a legacy effect,
  * by a cast's random range and by reads of two effects, as the 4.3.4 client reads them (#941).
  */
 

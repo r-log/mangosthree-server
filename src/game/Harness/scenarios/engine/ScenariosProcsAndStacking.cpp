@@ -524,7 +524,7 @@ namespace Harness
             GroundAuraPulse() : ProcStackScenario("ground-aura-back-at-next-pulse", 3700, "groundPulse") {}
 
         protected:
-            std::vector<uint32> Waits() const override { return { 1100, 500, 1000, 100 }; }
+            std::vector<uint32> Waits() const override { return { 1100, 500, 1000, 1000 }; }
 
             void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
             {
@@ -808,7 +808,7 @@ namespace Harness
             MaelstromMidCast() : ProcStackScenario("maelstrom-gained-mid-cast", 3703, "maelstromMid") {}
 
         protected:
-            std::vector<uint32> Waits() const override { return { 700, 3000, 3000, 100 }; }
+            std::vector<uint32> Waits() const override { return { 700, 3000, 3000, 1000 }; }
 
             std::vector<SpellPrint> Prints() const override
             {

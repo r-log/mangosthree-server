@@ -283,6 +283,13 @@ namespace Harness
             At(at + readMs, [this, st, k]() { ReadStep(*st, k); });
             at += steps[k].everyMs ? steps[k].everyMs : steps[k].swing || steps[k].blow ? kSwingEveryMs : CastEveryMs();
         }
+        if (std::any_of(steps.begin(), steps.end(), [](Step const& step) { return step.healthPct != 0; }))
+        {
+            for (uint32 held = REGEN_TIME_AT_REST / 2; held < at; held += REGEN_TIME_AT_REST / 2)
+            {
+                At(held, [this, st]() { HoldHealth(*st); });
+            }
+        }
         At(at, [this, st]() { Finish(*st); });
     }
 
@@ -804,22 +811,15 @@ namespace Harness
         return removed;
     }
 
-    void StagedCasterScenario::KeepSetHealth(St& st)
+    void StagedCasterScenario::HoldHealth(St const& st)
     {
-        for (auto it = st.setHealth.begin(); it != st.setHealth.end();)
+        for (ObjectGuid const& guid : st.healthHeld)
         {
-            Creature* camel = Get(it->first);
-            if (!camel || !camel->IsAlive() || camel->IsInCombat() || camel->GetHealth() < it->second)
+            Creature* camel = Get(guid);
+            if (camel && !camel->IsInCombat())
             {
-                it = st.setHealth.erase(it);
-                continue;
+                camel->RestartRestRefill();
             }
-            if (camel->GetHealth() > it->second)
-            {
-                m_rec.Note("the Camel out of combat regained health to " + U(camel->GetHealth()) + "; set back to " + U(it->second));
-                camel->SetHealth(it->second);
-            }
-            ++it;
         }
     }
 
@@ -836,7 +836,6 @@ namespace Harness
         const std::string name = "step" + U(k + 1);
         m_rec.Open(name);
         seen.ran = true;
-        KeepSetHealth(st);
         m_rec.Note("holders that can proc: self [" + ProcHolders(p) + "], target [" + ProcHolders(target) + "]");
         const std::string unprintedSelf = ProcHolders(p, st.printed);
         const std::string unprintedTarget = ProcHolders(target, st.printed);
@@ -928,7 +927,8 @@ namespace Harness
         {
             seen.healthBefore = target->GetHealth();
             target->SetHealth(target->GetMaxHealth() * step.healthPct / 100);
-            st.setHealth[target->GetObjectGuid()] = target->GetHealth();
+            st.healthHeld.insert(target->GetObjectGuid());
+            HoldHealth(st);
             m_rec.Note("the Camel's health " + U(seen.healthBefore) + " set to " + U(step.healthPct) + "% of " + U(target->GetMaxHealth()) +
                        ": " + U(target->GetHealth()) + (target->Auras().HasAuraState(AURA_STATE_HEALTHLESS_35_PERCENT) ? ", under 35%" : ""));
         }
@@ -1086,7 +1086,6 @@ namespace Harness
         const std::string name = "step" + U(k + 1) + "-read";
         m_rec.Open(name);
         seen.read = true;
-        KeepSetHealth(st);
         Step const& step = st.steps[k];
         if (step.blow && !p->IsAlive())
         {

@@ -517,6 +517,8 @@ class Creature : public Unit
 
         GridReference<Creature>& GetGridRef() { return m_gridRef; }
         bool IsRegeneratingHealth();
+        /// Starts the wait for the next refill at rest anew.
+        void RestartRestRefill() { m_regenTimer = REGEN_TIME_AT_REST; }
         bool IsRegeneratingPower();
         virtual uint8 GetPetAutoSpellSize() const { return CREATURE_MAX_SPELLS; }
         virtual uint32 GetPetAutoSpellOnPos(uint8 pos) const;
