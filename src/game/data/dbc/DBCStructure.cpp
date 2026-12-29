@@ -200,14 +200,15 @@ SpellFamily SpellEntry::GetSpellFamilyName() const
 namespace
 {
     /// The effects with two radii whose spell's own text prints the second ($A), from the 4.3.4 client data: spell and
-    /// effect, sorted. Every other effect keeps the first.
+    /// effect, sorted. Every other effect keeps the first. Dark Fissure's effect 0 (76047, 96311) is not among them: it
+    /// is the dummy that places the impact point, and the damage its text names is effect 1's.
     std::pair<uint32, uint32> const SECOND_RADIUS_EFFECTS[] =
     {
         { 43448, 0 }, { 44203, 0 }, { 74648, 0 }, { 75339, 0 }, { 75702, 0 }, { 75877, 0 }, { 75878, 0 },
-        { 75879, 0 }, { 76047, 0 }, { 76593, 0 }, { 78862, 0 }, { 81067, 1 }, { 81530, 0 }, { 81942, 1 },
+        { 75879, 0 }, { 76593, 0 }, { 78862, 0 }, { 81067, 1 }, { 81530, 0 }, { 81942, 1 },
         { 84544, 0 }, { 85780, 0 }, { 87933, 0 }, { 88937, 0 }, { 88938, 0 }, { 89561, 0 }, { 89882, 0 },
         { 89889, 0 }, { 90015, 0 }, { 90040, 1 }, { 91872, 0 }, { 91884, 1 }, { 92628, 0 }, { 92753, 0 },
-        { 92958, 0 }, { 92959, 0 }, { 96311, 0 }, { 96422, 0 }, { 96957, 0 }, { 97243, 0 }, { 101108, 0 },
+        { 92958, 0 }, { 92959, 0 }, { 96422, 0 }, { 96957, 0 }, { 97243, 0 }, { 101108, 0 },
         { 101521, 0 }, { 101522, 0 },
     };
 }
