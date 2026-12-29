@@ -125,8 +125,7 @@ namespace Harness
      * cast-speed field once staged>/<Arcane Blast's cast time>,crit=<the glyph's modifier on 7268>/<on 30451>`. OK at
      * full x1.12, half x1.06, rating x1.27, arcane x1.25, tactics x1.03 (each within kRunSlack), fire x1.00 (within
      * kFireSlack), both Barrages in their bands, the field 1/1.03 within 0.0001 and the cast 1941 or 1942 ms, and crit
-     * 5/0. Arcane Tactics' share on a party member is not read: the harness forms no group, since a group writes the
-     * character database.
+     * 5/0. Arcane Tactics' share on a party member is read by 3897.
      */
     class MageArcanePassives : public MageArcaneProofScenario
     {
