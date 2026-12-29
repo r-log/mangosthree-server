@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "combat/DamageInfo.h"
 #include "data/dbc/DBCStores.h"
 
 #include <string>
