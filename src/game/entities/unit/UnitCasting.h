@@ -160,8 +160,7 @@ class UnitCasting
         void SetObjectSlotGuid(uint8 slot, ObjectGuid guid) { m_ObjectSlotGuid[slot] = guid; }
 
         /// The priest's standing Lightwell, so that a new one takes it away; empty before his first.
-        ObjectGuid GetLightwellGuid() const { return m_lightwellGuid; }
-        void SetLightwellGuid(ObjectGuid guid) { m_lightwellGuid = guid; }
+        ObjectGuid m_lightwellGuid;
 
         /// The newest of the unit's grounds of `spellId` and `effIndex`; NULL when it has none. With `holder`, the first
         /// that reaches it, NULL when none does, and each one that does not reach it forgets it, so that it can apply
@@ -192,7 +191,6 @@ class UnitCasting
         std::unique_ptr<SpellCooldownMgr> m_spellCooldownMgr;
 
         ObjectGuid m_ObjectSlotGuid[MAX_OBJECT_SLOT];
-        ObjectGuid m_lightwellGuid;
 
         GuidList m_dynObjGUIDs;
 

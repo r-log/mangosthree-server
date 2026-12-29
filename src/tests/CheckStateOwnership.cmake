@@ -414,6 +414,9 @@ state_allow(pet src/game/Harness/scenarios/warlock/demonology/ScenariosWarlockSu
 state_allow(pet src/game/Harness/scenarios/hunter/pets/ScenariosHunterPetCooldowns.cpp
     WHY "harness hunter scenario 2667: finds the pet bar among the recorded packets by opcode and reads a category cooldown, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)
+state_allow(pet src/game/Harness/scenarios/druid/balance/ScenariosDruidForceOfNature.cpp
+    WHY "harness druid scenario 3874: reads the guid the treants' pet bar names from the recorded packets by opcode, builds and sends nothing"
+    NAMES SMSG_PET_SPELLS)
 state_allow(pet src/game/Harness/scenarios/shaman/pets/ScenariosShamanSpiritWolf.cpp
     WHY "harness shaman scenario 1711: reads the Spirit Wolves' pet bar (the guid it names, the spells it lists, the form that removes it) from the recorded packets by opcode for its category, builds and sends nothing"
     NAMES SMSG_PET_SPELLS)

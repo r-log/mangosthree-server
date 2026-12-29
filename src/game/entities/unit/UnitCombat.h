@@ -50,6 +50,16 @@ struct SpellPeriodicAuraLogInfo;
 /// a death knight's, which Rune Strike's window spell (56817) gives 10 s, and Overpower's, 5 s.
 uint32 ReactiveWindowMs(ReactiveType reactive, uint8 unitClass);
 
+/// The caster whose spell last did direct damage to a unit, kept 5 s (retail's own time is not known) for the owner's
+/// Defensive pet (Pets::OwnerAttacker): a caster that neither swings nor leaves an aura would not wake it.
+struct RecentSpellAttacker
+{
+    void Note(ObjectGuid attacker) { guid = attacker; ms = 5000; }
+    ObjectGuid Get() const { return ms ? guid : ObjectGuid(); }
+    void Tick(uint32 diff) { ms -= diff < ms ? diff : ms; }
+    ObjectGuid guid = {}; uint32 ms = 0;
+};
+
 class UnitCombat
 {
     public:
@@ -116,11 +126,7 @@ class UnitCombat
          */
         uint32 m_extraAttacks;
 
-        /// A unit's spell hit this one with direct damage: kept for SPELL_ATTACKER_MS, for the owner's Defensive pet
-        /// (Pets::OwnerAttacker), which a caster that neither swings nor leaves an aura would not wake.
-        void NoteSpellAttacker(ObjectGuid attacker);
-        /// The unit NoteSpellAttacker last named, empty once its time has passed.
-        ObjectGuid GetSpellAttacker() const { return m_spellAttackerMs ? m_spellAttacker : ObjectGuid(); }
+        RecentSpellAttacker m_spellAttacker;
 
         /**
          * Tries to attack a Unit/Player, also makes sure to stop attacking the current target
@@ -732,11 +738,6 @@ class UnitCombat
         Unit& m_owner;
 
         uint32 m_CombatTimer;
-
-        /// How long a spell's direct damage keeps its caster an attacker; retail's own time is not known.
-        static uint32 const SPELL_ATTACKER_MS = 5000;
-        ObjectGuid m_spellAttacker;
-        uint32 m_spellAttackerMs = 0;
 
         // Manage all Units threatening us
         std::unique_ptr<ThreatManager> m_threatManager;

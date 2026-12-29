@@ -132,15 +132,9 @@ UnitCombat::~UnitCombat()
 {
 }
 
-void UnitCombat::NoteSpellAttacker(ObjectGuid attacker)
-{
-    m_spellAttacker = attacker;
-    m_spellAttackerMs = SPELL_ATTACKER_MS;
-}
-
 void UnitCombat::Update(uint32 update_diff)
 {
-    m_spellAttackerMs -= std::min(m_spellAttackerMs, update_diff);
+    m_spellAttacker.Tick(update_diff);
 
     if (CanHaveThreatList())
     {

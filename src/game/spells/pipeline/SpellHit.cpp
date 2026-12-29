@@ -442,7 +442,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
 
         if (caster != unitTarget && (damageInfo.damage || damageInfo.absorb))
         {
-            unitTarget->Combat().NoteSpellAttacker(caster->GetObjectGuid());
+            unitTarget->Combat().m_spellAttacker.Note(caster->GetObjectGuid());
         }
 
         if (missInfo != SPELL_MISS_REFLECT)

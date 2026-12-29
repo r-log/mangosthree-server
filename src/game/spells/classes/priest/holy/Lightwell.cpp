@@ -119,12 +119,12 @@ namespace
                 {
                     return;
                 }
-                ObjectGuid const older = priest->Casting().GetLightwellGuid();
+                ObjectGuid const older = priest->Casting().m_lightwellGuid;
                 if (Creature* well = older.IsEmpty() ? NULL : m_creature->GetMap()->GetCreature(older))
                 {
                     well->ForcedDespawn();
                 }
-                priest->Casting().SetLightwellGuid(m_creature->GetObjectGuid());
+                priest->Casting().m_lightwellGuid = m_creature->GetObjectGuid();
                 m_creature->SetOwnerGuid(priest->GetObjectGuid());
                 m_creature->SetCreatorGuid(priest->GetObjectGuid());
                 m_creature->CastSpell(m_creature, LIGHTWELL_CHARGES, true, NULL, NULL, priest->GetObjectGuid());

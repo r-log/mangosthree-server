@@ -3102,17 +3102,17 @@ void Unit::UpdateSplineMovement(uint32 t_diff)
     }
 }
 
-void Unit::CatchUpWithSpline()
+void CatchUpWithSpline(Unit& unit)
 {
-    if (!IsInWorld() || movespline->Finalized() || IsBoarded())
+    if (!unit.IsInWorld() || unit.movespline->Finalized() || unit.IsBoarded())
     {
         return;
     }
-    Movement::Location const live = movespline->ComputePosition();
+    Movement::Location const live = unit.movespline->ComputePosition();
     // A change of cell would break the list a grid visit is walking.
-    if (MaNGOS::ComputeCellPair(live.x, live.y) == MaNGOS::ComputeCellPair(Where().X(), Where().Y()))
+    if (MaNGOS::ComputeCellPair(live.x, live.y) == MaNGOS::ComputeCellPair(unit.Where().X(), unit.Where().Y()))
     {
-        SetPosition(live.x, live.y, live.z, live.orientation);
+        unit.SetPosition(live.x, live.y, live.z, live.orientation);
     }
 }
 

@@ -81,7 +81,7 @@ void Spell::FillTargetMap()
     // An area spell centres on where its caster is now.
     if (IsAreaOfEffectSpell(m_spellInfo) && m_caster->GetTypeId() == TYPEID_UNIT)
     {
-        m_caster->CatchUpWithSpline();
+        CatchUpWithSpline(*m_caster);
     }
 
     UnitList tmpUnitLists[MAX_EFFECT_INDEX];                // Stores the temporary Target Lists for each effect

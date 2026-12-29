@@ -97,7 +97,7 @@ Unit* Pets::OwnerAttacker(Unit const& owner)
     {
         considerCaster(caster);
     }
-    ObjectGuid const struck = const_cast<Unit&>(owner).Combat().GetSpellAttacker();
+    ObjectGuid const struck = const_cast<Unit&>(owner).Combat().m_spellAttacker.Get();
     if (Unit* caster = struck ? owner.GetMap()->GetUnit(struck) : NULL)
     {
         considerCaster(caster);
