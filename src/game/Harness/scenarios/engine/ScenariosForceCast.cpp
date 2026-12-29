@@ -34,6 +34,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/creature/Vehicle.h"
+#include "maps/GridMap.h"
 #include "maps/Map.h"
 #include "Opcodes.h"
 
@@ -239,6 +240,12 @@ namespace Harness
                 std::map<std::string, int64>& reads = st.seen[k].reads;
                 if (!atRead)
                 {
+                    // the knockback and the boarding move him a few yards, which explores the ground he stands on
+                    if (uint32 area = p->GetMap()->GetTerrain()->GetAreaId(p->Where().X(), p->Where().Y(),
+                                                                           p->Where().Z()))
+                    {
+                        st.plan.exploredAreas.insert(area);
+                    }
                     if (k < 2)
                     {
                         target->setFaction(kHostile);
