@@ -118,11 +118,18 @@ namespace Harness
 
             ObjectGuid m_keeper;
             std::vector<WorldPacket> m_heard;       ///< the void storage answers to the last request
+            uint32 m_updatesFirst = 0;              ///< the object updates sent before the first of them
 
             static void Heard(void* context, WorldPacket const& packet)
             {
                 switch (packet.GetOpcode())
                 {
+                    case SMSG_UPDATE_OBJECT:
+                        if (static_cast<VoidScenario*>(context)->m_heard.empty())
+                        {
+                            ++static_cast<VoidScenario*>(context)->m_updatesFirst;
+                        }
+                        break;
                     case SMSG_VOID_STORAGE_FAILED:
                     case SMSG_VOID_TRANSFER_RESULT:
                     case SMSG_VOID_STORAGE_CONTENTS:
@@ -144,6 +151,7 @@ namespace Harness
             void Send(Player* p, WorldPacket& packet)
             {
                 m_heard.clear();
+                m_updatesFirst = 0;
                 CharacterTransaction::Discarding const discard;
                 opcodeTable[packet.GetOpcode()].handler(*SessionOf(*p), packet);
             }
@@ -388,7 +396,8 @@ namespace Harness
             }
         };
 
-        /// 3820: the unlock costs 100 gold once; too little money and a creature that is no keeper change nothing.
+        /// 3820: the unlock costs 100 gold once; too little money and a creature that is no keeper change nothing. The
+        /// open window follows the contents alone: they come unasked, after the player flag.
         class VoidUnlock : public VoidScenario
         {
         public:
@@ -411,6 +420,10 @@ namespace Harness
 
                 Unlock(p, m_keeper);
                 body += " | " + Judge("unlock", unlocked() && p->GetMoney() == 1000000, seen());
+                WorldPacket contents;
+                VoidStoragePackets::BuildContents(contents, {});
+                body += " | " + Judge("window", Answered(contents) && m_updatesFirst > 0,
+                                      Answers() + ", updates first " + Num(m_updatesFirst));
 
                 Unlock(p, m_keeper);
                 body += " | " + Judge("again", unlocked() && p->GetMoney() == 1000000, seen());

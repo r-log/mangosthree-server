@@ -231,7 +231,6 @@ namespace
 
 void VoidStorageHandlers::HandleUnlock(WorldSession& session, WorldPacket& recvData)
 {
-    // The client waits for no answer: it reads the player flag.
     Player* player = AtVoidStorage(session, VoidStoragePackets::ReadUnlock(recvData), false);
     if (!player || player->HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_VOID_STORAGE_UNLOCKED) ||
         player->GetMoney() < VoidStorageRules::UNLOCK_COST || !IsInventorySaveable(*player))
@@ -246,6 +245,12 @@ void VoidStorageHandlers::HandleUnlock(WorldSession& session, WorldPacket& recvD
     player->SaveInventoryAndGoldToDB();
     CharacterSaveRepository::AddPlayerFlags(PLAYER_FLAGS_VOID_STORAGE_UNLOCKED, player->GetGUIDLow());
     CharacterTransaction::Commit();
+
+    // The open window leaves its unlock page only when the contents arrive, and reads the player flag then.
+    player->SendForcedObjectUpdate();
+    WorldPacket data;
+    VoidStoragePackets::BuildContents(data, player->GetInventoryMgr().GetVoidStorage().Items());
+    session.SendPacket(&data);
 }
 
 void VoidStorageHandlers::HandleQuery(WorldSession& session, WorldPacket& recvData)
