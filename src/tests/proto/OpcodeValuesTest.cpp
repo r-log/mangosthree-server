@@ -291,3 +291,9 @@ TEST(OpcodeValues_old_bug_and_complaint_values_still_have_their_senders)
     CHECK_EQ(int(CMSG_BUG),      0x4035);
     CHECK_EQ(int(CMSG_COMPLAIN), 0x0427);
 }
+
+// The client's writer of the answer to the raid lock question: one byte, accept or not.
+TEST(OpcodeValues_raid_lock_answer_matches_the_client)
+{
+    CHECK_EQ(int(CMSG_INSTANCE_LOCK_RESPONSE), 0x6234);
+}
