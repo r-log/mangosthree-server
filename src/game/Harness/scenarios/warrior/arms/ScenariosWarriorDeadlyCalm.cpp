@@ -207,7 +207,8 @@ namespace Harness
                 {
                     HoldInCombat(*p, *camel);
                     SetRage(*p, kRage);
-                    ForceCleanHit(*p);
+                    // step 6 is Rend, which rolls twice: the cast and its bleed
+                    ForceCleanHits(*p, k == 5 ? 2 : 1);
                 }
             }
 
