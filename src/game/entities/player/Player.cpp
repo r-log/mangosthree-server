@@ -4363,13 +4363,8 @@ void Player::ApplyEquipCooldown(Item* pItem)
             continue;
         }
 
-        SpellCooldownMgr& held = Casting().GetSpellCooldownMgr();
         int64 const now = WorldClock::NowUnixMs();
-        // putting an item on never shortens a cooldown; the client adds its own 30 s and keeps the later end
-        if (held.GetSpellCooldownDelayMs(spellData.SpellId, now) < 30 * IN_MILLISECONDS)
-        {
-            held.AddSpellCooldown(spellData.SpellId, pItem->GetEntry(), now + 30 * IN_MILLISECONDS);
-        }
+        Casting().GetSpellCooldownMgr().ExtendSpellCooldown(spellData.SpellId, pItem->GetEntry(), now, now + 30000);
 
         sPlayerSpellNotices.ItemCooldownStarted(*this, pItem->GetObjectGuid(), spellData.SpellId);
     }

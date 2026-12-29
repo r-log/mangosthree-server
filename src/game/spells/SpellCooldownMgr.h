@@ -126,6 +126,14 @@ class SpellCooldownMgr
 
         void AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, int64 nowMs, CastInputs const& inputs, bool infinityCooldown = false);
         void AddSpellCooldown(uint32 spell_id, uint32 itemid, int64 endMs);
+        /// AddSpellCooldown unless the spell is held to `endMs` or later: for a cooldown that never shortens one.
+        void ExtendSpellCooldown(uint32 spell_id, uint32 itemid, int64 nowMs, int64 endMs)
+        {
+            if (GetSpellCooldownDelayMs(spell_id, nowMs) < endMs - nowMs)
+            {
+                AddSpellCooldown(spell_id, itemid, endMs);
+            }
+        }
 
         /// The proc cooldown store: the hidden cooldown of a `spell_proc_event` row, in milliseconds on the
         /// world timer (`getMSTime()`), kept apart from the spell store above, which holds a spell's own
