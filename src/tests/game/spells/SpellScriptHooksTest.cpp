@@ -2470,11 +2470,9 @@ TEST(SpellScriptHooks_CopyAuraHolderKeepsTheSourcesPeriodTickTimeAndAmount)
 
 TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
 {
-    // Every row at a hook is a class script's (RegisterClassScripts: the mage's, the shared folder's (the haste
-    // lockout and Vengeance), the priest's, shaman's, warlock's, warrior's, death knight's and druid's; the class
-    // tests under spells/ name their ids and bodies): at each hook the class scripts hold as many rows as
-    // goldens/spell_handler_keys.txt lists there, and the game's table no other; every key of theirs is a line of
-    // the golden and a key of the game's table.
+    // Every row at a hook is a class script's (RegisterClassScripts; the class tests under spells/ name their ids and
+    // bodies) or a named row of no class (SpellHandlerGolden): at each hook the two hold as many rows as the golden,
+    // and the game's table no other; every key of theirs is a line of the golden and a key of the game's table.
     uint32 const hooks[] =
     {
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
@@ -2487,10 +2485,12 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 key : hooks)
     {
-        CHECK_EQ(classes.CountAt(key), SpellHandlerGolden::CountAt(key));
-        CHECK_EQ(game.CountAt(key), classes.CountAt(key));
+        CHECK_EQ(game.CountAt(key), SpellHandlerGolden::CountAt(key));
+        CHECK_EQ(classes.CountAt(key) + SpellHandlerGolden::RowsOfNoClassBeyond(classes, key), game.CountAt(key));
     }
-    std::vector<std::pair<uint32, uint32> > const theirs = classes.Keys();
+    std::vector<std::pair<uint32, uint32> > theirs = classes.Keys();
+    theirs.insert(theirs.end(), SpellHandlerGolden::HookRowsOfNoClass().begin(), SpellHandlerGolden::HookRowsOfNoClass().end());
+    std::sort(theirs.begin(), theirs.end());
     std::vector<std::pair<uint32, uint32> > const all = game.Keys();
     CHECK(std::includes(all.begin(), all.end(), theirs.begin(), theirs.end()));
     for (std::pair<uint32, uint32> const& key : theirs)

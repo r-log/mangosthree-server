@@ -27,6 +27,7 @@
 #define MANGOS_TESTS_SPELLHANDLERGOLDEN_H
 
 #include "spells/handlers/SpellHandlerRegistry.h"
+#include "spells/hooks/SelectTargetsHook.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -117,11 +118,43 @@ namespace SpellHandlerGolden
         return rows;
     }
 
+    /// The hook rows no class script makes, each named here so that no other goes unnoticed: the chess pieces' melee
+    /// targets (SpellEffectScriptHandlers.cpp).
+    inline std::vector<std::pair<uint32, uint32> > const& HookRowsOfNoClass()
+    {
+        static std::vector<std::pair<uint32, uint32> > const rows = []()
+        {
+            std::vector<std::pair<uint32, uint32> > named;
+            for (uint32 spellId : { 32227, 32228, 37142, 37143, 37147, 37149, 37150, 37220, 37337, 37339, 37345, 37348 })
+            {
+                named.push_back(std::make_pair(uint32(SelectTargetsHook::Key), spellId));
+            }
+            return named;
+        }();
+        return rows;
+    }
+
+    /// The named rows at `site` that `table` does not hold.
+    inline std::size_t RowsOfNoClassBeyond(SpellHandlerRegistry const& table, uint32 site)
+    {
+        std::vector<std::pair<uint32, uint32> > const held = table.Keys();
+        std::size_t rows = 0;
+        for (std::pair<uint32, uint32> const& key : HookRowsOfNoClass())
+        {
+            if (key.first == site && !std::binary_search(held.begin(), held.end(), key))
+            {
+                ++rows;
+            }
+        }
+        return rows;
+    }
+
     /// The rows the game's table holds at `site` when `table` holds the rows of the legacy file whose site it is: that
-    /// file's and those the class scripts add there. A row there of any other file makes the game's count larger.
+    /// file's, those the class scripts add there and the named rows of no class. A row there of any other file makes the
+    /// game's count larger.
     inline std::size_t RowsWithClassScripts(SpellHandlerRegistry const& table, uint32 site)
     {
-        return table.CountAt(site) + ClassRowsBeyond(table, site);
+        return table.CountAt(site) + ClassRowsBeyond(table, site) + RowsOfNoClassBeyond(table, site);
     }
 }
 
