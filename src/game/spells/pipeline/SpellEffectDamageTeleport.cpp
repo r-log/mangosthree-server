@@ -232,7 +232,7 @@ void Spell::EffectClearQuest(SpellEffectEntry const* effect)
     player->GetQuestStatusMgr().Map()[quest_id].m_rewarded = false;
 }
 
-void Spell::EffectForceCast(SpellEffectEntry const* /*effect*/)
+void Spell::EffectForceCast(SpellEffectEntry const* effect)
 {
     if (!unitTarget)
     {
@@ -241,6 +241,36 @@ void Spell::EffectForceCast(SpellEffectEntry const* /*effect*/)
 
     DEBUG_FILTER_LOG(LOG_FILTER_SPELL_CAST, "Spell ScriptStart spellid %u in EffectDummy", m_spellInfo->ID);
     m_caster->GetMap()->ScriptsStart(DBS_ON_SPELL, m_spellInfo->ID, m_caster, unitTarget);
+
+    // some force casts name no spell, or one the client data does not hold
+    SpellEntry const* spellInfo = sSpellStore.LookupEntry(effect->EffectTriggerSpell);
+    if (!spellInfo)
+    {
+        return;
+    }
+
+    // the unit hit casts it, at itself unless the spell needs another unit; the original caster stays the cast's
+    Unit* target = unitTarget;
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* other = spellInfo->GetSpellEffect(SpellEffectIndex(i));
+        if (other && Spells::AimsAtAnotherUnit(*other) && GetAffectiveCaster())
+        {
+            target = GetAffectiveCaster();
+            break;
+        }
+    }
+    // the force cast's missile has flown
+    SpellEntry const* trigger = Spells::BorrowsMissileSpeed(*m_spellInfo, *spellInfo) ? NULL : m_spellInfo;
+    if (effect->Effect == SPELL_EFFECT_FORCE_CAST_WITH_VALUE)
+    {
+        int32 bp = damage;
+        unitTarget->CastCustomSpell(target, spellInfo, &bp, &bp, &bp, true, NULL, NULL, m_originalCasterGUID, trigger);
+    }
+    else
+    {
+        unitTarget->CastSpell(target, spellInfo, true, NULL, NULL, m_originalCasterGUID, trigger);
+    }
 }
 
 /**

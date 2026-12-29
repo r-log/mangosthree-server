@@ -36,6 +36,11 @@ bool Spells::BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& ma
     return trigger.Speed > 0.0f && made.Speed == 0.0f;
 }
 
+bool Spells::AimsAtAnotherUnit(SpellEffectEntry const& effect)
+{
+    return effect.ImplicitTarget_0 == TARGET_DUELVSPLAYER || effect.ImplicitTarget_1 == TARGET_DUELVSPLAYER;
+}
+
 uint32 Spells::BattleResurrectionLimit(uint32 raidSize)
 {
     switch (raidSize)

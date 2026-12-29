@@ -80,6 +80,11 @@ namespace Spells
     /// made as `trigger` hits, or at a point, names no trigger then, its missile having flown.
     bool BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made);
 
+    /// Whether a force cast's trigger spell, by its effect `effect`, needs a unit other than the one that casts it
+    /// (implicit target 25, any unit): the unit a force cast hits then casts it at the force cast's original caster
+    /// instead of at itself. A reading of the data; no capture of such a cast.
+    bool AimsAtAnotherUnit(SpellEffectEntry const& effect);
+
     /// How many combat resurrections a raid of `raidSize` takes in one attempt at a boss: 1 of 10, 3 of 25, and 0
     /// (no limit) for any other size.
     uint32 BattleResurrectionLimit(uint32 raidSize);

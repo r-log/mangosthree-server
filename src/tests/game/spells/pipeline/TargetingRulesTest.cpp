@@ -97,6 +97,21 @@ TEST(TargetingRules_ATriggerWhoseOnlyTargetIsTheDestinationCastsThere)
     CHECK(!Spells::TriggersAtDestination(effect));
 }
 
+TEST(TargetingRules_AForceCastsSpellThatAimsAtAUnitAimsAtTheCaster)
+{
+    SpellEffectEntry effect;
+    effect.ImplicitTarget_0 = 25;
+    effect.ImplicitTarget_1 = 0;
+    CHECK(Spells::AimsAtAnotherUnit(effect));               // Ride Vehicle, the Wyrmrest Defender mount
+    effect.ImplicitTarget_0 = 1;
+    effect.ImplicitTarget_1 = 25;
+    CHECK(Spells::AimsAtAnotherUnit(effect));
+    effect.ImplicitTarget_1 = 0;
+    CHECK(!Spells::AimsAtAnotherUnit(effect));              // the unit casts it at itself
+    effect.ImplicitTarget_0 = 21;                           // Leap of Faith's aura
+    CHECK(!Spells::AimsAtAnotherUnit(effect));
+}
+
 TEST(TargetingRules_OnlyASpeedlessCastWouldBorrowItsTriggersMissileSpeed)
 {
     // two bare Spell.dbc rows, neither in the store

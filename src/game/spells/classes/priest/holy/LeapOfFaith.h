@@ -41,8 +41,8 @@
  * priest along his facing, at his height (LeapOfFaithLanding); the engine's jump effect moves it there and tells the
  * clients by its spline. A friend immune to grips (Pillar of Frost) is not moved; a rooted or snared friend is
  * (Spells::JumpMovesRooted),
- * and stays rooted where he lands. It then casts 92572, the dummy
- * aura 73325's effect 1 names, at itself.
+ * and stays rooted where he lands. 73325's effect 1, a force cast, then has
+ * it cast 92572, the dummy aura, at itself.
  */
 
 namespace Priest

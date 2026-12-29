@@ -37,7 +37,6 @@ namespace
 {
     uint32 const LEAP_OF_FAITH_SPELL[] = { 73325 };
     uint32 const LEAP_OF_FAITH_JUMP = 92832;
-    uint32 const LEAP_OF_FAITH_AURA = 92572;
     uint32 const LEAP_OF_FAITH_FRONT = 92833;
     /// The auras named Carrying Winds in the client's data.
     uint32 const CARRYING_WINDS[] = { 106663, 106664, 106668, 106670, 106672, 106674, 106676, 106678, 109961, 109962,
@@ -97,9 +96,10 @@ namespace
     /// (Priest::LeapOfFaithPulls), casts, triggered by this spell, 92832 at the point LandingDistance() yards ahead of
     /// the priest along his facing, at his height (Priest::LeapOfFaithLanding). 92832's effect 0, a SPELL_EFFECT_JUMP2
     /// at the cast's destination (Spell::EffectJump), moves the unit there at the spell tables' speed
-    /// (Spells::JumpSpeed, 50 yd/s) on the arc of natural gravity, facing along its path, and sends its spline. The
-    /// unit then casts, triggered, 92572, the 1.5 second dummy aura 73325's effect 1 names, at itself. A unit immune
-    /// to grips is not moved (RefusesGrip) and still casts 92572: that aura is effect 1's, which has no mechanic.
+    /// (Spells::JumpSpeed, 50 yd/s) on the arc of natural gravity, facing along its path, and sends its spline. 73325's
+    /// effect 1, a force cast, then has the unit cast 92572, the 1.5 second dummy aura, at itself
+    /// (Spell::EffectForceCast). A unit immune to grips is not moved (RefusesGrip) and still casts 92572: effect 1 has
+    /// no mechanic.
     /// Return(): the effect is the script's; nothing is cast at the priest himself.
     SpellHandlerOutcome<void> LeapOfFaithEffect(DummyEffectContext& ctx)
     {
@@ -117,7 +117,6 @@ namespace
                 target.CastSpell(landing.x, landing.y, landing.z, LEAP_OF_FAITH_JUMP, true, NULL, NULL, ObjectGuid(),
                                  &ctx.spell);
             }
-            target.CastSpell(&target, LEAP_OF_FAITH_AURA, true, NULL, NULL, ObjectGuid(), &ctx.spell);
         }
         return SpellHandlerOutcome<void>::Return();
     }
