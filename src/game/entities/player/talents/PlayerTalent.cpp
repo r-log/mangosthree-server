@@ -47,6 +47,7 @@
 #include "data/world/DisableMgr.h"
 #include "TalentMgr.h"
 #include "data/records/CreatureRecords.h"
+#include "data/hooks/GameConfig.h"
 
 #include <cmath>
 
@@ -563,6 +564,13 @@ void Player::ActivateSpec(uint8 specNum)
         }
     }
     ApplyGlyphs(true);
+
+    // Only now that the new specialization's spells are learned: while the old ones were gone, a
+    // dual wielder who keeps dual wield would have lost his off hand.
+    if (sGameConfig.getConfig(CONFIG_BOOL_OFFHAND_CHECK_AT_TALENTS_RESET))
+    {
+        AutoUnequipOffhandIfNeed();
+    }
 
     SendInitialActionButtons();
 

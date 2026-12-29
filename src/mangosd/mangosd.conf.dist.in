@@ -908,8 +908,8 @@ SD3ErrorLogFile              = "scriptdev3-errors.log"
 #
 #    OffhandCheckAtTalentsReset
 #        Talent reset can change offhand weapon restrictions for equip slots.
-#        Default: 0 - recheck offhand slot weapon only at zone update
-#                 1 - recheck offhand slot weapon at talent reset also
+#        Default: 1 - recheck offhand slot weapon at talent reset and specialization change also
+#                 0 - recheck offhand slot weapon only at zone update
 #
 #    PetUnsummonAtMount
 #        Permanent pet will unsummoned at player mount
@@ -1029,7 +1029,7 @@ MailDeliveryDelay                         = 3600
 MassMailer.SendPerTick                    = 10
 SkillChance.Prospecting                   = 0
 SkillChance.Milling                       = 0
-OffhandCheckAtTalentsReset                = 0
+OffhandCheckAtTalentsReset                = 1
 PetUnsummonAtMount                        = 0
 ClientCacheVersion                        = 0
 Event.Announce                            = 0

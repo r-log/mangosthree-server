@@ -632,6 +632,12 @@ void Player::DestroyItem(uint8 bag, uint8 slot, bool update)
             }
 
             m_inventoryMgr->SlotRef(slot) = NULL;
+
+            // as RemoveItem: the Titan's Grip penalty goes with the last two-hander held in one hand
+            if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && !HasTwoHandWeaponInOneHand())
+            {
+                Auras().RemoveAurasDueToSpell(49152);
+            }
         }
         else if (Bag* pBag = (Bag*)m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, bag))
         {
