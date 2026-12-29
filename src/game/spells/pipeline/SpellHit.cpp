@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "spells/pipeline/SpellRules.h"
 #include "spells/data/tables/DamageTables.h"
 #include "spells/data/tables/HealTables.h"
@@ -257,7 +258,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
         procVictim   = PROC_FLAG_NONE;
     }
 
-    float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
+    float speed = Spells::FlightSpeed(*m_spellInfo, m_triggeredBySpellInfo);
     if (speed > 0.0f)
     {
         // mark effects that were already handled in Spell::HandleDelayedSpellLaunch on spell launch as processed
@@ -522,7 +523,7 @@ bool Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask)
 
     // Recheck immune (only for delayed spells). A spell of damage alone has no effect left here, as its damage was
     // reckoned at launch, and the unit takes none of it either.
-    float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
+    float speed = Spells::FlightSpeed(*m_spellInfo, m_triggeredBySpellInfo);
     if (speed && (
                 unit->Auras().IsImmunedToDamage(GetSpellSchoolMask(m_spellInfo)) ||
                 unit->IsImmuneToSpell(m_spellInfo, unit == realCaster)))
@@ -905,8 +906,7 @@ void Spell::HandleDelayedSpellLaunch(TargetInfo* target)
 void Spell::PassChainPlace(TargetInfo const& target, bool atLaunch)
 {
     // the speed Spell::cast and the hit tell a bolt by
-    float const speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed
-                                                                             : m_spellInfo->Speed;
+    float const speed = Spells::FlightSpeed(*m_spellInfo, m_triggeredBySpellInfo);
     Unit* const realCaster = GetAffectiveCaster();
     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
     {

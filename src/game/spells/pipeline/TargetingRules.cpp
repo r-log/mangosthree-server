@@ -41,6 +41,44 @@ bool Spells::AimsAtAnotherUnit(SpellEffectEntry const& effect)
     return effect.ImplicitTarget_0 == TARGET_DUELVSPLAYER || effect.ImplicitTarget_1 == TARGET_DUELVSPLAYER;
 }
 
+bool Spells::JumpsAtTheCast(SpellEntry const& spell, SpellEffectEntry const& effect)
+{
+    if (effect.Effect != SPELL_EFFECT_JUMP && effect.Effect != SPELL_EFFECT_JUMP2)
+    {
+        return false;
+    }
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* other = spell.GetSpellEffect(SpellEffectIndex(i));
+        if (other && other->Effect && other->EffectIndex != effect.EffectIndex &&
+            other->ImplicitTarget_0 == effect.ImplicitTarget_0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+float Spells::FlightSpeed(SpellEntry const& made, SpellEntry const* trigger)
+{
+    if (made.Speed != 0.0f || !trigger)
+    {
+        return made.Speed;
+    }
+
+    bool launched = false;
+    bool jumps = false;
+    for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+    {
+        SpellEffectEntry const* launch = trigger->GetSpellEffect(SpellEffectIndex(i));
+        launched = launched || (launch && launch->Effect == SPELL_EFFECT_TRIGGER_MISSILE &&
+                                launch->EffectTriggerSpell == made.ID);
+        SpellEffectEntry const* own = made.GetSpellEffect(SpellEffectIndex(i));
+        jumps = jumps || (own && JumpsAtTheCast(made, *own));
+    }
+    return launched && !jumps ? 0.0f : trigger->Speed;
+}
+
 uint32 Spells::BattleResurrectionLimit(uint32 raidSize)
 {
     switch (raidSize)

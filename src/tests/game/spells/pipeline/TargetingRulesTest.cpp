@@ -27,6 +27,7 @@
 
 #include "support/TestHarness.h"
 
+#include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 
 #include "spells/pipeline/TargetingRules.h"
@@ -123,6 +124,49 @@ TEST(TargetingRules_OnlyASpeedlessCastWouldBorrowItsTriggersMissileSpeed)
     CHECK(!Spells::BorrowsMissileSpeed(instant, instant));
     CHECK(!Spells::BorrowsMissileSpeed(missile, missile));
     CHECK(!Spells::BorrowsMissileSpeed(instant, missile));
+}
+
+TEST(TargetingRules_TheSpellAMissileLaunchesDoesNotFlyAgain)
+{
+    // bare Spell.dbc rows of ids no client spell has; their effects in the effect store
+    alignas(SpellEntry) static unsigned char rows[5][sizeof(SpellEntry)] = {};
+    SpellEntry* spells[5];
+    for (uint32 i = 0; i < 5; ++i)
+    {
+        spells[i] = reinterpret_cast<SpellEntry*>(rows[i]);
+        spells[i]->ID = 4000010 + i;
+    }
+    SpellEntry& missile = *spells[0];                       // Hurl Boulder: a missile that launches the next
+    SpellEntry& impact = *spells[1];
+    SpellEntry& leap = *spells[2];                          // a launched spell that jumps at its cast
+    SpellEntry& other = *spells[3];                         // triggered by the missile, not launched
+    SpellEntry& own = *spells[4];                           // a speed of its own
+    missile.Speed = 40.0f;
+    own.Speed = 20.0f;
+
+    static SpellEffectEntry launchImpact;
+    launchImpact.SpellID = missile.ID;
+    launchImpact.EffectIndex = 0;
+    launchImpact.Effect = 32;                               // SPELL_EFFECT_TRIGGER_MISSILE
+    launchImpact.EffectTriggerSpell = impact.ID;
+    AddSpellEffectEntry(&launchImpact);
+    static SpellEffectEntry launchLeap = launchImpact;
+    launchLeap.EffectIndex = 1;
+    launchLeap.EffectTriggerSpell = leap.ID;
+    AddSpellEffectEntry(&launchLeap);
+    static SpellEffectEntry jump;
+    jump.SpellID = leap.ID;
+    jump.EffectIndex = 0;
+    jump.Effect = 42;                                       // SPELL_EFFECT_JUMP2
+    jump.ImplicitTarget_0 = 87;
+    AddSpellEffectEntry(&jump);
+
+    CHECK(Spells::FlightSpeed(impact, &missile) == 0.0f);
+    CHECK(Spells::FlightSpeed(leap, &missile) == 40.0f);
+    CHECK(Spells::FlightSpeed(other, &missile) == 40.0f);
+    CHECK(Spells::FlightSpeed(own, &missile) == 20.0f);
+    CHECK(Spells::FlightSpeed(missile, NULL) == 40.0f);
+    CHECK(Spells::FlightSpeed(impact, NULL) == 0.0f);
 }
 
 TEST(TargetingRules_ARaidBossAttemptTakesOneCombatResurrectionOfTenAndThreeOfTwentyFive)

@@ -45,6 +45,7 @@
  */
 
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/TargetingRules.h"
 #include "spells/pipeline/SpellEvent.h"
 #include "spells/pipeline/AutoShotRules.h"
 #include "spells/pipeline/MovementRules.h"
@@ -545,7 +546,7 @@ void Spell::cast(bool skipCheck)
     m_keepsSwingTimers = m_caster->Auras().HasAffectedAura(SPELL_AURA_MAELSTROM_WEAPON, m_spellInfo);
 
     // Okay, everything is prepared. Now we need to distinguish between immediate and evented delayed spells
-    float speed = m_spellInfo->Speed == 0.0f && m_triggeredBySpellInfo ? m_triggeredBySpellInfo->Speed : m_spellInfo->Speed;
+    float speed = Spells::FlightSpeed(*m_spellInfo, m_triggeredBySpellInfo);
     if (speed > 0.0f)
     {
         // Remove used for cast item if need (it can be already NULL after TakeReagents call

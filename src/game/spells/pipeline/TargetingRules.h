@@ -80,6 +80,17 @@ namespace Spells
     /// made as `trigger` hits, or at a point, names no trigger then, its missile having flown.
     bool BorrowsMissileSpeed(SpellEntry const& trigger, SpellEntry const& made);
 
+    /// Whether `effect` of `spell` is a jump the caster starts at the cast: the spell's speed is the jump's own, not a
+    /// missile's to wait for (retail 4.3.4 sends the jump with the cast: 19 of 19 Heroic Leaps, 5 of 5 Leaps of Faith
+    /// and a ghoul's Leap). Not for a jump whose target another effect shares: that effect still waits for the spell's
+    /// travel.
+    bool JumpsAtTheCast(SpellEntry const& spell, SpellEffectEntry const& effect);
+
+    /// The missile speed a cast of `made`, triggered by `trigger` (NULL for none), is timed by: its own, or, having
+    /// none, its trigger's. None for the spell a missile launches as it arrives (the trigger's effect
+    /// SPELL_EFFECT_TRIGGER_MISSILE names it), the flight being over, unless it jumps at its cast, a jump that waits.
+    float FlightSpeed(SpellEntry const& made, SpellEntry const* trigger);
+
     /// Whether a force cast's trigger spell, by its effect `effect`, needs a unit other than the one that casts it
     /// (implicit target 25, any unit): the unit a force cast hits then casts it at the force cast's original caster
     /// instead of at itself. A reading of the data; no capture of such a cast.
