@@ -37,9 +37,9 @@
  * 79107) give the resistance their 4.3.4 client text prints as a function of the level: the level up to 70, the level
  * and 5 for each level above 70 up to 80, and 7 more for each level above 80 besides (195 at 85, 182 at 84). Blessing
  * of Kings (79062, 79063), Mark of the Wild (79060, 79061) and Embrace of the Shale Spider (90363) give half of it,
- * the whole number below. The level is the lower of the aura caster's and the buffed unit's (the retail 4.3.4 sniff,
+ * the whole number below. The level is the buffed unit's, a caster below it too (the retail 4.3.4 sniff,
  * build 15595, 2012-05-28: Shadow Protection 195, 182 and 100 at units of level 85, 84 and 75; Blessing of Kings 97,
- * 91, 41, 30 and 16 at 85, 84, 72, 61 and 33). The client data holds a scaled amount for each of them (Resistance
+ * 91, 41, 30 and 16 at 85, 84, 72, 61 and 33, and 53 at 76 from a caster of level 75). The client data holds a scaled amount for each of them (Resistance
  * Aura and Shadow Protection a coefficient of the level 85 value, 461 and 145 at 85), which the rows replace; an aura
  * with no caster keeps the amount its data gives.
  *
@@ -68,7 +68,7 @@ namespace Shared
     /// The row of `spellId`; NULL for a spell the table does not hold.
     ResistanceBuffRow const* FindResistanceBuff(uint32 spellId);
 
-    /// The resistance the client's text gives at `level` (the lower of the caster's and the unit's): `level` up to 70;
+    /// The resistance the client's text gives at `level` (the buffed unit's): `level` up to 70;
     /// `level` and 5 for each level above 70 up to 80; and 7 for each level above 80 besides. With `halved`, the
     /// whole number below half of it. 195 at 85 (97 halved), 182 at 84 (91), 106 at 76 (53), 100 at 75 (50).
     int32 ResistanceBuffAmount(uint32 level, bool halved = false);

@@ -63,16 +63,14 @@ namespace
         { 90363, EFFECT_INDEX_1, true },
     };
 
-    /// Every spell of ROWS: the resistance effect's amount is the formula at the lower of the caster's and the buffed
-    /// unit's level (halved for a Blessing of Kings, a Mark of the Wild and an Embrace of the Shale Spider); any other
+    /// Every spell of ROWS: the resistance effect's amount is the formula at the buffed unit's level (halved for a Blessing of Kings, a Mark of the Wild and an Embrace of the Shale Spider); any other
     /// effect, and an aura with no caster, keeps the amount the data gives.
     SpellHandlerOutcome<void> ResistanceBuffValue(AuraAmountContext& ctx)
     {
         Shared::ResistanceBuffRow const* row = Shared::FindResistanceBuff(ctx.spell.ID);
         if (row && ctx.caster && ctx.effIndex == row->effect)
         {
-            uint32 const level = std::min(ctx.caster->getLevel(), ctx.target.getLevel());
-            ctx.amount = Shared::ResistanceBuffAmount(level, row->halved);
+            ctx.amount = Shared::ResistanceBuffAmount(ctx.target.getLevel(), row->halved);
         }
         return SpellHandlerOutcome<void>::Continue();
     }

@@ -33,8 +33,8 @@
 
 /**
  * @file ScenariosResistanceBuffs.cpp
- * @brief The scenarios of the resistance buffs and the raid stat buffs (2008 to 2011): the level formula and the lower
- * of the two levels (2008), the highest amount of a school alone (2009), Blessing of Kings and Mark of the Wild as one
+ * @brief The scenarios of the resistance buffs and the raid stat buffs (2008 to 2011): the level formula at the
+ * unit's level (2008), the highest amount of a school alone (2009), Blessing of Kings and Mark of the Wild as one
  * buff (2010), the raid buffs that reach no pets (2011), the area auras that reach none (3680)
  * and the later form of a raid buff replacing the earlier (3682).
  *
@@ -185,7 +185,7 @@ namespace Harness
          * Scenario::SpawnPlayer, InitStatsForLevel), the Camel three yards ahead. Resistance Aura (19891), Elemental
          * Resistance (8185), Aspect of the Wild (20043), Shadow Protection (79107) give the resistance the client's
          * text of Resistance Aura prints as a function of the level, Blessing of Kings (79062 or 79063) and Mark of the
-         * Wild (79061) its whole half; the level is the lower of the caster's and the unit's. Two steps, the second
+         * Wild (79061) its whole half; the level is the unit's. Two steps, the second
          * 1500 ms after the first:
          *  - step 0: he enters Resistance Aura (EnterAura, a triggered self-cast): its area aura reaches each friend at
          *    the next updates of the world;
@@ -193,7 +193,7 @@ namespace Harness
          *    frost and shadow) and the aura taken off him and the friends; the group ended; Blessing of Kings (20217)
          *    cast by him at each friend, triggered, outside any group, so that its dummy casts the single-target aura
          *    79062, each friend's fire resistance read and 79062 taken off; then his level set to 75 by call, Kings
-         *    cast at the level 85 friend and read (the lower of the two levels), taken off, his level set back to 85;
+         *    cast at the level 85 friend and read (the unit's level, not his), taken off, his level set back to 85;
          *    then, on the level 85 friend, the aura put on by call as the GM aura command puts it (he the caster) and
          *    read in the same act: Shadow Protection's raid aura 79107 (shadow), Mark of the Wild's 79061 (frost),
          *    Elemental Resistance 8185 (fire) and Aspect of the Wild 20043 (nature), each taken off after its read.
@@ -202,8 +202,8 @@ namespace Harness
          * replaces; 8185 reads the caster's level on both trees (195 at 85) and Aspect of the Wild's data holds 45.
          *
          * `levels`: `ra=<the six>,kings=<the six>,kings75=<n>,sp=<n>,motw=<n>,er=<n>,aotw=<n>`. OK at
-         * `ra=195/182/106/82/61/33,kings=97/91/53/41/30/16,kings75=50,sp=195,motw=97,er=195,aotw=195` (the client's
-         * formula at the lower of 85 and the friend's level, and of 75 and 85; Shadow Protection, Elemental Resistance
+         * `ra=195/182/106/82/61/33,kings=97/91/53/41/30/16,kings75=97,sp=195,motw=97,er=195,aotw=195` (the client's
+         * formula at the friend's level; Shadow Protection, Elemental Resistance
          * and Aspect of the Wild whole, Mark of the Wild halved). Where a friend does not hold what was put on him, or
          * a friend or his aura was not staged, the line reads INVALID.
          */
@@ -282,10 +282,10 @@ namespace Harness
                 std::vector<int64> wantedKings;
                 for (uint32 level : kFriendLevels)
                 {
-                    wantedRa.push_back(WantedAmount(std::min<uint32>(kLevel, level), false));
-                    wantedKings.push_back(WantedAmount(std::min<uint32>(kLevel, level), true));
+                    wantedRa.push_back(WantedAmount(level, false));
+                    wantedKings.push_back(WantedAmount(level, true));
                 }
-                int64 const wantedKings75 = WantedAmount(std::min<uint32>(kLowerLevel, kLevel), true);
+                int64 const wantedKings75 = WantedAmount(kLevel, true);
                 int64 const wantedWhole = WantedAmount(kLevel, false);
                 int64 const wantedHalf = WantedAmount(kLevel, true);
                 std::string const value = "ra=" + Slashed(m_ra) + ",kings=" + Slashed(m_kings) + ",kings75=" +
@@ -298,7 +298,7 @@ namespace Harness
                 std::string const detail =
                     "the resistance of each buff is the client's level formula (the level up to 70, the level and 5 "
                     "for each level above 70 up to 80, 7 more for each level above 80, halved for Blessing of Kings "
-                    "and Mark of the Wild) at the lower of the caster's and the unit's level: 195 at 85, " +
+                    "and Mark of the Wild) at the unit's level: 195 at 85, " +
                     Slashed(wantedRa) + " for Resistance Aura at the friends' levels, " + Slashed(wantedKings) +
                     " for Blessing of Kings, " +
                     std::to_string(wantedKings75) + " at his level 75, whole for Shadow Protection, Elemental "
@@ -312,7 +312,7 @@ namespace Harness
             static constexpr size_t kSteps = 2;
             static constexpr uint32 kAuraMs = 1500;
             static constexpr uint32 kEndMs = 500;
-            /// His level and the level he is set to for the lower-level read.
+            /// His level and the level he is set to for the read of a caster below the unit.
             static constexpr uint32 kLevel = 85;
             static constexpr uint32 kLowerLevel = 75;
             /// The six friends' levels.
