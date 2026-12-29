@@ -61,7 +61,7 @@ namespace Harness
          * 121 at level 85, read as the holder holds it). The client's text of the aura (effect 0: base points 10,
          * scaled by 0.118 of the level, and the effect's coefficient 0.033) gives each hit
          * `(amount + int32(SP x 0.033)) x his Holy damage done percents` (the product of 1 + each percent of his
-         * MOD_DAMAGE_PERCENT_DONE auras that name Holy; the attacker's taken step is not added, plan question 19); one
+         * MOD_DAMAGE_PERCENT_DONE auras that name Holy; the Camel holds no damage-taken modifier); one
          * point either side is allowed for the float product the engine takes the share by.
          *
          * `retributionAura`: `hits=<four>,want=<four>,base=<n>,sp=<two>`: each hit read, each hit wanted, the amount
@@ -194,7 +194,7 @@ namespace Harness
                 std::string const detail =
                     "each hit on a unit that holds Retribution Aura deals the aura's amount and 0.033 of its caster's "
                     "Holy spell power, times his Holy damage done percents, at the spell power he holds at the hit "
-                    "(the aura's text: effect 0's coefficient); the attacker's taken modifiers are not added";
+                    "(the aura's text: effect 0's coefficient)";
                 return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
             }
 

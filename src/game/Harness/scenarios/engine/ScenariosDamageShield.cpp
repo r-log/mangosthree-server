@@ -33,8 +33,8 @@
 
 /**
  * @file ScenariosDamageShield.cpp
- * @brief The scenario of what a damage shield meets on the attacker it strikes (3870): the part his absorbs take,
- * as the shield's packet says it.
+ * @brief The scenarios of what a damage shield meets on the attacker it strikes: the part his absorbs take, as the
+ * shield's packet says it (3870), and his damage-taken modifiers (3871).
  */
 
 namespace Harness
@@ -155,10 +155,89 @@ namespace Harness
             static constexpr uint32 kMetStep = 2;
             static constexpr size_t kSteps = 3;
         };
+
+        /**
+         * S3871 `engine-damage-shield-taken`: the paladin and the Camel of 3870. It swings at him twice (forced plain
+         * hits, no partial resist): bare, then holding Curse of the Elements (1490: 8% more magic damage taken).
+         *
+         * `taken`: `bare=<the first hit>,cursed=<the second>`. OK when the second is the first and 8% (one point
+         * either side for the order of the whole numbers).
+         */
+        class EngineDamageShieldTaken : public PaladinProofScenario
+        {
+        public:
+            EngineDamageShieldTaken() : PaladinProofScenario("engine-damage-shield-taken", 3871, "taken") {}
+
+        protected:
+            bool TakesDamage() const override { return true; }
+
+            int32 SpellPower() const override { return 2000; }
+
+            std::vector<Step> Steps() const override { return { Wait(1500), Wait(1000), Wait(1000) }; }
+
+            std::vector<SpellPrint> Prints() const override { return PaladinPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= 3)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (atRead)
+                {
+                    DropForced();
+                    return;
+                }
+                if (!p || !camel)
+                {
+                    return;
+                }
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (k == 0)
+                {
+                    reads["entered"] = EnterAura(*p, kRetributionAura).held ? 1 : 0;
+                    return;
+                }
+                if (k == 2)
+                {
+                    PutReadyAura(camel, kCurse, 30000);
+                    reads["cursed"] = camel->Auras().HasAura(kCurse) ? 1 : 0;
+                }
+                Force(*camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
+                Force(*p, Combat::ForcedRoll::PartialResist, Combat::ForcedOutcome::Hit);
+                int64 const before = int64(camel->GetHealth());
+                camel->Combat().AttackerStateUpdate(p);
+                reads["hit"] = before - int64(camel->GetHealth());
+                p->Combat().AttackStop();
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, 3) || Kept(st, 0, "entered") != 1 || Kept(st, 2, "cursed") != 1)
+                {
+                    return "INVALID(the steps did not all run, or the aura or the curse was not staged)";
+                }
+                int64 const bare = Kept(st, 1, "hit");
+                int64 const cursed = Kept(st, 2, "hit");
+                std::string const value = "bare=" + std::to_string(bare) + ",cursed=" + std::to_string(cursed);
+                if (bare < 100)
+                {
+                    return value + "(INVALID: the bare hit is too small to tell 8%)";
+                }
+                bool const ok = std::llabs(cursed - int64(double(bare) * 1.08)) <= 1;
+                return value + (ok ? "(OK: " : "(BUG: ") + "the shield takes the attacker's damage-taken modifiers)";
+            }
+
+        private:
+            static constexpr uint32 kCurse = 1490;
+        };
     }
 
     void RegisterDamageShieldScenarios(Runner& r)
     {
         r.Register(new EngineDamageShieldAbsorbed());
+        r.Register(new EngineDamageShieldTaken());
     }
 }
