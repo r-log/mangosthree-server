@@ -43,6 +43,7 @@
 #include "persistence/characters/CharacterSaveRepository.h"
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/inventory/VoidStorageRepository.h"
+#include "session/handlers/entities/InventorySaveable.h"
 #include "session/WorldSession.h"
 #include "social/mail/Mail.h"
 #include "session/packets/entities/VoidStoragePackets.h"
@@ -79,21 +80,6 @@ namespace
         WorldPacket data;
         VoidStoragePackets::BuildTransferResult(data, result);
         session.SendPacket(&data);
-    }
-
-    /// Whether every queued item is where it says it is. Player::_SaveInventory writes nothing
-    /// otherwise, and the storage's rows must not be written without the items.
-    bool IsInventorySaveable(Player& player)
-    {
-        for (Item* item : player.GetItemUpdateQueue())
-        {
-            if (item && item->GetState() != ITEM_REMOVED &&
-                player.GetInventoryMgr().GetItemByPos(item->GetBagSlot(), item->GetSlot()) != item)
-            {
-                return false;
-            }
-        }
-        return true;
     }
 
     VoidStorageRules::DepositFacts FactsOf(Player const& player, Item& item)
@@ -298,6 +284,7 @@ void VoidStorageHandlers::HandleSwap(WorldSession& session, WorldPacket& recvDat
         }
 
         CharacterTransaction::Begin();
+        CharacterTransaction::Carries(player->GetGUIDLow());
         VoidStorageRepository::SetSlot(request.item, request.slot);
         if (other)
         {

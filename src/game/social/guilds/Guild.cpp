@@ -132,6 +132,7 @@ Guild::Guild()
     m_CreatedDate = 0;
 
     m_GuildBankMoney = 0;
+    m_bankFrozen = false;
 
     m_GuildEventLogNextGuid = 0;
     m_GuildBankEventLogNextGuid_Money = 0;
@@ -861,7 +862,8 @@ void Guild::Disband()
     GuildRepository::DeleteGuildRanksAndTabs(m_Id);
 
     // Free bank tab used memory and delete items stored in them
-    DeleteGuildBankItems(true);
+    // A closed bank may hold in memory what a character's saved inventory holds.
+    DeleteGuildBankItems(!m_bankFrozen);
 
     GuildRepository::DeleteBankAndLogs(m_Id);
     CharacterTransaction::Commit();

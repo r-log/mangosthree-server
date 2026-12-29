@@ -564,6 +564,7 @@ void Pet::SavePetToDB(PetSaveMode mode)
 
         // save pet's data as one single transaction
         CharacterTransaction::Begin();
+        CharacterTransaction::Carries(pOwner->GetGUIDLow());
         _SaveSpells(petCache);
         _SaveSpellCooldowns(petCache);
         _SaveAuras(petCache);

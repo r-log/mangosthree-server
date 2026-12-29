@@ -150,6 +150,7 @@ TEST(GroupRepository_StartupTransactions)
         "DELETE FROM `mail_items` WHERE `item_guid` >= '100'",
         "DELETE FROM `auction` WHERE `itemguid` >= '100'",
         "DELETE FROM `guild_bank_item` WHERE `item_guid` >= '100'",
+        "DELETE FROM `character_item_refund` WHERE `itemGuid` >= '100'",
     }, __LINE__);
 }
 

@@ -114,6 +114,7 @@ void Player::SaveToDB()
     outDebugStatsValues();
 
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(GetGUIDLow());
 
     CharacterSaveRow row;
     row.guid = GetGUIDLow();
@@ -318,10 +319,12 @@ void Player::SaveToDB()
     }
 }
 
-// fast save function for item/money cheating preventing - save only inventory and money state
+// fast save function for item/money cheating preventing - save only inventory, money and currency state
 void Player::SaveInventoryAndGoldToDB()
 {
     _SaveInventory();
+    // with the items, so that what was bought for currency and its price go together
+    _SaveCurrencies();
     SaveGoldToDB();
 }
 
@@ -330,6 +333,8 @@ void Player::SaveInventoryAndGoldToDB()
  */
 void Player::SaveGoldToDB()
 {
+    // Every transaction that moves a character's items or money comes through here or SaveToDB.
+    CharacterTransaction::Carries(GetGUIDLow());
     CharacterSaveRepository::SetMoney(GetMoney(), GetGUIDLow());
 }
 

@@ -483,6 +483,8 @@ void MailHandlers::ProcessSendMail(WorldSession& session, MailSendRequest const&
 
     pl->SendMailResult(0, MAIL_SEND, MAIL_OK);
 
+    // What leaves the sender and the mail that carries it are saved in one transaction, his.
+    CharacterTransaction::Begin();
     pl->ModifyMoney(-int64(reqmoney));
     pl->GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_GOLD_SPENT_FOR_MAIL, cost);
 
@@ -504,12 +506,10 @@ void MailHandlers::ProcessSendMail(WorldSession& session, MailSendRequest const&
                 }
 
                 pl->MoveItemFromInventory(items[i]->GetBagSlot(), item->GetSlot(), true);
-                CharacterTransaction::Begin();
                 item->DeleteFromInventoryDB();              // deletes item from character's inventory
                 item->SaveToDB();                           // recursive and not have transaction guard into self, item not in inventory and can be save standalone
                 // owner in data will set at mail receive and item extracting
                 MailRepository::SetMailedItemOwner(item->GetGUIDLow(), rc.GetCounter());
-                CharacterTransaction::Commit();
 
                 draft.AddItem(item);
             }
@@ -534,7 +534,6 @@ void MailHandlers::ProcessSendMail(WorldSession& session, MailSendRequest const&
     .SetCOD(COD)
     .SendMailTo(MailReceiver(receive, rc), pl, body.empty() ? MAIL_CHECK_MASK_COPIED : MAIL_CHECK_MASK_HAS_BODY, deliver_delay);
 
-    CharacterTransaction::Begin();
     pl->SaveInventoryAndGoldToDB();
     CharacterTransaction::Commit();
 }
@@ -645,6 +644,9 @@ void MailHandlers::HandleMailReturnToSender(WorldSession& session, WorldPacket& 
 
     // we can return mail now
     // so firstly delete the old one
+    // The old mail goes and the new one comes in one transaction, this character's.
+    CharacterTransaction::Begin();
+    CharacterTransaction::Carries(pl->GetGUIDLow());
     MailRepository::DeleteMail(mailId);
     pl->RemoveMail(mailId);
 
@@ -676,6 +678,8 @@ void MailHandlers::HandleMailReturnToSender(WorldSession& session, WorldPacket& 
 
         draft.SetMoney(m->money).SendReturnToSender(session.GetAccountId(), m->receiverGuid, ObjectGuid(HIGHGUID_PLAYER, m->sender));
     }
+
+    CharacterTransaction::Commit();
 
     delete m;                                               // we can deallocate old mail
     pl->SendMailResult(mailId, MAIL_RETURNED_TO_SENDER, MAIL_OK);
@@ -725,6 +729,9 @@ void MailHandlers::HandleMailTakeItem(WorldSession& session, WorldPacket& recv_d
     InventoryResult msg = session.GetPlayer()->CanStoreItem(NULL_BAG, NULL_SLOT, dest, it, false);
     if (msg == EQUIP_ERR_OK)
     {
+        // The COD payment, the item and the mail are saved together.
+        CharacterTransaction::Begin();
+
         m->RemoveItem(itemId);
         m->removedItems.push_back(itemId);
 
@@ -779,7 +786,6 @@ void MailHandlers::HandleMailTakeItem(WorldSession& session, WorldPacket& recv_d
         uint32 count = it->GetCount();                      // save counts before store and possible merge with deleting
         pl->MoveItemToInventory(dest, it, true);
 
-        CharacterTransaction::Begin();
         pl->SaveInventoryAndGoldToDB();
         pl->_SaveMail();
         CharacterTransaction::Commit();

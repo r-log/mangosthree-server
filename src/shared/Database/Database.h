@@ -26,6 +26,7 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
+#include <set>
 #include <unordered_map>
 #include <functional>
 #include <vector>
@@ -439,6 +440,21 @@ class Database
          * @return bool
          */
         bool RollbackTransaction();
+
+        /// Names a character whose state this thread's pending transaction writes. Nothing without one.
+        void AddTransactionOwner(uint32 owner);
+        /// Whether this thread has a transaction open.
+        bool HasPendingTransaction();
+        /// Gives this thread's pending transaction something to run if it fails. Nothing without one.
+        void AddTransactionUndo(std::function<void()> undo);
+        /// Whether this thread's pending transaction names him.
+        bool PendingTransactionHasOwner(uint32 owner);
+        /// Called for a transaction with owners or undos that did not commit, on the thread that ran it.
+        void ReportFailedTransaction(std::vector<uint32> const& owners, std::vector<std::function<void()>> undos);
+        /// The owners of the transactions that failed since the last call, each once.
+        std::vector<uint32> TakeFailedTransactionOwners();
+        /// The undos of the transactions that failed since the last call, in the order they ran.
+        std::vector<std::function<void()>> TakeFailedTransactionUndos();
         /**
          * @brief for sync transaction execution
          *
@@ -793,6 +809,10 @@ class Database
          *
          */
         typedef std::lock_guard<LOCK_TYPE> LOCK_GUARD;
+
+        LOCK_TYPE m_failedGuard;
+        std::set<uint32> m_failedOwners;    ///< under m_failedGuard: the delay thread adds, TakeFailedTransactionOwners empties
+        std::vector<std::function<void()>> m_failedUndos;    ///< the same, for the undos
 
         mutable LOCK_TYPE m_stmtGuard; /**< TODO */
 

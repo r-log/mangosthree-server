@@ -343,6 +343,7 @@ void MailDraft::SendMailTo(MailReceiver const& receiver, MailSender const& sende
     row.checked        = uint32(checked);
 
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(receiver.GetPlayerGuid().GetCounter());
     MailRepository::InsertMail(row);
 
     for (MailItemMap::const_iterator mailItemIter = m_items.begin(); mailItemIter != m_items.end(); ++mailItemIter)
@@ -417,6 +418,7 @@ void Mail::prepareTemplateItems(Player* receiver)
     mailLoot.FillLoot(mailTemplateId, LootTemplates_Mail, receiver, true, true);
 
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(receiver->GetGUIDLow());
     MailRepository::SetHasItems(messageID);
 
     uint32 max_slot = mailLoot.GetMaxSlotInLootFor(receiver);

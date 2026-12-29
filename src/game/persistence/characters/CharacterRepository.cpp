@@ -241,6 +241,7 @@ namespace CharacterRepository
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADCURRENCIES,      "SELECT `id`, `totalCount`, `weekCount`, `seasonCount`, `flags` FROM `character_currencies` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADCUFPROFILES,     "SELECT `id`, `name`, `frameHeight`, `frameWidth`, `sortBy`, `healthText`, `boolOptions`, `topPoint`, `bottomPoint`, `leftPoint`, `topOffset`, `bottomOffset`, `leftOffset` FROM `character_cuf_profiles` WHERE `guid` = '%u'", guid);
         res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADVOIDSTORAGE,    "SELECT `itemId`, `itemEntry`, `slot`, `creatorGuid`, `randomProperty`, `suffixFactor` FROM `character_void_storage` WHERE `playerGuid` = '%u' ORDER BY `slot`, `itemId`", guid);
+        res &= holder->SetPQuery(PLAYER_LOGIN_QUERY_LOADITEMREFUNDS,     "SELECT `itemGuid`, `itemEntry`, `playedTime`, `paidMoney`, `paidExtendedCost` FROM `character_item_refund` WHERE `playerGuid` = '%u'", guid);
 
         // The five pet tables: `character_pet` and `character_pet_declinedname` carry an `owner`
         // column and are read directly; `pet_aura`, `pet_spell` and `pet_spell_cooldown` are keyed

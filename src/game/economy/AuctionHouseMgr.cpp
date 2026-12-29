@@ -213,6 +213,37 @@ namespace
 
 // does not clear ram
 /**
+ * @brief Has the open transaction's failure drop the auction from memory.
+ *
+ * Its saved rows stay as they were and the next start reads them; until then nothing acts on what
+ * memory holds of it.
+ *
+ * @param house The auction's house.
+ * @param auctionId The auction.
+ */
+static void DropIfNotSaved(AuctionHouseEntry const* house, uint32 auctionId)
+{
+    CharacterTransaction::OnFailure([house, auctionId]
+    {
+        AuctionHouseObject* auctions = sAuctionMgr.GetAuctionsMap(house);
+        AuctionEntry* auction = auctions->GetAuction(auctionId);
+        if (!auction)
+        {
+            return;
+        }
+
+        if (Item* item = auction->itemGuidLow ? sAuctionMgr.GetAItem(auction->itemGuidLow) : nullptr)
+        {
+            sAuctionMgr.RemoveAItem(auction->itemGuidLow);
+            delete item;
+        }
+
+        auctions->RemoveAuction(auctionId);
+        delete auction;
+    });
+}
+
+/**
  * @brief Sends the winning bidder mail for a completed auction.
  *
  * @param auction The completed auction entry.
@@ -694,6 +725,8 @@ void AuctionHouseMgr::RemoveCharacter(uint32 lowguid)
                 continue;
             }
 
+            CharacterTransaction::Begin();
+
             if (!pending && auction->bid && auction->bidder)
             {
                 SendAuctionSellerGoneMail(auction);
@@ -707,6 +740,7 @@ void AuctionHouseMgr::RemoveCharacter(uint32 lowguid)
             }
 
             auction->DeleteFromDB();
+            CharacterTransaction::Commit();
             mAuctions[house].RemoveAuction(id);
             delete auction;
         }
@@ -836,9 +870,10 @@ void AuctionHouseObject::Update()
         {
             if (curTime > itr->second->moneyDeliveryTime)
             {
+                CharacterTransaction::Begin();
                 sAuctionMgr.SendAuctionSuccessfulMail(itr->second);
-
                 itr->second->DeleteFromDB();
+                CharacterTransaction::Commit();
                 MANGOS_ASSERT(!itr->second->itemGuidLow);   // already removed or send in mail at won
                 delete itr->second;
                 AuctionsMap.erase(itr++);
@@ -857,9 +892,10 @@ void AuctionHouseObject::Update()
                 ///- cancel the auction if there was no bidder and clear the auction
                 else
                 {
+                    CharacterTransaction::Begin();
                     sAuctionMgr.SendAuctionExpiredMail(itr->second);
-
                     itr->second->DeleteFromDB();
+                    CharacterTransaction::Commit();
                     delete itr->second;
                     AuctionsMap.erase(itr++);
                     continue;
@@ -1305,6 +1341,7 @@ AuctionEntry* AuctionHouseObject::AddAuction(AuctionHouseEntry const* auctionHou
     sAuctionMgr.AddAItem(newItem);
 
     CharacterTransaction::Begin();
+    DropIfNotSaved(auctionHouseEntry, AH->Id);
 
     newItem->SaveToDB();
     AH->SaveToDB();
@@ -1380,15 +1417,16 @@ void AuctionEntry::AuctionBidWinning(Player* newbidder)
 {
     moneyDeliveryTime = time(NULL) + HOUR;
 
+    // The item's mail with the sale: neither is saved without the other.
     CharacterTransaction::Begin();
+    DropIfNotSaved(auctionHouseEntry, Id);
     AuctionRepository::SetWon(Id, (uint64)moneyDeliveryTime, bidder, bid);
     if (newbidder)
     {
         newbidder->SaveInventoryAndGoldToDB();
     }
-    CharacterTransaction::Commit();
-
     sAuctionMgr.SendAuctionWonMail(this);
+    CharacterTransaction::Commit();
 }
 
 /**
@@ -1407,6 +1445,10 @@ bool AuctionEntry::UpdateBid(uint64 newbid, Player* newbidder /*=NULL*/)
     {
         newbid = buyout;
     }
+
+    // One transaction with the outbid bidder's refund.
+    CharacterTransaction::Begin();
+    DropIfNotSaved(auctionHouseEntry, Id);
 
     if (newbidder && newbidder->GetGUIDLow() == bidder)
     {
@@ -1436,7 +1478,6 @@ bool AuctionEntry::UpdateBid(uint64 newbid, Player* newbidder /*=NULL*/)
         }
 
         // after this update we should save player's money ...
-        CharacterTransaction::Begin();
         AuctionRepository::SetBid(Id, bidder, bid);
         if (newbidder)
         {
@@ -1448,6 +1489,7 @@ bool AuctionEntry::UpdateBid(uint64 newbid, Player* newbidder /*=NULL*/)
     else                                                    // buyout
     {
         AuctionBidWinning(newbidder);
+        CharacterTransaction::Commit();
         return false;
     }
 }

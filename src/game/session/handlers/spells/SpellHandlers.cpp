@@ -223,6 +223,8 @@ void SpellHandlers::HandleUseItem(WorldSession& session, WorldPacket& recvPacket
         return;
     }
 
+    pItem->EndRefund();                                     // a used item may have given something
+
     // Note: If script stop casting it must send appropriate data to client to prevent stuck item in gray state.
     if (!sScriptHooks.OnItemUse(pUser, pItem, targets))
     {
@@ -294,6 +296,8 @@ void SpellHandlers::HandleOpenItem(WorldSession& session, WorldPacket& recvPacke
             return;
         }
     }
+
+    pItem->EndRefund();                                     // an opened item gives what is in it
 
     if (pItem->HasFlag(ITEM_FIELD_FLAGS, ITEM_DYNFLAG_WRAPPED))// wrapped?
     {

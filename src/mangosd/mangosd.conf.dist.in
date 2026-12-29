@@ -906,11 +906,6 @@ SD3ErrorLogFile              = "scriptdev3-errors.log"
 #        Default: 0 - no skilups
 #                 1 - skilups possible
 #
-#    OffhandCheckAtTalentsReset
-#        Talent reset can change offhand weapon restrictions for equip slots.
-#        Default: 0 - recheck offhand slot weapon only at zone update
-#                 1 - recheck offhand slot weapon at talent reset also
-#
 #    PetUnsummonAtMount
 #        Permanent pet will unsummoned at player mount
 #        Default: 0 - unsummon only when appropriate (don't unsummon temp summons on ground mounting)
@@ -1029,7 +1024,6 @@ MailDeliveryDelay                         = 3600
 MassMailer.SendPerTick                    = 10
 SkillChance.Prospecting                   = 0
 SkillChance.Milling                       = 0
-OffhandCheckAtTalentsReset                = 0
 PetUnsummonAtMount                        = 0
 ClientCacheVersion                        = 0
 Event.Announce                            = 0

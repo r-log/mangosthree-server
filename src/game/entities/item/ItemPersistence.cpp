@@ -31,6 +31,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/characters/CharacterRepository.h"
+#include "persistence/characters/inventory/ItemRefundRepository.h"
 #include "persistence/characters/inventory/ItemRepository.h"
 #include <vector>
 
@@ -189,6 +190,11 @@ void Item::SaveToDB()
         {
             ItemRepository::DeleteInstance(guid);
 
+            if (m_refund)
+            {
+                ItemRefundRepository::Delete(guid);
+            }
+
             if (HasFlag(ITEM_FIELD_FLAGS, ITEM_DYNFLAG_WRAPPED))
             {
                 ItemRepository::DeleteGift(GetGUIDLow());
@@ -204,6 +210,13 @@ void Item::SaveToDB()
         }
         case ITEM_UNCHANGED:
             return;
+    }
+
+    if (m_refund && m_refundUnsaved)
+    {
+        ItemRefundRepository::Delete(guid);
+        ItemRefundRepository::Insert({ guid, m_refund->buyer, GetEntry(), m_refund->playedTime, m_refund->money, m_refund->extendedCost });
+        m_refundUnsaved = false;
     }
 
     if (m_lootState == ITEM_LOOT_CHANGED || m_lootState == ITEM_LOOT_REMOVED)

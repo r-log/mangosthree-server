@@ -97,6 +97,7 @@ static DumpTable dumpTables[] =
     { "character_glyphs",                 DTT_CHAR_TABLE },
     { "character_homebind",               DTT_CHAR_TABLE },
     { "character_inventory",              DTT_INVENTORY  }, // -> item guids
+    { "character_item_refund",            DTT_ITEM_REFUND }, //                 <- item guids
     { "character_queststatus",            DTT_CHAR_TABLE },
     { "character_pet",                    DTT_PET        }, // -> pet number
     { "character_pet_declinedname",       DTT_PET_DECL   }, //                  <- pet number
@@ -517,6 +518,7 @@ void PlayerDumpWriter::DumpTableContent(std::string& dump, uint32 guid, char con
         case DTT_PET_TABLE: fieldname = "guid";      guids = &pets;  break;
         case DTT_PET_DECL:  fieldname = "id";                        break;
         case DTT_VOID_STORAGE: fieldname = "playerGuid";             break;
+        case DTT_ITEM_REFUND: fieldname = "playerGuid";              break;
         case DTT_MAIL:      fieldname = "receiver";                  break;
         case DTT_MAIL_ITEM: fieldname = "mail_id";   guids = &mails; break;
         default:            fieldname = "guid";                      break;
@@ -972,6 +974,15 @@ DumpReturn PlayerDumpReader::LoadDump(const std::string& file, uint32 account, s
                     ROLLBACK(DUMP_FILE_BROKEN);              // item_instance.data.ITEM_FIELD_OWNER update
                 }
                 if (!changenth(line, 3, vals.c_str()))      // item_instance.data update
+                {
+                    ROLLBACK(DUMP_FILE_BROKEN);
+                }
+                break;
+            }
+            case DTT_ITEM_REFUND:                           // itemGuid, playerGuid, ...
+            {
+                if (!changeGuid(line, 1, items, sObjectMgr.m_ItemGuids.GetNextAfterMaxUsed()) ||
+                    !changenth(line, 2, newguid))
                 {
                     ROLLBACK(DUMP_FILE_BROKEN);
                 }

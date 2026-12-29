@@ -25,6 +25,7 @@
 
 #include <string>
 #include "Guild.h"
+#include "GuildMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/item/Bag.h"
@@ -245,12 +246,12 @@ bool Guild::MemberMoneyWithdraw(uint64 amount, uint32 LowGuid)
 {
     uint64 MoneyWithDrawRight = GetMemberMoneyWithdrawRem(LowGuid);
 
-    if (MoneyWithDrawRight < amount || GetGuildBankMoney() < amount)
+    if (m_bankFrozen || MoneyWithDrawRight < amount || GetGuildBankMoney() < amount)
     {
         return false;
     }
 
-    SetBankMoney(GetGuildBankMoney() - amount);
+    AddBankMoney(-int64(amount));
 
     if (MoneyWithDrawRight < WITHDRAW_MONEY_UNLIMITED)
     {
@@ -266,15 +267,31 @@ bool Guild::MemberMoneyWithdraw(uint64 amount, uint32 LowGuid)
     return true;
 }
 
-void Guild::SetBankMoney(int64 money)
+void Guild::AddBankMoney(int64 amount)
 {
-    if (money < 0)                                          // I don't know how this happens, it does!!
-    {
-        money = 0;
-    }
-    m_GuildBankMoney = money;
+    m_GuildBankMoney += amount;
 
-    GuildBankRepository::SetBankMoney(m_Id, money);
+    // Added to the saved value, not written over it: a change that failed is not carried into the
+    // next write.
+    GuildBankRepository::AddBankMoney(m_Id, amount);
+}
+
+void Guild::BeginBankTransaction()
+{
+    CharacterTransaction::Begin();
+    CharacterTransaction::OnFailure([guildId = m_Id]
+    {
+        if (Guild* guild = sGuildMgr.GetGuildById(guildId))
+        {
+            guild->FreezeBank();
+        }
+    });
+}
+
+void Guild::FreezeBank()
+{
+    m_bankFrozen = true;
+    sLog.outError("A guild bank transaction of guild %u failed: its bank is closed until the server restarts", m_Id);
 }
 
 // *************************************************
@@ -987,7 +1004,7 @@ void Guild::SwapItems(Player* pl, uint8 BankTab, uint8 BankTabSlot, uint8 BankTa
             return;
         }
 
-        CharacterTransaction::Begin();
+        BeginBankTransaction();
 
         if (BankTab != BankTabDst)
         {
@@ -1007,7 +1024,7 @@ void Guild::SwapItems(Player* pl, uint8 BankTab, uint8 BankTabSlot, uint8 BankTa
         InventoryResult msg = CanStoreItem(BankTabDst, BankTabSlotDst, gDest, pItemSrc->GetCount(), pItemSrc, false);
         if (msg == EQUIP_ERR_OK)                            // merge to
         {
-            CharacterTransaction::Begin();
+            BeginBankTransaction();
 
             if (BankTab != BankTabDst)
             {
@@ -1052,7 +1069,7 @@ void Guild::SwapItems(Player* pl, uint8 BankTab, uint8 BankTabSlot, uint8 BankTa
                 }
             }
 
-            CharacterTransaction::Begin();
+            BeginBankTransaction();
 
             if (BankTab != BankTabDst)
             {
@@ -1121,7 +1138,7 @@ void Guild::MoveFromBankToChar(Player* pl, uint8 BankTab, uint8 BankTabSlot, uin
             return;
         }
 
-        CharacterTransaction::Begin();
+        BeginBankTransaction();
         LogBankEvent(GUILD_BANK_LOG_WITHDRAW_ITEM, BankTab, pl->GetGUIDLow(), pItemBank->GetEntry(), SplitedAmount);
 
         pItemBank->SetCount(pItemBank->GetCount() - SplitedAmount);
@@ -1146,7 +1163,7 @@ void Guild::MoveFromBankToChar(Player* pl, uint8 BankTab, uint8 BankTabSlot, uin
                 return;
             }
 
-            CharacterTransaction::Begin();
+            BeginBankTransaction();
             LogBankEvent(GUILD_BANK_LOG_WITHDRAW_ITEM, BankTab, pl->GetGUIDLow(), pItemBank->GetEntry(), pItemBank->GetCount());
 
             RemoveItem(BankTab, BankTabSlot);
@@ -1211,7 +1228,7 @@ void Guild::MoveFromBankToChar(Player* pl, uint8 BankTab, uint8 BankTabSlot, uin
                 }
             }
 
-            CharacterTransaction::Begin();
+            BeginBankTransaction();
             LogBankEvent(GUILD_BANK_LOG_WITHDRAW_ITEM, BankTab, pl->GetGUIDLow(), pItemBank->GetEntry(), pItemBank->GetCount());
             if (pItemChar)
             {
@@ -1294,7 +1311,7 @@ void Guild::MoveFromCharToBank(Player* pl, uint8 PlayerBag, uint8 PlayerSlot, ui
                             pItemChar->GetProto()->Name1, pItemChar->GetEntry(), SplitedAmount, m_Id);
         }
 
-        CharacterTransaction::Begin();
+        BeginBankTransaction();
         LogBankEvent(GUILD_BANK_LOG_DEPOSIT_ITEM, BankTab, pl->GetGUIDLow(), pItemChar->GetEntry(), SplitedAmount);
 
         pl->ItemRemovedQuestCheck(pItemChar->GetEntry(), SplitedAmount);
@@ -1321,7 +1338,7 @@ void Guild::MoveFromCharToBank(Player* pl, uint8 PlayerBag, uint8 PlayerSlot, ui
                                 m_Id);
             }
 
-            CharacterTransaction::Begin();
+            BeginBankTransaction();
             LogBankEvent(GUILD_BANK_LOG_DEPOSIT_ITEM, BankTab, pl->GetGUIDLow(), pItemChar->GetEntry(), pItemChar->GetCount());
 
             pl->MoveItemFromInventory(PlayerBag, PlayerSlot, true);
@@ -1373,7 +1390,7 @@ void Guild::MoveFromCharToBank(Player* pl, uint8 PlayerBag, uint8 PlayerSlot, ui
                                 m_Id);
             }
 
-            CharacterTransaction::Begin();
+            BeginBankTransaction();
             if (pItemBank)
             {
                 LogBankEvent(GUILD_BANK_LOG_WITHDRAW_ITEM, BankTab, pl->GetGUIDLow(), pItemBank->GetEntry(), pItemBank->GetCount());

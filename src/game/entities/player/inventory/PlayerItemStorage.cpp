@@ -508,6 +508,8 @@ void Player::MoveItemFromInventory(uint8 bag, uint8 slot, bool update)
 {
     if (Item* it = m_inventoryMgr->GetItemByPos(bag, slot))
     {
+        // it goes to a mail, a trade or a guild bank: the buyer's right does not go with it
+        it->EndRefund();
         ItemRemovedQuestCheck(it->GetEntry(), it->GetCount());
         RemoveItem(bag, slot, update);
 
@@ -630,6 +632,12 @@ void Player::DestroyItem(uint8 bag, uint8 slot, bool update)
             }
 
             m_inventoryMgr->SlotRef(slot) = NULL;
+
+            // as RemoveItem: the Titan's Grip penalty goes with the last two-hander held in one hand
+            if ((slot == EQUIPMENT_SLOT_MAINHAND || slot == EQUIPMENT_SLOT_OFFHAND) && CanTitanGrip() && !HasTwoHandWeaponInOneHand())
+            {
+                Auras().RemoveAurasDueToSpell(49152);
+            }
         }
         else if (Bag* pBag = (Bag*)m_inventoryMgr->GetItemByPos(INVENTORY_SLOT_BAG_0, bag))
         {
@@ -1454,6 +1462,7 @@ void Player::AddItemToBuyBackSlot(Item* pItem)
             slot = oldest_slot;
         }
 
+        pItem->EndRefund();                                 // sold
         RemoveItemFromBuyBackSlot(slot, true);
         DEBUG_LOG("STORAGE: AddItemToBuyBackSlot item = %u, slot = %u", pItem->GetEntry(), slot);
 

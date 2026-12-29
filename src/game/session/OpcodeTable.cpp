@@ -54,6 +54,7 @@
 #include "session/handlers/entities/EnchantHandlers.h"
 #include "session/handlers/entities/NpcHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
+#include "session/handlers/economy/ItemRefundHandlers.h"
 #include "session/handlers/entities/TransmogrifyHandlers.h"
 #include "session/handlers/entities/VoidStorageHandlers.h"
 #include "session/handlers/entities/MovementHandlers.h"
@@ -1388,9 +1389,10 @@ void InitializeOpcodes()
     //OPCODE(CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES,           STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     //OPCODE(CMSG_SET_ARENA_MEMBER_SEASON_GAMES,           STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     OPCODE(SMSG_SET_ITEM_PURCHASE_DATA,                  STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
-    OPCODE(CMSG_GET_ITEM_PURCHASE_DATA,                  STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemHandlers::HandleItemRefundInfoRequest     );
-    OPCODE(CMSG_ITEM_PURCHASE_REFUND,                    STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
+    OPCODE(CMSG_GET_ITEM_PURCHASE_DATA,                  STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemRefundHandlers::HandlePurchaseData         );
+    OPCODE(CMSG_ITEM_PURCHASE_REFUND,                    STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemRefundHandlers::HandleRefund               );
     OPCODE(SMSG_ITEM_PURCHASE_REFUND_RESULT,             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_ITEM_EXPIRE_PURCHASE_REFUND,             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(CMSG_CORPSE_TRANSPORT_QUERY,                  STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &QueryHandlers::HandleCorpseMapPositionQuery     );
     OPCODE(SMSG_CORPSE_TRANSPORT_QUERY,                  STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     //OPCODE(CMSG_UNUSED5,                                 STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );

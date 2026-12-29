@@ -261,11 +261,6 @@ namespace Harness
                     p.DestroyItem(INVENTORY_SLOT_BAG_0, slot, true);
                 }
             }
-            if (p.Auras().HasAura(kTitansGripPenalty))
-            {
-                p.Auras().RemoveAurasDueToSpell(kTitansGripPenalty);
-                m_rec.Note("49152 taken off by call: Player::DestroyItem keeps it (only Player::RemoveItem takes it off)");
-            }
         }
 
         /// The swing delays of his two hands, as the set left them, noted.

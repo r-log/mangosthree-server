@@ -798,12 +798,6 @@ void Player::removeSpell(uint32 spell_id, bool disabled, bool learn_low_rank, bo
         }
     }
 
-    // for talents and normal spell unlearn that allow offhand use for some weapons
-    if (sGameConfig.getConfig(CONFIG_BOOL_OFFHAND_CHECK_AT_TALENTS_RESET))
-    {
-        AutoUnequipOffhandIfNeed();
-    }
-
     // remove from spell book if not replaced by lesser rank
     if (!prev_activate && sendUpdate)
     {
@@ -971,6 +965,9 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
     {
         RemoveRunesByAuraEffect(NULL);
     }
+
+    // Once, with every spell gone: what the off hand may hold is what he has left.
+    AutoUnequipOffhandIfNeed();
 
     // FIXME: remove pet before or after unlearn spells? for now after unlearn to allow removing of talent related, pet affecting auras
     RemovePet(PET_SAVE_REAGENTS);

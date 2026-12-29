@@ -58,6 +58,8 @@
 #include "persistence/characters/talents/GlyphRepository.h"
 #include "persistence/characters/inventory/CurrencyRepository.h"
 #include "persistence/characters/inventory/VoidStorageRepository.h"
+#include "persistence/characters/inventory/ItemRefundRepository.h"
+#include "entities/item/Item.h"
 #include "entities/player/inventory/VoidStorage.h"
 #include "persistence/characters/talents/TalentRepository.h"
 #include "persistence/characters/social/ReputationRepository.h"
@@ -87,6 +89,22 @@ static_assert(int(LOGIN_CHARACTER_ROW_POWERS) == int(MAX_STORED_POWERS), "a char
 
 namespace
 {
+    /// Gives each item its saved refund right; a row whose item the character does not hold any
+    /// more, or holds as another item, is deleted.
+    void LoadItemRefunds(InventoryMgr& inventory, std::vector<ItemRefundRow> const& rows)
+    {
+        for (ItemRefundRow const& row : rows)
+        {
+            Item* item = inventory.GetItemByGuid(ObjectGuid(HIGHGUID_ITEM, row.itemGuid));
+            if (!item || item->GetEntry() != row.itemEntry)
+            {
+                ItemRefundRepository::Delete(row.itemGuid);
+                continue;
+            }
+            item->LoadRefund({ row.playerGuid, row.playedTime, row.money, row.extendedCost });
+        }
+    }
+
     /// Puts the saved rows in their slots. A row moved to another slot is saved there; a row of an
     /// item no longer known stays as it is, its slot kept from use.
     void LoadVoidStorage(VoidStorage& storage, std::string const& owner, std::vector<VoidStorageRow> const& rows)
@@ -614,6 +632,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
 
     _LoadInventory(CharacterRepository::LoginInventory(holder), time_diff);
     _LoadItemLoot(CharacterRepository::LoginItemLoot(holder));
+    LoadItemRefunds(GetInventoryMgr(), ItemRefundRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADITEMREFUNDS, GetGUIDLow()));
 
     // update items with duration and realtime
     UpdateItemDuration(time_diff, true);

@@ -24,6 +24,7 @@
  */
 
 #include "InventoryPackets.h"
+#include "ItemRefundPackets.h"
 #include "social/groups/Group.h"
 #include "entities/item/Item.h"
 #include "data/world/ObjectMgr.h"
@@ -232,5 +233,12 @@ void SessionInventoryNotices::ItemBought(Player const& player, ObjectGuid vendor
     data << uint32(vendorSlot + 1);                 // numbered from 1 at client
     data << uint32(remaining);
     data << uint32(count);
+    player.SendDirectMessage(&data);
+}
+
+void SessionInventoryNotices::RefundEnded(Player const& player, ObjectGuid item)
+{
+    WorldPacket data;
+    ItemRefundPackets::BuildExpired(data, item);
     player.SendDirectMessage(&data);
 }

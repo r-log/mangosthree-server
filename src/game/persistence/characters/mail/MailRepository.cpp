@@ -24,6 +24,7 @@
  */
 
 #include "MailRepository.h"
+#include "persistence/characters/CharacterTransaction.h"
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 #include "Database/SqlOperations.h"
@@ -68,10 +69,10 @@ namespace MailRepository
 
     void DeleteMail(uint32 mailId)
     {
-        CharacterDatabase.BeginTransaction();
+        CharacterTransaction::Begin();
         DeleteMailRow(mailId);
         DeleteMailItems(mailId);
-        CharacterDatabase.CommitTransaction();
+        CharacterTransaction::Commit();
     }
 
     void DeleteMailRow(uint32 mailId)

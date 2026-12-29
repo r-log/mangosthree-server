@@ -108,6 +108,7 @@
 #include "session/handlers/economy/VendorHandlers.h"
 #include "session/handlers/entities/EnchantHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
+#include "session/handlers/economy/ItemRefundHandlers.h"
 #include "session/handlers/entities/TransmogrifyHandlers.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "session/handlers/entities/NpcHandlers.h"
@@ -1948,8 +1949,10 @@ TEST(OpcodeDispatch_ItemRowsHoldTheirHandlersThunks)
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemHandlers::HandleDestroyItem>), 1);
     CHECK(opcodeTable[CMSG_READ_ITEM].handler == &OpcodeThunk<&ItemHandlers::HandleReadItem>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemHandlers::HandleReadItem>), 1);
-    CHECK(opcodeTable[CMSG_GET_ITEM_PURCHASE_DATA].handler == &OpcodeThunk<&ItemHandlers::HandleItemRefundInfoRequest>);
-    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemHandlers::HandleItemRefundInfoRequest>), 1);
+    CHECK(opcodeTable[CMSG_GET_ITEM_PURCHASE_DATA].handler == &OpcodeThunk<&ItemRefundHandlers::HandlePurchaseData>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemRefundHandlers::HandlePurchaseData>), 1);
+    CHECK(opcodeTable[CMSG_ITEM_PURCHASE_REFUND].handler == &OpcodeThunk<&ItemRefundHandlers::HandleRefund>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemRefundHandlers::HandleRefund>), 1);
     CHECK(opcodeTable[CMSG_ITEM_TEXT_QUERY].handler == &OpcodeThunk<&ItemHandlers::HandleItemTextQuery>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemHandlers::HandleItemTextQuery>), 1);
     CHECK(opcodeTable[CMSG_REFORGE_ITEM].handler == &OpcodeThunk<&ItemHandlers::HandleReforgeItem>);
@@ -1963,7 +1966,8 @@ TEST(OpcodeDispatch_ItemRowsKeepTheirStatusAndProcessing)
     InitializeOpcodes();
 
     OpcodesList const rows[] = { CMSG_SPLIT_ITEM, CMSG_SWAP_INV_ITEM, CMSG_AUTOEQUIP_ITEM_SLOT, CMSG_SWAP_ITEM, CMSG_AUTOEQUIP_ITEM,
-                                 CMSG_DESTROYITEM, CMSG_READ_ITEM, CMSG_GET_ITEM_PURCHASE_DATA, CMSG_ITEM_TEXT_QUERY, CMSG_REFORGE_ITEM,
+                                 CMSG_DESTROYITEM, CMSG_READ_ITEM, CMSG_GET_ITEM_PURCHASE_DATA, CMSG_ITEM_PURCHASE_REFUND,
+                                 CMSG_ITEM_TEXT_QUERY, CMSG_REFORGE_ITEM,
                                  CMSG_TRANSMOGRIFY_ITEMS };
     for (OpcodesList row : rows)
     {

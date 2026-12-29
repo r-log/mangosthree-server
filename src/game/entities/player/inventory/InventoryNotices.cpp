@@ -95,6 +95,10 @@ void InventoryNotices::ItemBought(Player const& /*player*/, ObjectGuid /*vendor*
 {
 }
 
+void InventoryNotices::RefundEnded(Player const& /*player*/, ObjectGuid /*item*/)
+{
+}
+
 InventoryNotices& InventoryNotices::Installed()
 {
     InventoryNotices* notices = s_inventoryNoticesInstalled.load(std::memory_order_acquire);

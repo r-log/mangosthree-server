@@ -124,9 +124,11 @@ namespace GuildBankRepository
         CharacterDatabase.PExecute("DELETE FROM `guild_bank_item` WHERE `guildid`='%u' AND `TabId`='%u' AND `SlotId`='%u'", guildId, tabId, slotId);
     }
 
-    void SetBankMoney(uint32 guildId, int64 money)
+    void AddBankMoney(uint32 guildId, int64 amount)
     {
-        CharacterDatabase.PExecute("UPDATE `guild` SET `BankMoney`='" UI64FMTD "' WHERE `guildid`='%u'", money, guildId);
+        // The column is unsigned: the sign goes into the statement.
+        CharacterDatabase.PExecute("UPDATE `guild` SET `BankMoney`=`BankMoney`%c'" UI64FMTD "' WHERE `guildid`='%u'",
+                                   amount < 0 ? '-' : '+', uint64(amount < 0 ? -amount : amount), guildId);
     }
 
     void SetMemberRemainingMoney(uint32 guildId, uint32 memberGuid, uint32 money)

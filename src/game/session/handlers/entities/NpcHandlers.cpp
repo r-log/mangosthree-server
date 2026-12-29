@@ -621,6 +621,7 @@ void NpcHandlers::HandleStablePet(WorldSession& session, WorldPacket& recv_data)
     }
 
     CharacterTransaction::Begin();
+    CharacterTransaction::Carries(session.GetPlayer()->GetGUIDLow());
     if (displacedPetId)
     {
         PetRepository::SetStableSlot(uint32(old_slot), session.GetPlayer()->GetGUIDLow(), displacedPetId);
