@@ -1496,6 +1496,14 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
                 {
                     radius = 0.0f;
                 }
+                // Where the effect's area takes its second radius (SpellEffectEntry::GetRadiusIndex), the distance to
+                // the point stays the first's. That the first is the distance and the second the area is inferred from
+                // the client data.
+                else if (spellEffect->EffectRadiusIndex_0 &&
+                         spellEffect->GetRadiusIndex() != spellEffect->EffectRadiusIndex_0)
+                {
+                    radius = GetSpellRadius(sSpellRadiusStore.LookupEntry(spellEffect->EffectRadiusIndex_0));
+                }
 
                 if (m_spellInfo->ID == 50019)               // Hawk Hunting, problematic 50K radius
                 {

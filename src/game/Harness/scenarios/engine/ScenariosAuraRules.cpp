@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "Harness/ForcedSeams.h"
 #include "Harness/scenarios/engine/ProcStackScenario.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
@@ -380,6 +381,49 @@ namespace Harness
                 return Fields(reads, { "sheep", "kept", "native" });
             }
         };
+
+        /**
+         * S3857 `aura-front-area-has-its-own-centre`: Ground Shock (81530) cast by the priest: its area of 2 yards
+         * (`$A1`) stands round a point 5 yards in front of him. The Camel is set a yard and a half plus its own size
+         * beyond that point, inside, then three yards plus its size beyond it, outside. OK at `inside=1,outside=0`: a
+         * point at 2 yards misses the first, and an area of 5 yards hits the second.
+         */
+        class FrontAreaCentre : public ProcStackScenario
+        {
+        public:
+            FrontAreaCentre() : ProcStackScenario("aura-front-area-has-its-own-centre", 3857, "frontAreaCentre") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            {
+                float const facing = p.Where().Facing();
+                Geometry::Vector3 const centre = PointNear(p, 5.0f + p.Where().Extent(), facing);
+                float const from = std::hypot(centre.x - p.Where().X(), centre.y - p.Where().Y());
+                reads["inside"] = Hits(p, camel, from + camel.Where().Extent() + 1.5f, facing);
+                reads["outside"] = Hits(p, camel, from + camel.Where().Extent() + 3.0f, facing);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "inside") == 1 && Read(reads, "outside") == 0;
+                return Fields(reads, { "inside", "outside" });
+            }
+
+        private:
+            /// Whether Ground Shock damages the Camel set `yards` in front of the priest.
+            int64 Hits(Player& p, Creature& camel, float yards, float facing)
+            {
+                float const x = p.Where().X() + yards * std::cos(facing);
+                float const y = p.Where().Y() + yards * std::sin(facing);
+                camel.GetMap()->CreatureRelocation(&camel, x, y, Ground(x, y, P0.z), camel.Where().Facing());
+                camel.SetHealth(camel.GetMaxHealth());
+                ForcedOutcomes::Install();
+                StagedMeleeServices::Force(p, Combat::ForcedRoll::MagicHit, Combat::ForcedOutcome::Hit);
+                p.CastSpell(&p, 81530, true);
+                StagedMeleeServices::EndForced();
+                return camel.GetHealth() < camel.GetMaxHealth() ? 1 : 0;
+            }
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
@@ -391,5 +435,6 @@ namespace Harness
         r.Register(new BuffAtTheLowerLevel());
         r.Register(new FrenzyAndBloodlust());
         r.Register(new GenderChangeInAForm());
+        r.Register(new FrontAreaCentre());
     }
 }

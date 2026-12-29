@@ -51,6 +51,10 @@ TEST(DbcSpellRadius_AnEffectWhoseTextPrintsTheSecondRadiusUsesIt)
     // Dark Fissure's placing dummy keeps the first
     CHECK_EQ(RadiusOf(76047, 0, 40, 9), uint32(40));
 
+    // a spell printing another's text takes the second as that one does
+    CHECK_EQ(RadiusOf(91468, 0, 40, 9), uint32(9));
+    CHECK_EQ(RadiusOf(101228, 0, 40, 9), uint32(9));
+
     // every other effect keeps the first, and an effect with one radius its one
     CHECK_EQ(RadiusOf(1449, 0, 40, 9), uint32(40));
     CHECK_EQ(RadiusOf(74648, 0, 40, 0), uint32(40));
