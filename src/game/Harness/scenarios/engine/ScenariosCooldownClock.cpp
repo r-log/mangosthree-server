@@ -25,11 +25,13 @@
 
 /**
  * @file ScenariosCooldownClock.cpp
- * @brief A spell cooldown runs out on the server's clock: the clock a run steps.
+ * @brief A spell cooldown runs out on the server's clock (the clock a run steps), and nothing shortens it.
  */
 
 #include "Harness/StagedCasterScenario.h"
+#include "Utilities/WorldClock.h"
 #include "entities/player/Player.h"
+#include "spells/SpellCooldownMgr.h"
 
 #include <map>
 #include <string>
@@ -122,10 +124,80 @@ namespace Harness
         private:
             static constexpr uint32 kFrostNova = 122;
         };
+        /**
+         * S3941 `engine-cooldown-lockout`: a level 85 human mage holds 170 s of cooldown on Frost Nova (122, put there
+         * by call) and none on Frostbolt (116), and his frost school is locked for 7 s (Player::ProhibitSpellSchool),
+         * as an interrupt locks it.
+         *
+         * `lockout`: `<ms left of Frost Nova>/<ms left of Frostbolt>`. OK at `170000/7000`: a lockout never shortens
+         * a cooldown.
+         */
+        class EngineCooldownLockout : public StagedCasterScenario
+        {
+        public:
+            EngineCooldownLockout()
+                : StagedCasterScenario("engine-cooldown-lockout", 3941, "lockout", CLASS_MAGE) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+
+            std::vector<uint32> Spells() const override
+            {
+                return { kFrostNova, kFrostbolt };
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(600) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 116: 72 fields, fnv e7ba11a7
+{ 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (atRead || !p)
+                {
+                    return;
+                }
+                SpellCooldownMgr& cooldowns = p->Casting().GetSpellCooldownMgr();
+                int64 const now = WorldClock::NowUnixMs();
+                cooldowns.AddSpellCooldown(kFrostNova, 0, now + 170000);
+                p->ProhibitSpellSchool(SPELL_SCHOOL_MASK_FROST, 7000);
+                st.seen[k].reads["nova"] = cooldowns.GetSpellCooldownDelayMs(kFrostNova, now);
+                st.seen[k].reads["bolt"] = cooldowns.GetSpellCooldownDelayMs(kFrostbolt, now);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                if (st.seen.empty() || !st.seen[0].reads.count("nova"))
+                {
+                    return "BUG(the step did not run)";
+                }
+                int64 const nova = st.seen[0].reads.find("nova")->second;
+                int64 const bolt = st.seen[0].reads.find("bolt")->second;
+                std::string const value = std::to_string(nova) + "/" + std::to_string(bolt);
+                return value + (nova == 170000 && bolt == 7000 ? "(OK: " : "(BUG: ") +
+                       "a 7 s school lockout leaves a longer cooldown as it is)";
+            }
+
+        private:
+            static constexpr uint32 kFrostNova = 122;
+            static constexpr uint32 kFrostbolt = 116;
+        };
     }
 
     void RegisterCooldownClockScenarios(Runner& r)
     {
         r.Register(new EngineCooldownClock());
+        r.Register(new EngineCooldownLockout());
     }
 }

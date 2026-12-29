@@ -4036,7 +4036,7 @@ void Player::ProhibitSpellSchool(SpellSchoolMask idSchoolMask, uint32 unTimeMs)
             continue;
         }
 
-        if ((idSchoolMask & GetSpellSchoolMask(spellInfo)) && GetSpellCooldownDelay(unSpellId) < unTimeMs)
+        if ((idSchoolMask & GetSpellSchoolMask(spellInfo)) && Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(unSpellId, curTime) < int64(unTimeMs))
         {
             SpellCooldownTime cooldown;
             cooldown.spellId = unSpellId;
