@@ -126,8 +126,6 @@ enum BattleGroundMarks
     SPELL_AB_MARK_WINNER = 24953,     ///< Arathi Basin winner mark
     SPELL_AV_MARK_LOSER = 24954,      ///< Alterac Valley loser mark
     SPELL_AV_MARK_WINNER = 24955,     ///< Alterac Valley winner mark
-    SPELL_WG_MARK_VICTORY = 24955,    ///< honor + mark
-    SPELL_WG_MARK_DEFEAT = 58494,     ///< honor + mark
 };
 
 /**
