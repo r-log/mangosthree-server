@@ -48,7 +48,7 @@ namespace Harness
          * S3898 `city-portals`: a player uses the object 205273 and then 205272. Their spells (84506, 84505) are
          * `spell_template` rows, which teleport to the spell's `spell_target_position` row. The harness is on map 1, so
          * Orgrimmar is a near teleport and Stormwind a far one; no client answers either, so each destination is read
-         * from the player and the teleport is then called off.
+         * from the player and the teleport is then called off: after the near one he is put back where he stood.
          * `portals`: `orgrimmar=<y at the mage portal's arrival point>,stormwind=<y the same>`. OK at
          * `orgrimmar=y,stormwind=y`; a portal whose spell has no row answers n.
          */
@@ -63,7 +63,20 @@ namespace Harness
                 return std::vector<std::pair<uint32, uint32> >();
             }
             std::vector<Step> Steps() const override { return { Wait(kStepMs), Wait(kStepMs) }; }
-            std::vector<SpellPrint> Prints() const override { return std::vector<SpellPrint>(); }
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+                    // the mage's own passives that can proc, and what they trigger
+                    // 71761: 26 fields, fnv 6b2bec1a
+                    { 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 71757: 26 fields, fnv 73f2d232
+                    { 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 79684: 26 fields, fnv 8068d7f8
+                    { 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                    // 79683: 26 fields, fnv 0d0f7f9c
+                    { 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+                };
+            }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*target*/) override
             {
@@ -84,6 +97,10 @@ namespace Harness
                     m_rec.Note("object " + U(object) + " was not summoned");
                     return;
                 }
+                float const homeX = p->Where().X();
+                float const homeY = p->Where().Y();
+                float const homeZ = p->Where().Z();
+                float const homeO = p->Where().Facing();
                 portal->Use(p);
 
                 WorldLocation const& dest = p->GetTeleportDest();
@@ -93,7 +110,9 @@ namespace Harness
 
                 if (p->IsBeingTeleportedNear())
                 {
+                    // a near teleport moves him at once; put him back, or he explores Orgrimmar at his next update
                     p->SetSemaphoreTeleportNear(false);
+                    p->Place().MoveTo(homeX, homeY, homeZ, homeO);
                 }
                 if (p->IsBeingTeleportedFar())
                 {
