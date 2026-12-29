@@ -28,6 +28,8 @@
 
 namespace CharacterTransaction
 {
+    static thread_local bool s_discarding = false;
+
     void Begin()
     {
         CharacterDatabase.BeginTransaction();
@@ -35,11 +37,22 @@ namespace CharacterTransaction
 
     void Commit()
     {
+        if (s_discarding)
+        {
+            CharacterDatabase.RollbackTransaction();
+            return;
+        }
+
         CharacterDatabase.CommitTransaction();
     }
 
     void Rollback()
     {
         CharacterDatabase.RollbackTransaction();
+    }
+
+    void SetDiscarding(bool discarding)
+    {
+        s_discarding = discarding;
     }
 }

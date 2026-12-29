@@ -55,6 +55,7 @@
 #include "session/handlers/entities/NpcHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
 #include "session/handlers/entities/TransmogrifyHandlers.h"
+#include "session/handlers/entities/VoidStorageHandlers.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "session/handlers/entities/PetHandlers.h"
 #include "session/handlers/entities/PlayerHandlers.h"
@@ -1518,6 +1519,15 @@ void InitializeOpcodes()
     OPCODE(CMSG_REFORGE_ITEM,                            STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemHandlers::HandleReforgeItem               );
     OPCODE(SMSG_REFORGE_RESULT,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(CMSG_TRANSMOGRIFY_ITEMS,                      STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TransmogrifyHandlers::HandleTransmogrifyItems   );
+    OPCODE(CMSG_UNLOCK_VOID_STORAGE,                     STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &VoidStorageHandlers::HandleUnlock             );
+    OPCODE(CMSG_QUERY_VOID_STORAGE,                      STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &VoidStorageHandlers::HandleQuery              );
+    OPCODE(CMSG_SWAP_VOID_ITEM,                          STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &VoidStorageHandlers::HandleSwap               );
+    OPCODE(CMSG_VOID_STORAGE_TRANSFER,                   STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &VoidStorageHandlers::HandleTransfer           );
+    OPCODE(SMSG_VOID_STORAGE_FAILED,                     STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_VOID_TRANSFER_RESULT,                    STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_VOID_STORAGE_CONTENTS,                   STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_VOID_STORAGE_TRANSFER_CHANGES,           STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_VOID_ITEM_SWAP_RESPONSE,                 STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     OPCODE(SMSG_START_TIMER,                             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
 
     // The client's category cooldown modifiers, and the graveyards of the world map with the one the player prefers.

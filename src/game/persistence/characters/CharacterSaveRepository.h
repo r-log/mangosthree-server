@@ -195,6 +195,9 @@ namespace CharacterSaveRepository
     /// Sets a character's money.
     void SetMoney(uint64 money, uint32 guid);
 
+    /// Sets the given bits of a character's player flags, leaving the others.
+    void AddPlayerFlags(uint32 flags, uint32 guid);
+
     /// Sets an offline character's position and zone and clears its transport and flight path;
     /// returns the statement's text.
     std::string SetPosition(uint32 guid, uint32 map, float x, float y, float z, float o, uint32 zone);

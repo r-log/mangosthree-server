@@ -131,6 +131,14 @@ namespace CharacterSaveRepository
         stmt.PExecute(money, guid);
     }
 
+    void AddPlayerFlags(uint32 flags, uint32 guid)
+    {
+        static SqlStatementID updateFlags;
+
+        SqlStatement stmt = CharacterDatabase.CreateStatement(updateFlags, "UPDATE `characters` SET `playerFlags` = `playerFlags` | ? WHERE `guid` = ?");
+        stmt.PExecute(flags, guid);
+    }
+
     std::string SetPosition(uint32 guid, uint32 map, float x, float y, float z, float o, uint32 zone)
     {
         std::ostringstream ss;

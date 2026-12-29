@@ -38,6 +38,10 @@ namespace CharacterTransaction
 
     /// Drops the transaction Begin opened, and every write queued into it.
     void Rollback();
+
+    /// While set, Commit drops the transaction instead of sending it, on this thread. For the
+    /// harness alone, whose players have no rows to write.
+    void SetDiscarding(bool discarding);
 }
 
 #endif

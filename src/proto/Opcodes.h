@@ -1487,6 +1487,15 @@ enum OpcodesList
     CMSG_REFORGE_ITEM                                     = 0x331A, // 4.3.4 15595
     SMSG_REFORGE_RESULT                                   = 0x58A4, // 4.3.4 15595
     CMSG_TRANSMOGRIFY_ITEMS                               = 0x3B0E, // 4.3.4 15595
+    CMSG_UNLOCK_VOID_STORAGE                              = 0x7B14, // 4.3.4 15595
+    CMSG_QUERY_VOID_STORAGE                               = 0x790A, // 4.3.4 15595
+    CMSG_SWAP_VOID_ITEM                                   = 0x3204, // 4.3.4 15595
+    CMSG_VOID_STORAGE_TRANSFER                            = 0x380E, // 4.3.4 15595
+    SMSG_VOID_STORAGE_FAILED                              = 0x18A7, // 4.3.4 15595
+    SMSG_VOID_TRANSFER_RESULT                             = 0x1DA6, // 4.3.4 15595
+    SMSG_VOID_STORAGE_CONTENTS                            = 0x75B4, // 4.3.4 15595
+    SMSG_VOID_STORAGE_TRANSFER_CHANGES                    = 0x51A6, // 4.3.4 15595
+    SMSG_VOID_ITEM_SWAP_RESPONSE                          = 0x78A2, // 4.3.4 15595
     CMSG_LOAD_SCREEN                                      = 0x2422, // 4.3.4 15595
     SMSG_START_TIMER                                      = 0x59A5, // 4.3.4 15595
     CMSG_SUPPORT_TICKET_SUBMIT_BUG                        = 0x2520, // 4.3.4 15595

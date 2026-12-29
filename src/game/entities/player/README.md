@@ -8,7 +8,7 @@
 | `quests/` | the quest log, quest status, the rules for taking and completing a quest, and the mark a quest giver shows (`QuestGiverStatus`) |
 | `talents/` | talents, specs and glyphs |
 | `spells/` | the spell book, spell modifiers, learning, action buttons, cooldowns and runes |
-| `inventory/` | items: storage, equipping and its stat effects, enchants and gems, equipment sets, durability, gear score, and currencies |
+| `inventory/` | items: storage, equipping and its stat effects, enchants and gems, equipment sets, durability, gear score, currencies, and the void storage (`VoidStorage`, its rules in `VoidStorageRules`) |
 | `interaction/` | what the character does with NPCs and the post: gossip, vendors, loot and mail |
 | `combat/` | melee, combo points, death and resurrection, duels, derived stats, regeneration, and the XP and honor rewarded at kills and group events |
 | `pvp/` | the PvP flag and contested state, battlegrounds and honor |

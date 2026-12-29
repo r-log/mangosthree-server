@@ -26,6 +26,7 @@
 #include "Utilities/Errors.h"
 #include <algorithm>
 #include <string>
+#include <vector>
 #include "Database/SqlOperations.h"
 #include <cstdlib>
 #include "entities/player/Player.h"
@@ -56,6 +57,8 @@
 #include "persistence/characters/quests/QuestStatusRepository.h"
 #include "persistence/characters/talents/GlyphRepository.h"
 #include "persistence/characters/inventory/CurrencyRepository.h"
+#include "persistence/characters/inventory/VoidStorageRepository.h"
+#include "entities/player/inventory/VoidStorage.h"
 #include "persistence/characters/talents/TalentRepository.h"
 #include "persistence/characters/social/ReputationRepository.h"
 #include "persistence/characters/social/SocialRepository.h"
@@ -81,6 +84,30 @@
 #define MAX_DEATH_COUNT 3
 
 static_assert(int(LOGIN_CHARACTER_ROW_POWERS) == int(MAX_STORED_POWERS), "a character row holds every stored power");
+
+namespace
+{
+    /// Puts the saved rows in their slots; a row of an item no longer known, or of a slot that is
+    /// not free, is logged and left out.
+    void LoadVoidStorage(VoidStorage& storage, std::string const& owner, std::vector<VoidStorageRow> const& rows)
+    {
+        for (VoidStorageRow const& row : rows)
+        {
+            VoidStorageItem item;
+            item.id = row.id;
+            item.entry = row.entry;
+            item.creator = row.creator;
+            item.randomProperty = row.randomProperty;
+            item.suffixFactor = row.suffixFactor;
+
+            if (!ObjectMgr::GetItemPrototype(row.entry) || !storage.Load(row.slot, item))
+            {
+                sLog.outError("LoadVoidStorage - %s: void storage row " UI64FMTD " ignored (item %u, slot %u)",
+                              owner.c_str(), row.id, row.entry, row.slot);
+            }
+        }
+    }
+}
 
 /**
  * @brief Loads the player's persisted state from the database and initializes runtime data.
@@ -438,7 +465,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
     m_talentMgr->SetResetTime(time_t(character->resettalentsTime));
 
     // reserve some flags
-    uint32 old_safe_flags = GetUInt32Value(PLAYER_FLAGS) & (PLAYER_FLAGS_HIDE_CLOAK | PLAYER_FLAGS_HIDE_HELM);
+    uint32 old_safe_flags = GetUInt32Value(PLAYER_FLAGS) & (PLAYER_FLAGS_HIDE_CLOAK | PLAYER_FLAGS_HIDE_HELM | PLAYER_FLAGS_VOID_STORAGE_UNLOCKED);
 
     if (HasFlag(PLAYER_FLAGS, PLAYER_FLAGS_GM))
     {
@@ -542,6 +569,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
 
     _LoadGlyphs(GlyphRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADGLYPHS));
     _LoadCUFProfiles(CharacterRepository::LoginCUFProfiles(holder));
+    LoadVoidStorage(GetVoidStorage(), GetGuidStr(), VoidStorageRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADVOIDSTORAGE));
 
     _LoadAuras(CharacterRepository::LoginAuras(holder), time_diff);
     ApplyGlyphs(true);

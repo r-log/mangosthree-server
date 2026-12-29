@@ -58,6 +58,7 @@
 #include <set>
 #include "persistence/characters/CharacterRepository.h"
 #include "persistence/characters/CharacterSaveRepository.h"
+#include "persistence/characters/inventory/VoidStorageRepository.h"
 #include "persistence/characters/economy/AuctionRepository.h"
 #include "persistence/characters/inventory/ItemRepository.h"
 #include "persistence/characters/mail/MailRepository.h"
@@ -1123,6 +1124,8 @@ void ObjectMgr::SetHighestGuids()
     {
         m_EquipmentSetIds.Set(*highest + 1);
     }
+
+    VoidStorageRepository::LoadNextId();
 
     if (std::optional<uint32> highest = GuildRepository::QueryHighestId())
     {

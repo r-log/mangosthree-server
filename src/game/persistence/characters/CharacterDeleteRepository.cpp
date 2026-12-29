@@ -127,6 +127,7 @@ namespace CharacterDeleteRepository
         CharacterDatabase.PExecute("DELETE FROM `character_phase_data` WHERE `guid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `character_queststatus_monthly` WHERE `guid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `character_cuf_profiles` WHERE `guid` = '%u'", guid);
+        CharacterDatabase.PExecute("DELETE FROM `character_void_storage` WHERE `playerGuid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `item_loot` WHERE `owner_guid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `quest_tracker` WHERE `character_guid` = '%u'", guid);
         CharacterDatabase.PExecute("DELETE FROM `character_whispers` WHERE `to_guid` = '%u' OR `from_guid` = '%u'", guid, guid);

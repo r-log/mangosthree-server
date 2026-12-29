@@ -92,6 +92,7 @@ struct LoginBoundInstanceRow;
 struct LoginBattlegroundDataRow;
 struct LoginMailRow;
 struct LoginCufProfileRow;
+class VoidStorage;
 struct LoginSpellRow;
 struct LoginDailyQuestStatusRow;
 struct LoginActionRow;
@@ -1998,6 +1999,9 @@ class Player : public Unit
         // Decoupling D4i: the counts, the total cap and the flags are read and set on the manager directly.
         CurrencyMgr& GetCurrencyMgr() { return *m_currencyMgr; }
         CurrencyMgr const& GetCurrencyMgr() const { return *m_currencyMgr; }
+
+        /// The character's void storage; its rows are written by VoidStorageHandlers as it changes.
+        VoidStorage& GetVoidStorage() { return *m_voidStorage; }
         uint32 GetCurrencyWeekCap(CurrencyTypesEntry const * currency) const;
         void SendCurrencies() const;
         void ModifyCurrencyCount(uint32 id, int32 count, bool modifyWeek = true, bool modifySeason = true, bool ignoreMultipliers = false);
@@ -2793,6 +2797,7 @@ class Player : public Unit
         /***                CURRENCY SYSTEM                    ***/
         /*********************************************************/
         std::unique_ptr<CurrencyMgr> m_currencyMgr;   // the currency map and its rules (extracted 2026-05-12; no owner pointer since decoupling D4k)
+        std::unique_ptr<VoidStorage> m_voidStorage;
         void _LoadCurrencies(std::vector<CurrencyRow> const& rows);
         void _SaveCurrencies();
 
