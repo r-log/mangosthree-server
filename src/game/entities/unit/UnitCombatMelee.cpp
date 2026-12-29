@@ -461,13 +461,15 @@ void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss
                 // his damage done percents), read at each hit. Only a caster on the victim's map is read (GetCaster
                 // finds a player anywhere, and another map's thread owns him): else the base amount
                 Unit* shieldCaster = (*i)->GetCaster();
-                if (shieldCaster && shieldCaster->IsInWorld() && shieldCaster->GetMap() == pVictim->GetMap())
+                bool const casterHere = shieldCaster && shieldCaster->IsInWorld() && shieldCaster->GetMap() == pVictim->GetMap();
+                if (casterHere)
                 {
                     damage = shieldCaster->Combat().SpellDamageBonusDone(&m_owner, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
                 }
 
                 // the attacker's damage-taken modifiers (in retail a 6% Recuperate shows on the shield's hits)
-                damage = m_owner.Combat().SpellDamageBonusTaken(pVictim, i_spellProto, damage, SPELL_DIRECT_DAMAGE);
+                damage = m_owner.Combat().SpellDamageBonusTaken(casterHere ? shieldCaster : pVictim, i_spellProto, damage,
+                                                                SPELL_DIRECT_DAMAGE);
 
                 // Calculate absorb and resist for damage shield
                 uint32 absorb = 0;
