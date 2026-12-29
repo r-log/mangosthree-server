@@ -122,7 +122,8 @@ TEST(GuildBankRepository_SingleWrites)
     Db db;
     GuildBankRepository::SetTabInfo(3, 1, "Mats", "INV_Box_01");
     GuildBankRepository::SetTabText(3, 1, "Raid mats only");
-    GuildBankRepository::SetBankMoney(3, 125000);
+    GuildBankRepository::AddBankMoney(3, 125000);
+    GuildBankRepository::AddBankMoney(3, -500);
     GuildBankRepository::SetMemberRemainingMoney(3, 7, 500);
     GuildBankRepository::ResetMemberSlots(3, 7, 2, 28333333, 10);
     GuildBankRepository::ResetMemberMoney(3, 7, 28333333, 1000);
@@ -134,7 +135,8 @@ TEST(GuildBankRepository_SingleWrites)
     CheckLines(db.Take(), {
         "UPDATE `guild_bank_tab` SET `TabName`='Mats',`TabIcon`='INV_Box_01' WHERE `guildid`='3' AND `TabId`='1'",
         "UPDATE `guild_bank_tab` SET `TabText`='Raid mats only' WHERE `guildid`='3' AND `TabId`='1'",
-        "UPDATE `guild` SET `BankMoney`='125000' WHERE `guildid`='3'",
+        "UPDATE `guild` SET `BankMoney`=`BankMoney`+'125000' WHERE `guildid`='3'",
+        "UPDATE `guild` SET `BankMoney`=`BankMoney`-'500' WHERE `guildid`='3'",
         "UPDATE `guild_member` SET `BankRemMoney`='500' WHERE `guildid`='3' AND `guid`='7'",
         "UPDATE `guild_member` SET `BankResetTimeTab2`='28333333', `BankRemSlotsTab2`='10' WHERE `guildid`='3' AND `guid`='7'",
         "UPDATE `guild_member` SET `BankResetTimeMoney`='28333333', `BankRemMoney`='1000' WHERE `guildid`='3' AND `guid`='7'",

@@ -494,7 +494,13 @@ class Guild
         // Money deposit/withdraw
         bool   MemberMoneyWithdraw(uint64 amount, uint32 LowGuid);
         uint64 GetGuildBankMoney() const { return m_GuildBankMoney; }
-        void   SetBankMoney(int64 money);
+        void   AddBankMoney(int64 amount);
+        /// Opens a transaction of a bank operation; if it fails the bank is closed.
+        void   BeginBankTransaction();
+        /// What memory holds of the bank is no longer what is saved: nothing more is done with it
+        /// until the next start reads it again.
+        void   FreezeBank();
+        bool   IsBankFrozen() const { return m_bankFrozen; }
         // per days
         bool   MemberItemWithdraw(uint8 TabId, uint32 LowGuid);
         uint32 GetMemberSlotWithdrawRem(uint32 LowGuid, uint8 TabId);
@@ -549,6 +555,7 @@ class Guild
         uint32 m_GuildBankEventLogNextGuid_Item[GUILD_BANK_MAX_TABS];
 
         uint64 m_GuildBankMoney;
+        bool   m_bankFrozen;
 
     private:
         void UpdateAccountsNumber() { m_accountsNumber = 0;}// mark for lazy calculation at request in GetAccountsNumber

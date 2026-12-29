@@ -1228,9 +1228,14 @@ void GuildHandlers::HandleGuildBankDepositMoney(WorldSession& session, WorldPack
         return;
     }
 
-    CharacterTransaction::Begin();
+    if (pGuild->IsBankFrozen())
+    {
+        return;
+    }
 
-    pGuild->SetBankMoney(pGuild->GetGuildBankMoney() + money);
+    pGuild->BeginBankTransaction();
+
+    pGuild->AddBankMoney(money);
     session.GetPlayer()->ModifyMoney(-int64(money));
     session.GetPlayer()->SaveGoldToDB();
 
@@ -1291,7 +1296,7 @@ void GuildHandlers::HandleGuildBankWithdrawMoney(WorldSession& session, WorldPac
         return;
     }
 
-    CharacterTransaction::Begin();
+    pGuild->BeginBankTransaction();
 
     if (!pGuild->MemberMoneyWithdraw(money, session.GetPlayer()->GetGUIDLow()))
     {
@@ -1339,7 +1344,7 @@ void GuildHandlers::HandleGuildBankSwapItems(WorldSession& session, WorldPacket&
     }
 
     Guild* pGuild = sGuildMgr.GetGuildById(GuildId);
-    if (!pGuild)
+    if (!pGuild || pGuild->IsBankFrozen())
     {
         recv_data.rfinish();                                // prevent additional spam at rejected packet
         return;

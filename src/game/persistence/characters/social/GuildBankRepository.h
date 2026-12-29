@@ -94,8 +94,8 @@ namespace GuildBankRepository
     /// Deletes a bank slot's item row.
     void DeleteItem(uint32 guildId, uint32 tabId, uint32 slotId);
 
-    /// Sets the guild's bank money.
-    void SetBankMoney(uint32 guildId, int64 money);
+    /// Adds to the guild bank's saved money, or takes from it with a negative amount.
+    void AddBankMoney(uint32 guildId, int64 amount);
 
     /// Each sets a member's remaining money, or remaining slots of a tab, for the day.
     void SetMemberRemainingMoney(uint32 guildId, uint32 memberGuid, uint32 money);

@@ -311,6 +311,11 @@ uint32 Player::DurabilityRepair(uint16 pos, bool cost, float discountMod, bool g
                     return TotalCost;
                 }
 
+                if (pGuild->IsBankFrozen())
+                {
+                    return TotalCost;
+                }
+
                 if (pGuild->GetGuildBankMoney() < costs)
                 {
                     DEBUG_LOG("There is not enough money in bank");
