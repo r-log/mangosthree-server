@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "spells/SpellCooldownMgr.h"
 #include "spells/SpellModMgr.h"
 #include "Utilities/WorldClock.h"
 
@@ -111,7 +112,7 @@ namespace Harness
          * call with him their caster (a deep talent is never taught), a Camel 20 yards ahead and a second Camel 14
          * yards to its side (Intercept's target). The steps:
          *  1. Charge (100) at the first Camel: Juggernaut's two spells are cast at him, 96216 (the spell whose
-         *     category 1158 is Intercept's, 15000 ms: Intercept's stored cooldown is read, 15 s) and 65156 (+25
+         *     category 1158 is Intercept's, 15000 ms: Intercept's stored cooldown is read, 15000 ms) and 65156 (+25
          *     critical strike chance on a mask that holds Mortal Strike and Slam's two spells, one charge, 10000 ms);
          *     the mods his holder gives Mortal Strike and Slam's hit (50782) are read right after the cast;
          *  2. Rend (772): its finish casts Blood Frenzy's two debuffs 30070 and 46857 at the Camel, spells with no
@@ -127,14 +128,14 @@ namespace Harness
          *     reads the bonus at the cast's start, never the chance in the hit);
          *  6. Intercept (20252) in Berserker Stance at the second Camel, with the cooldowns of Charge, of Intercept
          *     and of 96215 (step 1's Charge put its category on it) taken off by call first: Intercept casts 96215 at
-         *     him (category 1219, Charge's, 30000 ms less Juggernaut's 2000 ms on Charge's mask: 28 s), read from
+         *     him (category 1219, Charge's, 30000 ms less Juggernaut's 2000 ms on Charge's mask: 28000 ms), read from
          *     Charge's stored cooldown.
          *
-         * `juggernaut`: `charge=<65156 y/n>,intercept=<Intercept's cooldown in s>,mods=<Mortal Strike>/<Slam hit>,
+         * `juggernaut`: `charge=<65156 y/n>,intercept=<Intercept's cooldown in ms>,mods=<Mortal Strike>/<Slam hit>,
          * rend=<charge kept y/n>/<30070 y/n>/<46857 y/n>,mortal=<spent y/n>,slamMiss=<charge kept y/n>/<hit y/n>,
-         * slam=<hit y/n>/<spent y/n>,shared=<Charge's cooldown in s>`. OK at `charge=y,intercept=15,mods=25/25,
-         * rend=y/y/y,mortal=y,slamMiss=y/n,slam=y/y,shared=28`; a cooldown one second short is read when the wall
-         * clock moved between the cast and the read (1815 does the same). Master: Charge casts neither spell, so
+         * slam=<hit y/n>/<spent y/n>,shared=<Charge's cooldown in ms>`. OK at `charge=y,intercept=15000,mods=25/25,
+         * rend=y/y/y,mortal=y,slamMiss=y/n,slam=y/y,shared=28000`; each cooldown is the stored end less the clock of its
+         * cast. Master: Charge casts neither spell, so
          * 65156 is put on by call in the read of step 1 and every later step reads the same charge: `charge=n,
          * intercept=0,mods=0/0,rend=n/y/y` (Blood Frenzy's two casts spend it), `mortal=y`, `slamMiss=n/n` (Slam's
          * cast end spends it before the hit), `slam=y/y` and `shared=0` (BUG).
@@ -210,11 +211,11 @@ namespace Harness
                         PutAura(p, kBloodFrenzy, p);
                         m_rec.Note("Juggernaut's " + U(kJuggernaut) + " put on him by call, he the caster: " + HolderOf(p, kJuggernaut) +
                                    "; Blood Frenzy rank 2's " + U(kBloodFrenzy) + ": " + HolderOf(p, kBloodFrenzy));
-                        reads["clock"] = int64(WorldClock::NowUnix());
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
                     }
                     else if (k == 1 || k == 5)
                     {
+                        reads["castAt"] = WorldClock::NowUnixMs();
                         // the cast has begun (Charge is over): the modifiers his charge holder gives the two spells
                         ReadMods(*p, reads);
                     }
@@ -228,12 +229,11 @@ namespace Harness
                         // step 1's Charge put its category (1219) on 96215 too
                         p->Casting().RemoveSpellCooldown(kInterceptChargeCooldown, true);
                         PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
-                        reads["clockBefore"] = int64(WorldClock::NowUnix());
+                        int64 const castAt = WorldClock::NowUnixMs();
                         reads["cast"] = CastAsHandler(p, kIntercept, camel, uint8(k + 1)) ? 1 : 0;
-                        reads["sharedCd"] = int64(p->GetSpellCooldownDelay(kCharge));
-                        reads["clockAfter"] = int64(WorldClock::NowUnix());
+                        reads["sharedCd"] = StoredFrom(*p, kCharge, castAt);
                         m_rec.Note("he is in " + StanceName(p->GetShapeshiftForm()) + " stance; his " + U(kIntercept) +
-                                   " at the second Camel; Charge's cooldown in seconds: " + std::to_string(reads["sharedCd"]));
+                                   " at the second Camel; Charge's cooldown in ms: " + std::to_string(reads["sharedCd"]));
                     }
                     return;
                 }
@@ -252,11 +252,10 @@ namespace Harness
                 reads["charges"] = charge ? int64(charge->GetAuraCharges()) : -1;
                 if (k == 1)
                 {
-                    reads["clock"] = int64(WorldClock::NowUnix());
-                    reads["interceptCd"] = int64(p->GetSpellCooldownDelay(kIntercept));
+                    reads["interceptCd"] = StoredFrom(*p, kIntercept, Kept(st, 1, "castAt"));
                     reads["cooldown96216"] = p->HasSpellCooldown(kJuggernautCooldown) ? 1 : 0;
                     m_rec.Note(std::string("after Charge: 65156 ") + HolderOf(p, kCharge65156) + ", Intercept's cooldown " +
-                               std::to_string(reads["interceptCd"]) + " s, 96216 " +
+                               std::to_string(reads["interceptCd"]) + " ms, 96216 " +
                                (reads["cooldown96216"] ? "on cooldown" : "not on cooldown"));
                     if (!charge)
                     {
@@ -318,7 +317,7 @@ namespace Harness
                 }
                 bool const charge = Kept(st, 1, "charge") == 1;
                 int64 const intercept = Kept(st, 1, "interceptCd");
-                bool const interceptOk = DelayIs(intercept, kInterceptCooldownS, Kept(st, 0, "clock"), Kept(st, 1, "clock"));
+                bool const interceptOk = intercept == kInterceptCooldownMs;
                 int64 const mortalMod = Kept(st, 1, "mortalMod");
                 int64 const slamMod = Kept(st, 1, "slamHitMod");
                 bool const rendKept = Kept(st, 2, "charge") == 1 && Kept(st, 2, "charges") == 1;
@@ -330,8 +329,7 @@ namespace Harness
                 bool const hit = Kept(st, 5, "hit") == 1;
                 bool const slamSpent = Kept(st, 5, "charge") == 0;
                 int64 const shared = Kept(st, 6, "sharedCd");
-                bool const sharedOk = Kept(st, 6, "cast") == 1 &&
-                                      DelayIs(shared, kSharedCooldownS, Kept(st, 6, "clockBefore"), Kept(st, 6, "clockAfter"));
+                bool const sharedOk = Kept(st, 6, "cast") == 1 && shared == kSharedCooldownMs;
                 std::string const value = std::string("charge=") + (charge ? "y" : "n") + ",intercept=" + std::to_string(intercept) +
                                           ",mods=" + std::to_string(mortalMod) + "/" + std::to_string(slamMod) + ",rend=" +
                                           (rendKept ? "y" : "n") + "/" + (frenzy ? "y" : "n") + "/" + (trauma ? "y" : "n") + ",mortal=" +
@@ -365,8 +363,8 @@ namespace Harness
             static constexpr uint32 kTrauma = 46857;            ///< +30% bleed damage taken, 60000 ms
             static constexpr uint32 kWarAcademyRank3 = 84572;   ///< War Academy (10134), rank 3: tier 0
             static constexpr int64 kBonus = 25;
-            static constexpr int64 kInterceptCooldownS = 15;    ///< 96216's category recovery, 15000 ms
-            static constexpr int64 kSharedCooldownS = 28;       ///< 96215's 30000 ms less Juggernaut's 2000 ms
+            static constexpr int64 kInterceptCooldownMs = 15000;    ///< 96216's category recovery
+            static constexpr int64 kSharedCooldownMs = 28000;       ///< 96215's 30000 ms less Juggernaut's 2000 ms
             static constexpr float kCamelYards = 20.0f;
             static constexpr float kBesideYards = 14.0f;
             static constexpr size_t kSteps = 7;
@@ -388,12 +386,12 @@ namespace Harness
                 ForceCleanHit(p);
             }
 
-            /// Whether a stored cooldown read as `delay` seconds is `want`: a read taken a second late, which the wall
-            /// clock moving between `before` and `after` allows, is `want` less one (the cooldown store and its read
-            /// both take WorldClock::NowUnixMs()).
-            static bool DelayIs(int64 delay, int64 want, int64 before, int64 after)
+            /// The ms from `fromMs` to the end of his stored cooldown of `spell`; -1 when he holds none.
+            static int64 StoredFrom(Player& p, uint32 spell, int64 fromMs)
             {
-                return delay == want || (delay == want - 1 && after > before);
+                SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
+                SpellCooldowns::const_iterator held = stored.find(spell);
+                return held == stored.end() ? -1 : held->second.endMs - fromMs;
             }
 
             /// The critical strike chance his spell modifiers add to Mortal Strike and to Slam's hit, as the engine

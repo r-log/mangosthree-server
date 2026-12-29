@@ -26,6 +26,8 @@
 #include "Harness/StagedWarlockScenario.h"
 #include "Harness/scenarios/warlock/WarlockSpecProofHelpers.h"
 #include "Opcodes.h"
+#include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
@@ -491,18 +493,19 @@ namespace Harness
          * standing). Steps, each a wait whose act is named:
          *  1. at 0.3 s: the reads that come before (his maximum mana, the cost the engine reckons, his shadow spell power, the
          *     world row's share), then Haunt; the step lasts 4.5 s, past the cast and its flight (lands about 2.2 s after);
-         *  2. at 4.8 s: the cooldown read (`Player::GetSpellCooldownDelay`, seconds rounded up, on the stepped clock);
-         *     the step marks the end.
+         *  2. at 4.8 s: the stored end of Haunt's cooldown read against the clock of the cast's start; the step marks the
+         *     end.
          * `paid` is his maximum less the mana of the first SMSG_POWER_UPDATE of him below his maximum in step 1's windows (the
          * cost Spell::TakePower takes; his mana was at its maximum before the cast).
          *
          * `hauntcast`: `hauntcast=cast=<the casttime of the SMSG_SPELL_START, ms>,cost=<Spell::CalculatePowerCost>/<his base
-         * mana x 12 / 100>/<paid>,cooldown=<seconds, 7..8 for either>,hit=<the damage log's amount>/<wanted>,
-         * logs=<damage logs>`, `wanted` the
-         * base int(0.9581 x 962.33563) plus int(share x his shadow spell power), which is 922 + 2091 = 3013 at 3000 spell power
-         * (the print holds the power read). OK when the cast is 1500, the three costs are equal and not 0, the cooldown is 7 to 8
-         * seconds (8 s, rounded up), one hit log is within 2 of the wanted hit and neither crit, absorb nor resist. Units: milliseconds, points of
-         * mana, seconds on the server's clock, points of damage. The master reads the same rows: the line is the same on both trees.
+         * mana x 12 / 100>/<paid>,cooldown=<ms from the cast's start to the stored end>,hit=<the damage log's
+         * amount>/<wanted>,logs=<damage logs>`, `wanted` the base int(0.9581 x 962.33563) plus int(share x his shadow
+         * spell power), which is 922 + 2091 = 3013 at 3000 spell power (the print holds the power read). OK when the
+         * cast is 1500, the three costs are equal and not 0, the cooldown ends 9500 ms after the cast began (1500 ms
+         * of cast, then 8000), one hit log is within 2 of the wanted hit and neither crit, absorb nor resist. Units:
+         * milliseconds, points of mana, points of damage. The master reads the same rows: the line is the same on
+         * both trees.
          */
         class WarlockHauntCast : public WarlockSpecProofScenario
         {
@@ -545,8 +548,10 @@ namespace Harness
                 reads["ran"] = 1;
                 if (k == kEnd)
                 {
-                    reads["cooldown"] = int64(p->GetSpellCooldownDelay(kHaunt));
-                    m_rec.Note("Haunt's cooldown " + SecondsWithin(reads["cooldown"], 7, 8) + " s");
+                    SpellCooldowns const& stored = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
+                    SpellCooldowns::const_iterator held = stored.find(kHaunt);
+                    reads["cooldown"] = held == stored.end() ? -1 : held->second.endMs - Kept(st, 0, "castAt");
+                    m_rec.Note("Haunt's cooldown ends " + std::to_string(reads["cooldown"]) + " ms after the cast began");
                     return;
                 }
                 SpellEntry const* info = sSpellStore.LookupEntry(kHaunt);
@@ -564,6 +569,7 @@ namespace Harness
                 m_rec.Note("his maximum mana " + std::to_string(reads["maxmana"]) + ", Haunt's cost " + std::to_string(reads["cost"]) + " (12 percent of his base mana is " +
                            std::to_string(reads["base"]) + "), his shadow spell power " + std::to_string(reads["power"]) + ", the row's share " +
                            std::to_string(int64(share * 10000.0f + 0.5f)) + " ten-thousandths, the wanted hit " + std::to_string(reads["wanted"]));
+                reads["castAt"] = WorldClock::NowUnixMs();
                 reads["cast"] = Cast(p, kHaunt, camel, k);
                 m_rec.Note("he casts Haunt: cast " + U(uint32(reads["cast"])));
             }
@@ -602,10 +608,10 @@ namespace Harness
                 int64 const wanted = Kept(st, 0, "wanted");
                 int64 const hit = hits.size() == 1 ? int64(hits[0].damage) : -1;
                 bool const clean = hits.size() == 1 && hits[0].crit == 0 && hits[0].absorb == 0 && hits[0].resist == 0;
-                bool const ok = Kept(st, 0, "cast") == int64(kHaunt) && cast == 1500 && cost > 0 && cost == base && cost == paid && cooldown >= 7 && cooldown <= 8 &&
+                bool const ok = Kept(st, 0, "cast") == int64(kHaunt) && cast == 1500 && cost > 0 && cost == base && cost == paid && cooldown == kCooldownFromStartMs &&
                                 clean && wanted > 0 && hit >= wanted - 2 && hit <= wanted + 2;
                 std::string const value = "hauntcast=cast=" + std::to_string(cast) + ",cost=" + std::to_string(cost) + "/" + std::to_string(base) + "/" + std::to_string(paid) +
-                                          ",cooldown=" + SecondsWithin(cooldown, 7, 8) + ",hit=" + std::to_string(hit) + "/" + std::to_string(wanted) +
+                                          ",cooldown=" + std::to_string(cooldown) + ",hit=" + std::to_string(hit) + "/" + std::to_string(wanted) +
                                           ",logs=" + U(uint32(hits.size())) + ",power=" + std::to_string(Kept(st, 0, "power"));
                 std::string const detail =
                     "Haunt (" + U(kHaunt) + ") casts in 1500 ms, costs 12 percent of his base mana, goes on a recovery of 8 s and hits for 0.9581 of the level scaling plus the world row's share of his spell power";
@@ -615,6 +621,7 @@ namespace Harness
         private:
             static constexpr uint32 kHaunt = 48181;
             static constexpr uint32 kHitMe = 100446;            ///< +20 percent spell hit against its holder, which the Camel holds from its spawn
+            static constexpr int64 kCooldownFromStartMs = 9500; ///< the 1500 ms cast, then the 8000 ms recovery
             static constexpr uint32 kRunMs = 4500;
             static constexpr uint32 kEndMs = 500;
             static constexpr uint32 kEnd = 1;
