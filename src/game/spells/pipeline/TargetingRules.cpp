@@ -86,7 +86,7 @@ bool Spells::KeepsTheForceCaster(SpellEntry const& made)
     for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
     {
         SpellEffectEntry const* effect = made.GetSpellEffect(SpellEffectIndex(i));
-        if (effect && effect->Effect == SPELL_EFFECT_SUMMON)
+        if (effect && (effect->Effect == SPELL_EFFECT_SUMMON || effect->Effect == SPELL_EFFECT_PERSISTENT_AREA_AURA))
         {
             return true;
         }
