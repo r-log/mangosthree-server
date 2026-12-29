@@ -286,7 +286,8 @@ namespace Harness
                         {
                             float const dx = block.movement->x - engine->Where().X();
                             float const dy = block.movement->y - engine->Where().Y();
-                            placed = dx * dx + dy * dy < 30.0f * 30.0f ? 1 : 0;
+                            float const dz = block.movement->z - engine->Where().Z();
+                            placed = dx * dx + dy * dy + dz * dz < 30.0f * 30.0f ? 1 : 0;
                         }
                     }
                     bool const ok = engineSeen && riderSeen && placed;

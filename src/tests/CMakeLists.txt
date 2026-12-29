@@ -75,8 +75,8 @@ source_group("tests" FILES ${SRC_GRP_TESTS})
 
 add_executable(mangos_tests ${SRC_GRP_TESTS})
 
-# The last /DEBUG flag of a link line wins: the Windows release build asks for no PDB here, which the package never
-# carries, and links the two large programs sooner.
+# MANGOS_TESTS_NO_PDB: link mangos_tests without a PDB, which saves link time on the Windows CI; the release package
+# carries no PDB of it. The linker takes the last /DEBUG flag it is given, so this one overrides the build's.
 if(MSVC AND MANGOS_TESTS_NO_PDB)
     target_link_options(mangos_tests PRIVATE $<$<CONFIG:Release>:/DEBUG:NONE>)
 endif()
