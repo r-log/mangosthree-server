@@ -589,6 +589,10 @@ namespace Harness
                     case 0:
                     case 1:
                     {
+                        if (k == 0)
+                        {
+                            PutAura(p, 13843);   // his casts at the hostile targets never miss
+                        }
                         uint32 const mana = k == 0 ? 10000 : kBigMana;
                         camel->SetPowerType(POWER_MANA);
                         camel->SetMaxPower(POWER_MANA, int32(mana));
