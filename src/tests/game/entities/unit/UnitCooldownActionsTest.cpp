@@ -46,6 +46,7 @@
 #include "WorldPacket.h"
 #include "session/WorldSession.h"
 #include "session/packets/PlayerPacketSinks.h"
+#include "session/packets/entities/PlayerSpellPackets.h"
 #include "spells/SpellCooldownMgr.h"
 
 #include <ctime>
@@ -99,6 +100,18 @@ namespace
     {
         static_cast<std::vector<std::string>*>(context)->push_back(Hex(packet));
     }
+
+    /// The session's spell notices installed while it lives: without them a cleared cooldown tells nobody.
+    class InstalledSpellNotices
+    {
+        public:
+            InstalledSpellNotices() : m_previous(PlayerSpellNotices::Install(&m_notices)) { }
+            ~InstalledSpellNotices() { PlayerSpellNotices::Install(m_previous); }
+
+        private:
+            SessionPlayerSpellNotices m_notices;
+            PlayerSpellNotices* m_previous;
+    };
 
     template<class T>
     auto CallsAddCooldowns(int)
@@ -206,6 +219,7 @@ TEST(UnitCooldownActions_APlayersOneSpellClearSendsTheBytesOfItsClearCooldown)
     std::vector<std::string> sent;
     WorldSession session(1, "cooldowns", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
     session.SetSocketlessSink(&KeepPacket, &sent);
+    InstalledSpellNotices notices;
     CooledPlayer player(session);
     InstallPlayerPacketSinks(player);
 
@@ -224,6 +238,7 @@ TEST(UnitCooldownActions_APlayerForgetsItsLastPotionOnceCombatIsOver)
     std::vector<std::string> sent;
     WorldSession session(1, "potion", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
     session.SetSocketlessSink(&KeepPacket, &sent);
+    InstalledSpellNotices notices;
     CooledPlayer player(session);
     InstallPlayerPacketSinks(player);
 

@@ -337,6 +337,7 @@
 #include "spells/pipeline/Spell.h"                                              // SpellCastTargets
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
+#include "session/packets/spells/SpellCastPackets.h"
 #include "session/WorldSession.h"
 #include "WorldPacket.h"
 #include "Auth/BigNumber.h"
@@ -5295,6 +5296,18 @@ namespace
         static_cast<std::vector<WorldPacket>*>(context)->push_back(packet);
     }
 
+    /// The session's cast notices installed while it lives: without them a failed cast tells nobody.
+    class InstalledCastNotices
+    {
+        public:
+            InstalledCastNotices() : m_previous(SpellNotices::Install(&m_notices)) { }
+            ~InstalledCastNotices() { SpellNotices::Install(m_previous); }
+
+        private:
+            SessionSpellNotices m_notices;
+            SpellNotices* m_previous;
+    };
+
     /// A player with its update fields allocated, on a session with no socket, in no world, so what it is sent goes
     /// to the session's sink. Its main-hand slot is emptied before it goes.
     class SessionPlayer : public Player
@@ -5325,6 +5338,7 @@ TEST(SpellEffectScriptHandlers_TheMirrorImageAuraReadsTheOriginalCasterThroughTh
     std::vector<WorldPacket> sent;
     WorldSession session(1, "mirror", nullptr, nullptr, SEC_PLAYER, EXPANSION_CATA, 0, LOCALE_enUS, BigNumber());
     session.SetSocketlessSink(&KeepSentPacket, &sent);
+    InstalledCastNotices notices;
     SessionPlayer player(session);
     ValuedCreature casterUnit;
     ScriptMembers members;

@@ -2472,9 +2472,9 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
 {
     // Every row at a hook is a class script's (RegisterClassScripts: the mage's, the shared folder's (the haste
     // lockout and Vengeance), the priest's, shaman's, warlock's, warrior's, death knight's and druid's; the class
-    // tests under spells/ name their ids and bodies): at each hook the class scripts hold as many rows as
-    // goldens/spell_handler_keys.txt lists there, and the game's table no other; every key of theirs is a line of
-    // the golden and a key of the game's table.
+    // tests under spells/ name their ids and bodies) or one of the named rows of no class (SpellHandlerGolden): at each
+    // hook the two hold as many rows as goldens/spell_handler_keys.txt lists there, and the game's table no other;
+    // every key of theirs is a line of the golden and a key of the game's table.
     uint32 const hooks[] =
     {
         CheckCastHook::Key, SelectTargetsHook::Key, EffectValueHook::Key, DummyEffectHook::Key, AfterHitHook::Key,
@@ -2487,8 +2487,9 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     for (uint32 key : hooks)
     {
-        CHECK_EQ(classes.CountAt(key), SpellHandlerGolden::CountAt(key));
-        CHECK_EQ(game.CountAt(key), classes.CountAt(key));
+        std::size_t const ofNoClass = SpellHandlerGolden::RowsOfNoClassBeyond(classes, key);
+        CHECK_EQ(classes.CountAt(key) + ofNoClass, SpellHandlerGolden::CountAt(key));
+        CHECK_EQ(game.CountAt(key), classes.CountAt(key) + ofNoClass);
     }
     std::vector<std::pair<uint32, uint32> > const theirs = classes.Keys();
     std::vector<std::pair<uint32, uint32> > const all = game.Keys();
@@ -2496,6 +2497,11 @@ TEST(SpellScriptHooks_TheGameTableHoldsTheClassScriptsAndNoOtherHookRow)
     for (std::pair<uint32, uint32> const& key : theirs)
     {
         CHECK(SpellHandlerGolden::Holds(key));
+    }
+    for (std::pair<uint32, uint32> const& key : SpellHandlerGolden::HookRowsOfNoClass())
+    {
+        CHECK(SpellHandlerGolden::Holds(key));
+        CHECK(std::binary_search(all.begin(), all.end(), key));
     }
 }
 
