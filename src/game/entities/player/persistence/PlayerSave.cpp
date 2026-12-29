@@ -319,10 +319,12 @@ void Player::SaveToDB()
     }
 }
 
-// fast save function for item/money cheating preventing - save only inventory and money state
+// fast save function for item/money cheating preventing - save only inventory, money and currency state
 void Player::SaveInventoryAndGoldToDB()
 {
     _SaveInventory();
+    // with the items, so that what was bought for currency and its price go together
+    _SaveCurrencies();
     SaveGoldToDB();
 }
 

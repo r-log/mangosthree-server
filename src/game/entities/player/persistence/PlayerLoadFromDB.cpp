@@ -89,8 +89,6 @@ static_assert(int(LOGIN_CHARACTER_ROW_POWERS) == int(MAX_STORED_POWERS), "a char
 
 namespace
 {
-    /// Puts the saved rows in their slots. A row moved to another slot is saved there; a row of an
-    /// item no longer known stays as it is, its slot kept from use.
     /// Gives each item its saved refund right; a row whose item the character does not hold any
     /// more, or holds as another item, is deleted.
     void LoadItemRefunds(InventoryMgr& inventory, std::vector<ItemRefundRow> const& rows)
@@ -107,6 +105,8 @@ namespace
         }
     }
 
+    /// Puts the saved rows in their slots. A row moved to another slot is saved there; a row of an
+    /// item no longer known stays as it is, its slot kept from use.
     void LoadVoidStorage(VoidStorage& storage, std::string const& owner, std::vector<VoidStorageRow> const& rows)
     {
         std::vector<VoidStorageSlot> saved;

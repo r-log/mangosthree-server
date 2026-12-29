@@ -302,7 +302,6 @@ void ItemRefundHandlers::HandleRefund(WorldSession& session, WorldPacket& recvDa
 
     // One transaction: the item's going and everything it gives back.
     player->SaveInventoryAndGoldToDB();
-    player->_SaveCurrencies();
     CharacterTransaction::Commit();
 
     DEBUG_LOG("Item refund: %s returned item %u", player->GetGuidStr().c_str(), itemGuid);

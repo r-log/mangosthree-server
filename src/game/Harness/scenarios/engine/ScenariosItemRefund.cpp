@@ -53,6 +53,12 @@
 #include <string>
 #include <vector>
 
+/// Lets a scenario pass played time, which otherwise only the clock does.
+struct HarnessPlayedTime
+{
+    static void Pass(Player& player, uint32 seconds) { player.m_Played_time[PLAYED_TIME_TOTAL] += seconds; }
+};
+
 namespace Harness
 {
     namespace
@@ -99,7 +105,8 @@ namespace Harness
                 ItemPrototype const* proto = part.id ? ObjectMgr::GetItemPrototype(part.id) : NULL;
                 CurrencyTypesEntry const* currency = cost.currencies[0].id
                                                      ? sCurrencyTypesStore.LookupEntry(cost.currencies[0].id) : NULL;
-                return proto && !proto->MaxCount && !proto->ItemLimitCategory && part.count <= proto->GetMaxStackSize() &&
+                return proto && !cost.items[1].id && !proto->MaxCount && !proto->ItemLimitCategory &&
+                       part.count <= proto->GetMaxStackSize() &&
                        currency && cost.currencies[0].count;
             });
         }
@@ -319,8 +326,10 @@ namespace Harness
                     return "refusals=INVALID(no cost, or an item was not made)";
                 }
                 ItemRefundRules::Cost const cost = ItemRefundRules::CostOf(*sItemExtendedCostStore.LookupEntry(costId), 500);
+                // Bought first and then two hours of play: the others are bought after them.
+                Grant(p, late, costId, 500);
+                HarnessPlayedTime::Pass(*p, ItemRefundRules::REFUND_SECONDS);
                 Grant(p, good, costId, 500);
-                Grant(p, late, costId, 500, ItemRefundRules::REFUND_SECONDS);
                 Grant(p, enchanted, costId, 500);
                 Grant(p, socketed, costId, 500);
                 Grant(p, traded, costId, 500);
@@ -351,7 +360,8 @@ namespace Harness
             }
         };
 
-        /// 3912: with no room for the returned items (9), or no room under a currency's cap (10), nothing changes.
+        /// 3912: with no room for the returned items (9), or no room under a currency's cap (10), nothing changes; with
+        /// full bags an item in them returns, its own slot taking what comes back.
         class RefundNoRoom : public RefundScenario
         {
         public:
@@ -378,13 +388,23 @@ namespace Harness
                 ItemRefundRules::Cost const capped = ItemRefundRules::CostOf(*sItemExtendedCostStore.LookupEntry(cappedId), 0);
                 Grant(p, worn, costId, 0);
                 Grant(p, held, cappedId, 0);
-                while (Give(p))
+                Item* last = NULL;
+                while (Item* more = Give(p))
                 {
+                    last = more;
+                }
+                if (!last)
+                {
+                    return "no-room=INVALID(the bags took nothing)";
                 }
                 std::string body = Refused(p, "bags-full", Raw(worn), cost, ItemRefundRules::RESULT_BAGS_FULL);
                 uint32 const currency = capped.currencies[0].id;
                 p->ModifyCurrencyCount(currency, int32(sCurrencyTypesStore.LookupEntry(currency)->MaxQty), false, false, true);
                 body += " | " + Refused(p, "currency-cap", Raw(held), capped, ItemRefundRules::RESULT_CURRENCY_CAP);
+                Grant(p, last, costId, 0);
+                uint64 const id = Raw(last);
+                int const result = Refund(p, id);
+                body += " | " + Judge("own-slot", result == 0 && !Has(p, id), "result " + Num(uint32(result)) + ", " + Holds(p, cost));
                 return body;
             }
         };

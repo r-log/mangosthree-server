@@ -183,8 +183,6 @@ void SpellHandlers::HandleUseItem(WorldSession& session, WorldPacket& recvPacket
         }
     }
 
-    pItem->EndRefund();                                     // a used item may have given something
-
     // check also  BIND_WHEN_PICKED_UP and BIND_QUEST_ITEM for .additem or .additemset case by GM (not binded at adding to inventory)
     if (pItem->GetProto()->Bonding == BIND_WHEN_USE || pItem->GetProto()->Bonding == BIND_WHEN_PICKED_UP || pItem->GetProto()->Bonding == BIND_QUEST_ITEM)
     {
@@ -224,6 +222,8 @@ void SpellHandlers::HandleUseItem(WorldSession& session, WorldPacket& recvPacket
         }
         return;
     }
+
+    pItem->EndRefund();                                     // a used item may have given something
 
     // Note: If script stop casting it must send appropriate data to client to prevent stuck item in gray state.
     if (!sScriptHooks.OnItemUse(pUser, pItem, targets))
