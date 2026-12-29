@@ -42,6 +42,7 @@ option(DEBUG                "Enable debug build (only on non IDEs)"         OFF)
 option(WITHOUT_GIT          "Disable Git revision detection"                OFF)
 option(MANGOS_STRICT_TICK   "Assert on a synchronous DB acquisition on a tick thread" OFF)
 option(MSVC_DEBUG_IN_OBJECTS "MSVC Release: debug info in each object (/Z7), not a shared compile PDB (/Zi)" OFF)
+option(MANGOS_TESTS_NO_PDB  "MSVC Release: link mangos_tests with no PDB (CI)" OFF)
 option(RELEASE_DEBUG_INFO   "GCC and Clang Release: debug info in every object (-g)"   ON)
 message("")
 message(
@@ -73,6 +74,9 @@ message(
     MSVC_DEBUG_IN_OBJECTS   MSVC Release builds write the debug info into each object
                             (/Z7) instead of a shared compile PDB (/Zi), so ccache can
                             cache the compiles. The linker still writes the full PDBs.
+                            Off by default; CI turns it on.
+    MANGOS_TESTS_NO_PDB     MSVC Release builds link mangos_tests with no PDB: the
+                            package carries none for it and the link is shorter.
                             Off by default; CI turns it on.
     RELEASE_DEBUG_INFO      GCC and Clang Release builds carry debug info (-g). On by
                             default. Off, the objects carry none: the compiles take

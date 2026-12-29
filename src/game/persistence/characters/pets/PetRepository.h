@@ -74,6 +74,8 @@ struct PetAuraSaveRow
     int32 maxDuration = 0;
     int32 remainTime = 0;
     uint32 effIndexMask = 0;
+    /// A damage over time's tick before its bonuses, -1 when the effect has none.
+    int32 amountBeforeBonus[PET_AURA_ROW_EFFECTS] = { -1, -1, -1 };
 };
 
 /// A pet name's declined forms, genitive first.

@@ -205,8 +205,9 @@ namespace PetRepository
     {
         static SqlStatementID insAuras;
         SqlStatement stmt = CharacterDatabase.CreateStatement(insAuras, "INSERT INTO `pet_aura` (`guid`, `caster_guid`, `item_guid`, `spell`, `stackcount`, `remaincharges`, "
-                "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`, "
+                "`amountbeforebonus0`, `amountbeforebonus1`, `amountbeforebonus2`) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
         for (std::vector<PetAuraSaveRow>::const_iterator itr = auras.begin(); itr != auras.end(); ++itr)
         {
@@ -230,6 +231,12 @@ namespace PetRepository
             stmt.addInt32(itr->maxDuration);
             stmt.addInt32(itr->remainTime);
             stmt.addUInt32(itr->effIndexMask);
+
+            for (int i = 0; i < PET_AURA_ROW_EFFECTS; ++i)
+            {
+                stmt.addInt32(itr->amountBeforeBonus[i]);
+            }
+
             stmt.Execute();
         }
     }

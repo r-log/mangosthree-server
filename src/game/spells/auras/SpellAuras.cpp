@@ -826,10 +826,10 @@ uint32 Aura::GetAuraMaxTicks() const
                                  m_lastTick);
 }
 
-void Aura::SetLoadedState(int32 damage, uint32 periodicTime)
+void Aura::SetLoadedState(int32 damage, uint32 periodicTime, int32 beforeBonus)
 {
     m_modifier.m_amount = damage;
-    m_tickAmountBeforeDone = damage;
+    m_tickAmountBeforeDone = beforeBonus >= 0 ? beforeBonus : damage;
     m_modifier.periodictime = periodicTime;
     m_heldTicks = 0;
     m_tickBeforeCarried = false;
@@ -1360,6 +1360,7 @@ void MaNGOS::DynamicObjectUpdater::VisitHelper(Unit* target)
  */
 void Aura::ApplyModifier(bool apply, bool Real)
 {
+    DebugAssertSpellSeamOwner(*GetTarget());
     m_applied = apply;
     AuraType aura = m_modifier.m_auraname;
 
@@ -2726,6 +2727,7 @@ void SpellAuraHolder::_AddSpellAuraHolder()
     {
         return;
     }
+    DebugAssertSpellSeamOwner(*m_target);
 
     // Try find slot for aura
     uint8 slot = NULL_AURA_SLOT;
@@ -2867,6 +2869,7 @@ void SpellAuraHolder::_AddSpellAuraHolder()
  */
 void SpellAuraHolder::_RemoveSpellAuraHolder()
 {
+    DebugAssertSpellSeamOwner(*m_target);
     // Remove all triggered by aura spells vs unlimited duration
     // except same aura replace case
     if (m_removeMode != AURA_REMOVE_BY_STACK)
@@ -3467,6 +3470,7 @@ SpellAuraHolder::~SpellAuraHolder()
  */
 void SpellAuraHolder::Update(uint32 diff)
 {
+    DebugAssertSpellSeamOwner(*m_target);
     for (int32 i = 0; i < MAX_EFFECT_INDEX; ++i)
         if (Aura* aura = m_auras[i])
         {

@@ -75,6 +75,12 @@ source_group("tests" FILES ${SRC_GRP_TESTS})
 
 add_executable(mangos_tests ${SRC_GRP_TESTS})
 
+# MANGOS_TESTS_NO_PDB: link mangos_tests without a PDB, which saves link time on the Windows CI; the release package
+# carries no PDB of it. The linker takes the last /DEBUG flag it is given, so this one overrides the build's.
+if(MSVC AND MANGOS_TESTS_NO_PDB)
+    target_link_options(mangos_tests PRIVATE $<$<CONFIG:Release>:/DEBUG:NONE>)
+endif()
+
 target_include_directories(mangos_tests
     PRIVATE
         # src/tests itself: the tests include support/TestHarness.h and the other shared test headers by their path from it.

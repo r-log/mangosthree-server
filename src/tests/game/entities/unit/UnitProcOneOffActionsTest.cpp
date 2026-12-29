@@ -23,17 +23,15 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// What two procs ask of a player: the Aura of Madness proc has the player say a text, and the
-/// Shattered Sun pendant's proc strikes the player's selection when there is no victim.
+/// What the Shattered Sun pendant's proc asks of a player: it strikes the player's selection when there is no
+/// victim.
 ///
-/// Unit declares both public, the proc handlers asking them of the unit they run for, with no default
-/// arguments. A Unit that is not a Player says nothing and has no selection: a Creature probe with its
-/// update fields allocated (no map, no AI, no auras, no session) is asked both through a Unit
-/// reference; the say leaves every update field as it was, and the selection is an empty guid whatever
-/// target the creature holds. A Player cannot be built in this binary (it needs a WorldSession and a
-/// map); the static_asserts pin Unit's declarations through the probe, that Player declares both
-/// public with Unit's exact signature, the selection returned by value and `const` on both sides, and
-/// which references a call compiles through.
+/// Unit declares it public, the proc handler asking it of the unit it runs for. A Unit that is not a Player has no
+/// selection: a Creature probe with its update fields allocated (no map, no AI, no auras, no session) is asked through
+/// a Unit reference, and the selection is an empty guid whatever target the creature holds. A Player cannot be built
+/// in this binary (it needs a WorldSession and a map); the static_asserts pin Unit's declaration through the probe,
+/// that Player declares it public with Unit's exact signature, returned by value and `const` on both sides, and which
+/// references a call compiles through. The say of the Aura of Madness proc is Player's alone.
 
 #include "support/TestHarness.h"
 #include "entities/creature/Creature.h"
@@ -51,9 +49,6 @@ namespace
     class ProcOneOffUnit : public Creature
     {
         public:
-            static_assert(std::is_same<decltype(&ProcOneOffUnit::Say),
-                                       void (Unit::*)(std::string const&, uint32)>::value,
-                          "Unit declares the say");
             static_assert(std::is_same<decltype(&ProcOneOffUnit::GetSelectionGuid),
                                        ObjectGuid (Unit::*)() const>::value,
                           "Unit declares the selection, by value, const");
@@ -83,11 +78,6 @@ namespace
     };
 
     template<class T>
-    auto CallsSay(int) -> decltype(std::declval<T&>().Say(std::string(), uint32(LANG_UNIVERSAL)), std::true_type());
-    template<class T>
-    std::false_type CallsSay(...);
-
-    template<class T>
     auto CallsGetSelectionGuid(int) -> decltype(std::declval<T const&>().GetSelectionGuid(), std::true_type());
     template<class T>
     std::false_type CallsGetSelectionGuid(...);
@@ -100,26 +90,10 @@ static_assert(std::is_same<decltype(&Player::GetSelectionGuid), ObjectGuid (Play
 static_assert(std::is_same<decltype(std::declval<Player const&>().GetSelectionGuid()), ObjectGuid>::value,
               "a call of Player's selection yields an ObjectGuid value, not a reference");
 
-static_assert(decltype(CallsSay<Unit>(0))::value,
-              "Unit's say is public: a call through a Unit compiles");
-static_assert(decltype(CallsSay<Player>(0))::value,
-              "Player's say is public: a call through a Player compiles");
 static_assert(decltype(CallsGetSelectionGuid<Unit>(0))::value,
               "Unit's selection is public: a call through a const Unit compiles");
 static_assert(decltype(CallsGetSelectionGuid<Player>(0))::value,
               "Player's selection is public: a call through a const Player compiles");
-TEST(UnitProcOneOffActions_ACreatureSaysNothing)
-{
-    ProcOneOffUnit creature;
-    Unit& unit = creature;
-    std::vector<uint32> const fields = creature.Fields();
-    CHECK(!fields.empty());
-
-    unit.Say("This is Madness!", LANG_UNIVERSAL);
-    CHECK(creature.Fields() == fields);
-    unit.Say(std::string(), LANG_COMMON);
-    CHECK(creature.Fields() == fields);
-}
 
 TEST(UnitProcOneOffActions_ACreatureHasNoSelection)
 {

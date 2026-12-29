@@ -32,7 +32,7 @@
 
 /**
  * @file ScenariosHunterImprovedSting.cpp
- * @brief The hit Improved Serpent Sting adds to a sting that is put on (2777).
+ * @brief The hit Improved Serpent Sting adds to a sting that is put on (2777), and what it breaks (3950).
  */
 
 namespace Harness
@@ -308,10 +308,107 @@ namespace Harness
             int64 m_immune = -1;
             std::string m_ticks = "-";
         };
+
+        /**
+         * S3950 `hunter-improved-sting-breaks-sheep`: Improved Serpent Sting's hit (83077) ends a crowd control that
+         * damage breaks, as a retail 4.3.4 capture shows; Wild Quiver's shot (76663) leaves it, as the same capture
+         * shows. Polymorph (118) is put on the Camel before each step's cast: Serpent Sting without the talent; with its
+         * second rank (82834); then Wild Quiver's shot, cast triggered by the mastery (76659) as its proc casts it.
+         *
+         * `stingSheep`: `plain=<83077 logs>/<sheep held>,improved=<83077 logs>/<held>,quiver=<76663 logs>/<held>`.
+         * OK at `plain=0/1,improved=1/0,quiver=1/1`.
+         */
+        class HunterImprovedStingBreaksSheep : public HunterProofScenario
+        {
+        public:
+            HunterImprovedStingBreaksSheep()
+                : HunterProofScenario("hunter-improved-sting-breaks-sheep", 3950, "stingSheep") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kSting }; }
+
+            std::vector<Step> Steps() const override
+            {
+                return std::vector<Step>(kSteps, WaitRead(kStepMs, kReadMs));
+            }
+
+            std::vector<SpellPrint> Prints() const override { return HunterStingPrints(); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k >= kSteps || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                if (atRead)
+                {
+                    st.seen[k].reads["sheep"] = Holds(camel, kPolymorph);
+                    return;
+                }
+                camel->SetMaxHealth(kCamelHealth);
+                camel->SetHealth(kCamelHealth);
+                camel->Auras().RemoveAurasDueToSpell(kSting);
+                Aura* mastery = NULL;
+                if (k == 1)
+                {
+                    p->CastSpell(p, kRank2, true);
+                }
+                else if (k == 2)
+                {
+                    p->Auras().RemoveAurasDueToSpell(kRank2);
+                    p->CastSpell(p, kMastery, true);
+                    mastery = p->Auras().GetAura(kMastery, EFFECT_INDEX_0);
+                    if (!mastery)
+                    {
+                        return;
+                    }
+                }
+                PutReadyAura(camel, kPolymorph, kLongMs, p);
+                uint32 const spell = mastery ? kQuiverShot : kSting;
+                DropForced();
+                for (uint32 n = 0; n < 2; ++n)
+                {
+                    Force(*p, Combat::ForcedRoll::SpecialHit, Combat::ForcedOutcome::Hit);
+                    Force(*p, Combat::ForcedRoll::SpecialBlock, Combat::ForcedOutcome::Hit);
+                    Force(*p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
+                }
+                ReadyCast(*p, spell);
+                p->CastSpell(camel, spell, true, NULL, mastery);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!AllStepsRan(st, kSteps))
+                {
+                    return "BUG(staging: a step did not run)";
+                }
+                std::string const value = "plain=" + U(uint32(HitAmounts(0, kHit).size())) + "/" + std::to_string(Kept(st, 0, "sheep")) +
+                                          ",improved=" + U(uint32(HitAmounts(1, kHit).size())) + "/" + std::to_string(Kept(st, 1, "sheep")) +
+                                          ",quiver=" + U(uint32(HitAmounts(2, kQuiverShot).size())) + "/" + std::to_string(Kept(st, 2, "sheep"));
+                return value + (value == "plain=0/1,improved=1/0,quiver=1/1" ? "(OK: " : "(BUG: ") +
+                       "the talent's hit ends the Polymorph, the sting alone and Wild Quiver's shot leave it)";
+            }
+
+        private:
+            static constexpr uint32 kSting = 1978;
+            static constexpr uint32 kHit = 83077;
+            static constexpr uint32 kRank2 = 82834;
+            static constexpr uint32 kMastery = 76659;
+            static constexpr uint32 kQuiverShot = 76663;
+            static constexpr uint32 kPolymorph = 118;
+            static constexpr uint32 kCamelHealth = 50000000;
+            static constexpr int32 kLongMs = 50000;
+            static constexpr uint32 kStepMs = 2000;
+            static constexpr uint32 kReadMs = 1500;         ///< a shot has landed, the sting has not ticked
+            static constexpr uint32 kSteps = 3;
+        };
     }
 
     void RegisterHunterImprovedStingScenarios(Runner& r)
     {
         r.Register(new HunterImprovedSerpentSting());
+        r.Register(new HunterImprovedStingBreaksSheep());
     }
 }

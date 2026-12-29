@@ -121,6 +121,7 @@ TEST(PetRepository_SaveWritesJoinOneTransaction)
     first.maxDuration = 1800000;
     first.remainTime = 1700000;
     first.effIndexMask = 5;
+    first.amountBeforeBonus[2] = 40;
     PetAuraSaveRow second;
     second.casterGuid = 9;
     second.itemGuid = 11;
@@ -174,11 +175,13 @@ TEST(PetRepository_SaveWritesJoinOneTransaction)
         "INSERT INTO `pet_spell_cooldown` (`guid`,`spell`,`time`) VALUES ('42', '3110', '1700000060')",
         "DELETE FROM `pet_aura` WHERE `guid` = '42'",
         "INSERT INTO `pet_aura` (`guid`, `caster_guid`, `item_guid`, `spell`, `stackcount`, `remaincharges`, "
-        "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`) "
-        "VALUES ('42', '17383894561650114561', '0', '1126', '1', '2', '25', '0', '-3', '0', '3000', '0', '1800000', '1700000', '5')",
+        "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`, "
+        "`amountbeforebonus0`, `amountbeforebonus1`, `amountbeforebonus2`) "
+        "VALUES ('42', '17383894561650114561', '0', '1126', '1', '2', '25', '0', '-3', '0', '3000', '0', '1800000', '1700000', '5', '-1', '-1', '40')",
         "INSERT INTO `pet_aura` (`guid`, `caster_guid`, `item_guid`, `spell`, `stackcount`, `remaincharges`, "
-        "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`) "
-        "VALUES ('42', '9', '11', '2', '3', '0', '0', '0', '0', '0', '0', '0', '-1', '-1', '1')",
+        "`basepoints0`, `basepoints1`, `basepoints2`, `periodictime0`, `periodictime1`, `periodictime2`, `maxduration`, `remaintime`, `effIndexMask`, "
+        "`amountbeforebonus0`, `amountbeforebonus1`, `amountbeforebonus2`) "
+        "VALUES ('42', '9', '11', '2', '3', '0', '0', '0', '0', '0', '0', '0', '-1', '-1', '1', '-1', '-1', '-1')",
         "DELETE FROM `character_pet` WHERE `owner` = '7' AND `id` = '42'",
         "UPDATE `character_pet` SET `slot` = '100' WHERE `owner` = '7' AND `slot` = '0'",
         "DELETE FROM `character_pet` WHERE `owner` = '7' AND `slot` > '5' AND `id` <> '42'",

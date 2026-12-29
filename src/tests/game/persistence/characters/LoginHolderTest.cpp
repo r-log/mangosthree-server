@@ -373,9 +373,9 @@ TEST(CharacterRepository_LoginAuras)
     holder.SetSize(MAX_PLAYER_LOGIN_QUERY);
     holder.SetResult(PLAYER_LOGIN_QUERY_LOADAURAS, CannedResult(FakeRows{
         FakeRow{"4294967296", "1001", "1002", "1003", "1004", "-1005", "-1006", "-1007", "1008",
-            "1009", "1010", "-1011", "-1012", "1013"},
+            "1009", "1010", "-1011", "-1012", "1013", "1014", "-1", "1016"},
         FakeRow{"8589934592", "2001", "2002", "2003", "2004", "-2005", "-2006", "-2007", "2008",
-            "2009", "2010", "-2011", "-2012", "2013"},
+            "2009", "2010", "-2011", "-2012", "2013", "-1", "-1", "-1"},
     }));
     std::vector<LoginAuraRow> rows = CharacterRepository::LoginAuras(&holder);
     REQUIRE(rows.size() == 2);
@@ -393,6 +393,9 @@ TEST(CharacterRepository_LoginAuras)
     CHECK_EQ(rows[0].maxDuration, -1011);
     CHECK_EQ(rows[0].remainTime, -1012);
     CHECK_EQ(rows[0].effIndexMask, 1013u);
+    CHECK_EQ(rows[0].amountBeforeBonus[0], 1014);
+    CHECK_EQ(rows[0].amountBeforeBonus[1], -1);
+    CHECK_EQ(rows[0].amountBeforeBonus[2], 1016);
     CHECK_EQ(rows[1].casterGuid, uint64(8589934592ull));
 }
 
@@ -747,9 +750,9 @@ TEST(CharacterRepository_LoginPetAuras)
     holder.SetSize(MAX_PLAYER_LOGIN_QUERY);
     holder.SetResult(PLAYER_LOGIN_QUERY_LOADPETAURAS, CannedResult(FakeRows{
         FakeRow{"1000", "4294967297", "1002", "1003", "1004", "1005", "-1006", "-1007", "-1008",
-            "1009", "1010", "1011", "-1012", "-1013", "1014"},
+            "1009", "1010", "1011", "-1012", "-1013", "1014", "1015", "-1", "1017"},
         FakeRow{"2000", "8589934593", "2002", "2003", "2004", "2005", "-2006", "-2007", "-2008",
-            "2009", "2010", "2011", "-2012", "-2013", "2014"},
+            "2009", "2010", "2011", "-2012", "-2013", "2014", "-1", "-1", "-1"},
     }));
     std::vector<LoginPetAuraRow> rows = CharacterRepository::LoginPetAuras(&holder);
     REQUIRE(rows.size() == 2);
@@ -768,6 +771,8 @@ TEST(CharacterRepository_LoginPetAuras)
     CHECK_EQ(rows[0].maxDuration, -1012);
     CHECK_EQ(rows[0].remainTime, -1013);
     CHECK_EQ(rows[0].effIndexMask, 1014u);
+    CHECK_EQ(rows[0].amountBeforeBonus[0], 1015);
+    CHECK_EQ(rows[0].amountBeforeBonus[2], 1017);
     CHECK_EQ(rows[1].petId, 2000u);
 }
 

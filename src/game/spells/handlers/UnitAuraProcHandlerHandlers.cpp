@@ -34,6 +34,9 @@
 #include "entities/creature/Creature.h"
 #include "entities/object/ObjectLookup.h"
 #include "entities/creature/Pet.h"
+#include "entities/object/ChatNotices.h"
+#include "data/hooks/GameConfig.h"
+#include "maps/Map.h"
 #include "entities/creature/Totem.h"
 #include "spells/SpellModMgr.h"
 #include "spells/pipeline/Spell.h"
@@ -294,7 +297,12 @@ static SpellHandlerOutcome<SpellAuraProcResult> DummyAuraProcGeneric39446(DummyA
     ctx.target = ctx.unit;
     if (roll_chance_i(10))
     {
-        ctx.unit->Say("This is Madness!", LANG_UNIVERSAL);
+        // the unit is a player (checked above) and in the world
+        if (Player* speaker = ctx.unit->GetMap()->GetPlayer(ctx.unit->GetObjectGuid()))
+        {
+            sChatNotices.Said(*speaker, CHAT_MSG_SAY, "This is Madness!", LANG_UNIVERSAL,
+                              sGameConfig.getConfig(CONFIG_FLOAT_LISTEN_RANGE_SAY), false);
+        }
     }
     return SpellHandlerOutcome<SpellAuraProcResult>::Continue();
 }

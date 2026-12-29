@@ -33,7 +33,16 @@ class Unit;
  * @brief The check every hook context makes of the unit it is built for, without the header of the unit.
  */
 
-/// `unit.AssertSpellSeamOwner()`: the spell seam of a unit is touched only by the thread that owns its map's update.
+/// `unit.AssertSpellSeamOwner()`: a unit's spell seam is its map thread's. `Debug...`: checked in a debug build only.
 void AssertSpellSeamOwner(Unit const& unit);
+
+inline void DebugAssertSpellSeamOwner(Unit const& unit)
+{
+#ifdef MANGOS_DEBUG
+    AssertSpellSeamOwner(unit);
+#else
+    (void)unit;
+#endif
+}
 
 #endif

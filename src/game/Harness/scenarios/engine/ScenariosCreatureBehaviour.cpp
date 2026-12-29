@@ -30,9 +30,11 @@
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/Vehicle.h"
+#include "entities/object/UpdateData.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitCasting.h"
 #include "entities/unit/UnitCombat.h"
+#include "entities/unit/MovementUpdate.h"
 #include "maps/Map.h"
 #include "maps/grid/CellImpl.h"
 #include "maps/grid/GridNotifiers.h"
@@ -244,7 +246,7 @@ namespace Harness
 
         /**
          * S3233 `vehicle-rider-seen`: the turret riding a Salvaged Siege Engine is within a player's sight, as the
-         * engine is.
+         * engine is, and its create block places it in the world by the engine, not at its seat numbers.
          */
         class VehicleRiderSeen : public Scenario
         {
@@ -275,8 +277,21 @@ namespace Harness
                     }
                     uint32 const engineSeen = SeenWithin(*engine, *p, 100.0f) ? 1 : 0;
                     uint32 const riderSeen = SeenWithin(*rider, *p, 100.0f) ? 1 : 0;
-                    bool const ok = engineSeen && riderSeen;
-                    Verdict("engine=" + Num(engineSeen) + ",rider=" + Num(riderSeen) + (ok ? " OK" : " BUG"));
+                    UpdateData data(engine->GetClientMapId());
+                    rider->BuildCreateUpdateBlockForPlayer(&data, p);
+                    uint32 placed = 0;
+                    for (UpdateBlock const& block : data.GetBlocks())
+                    {
+                        if (block.guid == rider->GetObjectGuid() && block.movement)
+                        {
+                            float const dx = block.movement->x - engine->Where().X();
+                            float const dy = block.movement->y - engine->Where().Y();
+                            float const dz = block.movement->z - engine->Where().Z();
+                            placed = dx * dx + dy * dy + dz * dz < 30.0f * 30.0f ? 1 : 0;
+                        }
+                    }
+                    bool const ok = engineSeen && riderSeen && placed;
+                    Verdict("engine=" + Num(engineSeen) + ",rider=" + Num(riderSeen) + ",placed=" + Num(placed) + (ok ? " OK" : " BUG"));
                 });
             }
         };

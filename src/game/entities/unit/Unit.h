@@ -1688,12 +1688,6 @@ class Unit : public WorldObject
 
     public:
         /**
-         * Says a text in a language to the units in say range; the Aura of Madness proc has a player
-         * say "This is Madness!".
-         * Does nothing here; Player sends the say message to the players in its listen range.
-         */
-        virtual void Say(const std::string& /*text*/, const uint32 /*language*/) { }
-        /**
          * @return the guid of the unit this unit has selected, which the Shattered Sun pendant's
          * proc strikes when there is no victim: an empty guid here; Player returns its selection
          */
@@ -1735,7 +1729,7 @@ class Unit : public WorldObject
          * @return whether this unit's session is still loading it: AddSpellAuraHolder then adds an
          * aura to it while it is dead, IsVisibleForOrDetect does not see it by its transport, and
          * the periodic auras, the cast result and some spell effects skip what they send; false
-         * here; Player asks its session
+         * here; Player asks its session, Pet answers true while its saved auras load
          */
         virtual bool IsLoading() const { return false; }
         /**

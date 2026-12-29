@@ -787,6 +787,71 @@ namespace Harness
             static constexpr uint32 kSets = 20;
             static constexpr size_t kSteps = 13;
         };
+
+        /**
+         * S3951 `warrior-bladestorm-breaks-sheep`: Bladestorm's whirlwind (50622) ends a crowd control that damage
+         * breaks, as a retail 4.3.4 capture shows. Polymorph (118) is put on the Camel 3 yards ahead and he casts
+         * Bladestorm, each hit forced to a plain hit.
+         *
+         * `stormSheep`: `before=<sheep held before the cast>,whirl=<a whirlwind hit logged>,sheep=<held 1.5 s later>`.
+         * OK at `before=1,whirl=1,sheep=0`.
+         */
+        class WarriorBladestormBreaksSheep : public BladestormScenario
+        {
+        public:
+            WarriorBladestormBreaksSheep() : BladestormScenario("warrior-bladestorm-breaks-sheep", 3951, "stormSheep") {}
+
+        protected:
+            std::vector<uint32> KitSpells() const override { return { kBladestorm }; }
+
+            std::vector<Step> Steps() const override { return { WaitRead(3000, 1500) }; }
+
+            std::vector<SpellPrint> Prints() const override { return BladestormPrints(); }
+
+            std::vector<std::pair<float, float> > ExtraTargets() const override { return NearCamels(1); }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
+            {
+                if (k || !p || !camel)
+                {
+                    return;
+                }
+                Mark(st, k, atRead);
+                std::map<std::string, int64>& reads = st.seen[k].reads;
+                if (atRead)
+                {
+                    reads["sheep"] = camel->Auras().HasAura(kPolymorph) ? 1 : 0;
+                    return;
+                }
+                HoldAllInCombat(st, *p);
+                SetRage(*p, 600);
+                ForceCleanHits(*p, kSets);
+                PutReadyAura(camel, kPolymorph, kLongMs, p);
+                reads["before"] = camel->Auras().HasAura(kPolymorph) ? 1 : 0;
+                CastBladestorm(k, *p, *camel, reads);
+            }
+
+            std::string Own(St const& st) const override
+            {
+                EndForced();
+                if (!m_weapon)
+                {
+                    return "INVALID(his two-hander did not hold in his main hand; the gear notes name what he holds)";
+                }
+                if (!AllStepsRan(st, 1))
+                {
+                    return "BUG(the step did not run)";
+                }
+                std::string const value = "before=" + std::to_string(Kept(st, 0, "before")) + ",whirl=" + (Whirlwinds(0) ? "1" : "0") +
+                                          ",sheep=" + std::to_string(Kept(st, 0, "sheep"));
+                return value + (value == "before=1,whirl=1,sheep=0" ? "(OK: " : "(BUG: ") + "the whirlwind ends the Polymorph)";
+            }
+
+        private:
+            static constexpr uint32 kPolymorph = 118;
+            static constexpr int32 kLongMs = 50000;
+            static constexpr uint32 kSets = 8;
+        };
     }
 
     void RegisterWarriorBladestormScenarios(Runner& r)
@@ -794,5 +859,6 @@ namespace Harness
         r.Register(new WarriorBladestorm());
         r.Register(new WarriorBladestormProcs());
         r.Register(new WarriorBladestormDisarm());
+        r.Register(new WarriorBladestormBreaksSheep());
     }
 }

@@ -223,8 +223,10 @@ and applied after the barrier (`World::ApplyAfterMapPhasePosts`, pinned by `Chec
 **Ownership is asserted at two seams** (`MANGOS_DEBUG`), both by the one-world rule (`Unit::IsOwnedByThisThread`):
 the movement kernel (`Unit::AssertMotionOwner`) and the spell seam (`Unit::AssertSpellSeamOwner`), run when a unit's
 per-spell handler context is built: the six registry contexts of the `Unit` sites (`UnitAuraProcHandlerHandlers.h`,
-`UnitSpellBonusHandlers.h`) and the script hook contexts of `spells/hooks/`. The `Aura`,
-`SpellAuraHolder`, `Spell` and `SpellMgr` sites are not checked (#952). The game draws from the seeded `RNG` only:
+`UnitSpellBonusHandlers.h`) and the script hook contexts of `spells/hooks/`. In a `MANGOS_DEBUG` build the same
+check also stands at the entry points that change a unit: `Spell::SpellStart`, `cast` and `finish` (the caster),
+`Aura::ApplyModifier` and `SpellAuraHolder`'s add, remove and `Update` (the target). The `SpellMgr` sites only read
+spell data and are not checked. The game draws from the seeded `RNG` only:
 `CheckRawRand` holds `src/game` and the scripts other than SD3 at 0 C library draws; SD3's 21 `rand()` draws (10 files) still use it, seeded by
 `World.cpp`'s one `srand`, which on Windows seeds the main thread only.
 
