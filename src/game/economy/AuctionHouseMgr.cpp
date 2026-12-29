@@ -211,7 +211,6 @@ namespace
     }
 }
 
-// does not clear ram
 /**
  * @brief Has the open transaction's failure drop the auction from memory.
  *
@@ -243,6 +242,7 @@ static void DropIfNotSaved(AuctionHouseEntry const* house, uint32 auctionId)
     });
 }
 
+// does not clear ram
 /**
  * @brief Sends the winning bidder mail for a completed auction.
  *
