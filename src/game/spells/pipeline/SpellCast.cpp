@@ -136,6 +136,7 @@ SpellCastResult Spell::PreCastCheck(Aura* triggeredByAura /*= NULL*/)
 
 SpellCastResult Spell::SpellStart(SpellCastTargets const* targets, Aura* triggeredByAura)
 {
+    DebugAssertSpellSeamOwner(*m_caster);
     m_spellState = SPELL_STATE_STARTING;
     m_targets = *targets;
 
@@ -359,6 +360,7 @@ namespace
  */
 void Spell::cast(bool skipCheck)
 {
+    DebugAssertSpellSeamOwner(*m_caster);
     SetExecutedCurrently(true);
 
     if (!m_caster->Casting().CheckAndIncreaseCastCounter())
@@ -1123,6 +1125,7 @@ void Spell::finish(bool ok)
     {
         return;
     }
+    DebugAssertSpellSeamOwner(*m_caster);
 
     if (m_spellState == SPELL_STATE_FINISHED)
     {
