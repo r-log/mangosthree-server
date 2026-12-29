@@ -265,18 +265,21 @@ void UnitCombat::AttackerStateUpdate(Unit* pVictim, WeaponAttackType attType, bo
     }
     // Send log damage message to client
     SendAttackStateUpdate(&damageInfo);
-    Spells::AfterDamageCasts after(*damageInfo.target);     // a heal a proc of his holds lands after the damage
     {
-        Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
-        m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
-                           damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
+        // a heal a proc of his holds lands once this swing is off his health, before any extra attack
+        Spells::AfterDamageCasts after(*damageInfo.target);
+        {
+            Spells::PendingHit pending(*damageInfo.target, damageInfo.damage);    // while its procs deal damage
+            m_owner.Auras().ProcDamageAndSpell(damageInfo.target, damageInfo.procAttacker, damageInfo.procVictim, damageInfo.procEx,
+                               damageInfo.damage, damageInfo.attackType, NULL, damageInfo.absorb);
+        }
+        if (damageInfo.hitOutCome != MELEE_HIT_EVADE && damageInfo.hitOutCome != MELEE_HIT_MISS &&
+            damageInfo.hitOutCome != MELEE_HIT_DODGE && damageInfo.hitOutCome != MELEE_HIT_PARRY)
+        {
+            Pets::NotifyOwnerAttacked(m_owner, *damageInfo.target);
+        }
+        DealMeleeDamage(&damageInfo, true);
     }
-    if (damageInfo.hitOutCome != MELEE_HIT_EVADE && damageInfo.hitOutCome != MELEE_HIT_MISS &&
-        damageInfo.hitOutCome != MELEE_HIT_DODGE && damageInfo.hitOutCome != MELEE_HIT_PARRY)
-    {
-        Pets::NotifyOwnerAttacked(m_owner, *damageInfo.target);
-    }
-    DealMeleeDamage(&damageInfo, true);
 
     if (m_owner.GetTypeId() == TYPEID_PLAYER)
         DEBUG_FILTER_LOG(LOG_FILTER_COMBAT, "AttackerStateUpdate: (Player) %u attacked %u (TypeId: %u) for %u dmg, absorbed %u, blocked %u, resisted %u.",

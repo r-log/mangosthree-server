@@ -223,9 +223,14 @@ namespace Harness
         };
 
         /**
-         * S3853 `aura-heal-of-a-hit-lands-after-it`: the priest, at full health, holds Earth Shield (974) of his own;
-         * the Camel swings at him until a charge heals (379). OK at `healed=1,full=1`: the heal comes once the swing is
-         * off his health, so he ends at full health again (a heal cast before the damage is wasted on a full unit).
+         * S3853 `aura-heal-of-a-hit-lands-after-it`: the priest holds Earth Shield (974) of his own and the Camel's
+         * swing at him is forced to hit; each step is one such swing, four seconds apart (the heal 379 has a three
+         * second proc cooldown).
+         *  0. at full health: the heal comes once the swing is off his health (`healed`, and `full` again);
+         *  1. with two extra attacks on the Camel: the heal comes before the second swing is made (`early`);
+         *  2. the shield at its last charge: it heals and is gone (`last`, `gone`);
+         *  3. at 1 health: he dies and no heal comes (`dead`, `lethal`), and he is raised again.
+         * OK at `healed=1,full=1,early=1,last=1,gone=1,dead=1,lethal=0`.
          */
         class HealAfterTheHit : public ProcStackScenario
         {
@@ -236,27 +241,85 @@ namespace Harness
             /// Away from the Camel, so that he neither parries nor blocks its swing.
             float PlayerFacing() const override { return M_PI_F; }
 
-            void Act(uint32 /*k*/, Player& p, Creature& camel, Reads& reads) override
+            std::vector<uint32> Waits() const override { return { 4000, 4000, 4000, 4000 }; }
+
+            void Act(uint32 k, Player& p, Creature& camel, Reads& reads) override
             {
+                p.Auras().RemoveAurasDueToSpell(974);
                 PutReadyAura(&p, 974, kAuraMs);
-                reads["healed"] = 0;
-                for (uint32 swing = 0; swing < 20 && !reads["healed"]; ++swing)
+                p.SetHealth(k == 3 ? 1 : p.GetMaxHealth());
+                if (k == 2)
                 {
-                    p.SetHealth(p.GetMaxHealth());
-                    size_t const from = m_rec.Packets().size();
-                    camel.Combat().AttackerStateUpdate(&p);
-                    // a heal log: the target's and the caster's packed guids, the spell
-                    reads["healed"] = CountNaming(from, SMSG_SPELLHEALLOG, 2, 0, 379);
+                    if (SpellAuraHolder* shield = p.Auras().GetSpellAuraHolder(974))
+                    {
+                        shield->SetAuraCharges(1);
+                    }
                 }
-                reads["full"] = p.GetHealth() == p.GetMaxHealth() ? 1 : 0;
+                ForcedOutcomes::Install();
+                StagedMeleeServices::Force(camel, Combat::ForcedRoll::WhiteSwing, Combat::ForcedOutcome::Hit);
+                camel.Combat().m_extraAttacks = k == 1 ? 2 : 0;
+                size_t const from = m_rec.Packets().size();
+                camel.Combat().AttackerStateUpdate(&p);
+                camel.Combat().AttackStop();
+                camel.Combat().m_extraAttacks = 0;
+                StagedMeleeServices::EndForced();
+
+                // a heal log: the target's and the caster's packed guids, the spell
+                int64 const heals = CountNaming(from, SMSG_SPELLHEALLOG, 2, 0, 379);
+                if (k == 0)
+                {
+                    reads["healed"] = heals;
+                    reads["full"] = p.GetHealth() == p.GetMaxHealth() ? 1 : 0;
+                }
+                else if (k == 1)
+                {
+                    reads["early"] = heals == 1 && SwingsBeforeTheHeal(from) == 1 ? 1 : 0;
+                }
+                else if (k == 2)
+                {
+                    reads["last"] = heals;
+                    reads["gone"] = Held(p, 974) ? 0 : 1;
+                }
+                else
+                {
+                    reads["dead"] = p.IsAlive() ? 0 : 1;
+                    reads["lethal"] = heals;
+                    if (!p.IsAlive())
+                    {
+                        p.ResurrectPlayer(1.0f);
+                        p.SpawnCorpseBones();
+                    }
+                }
                 p.Auras().RemoveAurasDueToSpell(974);
                 p.SetHealth(p.GetMaxHealth());
             }
 
             std::string Judge(Reads const& reads, bool& ok) const override
             {
-                ok = Read(reads, "healed") == 1 && Read(reads, "full") == 1;
-                return Fields(reads, { "healed", "full" });
+                ok = Read(reads, "healed") == 1 && Read(reads, "full") == 1 && Read(reads, "early") == 1 &&
+                     Read(reads, "last") == 1 && Read(reads, "gone") == 1 && Read(reads, "dead") == 1 &&
+                     Read(reads, "lethal") == 0;
+                return Fields(reads, { "healed", "full", "early", "last", "gone", "dead", "lethal" });
+            }
+
+        private:
+            /// The swings' packets recorded from index `from` before the first heal of 379; -1 when none healed.
+            int64 SwingsBeforeTheHeal(size_t from) const
+            {
+                int64 swings = 0;
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    if (packets[i].opcode == SMSG_ATTACKERSTATEUPDATE)
+                    {
+                        ++swings;
+                    }
+                    else if (packets[i].opcode == SMSG_SPELLHEALLOG && NamesSpell(packets[i].payload, 2, 0, 379))
+                    {
+                        return swings;
+                    }
+                }
+                return -1;
             }
         };
 
