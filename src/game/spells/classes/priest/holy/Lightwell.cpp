@@ -120,7 +120,9 @@ namespace
                     return;
                 }
                 ObjectGuid const older = priest->Casting().m_lightwellGuid;
-                if (Creature* well = older.IsEmpty() ? NULL : m_creature->GetMap()->GetCreature(older))
+                // Guids are counted per map: after the priest changes map the remembered one may name another creature.
+                Creature* well = older.IsEmpty() ? NULL : m_creature->GetMap()->GetCreature(older);
+                if (well && well != m_creature && well->GetOwnerGuid() == priest->GetObjectGuid())
                 {
                     well->ForcedDespawn();
                 }
