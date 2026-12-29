@@ -103,6 +103,7 @@ namespace Harness
                 plan.spells.insert(kBoulder);
                 plan.casts.insert(kBoulder);
                 plan.dealsDamage = true;
+                plan.takesDamage = true;                        // the flames 62307 starts (65045) reach him and the priest
                 std::string templateOk;
                 if (!Qualify(prints, { kCougar }, plan, templateOk))
                 {
@@ -115,6 +116,11 @@ namespace Harness
                 {
                     Verdict(Invalid("spawn failed"));
                     return;
+                }
+                for (Player* player : { p, mate })
+                {
+                    player->SetMaxHealth(500000);
+                    player->SetHealth(500000);
                 }
                 StartTimeSync(p);
                 StartTimeSync(mate);
