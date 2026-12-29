@@ -283,7 +283,7 @@ enum OpcodesList
     CMSG_MOVE_SET_WALK_MODE                               = 0x7002, // 4.3.4 15595
     MSG_MOVE_TOGGLE_LOGGING                               = 0x10C5,
     SMSG_MOVE_TELEPORT                                    = 0x55A0, // 4.3.4 15595
-    MSG_MOVE_TELEPORT_CHEAT                               = 0x10C7,
+    MSG_MOVE_TELEPORT_CHEAT                               = 0x3A10,
     CMSG_MOVE_TELEPORT_ACK                                = 0x390C, // 4.3.4 15595
     MSG_MOVE_TOGGLE_FALL_LOGGING                          = 0x10C9,
     CMSG_MOVE_FALL_LAND                                   = 0x380A, // 4.3.4 15595
@@ -302,7 +302,7 @@ enum OpcodesList
     MSG_MOVE_SET_ALL_SPEED_CHEAT                          = 0x10D7,
     MSG_MOVE_SET_TURN_RATE_CHEAT                          = 0x10D8,
     SMSG_MOVE_SET_TURN_RATE                               = 0x30A5, // 4.3.4 15595
-    MSG_MOVE_TOGGLE_COLLISION_CHEAT                       = 0x10DA,
+    MSG_MOVE_TOGGLE_COLLISION_CHEAT                       = 0x7B04,
     CMSG_MOVE_SET_FACING                                  = 0x7914, // 4.3.4 15595
     CMSG_MOVE_SET_PITCH                                   = 0x7312, // 4.3.4 15595
     MSG_MOVE_WORLDPORT_ACK                                = 0x2411, // 4.3.4 15595
@@ -346,7 +346,7 @@ enum OpcodesList
     CMSG_MOVE_HOVER_ACK                                   = 0x3318, // 4.3.4 15595
     MSG_MOVE_HOVER                                        = 0x10F8,
     CMSG_TRIGGER_CINEMATIC_CHEAT                          = 0x10F9,
-    CMSG_OPENING_CINEMATIC                                = 0x10FA,
+    CMSG_OPENING_CINEMATIC                                = 0x0A16,
     SMSG_TRIGGER_CINEMATIC                                = 0x6C27, // 4.3.4 15595
     CMSG_NEXT_CINEMATIC_CAMERA                            = 0x2014, // 4.3.4 15595
     CMSG_COMPLETE_CINEMATIC                               = 0x2116, // 4.3.4 15595
@@ -873,7 +873,7 @@ enum OpcodesList
     SMSG_PLAY_TIME_WARNING                                = 0x12F6,
     SMSG_MINIGAME_SETUP                                   = 0x12F7,
     SMSG_MINIGAME_STATE                                   = 0x12F8,
-    CMSG_MINIGAME_MOVE                                    = 0x12F9,
+    CMSG_MINIGAME_MOVE                                    = 0x2A34,
     SMSG_MINIGAME_MOVE_FAILED                             = 0x12FA,
     SMSG_RAID_INSTANCE_MESSAGE                            = 0x6E15, // 4.3.4 15595
     SMSG_COMPRESSED_MOVES                                 = 0x0517, // 4.3.4 15595
@@ -1417,7 +1417,7 @@ enum OpcodesList
     SMSG_CONNECT_TO                                       = 0x0942, // 4.3.4 15595
     CMSG_CONNECT_TO_FAILED                                = 0x2533, // 4.3.4 15595
     SMSG_SUSPEND_COMMS                                    = 0x4140, // 4.3.4 15595
-    CMSG_SUSPEND_COMMS_ACK                                = 0x1511,
+    CMSG_SUSPEND_COMMS_ACK                                = 0x4469,
     SMSG_RESUME_COMMS                                     = 0x0140, // 4.3.4 15595
     CMSG_AUTH_CONTINUED_SESSION                           = 0x044D, // 4.3.4 15595
     CMSG_DROP_NEW_CONNECTION                              = 0x1514,
