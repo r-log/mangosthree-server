@@ -351,14 +351,26 @@ void SelectTargetsContext::SetCastWord(int32 value)
     }
 }
 
+namespace
+{
+    /// `spell`, the trigger to name for a cast of `spellId` made as `spell` hits or at a point: none when the cast
+    /// would take `spell`'s missile speed for its own, having none.
+    SpellEntry const* TriggerWithoutItsSpeed(SpellEntry const& spell, uint32 spellId)
+    {
+        SpellEntry const* made = sSpellStore.LookupEntry(spellId);
+        return made && Spells::BorrowsMissileSpeed(spell, *made) ? NULL : &spell;
+    }
+}
+
 void DummyEffectContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
 {
-    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(), &spell);
+    CastTriggeredSpell(caster, to, spellId, basePoints, NULL, NULL, ObjectGuid(),
+                       TriggerWithoutItsSpeed(spell, spellId));
 }
 
 void DummyEffectContext::CastTriggeredFromAt(Unit& from, float x, float y, float z, uint32 spellId)
 {
-    from.CastSpell(x, y, z, spellId, true, NULL, NULL, caster.GetObjectGuid(), &spell);
+    from.CastSpell(x, y, z, spellId, true, NULL, NULL, caster.GetObjectGuid(), TriggerWithoutItsSpeed(spell, spellId));
 }
 
 void DummyEffectContext::CastTriggeredAtKeepingCooldowns(float x, float y, float z, uint32 spellId)
@@ -464,17 +476,6 @@ uint32 DummyEffectContext::CastTriggeredDispel(Unit& to, uint32 spellId)
 void DummyEffectContext::RemoveAura(Unit& from, uint32 spellId)
 {
     from.Auras().RemoveAurasDueToSpell(spellId);
-}
-
-namespace
-{
-    /// `spell`, the trigger to name for a cast of `spellId` made as `spell` hits or at a point: none when the cast
-    /// would take `spell`'s missile speed for its own, having none.
-    SpellEntry const* TriggerWithoutItsSpeed(SpellEntry const& spell, uint32 spellId)
-    {
-        SpellEntry const* made = sSpellStore.LookupEntry(spellId);
-        return made && Spells::BorrowsMissileSpeed(spell, *made) ? NULL : &spell;
-    }
 }
 
 void AfterHitContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)
