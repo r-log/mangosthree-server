@@ -567,10 +567,7 @@ void Player::ActivateSpec(uint8 specNum)
 
     // Only now that the new specialization's spells are learned: while the old ones were gone, a
     // dual wielder who keeps dual wield would have lost his off hand.
-    if (sGameConfig.getConfig(CONFIG_BOOL_OFFHAND_CHECK_AT_TALENTS_RESET))
-    {
-        AutoUnequipOffhandIfNeed();
-    }
+    AutoUnequipOffhandIfNeed();
 
     SendInitialActionButtons();
 

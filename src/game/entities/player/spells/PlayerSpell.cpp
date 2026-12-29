@@ -967,10 +967,7 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
     }
 
     // Once, with every spell gone: what the off hand may hold is what he has left.
-    if (sGameConfig.getConfig(CONFIG_BOOL_OFFHAND_CHECK_AT_TALENTS_RESET))
-    {
-        AutoUnequipOffhandIfNeed();
-    }
+    AutoUnequipOffhandIfNeed();
 
     // FIXME: remove pet before or after unlearn spells? for now after unlearn to allow removing of talent related, pet affecting auras
     RemovePet(PET_SAVE_REAGENTS);
