@@ -190,7 +190,7 @@ namespace Harness
          * <54879 held>,ignore=<1 when the aura is held>,bolt=<255 when the bolt's cast went: a SPELL_GO and no SMSG_CAST_FAILED>/<its
          * hit logs>,cleave=<50581 in the spell store>/<he knows it>`. OK at `points=800/1800,mod=38/61,damage=38/38/61,
          * cooldown=179..180,boosts=1/1,ignore=1,bolt=255/1,cleave=0/0` (the claims of #932: the amount follows the mastery at the
-         * cast and keeps it after, the cooldown 180 s on the wall clock, which the stepped run moves by under a second (so 179 or 180), the boosts held with
+         * cast and keeps it after, the cooldown 180 s on the server's clock (179 or 180 accepted), the boosts held with
          * the form, Shadow Bolt cast in the form, no Shadow Cleave). Sources: 77219's coefficient 2.3 a point (8 points 18.4 cut to
          * 18, 41 at 18 points: 1340's pins) added to the 20; 47241's recovery 180,000 ms; form 22's flags 216 (bit 1 clear: Shadow
          * Bolt's SPELL_ATTR_NOT_SHAPESHIFT would refuse the cast) but 54879's effect 2 MOD_IGNORE_SHAPESHIFT (the full mask) passes

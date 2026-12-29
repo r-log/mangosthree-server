@@ -114,8 +114,7 @@ namespace Harness
          *  - `cross`: a swing at 30000, and whether 96171 is held;
          *  - `again`: a swing at 30000, 10 s later;
          *  - `below`: a swing at 20000, 46 s after `cross`;
-         *  - `later`: a swing at 30000 right after, 81162's cooldown taken away (the 45 s run on the wall clock, which
-         *    the stepped waits do not move).
+         *  - `later`: a swing at 30000 right after, whatever is left of 81162's 45 s cooldown taken away.
          *
          * OK at `high=none,fall=none,cross=-25/8/yes,again=none,below=none,later=-25/8`. At the base (BUG) the
          * client's proc starts the cut on every hit taken and nothing makes Rune Tap free.
@@ -145,7 +144,7 @@ namespace Harness
                 Clear(*p);
                 if (k == kLater)
                 {
-                    // `later` comes after the cut's cooldown was taken away: the steps' time is not the wall clock's
+                    // `later` comes after the cut's cooldown was taken away, whatever was left of it
                     p->Casting().RemoveSpellCooldown(kWillCut, true);
                 }
                 if (k == kFall)

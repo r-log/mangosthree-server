@@ -423,8 +423,7 @@ namespace Harness
          *     value for each stack, for its own duration, 87152's mana, its effect 2 value in percent of his maximum
          *     mana for each stack, the stacks and the marker gone, no Evangelism healing bonus (81700), and Archangel
          *     on its category's recovery (90 s);
-         *  7. a wait: the cooldown of Archangel taken off him by call (the store runs on time(NULL), which the stepped
-         *     clock does not advance), as setup;
+         *  7. a wait: the cooldown of Archangel taken off him by call (the steps do not outlast it), as setup;
          *  8. Mind Flay: one stack of Dark Evangelism again, and the marker;
          *  9. Smite: while it is cast his Dark stack stands; at its read the Dark stack is gone, and a stack of
          *     Evangelism (81661) stands, with the marker.
@@ -657,7 +656,7 @@ namespace Harness
             static constexpr int64 kLeastTicks = 2;
             static constexpr int64 kUnread = -2;
             /// The seconds Archangel's recovery may have run when it is read right after the cast: its 90 less a
-            /// second the wall clock may have moved.
+            /// second the clock may have moved.
             static constexpr int64 kLeastSeconds = 88;
             static constexpr int64 kMostSeconds = 90;
 
@@ -796,7 +795,7 @@ namespace Harness
                            "; his mana " + U(p->GetPower(POWER_MANA)) + " of " + U(p->GetMaxPower(POWER_MANA)));
             }
 
-            /// Step 7: Archangel's cooldown taken off him by call, since the store runs on time(NULL); whether it was
+            /// Step 7: Archangel's cooldown taken off him by call, since the steps do not outlast it; whether it was
             /// on and whether it is gone are kept, and noted.
             void ClearTheCooldown(Seen& seen, Player* p)
             {

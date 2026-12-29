@@ -363,8 +363,8 @@ namespace Harness
 
             /// His cast of `spell` at `target` as the cast handler takes it, in combat with the Camel with his rage
             /// full (a cast regenerates first, and rage decays out of combat), the spell made ready first (its
-            /// cooldown, its category's and the global cooldown: each is stored on a clock the stepped harness never
-            /// runs out), a plain hit armed first when `cleanHit` (what no roll took is dropped after). The stored
+            /// cooldown, its category's and the global cooldown: one may still be running), a plain hit armed first when
+            /// `cleanHit` (what no roll took is dropped after). The stored
             /// cooldown the cast made, in milliseconds, counted from `wantSeconds` seconds; -1 when it stored none.
             int64 CastReady(Player& p, Creature& camel, uint32 spell, Unit* target, uint32 k, int64 wantSeconds,
                             bool cleanHit)

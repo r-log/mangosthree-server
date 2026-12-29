@@ -491,8 +491,8 @@ namespace Harness
          * standing). Steps, each a wait whose act is named:
          *  1. at 0.3 s: the reads that come before (his maximum mana, the cost the engine reckons, his shadow spell power, the
          *     world row's share), then Haunt; the step lasts 4.5 s, past the cast and its flight (lands about 2.2 s after);
-         *  2. at 4.8 s: the cooldown read (`Player::GetSpellCooldownDelay`, seconds on the wall clock, which the stepped run
-         *     hardly moves, as ImpendingDoom's read of Metamorphosis); the step marks the end.
+         *  2. at 4.8 s: the cooldown read (`Player::GetSpellCooldownDelay`, seconds rounded up, on the stepped clock);
+         *     the step marks the end.
          * `paid` is his maximum less the mana of the first SMSG_POWER_UPDATE of him below his maximum in step 1's windows (the
          * cost Spell::TakePower takes; his mana was at its maximum before the cast).
          *
@@ -501,8 +501,8 @@ namespace Harness
          * logs=<damage logs>`, `wanted` the
          * base int(0.9581 x 962.33563) plus int(share x his shadow spell power), which is 922 + 2091 = 3013 at 3000 spell power
          * (the print holds the power read). OK when the cast is 1500, the three costs are equal and not 0, the cooldown is 7 to 8
-         * seconds (8 s less the part of a wall second the stepped run spends between the cast and the read), one hit log is within 2 of the wanted hit and neither crit, absorb nor resist. Units: milliseconds, points of
-         * mana, seconds on the wall clock, points of damage. The master reads the same rows: the line is the same on both trees.
+         * seconds (8 s, rounded up), one hit log is within 2 of the wanted hit and neither crit, absorb nor resist. Units: milliseconds, points of
+         * mana, seconds on the server's clock, points of damage. The master reads the same rows: the line is the same on both trees.
          */
         class WarlockHauntCast : public WarlockSpecProofScenario
         {

@@ -80,8 +80,8 @@ namespace Harness
          * that harm cannot miss, in a group with two friends (level 85 priests): one four yards to his side and one forty
          * (beyond the shouts' 30 yards, inside the 45 of a shout with its glyph). A Camel stands three yards ahead (A) and a
          * second twelve yards from him (B, beyond Demoralizing Shout's 10 yards and inside its 15 with the glyph). Every step
-         * is a wait whose act is the cast, 2.5 s apart (the cooldowns of the casts are taken off him by call: the stepped
-         * clock never runs them out, and Battle Shout and Commanding Shout share a category):
+         * is a wait whose act is the cast, 2.5 s apart (the cooldowns of the casts are taken off him by call: the steps
+         * do not outlast them, and Battle Shout and Commanding Shout share a category):
          *  1. Battle Shout, his rage set to 0 first: who holds it, the rage after it, its duration;
          *  2. Commanding Shout, his rage set to 0 first: who holds either, the rage after it, its duration;
          *  3. both shouts taken off the three, Glyph of Battle (58095) put on him by call, Battle Shout: its duration, and

@@ -62,7 +62,7 @@ namespace Harness
          * group (each linked to an in-memory Group by Player::SetGroup, with no group row and no member row). Steps,
          * kStepMs apart, each a wait whose work comes right after it acts:
          *  1. ten times, the Camel's Frost Nova root taken off it and his cooldown of Frost Nova (122) taken off him by
-         *     call (the cooldown store runs on time(NULL), which the stepped world does not move), then Frost Nova
+         *     call (the steps do not outlast it), then Frost Nova
          *     cast by him at the Camel through the engine's calls (Unit::CastSpell, triggered), with Precision
          *     (13843) put on him first so that no cast misses; the real holder of his 122 on the Camel is looked up
          *     after each hit and counted when it stands READY: the hit marked it once its own procs were over. That

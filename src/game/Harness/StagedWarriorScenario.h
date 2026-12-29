@@ -215,8 +215,8 @@ namespace Harness
         }
 
         /// He enters the stance of `stanceSpell` by a triggered self-cast (it applies the stance's passive too); true when
-        /// he is in that stance afterwards. The three stances' shared cooldown (category 47, 1 s) is cleared first: it is
-        /// stored on the wall clock, which the stepped clock never runs out, and a triggered cast is still refused by it.
+        /// he is in that stance afterwards. The three stances' shared cooldown (category 47, 1 s) is cleared first: it may
+        /// still be running, and a triggered cast is still refused by it.
         static bool EnterStance(Player& p, uint32 stanceSpell)
         {
             static uint32 const stances[] = { 2457, 71, 2458 };
@@ -469,8 +469,8 @@ namespace Harness
 
         /// Casts the enrage `enrageSpell` at himself as a triggered self-cast (Death Wish 12292, Berserker Rage 18499,
         /// the Enrage buff 14202, Unholy Frenzy 49016: each dispel type 9), his cooldown of it taken off first (it is
-        /// stored on the wall clock, which the stepped clock never runs out, and a triggered cast is still refused by
-        /// it); answers whether his Enrage aura state is set. The state is set at the holder's apply
+        /// may still be running, and a triggered cast is still refused by it); answers whether his Enrage aura state
+        /// is set. The state is set at the holder's apply
         /// (Aura::ApplyModifier), so it reads in the same act.
         static bool EnrageBy(Player& p, uint32 enrageSpell)
         {

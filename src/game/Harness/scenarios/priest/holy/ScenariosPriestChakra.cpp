@@ -65,7 +65,7 @@ namespace Harness
          * half its maximum before each. Every cast but Chakra's is his, triggered, with no triggering aura, so its hit
          * starts his procs as his own cast does. Chakra is cast at himself through the cast handler's calls after his
          * mana is set to its maximum; before its second, third and fourth casts its cooldown is taken off him by call
-         * (UnitCasting::RemoveSpellCooldown), for the 30 seconds of time(NULL) the stepped world does not move. Steps,
+         * (UnitCasting::RemoveSpellCooldown), for what is left of its 30 seconds. Steps,
          * kStepMs apart, each a wait whose own read, right after it starts, is:
          *  1. the data's values read; Chakra; Heal (2050) at the friend; what he holds of Chakra and the states;
          *  2. Renew (139) at the friend; his Renew on the friend read: the time it has left and its whole duration;
@@ -382,8 +382,8 @@ namespace Harness
                 if (clear)
                 {
                     p->Casting().RemoveSpellCooldown(kChakra, true);
-                    m_rec.Note("his cooldown of " + U(kChakra) + " taken off by call, for the time(NULL) the stepped " +
-                               "world does not move; stored keys [" + CooldownKeys(p) + "]");
+                    m_rec.Note("his cooldown of " + U(kChakra) + " taken off by call, for what is left of it; stored keys [" +
+                               CooldownKeys(p) + "]");
                 }
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 CastAsHandler(p, kChakra, p, uint8(k + 1));

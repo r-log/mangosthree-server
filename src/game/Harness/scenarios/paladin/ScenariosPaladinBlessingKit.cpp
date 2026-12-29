@@ -226,8 +226,8 @@ namespace Harness
                 return other;
             }
 
-            /// `caster` casts `blessing` at `target`, triggered, his cooldown of it taken off first (it is stored on
-            /// the wall clock, which the stepped clock never runs out).
+            /// `caster` casts `blessing` at `target`, triggered, his cooldown of it taken off first (it may still be
+            /// running).
             static void Bless(Player& caster, uint32 blessing, Unit& target)
             {
                 caster.Casting().RemoveSpellCooldown(blessing, true);

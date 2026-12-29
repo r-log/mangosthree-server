@@ -89,7 +89,7 @@ namespace Harness
          * two friends A (15 yards from him) and B (10 yards from A), both in his group, at half health, Earth Shield cast
          * at A. Eight steps of 4 s, each acting at its start and read at its end; before each cast the two friends' health
          * is set to half again, so that Deep Healing is the same on both, and each heal is cast at A and then at B, triggered,
-         * with its cooldown taken off by call (the stepped clock never runs out one):
+         * with its cooldown taken off by call:
          *  1. Earth Shield at A, Nature's Blessing on him; 2. Healing Wave; 3. Healing Surge; 4. Greater Healing Wave;
          *  5. Chain Heal, cast at B and then at A (a jump, when one lands, goes to the other); 6. Riptide, its
          *     holders' periodic amounts read at the step's end; 7. Earthliving Weapon on his main hand; 8. Unleash Elements

@@ -796,7 +796,7 @@ namespace Harness
          * amount and the overheal beside it: the amounts are judged, never the health. The wolves' attack power is read from
          * each wolf by call, once as it is summoned (the template's) and once after its first update, against his, read from
          * him by call: the wolf takes 30 percent of it (the user's ruling); then the wolves end, Feral Spirit's cooldown is
-         * taken off by call (it runs on the wall clock, which the harness does not advance), Glyph of Feral Spirit (63271) is
+         * taken off by call (it outlasts the steps), Glyph of Feral Spirit (63271) is
          * put on him and Feral Spirit is cast again: the wolves take 30 percent more. Steps, each a wait whose act is named:
          *  1. at 0.3 s: the Camel his victim, Feral Spirit cast, the wolves' attack power read (1.2 s);
          *  2. nothing (15 s of the wolves hitting the Camel);

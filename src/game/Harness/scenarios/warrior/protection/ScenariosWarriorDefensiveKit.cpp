@@ -90,7 +90,7 @@ namespace Harness
          *  - Inner Rage (1134) put on him by call: the cooldown Heroic Strike and Cleave keep of their 3000 ms (the client data's
          *    category cooldown), through his spell modifiers;
          *  - Recklessness (1719) put on him by call: the critical chance it adds to Heroic Strike and the damage it makes him take.
-         * Cooldowns are read in the second they are made, in seconds, a second off allowed (the store runs on the wall clock).
+         * Cooldowns are read in the second they are made, in seconds, a second off allowed.
          *
          * `kit`: `wall=<amount>/<with glyph>,wallCd=<s>/<s>,dur=<ms>,reflect=spent:<0 or 1>,cd:<s>/<s>,innerRage=<ms>/<ms>,
          * reckless=<crit>/<taken>`. OK at `wall=-40/-60,wallCd=300/420,dur=12000,reflect=spent:1,cd:25/20,
@@ -246,7 +246,7 @@ namespace Harness
             bool m_shield = false;
 
             /// His cast of `spell` at himself, its cooldown taken off first, and the cooldown it left read in seconds: a second
-            /// either way is the wall clock's (the store keeps whole seconds), so it is kept as the nearest of the two round
+            /// either way is the clock's, so it is kept as the nearest of the two round
             /// cooldowns the client gives (300 and 420 for Shield Wall, 25 and 20 for Spell Reflection) when it is within one of
             /// it. `reads["cd"]` and `reads["held"]`.
             void CastKept(Player& p, uint32 spell, uint32 k, std::map<std::string, int64>& reads)

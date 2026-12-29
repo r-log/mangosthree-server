@@ -123,7 +123,7 @@ namespace Harness
          * power share of his attack power: 31804 0.223 and 0.142, 20187 0.32 and 0.2, 54158 0.25 and 0.16; one point
          * either side is allowed for the float product of the shares; one log, no crit); the seal on him at the read;
          * and the seconds left of his cooldown of Judgement right after the cast (8000 ms in the data: 8, or 7 when
-         * the wall clock turns between the cast and the read). Steps 4 and 5 read the refusal of the cast, which must
+         * the clock second turns between the cast and the read). Steps 4 and 5 read the refusal of the cast, which must
          * come with no judgement.
          *
          * `judgement`: `judged=<the judgement each seal's cast dealt>,kept=<the seal on him at the read>,dmg=<exact, or

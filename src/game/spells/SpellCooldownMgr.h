@@ -53,12 +53,12 @@ typedef std::map<uint32, SpellCooldown> SpellCooldowns;
  * @brief A character's active spell cooldowns and the rules over them, held apart from the object
  * that plays the character.
  *
- * The state is the map from spell id to the cooldown's end (wall-clock seconds) and the item that
+ * The state is the map from spell id to the cooldown's end (milliseconds since the epoch) and the item that
  * started it. The owner holds one by value, fills it row by row at login (LoadRow), and saves it
  * with the rest of the character (SaveToDB).
  *
  * The object carries no owner. What it reads from the owner is handed in at the call -- the
- * clock (`now`, the owner's `time(NULL)`), the owner's guid, and for a cast the facts in
+ * clock (`nowMs`, the owner's `WorldClock::NowUnixMs()`), the owner's guid, and for a cast the facts in
  * CastInputs -- and what it writes to the owner goes out through a callback called at the point
  * of the write: the cooldown event, the clear of every cooldown and the cut of a running one (a
  * CooldownEventSink, a CooldownsClearedSink and a CooldownModifiedSink, the facts the owner turns
@@ -77,9 +77,8 @@ typedef std::map<uint32, SpellCooldown> SpellCooldowns;
  * packet itself (the owner sends it for its pet's spells as well).
  *
  * KEPT SEMANTICS, stated rather than fixed (backlog): the item id is held as uint16, so an item id
- * above 65535 is truncated here, in the save and in the login's spell list; an end is in whole
- * seconds (a recovery's milliseconds are divided down, so under a second ends at once); a
- * one-spell remove with `update` sends its clear even when the spell had no cooldown.
+ * above 65535 is truncated here, in the save and in the login's spell list; a one-spell remove with
+ * `update` sends its clear even when the spell had no cooldown.
  */
 class SpellCooldownMgr
 {

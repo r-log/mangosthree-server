@@ -297,7 +297,7 @@ namespace Harness
                 }
             }
 
-            /// Whether the store holds a cooldown entry of `spell` (the stepped clock never runs one out).
+            /// Whether the store holds a cooldown entry of `spell`.
             static bool OnCooldown(Player& p, uint32 spell)
             {
                 auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();

@@ -162,7 +162,7 @@ namespace Harness
          * slot, which is what the read of the cast's start and end looks at. Then his rank 3 holder is taken off and
          * the first rank (12298) put on him by call (the Protection stage teaches no other rank; its caster is he, as
          * the data's own cast has it), and the block and the reflect are made again (Spell Reflection made ready
-         * again first: its charge went, and its cooldown is on the wall clock).
+         * again first: its charge went, and its cooldown may still be running).
          * A hit on him gives Vengeance (WR28) and rage from damage taken (WR27); neither is read here, and neither
          * changes an energize log.
          *

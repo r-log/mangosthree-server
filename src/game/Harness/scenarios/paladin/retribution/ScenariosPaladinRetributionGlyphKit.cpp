@@ -329,7 +329,7 @@ namespace Harness
                 return std::to_string(without ? (with * 100 + without / 2) / without : 0);
             }
 
-            /// `wanted` when `seconds` is within a second of it (the stored cooldown is read against a wall clock that
+            /// `wanted` when `seconds` is within a second of it (the stored cooldown is read against the clock, which
             /// may turn between the cast and the read), else `seconds`.
             static std::string SecondsText(int64 seconds, int64 wanted)
             {

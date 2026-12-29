@@ -258,7 +258,7 @@ namespace Harness
 
         private:
             /// His cooldown of `spell`, its category's and the global cooldown off and his mana full: a cast of it in
-            /// this act is taken by the cooldowns (every one is stored on a clock the stepped harness never runs out).
+            /// this act is taken by the cooldowns (one may still be running).
             void Ready(Player& p, uint32 spell)
             {
                 ReadyAgain(p, spell);

@@ -104,7 +104,7 @@ namespace Harness
                         Force(*p, Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Hit);
                     }
                     p->SetHealth(1);                        // a tick on a full unit logs nothing
-                    // a triggered cast starts the category cooldown too, and it outlasts the stepped clock
+                    // a triggered cast starts the category cooldown too, and it may still be running
                     m_staged = ReadyAgain(*p, kWildGrowth) && m_staged;
                     m_from = m_rec.Packets().size();
                     p->CastSpell(p, kWildGrowth, true);

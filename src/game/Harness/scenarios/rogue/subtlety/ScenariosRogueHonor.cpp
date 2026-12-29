@@ -51,7 +51,7 @@ namespace Harness
         /**
          * What the two Honor Among Thieves scenarios share: a level 85 orc Subtlety rogue with 51701, friends in his
          * group whose spells are cast triggered with their rolls forced, and no cooldown of 51699 left over from the
-         * step before (it ends on time(NULL), which a stepped run does not move).
+         * step before (it may still be running).
          */
         class RogueHonorScenario : public RogueProofScenario
         {

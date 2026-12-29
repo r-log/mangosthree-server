@@ -54,8 +54,7 @@ namespace Harness
          *  4. at 5.7 s: the step marks the end.
          * At the read of each cast step, 0.3 s after its act, the cooldown of Shadowburn and the glyph's own (56229, kept in his
          * cooldown store under the glyph's id) are read yes or no (Player::HasSpellCooldown, never the end time), with the
-         * Camel's state. The cooldown store runs on time(NULL), which the stepped clock does not advance: a cooldown the
-         * glyph starts is still running at the end.
+         * Camel's state. The cooldown store runs on the stepped clock.
          *
          * `glyphShadowburn`: `glyphShadowburn=first=<cast>,reset=<1 when Shadowburn is not on cooldown after the first hit
          * while the glyph's is, the Camel alive>,second=<cast or notReady>,third=<cast or notReady>`. OK at `first=cast,reset=1,

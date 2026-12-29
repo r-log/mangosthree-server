@@ -160,7 +160,7 @@ namespace Harness
 
             /// Blessing of Kings cast by `p` at `target`, triggered (the paladin's dummy casts the single-target aura
             /// 79062 for a target outside his group and the raid aura 79063 for one inside it), his cooldown of it
-            /// taken off first (it is stored on the wall clock, which the stepped clock never runs out).
+            /// taken off first (it may still be running).
             static void CastBlessing(Player& p, uint32 blessing, Unit& target)
             {
                 p.Casting().RemoveSpellCooldown(blessing, true);

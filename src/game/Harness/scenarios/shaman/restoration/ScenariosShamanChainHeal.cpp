@@ -337,7 +337,7 @@ namespace Harness
          * yards of the next, all within 40 of him), whose health is set to half again before each cast. The jumps' order is
          * deterministic: the health missing is the same everywhere, the nearer wins, so Chain Heal at A goes A, B, C, D.
          * Eight steps of 3 s, each acting at its start and read at its end, every cast triggered with Chain Heal's and
-         * Riptide's cooldowns taken off by call (the stepped clock never runs them out):
+         * Riptide's cooldowns taken off by call:
          *  1. the stage read;
          *  2. Chain Heal at A;
          *  3. the same with Glyph of Chain Heal (55437, put on him by call) held;

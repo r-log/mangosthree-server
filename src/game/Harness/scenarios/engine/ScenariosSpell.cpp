@@ -88,7 +88,7 @@
 // hook or a DB spell script, a creature with an AI script, and every achievement that mails are
 // refused before any server call and before the spawn; what only the spawned units can answer (a
 // holder on either one that can proc) is refused after the spawn and before the cast. A refusal
-// prints every category as INVALID(reason). No scenario re-attempts a cast or a proc while a wall-clock cooldown it set is
+// prints every category as INVALID(reason). No scenario re-attempts a cast or a proc while a cooldown it set is
 // uncleared (a step is far shorter than the cooldown).
 //
 // THE SCENARIOS. 930 a direct-damage cast on a spawned creature (D11's PR 1). D11's PR 2: 931 an
@@ -2774,7 +2774,7 @@ namespace Harness
                 Creature* target = Get(st->target);
                 if (!p || !pet || !target) { return; }
                 m_rec.Open("pet-cast2");
-                // ONE read of the wall clock decides whether the second cast is made at all.
+                // ONE read of the clock decides whether the second cast is made at all.
                 // Spell::CheckPetCast reads its own clock inside the core
                 // (Creature::HasSpellCooldown), which the harness cannot hand a value; so the stored
                 // end must lie more than a second past this read:
@@ -2784,16 +2784,16 @@ namespace Harness
                 auto end = pet->m_CreatureSpellCooldowns.find(TORMENT);
                 st->endAhead = end != pet->m_CreatureSpellCooldowns.end() &&
                     (end->second > kEndsInMs ? end->second / IN_MILLISECONDS : end->second) > now + 1;
-                m_rec.Note(std::string("the stored end is ahead of the wall clock: ") + (st->endAhead ? "yes" : "no"));
+                m_rec.Note(std::string("the stored end is ahead of the clock: ") + (st->endAhead ? "yes" : "no"));
                 if (!st->endAhead)
                 {
-                    // A stalled run: the wall clock passed (or is about to pass) the stored end, so
+                    // A stalled run: the clock passed (or is about to pass) the stored end, so
                     // CheckPetCast's answer is not fixed and a real second cast could land in the
                     // digest. The cast is NOT made; the pet is taken back (its save's owner gate
                     // closed first, as always) and every category reads INVALID.
                     m_rec.End();
                     EndVoidwalker(p, pet);
-                    Verdict(Invalid("the wall clock passed the pet's stored cooldown end before the second cast (a stalled run): CheckPetCast's answer is not fixed, and the cast was not made"));
+                    Verdict(Invalid("the clock passed the pet's stored cooldown end before the second cast (a stalled run): CheckPetCast's answer is not fixed, and the cast was not made"));
                     return;
                 }
                 st->second = PetCastAsHandler(p, pet, TORMENT, target, 2);
@@ -2981,8 +2981,8 @@ namespace Harness
      * (Scenario::StagePlayer), and a Camel (50249) staged to level 85 kTargetYards in front of him
      * (Scenario::SpawnTarget). Then kCasts casts of the scenario's spell at the Camel through the CAST_SPELL handler's
      * calls, one every CastEveryMs(), each read kReadAfterMs after it. Before each cast his power is set to its maximum
-     * and the spell's cooldown taken off him by call (a cooldown ends on the wall clock, which the stepped clock does
-     * not move), and for a spell that asks for a wounded target the Camel's health is set to TargetHealthPct() percent
+     * and the spell's cooldown taken off him by call (a cooldown may still be running, one the steps do
+     * not outlast), and for a spell that asks for a wounded target the Camel's health is set to TargetHealthPct() percent
      * of its maximum, as it is once at the staging, before the map update that sets its health aura states. A cast is
      * not made when a holder on either unit that a proc can reach is not one the guard fingerprinted. Each cast's rolls
      * are drawn in map updates under the map hook's RNG::Seed(TickSeed(base, order, elapsed)), so every run draws the

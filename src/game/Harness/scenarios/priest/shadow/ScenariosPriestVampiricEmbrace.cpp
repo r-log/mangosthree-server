@@ -72,8 +72,8 @@ namespace Harness
          *     whose first tick comes 1 s later, in the next step;
          *  8. a wait of 4.3 s, in whose windows the ticks of Replenishment fall;
          *  9. a wait: the holders of Replenishment read, every judgement made, the group left.
-         * The cooldown store runs on time(NULL), which the stepped clock does not advance: the second Mind Blast's
-         * cooldown is taken off him by call. The hit and the tick are damage he deals; the heal each gives is read from
+         * The second Mind Blast's cooldown is taken off him by call, no step outlasting it. The hit and the tick are
+         * damage he deals; the heal each gives is read from
          * the SMSG_SPELLHEALLOG logs of 15290 that name him and the friend in the step's windows; the amount wanted of a
          * log is what the engine makes of the heal's base points (UnitCombat::SpellHealingBonusDone, then
          * SpellHealingBonusTaken, for each effect of 15290 on its target), with the base points the text says: V, the

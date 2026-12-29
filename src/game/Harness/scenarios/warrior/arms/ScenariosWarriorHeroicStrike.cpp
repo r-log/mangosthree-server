@@ -56,8 +56,8 @@ namespace Harness
          * S1830 `warrior-heroic-strike`: a level 85 human warrior in Battle Stance with a Camel three yards ahead. He casts
          * Heroic Strike (78) twice at it, each cast with a plain hit forced (no miss, no block, no crit) and rage set to its
          * maximum, the first at the attack power he is staged with and the second after kAddedAttackPower more is added to
-         * it as an item's attack power stat adds it. The spell's cooldown is taken off him before each cast (a cooldown
-         * stored on the wall clock never runs out on the stepped clock).
+         * it as an item's attack power stat adds it. The spell's cooldown is taken off him before each cast (it may still
+         * be running).
          *
          * The client's text reads "instantly deals ${8+$ap*60/100} physical damage". The armor of the Camel and the
          * caster's done bonuses are the same for both casts, so the ratio of the two logged amounts is the ratio of the

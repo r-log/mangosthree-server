@@ -45,7 +45,7 @@ namespace Harness
          * twice.
          *
          * `cut=<seconds off the staged cooldown after the first>/<after the second>`, read from the end his cooldown
-         * store holds, so that the wall clock does not count. OK at `cut=10/20`: 10 s a cast. BUG on a tree with no
+         * store holds, so that the time between the casts does not count. OK at `cut=10/20`: 10 s a cast. BUG on a tree with no
          * rule for the glyph: `cut=0/0`.
          */
         class DruidGlyphOfHealingTouch : public DruidProofScenario

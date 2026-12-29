@@ -69,7 +69,7 @@ namespace Harness
          * stat adds it, and a Camel 10 yards ahead whose armor is taken to 0 by call. Windfury Weapon (8232) is cast at
          * the weapon (a triggered cast with the item as its target); the weapon holds enchantment 283 and he holds its equip
          * spell 33757. Then he swings at the Camel forty times, one swing for each step, the proc's cooldown (3 s, kept on
-         * the attack spells; the stepped clock never runs it out) taken off him by call before each swing, so that every
+         * the attack spells) taken off him by call before each swing, so that every
          * hit that lands may proc.
          *
          * `windfury`: `windfury=procs=<n>,attacks=<the casts of 25504 of each proc, joined by +>,bad=<n>,hits=<n>,floor=

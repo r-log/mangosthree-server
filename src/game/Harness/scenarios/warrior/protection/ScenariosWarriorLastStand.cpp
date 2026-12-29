@@ -291,7 +291,7 @@ namespace Harness
             }
 
             /// The cooldown of `spell` in milliseconds, from the stored entry's end (the spell store keeps it on the
-            /// wall clock) and the clock read before and after the cast, which takes no second: `wantSeconds` seconds
+            /// clock) and the clock read before and after the cast, which takes no second: `wantSeconds` seconds
             /// when the whole cooldown fits both, else the longer of the two; -1 for none. No wall-clock value is kept
             /// or printed.
             static int64 StoredCooldownMs(Player& p, uint32 spell, int64 before, int64 after, int64 wantSeconds)

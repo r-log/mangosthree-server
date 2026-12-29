@@ -113,7 +113,7 @@ namespace Harness
      * 14. Ice Block.
      * 1.25 is Frost Specialization's, 1.2 the glyph's; the amounts may lie one point outside their band. Right after
      * each step that starts a cooldown acts, the scenario keeps the seconds left of it (Player::GetSpellCooldownDelay,
-     * a wall-clock count that moments do not move); right after the first Ice Block, the full durations of Ice Block
+     * rounded up, so that moments do not move it); right after the first Ice Block, the full durations of Ice Block
      * and Hypothermia on him; right after Cold Snap, the seconds left of the eight others and whether he holds
      * Hypothermia; right after the last Ice Block, whether Frost Nova is on cooldown.
      *

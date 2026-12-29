@@ -94,7 +94,7 @@ namespace Harness
      * to the step's share of his maximum unless named:
      *  1. at full health; 2. at 50.5%;
      *  3. at 40%: step 2's barrier takes the swing whole while its cooldown runs;
-     *  4. a wait, at which Ice Barrier's cooldown is taken off him by call (the stepped clock never runs it out);
+     *  4. a wait, at which Ice Barrier's cooldown is taken off him by call (the steps do not outlast it);
      *  5. at 40%: the barrier takes the swing whole, its cooldown ready;
      *  6. his barrier cancelled as the client's right-click does; 7. a wait, at which the cooldown is taken off again;
      *  8. at 40%, with no barrier on him;

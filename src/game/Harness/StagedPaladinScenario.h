@@ -164,8 +164,8 @@ namespace Harness
         uint32 CastReadMs() const override { return 1800; }
 
         /// He enters the seal `seal` (Truth 31801, Righteousness 20154, Justice 20164, Insight 20165) by a triggered
-        /// self-cast, his cooldown of it taken off first (it is stored on the wall clock, which the stepped clock never
-        /// runs out, and a triggered cast is still refused by it); true when its holder is on him afterwards. A seal he
+        /// self-cast, his cooldown of it taken off first (it may still be running, and a triggered cast is still
+        /// refused by it); true when its holder is on him afterwards. A seal he
         /// holds already is not taken off: the engine's own rules (one seal at a time) decide what the new one does to
         /// it, and a scenario that wants a seal alone takes the old one off by RemoveAurasDueToSpell first.
         static bool EnterSeal(Player& p, uint32 seal)

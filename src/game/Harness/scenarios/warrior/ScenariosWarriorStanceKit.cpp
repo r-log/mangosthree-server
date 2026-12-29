@@ -134,7 +134,7 @@ namespace Harness
                     if (plan[k].kind == kStanceCast)
                     {
                         // right after the cast: the other two stance spells' stored entries (the shared category), counted from the
-                        // map and not asked of the wall clock, which a stepped run does not advance as its steps do
+                        // map and not asked of the clock
                         int64 others = 0;
                         auto const& stored = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                         for (uint32 stance : kStances)
