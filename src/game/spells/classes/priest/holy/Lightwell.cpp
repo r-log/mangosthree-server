@@ -34,6 +34,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 
 namespace
 {
@@ -62,7 +63,8 @@ namespace
     }
 
     /// The Lightwell's creature. On its first update a Lightwell that 724 made takes its summoner, when he is on its map,
-    /// as its owner and its creator, and casts Lightwell Charges (59907) at itself with him as the original caster, so
+    /// as its owner and its creator, takes his older Lightwell away (724's summon properties name slot 1, where a new
+    /// summon replaces the old), and casts Lightwell Charges (59907) at itself with him as the original caster, so
     /// that the aura is his and his Glyph of Lightwell adds its charges. On every update after it, it goes
     /// (Priest::LightwellStands) when it holds no charge: a Lightwell with no priest on its map holds none. Its own
     /// life, 724's duration, is the summon's timer. A Lightwell no cast of 724 made does nothing. It attacks nothing,
@@ -117,6 +119,12 @@ namespace
                 {
                     return;
                 }
+                ObjectGuid const older = priest->Casting().GetLightwellGuid();
+                if (Creature* well = older.IsEmpty() ? NULL : m_creature->GetMap()->GetCreature(older))
+                {
+                    well->ForcedDespawn();
+                }
+                priest->Casting().SetLightwellGuid(m_creature->GetObjectGuid());
                 m_creature->SetOwnerGuid(priest->GetObjectGuid());
                 m_creature->SetCreatorGuid(priest->GetObjectGuid());
                 m_creature->CastSpell(m_creature, LIGHTWELL_CHARGES, true, NULL, NULL, priest->GetObjectGuid());

@@ -698,12 +698,10 @@ namespace Harness
          *    retail does, and stays open (MANUAL: does the 4.3.4 client offer the Lightwell's click in combat outside
          *    an instance?).
          *  - The second cast (the claim): OK is second=1/0, one Lightwell with the first gone, from the client data:
-         *    SummonProperties 1141 (spell 724's) has Slot 1, a totem slot where a new summon replaces the old. BUG
-         *    expected: the summon (`SpellEffectSummonLock.cpp:308`, EffectSummonType, properties 1141, to DoSummonWild
-         *    at `:594-628`) ignores the slot, so two Lightwells stand (second=2/1; filed under #945, the summons).
-         *    Normal play cannot reach it: 724's cooldown and its duration are both 180 s.
-         * OK when combat=none/C/1, control=him/C-1, dead=him/C-2/1/1 and second=1/0. BUG expected on head and on master
-         * alike, for the second part.
+         *    SummonProperties 1141 (spell 724's) has Slot 1, a totem slot where a new summon replaces the old: the new
+         *    Lightwell takes the older one away (LightwellAI's start). Normal play cannot reach it: 724's cooldown and
+         *    its duration are both 180 s.
+         * OK when combat=none/C/1, control=him/C-1, dead=him/C-2/1/1 and second=1/0.
          */
         class PriestLightwellEdges : public PriestLightwell
         {
