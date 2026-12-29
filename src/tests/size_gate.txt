@@ -18,7 +18,7 @@ lines src/game/spells/data/SpellMgr.h 987
 lines src/game/spells/pipeline/Spell.h 786
 inline src/game/Harness/SpellScenario.h 0
 inline src/game/Harness/StagedCasterScenario.h 10
-inline src/game/data/dbc/DBCStructure.h 211
+inline src/game/data/dbc/DBCStructure.h 204
 inline src/game/data/dbc/SharedDefines.h 35
 inline src/game/data/world/ObjectMgr.h 92
 inline src/game/entities/player/Player.h 4
