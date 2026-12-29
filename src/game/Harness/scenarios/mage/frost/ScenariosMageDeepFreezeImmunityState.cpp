@@ -217,9 +217,12 @@ namespace Harness
             const int64 unfrozen = Kept(st, kDoneStep, "share");
             const int64 frozen = Kept(st, kFrozenRollStep, "share");
             const bool states = Kept(st, kDoneStep, "rollFrozen") == 0 && Kept(st, kFrozenRollStep, "rollFrozen") == 1;
-            const int64 spread = doneAfter * (100 + frostburnBefore) - doneBefore * (100 + frostburnAfter);
+            // Frostburn's amounts are in millionths of a percent, its mastery's fraction included; each done value
+            // is cut to a whole number, so each is allowed the one unit that drops
+            const int64 whole = 100 * kMillionths;
+            const int64 spread = doneAfter * (whole + frostburnBefore) - doneBefore * (whole + frostburnAfter);
             const bool doneOk = frostburnBefore > 0 && frostburnAfter > frostburnBefore && doneBefore > 0 &&
-                                (spread < 0 ? -spread : spread) <= (100 + frostburnBefore) + (100 + frostburnAfter);
+                                (spread < 0 ? -spread : spread) <= (whole + frostburnBefore) + (whole + frostburnAfter);
             auto within = [](int64 value, int64 wanted)
             {
                 return value >= 0 && (value > wanted ? value - wanted : wanted - value) <= kRollTolerance;
@@ -227,11 +230,15 @@ namespace Harness
             const bool rollsOk = states && sheet > 0 && within(unfrozen, sheet) &&
                                  within(frozen, std::min<int64>(10000, 3 * sheet));
             auto shown = [](int64 v) { return v == kNone ? std::string("none") : std::to_string(v); };
+            auto percent = [](int64 v)
+            {
+                return v == kNone ? std::string("none") : std::to_string(double(v) / double(kMillionths));
+            };
             const std::string value = "hits=" + U(uint32(hits.size())) + ",damage=" +
                                       (hits.empty() ? std::string("none") : U(hits[0])) + ",stun=" + shown(stun) +
                                       ",stacks=" + shown(stackBefore) + "," + shown(stackAfter) + ",glyph=" +
-                                      shown(glyph) + ",frostburn=" + shown(frostburnBefore) + "," +
-                                      shown(frostburnAfter) + ",done=" + shown(doneBefore) + "," + shown(doneAfter) +
+                                      shown(glyph) + ",frostburn=" + percent(frostburnBefore) + "," +
+                                      percent(frostburnAfter) + ",done=" + shown(doneBefore) + "," + shown(doneAfter) +
                                       ",sheet=" + shown(sheet) + ",unfrozen=" + shown(unfrozen) + ",frozen=" +
                                       shown(frozen);
             const bool ok = hits.size() == 1 && stun == 0 && stackBefore == 2 && stackAfter == 1 && glyph == 120 &&
@@ -265,6 +272,7 @@ namespace Harness
         static constexpr uint32 kDoneStep = 3;
         static constexpr uint32 kFrozenRollStep = 5;
         static constexpr int64 kNone = -1;
+        static constexpr int64 kMillionths = 1000000;
 
         /// A read kept by ReadOwn for step k, kNone when the step kept none of that name.
         static int64 Kept(St const& st, uint32 k, char const* name)
@@ -305,11 +313,11 @@ namespace Harness
             return amounts;
         }
 
-        /// Frostburn's effect-0 amount on him; kNone when he holds none.
+        /// Frostburn's effect-0 amount on him with its fraction, in millionths of a percent; kNone when he holds none.
         static int64 FrostburnAmount(Player* p)
         {
             Aura const* frostburn = p->Auras().GetAura(kFrostburn, EFFECT_INDEX_0);
-            return frostburn ? int64(frostburn->GetModifier()->m_amount) : kNone;
+            return frostburn ? int64(std::llround(double(frostburn->ExactAmount()) * double(kMillionths))) : kNone;
         }
 
         /// UnitCombat::SpellDamageBonusDone of kDoneBase for Deep Freeze's damage at the Infernal, with Frostburn's
@@ -328,9 +336,9 @@ namespace Harness
             seen.reads["doneAfter"] = p->Combat().SpellDamageBonusDone(target, damage, kDoneBase, SPELL_DIRECT_DAMAGE, 1);
             p->ApplyRatingMod(CR_MASTERY, kRatingGain, false);
             m_rec.Note("71757 done on " + U(kDoneBase) + ": " + std::to_string(seen.reads["doneBefore"]) +
-                       " with Frostburn " + std::to_string(seen.reads["frostburnBefore"]) + ", " +
+                       " with Frostburn " + std::to_string(seen.reads["frostburnBefore"]) + " millionths, " +
                        std::to_string(seen.reads["doneAfter"]) + " with Frostburn " +
-                       std::to_string(seen.reads["frostburnAfter"]) + " after " + std::to_string(kRatingGain) +
+                       std::to_string(seen.reads["frostburnAfter"]) + " millionths after " + std::to_string(kRatingGain) +
                        " more mastery rating; the Camel " + (target->Auras().IsFrozen() ? "frozen" : "not frozen"));
         }
 
