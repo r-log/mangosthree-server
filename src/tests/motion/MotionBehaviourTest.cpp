@@ -3241,3 +3241,20 @@ TEST(MotionBehaviour_LatchEffectsCarryTheNativesOwnPresenceAndLeg)
     CHECK_EQ(wipe.latchSet, uint8(0));
     CHECK_EQ(wipe.latchClear, uint8(0));
 }
+
+TEST(MotionBehaviour_AMoveAPointTakesOverSendsNoStop)
+{
+    FakeServices svc;
+    Sight s = Free();
+    s.pointNext = true;
+    WanderBehaviour::Params p;
+    p.radius = 10.0f;
+    WanderBehaviour w(p);
+    w.Activate(Free(), svc);
+    CHECK(!w.Finish(FinishReason::Overridden, s, svc).interrupt);
+    ChaseBehaviour c(Chasing());
+    CHECK(!c.Finish(FinishReason::Overridden, s, svc).interrupt);
+    s.canMove = false;                                   // the point lays no leg: the old one is cut
+    CHECK(w.Finish(FinishReason::Overridden, s, svc).interrupt);
+    CHECK(c.Finish(FinishReason::Overridden, s, svc).interrupt);
+}

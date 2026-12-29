@@ -169,7 +169,7 @@ namespace Motion
         // is the generator's Interrupt, the stop first -- the shell skips it when already suspended.
         Outcome o;
         o.roaming = Roaming::ClearBoth;
-        o.interrupt = Displacing(why);
+        o.interrupt = Displacing(why) && !PointTakesTheLeg(sight);
         o.effects.push_back(Effect::Walk(!sight.runningState));
         return o;
     }

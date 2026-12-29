@@ -193,10 +193,10 @@ namespace Motion
         return s;
     }
 
-    Outcome TrackingBehaviour::Finish(FinishReason why, Sight const& /*sight*/, Services& /*svc*/)
+    Outcome TrackingBehaviour::Finish(FinishReason why, Sight const& sight, Services& /*svc*/)
     {
         Outcome o;
-        o.interrupt = Displacing(why);   // the generator's Interrupt stopped the mover; Finalize did not
+        o.interrupt = Displacing(why) && !PointTakesTheLeg(sight);
         o.effects.push_back(Effect::Latch(0, LatchBoth));
         if (!Chase()) { o.effects.push_back(Effect(Effect::SyncSpeed)); }
         return o;

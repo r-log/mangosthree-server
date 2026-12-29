@@ -387,7 +387,14 @@ void NativeBehaviour::Suspend(Unit& owner)
         return;   // a block's and a mask's Suspended may both arrive: one interrupt
     }
     m_suspended = true;
-    Perform(owner, m_native->Suspend());
+    Motion::Step step = m_native->Suspend();
+    Motion::Sight sight = See(owner, false);
+    sight.pointNext = owner.GetMotionMaster()->ActiveKind() == Motion::Kind::Point;
+    if (Motion::PointTakesTheLeg(sight))
+    {
+        step.interrupt = false;   // the point's own leg replaces the running one, with no stop first
+    }
+    Perform(owner, step);
 }
 
 /**
