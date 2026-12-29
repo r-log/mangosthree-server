@@ -1199,6 +1199,18 @@ struct ItemArmorTotalEntry
   float     Value[4];                                       // 2-5 multiplier for armor types (cloth...plate)
 };
 
+/// ItemDisenchantLoot.dbc: the Enchanting skill a disenchant needs, by item class, quality and item level.
+struct ItemDisenchantLootEntry
+{
+    uint32  ID;                                             // 0        m_id
+    uint32  Class;                                          // 1        m_class
+    int32   SubClass;                                       // 2        m_subclass, -1 for any
+    uint32  Quality;                                        // 3        m_quality
+    uint32  MinItemLevel;                                   // 4        m_minLevel
+    uint32  MaxItemLevel;                                   // 5        m_maxLevel
+    uint32  RequiredSkill;                                  // 6        m_skillRequired
+};
+
 struct ItemBagFamilyEntry
 {
     uint32   ID;                                            // 0        m_ID

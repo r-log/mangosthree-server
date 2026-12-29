@@ -50,6 +50,7 @@
 #include "data/dbc/DB2Structure.h"
 #include "data/dbc/DB2Stores.h"
 #include "ItemPrototypeClientRecords.h"
+#include "ItemDisenchant.h"
 #include "DisableMgr.h"
 
 #include <limits>
@@ -160,7 +161,7 @@ void ObjectMgr::FillItemPrototypes(std::vector<ItemTemplateRow> const& rows, std
             proto.Spells[k].SpellPPMRate = row.spellPpmRate[k];
         }
         proto.MaxDurability = row.maxDurability;
-        proto.RequiredDisenchantSkill = int32(row.requiredDisenchantSkill);
+        proto.DisenchantSkill = -1;                            // the load sets it by the client's rule
         proto.DisenchantID = row.disenchantId;
         proto.FoodType = row.foodType;
         proto.MinMoneyLoot = row.minMoneyLoot;
@@ -361,6 +362,24 @@ void ObjectMgr::LoadItemPrototypes()
 
     // The prototypes hold what the client's sparse records gave them; nothing else reads the records.
     sItemSparseStore.Clear();
+
+    // what the client's rule for disenchanting reads besides the item itself
+    std::vector<ItemDisenchantLootEntry const*> disenchantBrackets;
+    for (uint32 row = 0; row < sItemDisenchantLootStore.GetNumRows(); ++row)
+    {
+        if (ItemDisenchantLootEntry const* bracket = sItemDisenchantLootStore.LookupEntry(row))
+        {
+            disenchantBrackets.push_back(bracket);
+        }
+    }
+    std::set<uint32> soldForCurrency;
+    for (uint32 row = 0; row < sItemCurrencyCostStore.GetNumRows(); ++row)
+    {
+        if (ItemCurrencyCostEntry const* cost = sItemCurrencyCostStore.LookupEntry(row))
+        {
+            soldForCurrency.insert(cost->ItemID);
+        }
+    }
 
     // check data correctness
     uint32 rankWithoutFaction = 0;
@@ -840,53 +859,16 @@ void ObjectMgr::LoadItemPrototypes()
             sLog.outErrorDb("Item (Entry: %u) has wrong GemProperties (%u)", i, proto->GemProperties);
         }
 
-        if (proto->RequiredDisenchantSkill < -1)
+        ItemDisenchantLootEntry const* bracket = DisenchantBracketFor(*proto, disenchantBrackets, soldForCurrency.count(i) != 0);
+        proto->DisenchantSkill = bracket ? int32(bracket->RequiredSkill) : -1;
+        if (proto->DisenchantID && proto->DisenchantSkill < 0)
         {
-            sLog.outErrorDb("Item (Entry: %u) has wrong RequiredDisenchantSkill (%i), set to (-1).", i, proto->RequiredDisenchantSkill);
-            proto->RequiredDisenchantSkill = -1;
+            sLog.outErrorDb("Item (Entry: %u) cannot be disenchanted by the client's rule, remove disenchanting loot id.", i);
+            proto->DisenchantID = 0;
         }
-        else if (proto->RequiredDisenchantSkill != -1)
+        else if (!proto->DisenchantID && proto->DisenchantSkill >= 0)
         {
-            if (proto->Quality > ITEM_QUALITY_EPIC || proto->Quality < ITEM_QUALITY_UNCOMMON)
-            {
-                ERROR_DB_STRICT_LOG("Item (Entry: %u) has unexpected RequiredDisenchantSkill (%u) for non-disenchantable quality (%u), reset it.",
-                                    i, proto->RequiredDisenchantSkill, proto->Quality);
-                proto->RequiredDisenchantSkill = -1;
-            }
-            else if (proto->Class != ITEM_CLASS_WEAPON && proto->Class != ITEM_CLASS_ARMOR)
-            {
-                // some wrong data in wdb for unused items
-                ERROR_DB_STRICT_LOG("Item (Entry: %u) has unexpected RequiredDisenchantSkill (%u) for non-disenchantable item class (%u), reset it.",
-                                    i, proto->RequiredDisenchantSkill, proto->Class);
-                proto->RequiredDisenchantSkill = -1;
-            }
-        }
-
-        if (proto->DisenchantID)
-        {
-            if (proto->Quality > ITEM_QUALITY_EPIC || proto->Quality < ITEM_QUALITY_UNCOMMON)
-            {
-                sLog.outErrorDb("Item (Entry: %u) has wrong quality (%u) for disenchanting, remove disenchanting loot id.", i, proto->Quality);
-                proto->DisenchantID = 0;
-            }
-            else if (proto->Class != ITEM_CLASS_WEAPON && proto->Class != ITEM_CLASS_ARMOR)
-            {
-                sLog.outErrorDb("Item (Entry: %u) has wrong item class (%u) for disenchanting, remove disenchanting loot id.", i, proto->Class);
-                proto->DisenchantID = 0;
-            }
-            else if (proto->RequiredDisenchantSkill < 0)
-            {
-                sLog.outErrorDb("Item (Entry: %u) marked as non-disenchantable by RequiredDisenchantSkill == -1, remove disenchanting loot id.", i);
-                proto->DisenchantID = 0;
-            }
-        }
-        else
-        {
-            // lot DB cases
-            if (proto->RequiredDisenchantSkill >= 0)
-            {
-                ERROR_DB_STRICT_LOG("Item (Entry: %u) marked as disenchantable by RequiredDisenchantSkill, but not have disenchanting loot id.", i);
-            }
+            ERROR_DB_STRICT_LOG("Item (Entry: %u) can be disenchanted by the client's rule, but has no disenchanting loot id.", i);
         }
 
         if (proto->FoodType >= MAX_PET_DIET)

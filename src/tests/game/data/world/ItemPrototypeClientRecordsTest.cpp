@@ -52,7 +52,7 @@ namespace
         proto.Stackable = 5;
         proto.socketBonus = uint32(-1);
         proto.MaxDurability = 100;
-        proto.RequiredDisenchantSkill = 275;
+        proto.DisenchantSkill = 275;
         proto.DisenchantID = 7;
         proto.FoodType = 3;
         proto.Spells[0].SpellPPMRate = 2.5f;
@@ -126,7 +126,7 @@ TEST(ItemPrototypeClientRecords_TheServerOnlyFieldsAndTheNameStayAsTheRowSetThem
     TakeItemSparseRecord(proto, SparseRecord());
     CHECK(proto.Name1 == kRowName);
     CHECK_EQ(proto.MaxDurability, 100u);
-    CHECK_EQ(proto.RequiredDisenchantSkill, 275);
+    CHECK_EQ(proto.DisenchantSkill, 275);
     CHECK_EQ(proto.DisenchantID, 7u);
     CHECK_EQ(proto.FoodType, 3u);
     CHECK(proto.Spells[0].SpellPPMRate == 2.5f);

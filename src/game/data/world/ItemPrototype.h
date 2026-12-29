@@ -137,7 +137,7 @@ enum ItemPrototypeFlags
     ITEM_FLAG_REFUNDABLE                      = 0x00001000, // item cost can be refunded within 2 hours after purchase, not used in pre-3.x
     ITEM_FLAG_CHARTER                         = 0x00002000, // arena/guild charter
     ITEM_FLAG_UNK14                           = 0x00004000,
-    ITEM_FLAG_UNK15                           = 0x00008000, // a lot of items have this
+    ITEM_FLAG_NO_DISENCHANT                   = 0x00008000, // cannot be disenchanted
     ITEM_FLAG_UNK16                           = 0x00010000, // a lot of items have this
     ITEM_FLAG_UNK17                           = 0x00020000, // last used flag in 1.12.1
     ITEM_FLAG_PROSPECTABLE                    = 0x00040000, // item can have prospecting loot (in fact some items expected have empty loot)
@@ -737,7 +737,7 @@ struct ItemPrototype
     _Socket Socket[MAX_ITEM_PROTO_SOCKETS];
     uint32 socketBonus;                                     // id from SpellItemEnchantment.dbc
     uint32 GemProperties;                                   // id from GemProperties.dbc
-    int32 RequiredDisenchantSkill;
+    int32 DisenchantSkill;                                  // by the client's rule, -1 when not disenchantable
     float  ArmorDamageModifier;
     uint32 Duration;
     uint32 ItemLimitCategory;                               // id from ItemLimitCategory.dbc

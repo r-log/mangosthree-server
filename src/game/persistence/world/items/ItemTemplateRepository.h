@@ -36,7 +36,7 @@ class Field;
 /// The columns of an `item_template` row and of an `item_sparse` row, and how many stats, spells and sockets an item has.
 enum
 {
-    ITEM_TEMPLATE_COLUMNS = 13,
+    ITEM_TEMPLATE_COLUMNS = 12,
     ITEM_SPARSE_COLUMNS = 134,
     ITEM_ROW_STATS = 10,
     ITEM_ROW_SPELLS = 5,
@@ -49,7 +49,6 @@ struct ItemTemplateRow
     uint32 entry = 0;
     float spellPpmRate[ITEM_ROW_SPELLS] = {};
     uint32 maxDurability = 0;
-    uint32 requiredDisenchantSkill = 0;
     uint32 disenchantId = 0;
     uint32 foodType = 0;
     uint32 minMoneyLoot = 0;

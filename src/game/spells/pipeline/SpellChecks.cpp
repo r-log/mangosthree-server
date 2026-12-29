@@ -2845,10 +2845,10 @@ SpellCastResult Spell::CheckItems()
                 }
 
                 // 2.0.x addon: Check player enchanting level against the item disenchanting requirements
-                int32 item_disenchantskilllevel = itemProto->RequiredDisenchantSkill;
+                int32 item_disenchantskilllevel = itemProto->DisenchantSkill;
                 if (item_disenchantskilllevel > int32(p_caster->GetSkillValue(SKILL_ENCHANTING)))
                 {
-                    return SPELL_FAILED_LOW_CASTLEVEL;
+                    return SPELL_FAILED_CANT_BE_DISENCHANTED_SKILL;
                 }
                 break;
             }
