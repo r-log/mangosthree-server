@@ -107,7 +107,7 @@ foreach ($exe in Get-ChildItem -Path $staging -Recurse -Include *.exe) {
     "MySQL:     $(Get-CacheValue 'MySQL_INCLUDE_DIR') (libmysql.dll, with the libraries it brings for itself)"
     ""
     "Copy mangosd.conf.dist to mangosd.conf and realmd.conf.dist to realmd.conf, set the"
-    "*DatabaseInfo lines, extract the client data with tools\mangos-extractor.exe, run realmd.exe"
+    "*DatabaseInfo lines, extract the client data with tools\mep.exe, run realmd.exe"
     "and mangosd.exe. No Visual C++ redistributable is needed. Crash logs are written to Crashes\."
 ) | Set-Content -Path (Join-Path $staging 'RELEASE.txt') -Encoding utf8
 
