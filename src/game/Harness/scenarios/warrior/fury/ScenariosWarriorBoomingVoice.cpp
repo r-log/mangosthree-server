@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -252,9 +253,9 @@ namespace Harness
                 p.Casting().RemoveSpellCategoryCooldown(kShoutCategory, true);
                 CancelGlobal(p, spell);
                 SetRage(p, 0);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 CastAsHandler(&p, spell, &p, uint8(k + 1));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 reads["rage"] = int64(p.GetPower(POWER_RAGE));
                 reads["cooldownMs"] = StoredCooldownMsOf(p, spell, before, after, wantSeconds);
                 m_rec.Note("his " + U(spell) + ": his rage right after it " + std::to_string(reads["rage"]) + " tenths, its cooldown stored " +

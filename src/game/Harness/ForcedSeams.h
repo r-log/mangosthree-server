@@ -528,9 +528,8 @@ namespace Harness
 
         /// The cooldown of `spellId` taken off `p` as it was started: its own entry, the entries of every spell of its
         /// category (Bloodthirst's category 971 holds Mortal Strike and Shield Slam too), and the global cooldown of
-        /// its start recovery category, so that the same cast can be made in the next step. Each is stored on a clock
-        /// the stepped harness never runs out (the spell store on time(NULL)) or runs on while the step waits (the
-        /// global cooldown on the game clock): a cooldown taken off the spell alone leaves its category's other spells
+        /// its start recovery category, so that the same cast can be made in the next step. Each runs on a clock that
+        /// moves only as far as the run steps: a cooldown taken off the spell alone leaves its category's other spells
         /// on cooldown, and a recast in the next step is refused NOT_READY (69) while the global cooldown stands. It
         /// reads none of the clocks. True when the store holds no entry of the spell afterwards and the global cooldown
         /// is 0.

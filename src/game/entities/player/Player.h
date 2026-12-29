@@ -1329,7 +1329,7 @@ class Player : public Unit
         void AddSpellMod(Aura* aura, bool apply);
 
         // Spell cooldowns (delegated to the manager Casting().GetSpellCooldownMgr() returns): the clock is
-        // read here (time(NULL)) and handed in. RemoveArenaSpellCooldowns and _LoadSpellCooldowns build the
+        // read here (WorldClock::NowUnixMs()) and handed in. RemoveArenaSpellCooldowns and _LoadSpellCooldowns build the
         // manager's inputs or callbacks and live in spells/PlayerSpellCooldown.cpp; UnitCasting starts and
         // ends a cast's cooldowns and the potion's through the CooldownSinks this player points it at. The
         // cooldown event, the clear of every cooldown and the cut of a running one go to the session

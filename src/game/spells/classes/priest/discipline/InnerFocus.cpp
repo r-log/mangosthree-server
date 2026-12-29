@@ -164,7 +164,7 @@ namespace
     /// Inner Focus's or Penance's, by Priest::TrainOfThoughtCut, read from 92295's effects as both ranks' tooltips read
     /// them, at the rank's chance (Priest::TrainOfThoughtChance); a chance of 100 draws no roll. The cut goes to the
     /// priest's store and to his client (OnProcContext::ShortenCooldown): exactly, -5000 or -500 ms, to the client,
-    /// rounded up to whole seconds in the store. A Greater Heal that Inner Focus empowers has paid its cost and rolled
+    /// and the same in the store. A Greater Heal that Inner Focus empowers has paid its cost and rolled
     /// its crit before its hit procs, so Inner Focus leaves the priest here, before the cut, which starts its cooldown,
     /// held while the aura stood, and the cut then shortens that cooldown: Inner Focus gone, its cooldown event, the
     /// cut, then the heal's log. CANT_TRIGGER for any other spell; FAILED for an effect other than the dummy, or a roll

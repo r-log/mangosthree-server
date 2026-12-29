@@ -29,12 +29,12 @@
  */
 
 #include "Creature.h"
+#include "Utilities/WorldClock.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellModMgr.h"
 #include "spells/data/SpellMgr.h"
 
 #include <algorithm>
-#include <chrono>
 
 namespace
 {
@@ -55,13 +55,12 @@ namespace
     }
 }
 
-time_t Creature::CooldownNowMs()
+int64 Creature::CooldownNowMs()
 {
-    return time_t(std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::system_clock::now().time_since_epoch()).count());
+    return WorldClock::NowUnixMs();
 }
 
-time_t Creature::CooldownEnd(time_t nowMs, int32 cooldownMs, bool wholeSeconds)
+int64 Creature::CooldownEnd(int64 nowMs, int32 cooldownMs, bool wholeSeconds)
 {
     if (wholeSeconds)
     {
@@ -70,7 +69,7 @@ time_t Creature::CooldownEnd(time_t nowMs, int32 cooldownMs, bool wholeSeconds)
     return nowMs + cooldownMs;
 }
 
-uint64 Creature::CooldownSaveSeconds(time_t endMs)
+uint64 Creature::CooldownSaveSeconds(int64 endMs)
 {
     return uint64((endMs + IN_MILLISECONDS - 1) / IN_MILLISECONDS);
 }
@@ -81,7 +80,7 @@ uint64 Creature::CooldownSaveSeconds(time_t endMs)
  * @param spell_id The spell identifier.
  * @param endMs The cooldown's end, in milliseconds since the epoch.
  */
-void Creature::_AddCreatureSpellCooldown(uint32 spell_id, time_t endMs)
+void Creature::_AddCreatureSpellCooldown(uint32 spell_id, int64 endMs)
 {
     m_CreatureSpellCooldowns[spell_id] = endMs;
 }
@@ -92,7 +91,7 @@ void Creature::_AddCreatureSpellCooldown(uint32 spell_id, time_t endMs)
  * @param category The spell category.
  * @param endMs The cooldown's end, in milliseconds since the epoch.
  */
-void Creature::_AddCreatureCategoryCooldown(uint32 category, time_t endMs)
+void Creature::_AddCreatureCategoryCooldown(uint32 category, int64 endMs)
 {
     m_CreatureCategoryCooldowns[category] = endMs;
 }
@@ -116,7 +115,7 @@ void Creature::AddCreatureSpellCooldown(uint32 spellid)
     int32 cooldown = int32(GetSpellRecoveryTime(spellInfo));
     int32 categoryCooldown = int32(spellInfo->GetCategoryRecoveryTime());
     SpellModMgr* mods = IsPet() ? GetSpellMods() : NULL;
-    time_t const now = CooldownNowMs();
+    int64 const now = CooldownNowMs();
 
     if (cooldown)
     {
@@ -164,7 +163,7 @@ bool Creature::HasCategoryCooldown(uint32 spell_id) const
 uint32 Creature::GetCreatureSpellCooldownDelay(uint32 spellId) const
 {
     CreatureSpellCooldowns::const_iterator itr = m_CreatureSpellCooldowns.find(spellId);
-    time_t const now = CooldownNowMs();
+    int64 const now = CooldownNowMs();
     return uint32(itr != m_CreatureSpellCooldowns.end() && itr->second > now ? itr->second - now : 0);
 }
 

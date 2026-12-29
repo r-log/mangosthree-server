@@ -49,6 +49,10 @@
  * they were taken from, and a never-stepped server reads time(nullptr) exactly. The ms
  * clock keeps its lead as before -- everything reading it is relative. The world thread
  * is the only writer; any thread may read.
+ *
+ * NowUnixMs() is NowUnix() in milliseconds, for the cooldown stores: every one of their
+ * readers and writers takes it, none takes NowUnix() or time(NULL). While stepped it starts at
+ * the whole second of the anchor, so NowUnixMs() / 1000 is NowUnix().
  */
 namespace WorldClock
 {
@@ -56,6 +60,8 @@ namespace WorldClock
     uint32 NowMs();
     /// Seconds since the epoch: the wall clock in real mode, or, while stepped, the anchor taken at EnterStepped plus the counter's advance; leaving steps the seconds back to the wall clock once, by the run's virtual length less its real length.
     time_t NowUnix();
+    /// NowUnix() in milliseconds: the wall clock in real mode, or, while stepped, the anchor's whole second plus the counter's advance.
+    int64 NowUnixMs();
     /// True while the harness steps the world.
     bool IsStepped();
     /// Enter stepped mode: the counter starts at the current NowMs() and only Step() moves it.

@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -116,7 +117,7 @@ namespace Harness
                     reads["ms"] = Strangle(*p, *mage);
                     p->SetFFAPvP(false);
                     reads["interrupted"] =
-                        mage->Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostbolt, time(NULL)) ? 1 : 0;
+                        mage->Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostbolt, WorldClock::NowUnixMs()) ? 1 : 0;
                     EnemyCastDone(*mage);
                 }
                 else

@@ -24,6 +24,7 @@
  */
 
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -130,10 +131,10 @@ namespace Harness
                 m_rec.Note(std::string("he is ") + (reads["inCombat"] ? "in combat" : "not in combat") + " and in " +
                            StanceName(p->GetShapeshiftForm()) + " stance; his " + U(kCharge) + " at the Camel");
                 PlanExploration(st, camel->Where().X(), camel->Where().Y(), camel->Where().Z());
-                reads["clockBefore"] = int64(time(NULL));
+                reads["clockBefore"] = int64(WorldClock::NowUnix());
                 reads["cast"] = CastAsHandler(p, kCharge, camel, uint8(k + 1)) ? 1 : 0;
                 reads["cooldown"] = int64(p->GetSpellCooldownDelay(kCharge));
-                reads["clockAfter"] = int64(time(NULL));
+                reads["clockAfter"] = int64(WorldClock::NowUnix());
                 m_rec.Note("his cooldown of Charge, in seconds: " + std::to_string(reads["cooldown"]));
             }
 

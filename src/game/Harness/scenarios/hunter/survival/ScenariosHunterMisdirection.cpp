@@ -27,6 +27,7 @@
 #include "combat/ThreatManager.h"
 #include "entities/creature/Pet.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cmath>
 #include <string>
@@ -389,7 +390,7 @@ namespace Harness
                 {
                     m_landed[k - 1] = p->Auras().HasAura(kMisdirectionBuff);
                     m_ready[k - 1] =
-                        !p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kMisdirection, time(NULL)) &&
+                        !p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kMisdirection, WorldClock::NowUnixMs()) &&
                         !p->Auras().HasAura(kMisdirection);
                 }
                 if (k + 1 == kSteps)

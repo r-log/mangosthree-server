@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/druid/DruidScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -134,7 +135,7 @@ namespace Harness
                     m_staged = EnterForm(*p, kBear);
                     HoldInCombat(*p, *camel);
                     DropForcedProcs();
-                    m_cast = time(NULL);
+                    m_cast = WorldClock::NowUnix();
                     Strike(*p, *camel, kMangle);
                     m_cooled = Cooling(*p);
                     m_from = m_rec.Packets().size();
@@ -144,7 +145,7 @@ namespace Harness
                 else if (k == 0)
                 {
                     m_ticked = !TicksSince(m_rec, m_from, *p, kLacerate).empty();
-                    m_inTime = time(NULL) < m_cast + kMangleCooldownSeconds;
+                    m_inTime = WorldClock::NowUnix() < m_cast + kMangleCooldownSeconds;
                     m_reset = m_cooled && !Cooling(*p);
                     m_free = Holds(p, kReset) != 0;
                     m_rec.Note(std::string("after the tick: Mangle on cooldown ") + Word(Cooling(*p)) + ", 93622 " +
@@ -245,7 +246,7 @@ namespace Harness
             /// Mangle (Bear) holds a cooldown.
             static bool Cooling(Player& p)
             {
-                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kMangle, time(NULL));
+                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kMangle, WorldClock::NowUnixMs());
             }
 
             /// `spell` cast at the Camel as his own, not triggered, with full rage and a plain hit forced.

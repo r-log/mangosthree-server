@@ -26,6 +26,7 @@
 #include "Harness/scenarios/warrior/WarriorScenarioHelpers.h"
 #include "data/dbc/DBCStores.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -154,17 +155,17 @@ namespace Harness
                     // taken), his cooldown taken off by call; then the rage it spent and the cooldown it stored
                     Arm(*p, *camel);
                     p->Casting().RemoveSpellCooldown(kThrowdown, true);
-                    m_before = time(NULL);
+                    m_before = WorldClock::NowUnixMs();
                     reads["cast"] = int64(CastAsHandler(p, kThrowdown, camel, uint8(k + 1)));
-                    time_t const after = time(NULL);
+                    int64 const after = WorldClock::NowUnixMs();
                     reads["spent"] = int64(kRageBefore) - int64(p->GetPower(POWER_RAGE));
                     auto const& stored = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                     auto const entry = stored.find(kThrowdown);
                     int64 cooldown = -1;
                     if (entry != stored.end())
                     {
-                        int64 const upTo = int64(entry->second.end) - int64(m_before);
-                        int64 const from = int64(entry->second.end) - int64(after);
+                        int64 const upTo = (entry->second.endMs - m_before) / 1000;
+                        int64 const from = (entry->second.endMs - after) / 1000;
                         cooldown = (from <= kCooldownSeconds && kCooldownSeconds <= upTo) ? kCooldownSeconds * 1000 : upTo * 1000;
                     }
                     reads["cooldown"] = cooldown;
@@ -217,7 +218,7 @@ namespace Harness
             static constexpr size_t kSteps = 3;
 
             bool m_weapon = false;
-            time_t m_before = 0;
+            int64 m_before = 0;
         };
     }
 

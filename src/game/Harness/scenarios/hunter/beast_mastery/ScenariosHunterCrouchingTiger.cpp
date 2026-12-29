@@ -32,6 +32,7 @@
 #include "Harness/Trace.h"
 #include "Opcodes.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -104,7 +105,7 @@ namespace Harness
                 }
                 SetVictim(pet, NULL);
                 him->SetHealth(him->GetMaxHealth());
-                m_base = time(NULL);
+                m_base = WorldClock::NowUnixMs();
                 Cool(*him, kDisengage, kDisengageSeconds);
                 Cool(*him, kDeterrence, kDeterrenceSeconds);
                 m_from = m_rec.Packets().size();
@@ -193,14 +194,14 @@ namespace Harness
 
             void Cool(Player& p, uint32 spell, time_t seconds) const
             {
-                p.Casting().GetSpellCooldownMgr().AddSpellCooldown(spell, 0, m_base + seconds);
+                p.Casting().GetSpellCooldownMgr().AddSpellCooldown(spell, 0, m_base + int64(seconds) * 1000);
             }
 
             /// The seconds taken off a cooldown put at `m_base`, whatever time has passed since.
             std::string Taken(Player& p, uint32 spell, time_t seconds) const
             {
                 return std::to_string(int64(seconds) -
-                                      int64(p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(spell, m_base)));
+                                      p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(spell, m_base) / 1000);
             }
 
             /// Whether the Camel's `spell` has logged damage since the step began: a hit's log or a tick's.
@@ -246,7 +247,7 @@ namespace Harness
                 m_landed += him.GetHealth() < health ? 1u : 0u;
             }
 
-            time_t m_base = 0;
+            int64 m_base = 0;
             size_t m_from = 0;
             uint32 m_landed = 0;
             bool m_struck = false;

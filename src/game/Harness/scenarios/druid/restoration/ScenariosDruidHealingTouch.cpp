@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/druid/DruidScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <string>
 #include <vector>
@@ -84,7 +85,7 @@ namespace Harness
                     return;
                 }
                 p->CastSpell(p, kGlyph, true);
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kSwiftness, 0, time(NULL) + kStagedSeconds);
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kSwiftness, 0, WorldClock::NowUnixMs() + int64(kStagedSeconds) * 1000);
                 int64 const end = CooldownEnd(*p);
                 p->CastSpell(p, kHealingTouch, true);
                 int64 const first = end - CooldownEnd(*p);
@@ -122,7 +123,7 @@ namespace Harness
             {
                 SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator const found = stored.find(kSwiftness);
-                return found == stored.end() ? 0 : int64(found->second.end);
+                return found == stored.end() ? 0 : int64(found->second.endMs) / 1000;
             }
         };
     }

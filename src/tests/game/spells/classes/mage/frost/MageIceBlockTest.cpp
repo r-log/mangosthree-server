@@ -41,6 +41,7 @@
 #include "spells/hooks/PreHitHook.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitCasting.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <ctime>
@@ -79,8 +80,8 @@ TEST(MageScripts_GlyphOfIceBlockEndsFrostNovasCooldownWhenIceBlockGoesOff)
         s_cleared.insert(s_cleared.end(), fact.spellIds.begin(), fact.spellIds.end());
     };
     mage.SetCooldownSinks(sinks);
-    time_t const now = time(NULL);
-    mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(kFrostNova, 0, now + 20);
+    int64 const now = WorldClock::NowUnixMs();
+    mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(kFrostNova, 0, now + 20 * 1000);
     CHECK(mage.Casting().GetSpellCooldownMgr().HasSpellCooldown(kFrostNova, now));
     SpellRowStorage row;
 

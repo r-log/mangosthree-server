@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -119,7 +120,7 @@ namespace Harness
                     reads["marked"] = PutWard(*p, *mage) ? 1 : 0;
                     mage->CastSpell(mage, kColdSnap, false);
                     reads["freeCast"] =
-                        mage->Casting().GetSpellCooldownMgr().HasSpellCooldown(kColdSnap, time(NULL)) ? 1 : 0;
+                        mage->Casting().GetSpellCooldownMgr().HasSpellCooldown(kColdSnap, WorldClock::NowUnixMs()) ? 1 : 0;
                 }
                 else if (k == kMark)
                 {

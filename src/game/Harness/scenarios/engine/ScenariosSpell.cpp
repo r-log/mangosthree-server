@@ -63,6 +63,7 @@
 #include "session/packets/spells/CastTargetsPacket.h"
 #include "maps/GridMap.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -88,7 +89,7 @@
 // refused before any server call and before the spawn; what only the spawned units can answer (a
 // holder on either one that can proc) is refused after the spawn and before the cast. A refusal
 // prints every category as INVALID(reason). No scenario re-attempts a cast or a proc while a wall-clock cooldown it set is
-// uncleared (cooldowns end on time(NULL), which the stepped clock does not move).
+// uncleared (a step is far shorter than the cooldown).
 //
 // THE SCENARIOS. 930 a direct-damage cast on a spawned creature (D11's PR 1). D11's PR 2: 931 an
 // aura applied, applied again and removed, and HandleAuraDummy's warrior stance labels; 932 a
@@ -1609,8 +1610,7 @@ namespace Harness
     /**
      * S934 `spell-cooldowns-set-and-cleared`: a human priest at his created level sets every kind
      * of player cooldown the core stores, and the scenario clears each by call before anything is
-     * cast again -- cooldowns end on time(NULL), which the stepped world does not move, so no
-     * scenario may wait one out or re-attempt a cast inside one.
+     * cast again -- no scenario waits one out or re-attempts a cast inside one.
      *
      *  - a CATEGORY cooldown: Every Man for Himself (59752, the human racial he knows at creation;
      *    category 1182, category recovery 120 s, no recovery) through the CAST_SPELL handler's calls:
@@ -2620,7 +2620,7 @@ namespace Harness
      *    CheckPetCast answers OK, AddCreatureSpellCooldown stores the spell key and the category key;
      *  - 1.7 s later (past the pet's global cooldown, which runs on the stepped clock) the pet
      *    casts it again: CheckPetCast answers from the stored key, before anything else is started.
-     *    The answer reads time(NULL) against the stored end, so the scenario first reads the wall
+     *    The answer reads WorldClock::NowUnixMs() against the stored end, so the scenario first reads the wall
      *    clock once and requires, from the stored values and never printing them, the end to lie
      *    more than a second ahead of it -- the answer is then fixed. Otherwise (a stalled run) the
      *    second cast is NOT made and every category reads INVALID: a real second cast must never
@@ -2775,12 +2775,12 @@ namespace Harness
                 if (!p || !pet || !target) { return; }
                 m_rec.Open("pet-cast2");
                 // ONE read of the wall clock decides whether the second cast is made at all.
-                // Spell::CheckPetCast reads its own time(NULL) inside the core
+                // Spell::CheckPetCast reads its own clock inside the core
                 // (Creature::HasSpellCooldown), which the harness cannot hand a value; so the stored
                 // end must lie more than a second past this read:
                 // the check's own read, microseconds later in this same call, then sees it ahead too,
                 // and the two cannot disagree unless the call itself takes over a second.
-                const time_t now = time(NULL);
+                const time_t now = WorldClock::NowUnix();
                 auto end = pet->m_CreatureSpellCooldowns.find(TORMENT);
                 st->endAhead = end != pet->m_CreatureSpellCooldowns.end() &&
                     (end->second > kEndsInMs ? end->second / IN_MILLISECONDS : end->second) > now + 1;

@@ -47,6 +47,7 @@
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/LaunchHook.h"
 #include "entities/unit/UnitAuras.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <utility>
@@ -114,7 +115,7 @@ namespace
 
             bool RefundOnCooldown()
             {
-                return Casting().GetSpellCooldownMgr().HasSpellCooldown(kRefund, time(NULL));
+                return Casting().GetSpellCooldownMgr().HasSpellCooldown(kRefund, WorldClock::NowUnixMs());
             }
     };
 

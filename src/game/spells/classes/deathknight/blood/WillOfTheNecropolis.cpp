@@ -30,6 +30,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/DamageTakenHook.h"
 #include "spells/hooks/Register.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 
@@ -61,7 +62,7 @@ namespace
             return SpellHandlerOutcome<void>::Continue();
         }
 
-        DeathKnight::StartsOnceEvery(knight.Casting().GetSpellCooldownMgr(), DAMAGE_CUT, time(NULL), GAP_SECONDS,
+        DeathKnight::StartsOnceEvery(knight.Casting().GetSpellCooldownMgr(), DAMAGE_CUT, WorldClock::NowUnixMs(), GAP_SECONDS,
                                      [&ctx, &knight]()
         {
             ctx.CastTriggeredFrom(knight, knight, FREE_RUNE_TAP);

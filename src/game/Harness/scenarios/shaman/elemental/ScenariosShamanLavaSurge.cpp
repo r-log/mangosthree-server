@@ -27,6 +27,7 @@
 #include "Opcodes.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -181,7 +182,7 @@ namespace Harness
                     }
                 }
                 // Lava Burst's cooldown, 8 s from now.
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kLavaBurst, 0, time(NULL) + kCooldownSeconds);
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kLavaBurst, 0, WorldClock::NowUnixMs() + int64(kCooldownSeconds) * 1000);
                 reads["armed"] = p->HasSpellCooldown(kLavaBurst) ? 1 : 0;
             }
 

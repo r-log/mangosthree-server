@@ -42,6 +42,7 @@
 #include "Utilities/Util.h"
 #include "combat/SpellBonus.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/auras/SpellAuras.h"
 #include "spells/pipeline/Spell.h"
@@ -831,7 +832,7 @@ void UnitCasting::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint
         return;
     }
 
-    time_t now = time(NULL);
+    int64 const now = WorldClock::NowUnixMs();
     SpellCooldownMgr::CastInputs const inputs = ReadCastInputs(&m_owner, spellInfo);
 
     m_spellCooldownMgr->AddSpellAndCategoryCooldowns(spellInfo, itemId, now, inputs, infinityCooldown);
@@ -850,7 +851,7 @@ void UnitCasting::SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, 
         return;
     }
 
-    time_t now = time(NULL);
+    int64 const now = WorldClock::NowUnixMs();
     SpellCooldownMgr::CastInputs const inputs = ReadCastInputs(&m_owner, spellInfo);
 
     m_spellCooldownMgr->SendCooldownEvent(spellInfo, itemId, now, inputs, m_owner.GetObjectGuid(), m_owner.m_cooldownCallbacks->event);

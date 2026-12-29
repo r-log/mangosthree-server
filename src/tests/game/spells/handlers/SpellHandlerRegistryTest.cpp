@@ -347,6 +347,7 @@
 #include "entities/player/inventory/InventoryMgr.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitCasting.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <chrono>
@@ -5348,7 +5349,7 @@ TEST(SpellEffectScriptHandlers_TheMirrorImageAuraReadsTheOriginalCasterThroughTh
 
     Item weapon;
     player.GetInventoryMgr().SlotRef(EQUIPMENT_SLOT_MAINHAND) = &weapon;
-    player.Casting().GetSpellCooldownMgr().AddSpellCooldown(HolderSpell()->ID, 0, time(NULL) + 3600);
+    player.Casting().GetSpellCooldownMgr().AddSpellCooldown(HolderSpell()->ID, 0, WorldClock::NowUnixMs() + 3600 * 1000);
     CHECK(game.Dispatch<SpellEffectScriptGenericSite>(50218, ctx).IsReturn());
     player.GetInventoryMgr().SlotRef(EQUIPMENT_SLOT_MAINHAND) = NULL;
     CHECK_EQ(sent.size(), std::size_t(1));
@@ -5901,9 +5902,9 @@ TEST(UnitAuraProcHandlerHandlers_TheContextAliasesTheFunctionsLocals)
                                locals.triggered_spell_id, locals.target, locals.basepoints);
     CHECK(bound.unit == &creature);
     CHECK(&bound.m_spellCooldownMgr == &creature.Cooldowns());
-    time_t now = time(NULL);
+    int64 now = WorldClock::NowUnixMs();
     CHECK(!creature.Cooldowns().HasSpellCooldown(66064, now));
-    bound.m_spellCooldownMgr.AddSpellCooldown(66064, 0, now + 60);
+    bound.m_spellCooldownMgr.AddSpellCooldown(66064, 0, now + 60 * 1000);
     CHECK(creature.Cooldowns().HasSpellCooldown(66064, now));
 
     // `unit` is the pointer passed for `this`; every other member is the local's or parameter's address.

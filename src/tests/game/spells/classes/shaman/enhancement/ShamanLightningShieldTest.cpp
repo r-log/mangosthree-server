@@ -40,6 +40,7 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 #include "game/spells/classes/shaman/ShamanTestHelpers.h"
 #include "entities/unit/UnitAuras.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <ctime>
@@ -70,7 +71,7 @@ namespace
         SpellCooldownMgr cooldowns;
         if (ballOnCooldown)
         {
-            cooldowns.AddSpellCooldown(26364, 0, time(NULL) + 3);
+            cooldowns.AddSpellCooldown(26364, 0, WorldClock::NowUnixMs() + 3 * 1000);
         }
         OnProcContext ctx(owner, victim, spell, eff, AuraHandle(shield), NULL, PROC_FLAG_TAKEN_MELEE_HIT,
                           PROC_EX_NORMAL_HIT, 100, 0, ObjectGuid(), 3, NULL, cooldowns);

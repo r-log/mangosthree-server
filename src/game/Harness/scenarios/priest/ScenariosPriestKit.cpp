@@ -130,7 +130,7 @@ namespace Harness
 
             static int64 CooldownOf(Player* p, uint32 spell)
             {
-                return int64(p->Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(spell, time(NULL)));
+                return int64(p->GetSpellCooldownDelay(spell));
             }
 
             static constexpr uint32 kFlashHeal = 2061;

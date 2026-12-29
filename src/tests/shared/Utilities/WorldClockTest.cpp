@@ -136,3 +136,14 @@ TEST(WorldClock_another_thread_reading_while_stepped_never_sees_a_step_back)
     CHECK_EQ(maxSeen.load(), lastStepped);
     CHECK(minSeen.load() >= beforeFirstStep);
 }
+
+TEST(WorldClock_unix_milliseconds_move_by_each_step_and_agree_with_the_seconds)
+{
+    SteppedModeGuard stepped;
+    const int64 before = WorldClock::NowUnixMs();
+    CHECK_EQ(before % 1000, int64(0));
+    CHECK_EQ(before / 1000, int64(WorldClock::NowUnix()));
+    WorldClock::Step(5500);
+    CHECK_EQ(WorldClock::NowUnixMs(), before + 5500);
+    CHECK_EQ(WorldClock::NowUnixMs() / 1000, int64(WorldClock::NowUnix()));
+}

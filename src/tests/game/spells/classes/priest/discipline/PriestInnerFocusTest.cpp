@@ -54,6 +54,7 @@
 #include "data/dbc/DBCStructure.h"
 #include "Utilities/ObjectGuid.h"
 #include "entities/unit/UnitAuras.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -267,10 +268,10 @@ namespace
     }
 
     // The end the store holds for `spellId`; 0 when it holds none.
-    time_t StoredEnd(SpellCooldownMgr const& cooldowns, uint32 spellId)
+    int64 StoredEnd(SpellCooldownMgr const& cooldowns, uint32 spellId)
     {
         SpellCooldowns::const_iterator itr = cooldowns.GetSpellCooldownMap().find(spellId);
-        return itr == cooldowns.GetSpellCooldownMap().end() ? 0 : itr->second.end;
+        return itr == cooldowns.GetSpellCooldownMap().end() ? 0 : itr->second.endMs;
     }
 
     // The event flags of a helpful spell's hit and of a harmful spell's hit.
@@ -685,21 +686,21 @@ TEST(PriestInnerFocus_TrainOfThoughtShortensTheCooldownInTheOwnersStore)
     // Inner Focus's cooldown 45 s from now, Penance's 12 s.
     s_cuts.clear();
     SpellCooldownMgr cooldowns;
-    time_t const focusEnd = time(NULL) + 45;
-    time_t const penanceEnd = time(NULL) + 12;
+    int64 const focusEnd = WorldClock::NowUnixMs() + 45 * 1000;
+    int64 const penanceEnd = WorldClock::NowUnixMs() + 12 * 1000;
     cooldowns.AddSpellCooldown(INNER_FOCUS, 0, focusEnd);
     cooldowns.AddSpellCooldown(PENANCE, 0, penanceEnd);
 
     // The second rank, at its 100%: a Greater Heal's hit takes 5 s off Inner Focus's, a Smite's 500 ms off Penance's,
-    // a whole second in the store.
+    // the same in the store.
     CHECK_EQ(int(ThoughtProc(registry, cooldowns, secondRank, EFFECT_INDEX_0, GREATER_HEAL, HELPFUL_HIT)),
              int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5));
+    CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5000));
     CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd));
     CHECK_EQ(int(ThoughtProc(registry, cooldowns, secondRank, EFFECT_INDEX_0, SMITE, HARMFUL_HIT)),
              int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd - 1));
-    CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5));
+    CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd - 500));
+    CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5000));
 
     // The client is told the exact cuts: -5000 ms and -500 ms.
     REQUIRE(s_cuts.size() == 2u);
@@ -719,11 +720,11 @@ TEST(PriestInnerFocus_TrainOfThoughtShortensTheCooldownInTheOwnersStore)
              int(SPELL_AURA_PROC_FAILED));
     CHECK_EQ(int(ThoughtProc(registry, cooldowns, TRAIN_OF_THOUGHT_RANKS[0], EFFECT_INDEX_1, SMITE, HARMFUL_HIT)),
              int(SPELL_AURA_PROC_FAILED));
-    CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5));
-    CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd - 1));
+    CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5000));
+    CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd - 500));
 
     // Inner Focus's cooldown held while its aura stands (the store's infinity mark) is not shortened.
-    time_t const held = time(NULL) + time_t(SpellCooldownMgr::infinityCooldownDelay);
+    int64 const held = WorldClock::NowUnixMs() + int64(SpellCooldownMgr::infinityCooldownDelay) * 1000;
     cooldowns.AddSpellCooldown(INNER_FOCUS, 0, held);
     CHECK_EQ(int(ThoughtProc(registry, cooldowns, secondRank, EFFECT_INDEX_0, GREATER_HEAL, HELPFUL_HIT)),
              int(SPELL_AURA_PROC_OK));
@@ -733,7 +734,7 @@ TEST(PriestInnerFocus_TrainOfThoughtShortensTheCooldownInTheOwnersStore)
     sSpellStore.SetEntry(TRAIN_OF_THOUGHT_RANKS[0], NULL);
     CHECK_EQ(int(ThoughtProc(registry, cooldowns, secondRank, EFFECT_INDEX_0, SMITE, HARMFUL_HIT)),
              int(SPELL_AURA_PROC_OK));
-    CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd - 1));
+    CHECK_EQ(int64(StoredEnd(cooldowns, PENANCE)), int64(penanceEnd - 500));
     CHECK_EQ(s_cuts.size(), std::size_t(2));
     ForgetThoughtRows();
 }
@@ -751,14 +752,14 @@ TEST(PriestInnerFocus_AGreaterHealInnerFocusEmpowersTakesItOffBeforeTheCut)
     {
         BareCreature priest;
         SpellCooldownMgr cooldowns;
-        time_t const focusEnd = time(NULL) + 45;
+        int64 const focusEnd = WorldClock::NowUnixMs() + 45 * 1000;
         cooldowns.AddSpellCooldown(INNER_FOCUS, 0, focusEnd);
         OwnHolder(INNER_FOCUS, priest);
         CHECK_EQ(int(ThoughtProcOn(registry, priest, cooldowns, secondRank, EFFECT_INDEX_0, PriestRow(GREATER_HEAL),
                                    HELPFUL_HIT)),
                  int(SPELL_AURA_PROC_OK));
         CHECK(!priest.Auras().HasAura(INNER_FOCUS));
-        CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5));
+        CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 5000));
         REQUIRE(s_cuts.size() == 1u);
         CHECK_EQ(s_cuts[0].deltaMs, int32(-5000));
 

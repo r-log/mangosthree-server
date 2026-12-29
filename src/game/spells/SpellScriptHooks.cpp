@@ -39,6 +39,7 @@
 #include "maps/grid/CellImpl.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "entities/unit/UnitCombat.h"
 #include "entities/unit/UnitCasting.h"
 #include "combat/DamageInfo.h"
@@ -196,10 +197,8 @@ namespace
     }
 
     /// Starts a cooldown of `ms` on `spellId` in the store of `caster` and tells his client (the cooldown packet
-    /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds. The store keeps
-    /// whole seconds, as a cast's own cooldown does: it ends `ms` / 1000 seconds on, so a time under a second is told to
-    /// the client and kept by no store. Nothing for a caster that is not a player and nothing for an `ms` of 0. The one
-    /// body of AfterCastContext::StartCooldown and AfterHitContext::StartCooldownOf.
+    /// Player::ProhibitSpellSchool sends, the spell and `ms`), replacing a cooldown the spell holds. Nothing for a caster
+    /// that is not a player or an `ms` of 0. The one body of AfterCastContext::StartCooldown and AfterHitContext::StartCooldownOf.
     void StartPlayerCooldown(Unit& caster, uint32 spellId, uint32 ms)
     {
         if (!ms)
@@ -213,8 +212,7 @@ namespace
             return;
         }
 
-        time_t const now = time(NULL);
-        player->Casting().GetSpellCooldownMgr().AddSpellCooldown(spellId, 0, now + time_t(ms / IN_MILLISECONDS));
+        player->Casting().GetSpellCooldownMgr().AddSpellCooldown(spellId, 0, WorldClock::NowUnixMs() + ms);
 
         SpellCooldownTime cooldown;
         cooldown.spellId = spellId;
@@ -731,7 +729,7 @@ bool AfterCastContext::ShortenCooldown(uint32 spellId, uint32 ms)
     }
 
     // the store's own report of the cut goes to his client as the cut, as the proc path's cut sink sends it
-    return player->Casting().GetSpellCooldownMgr().ShortenCooldown(spellId, ms, time(NULL), caster.GetObjectGuid(),
+    return player->Casting().GetSpellCooldownMgr().ShortenCooldown(spellId, ms, WorldClock::NowUnixMs(), caster.GetObjectGuid(),
                                                          [player](CooldownModifiedFact const& fact)
     {
         sWorldObjectNotices.SpellCooldownCut(*player, fact.spellId, fact.owner, fact.deltaMs);
@@ -824,7 +822,7 @@ void DamageDoneContext::SetCastWord(int32 value)
 bool AfterHitContext::OnCooldown(uint32 spellId) const
 {
     Player* player = CooldownOwner(caster);
-    return player && player->Casting().GetSpellCooldownMgr().HasSpellCooldown(spellId, time(NULL));
+    return player && player->Casting().GetSpellCooldownMgr().HasSpellCooldown(spellId, WorldClock::NowUnixMs());
 }
 
 void AfterHitContext::StartCooldownOf(uint32 spellId, uint32 ms)
@@ -1094,7 +1092,7 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
     }
 
     bool const playerCooldown = cooldown && caster.GetTypeId() == TYPEID_PLAYER;
-    if (playerCooldown && (m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime())))
+    if (playerCooldown && (m_cooldowns.HasSpellCooldown(spellId, WorldClock::NowUnixMs()) || m_cooldowns.HasProcCooldown(spellId, getMSTime())))
     {
         return false;
     }
@@ -1114,7 +1112,7 @@ bool OnProcContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoi
 bool OnProcContext::CastTriggeredAfterHit(uint32 spellId, int32 const* basePoints)
 {
     bool const playerCooldown = cooldown && caster.GetTypeId() == TYPEID_PLAYER;
-    if (playerCooldown && (m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime())))
+    if (playerCooldown && (m_cooldowns.HasSpellCooldown(spellId, WorldClock::NowUnixMs()) || m_cooldowns.HasProcCooldown(spellId, getMSTime())))
     {
         return false;
     }
@@ -1187,7 +1185,7 @@ Unit* OnProcContext::ComboTarget() const
 
 bool OnProcContext::OnCooldown(uint32 spellId) const
 {
-    return m_cooldowns.HasSpellCooldown(spellId, time(NULL)) || m_cooldowns.HasProcCooldown(spellId, getMSTime());
+    return m_cooldowns.HasSpellCooldown(spellId, WorldClock::NowUnixMs()) || m_cooldowns.HasProcCooldown(spellId, getMSTime());
 }
 
 bool OnProcContext::ShortenCooldown(uint32 spellId, uint32 ms)
@@ -1196,5 +1194,5 @@ bool OnProcContext::ShortenCooldown(uint32 spellId, uint32 ms)
     {
         return false;
     }
-    return m_cooldowns.ShortenCooldown(spellId, ms, time(NULL), caster.GetObjectGuid(), *m_cutSink);
+    return m_cooldowns.ShortenCooldown(spellId, ms, WorldClock::NowUnixMs(), caster.GetObjectGuid(), *m_cutSink);
 }

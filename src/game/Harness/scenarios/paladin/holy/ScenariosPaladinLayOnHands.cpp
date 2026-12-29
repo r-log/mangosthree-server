@@ -28,6 +28,7 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -183,7 +184,7 @@ namespace Harness
                 reads["cast"] = int64(CastAsHandler(p, kLayOnHands, mate, uint8(k + 1)));
                 SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator held = cooldowns.find(kLayOnHands);
-                reads["left"] = held == cooldowns.end() ? -1 : int64(held->second.end) - int64(time(NULL));
+                reads["left"] = held == cooldowns.end() ? -1 : (held->second.endMs - WorldClock::NowUnixMs()) / 1000;
                 m_rec.Note("step " + U(k) + ": Lay on Hands at his friend with the glyphs " +
                            std::to_string(reads["glyph"]) + " (1 Divinity, 2 Lay on Hands): cast " +
                            std::to_string(reads["cast"]) + ", his cooldown of it " + std::to_string(reads["left"]) +

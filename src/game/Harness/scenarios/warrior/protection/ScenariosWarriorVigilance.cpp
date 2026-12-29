@@ -27,6 +27,7 @@
 #include "combat/HostileRefManager.h"
 #include "entities/player/PlayerRegistry.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cmath>
 #include <ctime>
@@ -232,9 +233,9 @@ namespace Harness
 
                 // Taunt, its category cooldown stored
                 ReadyAgain(*p, kTaunt);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 m_tauntCast = int64(CastAsHandler(p, kTaunt, camel, uint8(k + 1)));
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 m_tauntStored = StoredMs(*p, kTaunt, before, after, kTauntSeconds);
 
                 // Vigilance on the friend, the redirect read right after its apply
@@ -313,7 +314,7 @@ namespace Harness
             /// The stored cooldown of `spell` in milliseconds, from the entry's end and the clock read before and after
             /// the cast (a cast takes no second): `wantSeconds` seconds when the whole cooldown fits both, else the
             /// longer of the two; -1 for none. No wall-clock value is kept or printed.
-            static int64 StoredMs(Player& p, uint32 spell, time_t before, time_t after, int64 wantSeconds)
+            static int64 StoredMs(Player& p, uint32 spell, int64 before, int64 after, int64 wantSeconds)
             {
                 auto const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 auto const entry = stored.find(spell);
@@ -321,8 +322,8 @@ namespace Harness
                 {
                     return -1;
                 }
-                int64 const upTo = int64(entry->second.end) - int64(before);
-                int64 const from = int64(entry->second.end) - int64(after);
+                int64 const upTo = (entry->second.endMs - before) / 1000;
+                int64 const from = (entry->second.endMs - after) / 1000;
                 return (from <= wantSeconds && wantSeconds <= upTo) ? wantSeconds * 1000 : upTo * 1000;
             }
 

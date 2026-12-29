@@ -72,6 +72,19 @@ namespace WorldClock
         return std::time(nullptr);
     }
 
+    int64 NowUnixMs()
+    {
+        if (g_stepped.load(std::memory_order_acquire))
+        {
+            const uint32 counter = g_counterMs.load(std::memory_order_acquire);
+            const uint32 anchorMs = g_anchorMs.load(std::memory_order_acquire);
+            const time_t anchorUnix = g_anchorUnix.load(std::memory_order_acquire);
+            return int64(anchorUnix) * 1000 + uint32(counter - anchorMs);
+        }
+        using namespace std::chrono;
+        return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+    }
+
     bool IsStepped()
     {
         return g_stepped.load(std::memory_order_acquire);

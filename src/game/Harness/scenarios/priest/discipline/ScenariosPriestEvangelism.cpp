@@ -30,6 +30,7 @@
 #include "spells/SpellModMgr.h"
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <cmath>
@@ -785,7 +786,7 @@ namespace Harness
                 seen.reads["healing"] = p->Auras().HasAura(kHealingBonus) ? 1 : 0;
                 SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kArchangel);
-                const int64 left = itr == cooldowns.end() ? 0 : int64(itr->second.end) - int64(time(NULL));
+                const int64 left = itr == cooldowns.end() ? 0 : (itr->second.endMs - WorldClock::NowUnixMs()) / 1000;
                 seen.reads["cooldown"] = left >= kLeastSeconds && left <= kMostSeconds ? 1 : 0;
                 m_rec.Note("his " + U(kDarkArchangel) + ": " + Shown(seen.reads["bonus0"]) + " and " +
                            Shown(seen.reads["bonus1"]) + " for " + Shown(seen.reads["bonusMs"]) +

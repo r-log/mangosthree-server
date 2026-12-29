@@ -480,7 +480,7 @@ namespace Harness
          * log; `fifth` is 1 when Camel 4 (the fifth nearest it may take) holds one, `far` when Camel 5 does, `sapped` when
          * Camel 7 does. A spread that skipped every stun reads `spread=3/4,fifth=1`; one that skipped no control reads
          * `sapped=1`. `shocks` is `kept` when every try's lash left his three shock cooldowns as they were before it (end,
-         * item and lag). `unleashed` is printed, not judged; `-` for a Camel with no copy. The master has none of it: BUG at
+         * item). `unleashed` is printed, not judged; `-` for a Camel with no copy. The master has none of it: BUG at
          * `stacks=5,lash=plain,consumed=0,spread=0/4,fifth=0,far=0,sapped=0,shocks=kept,unleashed=-/-/-/-`; OK at
          * `stacks=5,lash=x2.0,consumed=1,spread=4/4,fifth=0,far=0,sapped=0,shocks=kept`.
          */
@@ -788,15 +788,14 @@ namespace Harness
                 {
                     SpellCooldowns::const_iterator const entry = held.find(spellId);
                     SpellCooldown none;
-                    none.end = 0;
+                    none.endMs = 0;
                     none.itemid = 0;
-                    none.lagMs = 0;
                     entries.push_back(entry == held.end() ? none : entry->second);
                 }
                 return entries;
             }
 
-            /// Whether two reads of ShockCooldowns hold the same entries: end, item and lag.
+            /// Whether two reads of ShockCooldowns hold the same entries: end and item.
             static bool SameCooldowns(std::vector<SpellCooldown> const& a, std::vector<SpellCooldown> const& b)
             {
                 if (a.size() != b.size())
@@ -805,7 +804,7 @@ namespace Harness
                 }
                 for (size_t i = 0; i < a.size(); ++i)
                 {
-                    if (a[i].end != b[i].end || a[i].itemid != b[i].itemid || a[i].lagMs != b[i].lagMs)
+                    if (a[i].endMs != b[i].endMs || a[i].itemid != b[i].itemid)
                     {
                         return false;
                     }

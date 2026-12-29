@@ -39,7 +39,7 @@
 #include <utility>
 #include <vector>
 
-void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, bool infinityCooldown)
+void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, int64 nowMs, CastInputs const& inputs, bool infinityCooldown)
 {
     // init cooldown values
     uint32 cat   = 0;
@@ -88,24 +88,25 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
         catrec = std::max(catrec - off, 0);
     }
 
-    time_t curTime = now;
-
-    time_t catrecTime;
-    time_t recTime;
+    int64 catrecTime;
+    int64 recTime;
 
     // overwrite time for selected category
     if (infinityCooldown)
     {
         // use +MONTH as infinity mark for spell cooldown (will checked as MONTH/2 at save ans skipped)
         // but not allow ignore until reset or re-login
-        catrecTime = catrec > 0 ? curTime + infinityCooldownDelay : 0;
-        recTime    = rec    > 0 ? curTime + infinityCooldownDelay : catrecTime;
+        int64 const heldMs = nowMs + int64(infinityCooldownDelay) * IN_MILLISECONDS;
+        catrecTime = catrec > 0 ? heldMs : 0;
+        recTime    = rec    > 0 ? heldMs : catrecTime;
     }
     else
     {
         // shoot spells used equipped item cooldown values already assigned in GetAttackTime(RANGED_ATTACK)
         // prevent 0 cooldowns set by another way
-        if (rec <= 0 && catrec <= 0 && (cat == 76 || (inputs.autoRepeatRanged && spellInfo->ID != SPELL_ID_AUTOSHOT)))
+        bool const rangedFiller = rec <= 0 && catrec <= 0 &&
+            (cat == 76 || (inputs.autoRepeatRanged && spellInfo->ID != SPELL_ID_AUTOSHOT));
+        if (rangedFiller)
         {
             rec = inputs.rangedAttackTime;
         }
@@ -133,8 +134,14 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
             return;
         }
 
-        catrecTime = catrec ? curTime + catrec / IN_MILLISECONDS : 0;
-        recTime    = rec ? curTime + rec / IN_MILLISECONDS : catrecTime;
+        catrecTime = catrec ? nowMs + catrec : 0;
+        recTime    = rec ? nowMs + rec : catrecTime;
+        // The filler of a ranged shot has to be over when the swing timer fires again, or CheckCast ends the
+        // auto repeat: its start and length each lose their part of a second.
+        if (rangedFiller && rec)
+        {
+            recTime = (nowMs / IN_MILLISECONDS + rec / IN_MILLISECONDS) * IN_MILLISECONDS;
+        }
     }
 
     // self spell cooldown
@@ -162,12 +169,11 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
     }
 }
 
-void SpellCooldownMgr::AddSpellCooldown(uint32 spellid, uint32 itemid, time_t end_time)
+void SpellCooldownMgr::AddSpellCooldown(uint32 spellid, uint32 itemid, int64 endMs)
 {
     SpellCooldown sc;
-    sc.end = end_time;
+    sc.endMs = endMs;
     sc.itemid = itemid;
-    sc.lagMs = 0;
     m_cooldowns[spellid] = sc;
 }
 
@@ -218,10 +224,10 @@ bool SpellCooldownMgr::RemoveProcCooldown(uint32 spellId)
     return m_procCooldowns.erase(spellId) > 0;
 }
 
-void SpellCooldownMgr::SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent)
+void SpellCooldownMgr::SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, int64 nowMs, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent)
 {
     // start cooldowns at server side, if any
-    AddSpellAndCategoryCooldowns(spellInfo, itemId, now, inputs);
+    AddSpellAndCategoryCooldowns(spellInfo, itemId, nowMs, inputs);
 
     // Send activate cooldown timer (possible 0) at client side
     CooldownEventFact fact;
@@ -231,26 +237,23 @@ void SpellCooldownMgr::SendCooldownEvent(SpellEntry const* spellInfo, uint32 ite
     sendEvent(fact);
 }
 
-bool SpellCooldownMgr::ShortenCooldown(uint32 spellId, uint32 ms, time_t now, ObjectGuid ownerGuid,
+bool SpellCooldownMgr::ShortenCooldown(uint32 spellId, uint32 ms, int64 nowMs, ObjectGuid ownerGuid,
                                        CooldownModifiedSink const& sendModified)
 {
     SpellCooldowns::iterator itr = m_cooldowns.find(spellId);
-    if (!ms || itr == m_cooldowns.end() || itr->second.end <= now ||
-        itr->second.end - now > time_t(infinityCooldownDelayCheck))
+    if (!ms || itr == m_cooldowns.end() || itr->second.endMs <= nowMs ||
+        itr->second.endMs - nowMs > int64(infinityCooldownDelayCheck) * IN_MILLISECONDS)
     {
         return false;
     }
 
-    // the client's time left less the cut, divided down to the store's whole seconds; the rest is carried
-    int64 const leftMs = int64(itr->second.end - now) * IN_MILLISECONDS + itr->second.lagMs - int64(ms);
-    if (leftMs < int64(IN_MILLISECONDS))
+    if (itr->second.endMs - nowMs <= int64(ms))
     {
         m_cooldowns.erase(itr);
     }
     else
     {
-        itr->second.end = now + time_t(leftMs / IN_MILLISECONDS);
-        itr->second.lagMs = uint16(leftMs % IN_MILLISECONDS);
+        itr->second.endMs -= int64(ms);
     }
 
     CooldownModifiedFact fact;
@@ -353,11 +356,11 @@ void SpellCooldownMgr::RemoveAllSpellCooldown(ObjectGuid ownerGuid, CooldownsCle
     }
 }
 
-void SpellCooldownMgr::LoadRow(SpellCooldownRow const& row, time_t now, uint32 ownerGuidLow)
+void SpellCooldownMgr::LoadRow(SpellCooldownRow const& row, int64 nowMs, uint32 ownerGuidLow)
 {
     uint32 spell_id = row.spell;
     uint32 item_id  = row.item;
-    time_t db_time  = row.end;
+    int64 db_time   = int64(row.end) * IN_MILLISECONDS;   // the table keeps seconds
 
     if (!sSpellStore.LookupEntry(spell_id))
     {
@@ -366,33 +369,32 @@ void SpellCooldownMgr::LoadRow(SpellCooldownRow const& row, time_t now, uint32 o
     }
 
     // skip outdated cooldown
-    if (db_time <= now)
+    if (db_time <= nowMs)
     {
         return;
     }
 
     AddSpellCooldown(spell_id, item_id, db_time);
 
-    DEBUG_LOG("Player (GUID: %u) spell %u, item %u cooldown loaded (%u secs).", ownerGuidLow, spell_id, item_id, uint32(db_time - now));
+    DEBUG_LOG("Player (GUID: %u) spell %u, item %u cooldown loaded (%u secs).", ownerGuidLow, spell_id, item_id, uint32((db_time - nowMs) / IN_MILLISECONDS));
 }
 
-void SpellCooldownMgr::SaveToDB(uint32 ownerGuidLow, time_t now)
+void SpellCooldownMgr::SaveToDB(uint32 ownerGuidLow, int64 nowMs)
 {
     SpellCooldownRepository::DeleteAll(ownerGuidLow);
 
-    time_t curTime = now;
-    time_t infTime = curTime + infinityCooldownDelayCheck;
+    int64 const infTime = nowMs + int64(infinityCooldownDelayCheck) * IN_MILLISECONDS;
 
     // remove outdated and save active
     for (SpellCooldowns::iterator itr = m_cooldowns.begin(); itr != m_cooldowns.end();)
     {
-        if (itr->second.end <= curTime)
+        if (itr->second.endMs <= nowMs)
         {
             m_cooldowns.erase(itr++);
         }
-        else if (itr->second.end <= infTime)                // not save locked cooldowns, it will be reset or set at reload
+        else if (itr->second.endMs <= infTime)              // not save locked cooldowns, it will be reset or set at reload
         {
-            SpellCooldownRepository::Insert(ownerGuidLow, itr->first, itr->second.itemid, uint64(itr->second.end));
+            SpellCooldownRepository::Insert(ownerGuidLow, itr->first, itr->second.itemid, uint64((itr->second.endMs + IN_MILLISECONDS - 1) / IN_MILLISECONDS));
             ++itr;
         }
         else

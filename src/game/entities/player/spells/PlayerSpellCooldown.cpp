@@ -43,9 +43,9 @@
 #include "spells/data/SpellMgr.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "entities/unit/UnitCasting.h"
 
-#include <ctime>
 
 namespace
 {
@@ -70,7 +70,7 @@ void Player::_LoadSpellCooldowns(std::vector<SpellCooldownRow> const& rows)
 
     if (!rows.empty())
     {
-        time_t curTime = time(NULL);
+        int64 const curTime = WorldClock::NowUnixMs();
 
         for (SpellCooldownRow const& row : rows)
         {

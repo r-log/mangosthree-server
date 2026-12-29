@@ -26,6 +26,7 @@
 #include "Harness/scenarios/shaman/ShamanScenarioHelpers.h"
 #include "data/world/ObjectMgr.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -160,10 +161,10 @@ namespace Harness
                     // UnitCasting::SendCooldownEvent, the engine's own write that Feedback cuts
                     p->CastSpell(p, kElementalMastery, true);
                     reads["mastery"] = Holds(p, kElementalMastery);
-                    reads["onHold"] = StoredEnd(*p) - int64(time(NULL)) > int64(SpellCooldownMgr::infinityCooldownDelayCheck) ? 1 : 0;
+                    reads["onHold"] = StoredEnd(*p) - int64(WorldClock::NowUnix()) > int64(SpellCooldownMgr::infinityCooldownDelayCheck) ? 1 : 0;
                     p->Auras().RemoveAurasDueToSpell(kElementalMastery);
                     reads["end0"] = StoredEnd(*p);
-                    int64 const left = reads["end0"] - int64(time(NULL));
+                    int64 const left = reads["end0"] - int64(WorldClock::NowUnix());
                     reads["started"] = reads["end0"] >= 0 && left >= kCooldownSeconds - 1 && left <= kCooldownSeconds ? 1 : 0;
                     reads["rank3"] = Holds(p, kFeedbackRankThree);
                     reads["total"] = kCooldownSeconds;
@@ -245,7 +246,7 @@ namespace Harness
             {
                 SpellCooldowns const& held = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator const found = held.find(kElementalMastery);
-                return found == held.end() ? -1 : int64(found->second.end);
+                return found == held.end() ? -1 : int64(found->second.endMs) / 1000;
             }
         };
     }

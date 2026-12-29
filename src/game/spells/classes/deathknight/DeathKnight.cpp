@@ -75,14 +75,14 @@ bool DeathKnight::FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uin
     return uint64(health) * 100 >= line && damage < health && uint64(health - damage) * 100 < line;
 }
 
-bool DeathKnight::StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, time_t now, uint32 seconds,
+bool DeathKnight::StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, int64 nowMs, uint32 seconds,
                                   std::function<void()> const& start)
 {
-    if (store.HasSpellCooldown(spell, now))
+    if (store.HasSpellCooldown(spell, nowMs))
     {
         return false;
     }
     start();
-    store.AddSpellCooldown(spell, 0, now + time_t(seconds));
+    store.AddSpellCooldown(spell, 0, nowMs + int64(seconds) * IN_MILLISECONDS);
     return true;
 }

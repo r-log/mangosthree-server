@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -298,7 +299,7 @@ namespace Harness
 
             static bool OnCooldown(Player& p)
             {
-                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kRuneTap, time(NULL));
+                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kRuneTap, WorldClock::NowUnixMs());
             }
 
             bool m_staged = true;

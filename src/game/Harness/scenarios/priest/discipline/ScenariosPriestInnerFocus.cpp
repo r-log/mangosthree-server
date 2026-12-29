@@ -29,6 +29,7 @@
 #include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/pipeline/Spell.h"
+#include "Utilities/WorldClock.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -366,7 +367,7 @@ namespace Harness
                 {
                     return std::make_pair(time_t(-1), time_t(0));
                 }
-                return std::make_pair(itr->second.end - time(NULL), itr->second.end);
+                return std::make_pair(time_t((itr->second.endMs - WorldClock::NowUnixMs() + 999) / 1000), time_t(itr->second.endMs / 1000));
             }
 
             /// Inner Focus's recovery in the client's data, in seconds; 0 when the store lacks it.

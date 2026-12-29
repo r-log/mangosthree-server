@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/rogue/RogueScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -254,9 +255,9 @@ namespace Harness
                 ReadyAgain(p, kKick);
                 ArmStrike(p, Combat::ForcedOutcome::Hit);
                 reads["castingBefore"] = Casting(camel);
-                time_t const now = time(NULL);
+                int64 const now = WorldClock::NowUnixMs();
                 reads["result"] = Strike(p, camel, kKick);
-                reads["left"] = int64(p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(kKick, now));
+                reads["left"] = (p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(kKick, now) + 999) / 1000;
                 p.Combat().AttackStop();
                 DropForced();
                 reads["castingAfter"] = Casting(camel);

@@ -204,7 +204,7 @@ namespace Harness
             /// The seconds Raise Dead's cooldown still runs.
             static uint32 CooldownLeft(Player& p)
             {
-                return uint32(p.Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(kRaiseDead, time(NULL)));
+                return uint32(p.GetSpellCooldownDelay(kRaiseDead));
             }
 
             /// Three minutes after the guardian's cast and two with Master of Ghouls, each read a few seconds late at most.

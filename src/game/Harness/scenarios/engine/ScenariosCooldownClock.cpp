@@ -1,0 +1,131 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/**
+ * @file ScenariosCooldownClock.cpp
+ * @brief A spell cooldown runs out on the server's clock: the clock a run steps.
+ */
+
+#include "Harness/StagedCasterScenario.h"
+#include "entities/player/Player.h"
+
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace Harness
+{
+    using namespace SpellScenarioTools;
+
+    namespace
+    {
+        /**
+         * S3940 `engine-cooldown-clock`: a level 85 human mage casts Frost Nova (122, 25 s) at 0 s, at 12 s and at
+         * 26 s of the run, each time through the cast handler's calls, and before and after each cast the server's
+         * cooldown of it is read.
+         *
+         * `nova`: `held=<0 or 1 before each cast>,left=<seconds left after each>`. OK at `held=0/1/0` with 25 s left,
+         * then 13, then 25: a cooldown that ends on a clock the run does not step is still held at the third cast
+         * (`held=0/1/1`).
+         */
+        class EngineCooldownClock : public StagedCasterScenario
+        {
+        public:
+            EngineCooldownClock()
+                : StagedCasterScenario("engine-cooldown-clock", 3940, "nova", CLASS_MAGE) {}
+
+        protected:
+            std::vector<std::pair<uint32, uint32> > Talents() const override
+            {
+                return std::vector<std::pair<uint32, uint32> >();
+            }
+
+            std::vector<uint32> Spells() const override
+            {
+                return { kFrostNova };
+            }
+
+            std::vector<Step> Steps() const override
+            {
+                return { Wait(12000), Wait(14000), Wait(600) };
+            }
+
+            std::vector<SpellPrint> Prints() const override
+            {
+                return {
+// 122: 49 fields, fnv 2ec0d9e1
+{ 122, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectBonusCoefficient", 1044750795 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRadiusIndex_1", 32 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 26 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 7 }, { "eff1.EffectRadiusIndex_1", 32 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
+                };
+            }
+
+            void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* /*camel*/) override
+            {
+                if (atRead || !p)
+                {
+                    return;
+                }
+                st.seen[k].reads["held"] = p->HasSpellCooldown(kFrostNova) ? 1 : 0;
+                st.seen[k].reads["cast"] = int64(CastAsHandler(p, kFrostNova, p, uint8(k + 1)));
+                st.seen[k].reads["left"] = int64(p->GetSpellCooldownDelay(kFrostNova));
+                m_rec.Note("cast " + U(k + 1) + " of Frost Nova: held before it " +
+                           std::to_string(st.seen[k].reads["held"]) + ", seconds left after it " +
+                           std::to_string(st.seen[k].reads["left"]));
+            }
+
+            std::string Own(St const& st) const override
+            {
+                std::string held;
+                std::string left;
+                std::vector<int64> heldAt;
+                std::vector<int64> leftAt;
+                for (size_t k = 0; k < st.seen.size(); ++k)
+                {
+                    std::map<std::string, int64> const& reads = st.seen[k].reads;
+                    if (!reads.count("held") || !reads.count("left"))
+                    {
+                        return "BUG(a step did not run)";
+                    }
+                    heldAt.push_back(reads.find("held")->second);
+                    leftAt.push_back(reads.find("left")->second);
+                    held += (k ? "/" : "") + std::to_string(heldAt.back());
+                    left += (k ? "/" : "") + std::to_string(leftAt.back());
+                }
+                bool const ok = heldAt.size() == 3 && heldAt[0] == 0 && heldAt[1] == 1 && heldAt[2] == 0 &&
+                                leftAt[0] == 25 && leftAt[1] >= 12 && leftAt[1] <= 14 && leftAt[2] == 25;
+                std::string const value = "held=" + held + ",left=" + (ok ? std::string("25/13/25") : left);
+                return value + (ok ? "(OK: " : "(BUG: ") + "Frost Nova's 25 s run out as the server's clock moves)";
+            }
+
+        private:
+            static constexpr uint32 kFrostNova = 122;
+        };
+    }
+
+    void RegisterCooldownClockScenarios(Runner& r)
+    {
+        r.Register(new EngineCooldownClock());
+    }
+}

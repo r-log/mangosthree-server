@@ -66,7 +66,7 @@ void Pet::_LoadSpellCooldowns(PlayerPetCache const& cache)
 
     if (!rows.empty())
     {
-        time_t const now = CooldownNowMs();
+        int64 const now = CooldownNowMs();
 
         std::vector<SpellCooldownTime> cooldowns;
         cooldowns.reserve(rows.size());
@@ -74,7 +74,7 @@ void Pet::_LoadSpellCooldowns(PlayerPetCache const& cache)
         for (size_t i = 0; i < rows.size(); ++i)
         {
             uint32 spell_id = rows[i].spell;
-            time_t end      = (time_t)rows[i].time * IN_MILLISECONDS;     // the table keeps seconds
+            int64 end       = int64(rows[i].time) * IN_MILLISECONDS;     // the table keeps seconds
 
             if (!sSpellStore.LookupEntry(spell_id))
             {
@@ -114,7 +114,7 @@ void Pet::_SaveSpellCooldowns(PlayerPetCache& cache)
 {
     PetRepository::DeleteCooldowns(m_charmInfo->GetPetNumber());
 
-    time_t const now = CooldownNowMs();
+    int64 const now = CooldownNowMs();
 
     // Decoupling D7e: the DELETE-then-INSERTs, collected and handed to the cache as the one
     // set of rows this pet ends the save with. m_CreatureSpellCooldowns is a std::map keyed

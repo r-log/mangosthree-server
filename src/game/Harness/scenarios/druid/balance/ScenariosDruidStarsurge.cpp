@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/druid/DruidScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <string>
 #include <utility>
@@ -119,7 +120,7 @@ namespace Harness
                 {
                     return;
                 }
-                bool const cooling = p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kStarsurge, time(NULL));
+                bool const cooling = p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kStarsurge, WorldClock::NowUnixMs());
                 if (atRead)
                 {
                     st.seen[k].reads["cooling"] = cooling ? 1 : 0;
@@ -298,7 +299,7 @@ namespace Harness
             {
                 SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = stored.find(kStarfall);
-                return itr == stored.end() ? 0 : int64(itr->second.end);
+                return itr == stored.end() ? 0 : int64(itr->second.endMs) / 1000;
             }
         };
     }

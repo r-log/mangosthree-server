@@ -29,6 +29,7 @@
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "spells/hooks/AfterCastHook.h"
 #include "spells/hooks/AuraHandle.h"
 #include "spells/hooks/LaunchHook.h"
@@ -54,7 +55,8 @@ namespace
     /// Whether the refund spell is on its cooldown in the paladin's store now.
     bool RefundOnCooldown(Unit& paladin)
     {
-        return paladin.Casting().GetSpellCooldownMgr().HasSpellCooldown(Paladin::ETERNAL_GLORY_REFUND, time(NULL));
+        return paladin.Casting().GetSpellCooldownMgr().HasSpellCooldown(Paladin::ETERNAL_GLORY_REFUND,
+            WorldClock::NowUnixMs());
     }
 
     /// The roll of one cast, asked only when the refund is off cooldown.
@@ -100,7 +102,8 @@ bool Paladin::EternalGloryLaunch(LaunchContext& ctx)
         return false;
     }
     ctx.caster.Casting().GetSpellCooldownMgr().AddSpellCooldown(ETERNAL_GLORY_REFUND, 0,
-                                                                time(NULL) + ETERNAL_GLORY_COOLDOWN_SECONDS);
+                                                                WorldClock::NowUnixMs() +
+                                                                int64(ETERNAL_GLORY_COOLDOWN_SECONDS) * IN_MILLISECONDS);
     return true;
 }
 

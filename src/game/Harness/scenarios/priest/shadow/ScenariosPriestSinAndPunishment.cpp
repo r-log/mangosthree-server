@@ -26,6 +26,7 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -320,13 +321,14 @@ namespace Harness
             {
                 SpellCooldowns const& cooldowns = p->Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator itr = cooldowns.find(kShadowfiend);
-                return itr == cooldowns.end() ? 0 : int64(itr->second.end);
+                return itr == cooldowns.end() ? 0 : int64(itr->second.endMs) / 1000;
             }
 
             /// The Shadowfiend's cooldown put in his store for kShadowfiendSeconds, as a cast puts it.
             static void PutShadowfiend(Player* p)
             {
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, time(NULL) + time_t(kShadowfiendSeconds));
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kShadowfiend, 0, 
+                    WorldClock::NowUnixMs() + int64(kShadowfiendSeconds) * 1000);
             }
 
             /// The judgements that read the logs, made at the last step: the hits of the backlash in the dispel's step

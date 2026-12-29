@@ -37,6 +37,7 @@
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitCasting.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <vector>
@@ -119,14 +120,14 @@ TEST(MageScripts_RitualOfRefreshmentTakesTheCooldownOffTheRankForTheLevelAlone)
         uint32 rank;
     };
     LevelRank const cases[] = { { 85, 92827 }, { 80, 92824 }, { 76, 74650 } };
-    time_t const now = time(NULL);
+    int64 const now = WorldClock::NowUnixMs();
     SpellRowStorage row;
     for (LevelRank const& levelRank : cases)
     {
         mage.SetUInt32Value(UNIT_FIELD_LEVEL, levelRank.level);
         for (uint32 rank : ranks)
         {
-            mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(rank, 0, now + 300);
+            mage.Casting().GetSpellCooldownMgr().AddSpellCooldown(rank, 0, now + 300 * 1000);
         }
         int32 value = 0;
         int32 word = 0;

@@ -49,6 +49,7 @@
 #include "entities/player/ClientCallbacks.h"
 #include "entities/player/PlayerSession.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "entities/unit/UnitCasting.h"
 
 #include <cmath>
@@ -991,18 +992,19 @@ bool Player::resetTalents(bool no_cost, bool all_specs)
  */
 bool Player::HasSpellCooldown(uint32 spell_id) const
 {
-    return Casting().GetSpellCooldownMgr().HasSpellCooldown(spell_id, time(NULL));
+    return Casting().GetSpellCooldownMgr().HasSpellCooldown(spell_id, WorldClock::NowUnixMs());
 }
 
 /**
  * @brief Returns the time left on a spell's cooldown.
  *
  * @param spell_id The spell identifier to check.
- * @return The remaining cooldown in seconds.
+ * @return The remaining cooldown in seconds, a part of a second counted as a whole one.
  */
 time_t Player::GetSpellCooldownDelay(uint32 spell_id) const
 {
-    return Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(spell_id, time(NULL));
+    int64 const leftMs = Casting().GetSpellCooldownMgr().GetSpellCooldownDelayMs(spell_id, WorldClock::NowUnixMs());
+    return time_t((leftMs + IN_MILLISECONDS - 1) / IN_MILLISECONDS);
 }
 
 /**
@@ -1010,7 +1012,7 @@ time_t Player::GetSpellCooldownDelay(uint32 spell_id) const
  */
 void Player::_SaveSpellCooldowns()
 {
-    Casting().GetSpellCooldownMgr().SaveToDB(GetGUIDLow(), time(NULL));
+    Casting().GetSpellCooldownMgr().SaveToDB(GetGUIDLow(), WorldClock::NowUnixMs());
 }
 
 void Player::RemoveAllSpellCooldown()

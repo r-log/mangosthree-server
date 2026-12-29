@@ -48,6 +48,7 @@
 #include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 #include "entities/unit/UnitAuras.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 #include <ctime>
@@ -166,10 +167,10 @@ namespace
     }
 
     // The end the store holds for `spellId`; 0 when it holds none.
-    time_t StoredEnd(SpellCooldownMgr const& cooldowns, uint32 spellId)
+    int64 StoredEnd(SpellCooldownMgr const& cooldowns, uint32 spellId)
     {
         SpellCooldowns::const_iterator itr = cooldowns.GetSpellCooldownMap().find(spellId);
-        return itr == cooldowns.GetSpellCooldownMap().end() ? 0 : itr->second.end;
+        return itr == cooldowns.GetSpellCooldownMap().end() ? 0 : itr->second.endMs;
     }
 
     // The cuts the proc reported to the warrior's client, in order.
@@ -277,7 +278,7 @@ TEST(WarriorSuddenDeath_TheProcEndsColossusSmashsCooldownInTheOwnersStoreAndTell
 
     // a Smash cast 5 s ago has 15 s left; the proc ends it and the client is told the cut, left with under a second
     SpellCooldownMgr cooldowns;
-    cooldowns.AddSpellCooldown(Warrior::COLOSSUS_SMASH, 0, time(NULL) + 15);
+    cooldowns.AddSpellCooldown(Warrior::COLOSSUS_SMASH, 0, WorldClock::NowUnixMs() + 15 * 1000);
     CHECK(ProcGoesOn(registry, cooldowns, 29725, EFFECT_INDEX_0));
     CHECK_EQ(int64(StoredEnd(cooldowns, Warrior::COLOSSUS_SMASH)), int64(0));
     REQUIRE(s_cuts.size() == 1u);
@@ -289,7 +290,7 @@ TEST(WarriorSuddenDeath_TheProcEndsColossusSmashsCooldownInTheOwnersStoreAndTell
     CHECK_EQ(s_cuts.size(), std::size_t(1));
 
     // the first rank's row does the same
-    time_t const later = time(NULL) + 12;
+    int64 const later = WorldClock::NowUnixMs() + 12 * 1000;
     cooldowns.AddSpellCooldown(Warrior::COLOSSUS_SMASH, 0, later);
     CHECK(ProcGoesOn(registry, cooldowns, 29723, EFFECT_INDEX_0));
     CHECK_EQ(int64(StoredEnd(cooldowns, Warrior::COLOSSUS_SMASH)), int64(0));

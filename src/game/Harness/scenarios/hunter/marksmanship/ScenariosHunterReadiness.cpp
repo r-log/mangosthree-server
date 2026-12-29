@@ -26,6 +26,7 @@
 
 #include "Harness/scenarios/hunter/HunterScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <string>
@@ -128,7 +129,7 @@ namespace Harness
                     return;
                 }
                 ReadyAgain(*p, kReadiness);
-                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kBestialWrath, 0, time(NULL) + 120);
+                p->Casting().GetSpellCooldownMgr().AddSpellCooldown(kBestialWrath, 0, WorldClock::NowUnixMs() + 120 * 1000);
                 p->CastSpell(p, kReadiness, false);
             }
 

@@ -30,7 +30,6 @@
 #include "Common/TimeConstants.h"
 #include "Utilities/ObjectGuid.h"
 #include "spells/CooldownFacts.h"
-#include <ctime>
 #include <functional>
 #include <map>
 #include <vector>
@@ -44,9 +43,8 @@ struct SpellEntry;
  */
 struct SpellCooldown
 {
-    time_t end;    ///< End time of the cooldown
+    int64 endMs;   ///< End of the cooldown, in milliseconds since the epoch (WorldClock::NowUnixMs)
     uint16 itemid; ///< Item ID associated with the cooldown
-    uint16 lagMs;  ///< How far the client's end runs past `end`, below a second, after a cut of part of a second
 };
 
 typedef std::map<uint32, SpellCooldown> SpellCooldowns;
@@ -114,25 +112,25 @@ class SpellCooldownMgr
 
         SpellCooldowns const& GetSpellCooldownMap() const { return m_cooldowns; }
 
-        bool HasSpellCooldown(uint32 spell_id, time_t now) const
+        bool HasSpellCooldown(uint32 spell_id, int64 nowMs) const
         {
             SpellCooldowns::const_iterator itr = m_cooldowns.find(spell_id);
-            return itr != m_cooldowns.end() && itr->second.end > now;
+            return itr != m_cooldowns.end() && itr->second.endMs > nowMs;
         }
 
-        time_t GetSpellCooldownDelay(uint32 spell_id, time_t now) const
+        /// The milliseconds left of the cooldown of `spell_id` at `nowMs`, 0 for none.
+        int64 GetSpellCooldownDelayMs(uint32 spell_id, int64 nowMs) const
         {
             SpellCooldowns::const_iterator itr = m_cooldowns.find(spell_id);
-            time_t t = now;
-            return itr != m_cooldowns.end() && itr->second.end > t ? itr->second.end - t : 0;
+            return itr != m_cooldowns.end() && itr->second.endMs > nowMs ? itr->second.endMs - nowMs : 0;
         }
 
-        void AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, bool infinityCooldown = false);
-        void AddSpellCooldown(uint32 spell_id, uint32 itemid, time_t end_time);
+        void AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, int64 nowMs, CastInputs const& inputs, bool infinityCooldown = false);
+        void AddSpellCooldown(uint32 spell_id, uint32 itemid, int64 endMs);
 
         /// The proc cooldown store: the hidden cooldown of a `spell_proc_event` row, in milliseconds on the
-        /// world timer (`getMSTime()`), kept apart from the spell store above, which holds whole seconds of a
-        /// spell's own cooldown. The caller hands the clock in (`nowMs`). An entry keeps its start and its
+        /// world timer (`getMSTime()`), kept apart from the spell store above, which holds a spell's own
+        /// cooldown. The caller hands the clock in (`nowMs`). An entry keeps its start and its
         /// length, not an end, so the test stays right when the 32-bit timer wraps (`getMSTimeDiff`).
         /// Starts a proc cooldown of `durationMs` for `spellId` at `nowMs`, replacing one it holds.
         void AddProcCooldown(uint32 spellId, uint32 nowMs, uint32 durationMs);
@@ -140,30 +138,30 @@ class SpellCooldownMgr
         bool HasProcCooldown(uint32 spellId, uint32 nowMs) const;
         /// Ends the proc cooldown of `spellId`; true when one ran.
         bool RemoveProcCooldown(uint32 spellId);
-        /// Puts `cooldown` whole (its end, item and lag) as the cooldown of `spellId`, replacing one the spell holds: a
+        /// Puts `cooldown` whole (its end and item) as the cooldown of `spellId`, replacing one the spell holds: a
         /// cooldown read from the map before a cast, put back after it.
         void PutSpellCooldown(uint32 spellId, SpellCooldown const& cooldown) { m_cooldowns[spellId] = cooldown; }
         /// Runs `cast` with the first of `ids` off cooldown, then puts the cooldowns of all `ids` back as they were.
         void CastKeepingCooldowns(std::vector<uint32> const& ids, std::function<void()> const& cast);
-        void SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, time_t now, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent);
-        /// Takes `ms` off the cooldown of `spellId` that runs at `now`, then reports the cut, -`ms`,
-        /// through `sendModified`, the exact delta the client moves its own end by. The store keeps
-        /// whole seconds: it ends at the whole second at or before the client's end and keeps the
-        /// rest (SpellCooldown::lagMs) for the next cut, so it never refuses a cast the client allows
-        /// and two 500 ms cuts take one second, not two; a cooldown left with less than a second ends.
+        void SendCooldownEvent(SpellEntry const* spellInfo, uint32 itemId, int64 nowMs, CastInputs const& inputs, ObjectGuid ownerGuid, CooldownEventSink const& sendEvent);
+        /// Takes `ms` off the cooldown of `spellId` that runs at `nowMs`, then reports the cut, -`ms`,
+        /// through `sendModified`, the exact delta the client moves its own end by. A cooldown with
+        /// no time left after the cut ends.
         /// Nothing, and no report, for a cut of 0, for a spell with no running cooldown, or for one
         /// held while its aura stands (the infinity mark), which starts whole when the aura goes.
         /// Answers whether it cut.
-        bool ShortenCooldown(uint32 spellId, uint32 ms, time_t now, ObjectGuid ownerGuid,
+        bool ShortenCooldown(uint32 spellId, uint32 ms, int64 nowMs, ObjectGuid ownerGuid,
                              CooldownModifiedSink const& sendModified);
         void RemoveSpellCooldown(uint32 spell_id, bool update, ClearSink const& sendClear);
         void RemoveSpellCategoryCooldown(uint32 cat, bool update, ClearSink const& sendClear);
         void RemoveArenaSpellCooldowns(ClearSink const& sendClear);
         void RemoveAllSpellCooldown(ObjectGuid ownerGuid, CooldownsClearedSink const& sendCleared);
-        /// One row of the login holder's cooldown result: spell, item, end time. `now` is the
-        /// owner's clock, read once before the first row; `ownerGuidLow` is for the log lines.
-        void LoadRow(SpellCooldownRow const& row, time_t now, uint32 ownerGuidLow);
-        void SaveToDB(uint32 ownerGuidLow, time_t now);
+        /// One row of the login holder's cooldown result: spell, item, end time in seconds. `nowMs` is
+        /// the owner's clock, read once before the first row; `ownerGuidLow` is for the log lines.
+        void LoadRow(SpellCooldownRow const& row, int64 nowMs, uint32 ownerGuidLow);
+        /// Writes the running cooldowns, each end rounded up to the table's whole seconds: after a relog a
+        /// cooldown is never shorter than the client counted it.
+        void SaveToDB(uint32 ownerGuidLow, int64 nowMs);
 
     private:
         /// A proc cooldown: when it started and how long it runs, both in milliseconds of the world timer.

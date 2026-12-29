@@ -26,6 +26,7 @@
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
 #include "entities/motion/MotionMaster.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -134,7 +135,7 @@ namespace Harness
                 size_t const from = m_rec.Packets().size();
                 p->CastSpell(camel, kDeathGrip, false);
                 reads["went"] = CastsSince(m_rec, from, *p, kDeathGrip);
-                reads["cd"] = p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kDeathGrip, time(NULL)) ? 1 : 0;
+                reads["cd"] = p->Casting().GetSpellCooldownMgr().HasSpellCooldown(kDeathGrip, WorldClock::NowUnixMs()) ? 1 : 0;
                 reads["taunt"] = camel->Auras().GetSpellAuraHolder(kTaunt, p->GetObjectGuid()) ? 1 : 0;
                 // the jump is read as it starts, while it is still the movement the Camel is on
                 reads["pulled"] = camel->GetMotionMaster()->ActiveKind() == Motion::Kind::Effect ? 1 : 0;

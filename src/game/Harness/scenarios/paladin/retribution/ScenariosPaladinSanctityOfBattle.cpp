@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/paladin/PaladinScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <cmath>
 #include <ctime>
@@ -316,17 +317,17 @@ namespace Harness
             }
 
             /// The whole seconds `p`'s store holds for `spell` against the clock second `at`; -1 when it holds none.
-            static int64 StoredLeft(Player& p, uint32 spell, time_t at)
+            static int64 StoredLeft(Player& p, uint32 spell, int64 atMs)
             {
                 SpellCooldowns const& stored = p.Casting().GetSpellCooldownMgr().GetSpellCooldownMap();
                 SpellCooldowns::const_iterator held = stored.find(spell);
-                return held == stored.end() ? -1 : int64(held->second.end) - int64(at);
+                return held == stored.end() ? -1 : (held->second.endMs - atMs) / 1000;
             }
 
             /// `spell` cast once at `at` as the cast handler takes it (its cooldown, its category's and the global
             /// cooldown off first), then the store's entries for `firstSpell` and `secondSpell` read against the clock
             /// second read before the cast, kept as `first` and `second`. The cast stores its cooldown with the
-            /// `time(NULL)` it reads inside the cast (UnitCasting::AddSpellAndCategoryCooldowns): when the clock second
+            /// `WorldClock::NowUnixMs()` it reads inside the cast (UnitCasting::AddSpellAndCategoryCooldowns): when the clock second
             /// read after the reads is the one read before the cast, that is the cast's own second and the end less it
             /// is the whole seconds stored, exactly; when it turned, both stay -2 (INVALID) and nothing is cast again.
             void CastAndStore(Player& p, Unit& at, uint32 k, uint32 spell, uint32 firstSpell, uint32 secondSpell,
@@ -336,11 +337,11 @@ namespace Harness
                 reads["second"] = -2;
                 ReadyCast(p, spell);
                 ArmSealRolls(p);
-                time_t const before = time(NULL);
+                int64 const before = WorldClock::NowUnixMs();
                 reads["cast"] = CastAsHandler(&p, spell, &at, uint8(k + 1)) ? 1 : 0;
                 int64 const first = StoredLeft(p, firstSpell, before);
                 int64 const second = StoredLeft(p, secondSpell, before);
-                time_t const after = time(NULL);
+                int64 const after = WorldClock::NowUnixMs();
                 p.Combat().AttackStop();
                 if (before == after)
                 {

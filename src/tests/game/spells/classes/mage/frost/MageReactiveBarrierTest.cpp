@@ -37,6 +37,7 @@
 #include "spells/hooks/OnProcHook.h"
 #include "spells/SpellCooldownMgr.h"
 #include "entities/unit/UnitAuras.h"
+#include "Utilities/WorldClock.h"
 
 #include <cstddef>
 
@@ -148,7 +149,7 @@ TEST(MageScripts_ReactiveBarrierCastsTheFreeBarrierOnlyOffCooldownForAHitThatAns
 
     // A hit that leaves him below half while Ice Barrier (11426) is on cooldown is refused.
     mage.SetHealth(600);
-    cooldowns.AddSpellCooldown(11426, 0, time(NULL) + 30);
+    cooldowns.AddSpellCooldown(11426, 0, WorldClock::NowUnixMs() + 30 * 1000);
     SpellHandlerOutcome<SpellAuraProcResult> cooling = ReactiveProc(registry, mage, EFFECT_INDEX_0, 200, cooldowns);
     CHECK(cooling.IsReturn());
     CHECK_EQ(int(cooling.GetValue()), int(SPELL_AURA_PROC_FAILED));

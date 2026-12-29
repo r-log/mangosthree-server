@@ -25,6 +25,7 @@
 
 #include "Harness/scenarios/deathknight/DeathKnightScenarioHelpers.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 
 #include <ctime>
 #include <map>
@@ -163,7 +164,7 @@ namespace Harness
         private:
             static int64 Running(Player& p)
             {
-                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kDeathGrip, time(NULL)) ? 1 : 0;
+                return p.Casting().GetSpellCooldownMgr().HasSpellCooldown(kDeathGrip, WorldClock::NowUnixMs()) ? 1 : 0;
             }
 
             static char const* Text(St const& st, uint32 k) { return Kept(st, k, "cd") ? "runs" : "ready"; }

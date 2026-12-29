@@ -34,6 +34,7 @@
 #include "session/packets/entities/TalentPackets.h"
 #include "session/packets/spells/CooldownPackets.h"
 #include "spells/SpellCooldownMgr.h"
+#include "Utilities/WorldClock.h"
 #include "spells/data/SpellMgr.h"
 #include "data/records/CreatureRecords.h"
 #include "entities/unit/CharmInfo.h"
@@ -86,8 +87,8 @@ void SessionPlayerSpellNotices::ActionButtonsLocked(Player const& player)
 
 void SessionPlayerSpellNotices::InitialSpellsShown(Player const& player)
 {
-    time_t curTime = time(NULL);
-    time_t infTime = curTime + SpellCooldownMgr::infinityCooldownDelayCheck;
+    int64 const curTime = WorldClock::NowUnixMs();
+    int64 const infTime = curTime + int64(SpellCooldownMgr::infinityCooldownDelayCheck) * IN_MILLISECONDS;
 
     /* * * * * * * * * * * * * * * * *
      * * START OF PACKET STRUCTURE * *
@@ -149,14 +150,14 @@ void SessionPlayerSpellNotices::InitialSpellsShown(Player const& player)
         data << uint16(sEntry->GetCategory());              // spell category
 
         /* send infinity cooldown in special format */
-        if (spellCooldown.end >= infTime)
+        if (spellCooldown.endMs >= infTime)
         {
             data << uint32(1);                              // cooldown
             data << uint32(0x80000000);                     // category cooldown
             continue;
         }
 
-        time_t cooldown = spellCooldown.end > curTime ? (spellCooldown.end - curTime) * IN_MILLISECONDS : 0;
+        int64 const cooldown = spellCooldown.endMs > curTime ? spellCooldown.endMs - curTime : 0;
 
         if (sEntry->GetCategory())                           // may be wrong, but anyway better than nothing...
         {
@@ -257,11 +258,11 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
     uint8 cooldownsCount = 0;
     data << uint8(cooldownsCount);                          // placeholder
 
-    time_t const now = Creature::CooldownNowMs();
+    int64 const now = Creature::CooldownNowMs();
 
     for (CreatureSpellCooldowns::const_iterator itr = pet.m_CreatureSpellCooldowns.begin(); itr != pet.m_CreatureSpellCooldowns.end(); ++itr)
     {
-        time_t cooldown = (itr->second > now) ? (itr->second - now) : 0;
+        int64 const cooldown = (itr->second > now) ? (itr->second - now) : 0;
 
         data << uint32(itr->first);                         // spellid
         data << uint16(0);                                  // spell category?
@@ -280,7 +281,7 @@ void SessionPlayerSpellNotices::PetSpellsShown(Player const& player, Pet& pet)
             continue;
         }
 
-        time_t cooldown = (itr->second > now) ? (itr->second - now) : 0;
+        int64 const cooldown = (itr->second > now) ? (itr->second - now) : 0;
 
         data << uint32(spellId);                            // spellid
         data << uint16(itr->first);                         // spell category

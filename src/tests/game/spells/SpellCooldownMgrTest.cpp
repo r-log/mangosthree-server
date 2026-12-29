@@ -46,8 +46,9 @@
 /// writes on: the statements are queued, and what the delay thread would have sent to MySQL is the
 /// exact SQL asserted after ExecuteQueuedForTest().
 ///
-/// Every expected value is derived by hand in the comments. MONTH is 30 days (2592000 s), so the
-/// infinity mark is now + 2592000 and the save skips an end after now + 1296000.
+/// Every expected value is derived by hand in the comments, which count seconds where a time is whole
+/// ones; the store keeps milliseconds and the table seconds. MONTH is 30 days (2592000 s), so the
+/// infinity mark is now + 2592000 s and the save skips an end after now + 1296000 s.
 
 #include "support/TestHarness.h"
 #include "support/FakeDatabase.h"
@@ -68,7 +69,7 @@
 namespace
 {
     const uint32 kGuid = 42;
-    const time_t kNow = time_t(1700000000);
+    const int64 kNow = int64(1700000000000);    // milliseconds since the epoch
 
     // The owner's guid in the facts.
     const uint64 kOwnerRaw = UI64LIT(0x0100FF0000A5003C);
@@ -291,7 +292,7 @@ namespace
     int64 End(SpellCooldownMgr const& mgr, uint32 spellId)
     {
         SpellCooldowns::const_iterator itr = mgr.GetSpellCooldownMap().find(spellId);
-        return itr == mgr.GetSpellCooldownMap().end() ? int64(-1) : int64(itr->second.end);
+        return itr == mgr.GetSpellCooldownMap().end() ? int64(-1) : itr->second.endMs;
     }
 
     uint32 ItemOf(SpellCooldownMgr const& mgr, uint32 spellId)
@@ -323,20 +324,20 @@ namespace
         }
     }
 
-    /// One `character_spell_cooldown` row: spell, item, time.
-    FakeRow CooldownRow(uint32 spellId, uint32 itemId, time_t end)
+    /// One `character_spell_cooldown` row: spell, item, time (the table's seconds, of an end in milliseconds).
+    FakeRow CooldownRow(uint32 spellId, uint32 itemId, int64 endMs)
     {
         FakeRow row;
         row.push_back(std::to_string(spellId));
         row.push_back(std::to_string(itemId));
-        row.push_back(std::to_string(int64(end)));
+        row.push_back(std::to_string(endMs / 1000));
         return row;
     }
 
-    std::string InsertSql(uint32 spellId, uint32 itemId, time_t end)
+    std::string InsertSql(uint32 spellId, uint32 itemId, int64 endMs)
     {
         return "INSERT INTO `character_spell_cooldown` (`guid`,`spell`,`item`,`time`) VALUES( '42', '"
-               + std::to_string(spellId) + "', '" + std::to_string(itemId) + "', '" + std::to_string(int64(end)) + "')";
+               + std::to_string(spellId) + "', '" + std::to_string(itemId) + "', '" + std::to_string(endMs / 1000) + "')";
     }
 }
 
@@ -345,55 +346,83 @@ TEST(SpellCooldownMgr_HasAndDelayAtBeforeAndAfterTheEnd)
     SpellCooldownMgr mgr;
     CHECK(mgr.GetSpellCooldownMap().empty());
 
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 10);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 10000);
 
     // Has: the end strictly after the clock. Delay: end - clock while that holds, else 0.
-    CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow - 100));       // well before
+    CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow - 100000));       // well before
     CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow));
-    CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow + 9));         // one second before the end
-    CHECK(!mgr.HasSpellCooldown(kSpellPlain, kNow + 10));       // at the end: over
-    CHECK(!mgr.HasSpellCooldown(kSpellPlain, kNow + 11));       // after
+    CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow + 9000));         // one second before the end
+    CHECK(!mgr.HasSpellCooldown(kSpellPlain, kNow + 10000));       // at the end: over
+    CHECK(!mgr.HasSpellCooldown(kSpellPlain, kNow + 11000));       // after
     CHECK(!mgr.HasSpellCooldown(kSpellCat, kNow));              // no entry
-    CHECK_EQ(int64(mgr.GetSpellCooldownDelay(kSpellPlain, kNow - 100)), int64(110));
-    CHECK_EQ(int64(mgr.GetSpellCooldownDelay(kSpellPlain, kNow)), int64(10));
-    CHECK_EQ(int64(mgr.GetSpellCooldownDelay(kSpellPlain, kNow + 9)), int64(1));
-    CHECK_EQ(int64(mgr.GetSpellCooldownDelay(kSpellPlain, kNow + 10)), int64(0));
-    CHECK_EQ(int64(mgr.GetSpellCooldownDelay(kSpellPlain, kNow + 11)), int64(0));
-    CHECK_EQ(int64(mgr.GetSpellCooldownDelay(kSpellCat, kNow)), int64(0));
+    CHECK_EQ(int64(mgr.GetSpellCooldownDelayMs(kSpellPlain, kNow - 100000)), int64(110000));
+    CHECK_EQ(int64(mgr.GetSpellCooldownDelayMs(kSpellPlain, kNow)), int64(10000));
+    CHECK_EQ(int64(mgr.GetSpellCooldownDelayMs(kSpellPlain, kNow + 9000)), int64(1000));
+    CHECK_EQ(int64(mgr.GetSpellCooldownDelayMs(kSpellPlain, kNow + 10000)), int64(0));
+    CHECK_EQ(int64(mgr.GetSpellCooldownDelayMs(kSpellPlain, kNow + 11000)), int64(0));
+    CHECK_EQ(int64(mgr.GetSpellCooldownDelayMs(kSpellCat, kNow)), int64(0));
 
     // An expired entry stays in the map until the save sweeps it: the queries only compare.
-    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 10));
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 10000));
 
     // A second add replaces the entry, end and item.
-    mgr.AddSpellCooldown(kSpellPlain, 5, kNow + 3);
-    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 3));
+    mgr.AddSpellCooldown(kSpellPlain, 5, kNow + 3000);
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 3000));
     CHECK_EQ(ItemOf(mgr, kSpellPlain), 5u);
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
 
     // KEPT: the item id is held as uint16, so 70000 is kept as 70000 - 65536 = 4464.
-    mgr.AddSpellCooldown(kSpellCat, 70000, kNow + 3);
+    mgr.AddSpellCooldown(kSpellCat, 70000, kNow + 3000);
     CHECK_EQ(ItemOf(mgr, kSpellCat), 4464u);
+}
+
+// A cooldown runs to its millisecond, is saved as the next whole second and loads no shorter than it was.
+TEST(SpellCooldownMgr_APartOfASecondCountsAndIsSavedRoundedUp)
+{
+    SeedStores();
+    SpellCooldownMgr mgr;
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 5500);
+    CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow + 5400));
+    CHECK(mgr.HasSpellCooldown(kSpellPlain, kNow + 5499));
+    CHECK(!mgr.HasSpellCooldown(kSpellPlain, kNow + 5500));
+    CHECK_EQ(mgr.GetSpellCooldownDelayMs(kSpellPlain, kNow + 5400), int64(100));
+
+    TickGuard::ResetViolations();
+    FakeConnection query(CharacterDatabase);
+    FakeConnection async(CharacterDatabase);
+    SqlResultQueue results;
+    AttachedFakes attached(CharacterDatabase, &query, &async, &results, /*asyncWrites*/ true);
+    {
+        TickGuard::Scope scope;
+        mgr.SaveToDB(kGuid, kNow);
+    }
+    CharacterDatabase.ExecuteQueuedForTest();
+    REQUIRE(async.executed.size() == size_t(2));
+    CHECK_STR(async.executed[1], InsertSql(kSpellPlain, 0, kNow + 6000));   // 5.5 s up to 6 s
+
+    SpellCooldownMgr loaded;
+    FakeQueryResult result(FakeRows{ CooldownRow(kSpellPlain, 0, kNow + 6000) });
+    REQUIRE(result.NextRow());
+    loaded.LoadRow(SpellCooldownRepository::ReadRow(result.Fetch()), kNow + 100, kGuid);
+    CHECK_EQ(End(loaded, kSpellPlain), kNow + 6000);
 }
 
 TEST(SpellCooldownMgr_PutKeepsTheWholeEntryAndReplacesOne)
 {
     SpellCooldownMgr mgr;
     SpellCooldown noted;
-    noted.end = kNow + 6;
+    noted.endMs = kNow + 6400;
     noted.itemid = 7;
-    noted.lagMs = 400;
 
-    // Put on a spell with none: the entry as given, its lag too (an add would set it to 0).
+    // Put on a spell with none: the entry as given.
     mgr.PutSpellCooldown(kSpellPlain, noted);
-    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 6));
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 6400));
     CHECK_EQ(ItemOf(mgr, kSpellPlain), 7u);
-    CHECK_EQ(uint32(mgr.GetSpellCooldownMap().find(kSpellPlain)->second.lagMs), 400u);
 
     // Put over a later add: the noted entry wins, and no other spell gains one.
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 30);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 30000);
     mgr.PutSpellCooldown(kSpellPlain, noted);
-    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 6));
-    CHECK_EQ(uint32(mgr.GetSpellCooldownMap().find(kSpellPlain)->second.lagMs), 400u);
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 6400));
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
 }
 
@@ -411,10 +440,10 @@ TEST(SpellCooldownMgr_SpellAndCategoryCooldownsFromTheDbc)
         // Item 0: no lookup. Mods on recovery then category recovery, each once, with the DBC
         // values. recTime = now + 10000/1000 = now + 10; catrecTime = now + 30000/1000 = now + 30.
         CheckEvents(wire.events, { "mod 93002 10000", "mod 93002 30000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10000));
         // The category set {93002, 93003, 93004} minus the spell itself: both at catrecTime.
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 30));
-        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 30));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 30000));
+        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 30000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(3));
         CHECK_EQ(ItemOf(mgr, kSpellCat), 0u);
         CHECK_EQ(ItemOf(mgr, kSpellCatB), 0u);
@@ -426,8 +455,8 @@ TEST(SpellCooldownMgr_SpellAndCategoryCooldownsFromTheDbc)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_cat, 777, kNow, wire.Inputs());
         CheckEvents(wire.events, { "item 777", "mod 93002 10000", "mod 93002 30000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10));
-        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 30));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10000));
+        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 30000));
         CHECK_EQ(ItemOf(mgr, kSpellCat), 777u);
         CHECK_EQ(ItemOf(mgr, kSpellCatB), 777u);
         CHECK_EQ(ItemOf(mgr, kSpellCatC), 777u);
@@ -438,7 +467,7 @@ TEST(SpellCooldownMgr_SpellAndCategoryCooldownsFromTheDbc)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_plain, 0, kNow, wire.Inputs());
         CheckEvents(wire.events, { "mod 93001 8000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 8));
+        CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 8000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
     }
     {
@@ -449,10 +478,10 @@ TEST(SpellCooldownMgr_SpellAndCategoryCooldownsFromTheDbc)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_catOnly, 0, kNow, wire.Inputs());
         CheckEvents(wire.events, { "mod 93008 5000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCatOnly), int64(kNow + 5));
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 5));
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 5));
-        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 5));
+        CHECK_EQ(End(mgr, kSpellCatOnly), int64(kNow + 5000));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 5000));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 5000));
+        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 5000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(4));
     }
     {
@@ -463,7 +492,7 @@ TEST(SpellCooldownMgr_SpellAndCategoryCooldownsFromTheDbc)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_catNoCatRec, 0, kNow, wire.Inputs());
         CheckEvents(wire.events, { "mod 93009 6000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCatNoCatRec), int64(kNow + 6));
+        CHECK_EQ(End(mgr, kSpellCatNoCatRec), int64(kNow + 6000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
     }
     {
@@ -488,7 +517,7 @@ TEST(SpellCooldownMgr_SpellAndCategoryCooldownsFromTheDbc)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(spell, 0, kNow, wire.Inputs());
         sSpellCategoriesStore.SetEntry(93503, NULL);
-        CHECK_EQ(End(mgr, 93020), int64(kNow + 10));
+        CHECK_EQ(End(mgr, 93020), int64(kNow + 10000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
     }
 }
@@ -516,9 +545,9 @@ TEST(SpellCooldownMgr_ItemPrototypeOverridesTheDbc)
         // Slot 2 matches: cat 9301, rec 4000, catrec 20000; the DBC is not read.
         // recTime = now + 4, catrecTime = now + 20.
         CheckEvents(wire.events, { "item 800", "mod 93002 4000", "mod 93002 20000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 4));
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 20));
-        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 20));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 4000));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 20000));
+        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 20000));
         CHECK_EQ(ItemOf(mgr, kSpellCatB), 800u);
     }
     {
@@ -532,8 +561,8 @@ TEST(SpellCooldownMgr_ItemPrototypeOverridesTheDbc)
         wire.items.known.push_back(std::make_pair(801u, &unset));
         mgr.AddSpellAndCategoryCooldowns(s_cat, 801, kNow, wire.Inputs());
         CheckEvents(wire.events, { "item 801", "mod 93002 10000", "mod 93002 30000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10));
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 30));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10000));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 30000));
     }
     {
         // The slot says 0 and -1: 0 is "found" (not < 0), so the DBC is skipped; the slot's
@@ -556,7 +585,7 @@ TEST(SpellCooldownMgr_ItemPrototypeOverridesTheDbc)
         wire.items.known.push_back(std::make_pair(800u, &proto));
         mgr.AddSpellAndCategoryCooldowns(s_catOnly, 800, kNow, wire.Inputs());
         CheckEvents(wire.events, { "item 800", "mod 93008 5000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCatOnly), int64(kNow + 5));
+        CHECK_EQ(End(mgr, kSpellCatOnly), int64(kNow + 5000));
     }
 }
 
@@ -567,7 +596,7 @@ TEST(SpellCooldownMgr_InfinityCooldown)
     SeedStores();
     CHECK_EQ(SpellCooldownMgr::infinityCooldownDelay, 2592000u);
     CHECK_EQ(SpellCooldownMgr::infinityCooldownDelayCheck, 1296000u);
-    const int64 infinity = int64(kNow) + 2592000;
+    const int64 infinity = kNow + 2592000000;
 
     {
         // Both set: recTime = catrecTime = now + MONTH.
@@ -622,7 +651,7 @@ TEST(SpellCooldownMgr_RangedAttackTimePath)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_ranged76, 0, kNow, wire.Inputs(false, 2500));
         CheckEvents(wire.events, { "mod 93006 2500" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellRanged76), int64(kNow + 2));
+        CHECK_EQ(End(mgr, kSpellRanged76), int64(kNow + 2000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));      // category 76, catrec 0: no category loop
     }
     {
@@ -631,7 +660,7 @@ TEST(SpellCooldownMgr_RangedAttackTimePath)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_autoRepeat, 0, kNow, wire.Inputs(true, 2500));
         CheckEvents(wire.events, { "mod 93007 2500" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellAutoRepeat), int64(kNow + 2));
+        CHECK_EQ(End(mgr, kSpellAutoRepeat), int64(kNow + 2000));
     }
     {
         // Not auto-repeat, not category 76: no cooldown at all, whatever the attack time.
@@ -655,7 +684,7 @@ TEST(SpellCooldownMgr_RangedAttackTimePath)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(s_plain, 0, kNow, wire.Inputs(true, 2500));
         CheckEvents(wire.events, { "mod 93001 8000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 8));
+        CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 8000));
     }
     {
         // An auto-repeat ranged spell whose row names a category that has a set, and no recovery
@@ -673,11 +702,11 @@ TEST(SpellCooldownMgr_RangedAttackTimePath)
         Wire wire;
         mgr.AddSpellAndCategoryCooldowns(spell, 0, kNow, wire.Inputs(true, 2500));
         CheckEvents(wire.events, { "mod 93013 2500" }, __LINE__);
-        CHECK_EQ(End(mgr, 93013), int64(kNow + 2));
+        CHECK_EQ(End(mgr, 93013), int64(kNow + 2000));
         CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(1));
     }
     {
-        // KEPT: an attack time under a second truncates to now + 0 -- rec is non-zero, so
+        // The ranged filler keeps whole seconds: an attack time under one truncates to now + 0 -- rec is non-zero, so
         // recTime = now, which is > 0 and is stored: a cooldown that is already over.
         SpellCooldownMgr mgr;
         Wire wire;
@@ -700,17 +729,17 @@ TEST(SpellCooldownMgr_SpellModCallbackInOutAndCount)
         wire.modHalves = true;
         mgr.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, wire.Inputs());
         CheckEvents(wire.events, { "mod 93002 10000", "mod 93002 30000" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 5));
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 15));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 5000));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 15000));
     }
     {
-        // Raising: 10000 + 2345 = 12345 -> now + 12; 30000 + 2345 = 32345 -> now + 32.
+        // Raising: 10000 + 2345 = 12345 -> now + 12345 ms; 30000 + 2345 = 32345.
         SpellCooldownMgr mgr;
         Wire wire;
         wire.modDelta = 2345;
         mgr.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, wire.Inputs());
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 12));
-        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 32));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 12345));
+        CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 32345));
     }
     {
         // To zero: both 0 after the mods -> "no cooldown after applying spell mods", nothing
@@ -729,8 +758,8 @@ TEST(SpellCooldownMgr_SpellModCallbackInOutAndCount)
         Wire wire;
         wire.modDelta = -12000;
         mgr.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, wire.Inputs());
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 18));
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 18));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 18000));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 18000));
     }
     {
         // The category recovery pushed below zero: -40000 + 30000 = -10000 -> 0 after the
@@ -749,7 +778,7 @@ TEST(SpellCooldownMgr_SpellModCallbackInOutAndCount)
         wire.modSet = 7000;
         mgr.AddSpellAndCategoryCooldowns(s_ranged76, 0, kNow, wire.Inputs(false, 2500));
         CheckEvents(wire.events, { "mod 93006 2500" }, __LINE__);
-        CHECK_EQ(End(mgr, kSpellRanged76), int64(kNow + 7));
+        CHECK_EQ(End(mgr, kSpellRanged76), int64(kNow + 7000));
     }
 }
 
@@ -767,13 +796,13 @@ TEST(SpellCooldownMgr_SendCooldownEventAddsThenReportsTheEvent)
         CooldownEventSink record = wire.Event();
         mgr.SendCooldownEvent(s_cat, 0, kNow, wire.Inputs(), owner, [&](CooldownEventFact const& fact)
         {
-            storedAtTheEvent = End(mgr, kSpellCat) == int64(kNow + 10) && End(mgr, kSpellCatB) == int64(kNow + 30);
+            storedAtTheEvent = End(mgr, kSpellCat) == int64(kNow + 10000) && End(mgr, kSpellCatB) == int64(kNow + 30000);
             record(fact);
         });
         CheckEvents(wire.events, { "mod 93002 10000", "mod 93002 30000", "event 93002 0100ff0000a5003c" }, __LINE__);
         CHECK(storedAtTheEvent);
-        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10));
-        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 30));
+        CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10000));
+        CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 30000));
     }
     {
         // No cooldown: the event is still reported.
@@ -799,8 +828,8 @@ TEST(SpellCooldownMgr_RemoveOneAndACategory)
 
     SpellCooldownMgr mgr;
     Wire wire;
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 10);
-    mgr.AddSpellCooldown(kSpellUnknown, 0, kNow + 10);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 10000);
+    mgr.AddSpellCooldown(kSpellUnknown, 0, kNow + 10000);
 
     // Without update: erased, no clear.
     mgr.RemoveSpellCooldown(kSpellPlain, false, wire.Clear());
@@ -820,27 +849,27 @@ TEST(SpellCooldownMgr_RemoveOneAndACategory)
     // A category: every entry whose spell is in the category's set, in map (spell id) order.
     // kSpellCatOnly is in category 9301 by its row but not in the set, so it stays.
     wire.events.clear();
-    mgr.AddSpellCooldown(kSpellCatC, 0, kNow + 30);
-    mgr.AddSpellCooldown(kSpellCat, 0, kNow + 10);
-    mgr.AddSpellCooldown(kSpellCatB, 0, kNow + 30);
-    mgr.AddSpellCooldown(kSpellCatOnly, 0, kNow + 5);
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 8);
+    mgr.AddSpellCooldown(kSpellCatC, 0, kNow + 30000);
+    mgr.AddSpellCooldown(kSpellCat, 0, kNow + 10000);
+    mgr.AddSpellCooldown(kSpellCatB, 0, kNow + 30000);
+    mgr.AddSpellCooldown(kSpellCatOnly, 0, kNow + 5000);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 8000);
     mgr.RemoveSpellCategoryCooldown(kCategory, false, wire.Clear());
     CHECK(wire.events.empty());
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(2));
-    CHECK_EQ(End(mgr, kSpellCatOnly), int64(kNow + 5));
-    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 8));
+    CHECK_EQ(End(mgr, kSpellCatOnly), int64(kNow + 5000));
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 8000));
 
-    mgr.AddSpellCooldown(kSpellCatC, 0, kNow + 30);
-    mgr.AddSpellCooldown(kSpellCat, 0, kNow + 10);
-    mgr.AddSpellCooldown(kSpellCatB, 0, kNow + 30);
+    mgr.AddSpellCooldown(kSpellCatC, 0, kNow + 30000);
+    mgr.AddSpellCooldown(kSpellCat, 0, kNow + 10000);
+    mgr.AddSpellCooldown(kSpellCatB, 0, kNow + 30000);
     mgr.RemoveSpellCategoryCooldown(kCategory, true, wire.Clear());
     CheckEvents(wire.events, { "clear 93002", "clear 93003", "clear 93004" }, __LINE__);
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(2));
 
     // Only the members that have a cooldown are cleared.
     wire.events.clear();
-    mgr.AddSpellCooldown(kSpellCatB, 0, kNow + 30);
+    mgr.AddSpellCooldown(kSpellCatB, 0, kNow + 30000);
     mgr.RemoveSpellCategoryCooldown(kCategory, true, wire.Clear());
     CheckEvents(wire.events, { "clear 93003" }, __LINE__);
 
@@ -859,20 +888,20 @@ TEST(SpellCooldownMgr_RemoveArenaSpellCooldownsFifteenMinuteRule)
 
     SpellCooldownMgr mgr;
     Wire wire;
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 8);             // 8000 / 0: removed
-    mgr.AddSpellCooldown(kSpellNone, 0, kNow + 8);              // 0 / 0: removed
-    mgr.AddSpellCooldown(kSpellArena15, 0, kNow + 900);         // exactly 900000: removed (<=)
-    mgr.AddSpellCooldown(kSpellArenaLong, 0, kNow + 900);       // 900001: stays
-    mgr.AddSpellCooldown(kSpellArenaCatLong, 0, kNow + 900);    // category 900001: stays
-    mgr.AddSpellCooldown(kSpellUnknown, 0, kNow + 900);         // no spell row: stays
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 8000);             // 8000 / 0: removed
+    mgr.AddSpellCooldown(kSpellNone, 0, kNow + 8000);              // 0 / 0: removed
+    mgr.AddSpellCooldown(kSpellArena15, 0, kNow + 900000);         // exactly 900000: removed (<=)
+    mgr.AddSpellCooldown(kSpellArenaLong, 0, kNow + 900000);       // 900001: stays
+    mgr.AddSpellCooldown(kSpellArenaCatLong, 0, kNow + 900000);    // category 900001: stays
+    mgr.AddSpellCooldown(kSpellUnknown, 0, kNow + 900000);         // no spell row: stays
 
     mgr.RemoveArenaSpellCooldowns(wire.Clear());
 
     CheckEvents(wire.events, { "clear 93001", "clear 93005", "clear 93010" }, __LINE__);
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(3));
-    CHECK_EQ(End(mgr, kSpellArenaLong), int64(kNow + 900));
-    CHECK_EQ(End(mgr, kSpellArenaCatLong), int64(kNow + 900));
-    CHECK_EQ(End(mgr, kSpellUnknown), int64(kNow + 900));
+    CHECK_EQ(End(mgr, kSpellArenaLong), int64(kNow + 900000));
+    CHECK_EQ(End(mgr, kSpellArenaCatLong), int64(kNow + 900000));
+    CHECK_EQ(End(mgr, kSpellUnknown), int64(kNow + 900000));
 }
 
 // The clear of every cooldown: one report with the owner and every spell id in map (spell id)
@@ -889,15 +918,15 @@ TEST(SpellCooldownMgr_RemoveAllReportsOneClearWithEverySpell)
     mgr.RemoveAllSpellCooldown(owner, wire.Cleared(mgr));
     CHECK(wire.events.empty());
 
-    mgr.AddSpellCooldown(kSpellUnknown, 0, kNow + 1);
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 1);
-    mgr.AddSpellCooldown(kSpellCatB, 7, kNow - 5);              // expired entries are listed too
+    mgr.AddSpellCooldown(kSpellUnknown, 0, kNow + 1000);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 1000);
+    mgr.AddSpellCooldown(kSpellCatB, 7, kNow - 5000);              // expired entries are listed too
     mgr.RemoveAllSpellCooldown(owner, wire.Cleared(mgr));
     CheckEvents(wire.events, { "cleared 0100ff0000a5003c [93001 93003 93999] held 3" }, __LINE__);
     CHECK(mgr.GetSpellCooldownMap().empty());
 
     wire.events.clear();
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 1);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 1000);
     mgr.RemoveAllSpellCooldown(ObjectGuid(uint64(0x2A)), wire.Cleared(mgr));
     CheckEvents(wire.events, { "cleared 000000000000002a [93001] held 1" }, __LINE__);
     CHECK(mgr.GetSpellCooldownMap().empty());
@@ -942,7 +971,7 @@ TEST(SpellCooldownMgr_EmptyClearedCallbackAsserts)
     }
     SeedStores();
     SpellCooldownMgr mgr;
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 1);
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 1000);
     mgr.RemoveAllSpellCooldown(ObjectGuid(kOwnerRaw), CooldownsClearedSink());
     testing::ReportFailure(__FILE__, __LINE__, "the empty clear callback passed the assertion");
 }
@@ -955,17 +984,17 @@ TEST(SpellCooldownMgr_LoadRowSkipsUnknownSpellsAndExpiredRows)
 
     SpellCooldownMgr mgr;
     // "Some cooldowns can be already set at aura loading": one the rows replace, one they skip.
-    mgr.AddSpellCooldown(kSpellPlain, 9, kNow + 5);
-    mgr.AddSpellCooldown(kSpellCat, 3, kNow + 50);
+    mgr.AddSpellCooldown(kSpellPlain, 9, kNow + 5000);
+    mgr.AddSpellCooldown(kSpellCat, 3, kNow + 50000);
 
     FakeQueryResult result(FakeRows
     {
-        CooldownRow(kSpellPlain, 0, kNow + 100),                // added, replaces the aura's one
-        CooldownRow(kSpellUnknown, 5, kNow + 100),              // no spell row: skipped
+        CooldownRow(kSpellPlain, 0, kNow + 100000),                // added, replaces the aura's one
+        CooldownRow(kSpellUnknown, 5, kNow + 100000),              // no spell row: skipped
         CooldownRow(kSpellCat, 700, kNow),                      // at the clock: expired, skipped
-        CooldownRow(kSpellCatB, 0, kNow - 1),                   // before the clock: skipped
-        CooldownRow(kSpellCatC, 70000, kNow + 1),               // added; the item kept as uint16: 4464
-        CooldownRow(kSpellNone, 12, kNow + 2592000),            // an infinity mark loads like any end
+        CooldownRow(kSpellCatB, 0, kNow - 1000),                   // before the clock: skipped
+        CooldownRow(kSpellCatC, 70000, kNow + 1000),               // added; the item kept as uint16: 4464
+        CooldownRow(kSpellNone, 12, kNow + 2592000000),            // an infinity mark loads like any end
     });
     REQUIRE(result.NextRow());
     do
@@ -975,21 +1004,21 @@ TEST(SpellCooldownMgr_LoadRowSkipsUnknownSpellsAndExpiredRows)
     while (result.NextRow());
 
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(4));
-    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 100));
+    CHECK_EQ(End(mgr, kSpellPlain), int64(kNow + 100000));
     CHECK_EQ(ItemOf(mgr, kSpellPlain), 0u);
-    CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 50));            // untouched by its expired row
+    CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 50000));            // untouched by its expired row
     CHECK_EQ(ItemOf(mgr, kSpellCat), 3u);
     CHECK_EQ(End(mgr, kSpellCatB), int64(-1));
-    CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 1));
+    CHECK_EQ(End(mgr, kSpellCatC), int64(kNow + 1000));
     CHECK_EQ(ItemOf(mgr, kSpellCatC), 4464u);
-    CHECK_EQ(End(mgr, kSpellNone), int64(kNow + 2592000));
+    CHECK_EQ(End(mgr, kSpellNone), int64(kNow + 2592000000));
     CHECK_EQ(End(mgr, kSpellUnknown), int64(-1));
 
     // The clock is the parameter: the same row one second later is expired.
     SpellCooldownMgr later;
-    FakeQueryResult one(FakeRows{ CooldownRow(kSpellPlain, 0, kNow + 100) });
+    FakeQueryResult one(FakeRows{ CooldownRow(kSpellPlain, 0, kNow + 100000) });
     REQUIRE(one.NextRow());
-    later.LoadRow(SpellCooldownRepository::ReadRow(one.Fetch()), kNow + 100, kGuid);
+    later.LoadRow(SpellCooldownRepository::ReadRow(one.Fetch()), kNow + 100000, kGuid);
     CHECK(later.GetSpellCooldownMap().empty());
 }
 
@@ -1001,20 +1030,20 @@ TEST(SpellCooldownMgr_SaveWritesTheActiveCooldownsAndForgetsTheExpired)
     SeedStores();
 
     SpellCooldownMgr mgr;
-    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 30);            // saved
+    mgr.AddSpellCooldown(kSpellPlain, 0, kNow + 30000);            // saved
     mgr.AddSpellCooldown(kSpellCat, 0, kNow);                   // at the clock: erased
-    mgr.AddSpellCooldown(kSpellCatB, 0, kNow - 10);             // before: erased
-    mgr.AddSpellCooldown(kSpellCatC, 0, kNow + 1296000);        // exactly the check: saved
-    mgr.AddSpellCooldown(kSpellNone, 0, kNow + 1296001);        // one past: kept, not saved
-    mgr.AddSpellCooldown(kSpellArena15, 0, kNow + 2592000);     // an infinity mark: kept, not saved
-    mgr.AddSpellCooldown(kSpellUnknown, 777, kNow + 1);         // saved, with its item
+    mgr.AddSpellCooldown(kSpellCatB, 0, kNow - 10000);             // before: erased
+    mgr.AddSpellCooldown(kSpellCatC, 0, kNow + 1296000000);        // exactly the check: saved
+    mgr.AddSpellCooldown(kSpellNone, 0, kNow + 1296001000);        // one past: kept, not saved
+    mgr.AddSpellCooldown(kSpellArena15, 0, kNow + 2592000000);     // an infinity mark: kept, not saved
+    mgr.AddSpellCooldown(kSpellUnknown, 777, kNow + 1000);         // saved, with its item
 
     const std::vector<std::string> expected =
     {
         "DELETE FROM `character_spell_cooldown` WHERE `guid` = '42'",
-        InsertSql(kSpellPlain, 0, kNow + 30),                   // 1700000030
-        InsertSql(kSpellCatC, 0, kNow + 1296000),               // 1701296000
-        InsertSql(kSpellUnknown, 777, kNow + 1),                // 1700000001
+        InsertSql(kSpellPlain, 0, kNow + 30000),                   // 1700000030
+        InsertSql(kSpellCatC, 0, kNow + 1296000000),               // 1701296000
+        InsertSql(kSpellUnknown, 777, kNow + 1000),                // 1700000001
     };
     CHECK_STR(expected[1], "INSERT INTO `character_spell_cooldown` (`guid`,`spell`,`item`,`time`) VALUES( '42', '93001', '0', '1700000030')");
 
@@ -1044,23 +1073,23 @@ TEST(SpellCooldownMgr_SaveWritesTheActiveCooldownsAndForgetsTheExpired)
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(5));
     CHECK_EQ(End(mgr, kSpellCat), int64(-1));
     CHECK_EQ(End(mgr, kSpellCatB), int64(-1));
-    CHECK_EQ(End(mgr, kSpellNone), int64(kNow + 1296001));
-    CHECK_EQ(End(mgr, kSpellArena15), int64(kNow + 2592000));
+    CHECK_EQ(End(mgr, kSpellNone), int64(kNow + 1296001000));
+    CHECK_EQ(End(mgr, kSpellArena15), int64(kNow + 2592000000));
 
     // The save has no "changed" state: a second one DELETEs and INSERTs again, against its own
     // clock. At now + 30 (the check now + 1296030): 93001 (now + 30) and 93999 (now + 1) are
     // erased, 93004 (now + 1296000) and 93005 (now + 1296001) are INSERTed, 93010 (now + 2592000)
     // stays unsaved.
-    mgr.SaveToDB(kGuid, kNow + 30);
+    mgr.SaveToDB(kGuid, kNow + 30000);
     CharacterDatabase.ExecuteQueuedForTest();
     REQUIRE(async.executed.size() == size_t(7));
     CHECK_STR(async.executed[4], expected[0]);
     CHECK_STR(async.executed[5], expected[2]);
-    CHECK_STR(async.executed[6], InsertSql(kSpellNone, 0, kNow + 1296001));
+    CHECK_STR(async.executed[6], InsertSql(kSpellNone, 0, kNow + 1296001000));
     CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(3));
     CHECK_EQ(End(mgr, kSpellPlain), int64(-1));
     CHECK_EQ(End(mgr, kSpellUnknown), int64(-1));
-    CHECK_EQ(End(mgr, kSpellArena15), int64(kNow + 2592000));
+    CHECK_EQ(End(mgr, kSpellArena15), int64(kNow + 2592000000));
     CHECK_EQ(TickGuard::Violations(), 0u);
 }
 
@@ -1069,12 +1098,12 @@ TEST(SpellCooldownMgr_SaveWritesTheActiveCooldownsAndForgetsTheExpired)
 // queued, no blocking call.
 TEST(SpellCooldownRepository_ReadRowAndStatements)
 {
-    FakeQueryResult result(FakeRows{ CooldownRow(93001, 777, kNow + 30) });
+    FakeQueryResult result(FakeRows{ CooldownRow(93001, 777, kNow + 30000) });
     REQUIRE(result.NextRow());
     SpellCooldownRow row = SpellCooldownRepository::ReadRow(result.Fetch());
     CHECK_EQ(row.spell, 93001u);
     CHECK_EQ(row.item, 777u);
-    CHECK_EQ(int64(row.end), int64(kNow + 30));
+    CHECK_EQ(int64(row.end), kNow / 1000 + 30);
 
     TickGuard::ResetViolations();
     FakeConnection query(CharacterDatabase);
@@ -1085,13 +1114,13 @@ TEST(SpellCooldownRepository_ReadRowAndStatements)
     {
         TickGuard::Scope scope;
         SpellCooldownRepository::DeleteAll(kGuid);
-        SpellCooldownRepository::Insert(kGuid, 93001, 777, uint64(kNow + 30));
+        SpellCooldownRepository::Insert(kGuid, 93001, 777, uint64(kNow / 1000 + 30));
         CHECK_EQ(TickGuard::Violations(), 0u);
     }
     CharacterDatabase.ExecuteQueuedForTest();
     REQUIRE(async.executed.size() == size_t(2));
     CHECK_STR(async.executed[0], "DELETE FROM `character_spell_cooldown` WHERE `guid` = '42'");
-    CHECK_STR(async.executed[1], InsertSql(93001, 777, kNow + 30));
+    CHECK_STR(async.executed[1], InsertSql(93001, 777, kNow + 30000));
     CHECK_EQ(query.executed.size(), size_t(0));
 }
 
@@ -1163,8 +1192,8 @@ TEST(SpellCooldownMgr_EveryClearOfTheSpellStoreClearsTheProcStore)
 TEST(SpellCooldownMgr_ACastKeepingCooldownsNeitherWaitsOnThemNorStartsThem)
 {
     SpellCooldownMgr mgr;
-    mgr.AddSpellCooldown(93001, 0, kNow + 180);
-    mgr.AddSpellCooldown(93002, 0, kNow + 180);
+    mgr.AddSpellCooldown(93001, 0, kNow + 180000);
+    mgr.AddSpellCooldown(93002, 0, kNow + 180000);
     std::vector<uint32> const ids = { 93002, 93001, 93003 };
 
     // The first id is free while the cast runs; what the cast starts is gone and what stood is back.
@@ -1174,13 +1203,13 @@ TEST(SpellCooldownMgr_ACastKeepingCooldownsNeitherWaitsOnThemNorStartsThem)
         ran = true;
         CHECK(!mgr.HasSpellCooldown(93002, kNow));
         CHECK(mgr.HasSpellCooldown(93001, kNow));
-        mgr.AddSpellCooldown(93001, 0, kNow + 900);
-        mgr.AddSpellCooldown(93002, 0, kNow + 900);
-        mgr.AddSpellCooldown(93003, 0, kNow + 900);
+        mgr.AddSpellCooldown(93001, 0, kNow + 900000);
+        mgr.AddSpellCooldown(93002, 0, kNow + 900000);
+        mgr.AddSpellCooldown(93003, 0, kNow + 900000);
     });
     CHECK(ran);
-    CHECK_EQ(mgr.GetSpellCooldownDelay(93001, kNow), time_t(180));
-    CHECK_EQ(mgr.GetSpellCooldownDelay(93002, kNow), time_t(180));
+    CHECK_EQ(mgr.GetSpellCooldownDelayMs(93001, kNow), int64(180000));
+    CHECK_EQ(mgr.GetSpellCooldownDelayMs(93002, kNow), int64(180000));
     CHECK(!mgr.HasSpellCooldown(93003, kNow));
 }
 
@@ -1193,14 +1222,14 @@ TEST(SpellCooldownMgr_ACategoryCooldownAuraShortensTheCategorysCooldown)
     SpellCooldownMgr::CastInputs inputs = wire.Inputs();
     inputs.categoryReduction = [](uint32 category) { return category == kCategory ? 20000 : 0; };
     mgr.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, inputs);
-    CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10));
-    CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 10));
+    CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10000));
+    CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 10000));
 
     // a reduction past the category's cooldown stops at 0: the spell's own cooldown stays
     SpellCooldownMgr past;
     inputs.categoryReduction = [](uint32) { return 40000; };
     past.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, inputs);
-    CHECK_EQ(End(past, kSpellCat), int64(kNow + 10));
+    CHECK_EQ(End(past, kSpellCat), int64(kNow + 10000));
     CHECK_EQ(End(past, kSpellCatB), int64(-1));
 
     // an item that states 30000 ms as the spell's own and as the category's, as Hearthstone does, is shortened in both
@@ -1213,8 +1242,8 @@ TEST(SpellCooldownMgr_ACategoryCooldownAuraShortensTheCategorysCooldown)
     SpellCooldownMgr twice;
     inputs.categoryReduction = [](uint32) { return 20000; };
     twice.AddSpellAndCategoryCooldowns(s_cat, 900, kNow, inputs);
-    CHECK_EQ(End(twice, kSpellCat), int64(kNow + 10));
-    CHECK_EQ(End(twice, kSpellCatB), int64(kNow + 10));
+    CHECK_EQ(End(twice, kSpellCat), int64(kNow + 10000));
+    CHECK_EQ(End(twice, kSpellCatB), int64(kNow + 10000));
     inputs.categoryReduction = [](uint32) { return 40000; };
 
     // a spell with a category cooldown alone, taken to 0, has none
