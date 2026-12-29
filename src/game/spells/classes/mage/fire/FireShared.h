@@ -66,8 +66,8 @@ namespace Mage
     /// as it is for a multiplier of 0 or below. Defined in Ignite.cpp.
     uint32 ShareBase(uint32 dealt, float multiplier);
 
-    /// The damage-taken multiplier Ignite takes its hit back by: the one the hit took (`takenInHit`), or `now` for an
-    /// event that carries none (0). Defined in Ignite.cpp.
+    /// The multiplier a share of a hit (Ignite, Glyph of Frostfire) takes its hit back by: the one the hit took
+    /// (`takenInHit`), or `now` for an event that carries none (0). Defined in Ignite.cpp.
     float IgniteHitMultiplier(float takenInHit, float now);
 
     /// 2120, 11366, 12654, 44457, 83853, 88148, 92315: the DoTs Pyromaniac counts, when their holder is added:
