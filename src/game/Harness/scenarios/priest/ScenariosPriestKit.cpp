@@ -223,6 +223,16 @@ namespace Harness
                 double const bareDamage = damage();
                 double const bareHeal = healing();
                 double const bareCost = double(CostOf(p, kShield));
+                // a cost asked for with no cast takes no cost modifier, so they are applied here as a cast applies them
+                auto shieldCost = [&]()
+                {
+                    int32 cost = int32(CostOf(p, kShield));
+                    if (SpellModMgr* mods = p->GetSpellMods())
+                    {
+                        mods->ApplySpellMod(kShield, SPELLMOD_COST, cost);
+                    }
+                    return double(cost);
+                };
                 for (uint32 i = 0; i < 3; ++i)
                 {
                     PutAura(p, twinRanks[i]);
@@ -230,7 +240,7 @@ namespace Harness
                     reads[twinHeal[i]] = Permille(healing(), bareHeal);
                     p->Auras().RemoveAurasDueToSpell(twinRanks[i]);
                     PutAura(p, agilityRanks[i]);
-                    reads[agility[i]] = Permille(double(CostOf(p, kShield)), bareCost);
+                    reads[agility[i]] = Permille(shieldCost(), bareCost);
                     p->Auras().RemoveAurasDueToSpell(agilityRanks[i]);
                 }
 
@@ -290,7 +300,7 @@ namespace Harness
          *  0. Power Word: Shield: cooldown 3 s, Weakened Soul for 15000 ms;
          *  1. with Soul Warding rank 1 (63574), Weakened Soul and the cooldown taken off: cooldown 2 s;
          *  2. with rank 2 (78500) instead: 1 s;
-         *  3. Penance: cooldown 12 s;
+         *  3. Penance: cooldown 12 s (read in whole seconds after the update that casts it, so one either side);
          *  4. with Glyph of Penance (63235): 10 s;
          *  5. with kHasteRating of haste, Penance: the channel's period and whole duration are 1000 and 2000 ms times
          *     his cast speed (the cast-haste field), three bolts with the first at once;
@@ -372,6 +382,25 @@ namespace Harness
                     }
                     return;
                 }
+                if (atRead && (k == 3 || k == 4))
+                {
+                    reads[k == 3 ? "penance" : "penanceGlyph"] = CooldownOf(p, kPenance);
+                }
+                if (atRead && k == 5)
+                {
+                    double const speed = p->GetFloatValue(UNIT_MOD_CAST_HASTE);
+                    Aura* bolts = p->Auras().GetAura(kPenanceChannel, EFFECT_INDEX_1);
+                    reads["hasted"] = speed < 0.95 ? 1 : 0;
+                    reads["periodOff"] = bolts ? int64(bolts->GetModifier()->periodictime) - int64(1000.0 * speed) : -1000;
+                    reads["channelOff"] = bolts ? MaxDurationOf(p, kPenanceChannel) - int64(2000.0 * speed) : -1000;
+                    m_rec.Note("Penance under a cast speed of " + std::to_string(speed) + ": period " +
+                               std::to_string(bolts ? bolts->GetModifier()->periodictime : 0) + " ms, channel " +
+                               std::to_string(MaxDurationOf(p, kPenanceChannel)) + " ms");
+                }
+                if (atRead)
+                {
+                    return;
+                }
                 uint8 const count = uint8(k + 1);
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 if (k >= kGraceStep)
@@ -424,19 +453,6 @@ namespace Harness
                             p->ApplyRatingMod(CR_HASTE_SPELL, kHasteRating, true);
                         }
                         CastAsHandler(p, kPenance, p, count);
-                        if (k != 5)
-                        {
-                            reads[k == 3 ? "penance" : "penanceGlyph"] = CooldownOf(p, kPenance);
-                            break;
-                        }
-                        double const speed = p->GetFloatValue(UNIT_MOD_CAST_HASTE);
-                        Aura* bolts = p->Auras().GetAura(kPenanceChannel, EFFECT_INDEX_1);
-                        reads["hasted"] = speed < 0.95 ? 1 : 0;
-                        reads["periodOff"] = bolts ? int64(bolts->GetModifier()->periodictime) - int64(1000.0 * speed) : -1000;
-                        reads["channelOff"] = bolts ? MaxDurationOf(p, kPenanceChannel) - int64(2000.0 * speed) : -1000;
-                        m_rec.Note("Penance under a cast speed of " + std::to_string(speed) + ": period " +
-                                   std::to_string(bolts ? bolts->GetModifier()->periodictime : 0) + " ms, channel " +
-                                   std::to_string(MaxDurationOf(p, kPenanceChannel)) + " ms");
                         break;
                     }
                     case 6:
@@ -480,7 +496,7 @@ namespace Harness
             std::string Own(St const& st) const override
             {
                 return Judge(st, { { 0, "shield", 3 }, { 0, "weakenedMs", 15000 }, { 1, "warding1", 2 }, { 2, "warding2", 1 },
-                                   { 3, "penance", 12 }, { 4, "penanceGlyph", 10 }, { 5, "hasted", 1 }, { 5, "periodOff", 0, 1 },
+                                   { 3, "penance", 12, 1 }, { 4, "penanceGlyph", 10, 1 }, { 5, "hasted", 1 }, { 5, "periodOff", 0, 1 },
                                    { 5, "channelOff", 0, 1 }, { 6, "infusionMs", 15000 }, { 6, "infusionCost", 800, 1 },
                                    { 7, "suppressionMs", 8000 }, { 7, "threat", 950, 1 }, { 8, "innerFire", 60 },
                                    { 9, "innerFireGlyph", 90 }, { 10, "grace1", 1 }, { 11, "grace2", 2 },
@@ -510,7 +526,7 @@ namespace Harness
          *  2. Fear Ward (6346) on himself, 180000 ms; the Camel's Fear (5782) at him: warded, the ward used up;
          *  3. the Camel's Fear again: it holds; then taken off him;
          *  4. Levitate (1706) on himself, 600000 ms;
-         *  5. the Camel's blow of 100: Levitate is gone;
+         *  5. the Camel's Smite (585) hits him: Levitate is gone;
          *  6. Mind Soothe (453) at the humanoid: its distance of attack against him is 10 yards less;
          *  7. Shackle Undead (9484) at the first undead: held, stunned, 50000 ms;
          *  8. at the second: the first is free, the second held;
@@ -534,14 +550,14 @@ namespace Harness
 
             std::vector<Step> Steps() const override
             {
-                std::vector<Step> steps(10, Wait(kStepMs));
-                steps[5] = Blow(100, SPELL_SCHOOL_MASK_NORMAL, kStepMs);
-                return steps;
+                return std::vector<Step>(10, Wait(kStepMs));
             }
 
             std::vector<SpellPrint> Prints() const override
             {
                 return {
+                    // 585: 26 fields, fnv 47a76d3f
+                    { 585, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 12 }, { "eff0.EffectBonusCoefficient", 1062937297 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 5 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                     // 8129: 26 fields, fnv 9aa37646
                     { 8129, { { "eff0.present", 1 }, { "eff0.Effect", 62 }, { "eff0.EffectAmplitude", 1056964608 }, { "eff0.EffectBasePoints", 10 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                     // 6346: 26 fields, fnv 0b9cd96e
@@ -594,6 +610,7 @@ namespace Harness
                             PutAura(p, 13843);   // his casts at the hostile targets never miss
                         }
                         uint32 const mana = k == 0 ? 10000 : kBigMana;
+                        camel->SetByteValue(UNIT_FIELD_BYTES_0, 1, CLASS_MAGE);   // a class that holds mana
                         camel->SetPowerType(POWER_MANA);
                         camel->SetMaxPower(POWER_MANA, int32(mana));
                         camel->SetPower(POWER_MANA, int32(mana));
@@ -627,6 +644,9 @@ namespace Harness
                         reads["levitate"] = Held(p, kLevitate);
                         reads["levitateMs"] = MaxDurationOf(p, kLevitate);
                         break;
+                    case 5:
+                        camel->CastSpell(p, kSmite, true);
+                        break;
                     case 6:
                     {
                         float const before = humanoid->GetAttackDistance(p);
@@ -647,11 +667,11 @@ namespace Harness
                         break;
                     case 9:
                     {
-                        uint32 const attackTime = humanoid->GetAttackTime(BASE_ATTACK);
+                        float const attackTime = humanoid->GetFloatValue(UNIT_FIELD_BASEATTACKTIME);
                         p->CastSpell(humanoid, kMindControl, true);
                         reads["charmed"] = p->GetCharmGuid() == humanoid->GetObjectGuid() ? 1 : 0;
                         reads["charmMs"] = MaxDurationOf(humanoid, kMindControl);
-                        reads["slowed"] = Permille(humanoid->GetAttackTime(BASE_ATTACK), attackTime);
+                        reads["slowed"] = Permille(humanoid->GetFloatValue(UNIT_FIELD_BASEATTACKTIME), attackTime);
                         humanoid->Auras().RemoveAurasDueToSpell(kMindControl);
                         break;
                     }
