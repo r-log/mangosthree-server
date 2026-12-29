@@ -26,6 +26,7 @@
 #include "Harness/scenarios/engine/ProcStackScenario.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
+#include "entities/player/GenderModel.h"
 #include "entities/player/Player.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
@@ -38,6 +39,7 @@
 #include <cmath>
 #include <memory>
 #include <string>
+#include <vector>
 
 /**
  * @file ScenariosAuraRules.cpp
@@ -342,6 +344,42 @@ namespace Harness
                 return Fields(reads, { "weak", "both", "left", "other", "held", "speedBoth", "speedLeft", "end" });
             }
         };
+
+        /**
+         * S3856 `aura-gender-change-keeps-model`: the priest, turned into a sheep by Polymorph (118), has his gender
+         * changed as `.modify gender` changes it (PlayerModel::RefreshForGender). `kept` is 1 when he still shows the
+         * sheep, `native` when the sheep gone shows the new gender's model. OK at `sheep=1,kept=1,native=1`.
+         */
+        class GenderChangeInAForm : public ProcStackScenario
+        {
+        public:
+            GenderChangeInAForm() : ProcStackScenario("aura-gender-change-keeps-model", 3856, "genderChange") {}
+
+        protected:
+            void Act(uint32 /*k*/, Player& p, Creature& /*camel*/, Reads& reads) override
+            {
+                uint8 const gender = p.getGender();
+                uint32 const own = p.GetNativeDisplayId();
+                PutReadyAura(&p, 118, kAuraMs);
+                uint32 const sheep = p.GetDisplayId();
+                reads["sheep"] = sheep != own ? 1 : 0;
+
+                p.SetByteValue(UNIT_FIELD_BYTES_0, 2, gender == GENDER_MALE ? GENDER_FEMALE : GENDER_MALE);
+                PlayerModel::RefreshForGender(p);
+                reads["kept"] = p.GetDisplayId() == sheep ? 1 : 0;
+                p.Auras().RemoveAurasDueToSpell(118);
+                reads["native"] = p.GetDisplayId() == p.GetNativeDisplayId() && p.GetDisplayId() != own ? 1 : 0;
+
+                p.SetByteValue(UNIT_FIELD_BYTES_0, 2, gender);
+                PlayerModel::RefreshForGender(p);
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "sheep") == 1 && Read(reads, "kept") == 1 && Read(reads, "native") == 1;
+                return Fields(reads, { "sheep", "kept", "native" });
+            }
+        };
     }
 
     void RegisterAuraRulesScenarios(Runner& r)
@@ -352,5 +390,6 @@ namespace Harness
         r.Register(new HealAfterTheHit());
         r.Register(new BuffAtTheLowerLevel());
         r.Register(new FrenzyAndBloodlust());
+        r.Register(new GenderChangeInAForm());
     }
 }

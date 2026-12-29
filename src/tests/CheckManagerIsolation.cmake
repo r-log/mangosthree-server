@@ -116,6 +116,8 @@ set(MANAGER_FILES
 set(OWNER_FILES
     entities/player/README.md
     entities/player/CUFProfile.h
+    entities/player/GenderModel.cpp
+    entities/player/GenderModel.h
     entities/player/CinematicFlyover.cpp
     entities/player/CinematicFlyover.h
     entities/player/CinematicFlyoverRoute.cpp
