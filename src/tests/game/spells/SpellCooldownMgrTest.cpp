@@ -1183,3 +1183,42 @@ TEST(SpellCooldownMgr_ACastKeepingCooldownsNeitherWaitsOnThemNorStartsThem)
     CHECK_EQ(mgr.GetSpellCooldownDelay(93002, kNow), time_t(180));
     CHECK(!mgr.HasSpellCooldown(93003, kNow));
 }
+
+TEST(SpellCooldownMgr_ACategoryCooldownAuraShortensTheCategorysCooldown)
+{
+    // recovery 10000 ms, category recovery 30000 ms: 20000 ms off leave the category 10 s, the spell its own 10 s
+    SeedStores();
+    Wire wire;
+    SpellCooldownMgr mgr;
+    SpellCooldownMgr::CastInputs inputs = wire.Inputs();
+    inputs.categoryReduction = [](uint32 category) { return category == kCategory ? 20000 : 0; };
+    mgr.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, inputs);
+    CHECK_EQ(End(mgr, kSpellCat), int64(kNow + 10));
+    CHECK_EQ(End(mgr, kSpellCatB), int64(kNow + 10));
+
+    // a reduction past the category's cooldown stops at 0: the spell's own cooldown stays
+    SpellCooldownMgr past;
+    inputs.categoryReduction = [](uint32) { return 40000; };
+    past.AddSpellAndCategoryCooldowns(s_cat, 0, kNow, inputs);
+    CHECK_EQ(End(past, kSpellCat), int64(kNow + 10));
+    CHECK_EQ(End(past, kSpellCatB), int64(-1));
+
+    // an item that states 30000 ms as the spell's own and as the category's, as Hearthstone does, is shortened in both
+    ItemPrototype proto = ItemPrototype();
+    proto.Spells[0].SpellId = kSpellCat;
+    proto.Spells[0].SpellCategory = kCategory;
+    proto.Spells[0].SpellCooldown = 30000;
+    proto.Spells[0].SpellCategoryCooldown = 30000;
+    wire.items.known.push_back(std::make_pair(uint32(900), &proto));
+    SpellCooldownMgr twice;
+    inputs.categoryReduction = [](uint32) { return 20000; };
+    twice.AddSpellAndCategoryCooldowns(s_cat, 900, kNow, inputs);
+    CHECK_EQ(End(twice, kSpellCat), int64(kNow + 10));
+    CHECK_EQ(End(twice, kSpellCatB), int64(kNow + 10));
+    inputs.categoryReduction = [](uint32) { return 40000; };
+
+    // a spell with a category cooldown alone, taken to 0, has none
+    SpellCooldownMgr none;
+    none.AddSpellAndCategoryCooldowns(s_catOnly, 0, kNow, inputs);
+    CHECK(none.GetSpellCooldownMap().empty());
+}

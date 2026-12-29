@@ -33,6 +33,7 @@
 #include "persistence/characters/spells/SpellCooldownRepository.h"
 #include "Utilities/Timer.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <utility>
@@ -72,6 +73,19 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
         cat = spellInfo->GetCategory();
         rec = spellInfo->GetRecoveryTime();
         catrec = spellInfo->GetCategoryRecoveryTime();
+    }
+
+    // the owner's auras shorten the category's cooldown, never below 0 (Hasty Hearth)
+    if (cat && catrec > 0 && inputs.categoryReduction)
+    {
+        int32 const off = inputs.categoryReduction(cat);
+        // an item that states the category's cooldown as its spell's own too (Hearthstone's 30 minutes) is shortened
+        // in both, or the reduction would change nothing
+        if (rec == catrec)
+        {
+            rec = std::max(rec - off, 0);
+        }
+        catrec = std::max(catrec - off, 0);
     }
 
     time_t curTime = now;

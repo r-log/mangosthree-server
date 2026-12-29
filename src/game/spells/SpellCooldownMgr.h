@@ -96,6 +96,9 @@ class SpellCooldownMgr
         /// Applies the owner's cooldown spell mods to `cooldown` in place:
         /// `ApplySpellMod(spellId, SPELLMOD_COOLDOWN, cooldown)` on the owner's spell modifiers.
         typedef std::function<void(uint32 spellId, int32& cooldown)> CooldownMod;
+        /// The milliseconds the owner's auras take off the cooldown of spell category `category`
+        /// (SPELL_AURA_MOD_SPELL_CATEGORY_COOLDOWN); 0 for none.
+        typedef std::function<int32(uint32 category)> CategoryReduction;
 
         /// What a cast's cooldown needs from the owner, read by the owner just before the call.
         /// The scalars default to false and 0 so that no field is ever indeterminate; every builder
@@ -106,6 +109,7 @@ class SpellCooldownMgr
             bool autoRepeatRanged = false;          ///< the spell is an auto-repeat ranged spell (IsAutoRepeatRangedSpell)
             uint32 rangedAttackTime = 0;            ///< the owner's ranged attack time, GetAttackTime(RANGED_ATTACK)
             CooldownMod applyCooldownMod;           ///< the owner's cooldown spell mods
+            CategoryReduction categoryReduction;    ///< the owner's category cooldown auras; empty takes nothing off
         };
 
         SpellCooldowns const& GetSpellCooldownMap() const { return m_cooldowns; }

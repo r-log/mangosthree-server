@@ -97,6 +97,18 @@ namespace
             unit->GetSpellMods()->ApplySpellMod(spellId, SPELLMOD_COOLDOWN, cooldown);
             ApplyHasteToCooldown(unit, spellId, cooldown);
         };
+        inputs.categoryReduction = [unit](uint32 category)
+        {
+            int32 reduction = 0;
+            for (Aura const* aura : unit->Auras().GetAurasByType(SPELL_AURA_MOD_SPELL_CATEGORY_COOLDOWN))
+            {
+                if (uint32(aura->GetModifier()->m_miscvalue) == category)
+                {
+                    reduction -= aura->GetModifier()->m_amount;     // the amounts are negative
+                }
+            }
+            return reduction;
+        };
         return inputs;
     }
 
