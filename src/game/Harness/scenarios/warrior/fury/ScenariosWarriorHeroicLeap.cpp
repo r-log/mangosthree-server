@@ -31,6 +31,7 @@
 #include "session/handlers/spells/SpellHandlers.h"
 #include "session/packets/spells/CastTargetsPacket.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -68,7 +69,8 @@ namespace Harness
          * S1818 `warrior-heroic-leap`: a level 85 human warrior in Battle Stance, taught Heroic Leap (6544), the Camel
          * kCamelYards yards in front of him, out of the way. One step, a wait whose act is his Heroic Leap at the point
          * kLeapYards yards in front of him, sent as the 4.3.4 client sends a cast at a point (a CMSG_CAST_SPELL with the
-         * targets of TARGET_FLAG_DEST_LOCATION: the point) to the cast handler itself.
+         * targets of TARGET_FLAG_DEST_LOCATION: the point) to the cast handler itself. A second wait follows the first, a
+         * short one: its move is read in the first, its hit 52174 (SMSG_SPELL_GO, `hit=after`) in the second.
          *
          * `heroicLeap`: `speed=<yards a second>,arc=<yards>`, the first SMSG_MONSTER_MOVE of his in the step's windows: the
          * speed its ground distance from its start to its last point over its MoveTime, rounded; the arc the bow of its
@@ -97,7 +99,7 @@ namespace Harness
                 SetRage(p, 0);
             }
 
-            std::vector<Step> Steps() const override { return { Wait(kStepMs) }; }
+            std::vector<Step> Steps() const override { return { Wait(kJumpMs), Wait(kStepMs) }; }
 
             std::vector<SpellPrint> Prints() const override { return WarriorPrints(HeroicLeapPrints()); }
 
@@ -108,7 +110,7 @@ namespace Harness
                     return;
                 }
                 Mark(st, k, atRead);
-                if (atRead)
+                if (atRead || k != 0)
                 {
                     return;
                 }
@@ -130,6 +132,8 @@ namespace Harness
                 float const apex = move.trajectory ? Movement::JumpArc::ApexOfAmplitude(move.rise, move.dz) : 0.0f;
                 std::string const value = "speed=" + WholeText(move.read, move.groundSpeed) + ",arc=" +
                                           TenthsText(move.read && move.trajectory, move.rise);
+                std::vector<uint32> const& later = st.seen[1].triggered;
+                bool const hitLater = std::count(later.begin(), later.end(), kHeroicLeapHit) == 1;
                 bool const ok = Kept(st, 0, "cast") == 1 && CastFailedResult(0, kHeroicLeap) < 0 && move.read && move.trajectory &&
                                 Within(move.groundSpeed, kRetailSpeed, kSpeedSlack) && Within(move.rise, kRetailArc, kArcSlack);
                 std::string const detail =
@@ -138,15 +142,20 @@ namespace Harness
                     TenthsText(move.read, move.groundSpeed) + " yards a second over " + TenthsText(move.read, move.ground) +
                     " yards of ground in " + U(move.durationMs) + " ms, a climb of " + TenthsText(move.read, move.dz) +
                     " yards, so its height above the launch point is " + TenthsText(move.read && move.trajectory, apex) + " yards";
-                return value + (ok ? "(OK: " : "(BUG: ") + detail + ")";
+                // the leap is in the first, short step and its hit in the second: the move starts at the cast, the hit
+                // falls as the missile arrives
+                return value + ",hit=" + (hitLater ? "after" : "BUG(not after the leap's start)") +
+                       (ok && hitLater ? "(OK: " : "(BUG: ") + detail + ")";
             }
 
         private:
             static constexpr uint32 kHeroicLeap = 6544;
             static constexpr float kCamelYards = 40.0f;
             static constexpr float kLeapYards = 30.0f;
-            static constexpr uint32 kStepMs = 2500;
-            static constexpr uint32 kSteps = 1;
+            static constexpr uint32 kHeroicLeapHit = 52174;
+            static constexpr uint32 kJumpMs = 300;      ///< shorter than the missile's flight over kLeapYards
+            static constexpr uint32 kStepMs = 2200;
+            static constexpr uint32 kSteps = 2;
             static constexpr float kRetailSpeed = 50.0f;
             static constexpr float kSpeedSlack = 1.0f;
             static constexpr float kRetailArc = 2.5f;

@@ -564,6 +564,7 @@ void Spell::cast(bool skipCheck)
         m_spellState = SPELL_STATE_DELAYED;
         SetDelayStart(0);
         RecordLaunch();
+        StartCasterJumps();
 
         DispatchLaunch(*m_caster, *m_spellInfo, m_casttime, m_targets.getUnitTarget());
 
@@ -592,6 +593,41 @@ void Spell::cast(bool skipCheck)
 
     m_caster->Casting().DecreaseCastCounter();
     SetExecutedCurrently(false);
+}
+
+/**
+ * @brief Starts the caster's jumps of a cast that flies.
+ *
+ * A jump of the caster's that shares him with another effect (Heroic Leap: beside the summon and the missile) has one
+ * delay with it, the flight of the spell's speed. The leap starts at the cast, as retail 4.3.4 sends it; the other
+ * effects wait, so that what the missile lands falls after him. A jump alone on him is delayed one update instead
+ * (Spells::JumpsAtTheCast).
+ */
+void Spell::StartCasterJumps()
+{
+    uint32 jumps = 0;
+    for (TargetInfo const& hit : m_UniqueTargetInfo)
+    {
+        if (hit.targetGUID != m_caster->GetObjectGuid() || hit.missCondition != SPELL_MISS_NONE || hit.timeDelay <= 1)
+        {
+            continue;
+        }
+        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+        {
+            SpellEffectEntry const* effect = m_spellInfo->GetSpellEffect(SpellEffectIndex(i));
+            if (effect && (hit.effectMask & (1 << i)) &&
+                (effect->Effect == SPELL_EFFECT_JUMP || effect->Effect == SPELL_EFFECT_JUMP2))
+            {
+                jumps |= 1 << i;
+                HandleEffects(m_caster, NULL, NULL, SpellEffectIndex(i));
+            }
+        }
+    }
+    // a jump moves the caster whoever else the effect took: none of them starts it again
+    for (TargetInfo& hit : m_UniqueTargetInfo)
+    {
+        hit.effectMask &= ~jumps;
+    }
 }
 
 void Spell::TakeAmmo()

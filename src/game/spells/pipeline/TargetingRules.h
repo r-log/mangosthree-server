@@ -83,7 +83,7 @@ namespace Spells
     /// Whether `effect` of `spell` is a jump the caster starts at the cast: the spell's speed is the jump's own, not a
     /// missile's to wait for (retail 4.3.4 sends the jump with the cast: 19 of 19 Heroic Leaps, 5 of 5 Leaps of Faith
     /// and a ghoul's Leap). Not for a jump whose target another effect shares: that effect still waits for the spell's
-    /// travel.
+    /// travel, and Spell::StartCasterJumps starts the jump of the caster's own.
     bool JumpsAtTheCast(SpellEntry const& spell, SpellEffectEntry const& effect);
 
     /// The missile speed a cast of `made`, triggered by `trigger` (NULL for none), is timed by: its own, or, having

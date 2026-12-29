@@ -734,6 +734,7 @@ class Spell
         void AddItemTarget(Item* target, SpellEffectIndex effIndex);
         void DoAllEffectOnTarget(TargetInfo* target);
         void HandleDelayedSpellLaunch(TargetInfo* target);
+        void StartCasterJumps();                                        // a flying cast's jumps of the caster's own
         void InitializeDamageMultipliers();
         void PassChainPlace(TargetInfo const& target, bool atLaunch);  // chain multipliers, one place on
         void ResetEffectDamageAndHeal();
