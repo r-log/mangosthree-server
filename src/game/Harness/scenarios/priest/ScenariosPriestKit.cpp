@@ -130,7 +130,7 @@ namespace Harness
 
             static int64 CooldownOf(Player* p, uint32 spell)
             {
-                return int64(p->Casting().GetSpellCooldownMgr().GetSpellCooldownDelay(spell, time(NULL)));
+                return int64(p->GetSpellCooldownDelay(spell));
             }
 
             static constexpr uint32 kFlashHeal = 2061;
@@ -372,16 +372,6 @@ namespace Harness
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* target) override
             {
                 std::map<std::string, int64>& reads = st.seen[k].reads;
-                if (atRead)
-                {
-                    if (k >= kGraceStep)
-                    {
-                        SpellAuraHolder* grace = p->Auras().GetSpellAuraHolder(kGrace);
-                        reads[kStacks[k - kGraceStep]] = grace ? int64(grace->GetStackAmount()) : 0;
-                        reads["graceMs"] = MaxDurationOf(p, kGrace);
-                    }
-                    return;
-                }
                 if (atRead && (k == 3 || k == 4))
                 {
                     reads[k == 3 ? "penance" : "penanceGlyph"] = CooldownOf(p, kPenance);
@@ -399,6 +389,12 @@ namespace Harness
                 }
                 if (atRead)
                 {
+                    if (k >= kGraceStep)
+                    {
+                        SpellAuraHolder* grace = p->Auras().GetSpellAuraHolder(kGrace);
+                        reads[kStacks[k - kGraceStep]] = grace ? int64(grace->GetStackAmount()) : 0;
+                        reads["graceMs"] = MaxDurationOf(p, kGrace);
+                    }
                     return;
                 }
                 uint8 const count = uint8(k + 1);
