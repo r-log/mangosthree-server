@@ -101,6 +101,8 @@ set(MANAGER_FILES
     entities/player/inventory/VoidStorage.cpp
     entities/player/inventory/VoidStorageRules.h
     entities/player/inventory/VoidStorageRules.cpp
+    entities/player/inventory/VoidStorageItemFacts.h
+    entities/player/inventory/VoidStorageItemFacts.cpp
     entities/player/social/ReputationMgr.h                  # decoupling D4k
     entities/player/social/ReputationMgr.cpp                # decoupling D4k
     entities/player/pvp/HonorMgr.h                          # decoupling D4k

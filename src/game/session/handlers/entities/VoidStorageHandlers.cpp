@@ -35,6 +35,8 @@
 #include "entities/player/inventory/VoidStorage.h"
 #include "entities/item/Bag.h"
 #include "entities/item/Item.h"
+#include "entities/player/inventory/VoidStorageItemFacts.h"
+#include "entities/player/interaction/TradeData.h"
 #include "entities/player/Player.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/inventory/VoidStorageRules.h"
@@ -42,14 +44,18 @@
 #include "persistence/characters/CharacterTransaction.h"
 #include "persistence/characters/inventory/VoidStorageRepository.h"
 #include "session/WorldSession.h"
+#include "social/mail/Mail.h"
 #include "session/packets/entities/VoidStoragePackets.h"
 #include "Log/Log.h"
+#include "Utilities/Errors.h"
 #include "Opcodes.h"
 #include "WorldPacket.h"
 
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
+#include <utility>
 #include <vector>
 
 namespace
@@ -93,54 +99,70 @@ namespace
     VoidStorageRules::DepositFacts FactsOf(Player const& player, Item& item)
     {
         ItemPrototype const* proto = item.GetProto();
+        ItemLimitCategoryEntry const* category =
+            proto->ItemLimitCategory ? sItemLimitCategoryStore.LookupEntry(proto->ItemLimitCategory) : NULL;
 
-        VoidStorageRules::DepositFacts facts;
+        VoidStorageRules::DepositFacts facts = VoidStorageRules::ItemFacts(item, *proto, category);
         facts.carried = item.GetOwnerGuid() == player.GetObjectGuid() &&
                         InventoryMgr::IsInventoryPos(item.GetBagSlot(), item.GetSlot());
-        facts.inTrade = item.IsInTrade();
-        facts.hasLoot = item.HasGeneratedLoot();
-        facts.wrapped = item.HasFlag(ITEM_FIELD_FLAGS, ITEM_DYNFLAG_WRAPPED);
-        facts.stackable = proto->Stackable != 1;
-        facts.bound = item.IsSoulBound() || item.IsBoundByEnchant();
-        facts.letter = item.HasFlag(ITEM_FIELD_FLAGS, ITEM_DYNFLAG_READABLE);
-        facts.filledBag = item.IsBag() && !static_cast<Bag&>(item).IsEmpty();
-        facts.damaged = item.GetUInt32Value(ITEM_FIELD_DURABILITY) != item.GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
-        facts.usedCharges = !item.HasMaxCharges();
-        facts.questBound = proto->Bonding == BIND_QUEST_ITEM;
-        if (proto->ItemLimitCategory)
-        {
-            ItemLimitCategoryEntry const* category = sItemLimitCategoryStore.LookupEntry(proto->ItemLimitCategory);
-            facts.limitedCategory = !category || !(category->Flags & ITEM_LIMIT_CATEGORY_MODE_EQUIP);
-        }
-        facts.unique = proto->MaxCount >= 1;
-        facts.lootable = proto->Flags & ITEM_FLAG_LOOTABLE;
-        facts.conjured = proto->Flags & ITEM_FLAG_CONJURED;
-        facts.holiday = proto->HolidayId != 0;
-        facts.timed = item.GetUInt32Value(ITEM_FIELD_DURATION) > 0;
+        facts.inTrade = player.GetTradeData() && player.GetTradeData()->HasItem(item.GetObjectGuid());
         return facts;
     }
 
-    /// Whether the withdrawn items all fit the backpack and bags once the deposited ones are gone.
-    bool FitsBags(Player& player, std::vector<Item*> const& leaving, std::vector<VoidStorageItem> const& coming)
+    /// A held item made back into a soulbound item of the player's, in no bag yet and in no save
+    /// queue, so that it may still be thrown away. Empty when it cannot be made.
+    std::unique_ptr<Item> MakeItem(Player const& player, VoidStorageItem const& held)
     {
-        std::map<uint32, uint32> perEntry;
-        std::vector<std::unique_ptr<Item>> arriving;
-        std::vector<Item*> items;
-        for (VoidStorageItem const& held : coming)
+        std::unique_ptr<Item> item(Item::CreateItem(held.entry, 1, NULL, uint32(held.randomProperty)));
+        if (!item)
         {
-            // Made for no one, so that it joins no save queue; it only asks for room.
-            arriving.emplace_back(Item::CreateItem(held.entry, 1));
-            if (!arriving.back())
-            {
-                return false;
-            }
-            items.push_back(arriving.back().get());
-            ++perEntry[held.entry];
+            return item;
         }
 
+        // A template with random properties rolls one for an item made without; an item kept
+        // without one comes back without one.
+        if (!held.randomProperty && item->GetItemRandomPropertyId())
+        {
+            item->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, 0);
+            for (uint32 slot = PROP_ENCHANTMENT_SLOT_0; slot <= PROP_ENCHANTMENT_SLOT_4; ++slot)
+            {
+                item->ClearEnchantment(EnchantmentSlot(slot));
+            }
+        }
+        item->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, held.suffixFactor);
+        if (held.creator)
+        {
+            item->SetGuidValue(ITEM_FIELD_CREATOR, ObjectGuid(held.creator));
+        }
+        item->SetBinding(true);
+        // Last: with an owner, a change queues the item for the save.
+        item->SetOwnerGuid(player.GetObjectGuid());
+        return item;
+    }
+
+    /// Whether the withdrawn items all fit the backpack and bags once the deposited ones are gone.
+    bool FitsBags(Player& player, std::vector<Item*> const& leaving, std::vector<std::unique_ptr<Item>> const& arriving)
+    {
+        std::map<uint32, uint32> perEntry;
+        std::vector<Item*> items;
+        for (std::unique_ptr<Item> const& item : arriving)
+        {
+            items.push_back(item.get());
+            ++perEntry[item->GetEntry()];
+        }
+
+        // Entries of one limit category that bounds how many are held count together, which the
+        // checks below, each of one entry, would miss: refused.
+        std::set<uint32> categories;
         for (auto const& [entry, count] : perEntry)
         {
             if (player.CanTakeMoreSimilarItems(entry, count) != EQUIP_ERR_OK)
+            {
+                return false;
+            }
+            uint32 const id = ObjectMgr::GetItemPrototype(entry)->ItemLimitCategory;
+            ItemLimitCategoryEntry const* category = id ? sItemLimitCategoryStore.LookupEntry(id) : NULL;
+            if (category && !(category->Flags & ITEM_LIMIT_CATEGORY_MODE_EQUIP) && !categories.insert(id).second)
             {
                 return false;
             }
@@ -173,41 +195,25 @@ namespace
         return held;
     }
 
-    /// Makes a soulbound item of a held one in the bags. False, nothing made, when no slot takes it.
-    bool PutInBags(Player& player, VoidStorageItem const& held)
+    /// Puts a made item in the bags, which then own it. The transfer has tested the room for all of
+    /// them and this takes the same slots in the same order; an item without one all the same comes
+    /// by mail, as one does that finds no room at login.
+    void PutInBags(Player& player, std::unique_ptr<Item> item)
     {
         ItemPosCountVec dest;
-        if (player.CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, held.entry, 1) != EQUIP_ERR_OK)
+        InventoryResult const result = player.CanStoreItem(NULL_BAG, NULL_SLOT, dest, item.get(), false);
+        if (result != EQUIP_ERR_OK)
         {
-            return false;
+            sLog.outError("Void storage: no room for item %u of %s after the room test (%u), sent by mail",
+                          item->GetEntry(), player.GetGuidStr().c_str(), uint32(result));
+            item->SaveToDB();
+            MailDraft(item->GetProto()->Name1, "").AddItem(item.release())
+                .SendMailTo(&player, MailSender(&player, MAIL_STATIONERY_GM), MAIL_CHECK_MASK_COPIED);
+            return;
         }
 
-        Item* item = Item::CreateItem(held.entry, 1, &player, uint32(held.randomProperty));
-        if (!item)
-        {
-            return false;
-        }
-
-        // A template with random properties rolls one for an item made without; an item kept
-        // without one comes back without one.
-        if (!held.randomProperty && item->GetItemRandomPropertyId())
-        {
-            item->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, 0);
-            for (uint32 slot = PROP_ENCHANTMENT_SLOT_0; slot <= PROP_ENCHANTMENT_SLOT_4; ++slot)
-            {
-                item->ClearEnchantment(EnchantmentSlot(slot));
-            }
-        }
-        item->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, held.suffixFactor);
-        if (held.creator)
-        {
-            item->SetGuidValue(ITEM_FIELD_CREATOR, ObjectGuid(held.creator));
-        }
-        item->SetBinding(true);
-
-        player.ItemAddedQuestCheck(held.entry, 1);
-        player.StoreItem(dest, item, true);
-        return true;
+        player.ItemAddedQuestCheck(item->GetEntry(), 1);
+        player.StoreItem(dest, item.release(), true);
     }
 
     VoidStorageRow RowOf(uint32 slot, VoidStorageItem const& held)
@@ -249,7 +255,7 @@ void VoidStorageHandlers::HandleQuery(WorldSession& session, WorldPacket& recvDa
     WorldPacket data;
     if (player)
     {
-        VoidStoragePackets::BuildContents(data, player->GetVoidStorage().Items());
+        VoidStoragePackets::BuildContents(data, player->GetInventoryMgr().GetVoidStorage().Items());
     }
     else
     {
@@ -266,7 +272,7 @@ void VoidStorageHandlers::HandleSwap(WorldSession& session, WorldPacket& recvDat
     std::optional<uint32> from;
     if (player)
     {
-        from = player->GetVoidStorage().Move(request.item, request.slot);
+        from = player->GetInventoryMgr().GetVoidStorage().Move(request.item, request.slot);
     }
 
     WorldPacket data;
@@ -281,7 +287,7 @@ void VoidStorageHandlers::HandleSwap(WorldSession& session, WorldPacket& recvDat
     uint64 other = 0;
     if (*from != request.slot)
     {
-        if (VoidStorageItem const* displaced = player->GetVoidStorage().At(*from))
+        if (VoidStorageItem const* displaced = player->GetInventoryMgr().GetVoidStorage().At(*from))
         {
             other = displaced->id;
         }
@@ -318,7 +324,7 @@ void VoidStorageHandlers::HandleTransfer(WorldSession& session, WorldPacket& rec
     }
 
     // Everything is checked before anything changes.
-    VoidStorage& storage = player->GetVoidStorage();
+    VoidStorage& storage = player->GetInventoryMgr().GetVoidStorage();
     std::vector<VoidStorageItem> coming;
     for (uint64 id : request.withdrawals)
     {
@@ -346,14 +352,27 @@ void VoidStorageHandlers::HandleTransfer(WorldSession& session, WorldPacket& rec
     TransferFacts facts;
     facts.deposits = request.deposits;
     facts.withdrawals = request.withdrawals;
-    facts.stored = storage.Count();
+    facts.stored = storage.Used();
     facts.money = player->GetMoney();
     Result result = CheckTransfer(facts);
     if (result == RESULT_OK && !IsInventorySaveable(*player))
     {
         result = RESULT_INTERNAL_ERROR;
     }
-    if (result == RESULT_OK && !coming.empty() && !FitsBags(*player, leaving, coming))
+    std::vector<std::unique_ptr<Item>> arriving;
+    if (result == RESULT_OK)
+    {
+        for (VoidStorageItem const& held : coming)
+        {
+            arriving.push_back(MakeItem(*player, held));
+            if (!arriving.back())
+            {
+                result = RESULT_INTERNAL_ERROR;
+                break;
+            }
+        }
+    }
+    if (result == RESULT_OK && !arriving.empty() && !FitsBags(*player, leaving, arriving))
     {
         result = RESULT_BAGS_FULL;
     }
@@ -363,6 +382,8 @@ void VoidStorageHandlers::HandleTransfer(WorldSession& session, WorldPacket& rec
         return;
     }
 
+    // All that may refuse the transfer is behind: from here each part of it happens.
+
     // The deposits first: they free the bag slots the withdrawals may need.
     std::vector<VoidStorageItem> kept;
     for (Item* item : leaving)
@@ -370,33 +391,21 @@ void VoidStorageHandlers::HandleTransfer(WorldSession& session, WorldPacket& rec
         kept.push_back(TakeFromBags(*player, *item));
     }
 
-    // A held item leaves the storage only once it is in the bags.
     std::vector<uint64> removed;
-    for (VoidStorageItem const& held : coming)
+    for (size_t i = 0; i < coming.size(); ++i)
     {
-        if (PutInBags(*player, held))
-        {
-            storage.Remove(held.id);
-            removed.push_back(held.id);
-        }
-        else
-        {
-            sLog.outError("VoidStorageHandlers: %s: no bag slot for withdrawn item %u, it stays stored",
-                          player->GetGuidStr().c_str(), held.entry);
-        }
+        PutInBags(*player, std::move(arriving[i]));
+        storage.Remove(coming[i].id);
+        removed.push_back(coming[i].id);
     }
 
+    // The transfer check counted the free slots with the withdrawn ones gone, so each has one.
     std::vector<VoidStorageSlot> added;
     for (VoidStorageItem const& held : kept)
     {
-        if (std::optional<uint32> slot = storage.Add(held))
-        {
-            added.push_back({ *slot, held });
-        }
-        else
-        {
-            sLog.outError("VoidStorageHandlers: %s: no storage slot for deposited item %u", player->GetGuidStr().c_str(), held.entry);
-        }
+        std::optional<uint32> const slot = storage.Add(held);
+        MANGOS_ASSERT(slot);
+        added.push_back({ *slot, held });
     }
 
     if (!kept.empty())

@@ -66,6 +66,7 @@
 #include "social/tickets/GMTicketMgr.h"
 #include "persistence/characters/CharacterDumpRepository.h"
 #include "persistence/characters/CharacterTransaction.h"
+#include "persistence/characters/inventory/VoidStorageRepository.h"
 
 /**
  * @struct DumpTable
@@ -105,6 +106,7 @@ static DumpTable dumpTables[] =
     { "character_spell_cooldown",         DTT_CHAR_TABLE },
     { "character_talent",                 DTT_CHAR_TABLE },
     { "character_ticket",                 DTT_CHAR_TABLE },
+    { "character_void_storage",           DTT_VOID_STORAGE },
     { "mail",                             DTT_MAIL       }, // -> mail guids
     { "mail_items",                       DTT_MAIL_ITEM  }, // -> item guids    <- mail guids
     { "pet_aura",                         DTT_PET_TABLE  }, //                  <- pet number
@@ -514,6 +516,7 @@ void PlayerDumpWriter::DumpTableContent(std::string& dump, uint32 guid, char con
         case DTT_PET:       fieldname = "owner";                     break;
         case DTT_PET_TABLE: fieldname = "guid";      guids = &pets;  break;
         case DTT_PET_DECL:  fieldname = "id";                        break;
+        case DTT_VOID_STORAGE: fieldname = "playerGuid";             break;
         case DTT_MAIL:      fieldname = "receiver";                  break;
         case DTT_MAIL_ITEM: fieldname = "mail_id";   guids = &mails; break;
         default:            fieldname = "guid";                      break;
@@ -843,6 +846,15 @@ DumpReturn PlayerDumpReader::LoadDump(const std::string& file, uint32 account, s
                 if (tn == "character_ticket")
                 {
                     sTicketMgr.NoteTicketIdInUse(uint32(atoi(getnth(line, 1).c_str())));
+                }
+                break;
+
+            case DTT_VOID_STORAGE:                          // itemId, playerGuid, ...
+                // A new storage id and the new owner; the creator stays, as an item's does.
+                if (!changenth(line, 1, std::to_string(VoidStorageRepository::NextId()).c_str()) ||
+                    !changenth(line, 2, newguid))
+                {
+                    ROLLBACK(DUMP_FILE_BROKEN);
                 }
                 break;
 

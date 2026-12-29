@@ -177,6 +177,11 @@ class FakeConnection final : public SqlConnection
             return true;
         }
 
+        /// With recordTransactions, a transaction's bounds are recorded among the statements.
+        bool BeginTransaction() override { return Bound("BEGIN"); }
+        bool CommitTransaction() override { return Bound("COMMIT"); }
+        bool RollbackTransaction() override { return Bound("ROLLBACK"); }
+
         unsigned long escape_string(
             char* to, const char* from,
             unsigned long length) override
@@ -210,6 +215,8 @@ class FakeConnection final : public SqlConnection
         /// nothing, so a test reads here whether a text went through the connection's escaping.
         std::vector<std::string> escaped;
 
+        bool recordTransactions = false;
+
         std::atomic<int> active{0};
         std::atomic<bool> overlap{false};
         std::atomic<bool> queryEntered{false};
@@ -221,6 +228,15 @@ class FakeConnection final : public SqlConnection
         std::chrono::milliseconds queryDelay{0};
 
     private:
+
+        bool Bound(char const* what)
+        {
+            if (recordTransactions)
+            {
+                Record(what);
+            }
+            return true;
+        }
 
         void Record(const char* sql)
         {

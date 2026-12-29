@@ -30,19 +30,87 @@
 
 #include "VoidStorage.h"
 
+#include <functional>
 #include <optional>
 #include <utility>
 #include <vector>
 
 bool VoidStorage::Load(uint32 slot, VoidStorageItem const& item)
 {
-    if (slot >= SLOTS || m_slots[slot] || !item.id || SlotOf(item.id))
+    if (slot >= SLOTS || m_slots[slot] || m_reserved[slot] || !item.id || SlotOf(item.id))
     {
         return false;
     }
 
     m_slots[slot] = item;
     return true;
+}
+
+bool VoidStorage::Reserve(uint32 slot)
+{
+    if (slot >= SLOTS || m_slots[slot] || m_reserved[slot])
+    {
+        return false;
+    }
+
+    m_reserved.set(slot);
+    return true;
+}
+
+VoidStorageLoad VoidStorage::Load(std::vector<VoidStorageSlot> const& saved, std::function<bool(uint32 entry)> const& isKnown)
+{
+    VoidStorageLoad load;
+    std::vector<VoidStorageSlot> displaced;
+    std::vector<uint64> displacedUnknown;
+
+    // The unknown rows first: their slots must stay as saved.
+    for (VoidStorageSlot const& row : saved)
+    {
+        if (isKnown(row.item.entry))
+        {
+            continue;
+        }
+        if (Reserve(row.slot))
+        {
+            load.unknown.push_back(row.item.id);
+        }
+        else
+        {
+            displacedUnknown.push_back(row.item.id);
+        }
+    }
+
+    for (VoidStorageSlot const& row : saved)
+    {
+        if (isKnown(row.item.entry) && !Load(row.slot, row.item))
+        {
+            displaced.push_back(row);
+        }
+    }
+
+    for (VoidStorageSlot const& row : displaced)
+    {
+        if (std::optional<uint32> slot = Add(row.item))
+        {
+            load.moved.push_back({ *slot, row.item });
+        }
+        else
+        {
+            load.leftOut.push_back(row.item.id);
+        }
+    }
+
+    for (uint64 id : displacedUnknown)
+    {
+        uint32 slot = 0;
+        while (slot < SLOTS && !Reserve(slot))
+        {
+            ++slot;
+        }
+        (slot < SLOTS ? load.unknown : load.leftOut).push_back(id);
+    }
+
+    return load;
 }
 
 VoidStorageItem const* VoidStorage::At(uint32 slot) const
@@ -70,6 +138,11 @@ uint32 VoidStorage::Count() const
         count += held ? 1 : 0;
     }
     return count;
+}
+
+uint32 VoidStorage::Used() const
+{
+    return Count() + uint32(m_reserved.count());
 }
 
 std::vector<VoidStorageSlot> VoidStorage::Items() const
@@ -112,7 +185,7 @@ bool VoidStorage::Remove(uint64 id)
 std::optional<uint32> VoidStorage::Move(uint64 id, uint32 slot)
 {
     std::optional<uint32> from = SlotOf(id);
-    if (!from || slot >= SLOTS)
+    if (!from || slot >= SLOTS || m_reserved[slot])
     {
         return std::nullopt;
     }

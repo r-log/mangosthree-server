@@ -65,6 +65,8 @@ enum DumpTableType
     DTT_PET,          ///< Pet data (pet guids collection) -> character_pet
     DTT_PET_TABLE,    ///< Pet table data (pet guids) -> pet_aura, pet_spell, pet_spell_cooldown
     DTT_PET_DECL,     ///< <- pet guids                     // character_pet_declinedname
+
+    DTT_VOID_STORAGE, ///< Void storage rows (playerGuid)    // character_void_storage
 };
 
 /**

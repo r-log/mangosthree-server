@@ -32,6 +32,8 @@
 #include "Platform/Define.h"
 
 #include <array>
+#include <bitset>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -53,14 +55,27 @@ struct VoidStorageSlot
     VoidStorageItem item;
 };
 
+/// What loading a character's rows did besides putting each in its own slot.
+struct VoidStorageLoad
+{
+    std::vector<VoidStorageSlot> moved;     ///< held items whose saved slot was not free, with their new one
+    std::vector<uint64> unknown;            ///< ids of rows of an unknown item: not held, a slot reserved
+    std::vector<uint64> leftOut;            ///< ids of rows no slot could take, or no row may have
+};
+
 class VoidStorage
 {
     public:
         static constexpr uint32 SLOTS = 80;
 
-        /// Puts a saved row in its slot. False, nothing changed, for a slot past the last, a taken one,
-        /// an id of 0 or an id held already.
+        /// Puts an item in a slot. False, nothing changed, for a slot past the last, a taken or
+        /// reserved one, an id of 0 or an id held already.
         bool Load(uint32 slot, VoidStorageItem const& item);
+
+        /// Takes a character's saved rows. A row of an item `isKnown` refuses is not held, but
+        /// reserves its slot (another one, if that is not free): the row stays saved, and nothing
+        /// may use the slot. A known row whose slot is not free takes the first free one.
+        VoidStorageLoad Load(std::vector<VoidStorageSlot> const& saved, std::function<bool(uint32 entry)> const& isKnown);
 
         /// The item in a slot, NULL for an empty one and for a slot past the last.
         VoidStorageItem const* At(uint32 slot) const;
@@ -68,23 +83,31 @@ class VoidStorage
         /// The slot that holds the id.
         std::optional<uint32> SlotOf(uint64 id) const;
 
+        /// How many items are held.
         uint32 Count() const;
+
+        /// How many slots are not free: the held items and the reserved slots.
+        uint32 Used() const;
 
         /// Every held item with its slot, in slot order.
         std::vector<VoidStorageSlot> Items() const;
 
-        /// Puts the item in the lowest empty slot and answers that slot; nothing when all are taken.
+        /// Puts the item in the lowest free slot and answers that slot; nothing when none is free.
         std::optional<uint32> Add(VoidStorageItem const& item);
 
         /// Empties the slot holding the id. False when no slot does.
         bool Remove(uint64 id);
 
         /// Moves the item to the slot, the item there taking its old slot, and answers the old slot.
-        /// Nothing, and nothing changed, for an id not held or a slot past the last.
+        /// Nothing, and nothing changed, for an id not held, a slot past the last or a reserved one.
         std::optional<uint32> Move(uint64 id, uint32 slot);
 
     private:
+        /// Reserves the slot, if it is free.
+        bool Reserve(uint32 slot);
+
         std::array<std::optional<VoidStorageItem>, SLOTS> m_slots;
+        std::bitset<SLOTS> m_reserved;      ///< slots of saved rows of unknown items
 };
 
 #endif

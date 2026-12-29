@@ -153,7 +153,7 @@ TEST(VoidStoragePackets_Contents)
     WorldPacket packet;
     VoidStoragePackets::BuildContents(packet, { Held(0, kId1, kMaker, 6948, 12, 77), Held(79, kId2, 0, 2361, -5, 0x1234) });
     CHECK_EQ(packet.GetOpcode(), SMSG_VOID_STORAGE_CONTENTS);
-    CHECK_STR(Hex(packet), "02089202440c0000000000000004004d000000f100241b0000341200004f00000003fbffffff023909000000");
+    CHECK_STR(Hex(packet), "02089202444d0000000000000004000c000000f100241b0000341200004f00000003fbffffff023909000000");
 
     VoidStoragePackets::BuildContents(packet, {});
     CHECK_STR(Hex(packet), "00");
@@ -164,7 +164,7 @@ TEST(VoidStoragePackets_TransferChanges)
     WorldPacket packet;
     VoidStoragePackets::BuildTransferChanges(packet, { Held(0, kId1, kMaker, 6948, 12, 77) }, { kId2, 7 });
     CHECK_EQ(packet.GetOpcode(), SMSG_VOID_STORAGE_TRANSFER_CHANGES);
-    CHECK_STR(Hex(packet), "088031930040020003060c0000000004241b00000000000000f14d000000");
+    CHECK_STR(Hex(packet), "088031930040020003064d0000000004241b00000000000000f10c000000");
 }
 
 TEST(VoidStoragePackets_SwapResponseWithInvertedPresenceBits)

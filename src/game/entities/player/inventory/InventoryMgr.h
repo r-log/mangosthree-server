@@ -30,6 +30,7 @@
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ItemPrototype.h"  // InventoryResult, the storage checks' verdict, and ItemPrototype
 #include "entities/player/inventory/InventorySlots.h"
+#include "entities/player/inventory/VoidStorage.h"
 
 #include <functional>
 #include <vector>
@@ -77,6 +78,9 @@
  * dual wield, titan grip), the use check included; the equipped-gem checks. The owner's guid
  * and the bank bag count are not kept here: whatever needs them takes them per call.
  *
+ * The void storage's slots are held here too, beside the item slots: VoidStorageHandlers
+ * moves items between the two and writes its rows.
+ *
  * The object never names the character class, so `mangos_tests` builds one from nothing and
  * fills it with real items (src/tests/game/entities/player/inventory/InventoryMgrTest.cpp, src/tests/game/entities/player/inventory/InventoryStorageTest.cpp,
  * src/tests/game/entities/player/inventory/InventoryBankTest.cpp).
@@ -104,6 +108,9 @@ class InventoryMgr
         Item* Slot(uint32 slot) const { return m_items[slot]; }
         /// The slot itself, for the owner's stores and removals.
         Item*& SlotRef(uint32 slot) { return m_items[slot]; }
+
+        /// The character's void storage.
+        VoidStorage& GetVoidStorage() { return m_voidStorage; }
 
         /*** position arithmetic: no state ***/
 
@@ -235,6 +242,7 @@ class InventoryMgr
 
     private:
         Item* m_items[PLAYER_SLOTS_COUNT];
+        VoidStorage m_voidStorage;
 };
 
 #endif

@@ -39,6 +39,7 @@
 #include "entities/creature/Creature.h"
 #include "entities/item/Item.h"
 #include "entities/player/Player.h"
+#include "entities/player/interaction/TradeData.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/inventory/VoidStorage.h"
 #include "entities/player/inventory/VoidStorageRules.h"
@@ -82,8 +83,10 @@ namespace Harness
             return name + (ok ? "=OK(" : "=BUG(") + seen + ")";
         }
 
-        bool Same(WorldPacket const& a, WorldPacket const& b)
+        bool Same(WorldPacket a, WorldPacket b)
         {
+            a.FlushBits();
+            b.FlushBits();
             return a.GetOpcode() == b.GetOpcode() && a.size() == b.size() &&
                    std::equal(a.contents(), a.contents() + a.size(), b.contents());
         }
@@ -125,7 +128,12 @@ namespace Harness
                     case SMSG_VOID_STORAGE_CONTENTS:
                     case SMSG_VOID_STORAGE_TRANSFER_CHANGES:
                     case SMSG_VOID_ITEM_SWAP_RESPONSE:
-                        static_cast<VoidScenario*>(context)->m_heard.push_back(packet);
+                        {
+                        // The sink sees a packet before its last bits are written out.
+                        WorldPacket heard(packet);
+                        heard.FlushBits();
+                        static_cast<VoidScenario*>(context)->m_heard.push_back(heard);
+                    }
                         break;
                     default:
                         break;
@@ -136,9 +144,8 @@ namespace Harness
             void Send(Player* p, WorldPacket& packet)
             {
                 m_heard.clear();
-                CharacterTransaction::SetDiscarding(true);
+                CharacterTransaction::Discarding const discard;
                 opcodeTable[packet.GetOpcode()].handler(*SessionOf(*p), packet);
-                CharacterTransaction::SetDiscarding(false);
             }
 
             // The four requests, in the order of the client's writers.
@@ -346,14 +353,14 @@ namespace Harness
                 VoidStorageItem item;
                 item.id = id;
                 item.entry = kHammer;
-                p->GetVoidStorage().Load(slot, item);
+                p->GetInventoryMgr().GetVoidStorage().Load(slot, item);
                 return id;
             }
 
             static Ids Stored(Player* p)
             {
                 Ids ids;
-                for (VoidStorageSlot const& held : p->GetVoidStorage().Items())
+                for (VoidStorageSlot const& held : p->GetInventoryMgr().GetVoidStorage().Items())
                 {
                     ids.push_back(held.item.id * 100 + held.slot);
                 }
@@ -434,7 +441,7 @@ namespace Harness
                 body += " | " + Refused(p, "deposit", { guid }, {}, VoidStorageRules::RESULT_INTERNAL_ERROR);
                 body += " | " + Refused(p, "withdraw", {}, { id }, VoidStorageRules::RESULT_INTERNAL_ERROR);
                 Swap(p, id, 3);
-                body += " | " + Judge("swap", SwapAnswered(0, 0, 0, 0) && p->GetVoidStorage().SlotOf(id).value_or(99) == 0, Answers());
+                body += " | " + Judge("swap", SwapAnswered(0, 0, 0, 0) && p->GetInventoryMgr().GetVoidStorage().SlotOf(id).value_or(99) == 0, Answers());
                 return body;
             }
         };
@@ -460,7 +467,7 @@ namespace Harness
                 uint32 const before = p->GetInventoryMgr().GetItemCount(kHammer);
 
                 Transfer(p, { guids[0], guids[1] }, {});
-                std::vector<VoidStorageSlot> const held = p->GetVoidStorage().Items();
+                std::vector<VoidStorageSlot> const held = p->GetInventoryMgr().GetVoidStorage().Items();
                 if (held.size() != 2)
                 {
                     return Judge("deposit", false, "stored " + Num(held.size()) + ", " + Answers());
@@ -482,8 +489,9 @@ namespace Harness
             }
         };
 
-        /// 3823: a withdrawal is free and makes a soulbound item with the creator and random property back, its
-        /// enchantment gone.
+        /// 3823: a withdrawal is free and makes a soulbound item with the creator, the random property or suffix and
+        /// its factor back, its enchantment gone, at full durability and charges. An item kept without a random
+        /// property comes back without one, though its template rolls one.
         class VoidWithdraw : public VoidScenario
         {
         public:
@@ -492,57 +500,112 @@ namespace Harness
         protected:
             std::string Run(Player* p) override
             {
-                UnlockedFor(p, 500000);
+                UnlockedFor(p, 1000000);
                 uint32 property = 0;
                 for (uint32 id = 1; id < sItemRandomPropertiesStore.GetNumRows() && !property; ++id)
                 {
                     property = sItemRandomPropertiesStore.LookupEntry(id) ? id : 0;
                 }
-                Item* rolled = Bound(p);
-                Item* plain = Bound(p);
-                if (!rolled || !plain || !property)
+                int32 suffix = 0;
+                for (uint32 id = 1; id < sItemRandomSuffixStore.GetNumRows() && !suffix; ++id)
                 {
-                    return "withdraw=INVALID(no room or no random property)";
+                    suffix = sItemRandomSuffixStore.LookupEntry(id) ? -int32(id) : 0;
+                }
+                uint32 const kFactor = 777;
+                Item* rolled = Bound(p);
+                Item* suffixed = Bound(p);
+                Item* plain = BoundSuch(p, [](ItemPrototype const& proto) { return proto.RandomProperty || proto.RandomSuffix; });
+                Item* charged = BoundSuch(p, [](ItemPrototype const& proto) { return proto.Spells[0].SpellCharges != 0; });
+                if (!rolled || !suffixed || !plain || !charged || !property || !suffix)
+                {
+                    return "withdraw=INVALID(an item, a random property or a suffix is missing)";
                 }
                 rolled->SetItemRandomProperties(int32(property));
                 rolled->SetGuidValue(ITEM_FIELD_CREATOR, p->GetObjectGuid());
                 rolled->SetEnchantment(PERM_ENCHANTMENT_SLOT, kCrusader, 0, 0);
-                uint32 const before = p->GetInventoryMgr().GetItemCount(kHammer);
+                suffixed->SetItemRandomProperties(suffix);
+                suffixed->SetUInt32Value(ITEM_FIELD_PROPERTY_SEED, kFactor);
+                // Kept without the property it was made with.
+                plain->SetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID, 0);
+                for (uint32 slot = PROP_ENCHANTMENT_SLOT_0; slot <= PROP_ENCHANTMENT_SLOT_4; ++slot)
+                {
+                    plain->ClearEnchantment(EnchantmentSlot(slot));
+                }
+                uint32 const plainEntry = plain->GetEntry(), chargedEntry = charged->GetEntry();
+                Ids const guids = { Raw(rolled), Raw(suffixed), Raw(plain), Raw(charged) };
 
-                Transfer(p, { Raw(rolled), Raw(plain) }, {});
-                std::vector<VoidStorageSlot> const held = p->GetVoidStorage().Items();
-                if (held.size() != 2)
+                Transfer(p, guids, {});
+                std::vector<VoidStorageSlot> const held = p->GetInventoryMgr().GetVoidStorage().Items();
+                if (held.size() != guids.size())
                 {
                     return Judge("withdraw", false, "stored " + Num(held.size()) + ", " + Answers());
                 }
 
-                Ids const ids = { held[0].item.id, held[1].item.id };
+                Ids ids;
+                for (VoidStorageSlot const& entry : held)
+                {
+                    ids.push_back(entry.item.id);
+                }
                 Transfer(p, {}, ids);
-                bool const empty = p->GetVoidStorage().Count() == 0 && p->GetMoney() == 0;
-                std::string body = Judge("withdraw", empty && Changed({}, ids) &&
-                                         p->GetInventoryMgr().GetItemCount(kHammer) == before,
-                                         "stored " + Num(p->GetVoidStorage().Count()) + ", money " + Num(p->GetMoney()) + ", " + Answers());
+                bool const empty = p->GetInventoryMgr().GetVoidStorage().Count() == 0 && p->GetMoney() == 0;
+                std::string body = Judge("withdraw", empty && Changed({}, ids),
+                                         "stored " + Num(p->GetInventoryMgr().GetVoidStorage().Count()) + ", money " +
+                                         Num(p->GetMoney()) + ", " + Answers());
 
-                uint32 back = 0, bare = 0;
+                uint32 back = 0, factored = 0, bare = 0, full = 0, others = 0;
                 for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
                 {
                     Item* item = p->GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
-                    if (!item || item->GetEntry() != kHammer || !item->IsSoulBound() ||
-                        item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT))
+                    if (!item || !item->IsSoulBound() || item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) ||
+                        item->GetUInt32Value(ITEM_FIELD_DURABILITY) != item->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) ||
+                        !item->HasMaxCharges())
                     {
                         continue;
                     }
-                    if (item->GetGuidValue(ITEM_FIELD_CREATOR) == p->GetObjectGuid())
+                    int32 const random = item->GetItemRandomPropertyId();
+                    if (item->GetEntry() == kHammer && item->GetGuidValue(ITEM_FIELD_CREATOR) == p->GetObjectGuid())
                     {
-                        back += item->GetItemRandomPropertyId() == int32(property) ? 1 : 0;
+                        back += random == int32(property) ? 1 : 0;
                     }
-                    else
+                    else if (item->GetEntry() == kHammer && random)
                     {
-                        bare += !item->GetItemRandomPropertyId() ? 1 : 0;
+                        factored += random == suffix && item->GetItemSuffixFactor() == kFactor ? 1 : 0;
+                    }
+                    else if (item->GetEntry() == plainEntry)
+                    {
+                        bare += !random && !item->GetEnchantmentId(PROP_ENCHANTMENT_SLOT_0) ? 1 : 0;
+                    }
+                    else if (item->GetEntry() == chargedEntry)
+                    {
+                        ++full;
                     }
                 }
-                body += " | " + Judge("kept", back == 1 && bare == 1, "with creator and property " + Num(back) + ", plain " + Num(bare));
+                others = back + factored + bare + full;
+                body += " | " + Judge("kept", others == 4 && back == 1 && factored == 1 && bare == 1 && full == 1,
+                                      "property " + Num(back) + ", suffix " + Num(factored) + ", plain " + Num(bare) +
+                                      " (item " + Num(plainEntry) + "), charged " + Num(full) + " (item " + Num(chargedEntry) + ")");
                 return body;
+            }
+
+        private:
+            /// A soulbound item of the first template that fits and may be deposited.
+            static Item* BoundSuch(Player* p, bool (*fits)(ItemPrototype const&))
+            {
+                for (uint32 entry = 1; entry < 100000; ++entry)
+                {
+                    ItemPrototype const* proto = ObjectMgr::GetItemPrototype(entry);
+                    if (!proto || entry == kHammer || !fits(*proto) || proto->Stackable != 1 || proto->MaxCount ||
+                        proto->ItemLimitCategory || proto->Duration || proto->HolidayId || proto->Bonding == BIND_QUEST_ITEM ||
+                        (proto->Flags & (ITEM_FLAG_LOOTABLE | ITEM_FLAG_CONJURED)) || proto->InventoryType == INVTYPE_BAG)
+                    {
+                        continue;
+                    }
+                    if (Item* item = Bound(p, entry))
+                    {
+                        return item;
+                    }
+                }
+                return NULL;
             }
         };
 
@@ -558,7 +621,7 @@ namespace Harness
                 UnlockedFor(p, 0);
                 uint64 const a = Seed(p, 0, kSeed + 11);
                 uint64 const b = Seed(p, 1, kSeed + 12);
-                VoidStorage& storage = p->GetVoidStorage();
+                VoidStorage& storage = p->GetInventoryMgr().GetVoidStorage();
                 auto at = [&storage](uint64 id) { return storage.SlotOf(id).value_or(99); };
                 auto seen = [this, &at, a, b]() { return "slots " + Num(at(a)) + "," + Num(at(b)) + ", " + Answers(); };
 
@@ -621,15 +684,24 @@ namespace Harness
                 }
                 p->RemoveItem(banked->GetBagSlot(), banked->GetSlot(), true);
                 p->BankItem(bank, banked, true);
+                if (!InventoryMgr::IsBankPos(banked->GetPos()))
+                {
+                    return "refusals=INVALID(the item did not reach the bank)";
+                }
                 worn->SetBinding(true);
                 damaged->SetUInt32Value(ITEM_FIELD_DURABILITY, damaged->GetUInt32Value(ITEM_FIELD_MAXDURABILITY) - 1);
-                traded->SetInTrade(true);
 
                 // Each with a good item beside it, which must stay too.
                 std::string body = Refused(p, "unbound", { goodId, Raw(unbound) }, {}, RESULT_INTERNAL_ERROR);
                 body += " | " + Refused(p, "stack", { goodId, Raw(stack) }, {}, RESULT_INTERNAL_ERROR);
                 body += " | " + Refused(p, "damaged", { goodId, Raw(damaged) }, {}, RESULT_INTERNAL_ERROR);
+                if (!Offer(p, other, traded))
+                {
+                    return "refusals=INVALID(the item did not reach the trade)";
+                }
                 body += " | " + Refused(p, "in-trade", { goodId, Raw(traded) }, {}, RESULT_INTERNAL_ERROR);
+                WorldPacket cancel(CMSG_CANCEL_TRADE, 0);
+                opcodeTable[CMSG_CANCEL_TRADE].handler(*SessionOf(*p), cancel);
                 body += " | " + Refused(p, "banked", { goodId, bankedId }, {}, RESULT_INTERNAL_ERROR);
                 body += " | " + Refused(p, "equipped", { goodId, Raw(worn) }, {}, RESULT_INTERNAL_ERROR);
                 body += " | " + Refused(p, "filled-bag", { goodId, Raw(bag) }, {}, RESULT_INTERNAL_ERROR);
@@ -639,8 +711,24 @@ namespace Harness
                 body += " | " + Refused(p, "nothing", {}, {}, RESULT_INTERNAL_ERROR);
                 p->SetMoney(249999);
                 body += " | " + Refused(p, "no-money", { goodId }, {}, RESULT_NOT_ENOUGH_MONEY);
-                traded->SetInTrade(false);
                 return body;
+            }
+
+        private:
+            /// Opens a trade with `other` by the client's packets and puts the item in the slot that is not traded,
+            /// which takes a soulbound one; true if the trade holds it.
+            static bool Offer(Player* p, Player* other, Item const* item)
+            {
+                ObjectGuid const guid = other->GetObjectGuid();
+                WorldPacket open(CMSG_INITIATE_TRADE, 9);
+                open.WriteGuidMask<0, 3, 5, 1, 4, 6, 7, 2>(guid);
+                open.WriteGuidBytes<7, 4, 3, 5, 1, 2, 6, 0>(guid);
+                opcodeTable[CMSG_INITIATE_TRADE].handler(*SessionOf(*p), open);
+
+                WorldPacket put(CMSG_SET_TRADE_ITEM, 3);
+                put << uint8(item->GetSlot()) << uint8(TRADE_SLOT_NONTRADED) << uint8(item->GetBagSlot());
+                opcodeTable[CMSG_SET_TRADE_ITEM].handler(*SessionOf(*p), put);
+                return p->GetTradeData() && p->GetTradeData()->HasItem(item->GetObjectGuid());
             }
         };
 
@@ -672,7 +760,7 @@ namespace Harness
                 body += " | " + Refused(p, "one-slot-two-items", { guid }, { id, other }, VoidStorageRules::RESULT_BAGS_FULL);
 
                 Transfer(p, { guid }, { id });
-                VoidStorage const& storage = p->GetVoidStorage();
+                VoidStorage const& storage = p->GetInventoryMgr().GetVoidStorage();
                 bool const swapped = !Has(p, guid) && p->GetInventoryMgr().GetItemCount(kHammer) == before &&
                                      storage.Count() == 2 && !storage.SlotOf(id) && storage.SlotOf(other) && p->GetMoney() == 0;
                 std::vector<VoidStorageSlot> added;
@@ -710,7 +798,7 @@ namespace Harness
                 std::string body = Refused(p, "full", { guid }, {}, VoidStorageRules::RESULT_STORAGE_FULL);
 
                 Transfer(p, { guid }, { kSeed + 1005 });
-                VoidStorage const& storage = p->GetVoidStorage();
+                VoidStorage const& storage = p->GetInventoryMgr().GetVoidStorage();
                 bool const swapped = !Has(p, guid) && storage.Count() == VoidStorage::SLOTS && !storage.SlotOf(kSeed + 1005) &&
                                      p->GetMoney() == 250000;
                 std::vector<VoidStorageSlot> added;
@@ -757,9 +845,9 @@ namespace Harness
                         continue;
                     }
                     Transfer(p, {}, { ids[0] }, npc->GetObjectGuid());
-                    bool const refused = Result(RESULT_INTERNAL_ERROR) && p->GetVoidStorage().Count() == 10;
+                    bool const refused = Result(RESULT_INTERNAL_ERROR) && p->GetInventoryMgr().GetVoidStorage().Count() == 10;
                     Query(p, npc->GetObjectGuid());
-                    body += " | " + Judge(name, refused && Failed(), Answers() + ", stored " + Num(p->GetVoidStorage().Count()));
+                    body += " | " + Judge(name, refused && Failed(), Answers() + ", stored " + Num(p->GetInventoryMgr().GetVoidStorage().Count()));
                 }
                 return body;
             }

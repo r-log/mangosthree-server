@@ -65,6 +65,78 @@ TEST(VoidStorage_LoadIgnoresAnUnknownOrTakenSlotAndARepeatedId)
     CHECK(storage.At(80) == NULL);
 }
 
+namespace
+{
+    VoidStorageSlot Saved(uint32 slot, uint64 id, uint32 entry = 6948)
+    {
+        VoidStorageSlot row;
+        row.slot = slot;
+        row.item = Item(id);
+        row.item.entry = entry;
+        return row;
+    }
+
+    bool Known(uint32 entry) { return entry == 6948; }
+}
+
+TEST(VoidStorage_LoadMovesARowWhoseSlotIsNotFree)
+{
+    VoidStorage storage;
+    // Rows come in slot order: two in slot 0, one past the last slot, one in slot 1.
+    VoidStorageLoad const load = storage.Load({ Saved(0, 1), Saved(0, 2), Saved(1, 3), Saved(200, 4) }, Known);
+    CHECK_EQ(storage.SlotOf(1).value_or(99), 0u);
+    CHECK_EQ(storage.SlotOf(3).value_or(99), 1u);
+    CHECK_EQ(storage.SlotOf(2).value_or(99), 2u);
+    CHECK_EQ(storage.SlotOf(4).value_or(99), 3u);
+    REQUIRE(load.moved.size() == 2);
+    CHECK_EQ(load.moved[0].item.id, uint64(2));
+    CHECK_EQ(load.moved[0].slot, 2u);
+    CHECK_EQ(load.moved[1].slot, 3u);
+    CHECK(load.unknown.empty() && load.leftOut.empty());
+}
+
+TEST(VoidStorage_AnUnknownRowKeepsItsSlotFromUse)
+{
+    VoidStorage storage;
+    // A known and an unknown row name slot 0: the unknown one keeps it, wherever it comes.
+    VoidStorageLoad const load = storage.Load({ Saved(0, 1), Saved(0, 2, 7), Saved(0, 3, 7) }, Known);
+    CHECK_EQ(load.unknown.size(), 2u);
+    // The first keeps slot 0, the known row takes the first free one, the second unknown row the next.
+    CHECK_EQ(storage.SlotOf(1).value_or(99), 1u);
+    CHECK(storage.At(0) == NULL && storage.At(2) == NULL);
+    CHECK_EQ(storage.Count(), 1u);
+    CHECK_EQ(storage.Used(), 3u);
+
+    CHECK(!storage.Load(0, Item(9)));
+    CHECK(!storage.Move(1, 0).has_value());
+    CHECK_EQ(storage.SlotOf(1).value_or(99), 1u);
+    CHECK_EQ(storage.Add(Item(9)).value_or(99), 3u);
+
+    uint64 id = 10;
+    while (storage.Add(Item(id++)))
+    {
+    }
+    CHECK_EQ(storage.Count(), VoidStorage::SLOTS - 2);
+    CHECK_EQ(storage.Used(), VoidStorage::SLOTS);
+}
+
+TEST(VoidStorage_LoadLeavesOutWhatNoSlotTakes)
+{
+    VoidStorage storage;
+    std::vector<VoidStorageSlot> rows;
+    for (uint32 i = 0; i < VoidStorage::SLOTS; ++i)
+    {
+        rows.push_back(Saved(i, i + 1));
+    }
+    rows.push_back(Saved(5, 100));
+    rows.push_back(Saved(6, 101, 7));
+    VoidStorageLoad const load = storage.Load(rows, Known);
+    // The unknown row keeps slot 6, so the known row saved there has no slot either.
+    CHECK_EQ(storage.Used(), VoidStorage::SLOTS);
+    CHECK(load.moved.empty());
+    CHECK_EQ(load.leftOut.size(), 2u);
+}
+
 TEST(VoidStorage_AddFillsTheLowestSlotUntilFull)
 {
     VoidStorage storage;

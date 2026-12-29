@@ -87,24 +87,38 @@ static_assert(int(LOGIN_CHARACTER_ROW_POWERS) == int(MAX_STORED_POWERS), "a char
 
 namespace
 {
-    /// Puts the saved rows in their slots; a row of an item no longer known, or of a slot that is
-    /// not free, is logged and left out.
+    /// Puts the saved rows in their slots. A row moved to another slot is saved there; a row of an
+    /// item no longer known stays as it is, its slot kept from use.
     void LoadVoidStorage(VoidStorage& storage, std::string const& owner, std::vector<VoidStorageRow> const& rows)
     {
+        std::vector<VoidStorageSlot> saved;
         for (VoidStorageRow const& row : rows)
         {
-            VoidStorageItem item;
-            item.id = row.id;
-            item.entry = row.entry;
-            item.creator = row.creator;
-            item.randomProperty = row.randomProperty;
-            item.suffixFactor = row.suffixFactor;
+            VoidStorageSlot held;
+            held.slot = row.slot;
+            held.item.id = row.id;
+            held.item.entry = row.entry;
+            held.item.creator = row.creator;
+            held.item.randomProperty = row.randomProperty;
+            held.item.suffixFactor = row.suffixFactor;
+            saved.push_back(held);
+        }
 
-            if (!ObjectMgr::GetItemPrototype(row.entry) || !storage.Load(row.slot, item))
-            {
-                sLog.outError("LoadVoidStorage - %s: void storage row " UI64FMTD " ignored (item %u, slot %u)",
-                              owner.c_str(), row.id, row.entry, row.slot);
-            }
+        VoidStorageLoad const load = storage.Load(saved, [](uint32 entry) { return ObjectMgr::GetItemPrototype(entry) != NULL; });
+        for (VoidStorageSlot const& moved : load.moved)
+        {
+            sLog.outError("LoadVoidStorage - %s: void storage row " UI64FMTD " moved to slot %u",
+                          owner.c_str(), moved.item.id, moved.slot);
+            VoidStorageRepository::SetSlot(moved.item.id, moved.slot);
+        }
+        for (uint64 id : load.unknown)
+        {
+            sLog.outError("LoadVoidStorage - %s: void storage row " UI64FMTD " is of an unknown item, its slot is reserved",
+                          owner.c_str(), id);
+        }
+        for (uint64 id : load.leftOut)
+        {
+            sLog.outError("LoadVoidStorage - %s: void storage row " UI64FMTD " ignored, no slot takes it", owner.c_str(), id);
         }
     }
 }
@@ -569,7 +583,7 @@ bool Player::LoadFromDB(ObjectGuid guid, SqlQueryHolder* holder)
 
     _LoadGlyphs(GlyphRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADGLYPHS));
     _LoadCUFProfiles(CharacterRepository::LoginCUFProfiles(holder));
-    LoadVoidStorage(GetVoidStorage(), GetGuidStr(), VoidStorageRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADVOIDSTORAGE));
+    LoadVoidStorage(GetInventoryMgr().GetVoidStorage(), GetGuidStr(), VoidStorageRepository::ReadHolder(holder, PLAYER_LOGIN_QUERY_LOADVOIDSTORAGE));
 
     _LoadAuras(CharacterRepository::LoginAuras(holder), time_diff);
     ApplyGlyphs(true);

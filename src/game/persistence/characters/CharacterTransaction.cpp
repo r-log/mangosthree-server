@@ -51,8 +51,13 @@ namespace CharacterTransaction
         CharacterDatabase.RollbackTransaction();
     }
 
-    void SetDiscarding(bool discarding)
+    Discarding::Discarding() : m_before(s_discarding)
     {
-        s_discarding = discarding;
+        s_discarding = true;
+    }
+
+    Discarding::~Discarding()
+    {
+        s_discarding = m_before;
     }
 }

@@ -29,7 +29,6 @@
 #include <string>
 #include <list>
 #include "Player.h"
-#include "entities/player/inventory/VoidStorage.h"
 #include "entities/unit/PowerAmount.h"
 #include "entities/object/WorldObjectNotices.h"
 #include "entities/player/spells/PlayerSpellNotices.h"
@@ -134,7 +133,7 @@ UpdateMask Player::updateVisualBits;
 // added here that reads another would have been constructed against whichever
 // one the declaration order happened to put first.
 Player::Player(PlayerSession* session): Unit(), m_taxi(std::make_unique<PlayerTaxi>()),
-    m_currencyMgr(std::make_unique<CurrencyMgr>()), m_voidStorage(std::make_unique<VoidStorage>()), m_honorMgr(std::make_unique<HonorMgr>(time(NULL))),
+    m_currencyMgr(std::make_unique<CurrencyMgr>()), m_honorMgr(std::make_unique<HonorMgr>(time(NULL))),
     m_inventoryMgr(std::make_unique<InventoryMgr>()), m_questStatusMgr(std::make_unique<QuestStatusMgr>()),
     m_talentMgr(std::make_unique<TalentMgr>()),
     m_cooldownSinks(std::make_unique<CooldownSinks>()), m_clientSinks(std::make_unique<ClientCallbacks>()),
