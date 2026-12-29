@@ -31,6 +31,7 @@
 #include "Harness/StagedCasterScenario.h"
 #include "Utilities/WorldClock.h"
 #include "entities/item/Item.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/Player.h"
 #include "spells/SpellCooldownMgr.h"
 
@@ -79,6 +80,15 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return {
+// the mage's own passives that can proc, and what they trigger
+// 71761: 26 fields, fnv 6b2bec1a
+{ 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 71757: 26 fields, fnv 73f2d232
+{ 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79684: 26 fields, fnv 8068d7f8
+{ 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79683: 26 fields, fnv 0d0f7f9c
+{ 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 122: 49 fields, fnv 2ec0d9e1
 { 122, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectBonusCoefficient", 1044750795 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRadiusIndex_1", 32 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 26 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 7 }, { "eff1.EffectRadiusIndex_1", 32 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
                 };
@@ -158,6 +168,17 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return {
+// the mage's own passives that can proc, and what they trigger
+// 71761: 26 fields, fnv 6b2bec1a
+{ 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 71757: 26 fields, fnv 73f2d232
+{ 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79684: 26 fields, fnv 8068d7f8
+{ 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79683: 26 fields, fnv 0d0f7f9c
+{ 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 122: 49 fields, fnv 2ec0d9e1
+{ 122, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 18 }, { "eff0.EffectBonusCoefficient", 1044750795 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 3 }, { "eff0.EffectRadiusIndex_1", 32 }, { "eff0.EffectRealPointsPerLevel", 1056964608 }, { "eff0.ImplicitTarget_0", 22 }, { "eff0.ImplicitTarget_1", 15 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 26 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMechanic", 7 }, { "eff1.EffectRadiusIndex_1", 32 }, { "eff1.ImplicitTarget_0", 22 }, { "eff1.ImplicitTarget_1", 15 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } },
 // 116: 72 fields, fnv e7ba11a7
 { 116, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 33 }, { "eff0.EffectBasePoints", -40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectMechanic", 11 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 2 }, { "eff1.EffectBasePoints", 17 }, { "eff1.EffectBonusCoefficient", 1064396915 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectDieSides", 3 }, { "eff1.EffectRealPointsPerLevel", 1056964608 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 1 }, { "eff2.Effect", 6 }, { "eff2.EffectAura", 118 }, { "eff2.EffectChainAmplitude", 1065353216 }, { "eff2.EffectMiscValue_0", 127 }, { "eff2.ImplicitTarget_0", 6 }, { "eff2.EffectIndex", 2 } } },
                 };
@@ -195,9 +216,10 @@ namespace Harness
             static constexpr uint32 kFrostbolt = 116;
         };
         /**
-         * S3942 `engine-cooldown-equip`: a level 85 human mage puts on Energy Cloak (9397, use spell 5405), which starts
-         * 30 s on that spell; then 5405 is given 120 s by call and the cloak is put on again
-         * (Player::ApplyEquipCooldown), then 10 s and again.
+         * S3942 `engine-cooldown-equip`: a level 85 human mage wears Energy Cloak (9397, use spell 5405), put on at
+         * the stage. 5405's cooldown is taken off and the cloak's equip cooldown applied again
+         * (Player::ApplyEquipCooldown, 30 s on that spell); then 5405 is given 120 s by call and it is applied again,
+         * then 10 s and again.
          *
          * `equip`: `<ms left after putting it on>/<after 120 s held>/<after 10 s held>`. OK at `30000/120000/30000`:
          * putting an item on starts 30 s and never shortens a longer cooldown.
@@ -214,6 +236,11 @@ namespace Harness
                 return std::vector<std::pair<uint32, uint32> >();
             }
 
+            void AfterStage(Player& p) override
+            {
+                GiveItem(&p, kEnergyCloak);
+            }
+
             std::vector<Step> Steps() const override
             {
                 return { Wait(600) };
@@ -222,6 +249,15 @@ namespace Harness
             std::vector<SpellPrint> Prints() const override
             {
                 return {
+// the mage's own passives that can proc, and what they trigger
+// 71761: 26 fields, fnv 6b2bec1a
+{ 71761, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 71757 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 71757: 26 fields, fnv 73f2d232
+{ 71757, { { "eff0.present", 1 }, { "eff0.Effect", 2 }, { "eff0.EffectBasePoints", 1468 }, { "eff0.EffectBonusCoefficient", 1073985094 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 273 }, { "eff0.EffectRealPointsPerLevel", 1110704128 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79684: 26 fields, fnv 8068d7f8
+{ 79684, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 42 }, { "eff0.EffectBasePoints", 40 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectTriggerSpell", 79683 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
+// 79683: 26 fields, fnv 0d0f7f9c
+{ 79683, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 4 }, { "eff0.EffectBasePoints", 1 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
 // 5405: 26 fields, fnv 3e48a6cf
 { 5405, { { "eff0.present", 1 }, { "eff0.Effect", 30 }, { "eff0.EffectBasePoints", 389 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.EffectDieSides", 21 }, { "eff0.ImplicitTarget_0", 1 }, { "eff1.present", 0 }, { "eff2.present", 0 } } },
                 };
@@ -233,13 +269,15 @@ namespace Harness
                 {
                     return;
                 }
-                Item* cloak = GiveItem(p, kEnergyCloak);
+                Item* cloak = p->GetInventoryMgr().GetItemByEntry(kEnergyCloak);
                 if (!cloak || !cloak->IsEquipped())
                 {
                     return;
                 }
                 SpellCooldownMgr& cooldowns = p->Casting().GetSpellCooldownMgr();
                 int64 const now = WorldClock::NowUnixMs();
+                p->Casting().RemoveSpellCooldown(kReplenishMana);
+                p->ApplyEquipCooldown(cloak);
                 st.seen[k].reads["on"] = cooldowns.GetSpellCooldownDelayMs(kReplenishMana, now);
                 cooldowns.AddSpellCooldown(kReplenishMana, kEnergyCloak, now + 120000);
                 p->ApplyEquipCooldown(cloak);

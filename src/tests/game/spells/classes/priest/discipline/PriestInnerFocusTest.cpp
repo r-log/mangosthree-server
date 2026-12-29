@@ -777,7 +777,7 @@ TEST(PriestInnerFocus_AGreaterHealInnerFocusEmpowersTakesItOffBeforeTheCut)
                                    HELPFUL_HIT)),
                  int(SPELL_AURA_PROC_OK));
         CHECK(priest.Auras().HasAura(INNER_FOCUS));
-        CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 10));
+        CHECK_EQ(int64(StoredEnd(cooldowns, INNER_FOCUS)), int64(focusEnd - 10000));
         CHECK_EQ(s_cuts.size(), std::size_t(2));
     }
     ForgetInnerFocus();
