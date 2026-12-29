@@ -25,6 +25,7 @@
 
 #include "Harness/Scenario.h"
 #include "Harness/Harness.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/creature/Creature.h"
 #include "entities/unit/UnitAuras.h"
 
@@ -38,8 +39,10 @@ namespace Harness
     namespace
     {
         /// The footman casts his melee (32227, a script effect on a cone in front of him) with a board square and, past
-        /// it, an orc grunt in the cone, both sides' factions as the event gives them. Its verdict is
-        /// `melee=OK|BUG(square=<alive|dead>,grunt=<health lost>)`: OK with the square alive and the grunt hurt.
+        /// it, an orc grunt in the cone, the pieces on their template factions; then with the footman, and then the grunt,
+        /// wearing a player's faction as a piece a player controls does. Its verdict is
+        /// `melee=OK|BUG(square=<alive|dead>,grunt=<health lost each time>)`: OK with the square alive and the grunt hurt
+        /// all three times.
         class ChessMeleeSparesTheSquares : public Scenario
         {
         public:
@@ -50,8 +53,7 @@ namespace Harness
             void Prepare() override
             {
                 const uint32 FOOTMAN = 17211, SQUARE = 17208, GRUNT = 17469;
-                const uint32 MELEE = 32227, ATTACK_TIMER = 32226;
-                const uint32 ALLIANCE_PIECE = 1690, HORDE_PIECE = 1689;
+                const uint32 MELEE = 32227, ATTACK_TIMER = 32226, PLAYER_FACTION = 1;
                 const float x = -3134.6f, y = -261.3f, z = 46.0f;
                 Creature* footman = Spawn(FOOTMAN, x, y, Ground(x, y, z), 0.0f);
                 Creature* square = Spawn(SQUARE, x + 2.0f, y, Ground(x + 2.0f, y, z), 0.0f);
@@ -60,33 +62,43 @@ namespace Harness
                 Silence(footman);
                 Silence(square);
                 Silence(grunt);
-                footman->setFaction(ALLIANCE_PIECE);
-                grunt->setFaction(HORDE_PIECE);
                 const ObjectGuid f = footman->GetObjectGuid();
                 const ObjectGuid s = square->GetObjectGuid();
                 const ObjectGuid g = grunt->GetObjectGuid();
-                auto health = std::make_shared<uint32>(0);
+                auto st = std::make_shared<Read>();
 
-                At(500, [this, f, g, health, MELEE, ATTACK_TIMER]()
+                for (uint32 i = 0; i < 3; ++i)
                 {
-                    Creature* footman = Get(f); Creature* grunt = Get(g); if (!footman || !grunt) { return; }
-                    footman->Auras().RemoveAurasDueToSpell(ATTACK_TIMER);
-                    grunt->Auras().RemoveAurasDueToSpell(ATTACK_TIMER);
-                    *health = grunt->GetHealth();
-                    footman->CastSpell(footman, MELEE, true);
-                });
-                At(1500, [this, s, g, health]()
+                    At(500 + 1000 * i, [this, f, g, st, i, MELEE, ATTACK_TIMER, PLAYER_FACTION]()
+                    {
+                        Creature* footman = Get(f); Creature* grunt = Get(g); if (!footman || !grunt) { return; }
+                        footman->Auras().RemoveAurasDueToSpell(ATTACK_TIMER);
+                        grunt->Auras().RemoveAurasDueToSpell(ATTACK_TIMER);
+                        footman->setFaction(i == 1 ? PLAYER_FACTION : footman->GetCreatureInfo()->FactionAlliance);
+                        grunt->setFaction(i == 2 ? PLAYER_FACTION : grunt->GetCreatureInfo()->FactionAlliance);
+                        grunt->SetHealth(grunt->GetMaxHealth());
+                        footman->CastSpell(footman, MELEE, true);
+                        st->lost[i] = grunt->GetMaxHealth() - grunt->GetHealth();
+                    });
+                }
+                At(3500, [this, s, st]()
                 {
-                    Creature* square = Get(s); Creature* grunt = Get(g);
-                    if (!square || !grunt || !*health) { Verdict("melee=INVALID(a piece is gone)"); return; }
+                    Creature* square = Get(s);
+                    if (!square) { Verdict("melee=INVALID(the square is gone)"); return; }
                     const bool alive = square->IsAlive();
-                    const uint32 lost = *health - grunt->GetHealth();
-                    char text[64];
-                    snprintf(text, sizeof(text), "melee=%s(square=%s,grunt=%u)", alive && lost ? "OK" : "BUG",
-                             alive ? "alive" : "dead", lost);
+                    const bool ok = alive && st->lost[0] && st->lost[1] && st->lost[2];
+                    char text[96];
+                    snprintf(text, sizeof(text), "melee=%s(square=%s,grunt=%u/%u/%u)", ok ? "OK" : "BUG",
+                             alive ? "alive" : "dead", st->lost[0], st->lost[1], st->lost[2]);
                     Verdict(text);
                 });
             }
+
+        private:
+            struct Read
+            {
+                uint32 lost[3] = { 0, 0, 0 };   ///< the grunt's health the melee took: as is, footman held, grunt held
+            };
         };
     }
 
