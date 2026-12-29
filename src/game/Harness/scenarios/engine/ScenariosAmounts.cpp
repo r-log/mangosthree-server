@@ -23,6 +23,7 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
+#include "Harness/ForcedSeams.h"
 #include "Harness/scenarios/priest/PriestScenarioHelpers.h"
 #include "combat/DamageInfo.h"
 #include "combat/MagicResistance.h"
@@ -142,8 +143,9 @@ namespace Harness
          * S3501 `damage-resisted-critical`: the Camel's Shadow Shock (29712) worth a critical hit of 3000 (2000 before
          * the Camel's +50%) at the priest, whose shadow resistance is 64: below a tenth on average, so a resisted hit
          * loses one tenth. The hit is worked out again until one is resisted (kTries at most). OK at
-         * `resisted=200`, a tenth of the hit before its critical bonus; a build that takes the step from the whole
-         * amount reads 300.
+         * `resisted=200,net=2700`: the log shows a tenth of the hit before its critical bonus, and the resisted part
+         * takes its bonus with it. A build that logs the step of the whole amount reads resisted=300; one that takes
+         * off the logged part alone reads net=2800.
          */
         class ResistedCritical : public AmountScenario
         {
@@ -168,6 +170,7 @@ namespace Harness
                     if (info.resist)
                     {
                         reads["resisted"] = info.resist;
+                        reads["net"] = info.damage;
                         break;
                     }
                 }
@@ -175,13 +178,85 @@ namespace Harness
 
             std::string Judge(Reads const& reads, bool& ok) const override
             {
-                ok = Read(reads, "resisted") == 200;
-                return Field(reads, "resisted");
+                ok = Read(reads, "resisted") == 200 && Read(reads, "net") == 2700;
+                return Field(reads, "resisted") + "," + Field(reads, "net");
             }
 
         private:
             static constexpr uint32 kShadowShock = 29712;
             static constexpr uint32 kResistance = 64;
+            static constexpr uint32 kTries = 50;
+        };
+
+        /**
+         * S3833 `damage-resisted-critical-tick`: the priest's Shadow Word: Pain (589), its tick set to 2000, on the
+         * Camel, whose shadow resistance is 64 (below a tenth on average, so a resisted tick loses one tenth). Each
+         * tick is forced critical (3000) until one is resisted (kTries at most). OK at `resisted=200,damage=2700`: the
+         * log shows a tenth of the tick before its bonus, and the resisted part takes its bonus with it; a build that
+         * logs the step of the whole tick reads resisted=300.
+         */
+        class ResistedCriticalTick : public AmountScenario
+        {
+        public:
+            ResistedCriticalTick() : AmountScenario("damage-resisted-critical-tick", 3833, "resist") {}
+
+        protected:
+            void Measure(Player& p, Creature& camel, Reads& reads) override
+            {
+                camel.SetResistance(SPELL_SCHOOL_SHADOW, kResistance);
+                camel.SetMaxHealth(1000000);
+                camel.SetHealth(1000000);
+                PutWithAmount(&camel, kShadowWordPain, kAuraMs, 2000, &p);
+                Aura* aura = camel.Auras().GetAura(kShadowWordPain, EFFECT_INDEX_0);
+                if (!aura)
+                {
+                    return;
+                }
+                ForcedOutcomes::Install();
+                for (uint32 n = 0; n < kTries && !reads.count("resisted"); ++n)
+                {
+                    size_t const from = m_rec.Packets().size();
+                    ForcedOutcomes::Arm(p.GetObjectGuid(), Combat::ForcedRoll::SpecialCrit, Combat::ForcedOutcome::Crit);
+                    aura->UpdateAura(kPastAPeriodMs);
+                    ReadTick(from, reads);
+                }
+                ForcedOutcomes::Remove();
+            }
+
+            std::string Judge(Reads const& reads, bool& ok) const override
+            {
+                ok = Read(reads, "resisted") == 200 && Read(reads, "damage") == 2700;
+                return Field(reads, "resisted") + "," + Field(reads, "damage");
+            }
+
+        private:
+            /// The first resisted tick of Shadow Word: Pain logged since `from`.
+            void ReadTick(size_t from, Reads& reads) const
+            {
+                std::vector<Recorder::Seen> const& packets = m_rec.Packets();
+                for (size_t i = from; i < packets.size(); ++i)
+                {
+                    Trace::PeriodicAuraLog tick;
+                    if (packets[i].opcode != SMSG_PERIODICAURALOG || packets[i].payload.empty() ||
+                        !Trace::ReadPeriodicAuraLog(&packets[i].payload[0], packets[i].payload.size(), tick) ||
+                        tick.spell != kShadowWordPain)
+                    {
+                        continue;
+                    }
+                    for (Trace::PeriodicAuraLogEntry const& entry : tick.entries)
+                    {
+                        if (entry.critical && entry.resist)
+                        {
+                            reads["resisted"] = entry.resist;
+                            reads["damage"] = entry.amount;
+                        }
+                    }
+                }
+            }
+
+            static constexpr uint32 kShadowWordPain = 589;
+            static constexpr uint32 kResistance = 64;
+            static constexpr uint32 kPastAPeriodMs = 60000;
             static constexpr uint32 kTries = 50;
         };
 
@@ -549,6 +624,7 @@ namespace Harness
     {
         r.Register(new TwoSchoolResist());
         r.Register(new ResistedCritical());
+        r.Register(new ResistedCriticalTick());
         r.Register(new FlaggedDonePercent());
         r.Register(new HealFraction());
         r.Register(new SwingSchoolTaken());

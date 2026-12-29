@@ -29,6 +29,7 @@
 #include "Platform/Define.h"
 
 class Unit;
+struct SpellEntry;
 
 /**
  * @file MagicResistance.h
@@ -82,6 +83,10 @@ namespace Combat
     /// (EffectiveResistance). Defined with UnitCombat::CalculateDamageAbsorbAndResist
     /// (entities/unit/UnitCombatDamage.cpp), whose resist step and the magic hit roll's resist roll both read it.
     int32 ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 schoolMask);
+
+    /// The share of `caster`'s critical hit of `spellProto` on `victim` that is the hit before its bonus (a tick's with
+    /// `periodic`): what the hit's partial resist is logged of. Defined beside ResistanceAgainst.
+    float ResistShareOfCritical(Unit& caster, SpellEntry const* spellProto, Unit& victim, bool periodic = false);
 }
 
 #endif

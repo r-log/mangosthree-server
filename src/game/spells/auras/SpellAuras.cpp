@@ -65,6 +65,7 @@
 #include "entities/player/Player.h"
 #include "entities/unit/Unit.h"
 #include "spells/auras/SpellAuras.h"
+#include "combat/MagicResistance.h"
 #include "spells/auras/AuraNotices.h"
 #include "spells/auras/AuraPeriod.h"
 #include "spells/GroundAuras.h"
@@ -1862,14 +1863,17 @@ void Aura::PeriodicTick()
                 pdamage -= target->Combat().GetDamageReduction(pdamage);
             }
 
-            target->Combat().CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !GetSpellProto()->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
+            // as on a hit, a critical tick logs the resisted part of the tick before its bonus and loses its bonus too
+            float const resistShare = isCrit ? Combat::ResistShareOfCritical(*pCaster, spellProto, *target, true) : 1.0f;
+            uint32 resisted = 0;
+            target->Combat().CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !GetSpellProto()->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED), true, resistShare, &resisted);
 
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s attacked %s for %u dmg inflicted by %u abs is %u",
                               GetCasterGuid().GetString().c_str(), target->GetGuidStr().c_str(), pdamage, GetId(), absorb);
 
             // The tick as it reaches him: absorbs and resists come off before the hit-taken point (rage, the
             // DamageTaken rows), which counts the absorbed part on its own.
-            pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
+            pdamage = (pdamage <= absorb + resisted) ? 0 : (pdamage - absorb - resisted);
             pCaster->Combat().DealDamageMods(target, pdamage, &absorb);
 
             // Set trigger flag
@@ -1961,14 +1965,17 @@ void Aura::PeriodicTick()
                 pdamage -= target->Combat().GetDamageReduction(pdamage);
             }
 
-            target->Combat().CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED));
+            // as on a hit, a critical tick logs the resisted part of the tick before its bonus and loses its bonus too
+            float const resistShare = isCrit ? Combat::ResistShareOfCritical(*pCaster, spellProto, *target, true) : 1.0f;
+            uint32 resisted = 0;
+            target->Combat().CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), DOT, pdamage, &absorb, &resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED), true, resistShare, &resisted);
 
             DETAIL_FILTER_LOG(LOG_FILTER_PERIODIC_AFFECTS, "PeriodicTick: %s health leech of %s for %u dmg inflicted by %u abs is %u",
                               GetCasterGuid().GetString().c_str(), target->GetGuidStr().c_str(), pdamage, GetId(), absorb);
 
             // The tick as it reaches him: absorbs and resists come off before the hit-taken point (rage, the
             // DamageTaken rows), which counts the absorbed part on its own.
-            pdamage = (pdamage <= absorb + resist) ? 0 : (pdamage - absorb - resist);
+            pdamage = (pdamage <= absorb + resisted) ? 0 : (pdamage - absorb - resisted);
             pCaster->Combat().DealDamageMods(target, pdamage, &absorb);
 
             // the log takes the whole tick and takes the absorbed and resisted parts off itself

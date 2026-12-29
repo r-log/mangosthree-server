@@ -175,6 +175,12 @@ int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 s
                                penetration);
 }
 
+float Combat::ResistShareOfCritical(Unit& caster, SpellEntry const* spellProto, Unit& victim, bool periodic)
+{
+    uint32 const critical = caster.Combat().SpellCriticalDamageBonus(spellProto, 10000, &victim, periodic);
+    return critical > 10000 ? 10000.0f / critical : 1.0f;
+}
+
 /**
  * @brief Calculates resistance, absorbs, and split-damage effects for incoming damage.
  *
@@ -190,16 +196,26 @@ int32 Combat::ResistanceAgainst(Unit const& victim, Unit const& caster, uint32 s
  * @param resist Output resisted amount.
  * @param canReflect Whether the absorb loop may reflect the damage back at the caster.
  * @param canResist Whether the unit's resistance may take a part of magic damage.
- * @param resistShare The share of `damage` the resisted step is taken from: below 1 for a critical hit, whose step is
- * taken from the hit before its critical bonus.
+ * @param resistShare The share of `damage` that is logged as the hit the resisted step is taken from: below 1 for a
+ * critical hit, whose resisted part is taken off before the critical bonus. The step still comes off all of `damage`
+ * (the bonus of the resisted part goes with it); `resist` is the logged part, without the bonus.
+ * @param takenByResist Set to what the step takes off `damage`: more than `resist` when `resistShare` is below 1.
  */
 void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask schoolMask, DamageEffectType damagetype, const uint32 damage, uint32* absorb, uint32* resist, bool canReflect, bool canResist,
-                                                float resistShare)
+                                                float resistShare, uint32* takenByResist)
 {
+    if (takenByResist)
+    {
+        *takenByResist = 0;
+    }
+
     if (!pCaster || !m_owner.IsAlive() || !damage)
     {
         return;
     }
+
+    // what the resisted step takes off the hit
+    uint32 taken = 0;
 
     // Magic damage, check for resists
     if (canResist && (schoolMask & SPELL_SCHOOL_MASK_NORMAL) == 0)
@@ -223,13 +239,19 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
         {
             *resist = damage;
         }
+        taken = std::min(uint32(uint64(damage) * tenths / 10), damage);
     }
     else
     {
         *resist = 0;
     }
 
-    int32 RemainingDamage = damage - *resist;
+    if (takenByResist)
+    {
+        *takenByResist = taken;
+    }
+
+    int32 RemainingDamage = damage - taken;
 
     // Get unit state (need for some absorb check)
     uint32 unitflag = m_owner.GetUInt32Value(UNIT_FIELD_FLAGS);
@@ -683,7 +705,7 @@ void UnitCombat::CalculateDamageAbsorbAndResist(Unit* pCaster, SpellSchoolMask s
         }
     }
 
-    *absorb = damage - RemainingDamage - *resist;
+    *absorb = damage - RemainingDamage - taken;
 }
 
 /**
@@ -736,17 +758,11 @@ void UnitCombat::CalculateAbsorbResistBlock(Unit* pCaster, SpellNonMeleeDamage* 
 
     uint32 absorb_affected_damage = pCaster->Combat().CalcNotIgnoreAbsorbDamage(damageInfo->damage, GetSpellSchoolMask(spellProto), spellProto);
     // a critical hit's partial resist is a step of the hit before its critical bonus
-    float resistShare = 1.0f;
-    if (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT)
-    {
-        uint32 const critical = pCaster->Combat().SpellCriticalDamageBonus(spellProto, 10000, &m_owner);
-        if (critical > 10000)
-        {
-            resistShare = 10000.0f / critical;
-        }
-    }
-    CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), SPELL_DIRECT_DAMAGE, absorb_affected_damage, &damageInfo->absorb, &damageInfo->resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED), true, resistShare);
-    damageInfo->damage -= damageInfo->absorb + damageInfo->resist;
+    float const resistShare = (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT)
+                              ? Combat::ResistShareOfCritical(*pCaster, spellProto, m_owner) : 1.0f;
+    uint32 resisted = 0;
+    CalculateDamageAbsorbAndResist(pCaster, GetSpellSchoolMask(spellProto), SPELL_DIRECT_DAMAGE, absorb_affected_damage, &damageInfo->absorb, &damageInfo->resist, !spellProto->HasAttribute(SPELL_ATTR_EX_CANT_REFLECTED), true, resistShare, &resisted);
+    damageInfo->damage -= damageInfo->absorb + resisted;
 
     // Resistance stopped the whole thing, and nothing else contributed. That is
     // the one event the client's SPELL_RESIST combat text describes, and it is
