@@ -34,10 +34,12 @@
 #include "support/SpellHandlerGolden.h"
 #include "spells/classes/paladin/retribution/EyeForAnEye.h"
 #include "spells/SpellCooldownMgr.h"
+#include "data/dbc/DBCStores.h"
 #include "spells/data/SpellMgr.h"
 #include "spells/handlers/UnitAuraProcHandlerHandlers.h"
 #include "game/spells/classes/paladin/PaladinTestHelpers.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/CheckProcHook.h"
 #include "spells/hooks/OnProcHook.h"
 
 #include <cstddef>
@@ -79,15 +81,21 @@ namespace
     }
 }
 
-TEST(PaladinEyeForAnEye_TheFileHoldsItsTwoRowsInTheGameAndTheGoldenAndTheLegacyRowsAreGone)
+TEST(PaladinEyeForAnEye_TheFileHoldsItsFourRowsInTheGameAndTheGoldenAndTheLegacyRowsAreGone)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Paladin::RegisterEyeForAnEye(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Paladin::RegisterEyeForAnEye(registry), uint32(4));
+    CHECK_EQ(registry.Count(), std::size_t(4));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(OnProcHook::Key), std::size_t(2));
     CHECK(registry.Find<OnProcHook>(kRankOne) != NULL);
     CHECK(registry.Find<OnProcHook>(kRankTwo) == registry.Find<OnProcHook>(kRankOne));
+    CHECK_EQ(registry.CountAt(CheckProcHook::Key), std::size_t(2));
+    for (uint32 rank : { kRankOne, kRankTwo })
+    {
+        CHECK(registry.Find<CheckProcHook>(rank) != NULL);
+        CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(CheckProcHook::Key), rank)));
+    }
 
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<OnProcHook>(kRankOne) == registry.Find<OnProcHook>(kRankOne));
@@ -170,4 +178,47 @@ TEST(PaladinEyeForAnEye_TheRowsCastForAHitAndFailTheAurasOtherEffectsNoAttackerN
         // An owner with no health has a cap of 0, so the same hit of 1000 is no point either.
         CHECK_EQ(ProcAnswer(registry, rank, healthless, &attacker, EFFECT_INDEX_0, 1000), 0);
     }
+}
+
+TEST(PaladinEyeForAnEye_TheCheckRefusesASpellOfNoDamageClassAndKeepsAMagicOne)
+{
+    // "All magical attacks against you": the proc mask of a harmful spell of no damage class is the magic one, so the
+    // row asks the class of the spell of the hit, read from its categories row.
+    static SpellCategoriesEntry magic = SpellCategoriesEntry();
+    static SpellCategoriesEntry none = SpellCategoriesEntry();
+    uint32 const kMagicRow = 2000000001u;
+    uint32 const kNoneRow = 2000000002u;
+    magic.DefenseType = SPELL_DAMAGE_CLASS_MAGIC;
+    none.DefenseType = SPELL_DAMAGE_CLASS_NONE;
+    sSpellCategoriesStore.SetEntry(kMagicRow, &magic);
+    sSpellCategoriesStore.SetEntry(kNoneRow, &none);
+
+    SpellHandlerRegistry registry;
+    Paladin::RegisterEyeForAnEye(registry);
+    BareCreature owner;
+    owner.Be(50249, 2);
+    SpellRowStorage auraStorage;
+    SpellRowStorage procStorage;
+    SpellEntry const& procSpell = SpellRow(procStorage, 1);
+    HolderStorage holderStorage;
+
+    for (uint32 rank : { kRankOne, kRankTwo })
+    {
+        SpellEntry const& aura = SpellRow(auraStorage, rank);
+        for (uint32 categories : { kMagicRow, kNoneRow })
+        {
+            reinterpret_cast<SpellEntry*>(procStorage.bytes)->CategoriesID = categories;
+            CheckProcContext ctx(owner, NULL, aura, AuraHandle(EmptyHolder(holderStorage)), &procSpell,
+                                 PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, PROC_EX_NORMAL_HIT, 1000);
+            SpellHandlerOutcome<bool> const outcome = registry.Dispatch<CheckProcHook>(rank, ctx);
+            CHECK_EQ(outcome.IsReturn(), categories == kNoneRow);
+            if (outcome.IsReturn())
+            {
+                CHECK(!outcome.GetValue());
+            }
+        }
+    }
+
+    sSpellCategoriesStore.SetEntry(kMagicRow, NULL);
+    sSpellCategoriesStore.SetEntry(kNoneRow, NULL);
 }

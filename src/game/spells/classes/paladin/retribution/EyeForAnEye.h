@@ -38,12 +38,14 @@
  * rank 2, with no cooldown, and the aura's first effect holds the 30. The row casts 25997 at the attacker for that
  * percent of the damage taken, at most half the paladin's maximum health. Rank 1's first effect is a dummy aura and
  * rank 2's a proc-trigger aura with no trigger spell, so one row on each reaches the same body: the on-proc hook comes
- * before the aura type's own handler.
+ * before the aura type's own handler. A check-proc row on each rank refuses a hit by a spell that is not of the magic
+ * damage class: the proc mask alone lets a spell of no damage class through.
  */
 
 namespace Paladin
 {
-    /// Registers Eye for an Eye's on-proc rows (9799 and 25988) on `registry`; answers 2, the rows registered.
+    /// Registers Eye for an Eye's on-proc and check-proc rows (9799 and 25988) on `registry`; answers 4, the rows
+    /// registered.
     uint32 RegisterEyeForAnEye(SpellHandlerRegistry& registry);
 
     /// The base points of Eye for an Eye's hit: `percent` percent of `damage` (the damage the paladin took), cut to a
