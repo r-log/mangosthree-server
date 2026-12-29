@@ -169,6 +169,9 @@ enum ItemPrototypeFlags2
     ITEM_FLAG2_NEED_ROLL_DISABLED             = 0x00000100, // need roll during looting is not allowed for this item
     ITEM_FLAG2_CASTER_WEAPON                  = 0x00000200, // uses caster specific dbc file for DPS calculations
     ITEM_FLAG2_HAS_NORMAL_PRICE               = 0x00004000,
+    ITEM_FLAG2_CANNOT_BE_TRANSMOGRIFIED       = 0x00200000,
+    ITEM_FLAG2_CANNOT_TRANSMOGRIFY_OTHERS     = 0x00400000,
+    ITEM_FLAG2_SOURCE_WITHOUT_STATS           = 0x00800000, // its appearance may be used though it has no stats
 };
 
 enum BagFamilyMask

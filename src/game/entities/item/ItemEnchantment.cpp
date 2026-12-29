@@ -53,7 +53,8 @@ void Item::SetEnchantment(EnchantmentSlot slot, uint32 id, uint32 duration, uint
         return;
     }
 
-    if (slot < MAX_INSPECTED_ENCHANTMENT_SLOT)
+    // the transmogrification slot holds an item entry, not an enchantment to announce
+    if (slot < MAX_INSPECTED_ENCHANTMENT_SLOT && slot != TRANSMOGRIFY_ENCHANTMENT_SLOT)
     {
         Player* owner = GetOwner();
         if (uint32 oldEnchant = GetEnchantmentId(slot))

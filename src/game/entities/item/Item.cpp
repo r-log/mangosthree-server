@@ -714,11 +714,7 @@ bool Item::IsBoundByEnchant() const
             continue;
         }
 
-        if (enchant_slot == TRANSMOGRIFY_ENCHANTMENT_SLOT)
-        {
-            return true;
-        }
-
+        // the reforge and transmogrification slots hold no SpellItemEnchantment id
         if (enchant_slot > PRISMATIC_ENCHANTMENT_SLOT && enchant_slot < PROP_ENCHANTMENT_SLOT_0)
         {
             continue;

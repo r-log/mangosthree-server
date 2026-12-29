@@ -108,6 +108,7 @@
 #include "session/handlers/economy/VendorHandlers.h"
 #include "session/handlers/entities/EnchantHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
+#include "session/handlers/entities/TransmogrifyHandlers.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "session/handlers/entities/NpcHandlers.h"
 #include "session/handlers/entities/PetHandlers.h"
@@ -1953,6 +1954,8 @@ TEST(OpcodeDispatch_ItemRowsHoldTheirHandlersThunks)
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemHandlers::HandleItemTextQuery>), 1);
     CHECK(opcodeTable[CMSG_REFORGE_ITEM].handler == &OpcodeThunk<&ItemHandlers::HandleReforgeItem>);
     CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&ItemHandlers::HandleReforgeItem>), 1);
+    CHECK(opcodeTable[CMSG_TRANSMOGRIFY_ITEMS].handler == &OpcodeThunk<&TransmogrifyHandlers::HandleTransmogrifyItems>);
+    CHECK_EQ(CountSlotsBoundTo(&OpcodeThunk<&TransmogrifyHandlers::HandleTransmogrifyItems>), 1);
 }
 
 TEST(OpcodeDispatch_ItemRowsKeepTheirStatusAndProcessing)
@@ -1960,7 +1963,8 @@ TEST(OpcodeDispatch_ItemRowsKeepTheirStatusAndProcessing)
     InitializeOpcodes();
 
     OpcodesList const rows[] = { CMSG_SPLIT_ITEM, CMSG_SWAP_INV_ITEM, CMSG_AUTOEQUIP_ITEM_SLOT, CMSG_SWAP_ITEM, CMSG_AUTOEQUIP_ITEM,
-                                 CMSG_DESTROYITEM, CMSG_READ_ITEM, CMSG_GET_ITEM_PURCHASE_DATA, CMSG_ITEM_TEXT_QUERY, CMSG_REFORGE_ITEM };
+                                 CMSG_DESTROYITEM, CMSG_READ_ITEM, CMSG_GET_ITEM_PURCHASE_DATA, CMSG_ITEM_TEXT_QUERY, CMSG_REFORGE_ITEM,
+                                 CMSG_TRANSMOGRIFY_ITEMS };
     for (OpcodesList row : rows)
     {
         CHECK_EQ(opcodeTable[row].status, STATUS_LOGGEDIN);

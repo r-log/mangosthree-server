@@ -81,6 +81,7 @@ One stateless class per origin file, in its domain's directory or, for the reque
 | `handlers/entities/` | `DeathHandlers` | the client's spirit release, corpse reclaim, answer to a resurrection offer, return to the graveyard, and hearth and resurrect |
 | `handlers/entities/` | `EnchantHandlers` | the client's gift wrapping of an item, gem socketing and the cancelling of a temporary enchantment |
 | `handlers/entities/` | `ItemHandlers` | the client's stack split, item swaps, equipping to a slot or to where an item fits, destroying, reading, refund purchase data, item text and reforging |
+| `handlers/entities/` | `TransmogrifyHandlers` | the changes of the transmogrifier's window |
 | `handlers/entities/` | `NpcHandlers` | the client's tabard vendor, banker, trainer list and spell purchase, gossip and its options, spirit healer, innkeeper's binding, stable list and pet moves, and repairs |
 | `handlers/entities/` | `PetHandlers` | the client's pet bar commands, the stop of a pet's attack, the pet bar's arrangement, a spell's autocast toggle, a spell the pet casts, the pet's name query and rename, the abandon of a pet or a charm, the pet's talents learned one rank at a time or from the preview, the dismissal of a critter and the pet's information request, ignored |
 | `handlers/entities/` | `PlayerHandlers` | the client's selection, stand state, action buttons and bars, title, mount aura cancel, far sight, played time, raid-frame profiles, cinematic camera and end, and the inspect of another player's gear, honor and achievements |

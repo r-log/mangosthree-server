@@ -1486,6 +1486,7 @@ enum OpcodesList
     CMSG_OBJECT_UPDATE_FAILED                             = 0x3808, // 4.3.4 15595
     CMSG_REFORGE_ITEM                                     = 0x331A, // 4.3.4 15595
     SMSG_REFORGE_RESULT                                   = 0x58A4, // 4.3.4 15595
+    CMSG_TRANSMOGRIFY_ITEMS                               = 0x3B0E, // 4.3.4 15595
     CMSG_LOAD_SCREEN                                      = 0x2422, // 4.3.4 15595
     SMSG_START_TIMER                                      = 0x59A5, // 4.3.4 15595
     CMSG_SUPPORT_TICKET_SUBMIT_BUG                        = 0x2520, // 4.3.4 15595

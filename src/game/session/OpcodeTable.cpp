@@ -54,6 +54,7 @@
 #include "session/handlers/entities/EnchantHandlers.h"
 #include "session/handlers/entities/NpcHandlers.h"
 #include "session/handlers/entities/ItemHandlers.h"
+#include "session/handlers/entities/TransmogrifyHandlers.h"
 #include "session/handlers/entities/MovementHandlers.h"
 #include "session/handlers/entities/PetHandlers.h"
 #include "session/handlers/entities/PlayerHandlers.h"
@@ -1516,6 +1517,7 @@ void InitializeOpcodes()
     OPCODE(CMSG_OBJECT_UPDATE_FAILED,                    STATUS_LOGGEDIN, PROCESS_INPLACE,      &QueryHandlers::HandleObjectUpdateFailed       );
     OPCODE(CMSG_REFORGE_ITEM,                            STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ItemHandlers::HandleReforgeItem               );
     OPCODE(SMSG_REFORGE_RESULT,                          STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(CMSG_TRANSMOGRIFY_ITEMS,                      STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &TransmogrifyHandlers::HandleTransmogrifyItems   );
     OPCODE(SMSG_START_TIMER,                             STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
 
     // The client's category cooldown modifiers, and the graveyards of the world map with the one the player prefers.

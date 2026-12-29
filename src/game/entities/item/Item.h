@@ -277,6 +277,12 @@ class Item : public Object
         // RandomPropertyId (signed but stored as unsigned)
         int32 GetItemRandomPropertyId() const { return GetInt32Value(ITEM_FIELD_RANDOM_PROPERTIES_ID); }
         uint32 GetItemSuffixFactor() const { return GetUInt32Value(ITEM_FIELD_PROPERTY_SEED); }
+        /// The entry others see this item as: the transmogrification's source when it has one.
+        uint32 GetVisibleEntry() const
+        {
+            uint32 const transmog = GetEnchantmentId(TRANSMOGRIFY_ENCHANTMENT_SLOT);
+            return transmog ? transmog : GetEntry();
+        }
         void SetItemRandomProperties(int32 randomPropId);
         bool UpdateItemSuffixFactor();
         /// Writes the enchantments of the item's random property or suffix to their slots; true if one was missing.
