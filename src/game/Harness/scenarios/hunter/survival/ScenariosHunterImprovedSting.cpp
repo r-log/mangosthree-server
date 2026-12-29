@@ -332,7 +332,15 @@ namespace Harness
                 return std::vector<Step>(kSteps, WaitRead(kStepMs, kReadMs));
             }
 
-            std::vector<SpellPrint> Prints() const override { return HunterStingPrints(); }
+            /// HunterStingPrints with Polymorph, which a step leaves on the Camel and the next one's check reads.
+            std::vector<SpellPrint> Prints() const override
+            {
+                std::vector<SpellPrint> prints = HunterStingPrints();
+                prints.push_back(
+// 118: 49 fields, fnv ffbe2272
+{ 118, { { "eff0.present", 1 }, { "eff0.Effect", 6 }, { "eff0.EffectAura", 5 }, { "eff0.EffectChainAmplitude", 1065353216 }, { "eff0.ImplicitTarget_0", 6 }, { "eff1.present", 1 }, { "eff1.Effect", 6 }, { "eff1.EffectAura", 56 }, { "eff1.EffectChainAmplitude", 1065353216 }, { "eff1.EffectMiscValue_0", 16372 }, { "eff1.ImplicitTarget_0", 6 }, { "eff1.EffectIndex", 1 }, { "eff2.present", 0 } } });
+                return prints;
+            }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
