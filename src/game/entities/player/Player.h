@@ -1968,6 +1968,8 @@ class Player : public Unit
         // (Harness/scenarios/engine/ScenariosQuest.cpp, a free function, not a friend) builds a spawned character's
         // list with it; login calls it from LoadFromDB.
         void _LoadReputations(std::vector<ReputationRow> const& rows);
+        // Public for a scenario too: the quest statuses of a login.
+        void _LoadQuestStatus(std::vector<QuestStatusRow> const& rows);
 
         // Reward reputation for killing a unit
         void RewardReputation(Unit* pVictim, float rate);
@@ -2712,7 +2714,6 @@ class Player : public Unit
         void _LoadMailedItems(std::vector<LoginMailedItemRow> const& rows);
 
         // Load quest status from the database
-        void _LoadQuestStatus(std::vector<QuestStatusRow> const& rows);
 
         // Load daily quest status from the database
         void _LoadDailyQuestStatus(std::vector<LoginDailyQuestStatusRow> const& rows);

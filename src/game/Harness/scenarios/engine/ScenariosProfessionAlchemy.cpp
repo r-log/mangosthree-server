@@ -36,6 +36,7 @@
 #include "data/world/QuestDef.h"
 #include "entities/creature/Creature.h"
 #include "entities/player/Player.h"
+#include "persistence/characters/quests/QuestStatusRepository.h"
 #include "entities/player/PlayerRegistry.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "entities/player/quests/QuestStatusMgr.h"
@@ -666,6 +667,32 @@ namespace Harness
             ObjectGuid m_one;
             ObjectGuid m_all;
         };
+
+        /// 4550: a mastery quest turned in while it could be done once is saved as complete and rewarded. At login it
+        /// takes no place in the quest log of one who holds the mastery.
+        class MasteryQuestLeavesTheLog : public MasteryScenario
+        {
+        public:
+            MasteryQuestLeavesTheLog() : MasteryScenario("mastery-quest-done-before-leaves-the-log", 4550) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand(475);
+                if (!p)
+                {
+                    Verdict("log=INVALID(spawn failed)");
+                    return;
+                }
+                p->learnSpell(kPotionMaster, false);
+                QuestStatusRow row;
+                row.quest = 29067;
+                row.status = QUEST_STATUS_COMPLETE;
+                row.rewarded = 1;
+                p->_LoadQuestStatus({ row });
+                uint16 const slot = p->FindQuestSlot(29067);
+                Verdict(Judge("log", slot >= MAX_QUEST_LOG_SIZE, "slot " + Num(slot)));
+            }
+        };
     }
 
     void RegisterProfessionAlchemyScenarios(Runner& r)
@@ -679,6 +706,7 @@ namespace Harness
         r.Register(new MasteryQuestsNeedAlchemy());
         r.Register(new OneMasteryAtATime());
         r.Register(new MasteryStaysUnlearned());
+        r.Register(new MasteryQuestLeavesTheLog());
         r.Register(new LivingElementsByZone());
     }
 }

@@ -36,6 +36,7 @@
 #include <vector>
 #include <set>
 #include "entities/player/Player.h"
+#include "entities/player/spells/Specializations.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -1015,6 +1016,15 @@ void Player::_LoadQuestStatus(std::vector<QuestStatusRow> const& rows)
                 uint32 quest_id = row.questId;
                 Quest const* pQuest = row.quest;
                 QuestStatusData& questStatusData = m_questStatusMgr->Entry(quest_id);
+
+                // a mastery quest turned in while it could be done once is still saved as complete: with the mastery
+                // held it is over, and no quest of the log
+                if (questStatusData.m_rewarded && questStatusData.m_status == QUEST_STATUS_COMPLETE &&
+                        Specializations::IsAlchemyMastery(pQuest->GetRewSpell()) && HasSpell(pQuest->GetRewSpell()))
+                {
+                    questStatusData.m_status = QUEST_STATUS_NONE;
+                    questStatusData.uState = QUEST_CHANGED;
+                }
 
                 // add to quest log
                 if (slot < MAX_QUEST_LOG_SIZE &&

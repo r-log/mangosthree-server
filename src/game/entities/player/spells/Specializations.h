@@ -30,23 +30,18 @@
 
 /**
  * @file Specializations.h
- * @brief The specialization spells of Alchemy and Engineering.
+ * @brief The masteries of Alchemy.
  *
- * A specialization can be unlearned, alone or with its profession, so the quest that taught it does not give it back.
+ * One is held at a time. It can be unlearned, alone or with Alchemy, and the quest that taught it does not give it back;
+ * any of the three quests can then be done again.
  */
 namespace Specializations
 {
     constexpr uint32 ALCHEMY[] = { 28672, 28675, 28677 };   ///< Transmutation, Potion and Elixir Master
-    constexpr uint32 ENGINEERING[] = { 20219, 20222 };      ///< Gnomish and Goblin Engineer
 
     inline bool IsAlchemyMastery(uint32 spellId)
     {
         return spellId == ALCHEMY[0] || spellId == ALCHEMY[1] || spellId == ALCHEMY[2];
-    }
-
-    inline bool IsSpecialization(uint32 spellId)
-    {
-        return IsAlchemyMastery(spellId) || spellId == ENGINEERING[0] || spellId == ENGINEERING[1];
     }
 }
 
