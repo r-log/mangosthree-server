@@ -57,6 +57,9 @@
 #include "entities/unit/CharmInfo.h"
 #include "spells/data/SpellAuraDefines.h"
 #include "entities/unit/UnitAuras.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiers.h"
+#include "maps/grid/GridNotifiersImpl.h"
 
 uint32 VehicleMoveFlags2(VehicleEntry const& entry)
 {
@@ -532,6 +535,9 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
     // next Board writes the new vehicle's data.
     passenger->ClearTransportStatus();
 
+    // Where the seat is, read while its record stands.
+    Geometry::Placement const seatPose = itr->second->Seat();
+
     UnBoardPassenger(passenger);
 
     // Remove passenger modifications
@@ -553,11 +559,13 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
             // SMSG_PET_DISMISS_SOUND (?)
         }
 
+        // Set down beside the seat, facing as the vehicle does.
+        Geometry::Placement const vehicle = WorldPose();
+        const Geometry::Vector3 spot = ExitSpotFor(passenger, seatPose, vehicle);
+
         Movement::MoveSplineInit init(*passenger);
-        // ToDo: Set proper unboard coordinates
-        float ox, oy, oz, oo;
-        CalculateGlobalPositionOf(0.0f, 0.0f, 0.0f, 0.0f, ox, oy, oz, oo);
-        init.MoveTo(ox, oy, oz);
+        init.MoveTo(spot.x, spot.y, spot.z);
+        init.SetFacing(vehicle.Facing());
         init.SetExitVehicle();
         init.Launch();
 
@@ -585,6 +593,51 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
             }
         }
     }
+}
+
+Geometry::Vector3 VehicleInfo::ExitSpotFor(Unit const* passenger, Geometry::Placement const& seatPose,
+                                           Geometry::Placement const& vehicle) const
+{
+    float x, y, z, o;
+    CalculateGlobalPositionOf(seatPose.X(), seatPose.Y(), seatPose.Z(), seatPose.Facing(), x, y, z, o);
+
+    // A wall is judged from the outermost vehicle, which is the one standing on the ground.
+    WorldObject const* ground = m_owner;
+    while (ground->IsBoarded())
+    {
+        ground = ground->GetTransportInfo()->GetTransport();
+    }
+
+    return VehicleSeats::ExitSpot(Geometry::Vector3(x, y, z), vehicle.Pos(), vehicle.Facing(), vehicle.Z(),
+        [this, passenger](Geometry::Vector3 const& spot) { return IsSpotTaken(passenger, spot); },
+        [ground](Geometry::Vector3 const& spot) { return HasLineOfSight(*ground, spot); });
+}
+
+bool VehicleInfo::IsSpotTaken(Unit const* passenger, Geometry::Vector3 const& spot) const
+{
+    const float range = m_owner->Where().CentreDistanceTo(spot) + VehicleSeats::EXIT_SPOT_RADIUS;
+
+    std::list<Unit*> nearby;
+    MaNGOS::AnyUnitInObjectRangeCheck check(m_owner, range);
+    MaNGOS::UnitListSearcher<MaNGOS::AnyUnitInObjectRangeCheck> searcher(nearby, check);
+    Cell::VisitAllObjects(m_owner, searcher, range);
+
+    for (Unit* unit : nearby)
+    {
+        // Riders are not standing there, and neither is what carries this vehicle.
+        if (unit == passenger || unit == m_owner || unit->IsBoarded() ||
+            (unit->IsVehicle() && unit->GetVehicleInfo()->HasOnBoard(m_owner)))
+        {
+            continue;
+        }
+
+        const float dx = unit->Where().X() - spot.x, dy = unit->Where().Y() - spot.y;
+        if (dx * dx + dy * dy < VehicleSeats::EXIT_SPOT_RADIUS * VehicleSeats::EXIT_SPOT_RADIUS)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 /*

@@ -28,10 +28,12 @@
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
 #include "entities/creature/TemporarySummon.h"
+#include "data/records/CreatureRecords.h"
 #include "entities/creature/Vehicle.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/Player.h"
 #include "maps/Map.h"
+#include "movement/MoveSpline.h"
 
 #include <cmath>
 #include <cstdio>
@@ -334,6 +336,71 @@ namespace Harness
                        !(c->GetCurrentCell() != Cell(MaNGOS::ComputeCellPair(c->Where().X(), c->Where().Y())));
             }
         };
+
+        /// Two wolves in turn leave the same seat of a Demolisher facing east. The first is set down a yard to the right
+        /// of the seat and the second, the first standing there, a yard to the left: `right=OK|BUG(yards) |
+        /// left=OK|BUG(yards)`, how far each exit spline ends from that spot.
+        class VehicleExitBeside : public Scenario
+        {
+        public:
+            VehicleExitBeside() : Scenario("vehicle-exit-beside-the-seat", 4123) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* a = Spawn(RIDER_WOLF, RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* b = Spawn(RIDER_WOLF, RIDE_X - 6.0f, RIDE_Y, Ground(RIDE_X - 6.0f, RIDE_Y, RIDE_Z), 0.0f);
+                if (!v || !a || !b) { Verdict("right=INVALID(spawn failed)"); return; }
+                Silence(v);
+                for (Creature* c : { a, b })
+                {
+                    Silence(c);
+                    c->SetDefaultMovementType(CREATURE_MOVEMENT_IDLE);
+                }
+                const ObjectGuid gv = v->GetObjectGuid(), ga = a->GetObjectGuid(), gb = b->GetObjectGuid();
+                auto seat = std::make_shared<int>(-1);
+                auto read = std::make_shared<std::string>();
+
+                At(1000, [this, gv, ga, seat]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); if (!v || !a) { return; }
+                    *seat = FreeSeat(v, a);
+                    if (*seat >= 0) { v->GetVehicleInfo()->Board(a, uint8(*seat)); }
+                });
+                At(2500, [this, gv, ga, read]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); if (!v || !a || !a->IsBoarded()) { return; }
+                    *read = "right=" + LeaveTo(v, a, -1.0f);
+                });
+                At(4000, [this, gv, gb, seat]()
+                {
+                    Creature* v = Get(gv); Creature* b = Get(gb); if (!v || !b || *seat < 0) { return; }
+                    v->GetVehicleInfo()->Board(b, uint8(*seat));
+                });
+                At(5500, [this, gv, gb, read]()
+                {
+                    Creature* v = Get(gv); Creature* b = Get(gb);
+                    if (!v || !b || !b->IsBoarded() || read->empty()) { Verdict("right=INVALID(not aboard)"); return; }
+                    Verdict(*read + " | left=" + LeaveTo(v, b, 1.0f));
+                });
+            }
+
+        private:
+            /// Unboards `rider` and reads where its exit spline ends against the point a yard from its seat along the
+            /// vehicle's y axis, `side` -1 for its right.
+            static std::string LeaveTo(Creature* v, Creature* rider, float side)
+            {
+                Geometry::Placement const seat = rider->GetTransportInfo()->Seat();
+                float x, y, z, o;
+                v->GetVehicleInfo()->CalculateGlobalPositionOf(seat.X(), seat.Y(), seat.Z(), seat.Facing(), x, y, z, o);
+                v->GetVehicleInfo()->UnBoard(rider, false);
+                auto const end = rider->movespline->FinalDestination();
+                const float dx = end.x - x, dy = end.y - (y + side);
+                const float off = std::sqrt(dx * dx + dy * dy);
+                return Word(off, off <= 0.2f);
+            }
+        };
     }
 
     void RegisterVehicleRiderScenarios(Runner& r)
@@ -341,6 +408,7 @@ namespace Harness
         r.Register(new VehicleRiderPosition());
         r.Register(new VehicleRiderCell());
         r.Register(new VehicleChaseSeated());
+        r.Register(new VehicleExitBeside());
         r.Register(new VehicleUnboardAll());
     }
 }

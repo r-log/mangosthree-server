@@ -33,6 +33,8 @@
 
 #include "Geometry/Placement.h"
 
+#include <cmath>
+
 namespace VehicleSeats
 {
     /// The world point of `seat`, a point in the vehicle's own frame, for a vehicle standing at `vehicle`.
@@ -48,6 +50,35 @@ namespace VehicleSeats
         const Geometry::Vector3 flat =
             vehicle.Basis().rot.transpose().mul(Geometry::Vector3(delta.x, delta.y, 0.0f));
         return Geometry::Vector3(flat.x, flat.y, delta.z);
+    }
+
+    /// How far beside its seat a rider is set down.
+    float const EXIT_STEP = 1.0f;
+    /// A unit standing closer than this to the right-hand spot claims it.
+    float const EXIT_SPOT_RADIUS = 0.75f;
+
+    /**
+     * Where a rider leaving `seat` (a world point) is set down, for a vehicle facing `facing`: EXIT_STEP to the right
+     * of the seat, perpendicular to the facing, or to the left when `taken` says a unit stands on the right; at
+     * `height`. A spot `seen` refuses gives way to the other side, and both refused to `centre`.
+     */
+    template<class Taken, class Seen>
+    Geometry::Vector3 ExitSpot(Geometry::Vector3 const& seat, Geometry::Vector3 const& centre, float facing,
+                               float height, Taken taken, Seen seen)
+    {
+        const float side = facing - Geometry::Placement::Pi() / 2;
+        const float dx = std::cos(side) * EXIT_STEP, dy = std::sin(side) * EXIT_STEP;
+        const Geometry::Vector3 right(seat.x + dx, seat.y + dy, height);
+        const Geometry::Vector3 left(seat.x - dx, seat.y - dy, height);
+
+        const bool rightTaken = taken(right);
+        const Geometry::Vector3& first = rightTaken ? left : right;
+        if (seen(first))
+        {
+            return first;
+        }
+        const Geometry::Vector3& second = rightTaken ? right : left;
+        return seen(second) ? second : centre;
     }
 }
 

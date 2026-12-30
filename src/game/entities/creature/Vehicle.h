@@ -161,6 +161,12 @@ class VehicleInfo
         /// Where the vehicle is in the world, composed through its carriers when it rides one.
         Geometry::Placement WorldPose() const;
 
+        /// Where `passenger`, leaving the seat at `seatPose`, is set down beside this vehicle standing at `vehicle`.
+        Geometry::Vector3 ExitSpotFor(Unit const* passenger, Geometry::Placement const& seatPose,
+                                      Geometry::Placement const& vehicle) const;
+        /// Whether a unit on foot stands on `spot`.
+        bool IsSpotTaken(Unit const* passenger, Geometry::Vector3 const& spot) const;
+
         // Internal use to calculate the boarding position
         void CalculateBoardingPositionOf(float gx, float gy, float gz, float go, float& lx, float& ly, float& lz, float& lo) const;
 

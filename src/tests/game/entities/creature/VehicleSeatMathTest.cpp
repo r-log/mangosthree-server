@@ -71,3 +71,24 @@ TEST(VehicleSeats_to_seat_inverts_from_seat_on_a_nested_vehicle)
     Geometry::Vector3 const world = VehicleSeats::FromSeat(composed, seat);
     CHECK(Near(VehicleSeats::ToSeat(composed, world), seat));
 }
+
+TEST(VehicleSeats_the_exit_is_a_yard_right_of_the_seat_and_left_when_that_is_taken)
+{
+    // facing +x, so the right is -y
+    Geometry::Vector3 const seat(10.0f, 20.0f, 8.0f), centre(10.0f, 20.0f, 5.0f);
+    auto const no = [](Geometry::Vector3 const&) { return false; };
+    auto const yes = [](Geometry::Vector3 const&) { return true; };
+
+    CHECK(Near(VehicleSeats::ExitSpot(seat, centre, 0.0f, 5.0f, no, yes), Geometry::Vector3(10.0f, 19.0f, 5.0f)));
+    CHECK(Near(VehicleSeats::ExitSpot(seat, centre, 0.0f, 5.0f, yes, yes), Geometry::Vector3(10.0f, 21.0f, 5.0f)));
+}
+
+TEST(VehicleSeats_an_exit_out_of_sight_gives_way_to_the_other_side_and_then_the_centre)
+{
+    Geometry::Vector3 const seat(10.0f, 20.0f, 8.0f), centre(10.0f, 20.0f, 5.0f);
+    auto const no = [](Geometry::Vector3 const&) { return false; };
+    auto const leftOnly = [](Geometry::Vector3 const& spot) { return spot.y > 20.0f; };
+
+    CHECK(Near(VehicleSeats::ExitSpot(seat, centre, 0.0f, 5.0f, no, leftOnly), Geometry::Vector3(10.0f, 21.0f, 5.0f)));
+    CHECK(Near(VehicleSeats::ExitSpot(seat, centre, 0.0f, 5.0f, no, no), centre));
+}
