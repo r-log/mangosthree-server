@@ -1,0 +1,332 @@
+/**
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * MaNGOS is a full featured server for World of Warcraft, supporting
+ * the following clients: 1.12.x, 2.4.3, 3.3.5a, 4.3.4a and 5.4.8
+ *
+ * Copyright (C) 2005-2026 MaNGOS <https://www.getmangos.eu>
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * World of Warcraft, and all World of Warcraft or Warcraft art, images,
+ * and lore are copyrighted by Blizzard Entertainment, Inc.
+ */
+
+/**
+ * @file ScenariosProfessionCraft.cpp
+ * @brief What a craft asks for before it takes anything: its tool and a free slot, and what a profession's gem or
+ * enchantment asks of its wearer (4440 to 4449). Casts, gems and trades are the client's packets.
+ */
+
+#include "Harness/Scenario.h"
+#include "Harness/Harness.h"
+#include "entities/item/Item.h"
+#include "entities/player/Player.h"
+#include "entities/player/PlayerRegistry.h"
+#include "entities/player/interaction/TradeData.h"
+#include "entities/player/inventory/InventoryMgr.h"
+#include "session/OpcodeTable.h"
+#include "session/WorldSession.h"
+#include "session/handlers/spells/SpellHandlers.h"
+#include "session/packets/spells/CastTargetsPacket.h"
+#include "spells/pipeline/Spell.h"
+#include "Opcodes.h"
+#include "WorldPacket.h"
+
+#include <string>
+#include <vector>
+
+namespace Harness
+{
+    namespace
+    {
+        const Pt CP = { -3122.6f, -261.3f, 46.0f };
+
+        const uint32 kEnchantChest = 7420;                  // Minor Health: rod category, Strange Dust x1
+        const uint32 kAbyssalShatter = 69412;               // rod category, Abyss Crystal x1, random shards
+        const uint32 kJasperRing = 73494;                   // Jeweler's Setting x1 and Jasper x1, one ring
+        const uint32 kFiller = 2853;                        // Copper Bracers: one to a slot
+        const uint32 kDust = 10940;
+        const uint32 kCopperRod = 6218;
+        const uint32 kSilverRod = 6339;
+        const uint32 kChest = 3471;                         // Copper Chain Vest
+        const uint32 kVellum = 38682;
+        const uint32 kScroll = 38766;                       // what a vellum becomes under kEnchantChest
+        const uint32 kChestHealth = 41;                     // the enchantment of kEnchantChest
+
+        std::string Num(int64 v) { return std::to_string(v); }
+
+        std::string Judge(char const* name, bool ok, std::string const& seen)
+        {
+            return std::string(name) + (ok ? "=OK(" : "=BUG(") + seen + ")";
+        }
+
+        class CraftScenario : public Scenario
+        {
+        public:
+            CraftScenario(char const* name, int order) : Scenario(name, order) {}
+            bool UsesPlayer() const override { return true; }
+
+        protected:
+            /// A level 85 player `off` yards along x, its cast failures heard.
+            Player* Stand(float off = 0.0f)
+            {
+                Player* p = SpawnPlayer(CP.x + off, CP.y, Ground(CP.x + off, CP.y, CP.z), 0.0f);
+                if (!p)
+                {
+                    return NULL;
+                }
+                StagePlan plan;
+                plan.level = 85;
+                if (!StagePlayer(*p, plan))
+                {
+                    return NULL;
+                }
+                SessionOf(*p)->SetSocketlessSink(&CraftScenario::Heard, this);
+                return p;
+            }
+
+            void Done(Player* p, std::string const& body)
+            {
+                if (p)
+                {
+                    SessionOf(*p)->SetSocketlessSink(NULL, NULL);
+                }
+                Verdict(body);
+            }
+
+            static Item* Give(Player& p, uint32 entry, uint32 count = 1)
+            {
+                ItemPosCountVec dest;
+                if (p.CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, entry, count) != EQUIP_ERR_OK)
+                {
+                    return NULL;
+                }
+                return p.StoreNewItem(dest, entry, true);
+            }
+
+            static uint32 Held(Player& p, uint32 entry) { return p.GetInventoryMgr().GetItemCount(entry); }
+
+            static void FillBags(Player& p)
+            {
+                while (Give(p, kFiller))
+                {
+                }
+            }
+
+            static bool Equip(Player& p, Item* item, uint8 slot)
+            {
+                if (!item)
+                {
+                    return false;
+                }
+                ObjectGuid const guid = item->GetObjectGuid();
+                p.SwapItem(item->GetPos(), uint16((INVENTORY_SLOT_BAG_0 << 8) | slot));
+                Item* worn = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+                return worn && worn->GetObjectGuid() == guid;
+            }
+
+            static void Unequip(Player& p, uint8 slot)
+            {
+                Item* worn = p.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+                ItemPosCountVec dest;
+                if (worn && p.CanStoreItem(NULL_BAG, NULL_SLOT, dest, worn, false) == EQUIP_ERR_OK)
+                {
+                    p.RemoveItem(INVENTORY_SLOT_BAG_0, slot, true);
+                    p.StoreItem(dest, worn, true);
+                }
+            }
+
+            /// The client's CMSG_CAST_SPELL; `item` its item target, or the caster himself without one. `trade` names
+            /// the trade window's slot for what is not traded.
+            void Cast(Player& p, uint32 spell, Item* item = NULL, bool trade = false)
+            {
+                m_failure = 0;
+                WorldPacket packet(CMSG_CAST_SPELL, 64);
+                packet << uint8(1) << uint32(spell) << uint32(0) << uint8(0);
+                if (trade)
+                {
+                    packet << uint32(TARGET_FLAG_TRADE_ITEM);
+                    packet << ObjectGuid(uint64(TRADE_SLOT_NONTRADED)).WriteAsPacked();
+                }
+                else
+                {
+                    SpellCastTargets targets;
+                    if (item)
+                    {
+                        targets.setItemTarget(item);
+                    }
+                    else
+                    {
+                        targets.setUnitTarget(&p);
+                    }
+                    WriteCastTargets(packet, targets);
+                }
+                SpellHandlers::HandleCastSpell(*SessionOf(p), packet);
+            }
+
+            uint32 m_failure = 0;                           ///< the last SMSG_CAST_FAILED result
+
+        private:
+            static void Heard(void* context, WorldPacket const& packet)
+            {
+                if (packet.GetOpcode() != SMSG_CAST_FAILED)
+                {
+                    return;
+                }
+                WorldPacket copy(packet);
+                uint8 castCount = 0, result = 0;
+                uint32 spell = 0;
+                copy >> castCount >> spell >> result;
+                static_cast<CraftScenario*>(context)->m_failure = result;
+            }
+        };
+
+        /// 4443: an enchantment cast on a vellum makes its scroll and uses the vellum and the reagent.
+        class VellumEnchant : public CraftScenario
+        {
+        public:
+            VellumEnchant() : CraftScenario("craft-vellum-enchant", 4443) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* vellum = p ? Give(*p, kVellum) : NULL;
+                if (!vellum || !Give(*p, kDust, 3) || !Give(*p, kCopperRod))
+                {
+                    Done(p, "scroll=INVALID(spawn or store failed)");
+                    return;
+                }
+                p->learnSpell(kEnchantChest, false);
+                p->SetSkill(SKILL_ENCHANTING, 100, 150);
+                m_player = p->GetObjectGuid();
+                Cast(*p, kEnchantChest, vellum);
+                At(12000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    if (!p)
+                    {
+                        Done(NULL, "scroll=INVALID(the player was gone)");
+                        return;
+                    }
+                    Done(p, Judge("scroll", Held(*p, kScroll) == 1 && !Held(*p, kVellum) && Held(*p, kDust) == 2,
+                                  "scrolls " + Num(Held(*p, kScroll)) + ", vellum " + Num(Held(*p, kVellum)) + ", dust " +
+                                  Num(Held(*p, kDust)) + ", answer " + Num(m_failure)));
+                });
+            }
+
+        private:
+            ObjectGuid m_player;
+        };
+
+        /// 4444: an enchanter enchants his partner's chest in the trade window; the enchantment lands as both accept.
+        class TradeWindowEnchant : public CraftScenario
+        {
+        public:
+            TradeWindowEnchant() : CraftScenario("craft-trade-window-enchant", 4444) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Player* other = p ? Stand(2.0f) : NULL;
+                Item* chest = other ? Give(*other, kChest) : NULL;
+                if (!chest || !Give(*p, kDust, 3) || !Give(*p, kCopperRod))
+                {
+                    Done(p, "traded=INVALID(spawn or store failed)");
+                    return;
+                }
+                p->learnSpell(kEnchantChest, false);
+                p->SetSkill(SKILL_ENCHANTING, 100, 150);
+
+                ObjectGuid const guid = other->GetObjectGuid();
+                WorldPacket open(CMSG_INITIATE_TRADE, 9);
+                open.WriteGuidMask<0, 3, 5, 1, 4, 6, 7, 2>(guid);
+                open.WriteGuidBytes<7, 4, 3, 5, 1, 2, 6, 0>(guid);
+                opcodeTable[CMSG_INITIATE_TRADE].handler(*SessionOf(*p), open);
+                WorldPacket put(CMSG_SET_TRADE_ITEM, 3);
+                put << uint8(chest->GetSlot()) << uint8(TRADE_SLOT_NONTRADED) << uint8(chest->GetBagSlot());
+                opcodeTable[CMSG_SET_TRADE_ITEM].handler(*SessionOf(*other), put);
+                if (!p->GetTradeData() || !other->GetTradeData() || !other->GetTradeData()->GetItem(TRADE_SLOT_NONTRADED))
+                {
+                    Done(p, "traded=INVALID(the trade did not open)");
+                    return;
+                }
+
+                Cast(*p, kEnchantChest, NULL, true);
+                for (Player* accepting : { other, p })
+                {
+                    WorldPacket accept(CMSG_ACCEPT_TRADE, 4);
+                    accept << uint32(7);
+                    opcodeTable[CMSG_ACCEPT_TRADE].handler(*SessionOf(*accepting), accept);
+                }
+                SessionOf(*other)->SetSocketlessSink(NULL, NULL);
+                Done(p, Judge("traded", chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) == kChestHealth &&
+                              Held(*p, kDust) == 2, "enchantment " + Num(chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT)) +
+                              ", dust " + Num(Held(*p, kDust)) + ", answer " + Num(m_failure)));
+            }
+        };
+
+        /// What the gem scenarios share: Spellfire Gloves (a yellow and a blue socket, bonus 2895) and the packet that
+        /// sets gems in an item.
+        class GemScenario : public CraftScenario
+        {
+        public:
+            GemScenario(char const* name, int order) : CraftScenario(name, order) {}
+
+        protected:
+            static void Socket(Player& p, Item const* item, Item const* first, Item const* second)
+            {
+                WorldPacket packet(CMSG_SOCKET_GEMS, 32);
+                packet << item->GetObjectGuid();
+                packet << (first ? first->GetObjectGuid() : ObjectGuid());
+                packet << (second ? second->GetObjectGuid() : ObjectGuid());
+                packet << ObjectGuid();
+                opcodeTable[CMSG_SOCKET_GEMS].handler(*SessionOf(p), packet);
+            }
+        };
+
+        /// 4445: a yellow and a blue gem set in their sockets, and the socket bonus with them.
+        class SocketWithBonus : public GemScenario
+        {
+        public:
+            SocketWithBonus() : GemScenario("craft-socket-bonus", 4445) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* gloves = p ? Give(*p, 21847) : NULL;
+                Item* yellow = p ? Give(*p, 52219) : NULL;
+                Item* blue = p ? Give(*p, 52235) : NULL;
+                if (!gloves || !yellow || !blue)
+                {
+                    Done(p, "set=INVALID(spawn or store failed)");
+                    return;
+                }
+                Socket(*p, gloves, yellow, blue);
+                const uint32 one = gloves->GetEnchantmentId(SOCK_ENCHANTMENT_SLOT);
+                const uint32 two = gloves->GetEnchantmentId(SOCK_ENCHANTMENT_SLOT_2);
+                const uint32 bonus = gloves->GetEnchantmentId(BONUS_ENCHANTMENT_SLOT);
+                Done(p, Judge("set", one == 3999 && two == 4004 && bonus == 2895 && !Held(*p, 52219) && !Held(*p, 52235),
+                              "gems " + Num(one) + "," + Num(two) + ", bonus " + Num(bonus)));
+            }
+        };
+    }
+
+    void RegisterProfessionCraftScenarios(Runner& r)
+    {
+        r.Register(new VellumEnchant());
+        r.Register(new TradeWindowEnchant());
+        r.Register(new SocketWithBonus());
+    }
+}
