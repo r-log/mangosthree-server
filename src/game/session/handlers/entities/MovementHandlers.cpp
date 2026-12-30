@@ -690,6 +690,17 @@ void MovementHandlers::HandleMoverRelocation(WorldSession& session, Unit* mover,
         }
         plMover->AcceptClientStatus(movementInfo);
 
+        // Which vehicle, which seat and where in it are the server's to say: later observers are told these.
+        if (TransportInfo const* ride = plMover->GetTransportInfo())
+        {
+            if (ride->IsOnVehicle())
+            {
+                Geometry::Placement const& seat = ride->Seat();
+                plMover->SetTransportStatus(ride->GetTransportGuid(), seat.X(), seat.Y(), seat.Z(), seat.Facing(),
+                                            0, ride->GetTransportSeat());
+            }
+        }
+
         // The lift-off edge, read once the word is finally his. Three guards, and each of them
         // is a case this would otherwise fire on wrongly:
         //
