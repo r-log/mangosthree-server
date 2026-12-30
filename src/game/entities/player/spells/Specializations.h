@@ -30,18 +30,41 @@
 
 /**
  * @file Specializations.h
- * @brief The masteries of Alchemy.
+ * @brief The masteries of Alchemy and the specializations of Engineering.
  *
- * One is held at a time. It can be unlearned, alone or with Alchemy, and the quest that taught it does not give it back;
- * any of the three quests can then be done again.
+ * One of a profession's is held at a time. It can be unlearned, alone or with the profession, and the quest that taught
+ * it does not give it back; any of the profession's specialization quests can then be done again.
  */
 namespace Specializations
 {
     constexpr uint32 ALCHEMY[] = { 28672, 28675, 28677 };   ///< Transmutation, Potion and Elixir Master
+    constexpr uint32 ENGINEERING[] = { 20219, 20222 };      ///< Gnomish and Goblin Engineer
 
     inline bool IsAlchemyMastery(uint32 spellId)
     {
         return spellId == ALCHEMY[0] || spellId == ALCHEMY[1] || spellId == ALCHEMY[2];
+    }
+
+    inline bool IsEngineering(uint32 spellId)
+    {
+        return spellId == ENGINEERING[0] || spellId == ENGINEERING[1];
+    }
+
+    inline bool IsSpecialization(uint32 spellId)
+    {
+        return IsAlchemyMastery(spellId) || IsEngineering(spellId);
+    }
+
+    /// True when `has` answers yes for a specialization of the profession `spellId` specializes in.
+    template<typename Has>
+    bool HoldsOneLike(uint32 spellId, Has has)
+    {
+        if (IsAlchemyMastery(spellId))
+        {
+            return has(ALCHEMY[0]) || has(ALCHEMY[1]) || has(ALCHEMY[2]);
+        }
+
+        return IsEngineering(spellId) && (has(ENGINEERING[0]) || has(ENGINEERING[1]));
     }
 }
 

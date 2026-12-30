@@ -1017,10 +1017,10 @@ void Player::_LoadQuestStatus(std::vector<QuestStatusRow> const& rows)
                 Quest const* pQuest = row.quest;
                 QuestStatusData& questStatusData = m_questStatusMgr->Entry(quest_id);
 
-                // a mastery quest turned in while it could be done once is still saved as complete: with the mastery
-                // held it is over, and no quest of the log
+                // a specialization quest turned in while it could be done once is still saved as complete: with its
+                // specialization held it is over, and no quest of the log
                 if (questStatusData.m_rewarded && questStatusData.m_status == QUEST_STATUS_COMPLETE &&
-                        Specializations::IsAlchemyMastery(pQuest->GetRewSpell()) && HasSpell(pQuest->GetRewSpell()))
+                        Specializations::IsSpecialization(pQuest->GetRewSpell()) && HasSpell(pQuest->GetRewSpell()))
                 {
                     questStatusData.m_status = QUEST_STATUS_NONE;
                     questStatusData.uState = QUEST_CHANGED;

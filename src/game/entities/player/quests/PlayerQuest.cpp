@@ -625,8 +625,8 @@ bool Player::CanRewardQuest(Quest const* pQuest, bool msg) const
         return false;
     }
 
-    // a mastery quest taken before another mastery was earned, or before Alchemy was unlearned
-    if (Specializations::IsAlchemyMastery(pQuest->GetRewSpell()) && !SatisfyQuestSkill(pQuest, msg))
+    // a specialization quest taken before another one of the profession was earned, or before it was unlearned
+    if (Specializations::IsSpecialization(pQuest->GetRewSpell()) && !SatisfyQuestSkill(pQuest, msg))
     {
         return false;
     }
@@ -1191,10 +1191,8 @@ bool Player::SatisfyQuestSkill(Quest const* qInfo, bool msg) const
 {
     uint32 skill = qInfo->GetRequiredSkill();
 
-    // an Alchemy mastery is held one at a time; after unlearning it any of the three quests can be done again
-    if (Specializations::IsAlchemyMastery(qInfo->GetRewSpell()) &&
-            std::any_of(std::begin(Specializations::ALCHEMY), std::end(Specializations::ALCHEMY),
-                        [this](uint32 mastery) { return HasSpell(mastery); }))
+    // a specialization is held one at a time; after unlearning it any quest of the profession's can be done again
+    if (Specializations::HoldsOneLike(qInfo->GetRewSpell(), [this](uint32 spell) { return HasSpell(spell); }))
     {
         if (msg)
         {

@@ -25,6 +25,7 @@
 
 #include "entities/player/Player.h"
 #include "entities/player/spells/Specializations.h"
+#include "entities/player/spells/TrainerAchievements.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -150,6 +151,116 @@ void Player::learnDefaultSpells()
 }
 
 /**
+ * @brief Evaluates whether a trainer spell can be learned by the player.
+ *
+ * @param trainer_spell The trainer spell entry being checked.
+ * @param reqLevel An optional override for the required level.
+ * @return The trainer spell state to display to the client.
+ */
+TrainerSpellState Player::GetTrainerSpellState(TrainerSpell const* trainer_spell, uint32 reqLevel) const
+{
+    if (!trainer_spell)
+    {
+        return TRAINER_SPELL_RED;
+    }
+
+    if (!trainer_spell->learnedSpell)
+    {
+        return TRAINER_SPELL_RED;
+    }
+
+    // known spell
+    if (HasSpell(trainer_spell->learnedSpell))
+    {
+        return TRAINER_SPELL_GRAY;
+    }
+
+    // check race/class requirement
+    if (!IsSpellFitByClassAndRace(trainer_spell->learnedSpell))
+    {
+        return TRAINER_SPELL_RED;
+    }
+
+    if (SpellChainNode const* spell_chain = sSpellMgr.GetSpellChainNode(trainer_spell->learnedSpell))
+    {
+        // check prev.rank requirement
+        if (spell_chain->prev && !HasSpell(spell_chain->prev))
+        {
+            return TRAINER_SPELL_RED;
+        }
+
+        // check additional spell requirement
+        if (spell_chain->req && !HasSpell(spell_chain->req))
+        {
+            return TRAINER_SPELL_RED;
+        }
+    }
+
+    // check the trainer's required abilities
+    for (int i = 0; i < MAX_TRAINER_REQ_ABILITIES; ++i)
+    {
+        if (trainer_spell->reqAbility[i] && !HasSpell(trainer_spell->reqAbility[i]))
+        {
+            return TRAINER_SPELL_RED;
+        }
+    }
+
+    uint32 const achievement = TrainerAchievements::Required(trainer_spell->learnedSpell, GetTeam() == HORDE);
+    if (achievement && !GetAchievementMgr().HasAchievement(achievement))
+    {
+        return TRAINER_SPELL_RED;
+    }
+
+    // check level requirement
+    //
+    // The previous check `trainer_spell->reqLevel < reqLevel` compared two
+    // values that both derive from trainer_spell itself (the right-hand
+    // `reqLevel` parameter is computed in NPCHandler.cpp as
+    // `max(class-fit reqLevel, trainer_spell->reqLevel)`), so the
+    // comparison was effectively `X < X` -- always false -- and the
+    // player's actual level was never checked. Mirror mangostwo /
+    // TC-Preservation and compare the player's level against the
+    // effective required level instead.
+    //
+    // The bare `prof ||` short-circuit-RED forced profession spells to RED
+    // unconditionally on both the level and skill checks (introduced by
+    // #192, which flattened mangostwo's two guarded checks into flat ORs).
+    // Both short-circuits are dropped so the actual requirements decide.
+    // mangostwo additionally gates these on a GM-trade-skill-bypass config;
+    // that is out of scope here.
+    if (getLevel() < reqLevel)
+    {
+        return TRAINER_SPELL_RED;
+    }
+
+    // check skill requirement
+    if (trainer_spell->reqSkill && GetBaseSkillValue(trainer_spell->reqSkill) < trainer_spell->reqSkillValue)
+    {
+        return TRAINER_SPELL_RED;
+    }
+
+    // exist, already checked at loading
+    SpellEntry const* spell = sSpellStore.LookupEntry(trainer_spell->learnedSpell);
+
+    // secondary prof. or not prof. spell
+    SpellEffectEntry const* spellEffect = spell->GetSpellEffect(EFFECT_INDEX_1);
+    uint32 skill = spellEffect ? spellEffect->EffectMiscValue_0 : 0;
+
+    if (spellEffect && (spellEffect->Effect != SPELL_EFFECT_SKILL || !IsPrimaryProfessionSkill(skill)))
+    {
+        return TRAINER_SPELL_GREEN;
+    }
+
+    // check primary prof. limit
+    if (sSpellMgr.IsPrimaryProfessionFirstRankSpell(spell->ID) && GetFreePrimaryProfessionPoints() == 0)
+    {
+        return TRAINER_SPELL_GREEN_DISABLED;
+    }
+
+    return TRAINER_SPELL_GREEN;
+}
+
+/**
  * @brief Teaches a quest reward spell if the quest grants a learnable spell.
  *
  * @param quest The rewarded quest to inspect.
@@ -158,8 +269,8 @@ void Player::learnQuestRewardedSpells(Quest const* quest)
 {
     uint32 spell_id = quest->GetRewSpellCast();
 
-    // skip quests without rewarded spell, and those that taught an Alchemy mastery: it stays unlearned
-    if (!spell_id || Specializations::IsAlchemyMastery(quest->GetRewSpell()))
+    // skip quests without rewarded spell, and those that taught a specialization: it stays unlearned
+    if (!spell_id || Specializations::IsSpecialization(quest->GetRewSpell()))
     {
         return;
     }
