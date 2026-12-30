@@ -32,7 +32,7 @@
 
 #include "Platform/Define.h"
 
-#include <cstdlib>
+#include <charconv>
 #include <string>
 #include <vector>
 
@@ -53,10 +53,14 @@ namespace MaNGOS
             {
                 const size_t last = token.find_last_not_of(" \t\r\n\"'");
                 token = token.substr(first, last - first + 1);
-                const long id = std::strtol(token.c_str(), nullptr, 10);
-                if (id > 0)
+                // zero is a legal id (map 0, the Eastern Kingdoms); a token that is not a whole number
+                // within uint32 is skipped
+                uint32 id = 0;
+                char const* const end = token.data() + token.size();
+                std::from_chars_result const read = std::from_chars(token.data(), end, id);
+                if (read.ec == std::errc() && read.ptr == end)
                 {
-                    ids.push_back(uint32(id));
+                    ids.push_back(id);
                 }
             }
 
