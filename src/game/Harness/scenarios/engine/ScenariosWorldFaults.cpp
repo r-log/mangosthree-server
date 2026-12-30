@@ -92,6 +92,23 @@ namespace Harness
         /// The place of the player scenarios of this file: Mulgore, open ground on the harness map.
         float const HOME_X = -3122.6f, HOME_Y = -261.3f, HOME_Z = 46.0f;
 
+        /// Puts `spellId` on `p` as a saved aura is loaded, with no check of the place.
+        void LoadAura(Player& p, uint32 spellId)
+        {
+            SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+            if (!spell) { return; }
+            SpellAuraHolder* holder = CreateSpellAuraHolder(spell, &p, NULL);
+            for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+            {
+                SpellEffectEntry const* effect = spell->GetSpellEffect(SpellEffectIndex(i));
+                if (effect && effect->EffectAura)
+                {
+                    holder->AddAura(CreateAura(spell, SpellEffectIndex(i), NULL, holder, &p), SpellEffectIndex(i));
+                }
+            }
+            p.Auras().AddSpellAuraHolder(holder);
+        }
+
         /// A warrior with riding 75 casts Brown Horse (458, mount type 230: capability 226, speed spell 86457 at 75, and
         /// 227, 86458 at 150), has his riding raised to 150 while mounted and dismounts: `raised=OK` when 86457 left with
         /// the mount. Then the load-time cleanup: `orphan=OK` when it removes a mount speed aura held without a mount,
@@ -113,44 +130,55 @@ namespace Harness
                 ObjectGuid const rider = p->GetObjectGuid(), druid = d->GetObjectGuid();
                 auto read = std::make_shared<std::string>();
 
-                At(500, [this, rider, read, BROWN_HORSE, SPEED_75, SPEED_150, SPEED_ORPHAN]()
+                // a mount's cast time holds for a triggered cast too, so each mount is read 2 s after its cast
+                At(500, [this, rider, BROWN_HORSE]()
                 {
                     Player* p = GetMap()->GetPlayer(rider); if (!p) { return; }
                     p->SetSkill(SKILL_RIDING, 75, 75);
                     p->CastSpell(p, BROWN_HORSE, true);
+                });
+                At(2500, [this, rider, read, BROWN_HORSE, SPEED_75, SPEED_ORPHAN]()
+                {
+                    Player* p = GetMap()->GetPlayer(rider); if (!p) { return; }
                     bool const had = p->Auras().HasAura(SPEED_75);
                     p->SetSkill(SKILL_RIDING, 150, 150);
                     p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
                     *read = !had ? "raised=INVALID(no speed aura)"
                                  : (p->Auras().HasAura(SPEED_75) ? "raised=BUG" : "raised=OK");
 
-                    p->CastSpell(p, SPEED_ORPHAN, true);
+                    LoadAura(*p, SPEED_ORPHAN);
                     bool const held = p->Auras().HasAura(SPEED_ORPHAN);
                     RemoveOrphanMountSpeedAuras(*p);
                     *read += !held ? ",orphan=INVALID" : (p->Auras().HasAura(SPEED_ORPHAN) ? ",orphan=BUG" : ",orphan=OK");
-
                     p->CastSpell(p, BROWN_HORSE, true);
-                    p->CastSpell(p, SPEED_ORPHAN, true);
+                });
+                At(4500, [this, rider, read, SPEED_150, SPEED_ORPHAN]()
+                {
+                    Player* p = GetMap()->GetPlayer(rider); if (!p) { return; }
+                    LoadAura(*p, SPEED_ORPHAN);
+                    bool const both = p->Auras().HasAura(SPEED_150) && p->Auras().HasAura(SPEED_ORPHAN);
                     RemoveOrphanMountSpeedAuras(*p);
                     bool const kept = p->Auras().HasAura(SPEED_150) && !p->Auras().HasAura(SPEED_ORPHAN);
-                    *read += kept ? ",mounted=OK" : ",mounted=BUG";
+                    *read += !both ? ",mounted=INVALID" : (kept ? ",mounted=OK" : ",mounted=BUG");
                     p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
                 });
-                At(1000, [this, druid, read, FLIGHT_FORM, SPEED_ORPHAN]()
+                At(5000, [this, druid, read, FLIGHT_FORM, SPEED_ORPHAN]()
                 {
+                    uint32 const FLIGHT_LICENCE = 90267;     // without it no flight form on this map
                     Player* d = GetMap()->GetPlayer(druid); if (!d) { return; }
                     d->SetSkill(SKILL_RIDING, 300, 300);
+                    d->learnSpell(FLIGHT_LICENCE, false);
                     d->CastSpell(d, FLIGHT_FORM, true);
                     bool const worn = d->Auras().HasAura(FLIGHT_FORM);
                     float const flight = d->GetSpeedRate(MOVE_FLIGHT);
-                    d->CastSpell(d, SPEED_ORPHAN, true);
+                    LoadAura(*d, SPEED_ORPHAN);
                     bool const orphaned = d->Auras().HasAura(SPEED_ORPHAN);
                     RemoveOrphanMountSpeedAuras(*d);
                     bool const kept = d->Auras().HasAura(FLIGHT_FORM) && !d->Auras().HasAura(SPEED_ORPHAN) &&
                                       d->GetSpeedRate(MOVE_FLIGHT) == flight;
                     *read += !worn || !orphaned ? ",form=INVALID" : (kept ? ",form=OK" : ",form=BUG");
                 });
-                At(1500, [this, read]() { Verdict(*read); });
+                At(5500, [this, read]() { Verdict(*read); });
             }
         };
     }
@@ -175,31 +203,17 @@ namespace Harness
 
                 At(500, [this, rider]()
                 {
-                    uint32 const SEA_TURTLE = 64731, ABYSSAL_SEAHORSE = 75207;
+                    uint32 const SEA_TURTLE = 64731;
+                    if (Player* p = GetMap()->GetPlayer(rider)) { p->CastSpell(p, SEA_TURTLE, true); }
+                });
+                At(2500, [this, rider]()     // past the mount's cast time
+                {
+                    uint32 const ABYSSAL_SEAHORSE = 75207;
                     uint32 const LAND_SPEED = 86496, VASHJIR_SPEED = 95664, SEAHORSE_SPEED = 86510;
                     uint32 const LAND_CAPABILITY = 231, VASHJIR_CAPABILITY = 265;
                     Player* p = GetMap()->GetPlayer(rider); if (!p) { return; }
 
-                    // added as a saved aura is, with no check of the place
-                    auto load = [p](uint32 spellId)
-                    {
-                        SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
-                        if (!spell) { return; }
-                        SpellAuraHolder* holder = CreateSpellAuraHolder(spell, p, NULL);
-                        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
-                        {
-                            SpellEffectEntry const* effect = spell->GetSpellEffect(SpellEffectIndex(i));
-                            if (effect && effect->EffectAura)
-                            {
-                                holder->AddAura(CreateAura(spell, SpellEffectIndex(i), NULL, holder, p),
-                                                SpellEffectIndex(i));
-                            }
-                        }
-                        p->Auras().AddSpellAuraHolder(holder);
-                    };
-
-                    p->CastSpell(p, SEA_TURTLE, true);
-                    load(VASHJIR_SPEED);
+                    LoadAura(*p, VASHJIR_SPEED);
                     UnitAuras::AuraList const& mounts = p->Auras().GetAurasByType(SPELL_AURA_MOUNTED);
                     if (mounts.empty() || !p->Auras().HasAura(LAND_SPEED) || !p->Auras().HasAura(VASHJIR_SPEED))
                     {
@@ -215,8 +229,8 @@ namespace Harness
                     p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
 
                     // saved in the water, loaded out of it
-                    load(ABYSSAL_SEAHORSE);
-                    load(SEAHORSE_SPEED);
+                    LoadAura(*p, ABYSSAL_SEAHORSE);
+                    LoadAura(*p, SEAHORSE_SPEED);
                     bool const held = p->Auras().HasAura(SEAHORSE_SPEED);
                     RemoveOrphanMountSpeedAuras(*p);
                     read += !held || mounts.empty() ? ",saved=INVALID" : (p->Auras().HasAura(SEAHORSE_SPEED) ? ",saved=OK" : ",saved=BUG");
@@ -283,7 +297,7 @@ namespace Harness
         /// Fishing (7620) from above the water of a Mulgore lake (level -13.92). `bank=OK|BUG`: from the shore at
         /// (-2552, -326, -11.89), 2 yd over the surface, the ground falling away under the water from 3 yd on; `dock=`:
         /// from 3 yd over the water 15 yd out, as from a dock or a boat; both OK when a bobber is in the water.
-        /// `dry=OK|BUG`: on open ground without water the cast makes none.
+        /// `dry=OK|BUG`: on open ground without water the cast makes none. INVALID without a fishing pole in hand.
         class FishingFromAboveTheWater : public Scenario
         {
         public:
@@ -309,9 +323,14 @@ namespace Harness
         private:
             std::string Cast(ObjectGuid guid, bool water)
             {
-                uint32 const FISHING = 7620;
+                uint32 const FISHING = 7620, FISHING_POLE = 6256;
                 Player* p = GetMap()->GetPlayer(guid);
                 if (!p)
+                {
+                    return "INVALID";
+                }
+                p->EquipNewItem((INVENTORY_SLOT_BAG_0 << 8) | EQUIPMENT_SLOT_MAINHAND, FISHING_POLE, true);
+                if (!p->HasItemFitToSpellReqirements(sSpellStore.LookupEntry(FISHING)))
                 {
                     return "INVALID";
                 }

@@ -38,6 +38,12 @@
 #include "maps/Map.h"
 #include "maps/grid/CellImpl.h"
 #include "movement/MoveSpline.h"
+#include "session/WorldSession.h"
+#include "session/handlers/entities/MovementHandlers.h"
+#include "State.h"
+#include "Time/GameTime.h"
+#include "WorldPacket.h"
+#include "wire/TeleportCodec.h"
 
 #include <algorithm>
 #include <cmath>
@@ -103,6 +109,33 @@ namespace Harness
         {
             int32 seat = FreeSeat(vehicle, rider) + 1;
             rider->CastCustomSpell(vehicle, SPELL_RIDE_VEHICLE_HARDCODED, &seat, NULL, NULL, true);
+        }
+
+        /// Takes `c`'s wander off it: it stands where it is until the scenario moves it.
+        void Park(Creature* c)
+        {
+            c->SetDefaultMovementType(CREATURE_MOVEMENT_IDLE);
+            c->GetMotionMaster()->Initialize();
+        }
+
+        /// The client's answer to a near teleport, through its packet's handler; without it a player never lands.
+        void LandTeleport(Player& p)
+        {
+            if (!p.IsBeingTeleportedNear())
+            {
+                return;
+            }
+            Player const& seen = p;
+            Motion::PendingChange const* pending = seen.MotionState().Pending().Get(Motion::ChangeType::Teleport);
+            Wire::TeleportAck ack;
+            ack.counter = pending ? pending->counter : 0;
+            ack.time = GameTime::GetGameTimeMS();
+            ack.guid = p.GetObjectGuid().GetRawValue();
+            WorldPacket packet(CMSG_MOVE_TELEPORT_ACK, 16);
+            Wire::EncodeTeleportAck(packet, ack);
+            packet.rpos(0);
+            packet.ResetBitReader();
+            MovementHandlers::HandleMoveTeleportAck(*SessionOf(p), packet);
         }
 
         std::string Word(float value, bool ok)
@@ -276,6 +309,8 @@ namespace Harness
                 At(2000, [this, gw, gc]()
                 {
                     Creature* w = Get(gw); Creature* c = Get(gc); if (!w || !c) { return; }
+                    c->Combat().Attack(w, false);        // a chase holds unless its target is its victim
+                    c->Combat().AddThreat(w, 1000.0f);
                     c->GetMotionMaster()->MoveChase(w);
                 });
                 At(8000, [this, gv, gw, gc]()
@@ -377,11 +412,10 @@ namespace Harness
                 Creature* a = Spawn(RIDER_WOLF, RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
                 Creature* b = Spawn(RIDER_WOLF, RIDE_X - 6.0f, RIDE_Y, Ground(RIDE_X - 6.0f, RIDE_Y, RIDE_Z), 0.0f);
                 if (!v || !a || !b) { Verdict("right=INVALID(spawn failed)"); return; }
-                Silence(v);
-                for (Creature* c : { a, b })
+                for (Creature* c : { v, a, b })
                 {
                     Silence(c);
-                    c->SetDefaultMovementType(CREATURE_MOVEMENT_IDLE);
+                    Park(c);
                 }
                 const ObjectGuid gv = v->GetObjectGuid(), ga = a->GetObjectGuid(), gb = b->GetObjectGuid();
                 auto seat = std::make_shared<int>(-1);
@@ -424,6 +458,8 @@ namespace Harness
                 const float dx = end.x - x, dy = end.y - (y + side);
                 const float off = std::sqrt(dx * dx + dy * dy);
                 const float above = end.z - Ground(end.x, end.y, z);
+                Log("exit: vehicle %.2f %.2f facing %.2f, seat %.2f %.2f, end %.2f %.2f", v->Where().X(), v->Where().Y(),
+                    v->Where().Facing(), x, y, end.x, end.y);
                 return Word(off, off <= 0.2f) + " floor=" + Word(above, std::fabs(above) <= 0.3f);
             }
         };
@@ -495,6 +531,7 @@ namespace Harness
             {
                 const float east = EDGE_X + 30.0f, west = EDGE_X - 30.0f;
                 const float riderX = m_riderGrid ? east : west;
+                Load(west, RIDE_Y);     // an inactive vehicle cannot be teleported into a grid that is not loaded
                 Creature* v = Spawn(DEMOLISHER, east, RIDE_Y, Ground(east, RIDE_Y, RIDE_Z), 0.0f);
                 Creature* a = Spawn(RIDER_WOLF, riderX, RIDE_Y + 5.0f, Ground(riderX, RIDE_Y + 5.0f, RIDE_Z), 0.0f);
                 Creature* d = Spawn(RIDER_WOLF, riderX, RIDE_Y - 5.0f, Ground(riderX, RIDE_Y - 5.0f, RIDE_Z), 0.0f);
@@ -574,6 +611,7 @@ namespace Harness
                     if (!w || !p || !w->IsBoarded() || !p->IsBoarded()) { Verdict("creature=INVALID(not aboard)"); return; }
                     w->NearTeleportTo(RIDE_X + 20.0f, RIDE_Y, Ground(RIDE_X + 20.0f, RIDE_Y, RIDE_Z), 0.0f);
                     p->NearTeleportTo(RIDE_X + 8.0f, RIDE_Y + 15.0f, Ground(RIDE_X + 8.0f, RIDE_Y + 15.0f, RIDE_Z), 0.0f);
+                    LandTeleport(*p);
                 });
                 At(3500, [this, gw, gp]()
                 {

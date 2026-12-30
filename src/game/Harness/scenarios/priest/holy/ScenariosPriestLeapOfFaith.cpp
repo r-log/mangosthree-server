@@ -512,8 +512,8 @@ namespace Harness
          * S3578 `priest-leap-of-faith-vehicle`: Leap of Faith at a friendly Camel that rides a demolisher (28094) the
          * priest owns. One step.
          *
-         * `leapVehicle=boarded=<1 or 0>,aura=<92572 held after the cast>`. OK at `boarded=1,aura=0`; BUG at `aura=1`. A guard: the
-         * server before the rule refused him for the line of sight to his seat.
+         * `leapVehicle=boarded=<1 or 0>,aura=<92572 held after the cast>`. OK at `boarded=1,aura=0`; BUG at `aura=1`. He
+         * sits in a passenger seat: in the control seat the Camel itself would be the demolisher's charmer.
          */
         class PriestLeapOfFaithVehicle : public StagedCasterScenario
         {
@@ -565,7 +565,14 @@ namespace Harness
                 vehicle->SetOwnerGuid(p->GetObjectGuid());
                 vehicle->setFaction(p->getFaction());
                 target->setFaction(p->getFaction());
-                vehicle->GetVehicleInfo()->Board(target, 0);
+                VehicleInfo* const seats = vehicle->GetVehicleInfo();
+                for (uint8 seat = 0; seat < MAX_VEHICLE_SEAT && !target->IsBoarded(); ++seat)
+                {
+                    if (seats->IsSeatAvailableFor(target, seat) && !(seats->GetSeatEntry(seat)->Flags & SEAT_FLAG_CAN_CONTROL))
+                    {
+                        seats->Board(target, seat);
+                    }
+                }
                 m_boarded = target->IsBoarded() ? 1 : 0;
                 p->SetPower(POWER_MANA, p->GetMaxPower(POWER_MANA));
                 p->Casting().RemoveSpellCooldown(73325, true);
