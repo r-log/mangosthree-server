@@ -39,8 +39,8 @@ namespace SpecializationRecipes
     constexpr uint32 kGoblin = 20222;                       ///< Goblin Engineer
 
     /// The Engineering specialization a recipe belongs to, 0 for a recipe of every engineer. The client says so with
-    /// the required spell of what the recipe makes, or of the schematic that teaches it (23078, 23096); the rest stand
-    /// in the recipe tables of the 2012 wiki pages of the two specializations.
+    /// the required spell of what the recipe makes, or of the schematic that teaches it (23078, 23096); two pets are
+    /// taught by trainers to one side only, and the rest stand in the recipe tables of the 2012 wiki pages of the two.
     inline uint32 Of(uint32 spellId)
     {
         switch (spellId)
@@ -48,12 +48,16 @@ namespace SpecializationRecipes
             // the client's: transporter, trinkets, helmets, goggles, charge, robot
             case 23489: case 36955: case 30569: case 30574: case 30575: case 56473: case 95705:
             case 23096: case 23129:
+            // the trainers' of 2012: De-Weaponized Mechanical Companion
+            case 84413:
             // the wiki's
             case 12895: case 12897: case 12899: case 12902: case 12903: case 12905: case 12906: case 12907: case 12759:
             case 30568: case 30570:
                 return kGnomish;
             // the client's
             case 23486: case 36954: case 30563: case 30565: case 30566: case 56514: case 95707: case 23078:
+            // the trainers' of 2012: Personal World Destroyer
+            case 84412:
             // the wiki's
             case 8895: case 12715: case 12716: case 12717: case 12718: case 12754: case 12755: case 12758: case 12760:
             case 12908: case 30558: case 30560:

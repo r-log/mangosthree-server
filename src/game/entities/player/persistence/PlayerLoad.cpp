@@ -1017,10 +1017,10 @@ void Player::_LoadQuestStatus(std::vector<QuestStatusRow> const& rows)
                 Quest const* pQuest = row.quest;
                 QuestStatusData& questStatusData = m_questStatusMgr->Entry(quest_id);
 
-                // a specialization quest turned in while it could be done once is still saved as complete: with its
-                // specialization held it is over, and no quest of the log
+                // a specialization quest turned in while it could be done once is still saved as complete: with one of
+                // its profession's specializations held it cannot be turned in, and is no quest of the log
                 if (questStatusData.m_rewarded && questStatusData.m_status == QUEST_STATUS_COMPLETE &&
-                        Specializations::IsSpecialization(pQuest->GetRewSpell()) && HasSpell(pQuest->GetRewSpell()))
+                        Specializations::HoldsOneLike(pQuest->GetRewSpell(), [this](uint32 spell) { return HasSpell(spell); }))
                 {
                     questStatusData.m_status = QUEST_STATUS_NONE;
                     questStatusData.uState = QUEST_CHANGED;

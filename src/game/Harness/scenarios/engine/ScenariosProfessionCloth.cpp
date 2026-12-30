@@ -766,7 +766,11 @@ namespace Harness
                     return;
                 }
                 theirs->SetEnchantment(slot, enchant, 0, 0);
-                Wear(*other, theirs, EQUIPMENT_SLOT_HANDS);
+                if (!Wear(*other, theirs, EQUIPMENT_SLOT_HANDS))
+                {
+                    Verdict("applied=INVALID(the other player does not wear the gloves)");
+                    return;
+                }
                 Use(*engineer, gloves, spell);
                 Use(*other, theirs, spell);
                 bool const mine = engineer->Auras().HasAura(spell) || engineer->HasSpellCooldown(spell);
@@ -802,20 +806,21 @@ namespace Harness
                 p->learnSpell(12895, false);
                 m_player = p->GetObjectGuid();
                 Cast(*p, 12715);
-                At(8000, [this]() { Step(10644, m_held, [](Player& p)
+                // each of these crafts takes eight seconds
+                At(11000, [this]() { Step(10644, m_held, [](Player& p)
                 {
                     p.removeSpell(kGoblin);
                     p.learnSpell(kGnomish, false);
                     Cast(p, 12715);
                 }); });
-                At(16000, [this]() { Step(10644, m_other, [](Player& p) { Cast(p, 12895); }); });
-                At(24000, [this]() { Step(10713, m_own, [](Player& p)
+                At(22000, [this]() { Step(10644, m_other, [](Player& p) { Cast(p, 12895); }); });
+                At(33000, [this]() { Step(10713, m_own, [](Player& p)
                 {
                     ForgetGnomish(p);
                     p.learnSpell(kGoblin, false);
                     Cast(p, 12715);
                 }); });
-                At(32000, [this]()
+                At(44000, [this]()
                 {
                     Step(10644, m_back, [](Player&) {});
                     Player* p = sPlayerRegistry.Find(m_player);

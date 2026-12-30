@@ -344,7 +344,7 @@ namespace Harness
         };
 
         /// 4585: the recipe drops: Boots of the Protector in Serpentshrine, the two Black Temple patterns on Illidan,
-        /// Kael'thas' plans and gloves in Magisters' Terrace, and the Gordok tribute without its two removed patterns.
+        /// Kael'thas' plans and gloves in Magisters' Terrace, and nothing from Knot Thimblejack's Cache, which is gone.
         class RecipeLoot : public SmithScenario
         {
         public:
@@ -372,12 +372,9 @@ namespace Harness
                     }
                 }
 
-                std::string tribute;
-                bool const kept = Drops(*p, LootTemplates_Gameobject, 179501, 18517, tribute);
-                bool const hide = Drops(*p, LootTemplates_Gameobject, 179501, 18518, tribute);
-                bool const cloak = Drops(*p, LootTemplates_Gameobject, 179501, 18519, tribute);
+                bool const cache = LootTemplates_Gameobject.HaveLootFor(179501);
                 Done(p, Judge("drops", all, "seen" + seen) + " | " +
-                        Judge("tribute", kept && !hide && !cloak, "seen" + tribute));
+                        Judge("cache", !cache, "has loot " + Num(cache)));
             }
 
         private:

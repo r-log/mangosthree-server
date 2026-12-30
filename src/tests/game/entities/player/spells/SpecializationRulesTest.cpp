@@ -64,6 +64,8 @@ TEST(ASpecializationsRecipesAreItsOwn)
     CHECK_EQ(SpecializationRecipes::Of(23489), 20219u);     // Ultrasafe Transporter
     CHECK_EQ(SpecializationRecipes::Of(12760), 20222u);     // Goblin Sapper Charge
     CHECK_EQ(SpecializationRecipes::Of(12899), 20219u);     // Gnomish Shrink Ray
+    CHECK_EQ(SpecializationRecipes::Of(84412), 20222u);     // Personal World Destroyer
+    CHECK_EQ(SpecializationRecipes::Of(84413), 20219u);     // De-Weaponized Mechanical Companion
     CHECK_EQ(SpecializationRecipes::Of(15633), 0u);         // Lil' Smoky is every engineer's
 }
 
