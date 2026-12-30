@@ -1698,6 +1698,8 @@ void Map::UnloadCell(NGridType* grid, uint32 cellX, uint32 cellY)
     ObjectGridUnloader unloader(*grid);
     unloader.Unseat((*grid)(cellX, cellY));
     unloader.MoveToRespawnCell(cellX, cellY);
+    // a creature's pet would stay in the unloaded cell, never updated and never freed
+    unloader.UnsummonCreaturePets((*grid)(cellX, cellY));
     RemoveAllObjectsInRemoveList();
 
     // delete remaining objects in the cell (saves respawn time, removes from world)
@@ -1769,6 +1771,8 @@ bool Map::UnloadGrid(const uint32& x, const uint32& y, bool pForce)
 
         // move creatures to respawn grids if this is diff.grid or to remove list
         unloader.MoveToRespawnN();
+        // and the pets of creatures, which would outlive the grid: never updated and never freed
+        unloader.UnsummonCreaturePetsN();
 
         // Finish remove and delete all creatures with delayed remove before unload
         RemoveAllObjectsInRemoveList();

@@ -72,6 +72,10 @@ class ObjectGridUnloader
         /// walks: an unboard moves the rider, and a cell list must not change under them.
         void Unseat(GridType& grid);
         void UnseatN();
+        /// Unsummons the pets of creatures standing in the cell, or in any cell of the grid. They are world objects,
+        /// which Unload() leaves alone.
+        void UnsummonCreaturePets(GridType& grid);
+        void UnsummonCreaturePetsN();
         void UnloadN()
         {
             for (unsigned int x = 0; x < MAX_NUMBER_OF_CELLS; ++x)

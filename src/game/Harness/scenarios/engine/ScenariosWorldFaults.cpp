@@ -29,11 +29,14 @@
 #include "data/hooks/TerrainFacts.h"
 #include "data/records/GameObjectRecords.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/creature/Creature.h"
+#include "entities/creature/Pet.h"
 #include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include "maps/Map.h"
+#include "maps/grid/GridDefines.h"
 
 #include <memory>
 #include <string>
@@ -240,11 +243,51 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// A wolf gets its companion rabbit (Creature::SummonCompanionRabbit): `rabbit=OK|BUG`, OK when the map holds it
+        /// as the wolf's mini pet. The rabbit is moved two grids away and that grid is unloaded: `freed=OK|BUG`, BUG while
+        /// the map still holds the rabbit, `forgot=OK|BUG`, BUG while the wolf still names it.
+        class CreaturePetFreedWithItsGrid : public Scenario
+        {
+        public:
+            CreaturePetFreedWithItsGrid() : Scenario("creature-pet-freed-with-its-grid", 4144) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const WOLF = 69;
+                Creature* wolf = Spawn(WOLF, HOME_X, HOME_Y, Ground(HOME_X, HOME_Y, HOME_Z), 0.0f);
+                if (!wolf) { Verdict("rabbit=INVALID(spawn failed)"); return; }
+                Silence(wolf);
+                ObjectGuid const owner = wolf->GetObjectGuid();
+                At(500, [this, owner]()
+                {
+                    Creature* c = Get(owner); if (!c) { return; }
+                    c->SummonCompanionRabbit();
+                    Pet* rabbit = c->GetMiniPet();
+                    if (!rabbit) { Verdict("rabbit=BUG"); return; }
+                    ObjectGuid const pet = rabbit->GetObjectGuid();
+
+                    float const x = HOME_X + 2.0f * SIZE_OF_GRIDS, y = HOME_Y;
+                    Load(x, y);
+                    GetMap()->CreatureRelocation(rabbit, x, y, Ground(x, y, HOME_Z), 0.0f);
+                    GridPair const there = MaNGOS::ComputeGridPair(x, y);
+                    bool const unloaded = GetMap()->UnloadGrid(there.x_coord, there.y_coord, true);
+                    bool const freed = !GetMap()->GetPet(pet);
+                    Verdict(std::string("rabbit=OK,freed=") + (!unloaded ? "INVALID" : (freed ? "OK" : "BUG")) +
+                            ",forgot=" + (c->GetCritterGuid().IsEmpty() ? "OK" : "BUG"));
+                });
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
         r.Register(new MountSpeedAuraLeavesWithItsMount());
         r.Register(new EventObjectNotSpawnedByDefaultIsAdded());
         r.Register(new FishingFromAboveTheWater());
+        r.Register(new CreaturePetFreedWithItsGrid());
     }
 }

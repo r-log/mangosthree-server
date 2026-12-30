@@ -1797,19 +1797,7 @@ bool Creature::LoadFromDB(uint32 guidlow, Map* map)
         GetMap()->GetCreatureLinkingHolder()->DoCreatureLinkingEvent(LINKING_EVENT_RESPAWN, this);
     }
 
-    // check if it is rabbit day
-    if (IsAlive() && sGameConfig.getConfig(CONFIG_UINT32_RABBIT_DAY))
-    {
-        time_t rabbit_day = time_t(sGameConfig.getConfig(CONFIG_UINT32_RABBIT_DAY));
-        tm rabbit_day_tm = *localtime(&rabbit_day);
-        time_t const now = GameTime::GetGameTime();
-        tm now_tm = *localtime(&now);
-
-        if (now_tm.tm_mon == rabbit_day_tm.tm_mon && now_tm.tm_mday == rabbit_day_tm.tm_mday)
-        {
-            CastSpell(this, 10710 + urand(0, 2), true);
-        }
-    }
+    SummonRabbitDayCompanion();
 
     return true;
 }
