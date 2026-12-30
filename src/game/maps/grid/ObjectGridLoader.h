@@ -68,6 +68,10 @@ class ObjectGridUnloader
 
         void MoveToRespawnN();
         void MoveToRespawnCell(uint32 cellX, uint32 cellY);
+        /// Unboards every rider seated in, or carried by a unit of, the cell or any cell of the grid. Before the
+        /// walks: an unboard moves the rider, and a cell list must not change under them.
+        void Unseat(GridType& grid);
+        void UnseatN();
         void UnloadN()
         {
             for (unsigned int x = 0; x < MAX_NUMBER_OF_CELLS; ++x)

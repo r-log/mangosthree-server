@@ -140,6 +140,7 @@ class VehicleInfo
 
         bool CanBoard(Unit* passenger) const;               // Used to check if a Unit can board a vehicle
         Unit* GetPassenger(uint8 seat) const;
+        bool HasRiders() const { return !m_passengers.empty(); }
 
         void RemoveAccessoriesFromMap();                    ///< Unsummones accessory in case of far-teleport or death
 

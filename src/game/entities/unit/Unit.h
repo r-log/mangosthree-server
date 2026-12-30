@@ -1290,6 +1290,8 @@ class Unit : public WorldObject
         /// it, its time and seat.
         void SetTransportStatus(ObjectGuid transport, float x, float y, float z, float o, uint32 time, int8 seat);
         void ClearTransportStatus();
+        /// Off the vehicle seat this unit sits in, if it sits in one.
+        void LeaveVehicle();
 
         /**
          * Checks if this \ref Unit has the movement flag \ref MovementFlags::MOVEFLAG_LEVITATING

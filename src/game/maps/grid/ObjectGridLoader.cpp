@@ -51,6 +51,10 @@
 #include "maps/MapPersistentStateMgr.h"
 #include "pvp/battleground/BattleGround.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/Vehicle.h"
+#include "entities/player/Player.h"
+
+#include <vector>
 #include "entities/gameobject/GameObject.h"
 #include "entities/unit/DynamicObject.h"
 #include "entities/corpse/Corpse.h"
@@ -438,6 +442,77 @@ void ObjectGridUnloader::MoveToRespawnCell(uint32 cellX, uint32 cellY)
 {
     ObjectGridRespawnMover mover(true);
     mover.Move(i_grid(cellX, cellY));
+}
+
+namespace
+{
+    /// The units of the visited cells that sit in a vehicle or carry riders.
+    struct SeatedCollector
+    {
+        std::vector<ObjectGuid> units;
+        Map* map = NULL;
+
+        template<class T> void Visit(GridRefManager<T>&) {}
+        void Visit(CreatureMapType& m) { Collect(m); }
+        void Visit(PlayerMapType& m) { Collect(m); }
+
+        template<class T> void Collect(GridRefManager<T>& m)
+        {
+            for (typename GridRefManager<T>::iterator iter = m.begin(); iter != m.end(); ++iter)
+            {
+                Unit* unit = iter->getSource();
+                if (unit->IsBoarded() || (unit->IsVehicle() && unit->GetVehicleInfo()->HasRiders()))
+                {
+                    units.push_back(unit->GetObjectGuid());
+                    map = unit->GetMap();
+                }
+            }
+        }
+    };
+
+    void CollectSeated(GridType& cell, SeatedCollector& seated)
+    {
+        TypeContainerVisitor<SeatedCollector, GridTypeMapContainer> grid(seated);
+        cell.Visit(grid);
+        TypeContainerVisitor<SeatedCollector, WorldTypeMapContainer> world(seated);
+        cell.Visit(world);
+    }
+
+    /// Empties the seats by the list: an unboard moves the rider between cells, so no cell list may be walked here.
+    void UnseatAll(SeatedCollector const& seated)
+    {
+        for (ObjectGuid const& guid : seated.units)
+        {
+            if (Unit* unit = seated.map->GetUnit(guid))
+            {
+                if (unit->IsVehicle())
+                {
+                    unit->GetVehicleInfo()->UnBoardAll();
+                }
+                unit->LeaveVehicle();
+            }
+        }
+    }
+}
+
+void ObjectGridUnloader::Unseat(GridType& grid)
+{
+    SeatedCollector seated;
+    CollectSeated(grid, seated);
+    UnseatAll(seated);
+}
+
+void ObjectGridUnloader::UnseatN()
+{
+    SeatedCollector seated;
+    for (unsigned int x = 0; x < MAX_NUMBER_OF_CELLS; ++x)
+    {
+        for (unsigned int y = 0; y < MAX_NUMBER_OF_CELLS; ++y)
+        {
+            CollectSeated(i_grid(x, y), seated);
+        }
+    }
+    UnseatAll(seated);
 }
 
 void
