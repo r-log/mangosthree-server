@@ -334,7 +334,7 @@ void TransportInfo::SetSeatPose(Geometry::Placement const& seatPose)
     }
 }
 
-void VehicleInfo::Board(Unit* passenger, uint8 seat)
+bool VehicleInfo::Board(Unit* passenger, uint8 seat)
 {
     MANGOS_ASSERT(passenger);
 
@@ -343,14 +343,14 @@ void VehicleInfo::Board(Unit* passenger, uint8 seat)
     // This check is also called in Spell::CheckCast()
     if (!CanBoard(passenger))
     {
-        return;
+        return false;
     }
 
     // Use the planned seat only if the seat is valid, possible to choose and empty
     if (!IsSeatAvailableFor(passenger, seat))
         if (!GetUsableSeatFor(passenger, seat))
         {
-            return;
+            return false;
         }
 
     VehicleSeatEntry const* seatEntry = GetSeatEntry(seat);
@@ -430,6 +430,7 @@ void VehicleInfo::Board(Unit* passenger, uint8 seat)
 
     // Apply passenger modifications
     ApplySeatMods(passenger, seatEntry->Flags);
+    return true;
 }
 
 /*

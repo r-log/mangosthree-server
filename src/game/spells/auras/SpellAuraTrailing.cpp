@@ -175,9 +175,13 @@ void Aura::HandleAuraControlVehicle(bool apply, bool Real)
 
     if (apply)
     {
-        target->GetVehicleInfo()->Board(caster, GetBasePoints() - 1);
+        // A refused ride takes its aura along. A caster already seated here keeps the seat and the aura.
+        if (!target->GetVehicleInfo()->Board(caster, GetBasePoints() - 1) && !target->GetVehicleInfo()->IsSeated(caster))
+        {
+            target->Auras().RemoveAurasByCasterSpell(GetId(), caster->GetObjectGuid());
+        }
     }
-    else
+    else if (target->GetVehicleInfo()->IsSeated(caster))
     {
         target->GetVehicleInfo()->UnBoard(caster, m_removeMode == AURA_REMOVE_BY_TRACKING);
     }

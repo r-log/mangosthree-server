@@ -134,7 +134,7 @@ class VehicleInfo
         VehicleEntry const* GetVehicleEntry() const { return m_vehicleEntry; }
         VehicleSeatEntry const* GetSeatEntry(uint8 seat) const;
 
-        void Board(Unit* passenger, uint8 seat);            // Board a passenger to a vehicle
+        bool Board(Unit* passenger, uint8 seat);            // Board a passenger to a vehicle; false when refused
         void SwitchSeat(Unit* passenger, uint8 seat);       // Used to switch seats of a passenger
         void UnBoard(Unit* passenger, bool changeVehicle);  // Used to Unboard a passenger from a vehicle
         void UnBoardAll();                                  ///< Everyone off: the vehicle goes, or its seats do
@@ -142,6 +142,7 @@ class VehicleInfo
         bool CanBoard(Unit* passenger) const;               // Used to check if a Unit can board a vehicle
         Unit* GetPassenger(uint8 seat) const;
         bool HasRiders() const { return !m_passengers.empty(); }
+        bool IsSeated(WorldObject* passenger) const { return m_passengers.find(passenger) != m_passengers.end(); }
 
         void RemoveAccessoriesFromMap();                    ///< Unsummones accessory in case of far-teleport or death
 

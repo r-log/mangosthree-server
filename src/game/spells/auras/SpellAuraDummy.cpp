@@ -78,6 +78,14 @@ void Aura::HandleAuraDummy(bool apply, bool Real)
 
     Unit* target = GetTarget();
 
+    // The rider's half of a ride spell lands after the seating half. A refused seat leaves it nothing to stand for.
+    if (apply && GetEffIndex() != EFFECT_INDEX_0 && target == GetCaster() && !target->IsBoarded() &&
+        IsSpellHaveAura(GetSpellProto(), SPELL_AURA_CONTROL_VEHICLE, 1 << EFFECT_INDEX_0))
+    {
+        target->Auras().RemoveAurasByCasterSpell(GetId(), target->GetObjectGuid());
+        return;
+    }
+
     DummyAuraContext scriptCtx(*target, GetCaster(), *GetSpellProto(), GetEffIndex(), AuraHandle(*GetHolder()), apply,
                                m_removeMode, m_modifier.m_amount, this);
     if (SpellHandlerRegistry::Game().Dispatch<DummyAuraHook>(GetId(), scriptCtx).IsReturn())
