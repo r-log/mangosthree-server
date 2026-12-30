@@ -74,6 +74,7 @@
 #include "session/handlers/social/ContactHandlers.h"
 #include "session/handlers/social/GroupHandlers.h"
 #include "session/handlers/social/GuildHandlers.h"
+#include "session/handlers/social/GuildRecipeHandlers.h"
 #include "session/handlers/social/LfgHandlers.h"
 #include "session/handlers/social/MailHandlers.h"
 #include "session/handlers/social/PetitionHandlers.h"
@@ -281,6 +282,12 @@ void InitializeOpcodes()
     OPCODE(CMSG_GUILD_AUTO_DECLINE,                      STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GuildHandlers::HandleGuildDecline             );
     OPCODE(CMSG_GUILD_QUERY_RANKS,                       STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GuildHandlers::HandleGuildQueryRanks          );
     OPCODE(SMSG_GUILD_QUERY_RANKS_RESULT,                STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(CMSG_GUILD_QUERY_RECIPES,                    STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GuildRecipeHandlers::HandleGuildQueryRecipes  );
+    OPCODE(CMSG_GUILD_QUERY_MEMBERS_FOR_RECIPE,         STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GuildRecipeHandlers::HandleGuildQueryMembersForRecipe);
+    OPCODE(CMSG_GUILD_QUERY_MEMBER_RECIPES,             STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &GuildRecipeHandlers::HandleGuildQueryMemberRecipes);
+    OPCODE(SMSG_GUILD_KNOWN_RECIPES,                    STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_GUILD_MEMBERS_WITH_RECIPE,              STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
+    OPCODE(SMSG_GUILD_MEMBER_RECIPES,                   STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_ServerSide               );
     //OPCODE(UMSG_UPDATE_GUILD,                            STATUS_NEVER,    PROCESS_INPLACE,      &WorldSession::Handle_NULL                     );
     OPCODE(CMSG_MESSAGECHAT_ADDON_BATTLEGROUND,          STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ChatHandlers::HandleAddonMessagechat          );
     OPCODE(CMSG_MESSAGECHAT_ADDON_GUILD,                 STATUS_LOGGEDIN, PROCESS_THREADUNSAFE, &ChatHandlers::HandleAddonMessagechat          );

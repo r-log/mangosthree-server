@@ -165,6 +165,7 @@ set(REACH_RULES
     "session/handlers/social/MailHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h,commands/Chat.h"
     "session/handlers/social/GroupHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h"
     "session/handlers/social/GuildHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h"
+    "session/handlers/social/GuildRecipeHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h"
     "session/handlers/social/TicketHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h"
     "session/handlers/social/PetitionHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h"
     "session/handlers/social/ChatHandlers.h|session/WorldSession.h,entities/player/Player.h,entities/unit/Unit.h,proto/WorldPacket.h,ObjectMgr.h,app/World.h,commands/Chat.h"

@@ -215,6 +215,12 @@ enum OpcodesList
     CMSG_GUILD_AUTO_DECLINE                               = 0x1234, // 4.3.4 15595
     CMSG_GUILD_QUERY_RANKS                                = 0x1026, // 4.3.4 15595
     SMSG_GUILD_QUERY_RANKS_RESULT                         = 0x30B4, // 4.3.4 15595
+    CMSG_GUILD_QUERY_RECIPES                              = 0x3033, // 4.3.4 15595
+    CMSG_GUILD_QUERY_MEMBERS_FOR_RECIPE                   = 0x1036, // 4.3.4 15595
+    CMSG_GUILD_QUERY_MEMBER_RECIPES                       = 0x1037, // 4.3.4 15595
+    SMSG_GUILD_KNOWN_RECIPES                              = 0x10B3, // 4.3.4 15595
+    SMSG_GUILD_MEMBERS_WITH_RECIPE                        = 0x1CB7, // 4.3.4 15595
+    SMSG_GUILD_MEMBER_RECIPES                             = 0x1CB0, // 4.3.4 15595
     UMSG_UPDATE_GUILD                                     = 0x1095,
     CMSG_MESSAGECHAT_ADDON_BATTLEGROUND                   = 0x0D46, // 4.3.4 15595
     CMSG_MESSAGECHAT_ADDON_GUILD                          = 0x0544, // 4.3.4 15595
