@@ -34,6 +34,7 @@
 #include <string>
 #include <type_traits>
 #include "entities/player/Player.h"
+#include "entities/player/spells/Specializations.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -624,6 +625,12 @@ bool Player::CanRewardQuest(Quest const* pQuest, bool msg) const
         return false;
     }
 
+    // a mastery quest taken before another mastery was earned, or before Alchemy was unlearned
+    if (Specializations::IsAlchemyMastery(pQuest->GetRewSpell()) && !SatisfyQuestSkill(pQuest, msg))
+    {
+        return false;
+    }
+
     // prevent receive reward with quest items in bank
     if (pQuest->HasSpecialFlag(QUEST_SPECIAL_FLAG_DELIVER))
     {
@@ -1183,6 +1190,19 @@ void Player::FailQuest(uint32 questId)
 bool Player::SatisfyQuestSkill(Quest const* qInfo, bool msg) const
 {
     uint32 skill = qInfo->GetRequiredSkill();
+
+    // an Alchemy mastery is held one at a time; after unlearning it any of the three quests can be done again
+    if (Specializations::IsAlchemyMastery(qInfo->GetRewSpell()) &&
+            std::any_of(std::begin(Specializations::ALCHEMY), std::end(Specializations::ALCHEMY),
+                        [this](uint32 mastery) { return HasSpell(mastery); }))
+    {
+        if (msg)
+        {
+            SendCanTakeQuestResponse(INVALIDREASON_DONT_HAVE_REQ);
+        }
+
+        return false;
+    }
 
     // skip 0 case RequiredSkill
     if (skill == 0)

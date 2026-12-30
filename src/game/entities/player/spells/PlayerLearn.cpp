@@ -24,6 +24,7 @@
  */
 
 #include "entities/player/Player.h"
+#include "entities/player/spells/Specializations.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
 #include "Log/Log.h"
@@ -157,8 +158,8 @@ void Player::learnQuestRewardedSpells(Quest const* quest)
 {
     uint32 spell_id = quest->GetRewSpellCast();
 
-    // skip quests without rewarded spell
-    if (!spell_id)
+    // skip quests without rewarded spell, and those whose spell was a specialization: it stays unlearned
+    if (!spell_id || Specializations::IsSpecialization(quest->GetRewSpell()))
     {
         return;
     }
