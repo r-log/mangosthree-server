@@ -30,6 +30,7 @@
 #include "session/packets/social/GuildRecipePackets.h"
 #include "social/guilds/Guild.h"
 #include "social/guilds/GuildMgr.h"
+#include "spells/data/SpellMgr.h"
 #include "Log/Log.h"
 #include "WorldPacket.h"
 
@@ -112,7 +113,15 @@ void GuildRecipeHandlers::HandleGuildQueryMembersForRecipe(WorldSession& session
     std::vector<ObjectGuid> members;
     for (Guild::MemberList::value_type const& member : guild->GetMembers())
     {
-        for (GuildProfession const& profession : ProfessionsOf(member.second))
+        if (Player* online = sPlayerRegistry.Find(member.second.guid))
+        {
+            if (bit && IsPrimaryProfessionSkill(skill) && online->GetSkillValue(skill) && online->HasSpell(spell))
+            {
+                members.push_back(member.second.guid);
+            }
+            continue;
+        }
+        for (GuildProfession const& profession : member.second.professions)
         {
             if (profession.skill == skill && HasGuildRecipeBit(profession.recipes, bit))
             {

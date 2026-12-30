@@ -62,7 +62,7 @@ void AddGuildProfession(GuildProfessions& professions, uint32 skill, uint32 valu
 
     for (GuildProfession& profession : professions)
     {
-        if (!profession.skill)
+        if (!profession.skill || profession.skill == skill)
         {
             profession.skill = skill;
             profession.value = value;
