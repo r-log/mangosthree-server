@@ -34,9 +34,11 @@
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCombat.h"
+#include "spells/auras/SpellAuras.h"
 #include "maps/Map.h"
 #include "movement/MoveSpline.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -44,7 +46,7 @@
 #include <utility>
 #include <vector>
 
-// Where a rider is: its world position and grid cell while it sits, what an outsider chases, and how it leaves.
+// Where a rider is: its world position and grid cell while it sits, where an outsider's chase goes, and how it leaves.
 namespace Harness
 {
     namespace
@@ -114,7 +116,7 @@ namespace Harness
         bool OnSeatInItsCell(Unit* rider, Cell const& cell)
         {
             const float off = OffSeat(rider);
-            return off >= 0.0f && off <= 1.1f &&
+            return off >= 0.0f && off <= 0.1f &&
                    !(cell != Cell(MaNGOS::ComputeCellPair(rider->Where().X(), rider->Where().Y())));
         }
 
@@ -145,19 +147,35 @@ namespace Harness
                     if (seat < 0) { return; }
                     v->GetVehicleInfo()->Board(w, uint8(seat));
                     const float off = OffSeat(w);
-                    *read = "standing=" + Word(off, off >= 0.0f && off <= 1.1f);
+                    *read = "standing=" + Word(off, off >= 0.0f && off <= 0.1f);
                 });
                 At(2000, [this, gv]()
                 {
                     Creature* v = Get(gv); if (!v) { return; }
-                    v->GetMotionMaster()->MovePoint(1, RIDE_X + 30.0f, RIDE_Y, Ground(RIDE_X + 30.0f, RIDE_Y, RIDE_Z));
+                    v->GetMotionMaster()->MovePoint(1, RIDE_X + 80.0f, RIDE_Y, Ground(RIDE_X + 80.0f, RIDE_Y, RIDE_Z));
                 });
-                At(11000, [this, gv, gw, read]()
+                // Four reads on the way: each counts only if the vehicle has moved since the one before.
+                auto driving = std::make_shared<std::pair<float, int> >(0.0f, 0);    // worst offset, reads that count
+                auto lastX = std::make_shared<float>(RIDE_X);
+                for (uint32 ms = 2600; ms <= 4400; ms += 600)
+                {
+                    At(ms, [this, gv, gw, driving, lastX]()
+                    {
+                        Creature* v = Get(gv); Creature* w = Get(gw); if (!v || !w) { return; }
+                        if (v->Where().X() - *lastX > 1.0f)
+                        {
+                            const float off = OffSeat(w);
+                            driving->first = std::max(driving->first, off < 0.0f ? 100.0f : off);
+                            ++driving->second;
+                        }
+                        *lastX = v->Where().X();
+                    });
+                }
+                At(11000, [this, gv, gw, read, driving]()
                 {
                     Creature* v = Get(gv); Creature* w = Get(gw); if (!v || !w || read->empty()) { return; }
-                    const float off = OffSeat(w);
-                    const bool drove = std::fabs(v->Where().X() - RIDE_X) > 5.0f;
-                    *read += std::string(" | driving=") + (drove ? Word(off, off >= 0.0f && off <= 1.1f) : "INVALID(did not drive)");
+                    *read += std::string(" | driving=") + (driving->second >= 2 ?
+                        Word(driving->first, driving->first <= 0.1f) : "INVALID(not read on the move)");
                     v->GetVehicleInfo()->UnBoard(w, false);
                 });
                 At(11500, [this, gh, read]()
@@ -168,7 +186,7 @@ namespace Harness
                     if (read->empty()) { Verdict("standing=INVALID(no seat)"); return; }
                     if (!rider) { Verdict(*read + " | nested=INVALID(no rider on a turret on the transport)"); return; }
                     const float off = OffSeat(rider);
-                    Verdict(*read + " | nested=" + Word(off, off >= 0.0f && off <= 1.1f));
+                    Verdict(*read + " | nested=" + Word(off, off >= 0.0f && off <= 0.1f));
                 });
             }
         };
@@ -228,8 +246,9 @@ namespace Harness
             }
         };
 
-        /// A wolf 30 yd from a Demolisher chases the rider seated on it: `chase=OK|BUG(yards)`, its distance to the
-        /// Demolisher after 6 s, OK within 10 yd.
+        /// A wolf 30 yd from a Demolisher is told to chase the rider seated on it, and runs to the vehicle:
+        /// `chase=OK|BUG(yards)`, its distance to the Demolisher after 6 s, OK within 10 yd. It says nothing about
+        /// whether an AI may attack a rider.
         class VehicleChaseSeated : public Scenario
         {
         public:
@@ -342,8 +361,9 @@ namespace Harness
         };
 
         /// Two wolves in turn leave the same seat of a Demolisher facing east. The first is set down a yard to the right
-        /// of the seat and the second, the first standing there, a yard to the left: `right=OK|BUG(yards) |
-        /// left=OK|BUG(yards)`, how far each exit spline ends from that spot.
+        /// of the seat and the second, the first standing there, a yard to the left, both on the floor though the vehicle
+        /// is held 3 yd above it: `right=OK|BUG(yards) floor=OK|BUG(yards) | left=... floor=...`, how far each exit
+        /// spline ends from that spot, and above the floor.
         class VehicleExitBeside : public Scenario
         {
         public:
@@ -352,7 +372,7 @@ namespace Harness
 
             void Prepare() override
             {
-                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z) + 3.0f, 0.0f);
                 Creature* a = Spawn(RIDER_WOLF, RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
                 Creature* b = Spawn(RIDER_WOLF, RIDE_X - 6.0f, RIDE_Y, Ground(RIDE_X - 6.0f, RIDE_Y, RIDE_Z), 0.0f);
                 if (!v || !a || !b) { Verdict("right=INVALID(spawn failed)"); return; }
@@ -392,8 +412,8 @@ namespace Harness
 
         private:
             /// Unboards `rider` and reads where its exit spline ends against the point a yard from its seat along the
-            /// vehicle's y axis, `side` -1 for its right.
-            static std::string LeaveTo(Creature* v, Creature* rider, float side)
+            /// vehicle's y axis, `side` -1 for its right, on the floor under the vehicle.
+            std::string LeaveTo(Creature* v, Creature* rider, float side)
             {
                 Geometry::Placement const seat = rider->GetTransportInfo()->Seat();
                 float x, y, z, o;
@@ -402,7 +422,8 @@ namespace Harness
                 auto const end = rider->movespline->FinalDestination();
                 const float dx = end.x - x, dy = end.y - (y + side);
                 const float off = std::sqrt(dx * dx + dy * dy);
-                return Word(off, off <= 0.2f);
+                const float above = end.z - Ground(end.x, end.y, z);
+                return Word(off, off <= 0.2f) + " floor=" + Word(above, std::fabs(above) <= 0.3f);
             }
         };
 
@@ -455,6 +476,215 @@ namespace Harness
                 });
             }
         };
+
+        const float EDGE_X = -3200.0f;     ///< a grid border: east of it is one grid, west of it the next
+
+        /// A Demolisher and two wolves, one seated by the ride spell and one boarded without it, and the grid east of
+        /// the border is unloaded. `aura=OK|BUG | direct=OK|BUG`: OK when the rider lives on, off its seat, filed
+        /// under the cell of its placement outside the unloaded grid.
+        class VehicleUnload : public Scenario
+        {
+        public:
+            /// `riderGrid` false: the vehicle stands in the unloaded grid and the riders' spawn points do not. True:
+            /// the riders stand in it, and the vehicle has just moved out.
+            VehicleUnload(char const* name, int order, bool riderGrid) : Scenario(name, order), m_riderGrid(riderGrid) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                const float east = EDGE_X + 30.0f, west = EDGE_X - 30.0f;
+                const float riderX = m_riderGrid ? east : west;
+                Creature* v = Spawn(DEMOLISHER, east, RIDE_Y, Ground(east, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* a = Spawn(RIDER_WOLF, riderX, RIDE_Y + 5.0f, Ground(riderX, RIDE_Y + 5.0f, RIDE_Z), 0.0f);
+                Creature* d = Spawn(RIDER_WOLF, riderX, RIDE_Y - 5.0f, Ground(riderX, RIDE_Y - 5.0f, RIDE_Z), 0.0f);
+                if (!v || !a || !d) { Verdict("aura=INVALID(spawn failed)"); return; }
+                Silence(v);
+                Silence(a);
+                Silence(d);
+                const ObjectGuid gv = v->GetObjectGuid(), ga = a->GetObjectGuid(), gd = d->GetObjectGuid();
+
+                At(1000, [this, gv, ga, gd]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); Creature* d = Get(gd); if (!v || !a || !d) { return; }
+                    RideBySpell(a, v);
+                    const int seat = FreeSeat(v, d);
+                    if (seat >= 0) { v->GetVehicleInfo()->Board(d, uint8(seat)); }
+                });
+                At(2000, [this, gv, ga, gd, west]()
+                {
+                    Creature* v = Get(gv); Creature* a = Get(ga); Creature* d = Get(gd);
+                    if (!v || !a || !d || !a->IsBoarded() || !d->IsBoarded()) { Verdict("aura=INVALID(not aboard)"); return; }
+                    // harness actors are active anchors, which the unloader does not expect to delete
+                    v->SetActiveObjectState(false);
+                    a->SetActiveObjectState(false);
+                    d->SetActiveObjectState(false);
+                    if (m_riderGrid)
+                    {
+                        // no map update between this and the unload: the riders are still filed east
+                        v->NearTeleportTo(west, RIDE_Y, Ground(west, RIDE_Y, RIDE_Z), 0.0f);
+                    }
+                    const Cell gone(MaNGOS::ComputeCellPair(EDGE_X + 30.0f, RIDE_Y));
+                    GetMap()->UnloadGrid(gone.GridX(), gone.GridY(), true);
+                    Verdict("aura=" + Out(Get(ga), gone) + " | direct=" + Out(Get(gd), gone));
+                });
+            }
+
+        private:
+            static std::string Out(Creature* c, Cell const& gone)
+            {
+                return c && c->IsInWorld() && !c->IsBoarded() && c->GetCurrentCell().DiffGrid(gone) &&
+                       !(c->GetCurrentCell() != Cell(MaNGOS::ComputeCellPair(c->Where().X(), c->Where().Y()))) ? "OK" : "BUG";
+            }
+
+            bool m_riderGrid;
+        };
+
+        /// A wolf and a player seated on two Demolishers are teleported on the same map: `creature=OK|BUG(yards) |
+        /// player=OK|BUG(yards)`, how far each is from where it was sent 1.5 s later. OK off the seat and within 2 yd.
+        class VehicleTeleportSeated : public Scenario
+        {
+        public:
+            VehicleTeleportSeated() : Scenario("vehicle-teleport-while-seated", 4128) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z), 0.0f);
+                Creature* u = Spawn(DEMOLISHER, RIDE_X, RIDE_Y + 15.0f, Ground(RIDE_X, RIDE_Y + 15.0f, RIDE_Z), 0.0f);
+                Creature* w = Spawn(RIDER_WOLF, RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
+                Player* p = SpawnPlayer(RIDE_X + 4.0f, RIDE_Y + 15.0f, Ground(RIDE_X, RIDE_Y + 15.0f, RIDE_Z), 0.0f);
+                if (!v || !u || !w || !p) { Verdict("creature=INVALID(spawn failed)"); return; }
+                Silence(v);
+                Silence(u);
+                Silence(w);
+                const ObjectGuid gv = v->GetObjectGuid(), gu = u->GetObjectGuid(), gw = w->GetObjectGuid(),
+                                 gp = p->GetObjectGuid();
+
+                At(1000, [this, gv, gu, gw, gp]()
+                {
+                    Creature* v = Get(gv); Creature* u = Get(gu); Creature* w = Get(gw); Player* p = GetMap()->GetPlayer(gp);
+                    if (!v || !u || !w || !p) { return; }
+                    RideBySpell(w, v);
+                    RideBySpell(p, u);
+                });
+                At(2000, [this, gw, gp]()
+                {
+                    Creature* w = Get(gw); Player* p = GetMap()->GetPlayer(gp);
+                    if (!w || !p || !w->IsBoarded() || !p->IsBoarded()) { Verdict("creature=INVALID(not aboard)"); return; }
+                    w->NearTeleportTo(RIDE_X + 20.0f, RIDE_Y, Ground(RIDE_X + 20.0f, RIDE_Y, RIDE_Z), 0.0f);
+                    p->NearTeleportTo(RIDE_X + 8.0f, RIDE_Y + 15.0f, Ground(RIDE_X + 8.0f, RIDE_Y + 15.0f, RIDE_Z), 0.0f);
+                });
+                At(3500, [this, gw, gp]()
+                {
+                    Creature* w = Get(gw); Player* p = GetMap()->GetPlayer(gp);
+                    if (!w || !p) { Verdict("creature=INVALID(gone)"); return; }
+                    const float offW = Flat(w->Where(), RIDE_X + 20.0f, RIDE_Y);
+                    const float offP = Flat(p->Where(), RIDE_X + 8.0f, RIDE_Y + 15.0f);
+                    Verdict("creature=" + Word(offW, !w->IsBoarded() && offW <= 2.0f) +
+                            " | player=" + Word(offP, !p->IsBoarded() && offP <= 2.0f));
+                });
+            }
+        };
+
+        /// A player leaves the map while seated, as a logout or a far teleport takes him off it, once by the ride spell
+        /// and once boarded without it: `aura=OK|BUG | direct=OK|BUG`, OK when he is off and the seat is free.
+        class VehicleLeaveMap : public Scenario
+        {
+        public:
+            VehicleLeaveMap() : Scenario("vehicle-leave-map-while-seated", 4129) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z), 0.0f);
+                Player* p = SpawnPlayer(RIDE_X + 4.0f, RIDE_Y, Ground(RIDE_X + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
+                if (!v || !p) { Verdict("aura=INVALID(spawn failed)"); return; }
+                Silence(v);
+                const ObjectGuid gv = v->GetObjectGuid(), gp = p->GetObjectGuid();
+                auto read = std::make_shared<std::string>();
+
+                At(1000, [this, gv, gp]()
+                {
+                    Creature* v = Get(gv); Player* p = GetMap()->GetPlayer(gp);
+                    if (v && p) { RideBySpell(p, v); }
+                });
+                At(2000, [this, gv, gp, read]()
+                {
+                    Creature* v = Get(gv); Player* p = GetMap()->GetPlayer(gp);
+                    if (!v || !p || !p->IsBoarded()) { Verdict("aura=INVALID(not aboard)"); return; }
+                    *read = "aura=" + LeaveAndReturn(v, p);
+                });
+                At(3000, [this, gv, gp]()
+                {
+                    Creature* v = Get(gv); Player* p = GetMap()->GetPlayer(gp); if (!v || !p) { return; }
+                    const int seat = FreeSeat(v, p);
+                    if (seat >= 0) { v->GetVehicleInfo()->Board(p, uint8(seat)); }
+                });
+                At(4000, [this, gv, gp, read]()
+                {
+                    Creature* v = Get(gv); Player* p = GetMap()->GetPlayer(gp);
+                    if (!v || !p || !p->IsBoarded()) { Verdict(*read + " | direct=INVALID(not aboard)"); return; }
+                    Verdict(*read + " | direct=" + LeaveAndReturn(v, p));
+                });
+            }
+
+        private:
+            std::string LeaveAndReturn(Creature* v, Player* p)
+            {
+                const uint8 seat = p->GetTransportInfo()->GetTransportSeat();
+                Map* map = GetMap();
+                map->Remove(p, false);
+                const bool off = !p->IsBoarded() && !v->GetVehicleInfo()->GetPassenger(seat);
+                map->Add(p);
+                return off ? "OK" : "BUG";
+            }
+        };
+
+        /// The ride aura is put on a Demolisher whose seats are all taken, as when the last seat goes between the cast
+        /// check and the effect: `aura=OK|BUG`, OK when the vehicle no longer carries it.
+        class VehicleRideRefused : public Scenario
+        {
+        public:
+            VehicleRideRefused() : Scenario("vehicle-ride-refused", 4130) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Creature* v = Spawn(DEMOLISHER, RIDE_X, RIDE_Y, Ground(RIDE_X, RIDE_Y, RIDE_Z), 0.0f);
+                if (!v) { Verdict("aura=INVALID(spawn failed)"); return; }
+                Silence(v);
+                std::vector<ObjectGuid> wolves;
+                for (int i = 0; i < 9; ++i)
+                {
+                    const float x = RIDE_X - 8.0f + 2.0f * i;
+                    Creature* w = Spawn(RIDER_WOLF, x, RIDE_Y + 6.0f, Ground(x, RIDE_Y + 6.0f, RIDE_Z), 0.0f);
+                    if (!w) { Verdict("aura=INVALID(spawn failed)"); return; }
+                    Silence(w);
+                    wolves.push_back(w->GetObjectGuid());
+                }
+                const ObjectGuid gv = v->GetObjectGuid();
+
+                At(1000, [this, gv, wolves]()
+                {
+                    Creature* v = Get(gv); if (!v) { return; }
+                    Creature* late = NULL;
+                    for (ObjectGuid const& guid : wolves)
+                    {
+                        Creature* w = Get(guid); if (!w) { continue; }
+                        const int seat = FreeSeat(v, w);
+                        if (seat < 0) { late = w; break; }
+                        v->GetVehicleInfo()->Board(w, uint8(seat));
+                    }
+                    SpellEntry const* ride = sSpellStore.LookupEntry(SPELL_RIDE_VEHICLE_HARDCODED);
+                    if (!late || !ride) { Verdict("aura=INVALID(seats not filled)"); return; }
+                    SpellAuraHolder* holder = CreateSpellAuraHolder(ride, v, late);
+                    int32 seat = 1;
+                    holder->AddAura(CreateAura(ride, EFFECT_INDEX_0, &seat, holder, v, late), EFFECT_INDEX_0);
+                    v->Auras().AddSpellAuraHolder(holder);
+                    Verdict(std::string("aura=") + (v->Auras().HasAura(SPELL_RIDE_VEHICLE_HARDCODED) ? "BUG" : "OK"));
+                });
+            }
+        };
     }
 
     void RegisterVehicleRiderScenarios(Runner& r)
@@ -465,5 +695,10 @@ namespace Harness
         r.Register(new VehicleExitBeside());
         r.Register(new VehicleUnboardAll());
         r.Register(new VehicleRideAura());
+        r.Register(new VehicleUnload("vehicle-unload-vehicle-grid", 4126, false));
+        r.Register(new VehicleUnload("vehicle-unload-rider-grid", 4127, true));
+        r.Register(new VehicleTeleportSeated());
+        r.Register(new VehicleLeaveMap());
+        r.Register(new VehicleRideRefused());
     }
 }
