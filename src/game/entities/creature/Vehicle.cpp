@@ -404,7 +404,7 @@ void VehicleInfo::Board(Unit* passenger, uint8 seat)
     // A rider's path is seat-local: MoveSplineInit::Launch starts it from
     // GetTransportInfo()->Seat() -- the boarding offset BoardPassenger just set, wherever the
     // passenger happened to be standing -- and sends it as SMSG_MONSTER_MOVE_TRANSPORT with the
-    // transport guid and seat index (MoveSplineInit.cpp:110-127, 180-188). The destination is
+    // transport guid and seat index. The destination is
     // the seat's own attachment point (VehicleSeatEntry::AttachmentOffset_0..2, in the vehicle's
     // frame; many seats carry (0,0,0), the frame's own origin) facing the vehicle's own heading
     // (0.0 in the seat frame): this IS the boarding animation, the walk from the boarding spot to
@@ -520,12 +520,8 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
     MANGOS_ASSERT(seatEntry);
 
     // The symmetric of Board's own stop (see there): a rider spline still in flight here (the
-    // board spline itself, or a seat switch's) writes seat-local coordinates through
-    // CommitSplinePosition while IsBoarded() is still true (Unit.cpp:5857-5866), so stop it
-    // before UnBoardPassenger reads the seat pose below -- otherwise the exit spline this
-    // function launches further down would read that spline's still-in-flight, still-seat-local
-    // ComputePosition() as if it were already a world position (MoveSplineInit.cpp:130-134,
-    // the non-rider branch, which is what Launch takes once IsBoarded() has flipped to false).
+    // board spline itself, or a seat switch's) walks the seat pose, so stop it before the pose is
+    // read below. Left running, the exit spline would take its seat-local point for a world one.
     passenger->InterruptMoving();
 
     // The movement block stops naming this vehicle before the unboard relocates: the
@@ -543,7 +539,7 @@ void VehicleInfo::UnBoard(Unit* passenger, bool changeVehicle)
     // Remove passenger modifications
     RemoveSeatMods(passenger, seatEntry->Flags);
 
-    // Every unboard releases its own seat's root (C1b), changing vehicle or not: a passenger
+    // Every unboard releases its own seat's root, changing vehicle or not: a passenger
     // moving straight to another vehicle would otherwise leave this seat's source held forever
     // (nothing ever unboards it a second time to release it); the new vehicle's Board claims
     // its own seat regardless.
