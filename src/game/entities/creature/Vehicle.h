@@ -71,8 +71,8 @@ class TransportInfo
         explicit TransportInfo(WorldObject* owner, VehicleInfo* transport,
                                Geometry::Placement const& seatPose, uint8 seat);
 
-        /// Writes the passenger's OWN placement too, so `Where()` on a rider is its seat
-        /// pose rather than a stale world token.
+        /// The passenger's own placement stays its world position: the vehicle's Update
+        /// writes it from this pose.
         void SetSeatPose(Geometry::Placement const& seatPose);
         void SetTransportSeat(uint8 seat) { m_seat = seat; }
 
@@ -127,6 +127,8 @@ class VehicleInfo
         /// COMPOSE, and this is the one place it happens.
         void Update(uint32 diff);
         void UpdateGlobalPositions();
+        /// A seat pose changed: the outermost carrier's next Update rewrites the positions.
+        void MarkPositionsStale();
 
         VehicleEntry const* GetVehicleEntry() const { return m_vehicleEntry; }
         VehicleSeatEntry const* GetSeatEntry(uint8 seat) const;
@@ -154,6 +156,9 @@ class VehicleInfo
         void UnBoardPassenger(WorldObject* passenger);
 
         void UpdateGlobalPositionOf(WorldObject* passenger, float lx, float ly, float lz, float lo) const;
+
+        /// Where the vehicle is in the world, composed through its carriers when it rides one.
+        Geometry::Placement WorldPose() const;
 
         // Internal use to calculate the boarding position
         void CalculateBoardingPositionOf(float gx, float gy, float gz, float go, float& lx, float& ly, float& lz, float& lo) const;
@@ -186,6 +191,7 @@ class VehicleInfo
 
         Geometry::Placement m_lastPose;                     ///< Pose the last global update ran at
         uint32 m_updatePositionsTimer;                      ///< Triggers the global position updates
+        bool m_positionsStale;                              ///< A seat pose changed since the last update
 };
 
 #endif

@@ -1294,13 +1294,6 @@ void Map::PlayerRelocation(Player* player, float x, float y, float z, float orie
 {
     MANGOS_ASSERT(player);
 
-    // THE CELL HE IS FILED UNDER, not one computed from his placement. A rider's placement
-    // is his SEAT POSE -- a seat-local point -- so deriving a cell from it lands near the
-    // origin, finds no grid there and dereferences the nothing it got back. That is the
-    // crash a player turning a Krazz Cannon hit on 2026-09-20, by way of
-    // VehicleInfo::UpdateGlobalPositionOf, which recomposes its passengers every tick.
-    // Map::CreatureRelocation has always read the tracked cell (creature->GetCurrentCell()),
-    // which is why only players could fall in.
     CellPair new_val = MaNGOS::ComputeCellPair(x, y);
 
     Cell old_cell = player->GetCurrentCell();
@@ -1834,13 +1827,6 @@ uint32 Map::GetMaxResetDelay() const
  */
 bool Map::CheckGridIntegrity(Creature* c, bool moved) const
 {
-    // A boarded creature's placement is its seat pose in the vehicle's frame, not a map point;
-    // the relocation carries its cell from the composed world point.
-    if (c->IsBoarded())
-    {
-        return true;
-    }
-
     Cell const& cur_cell = c->GetCurrentCell();
 
     CellPair xy_val = MaNGOS::ComputeCellPair(c->Where().X(), c->Where().Y());

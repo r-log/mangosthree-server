@@ -322,29 +322,6 @@ bool CanBeSeen(WorldObject const& seen, WorldObject const& viewer)
         return true;
     }
 
-    // A VEHICLE SEAT is a frame too, and a narrower one than a deck: a rider shares it with
-    // nobody at all, not even with the vehicle he is sitting in. Resolve through the boarding,
-    // or a player who has just been seated cannot see his own mount -- which is how
-    // Camera::SetView came to report "viewpoint is not in map with camera's owner" the first
-    // time anyone boarded a Krazz Cannon (2026-09-20).
-    if (TransportInfo* riding = seen.GetTransportInfo())
-    {
-        WorldObject* vehicle = riding->GetTransport();
-        if (vehicle == &viewer || (vehicle && CanBeSeen(*vehicle, viewer)))
-        {
-            return true;
-        }
-    }
-
-    if (TransportInfo* watchingFrom = viewer.GetTransportInfo())
-    {
-        WorldObject* vehicle = watchingFrom->GetTransport();
-        if (vehicle == &seen || (vehicle && CanBeSeen(seen, *vehicle)))
-        {
-            return true;
-        }
-    }
-
     if (Transport* aboard = Transport::VesselOf(seen))
     {
         if (aboard->GetMap() == viewer.GetMap() || aboard == &viewer)
@@ -364,20 +341,19 @@ bool CanBeSeen(WorldObject const& seen, WorldObject const& viewer)
     return false;
 }
 
-/// The object a proximity question must be asked from. A passenger has no pose the shore
-/// can measure against, so the vessel answers for him -- and its hull radius is added as
-/// slack, because he may stand anywhere on it. A rider's pose is measured from its seat,
-/// so the vehicle answers for him.
+/// The outermost vehicle carrying `obj`, or `obj` itself.
+static WorldObject const& CarriedBy(WorldObject const& obj)
+{
+    TransportInfo const* riding = obj.GetTransportInfo();
+    WorldObject const* vehicle = riding ? riding->GetTransport() : NULL;
+    return vehicle ? CarriedBy(*vehicle) : obj;
+}
+
+/// The object a proximity question across a vessel's boundary is asked from. A passenger has
+/// no pose the shore can measure against, so the vessel answers for him -- and its hull radius
+/// is added as slack, because he may stand anywhere on it.
 static WorldObject const& ProximityAnchor(WorldObject const& obj, float& slack)
 {
-    if (TransportInfo const* riding = obj.GetTransportInfo())
-    {
-        if (WorldObject const* vehicle = riding->GetTransport())
-        {
-            return ProximityAnchor(*vehicle, slack);
-        }
-    }
-
     TransportMap* hull = obj.GetMap() ? obj.GetMap()->AsTransport() : NULL;
     Transport* vessel = hull ? hull->Vessel() : NULL;
 
@@ -396,16 +372,26 @@ bool SeenWithin(WorldObject const& seen, WorldObject const& viewer, float dist, 
         return false;
     }
 
-    // Same frame -- the world's, or one deck's. Exact, so measure it and be done.
-    if (seen.Where().ShareFrame(viewer.Where()))
+    // A rider is in sight exactly when its vehicle is, so that they appear and vanish together:
+    // the vehicle is what gets measured.
+    WorldObject const& what = CarriedBy(seen);
+    WorldObject const& from = CarriedBy(viewer);
+
+    if (&what == &from)
     {
-        return seen.Where().WithinDist(viewer.Where(), dist, is3D);
+        return true;
+    }
+
+    // Same frame -- the world's, or one deck's. Exact, so measure it and be done.
+    if (what.Where().ShareFrame(from.Where()))
+    {
+        return what.Where().WithinDist(from.Where(), dist, is3D);
     }
 
     // Across a vessel's boundary. Whatever is aboard answers with its hull.
     float slack = 0.0f;
-    WorldObject const& a = ProximityAnchor(seen, slack);
-    WorldObject const& b = ProximityAnchor(viewer, slack);
+    WorldObject const& a = ProximityAnchor(what, slack);
+    WorldObject const& b = ProximityAnchor(from, slack);
 
     // One of them IS the anchor: he is standing on the very thing he is looking at.
     if (&a == &b)

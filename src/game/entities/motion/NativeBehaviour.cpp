@@ -66,14 +66,13 @@ namespace
         return unit.GetMotionMaster()->Latches().RunningLeg() || unit.hasUnitState(UNIT_STAT_RUNNING);
     }
 
-    /// A unit's LIVE placement -- position AND facing -- in its own coordinate space: the
-    /// running spline's interpolated point and the heading it carries there, else the placement.
-    /// Boarded, a spline's coordinates are seat-local (Unit::CommitSplinePosition) -- which is
-    /// exactly what that unit's placement speaks too -- so one expression covers both and never
-    /// mixes a deck coordinate with a world one.
+    /// A unit's LIVE placement -- position AND facing -- in its map's coordinates: the running
+    /// spline's interpolated point and the heading it carries there, else the placement. A
+    /// rider's spline walks in its seat's coordinates, so only its placement, which its vehicle
+    /// writes, says where it is.
     Movement::Location LiveLocation(Unit const& u)
     {
-        if (u.movespline->Finalized())
+        if (u.IsBoarded() || u.movespline->Finalized())
         {
             const Geometry::Vector3 p = u.Where().Pos();
             return Movement::Location(p.x, p.y, p.z, u.Where().Facing());
@@ -181,16 +180,12 @@ void NativeBehaviour::SeeTarget(Unit& owner, Unit& target, Motion::TargetView& v
         return;
     }
     Motion::IMotionFrame const& frame = Motion::FrameFor(owner);
-    // A boarded target's spline AND placement are both seat-local, which is already the frame
-    // the mover reads -- the same-frame test above excludes every mixed case. An unboarded
-    // target's are world, so they come through FromWorld like any other anchor (the identity
-    // under the world frame).
-    const bool local = target.IsBoarded();
-    const bool splineRunning = !target.movespline->Finalized();
+    // A rider's spline is its walk within the seat, not a course over the map.
+    const bool splineRunning = !target.IsBoarded() && !target.movespline->Finalized();
     const Movement::Location live = LiveLocation(target);
     const Geometry::Vector3 livePoint(live.x, live.y, live.z);
     view.valid = true;
-    view.position = local ? livePoint : frame.FromWorld(owner, livePoint);
+    view.position = frame.FromWorld(owner, livePoint);
     // The facing comes from the same live placement the position did, so the two never
     // disagree: while a spline runs, the heading it carries at that point (its direction of
     // travel, or the facing it was launched with). The PLACEMENT's orientation is only
@@ -198,10 +193,9 @@ void NativeBehaviour::SeeTarget(Unit& owner, Unit& target, Motion::TargetView& v
     // their bearing from the leader's facing (TrackingBehaviour::Bearing), which is how a pet
     // holds its follow angle -- aimed at a heading up to 400 ms old, and a leader mid-turn was
     // followed around a corner it had already left. A world facing comes into the frame the
-    // way ObjectOrientation brings a placement's; a boarded target's spline facing is already
-    // seat-local, exactly as its coordinates are.
+    // way ObjectOrientation brings a placement's.
     view.facing = splineRunning
-                      ? (local ? live.orientation : frame.FacingToFrame(owner, live.orientation))
+                      ? frame.FacingToFrame(owner, live.orientation)
                       : frame.ObjectOrientation(owner, target);
     view.extent = target.Where().Extent();
     view.reachSum = owner.GetFloatValue(UNIT_FIELD_COMBATREACH) + target.GetFloatValue(UNIT_FIELD_COMBATREACH);
@@ -218,7 +212,7 @@ void NativeBehaviour::SeeTarget(Unit& owner, Unit& target, Motion::TargetView& v
         in.splineAirborne = target.movespline->Airborne();
         in.splineFrom = view.position;
         const Geometry::Vector3 dest = target.movespline->CurrentDestination();
-        in.splineTo = local ? dest : frame.FromWorld(owner, dest);
+        in.splineTo = frame.FromWorld(owner, dest);
         // A Catmull-Rom bends away from the chord that runs to its current destination, so
         // that chord is not a heading and the curve's own derivative is. Computed only for
         // the curved form: the linear one's chord IS its direction, exactly, and asking the
@@ -234,7 +228,7 @@ void NativeBehaviour::SeeTarget(Unit& owner, Unit& target, Motion::TargetView& v
                 // conversion the destination above uses -- which is what a rotating frame (a
                 // deck) would need and what the world frame answers as the identity.
                 const Geometry::Vector3 ahead = livePoint + heading;
-                in.splineHeading = (local ? ahead : frame.FromWorld(owner, ahead)) - view.position;
+                in.splineHeading = frame.FromWorld(owner, ahead) - view.position;
                 in.splineHeadingValid = true;
             }
         }

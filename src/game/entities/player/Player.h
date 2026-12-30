@@ -1716,9 +1716,7 @@ class Player : public Unit
         void RemovedInsignia(Player* looterPlr);
 
         // Get the player's session
-        /// The grid cell he is filed under. A creature has always tracked this; a player now
-        /// does too, because Map::PlayerRelocation cannot derive it from a placement whose
-        /// frame it does not know -- a vehicle rider's placement is his seat pose.
+        /// The grid cell he is filed under, which Map::PlayerRelocation moves him from.
         Cell const& GetCurrentCell() const { return m_currentCell; }
         void SetCurrentCell(Cell const& cell) { m_currentCell = cell; }
 

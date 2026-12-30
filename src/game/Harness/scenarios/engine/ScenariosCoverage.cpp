@@ -91,15 +91,11 @@ namespace Harness
         /// boarded; a fresh point plays after. A creature takes the first seat whose flags
         /// lack SEAT_FLAG_CAN_CONTROL (IsUsableSeatForCreature) -- a non-control seat keeps
         /// the vehicle's control seat empty, so no charm forms -- seatRoots asserts that too.
-        /// A rider's Where() IS its seat pose (WorldObject::Where(), TransportInfo::
-        /// SetSeatPose): a Spread on a seated unit's samples measures the seat pose's drift in
-        /// the VEHICLE's frame, not a world displacement. With a stationary vehicle the two
-        /// happen to coincide, which is why the round-0 run's world-corrupted pose (fixed in
-        /// VehicleInfo::Board -- a rider's world spline, still running the instant it became a
-        /// rider, used to land in the seat pose once the seat root's own claim suspended it)
-        /// read heldOnSeat=BUG(spread 4.5) -- a large spread, not a silent OK; the reviews
-        /// traced the rest. seatPoseIsLocal pins the pose itself so that mistake cannot pass
-        /// silently again. The board and switch splines walk the rider from its boarding
+        /// The samples on the seat are of the seat pose (TransportInfo::Seat(), the vehicle's
+        /// frame), not of the rider's Where(), which is its world position. seatPoseIsLocal pins
+        /// that the pose holds seat numbers: a rider's world spline, still running the instant it
+        /// became a rider, once landed in it (VehicleInfo::Board stops it first). The board and
+        /// switch splines walk the rider from its boarding
         /// offset to the seat's own attachment point -- the boarding animation, not a drift --
         /// so seatSettles/switchSettles assert the pose actually arrives and stops there, not
         /// merely that it holds still wherever it happened to board.
@@ -225,8 +221,7 @@ namespace Harness
                     {
                         Creature* w = Get(gw); if (!w) { return; }
                         TransportInfo* ti = w->GetTransportInfo(); if (!ti) { return; }
-                        // The seat pose itself (TransportInfo::Seat(), always the seat pose; a
-                        // rider's Where() is only its last writer): this samples the rider's walk
+                        // The seat pose itself (TransportInfo::Seat()): this samples the rider's walk
                         // to the seat's attachment point in the VEHICLE's frame, not the world's --
                         // seatSettles below checks it actually arrives there.
                         Pt p = { ti->Seat().X(), ti->Seat().Y(), ti->Seat().Z() };

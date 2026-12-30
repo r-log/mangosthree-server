@@ -244,8 +244,8 @@ namespace
         return hull ? hull->Vessel() : NULL;
     }
 
-    /// A rider's placement holds its seat numbers until its vehicle moves: the block's position is the seat carried
-    /// into the world by the vehicle.
+    /// A rider's placement is rewritten by its vehicle's Update, up to 500 ms behind: the block's position is the
+    /// seat carried into the world by the vehicle now.
     void ComposeRiderPosition(Unit const& rider, MovementUpdate& out)
     {
         TransportInfo const* ride = rider.GetTransportInfo();

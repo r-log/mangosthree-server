@@ -646,17 +646,9 @@ class WorldObject : public Object
         /// map, and what is on a map is simply on it.
         TransportInfo* GetTransportInfo() const { return m_transportInfo; }
         bool IsBoarded() const { return m_transportInfo != NULL; }
-        /// Boarding puts the object in its vehicle's frame (VehicleInfo::Board does
-        /// that); stepping off must put it back in its map's, or its coordinates go on
-        /// being read as seat offsets by everything that asks.
-        void SetTransportInfo(TransportInfo* transportInfo)
-        {
-            m_transportInfo = transportInfo;
-            if (!transportInfo)
-            {
-                RefreshFrame();
-            }
-        }
+        /// Boarding does not touch the placement: a rider's Where() is its world position,
+        /// and the seat pose is the TransportInfo's.
+        void SetTransportInfo(TransportInfo* transportInfo) { m_transportInfo = transportInfo; }
 
         /// WHERE THIS OBJECT IS -- the whole spatial API. An object HAS a placement; it
         /// is not a bag of coordinates with geometry methods bolted on, so there are no
