@@ -1689,6 +1689,17 @@ LFG.CallToArms.MinQueued = 1
 #         Crafting and gathering skill gains at skill grow (1,2,...)
 #         Default: 1
 #
+#    Gathering.CrowdRespawn
+#        Veins and herbs of a zone come back sooner while many players gather there steadily. A player counts for a
+#        zone and a profession while he is in the zone and has emptied at least Picks nodes of it there in the last
+#        Window seconds, the first of them at least Sustain seconds ago. With more than NormalPlayers such players a
+#        taken node waits its own delay x NormalPlayers / players, never less than MinDelay seconds and never more
+#        than its own delay. The number of nodes up does not change.
+#        Default: 1 (on)
+#                 0 (off)
+#        Window, Picks, Sustain, NormalPlayers, MinDelay
+#        Default: 900, 3, 300, 2, 60
+#
 #    SkillChance.Orange
 #    SkillChance.Yellow
 #    SkillChance.Green
@@ -1801,6 +1812,12 @@ Rate.InstanceResetTime            = 1
 
 SkillGain.Crafting                = 1
 SkillGain.Gathering               = 1
+Gathering.CrowdRespawn                    = 1
+Gathering.CrowdRespawn.Window             = 900
+Gathering.CrowdRespawn.Picks              = 3
+Gathering.CrowdRespawn.Sustain            = 300
+Gathering.CrowdRespawn.NormalPlayers      = 2
+Gathering.CrowdRespawn.MinDelay           = 60
 
 SkillChance.Orange                = 100
 SkillChance.Yellow                = 75

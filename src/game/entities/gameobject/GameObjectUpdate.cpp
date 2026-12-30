@@ -38,6 +38,7 @@
 #include "Utilities/Util.h"
 #include "ai/GameObjectAI.h"
 #include "maps/PoolSpawner.h"
+#include "maps/GatheringActivity.h"
 #include "entities/player/ClientCallbacks.h"
 #include "entities/unit/UnitCasting.h"
 #include <memory>
@@ -352,7 +353,9 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
             }
 
             // since pool system can fail to roll unspawned object, this one can remain spawned, so must set respawn nevertheless
-            m_respawnTime = m_spawnedByDefault ? WorldClock::NowUnix() + m_respawnDelayTime : 0;
+            // many steady gatherers in the zone shorten the wait of a vein or herb, and of the one that follows it
+            uint32 const sooner = m_spawnedByDefault ? GatheringRespawnDelay(*this, m_respawnDelayTime) : 0;
+            m_respawnTime = m_spawnedByDefault ? WorldClock::NowUnix() + (sooner ? sooner : m_respawnDelayTime) : 0;
 
             // if option not set then object will be saved at grid unload
             if (sGameConfig.getConfig(CONFIG_BOOL_SAVE_RESPAWN_TIME_IMMEDIATELY))
@@ -363,7 +366,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
             // if part of pool, let pool system schedule new spawn instead of just scheduling respawn
             if (uint16 poolid = sPoolMgr.IsPartOfAPool<GameObject>(GetGUIDLow()))
             {
-                sPoolSpawner.UpdatePool<GameObject>(*GetMap()->GetPersistentState(), poolid, GetGUIDLow());
+                sPoolSpawner.UpdatePool<GameObject>(*GetMap()->GetPersistentState(), poolid, GetGUIDLow(), sooner);
             }
 
             // can be not in world at pool despawn

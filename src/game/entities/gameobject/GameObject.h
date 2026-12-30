@@ -192,6 +192,8 @@ class GameObject : public WorldObject
             m_respawnTime = respawn > 0 ? WorldClock::NowUnix() + respawn : 0;
             m_respawnDelayTime = respawn > 0 ? uint32(respawn) : 0;
         }
+        /// Sets when it comes back, `seconds` from now; its own delay stays.
+        void WaitForRespawn(uint32 seconds) { m_respawnTime = WorldClock::NowUnix() + seconds; }
         void Respawn();
         bool isSpawned() const
         {

@@ -73,11 +73,11 @@ class PoolSpawner
     public:
         void Initialize(MapPersistentState* state);         // called at new MapPersistentState object create
 
-        void SpawnPool(MapPersistentState& mapState, uint16 pool_id, bool instantly);
+        void SpawnPool(MapPersistentState& mapState, uint16 pool_id, bool instantly, uint32 delay = 0);
         void DespawnPool(MapPersistentState& mapState, uint16 pool_id);
 
         template<typename T>
-        void UpdatePool(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id = 0);
+        void UpdatePool(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id = 0, uint32 delay = 0);
 
         // used for calling from global systems when need spawn pool in all appropriate map instances
         void SpawnPoolInMaps(uint16 pool_id, bool instantly);
@@ -91,16 +91,16 @@ class PoolSpawner
 
     private:
         template<typename T>
-        void SpawnPoolGroup(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, bool instantly);
+        void SpawnPoolGroup(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, bool instantly, uint32 delay);
 
         template<typename T>
         PoolObject const* RollOne(PoolGroup<T> const& group, SpawnedPoolData& spawns, uint32 triggerFrom, uint32 lastDespawned);
         template<typename T>
-        void SpawnObject(PoolGroup<T> const& group, MapPersistentState& mapState, uint32 limit, uint32 triggerFrom, bool instantly);
+        void SpawnObject(PoolGroup<T> const& group, MapPersistentState& mapState, uint32 limit, uint32 triggerFrom, bool instantly, uint32 delay);
         template<typename T>
         void DespawnObject(PoolGroup<T> const& group, MapPersistentState& mapState, uint32 guid = 0);
         template<typename T>
-        void Spawn1Object(MapPersistentState& mapState, PoolObject const* obj, bool instantly);
+        void Spawn1Object(MapPersistentState& mapState, PoolObject const* obj, bool instantly, uint32 delay);
         template<typename T>
         void Despawn1Object(MapPersistentState& mapState, uint32 guid);
         template<typename T>

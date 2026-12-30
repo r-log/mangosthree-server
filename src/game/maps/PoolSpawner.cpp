@@ -34,6 +34,7 @@
 
 #include "Utilities/Errors.h"
 #include "PoolSpawner.h"
+#include "GatheringActivity.h"
 #include "PoolRoll.h"
 #include "entities/creature/Creature.h"
 #include "entities/gameobject/GameObject.h"
@@ -44,6 +45,8 @@
 #include "Utilities/WorldClock.h"
 #include "data/world/ObjectMgr.h"
 #include "data/hooks/GameConfig.h"
+
+#include <type_traits>
 
 ////////////////////////////////////////////////////////////
 // template class SpawnedPoolData
@@ -341,8 +344,9 @@ template <class T>
  * @param limit The desired spawn limit.
  * @param triggerFrom The guid that triggered the respawn cycle.
  * @param instantly Whether spawns should bypass fresh respawn delays.
+ * @param delay The delay of a game object spawned here in seconds; 0 for its own.
  */
-void PoolSpawner::SpawnObject(PoolGroup<T> const& group, MapPersistentState& mapState, uint32 limit, uint32 triggerFrom, bool instantly)
+void PoolSpawner::SpawnObject(PoolGroup<T> const& group, MapPersistentState& mapState, uint32 limit, uint32 triggerFrom, bool instantly, uint32 delay)
 {
     SpawnedPoolData& spawns = mapState.GetSpawnedPoolData();
 
@@ -383,7 +387,7 @@ void PoolSpawner::SpawnObject(PoolGroup<T> const& group, MapPersistentState& map
         }
 
         spawns.AddSpawn<T>(obj->guid, group.GetPoolId());
-        Spawn1Object<T>(mapState, obj, instantly);
+        Spawn1Object<T>(mapState, obj, instantly, delay);
 
         if (triggerFrom)
         {
@@ -405,7 +409,7 @@ template <>
  * @param obj The pooled object entry.
  * @param instantly Whether to spawn immediately without a fresh delay.
  */
-void PoolSpawner::Spawn1Object<Creature>(MapPersistentState& mapState, PoolObject const* obj, bool instantly)
+void PoolSpawner::Spawn1Object<Creature>(MapPersistentState& mapState, PoolObject const* obj, bool instantly, uint32 /*delay*/)
 {
     if (CreatureData const* data = sObjectMgr.GetCreatureData(obj->guid))
     {
@@ -459,7 +463,7 @@ template <>
  * @param obj The pooled object entry.
  * @param instantly Whether to spawn immediately without a fresh delay.
  */
-void PoolSpawner::Spawn1Object<GameObject>(MapPersistentState& mapState, PoolObject const* obj, bool instantly)
+void PoolSpawner::Spawn1Object<GameObject>(MapPersistentState& mapState, PoolObject const* obj, bool instantly, uint32 delay)
 {
     if (GameObjectData const* data = sObjectMgr.GetGOData(obj->guid))
     {
@@ -487,6 +491,10 @@ void PoolSpawner::Spawn1Object<GameObject>(MapPersistentState& mapState, PoolObj
                     if (!instantly && pGameobject->isSpawnedByDefault())
                     {
                         pGameobject->SetRespawnTime(pGameobject->GetRespawnDelay());
+                        if (delay)
+                        {
+                            pGameobject->WaitForRespawn(delay);
+                        }
                         if (sGameConfig.getConfig(CONFIG_BOOL_SAVE_RESPAWN_TIME_IMMEDIATELY))
                         {
                             pGameobject->SaveRespawnTime();
@@ -501,7 +509,7 @@ void PoolSpawner::Spawn1Object<GameObject>(MapPersistentState& mapState, PoolObj
                 // for spawned by default object only
                 if (data->spawntimesecs >= 0)
                 {
-                    dataMapState->SaveGORespawnTime(obj->guid, WorldClock::NowUnix() + data->spawntimesecs);
+                    dataMapState->SaveGORespawnTime(obj->guid, WorldClock::NowUnix() + (delay ? delay : data->spawntimesecs));
                 }
             }
         }
@@ -518,9 +526,9 @@ template <>
  * @param obj The pooled child-pool entry.
  * @param instantly Whether leaf spawns should appear immediately.
  */
-void PoolSpawner::Spawn1Object<Pool>(MapPersistentState& mapState, PoolObject const* obj, bool instantly)
+void PoolSpawner::Spawn1Object<Pool>(MapPersistentState& mapState, PoolObject const* obj, bool instantly, uint32 delay)
 {
-    SpawnPool(mapState, obj->guid, instantly);
+    SpawnPool(mapState, obj->guid, instantly, delay);
 }
 
 // Method that does the respawn job on the specified creature
@@ -605,11 +613,11 @@ template<>
  * @param db_guid The triggering spawn guid.
  * @param instantly Whether to spawn immediately.
  */
-void PoolSpawner::SpawnPoolGroup<Creature>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid, bool instantly)
+void PoolSpawner::SpawnPoolGroup<Creature>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid, bool instantly, uint32 delay)
 {
     if (!sPoolMgr.GetPoolCreatures(pool_id).isEmpty())
     {
-        SpawnObject(sPoolMgr.GetPoolCreatures(pool_id), mapState, sPoolMgr.GetPoolTemplate(pool_id).MaxLimit, db_guid, instantly);
+        SpawnObject(sPoolMgr.GetPoolCreatures(pool_id), mapState, sPoolMgr.GetPoolTemplate(pool_id).MaxLimit, db_guid, instantly, delay);
     }
 }
 
@@ -625,11 +633,11 @@ template<>
  * @param db_guid The triggering spawn guid.
  * @param instantly Whether to spawn immediately.
  */
-void PoolSpawner::SpawnPoolGroup<GameObject>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid, bool instantly)
+void PoolSpawner::SpawnPoolGroup<GameObject>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid, bool instantly, uint32 delay)
 {
     if (!sPoolMgr.GetPoolGameObjects(pool_id).isEmpty())
     {
-        SpawnObject(sPoolMgr.GetPoolGameObjects(pool_id), mapState, sPoolMgr.GetPoolTemplate(pool_id).MaxLimit, db_guid, instantly);
+        SpawnObject(sPoolMgr.GetPoolGameObjects(pool_id), mapState, sPoolMgr.GetPoolTemplate(pool_id).MaxLimit, db_guid, instantly, delay);
     }
 }
 
@@ -645,21 +653,22 @@ template<>
  * @param sub_pool_id The triggering child pool id.
  * @param instantly Whether to spawn immediately.
  */
-void PoolSpawner::SpawnPoolGroup<Pool>(MapPersistentState& mapState, uint16 pool_id, uint32 sub_pool_id, bool instantly)
+void PoolSpawner::SpawnPoolGroup<Pool>(MapPersistentState& mapState, uint16 pool_id, uint32 sub_pool_id, bool instantly, uint32 delay)
 {
     if (!sPoolMgr.GetPoolPools(pool_id).isEmpty())
     {
-        SpawnObject(sPoolMgr.GetPoolPools(pool_id), mapState, sPoolMgr.GetPoolTemplate(pool_id).MaxLimit, sub_pool_id, instantly);
+        SpawnObject(sPoolMgr.GetPoolPools(pool_id), mapState, sPoolMgr.GetPoolTemplate(pool_id).MaxLimit, sub_pool_id, instantly, delay);
     }
 }
 
 /*!
-    \param instantly defines if (leaf-)objects are spawned instantly or with fresh respawn timer */
-void PoolSpawner::SpawnPool(MapPersistentState& mapState, uint16 pool_id, bool instantly)
+    \param instantly defines if (leaf-)objects are spawned instantly or with fresh respawn timer
+    \param delay the fresh timer of the game objects in seconds, 0 for their own */
+void PoolSpawner::SpawnPool(MapPersistentState& mapState, uint16 pool_id, bool instantly, uint32 delay)
 {
-    SpawnPoolGroup<Pool>(mapState, pool_id, 0, instantly);
-    SpawnPoolGroup<GameObject>(mapState, pool_id, 0, instantly);
-    SpawnPoolGroup<Creature>(mapState, pool_id, 0, instantly);
+    SpawnPoolGroup<Pool>(mapState, pool_id, 0, instantly, delay);
+    SpawnPoolGroup<GameObject>(mapState, pool_id, 0, instantly, delay);
+    SpawnPoolGroup<Creature>(mapState, pool_id, 0, instantly, delay);
 }
 
 // Call to despawn a pool, all gameobjects/creatures in this pool are removed
@@ -692,22 +701,35 @@ template<typename T>
  * @param mapState The persistent state containing the pool.
  * @param pool_id The pool id.
  * @param db_guid_or_pool_id The triggering member guid or child pool id.
+ * @param delay The respawn delay of the game object that follows in seconds; 0 for its own.
  */
-void PoolSpawner::UpdatePool(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id)
+void PoolSpawner::UpdatePool(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, uint32 delay)
 {
     if (uint16 motherpoolid = sPoolMgr.IsPartOfAPool<Pool>(pool_id))
     {
-        SpawnPoolGroup<Pool>(mapState, motherpoolid, pool_id, false);
+        SpawnPoolGroup<Pool>(mapState, motherpoolid, pool_id, false, delay);
+
+        // the same spot picked again: which vein or herb comes up there is rolled anew, so that a rare one does
+        // not follow itself for as long as its spot is picked
+        if constexpr (std::is_same_v<T, GameObject>)
+        {
+            GameObjectData const* data = sObjectMgr.GetGOData(db_guid_or_pool_id);
+            GameObjectInfo const* info = data ? ObjectMgr::GetGameObjectInfo(data->id) : NULL;
+            if (info && GatheringSkillOf(*info) && mapState.GetSpawnedPoolData().IsSpawnedObject<Pool>(pool_id))
+            {
+                SpawnPoolGroup<GameObject>(mapState, pool_id, db_guid_or_pool_id, false, delay);
+            }
+        }
     }
     else
     {
-        SpawnPoolGroup<T>(mapState, pool_id, db_guid_or_pool_id, false);
+        SpawnPoolGroup<T>(mapState, pool_id, db_guid_or_pool_id, false, delay);
     }
 }
 
-template void PoolSpawner::UpdatePool<Pool>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id);
-template void PoolSpawner::UpdatePool<GameObject>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id);
-template void PoolSpawner::UpdatePool<Creature>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id);
+template void PoolSpawner::UpdatePool<Pool>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, uint32 delay);
+template void PoolSpawner::UpdatePool<GameObject>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, uint32 delay);
+template void PoolSpawner::UpdatePool<Creature>(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, uint32 delay);
 
 struct SpawnPoolInMapsWorker
 {

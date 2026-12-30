@@ -41,6 +41,7 @@
 #include "entities/object/Object.h"
 #include "entities/unit/Unit.h"
 #include "maps/Map.h"
+#include "maps/GatheringActivity.h"
 #include "entities/player/inventory/InventoryMgr.h"
 #include "data/world/ObjectMgr.h"
 #include "social/mail/Mail.h"
@@ -138,6 +139,11 @@ void WorldSession::DoLootRelease(ObjectGuid lguid)
             }
             else
             {
+                // still open means this release is the one that used it up: a pick for the gatherers' rule
+                if (go->getLootState() == GO_ACTIVATED)
+                {
+                    NoteGatheringPick(*go, player->GetObjectGuid());
+                }
                 go->SetLootState(GO_JUST_DEACTIVATED);
             }
 

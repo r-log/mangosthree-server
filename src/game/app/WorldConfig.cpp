@@ -372,6 +372,13 @@ void World::LoadConfigSettings(bool reload)
     setConfig(CONFIG_UINT32_SKILL_GAIN_CRAFTING,  "SkillGain.Crafting",  1);
     setConfig(CONFIG_UINT32_SKILL_GAIN_GATHERING, "SkillGain.Gathering", 1);
 
+    setConfig(CONFIG_BOOL_GATHERING_CROWD_RESPAWN,            "Gathering.CrowdRespawn", true);
+    setConfig(CONFIG_UINT32_GATHERING_CROWD_WINDOW,           "Gathering.CrowdRespawn.Window", 900);
+    setConfig(CONFIG_UINT32_GATHERING_CROWD_PICKS,            "Gathering.CrowdRespawn.Picks", 3);
+    setConfig(CONFIG_UINT32_GATHERING_CROWD_SUSTAIN,          "Gathering.CrowdRespawn.Sustain", 300);
+    setConfig(CONFIG_UINT32_GATHERING_CROWD_NORMAL_PLAYERS,   "Gathering.CrowdRespawn.NormalPlayers", 2);
+    setConfig(CONFIG_UINT32_GATHERING_CROWD_MIN_DELAY,        "Gathering.CrowdRespawn.MinDelay", 60);
+
     setConfig(CONFIG_BOOL_SKILL_FAIL_LOOT_FISHING,         "SkillFail.Loot.Fishing", true);
     setConfig(CONFIG_BOOL_SKILL_FAIL_GAIN_FISHING,         "SkillFail.Gain.Fishing", true);
     setConfig(CONFIG_BOOL_SKILL_FAIL_POSSIBLE_FISHINGPOOL, "SkillFail.Possible.FishingPool", false);

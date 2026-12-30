@@ -116,6 +116,7 @@ enum LevelRequirementVsMode
 #define MIN_UNLOAD_DELAY      1                             // immediate unload
 
 class Map;
+class GatheringActivity;
 
 /// A team buff cast or removal waiting for the map its player is on.
 struct TeamBuff
@@ -338,6 +339,8 @@ class Map : public GridRefManager<NGridType>
         bool IsActive(WorldObject const* obj) const { return m_activeNonPlayers.find(const_cast<WorldObject*>(obj)) != m_activeNonPlayers.end(); }
 
         Player* GetPlayer(ObjectGuid guid);
+        /// The steady gatherers of this map (maps/GatheringActivity.h).
+        GatheringActivity& Gathering();
         /// Queues a team buff on the map a player is on when this thread does not own that map, or drops it when the
         /// player is on no map; answers false only when the caller is to apply the buff itself.
         static bool PostTeamBuff(ObjectGuid guid, Team team, uint32 spellId, bool remove);
@@ -541,6 +544,7 @@ class Map : public GridRefManager<NGridType>
         /// Cached largest cinematic visibility radius, or 0 when none.
         float m_cinematicVisibilityRadius;
         MapPersistentState* m_persistentState;
+        std::shared_ptr<GatheringActivity> m_gathering;     ///< made on first use
 
         MapRefManager m_mapRefManager;
         MapRefManager::iterator m_mapRefIter;
