@@ -1393,11 +1393,13 @@ void Map::CreatureRelocation(Creature* creature, float x, float y, float z, floa
 bool Map::CreatureCellRelocation(Creature* c, const Cell &new_cell)
 {
     Cell const& old_cell = c->GetCurrentCell();
+    // A rider goes where its carrier takes it, never back to its spawn point: its cell is made resident.
+    bool const carried = c->IsBoarded();
     if (old_cell.DiffGrid(new_cell))
     {
         NGridType* destGrid = getNGrid(new_cell.GridX(), new_cell.GridY());
         bool destCellResident = destGrid && destGrid->isCellObjectDataLoaded(new_cell.CellX(), new_cell.CellY());
-        if (!c->IsActiveObject() && !loaded(new_cell.gridPair()) && !destCellResident)
+        if (!c->IsActiveObject() && !carried && !loaded(new_cell.gridPair()) && !destCellResident)
         {
             DEBUG_FILTER_LOG(LOG_FILTER_CREATURE_MOVES, "Creature (GUID: %u Entry: %u) attempt move from grid[%u,%u]cell[%u,%u] to unloaded grid[%u,%u]cell[%u,%u].", c->GetGUIDLow(), c->GetEntry(), old_cell.GridX(), old_cell.GridY(), old_cell.CellX(), old_cell.CellY(), new_cell.GridX(), new_cell.GridY(), new_cell.CellX(), new_cell.CellY());
             return false;
@@ -1419,7 +1421,11 @@ bool Map::CreatureCellRelocation(Creature* c, const Cell &new_cell)
         NGridType* ng = getNGrid(new_cell.GridX(), new_cell.GridY());
         if (!ng || !ng->isCellObjectDataLoaded(new_cell.CellX(), new_cell.CellY()))
         {
-            return false;
+            if (!carried)
+            {
+                return false;
+            }
+            EnsureGridLoadedAtEnter(new_cell);
         }
     }
 
