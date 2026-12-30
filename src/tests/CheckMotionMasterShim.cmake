@@ -2,7 +2,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/GateGuards.cmake")
 gate_require_source_root("Motion shim gate")
 
 set(ALLOWED
-    MovePoint Clear MoveIdle MoveChase MoveFollow MoveTargetedHome MoveWaypoint
+    MovePoint MovePointOnward Clear MoveIdle MoveChase MoveFollow MoveTargetedHome MoveWaypoint
     MoveRandomAroundPoint MovementExpired MoveJump MoveFlyOrLand Initialize
     MoveFleeing ActiveKind IsChasing IsPatrolling Inhibit Uninhibit)
 list(LENGTH ALLOWED ALLOWED_COUNT)

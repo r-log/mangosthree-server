@@ -22,8 +22,9 @@ The facade `MotionMaster` is the movement kernel campaign's shim for the vendore
 | Uninhibit | 1 |
 | MoveFleeing | 1 |
 | Inhibit | 1 |
+| MovePointOnward | 1 |
 
-Counted 2026-09-18 on `feat/movement-one-vocabulary` with `grep -rhoE "GetMotionMaster\(\)->[A-Za-z_]+" src/scripts/legacy | sort | uniq -c`. `Inhibit`/`Uninhibit` (P5-A Task 4) joined the promise with `grizzly_hills.cpp`'s stun: the one script that names itself as a source of the kernel's block instead of writing a unit-state bit itself. The gate lists 18 entry points; `MoveRandom`, a method the facade never had, left the list in P5-C.
+Counted 2026-09-18 on `feat/movement-one-vocabulary` with `grep -rhoE "GetMotionMaster\(\)->[A-Za-z_]+" src/scripts/legacy | sort | uniq -c`. `Inhibit`/`Uninhibit` (P5-A Task 4) joined the promise with `grizzly_hills.cpp`'s stun: the one script that names itself as a source of the kernel's block instead of writing a unit-state bit itself. `MovePointOnward` joined with `echo_isles.cpp`'s ride, whose legs follow each other without a stop. The gate lists 19 entry points; `MoveRandom`, a method the facade never had, left the list in P5-C.
 
 A script's `Inhibit`/`Uninhibit` pair must balance: a source it never releases holds the creature until it dies (death releases the aura and script sources, `Motion::Mobility::DropDomain`).
 
