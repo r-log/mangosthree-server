@@ -84,9 +84,11 @@ void BuildGuildRosterPacket(WorldPacket& data, Guild const& guild)
         buffer << uint32(member.RankId);
         buffer << uint32(0);                            // achievement points
 
-        // professions: id, value, rank
-        buffer << uint32(0) << uint32(0) << uint32(0);
-        buffer << uint32(0) << uint32(0) << uint32(0);
+        // the two primary professions: rank (step), skill value, skill
+        for (GuildProfession const& profession : player ? ReadGuildProfessions(*player, false) : member.professions)
+        {
+            buffer << uint32(profession.step) << uint32(profession.value) << uint32(profession.skill);
+        }
 
         buffer.WriteGuidBytes<2>(guid);
         buffer << uint8(flags);

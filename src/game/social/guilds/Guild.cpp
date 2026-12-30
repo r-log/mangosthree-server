@@ -44,6 +44,34 @@
 
 static_assert(int(GUILD_MEMBER_DATA_ROW_TABS) == int(GUILD_BANK_MAX_TABS), "a guild member row holds every bank tab");
 
+// Declared in GuildProfessions.h; here because this file reads players.
+GuildProfessions ReadGuildProfessions(Player const& player, bool recipes)
+{
+    GuildProfessions professions;
+
+    // The skill fields, two to a field.
+    for (int i = 0; i < PLAYER_MAX_SKILLS; ++i)
+    {
+        if (uint16 const skill = player.GetUInt16Value(PLAYER_SKILL_LINEID_0 + i / 2, i & 1))
+        {
+            AddGuildProfession(professions, skill, player.GetPureSkillValue(skill), player.GetPureMaxSkillValue(skill));
+        }
+    }
+
+    if (recipes && professions[0].skill)
+    {
+        for (PlayerSpellMap::value_type const& spell : player.GetSpellMap())
+        {
+            if (spell.second.state != PLAYERSPELL_REMOVED && !spell.second.disabled)
+            {
+                AddGuildRecipe(professions, spell.first);
+            }
+        }
+    }
+
+    return professions;
+}
+
 /**
  * @brief Refreshes cached member information from a player object.
  *
@@ -55,6 +83,7 @@ void MemberSlot::SetMemberStats(Player* player)
     Level  = player->getLevel();
     Class  = player->getClass();
     ZoneId = player->IsInWorld() ? player->GetTerrain()->GetZoneId(player->Where().X(), player->Where().Y(), player->Where().Z()) : player->GetCachedZoneId();
+    professions = ReadGuildProfessions(*player, true);
 }
 
 /**
@@ -276,6 +305,7 @@ bool Guild::AddMember(ObjectGuid plGuid, uint32 plRank)
         newmember.Level  = pl->getLevel();
         newmember.Class  = pl->getClass();
         newmember.ZoneId = pl->GetTerrain()->GetZoneId(pl->Where().X(), pl->Where().Y(), pl->Where().Z());
+        newmember.professions = ReadGuildProfessions(*pl, true);
     }
     else
     {
@@ -327,6 +357,18 @@ bool Guild::AddMember(ObjectGuid plGuid, uint32 plRank)
         pl->SetGuildLevel(GetLevel());
         pl->SetRank(newmember.RankId);
         pl->SetGuildIdInvited(0);
+    }
+    else
+    {
+        // An offline member's professions are not in memory: read them now, take them a tick later.
+        GuildRepository::QueryProfessionsOf(lowguid, [guildId = m_Id](std::vector<GuildMemberProfessionRow> rows)
+        {
+            for (GuildMemberProfessionRow& row : rows)
+            {
+                row.guildId = guildId;
+            }
+            sGuildMgr.TakeProfessionRows(rows);
+        });
     }
 
     UpdateAccountsNumber();

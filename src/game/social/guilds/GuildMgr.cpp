@@ -216,6 +216,28 @@ std::string GuildMgr::GetGuildNameByGuid(ObjectGuid guildGuid) const
     return GetGuildNameById(guildGuid.GetCounter());
 }
 
+void GuildMgr::TakeProfessionRows(std::vector<GuildMemberProfessionRow> const& rows)
+{
+    for (GuildMemberProfessionRow const& row : rows)
+    {
+        Guild* guild = GetGuildById(row.guildId);
+        MemberSlot* member = guild ? guild->GetMemberSlot(ObjectGuid(HIGHGUID_PLAYER, row.guid)) : nullptr;
+        if (!member)
+        {
+            continue;
+        }
+
+        if (row.kind == 0)
+        {
+            AddGuildProfession(member->professions, row.id, row.value, row.maxValue);
+        }
+        else
+        {
+            AddGuildRecipe(member->professions, row.id);
+        }
+    }
+}
+
 /**
  * @brief Loads guild definitions and their persisted state from the character database.
  */
@@ -273,6 +295,9 @@ void GuildMgr::LoadGuilds()
         newGuild->LoadGuildBankFromDB();
         AddGuild(newGuild);
     }
+
+    // after every guild: the members' professions and recipes, for the roster and the recipe queries
+    TakeProfessionRows(GuildRepository::QueryMemberProfessions());
 
     // delete unused LogGuid records in guild_eventlog and guild_bank_eventlog table
     // you can comment these lines if you don't plan to change CONFIG_UINT32_GUILD_EVENT_LOG_COUNT and CONFIG_UINT32_GUILD_BANK_EVENT_LOG_COUNT

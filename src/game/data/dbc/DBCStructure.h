@@ -1780,7 +1780,7 @@ struct SkillLineAbilityEntry
     uint32    TrivialSkillLineRankHigh;                                    // 10       m_trivialSkillLineRankHigh
     uint32    TrivialSkillLineRankLow;                                    // 11       m_trivialSkillLineRankLow
     uint32    NumSkillUps;                              // 12       4.0.0
-    //uint32                                                // 13       4.0.0
+    uint32    UniqueBit;                                    // 13       the recipe's bit in its skill's recipe mask
 };
 
 struct SoundEntriesEntry

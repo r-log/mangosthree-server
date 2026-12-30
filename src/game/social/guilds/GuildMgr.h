@@ -32,9 +32,12 @@
 #include "Utilities/Singleton.h"
 
 #include <mutex>
+#include <vector>
 
 class Guild;
 class ObjectGuid;
+
+struct GuildMemberProfessionRow;
 
 class GuildMgr
 {
@@ -65,6 +68,9 @@ class GuildMgr
         std::string GetGuildNameByGuid(ObjectGuid guildGuid) const;
 
         void LoadGuilds();
+        /// Puts saved skills and spells, skills first, into their members' professions; a row of a guild or
+        /// member that is gone is passed over.
+        void TakeProfessionRows(std::vector<GuildMemberProfessionRow> const& rows);
 };
 
 #define sGuildMgr MaNGOS::Singleton<GuildMgr>::Instance()

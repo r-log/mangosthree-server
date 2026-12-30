@@ -28,6 +28,8 @@
 #include "Database/DatabaseEnv.h"
 #include "persistence/RowReader.h"
 
+#include <functional>
+
 namespace GuildRepository
 {
     static GuildDataRow ReadGuildData(Field* fields)
@@ -107,6 +109,39 @@ namespace GuildRepository
                                                       "characters.name, characters.level, characters.class, characters.zone, characters.logout_time, characters.account "
                                                       "FROM guild_member LEFT JOIN characters ON characters.guid = guild_member.guid ORDER BY guildid ASC");
         return ReadRows<GuildMemberDataRow>(result, ReadGuildMemberData);
+    }
+
+    static GuildMemberProfessionRow ReadGuildMemberProfession(Field* fields)
+    {
+        GuildMemberProfessionRow row;
+        row.guildId = fields[0].GetUInt32();
+        row.guid = fields[1].GetUInt32();
+        row.kind = fields[2].GetUInt8();
+        row.id = fields[3].GetUInt32();
+        row.value = fields[4].GetUInt32();
+        row.maxValue = fields[5].GetUInt32();
+        return row;
+    }
+
+    std::vector<GuildMemberProfessionRow> QueryMemberProfessions()
+    {
+        QueryResult* result = CharacterDatabase.Query("SELECT `m`.`guildid`,`m`.`guid`,0 AS `kind`,`s`.`skill`,`s`.`value`,`s`.`max` "
+                                                      "FROM `guild_member` `m` JOIN `character_skills` `s` ON `s`.`guid` = `m`.`guid` "
+                                                      "UNION ALL SELECT `m`.`guildid`,`m`.`guid`,1,`p`.`spell`,0,0 "
+                                                      "FROM `guild_member` `m` JOIN `character_spell` `p` ON `p`.`guid` = `m`.`guid` WHERE `p`.`disabled` = 0 "
+                                                      "ORDER BY `kind`");
+        return ReadRows<GuildMemberProfessionRow>(result, ReadGuildMemberProfession);
+    }
+
+    void QueryProfessionsOf(uint32 memberGuid, std::function<void(std::vector<GuildMemberProfessionRow>)> callback)
+    {
+        CharacterDatabase.AsyncPQuery([callback = std::move(callback)](QueryResult* result)
+                                      {
+                                          callback(ReadRows<GuildMemberProfessionRow>(result, ReadGuildMemberProfession));
+                                      },
+                                      "SELECT 0,`guid`,0 AS `kind`,`skill`,`value`,`max` FROM `character_skills` WHERE `guid` = '%u' "
+                                      "UNION ALL SELECT 0,`guid`,1,`spell`,0,0 FROM `character_spell` WHERE `guid` = '%u' AND `disabled` = 0 "
+                                      "ORDER BY `kind`", memberGuid, memberGuid);
     }
 
     static GuildBankRightRow ReadGuildBankRight(Field* fields)

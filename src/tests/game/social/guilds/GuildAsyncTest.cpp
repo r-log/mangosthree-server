@@ -184,10 +184,11 @@ TEST(GuildAsync_AddMemberTakesAnOfflineInviteeFromTheCacheAndQueuesBothWrites)
         CHECK_EQ(TickGuard::Violations(), 0u);
         CHECK_EQ(query.executed.size(), size_t(0));
 
-        // Both pieces of work are queued and neither has run: the petition-signature read
-        // the member's other charters are removed by, and the `guild_member` INSERT.
+        // All three pieces of work are queued and none has run: the petition-signature read
+        // the member's other charters are removed by, the `guild_member` INSERT, and the read of
+        // the offline member's professions.
         CHECK_EQ(async.executed.size(), size_t(0));
-        CHECK_EQ(CharacterDatabase.GetDelayQueueDepth(), size_t(2));
+        CHECK_EQ(CharacterDatabase.GetDelayQueueDepth(), size_t(3));
     }
 
     // The member slot carries what the SELECT used to fetch, from the cache.
@@ -210,12 +211,14 @@ TEST(GuildAsync_AddMemberTakesAnOfflineInviteeFromTheCacheAndQueuesBothWrites)
     // prepared statement with its two notes bound -- the escapes are gone, and the empty
     // strings are what the member's notes are on the way in.
     CharacterDatabase.ExecuteQueuedForTest();
-    REQUIRE(async.executed.size() == size_t(2));
+    REQUIRE(async.executed.size() == size_t(3));
     CHECK(async.executed[0] ==
           std::string("SELECT `ownerguid`,`petitionguid` FROM `petition_sign` WHERE `playerguid` = '42'"));
     CHECK(async.executed[1] ==
           std::string("INSERT INTO `guild_member` (`guildid`,`guid`,`rank`,`pnote`,`offnote`) "
                       "VALUES ('7','42','4','','')"));
+    CHECK(StartsWith(async.executed[2], "SELECT 0,`guid`,0 AS `kind`,`skill`,`value`,`max` FROM `character_skills` "
+                     "WHERE `guid` = '42' UNION ALL "));
     CHECK_EQ(query.executed.size(), size_t(0));
     CHECK_EQ(TickGuard::Violations(), 0u);
 

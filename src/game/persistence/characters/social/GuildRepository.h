@@ -26,6 +26,7 @@
 #ifndef MANGOS_H_GUILDREPOSITORY
 #define MANGOS_H_GUILDREPOSITORY
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -122,6 +123,18 @@ struct GuildMemberDataRow
     int32 account = 0;
 };
 
+/// One saved skill or spell of a guild member: `kind` 0 is a `character_skills` row (id the skill,
+/// its value and maximum), 1 a spell of `character_spell` that is not disabled (id the spell).
+struct GuildMemberProfessionRow
+{
+    uint32 guildId = 0;
+    uint32 guid = 0;
+    uint8 kind = 0;
+    uint32 id = 0;
+    uint32 value = 0;
+    uint32 maxValue = 0;
+};
+
 /// One `guild_bank_right` row.
 struct GuildBankRightRow
 {
@@ -148,6 +161,12 @@ namespace GuildRepository
     /// and remainder, each tab's reset and remaining slots, and the character's name, level, class,
     /// zone, logout time and account.
     std::vector<GuildMemberDataRow> QueryMembers();
+
+    /// Selects every member's skills, then every member's spells, at start-up.
+    std::vector<GuildMemberProfessionRow> QueryMemberProfessions();
+
+    /// Queues the same for one character; `callback` gets his skills, then his spells, the guild left 0.
+    void QueryProfessionsOf(uint32 memberGuid, std::function<void(std::vector<GuildMemberProfessionRow>)> callback);
 
     /// Selects every bank tab right, ordered by guild and tab: guild, tab, rank, right, slots per day.
     std::vector<GuildBankRightRow> QueryBankRights();

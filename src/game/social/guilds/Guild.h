@@ -40,6 +40,7 @@
 #include "entities/item/Item.h"
 #include "entities/player/PlayerRegistry.h"
 #include "data/dbc/SharedDefines.h"
+#include "social/guilds/GuildProfessions.h"
 
 class Item;
 struct GuildDataRow;
@@ -319,6 +320,9 @@ struct MemberSlot
     uint32 BankRemMoney;
     uint32 BankResetTimeTab[GUILD_BANK_MAX_TABS];
     uint32 BankRemSlotsTab[GUILD_BANK_MAX_TABS];
+    /// His professions and recipes as they were when he last logged out, or were loaded; an online
+    /// member's are read from him.
+    GuildProfessions professions;
 };
 
 struct RankInfo

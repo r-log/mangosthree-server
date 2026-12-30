@@ -268,6 +268,7 @@ set(ALLOW_GuildRepository_cpp
     "QueryResult* result = CharacterDatabase.Query(\"SELECT `guildid`,`rid`,`rname`,`rights`,`BankMoneyPerDay` FROM `guild_rank` ORDER BY `guildid` ASC, `rid` ASC\")\;"
     "QueryResult* result = CharacterDatabase.Query(\"SELECT `guildid`,`guild_member`.`guid`,`rank`,`pnote`,`offnote`,`BankResetTimeMoney`,`BankRemMoney`,\""
     "QueryResult* result = CharacterDatabase.Query(\"SELECT `guildid`,`TabId`,`rid`,`gbright`,`SlotPerDay` FROM `guild_bank_right` ORDER BY `guildid` ASC, `TabId` ASC\")\;"
+    "QueryResult* result = CharacterDatabase.Query(\"SELECT `m`.`guildid`,`m`.`guid`,0 AS `kind`,`s`.`skill`,`s`.`value`,`s`.`max` \""
     "QueryResult* result = CharacterDatabase.PQuery(\"SELECT `LogGuid`, `EventType`, `PlayerGuid1`, `PlayerGuid2`, `NewRank`, `TimeStamp` FROM `guild_eventlog` WHERE `guildid`=%u ORDER BY `TimeStamp` DESC,`LogGuid` DESC LIMIT %u\", guildId, maxRecords)\;"
     "QueryResult* result = CharacterDatabase.Query(\"SELECT MAX(`guildid`) FROM `guild`\")\;"
     "QueryResult* result = CharacterDatabase.Query(\"SELECT `guid`, `guildid`, `rank` FROM `guild_member`\")\;")
