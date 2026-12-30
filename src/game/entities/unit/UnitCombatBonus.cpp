@@ -59,6 +59,7 @@
 
 #include <math.h>
 #include <stdarg.h>
+#include <vector>
 
 namespace
 {

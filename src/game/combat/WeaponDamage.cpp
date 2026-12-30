@@ -28,6 +28,7 @@
 #include <algorithm>
 
 #include <utility>                                              // std::swap
+#include <vector>
 
 namespace Combat
 {

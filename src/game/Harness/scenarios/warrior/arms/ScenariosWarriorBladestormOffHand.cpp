@@ -28,6 +28,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include <map>
 
 /**
  * @file ScenariosWarriorBladestormOffHand.cpp
