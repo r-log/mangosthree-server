@@ -677,3 +677,15 @@ TEST(DamageTables_TwoCreaturesTakeAnAttackPowerShareOfOneSpellEach)
     CHECK(Spells::CreatureAttackPowerShare(38518, 6343) == 0.0f);
     CHECK(Spells::CreatureAttackPowerShare(2039, 1822) == 0.0f);
 }
+
+TEST(DamageTables_AHitThatDealtNoDamageLeavesAChargedControlsCharge)
+{
+    // a swing, a spell hit and a tick the absorbs took whole
+    CHECK(!SpendsBreakCharge(PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, 0));
+    CHECK(!SpendsBreakCharge(PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, 0));
+    CHECK(!SpendsBreakCharge(PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, 0));
+    // real damage spends it
+    CHECK(SpendsBreakCharge(PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, 1));
+    // the holder's own events carry no taken flag: a charge spent on a cast or a hit dealt stays spent
+    CHECK(SpendsBreakCharge(PROC_FLAG_SUCCESSFUL_MELEE_HIT, 0));
+}

@@ -1118,7 +1118,8 @@ SpellAuraProcResult UnitAuras::HandleModResistanceAuraProc(Unit* /*pVictim*/, ui
  *        BreaksOnDamageProc accepts (Polymorph, Wyvern Sting). The holder is removed in AURA_REMOVE_BY_DAMAGE.
  *
  * @return SpellAuraProcResult The proc handling result. A confuse or a stun that stays without a roll answers OK, as an
- *         aura type with no proc handler does, so a holder with charges still spends one.
+ *         aura type with no proc handler does, so a holder with charges still spends one; FAILED, which keeps the
+ *         charge, for a hit it took that dealt no damage (SpendsBreakCharge).
  */
 SpellAuraProcResult UnitAuras::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint32 damage, Aura* triggeredByAura,
                                                    SpellEntry const* procSpell, uint32 procFlag, uint32 /*procEx*/,
@@ -1150,7 +1151,8 @@ SpellAuraProcResult UnitAuras::HandleRemoveByDamageProc(Unit* /*pVictim*/, uint3
                                  procSpell && procSpell->ID == spellInfo->ID, procSpell ? procSpell->AttributesExD : 0,
                                  spellInfo->GetAuraInterruptFlags(), type))
     {
-        return SPELL_AURA_PROC_OK;
+        // a hit it took that dealt nothing leaves the charge (SpendsBreakCharge)
+        return SpendsBreakCharge(procFlag, damage) ? SPELL_AURA_PROC_OK : SPELL_AURA_PROC_FAILED;
     }
 
     triggeredByAura->SetInUse(true);

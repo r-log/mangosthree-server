@@ -49,6 +49,11 @@ bool DamageBreaksAuras(uint32 attributesEx4);
 bool BreaksOnDamageProc(uint32 damage, bool takenDamage, uint32 charges, bool ownSpell, uint32 procAttributesEx4,
                         uint32 auraInterruptFlags, uint32 auraType);
 
+/// Whether an event that does not break a confuse or a stun (BreaksOnDamageProc false) still spends a charge of it: any
+/// event but a hit its holder took (`procFlag`: a swing, a spell or a tick) that dealt 0 damage (`damage`), such as one
+/// the absorbs took whole. A charged control that damage breaks (Gouge, Repentance) needs real damage to end.
+bool SpendsBreakCharge(uint32 procFlag, uint32 damage);
+
 /// Whether any damage that gets through removes an aura of `auraType` whose aura interrupt flags are
 /// `auraInterruptFlags`, by the rule BreaksOnDamageProc applies to a hit of another spell on a holder with no charges:
 /// a confuse (Polymorph, Dragon's Breath), and a stun whose flags hold AURA_INTERRUPT_FLAG_DAMAGE (Sap, Wyvern Sting).
