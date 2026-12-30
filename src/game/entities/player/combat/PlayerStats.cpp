@@ -24,6 +24,7 @@
  */
 
 #include "entities/player/Player.h"
+#include "entities/player/inventory/InventoryMgr.h"
 #include "combat/RatingFromStat.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
@@ -585,6 +586,7 @@ bool Player::UpdateSkill(uint32 skill_id, uint32 step)
     }
 
     SetUInt16Value(PLAYER_SKILL_RANK_0 + field, offset, new_value);
+    m_inventoryMgr->GetSkillEnchantments().Refresh(*this, skill_id);
     if (itr->second.uState != SKILL_NEW)
     {
         itr->second.uState = SKILL_CHANGED;
@@ -791,6 +793,7 @@ bool Player::UpdateSkillPro(uint16 SkillId, int32 Chance, uint32 step)
         }
 
         SetUInt16Value(PLAYER_SKILL_RANK_0 + field, offset, new_value);
+        m_inventoryMgr->GetSkillEnchantments().Refresh(*this, SkillId);
 
         if (skillStatus.uState != SKILL_NEW)
         {
@@ -830,6 +833,7 @@ void Player::ModifySkillBonus(uint32 skillid, int32 val, bool talent)
     uint16 bonus = GetUInt16Value(field, offset);
 
     SetUInt16Value(field, offset, bonus + val);
+    m_inventoryMgr->GetSkillEnchantments().Refresh(*this, skillid);
 }
 
 /**
@@ -936,6 +940,7 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
             // update value
             SetUInt16Value(PLAYER_SKILL_RANK_0 + field, offset, currVal);
             SetUInt16Value(PLAYER_SKILL_MAX_RANK_0 + field, offset, maxVal);
+            m_inventoryMgr->GetSkillEnchantments().Refresh(*this, id);
             if (skillStatus.uState != SKILL_NEW)
             {
                 skillStatus.uState = SKILL_CHANGED;
@@ -965,6 +970,7 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
             {
                 mSkillStatus.erase(itr);
             }
+            m_inventoryMgr->GetSkillEnchantments().Refresh(*this, id);
 
             // remove all spells that related to this skill
             for (uint32 j = 0; j < sSkillLineAbilityStore.GetNumRows(); ++j)
@@ -1029,6 +1035,8 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
                     {
                         (*j)->ApplyModifier(true);
                     }
+
+                m_inventoryMgr->GetSkillEnchantments().Refresh(*this, id);
 
                 // Learn all spells for skill
                 learnSkillRewardedSpells(id, currVal);
