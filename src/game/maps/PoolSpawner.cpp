@@ -40,6 +40,7 @@
 #include "Map.h"
 #include "MapPersistentStateMgr.h"
 #include "Utilities/ObjectGuid.h"
+#include "Utilities/WorldClock.h"
 #include "data/world/ObjectMgr.h"
 #include "data/hooks/GameConfig.h"
 
@@ -524,7 +525,7 @@ void PoolSpawner::Spawn1Object<GameObject>(MapPersistentState& mapState, PoolObj
                 // for spawned by default object only
                 if (data->spawntimesecs >= 0)
                 {
-                    dataMapState->SaveGORespawnTime(obj->guid, time(NULL) + data->spawntimesecs);
+                    dataMapState->SaveGORespawnTime(obj->guid, WorldClock::NowUnix() + data->spawntimesecs);
                 }
             }
         }

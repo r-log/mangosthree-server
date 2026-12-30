@@ -65,6 +65,7 @@
 #include "economy/LootMgr.h"
 #include "Database/DatabaseEnv.h"
 #include "Utilities/EventProcessor.h"
+#include "Utilities/WorldClock.h"
 #include <map>
 #include <memory>
 
@@ -175,7 +176,7 @@ class GameObject : public WorldObject
         time_t GetRespawnTime() const { return m_respawnTime; }
         time_t GetRespawnTimeEx() const
         {
-            time_t now = time(NULL);
+            time_t now = WorldClock::NowUnix();
             if (m_respawnTime > now)
             {
                 return m_respawnTime;
@@ -188,7 +189,7 @@ class GameObject : public WorldObject
 
         void SetRespawnTime(time_t respawn)
         {
-            m_respawnTime = respawn > 0 ? time(NULL) + respawn : 0;
+            m_respawnTime = respawn > 0 ? WorldClock::NowUnix() + respawn : 0;
             m_respawnDelayTime = respawn > 0 ? uint32(respawn) : 0;
         }
         void Respawn();

@@ -83,7 +83,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                 case GAMEOBJECT_TYPE_FISHINGNODE:           // Keep not ready for some delay
                 {
                     // fishing code (bobber ready)
-                    if (time(NULL) > m_respawnTime - FISHING_BOBBER_READY_TIME)
+                    if (WorldClock::NowUnix() > m_respawnTime - FISHING_BOBBER_READY_TIME)
                     {
                         // splash bobber (bobber ready now)
                         Unit* caster = GetOwner();
@@ -110,7 +110,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
         {
             if (m_respawnTime > 0)                          // timer on
             {
-                if (m_respawnTime <= time(NULL))            // timer expired
+                if (m_respawnTime <= WorldClock::NowUnix())            // timer expired
                 {
                     m_respawnTime = 0;
                     ClearAllUsesData();
@@ -179,7 +179,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                     }
                     m_armingMs = 0;
 
-                    if (m_cooldownTime >= time(NULL))
+                    if (m_cooldownTime >= WorldClock::NowUnix())
                     {
                         return;
                     }
@@ -233,7 +233,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
             {
                 case GAMEOBJECT_TYPE_DOOR:
                 case GAMEOBJECT_TYPE_BUTTON:
-                    if (GetGOInfo()->GetAutoCloseTime() && (m_cooldownTime < time(NULL)))
+                    if (GetGOInfo()->GetAutoCloseTime() && (m_cooldownTime < WorldClock::NowUnix()))
                     {
                         ResetDoorOrButton();
                     }
@@ -252,7 +252,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
                     }
                     break;
                 case GAMEOBJECT_TYPE_GOOBER:
-                    if (m_cooldownTime < time(NULL))
+                    if (m_cooldownTime < WorldClock::NowUnix())
                     {
                         RemoveFlag(GAMEOBJECT_FLAGS, GO_FLAG_IN_USE);
 
@@ -352,7 +352,7 @@ void GameObject::Update(uint32 update_diff, uint32 p_time)
             }
 
             // since pool system can fail to roll unspawned object, this one can remain spawned, so must set respawn nevertheless
-            m_respawnTime = m_spawnedByDefault ? time(NULL) + m_respawnDelayTime : 0;
+            m_respawnTime = m_spawnedByDefault ? WorldClock::NowUnix() + m_respawnDelayTime : 0;
 
             // if option not set then object will be saved at grid unload
             if (sGameConfig.getConfig(CONFIG_BOOL_SAVE_RESPAWN_TIME_IMMEDIATELY))

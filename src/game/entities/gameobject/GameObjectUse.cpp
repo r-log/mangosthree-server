@@ -36,7 +36,6 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/object/UpdateMask.h"
 #include "entities/object/WorldObjectNotices.h"
-#include "Time/GameTime.h"
 #include "data/hooks/GameConfig.h"
 #include "Database/DatabaseEnv.h"
 #include "economy/LootMgr.h"
@@ -81,12 +80,12 @@ void GameObject::Use(Unit* user)
     // test only for exist cooldown data (cooldown timer used for door/buttons reset that not have use cooldown)
     if (uint32 cooldown = GetGOInfo()->GetCooldown())
     {
-        if (m_cooldownTime > GameTime::GetGameTime())
+        if (m_cooldownTime > WorldClock::NowUnix())
         {
             return;
         }
 
-        m_cooldownTime = GameTime::GetGameTime() + cooldown;
+        m_cooldownTime = WorldClock::NowUnix() + cooldown;
     }
 
     Player* userPlayer = user->ToPlayer();
@@ -190,7 +189,7 @@ void GameObject::Use(Unit* user)
                 caster->CastSpell(user, spellId, true, NULL, NULL, GetObjectGuid());
             }
             // use template cooldown if provided
-            m_cooldownTime = time(NULL) + (goInfo->trap.cooldown ? goInfo->trap.cooldown : uint32(4));
+            m_cooldownTime = WorldClock::NowUnix() + (goInfo->trap.cooldown ? goInfo->trap.cooldown : uint32(4));
 
             // count charges
             if (goInfo->trap.charges > 0)
@@ -323,7 +322,7 @@ void GameObject::Use(Unit* user)
                 SetGoState(GO_STATE_ACTIVE);
             }
 
-            m_cooldownTime = time(NULL) + info->GetAutoCloseTime();
+            m_cooldownTime = WorldClock::NowUnix() + info->GetAutoCloseTime();
 
             if (Player* player = user->ToPlayer())
             {

@@ -574,10 +574,10 @@ namespace Harness
                 {
                     c->SetActiveObjectState(false);
                 }
-                // SetActiveObjectState(false) above drops the creature from
-                // m_activeNonPlayers too; a camera (Camera::SetView) can have listed
-                // it there directly, with the flag never set, so hand that listing
-                // back as well - AddToActive re-takes the grid lock RemoveFromActive
+                // SetActiveObjectState(false) above keeps a creature with a camera on
+                // it listed (IsActiveObject counts the viewers). One that was listed
+                // with neither the flag nor a camera is dropped by it, so that listing
+                // is handed back - AddToActive re-takes the grid lock RemoveFromActive
                 // just released, keeping the pair balanced.
                 if (found[i].wasListed && !found[i].wasActive)
                 {

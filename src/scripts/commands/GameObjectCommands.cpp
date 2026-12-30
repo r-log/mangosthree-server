@@ -37,6 +37,7 @@
 #include "Common/Locales.h"
 #include <sstream>
 #include <string>
+#include "Utilities/WorldClock.h"
 #include "Chat.h"
 #include "data/records/Language.h"
 #include "Geometry/Quat.h"
@@ -538,7 +539,7 @@ bool ChatHandler::HandleGameObjectTargetCommand(char* args)
 
     if (target)
     {
-        time_t curRespawnDelay = target->GetRespawnTimeEx() - time(NULL);
+        time_t curRespawnDelay = target->GetRespawnTimeEx() - WorldClock::NowUnix();
         if (curRespawnDelay < 0)
         {
             curRespawnDelay = 0;
