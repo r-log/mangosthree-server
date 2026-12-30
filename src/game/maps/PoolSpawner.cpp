@@ -34,6 +34,7 @@
 
 #include "Utilities/Errors.h"
 #include "PoolSpawner.h"
+#include "PoolRoll.h"
 #include "entities/creature/Creature.h"
 #include "entities/gameobject/GameObject.h"
 #include "Log/Log.h"
@@ -200,41 +201,20 @@ template <class T>
  * @param group The pool group to roll from.
  * @param spawns The spawned state tracker.
  * @param triggerFrom The guid that triggered the respawn cycle.
+ * @param lastDespawned The guid this cycle has just despawned, which does not come back in it.
  * @return The selected pool object, or null if none can be chosen.
  */
-PoolObject const* PoolSpawner::RollOne(PoolGroup<T> const& group, SpawnedPoolData& spawns, uint32 triggerFrom)
+PoolObject const* PoolSpawner::RollOne(PoolGroup<T> const& group, SpawnedPoolData& spawns, uint32 triggerFrom, uint32 lastDespawned)
 {
-    PoolObjectList const& explicitlyChanced = group.GetExplicitlyChanced();
-    PoolObjectList const& equalChanced = group.GetEqualChanced();
-
-    if (!explicitlyChanced.empty())
+    // the triggering object is still marked as spawned and can come up again (respawn case)
+    auto const isFree = [&spawns, triggerFrom, lastDespawned](PoolObject const& member)
     {
-        float roll = (float)rand_chance();
-
-        for (uint32 i = 0; i < explicitlyChanced.size(); ++i)
-        {
-            roll -= explicitlyChanced[i].chance;
-            // Triggering object is marked as spawned at this time and can be also rolled (respawn case)
-            // so this need explicit check for this case
-            if (roll < 0 && !explicitlyChanced[i].exclude && (explicitlyChanced[i].guid == triggerFrom || !spawns.IsSpawnedObject<T>(explicitlyChanced[i].guid)))
-            {
-                return &explicitlyChanced[i];
-            }
-        }
-    }
-
-    if (!equalChanced.empty())
-    {
-        int32 index = irand(0, equalChanced.size() - 1);
-        // Triggering object is marked as spawned at this time and can be also rolled (respawn case)
-        // so this need explicit check for this case
-        if (!equalChanced[index].exclude && (equalChanced[index].guid == triggerFrom || !spawns.IsSpawnedObject<T>(equalChanced[index].guid)))
-        {
-            return &equalChanced[index];
-        }
-    }
-
-    return NULL;
+        return !member.exclude && member.guid != lastDespawned &&
+               (member.guid == triggerFrom || !spawns.IsSpawnedObject<T>(member.guid));
+    };
+    float const explicitRoll = group.GetExplicitlyChanced().empty() ? 0.0f : (float)rand_chance();
+    float const equalRoll = group.GetEqualChanced().empty() ? 0.0f : rand_norm_f();
+    return RollPoolMember(group.GetExplicitlyChanced(), group.GetEqualChanced(), isFree, explicitRoll, equalRoll);
 }
 
 // Main method to despawn a creature or gameobject in a pool
@@ -384,15 +364,11 @@ void PoolSpawner::SpawnObject(PoolGroup<T> const& group, MapPersistentState& map
         }
     }
 
-    // This will try to spawn the rest of pool, not guaranteed
+    // Spawns the rest of the pool; a roll answers nothing only when no member is free or the chances leave room
     for (int i = 0; i < count; ++i)
     {
-        PoolObject const* obj = RollOne(group, spawns, triggerFrom);
+        PoolObject const* obj = RollOne(group, spawns, triggerFrom, lastDespawned);
         if (!obj)
-        {
-            continue;
-        }
-        if (obj->guid == lastDespawned)
         {
             continue;
         }

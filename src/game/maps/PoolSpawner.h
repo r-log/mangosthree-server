@@ -94,7 +94,7 @@ class PoolSpawner
         void SpawnPoolGroup(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, bool instantly);
 
         template<typename T>
-        PoolObject const* RollOne(PoolGroup<T> const& group, SpawnedPoolData& spawns, uint32 triggerFrom);
+        PoolObject const* RollOne(PoolGroup<T> const& group, SpawnedPoolData& spawns, uint32 triggerFrom, uint32 lastDespawned);
         template<typename T>
         void SpawnObject(PoolGroup<T> const& group, MapPersistentState& mapState, uint32 limit, uint32 triggerFrom, bool instantly);
         template<typename T>
