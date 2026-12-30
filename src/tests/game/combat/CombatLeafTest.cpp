@@ -521,3 +521,14 @@ TEST(CombatLeaf_InAuraState)
     CHECK(Combat::InAuraState(every, 32));
     CHECK(!Combat::InAuraState(every, 33));
 }
+
+TEST(CombatLeaf_ExposeWeaknessStacksWithTheHighestMark)
+{
+    CHECK_EQ(Combat::RangedAttackerApBonus({}), int32(0));
+    CHECK_EQ(Combat::RangedAttackerApBonus({ { 1130, 20 } }), int32(20));
+    CHECK_EQ(Combat::RangedAttackerApBonus({ { 23577, 450 } }), int32(450));
+    // two marks count once, the highest; Expose Weakness comes on top, itself once
+    CHECK_EQ(Combat::RangedAttackerApBonus({ { 1130, 20 }, { 31615, 1500 }, { 88691, 20 } }), int32(1500));
+    CHECK_EQ(Combat::RangedAttackerApBonus({ { 1130, 20 }, { 23577, 450 }, { 88691, 20 } }), int32(470));
+    CHECK_EQ(Combat::RangedAttackerApBonus({ { 23577, 450 }, { 23577, 450 } }), int32(450));
+}

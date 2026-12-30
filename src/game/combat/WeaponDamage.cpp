@@ -25,6 +25,8 @@
 
 #include "combat/WeaponDamage.h"
 
+#include <algorithm>
+
 #include <utility>                                              // std::swap
 
 namespace Combat
@@ -129,6 +131,19 @@ namespace Combat
         result.TakenFlat = TakenFlat;
         result.TakenPercent = TakenPercent;
         return result;
+    }
+
+    int32 RangedAttackerApBonus(std::vector<AttackerApBonus> const& held)
+    {
+        uint32 const exposeWeakness = 23577;
+        int32 mark = 0;
+        int32 exposed = 0;
+        for (AttackerApBonus const& bonus : held)
+        {
+            int32& best = bonus.spellId == exposeWeakness ? exposed : mark;
+            best = std::max(best, bonus.amount);
+        }
+        return mark + exposed;
     }
 
     MeleeDamageDoneParts MeleeDamageDoneBase(int32 DoneFlat, int32 APbonus, WeaponAttackType attType,

@@ -1106,9 +1106,13 @@ uint32 UnitCombat::MeleeDamageBonusDone(Unit* pVictim, uint32 pdamage, WeaponAtt
     int32 meleeApVersusMod = 0;
     if (attType == RANGED_ATTACK)
     {
-        // the hunters' marks do not add up: only the highest aura of this kind counts
-        victimRangedApAttackerBonus =
-            pVictim->Auras().GetMaxPositiveAuraModifier(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS);
+        // the hunters' marks do not add up, and Expose Weakness stacks with the highest of them
+        std::vector<Combat::AttackerApBonus> held;
+        for (Aura const* aura : pVictim->Auras().GetAurasByType(SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS))
+        {
+            held.push_back({ aura->GetId(), aura->GetModifier()->m_amount });
+        }
+        victimRangedApAttackerBonus = Combat::RangedAttackerApBonus(held);
         rangedApVersusMod = m_owner.Auras().GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, creatureTypeMask);
     }
     else
