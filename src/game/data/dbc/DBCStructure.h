@@ -1900,6 +1900,15 @@ struct SpellCategoriesEntry
     uint32    StartRecoveryCategory;                        // 6        m_startRecoveryCategory
 };
 
+// SpellCategory.dbc
+struct SpellCategoryEntry
+{
+    uint32    Id;                                           // 0        m_ID
+    uint32    Flags;                                        // 1        m_flags, SpellCategoryFlags
+    //uint32  UsesPerWeek;                                  // 2
+    //char*   Name;                                         // 3
+};
+
 // SpellClassOptions.dbc
 struct SpellClassOptionsEntry
 {

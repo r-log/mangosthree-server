@@ -662,6 +662,13 @@ enum VehicleSeatFlags
 };
 
 // SpellRange.dbc Flags
+/// SpellCategory.dbc Flags.
+enum SpellCategoryFlags
+{
+    /// The category's cooldown counts days, in thousandths (1000 is one day), and ends at a daily reset.
+    SPELL_CATEGORY_FLAG_COOLDOWN_IN_DAYS = 0x08
+};
+
 enum SpellRangeFlag
 {
     SPELL_RANGE_FLAG_MELEE          = 1,                    // the melee row, Combat Range

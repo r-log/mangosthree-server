@@ -87,10 +87,13 @@ namespace
     const uint32 kSpellArena15 = 93010;     // recovery exactly 15 minutes (900000 ms)
     const uint32 kSpellArenaLong = 93011;   // recovery 900001 ms
     const uint32 kSpellArenaCatLong = 93012;// category recovery 900001 ms, recovery 1000 ms
+    const uint32 kSpellDay = 93013;         // day category 9302, category recovery 1000: one day
+    const uint32 kSpellWeek = 93014;        // day category 9302, category recovery 7000: seven days
     const uint32 kSpellUnknown = 93999;
 
     const uint32 kCategory = 9301;
     const uint32 kCategoryMissing = 9399;   // never in the category-set map
+    const uint32 kCategoryDays = 9302;      // counts days (SpellCategory.dbc flag 8)
 
     // SpellCooldowns.dbc rows: { CategoryRecoveryTime, RecoveryTime, StartRecoveryTime }.
     SpellCooldownsEntry s_cdPlain = { 0, 8000, 0 };
@@ -101,10 +104,17 @@ namespace
     SpellCooldownsEntry s_cdArenaLong = { 0, 900001, 0 };
     SpellCooldownsEntry s_cdArenaCatLong = { 900001, 1000, 0 };
 
+    SpellCooldownsEntry s_cdDay = { 1000, 0, 0 };
+    SpellCooldownsEntry s_cdWeek = { 7000, 0, 0 };
+
+    // SpellCategory.dbc row: { Id, Flags }.
+    SpellCategoryEntry s_dayCategory = { kCategoryDays, SPELL_CATEGORY_FLAG_COOLDOWN_IN_DAYS };
+
     // SpellCategories.dbc rows: { Category, DefenseType, DispelType, Mechanic, PreventionType,
     // StartRecoveryCategory }.
     SpellCategoriesEntry s_catSet = { kCategory, 0, 0, 0, 0, 0 };
     SpellCategoriesEntry s_cat76 = { 76, 0, 0, 0, 0, 0 };
+    SpellCategoriesEntry s_catDays = { kCategoryDays, 0, 0, 0, 0, 0 };
 
     // Spell.dbc rows as the loader makes them (SpellEntry has no default constructor: it declares
     // a private copy constructor).
@@ -113,7 +123,7 @@ namespace
         alignas(SpellEntry) unsigned char bytes[sizeof(SpellEntry)];
     };
 
-    SpellRowStorage s_rows[14] = {};
+    SpellRowStorage s_rows[16] = {};
 
     SpellEntry* Row(size_t slot, uint32 id, uint32 categoriesId, uint32 cooldownsId)
     {
@@ -137,6 +147,8 @@ namespace
     SpellEntry* s_arenaLong = NULL;
     SpellEntry* s_arenaCatLong = NULL;
     SpellEntry* s_autoShot = NULL;          // SPELL_ID_AUTOSHOT (75): built, never seeded
+    SpellEntry* s_day = NULL;
+    SpellEntry* s_week = NULL;
 
     void SeedStores()
     {
@@ -157,6 +169,10 @@ namespace
 
         sSpellCategoriesStore.SetEntry(93501, &s_catSet);
         sSpellCategoriesStore.SetEntry(93502, &s_cat76);
+        sSpellCategoriesStore.SetEntry(93503, &s_catDays);
+        sSpellCategoryEntryStore.SetEntry(kCategoryDays, &s_dayCategory);
+        sSpellCooldownsStore.SetEntry(93613, &s_cdDay);
+        sSpellCooldownsStore.SetEntry(93614, &s_cdWeek);
 
         s_plain = Row(0, kSpellPlain, 0, 93601);
         s_cat = Row(1, kSpellCat, 93501, 93602);
@@ -171,9 +187,12 @@ namespace
         s_arenaCatLong = Row(10, kSpellArenaCatLong, 0, 93612);
         s_autoShot = Row(11, SPELL_ID_AUTOSHOT, 0, 0);
         s_catNoCatRec = Row(12, kSpellCatNoCatRec, 93501, 93609);
+        s_day = Row(13, kSpellDay, 93503, 93613);
+        s_week = Row(14, kSpellWeek, 93503, 93614);
 
         SpellEntry* seededRows[] = { s_plain, s_cat, s_catB, s_catC, s_none, s_ranged76, s_autoRepeat,
-                                     s_catOnly, s_catNoCatRec, s_arena15, s_arenaLong, s_arenaCatLong };
+                                     s_catOnly, s_catNoCatRec, s_arena15, s_arenaLong, s_arenaCatLong,
+                                     s_day, s_week };
         for (SpellEntry* row : seededRows)
         {
             sSpellStore.SetEntry(row->ID, row);
@@ -185,6 +204,8 @@ namespace
         sSpellCategoryStore[kCategory].insert(kSpellCat);
         sSpellCategoryStore[kCategory].insert(kSpellCatB);
         sSpellCategoryStore[kCategory].insert(kSpellCatC);
+        sSpellCategoryStore[kCategoryDays].insert(kSpellDay);
+        sSpellCategoryStore[kCategoryDays].insert(kSpellWeek);
     }
 
     std::string GuidText(ObjectGuid guid)
@@ -405,6 +426,63 @@ TEST(SpellCooldownMgr_APartOfASecondCountsAndIsSavedRoundedUp)
     REQUIRE(result.NextRow());
     loaded.LoadRow(SpellCooldownRepository::ReadRow(result.Fetch()), kNow + 100, kGuid);
     CHECK_EQ(End(loaded, kSpellPlain), kNow + 6000);
+}
+
+// A day cooldown ends at a daily reset: the first after now ends the first day, whatever reset is given.
+TEST(SpellCooldownMgr_ADayCooldownEndsAtADailyReset)
+{
+    int64 const day = int64(DAY) * IN_MILLISECONDS;
+    int64 const reset = kNow + 5 * int64(HOUR) * IN_MILLISECONDS;
+    CHECK_EQ(SpellCooldownMgr::DayCooldownEndMs(kNow, reset, 1000), reset);
+    CHECK_EQ(SpellCooldownMgr::DayCooldownEndMs(kNow, reset, 3000), reset + 2 * day);
+    CHECK_EQ(SpellCooldownMgr::DayCooldownEndMs(kNow, reset, 7000), reset + 6 * day);
+    // a reset that has passed, or falls now, stands for the one a day after it
+    CHECK_EQ(SpellCooldownMgr::DayCooldownEndMs(kNow, kNow - 1000, 1000), kNow - 1000 + day);
+    CHECK_EQ(SpellCooldownMgr::DayCooldownEndMs(kNow, kNow, 1000), kNow + day);
+}
+
+// A cast in a day category holds every spell of it to the reset; no aura or spell mod touches the days, the arena
+// reset keeps it and it is loaded as saved.
+TEST(SpellCooldownMgr_ADayCategoryCooldownIsDaysNotMilliseconds)
+{
+    SeedStores();
+    int64 const reset = kNow + 5 * int64(HOUR) * IN_MILLISECONDS;
+    int64 const week = reset + 6 * int64(DAY) * IN_MILLISECONDS;
+
+    SpellCooldownMgr mgr;
+    Wire wire;
+    wire.modZero = true;
+    SpellCooldownMgr::CastInputs inputs = wire.Inputs();
+    inputs.nextDailyResetMs = reset;
+    inputs.categoryReduction = [](uint32) { return int32(100000); };
+    mgr.AddSpellAndCategoryCooldowns(s_week, 0, kNow, inputs);
+
+    CHECK(wire.events.empty());
+    CHECK_EQ(End(mgr, kSpellWeek), week);
+    CHECK_EQ(End(mgr, kSpellDay), week);
+
+    mgr.RemoveArenaSpellCooldowns(wire.Clear());
+    CHECK_EQ(mgr.GetSpellCooldownMap().size(), size_t(2));
+
+    TickGuard::ResetViolations();
+    FakeConnection query(CharacterDatabase);
+    FakeConnection async(CharacterDatabase);
+    SqlResultQueue results;
+    AttachedFakes attached(CharacterDatabase, &query, &async, &results, /*asyncWrites*/ true);
+    {
+        TickGuard::Scope scope;
+        mgr.SaveToDB(kGuid, kNow);
+    }
+    CharacterDatabase.ExecuteQueuedForTest();
+    REQUIRE(async.executed.size() == size_t(3));                            // seven days are saved
+    CHECK_STR(async.executed[1], InsertSql(kSpellDay, 0, week));
+
+    SpellCooldownMgr loaded;
+    FakeQueryResult result(FakeRows{ CooldownRow(kSpellDay, 0, week) });
+    REQUIRE(result.NextRow());
+    loaded.LoadRow(SpellCooldownRepository::ReadRow(result.Fetch()), kNow + 1000, kGuid);
+    CHECK(loaded.HasSpellCooldown(kSpellDay, week - 1));
+    CHECK(!loaded.HasSpellCooldown(kSpellDay, week));
 }
 
 TEST(SpellCooldownMgr_PutKeepsTheWholeEntryAndReplacesOne)

@@ -36,6 +36,7 @@
 #include "entities/unit/DynamicObject.h"
 #include "entities/gameobject/GameObject.h"
 #include "data/hooks/GameConfig.h"
+#include "data/hooks/ResetSchedule.h"
 #include "data/dbc/DBCStores.h"
 #include "data/world/ObjectMgr.h"
 #include "Utilities/ObjectGuid.h"
@@ -93,6 +94,7 @@ namespace
         inputs.itemPrototype = ObjectMgr::GetItemPrototype;
         inputs.autoRepeatRanged = IsAutoRepeatRangedSpell(spellInfo);
         inputs.rangedAttackTime = unit->GetAttackTime(RANGED_ATTACK);
+        inputs.nextDailyResetMs = int64(sResetSchedule.nextDailyQuestReset) * IN_MILLISECONDS;
         inputs.applyCooldownMod = [unit](uint32 spellId, int32& cooldown)
         {
             unit->GetSpellMods()->ApplySpellMod(spellId, SPELLMOD_COOLDOWN, cooldown);

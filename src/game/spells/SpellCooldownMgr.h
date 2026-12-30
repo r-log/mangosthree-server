@@ -67,9 +67,10 @@ typedef std::map<uint32, SpellCooldown> SpellCooldowns;
  * Callbacks are parameters only, never stored, and an empty one at a report fails an assertion.
  * So `mangos_tests` builds one from nothing, with fixed clocks, and reads every fact.
  *
- * It reads three global stores itself, as before: the spell store (a loaded row's spell must
+ * It reads these global stores itself: the spell store (a loaded row's spell must
  * exist; the arena reset reads each spell's recovery times), the spell category sets (the
- * category cooldowns) and, through the spell entry, the spell cooldown and category rows. The
+ * category cooldowns), SpellCategory.dbc (which categories count days) and, through the spell
+ * entry, the spell cooldown and category rows. The
  * item prototype is a lookup the owner passes in (CastInputs::itemPrototype).
  *
  * What stays with the owner, and why: the potion bookkeeping (UpdatePotionCooldown reads and
@@ -105,9 +106,17 @@ class SpellCooldownMgr
             ItemPrototypeLookup itemPrototype;      ///< the item prototype store
             bool autoRepeatRanged = false;          ///< the spell is an auto-repeat ranged spell (IsAutoRepeatRangedSpell)
             uint32 rangedAttackTime = 0;            ///< the owner's ranged attack time, GetAttackTime(RANGED_ATTACK)
+            int64 nextDailyResetMs = 0;             ///< the next daily reset, the daily quests' (sResetSchedule)
             CooldownMod applyCooldownMod;           ///< the owner's cooldown spell mods
             CategoryReduction categoryReduction;    ///< the owner's category cooldown auras; empty takes nothing off
         };
+
+        /// True when the cooldown of spell category `category` counts days and ends at a daily reset
+        /// (SpellCategory.dbc, SPELL_CATEGORY_FLAG_COOLDOWN_IN_DAYS).
+        static bool IsDayCooldownCategory(uint32 category);
+        /// The end of a cooldown of `thousandths` / 1000 days started at `nowMs`: the first daily reset after
+        /// `nowMs` is the end of the first day. `nextResetMs` is any daily reset, the next one as a rule.
+        static int64 DayCooldownEndMs(int64 nowMs, int64 nextResetMs, int32 thousandths);
 
         SpellCooldowns const& GetSpellCooldownMap() const { return m_cooldowns; }
 

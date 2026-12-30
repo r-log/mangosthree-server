@@ -28,6 +28,7 @@
 #include "Utilities/Errors.h"
 #include "Utilities/ObjectGuid.h"
 #include "data/world/ItemPrototype.h"
+#include "data/dbc/DBCEnums.h"
 #include "data/dbc/SharedDefines.h"
 #include "data/dbc/DBCStores.h"
 #include "persistence/characters/spells/SpellCooldownRepository.h"
@@ -38,6 +39,27 @@
 #include <functional>
 #include <utility>
 #include <vector>
+
+bool SpellCooldownMgr::IsDayCooldownCategory(uint32 category)
+{
+    SpellCategoryEntry const* entry = category ? sSpellCategoryEntryStore.LookupEntry(category) : NULL;
+    return entry && (entry->Flags & SPELL_CATEGORY_FLAG_COOLDOWN_IN_DAYS);
+}
+
+int64 SpellCooldownMgr::DayCooldownEndMs(int64 nowMs, int64 nextResetMs, int32 thousandths)
+{
+    int64 const dayMs = int64(DAY) * IN_MILLISECONDS;
+
+    // the time to the first reset after now, more than 0 and at most a day, also when the reset given has passed
+    int64 left = (nextResetMs - nowMs) % dayMs;
+    if (left <= 0)
+    {
+        left += dayMs;
+    }
+
+    int64 const days = std::max(thousandths / 1000, 1);
+    return nowMs + left + (days - 1) * dayMs;
+}
 
 void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo, uint32 itemId, int64 nowMs, CastInputs const& inputs, bool infinityCooldown)
 {
@@ -75,8 +97,12 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
         catrec = spellInfo->GetCategoryRecoveryTime();
     }
 
+    // A category counted in days (transmutes, the cloths of a week) holds its time as thousandths of a day: no aura or
+    // spell mod, which count milliseconds, applies to it.
+    bool const inDays = catrec > 0 && IsDayCooldownCategory(cat);
+
     // the owner's auras shorten the category's cooldown, never below 0 (Hasty Hearth)
-    if (cat && catrec > 0 && inputs.categoryReduction)
+    if (cat && catrec > 0 && !inDays && inputs.categoryReduction)
     {
         int32 const off = inputs.categoryReduction(cat);
         // an item that states the category's cooldown as its spell's own too (Hearthstone's 30 minutes) is shortened
@@ -117,7 +143,7 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
             inputs.applyCooldownMod(spellInfo->ID, rec);
         }
 
-        if (catrec > 0)
+        if (catrec > 0 && !inDays)
         {
             inputs.applyCooldownMod(spellInfo->ID, catrec);
         }
@@ -135,6 +161,10 @@ void SpellCooldownMgr::AddSpellAndCategoryCooldowns(SpellEntry const* spellInfo,
         }
 
         catrecTime = catrec ? nowMs + catrec : 0;
+        if (inDays)
+        {
+            catrecTime = DayCooldownEndMs(nowMs, inputs.nextDailyResetMs, catrec);
+        }
         recTime    = rec ? nowMs + rec : catrecTime;
         // The filler of a ranged shot has to be over when the swing timer fires again, or CheckCast ends the
         // auto repeat: its start and length each lose their part of a second.
@@ -323,8 +353,9 @@ void SpellCooldownMgr::RemoveArenaSpellCooldowns(ClearSink const& sendClear)
         next = itr;
         ++next;
         SpellEntry const* entry = sSpellStore.LookupEntry(itr->first);
-        // check if spellentry is present and if the cooldown is less than 15 mins
-        if (entry &&
+        // check if spellentry is present and if the cooldown is less than 15 mins; a day cooldown's time is not
+        // in milliseconds, and it is at least a day
+        if (entry && !IsDayCooldownCategory(entry->GetCategory()) &&
             entry->GetRecoveryTime() <= 15 * MINUTE * IN_MILLISECONDS &&
             entry->GetCategoryRecoveryTime() <= 15 * MINUTE * IN_MILLISECONDS )
         {

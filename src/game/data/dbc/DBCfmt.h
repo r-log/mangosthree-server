@@ -128,6 +128,7 @@ const char SpellAuraOptionsEntryfmt[]="diiii";
 const char SpellAuraRestrictionsEntryfmt[]="diiiiiiii";
 const char SpellCastingRequirementsEntryfmt[]="dixxixi";
 const char SpellCategoriesEntryfmt[]="diiiiii";
+const char SpellCategoryEntryfmt[]="nixx";
 const char SpellClassOptionsEntryfmt[]="dxiiiix";
 const char SpellCooldownsEntryfmt[]="diii";
 //                                1        10        20        30
