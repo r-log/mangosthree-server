@@ -27,6 +27,7 @@
 #include "Harness/Harness.h"
 #include "data/dbc/DBCStores.h"
 #include "data/hooks/TerrainFacts.h"
+#include "data/records/CreatureRecords.h"
 #include "data/records/GameObjectRecords.h"
 #include "data/world/ObjectMgr.h"
 #include "entities/creature/Creature.h"
@@ -282,6 +283,69 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// Two wolves given a database spawn in memory at one place. The first is made active and the second is taken
+        /// off the active list, which it was never on: `lock=OK|BUG`, BUG when that gave back the first one's grid lock.
+        /// The first is moved two grids away and made inactive: `count=OK|BUG`, BUG while that grid still counts it.
+        class ActiveObjectLeavesNoLockOrCount : public Scenario
+        {
+        public:
+            ActiveObjectLeavesNoLockOrCount() : Scenario("active-object-leaves-no-lock-or-count", 4145) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const WOLF = 69;
+                float const z = Ground(HOME_X, HOME_Y, HOME_Z);
+                Creature* first = Spawn(WOLF, HOME_X, HOME_Y, z, 0.0f);
+                Creature* second = Spawn(WOLF, HOME_X + 3.0f, HOME_Y, z, 0.0f);
+                if (!first || !second || sObjectMgr.GetCreatureData(first->GetGUIDLow()) ||
+                    sObjectMgr.GetCreatureData(second->GetGUIDLow()))
+                {
+                    Verdict("lock=INVALID(spawn failed or guid taken)");
+                    return;
+                }
+                Silence(first);
+                Silence(second);
+                ObjectGuid const a = first->GetObjectGuid(), b = second->GetObjectGuid();
+                At(500, [this, a, b]()
+                {
+                    Creature* one = Get(a); Creature* other = Get(b);
+                    if (!one || !other) { return; }
+                    for (Creature* c : { one, other })
+                    {
+                        CreatureData& data = sObjectMgr.NewOrExistCreatureData(c->GetGUIDLow());
+                        data = CreatureData();
+                        data.id = c->GetEntry();
+                        data.mapid = GetMap()->GetId();
+                    }
+                    GridPair const home = MaNGOS::ComputeGridPair(one->Spawn().X(), one->Spawn().Y());
+
+                    one->SetActiveObjectState(true);
+                    bool const locked = GetMap()->GetUnloadLock(home);
+                    GetMap()->RemoveFromActive(other);
+                    std::string read = !locked ? "lock=INVALID" : (GetMap()->GetUnloadLock(home) ? "lock=OK" : "lock=BUG");
+
+                    float const x = HOME_X + 2.0f * SIZE_OF_GRIDS, y = HOME_Y;
+                    Load(x, y);
+                    GetMap()->CreatureRelocation(one, x, y, Ground(x, y, HOME_Z), 0.0f);
+                    GridPair const there = MaNGOS::ComputeGridPair(x, y);
+                    bool const counted = GetMap()->ActiveObjectsInGrid(there) > 0;
+                    one->SetActiveObjectState(false);
+                    read += !counted ? ",count=INVALID"
+                                     : (GetMap()->ActiveObjectsInGrid(there) ? ",count=BUG" : ",count=OK");
+
+                    for (Creature* c : { one, other })
+                    {
+                        sObjectMgr.DeleteCreatureData(c->GetGUIDLow());
+                    }
+                    Verdict(read);
+                });
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
@@ -289,5 +353,6 @@ namespace Harness
         r.Register(new EventObjectNotSpawnedByDefaultIsAdded());
         r.Register(new FishingFromAboveTheWater());
         r.Register(new CreaturePetFreedWithItsGrid());
+        r.Register(new ActiveObjectLeavesNoLockOrCount());
     }
 }

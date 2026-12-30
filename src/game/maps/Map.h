@@ -219,6 +219,12 @@ class Map : public GridRefManager<NGridType>
         // [0, MAX_NUMBER_OF_GRIDS).
         bool IsGridLoaded(uint32 gridX, uint32 gridY) const { return loaded(GridPair(gridX, gridY)); }
 
+        /// How many objects the grid counts as active; 0 for a grid that is not there.
+        uint32 ActiveObjectsInGrid(const GridPair& p) const
+        {
+            NGridType* grid = getNGrid(p.x_coord, p.y_coord);
+            return grid ? grid->ActiveObjectsInGrid() : 0;
+        }
         bool GetUnloadLock(const GridPair& p) const { return getNGrid(p.x_coord, p.y_coord)->getUnloadLock(); }
         void SetUnloadLock(const GridPair& p, bool on) { getNGrid(p.x_coord, p.y_coord)->setUnloadExplicitLock(on); }
         void ForceLoadGrid(float x, float y);

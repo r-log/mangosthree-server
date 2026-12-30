@@ -833,19 +833,22 @@ void WorldObject::SetActiveObjectState(bool active)
         return;
     }
 
-    if (IsInWorld() && !isType(TYPEMASK_PLAYER))
-        // player's update implemented in a different from other active worldobject's way
-        // considered using a generic way in future
+    // a player looking through the object keeps it active too (Camera::SetView): compare the whole state
+    bool const wasActive = IsActiveObject();
+    m_isActiveObject = active;
+
+    // player's update implemented in a different from other active worldobject's way
+    // considered using a generic way in future
+    if (IsInWorld() && !isType(TYPEMASK_PLAYER) && IsActiveObject() != wasActive)
     {
-        if (IsActiveObject() && !active)
-        {
-            GetMap()->RemoveFromActive(this);
-        }
-        else if (!IsActiveObject() && active)
+        if (active)
         {
             GetMap()->AddToActive(this);
         }
+        else
+        {
+            GetMap()->RemoveFromActive(this);
+        }
     }
-    m_isActiveObject = active;
 }
 

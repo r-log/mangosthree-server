@@ -97,12 +97,16 @@ class Grid
          */
         bool RemoveGridObject(SPECIFIC_OBJECT* obj)
         {
-            if (obj->IsActiveObject())
-            {
-                m_activeGridObjects.erase(obj);
-            }
+            // whether or not it is active now: it may have stopped being so since it was counted
+            m_activeGridObjects.erase(obj);
 
             return i_gridContainer.template remove<SPECIFIC_OBJECT>(obj);
+        }
+
+        /// Stops counting as active an object that stays in the grid.
+        void RemoveActiveObject(const void* obj)
+        {
+            m_activeGridObjects.erase(obj);
         }
 
         template<class T>

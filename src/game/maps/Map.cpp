@@ -2242,27 +2242,31 @@ void Map::AddToActive(WorldObject* obj)
  */
 void Map::RemoveFromActive(WorldObject* obj)
 {
-    // Map::Update for active object in proccess
-    if (m_activeNonPlayersIter != m_activeNonPlayers.end())
+    // the grid it stands in stops counting it: a creature that changed cell while it was active is counted there,
+    // and that count would otherwise keep the grid from ever unloading
+    Creature* creature = obj->ToCreature();
+    Cell const cell = creature ? creature->GetCurrentCell()
+                               : Cell(MaNGOS::ComputeCellPair(obj->Where().X(), obj->Where().Y()));
+    if (NGridType* grid = getNGrid(cell.GridX(), cell.GridY()))
     {
-        ActiveNonPlayers::iterator itr = m_activeNonPlayers.find(obj);
-        if (itr == m_activeNonPlayersIter)
-        {
-            ++m_activeNonPlayersIter;
-        }
+        (*grid)(cell.CellX(), cell.CellY()).RemoveActiveObject(obj);
+    }
 
-        if (itr != m_activeNonPlayers.end())
-        {
-            m_activeNonPlayers.erase(itr);
-        }
-    }
-    else
+    ActiveNonPlayers::iterator itr = m_activeNonPlayers.find(obj);
+    if (itr == m_activeNonPlayers.end())
     {
-        m_activeNonPlayers.erase(obj);
+        return;   // never added, so it holds no grid lock to give back
     }
+
+    // Map::Update for active object in proccess
+    if (itr == m_activeNonPlayersIter)
+    {
+        ++m_activeNonPlayersIter;
+    }
+    m_activeNonPlayers.erase(itr);
 
     // also allow unloading spawn grid
-    if (Creature* c = obj->ToCreature())
+    if (Creature* c = creature)
     {
 
         if (!c->IsPet() && c->HasStaticDBSpawnData())
