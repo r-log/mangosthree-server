@@ -344,10 +344,10 @@ void Spell::EffectOpenLock(SpellEffectEntry const* effect)
 
     SendLoot(guid, LOOT_SKINNING, LockType(effect->EffectMiscValue_0));
 
-    // a herb or ore node also gives experience, once per node and player; it counts as a kill's does (the kill-XP
-    // auras, the rested bonus and the kill rate)
+    // a herb or ore node also gives experience, once per node and player and not from an emptied one; it counts as a
+    // kill's does (the kill-XP auras, the rested bonus and the kill rate)
     if (!m_CastItem && gameObjTarget && (skillId == SKILL_MINING || skillId == SKILL_HERBALISM) &&
-        player->GetLootGuid() == guid)
+        player->GetLootGuid() == guid && !gameObjTarget->loot.isLooted())
     {
         uint32 const nodeLevel = GatherNodeLevel(gameObjTarget->loot);
         if (nodeLevel && gameObjTarget->AddToGatherXpList(player))

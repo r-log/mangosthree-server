@@ -139,12 +139,17 @@ void WorldSession::DoLootRelease(ObjectGuid lguid)
             }
             else
             {
-                // still open means this release is the one that used it up: a pick for the gatherers' rule
-                if (go->getLootState() == GO_ACTIVATED)
+                // still open means this release is the one that used it up: a pick for the gatherers' rule. A vein or
+                // herb that is no longer open was used up by another; it waits, or is up again, and stays as it is
+                bool const usedUp = go->getLootState() == GO_ACTIVATED;
+                if (usedUp)
                 {
                     NoteGatheringPick(*go, player->GetObjectGuid());
                 }
-                go->SetLootState(GO_JUST_DEACTIVATED);
+                if (usedUp || !GatheringSkillOf(*go->GetGOInfo()))
+                {
+                    go->SetLootState(GO_JUST_DEACTIVATED);
+                }
             }
 
             /* Clearing the loot vector. */

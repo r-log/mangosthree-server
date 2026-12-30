@@ -121,7 +121,7 @@ GatheringActivity::Rule GatheringRuleFromConfig()
 void NoteGatheringPick(GameObject const& node, ObjectGuid player)
 {
     uint32 const skill = GatheringSkillOf(*node.GetGOInfo());
-    if (!skill || !sGameConfig.getConfig(CONFIG_BOOL_GATHERING_CROWD_RESPAWN))
+    if (!skill || node.GetMap()->Instanceable() || !sGameConfig.getConfig(CONFIG_BOOL_GATHERING_CROWD_RESPAWN))
     {
         return;
     }
@@ -133,7 +133,7 @@ void NoteGatheringPick(GameObject const& node, ObjectGuid player)
 uint32 GatheringRespawnDelay(GameObject const& node, uint32 normal)
 {
     uint32 const skill = GatheringSkillOf(*node.GetGOInfo());
-    if (!skill || !sGameConfig.getConfig(CONFIG_BOOL_GATHERING_CROWD_RESPAWN))
+    if (!skill || node.GetMap()->Instanceable() || !sGameConfig.getConfig(CONFIG_BOOL_GATHERING_CROWD_RESPAWN))
     {
         return 0;
     }
