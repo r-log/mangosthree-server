@@ -1538,10 +1538,8 @@ struct SpawnGameObjectInMapsWorker
             }
             else
             {
-                if (pGameobject->isSpawnedByDefault())
-                {
-                    map->Add(pGameobject);
-                }
+                // also one not spawned by default, as the grid loader adds it: it stays hidden until a respawn
+                map->Add(pGameobject);
             }
         }
     }

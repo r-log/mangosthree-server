@@ -505,19 +505,17 @@ void PoolSpawner::Spawn1Object<GameObject>(MapPersistentState& mapState, PoolObj
                 }
                 else
                 {
-                    if (pGameobject->isSpawnedByDefault())
+                    // if new spawn replaces a just despawned object, not instantly spawn but set respawn timer; an
+                    // object not spawned by default has none, and waits hidden
+                    if (!instantly && pGameobject->isSpawnedByDefault())
                     {
-                        // if new spawn replaces a just despawned object, not instantly spawn but set respawn timer
-                        if (!instantly)
+                        pGameobject->SetRespawnTime(pGameobject->GetRespawnDelay());
+                        if (sGameConfig.getConfig(CONFIG_BOOL_SAVE_RESPAWN_TIME_IMMEDIATELY))
                         {
-                            pGameobject->SetRespawnTime(pGameobject->GetRespawnDelay());
-                            if (sGameConfig.getConfig(CONFIG_BOOL_SAVE_RESPAWN_TIME_IMMEDIATELY))
-                            {
-                                pGameobject->SaveRespawnTime();
-                            }
+                            pGameobject->SaveRespawnTime();
                         }
-                        dataMap->Add(pGameobject);
                     }
+                    dataMap->Add(pGameobject);
                 }
             }
             // for not loaded grid just update respawn time (avoid work for instances until implemented support)

@@ -27,7 +27,9 @@
 #include "Harness/Harness.h"
 #include "data/dbc/DBCStores.h"
 #include "data/hooks/TerrainFacts.h"
+#include "data/records/GameObjectRecords.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
 #include "maps/Map.h"
@@ -140,9 +142,62 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// An event starting while the cell is loaded: a game object spawn with a negative respawn time (not spawned by
+        /// default), made up in memory, put on the map by GameObject::SpawnInMaps: `added=OK|BUG`, BUG when the map does
+        /// not have it afterwards. `hidden=OK|BUG`: it is not spawned.
+        class EventObjectNotSpawnedByDefaultIsAdded : public Scenario
+        {
+        public:
+            EventObjectNotSpawnedByDefaultIsAdded() : Scenario("event-object-not-spawned-by-default-is-added", 4142) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const GUID = 0x00FE0001, MAILBOX = 32349;
+                At(500, [this, GUID, MAILBOX]()
+                {
+                    Load(HOME_X, HOME_Y);
+                    if (sObjectMgr.GetGOData(GUID) || !ObjectMgr::GetGameObjectInfo(MAILBOX))
+                    {
+                        Verdict("added=INVALID(guid taken or no template)");
+                        return;
+                    }
+                    GameObjectData& data = sObjectMgr.NewGOData(GUID);
+                    data = GameObjectData();
+                    data.id = MAILBOX;
+                    data.mapid = GetMap()->GetId();
+                    data.phaseMask = 1;
+                    data.spawnMask = 1;
+                    data.posX = HOME_X;
+                    data.posY = HOME_Y;
+                    data.posZ = Ground(HOME_X, HOME_Y, HOME_Z);
+                    data.spawntimesecs = -300;
+                    data.animprogress = 100;
+                    data.go_state = GO_STATE_READY;
+
+                    GameObject::SpawnInMaps(GUID, &data);
+
+                    ObjectGuid const spawned(HIGHGUID_GAMEOBJECT, MAILBOX, GUID);
+                    GameObject* object = GetMap()->GetGameObject(spawned);
+                    std::string const read = !object ? "added=BUG,hidden=INVALID"
+                                             : (object->isSpawned() ? "added=OK,hidden=BUG" : "added=OK,hidden=OK");
+                    if (object)
+                    {
+                        object->AddObjectToRemoveList();
+                    }
+                    sObjectMgr.DeleteGOData(GUID);
+                    Verdict(read);
+                });
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
         r.Register(new MountSpeedAuraLeavesWithItsMount());
+        r.Register(new EventObjectNotSpawnedByDefaultIsAdded());
     }
 }
