@@ -46,6 +46,28 @@
 
 #include <cmath>
 
+namespace
+{
+    /// The two fields the client reads as the character's primary professions: a learned one takes
+    /// the first free field, an unlearned one empties its own.
+    void SetProfessionSkillLine(Player& player, uint32 skill, bool learned)
+    {
+        if (!IsPrimaryProfessionSkill(skill))
+        {
+            return;
+        }
+
+        for (uint32 i = 0; i < 2; ++i)
+        {
+            if (player.GetUInt32Value(PLAYER_PROFESSION_SKILL_LINE_1 + i) == (learned ? 0 : skill))
+            {
+                player.SetUInt32Value(PLAYER_PROFESSION_SKILL_LINE_1 + i, learned ? skill : 0);
+                return;
+            }
+        }
+    }
+}
+
 /**
  * @brief Applies or removes a base modifier affecting derived combat values.
  *
@@ -932,6 +954,8 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
             SetUInt16Value(PLAYER_SKILL_MODIFIER_0 + field, offset, 0);
             SetUInt16Value(PLAYER_SKILL_TALENT_0 + field, offset, 0);
 
+            SetProfessionSkillLine(*this, id, false);
+
             // mark as deleted or simply remove from map if not saved yet
             if (skillStatus.uState != SKILL_NEW)
             {
@@ -971,6 +995,7 @@ void Player::SetSkill(uint16 id, uint16 currVal, uint16 maxVal, uint16 step /*=0
                 SetUInt16Value(PLAYER_SKILL_STEP_0 + field, offset, step);
                 SetUInt16Value(PLAYER_SKILL_RANK_0 + field, offset, currVal);
                 SetUInt16Value(PLAYER_SKILL_MAX_RANK_0 + field, offset, maxVal);
+                SetProfessionSkillLine(*this, id, true);
                 GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_REACH_SKILL_LEVEL, id);
                 GetAchievementMgr().UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LEARN_SKILL_LEVEL, id);
 
