@@ -62,6 +62,7 @@
 #include "spells/handlers/SpellEffectObjectCombatHandlers.h"
 #include "spells/SpellScriptQueries.h"
 #include "maps/GridMap.h"
+#include "spells/pipeline/GatherRules.h"
 #include "entities/player/talents/GlyphMgr.h"
 #include "entities/player/talents/TalentMgr.h"
 #include "entities/player/ClientCallbacks.h"
@@ -1371,7 +1372,8 @@ void Spell::EffectSkinning(SpellEffectEntry const* /*effect*/)
     casterPlayer->SendLoot(creature->GetObjectGuid(), LOOT_SKINNING);
     creature->RemoveFlag(UNIT_FIELD_FLAGS, UNIT_FLAG_SKINNABLE);
 
-    int32 reqValue = targetLevel < 10 ? 0 : targetLevel < 20 ? (targetLevel - 10) * 10 : targetLevel * 5;
+    int32 reqValue = skill == SKILL_SKINNING ? int32(Spells::SkinningSkillNeeded(targetLevel, creature->GetEntry()))
+                     : targetLevel < 10 ? 0 : targetLevel < 20 ? (targetLevel - 10) * 10 : targetLevel * 5;
 
     int32 skillValue = casterPlayer->GetPureSkillValue(skill);
 

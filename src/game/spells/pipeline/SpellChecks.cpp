@@ -75,6 +75,7 @@
 #include "spells/data/tables/TargetingTables.h"
 #include "spells/pipeline/SpellRules.h"
 #include "spells/pipeline/TargetingRules.h"
+#include "spells/pipeline/GatherRules.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/PowerCostHook.h"
 #include "spells/SpellScriptQueries.h"
@@ -1151,7 +1152,12 @@ SpellCastResult Spell::CheckCast(bool strict)
 
                 int32 skillValue = casterPlayer->GetSkillValue(skill);
                 int32 TargetLevel = m_targets.getUnitTarget()->getLevel();
-                int32 ReqValue = (skillValue < 100 ? (TargetLevel - 10) * 10 : TargetLevel * 5);
+                // Skinning follows its 2012 table; no source changes a mined, herbed or salvaged corpse
+                int32 ReqValue = skillValue < 100 ? (TargetLevel - 10) * 10 : TargetLevel * 5;
+                if (skill == SKILL_SKINNING)
+                {
+                    ReqValue = int32(Spells::SkinningSkillNeeded(TargetLevel, creature->GetEntry()));
+                }
                 if (ReqValue > skillValue)
                 {
                     return SPELL_FAILED_LOW_CASTLEVEL;
