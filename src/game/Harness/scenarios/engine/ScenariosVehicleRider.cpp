@@ -36,6 +36,7 @@
 #include "entities/unit/UnitCombat.h"
 #include "spells/auras/SpellAuras.h"
 #include "maps/Map.h"
+#include "maps/grid/CellImpl.h"
 #include "movement/MoveSpline.h"
 
 #include <algorithm>
