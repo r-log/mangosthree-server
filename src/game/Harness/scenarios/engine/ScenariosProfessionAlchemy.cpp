@@ -121,23 +121,26 @@ namespace Harness
                 return held;
             }
 
-            /// The spell cast on himself at once, without reagents: a craft has a cast time, a triggered one too.
-            static void Craft(Player& p, uint32 recipe)
+            /// The spell cast on himself at once, without reagents: a craft has a cast time, a triggered one too. The
+            /// transmutes share a day's cooldown, so it is cleared first; a cast that is refused all the same is counted.
+            void Craft(Player& p, uint32 recipe)
             {
                 SpellEntry const* info = sSpellStore.LookupEntry(recipe);
                 if (!info)
                 {
+                    ++m_refused;
                     return;
                 }
+                p.RemoveAllSpellCooldown();
                 Spell* spell = new Spell(&p, info, true);
                 spell->m_freeAndInstant = true;
                 SpellCastTargets targets;
                 targets.setUnitTarget(&p);
-                spell->SpellStart(&targets);
+                m_refused += spell->SpellStart(&targets) == SPELL_CAST_OK ? 0 : 1;
             }
 
             /// How many of `casts` crafts of `recipe` gave more than the `base` of `item` the recipe makes.
-            static uint32 Extras(Player& p, uint32 recipe, uint32 item, uint32 base, uint32 casts)
+            uint32 Extras(Player& p, uint32 recipe, uint32 item, uint32 base, uint32 casts)
             {
                 uint32 extras = 0;
                 for (uint32 i = 0; i < casts; ++i)
@@ -146,6 +149,13 @@ namespace Harness
                     extras += Take(p, item) > base ? 1 : 0;
                 }
                 return extras;
+            }
+
+            /// The verdict of a scenario that crafts: a refused cast makes it invalid, so that it cannot pass for a craft
+            /// that gave nothing.
+            void Judged(std::string const& body)
+            {
+                Verdict(m_refused ? "cast=INVALID(" + Num(m_refused) + " casts refused)" : body);
             }
 
             /// The client's CMSG_CAST_SPELL, the caster his own target.
@@ -158,6 +168,9 @@ namespace Harness
                 WriteCastTargets(packet, targets);
                 SpellHandlers::HandleCastSpell(*SessionOf(p), packet);
             }
+
+        private:
+            uint32 m_refused = 0;                           ///< crafts the server refused
         };
 
         /// 4540: over 400 casts a Transmutation Master gets more than the recipe makes of Truegold, an Inferno Ruby,
@@ -191,7 +204,7 @@ namespace Harness
                     body += (body.empty() ? "" : " | ") +
                             Judge(t.name, with > 0 && !without, "master " + Num(with) + " of 400, plain " + Num(without));
                 }
-                Verdict(body);
+                Judged(body);
             }
         };
 
@@ -228,9 +241,9 @@ namespace Harness
                     uint32 const made = Volatiles(*plain);
                     plainMost = made > plainMost ? made : plainMost;
                 }
-                Verdict(Judge("standIn", !left, Num(left) + " of the random element kept") + " | " +
-                        Judge("plain", plainMost >= 14 && plainMost <= 16, "most " + Num(plainMost)) + " | " +
-                        Judge("extra", fewest >= 18 && most <= 24, "master from " + Num(fewest) + " to " + Num(most)));
+                Judged(Judge("standIn", !left, Num(left) + " of the random element kept") + " | " +
+                       Judge("plain", plainMost >= 14 && plainMost <= 16, "most " + Num(plainMost)) + " | " +
+                       Judge("extra", fewest >= 18 && most <= 24, "master from " + Num(fewest) + " to " + Num(most)));
             }
 
         private:
@@ -330,7 +343,7 @@ namespace Harness
                     body += (body.empty() ? "" : " | ") + Judge(b.name, extras > 0, Num(extras) + " of 300");
                 }
                 uint32 const accuracy = Extras(*elixirs, 63732, 45621, 1, 300);
-                Verdict(body + " | " + Judge("accuracy", accuracy > 0, Num(accuracy) + " of 300"));
+                Judged(body + " | " + Judge("accuracy", accuracy > 0, Num(accuracy) + " of 300"));
             }
         };
 
@@ -354,7 +367,7 @@ namespace Harness
                     Take(*p, 58146);
                 }
                 bool const learned = p->HasSpell(60893);
-                Verdict(Judge("research", !learned, learned ? "learned by brewing" : "not learned"));
+                Judged(Judge("research", !learned, learned ? "learned by brewing" : "not learned"));
             }
         };
 
@@ -386,8 +399,8 @@ namespace Harness
                     Take(*titanium, 41163);
                 }
                 uint32 const eternals = Known(*titanium, eternal);
-                Verdict(Judge("research", taught == 1, Num(taught) + " recipes from one research") + " | " +
-                        Judge("titanium", eternals > 0, Num(eternals) + " Eternal transmutes found"));
+                Judged(Judge("research", taught == 1, Num(taught) + " recipes from one research") + " | " +
+                       Judge("titanium", eternals > 0, Num(eternals) + " Eternal transmutes found"));
             }
 
         private:
@@ -430,10 +443,10 @@ namespace Harness
                     Cast78866(*master, bonus);
                 }
                 uint32 const kinds = (any[0] ? 1 : 0) + (any[1] ? 1 : 0) + (any[2] ? 1 : 0) + (any[3] ? 1 : 0);
-                Verdict(Judge("hyjal", fire[0] && !fire[1] && !fire[2] && !fire[3], Kinds(fire)) + " | " +
-                        Judge("uldum", air[3] && !air[0] && !air[1] && !air[2], Kinds(air)) + " | " +
-                        Judge("elsewhere", kinds >= 3, Kinds(any)) + " | " +
-                        Judge("masterExtra", bonus[0] >= 1400 && bonus[1] && bonus[3], Kinds(bonus)));
+                Judged(Judge("hyjal", fire[0] && !fire[1] && !fire[2] && !fire[3], Kinds(fire)) + " | " +
+                       Judge("uldum", air[3] && !air[0] && !air[1] && !air[2], Kinds(air)) + " | " +
+                       Judge("elsewhere", kinds >= 3, Kinds(any)) + " | " +
+                       Judge("masterExtra", bonus[0] >= 1400 && bonus[1] && bonus[3], Kinds(bonus)));
             }
 
         private:
@@ -451,7 +464,7 @@ namespace Harness
             }
 
             /// One transmute; `made` counts Volatile Fire, Water, Air and Earth.
-            static void Cast78866(Player& p, uint32 (&made)[4])
+            void Cast78866(Player& p, uint32 (&made)[4])
             {
                 Craft(p, 78866);
                 for (uint32 i = 0; i < 4; ++i)
