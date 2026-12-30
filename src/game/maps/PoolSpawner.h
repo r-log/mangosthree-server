@@ -27,6 +27,7 @@
 #define MANGOS_H_POOLSPAWNER
 
 #include <map>
+#include <mutex>
 #include <set>
 #include "Platform/Define.h"
 #include "Utilities/Singleton.h"
@@ -90,6 +91,10 @@ class PoolSpawner
         void UpdatePoolInMaps(uint16 pool_id, uint32 db_guid_or_pool_id = 0);
 
     private:
+        /// Held while a pool is spawned, despawned or updated: the continents share one SpawnedPoolData and are updated
+        /// side by side. Recursive, as a spawn or a removal can come back to its pool.
+        std::recursive_mutex m_lock;
+
         template<typename T>
         void SpawnPoolGroup(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, bool instantly, uint32 delay);
 

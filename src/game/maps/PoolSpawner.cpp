@@ -46,6 +46,7 @@
 #include "data/world/ObjectMgr.h"
 #include "data/hooks/GameConfig.h"
 
+#include <mutex>
 #include <type_traits>
 
 ////////////////////////////////////////////////////////////
@@ -666,6 +667,7 @@ void PoolSpawner::SpawnPoolGroup<Pool>(MapPersistentState& mapState, uint16 pool
     \param delay the fresh timer of the game objects in seconds, 0 for their own */
 void PoolSpawner::SpawnPool(MapPersistentState& mapState, uint16 pool_id, bool instantly, uint32 delay)
 {
+    std::lock_guard<std::recursive_mutex> const guard(m_lock);
     SpawnPoolGroup<Pool>(mapState, pool_id, 0, instantly, delay);
     SpawnPoolGroup<GameObject>(mapState, pool_id, 0, instantly, delay);
     SpawnPoolGroup<Creature>(mapState, pool_id, 0, instantly, delay);
@@ -674,6 +676,7 @@ void PoolSpawner::SpawnPool(MapPersistentState& mapState, uint16 pool_id, bool i
 // Call to despawn a pool, all gameobjects/creatures in this pool are removed
 void PoolSpawner::DespawnPool(MapPersistentState& mapState, uint16 pool_id)
 {
+    std::lock_guard<std::recursive_mutex> const guard(m_lock);
     if (!sPoolMgr.GetPoolCreatures(pool_id).isEmpty())
     {
         DespawnObject(sPoolMgr.GetPoolCreatures(pool_id), mapState);
@@ -705,6 +708,7 @@ template<typename T>
  */
 void PoolSpawner::UpdatePool(MapPersistentState& mapState, uint16 pool_id, uint32 db_guid_or_pool_id, uint32 delay)
 {
+    std::lock_guard<std::recursive_mutex> const guard(m_lock);
     if (uint16 motherpoolid = sPoolMgr.IsPartOfAPool<Pool>(pool_id))
     {
         SpawnPoolGroup<Pool>(mapState, motherpoolid, pool_id, false, delay);
