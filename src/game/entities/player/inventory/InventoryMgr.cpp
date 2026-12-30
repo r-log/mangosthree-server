@@ -334,6 +334,29 @@ Item* InventoryMgr::GetItemByEntry(uint32 item) const
     return NULL;
 }
 
+bool InventoryMgr::HasFreeGeneralSlot() const
+{
+    for (int i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)
+    {
+        if (!GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        {
+            return true;
+        }
+    }
+
+    for (int i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
+    {
+        Bag* pBag = (Bag*)GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+        if (pBag && pBag->GetProto()->Class == ITEM_CLASS_CONTAINER &&
+            pBag->GetProto()->SubClass == ITEM_SUBCLASS_CONTAINER && pBag->GetFreeSlots())
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 Item* InventoryMgr::GetItemByLimitedCategory(uint32 limitedCategory) const
 {
     for (int i = EQUIPMENT_SLOT_START; i < INVENTORY_SLOT_ITEM_END; ++i)

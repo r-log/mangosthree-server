@@ -747,3 +747,24 @@ TEST(InventoryStorage_ChecksAcquireNothingOnTheTick)
     CHECK_EQ(characterQuery.executed.size(), size_t(0));
     CHECK_EQ(characterAsync.executed.size(), size_t(0));
 }
+
+// A free slot that takes any item: in the backpack or a plain bag, never in a special one.
+TEST(InventoryStorage_AFreeGeneralSlot)
+{
+    Layout empty;
+    Fill(empty, {{BAG0, 23, kSwordEntry, 1}});
+    REQUIRE(empty.built);
+    CHECK(empty.mgr().HasFreeGeneralSlot());
+
+    // the backpack full and only a herb bag, empty
+    Layout special;
+    Fill(special, std::vector<Put>{{BAG0, 19, kHerbBagEntry, 1}} + Row(BAG0, 23, 38, kSwordEntry));
+    REQUIRE(special.built);
+    CHECK(!special.mgr().HasFreeGeneralSlot());
+
+    // the backpack full and a plain bag with room
+    Layout plain;
+    Fill(plain, std::vector<Put>{{BAG0, 19, kBagEntry, 1}} + Row(BAG0, 23, 38, kSwordEntry));
+    REQUIRE(plain.built);
+    CHECK(plain.mgr().HasFreeGeneralSlot());
+}

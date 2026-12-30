@@ -2732,6 +2732,35 @@ SpellCastResult Spell::CheckItems()
                 }
                 break;
             }
+            case SPELL_EFFECT_CREATE_ITEM_2:
+            case SPELL_EFFECT_CREATE_RANDOM_ITEM:
+            {
+                // the reagents are taken before the item is made: refuse a craft that has no room for what it makes
+                if (m_IsTriggeredSpell)
+                {
+                    break;
+                }
+
+                if (spellEffect->Effect == SPELL_EFFECT_CREATE_ITEM_2 && spellEffect->EffectItemType)
+                {
+                    ItemPosCountVec dest;
+                    InventoryResult msg = p_caster->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, spellEffect->EffectItemType, 1);
+                    if (msg != EQUIP_ERR_OK)
+                    {
+                        p_caster->SendEquipError(msg, NULL, NULL, spellEffect->EffectItemType);
+                        return SPELL_FAILED_DONT_REPORT;
+                    }
+                }
+                // what a craft rolls from its loot is one stack of an item not known before the roll, so it needs a
+                // free slot that takes any item; a container opened by its own item takes no reagents
+                if (m_spellInfo->GetSpellReagents() && IsLootCraftingSpell(m_spellInfo) &&
+                    !p_caster->GetInventoryMgr().HasFreeGeneralSlot())
+                {
+                    p_caster->SendEquipError(EQUIP_ERR_INVENTORY_FULL, NULL, NULL);
+                    return SPELL_FAILED_DONT_REPORT;
+                }
+                break;
+            }
             case SPELL_EFFECT_RESTORE_ITEM_CHARGES:
             {
                 if (Item* item = p_caster->GetInventoryMgr().GetItemByEntry(spellEffect->EffectItemType))

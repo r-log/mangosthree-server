@@ -193,6 +193,95 @@ namespace Harness
             }
         };
 
+        /// 4441: Abyssal Shatter rolls shards from its loot: with no free slot it is refused and keeps its crystal;
+        /// with one slot free the crystal becomes shards.
+        class LootCraftNeedsRoom : public CraftScenario
+        {
+        public:
+            LootCraftNeedsRoom() : CraftScenario("craft-loot-full-bags", 4441) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                if (!p || !Give(*p, 22463) || !Give(*p, 34057, 2))
+                {
+                    Done(p, "refused=INVALID(spawn or store failed)");
+                    return;
+                }
+                FillBags(*p);
+                p->learnSpell(kAbyssalShatter, false);
+                p->SetSkill(SKILL_ENCHANTING, 525, 525);
+                m_player = p->GetObjectGuid();
+                Cast(*p, kAbyssalShatter);
+                At(12000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    if (!p)
+                    {
+                        Done(NULL, "refused=INVALID(the player was gone)");
+                        return;
+                    }
+                    m_refused = Judge("refused", Held(*p, 34057) == 2, "crystals " + Num(Held(*p, 34057)) + ", answer " +
+                                      Num(m_failure));
+                    p->DestroyItemCount(kFiller, 1, true);
+                    Cast(*p, kAbyssalShatter);
+                });
+                At(24000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    if (!p)
+                    {
+                        Done(NULL, "made=INVALID(the player was gone)");
+                        return;
+                    }
+                    const uint32 shards = Held(*p, 34054) + Held(*p, 34055);
+                    Done(p, m_refused + " | " + Judge("made", Held(*p, 34057) == 1 && shards > 0,
+                                                      "crystals " + Num(Held(*p, 34057)) + ", materials " + Num(shards)));
+                });
+            }
+
+        private:
+            ObjectGuid m_player;
+            std::string m_refused;
+        };
+
+        /// 4442: a craft that names its item (effect 157) is refused with full bags and keeps its reagents.
+        class ItemCraftNeedsRoom : public CraftScenario
+        {
+        public:
+            ItemCraftNeedsRoom() : CraftScenario("craft-item-full-bags", 4442) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                if (!p || !Give(*p, 52188, 2) || !Give(*p, 52182, 2))
+                {
+                    Done(p, "refused=INVALID(spawn or store failed)");
+                    return;
+                }
+                FillBags(*p);
+                p->learnSpell(kJasperRing, false);
+                p->SetSkill(SKILL_JEWELCRAFTING, 525, 525);
+                m_player = p->GetObjectGuid();
+                Cast(*p, kJasperRing);
+                At(12000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    if (!p)
+                    {
+                        Done(NULL, "refused=INVALID(the player was gone)");
+                        return;
+                    }
+                    Done(p, Judge("refused", Held(*p, 52188) == 2 && Held(*p, 52182) == 2 && !Held(*p, 52306),
+                                  "settings " + Num(Held(*p, 52188)) + ", jasper " + Num(Held(*p, 52182)) + ", rings " +
+                                  Num(Held(*p, 52306))));
+                });
+            }
+
+        private:
+            ObjectGuid m_player;
+        };
+
         /// 4443: an enchantment cast on a vellum makes its scroll and uses the vellum and the reagent.
         class VellumEnchant : public CraftScenario
         {
@@ -325,6 +414,8 @@ namespace Harness
 
     void RegisterProfessionCraftScenarios(Runner& r)
     {
+        r.Register(new LootCraftNeedsRoom());
+        r.Register(new ItemCraftNeedsRoom());
         r.Register(new VellumEnchant());
         r.Register(new TradeWindowEnchant());
         r.Register(new SocketWithBonus());
