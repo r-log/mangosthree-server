@@ -667,3 +667,13 @@ TEST(DamageTables_AResistedMindSoothePullsAndALandedOneDoesNot)
     other.AttributesExC = SPELL_ATTR_EX3_NO_INITIAL_AGGRO;
     CHECK(!Spells::ResistDrawsIntoCombat(other));
 }
+
+TEST(DamageTables_TwoCreaturesTakeAnAttackPowerShareOfOneSpellEach)
+{
+    CHECK(Spells::CreatureAttackPowerShare(2038, 1822) == 0.147f);
+    CHECK(Spells::CreatureAttackPowerShare(38518, 69304) == 0.228f);
+    // the other's spell, another creature and another spell take none
+    CHECK(Spells::CreatureAttackPowerShare(2038, 69304) == 0.0f);
+    CHECK(Spells::CreatureAttackPowerShare(38518, 6343) == 0.0f);
+    CHECK(Spells::CreatureAttackPowerShare(2039, 1822) == 0.0f);
+}

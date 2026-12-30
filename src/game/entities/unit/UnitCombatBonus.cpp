@@ -129,7 +129,8 @@ namespace
  * the spell power of the magic schools; it does not depend on `benefit`, so the weapon damage call, which passes no
  * benefit, takes it too.
  *
- * At the done side the attack power share follows, for a player or a pet: AttackPowerCoefficient, Spell.dbc's
+ * At the done side the attack power share follows. Any other creature takes Spells::CreatureAttackPowerShare, which
+ * names two. A player or a pet takes AttackPowerCoefficient, Spell.dbc's
  * coefficient for a player's damage when the spell takes attack power, else the row's attack power part, else 0;
  * above 0 it goes through SPELLMOD_SPELL_BONUS_DAMAGE as a percent and is taken of the melee attack power for a spell
  * of the melee class and of the larger of the melee and the ranged one for any other, plus `ap_benefit`. A heal, an
@@ -196,9 +197,11 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
     }
 
     // the attack power share, at the done side only: a flat part of the total, so the taken side shares it
-    if (donePart && (player || pet))
+    if (donePart)
     {
-        float coeff = AttackPowerCoefficient(spellProto, bonus, damagetype, player && kind == SPELL_BONUS_KIND_DAMAGE);
+        float coeff = player || pet
+            ? AttackPowerCoefficient(spellProto, bonus, damagetype, player && kind == SPELL_BONUS_KIND_DAMAGE)
+            : Spells::CreatureAttackPowerShare(m_owner.GetEntry(), spellProto->ID);
         if (coeff > 0.0f)
         {
             // the 4.3.4 client gives the attack power coefficient the modifier as it is, not as a percent of 100

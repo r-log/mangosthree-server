@@ -117,6 +117,13 @@ DeathPreventionRow const* DeathPreventionFor(uint32 spellId);
 
 namespace Spells
 {
+    /// The share of its attack power a hit or tick of `spellId` adds when the creature `creatureEntry` casts it, 0 for
+    /// every other creature and spell: a creature takes no share of its own, the two here are the placed creatures
+    /// whose player's ability grows with attack power. Lord Melenas (2038) takes Rake's share (1822), 0.147 on the hit
+    /// and on each tick; Warrior-Matic NX-01 (38518) takes on its Thunder Clap (69304) the share of a player's Thunder
+    /// Clap (6343), 0.228.
+    float CreatureAttackPowerShare(uint32 creatureEntry, uint32 spellId);
+
     /// Where a hit spends a damage shield of `spellId` among the shields its target holds, lowest first: the shields
     /// the table names take their places in it (Ancestral Resolve 77829 and 77830, then Divine Aegis 47753), and every
     /// other shield the place after them, where those keep the order they were applied in.

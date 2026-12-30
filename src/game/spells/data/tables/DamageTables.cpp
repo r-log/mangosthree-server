@@ -258,6 +258,19 @@ bool CountsForIncantersAbsorption(uint32 spellId)
     return Holds(INCANTERS_ABSORPTION_SHIELDS, spellId);
 }
 
+float Spells::CreatureAttackPowerShare(uint32 creatureEntry, uint32 spellId)
+{
+    if (creatureEntry == 2038 && spellId == 1822)           // Lord Melenas' Rake
+    {
+        return 0.147f;
+    }
+    if (creatureEntry == 38518 && spellId == 69304)         // Warrior-Matic NX-01's Thunder Clap
+    {
+        return 0.228f;
+    }
+    return 0.0f;
+}
+
 uint32 Spells::AbsorbSpendOrder(uint32 spellId)
 {
     const uint32 count = uint32(sizeof(ABSORB_SPENT_FIRST) / sizeof(ABSORB_SPENT_FIRST[0]));
