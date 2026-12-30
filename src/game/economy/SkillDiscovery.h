@@ -31,4 +31,6 @@ class Player;
 void LoadSkillDiscoveryTable();
 uint32 GetSkillDiscoverySpell(uint32 skillId, uint32 spellId, Player* player);
 uint32 GetExplicitDiscoverySpell(uint32 spellId, Player* player);
+// whether an explicit discovery spell has anything left to teach this player
+bool HasExplicitDiscovery(uint32 spellId, Player const* player);
 #endif

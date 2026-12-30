@@ -194,7 +194,8 @@ void BuildCastFailedPacket(WorldPacket& packet, SpellEntry const* spellInfo, uin
             packet << uint32(0);                              // SpellMechanic.dbc id
             break;
         case SPELL_FAILED_CUSTOM_ERROR:
-            packet << uint32(0);                              // custom error id (see enum SpellCastResultCustom)
+            // custom error id (see enum SpellCastResultCustom); 64323: "You have learned everything from that book."
+            packet << uint32(spellInfo->ID == 64323 ? SPELL_FAILED_CUSTOM_ERROR_62 : 0);
             break;
         case SPELL_FAILED_NEED_EXOTIC_AMMO:
         {

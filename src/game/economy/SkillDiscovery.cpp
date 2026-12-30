@@ -223,6 +223,27 @@ uint32 GetExplicitDiscoverySpell(uint32 spellId, Player* player)
     return 0;
 }
 
+bool HasExplicitDiscovery(uint32 spellId, Player const* player)
+{
+    SkillDiscoveryMap::const_iterator const tab = SkillDiscoveryStore.find(spellId);
+    if (tab == SkillDiscoveryStore.end())
+    {
+        return false;
+    }
+
+    SkillLineAbilityMapBounds const bounds = sSpellMgr.GetSkillLineAbilityMapBounds(spellId);
+    uint32 const skillvalue = bounds.first != bounds.second ? player->GetSkillValue(bounds.first->second->SkillLine) : 0;
+
+    for (SkillDiscoveryEntry const& entry : tab->second)
+    {
+        if (entry.reqSkillValue <= skillvalue && !player->HasSpell(entry.spellId))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 uint32 GetSkillDiscoverySpell(uint32 skillId, uint32 spellId, Player* player)
 {
     uint32 skillvalue = skillId ? player->GetSkillValue(skillId) : 0;

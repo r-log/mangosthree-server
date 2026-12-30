@@ -67,6 +67,7 @@
 #include "pvp/battleground/BattleGround.h"
 #include "Utilities/Util.h"
 #include "data/hooks/CommandHooks.h"
+#include "economy/SkillDiscovery.h"
 #include "data/dbc/DB2Stores.h"
 #include "entities/creature/Vehicle.h"
 #include "data/world/DisableMgr.h"
@@ -114,6 +115,10 @@ SpellCastResult Spell::CheckCast(bool strict)
     if (strict && !m_IsTriggeredSpell && HasGlobalCooldown())
     {
         return SPELL_FAILED_NOT_READY;
+    }
+    if (casterPlayer && m_spellInfo->ID == 64323 && !HasExplicitDiscovery(m_spellInfo->ID, casterPlayer))
+    {
+        return SPELL_FAILED_CUSTOM_ERROR;   // a Book of Glyph Mastery with nothing left to teach is kept (error 62)
     }
 
     // only allow triggered spells if at an ended battleground
