@@ -960,6 +960,9 @@ void Player::RewardQuest(Quest const* pQuest, uint32 reward, Object* questGiver,
 
     RewardReputation(pQuest);
 
+    // points in the quest's skill, up to its maximum; none for a character without the skill
+    UpdateSkill(pQuest->GetRewSkill(), pQuest->GetRewSkillValue());
+
     uint16 log_slot = FindQuestSlot(quest_id);
     if (log_slot < MAX_QUEST_LOG_SIZE)
     {
