@@ -517,42 +517,65 @@ void ObjectGridUnloader::UnseatN()
 
 namespace
 {
-    /// Unsummons every pet of a cell that no player owns: a player saves and removes his own.
-    struct CreaturePetUnsummoner
+    /// Collects the pets of a cell that no player owns: a player saves and removes his own.
+    struct CreaturePetCollector
     {
+        Map* map = NULL;
+        std::vector<ObjectGuid> pets;
+
         template<class T> void Visit(GridRefManager<T>&) {}
 
         void Visit(CreatureMapType& m)
         {
-            // Unsummon() only queues the pet for removal, so the container does not change here
             for (CreatureMapType::iterator iter = m.begin(); iter != m.end(); ++iter)
             {
                 Creature* pet = iter->getSource();
                 if (pet->IsPet() && pet->IsInWorld() && !pet->GetOwnerGuid().IsPlayer())
                 {
-                    pet->GetMap()->GetPet(pet->GetObjectGuid())->Unsummon(PET_SAVE_AS_DELETED);
+                    map = pet->GetMap();
+                    pets.push_back(pet->GetObjectGuid());
                 }
             }
         }
     };
+
+    void CollectCreaturePets(GridType& grid, CreaturePetCollector& collector)
+    {
+        TypeContainerVisitor<CreaturePetCollector, WorldTypeMapContainer> visitor(collector);
+        grid.Visit(visitor);
+    }
+
+    /// After the walk and not during it: leaving the world can move other objects between cells.
+    void UnsummonCollected(CreaturePetCollector const& collector)
+    {
+        for (ObjectGuid const& guid : collector.pets)
+        {
+            if (Pet* pet = collector.map->GetPet(guid))
+            {
+                pet->Unsummon(PET_SAVE_AS_DELETED);
+            }
+        }
+    }
 }
 
 void ObjectGridUnloader::UnsummonCreaturePets(GridType& grid)
 {
-    CreaturePetUnsummoner unsummoner;
-    TypeContainerVisitor<CreaturePetUnsummoner, WorldTypeMapContainer> visitor(unsummoner);
-    grid.Visit(visitor);
+    CreaturePetCollector collector;
+    CollectCreaturePets(grid, collector);
+    UnsummonCollected(collector);
 }
 
 void ObjectGridUnloader::UnsummonCreaturePetsN()
 {
+    CreaturePetCollector collector;
     for (unsigned int x = 0; x < MAX_NUMBER_OF_CELLS; ++x)
     {
         for (unsigned int y = 0; y < MAX_NUMBER_OF_CELLS; ++y)
         {
-            UnsummonCreaturePets(i_grid(x, y));
+            CollectCreaturePets(i_grid(x, y), collector);
         }
     }
+    UnsummonCollected(collector);
 }
 
 void
