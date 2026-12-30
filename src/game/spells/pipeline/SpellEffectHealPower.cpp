@@ -454,7 +454,9 @@ uint32 Spell::DoCreateItem(SpellEffectEntry const* effect, uint32 itemtype)
         return 0;
     }
 
-    uint32 newitemid = itemtype;
+    // a jewelcrafter's cut of an uncommon gem sometimes comes out perfect
+    uint32 const perfect = RollPerfectItem(m_spellInfo->ID);
+    uint32 newitemid = perfect ? perfect : itemtype;
     ItemPrototype const* pProto = ObjectMgr::GetItemPrototype(newitemid);
     if (!pProto)
     {

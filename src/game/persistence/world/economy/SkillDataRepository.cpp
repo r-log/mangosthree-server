@@ -63,6 +63,22 @@ namespace SkillDataRepository
         return ReadRows<SkillExtraItemRow>(result, ReadSkillExtraItem);
     }
 
+    static SkillPerfectItemRow ReadSkillPerfectItem(Field* fields)
+    {
+        SkillPerfectItemRow row;
+        row.spellId = fields[0].GetUInt32();
+        row.perfectItemType = fields[1].GetUInt32();
+        row.perfectCreateChance = fields[2].GetFloat();
+        return row;
+    }
+
+    std::vector<SkillPerfectItemRow> QueryPerfectItems()
+    {
+        //                                  0          1                  2
+        QueryResult* result = WorldDatabase.Query("SELECT `spellId`, `perfectItemType`, `perfectCreateChance` FROM `skill_perfect_item_template`");
+        return ReadRows<SkillPerfectItemRow>(result, ReadSkillPerfectItem);
+    }
+
     static FishingBaseLevelRow ReadFishingBaseLevel(Field* fields)
     {
         FishingBaseLevelRow row;

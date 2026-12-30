@@ -30,6 +30,8 @@
 class Player;
 // returns true and sets the appropriate info if the player can create extra items with the given spellId
 bool canCreateExtraItems(Player* player, uint32 spellId, float& additionalChance, uint8& additionalMax);
-// function to load the extra item creation info from DB
+// the perfect gem a cut with `spellId` makes this time instead of its own, 0 for none
+uint32 RollPerfectItem(uint32 spellId);
+// function to load the extra item and perfect item creation info from DB
 void LoadSkillExtraItemTable();
 #endif

@@ -100,3 +100,19 @@ TEST(SkillDataRepository_ExtraItems)
     CHECK_EQ(rows[0].additionalMaxNum, uint8(103));
     CHECK_EQ(rows[1].spellId, 2000u);
 }
+
+// Each column of a `skill_perfect_item_template` row lands in its member.
+TEST(SkillDataRepository_PerfectItems)
+{
+    Db db;
+    db.query.Answer("SELECT", FakeRows{
+        FakeRow{"1000", "1001", "1002.5"},
+        FakeRow{"2000", "2001", "2002.5"},
+    });
+    std::vector<SkillPerfectItemRow> rows = SkillDataRepository::QueryPerfectItems();
+    REQUIRE(rows.size() == 2);
+    CHECK_EQ(rows[0].spellId, 1000u);
+    CHECK_EQ(rows[0].perfectItemType, 1001u);
+    CHECK_EQ(rows[0].perfectCreateChance, 1002.5f);
+    CHECK_EQ(rows[1].spellId, 2000u);
+}

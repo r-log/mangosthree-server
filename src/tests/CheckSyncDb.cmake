@@ -331,6 +331,7 @@ set(ALLOW_LootDataRepository_cpp
 set(ALLOW_SkillDataRepository_cpp
     "QueryResult* result = WorldDatabase.Query(\"SELECT `spellId`, `reqSpell`, `reqSkillValue`, `chance` FROM `skill_discovery_template`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `spellId`, `requiredSpecialization`, `additionalCreateChance`, `additionalMaxNum` FROM `skill_extra_item_template`\")\;"
+    "QueryResult* result = WorldDatabase.Query(\"SELECT `spellId`, `perfectItemType`, `perfectCreateChance` FROM `skill_perfect_item_template`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `entry`,`skill` FROM `skill_fishing_base_level`\")\;")
 
 set(ALLOW_MapDataRepository_cpp

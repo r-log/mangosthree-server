@@ -55,7 +55,15 @@ struct SkillExtraItemRow
     uint8 additionalMaxNum = 0;
 };
 
-/// The tradeskill data on the world database: the discovery and extra item loads at startup and on
+/// One `skill_perfect_item_template` row.
+struct SkillPerfectItemRow
+{
+    uint32 spellId = 0;
+    uint32 perfectItemType = 0;
+    float perfectCreateChance = 0.0f;
+};
+
+/// The tradeskill data on the world database: the discovery, extra item and perfect item loads at startup and on
 /// a reload, each run synchronously.
 namespace SkillDataRepository
 {
@@ -64,6 +72,9 @@ namespace SkillDataRepository
 
     /// Selects every extra item chance (`skill_extra_item_template`).
     std::vector<SkillExtraItemRow> QueryExtraItems();
+
+    /// Selects every perfect gem a cut may make (`skill_perfect_item_template`).
+    std::vector<SkillPerfectItemRow> QueryPerfectItems();
 
     /// Selects every fishing zone's base skill level (`skill_fishing_base_level`).
     std::vector<FishingBaseLevelRow> QueryFishingBaseLevels();

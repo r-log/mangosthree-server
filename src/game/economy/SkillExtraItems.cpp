@@ -27,6 +27,8 @@
 #include "Utilities/ProgressBar.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
+#include "data/world/ObjectMgr.h"
+#include "Utilities/Util.h"
 
 #include <map>
 #include "persistence/world/economy/SkillDataRepository.h"
@@ -57,12 +59,45 @@ typedef std::map<uint32, SkillExtraItemEntry> SkillExtraItemMap;
 
 SkillExtraItemMap SkillExtraItemStore;
 
+namespace
+{
+    // the perfect cut of a gem and how likely it comes out, keyed by the cut's spell
+    std::map<uint32, SkillPerfectItemRow> s_perfectItems;
+
+    void LoadSkillPerfectItemTable()
+    {
+        s_perfectItems.clear();                             // need for reload
+
+        for (SkillPerfectItemRow const& row : SkillDataRepository::QueryPerfectItems())
+        {
+            if (!sSpellStore.LookupEntry(row.spellId) || !ObjectMgr::GetItemPrototype(row.perfectItemType) ||
+                row.perfectCreateChance <= 0.0f)
+            {
+                sLog.outError("Spell %u of `skill_perfect_item_template` is skipped: unknown spell or item %u, or no chance!",
+                              row.spellId, row.perfectItemType);
+                continue;
+            }
+            s_perfectItems[row.spellId] = row;
+        }
+
+        sLog.outString(">> Loaded %u perfect item definitions", uint32(s_perfectItems.size()));
+    }
+}
+
+uint32 RollPerfectItem(uint32 spellId)
+{
+    auto const found = s_perfectItems.find(spellId);
+    return found != s_perfectItems.end() && roll_chance_f(found->second.perfectCreateChance)
+           ? found->second.perfectItemType : 0;
+}
+
 // loads the extra item creation info from DB
 void LoadSkillExtraItemTable()
 {
     uint32 count = 0;
 
     SkillExtraItemStore.clear();                            // need for reload
+    LoadSkillPerfectItemTable();
 
     std::vector<SkillExtraItemRow> rows = SkillDataRepository::QueryExtraItems();
 

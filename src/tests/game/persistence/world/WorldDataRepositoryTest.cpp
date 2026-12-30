@@ -111,6 +111,7 @@ TEST(WorldDataRepository_StartupReads)
     LootDataRepository::QueryItemEnchantments();
     SkillDataRepository::QueryDiscoveries();
     SkillDataRepository::QueryExtraItems();
+    SkillDataRepository::QueryPerfectItems();
     MapDataRepository::QueryTransports();
     MapDataRepository::QueryTransportGameObjects();
     MapDataRepository::QueryWeather();
@@ -135,6 +136,7 @@ TEST(WorldDataRepository_StartupReads)
         "SELECT `entry`, `ench`, `chance` FROM `item_enchantment_template`",
         "SELECT `spellId`, `reqSpell`, `reqSkillValue`, `chance` FROM `skill_discovery_template`",
         "SELECT `spellId`, `requiredSpecialization`, `additionalCreateChance`, `additionalMaxNum` FROM `skill_extra_item_template`",
+        "SELECT `spellId`, `perfectItemType`, `perfectCreateChance` FROM `skill_perfect_item_template`",
         "SELECT `entry`, `name`, `period` FROM `transports`",
         "SELECT `gameobject`.`guid`,`gameobject`.`id`,`transports`.`name` FROM `gameobject`,`transports` WHERE `gameobject`.`id` = `transports`.`entry`",
         "SELECT `zone`, `spring_rain_chance`, `spring_snow_chance`, `spring_storm_chance`, `summer_rain_chance`, `summer_snow_chance`, `summer_storm_chance`, `fall_rain_chance`, `fall_snow_chance`, `fall_storm_chance`, `winter_rain_chance`, `winter_snow_chance`, `winter_storm_chance` FROM `game_weather`",
