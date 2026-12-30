@@ -121,6 +121,28 @@ void ObjectMgr::LoadGraveyardZones()
 }
 
 /**
+ * @brief Gets the zone that graveyards are linked to for a zone id.
+ *
+ * Links name top-level zones only (LoadGraveyardZones skips any other area), but GetZoneId() gives an
+ * area's direct parent. Where zones nest (Vashj'ir, Stranglethorn Vale) that parent is itself inside a
+ * zone and has no link of its own.
+ *
+ * @param zoneId The zone id, as GetZoneId() returns it.
+ * @return The top-level zone id, or zoneId if AreaTable.dbc has no such area.
+ */
+uint32 Cemeteries::LinkZone(uint32 zoneId)
+{
+    // AreaTable.dbc chains are at most three areas long; the bound only guards a broken table
+    AreaTableEntry const* area = GetAreaEntryByAreaID(zoneId);
+    for (int depth = 0; area && area->ParentAreaID && depth < 8; ++depth)
+    {
+        zoneId = area->ParentAreaID;
+        area = GetAreaEntryByAreaID(zoneId);
+    }
+    return zoneId;
+}
+
+/**
  * @brief Gets the closest suitable graveyard for a location and faction.
  *
  * @param x The world x coordinate.
@@ -133,7 +155,7 @@ void ObjectMgr::LoadGraveyardZones()
 WorldSafeLocsEntry const* ObjectMgr::GetClosestGraveYard(float x, float y, float z, uint32 MapId, Team team)
 {
     // search for zone associated closest graveyard
-    uint32 zoneId = sTerrainFacts.ZoneId(MapId, x, y, z);
+    uint32 zoneId = Cemeteries::LinkZone(sTerrainFacts.ZoneId(MapId, x, y, z));
 
     // Simulate std. algorithm:
     //   found some graveyard associated to (ghost_zone,ghost_map)
@@ -323,7 +345,7 @@ void ObjectMgr::SetGraveYardLinkTeam(uint32 id, uint32 zoneId, Team team)
 
 bool Cemeteries::Serves(uint32 safeLocId, uint32 zoneId, Team team)
 {
-    GraveYardData const* link = sObjectMgr.FindGraveYardData(safeLocId, zoneId);
+    GraveYardData const* link = sObjectMgr.FindGraveYardData(safeLocId, LinkZone(zoneId));
     return link && (link->team == TEAM_BOTH_ALLOWED || link->team == team);
 }
 

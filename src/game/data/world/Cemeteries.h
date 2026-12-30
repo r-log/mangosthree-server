@@ -38,6 +38,9 @@ struct WorldSafeLocsEntry;
 /// the graveyard links, in ObjectMgrGraveyard.cpp.
 namespace Cemeteries
 {
+    /// The top-level zone of an area or zone id: the zone graveyards are linked to.
+    uint32 LinkZone(uint32 zoneId);
+
     /// Whether the graveyard `safeLocId` is linked to `zoneId` and serves `team`.
     bool Serves(uint32 safeLocId, uint32 zoneId, Team team);
 

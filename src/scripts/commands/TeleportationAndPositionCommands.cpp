@@ -39,6 +39,7 @@
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/Cemeteries.h"
 #include "data/records/Language.h"
 #include "data/hooks/GameConfig.h"
 #include "maps/MapManager.h"
@@ -820,7 +821,8 @@ bool ChatHandler::HandleNearGraveCommand(char* args)
     }
 
     Player* player = m_session->GetPlayer();
-    uint32 zone_id = player->GetTerrain()->GetZoneId(player->Where().X(), player->Where().Y(), player->Where().Z());
+    uint32 zone_id = Cemeteries::LinkZone(
+                         player->GetTerrain()->GetZoneId(player->Where().X(), player->Where().Y(), player->Where().Z()));
 
     WorldSafeLocsEntry const* graveyard = sObjectMgr.GetClosestGraveYard(player->Where().X(), player->Where().Y(), player->Where().Z(), player->GetMapId(), g_team);
 

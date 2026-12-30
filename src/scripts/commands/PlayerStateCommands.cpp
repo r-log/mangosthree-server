@@ -26,6 +26,7 @@
 #include <string>
 #include "Chat.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/Cemeteries.h"
 #include "entities/player/Player.h"
 #include "data/dbc/DBCStores.h"
 #include "data/records/Language.h"
@@ -154,7 +155,8 @@ bool ChatHandler::HandleLinkGraveCommand(char* args)
 
     Player* player = m_session->GetPlayer();
 
-    uint32 zoneId = player->GetTerrain()->GetZoneId(player->Where().X(), player->Where().Y(), player->Where().Z());
+    uint32 zoneId = Cemeteries::LinkZone(
+                        player->GetTerrain()->GetZoneId(player->Where().X(), player->Where().Y(), player->Where().Z()));
 
     AreaTableEntry const* areaEntry = GetAreaEntryByAreaID(zoneId);
     if (!areaEntry || areaEntry->ParentAreaID != 0)
