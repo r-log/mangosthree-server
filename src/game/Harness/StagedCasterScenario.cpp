@@ -763,6 +763,7 @@ namespace Harness
             case AURA_REMOVE_BY_TRACKING:       return "tracking";
             case AURA_REMOVE_BY_TARGET_LIMIT:   return "targetLimit";
             case AURA_REMOVE_BY_DAMAGE:         return "damage";
+            case AURA_REMOVE_BY_LEAVING_MAP:    return "leavingMap";
         }
         return "mode" + U(uint32(mode));
     }
