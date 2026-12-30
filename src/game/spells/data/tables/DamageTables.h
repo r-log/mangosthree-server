@@ -118,8 +118,8 @@ DeathPreventionRow const* DeathPreventionFor(uint32 spellId);
 namespace Spells
 {
     /// Where a hit spends a damage shield of `spellId` among the shields its target holds, lowest first: the shields
-    /// the table names take their places in it, Divine Aegis (47753) at 0, and every other shield the place after
-    /// them, where those keep the order they were applied in.
+    /// the table names take their places in it (Ancestral Resolve 77829 and 77830, then Divine Aegis 47753), and every
+    /// other shield the place after them, where those keep the order they were applied in.
     uint32 AbsorbSpendOrder(uint32 spellId);
 
     /// Whether a hit or tick of `spellId` takes none of its caster's damage-done bonus

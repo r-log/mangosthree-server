@@ -79,10 +79,13 @@ namespace
 
     static_assert(SortedBySpellId(DEATH_PREVENTION), "death-prevention rows are sorted, each once");
 
-    /// The damage shields a hit spends before every other, in the order it spends them: Divine Aegis goes before Power
-    /// Word: Shield however old each is. The shields the table does not name keep the order they were applied in.
+    /// The damage shields a hit spends before every other, in the order it spends them: Ancestral Resolve's percent cut
+    /// comes off before any shield takes a point, and Divine Aegis goes before Power Word: Shield however old each is.
+    /// The shields the table does not name keep the order they were applied in.
     constexpr uint32 ABSORB_SPENT_FIRST[] =
     {
+        77829,  // Ancestral Resolve, rank 1: a percent of the hit while its holder casts, never spent
+        77830,  // Ancestral Resolve, rank 2
         47753,  // Divine Aegis
     };
 

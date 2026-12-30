@@ -299,25 +299,28 @@ TEST(SpellTables_IncantersAbsorptionCountsManaShieldAndMageWardAlone)
     }
 }
 
-TEST(SpellTables_DivineAegisIsTheShieldAHitSpendsFirst)
+TEST(SpellTables_AncestralResolveThenDivineAegisAreTheShieldsAHitSpendsFirst)
 {
-    CHECK_EQ(Spells::AbsorbSpendOrder(47753), uint32(0));
+    // Ancestral Resolve's percent (77829, 77830) comes off before any shield takes a point, then Divine Aegis (47753).
+    CHECK_EQ(Spells::AbsorbSpendOrder(77829), uint32(0));
+    CHECK_EQ(Spells::AbsorbSpendOrder(77830), uint32(1));
+    CHECK_EQ(Spells::AbsorbSpendOrder(47753), uint32(2));
 
     // Power Word: Shield (17), Ice Barrier (11426), Mage Ward (543), Mana Shield (1463) and any other id share the
-    // place after it.
+    // place after them.
     for (uint32 spellId : { 17u, 11426u, 543u, 1463u, 0u, 12345u })
     {
-        CHECK_EQ(Spells::AbsorbSpendOrder(spellId), uint32(1));
+        CHECK_EQ(Spells::AbsorbSpendOrder(spellId), uint32(3));
     }
 
-    // Sorted stably by it, the shields a unit holds in the order they were applied put Divine Aegis first, however
-    // late it came, and keep the rest in their order.
-    std::vector<uint32> held = { 17, 11426, 47753, 543 };
+    // Sorted stably by it, the shields a unit holds in the order they were applied put those three first, however
+    // late they came, and keep the rest in their order.
+    std::vector<uint32> held = { 17, 11426, 47753, 543, 77830 };
     std::stable_sort(held.begin(), held.end(), [](uint32 first, uint32 second)
     {
         return Spells::AbsorbSpendOrder(first) < Spells::AbsorbSpendOrder(second);
     });
-    const std::vector<uint32> spent = { 47753, 17, 11426, 543 };
+    const std::vector<uint32> spent = { 77830, 47753, 17, 11426, 543 };
     CHECK(held == spent);
 }
 
