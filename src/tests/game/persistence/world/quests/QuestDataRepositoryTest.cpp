@@ -79,6 +79,22 @@ TEST(QuestDataRepository_ActorQuestRelations)
     CHECK_EQ(rows[1].entry, 2000u);
 }
 
+// Each column of a `quest_daily_rotation` row lands in its member, and the rows come back in order.
+TEST(QuestDataRepository_DailyRotations)
+{
+    Db db;
+    db.query.Answer("SELECT", FakeRows{
+        FakeRow{"1000", "1001", "1002"},
+        FakeRow{"2000", "2001", "2002"},
+    });
+    std::vector<QuestDailyRotationRow> rows = QuestDataRepository::QueryDailyRotations();
+    REQUIRE(rows.size() == 2);
+    CHECK_EQ(rows[0].quest, 1000u);
+    CHECK_EQ(rows[0].rotation, 1001u);
+    CHECK_EQ(rows[0].choice, 1002u);
+    CHECK_EQ(rows[1].quest, 2000u);
+}
+
 // Each column of a `quest_template` row lands in its member, and the rows come back in order.
 TEST(QuestDataRepository_Quests)
 {

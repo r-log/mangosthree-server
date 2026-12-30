@@ -50,6 +50,7 @@
 #include "maps/MapManager.h"
 #include "maps/grid/GridNotifiers.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/DailyQuestRotation.h"
 #include "social/groups/Group.h"
 #include "entities/creature/Pet.h"
 #include "Utilities/Util.h"
@@ -362,7 +363,7 @@ bool Player::CanSeeStartQuest(Quest const* pQuest) const
         SatisfyQuestExclusiveGroup(pQuest, false) && SatisfyQuestReputation(pQuest, false) &&
         SatisfyQuestPreviousQuest(pQuest, false) && SatisfyQuestNextChain(pQuest, false) &&
             SatisfyQuestPrevChain(pQuest, false) && SatisfyQuestDay(pQuest, false) &&
-        pQuest->IsActive())
+        sDailyQuestRotation.IsOffered(pQuest->GetQuestId()) && pQuest->IsActive())
     {
         int32 highLevelDiff = sGameConfig.getConfig(CONFIG_INT32_QUEST_HIGH_LEVEL_HIDE_DIFF);
         if (highLevelDiff < 0)
@@ -384,6 +385,16 @@ bool Player::CanSeeStartQuest(Quest const* pQuest) const
  */
 bool Player::CanTakeQuest(Quest const* pQuest, bool msg) const
 {
+    // a daily that takes turns is started only on its day
+    if (!sDailyQuestRotation.IsOffered(pQuest->GetQuestId()))
+    {
+        if (msg)
+        {
+            SendCanTakeQuestResponse(INVALIDREASON_DONT_HAVE_REQ);
+        }
+        return false;
+    }
+
     return (isGameMaster() || !DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, pQuest->GetQuestId())) &&
            SatisfyQuestStatus(pQuest, msg) && SatisfyQuestExclusiveGroup(pQuest, msg) &&
            SatisfyQuestClass(pQuest, msg) && SatisfyQuestRace(pQuest, msg) && SatisfyQuestLevel(pQuest, msg) &&

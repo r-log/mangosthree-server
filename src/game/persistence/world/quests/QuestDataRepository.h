@@ -40,6 +40,14 @@ struct QuestRelationRow
     uint32 quest = 0;
 };
 
+/// One `quest_daily_rotation` row.
+struct QuestDailyRotationRow
+{
+    uint32 quest = 0;
+    uint32 rotation = 0;
+    uint32 choice = 0;
+};
+
 enum
 {
     /// The locales a quest locale row holds its texts for: every locale after the default one
@@ -208,7 +216,7 @@ struct QuestTemplateRow
 };
 
 /// The quest data on the world database: `ObjectMgr`'s quest, quest relation and quest point of
-/// interest loads at startup and on a reload, each run synchronously and read into rows.
+/// interest loads, and `DailyQuestRotation`'s, at startup and on a reload, each run synchronously and read into rows.
 namespace QuestDataRepository
 {
     /// Selects every quest (`quest_template`).
@@ -222,6 +230,9 @@ namespace QuestDataRepository
 
     /// Selects every quest relation of one actor, whatever its role.
     std::vector<QuestRelationRow> QueryActorQuestRelations(int actor);
+
+    /// Selects every daily quest that takes turns (`quest_daily_rotation`).
+    std::vector<QuestDailyRotationRow> QueryDailyRotations();
 
     /// Selects every quest point of interest (`quest_poi`).
     std::vector<QuestPoiRow> QueryQuestPois();

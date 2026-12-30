@@ -71,6 +71,7 @@
 #include "data/stores/CharacterCache.h"
 #include "maps/InstanceDataCache.h"
 #include "data/world/ObjectMgr.h"
+#include "data/world/DailyQuestRotation.h"
 #include "ai/CreatureEventAIMgr.h"
 #include "social/guilds/GuildMgr.h"
 #include "spells/data/SpellMgr.h"
@@ -531,6 +532,9 @@ void World::SetInitialWorldSettings()
     sLog.outString(">>> Quests Relations loaded");
     sLog.outString();
 
+    sLog.outString("Loading Daily Quest Rotations...");
+    sDailyQuestRotation.LoadFromDB();                       // must be after quest load
+
     sLog.outString("Checking Quest Disables...");
     DisableMgr::CheckQuestDisables();                       // must be after loading quests
 
@@ -877,6 +881,7 @@ void World::SetInitialWorldSettings()
 
     sLog.outString("Calculate next daily quest and dungeon reset time...");
     InitDailyQuestResetTime();
+    sDailyQuestRotation.SetDay(DailyQuestRotation::DayOf(m_resets.nextDailyQuestReset, getConfig(CONFIG_UINT32_QUEST_DAILY_RESET_HOUR)));
 
     sLog.outString("Calculate next weekly quest reset time...");
     InitWeeklyQuestResetTime();
@@ -1925,6 +1930,7 @@ void World::ResetDailyQuests()
 
     m_resets.nextDailyQuestReset = time_t(m_resets.nextDailyQuestReset + DAY);
     SavedVariablesRepository::SetNextDailyQuestReset(uint64(m_resets.nextDailyQuestReset));
+    sDailyQuestRotation.SetDay(DailyQuestRotation::DayOf(m_resets.nextDailyQuestReset, getConfig(CONFIG_UINT32_QUEST_DAILY_RESET_HOUR)));
 
     if (getConfig(CONFIG_BOOL_LFG_ENABLE))
     {

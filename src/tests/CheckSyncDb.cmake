@@ -544,6 +544,7 @@ set(ALLOW_QuestDataRepository_cpp
     "QueryResult* result = WorldDatabase.Query(\"SELECT `entry`,\""
     "QueryResult* result = WorldDatabase.PQuery(\"SELECT `entry`, `quest` FROM `quest_relations` WHERE `actor` = %d AND `role` = %d\", actor, role)\;"
     "QueryResult* result = WorldDatabase.PQuery(\"SELECT `entry`, `quest` FROM `quest_relations` WHERE `actor` = %d\", actor)\;"
+    "QueryResult* result = WorldDatabase.Query(\"SELECT `quest`, `rotation`, `choice` FROM `quest_daily_rotation`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `questId`, `poiId`, `objIndex`, `mapId`, `mapAreaId`, `floorId`, `unk3`, `unk4` FROM `quest_poi`\")\;"
     "QueryResult* result = WorldDatabase.Query(\"SELECT `questId`, `poiId`, `x`, `y` FROM `quest_poi_points`\")\;")
 
