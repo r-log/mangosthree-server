@@ -63,6 +63,17 @@
 
 namespace
 {
+    /// The melee attack power a creature of its level and unit class has, from creature_template_classlevelstats; 0
+    /// with no row. The attack power share of a creature's spell is taken of it, not of the attack power its template
+    /// gives its white swings (1 or 4 for the two creatures that take a share).
+    float CreatureLevelAttackPower(Creature const& creature)
+    {
+        CreatureInfo const* info = creature.GetCreatureInfo();
+        CreatureClassLvlStats const* stats =
+            sObjectMgr.GetCreatureClassLvlStats(creature.getLevel(), info->UnitClass, info->Expansion);
+        return stats ? stats->BaseMeleeAttackPower : 0.0f;
+    }
+
     /// Adds up the flat physical MOD_DAMAGE_DONE auras of `caster`: the general ones and those fitting `weapon`.
     int32 PhysicalDamageDone(Unit const& caster, Item const* weapon)
     {
@@ -134,7 +145,8 @@ namespace
  * names two. A player or a pet takes AttackPowerCoefficient, Spell.dbc's
  * coefficient for a player's damage when the spell takes attack power, else the row's attack power part, else 0;
  * above 0 it goes through SPELLMOD_SPELL_BONUS_DAMAGE as a percent and is taken of the melee attack power for a spell
- * of the melee class and of the larger of the melee and the ranged one for any other, plus `ap_benefit`. A heal, an
+ * of the melee class and of the larger of the melee and the ranged one for any other, plus `ap_benefit`. The two
+ * creatures take theirs of their level's melee attack power instead (CreatureLevelAttackPower). A heal, an
  * absorb and a pet's spell take the row's part only.
  */
 int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total, int32 benefit, int32 ap_benefit, DamageEffectType damagetype, bool donePart, SpellBonusKind kind, uint32 stack)
@@ -213,10 +225,18 @@ int32 UnitCombat::SpellBonusWithCoeffs(SpellEntry const* spellProto, int32 total
 
             // a melee-class spell takes melee attack power ($AP in the client's texts, $RAP is ranged); any other the
             // higher of the two
-            float const attackPower = spellProto->GetDmgClass() == SPELL_DAMAGE_CLASS_MELEE
-                ? m_owner.GetTotalAttackPowerValue(BASE_ATTACK)
-                : std::max(m_owner.GetTotalAttackPowerValue(BASE_ATTACK),
-                           m_owner.GetTotalAttackPowerValue(RANGED_ATTACK));
+            float attackPower = 0.0f;
+            if (player || pet)
+            {
+                attackPower = spellProto->GetDmgClass() == SPELL_DAMAGE_CLASS_MELEE
+                    ? m_owner.GetTotalAttackPowerValue(BASE_ATTACK)
+                    : std::max(m_owner.GetTotalAttackPowerValue(BASE_ATTACK),
+                               m_owner.GetTotalAttackPowerValue(RANGED_ATTACK));
+            }
+            else
+            {
+                attackPower = CreatureLevelAttackPower(static_cast<Creature const&>(m_owner));
+            }
             total += Combat::AttackPowerBonus(coeff * stacks, attackPower + ap_benefit);
         }
     }
