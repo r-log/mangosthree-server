@@ -28,10 +28,60 @@
 
 #include "Platform/Define.h"
 
-/// The numbers of gathering, as leaves over levels: the skill a corpse needs to be skinned.
+/// The numbers of gathering, as leaves over levels: the experience of a herb or ore node and the skill a corpse needs
+/// to be skinned.
 
 namespace Spells
 {
+    /// The experience of a mining or herb node of `nodeLevel`, the item level of the best herb or ore it gave, for a
+    /// character of that level. An approximation: a 2012 wiki's formulas, worked out from players' own readings, by the
+    /// expansion of the node (classic to 59, Outland 60 to 70, Northrend to 80, Cataclysm from 81). Its Northrend line
+    /// reads "100 * level - 6600" beside the range "1400 to 2400"; the range is taken, which also joins the lines on
+    /// both sides of it.
+    inline uint32 GatherNodeXp(uint32 nodeLevel)
+    {
+        if (!nodeLevel)
+        {
+            return 0;
+        }
+        if (nodeLevel < 50)
+        {
+            return (1276 * nodeLevel + 50) / 100;
+        }
+        if (nodeLevel < 60)
+        {
+            return 25 * nodeLevel - 550;
+        }
+        if (nodeLevel <= 70)
+        {
+            return 20 * nodeLevel - 200;
+        }
+        if (nodeLevel <= 80)
+        {
+            return 100 * nodeLevel - 5600;
+        }
+        return 750 * nodeLevel - 58250;
+    }
+
+    /// What a character of `playerLevel` gets of GatherNodeXp(nodeLevel). The same wiki: a node above him gives 2.6%
+    /// less for each level (seen for one and two levels, taken no lower than a tenth), and a node more than five levels
+    /// below him shrinks as a quest does: 80, 60, 40, 20 and then 10 percent.
+    inline uint32 GatherXp(uint32 nodeLevel, uint32 playerLevel)
+    {
+        uint32 permille = 1000;
+        if (nodeLevel > playerLevel)
+        {
+            uint32 const less = 26 * (nodeLevel - playerLevel);
+            permille = less < 900 ? 1000 - less : 100;
+        }
+        else if (playerLevel - nodeLevel > 5)
+        {
+            uint32 const past = playerLevel - nodeLevel - 5;
+            permille = past < 5 ? 1000 - 200 * past : 100;
+        }
+        return (GatherNodeXp(nodeLevel) * permille + 500) / 1000;
+    }
+
     /// Nefarian (Blackwing Descent), the one corpse that needs more than the other bosses'.
     constexpr uint32 kSkinningNefarianEntry = 41376;
 

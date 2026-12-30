@@ -23,8 +23,8 @@
  * and lore are copyrighted by Blizzard Entertainment, Inc.
  */
 
-/// Tests of spells/pipeline/GatherRules.h: the skill a corpse needs to be skinned. Scenarios 4526 and 4527 read
-/// it in play.
+/// Tests of spells/pipeline/GatherRules.h: the skill a corpse needs to be skinned and a node's experience. Scenarios
+/// 4520 to 4527 read them in play.
 
 #include "support/TestHarness.h"
 
@@ -45,4 +45,31 @@ TEST(Gather_SkinningSkillFollowsTheTable)
     }
     CHECK_EQ(Spells::SkinningSkillNeeded(88, 52498), uint32(530));
     CHECK_EQ(Spells::SkinningSkillNeeded(88, Spells::kSkinningNefarianEntry), uint32(550));
+}
+
+TEST(Gather_NodeExperienceByExpansion)
+{
+    CHECK_EQ(Spells::GatherNodeXp(0), uint32(0));
+    CHECK_EQ(Spells::GatherNodeXp(1), uint32(13));
+    CHECK_EQ(Spells::GatherNodeXp(49), uint32(625));
+    CHECK_EQ(Spells::GatherNodeXp(50), uint32(700));
+    CHECK_EQ(Spells::GatherNodeXp(60), uint32(1000));
+    CHECK_EQ(Spells::GatherNodeXp(70), uint32(1200));
+    CHECK_EQ(Spells::GatherNodeXp(72), uint32(1600));
+    CHECK_EQ(Spells::GatherNodeXp(80), uint32(2400));
+    CHECK_EQ(Spells::GatherNodeXp(81), uint32(2500));
+    CHECK_EQ(Spells::GatherNodeXp(85), uint32(5500));
+}
+
+TEST(Gather_ExperienceShrinksAwayFromTheNodesLevel)
+{
+    CHECK_EQ(Spells::GatherXp(81, 81), uint32(2500));
+    CHECK_EQ(Spells::GatherXp(81, 86), uint32(2500));
+    CHECK_EQ(Spells::GatherXp(81, 80), uint32(2435));
+    CHECK_EQ(Spells::GatherXp(81, 79), uint32(2370));
+    CHECK_EQ(Spells::GatherXp(20, 26), uint32(204));
+    CHECK_EQ(Spells::GatherXp(20, 29), uint32(51));
+    CHECK_EQ(Spells::GatherXp(20, 30), uint32(26));
+    CHECK_EQ(Spells::GatherXp(20, 85), uint32(26));
+    CHECK_EQ(Spells::GatherXp(80, 10), uint32(240));
 }

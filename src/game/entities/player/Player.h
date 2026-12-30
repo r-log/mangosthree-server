@@ -417,8 +417,8 @@ class Player : public Unit
         // Set the auction access mode
         void SetAuctionAccessMode(int state);
 
-        // Give experience points to the player
-        uint32 GiveXP(uint32 xp, Unit* victim);
+        // Give experience points to the player; `gathered`: a herb or ore node, no victim but counted as a kill
+        uint32 GiveXP(uint32 xp, Unit* victim, bool gathered = false);
         void GiveLevel(uint32 level);
 
 

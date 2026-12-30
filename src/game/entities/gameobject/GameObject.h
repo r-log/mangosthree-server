@@ -230,7 +230,9 @@ class GameObject : public WorldObject
 
         void AddToSkillupList(Player* player);
         bool IsInSkillupList(Player* player) const;
-        void ClearSkillupList() { m_SkillupSet.clear(); }
+        /// Whether `player` had no experience from this node yet; he is listed from now on.
+        bool AddToGatherXpList(Player* player);
+        void ClearSkillupList() { m_SkillupSet.clear(); m_gatherXpSet.clear(); }
         void ClearAllUsesData()
         {
             ClearSkillupList();
@@ -323,6 +325,7 @@ class GameObject : public WorldObject
         CapturePointState m_captureState;
 
         GuidSet m_SkillupSet;                               // players that already have skill-up at GO use
+        GuidSet m_gatherXpSet;                              // players that already have gathering XP from GO
 
         uint32 m_useTimes;                                  // amount uses/charges triggered - also used for health for DESTRUCTIBLE_BUILDING
 

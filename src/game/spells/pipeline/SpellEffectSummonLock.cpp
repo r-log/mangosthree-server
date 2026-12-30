@@ -52,6 +52,9 @@
 #include "maps/grid/GridNotifiersImpl.h"
 #include "Geometry/Vector3.h"
 #include "economy/LootMgr.h"
+#include "data/world/ItemPrototype.h"
+#include "data/hooks/GameConfig.h"
+#include "spells/pipeline/GatherRules.h"
 #include "entities/unit/CharmInfo.h"
 #include <random>
 
@@ -119,6 +122,23 @@ namespace
         Unit* const selected =
             owner.GetTypeId() == TYPEID_PLAYER ? ObjectLookup::GetUnit(owner, owner.GetSelectionGuid()) : NULL;
         return selected && owner.IsHostileTo(selected) ? selected : NULL;
+    }
+
+    /// The level of a herb or ore node that was opened: the highest item level of the herbs, ores and stones it rolled
+    /// (the rarer ore beside the common one raises it). 0 for a node that gave none, a quest's plant or ore.
+    uint32 GatherNodeLevel(Loot const& loot)
+    {
+        uint32 level = 0;
+        for (LootItem const& item : loot.items)
+        {
+            ItemPrototype const* proto = item.type == 0 ? ObjectMgr::GetItemPrototype(item.itemid) : NULL;
+            if (proto && proto->Class == ITEM_CLASS_TRADE_GOODS &&
+                (proto->SubClass == ITEM_SUBCLASS_HERB || proto->SubClass == ITEM_SUBCLASS_METAL_STONE))
+            {
+                level = std::max(level, proto->ItemLevel);
+            }
+        }
+        return level;
     }
 }
 
@@ -323,6 +343,19 @@ void Spell::EffectOpenLock(SpellEffectEntry const* effect)
     }
 
     SendLoot(guid, LOOT_SKINNING, LockType(effect->EffectMiscValue_0));
+
+    // a herb or ore node also gives experience, once per node and player; it counts as a kill's does (the kill-XP
+    // auras, the rested bonus and the kill rate)
+    if (!m_CastItem && gameObjTarget && (skillId == SKILL_MINING || skillId == SKILL_HERBALISM) &&
+        player->GetLootGuid() == guid)
+    {
+        uint32 const nodeLevel = GatherNodeLevel(gameObjTarget->loot);
+        if (nodeLevel && gameObjTarget->AddToGatherXpList(player))
+        {
+            float const rate = sGameConfig.getConfig(CONFIG_FLOAT_RATE_XP_KILL);
+            player->GiveXP(uint32(Spells::GatherXp(nodeLevel, player->getLevel()) * rate), NULL, true);
+        }
+    }
 
     // not allow use skill grow at item base open
     if (!m_CastItem && skillId != SKILL_NONE)

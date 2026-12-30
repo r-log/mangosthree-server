@@ -1493,6 +1493,11 @@ void GameObject::AddToSkillupList(Player* player)
     m_SkillupSet.insert(player->GetObjectGuid());
 }
 
+bool GameObject::AddToGatherXpList(Player* player)
+{
+    return m_gatherXpSet.insert(player->GetObjectGuid()).second;
+}
+
 struct AddGameObjectToRemoveListInMapsWorker
 {
     AddGameObjectToRemoveListInMapsWorker(ObjectGuid guid) : i_guid(guid) {}

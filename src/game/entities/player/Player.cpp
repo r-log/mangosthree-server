@@ -2094,7 +2094,7 @@ void Player::SendLogXPGain(uint32 GivenXP, Unit* victim, uint32 RestXP)
  * @return The experience actually given and logged in SMSG_LOG_XPGAIN: `xp` after the XP
  *         auras, plus the rested bonus; 0 when nothing was given.
  */
-uint32 Player::GiveXP(uint32 xp, Unit* victim)
+uint32 Player::GiveXP(uint32 xp, Unit* victim, bool gathered)
 {
     if (xp < 1)
     {
@@ -2119,7 +2119,7 @@ uint32 Player::GiveXP(uint32 xp, Unit* victim)
         return 0;
     }
 
-    if (victim)
+    if (victim || gathered)
     {
         // handle SPELL_AURA_MOD_KILL_XP_PCT auras
         UnitAuras::AuraList const& ModXPPctAuras = Auras().GetAurasByType(SPELL_AURA_MOD_KILL_XP_PCT);
@@ -2138,8 +2138,8 @@ uint32 Player::GiveXP(uint32 xp, Unit* victim)
         }
     }
 
-    // XP resting bonus for kill
-    uint32 rested_bonus_xp = victim ? GetXPRestBonus(xp) : 0;
+    // XP resting bonus for kill and gathering
+    uint32 rested_bonus_xp = victim || gathered ? GetXPRestBonus(xp) : 0;
 
     SendLogXPGain(xp, victim, rested_bonus_xp);
 
