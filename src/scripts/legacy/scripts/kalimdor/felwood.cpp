@@ -908,148 +908,12 @@ struct npc_arei : public CreatureScript
 };
 
 /*######
-## go_corrupted_plant
+## go_cleansed_plant
 ######*/
 
 enum
 {
-    FAILED_TO_LOCATE_QUEST = 0,
-    QUEST_CORRUPTED_SONGFLOWER = 1,
-    QUEST_CORRUPTED_NIGHT_DRAGON = 2,
-    QUEST_CORRUPTED_WINDBLOSSOM = 3,
-    QUEST_CORRUPTED_WHIPPER_ROOT = 4,
-
-    GO_CLEANSED_SONGFLOWER = 164882,
-    SPELL_SONGFLOWER_SERENADE = 15366,
-
-    GO_CLEANSED_NIGHT_DRAGON = 164881,
-    GO_CLEANSED_WINDBLOSSOM = 164884,
-    GO_CLEANSED_WHIPPER_ROOT = 164883
-};
-
-static const uint32 aCorruptedSongflowerQuestId[] =
-{
-    2278, 2523, 3363, 4113, 4116, 4118, 4401, 4464, 4465             // Corrupted Songflower
-};
-static const uint32 aCorruptedNightDragonQuestId[] =
-{
-    4119, 4447, 4448, 4462                                           // Corrupted Night Dragon
-};
-static const uint32 aCorruptedWindblossomQuestId[] =
-{
-    996, 998, 1514, 4115, 4221, 4222, 4343, 4403, 4466, 4466, 4467   // Corrupted Windblossom
-};
-static const uint32 aCorruptedWhipperRootQuestId[] =
-{
-    4117, 4443, 4444, 4445, 4446, 4461                               // Corrupted Whipper Root
-};
-
-struct go_corrupted_plant : public GameObjectScript
-{
-    go_corrupted_plant() : GameObjectScript("go_corrupted_plant") {}
-
-    uint32 locateQuestId(uint32 uQuestToSearchFor, uint32 uQuestId) //TODO try to do anything with this
-    {
-        int index = 0;
-        if (uQuestToSearchFor == QUEST_CORRUPTED_SONGFLOWER)
-        {
-            // check Cleansed Songflower Quest IDs
-            for (index = 0; index < 9; index++)
-            {
-                if (uQuestId == aCorruptedSongflowerQuestId[index])
-                {
-                    return QUEST_CORRUPTED_SONGFLOWER;
-                }
-            }
-        }
-        else if (uQuestToSearchFor == QUEST_CORRUPTED_NIGHT_DRAGON)
-        {
-            // check Cleansed Night Dragon Quest IDs
-            for (int index = 0; index < 4; index++)
-            {
-                if (uQuestId == aCorruptedNightDragonQuestId[index])
-                {
-                    return QUEST_CORRUPTED_NIGHT_DRAGON;
-                }
-            }
-        }
-        else if (uQuestToSearchFor == QUEST_CORRUPTED_WINDBLOSSOM)
-        {
-            // check Cleansed Windblossom Quest IDs
-            for (int index = 0; index < 10; index++)
-            {
-                if (uQuestId == aCorruptedWindblossomQuestId[index])
-                {
-                    return QUEST_CORRUPTED_WINDBLOSSOM;
-                }
-            }
-        }
-        else if (uQuestToSearchFor == QUEST_CORRUPTED_WHIPPER_ROOT)
-        {
-            // check Cleansed Whipper Root Quest IDs
-            for (int index = 0; index < 6; index++)
-            {
-                if (uQuestId == aCorruptedWhipperRootQuestId[index])
-                {
-                    return QUEST_CORRUPTED_WHIPPER_ROOT;
-                }
-            }
-        }
-
-        return FAILED_TO_LOCATE_QUEST; // quest ID not located
-    }
-
-    void DespawnCorruptedPlant(GameObject* pGo)
-    {
-        pGo->SetSpawnedByDefault(false);
-        pGo->SetRespawnTime(1);
-    }
-
-    bool OnQuestRewarded(Player* pPlayer, GameObject* pGo, const Quest* pQuest) override
-    {
-        // acquire plant's coordinates
-        float fX, fY, fZ;
-        fX = pGo->Where().X();
-        fY = pGo->Where().Y();
-        fZ = pGo->Where().Z();
-
-        uint32 uQuestId = pQuest->GetQuestId();
-
-        if (locateQuestId(QUEST_CORRUPTED_SONGFLOWER, uQuestId) == QUEST_CORRUPTED_SONGFLOWER)
-        {
-            // despawn corrupted plant
-            DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant, which stays until its grid unloads
-            pPlayer->SummonGameObject(GO_CLEANSED_SONGFLOWER, fX, fY, fZ, 0.0f, 0);
-        }
-        else if (locateQuestId(QUEST_CORRUPTED_NIGHT_DRAGON, uQuestId) == QUEST_CORRUPTED_NIGHT_DRAGON)
-        {
-            // despawn corrupted plant
-            DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant, which stays until its grid unloads
-            pPlayer->SummonGameObject(GO_CLEANSED_NIGHT_DRAGON, fX, fY, fZ, 0.0f, 0);
-        }
-        else if (locateQuestId(QUEST_CORRUPTED_WINDBLOSSOM, uQuestId) == QUEST_CORRUPTED_WINDBLOSSOM)
-        {
-            // despawn corrupted plant
-            DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant, which stays until its grid unloads
-            pPlayer->SummonGameObject(GO_CLEANSED_WINDBLOSSOM, fX, fY, fZ, 0.0f, 0);
-        }
-        else if (locateQuestId(QUEST_CORRUPTED_WHIPPER_ROOT, uQuestId) == QUEST_CORRUPTED_WHIPPER_ROOT)
-        {
-            // despawn corrupted plant
-            DespawnCorruptedPlant(pGo);
-            // spawn cleansed plant, which stays until its grid unloads
-            pPlayer->SummonGameObject(GO_CLEANSED_WHIPPER_ROOT, fX, fY, fZ, 0.0f, 0);
-        }
-        else
-        {
-            return false;
-        }
-
-        return true;
-    }
+    SPELL_SONGFLOWER_SERENADE = 15366
 };
 
 // This is only used for the Corrupted Songflower quest; actually for when interacting with the cleansed songflower
@@ -1072,8 +936,6 @@ void AddSC_felwood()
     s = new npc_kitten();
     s->RegisterSelf();
     s = new npc_corrupt_saber();
-    s->RegisterSelf();
-    s = new go_corrupted_plant();
     s->RegisterSelf();
     s = new go_cleansed_plant();
     s->RegisterSelf();
@@ -1099,11 +961,6 @@ void AddSC_felwood()
     //pNewScript->Name = "npc_corrupt_saber";
     //pNewScript->pGossipHello =  &GossipHello_npc_corrupt_saber;
     //pNewScript->pGossipSelect = &GossipSelect_npc_corrupt_saber;
-    //pNewScript->RegisterSelf();
-
-    //pNewScript = new Script;
-    //pNewScript->Name = "go_corrupted_plant";
-    //pNewScript->pQuestRewardedGO = &QuestRewarded_go_corrupted_plant;
     //pNewScript->RegisterSelf();
 
     //pNewScript = new Script;
