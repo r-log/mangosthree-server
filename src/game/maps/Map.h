@@ -468,6 +468,14 @@ class Map : public GridRefManager<NGridType>
         bool HasPlayerInOrAroundGrid(uint32 gridX, uint32 gridY) const;
         bool IsCellLoaded(float x, float y) const;
         void DowngradeGridToEnvelope(NGridType* grid, uint32 gridX, uint32 gridY);
+        /// The same for the grid at p, if it is there.
+        void DowngradeGridToEnvelope(GridPair const& p)
+        {
+            if (NGridType* grid = getNGrid(p.x_coord, p.y_coord))
+            {
+                DowngradeGridToEnvelope(grid, p.x_coord, p.y_coord);
+            }
+        }
 
     private:
         void LoadMapAndVMap(int gx, int gy);

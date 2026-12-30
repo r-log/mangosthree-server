@@ -37,12 +37,15 @@
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
 #include "maps/Map.h"
+#include "maps/MapPersistentStateMgr.h"
+#include "maps/PoolSpawner.h"
 #include "maps/grid/GridDefines.h"
 #include "spells/auras/SpellAuras.h"
 
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 // Faults of the world around the players: graveyards, mounts, spawned objects, fishing, pets, active objects and
 // summoned objects. Each verdict names what it read.
@@ -361,6 +364,114 @@ namespace Harness
 
     namespace
     {
+        /// As 4144, but the rabbit's cell is unloaded alone, the way a grid that no player is near any more drops its
+        /// cells (Map::UnloadCell): `rabbit=OK|BUG`, then `freed=OK|BUG` and `forgot=OK|BUG` as there.
+        class CreaturePetFreedWithItsCell : public Scenario
+        {
+        public:
+            CreaturePetFreedWithItsCell() : Scenario("creature-pet-freed-with-its-cell", 4149) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const WOLF = 69;
+                Creature* wolf = Spawn(WOLF, HOME_X, HOME_Y, Ground(HOME_X, HOME_Y, HOME_Z), 0.0f);
+                if (!wolf) { Verdict("rabbit=INVALID(spawn failed)"); return; }
+                Silence(wolf);
+                ObjectGuid const owner = wolf->GetObjectGuid();
+                auto pet = std::make_shared<ObjectGuid>();
+                float const x = HOME_X + 2.0f * SIZE_OF_GRIDS, y = HOME_Y;
+                At(500, [this, owner, pet, x, y]()
+                {
+                    Creature* c = Get(owner); if (!c) { return; }
+                    c->SummonCompanionRabbit();
+                    Pet* rabbit = c->GetMiniPet();
+                    if (!rabbit) { Verdict("rabbit=BUG"); return; }
+                    *pet = rabbit->GetObjectGuid();
+                    Load(x, y);
+                    GetMap()->CreatureRelocation(rabbit, x, y, Ground(x, y, HOME_Z), 0.0f);
+                    if (!GetMap()->IsCellLoaded(x, y)) { Verdict("rabbit=OK,freed=INVALID(cell not loaded)"); return; }
+                    // the map drains the queued cells at its next update
+                    GetMap()->DowngradeGridToEnvelope(MaNGOS::ComputeGridPair(x, y));
+                });
+                At(1500, [this, owner, pet, x, y]()
+                {
+                    Creature* c = Get(owner); if (!c || !*pet) { return; }
+                    bool const unloaded = !GetMap()->IsCellLoaded(x, y);
+                    bool const freed = !GetMap()->GetPet(*pet);
+                    Verdict(std::string("rabbit=OK,freed=") + (!unloaded ? "INVALID" : (freed ? "OK" : "BUG")) +
+                            ",forgot=" + (c->GetCritterGuid().IsEmpty() ? "OK" : "BUG"));
+                });
+            }
+        };
+    }
+
+    namespace
+    {
+        /// A pool starting while the cell is loaded. The three spawns of pool 5689 (gem veins of Mount Hyjal, not
+        /// spawned by default) are moved in memory to the harness map, and the pool is spawned there by
+        /// PoolSpawner: `added=OK|BUG`, BUG when the map holds none of them. `hidden=OK|BUG`: it is not spawned.
+        class PoolObjectNotSpawnedByDefaultIsAdded : public Scenario
+        {
+        public:
+            PoolObjectNotSpawnedByDefaultIsAdded() : Scenario("pool-object-not-spawned-by-default-is-added", 4148) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                At(500, [this]()
+                {
+                    uint16 const POOL = 5689;
+                    uint32 const GEM_VEIN = 185557;
+                    uint32 const guids[] = { 532, 4693, 9887 };
+                    Load(HOME_X, HOME_Y);
+                    MapPersistentState* state = GetMap()->GetPersistentState();
+                    std::vector<GameObjectData> saved;
+                    for (uint32 guid : guids)
+                    {
+                        GameObjectData const* data = sObjectMgr.GetGOData(guid);
+                        if (!data || data->id != GEM_VEIN || data->spawntimesecs >= 0)
+                        {
+                            Verdict("added=INVALID(pool data changed)");
+                            return;
+                        }
+                        saved.push_back(*data);
+                    }
+                    for (uint32 guid : guids)
+                    {
+                        GameObjectData& data = sObjectMgr.NewGOData(guid);
+                        data.mapid = GetMap()->GetId();
+                        data.posX = HOME_X;
+                        data.posY = HOME_Y;
+                        data.posZ = Ground(HOME_X, HOME_Y, HOME_Z);
+                    }
+
+                    sPoolSpawner.SpawnPool(*state, POOL, true);
+
+                    std::string read = "added=BUG,hidden=INVALID";
+                    for (uint32 guid : guids)
+                    {
+                        ObjectGuid const spawned(HIGHGUID_GAMEOBJECT, GEM_VEIN, guid);
+                        if (GameObject* object = GetMap()->GetGameObject(spawned))
+                        {
+                            read = object->isSpawned() ? "added=OK,hidden=BUG" : "added=OK,hidden=OK";
+                        }
+                    }
+
+                    sPoolSpawner.DespawnPool(*state, POOL);
+                    size_t i = 0;
+                    for (uint32 guid : guids)
+                    {
+                        sObjectMgr.NewGOData(guid) = saved[i++];
+                    }
+                    Verdict(read);
+                });
+            }
+        };
+    }
+
+    namespace
+    {
         /// Two wolves, made inactive, are given a database spawn in memory at one place, and the harness's own unload
         /// lock is lifted from its grid. The first is made active again and the second, which is not on the active list,
         /// is taken off it: `lock=OK|BUG`, BUG when that gave back the first one's grid lock.
@@ -478,6 +589,8 @@ namespace Harness
         r.Register(new EventObjectNotSpawnedByDefaultIsAdded());
         r.Register(new FishingFromAboveTheWater());
         r.Register(new CreaturePetFreedWithItsGrid());
+        r.Register(new CreaturePetFreedWithItsCell());
+        r.Register(new PoolObjectNotSpawnedByDefaultIsAdded());
         r.Register(new ActiveObjectLeavesNoLockOrCount());
         r.Register(new SummonedObjectLastsItsDespawnTime());
     }
