@@ -303,6 +303,7 @@ namespace Harness
                     Verdict("taught=INVALID(spawn failed)");
                     return;
                 }
+                SetLevelAsResetDoes(p, 10);                 // a primary profession asks level 5
                 p->SetMoney(100000);
                 Buy(*p, *alchemy, 2275);
                 Buy(*p, *mining, 2581);
