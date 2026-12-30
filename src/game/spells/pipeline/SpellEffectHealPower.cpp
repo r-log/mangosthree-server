@@ -581,6 +581,12 @@ void Spell::EffectCreateItem2(SpellEffectEntry const* effect)
 
         // create some random items
         player->AutoStoreLoot(NULL, m_spellInfo->ID, LootTemplates_Spell);
+
+        // a craft that names no item has had no skill-up from DoCreateItem
+        if (!item_id)
+        {
+            player->UpdateCraftSkill(m_spellInfo->ID);
+        }
     }
 }
 
