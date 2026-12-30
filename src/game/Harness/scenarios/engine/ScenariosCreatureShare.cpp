@@ -47,8 +47,9 @@ namespace Harness
          * Warrior-Matic NX-01 (38518, level 10, unit class 1), and each works out the damage of 100 of its own spell
          * (Rake 1822, Thunder Clap 69304) against the Camel.
          *
-         * `share`: `rake=<done damage of 100>,clap=<done damage of 100>`. OK at 104 and 107 (0.147 of 28 and 0.228 of
-         * 32 attack power); a server that takes the template's attack power (1 and 4) reads 100 and 100.
+         * `share`: `rake=<done damage of 100>,clap=<done damage of 100>`. OK at 104 and 112 (0.147 of 28 and 0.228 of
+         * 32 attack power, the second with the 5% of 21156, the passive of its Battle Stance 7165); a server that takes
+         * the template's attack power (1 and 4) reads 100 and 105.
          */
         class CreatureAttackPowerShare : public WarriorProofScenario
         {
@@ -59,6 +60,7 @@ namespace Harness
             std::vector<Step> Steps() const override { return { WaitRead(1000, 500) }; }
 
             std::vector<SpellPrint> Prints() const override { return WarriorPrints(); }
+            bool TakesDamage() const override { return true; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
@@ -80,7 +82,7 @@ namespace Harness
                 int64 const rake = Kept(st, 0, "rake");
                 int64 const clap = Kept(st, 0, "clap");
                 return "rake=" + std::to_string(rake) + ",clap=" + std::to_string(clap) +
-                       (rake == 104 && clap == 107 ? "(OK: " : "(BUG: ") +
+                       (rake == 104 && clap == 112 ? "(OK: " : "(BUG: ") +
                        "each takes its share of its level's attack power)";
             }
 

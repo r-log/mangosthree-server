@@ -41,11 +41,11 @@ namespace Harness
     namespace
     {
         /**
-         * S4152 `engine-empower-will-charmed-ally`: the player summons two Spirestone Warlords (9216). He casts Dominate
-         * Mind (7645) on the second, which turns it against the first, and the Camel casts Polymorph (118) on him; the
-         * first Warlord then casts Empower Will (16171).
+         * S4152 `engine-empower-will-charmed-ally`: the player summons a Spirestone Warlord (9216) and a Firegut Ogre
+         * Mage (7034) of its faction. He casts Dominate Mind (7645) on the mage, which turns it against the Warlord,
+         * and the Camel casts Polymorph (118) on him; the Warlord then casts Empower Will (16171).
          *
-         * `dispel`: `charmed=<the second was charmed>,freed=<it holds no charm after the dispel>,enemy=<the player still
+         * `dispel`: `charmed=<the mage was charmed>,freed=<it holds no charm after the dispel>,enemy=<the player still
          * holds 118>`. OK at all three 1; a server that reaches friendly units alone reads `freed=0`.
          */
         class EmpowerWillCharmedAlly : public WarriorProofScenario
@@ -57,6 +57,7 @@ namespace Harness
             std::vector<Step> Steps() const override { return { WaitRead(1000, 500) }; }
 
             std::vector<SpellPrint> Prints() const override { return WarriorPrints(); }
+            bool TakesDamage() const override { return true; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
@@ -64,8 +65,8 @@ namespace Harness
                 {
                     return;
                 }
-                Creature* boss = Warlord(*p, 3.0f);
-                Creature* ally = Warlord(*p, 5.0f);
+                Creature* boss = Summon(*p, kWarlord, 3.0f);
+                Creature* ally = Summon(*p, kOgreMage, 5.0f);
                 if (!boss || !ally)
                 {
                     return;
@@ -101,13 +102,14 @@ namespace Harness
 
         private:
             static constexpr uint32 kWarlord = 9216;
+            static constexpr uint32 kOgreMage = 7034;
             static constexpr uint32 kDominateMind = 7645;
             static constexpr uint32 kPolymorph = 118;
             static constexpr uint32 kEmpowerWill = 16171;
 
-            static Creature* Warlord(Player& summoner, float ahead)
+            static Creature* Summon(Player& summoner, uint32 entry, float ahead)
             {
-                return summoner.SummonCreature(kWarlord, summoner.Where().X(), summoner.Where().Y() + ahead,
+                return summoner.SummonCreature(entry, summoner.Where().X(), summoner.Where().Y() + ahead,
                                                summoner.Where().Z(), 0.0f, TEMPSPAWN_TIMED_DESPAWN, 2000);
             }
         };

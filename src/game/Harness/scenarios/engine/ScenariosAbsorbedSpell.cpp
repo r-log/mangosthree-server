@@ -84,6 +84,8 @@ namespace Harness
                 p->Auras().RemoveAurasDueToSpell(kCheetah);
                 p->Auras().RemoveAurasDueToSpell(kDazed);
                 p->SetHealth(p->GetMaxHealth());
+                p->Auras().RemoveAurasDueToSpell(kWeakenedSoul);
+                p->Casting().RemoveSpellCooldown(kPowerWordShield, true);
                 p->CastCustomSpell(p, kPowerWordShield, &absorb, NULL, NULL, true);
                 before = p->GetHealth();
                 camel->CastSpell(p, kGouge, true);
@@ -119,6 +121,7 @@ namespace Harness
             static constexpr uint32 kFireBlast = 2136;
             static constexpr uint32 kGouge = 1776;
             static constexpr uint32 kPowerWordShield = 17;
+            static constexpr uint32 kWeakenedSoul = 6788;
         };
     }
 
