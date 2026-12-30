@@ -813,5 +813,6 @@ namespace Harness
         r.Register(new VehicleLeaveMap());
         r.Register(new VehicleRideRefused());
         r.Register(new VehicleExitBehind("vehicle-exit-behind-the-middle", 4161, 0.0f));
+        r.Register(new VehicleExitBehind("vehicle-exit-high-keeps-height", 4162, 20.0f));
     }
 }
