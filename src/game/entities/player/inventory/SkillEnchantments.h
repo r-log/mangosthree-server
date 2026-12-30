@@ -52,8 +52,17 @@ class SkillEnchantments
                    SpellItemEnchantmentEntry const& enchant, bool apply);
         /// Puts in effect, or takes out of it, the worn enchantments that ask for `skill`, after its value changed.
         void Refresh(Player& player, uint32 skill);
+        /// From here to Release the skills may change without any enchantment following: every bonus the player has is
+        /// being taken off and given again.
+        void Hold() { m_held = true; }
+        /// Ends the hold; each worn enchantment then follows its skill as it stands.
+        void Release(Player& player);
 
     private:
+        /// Refresh for one skill, or for every one with 0.
+        void Follow(Player& player, uint32 skill);
+
+        bool m_held = false;
         std::set<std::pair<uint32, uint8> > m_inEffect;     ///< item guid low and slot
 };
 

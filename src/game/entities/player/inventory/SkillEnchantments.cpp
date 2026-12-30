@@ -75,25 +75,30 @@ bool SkillEnchantments::Admit(Player const& player, Item const& item, uint8 slot
     {
         return m_inEffect.erase(key) != 0;
     }
-    if (!Meets(player, item, slot, enchant))
-    {
-        return false;
-    }
-    m_inEffect.insert(key);
-    return true;
+    // a broken item gives nothing, so nothing of it is in effect
+    return !item.IsBroken() && Meets(player, item, slot, enchant) && m_inEffect.insert(key).second;
 }
 
 void SkillEnchantments::Refresh(Player& player, uint32 skill)
 {
-    if (!IsProfessionSkill(skill))
+    if (!m_held && IsProfessionSkill(skill))
     {
-        return;
+        Follow(player, skill);
     }
+}
 
+void SkillEnchantments::Release(Player& player)
+{
+    m_held = false;
+    Follow(player, 0);
+}
+
+void SkillEnchantments::Follow(Player& player, uint32 skill)
+{
     for (uint8 i = EQUIPMENT_SLOT_START; i < EQUIPMENT_SLOT_END; ++i)
     {
         Item* item = player.GetInventoryMgr().GetItemByPos(INVENTORY_SLOT_BAG_0, i);
-        if (!item)
+        if (!item || item->IsBroken())
         {
             continue;
         }
@@ -108,7 +113,11 @@ void SkillEnchantments::Refresh(Player& player, uint32 skill)
             }
 
             SpellItemEnchantmentEntry const* socket = AddedSocketEnchantment(*item, slot);
-            if (enchant->RequiredSkillID != skill && (!socket || socket->RequiredSkillID != skill))
+            if (!AsksForProfession(enchant) && !AsksForProfession(socket))
+            {
+                continue;
+            }
+            if (skill && enchant->RequiredSkillID != skill && (!socket || socket->RequiredSkillID != skill))
             {
                 continue;
             }

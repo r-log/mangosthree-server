@@ -26,7 +26,7 @@
 /**
  * @file ScenariosProfessionCraft.cpp
  * @brief What a craft asks for before it takes anything: its tool and a free slot, and what a profession's gem or
- * enchantment asks of its wearer (4440 to 4449). Casts, gems and trades are the client's packets.
+ * enchantment asks of its wearer (4440 to 4451). Casts, gems and trades are the client's packets.
  */
 
 #include "Harness/Scenario.h"
@@ -593,6 +593,92 @@ namespace Harness
             }
         };
 
+        /// 4450: an enchanter 10 points short who has them from his race's passive (28877) keeps the ring's enchantment
+        /// once over a stat reset, which takes that passive off and puts it back.
+        class EnchantmentOverReset : public CraftScenario
+        {
+        public:
+            EnchantmentOverReset() : CraftScenario("craft-profession-enchant-reset", 4450) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* ring = p ? Give(*p, 37151) : NULL;
+                if (!ring)
+                {
+                    Done(p, "reset=INVALID(spawn or store failed)");
+                    return;
+                }
+                const float bare = p->GetStat(STAT_AGILITY);
+                ring->SetEnchantment(PERM_ENCHANTMENT_SLOT, 4079, 0, 0);
+                p->SetSkill(SKILL_ENCHANTING, 465, 525);
+                p->CastSpell(p, 28877, true);
+                if (p->GetSkillValue(SKILL_ENCHANTING) != 475 || !Equip(*p, ring, EQUIPMENT_SLOT_FINGER1))
+                {
+                    Done(p, "reset=INVALID(skill " + Num(p->GetSkillValue(SKILL_ENCHANTING)) + ", or the ring was not worn)");
+                    return;
+                }
+                const float with = p->GetStat(STAT_AGILITY);
+                p->InitStatsForLevel(true);
+                const float reset = p->GetStat(STAT_AGILITY);
+                Unequip(*p, EQUIPMENT_SLOT_FINGER1);
+                const float off = p->GetStat(STAT_AGILITY);
+                Done(p, Judge("reset", with >= bare + 40.0f && reset == with && off == bare, "with " + Num(int64(with)) +
+                              ", reset " + Num(int64(reset)) + ", off " + Num(int64(off)) + ", bare " + Num(int64(bare))));
+            }
+        };
+
+        /// 4451: the skill an enchantment asks for is reached while its item is broken. Nothing is given until the item
+        /// is mended, and nothing is taken off that was not given.
+        class EnchantmentOnBrokenItem : public CraftScenario
+        {
+        public:
+            EnchantmentOnBrokenItem() : CraftScenario("craft-profession-enchant-broken", 4451) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* chest = p ? Give(*p, kChest) : NULL;
+                if (!chest)
+                {
+                    Done(p, "broken=INVALID(spawn or store failed)");
+                    return;
+                }
+                const float bare = p->GetStat(STAT_AGILITY);
+                const uint32 whole = chest->GetUInt32Value(ITEM_FIELD_MAXDURABILITY);
+                chest->SetEnchantment(PERM_ENCHANTMENT_SLOT, 4079, 0, 0);
+                p->SetSkill(SKILL_ENCHANTING, 474, 525);
+                if (!Equip(*p, chest, EQUIPMENT_SLOT_CHEST))
+                {
+                    Done(p, "broken=INVALID(the chest was not worn)");
+                    return;
+                }
+                p->DurabilityPointsLoss(chest, int32(whole));
+                if (!chest->IsBroken())
+                {
+                    Done(p, "broken=INVALID(the chest did not break)");
+                    return;
+                }
+                p->SetSkill(SKILL_ENCHANTING, 475, 525);
+                const float broken = p->GetStat(STAT_AGILITY);
+                p->DurabilityPointsLoss(chest, -int32(whole));
+                const float mended = p->GetStat(STAT_AGILITY);
+
+                p->DurabilityPointsLoss(chest, int32(whole));
+                p->SetSkill(SKILL_ENCHANTING, 474, 525);
+                p->SetSkill(SKILL_ENCHANTING, 475, 525);
+                Unequip(*p, EQUIPMENT_SLOT_CHEST);
+                chest->SetUInt32Value(ITEM_FIELD_DURABILITY, whole);
+                p->SetSkill(SKILL_ENCHANTING, 0, 0);
+                Equip(*p, chest, EQUIPMENT_SLOT_CHEST);
+                Unequip(*p, EQUIPMENT_SLOT_CHEST);
+                const float off = p->GetStat(STAT_AGILITY);
+                Done(p, Judge("broken", broken == bare && mended == bare + 40.0f, "bare " + Num(int64(bare)) + ", broken " +
+                              Num(int64(broken)) + ", mended " + Num(int64(mended))) + " | " +
+                        Judge("off", off == bare, "off " + Num(int64(off))));
+            }
+        };
+
         /// 4449: a gem in the socket a blacksmith added (3723) works only while its wearer is a blacksmith.
         class AddedSocketNeedsSkill : public CraftScenario
         {
@@ -636,5 +722,7 @@ namespace Harness
         r.Register(new EnchantmentNeedsSkill());
         r.Register(new EnchantmentFollowsSkill());
         r.Register(new AddedSocketNeedsSkill());
+        r.Register(new EnchantmentOverReset());
+        r.Register(new EnchantmentOnBrokenItem());
     }
 }
