@@ -41,8 +41,9 @@ namespace
     /// The time between two procs of the talent.
     uint32 const SCENT_OF_BLOOD_GAP_MS = 500;
 
-    /// 49004, 49508, 49509: a dodge, a parry or a hit that left damage (a fully absorbed one is assumed not to count),
-    /// at most one every half second. One event gives all of the rank's stacks: its effects share this one answer.
+    /// 49004, 49508, 49509: a dodge, a parry or a hit that left damage, at most one every half second. A hit absorbed
+    /// whole starts nothing, as a player's guide of 2011 has it. One event gives all of the rank's stacks: its effects
+    /// share this one answer.
     SpellHandlerOutcome<bool> ScentOfBloodCheckProc(CheckProcContext& ctx)
     {
         if (!(ctx.procEx & (PROC_EX_DODGE | PROC_EX_PARRY)) && !ctx.damage)

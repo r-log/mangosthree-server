@@ -42,6 +42,7 @@
 #include "entities/player/spells/RuneMgr.h"
 #include "entities/unit/Unit.h"
 #include "spells/pipeline/Spell.h"
+#include "spells/pipeline/SpellRules.h"
 #include "spells/auras/SpellAuras.h"
 #include "social/groups/Group.h"
 #include "data/dbc/SharedDefines.h"
@@ -71,7 +72,8 @@
 /**
  * @brief Removes from the target the holders that carry the effect's mechanic. For the mount mechanic every such
  * holder goes, whatever the effect's value: a mount dispel always dismounts. For any other mechanic at most as many go
- * as the effect's value (after the caster's spell modifiers) says, and a value of 0 removes none. The holders go one at
+ * as the effect's value (after the caster's spell modifiers) says, and a value of 0 removes none, but for one effect
+ * (Spells::DispelMechanicCount). The holders go one at
  * a time, in the order of the target's holder map. Blazing Speed removes up to 100 roots and, with Molten Shields'
  * modifier on its third effect, up to 100 snares; Tremor Totem's pulse (8146) and Earthen Power (59566) take every
  * holder of their mechanics through their effect-value rows (shaman/totems/TremorTotem.cpp, EarthbindTotem.cpp).
@@ -88,7 +90,7 @@ void Spell::EffectDispelMechanic(SpellEffectEntry const* effect)
     uint32 mechanic = effect->EffectMiscValue_0;
     bool const dismount = mechanic == MECHANIC_MOUNT;
 
-    int32 left = damage;
+    int32 left = Spells::DispelMechanicCount(m_spellInfo->ID, effect->EffectIndex, damage);
     if (!dismount && left <= 0)
     {
         return;

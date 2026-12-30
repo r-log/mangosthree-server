@@ -29,6 +29,8 @@
 #include "Platform/Define.h"
 #include "data/dbc/SharedDefines.h"
 
+#include <vector>
+
 namespace Combat
 {
     /**
@@ -127,6 +129,17 @@ namespace Combat
         float DonePercent;
     };
 
+    /// One SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS aura a victim holds: its spell and its amount.
+    struct AttackerApBonus
+    {
+        uint32 spellId;
+        int32 amount;
+    };
+
+    /// The ranged attack power `held` gives every attacker of their holder: the highest of the marks (Hunter's Mark,
+    /// Marked for Death and their like, which do not add up), and the highest Expose Weakness (23577) on top of it.
+    int32 RangedAttackerApBonus(std::vector<AttackerApBonus> const& held);
+
     /**
      * @brief Folds the creature-type and attack-power aggregators into the done modifiers.
      *
@@ -139,8 +152,8 @@ namespace Combat
      * @param attType The attack type, which picks the ranged or the melee pair.
      * @param damageDoneCreatureMod GetTotalAuraModifierByMiscMask(
      *        SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, creatureTypeMask).
-     * @param victimRangedApAttackerBonus pVictim->GetTotalAuraModifier(
-     *        SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS), 0 off the ranged arm.
+     * @param victimRangedApAttackerBonus RangedAttackerApBonus of the victim's
+     *        SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS auras, 0 off the ranged arm.
      * @param rangedApVersusMod GetTotalAuraModifierByMiscMask(
      *        SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, creatureTypeMask), 0 off the ranged arm.
      * @param victimMeleeApAttackerBonus pVictim->GetTotalAuraModifier(

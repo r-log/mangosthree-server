@@ -60,6 +60,14 @@ namespace Spells
     /// Anti-Magic Zone and the battle standards come through here, and no evidence moves them).
     constexpr float kTotemFallbackDistance = 2.0f;
 
+    /// Whether the summon effect `effIndex` of `spellId` with implicit target `target` has a spot of its own around its
+    /// caster; `bearing` is that spot's angle from the caster's facing, in radians. The targets 41 to 44 are the four
+    /// totem spots: front right (41), back right (42), back left (43) and front left (44). Summon Embers (10869) summons
+    /// a third helper on the caster's own spot (its effect 2, target 18), which stands front center instead, between the
+    /// two others, so that none of the three stands in another or in the caster. A helper whose effect holds no distance
+    /// stands on its spot as far out as a totem (kTotemPlacementDistance).
+    bool SummonSpotBearing(uint32 spellId, uint32 effIndex, uint32 target, float& bearing);
+
     /// The summon title (SummonProperties.dbc `Title`) of a totem summon: UNITNAME_SUMMON_TITLE_TOTEM.
     constexpr uint32 kTotemSummonTitle = 4;
 

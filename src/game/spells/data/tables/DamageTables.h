@@ -49,6 +49,11 @@ bool DamageBreaksAuras(uint32 attributesEx4);
 bool BreaksOnDamageProc(uint32 damage, bool takenDamage, uint32 charges, bool ownSpell, uint32 procAttributesEx4,
                         uint32 auraInterruptFlags, uint32 auraType);
 
+/// Whether an event that does not break a confuse or a stun (BreaksOnDamageProc false) still spends a charge of it: any
+/// event but a hit its holder took (`procFlag`: a swing, a spell or a tick) that dealt 0 damage (`damage`), such as one
+/// the absorbs took whole. A charged control that damage breaks (Gouge, Repentance) needs real damage to end.
+bool SpendsBreakCharge(uint32 procFlag, uint32 damage);
+
 /// Whether any damage that gets through removes an aura of `auraType` whose aura interrupt flags are
 /// `auraInterruptFlags`, by the rule BreaksOnDamageProc applies to a hit of another spell on a holder with no charges:
 /// a confuse (Polymorph, Dragon's Breath), and a stun whose flags hold AURA_INTERRUPT_FLAG_DAMAGE (Sap, Wyvern Sting).
@@ -115,11 +120,25 @@ struct DeathPreventionRow
 /// The death-prevention row of `spellId`; NULL when the spell has none.
 DeathPreventionRow const* DeathPreventionFor(uint32 spellId);
 
+/// Whether a hit the event's absorbs took whole (`damage` 0, `absorb` above 0) counts as one that dealt damage for a
+/// proc aura with no spell_proc_event row, on the side that took a spell's hit (`procFlag`), as a white swing counts for
+/// it. Not for a periodic tick, and not for a control that damage breaks (`breaksOnDamage`: Gouge, Repentance), which
+/// needs real damage.
+bool AbsorbedSpellHitCounts(uint32 procFlag, uint32 damage, uint32 absorb, bool breaksOnDamage);
+
 namespace Spells
 {
+    /// The share of its attack power a hit or tick of `spellId` adds when the creature `creatureEntry` casts it, 0 for
+    /// every other creature and spell: a creature takes no share of its own, the two here are the placed creatures
+    /// whose player's ability grows with attack power. Lord Melenas (2038) takes Rake's share (1822), 0.147 on the hit
+    /// and on each tick; Warrior-Matic NX-01 (38518) takes on its Thunder Clap (69304) the share of a player's Thunder
+    /// Clap (6343), 0.228. The attack power is the one of the creature's level (creature_template_classlevelstats), not
+    /// its template's.
+    float CreatureAttackPowerShare(uint32 creatureEntry, uint32 spellId);
+
     /// Where a hit spends a damage shield of `spellId` among the shields its target holds, lowest first: the shields
-    /// the table names take their places in it, Divine Aegis (47753) at 0, and every other shield the place after
-    /// them, where those keep the order they were applied in.
+    /// the table names take their places in it (Ancestral Resolve 77829 and 77830, then Divine Aegis 47753), and every
+    /// other shield the place after them, where those keep the order they were applied in.
     uint32 AbsorbSpendOrder(uint32 spellId);
 
     /// Whether a hit or tick of `spellId` takes none of its caster's damage-done bonus

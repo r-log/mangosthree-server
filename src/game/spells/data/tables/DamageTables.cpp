@@ -79,10 +79,13 @@ namespace
 
     static_assert(SortedBySpellId(DEATH_PREVENTION), "death-prevention rows are sorted, each once");
 
-    /// The damage shields a hit spends before every other, in the order it spends them: Divine Aegis goes before Power
-    /// Word: Shield however old each is. The shields the table does not name keep the order they were applied in.
+    /// The damage shields a hit spends before every other, in the order it spends them: Ancestral Resolve's percent cut
+    /// comes off before any shield takes a point, and Divine Aegis goes before Power Word: Shield however old each is.
+    /// The shields the table does not name keep the order they were applied in.
     constexpr uint32 ABSORB_SPENT_FIRST[] =
     {
+        77829,  // Ancestral Resolve, rank 1: a percent of the hit while its holder casts, never spent
+        77830,  // Ancestral Resolve, rank 2
         47753,  // Divine Aegis
     };
 
@@ -203,6 +206,24 @@ bool BreaksOnDamageProc(uint32 damage, bool takenDamage, uint32 charges, bool ow
     }
 }
 
+bool AbsorbedSpellHitCounts(uint32 procFlag, uint32 damage, uint32 absorb, bool breaksOnDamage)
+{
+    constexpr uint32 takenHits = PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_MELEE_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_RANGED_HIT | PROC_FLAG_TAKEN_RANGED_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_AOE_SPELL_HIT | PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_ANY_DAMAGE;
+    return !damage && absorb && !breaksOnDamage && (procFlag & takenHits) && !(procFlag & PROC_FLAG_ON_TAKE_PERIODIC);
+}
+
+bool SpendsBreakCharge(uint32 procFlag, uint32 damage)
+{
+    constexpr uint32 takenHits = PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_MELEE_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_RANGED_HIT | PROC_FLAG_TAKEN_RANGED_SPELL_HIT |
+                                 PROC_FLAG_TAKEN_AOE_SPELL_HIT | PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT |
+                                 PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE;
+    return damage || !(procFlag & takenHits);
+}
+
 bool BreaksOnAnyDamage(uint32 auraInterruptFlags, uint32 auraType)
 {
     return BreaksOnDamageProc(1, true, 0, false, 0, auraInterruptFlags, auraType);
@@ -253,6 +274,19 @@ float BreakOnDamageChance(uint32 countedDamage, uint32 holderMaxHealth, int32 ms
 bool CountsForIncantersAbsorption(uint32 spellId)
 {
     return Holds(INCANTERS_ABSORPTION_SHIELDS, spellId);
+}
+
+float Spells::CreatureAttackPowerShare(uint32 creatureEntry, uint32 spellId)
+{
+    if (creatureEntry == 2038 && spellId == 1822)           // Lord Melenas' Rake
+    {
+        return 0.147f;
+    }
+    if (creatureEntry == 38518 && spellId == 69304)         // Warrior-Matic NX-01's Thunder Clap
+    {
+        return 0.228f;
+    }
+    return 0.0f;
 }
 
 uint32 Spells::AbsorbSpendOrder(uint32 spellId)

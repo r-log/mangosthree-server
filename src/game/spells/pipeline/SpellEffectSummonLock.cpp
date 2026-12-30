@@ -74,6 +74,10 @@ namespace
     /// Feral Spirit's wolves are spread: the summon effect has no radius, and all three would stand in one spot.
     float const FORCE_OF_NATURE_SPREAD = 2.0f;
 
+    /// Snake Trap's snakes (57879): its Venomous Snakes (effect 1) have no radius in the client, so they spread within
+    /// the one of its Vipers (effect 0), and not all four stand in one spot.
+    uint32 const SNAKE_TRAP_SPELL = 57879;
+
     /// Whether a summon of the pets group (SUMMON_PROP_GROUP_PETS) with these properties makes guardians (DoSummonGuardian:
     /// no pet slot, no `character_pet` row, one guardian for each of its positions) rather than the caster's pet
     /// (DoSummonPet).
@@ -146,6 +150,23 @@ uint32 Spells::SummonPositionCount(int32 value, uint32 title, uint32 propertiesI
         return 1;
     }
     return value > 0 ? uint32(value) : 1;
+}
+
+bool Spells::SummonSpotBearing(uint32 spellId, uint32 effIndex, uint32 target, float& bearing)
+{
+    uint32 const summonEmbers = 10869;
+    switch (target)
+    {
+        case TARGET_TOTEM_EARTH: bearing = M_PI_F * 1.75f; return true;
+        case TARGET_TOTEM_WATER: bearing = M_PI_F * 1.25f; return true;
+        case TARGET_TOTEM_AIR:   bearing = M_PI_F * 0.75f; return true;
+        case TARGET_TOTEM_FIRE:  bearing = M_PI_F * 0.25f; return true;
+        case TARGET_EFFECT_SELECT:
+            bearing = 0.0f;
+            return spellId == summonEmbers && effIndex == EFFECT_INDEX_2;
+        default:
+            return false;
+    }
 }
 
 bool Spells::SummonMakesTotem(uint32 control, uint32 title, uint32 propertiesId, uint32 spellIconId, uint32 creatureType)
@@ -511,9 +532,32 @@ void Spell::EffectSummonType(SpellEffectEntry const* effect)
 
     // Set summon positions
     float radius = GetSpellRadius(sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex()));
+    // a helper with a spot of its own and no distance in the data stands there, as far from the caster as a totem; on
+    // the caster's spot when he does not see the point or its ground is off his, as a totem does. The point is this
+    // effect's alone: the cast keeps one destination for all its effects. A totem has its own point (DoSummonTotem).
+    float bearing = 0.0f;
+    if (radius <= 0.0f && Spells::SummonSpotBearing(m_spellInfo->ID, effect->EffectIndex, effect->ImplicitTarget_0, bearing))
+    {
+        Geometry::Vector3 spot = PointNear(*realCaster, Spells::kTotemPlacementDistance, realCaster->Where().Facing() + bearing);
+        ClampToAllowedZ(*realCaster, spot.x, spot.y, spot.z);
+        if (!Spells::TotemPointUsable(HasLineOfSight(*realCaster, spot), spot.z, realCaster->Where().Z()))
+        {
+            spot = realCaster->Where().Pos();
+        }
+        summonPositions[0].x = spot.x;
+        summonPositions[0].y = spot.y;
+        summonPositions[0].z = spot.z;
+    }
     if (prop_id == FORCE_OF_NATURE_SUMMON_PROPERTIES)
     {
         radius = std::max(radius, FORCE_OF_NATURE_SPREAD);
+    }
+    SpellEffectEntry const* vipers = m_spellInfo->ID == SNAKE_TRAP_SPELL && effect->EffectIndex == EFFECT_INDEX_1
+                                         ? m_spellInfo->GetSpellEffect(EFFECT_INDEX_0)
+                                         : NULL;
+    if (vipers)
+    {
+        radius = GetSpellRadius(sSpellRadiusStore.LookupEntry(vipers->GetRadiusIndex()));
     }
     CreatureSummonPositions::iterator itr = summonPositions.begin();
     for (++itr; itr != summonPositions.end(); ++itr)        // In case of multiple summons around position for not-fist positions

@@ -36,6 +36,7 @@
 
 #include "support/TestHarness.h"
 #include "spells/classes/priest/discipline/DispelMagic.h"
+#include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DispelWatch.h"
 #include "spells/hooks/DummyEffectHook.h"
@@ -171,20 +172,22 @@ namespace
     }
 }
 
-TEST(PriestDispelMagic_TheFileHoldsItsTwoRowsInTheGameAndTheGlyphsProcRowIsGone)
+TEST(PriestDispelMagic_TheFileHoldsItsThreeRowsInTheGameAndTheGlyphsProcRowIsGone)
 {
-    // Two rows on Dispel Magic: its check-cast row and its dummy-effect row; no default.
+    // Three rows on Dispel Magic: its check-cast, dummy-effect and cast-start rows; no default.
     SpellHandlerRegistry registry;
-    CHECK_EQ(Priest::RegisterDispelMagic(registry), uint32(2));
-    CHECK_EQ(registry.Count(), std::size_t(2));
+    CHECK_EQ(Priest::RegisterDispelMagic(registry), uint32(3));
+    CHECK_EQ(registry.Count(), std::size_t(3));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(CheckCastHook::Key), std::size_t(1));
     CHECK_EQ(registry.CountAt(DummyEffectHook::Key), std::size_t(1));
+    CHECK_EQ(registry.CountAt(CastStartHook::Key), std::size_t(1));
     CHECK(registry.Find<CheckCastHook>(DISPEL_MAGIC_SPELL) != NULL);
     CHECK(registry.Find<DummyEffectHook>(DISPEL_MAGIC_SPELL) != NULL);
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(game.Find<CheckCastHook>(DISPEL_MAGIC_SPELL) == registry.Find<CheckCastHook>(DISPEL_MAGIC_SPELL));
     CHECK(game.Find<DummyEffectHook>(DISPEL_MAGIC_SPELL) == registry.Find<DummyEffectHook>(DISPEL_MAGIC_SPELL));
+    CHECK(game.Find<CastStartHook>(DISPEL_MAGIC_SPELL) == registry.Find<CastStartHook>(DISPEL_MAGIC_SPELL));
 
     // The two dispels, Absolution, the glyph, its heal and Mass Dispel hold no row of the file.
     for (uint32 spellId : { DISPEL_MAGIC_FRIENDLY, DISPEL_MAGIC_HOSTILE, ABSOLUTION, GLYPH_OF_DISPEL_MAGIC,
@@ -345,4 +348,14 @@ TEST(PriestDispelMagic_TheWatchCountsTheStacksTheUnitLostOfItsDispelTypes)
         CHECK_EQ(everyType.Taken(), uint32(2));
     }
     ForgetRows();
+}
+
+TEST(PriestDispelMagic_TheAurasThatPunishTheirDispellerAreLeftToTheDummyEffect)
+{
+    CHECK(Priest::DispelMagicPunishes(30108, false));
+    CHECK(Priest::DispelMagicPunishes(34439, false));
+    CHECK(Priest::DispelMagicPunishes(35183, false));
+    CHECK(Priest::DispelMagicPunishes(34914, true));
+    CHECK(!Priest::DispelMagicPunishes(34914, false));
+    CHECK(!Priest::DispelMagicPunishes(1130, true));
 }

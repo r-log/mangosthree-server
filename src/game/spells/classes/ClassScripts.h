@@ -30,15 +30,17 @@
 #include "spells/handlers/SpellHandlerRegistry.h"
 
 #include <cstddef>
+#include <functional>
 #include <initializer_list>
 #include <vector>
 
+class SpellCooldownMgr;
 class Unit;
 
 /**
  * @file ClassScripts.h
  * @brief What every class's scripts share: the row tables of the legacy sites, the list of a class's mechanic files,
- * the held rank of a talent and the gate of a talent that works once in a while.
+ * the held rank of a talent, the gate of a talent that works once in a while and the hit that crosses a health line.
  *
  * A class folder spells/classes/<class>/ holds <Class>.cpp and <Class>.h, and one mechanic file per talent or baseline
  * spell in the spec folder the client data names. Each mechanic file <Mechanic>.cpp defines
@@ -86,6 +88,16 @@ namespace ClassScripts
     /// Whether `gapMs` have passed since `word` was last set by this function (0: never). Then `word` takes `now`. A
     /// word lives as long as its holder, so a talent's gate is open again after a login or a respec.
     bool OpensGate(int32& word, uint32 now, uint32 gapMs);
+
+    /// Whether a hit that leaves `damage` for a unit's health takes it from `percent` of `maxHealth` or more to below
+    /// that, and leaves the unit alive.
+    bool FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent);
+    /// A talent's, set bonus's or trinket's "once every `seconds`", held in the cooldown store of `spell`, the spell it
+    /// starts, which is saved: unlike a script word it holds over a login, a respec and a change of gear. While `spell`
+    /// is on no cooldown in `store` at `nowMs` (WorldClock::NowUnixMs()), `start` runs and then the cooldown is written
+    /// (a triggered cast is refused under its own cooldown, so not before). Answers whether `start` ran.
+    bool StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, int64 nowMs, uint32 seconds,
+                         std::function<void()> const& start);
 }
 
 #endif

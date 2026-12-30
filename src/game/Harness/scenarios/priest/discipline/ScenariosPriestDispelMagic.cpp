@@ -46,7 +46,7 @@ namespace Harness
     namespace
     {
         /**
-         * S1210 `priest-dispel-magic`: Dispel Magic (527) casts, at the unit its dummy lands on, 97690 at himself or a
+         * S1210 `priest-dispel-magic`: Dispel Magic (527) casts, before its own go, at its unit, 97690 at himself or a
          * friendly unit, which takes harmful magic off it, or 97691 at any other unit, which takes helpful magic off
          * it; Absolution (33167) lets him cast it at a friendly unit other than himself, and without it that cast is
          * refused; with Glyph of Dispel Magic (55677) on him, a 97690 that took something off is followed by 56131,
@@ -73,8 +73,8 @@ namespace Harness
          * hold, in that order and joined by `+`, `refused<result>` before them when his cast was refused, `none` for
          * neither; <log> is the spell of the first SMSG_SPELLDISPELLOG in the step's windows, `-` when none came;
          * <aura> is `gone` when the unit no longer holds the aura put on it after the cast, `kept` when it does, `-`
-         * when none was put; <heal> is the health the unit gained in the cast. OK at enemy=527+97691/97691/gone/0,
-         * self=527+97690+56131/97690/gone/H1, clean=527+97690/-/-/0, friend=527+97690+56131/97690/gone/H2 and
+         * when none was put; <heal> is the health the unit gained in the cast. OK at enemy=97691+527/97691/gone/0,
+         * self=97690+56131+527/97690/gone/H1, clean=97690+527/-/-/0, friend=97690+56131+527/97690/gone/H2 and
          * unabsolved=refused13/-/kept/0 (13: SPELL_FAILED_BAD_TARGETS), where H1 and H2 are his and the other
          * priest's maximum health times 55677's effect 0 value in the client's data (3), over 100, rounded down; and
          * with Absolution on him at steps 1 to 4 and not at step 5.
@@ -209,9 +209,11 @@ namespace Harness
                     const bool refused = path.failed == kDispelMagic;
                     std::string casts = refused ? "refused" + std::to_string(path.result) : std::string();
                     bool anyCast = false;
-                    for (const uint32 spell : { kDispelMagic, kFriendlyDispel, kHostileDispel, kGlyphHeal })
+                    // the four spells' goes, in the order they were sent
+                    for (const uint32 spell : seen.triggered)
                     {
-                        if (Triggered(seen, spell))
+                        if (spell == kDispelMagic || spell == kFriendlyDispel || spell == kHostileDispel ||
+                            spell == kGlyphHeal)
                         {
                             casts += (anyCast ? "+" : "") + U(spell);
                             anyCast = true;
@@ -232,8 +234,11 @@ namespace Harness
                     {
                         const uint32 otherDispel =
                             wanted[k].dispel == kFriendlyDispel ? kHostileDispel : kFriendlyDispel;
-                        castsOk = !refused && Triggered(seen, kDispelMagic) && Triggered(seen, wanted[k].dispel) &&
-                                  !Triggered(seen, otherDispel) && Triggered(seen, kGlyphHeal) == wanted[k].heals;
+                        // the dispel and the glyph's heal go before 527
+                        std::string const order = U(wanted[k].dispel) +
+                                                  (wanted[k].heals ? "+" + U(kGlyphHeal) : std::string()) + "+" +
+                                                  U(kDispelMagic);
+                        castsOk = !refused && casts == order && !Triggered(seen, otherDispel);
                     }
                     else
                     {
@@ -252,11 +257,11 @@ namespace Harness
                     }
                 }
                 const std::string detail =
-                    "wanted 527 then 97691 at the Camel, its log 97691's and its 79107 gone; 527 then 97690 at himself "
+                    "wanted 97691 then 527 at the Camel, its log 97691's and its 79107 gone; 97690 then 527 at himself "
                     "and at the other priest, their logs 97690's, the 1130 put on each gone and 56131 healing " +
                     heals + ", " + std::to_string(percent) +
-                    " (" + U(kGlyphOfDispelMagic) + "'s effect 0 value) in percent of the maximum health; 527 then "
-                    "97690 at himself with nothing to take, and no 56131; and, with his " + U(kAbsolution) +
+                    " (" + U(kGlyphOfDispelMagic) + "'s effect 0 value) in percent of the maximum health; 97690 then "
+                    "527 at himself with nothing to take, and no 56131; and, with his " + U(kAbsolution) +
                     " taken off, his cast at the other priest refused with " +
                     std::to_string(int32(SPELL_FAILED_BAD_TARGETS)) +
                     " (SPELL_FAILED_BAD_TARGETS), nothing cast and the 1130 kept";

@@ -320,4 +320,18 @@ namespace Combat
     {
         return ownChance > 0 ? ownChance - term - expertiseReduction : 0;
     }
+
+    float DazeChance(uint32 victimLevel, bool victimIsPlayer, uint32 victimDefense, uint32 attackerSkill,
+                     bool absorbedWhole)
+    {
+        if (absorbedWhole || (victimIsPlayer && victimLevel <= 5))
+        {
+            return 0.0f;
+        }
+
+        // newbie protection below level 30, linear
+        float chance = victimLevel < 30 ? 0.65f * victimLevel + 0.5f : 20.0f;
+        chance *= attackerSkill / float(victimDefense);
+        return chance > 40.0f ? 40.0f : chance;
+    }
 }

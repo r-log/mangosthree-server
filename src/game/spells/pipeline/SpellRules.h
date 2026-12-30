@@ -138,6 +138,17 @@ namespace Spells
 
     /// CastNoticeFor with the effects of `spell`.
     CastNotice CastNoticeOf(SpellEntry const& spell, bool triggered);
+
+    /// How many holders the dispel of a mechanic, effect `effIndex` of `spellId` with the value `value`, takes off.
+    /// It is the value, but for the charm effect of Empower Will (16171, effect 1), which holds 0 where its text names
+    /// charm beside polymorph and knockout: it takes one.
+    int32 DispelMechanicCount(uint32 spellId, uint32 effIndex, int32 value);
+
+    /// Whether Empower Will (16171), whose dispels go to allies, reaches a unit in its area that a charm turned
+    /// against its caster: one that is charmed (`charmed`), by a charmer the caster is not friendly to
+    /// (`charmerFriendly` false: a charm the caster's own side put on stays), and that without the charm would be
+    /// friendly to the caster (`friendlyUncharmed`).
+    bool CharmTookAlly(bool charmed, bool charmerFriendly, bool friendlyUncharmed);
 }
 
 #endif

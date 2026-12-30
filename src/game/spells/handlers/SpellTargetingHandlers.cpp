@@ -35,6 +35,16 @@
 #include "entities/player/PlayerRegistry.h"
 #include "entities/unit/UnitAuras.h"
 #include "entities/unit/UnitCasting.h"
+#include "data/records/CreatureRecords.h"
+#include "data/world/ObjectMgr.h"
+#include "maps/grid/CellImpl.h"
+#include "maps/grid/GridNotifiersImpl.h"
+#include "spells/hooks/Register.h"
+#include "spells/hooks/SelectTargetsHook.h"
+#include "spells/pipeline/SpellRules.h"
+
+#include <algorithm>
+#include <list>
 
 /// 30769, 30843, 31347, 37676, 38028, 40618, 41376, 62166, 63981: the caster's victim is not a target
 static SpellHandlerOutcome<void> TargetAllEnemyInAreaSkipVictim(SpellTargetAllEnemyInAreaContext& ctx)
@@ -223,6 +233,51 @@ static uint32 RegisterSpellTargetingRows(SpellHandlerRegistry& registry, SpellTa
     return uint32(N);
 }
 
+/// The faction `unit` holds with no charm on it: a player's race's, a summoned unit's owner's, else its template's.
+static FactionTemplateEntry const* OwnFaction(Unit const& unit)
+{
+    if (unit.GetTypeId() == TYPEID_PLAYER)
+    {
+        return sFactionTemplateStore.LookupEntry(Player::getFactionForRace(unit.getRace()));
+    }
+    if (Unit const* owner = unit.GetOwner())
+    {
+        return sFactionTemplateStore.LookupEntry(owner->getFaction());
+    }
+    CreatureInfo const* info = ObjectMgr::GetCreatureTemplate(unit.GetEntry());
+    return info ? sFactionTemplateStore.LookupEntry(info->FactionAlliance) : NULL;
+}
+
+/// 16171: Empower Will's dispels also reach the allies in its area that a charm took from the caster's side
+/// (Spells::CharmTookAlly); such a unit counts as an enemy, so the friendly fill never picks it
+static SpellHandlerOutcome<void> EmpowerWillTargets(SelectTargetsContext& ctx)
+{
+    SpellEffectEntry const* effect = ctx.spell.GetSpellEffect(ctx.effIndex);
+    FactionTemplateEntry const* mine = ctx.caster.getFactionTemplateEntry();
+    if (ctx.targetMode != TARGET_ALL_FRIENDLY_UNITS_AROUND_CASTER || !effect || !mine)
+    {
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    float const radius = GetSpellRadius(sSpellRadiusStore.LookupEntry(effect->GetRadiusIndex()));
+    std::list<Unit*> around;
+    MaNGOS::AnyUnitInObjectRangeCheck check(&ctx.caster, radius);
+    MaNGOS::UnitListSearcher<MaNGOS::AnyUnitInObjectRangeCheck> searcher(around, check);
+    Cell::VisitAllObjects(&ctx.caster, searcher, radius);
+
+    for (Unit* unit : around)
+    {
+        Unit const* charmer = unit->IsCharmed() ? unit->GetCharmer() : NULL;
+        FactionTemplateEntry const* own = charmer ? OwnFaction(*unit) : NULL;
+        if (own && Spells::CharmTookAlly(true, ctx.caster.IsFriendlyTo(charmer), mine->IsFriendlyTo(*own)) &&
+            std::find(ctx.targets.begin(), ctx.targets.end(), unit) == ctx.targets.end())
+        {
+            ctx.targets.push_back(unit);
+        }
+    }
+    return SpellHandlerOutcome<void>::Continue();
+}
+
 uint32 RegisterSpellTargetingHandlers(SpellHandlerRegistry& registry)
 {
     static SpellTargetingRow<SpellTargetAllEnemyInAreaSite> const allEnemyInArea[] =
@@ -276,5 +331,6 @@ uint32 RegisterSpellTargetingHandlers(SpellHandlerRegistry& registry)
     rows += RegisterSpellTargetingRows(registry, allFriendlyUnitsAroundCaster);
     rows += RegisterSpellTargetingRows(registry, maxTargetsGeneric);
     rows += RegisterSpellTargetingRows(registry, radiusGeneric);
+    rows += RegisterScript<SelectTargetsHook>(registry, 16171, &EmpowerWillTargets) ? 1 : 0;
     return rows;
 }

@@ -376,6 +376,11 @@ void DummyEffectContext::CastTriggeredAtKeepingCooldowns(float x, float y, float
     CastKeepingCooldowns(caster, spellId, [&]() { CastTriggeredFromAt(caster, x, y, z, spellId); });
 }
 
+bool DummyEffectContext::CastIsTriggered() const
+{
+    return !m_cast || m_cast->IsTriggeredCast();
+}
+
 void DummyEffectContext::FinishCast()
 {
     if (m_cast)
@@ -828,6 +833,18 @@ bool AfterHitContext::OnCooldown(uint32 spellId) const
 void AfterHitContext::StartCooldownOf(uint32 spellId, uint32 ms)
 {
     StartPlayerCooldown(caster, spellId, ms);
+}
+
+uint32 CastStartContext::CastTriggeredDispel(Unit& to, uint32 spellId)
+{
+    SpellEntry const* dispel = sSpellStore.LookupEntry(spellId);
+    if (!dispel)
+    {
+        return 0;
+    }
+    DispelWatch const watch(to, DispelMaskOf(*dispel));
+    CastTriggered(to, spellId);
+    return watch.Taken();
 }
 
 void CastStartContext::CastTriggered(Unit& to, uint32 spellId, int32 const* basePoints)

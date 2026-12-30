@@ -233,6 +233,24 @@ namespace Combat
      * @return The chance in hundredths of a percent, 0 when the victim cannot avoid at all.
      */
     int32 AvoidanceRollChance(int32 ownChance, int32 term, int32 expertiseReduction);
+
+    /**
+     * @brief The percent chance a creature's swing from behind dazes its victim (spell 1604).
+     *
+     * 0 for a swing the absorbs took whole (in 2012 a swing with all its damage absorbed did not daze), and 0 against
+     * a player of level 1 to 5 (patch 3.3.0). Otherwise 20%, below level 30 the line 0.65 * level + 0.5 (7% at level
+     * 10), times the attacker's skill over the victim's defense, at most 40%. A creature victim of any level keeps the
+     * chance.
+     *
+     * @param victimLevel The victim's level.
+     * @param victimIsPlayer True when the victim is a player.
+     * @param victimDefense The victim's defense skill cap against the attacker.
+     * @param attackerSkill The attacker's melee skill cap.
+     * @param absorbedWhole True when absorbs took all the swing's damage.
+     * @return The chance in percent.
+     */
+    float DazeChance(uint32 victimLevel, bool victimIsPlayer, uint32 victimDefense, uint32 attackerSkill,
+                     bool absorbedWhole);
 }
 
 #endif // MANGOSSERVER_COMBAT_MELEECHANCES_H

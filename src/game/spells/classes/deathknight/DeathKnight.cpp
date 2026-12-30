@@ -27,10 +27,8 @@
 #include "data/dbc/DBCStructure.h"
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
-#include "spells/SpellCooldownMgr.h"
 #include "spells/data/SpellMgr.h"
 
-#include <functional>
 
 namespace DeathKnight
 {
@@ -67,22 +65,4 @@ bool DeathKnight::LandedMeleeAttack(uint32 procFlag, uint32 procEx, bool isSpell
     return (procFlag & (PROC_FLAG_SUCCESSFUL_MELEE_HIT | PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT)) != 0 &&
            (procEx & (PROC_EX_NORMAL_HIT | PROC_EX_CRITICAL_HIT)) != 0 &&
            (!isSpell || damage + absorbed > 0);
-}
-
-bool DeathKnight::FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent)
-{
-    uint64 const line = uint64(maxHealth) * percent;
-    return uint64(health) * 100 >= line && damage < health && uint64(health - damage) * 100 < line;
-}
-
-bool DeathKnight::StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, int64 nowMs, uint32 seconds,
-                                  std::function<void()> const& start)
-{
-    if (store.HasSpellCooldown(spell, nowMs))
-    {
-        return false;
-    }
-    start();
-    store.AddSpellCooldown(spell, 0, nowMs + int64(seconds) * IN_MILLISECONDS);
-    return true;
 }

@@ -2527,8 +2527,8 @@ namespace
 TEST(SpellTargetingHandlers_TheAllEnemyInAreaSiteHoldsItsTenLabelsAndTheDefault)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(24)); // 10 + 1 + 2 + 1 + 8 rows and the two defaults
-    CHECK_EQ(registry.Count(), std::size_t(22));
+    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(25)); // 10 + 1 + 2 + 1 + 8 + 1 rows and the two defaults
+    CHECK_EQ(registry.Count(), std::size_t(23));
     CHECK_EQ(registry.CountDefaults(), std::size_t(2));
     CHECK_EQ(registry.CountAt(SpellTargetAllEnemyInAreaSite::Key), std::size_t(10));
 
@@ -2597,8 +2597,8 @@ TEST(SpellTargetingHandlers_TheAllEnemyInAreaSiteHoldsItsTenLabelsAndTheDefault)
     CHECK(casterMember == &caster);
 
     // Registering again on the same table changes nothing: every key and both defaults are taken.
-    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(24));
-    CHECK_EQ(registry.Count(), std::size_t(22));
+    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(25));
+    CHECK_EQ(registry.Count(), std::size_t(23));
     CHECK_EQ(registry.CountDefaults(), std::size_t(2));
     CHECK(registry.Find<SpellTargetAllEnemyInAreaSite>(30769) == skipVictim);
     CHECK(registry.FindDefault<SpellTargetAllEnemyInAreaSite>() == onMiss);
@@ -2653,7 +2653,7 @@ TEST(SpellTargetingHandlers_TheAllEnemyInAreaContextAliasesTheSpellAndTheLocals)
 TEST(SpellTargetingHandlers_TheEffectDummySiteHoldsCannibalizeAndTheDefault)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(24));
+    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(25));
     CHECK_EQ(registry.CountAt(SpellTargetEffectDummySite::Key), std::size_t(1));
 
     // One label, and a default that is not its body.
@@ -2691,7 +2691,7 @@ TEST(SpellTargetingHandlers_TheEffectDummySiteHoldsCannibalizeAndTheDefault)
     CHECK(casterMember == &caster);
 
     // Registering again on the same table changes nothing.
-    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(24));
+    CHECK_EQ(RegisterSpellTargetingHandlers(registry), uint32(25));
     CHECK_EQ(registry.CountAt(SpellTargetEffectDummySite::Key), std::size_t(1));
     CHECK(registry.Find<SpellTargetEffectDummySite>(20577) == cannibalize);
     CHECK(registry.FindDefault<SpellTargetEffectDummySite>() == onMiss);

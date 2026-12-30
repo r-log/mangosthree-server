@@ -43,6 +43,7 @@
 #include "data/dbc/DBCStores.h"
 #include "data/dbc/DBCStructure.h"
 #include "spells/data/SpellMgr.h"
+#include "spells/data/tables/DamageTables.h"
 
 #include <cstddef>
 
@@ -1129,4 +1130,20 @@ TEST(SpellProcEventRows_ARowThatNamesAbsorbsTakesAHitAbsorbedWholeAndNoOtherEmpt
     CHECK(SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT, true));
     CHECK(!SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT, false));
     CHECK(!SpellMgr::HitKindAccepted(row, PROC_EX_NORMAL_HIT | PROC_EX_BLOCK, false));
+}
+
+TEST(SpellProcEventRows_ASpellAbsorbedWholeCountsForATakenHitAuraWithNoRow)
+{
+    uint32 const taken = PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE;
+    CHECK(AbsorbedSpellHitCounts(taken, 0, 500, false));
+    CHECK(AbsorbedSpellHitCounts(PROC_FLAG_TAKEN_RANGED_HIT, 0, 1, false));
+    // a hit that dealt damage is counted by its damage; a miss, a full resist, an immune hit and a spell without damage
+    // absorb nothing
+    CHECK(!AbsorbedSpellHitCounts(taken, 10, 500, false));
+    CHECK(!AbsorbedSpellHitCounts(taken, 0, 0, false));
+    // a control that damage breaks needs real damage
+    CHECK(!AbsorbedSpellHitCounts(taken, 0, 500, true));
+    // the dealing side and a periodic tick are not counted
+    CHECK(!AbsorbedSpellHitCounts(PROC_FLAG_SUCCESSFUL_MELEE_SPELL_HIT, 0, 500, false));
+    CHECK(!AbsorbedSpellHitCounts(PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, 0, 500, false));
 }

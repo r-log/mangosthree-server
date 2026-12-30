@@ -31,11 +31,9 @@
 
 #include <cstddef>
 #include <ctime>
-#include <functional>
 #include <vector>
 
 struct SpellEntry;
-class SpellCooldownMgr;
 class Unit;
 
 /**
@@ -69,6 +67,8 @@ namespace DeathKnight
     using ClassScripts::HeldRank;
     using ClassScripts::HeldRankAmount;
     using ClassScripts::OpensGate;
+    using ClassScripts::FallsBelow;
+    using ClassScripts::StartsOnceEvery;
 
     /// Every mechanic file under the folder, by file name: each .cpp under spells/classes/deathknight but
     /// DeathKnight.cpp, as src/game/CMakeLists.txt found them at configure time.
@@ -80,15 +80,6 @@ namespace DeathKnight
     /// Whether the event is a melee attack of the aura's holder that landed: a white swing or a melee strike that hit,
     /// a fully absorbed one too. Not a cast's end, an avoided attack, a spell of another kind or a taunt.
     bool LandedMeleeAttack(uint32 procFlag, uint32 procEx, bool isSpell, uint32 damage, uint32 absorbed);
-    /// Whether a hit that leaves `damage` for his health takes it from `percent` of `maxHealth` or more to below that,
-    /// and leaves him alive.
-    bool FallsBelow(uint32 health, uint32 maxHealth, uint32 damage, uint32 percent);
-    /// A talent's or set bonus's "once every `seconds`", held in the cooldown store of `spell`, the spell it starts,
-    /// which is saved: unlike a script word it holds over a login, a respec and a change of armour. While `spell` is
-    /// on no cooldown in `store` at `nowMs` (WorldClock::NowUnixMs()), `start` runs and then the cooldown is written (a triggered cast is refused
-    /// under its own cooldown, so not before). Answers whether `start` ran.
-    bool StartsOnceEvery(SpellCooldownMgr& store, uint32 spell, int64 nowMs, uint32 seconds,
-                         std::function<void()> const& start);
 }
 
 #endif

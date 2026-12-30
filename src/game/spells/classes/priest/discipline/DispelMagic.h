@@ -33,26 +33,33 @@
  * @brief Dispel Magic, Absolution and Glyph of Dispel Magic: at which units the priest may cast Dispel Magic, which
  * dispel it casts at each, and when and how much the glyph heals: the leaves of DispelMagic.cpp.
  *
- * DispelMagic.cpp registers two rows on Dispel Magic (527). Its check-cast row refuses a cast at a friendly unit other
- * than the priest himself while he does not hold Absolution (33167) (DispelMagicRefused). Its dummy-effect row has
- * the priest cast, triggered, at the unit the dummy lands on, the dispel the 4.3.4 client's data and the retail sniff
- * name for it (DispelMagicSpell): 97690 at himself or a friendly unit, which takes two harmful magic effects off it,
- * 97691 at any other unit, which takes one helpful magic effect off it. With Glyph of Dispel Magic (55677) on him, a
- * 97690 that took at least one effect off (DummyEffectContext::CastTriggeredDispel, GlyphOfDispelMagicHeals) is
- * followed by 56131 at the same unit, healing it for the glyph's effect 0 value (3) in percent of its maximum health
- * (GlyphOfDispelMagicHeal). Mass Dispel (32375) is another spell, and none of this touches it.
+ * DispelMagic.cpp registers three rows on Dispel Magic (527). Its check-cast row refuses a cast at a friendly unit
+ * other than the priest himself while he does not hold Absolution (33167) (DispelMagicRefused). Its cast-start row
+ * has the priest cast, triggered, at the cast's unit target, before 527 goes off (its dummy-effect row does it for a
+ * triggered 527, which has no cast start, and for a unit holding an aura that punishes its dispeller,
+ * DispelMagicPunishes), the dispel the 4.3.4 client's data and the retail sniff name for it (DispelMagicSpell):
+ * 97690 at himself or a friendly unit, which takes two harmful magic effects off it, 97691 at any other unit, which
+ * takes one helpful magic effect off it. With Glyph of Dispel Magic (55677) on him, a 97690 that took at least one
+ * effect off (DummyEffectContext::CastTriggeredDispel, GlyphOfDispelMagicHeals) is followed by 56131 at the same
+ * unit, healing it for the glyph's effect 0 value (3) in percent of its maximum health (GlyphOfDispelMagicHeal).
+ * Mass Dispel (32375) is another spell, and none of this touches it.
  */
 
 namespace Priest
 {
-    /// Registers Dispel Magic's rows on `registry`: its check-cast row and its dummy-effect row; answers 2, the rows
-    /// registered.
+    /// Registers Dispel Magic's rows on `registry`: its check-cast, dummy-effect and cast-start rows; answers 3, the
+    /// rows registered.
     uint32 RegisterDispelMagic(SpellHandlerRegistry& registry);
 
     /// Whether Dispel Magic is refused at a unit: one friendly to the priest (`friendly`) other than himself (`self`
     /// false), while he does not hold Absolution (`absolution` false). Never at himself, nor at a unit not friendly to
     /// him.
     bool DispelMagicRefused(bool self, bool friendly, bool absolution);
+
+    /// Whether a dispel of the aura `spellId` punishes the dispeller with what would stop the dispelling cast: a
+    /// warlock's or a creature's Unstable Affliction, and Vampiric Touch when its caster holds Sin and Punishment
+    /// (`casterHasSinAndPunishment`). The magic auras with a row that acts on the dispeller.
+    bool DispelMagicPunishes(uint32 spellId, bool casterHasSinAndPunishment);
 
     /// The dispel Dispel Magic casts at a unit: 97690 at the priest himself or a unit friendly to him (`friendly`),
     /// 97691 at any other.

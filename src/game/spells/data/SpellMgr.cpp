@@ -1615,8 +1615,8 @@ bool SpellMgr::HitKindAccepted(uint32 eventProcEx, uint32 procEx, bool active)
 
     // for an aura that asks for critical hits alone, one that absorbs took whole dealt no damage and still counts, as a
     // white swing's does (a swing's event names no spell and is not asked here). The official 4.2 hotfixes have melee
-    // procs fire from fully absorbed attacks; Deep Wounds, not named there, follows the same rule. An aura that takes
-    // any hit is left out: Gouge and Repentance would end on a hit that dealt nothing
+    // procs fire from fully absorbed attacks; Deep Wounds, not named there, follows the same rule. For an aura with no
+    // row the proc loop passes an absorbed spell hit as dealt (AbsorbedSpellHitCounts), but not to Gouge and the like
     if ((eventProcEx & hitKinds) == PROC_EX_CRITICAL_HIT && (procEx & PROC_EX_CRITICAL_HIT) && (procEx & PROC_EX_ABSORB))
     {
         active = true;

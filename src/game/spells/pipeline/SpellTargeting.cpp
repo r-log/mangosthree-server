@@ -330,8 +330,8 @@ void Spell::SetTargetMap(SpellEffectIndex effIndex, uint32 targetMode, UnitList&
             float x, y;
             float z = m_caster->Where().Z();
             // a totem spell's "Self Only" range gives a radius of 0: the sniffed distance stands in for it, for an
-            // effect that summons a totem only (the client data gives targets 41-44 to other summons, which keep
-            // their radius, and the elemental totems' own 5 yards stand)
+            // effect that summons a totem only; the elemental totems' own 5 yards stand. Targets 41-44 serve other
+            // summons too: one with no radius gets its distance later, in Spell::EffectSummonType
             float placement = radius;
             if (placement <= 0.0f && SummonEffectMakesTotem(*spellEffect, m_spellInfo->SpellIconID))
             {

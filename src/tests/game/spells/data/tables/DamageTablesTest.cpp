@@ -299,25 +299,28 @@ TEST(SpellTables_IncantersAbsorptionCountsManaShieldAndMageWardAlone)
     }
 }
 
-TEST(SpellTables_DivineAegisIsTheShieldAHitSpendsFirst)
+TEST(SpellTables_AncestralResolveThenDivineAegisAreTheShieldsAHitSpendsFirst)
 {
-    CHECK_EQ(Spells::AbsorbSpendOrder(47753), uint32(0));
+    // Ancestral Resolve's percent (77829, 77830) comes off before any shield takes a point, then Divine Aegis (47753).
+    CHECK_EQ(Spells::AbsorbSpendOrder(77829), uint32(0));
+    CHECK_EQ(Spells::AbsorbSpendOrder(77830), uint32(1));
+    CHECK_EQ(Spells::AbsorbSpendOrder(47753), uint32(2));
 
     // Power Word: Shield (17), Ice Barrier (11426), Mage Ward (543), Mana Shield (1463) and any other id share the
-    // place after it.
+    // place after them.
     for (uint32 spellId : { 17u, 11426u, 543u, 1463u, 0u, 12345u })
     {
-        CHECK_EQ(Spells::AbsorbSpendOrder(spellId), uint32(1));
+        CHECK_EQ(Spells::AbsorbSpendOrder(spellId), uint32(3));
     }
 
-    // Sorted stably by it, the shields a unit holds in the order they were applied put Divine Aegis first, however
-    // late it came, and keep the rest in their order.
-    std::vector<uint32> held = { 17, 11426, 47753, 543 };
+    // Sorted stably by it, the shields a unit holds in the order they were applied put those three first, however
+    // late they came, and keep the rest in their order.
+    std::vector<uint32> held = { 17, 11426, 47753, 543, 77830 };
     std::stable_sort(held.begin(), held.end(), [](uint32 first, uint32 second)
     {
         return Spells::AbsorbSpendOrder(first) < Spells::AbsorbSpendOrder(second);
     });
-    const std::vector<uint32> spent = { 47753, 17, 11426, 543 };
+    const std::vector<uint32> spent = { 77830, 47753, 17, 11426, 543 };
     CHECK(held == spent);
 }
 
@@ -663,4 +666,26 @@ TEST(DamageTables_AResistedMindSoothePullsAndALandedOneDoesNot)
     other.ID = 94472;
     other.AttributesExC = SPELL_ATTR_EX3_NO_INITIAL_AGGRO;
     CHECK(!Spells::ResistDrawsIntoCombat(other));
+}
+
+TEST(DamageTables_TwoCreaturesTakeAnAttackPowerShareOfOneSpellEach)
+{
+    CHECK(Spells::CreatureAttackPowerShare(2038, 1822) == 0.147f);
+    CHECK(Spells::CreatureAttackPowerShare(38518, 69304) == 0.228f);
+    // the other's spell, another creature and another spell take none
+    CHECK(Spells::CreatureAttackPowerShare(2038, 69304) == 0.0f);
+    CHECK(Spells::CreatureAttackPowerShare(38518, 6343) == 0.0f);
+    CHECK(Spells::CreatureAttackPowerShare(2039, 1822) == 0.0f);
+}
+
+TEST(DamageTables_AHitThatDealtNoDamageLeavesAChargedControlsCharge)
+{
+    // a swing, a spell hit and a tick the absorbs took whole
+    CHECK(!SpendsBreakCharge(PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, 0));
+    CHECK(!SpendsBreakCharge(PROC_FLAG_TAKEN_NEGATIVE_SPELL_HIT, 0));
+    CHECK(!SpendsBreakCharge(PROC_FLAG_ON_TAKE_PERIODIC | PROC_FLAG_TAKEN_ANY_DAMAGE, 0));
+    // real damage spends it
+    CHECK(SpendsBreakCharge(PROC_FLAG_TAKEN_MELEE_HIT | PROC_FLAG_TAKEN_ANY_DAMAGE, 1));
+    // the holder's own events carry no taken flag: a charge spent on a cast or a hit dealt stays spent
+    CHECK(SpendsBreakCharge(PROC_FLAG_SUCCESSFUL_MELEE_HIT, 0));
 }

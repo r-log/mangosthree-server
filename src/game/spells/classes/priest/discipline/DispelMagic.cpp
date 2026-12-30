@@ -24,12 +24,16 @@
  */
 
 #include "spells/classes/priest/discipline/DispelMagic.h"
+#include "spells/classes/priest/shadow/SinAndPunishment.h"
 #include "entities/unit/Unit.h"
 #include "data/dbc/DBCStores.h"
+#include "spells/hooks/CastStartHook.h"
 #include "spells/hooks/CheckCastHook.h"
 #include "spells/hooks/DummyEffectHook.h"
 #include "spells/hooks/Register.h"
 #include "entities/unit/UnitAuras.h"
+#include "spells/hooks/AuraHandle.h"
+#include "entities/object/ObjectLookup.h"
 
 #include <cstdint>
 
@@ -62,20 +66,44 @@ namespace
         return SpellHandlerOutcome<SpellCastResult>::Continue();
     }
 
-    /// 527: Dispel Magic's effect 0, a dummy: the priest casts at the unit it lands on, triggered, the dispel the
-    /// client's data names for that unit (Priest::DispelMagicSpell), whose dispel log names it: 97690 at himself or a
-    /// friendly unit, 97691 at any other. With Glyph of Dispel Magic (55677) on him, a 97690 that took at least one
-    /// effect off the unit (DummyEffectContext::CastTriggeredDispel, Priest::GlyphOfDispelMagicHeals) is followed by
-    /// 56131 at that unit, triggered, for the glyph's effect 0 value in the client's data (3) in percent of its maximum
-    /// health (Priest::GlyphOfDispelMagicHeal); a dispel that took nothing off heals nothing. Return(): the effect is
-    /// the script's.
-    SpellHandlerOutcome<void> DispelMagicEffect(DummyEffectContext& ctx)
+    /// Whether a dispel of an aura `target` holds would punish the priest as he begins the cast
+    /// (Priest::DispelMagicPunishes): asked for himself and friendly units only, the ones 97690 takes harmful auras off.
+    bool HoldsPunishingAura(Unit const& priest, Unit const& target)
     {
-        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
+        if (!SelfOrFriendly(priest, target))
         {
-            return SpellHandlerOutcome<void>::Continue();
+            return false;
         }
-        Unit& target = *ctx.target;
+        for (auto const& entry : target.Auras().GetSpellAuraHolderMap())
+        {
+            // Vampiric Touch punishes only with its caster's talent: he is looked up for that spell alone
+            if (!Priest::DispelMagicPunishes(entry.first, true))
+            {
+                continue;
+            }
+            bool talent = false;
+            if (!Priest::DispelMagicPunishes(entry.first, false))
+            {
+                Unit const* caster = ObjectLookup::GetUnit(priest, AuraHandle(*entry.second).CasterGuid());
+                talent = caster && Priest::SinAndPunishmentRank(*caster) != 0;
+            }
+            if (Priest::DispelMagicPunishes(entry.first, talent))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// Dispel Magic's dispel at `target`: the one the client's data names for that unit (Priest::DispelMagicSpell), cast
+    /// triggered, whose dispel log names it: 97690 at himself or a friendly unit, 97691 at any other. With Glyph of
+    /// Dispel Magic (55677) on him, a 97690 that took at least one effect off the unit (CastTriggeredDispel,
+    /// Priest::GlyphOfDispelMagicHeals) is followed by 56131 at that unit, triggered, for the glyph's effect 0 value in
+    /// the client's data (3) in percent of its maximum health (Priest::GlyphOfDispelMagicHeal); a dispel that took
+    /// nothing off heals nothing.
+    template <class Context>
+    void DispelAt(Context& ctx, Unit& target)
+    {
         uint32 const dispel = Priest::DispelMagicSpell(SelfOrFriendly(ctx.caster, target));
         uint32 const taken = ctx.CastTriggeredDispel(target, dispel);
         if (Priest::GlyphOfDispelMagicHeals(dispel, taken, ctx.caster.Auras().HasAura(GLYPH_OF_DISPEL_MAGIC)) &&
@@ -91,6 +119,42 @@ namespace
                 ctx.CastTriggered(target, GLYPH_OF_DISPEL_MAGIC_HEAL, points);
             }
         }
+    }
+
+    /// 527 as the priest begins it: the dispel at its unit, before its own go, as the retail capture has it. It is
+    /// rolled for by the dispel's own hit, not by 527's. Nothing for a cast with no unit target, and nothing for a
+    /// target holding an aura that punishes its dispeller (HoldsPunishingAura): the silence or fear would stop 527
+    /// before its go, so the dummy effect dispels then.
+    SpellHandlerOutcome<void> DispelMagicStart(CastStartContext& ctx)
+    {
+        if (ctx.target && !HoldsPunishingAura(ctx.caster, *ctx.target))
+        {
+            DispelAt(ctx, *ctx.target);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// 527's effect 0, a dummy: a triggered cast, which runs no CastStart hook, makes its dispel here, at the unit the
+    /// dummy lands on, and so does a cast at a unit holding a punishing aura, whose start left it; any other cast the
+    /// priest began has made it already. Start and dummy run in one call for an instant cast, with no aura of the
+    /// target's removed between them, so they agree. The cast the priest began is finished first: the punishment
+    /// (silence, fear) would otherwise interrupt it and give back its global cooldown. Return(): the effect is the
+    /// script's.
+    SpellHandlerOutcome<void> DispelMagicEffect(DummyEffectContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        bool const punished = HoldsPunishingAura(ctx.caster, *ctx.target);
+        if (ctx.CastIsTriggered() || punished)
+        {
+            if (punished)
+            {
+                ctx.FinishCast();
+            }
+            DispelAt(ctx, *ctx.target);
+        }
         return SpellHandlerOutcome<void>::Return();
     }
 }
@@ -99,12 +163,28 @@ uint32 Priest::RegisterDispelMagic(SpellHandlerRegistry& registry)
 {
     uint32 rows = RegisterRanks<CheckCastHook>(registry, DISPEL_MAGIC_SPELL, &DispelMagicCheck);
     rows += RegisterRanks<DummyEffectHook>(registry, DISPEL_MAGIC_SPELL, &DispelMagicEffect);
+    rows += RegisterRanks<CastStartHook>(registry, DISPEL_MAGIC_SPELL, &DispelMagicStart);
     return rows;
 }
 
 bool Priest::DispelMagicRefused(bool self, bool friendly, bool absolution)
 {
     return !self && friendly && !absolution;
+}
+
+bool Priest::DispelMagicPunishes(uint32 spellId, bool casterHasSinAndPunishment)
+{
+    switch (spellId)
+    {
+        case 30108:     // Unstable Affliction: damage and silence (31117)
+        case 34439:     // a creature's Unstable Affliction, both of them
+        case 35183:
+            return true;
+        case 34914:     // Vampiric Touch: its caster's Sin and Punishment fears the dispeller
+            return casterHasSinAndPunishment;
+        default:
+            return false;
+    }
 }
 
 uint32 Priest::DispelMagicSpell(bool friendly)
