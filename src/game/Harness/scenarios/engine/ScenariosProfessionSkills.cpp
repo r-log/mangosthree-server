@@ -259,7 +259,7 @@ namespace Harness
                 p->CastSpell(p, 69412, true);
                 p->CastSpell(p, 61288, true);
                 m_player = p->GetObjectGuid();
-                At(1000, [this]()
+                At(5000, [this]()                           // both take three seconds, triggered or not
                 {
                     Player* p = sPlayerRegistry.Find(m_player);
                     if (!p)

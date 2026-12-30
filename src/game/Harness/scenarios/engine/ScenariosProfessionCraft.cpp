@@ -239,22 +239,26 @@ namespace Harness
                         Done(p, "better=INVALID(the player or item was gone)");
                         return;
                     }
-                    std::string const better = Judge("better", chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) == kChestHealth &&
-                                                     Held(*p, kDust) == 2,
-                                                     "enchantment " + Num(chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT)) +
-                                                     ", dust " + Num(Held(*p, kDust)) + ", answer " + Num(m_failure));
+                    m_better = Judge("better", chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) == kChestHealth &&
+                                     Held(*p, kDust) == 2,
+                                     "enchantment " + Num(chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT)) +
+                                     ", dust " + Num(Held(*p, kDust)) + ", answer " + Num(m_failure));
                     p->DestroyItemCount(kSilverRod, 1, true);
                     chest->ClearEnchantment(PERM_ENCHANTMENT_SLOT);
                     p->CastSpell(p, kAbyssalShatter, true);
-                    const uint32 shattered = Held(*p, 34054) + Held(*p, 34055);
-                    Done(p, m_refused + " | " + better + " | " +
+                });
+                At(29000, [this]()                          // the shatter takes three seconds, triggered or not
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    const uint32 shattered = p ? Held(*p, 34054) + Held(*p, 34055) : 0;
+                    Done(p, m_refused + " | " + m_better + " | " +
                             Judge("triggered", shattered > 0, "materials " + Num(shattered)));
                 });
             }
 
         private:
             ObjectGuid m_player, m_chest;
-            std::string m_refused;
+            std::string m_refused, m_better;
         };
 
         /// 4441: Abyssal Shatter rolls shards from its loot: with no free slot it is refused and keeps its crystal;
