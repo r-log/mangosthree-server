@@ -193,6 +193,70 @@ namespace Harness
             }
         };
 
+        /// 4440: an enchantment needs a runed rod. Without one the cast is refused with the tool failure and keeps the
+        /// reagents; with a rod of a higher rank than it names it is made. A triggered cast needs no rod.
+        class ToolNeeded : public CraftScenario
+        {
+        public:
+            ToolNeeded() : CraftScenario("craft-tool-needed", 4440) {}
+
+            void Prepare() override
+            {
+                Player* p = Stand();
+                Item* chest = p ? Give(*p, kChest) : NULL;
+                if (!chest || !Give(*p, kDust, 3))
+                {
+                    Done(p, "refused=INVALID(spawn or store failed)");
+                    return;
+                }
+                p->learnSpell(kEnchantChest, false);
+                p->SetSkill(SKILL_ENCHANTING, 100, 150);
+                m_player = p->GetObjectGuid();
+                m_chest = chest->GetObjectGuid();
+                Cast(*p, kEnchantChest, chest);
+                At(12000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    Item* chest = p ? p->GetInventoryMgr().GetItemByGuid(m_chest) : NULL;
+                    if (!chest)
+                    {
+                        Done(p, "refused=INVALID(the player or item was gone)");
+                        return;
+                    }
+                    m_refused = Judge("refused", !chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) && Held(*p, kDust) == 3 &&
+                                      m_failure == SPELL_FAILED_TOTEM_CATEGORY,
+                                      "enchantment " + Num(chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT)) + ", dust " +
+                                      Num(Held(*p, kDust)) + ", answer " + Num(m_failure));
+                    Give(*p, kSilverRod);
+                    Cast(*p, kEnchantChest, chest);
+                });
+                At(24000, [this]()
+                {
+                    Player* p = sPlayerRegistry.Find(m_player);
+                    Item* chest = p ? p->GetInventoryMgr().GetItemByGuid(m_chest) : NULL;
+                    if (!chest)
+                    {
+                        Done(p, "better=INVALID(the player or item was gone)");
+                        return;
+                    }
+                    std::string const better = Judge("better", chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) == kChestHealth &&
+                                                     Held(*p, kDust) == 2,
+                                                     "enchantment " + Num(chest->GetEnchantmentId(PERM_ENCHANTMENT_SLOT)) +
+                                                     ", dust " + Num(Held(*p, kDust)) + ", answer " + Num(m_failure));
+                    p->DestroyItemCount(kSilverRod, 1, true);
+                    chest->ClearEnchantment(PERM_ENCHANTMENT_SLOT);
+                    p->CastSpell(p, kAbyssalShatter, true);
+                    const uint32 shattered = Held(*p, 34054) + Held(*p, 34055);
+                    Done(p, m_refused + " | " + better + " | " +
+                            Judge("triggered", shattered > 0, "materials " + Num(shattered)));
+                });
+            }
+
+        private:
+            ObjectGuid m_player, m_chest;
+            std::string m_refused;
+        };
+
         /// 4441: Abyssal Shatter rolls shards from its loot: with no free slot it is refused and keeps its crystal;
         /// with one slot free the crystal becomes shards.
         class LootCraftNeedsRoom : public CraftScenario
@@ -414,6 +478,7 @@ namespace Harness
 
     void RegisterProfessionCraftScenarios(Runner& r)
     {
+        r.Register(new ToolNeeded());
         r.Register(new LootCraftNeedsRoom());
         r.Register(new ItemCraftNeedsRoom());
         r.Register(new VellumEnchant());

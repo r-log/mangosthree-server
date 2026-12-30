@@ -164,6 +164,8 @@ class InventoryMgr
         /// Whether the entry's stacks not in a trade reach `count` (the bank when `inBankAlso`);
         /// false when no such stack is held at all, whatever `count` is.
         bool HasItemCount(uint32 item, uint32 count, bool inBankAlso = false) const;
+        /// Whether an item not in a trade, in equipment, backpack or bags, has a prototype that `fits` accepts.
+        bool HasItemFitting(std::function<bool(ItemPrototype const&)> const& fits) const;
         /// Whether a slot that takes any item is free: in the backpack or in a plain bag.
         bool HasFreeGeneralSlot() const;
 

@@ -334,6 +334,38 @@ Item* InventoryMgr::GetItemByEntry(uint32 item) const
     return NULL;
 }
 
+bool InventoryMgr::HasItemFitting(std::function<bool(ItemPrototype const&)> const& fits) const
+{
+    auto const matches = [&fits](Item const* item)
+    {
+        return item && !item->IsInTrade() && fits(*item->GetProto());
+    };
+
+    for (int i = EQUIPMENT_SLOT_START; i < INVENTORY_SLOT_ITEM_END; ++i)
+    {
+        if (matches(GetItemByPos(INVENTORY_SLOT_BAG_0, i)))
+        {
+            return true;
+        }
+    }
+
+    for (int i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
+    {
+        if (Bag* pBag = (Bag*)GetItemByPos(INVENTORY_SLOT_BAG_0, i))
+        {
+            for (uint32 j = 0; j < pBag->GetBagSize(); ++j)
+            {
+                if (matches(pBag->GetItemByPos(j)))
+                {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
 bool InventoryMgr::HasFreeGeneralSlot() const
 {
     for (int i = INVENTORY_SLOT_ITEM_START; i < INVENTORY_SLOT_ITEM_END; ++i)

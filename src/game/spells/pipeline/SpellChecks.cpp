@@ -2684,6 +2684,25 @@ SpellCastResult Spell::CheckItems()
             {
                 return SPELL_FAILED_TOTEMS;
             }
+
+            // a tool of each category the spell names, a better tool counting; a triggered cast needs none, and no
+            // shaman carries the totems of his categories any more
+            if (!m_IsTriggeredSpell)
+            {
+                for (int i = 0; i < MAX_SPELL_TOTEM_CATEGORIES; ++i)
+                {
+                    uint32 const category = spellTotems->RequiredTotemCategoryID[i];
+                    TotemCategoryEntry const* entry = category ? sTotemCategoryStore.LookupEntry(category) : NULL;
+                    if (entry && entry->TotemCategoryType != TOTEM_CATEGORY_TYPE_TOTEM &&
+                        !p_caster->GetInventoryMgr().HasItemFitting([category](ItemPrototype const& proto)
+                        {
+                            return IsTotemCategoryCompatiableWith(proto.TotemCategory, category);
+                        }))
+                    {
+                        return SPELL_FAILED_TOTEM_CATEGORY;
+                    }
+                }
+            }
         }
     }
 

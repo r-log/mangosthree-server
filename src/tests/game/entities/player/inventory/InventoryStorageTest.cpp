@@ -768,3 +768,13 @@ TEST(InventoryStorage_AFreeGeneralSlot)
     REQUIRE(plain.built);
     CHECK(plain.mgr().HasFreeGeneralSlot());
 }
+
+// A tool is looked for in the equipment, the backpack and the bags.
+TEST(InventoryStorage_AnItemThatFits)
+{
+    Layout l;
+    Fill(l, {{BAG0, 19, kBagEntry, 1}, {19, 3, kHelmEntry, 1}});
+    REQUIRE(l.built);
+    CHECK(l.mgr().HasItemFitting([](ItemPrototype const& proto) { return proto.ItemId == kHelmEntry; }));
+    CHECK(!l.mgr().HasItemFitting([](ItemPrototype const& proto) { return proto.ItemId == kSwordEntry; }));
+}
