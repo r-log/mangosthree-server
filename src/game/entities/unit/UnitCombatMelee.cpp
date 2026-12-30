@@ -34,6 +34,7 @@
 #include "combat/Block.h"
 #include "combat/CombatNotices.h"
 #include "combat/ForcedMeleeOutcome.h"
+#include "combat/MeleeChances.h"
 #include "data/world/ObjectMgr.h"
 #include "maps/GridMap.h"
 #include "Utilities/ObjectGuid.h"
@@ -412,27 +413,12 @@ void UnitCombat::DealMeleeDamage(CalcDamageInfo* damageInfo, bool durabilityLoss
     if ((damageInfo->hitOutCome == MELEE_HIT_CRIT || damageInfo->hitOutCome == MELEE_HIT_CRUSHING || damageInfo->hitOutCome == MELEE_HIT_NORMAL || damageInfo->hitOutCome == MELEE_HIT_GLANCING) &&
         m_owner.GetTypeId() != TYPEID_PLAYER && !m_owner.GetCharmerOrOwnerGuid() && !pVictim->Where().HasInArc(m_owner.Where(), M_PI_F))
     {
-        // -probability is between 0% and 40%
-        // 20% base chance
-        float Probability = 20.0f;
+        float const chance = Combat::DazeChance(pVictim->getLevel(), pVictim->GetTypeId() == TYPEID_PLAYER,
+                                                pVictim->GetMaxSkillValueForLevel(&m_owner),
+                                                m_owner.GetMaxSkillValueForLevel(),
+                                                !damageInfo->damage && damageInfo->absorb);
 
-        // there is a newbie protection, at level 10 just 7% base chance; assuming linear function
-        if (pVictim->getLevel() < 30)
-        {
-            Probability = 0.65f * pVictim->getLevel() + 0.5f;
-        }
-
-        uint32 VictimDefense = pVictim->GetMaxSkillValueForLevel(&m_owner);
-        uint32 AttackerMeleeSkill = m_owner.GetMaxSkillValueForLevel();
-
-        Probability *= AttackerMeleeSkill / (float)VictimDefense;
-
-        if (Probability > 40.0f)
-        {
-            Probability = 40.0f;
-        }
-
-        if (roll_chance_f(Probability))
+        if (roll_chance_f(chance))
         {
             m_owner.CastSpell(pVictim, 1604, true);
         }
