@@ -3084,4 +3084,7 @@ bool WeaponFitsAura(Player const& player, SpellEntry const& spell, WeaponAttackT
 /// Lists or unlists each held weapon conditioned spell modifier to match the main hand; `leaving` as above.
 void UpdateWeaponSpellMods(Player& player, Item const* leaving = NULL);
 
+/// Removes the mount speed auras no mount aura of `player` accounts for; run once the saved auras are loaded.
+void RemoveOrphanMountSpeedAuras(Player& player);
+
 #endif

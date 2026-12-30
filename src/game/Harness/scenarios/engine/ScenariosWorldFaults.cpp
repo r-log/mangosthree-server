@@ -28,7 +28,11 @@
 #include "data/dbc/DBCStores.h"
 #include "data/hooks/TerrainFacts.h"
 #include "data/world/ObjectMgr.h"
+#include "entities/player/Player.h"
+#include "entities/unit/UnitAuras.h"
+#include "maps/Map.h"
 
+#include <memory>
 #include <string>
 
 // Faults of the world around the players: graveyards, mounts, spawned objects, fishing, pets, active objects and
@@ -71,8 +75,74 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// The place of the player scenarios of this file: Mulgore, open ground on the harness map.
+        float const HOME_X = -3122.6f, HOME_Y = -261.3f, HOME_Z = 46.0f;
+
+        /// A warrior with riding 75 casts Brown Horse (458, mount type 230: capability 226, speed spell 86457 at 75, and
+        /// 227, 86458 at 150), has his riding raised to 150 while mounted and dismounts: `raised=OK` when 86457 left with
+        /// the mount. Then the load-time cleanup: `orphan=OK` when it removes a mount speed aura held without a mount,
+        /// `mounted=OK` when a rider keeps his mount's and loses another type's, `form=OK` when a druid in Flight Form
+        /// (33943, whose form names a mount type but has no mounted aura) keeps the form and his flight speed.
+        class MountSpeedAuraLeavesWithItsMount : public Scenario
+        {
+        public:
+            MountSpeedAuraLeavesWithItsMount() : Scenario("mount-speed-aura-leaves-with-its-mount", 4141) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                uint32 const BROWN_HORSE = 458, SPEED_75 = 86457, SPEED_150 = 86458, SPEED_ORPHAN = 86461;
+                uint32 const FLIGHT_FORM = 33943;
+                Player* p = SpawnPlayer(HOME_X, HOME_Y, Ground(HOME_X, HOME_Y, HOME_Z), 0.0f);
+                Player* d = SpawnPlayer(HOME_X + 5.0f, HOME_Y, Ground(HOME_X + 5.0f, HOME_Y, HOME_Z), 0.0f, CLASS_DRUID);
+                if (!p || !d) { Verdict("raised=INVALID(spawn failed)"); return; }
+                ObjectGuid const rider = p->GetObjectGuid(), druid = d->GetObjectGuid();
+                auto read = std::make_shared<std::string>();
+
+                At(500, [this, rider, read, BROWN_HORSE, SPEED_75, SPEED_150, SPEED_ORPHAN]()
+                {
+                    Player* p = GetMap()->GetPlayer(rider); if (!p) { return; }
+                    p->SetSkill(SKILL_RIDING, 75, 75);
+                    p->CastSpell(p, BROWN_HORSE, true);
+                    bool const had = p->Auras().HasAura(SPEED_75);
+                    p->SetSkill(SKILL_RIDING, 150, 150);
+                    p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+                    *read = !had ? "raised=INVALID(no speed aura)"
+                                 : (p->Auras().HasAura(SPEED_75) ? "raised=BUG" : "raised=OK");
+
+                    p->CastSpell(p, SPEED_ORPHAN, true);
+                    bool const held = p->Auras().HasAura(SPEED_ORPHAN);
+                    RemoveOrphanMountSpeedAuras(*p);
+                    *read += !held ? ",orphan=INVALID" : (p->Auras().HasAura(SPEED_ORPHAN) ? ",orphan=BUG" : ",orphan=OK");
+
+                    p->CastSpell(p, BROWN_HORSE, true);
+                    p->CastSpell(p, SPEED_ORPHAN, true);
+                    RemoveOrphanMountSpeedAuras(*p);
+                    bool const kept = p->Auras().HasAura(SPEED_150) && !p->Auras().HasAura(SPEED_ORPHAN);
+                    *read += kept ? ",mounted=OK" : ",mounted=BUG";
+                    p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+                });
+                At(1000, [this, druid, read, FLIGHT_FORM]()
+                {
+                    Player* d = GetMap()->GetPlayer(druid); if (!d) { return; }
+                    d->SetSkill(SKILL_RIDING, 300, 300);
+                    d->CastSpell(d, FLIGHT_FORM, true);
+                    bool const worn = d->Auras().HasAura(FLIGHT_FORM);
+                    float const flight = d->GetSpeedRate(MOVE_FLIGHT);
+                    RemoveOrphanMountSpeedAuras(*d);
+                    bool const kept = d->Auras().HasAura(FLIGHT_FORM) && d->GetSpeedRate(MOVE_FLIGHT) == flight;
+                    *read += !worn ? ",form=INVALID" : (kept ? ",form=OK" : ",form=BUG");
+                });
+                At(1500, [this, read]() { Verdict(*read); });
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
+        r.Register(new MountSpeedAuraLeavesWithItsMount());
     }
 }

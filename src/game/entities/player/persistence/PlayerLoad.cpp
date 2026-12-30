@@ -34,6 +34,7 @@
 #include <map>
 #include <list>
 #include <vector>
+#include <set>
 #include "entities/player/Player.h"
 #include "data/records/Language.h"
 #include "Database/DatabaseEnv.h"
@@ -323,6 +324,44 @@ namespace
 }
 
 /**
+ * @brief Removes the mount speed auras that no mount aura accounts for.
+ *
+ * Only Aura::HandleAuraMounted casts the speed-mod spell of a MountCapability. A dismount that left one behind had
+ * it saved with the character, which then kept the mount speed without a mount at every login. A character saved
+ * mounted keeps it: its mount aura names a mount type that has the spell. A flight form names a mount type too, but
+ * casts no speed-mod spell, so it accounts for none.
+ */
+void RemoveOrphanMountSpeedAuras(Player& player)
+{
+    std::set<uint32> mounted;
+    for (Aura const* mount : player.Auras().GetAurasByType(SPELL_AURA_MOUNTED))
+    {
+        if (MountTypeEntry const* mountType = sMountTypeStore.LookupEntry(uint32(mount->GetMiscBValue())))
+        {
+            for (uint32 capabilityId : mountType->Capability)
+            {
+                if (MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(capabilityId))
+                {
+                    mounted.insert(capability->SpeedModSpell);
+                }
+            }
+        }
+    }
+
+    for (uint32 id = 0; id < sMountCapabilityStore.GetNumRows(); ++id)
+    {
+        MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(id);
+        if (capability && capability->SpeedModSpell && !mounted.count(capability->SpeedModSpell) &&
+            player.Auras().HasAura(capability->SpeedModSpell))
+        {
+            DETAIL_LOG("Player %s: mount speed aura %u without its mount removed", player.GetName(),
+                       capability->SpeedModSpell);
+            player.Auras().RemoveAurasDueToSpell(capability->SpeedModSpell);
+        }
+    }
+}
+
+/**
  * @brief Loads saved auras from the database and restores their remaining durations.
  *
  * @param rows The aura rows.
@@ -438,6 +477,8 @@ void Player::_LoadAuras(std::vector<LoginAuraRow> const& rows, uint32 timediff)
 
     // the rows come in the order of the table's key, not of the casts: a debuff's partner may load after it
     DropDebuffsWithoutPartner(*this);
+
+    RemoveOrphanMountSpeedAuras(*this);
 
     if (getClass() == CLASS_WARRIOR && !Auras().HasAuraType(SPELL_AURA_MOD_SHAPESHIFT))
     {

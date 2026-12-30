@@ -172,17 +172,20 @@ void Aura::HandleAuraMounted(bool apply, bool Real)
     {
         target->Unmount(true);
 
-        // Remove the per-capability speed-mod spell cast on apply. Look the
-        // capability up the same way the apply branch did — via the aura's
-        // EffectMiscValueB (mount type). Using a different field here meant
-        // the lookup returned null, RemoveAurasByCasterSpell was never called,
-        // SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED stayed on the player, and
-        // SetCanFly(false) never propagated to the client on dismount.
-        // Compare Spell.cpp:7924 and WorldSession::HandleMoveWorldportAckOpcode, which also
-        // feed GetMountCapability with EffectMiscValueB.
-        if (MountCapabilityEntry const* mountCapability = target->GetMountCapability(uint32(GetMiscBValue())))
+        // Remove the speed-mod spell of every capability of the mount type (EffectMiscValueB), not only of the one
+        // GetMountCapability() answers now: the answer follows the player's riding skill, spells, map, area and
+        // swimming, any of which may have changed since the spell was cast, and a mount loaded at login has the saved
+        // speed-mod aura beside the one cast for the capability picked while loading.
+        if (MountTypeEntry const* mountType = sMountTypeStore.LookupEntry(uint32(GetMiscBValue())))
         {
-            target->Auras().RemoveAurasByCasterSpell(mountCapability->SpeedModSpell, target->GetObjectGuid());
+            for (uint32 capabilityId : mountType->Capability)
+            {
+                MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(capabilityId);
+                if (capability && capability->SpeedModSpell)
+                {
+                    target->Auras().RemoveAurasByCasterSpell(capability->SpeedModSpell, target->GetObjectGuid());
+                }
+            }
         }
 
         CreatureInfo const* ci = ObjectMgr::GetCreatureTemplate(m_modifier.m_miscvalue);
