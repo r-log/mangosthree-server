@@ -27,6 +27,7 @@
 #include "entities/unit/Unit.h"
 #include "entities/unit/UnitAuras.h"
 #include "spells/data/SpellAuraDefines.h"
+#include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 #include "spells/hooks/Register.h"
 
@@ -43,11 +44,28 @@ namespace
         ctx.aura.Expire();
         return SpellHandlerOutcome<void>::Return();
     }
+
+    /// 95738 (Bladestorm's off hand): its weapon percent (effect 1), halved once in the client's row (Bladestorm.h).
+    SpellHandlerOutcome<void> BladestormOffHand(EffectValueContext& ctx)
+    {
+        if (ctx.effIndex == EFFECT_INDEX_1)
+        {
+            ctx.value = Warrior::BladestormOffHandPercent(ctx.value);
+        }
+        return SpellHandlerOutcome<void>::Continue();
+    }
 }
 
 uint32 Warrior::RegisterBladestorm(SpellHandlerRegistry& registry)
 {
-    return RegisterScript<PeriodicTickHook>(registry, BLADESTORM, &BladestormTick) ? 1 : 0;
+    uint32 rows = RegisterScript<PeriodicTickHook>(registry, BLADESTORM, &BladestormTick) ? 1 : 0;
+    rows += RegisterScript<EffectValueHook>(registry, BLADESTORM_WHIRLWIND_OFF_HAND, &BladestormOffHand) ? 1 : 0;
+    return rows;
+}
+
+int32 Warrior::BladestormOffHandPercent(int32 percent)
+{
+    return percent * 2;
 }
 
 bool Warrior::IsBladestormTick(uint32 spellId)

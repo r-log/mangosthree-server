@@ -39,6 +39,7 @@
 #include "spells/data/SpellMgr.h"
 #include "entities/creature/Creature.h"
 #include "spells/hooks/AuraHandle.h"
+#include "spells/hooks/EffectValueHook.h"
 #include "spells/hooks/PeriodicTickHook.h"
 
 #include <cstddef>
@@ -95,20 +96,45 @@ namespace
     }
 }
 
-TEST(WarriorBladestorm_TheFileHoldsOnePeriodicTickRowForTheAuraInTheGame)
+TEST(WarriorBladestorm_TheFileHoldsTheTickRowOfTheAuraAndTheOffHandsValueRowInTheGame)
 {
     SpellHandlerRegistry registry;
-    CHECK_EQ(Warrior::RegisterBladestorm(registry), uint32(1));
-    CHECK_EQ(registry.Count(), std::size_t(1));
+    CHECK_EQ(Warrior::RegisterBladestorm(registry), uint32(2));
+    CHECK_EQ(registry.Count(), std::size_t(2));
     CHECK_EQ(registry.CountDefaults(), std::size_t(0));
     CHECK_EQ(registry.CountAt(PeriodicTickHook::Key), std::size_t(1));
     SpellHandlerRegistry const& game = SpellHandlerRegistry::Game();
     CHECK(registry.Find<PeriodicTickHook>(Warrior::BLADESTORM) != NULL);
     CHECK(game.Find<PeriodicTickHook>(Warrior::BLADESTORM) == registry.Find<PeriodicTickHook>(Warrior::BLADESTORM));
     CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(PeriodicTickHook::Key), Warrior::BLADESTORM)));
+    CHECK_EQ(registry.CountAt(EffectValueHook::Key), std::size_t(1));
+    CHECK(registry.Find<EffectValueHook>(Warrior::BLADESTORM_WHIRLWIND_OFF_HAND) != NULL);
+    CHECK(SpellHandlerGolden::Holds(std::make_pair(uint32(EffectValueHook::Key), Warrior::BLADESTORM_WHIRLWIND_OFF_HAND)));
     CHECK_EQ(Warrior::BLADESTORM, uint32(46924));
     CHECK_EQ(Warrior::BLADESTORM_WHIRLWIND, uint32(50622));
     CHECK_EQ(Warrior::BLADESTORM_WHIRLWIND_OFF_HAND, uint32(95738));
+}
+
+TEST(WarriorBladestorm_TheOffHandsPercentIsDoubledAgainstTheHalfTheWeaponDamageStepTakes)
+{
+    // 75 in the client's row, half of the main hand's 150; the step halves the off hand's weapon damage itself
+    CHECK_EQ(Warrior::BladestormOffHandPercent(75), int32(150));
+
+    SpellHandlerRegistry registry;
+    Warrior::RegisterBladestorm(registry);
+    BareCreature warrior;
+    SpellRowStorage row;
+    SpellEntry const& offHand = SpellRow(row, Warrior::BLADESTORM_WHIRLWIND_OFF_HAND);
+    int32 percent = 75;
+    EffectValueContext weapon(warrior, NULL, offHand, EFFECT_INDEX_1, percent);
+    registry.Dispatch<EffectValueHook>(Warrior::BLADESTORM_WHIRLWIND_OFF_HAND, weapon);
+    CHECK_EQ(percent, int32(150));
+
+    // its normalized weapon damage effect (effect 0, no fixed part) is left alone
+    int32 fixedPart = 7;
+    EffectValueContext normalized(warrior, NULL, offHand, EFFECT_INDEX_0, fixedPart);
+    registry.Dispatch<EffectValueHook>(Warrior::BLADESTORM_WHIRLWIND_OFF_HAND, normalized);
+    CHECK_EQ(fixedPart, int32(7));
 }
 
 TEST(WarriorBladestorm_ATickEndsTheAuraOnlyForTheTriggerEffectOfADisarmedWarrior)

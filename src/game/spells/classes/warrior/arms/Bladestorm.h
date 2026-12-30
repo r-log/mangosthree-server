@@ -40,11 +40,16 @@
  * 2012-05-28) shows the disarm 109 ms in and the aura gone at 999 ms, the second tick, with no whirlwind of that tick.
  * The whirlwind starts the warrior's procs as a cast of his own does (the 50622 row of
  * Spells::TriggeredCastStartsProcs).
+ *
+ * The client gives the whirlwind 150 percent weapon damage and the off-hand's one 75: half of the main hand's, so the
+ * off hand is halved there already. The weapon damage step halves an off-hand weapon's damage once more, so the off
+ * hand's percent is doubled, as the death knight's off-hand strikes double their halved fixed part. Whirlwind (1680,
+ * 44949) holds one percent for both hands and keeps that half.
  */
 
 namespace Warrior
 {
-    /// Registers the aura's row on `registry`; answers 1, the rows registered.
+    /// Registers the aura's row and the off-hand hit's row on `registry`; answers 2, the rows registered.
     uint32 RegisterBladestorm(SpellHandlerRegistry& registry);
 
     /// Bladestorm.
@@ -53,6 +58,9 @@ namespace Warrior
     /// The whirlwind the aura casts each second, and the off-hand's one it triggers.
     uint32 const BLADESTORM_WHIRLWIND = 50622;
     uint32 const BLADESTORM_WHIRLWIND_OFF_HAND = 95738;
+
+    /// The off-hand hit's weapon percent as the weapon damage step takes it, which halves the off hand's damage itself.
+    int32 BladestormOffHandPercent(int32 percent);
 
     /// Whether `spellId` is one of the two casts of a Bladestorm tick.
     bool IsBladestormTick(uint32 spellId);
