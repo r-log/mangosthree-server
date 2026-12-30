@@ -32,6 +32,7 @@
 #include "entities/gameobject/GameObject.h"
 #include "entities/player/Player.h"
 #include "entities/unit/UnitAuras.h"
+#include "entities/unit/UnitCasting.h"
 #include "maps/Map.h"
 
 #include <memory>
@@ -194,10 +195,56 @@ namespace Harness
         };
     }
 
+    namespace
+    {
+        /// Fishing (7620) from above the water of a Mulgore lake (level -13.92). `bank=OK|BUG`: from the shore at
+        /// (-2552, -326, -11.89), 2 yd over the surface, the ground falling away under the water from 3 yd on; `dock=`:
+        /// from 3 yd over the water 15 yd out, as from a dock or a boat; both OK when a bobber is in the water.
+        /// `dry=OK|BUG`: on open ground without water the cast makes none.
+        class FishingFromAboveTheWater : public Scenario
+        {
+        public:
+            FishingFromAboveTheWater() : Scenario("fishing-from-above-the-water", 4143) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                float const BANK_X = -2552.0f, BANK_Y = -326.0f, BANK_Z = -11.89f, FACING = 0.785f;
+                float const OUT_X = BANK_X + 15.0f * 0.7071f, OUT_Y = BANK_Y + 15.0f * 0.7071f, DOCK_Z = -10.9f;
+                Player* bank = SpawnPlayer(BANK_X, BANK_Y, BANK_Z, FACING);
+                Player* dock = SpawnPlayer(OUT_X, OUT_Y, DOCK_Z, FACING);
+                Player* dry = SpawnPlayer(HOME_X, HOME_Y, Ground(HOME_X, HOME_Y, HOME_Z), FACING);
+                if (!bank || !dock || !dry) { Verdict("bank=INVALID(spawn failed)"); return; }
+                ObjectGuid const onBank = bank->GetObjectGuid(), onDock = dock->GetObjectGuid(),
+                                 onLand = dry->GetObjectGuid();
+                At(500, [this, onBank, onDock, onLand]()
+                {
+                    Verdict("bank=" + Cast(onBank, true) + ",dock=" + Cast(onDock, true) + ",dry=" + Cast(onLand, false));
+                });
+            }
+
+        private:
+            std::string Cast(ObjectGuid guid, bool water)
+            {
+                uint32 const FISHING = 7620;
+                Player* p = GetMap()->GetPlayer(guid);
+                if (!p)
+                {
+                    return "INVALID";
+                }
+                p->CastSpell(p, FISHING, true);
+                bool const bobber = p->Casting().GetGameObject(FISHING) != NULL;
+                p->Casting().InterruptSpell(CURRENT_CHANNELED_SPELL);
+                return bobber == water ? "OK" : "BUG";
+            }
+        };
+    }
+
     void RegisterWorldFaultsScenarios(Runner& r)
     {
         r.Register(new GraveyardInNestedZone());
         r.Register(new MountSpeedAuraLeavesWithItsMount());
         r.Register(new EventObjectNotSpawnedByDefaultIsAdded());
+        r.Register(new FishingFromAboveTheWater());
     }
 }
