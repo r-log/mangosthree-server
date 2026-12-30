@@ -3735,11 +3735,8 @@ void SpellAuraHolder::UnregisterAndCleanupTrackedAuras()
             }
         }
     }
-    else if (trackedType == TRACK_AURA_TYPE_CONTROL_VEHICLE)
+    else if (trackedType == TRACK_AURA_TYPE_CONTROL_VEHICLE) // one rider's two holders: never another's
     {
-        // A ride is two holders of one rider's cast: the control aura on the vehicle and the ride's own on the
-        // rider. Each takes the other with it, and only the rider's: other riders cast the same spell on the same
-        // vehicle, and this rider's own vehicle may carry riders who cast it too.
         Unit* caster = GetCaster();
         if (caster && IsSpellHaveAura(GetSpellProto(), SPELL_AURA_CONTROL_VEHICLE, GetAuraFlags()))
         {

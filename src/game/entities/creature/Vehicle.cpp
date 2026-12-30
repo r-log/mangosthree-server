@@ -61,6 +61,8 @@
 #include "maps/grid/GridNotifiers.h"
 #include "maps/grid/GridNotifiersImpl.h"
 
+#include <list>
+
 uint32 VehicleMoveFlags2(VehicleEntry const& entry)
 {
     uint32 flags2 = MOVEFLAG2_NONE;

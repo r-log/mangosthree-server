@@ -41,6 +41,8 @@
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 // Where a rider is: its world position and grid cell while it sits, what an outsider chases, and how it leaves.
 namespace Harness
