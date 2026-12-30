@@ -81,7 +81,7 @@ namespace Harness
                 p->Auras().RemoveAurasDueToSpell(kPowerWordShield);
                 camel->CastSpell(p, kGouge, true);
                 p->SetHealth(before);
-                                p->CastCustomSpell(p, kPowerWordShield, &absorb, NULL, NULL, true);
+                p->CastCustomSpell(p, kPowerWordShield, &absorb, NULL, NULL, true);
                 camel->CastSpell(p, kFireBlast, true);
                 absorbed = absorbed && p->GetHealth() == before;
                 reads["absorbed"] = absorbed ? 1 : 0;

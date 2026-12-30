@@ -26,7 +26,6 @@
 #include "combat/WeaponDamage.h"
 
 #include <algorithm>
-
 #include <utility>                                              // std::swap
 #include <vector>
 

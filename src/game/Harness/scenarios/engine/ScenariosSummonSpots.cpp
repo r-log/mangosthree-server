@@ -49,8 +49,8 @@ namespace Harness
          * distance from him and its angle from his facing.
          *
          * `spots`: `n=<embers>,at=<their angles in degrees, sorted, with d for one not 3 yards away>`. OK at
-         * `n=3,at=0/45/315`: front center, front left and front right, 3 yards from him (as a totem stands); a server that keeps their radius
-         * of 0 has all three on his own spot.
+         * `n=3,at=0/45/315`: front center, front left and front right, 3 yards from him (as a totem stands); a server
+         * that keeps their radius of 0 has all three on his own spot.
          */
         class SummonEmbersSpots : public WarriorProofScenario
         {

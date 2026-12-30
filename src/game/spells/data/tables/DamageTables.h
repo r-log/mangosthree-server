@@ -132,7 +132,7 @@ namespace Spells
     /// every other creature and spell: a creature takes no share of its own, the two here are the placed creatures
     /// whose player's ability grows with attack power. Lord Melenas (2038) takes Rake's share (1822), 0.147 on the hit
     /// and on each tick; Warrior-Matic NX-01 (38518) takes on its Thunder Clap (69304) the share of a player's Thunder
-    /// Clap (6343), 0.228.
+    /// Clap (6343), 0.228. Today the share adds nothing: their attack power is 1 and 4, and it rounds down to 0.
     float CreatureAttackPowerShare(uint32 creatureEntry, uint32 spellId);
 
     /// Where a hit spends a damage shield of `spellId` among the shields its target holds, lowest first: the shields
