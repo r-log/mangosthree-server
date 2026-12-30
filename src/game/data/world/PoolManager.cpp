@@ -793,3 +793,17 @@ void PoolManager::SetExcludeObject<GameObject>(uint16 pool_id, uint32 db_guid_or
 {
     mPoolGameobjectGroups[pool_id].SetExcludeObject(db_guid_or_pool_id, state);
 }
+
+template<>
+
+/**
+ * @brief Sets the exclusion state for a child pool within a pool.
+ *
+ * @param pool_id The mother pool id.
+ * @param db_guid_or_pool_id The child pool id.
+ * @param state The exclusion state.
+ */
+void PoolManager::SetExcludeObject<Pool>(uint16 pool_id, uint32 db_guid_or_pool_id, bool state)
+{
+    mPoolPoolGroups[pool_id].SetExcludeObject(db_guid_or_pool_id, state);
+}
