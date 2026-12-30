@@ -136,6 +136,7 @@ class VehicleInfo
         void Board(Unit* passenger, uint8 seat);            // Board a passenger to a vehicle
         void SwitchSeat(Unit* passenger, uint8 seat);       // Used to switch seats of a passenger
         void UnBoard(Unit* passenger, bool changeVehicle);  // Used to Unboard a passenger from a vehicle
+        void UnBoardAll();                                  ///< Everyone off: the vehicle goes, or its seats do
 
         bool CanBoard(Unit* passenger) const;               // Used to check if a Unit can board a vehicle
         Unit* GetPassenger(uint8 seat) const;

@@ -27,6 +27,7 @@
 #include "Harness/Harness.h"
 #include "data/dbc/DBCStores.h"
 #include "entities/creature/Creature.h"
+#include "entities/creature/TemporarySummon.h"
 #include "entities/creature/Vehicle.h"
 #include "entities/motion/MotionMaster.h"
 #include "entities/player/Player.h"
@@ -86,6 +87,13 @@ namespace Harness
                 any = any < 0 ? seat : any;
             }
             return any;
+        }
+
+        /// `rider` casts the ride spell on `vehicle`, as an accessory does, into its first free seat without control.
+        void RideBySpell(Unit* rider, Unit* vehicle)
+        {
+            int32 seat = FreeSeat(vehicle, rider) + 1;
+            rider->CastCustomSpell(vehicle, SPELL_RIDE_VEHICLE_HARDCODED, &seat, NULL, NULL, true);
         }
 
         std::string Word(float value, bool ok)
@@ -254,6 +262,78 @@ namespace Harness
                 });
             }
         };
+
+        /// A Demolisher loses its vehicle id, a second one is despawned, and a rider is despawned from a third, each with
+        /// a rider seated by the ride spell and one boarded without it: `seatsGone=OK|BUG | despawned=OK|BUG |
+        /// riderGone=OK|BUG`. OK when the riders are off, in the world, filed under the cells of their placements, and
+        /// the despawned rider's seat is free.
+        class VehicleUnboardAll : public Scenario
+        {
+        public:
+            VehicleUnboardAll() : Scenario("vehicle-unboard-all", 4124) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                struct Crew { ObjectGuid vehicle, aura, direct; };
+                auto crews = std::make_shared<std::vector<Crew> >();
+                for (int i = 0; i < 3; ++i)
+                {
+                    const float x = RIDE_X - 25.0f * i;
+                    Creature* v = Spawn(DEMOLISHER, x, RIDE_Y, Ground(x, RIDE_Y, RIDE_Z), 0.0f);
+                    Creature* a = Spawn(RIDER_WOLF, x + 4.0f, RIDE_Y, Ground(x + 4.0f, RIDE_Y, RIDE_Z), 0.0f);
+                    Creature* d = Spawn(RIDER_WOLF, x, RIDE_Y + 4.0f, Ground(x, RIDE_Y + 4.0f, RIDE_Z), 0.0f);
+                    if (!v || !a || !d) { Verdict("seatsGone=INVALID(spawn failed)"); return; }
+                    Silence(v);
+                    Silence(a);
+                    Silence(d);
+                    crews->push_back({ v->GetObjectGuid(), a->GetObjectGuid(), d->GetObjectGuid() });
+                }
+                auto read = std::make_shared<std::string>();
+                auto freed = std::make_shared<int>(-1);
+
+                At(1000, [this, crews, freed, read]()
+                {
+                    for (size_t i = 0; i < crews->size(); ++i)
+                    {
+                        Creature* v = Get((*crews)[i].vehicle); Creature* a = Get((*crews)[i].aura);
+                        Creature* d = Get((*crews)[i].direct);
+                        if (!v || !a || !d) { return; }
+                        RideBySpell(a, v);
+                        const int seat = FreeSeat(v, d);
+                        if (seat >= 0) { v->GetVehicleInfo()->Board(d, uint8(seat)); }
+                        if (i == 2) { *freed = seat; }
+                        if (!a->IsBoarded() || !d->IsBoarded()) { *read = "seatsGone=INVALID(not aboard)"; }
+                    }
+                });
+                At(2000, [this, crews]()
+                {
+                    if (Creature* v = Get((*crews)[0].vehicle)) { v->SetVehicleId(0, 0); }
+                    if (Creature* v = Get((*crews)[1].vehicle)) { static_cast<TemporarySummon*>(v)->UnSummon(); }
+                    if (Creature* d = Get((*crews)[2].direct)) { static_cast<TemporarySummon*>(d)->UnSummon(); }
+                });
+                At(3000, [this, crews, freed, read]()
+                {
+                    if (!read->empty()) { Verdict(*read); return; }
+                    bool off[2];
+                    for (int i = 0; i < 2; ++i)
+                    {
+                        off[i] = Ashore(Get((*crews)[i].aura)) && Ashore(Get((*crews)[i].direct));
+                    }
+                    Creature* v = Get((*crews)[2].vehicle);
+                    const bool seatFree = v && *freed >= 0 && !v->GetVehicleInfo()->GetPassenger(uint8(*freed));
+                    Verdict(std::string("seatsGone=") + (off[0] ? "OK" : "BUG") + " | despawned=" + (off[1] ? "OK" : "BUG") +
+                            " | riderGone=" + (seatFree ? "OK" : "BUG"));
+                });
+            }
+
+        private:
+            static bool Ashore(Creature* c)
+            {
+                return c && c->IsInWorld() && !c->IsBoarded() &&
+                       !(c->GetCurrentCell() != Cell(MaNGOS::ComputeCellPair(c->Where().X(), c->Where().Y())));
+            }
+        };
     }
 
     void RegisterVehicleRiderScenarios(Runner& r)
@@ -261,5 +341,6 @@ namespace Harness
         r.Register(new VehicleRiderPosition());
         r.Register(new VehicleRiderCell());
         r.Register(new VehicleChaseSeated());
+        r.Register(new VehicleUnboardAll());
     }
 }

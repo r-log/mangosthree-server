@@ -590,12 +590,6 @@ namespace Harness
                 bool const carried = vehicle && camel->IsBoarded() && std::fabs(vehicle->Where().X() - m_fromX) > 1.0f;
                 m_read = std::string("carried=") + (carried ? "1" : "0") + ",casting=" +
                          (cast && cast->m_spellInfo->ID == kWave ? "1" : "0");
-                // boarded by call, so no control aura lets him off as he is removed: a passenger's place is his seat's
-                // offset, and he would be looked for in another cell and stay on the map's lists after he is gone
-                if (vehicle && camel->IsBoarded())
-                {
-                    vehicle->GetVehicleInfo()->UnBoard(camel, false);
-                }
             }
 
             std::string Own(St const& st) const override

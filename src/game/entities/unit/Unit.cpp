@@ -2051,6 +2051,16 @@ void Unit::RemoveFromWorld()
 
         Uncharm();
         Auras().RemoveNotOwnTrackedTargetAuras();
+        // Nobody stays seated across leaving the world, as a vehicle or as a rider. The riders of a ride aura
+        // have left with it above; a rider boarded without one leaves here, while the map is still there.
+        if (m_vehicleInfo)
+        {
+            m_vehicleInfo->UnBoardAll();
+        }
+        if (IsBoarded())
+        {
+            static_cast<Unit*>(GetTransportInfo()->GetTransport())->GetVehicleInfo()->UnBoard(this, false);
+        }
         RemoveGuardians();
         RemoveMiniPet();
         UnsummonAllTotems();
@@ -3019,6 +3029,12 @@ void Unit::OnRelocated()
  */
 void Unit::SetVehicleId(uint32 entry, uint32 overwriteNpcEntry)
 {
+    // While the old seats still stand: their riders' unboarding reads them.
+    if (m_vehicleInfo)
+    {
+        m_vehicleInfo->UnBoardAll();
+    }
+
     delete m_vehicleInfo;
 
     if (entry)

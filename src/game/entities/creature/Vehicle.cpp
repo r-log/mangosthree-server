@@ -118,9 +118,22 @@ VehicleInfo::VehicleInfo(Unit* owner, VehicleEntry const* vehicleEntry, uint32 o
 
 VehicleInfo::~VehicleInfo()
 {
-    ((Unit*)m_owner)->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+    UnBoardAll();                                           // nobody may keep a TransportInfo pointing here
 
     RemoveAccessoriesFromMap();                             // Remove accessories (for example required with player vehicles)
+}
+
+void VehicleInfo::UnBoardAll()
+{
+    // The riders seated by a ride aura first, through it: an aura left behind would meet a
+    // missing or new VehicleInfo when it ends, and unboarding its rider twice asserts.
+    ((Unit*)m_owner)->Auras().RemoveSpellsCausingAura(SPELL_AURA_CONTROL_VEHICLE);
+
+    // Then those boarded without one. Board takes units only.
+    while (!m_passengers.empty())
+    {
+        UnBoard(static_cast<Unit*>(m_passengers.begin()->first), false);
+    }
 }
 
 void VehicleInfo::Initialize()
