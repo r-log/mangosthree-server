@@ -31,7 +31,7 @@
 
 /**
  * @file ScenariosAbsorbedSpell.cpp
- * @brief A spell the absorbs take whole, a taken-hit aura with no spell_proc_event row and a charged control (4105).
+ * @brief A spell the absorbs take whole, the daze of a hunter's aspect and a charged control (4105).
  */
 
 namespace Harness
@@ -44,11 +44,12 @@ namespace Harness
          * S4105 `engine-absorbed-spell-procs`: the Camel holds Precision (13843, +6% spell hit), so its Fire Blast
          * (2136) cannot miss the player. The player takes Aspect of the Cheetah (5118: chance 100, no spell_proc_event
          * row, Dazed 15571 on a hit taken) and Power Word: Shield (17) of 1,000,000 by call, and the Camel casts Fire
-         * Blast at him, triggered. Then the aspect and Dazed are taken off, and under the same shield the Camel Gouges
-         * him (1776) and casts Fire Blast again.
+         * Blast at him, triggered. The shield is then taken off and the Camel casts Fire Blast again. Then the aspect and
+         * Dazed are taken off, he takes the shield once more, and the Camel Gouges him (1776) and casts Fire Blast.
          *
-         * `procs`: `absorbed=<neither blast took health>,dazed=<he holds 15571 after the first>,gouge=<he holds 1776
-         * after the second>`. OK at all three 1; a server that asks a proc for damage reads `dazed=0`.
+         * `procs`: `absorbed=<neither shielded blast took health>,dazed=<he holds 15571 after the first>,hurt=<he holds
+         * it after the blast without a shield>,gouge=<he holds 1776 after the last>`. OK at 1, 0, 1 and 1: no damage, no
+         * daze, while the absorbed spell still counts for Gouge. A server that dazes on any hit reads `dazed=1`.
          */
         class AbsorbedSpellProcs : public WarriorProofScenario
         {
@@ -59,6 +60,7 @@ namespace Harness
             std::vector<Step> Steps() const override { return { WaitRead(1000, 500) }; }
 
             std::vector<SpellPrint> Prints() const override { return WarriorPrints(); }
+            bool TakesDamage() const override { return true; }
 
             void ReadOwn(St& st, uint32 k, bool atRead, Player* p, Creature* camel) override
             {
@@ -72,12 +74,18 @@ namespace Harness
                 p->CastSpell(p, kCheetah, true);
                 int32 const absorb = 1000000;
                 p->CastCustomSpell(p, kPowerWordShield, &absorb, NULL, NULL, true);
-                uint32 const before = p->GetHealth();
+                uint32 before = p->GetHealth();
                 camel->CastSpell(p, kFireBlast, true);
                 reads["dazed"] = p->Auras().HasAura(kDazed) ? 1 : 0;
                 bool absorbed = p->GetHealth() == before;
+                p->Auras().RemoveAurasDueToSpell(kPowerWordShield);
+                camel->CastSpell(p, kFireBlast, true);
+                reads["hurt"] = p->Auras().HasAura(kDazed) ? 1 : 0;
                 p->Auras().RemoveAurasDueToSpell(kCheetah);
                 p->Auras().RemoveAurasDueToSpell(kDazed);
+                p->SetHealth(p->GetMaxHealth());
+                p->CastCustomSpell(p, kPowerWordShield, &absorb, NULL, NULL, true);
+                before = p->GetHealth();
                 camel->CastSpell(p, kGouge, true);
                 camel->CastSpell(p, kFireBlast, true);
                 absorbed = absorbed && p->GetHealth() == before;
@@ -94,14 +102,14 @@ namespace Harness
                 }
                 std::string value;
                 bool ok = true;
-                for (char const* name : { "absorbed", "dazed", "gouge" })
+                for (char const* name : { "absorbed", "dazed", "hurt", "gouge" })
                 {
                     int64 const read = Kept(st, 0, name);
-                    ok = ok && read == 1;
+                    ok = ok && read == (std::string(name) == "dazed" ? 0 : 1);
                     value += (value.empty() ? "" : ",") + std::string(name) + "=" + std::to_string(read);
                 }
                 return value + (ok ? "(OK: " : "(BUG: ") +
-                       "a spell absorbed whole dazes a hunter's aspect and leaves Gouge)";
+                       "a spell absorbed whole does not daze a hunter's aspect, one that hurts does, and Gouge stays)";
             }
 
         private:
