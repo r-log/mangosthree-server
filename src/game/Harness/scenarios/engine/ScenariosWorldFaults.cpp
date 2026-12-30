@@ -38,6 +38,7 @@
 #include "entities/unit/UnitCasting.h"
 #include "maps/Map.h"
 #include "maps/grid/GridDefines.h"
+#include "spells/auras/SpellAuras.h"
 
 #include <memory>
 #include <string>
@@ -132,18 +133,92 @@ namespace Harness
                     *read += kept ? ",mounted=OK" : ",mounted=BUG";
                     p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
                 });
-                At(1000, [this, druid, read, FLIGHT_FORM]()
+                At(1000, [this, druid, read, FLIGHT_FORM, SPEED_ORPHAN]()
                 {
                     Player* d = GetMap()->GetPlayer(druid); if (!d) { return; }
                     d->SetSkill(SKILL_RIDING, 300, 300);
                     d->CastSpell(d, FLIGHT_FORM, true);
                     bool const worn = d->Auras().HasAura(FLIGHT_FORM);
                     float const flight = d->GetSpeedRate(MOVE_FLIGHT);
+                    d->CastSpell(d, SPEED_ORPHAN, true);
+                    bool const orphaned = d->Auras().HasAura(SPEED_ORPHAN);
                     RemoveOrphanMountSpeedAuras(*d);
-                    bool const kept = d->Auras().HasAura(FLIGHT_FORM) && d->GetSpeedRate(MOVE_FLIGHT) == flight;
-                    *read += !worn ? ",form=INVALID" : (kept ? ",form=OK" : ",form=BUG");
+                    bool const kept = d->Auras().HasAura(FLIGHT_FORM) && !d->Auras().HasAura(SPEED_ORPHAN) &&
+                                      d->GetSpeedRate(MOVE_FLIGHT) == flight;
+                    *read += !worn || !orphaned ? ",form=INVALID" : (kept ? ",form=OK" : ",form=BUG");
                 });
                 At(1500, [this, read]() { Verdict(*read); });
+            }
+        };
+    }
+
+    namespace
+    {
+        /// The state a login leaves a rider in. A Sea Turtle (type 231) on land has cast its ground speed (86496) and
+        /// the saved character also held the Vashj'ir one (95664, capability 265, in the mount's amount): `one=OK` when
+        /// only the speed cast is left after the load cleanup, `amount=OK` when the mount's amount names it (231). An
+        /// Abyssal Seahorse (type 232) out of water casts none: `saved=OK` when its saved speed (86510) stays.
+        class MountKeepsOneSpeedAuraAtLogin : public Scenario
+        {
+        public:
+            MountKeepsOneSpeedAuraAtLogin() : Scenario("mount-keeps-one-speed-aura-at-login", 4147) {}
+            bool UsesPlayer() const override { return true; }
+
+            void Prepare() override
+            {
+                Player* p = SpawnPlayer(HOME_X, HOME_Y, Ground(HOME_X, HOME_Y, HOME_Z), 0.0f);
+                if (!p) { Verdict("one=INVALID(spawn failed)"); return; }
+                ObjectGuid const rider = p->GetObjectGuid();
+
+                At(500, [this, rider]()
+                {
+                    uint32 const SEA_TURTLE = 64731, ABYSSAL_SEAHORSE = 75207;
+                    uint32 const LAND_SPEED = 86496, VASHJIR_SPEED = 95664, SEAHORSE_SPEED = 86510;
+                    uint32 const LAND_CAPABILITY = 231, VASHJIR_CAPABILITY = 265;
+                    Player* p = GetMap()->GetPlayer(rider); if (!p) { return; }
+
+                    // added as a saved aura is, with no check of the place
+                    auto load = [p](uint32 spellId)
+                    {
+                        SpellEntry const* spell = sSpellStore.LookupEntry(spellId);
+                        if (!spell) { return; }
+                        SpellAuraHolder* holder = CreateSpellAuraHolder(spell, p, NULL);
+                        for (uint32 i = 0; i < MAX_EFFECT_INDEX; ++i)
+                        {
+                            SpellEffectEntry const* effect = spell->GetSpellEffect(SpellEffectIndex(i));
+                            if (effect && effect->EffectAura)
+                            {
+                                holder->AddAura(CreateAura(spell, SpellEffectIndex(i), NULL, holder, p),
+                                                SpellEffectIndex(i));
+                            }
+                        }
+                        p->Auras().AddSpellAuraHolder(holder);
+                    };
+
+                    p->CastSpell(p, SEA_TURTLE, true);
+                    load(VASHJIR_SPEED);
+                    UnitAuras::AuraList const& mounts = p->Auras().GetAurasByType(SPELL_AURA_MOUNTED);
+                    if (mounts.empty() || !p->Auras().HasAura(LAND_SPEED) || !p->Auras().HasAura(VASHJIR_SPEED))
+                    {
+                        Verdict("one=INVALID(no two speed auras)");
+                        return;
+                    }
+                    mounts.front()->ChangeAmount(VASHJIR_CAPABILITY, false);
+                    RemoveOrphanMountSpeedAuras(*p);
+                    std::string read = p->Auras().HasAura(LAND_SPEED) && !p->Auras().HasAura(VASHJIR_SPEED)
+                                           ? "one=OK" : "one=BUG";
+                    read += !mounts.empty() && mounts.front()->GetModifier()->m_amount == int32(LAND_CAPABILITY)
+                                ? ",amount=OK" : ",amount=BUG";
+                    p->Auras().RemoveSpellsCausingAura(SPELL_AURA_MOUNTED);
+
+                    // saved in the water, loaded out of it
+                    load(ABYSSAL_SEAHORSE);
+                    load(SEAHORSE_SPEED);
+                    bool const held = p->Auras().HasAura(SEAHORSE_SPEED);
+                    RemoveOrphanMountSpeedAuras(*p);
+                    read += !held || mounts.empty() ? ",saved=INVALID" : (p->Auras().HasAura(SEAHORSE_SPEED) ? ",saved=OK" : ",saved=BUG");
+                    Verdict(read);
+                });
             }
         };
     }
@@ -399,6 +474,7 @@ namespace Harness
     {
         r.Register(new GraveyardInNestedZone());
         r.Register(new MountSpeedAuraLeavesWithItsMount());
+        r.Register(new MountKeepsOneSpeedAuraAtLogin());
         r.Register(new EventObjectNotSpawnedByDefaultIsAdded());
         r.Register(new FishingFromAboveTheWater());
         r.Register(new CreaturePetFreedWithItsGrid());

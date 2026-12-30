@@ -324,26 +324,42 @@ namespace
 }
 
 /**
- * @brief Removes the mount speed auras that no mount aura accounts for.
+ * @brief Leaves each mount one speed aura, and removes the mount speed auras no mount aura accounts for.
  *
  * Only Aura::HandleAuraMounted casts the speed-mod spell of a MountCapability. A dismount that left one behind had
- * it saved with the character, which then kept the mount speed without a mount at every login. A character saved
- * mounted keeps it: its mount aura names a mount type that has the spell. A flight form names a mount type too, but
- * casts no speed-mod spell, so it accounts for none.
+ * it saved with the character, which then kept the mount speed without a mount at every login. A flight form names a
+ * mount type too, but casts no speed-mod spell, so it accounts for none.
+ *
+ * A character saved mounted loads with the saved speed aura beside the one the mount cast as it applied, and they
+ * differ when the place or the riding skill does. The one cast stays; the saved one when none was cast (the Abyssal
+ * Seahorse out of water has no capability). The mount aura's amount is set to the capability kept, which the far
+ * teleport compares with.
  */
 void RemoveOrphanMountSpeedAuras(Player& player)
 {
     std::set<uint32> mounted;
-    for (Aura const* mount : player.Auras().GetAurasByType(SPELL_AURA_MOUNTED))
+    for (Aura* mount : player.Auras().GetAurasByType(SPELL_AURA_MOUNTED))
     {
         if (MountTypeEntry const* mountType = sMountTypeStore.LookupEntry(uint32(mount->GetMiscBValue())))
         {
-            for (uint32 capabilityId : mountType->Capability)
+            MountCapabilityEntry const* keep = player.GetMountCapability(uint32(mount->GetMiscBValue()));
+            if (!keep || !player.Auras().HasAura(keep->SpeedModSpell))
             {
-                if (MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(capabilityId))
+                keep = NULL;
+                for (uint32 capabilityId : mountType->Capability)
                 {
-                    mounted.insert(capability->SpeedModSpell);
+                    MountCapabilityEntry const* capability = sMountCapabilityStore.LookupEntry(capabilityId);
+                    if (capability && player.Auras().HasAura(capability->SpeedModSpell) &&
+                        (!keep || capability->ID == uint32(mount->GetModifier()->m_amount)))
+                    {
+                        keep = capability;
+                    }
                 }
+            }
+            if (keep)
+            {
+                mounted.insert(keep->SpeedModSpell);
+                mount->ChangeAmount(int32(keep->ID), false);   // the client gets the auras after the map add
             }
         }
     }
