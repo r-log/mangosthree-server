@@ -31,9 +31,10 @@
 
 /**
  * @file Provisions.h
- * @brief The raid provisions that give each character the stat it wants: the Cataclysm feasts and Flask of Battle.
+ * @brief The provisions whose effect the server chooses: the feasts and Flask of Battle, which give each character the
+ * stat it wants, and the bandage maker's anti-venoms.
  *
- * The client's casts of both are script and dummy effects; which buff a character gets is the server's choice, by
+ * The client's casts of all are script and dummy effects; which buff a character gets is the server's choice, by
  * class, primary talent tree and, for the flask, bear form.
  */
 namespace Shared
@@ -44,13 +45,16 @@ namespace Shared
     /// The role of `classId` with the primary talent tree `primaryTree` (TalentTab.dbc, 0 for none chosen).
     ProvisionRole ProvisionRoleOf(uint8 classId, uint32 primaryTree);
 
-    /// The food a feast (87763 the Broiled Dragon Feast, 87806 the Seafood Magnifique Feast) gives `role`: its Well Fed
-    /// is the role's primary stat, and dodge for a plate tank.
+    /// The food a feast (87763 the Broiled Dragon Feast and 87916 the Goblin Barbecue, which feed the same, or 87806
+    /// the Seafood Magnifique Feast) gives `role`: its Well Fed is the role's primary stat, and dodge for a plate tank.
     uint32 FeastFood(uint32 feastSpell, ProvisionRole role);
 
     /// The flask Flask of Battle gives `role`: Stamina for a plate tank and for a druid in bear form (the flask's own
     /// text), else the role's primary stat.
     uint32 BattleFlask(ProvisionRole role, bool bearForm);
+
+    /// The highest spell level of the poisons an anti-venom (7932, 7933, 23786) cures, from its text; 0 for any other.
+    uint32 AntiVenomLevel(uint32 spell);
 
     /// Registers the provision spells. Returns the rows registered.
     uint32 RegisterProvisions(SpellHandlerRegistry& registry);

@@ -270,6 +270,9 @@ namespace Spells
 /// a helpful one on any other, as Spell::EffectDispel picks them.
 bool HoldsDispellableMagic(Unit const& unit, bool friendly);
 
+/// The spells of the harmful auras of `type` on `unit` whose spell level is `maxLevel` or less.
+std::vector<uint32> HarmfulAurasUpToLevel(Unit const& unit, DispelType type, uint32 maxLevel);
+
 /// Whether the player who is or who controls `owner` may start to fly where `at` stands (a flying mount's zones, with
 /// the licence its map asks for).
 bool MayStartFlying(Unit const& owner, Unit const& at);

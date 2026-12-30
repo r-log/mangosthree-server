@@ -34,7 +34,11 @@ namespace
 {
     uint32 const DRAGON_FEAST = 87763;
     uint32 const SEAFOOD_FEAST = 87806;
+    uint32 const BARBECUE_FEAST = 87916;
     uint32 const FLASK_OF_BATTLE = 92679;
+    uint32 const ANTI_VENOM = 7932;
+    uint32 const STRONG_ANTI_VENOM = 7933;
+    uint32 const POWERFUL_ANTI_VENOM = 23786;
 
     /// The primary talent trees (TalentTab.dbc) that the roles depend on.
     uint32 const BLOOD = 398;
@@ -54,6 +58,21 @@ namespace
         Shared::ProvisionRole const role = Shared::ProvisionRoleOf(
             ctx.target->getClass(), Spells::ActiveSpecialization(*ctx.target).primaryTree);
         ctx.CastTriggered(*ctx.target, Shared::FeastFood(ctx.spell.ID, role));
+        return SpellHandlerOutcome<void>::Continue();
+    }
+
+    /// Anti-Venom: the target is cured of the poisons of the level its text names and below.
+    SpellHandlerOutcome<void> CurePoisons(DummyEffectContext& ctx)
+    {
+        if (ctx.effIndex != EFFECT_INDEX_0 || !ctx.target)
+        {
+            return SpellHandlerOutcome<void>::Continue();
+        }
+        uint32 const level = Shared::AntiVenomLevel(ctx.spell.ID);
+        for (uint32 poison : HarmfulAurasUpToLevel(*ctx.target, DISPEL_POISON, level))
+        {
+            ctx.RemoveAura(*ctx.target, poison);
+        }
         return SpellHandlerOutcome<void>::Continue();
     }
 
@@ -112,6 +131,21 @@ uint32 Shared::FeastFood(uint32 feastSpell, ProvisionRole role)
     }
 }
 
+uint32 Shared::AntiVenomLevel(uint32 spell)
+{
+    switch (spell)
+    {
+        case ANTI_VENOM:
+            return 25;
+        case STRONG_ANTI_VENOM:
+            return 35;
+        case POWERFUL_ANTI_VENOM:
+            return 60;
+        default:
+            return 0;
+    }
+}
+
 uint32 Shared::BattleFlask(ProvisionRole role, bool bearForm)
 {
     if (bearForm || role == ProvisionRole::PlateTank)
@@ -133,6 +167,10 @@ uint32 Shared::RegisterProvisions(SpellHandlerRegistry& registry)
 {
     RegisterScript<DummyEffectHook>(registry, DRAGON_FEAST, &EatFeast);
     RegisterScript<DummyEffectHook>(registry, SEAFOOD_FEAST, &EatFeast);
+    RegisterScript<DummyEffectHook>(registry, BARBECUE_FEAST, &EatFeast);
     RegisterScript<DummyEffectHook>(registry, FLASK_OF_BATTLE, &DrinkBattleFlask);
-    return 3;
+    RegisterScript<DummyEffectHook>(registry, ANTI_VENOM, &CurePoisons);
+    RegisterScript<DummyEffectHook>(registry, STRONG_ANTI_VENOM, &CurePoisons);
+    RegisterScript<DummyEffectHook>(registry, POWERFUL_ANTI_VENOM, &CurePoisons);
+    return 7;
 }

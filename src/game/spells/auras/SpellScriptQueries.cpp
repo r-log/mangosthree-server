@@ -635,3 +635,17 @@ bool HoldsDispellableMagic(Unit const& unit, bool friendly)
     }
     return false;
 }
+
+std::vector<uint32> HarmfulAurasUpToLevel(Unit const& unit, DispelType type, uint32 maxLevel)
+{
+    std::vector<uint32> spells;
+    for (auto const& held : unit.Auras().GetSpellAuraHolderMap())
+    {
+        SpellEntry const* spell = held.second->GetSpellProto();
+        if (spell->GetDispel() == type && !held.second->IsPositive() && spell->GetSpellLevel() <= maxLevel)
+        {
+            spells.push_back(spell->ID);
+        }
+    }
+    return spells;
+}

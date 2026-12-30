@@ -62,6 +62,17 @@ TEST(Provisions_EachFeastGivesEachRoleItsFood)
     CHECK_EQ(Shared::FeastFood(87806, ProvisionRole::Agility), 87586u);
     CHECK_EQ(Shared::FeastFood(87806, ProvisionRole::Intellect), 87587u);
     CHECK_EQ(Shared::FeastFood(87806, ProvisionRole::PlateTank), 87601u);
+    // the Goblin Barbecue feeds what the Broiled Dragon Feast does
+    CHECK_EQ(Shared::FeastFood(87916, ProvisionRole::Strength), 87544u);
+    CHECK_EQ(Shared::FeastFood(87916, ProvisionRole::PlateTank), 87577u);
+}
+
+TEST(Provisions_EachAntiVenomCuresPoisonsUpToItsLevel)
+{
+    CHECK_EQ(Shared::AntiVenomLevel(7932), 25u);
+    CHECK_EQ(Shared::AntiVenomLevel(7933), 35u);
+    CHECK_EQ(Shared::AntiVenomLevel(23786), 60u);
+    CHECK_EQ(Shared::AntiVenomLevel(746), 0u);
 }
 
 TEST(Provisions_FlaskOfBattleGivesStaminaToATankAndTheRolesStatToTheRest)
