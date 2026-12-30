@@ -322,6 +322,8 @@ uint32 RegisterSpellTargetingHandlers(SpellHandlerRegistry& registry)
         { 56438, &RadiusGeneric56438 },
     };
 
+    static uint32 const empowerWill[] = { 16171 };
+
     uint32 rows = RegisterSpellTargetingRows(registry, allEnemyInArea);
     registry.RegisterDefault<SpellTargetAllEnemyInAreaSite>(&TargetAllEnemyInAreaDefault);
     ++rows;
@@ -331,6 +333,6 @@ uint32 RegisterSpellTargetingHandlers(SpellHandlerRegistry& registry)
     rows += RegisterSpellTargetingRows(registry, allFriendlyUnitsAroundCaster);
     rows += RegisterSpellTargetingRows(registry, maxTargetsGeneric);
     rows += RegisterSpellTargetingRows(registry, radiusGeneric);
-    rows += RegisterScript<SelectTargetsHook>(registry, 16171, &EmpowerWillTargets) ? 1 : 0;
+    rows += RegisterRanks<SelectTargetsHook>(registry, empowerWill, &EmpowerWillTargets);
     return rows;
 }

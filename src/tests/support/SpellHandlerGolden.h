@@ -119,7 +119,7 @@ namespace SpellHandlerGolden
     }
 
     /// The hook rows no class script makes, each named here so that no other goes unnoticed: the chess pieces' melee
-    /// targets (SpellEffectScriptHandlers.cpp).
+    /// targets (SpellEffectScriptHandlers.cpp) and Empower Will's charmed allies (SpellTargetingHandlers.cpp).
     inline std::vector<std::pair<uint32, uint32> > const& HookRowsOfNoClass()
     {
         static std::vector<std::pair<uint32, uint32> > const rows = []()
@@ -129,6 +129,7 @@ namespace SpellHandlerGolden
             {
                 named.push_back(std::make_pair(uint32(SelectTargetsHook::Key), spellId));
             }
+            named.push_back(std::make_pair(uint32(SelectTargetsHook::Key), uint32(16171)));
             return named;
         }();
         return rows;
